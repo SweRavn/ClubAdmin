@@ -91,6 +91,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P2.7g Mobile: attendance, creating activities, announcements, car pools and chats in the app](P2.7g-mobile-everyday-actions.md) | P2.7d |
 | [P2.9 Programmes and templates: cups, camps, match days copied to new dates](P2.9-programmes-and-templates.md) | P2.6, P1.6 |
 | [P2.10 Call-ups across groups, for series, and revoking a call-up](P2.10-call-ups-across-groups.md) | P2.7b |
+| [P2.11 Clothing sizes and jersey numbers](P2.11-clothing-sizes-and-jersey-numbers.md) | P2.10 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
