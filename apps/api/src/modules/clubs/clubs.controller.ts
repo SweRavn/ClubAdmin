@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
 import {
   type ClubDetail,
   ClubDetailSchema,
@@ -119,5 +120,21 @@ function contactOf(club: Club, phoneNumbers: readonly ClubPhoneNumber[]) {
       ownersCanAppointCoOwners: club.ownersCanAppointCoOwners,
       groupOwnersAdmitToClub: club.groupOwnersAdmitToClub,
     },
+    sizeCheck: sizeCheckOf(club),
+  };
+}
+
+/** The club's months and child age for the sizes' question (P2.11), and the country's. */
+function sizeCheckOf(club: {
+  country: string;
+  sizeCheckMonths: number[] | null;
+  sizeCheckChildAge: number | null;
+}) {
+  const pack = isSupportedCountry(club.country) ? getCountryPack(club.country) : null;
+  return {
+    months: club.sizeCheckMonths,
+    childAge: club.sizeCheckChildAge,
+    countryMonths: [...(pack?.sizeCheck.months ?? [2, 8])],
+    countryChildAge: pack?.ageRules.consentAge ?? 13,
   };
 }

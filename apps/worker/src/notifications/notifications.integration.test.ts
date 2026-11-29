@@ -27,6 +27,7 @@ import {
   fanoutTask,
   responseRemindersTask,
   responseRequestsTask,
+  sizeChecksTask,
 } from "./tasks.ts";
 
 let t: TestDatabase;
@@ -924,6 +925,30 @@ describe("every type reaches the right people", () => {
       [handler()],
     );
     expect(await types(x.coach)).toEqual(["duty.swap"]);
+  });
+
+  it("sizes.check (P2.11): in the check months, the guardians who act for a child, a teen with a login themselves, once a half-year", async () => {
+    const x = await team();
+    await t.query("admin", "UPDATE people SET birth_date = '2017-05-01' WHERE id = $1", [x.elsa]);
+    await t.query("admin", "UPDATE people SET birth_date = '2011-01-10' WHERE id = $1", [x.nils]);
+    await t.query(
+      "admin",
+      `INSERT INTO club_memberships (club_id, person_id, status) VALUES ($1, $2, 'active'), ($1, $3, 'active')`,
+      [x.club, x.elsa, x.nils],
+    );
+    const at = (iso: string) =>
+      sizeChecksTask({ db: t.db, channels: { email: true, push: true }, now: () => new Date(iso) });
+    // Not a check month: nothing.
+    await at("2026-09-03T10:00:00Z")({}, helpers);
+    expect(await types(x.anna)).toEqual([]);
+    await at("2026-08-03T10:00:00Z")({}, helpers);
+    await at("2026-08-10T10:00:00Z")({}, helpers);
+    expect(await types(x.anna)).toEqual(["sizes.check"]);
+    expect(await types(x.mikael)).toEqual(["sizes.check"]);
+    // The relative and the contact person do not act for Elsa.
+    expect(await types(x.gunilla)).toEqual([]);
+    // Nils (15, with a login) is asked himself.
+    expect(await types(x.nils)).toEqual(["sizes.check"]);
   });
 
   it("club_creation.decided: the person who asked, nobody else", async () => {

@@ -158,6 +158,12 @@ export const PERMISSIONS = [
   "programme.manage",
   "programme_template.use",
   "programme_template.manage",
+  // Clothing sizes and jersey numbers (P2.11, ADR 0058): a group's sizes and
+  // numbers (its leaders), setting jersey numbers, every member's sizes and
+  // the export (Materialansvarig, club managers).
+  "group.sizes.read",
+  "group.jersey_numbers.manage",
+  "club.sizes.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

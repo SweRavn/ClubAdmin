@@ -42,6 +42,7 @@ export * from "./domain/responses.ts";
 export * from "./domain/roles.ts";
 export * from "./domain/safeguarding.ts";
 export * from "./domain/schemas.ts";
+export * from "./domain/sizes.ts";
 export * from "./domain/waitlists.ts";
 export * from "./domain/zoned-time.ts";
 export * from "./domain-events.ts";

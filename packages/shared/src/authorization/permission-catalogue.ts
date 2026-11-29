@@ -243,6 +243,10 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "programme.manage": derived("group.activities.manage"),
   "programme_template.use": derived("group.activities.manage"),
   "programme_template.manage": derived("group.activities.manage"),
+  // P2.11: sizes say something about a child's body (sensitive).
+  "group.sizes.read": role("group", "members", true),
+  "group.jersey_numbers.manage": role("group", "groups"),
+  "club.sizes.read": role("club", "members", true),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -344,6 +348,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       "club.settings.update",
+      "club.sizes.read",
       "club.roles.manage",
       "club.roles.read",
       "club.people.protected",
@@ -465,6 +470,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.announcements.send",
       "group.expenses.attest",
       "group.duties.manage",
+      "group.sizes.read",
+      "group.jersey_numbers.manage",
     ],
   },
   assistant_coach: {
@@ -475,6 +482,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.documents.manage",
       "group.announcements.send",
       "group.duties.manage",
+      "group.sizes.read",
+      "group.jersey_numbers.manage",
     ],
   },
   team_manager: {
@@ -486,6 +495,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.announcements.send",
       "group.expenses.attest",
       "group.duties.manage",
+      "group.sizes.read",
+      "group.jersey_numbers.manage",
     ],
   },
   physio: { scope: "group", permissions: LEADER },
@@ -524,6 +535,9 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.expenses.attest",
   // P2.6: owners plan the group's shifts and quotas.
   "group.duties.manage",
+  // P2.11: owners see the group's sizes and give jersey numbers (and appoint coaches who do).
+  "group.sizes.read",
+  "group.jersey_numbers.manage",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

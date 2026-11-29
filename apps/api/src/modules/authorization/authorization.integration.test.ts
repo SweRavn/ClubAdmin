@@ -328,6 +328,30 @@ describe("permission matrix", () => {
       expected: ALL_OK,
     },
     "GET /api/v1/me/push-devices": { url: () => "/api/v1/me/push-devices", expected: ALL_OK },
+    // Clothing sizes and jersey numbers (P2.11): the team's leaders (and
+    // club managers, owners up the chain); the club's list for those holding
+    // club.sizes.read (club managers, the kit manager).
+    "GET /api/v1/groups/:groupId/sizes": {
+      url: () => `/api/v1/groups/${m.team.id}/sizes`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "GET /api/v1/groups/:groupId/sizes/export": {
+      url: () => `/api/v1/groups/${m.team.id}/sizes/export`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "GET /api/v1/clubs/:clubId/sizes": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sizes`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/sizes/export": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/sizes/export`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PATCH /api/v1/groups/:groupId/memberships/:membershipId": {
+      url: () => `/api/v1/groups/${m.team.id}/memberships/${m.memberMembershipId}`,
+      expected: TEAM_MANAGERS(200),
+      body: { jerseyNumber: 7 },
+    },
     "GET /api/v1/groups/:groupId/members": {
       url: () => `/api/v1/groups/${m.team.id}/members`,
       expected: ROSTER,
@@ -2290,6 +2314,8 @@ describe("tenant isolation", () => {
       `/api/v1/activities/${m.activityId}/attendance`,
       `/api/v1/activities/${m.activityId}/invitees`,
       `/api/v1/activity-series/${m.seriesId}/invitees`,
+      `/api/v1/groups/${m.team.id}/sizes`,
+      `/api/v1/clubs/${m.clubA.id}/sizes`,
       `/api/v1/groups/${m.team.id}/attendance?from=2026-01-01T00:00:00Z&to=2026-12-31T00:00:00Z`,
       `/api/v1/events/${m.eventId}`,
       `/api/v1/events/${m.eventId}/registrations`,

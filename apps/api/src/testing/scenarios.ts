@@ -33,6 +33,8 @@ export interface MatrixScenario {
   owner: BuiltPerson;
   coach: BuiltPerson;
   member: BuiltPerson;
+  /** The member's team membership (P2.11: its jersey number). */
+  memberMembershipId: string;
   protectedMember: BuiltPerson;
   parent: BuiltPerson;
   relative: BuiltPerson;
@@ -144,7 +146,7 @@ export async function buildMatrixScenario(
   const coach = await join();
   await s.memberships.addToGroup(a, team.id, coach.id, "head_coach");
   const member = await join();
-  await s.memberships.addToGroup(a, team.id, member.id);
+  const memberMembership = await s.memberships.addToGroup(a, team.id, member.id);
   const protectedMember = await join({ protectedIdentity: true });
   await s.memberships.addToGroup(a, team.id, protectedMember.id);
 
@@ -369,6 +371,7 @@ export async function buildMatrixScenario(
     owner,
     coach,
     member,
+    memberMembershipId: memberMembership.id,
     protectedMember,
     parent,
     relative,

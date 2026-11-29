@@ -1662,6 +1662,27 @@ const CASES: Record<Permission, Case[]> = {
     { name: "teammate", actor: teammate, resource: teamR, allowed: false },
     { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
   ],
+  "group.sizes.read": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "physio", actor: physio, resource: teamR, allowed: false },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
+  "group.jersey_numbers.manage": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "physio", actor: physio, resource: teamR, allowed: false },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
+  "club.sizes.read": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "club.duties.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },
     { name: "head coach", actor: coach, resource: clubR, allowed: false },

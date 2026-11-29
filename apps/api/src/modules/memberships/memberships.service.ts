@@ -657,6 +657,49 @@ export class MembershipsService {
     return repo.activeMembers(tx, clubId, personIds);
   }
 
+  /** A page of the people whose kit is listed (P2.11), in the caller's transaction. */
+  kitRosterInTx(
+    tx: Tx,
+    clubId: string,
+    scope: Parameters<typeof repo.kitRoster>[2],
+    page: { cursor: string | null; limit: number },
+  ): Promise<repo.KitRosterRow[]> {
+    return repo.kitRoster(tx, clubId, scope, page);
+  }
+
+  /**
+   * A team member's jersey number (P2.11): unique among the group's open
+   * memberships (`jersey_number_taken`); only memberships that take part.
+   */
+  setJerseyNumber(
+    context: TenantContext,
+    groupId: string,
+    membershipId: string,
+    jerseyNumber: number | null,
+  ): Promise<{ id: string; jerseyNumber: number | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      let row;
+      try {
+        row = await repo.setJerseyNumber(tx, groupId, membershipId, jerseyNumber);
+      } catch (error) {
+        if (isUniqueViolation(error, "group_memberships_jersey_number_unique")) {
+          throw new DomainError("jersey_number_taken");
+        }
+        throw error;
+      }
+      if (!row) throw new DomainError("not_found");
+      if (row.previous !== jerseyNumber) {
+        await audit.record(tx, {
+          action: "group.jersey_number.set",
+          resourceType: "group_membership",
+          resourceId: membershipId,
+          changedFields: ["jersey_number"],
+        });
+      }
+      return { id: row.id, jerseyNumber };
+    });
+  }
+
   /** Active members of the club found by name (ad hoc guests, P2.10). */
   activeMembersMatchingInTx(tx: Tx, clubId: string, q: string, limit: number): Promise<string[]> {
     return repo.activeMembersMatching(tx, clubId, q, limit);

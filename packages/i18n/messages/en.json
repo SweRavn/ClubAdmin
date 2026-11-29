@@ -371,7 +371,8 @@
     "registrar": "Registrar",
     "safeguarding_officer": "Safeguarding officer",
     "communications": "Communications",
-    "staff": "Staff"
+    "staff": "Staff",
+    "kit_manager": "Kit manager"
   },
   "functions": {
     "member": "Member",
@@ -996,7 +997,8 @@
     "revocation_reason_required": "Give a reason: the call-up has already gone out.",
     "activity_started": "The activity has already started.",
     "event_session": "The call-up of an event session is changed on the event.",
-    "not_callable": "That person cannot be called up here."
+    "not_callable": "That person cannot be called up here.",
+    "jersey_number_taken": "Someone else in the team already has that number."
   },
   "memberExport": {
     "columns": {
@@ -2342,6 +2344,12 @@
         "title": "Background checks to follow up",
         "body": "{count, plural, one {# leader} other {# leaders}} in {club} lack a check or need to renew it soon. Open Safeguarding → Background checks."
       }
+    },
+    "sizes": {
+      "check": {
+        "title": "Are the sizes still right?",
+        "body": "Check the clothing sizes for coming orders. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2925,7 +2933,8 @@
       "access_lost_at": "No access since",
       "sequence": "Version",
       "meet_place": "Meeting place",
-      "address": "Address"
+      "address": "Address",
+      "jersey_number": "Jersey number"
     },
     "resources": {
       "person": "Person",
@@ -2976,7 +2985,8 @@
       "announcement": "Announcement",
       "activity_series_invitee": "Called up for the series",
       "activity_invitee_override": "Exception to the series' call-up",
-      "activity_callup_revocation": "Withdrawn call-up"
+      "activity_callup_revocation": "Withdrawn call-up",
+      "person_clothing_sizes": "Clothing sizes"
     },
     "statuses": {
       "scheduled": "Scheduled",
@@ -4142,6 +4152,21 @@
         "name": "Manage the club's programmes and templates",
         "description": "Can make templates for the whole club (which every team can use for its own groups) and lay out, copy and remove programmes in every group.",
         "example": "Can for example make the template \"Cleaning day\" that each team lays out for itself."
+      },
+      "group_sizes_read": {
+        "name": "See the group's sizes and numbers",
+        "description": "Can see the clothing sizes and jersey numbers of the group's players and export them.",
+        "example": "For example, they can get the sizes for the cup's jersey order."
+      },
+      "group_jersey_numbers_manage": {
+        "name": "Give jersey numbers",
+        "description": "Can give the group's players a jersey number; a number is used by one player in the team only.",
+        "example": "For example, they can give a new player number 7."
+      },
+      "club_sizes_read": {
+        "name": "See the club's sizes",
+        "description": "Can see every active member's clothing sizes and jersey numbers and export them for ordering.",
+        "example": "For example, they can export every size for the supplier before the season."
       }
     }
   },

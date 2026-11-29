@@ -80,6 +80,11 @@ export interface CountryPack {
   /** ISO 3166-1 alpha-2. */
   code: string;
   ageRules: AgeRules;
+  /**
+   * Clothing sizes (P2.11, ADR 0058): the months the question "are the sizes
+   * still right?" is asked (season starts), and until which age.
+   */
+  sizeCheck: { months: readonly number[]; untilAge: number };
   personalIdFormat: PersonalIdFormat;
   localeDefaults: LocaleDefaults;
   memberImport: MemberImportRules;

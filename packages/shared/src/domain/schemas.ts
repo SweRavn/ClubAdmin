@@ -137,6 +137,10 @@ export const UpdateClubSettingsSchema = z
     mileageRate: z.number().int().min(0).max(100_000).nullable(),
     /** Where members send privacy questions (P1.8a). */
     privacyContactEmail: z.email().max(254).nullable(),
+    /** The months the clothing sizes are checked (P2.11); null: the country's. */
+    sizeCheckMonths: z.array(z.number().int().min(1).max(12)).min(1).max(2).nullable(),
+    /** From this age a child is asked about their sizes, not the guardians; null: the country's. */
+    sizeCheckChildAge: z.number().int().min(13).max(18).nullable(),
   })
   .partial()
   .strict();

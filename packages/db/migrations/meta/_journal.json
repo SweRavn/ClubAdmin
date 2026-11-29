@@ -442,6 +442,13 @@
       "when": 1795038400000,
       "tag": "0062_callup_guests_index",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795124800000,
+      "tag": "0063_clothing_sizes",
+      "breakpoints": true
     }
   ]
 }

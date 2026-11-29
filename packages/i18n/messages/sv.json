@@ -371,7 +371,8 @@
     "registrar": "Medlemsansvarig",
     "safeguarding_officer": "Trygghetsansvarig",
     "communications": "Kommunikation",
-    "staff": "Personal"
+    "staff": "Personal",
+    "kit_manager": "Materialansvarig"
   },
   "functions": {
     "member": "Medlem",
@@ -996,7 +997,8 @@
     "revocation_reason_required": "Ange en anledning: kallelsen har redan gått ut.",
     "activity_started": "Aktiviteten har redan börjat.",
     "event_session": "Kallelsen till ett evenemangspass ändras på evenemanget.",
-    "not_callable": "Den personen kan inte kallas hit."
+    "not_callable": "Den personen kan inte kallas hit.",
+    "jersey_number_taken": "Numret används redan av någon annan i laget."
   },
   "memberExport": {
     "columns": {
@@ -2342,6 +2344,12 @@
         "title": "Registerutdrag att följa upp",
         "body": "{count, plural, one {# ledare} other {# ledare}} i {club} saknar eller behöver snart förnya sin kontroll. Öppna Trygghet → Registerutdrag."
       }
+    },
+    "sizes": {
+      "check": {
+        "title": "Stämmer storlekarna?",
+        "body": "Kontrollera klädstorlekarna inför kommande beställningar. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2925,7 +2933,8 @@
       "access_lost_at": "Utan åtkomst sedan",
       "sequence": "Version",
       "meet_place": "Samlingsplats",
-      "address": "Adress"
+      "address": "Adress",
+      "jersey_number": "Tröjnummer"
     },
     "resources": {
       "person": "Person",
@@ -2976,7 +2985,8 @@
       "announcement": "Anslag",
       "activity_series_invitee": "Kallad till serien",
       "activity_invitee_override": "Undantag i seriens kallelse",
-      "activity_callup_revocation": "Återkallad kallelse"
+      "activity_callup_revocation": "Återkallad kallelse",
+      "person_clothing_sizes": "Klädstorlekar"
     },
     "statuses": {
       "scheduled": "Planerad",
@@ -4142,6 +4152,21 @@
         "name": "Hantera föreningens program och mallar",
         "description": "Kan göra mallar för hela föreningen (som alla lag kan använda för sina egna grupper) och lägga ut, kopiera och ta bort program i alla grupper.",
         "example": "Kan till exempel göra mallen \"Städdag\" som varje lag lägger ut för sig."
+      },
+      "group_sizes_read": {
+        "name": "Se gruppens storlekar och nummer",
+        "description": "Kan se klädstorlekar och tröjnummer för gruppens spelare och exportera dem.",
+        "example": "Kan till exempel ta fram storlekarna inför cupens tröjbeställning."
+      },
+      "group_jersey_numbers_manage": {
+        "name": "Dela ut tröjnummer",
+        "description": "Kan ge spelarna i gruppen ett tröjnummer; ett nummer kan bara användas av en i laget.",
+        "example": "Kan till exempel ge en ny spelare nummer 7."
+      },
+      "club_sizes_read": {
+        "name": "Se föreningens storlekar",
+        "description": "Kan se alla aktiva medlemmars klädstorlekar och tröjnummer och exportera dem för beställning.",
+        "example": "Kan till exempel exportera alla storlekar till leverantören inför säsongen."
       }
     }
   },

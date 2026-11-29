@@ -1006,6 +1006,33 @@ export const POLICIES: readonly Policy[] = [
         actor.holdsInAnyGroup("group.duties.manage", resource.clubId) ||
         actor.ownsAnyGroup(resource.clubId)),
   ),
+  // Clothing sizes and jersey numbers (P2.11, ADR 0058): a group's sizes by
+  // its leaders (and the club's kit managers, owners up the chain); jersey
+  // numbers by its leaders or those who manage its members; every member's
+  // sizes by the club's kit managers.
+  definePolicy(
+    "group.sizes.read",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("group.sizes.read", resource) ||
+        actor.ownsGroup(resource) ||
+        actor.holds("club.sizes.read", resource.clubId)),
+  ),
+  definePolicy(
+    "group.jersey_numbers.manage",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("group.jersey_numbers.manage", resource) ||
+        actor.holds("group.members.manage", resource) ||
+        actor.ownsGroup(resource)),
+  ),
+  definePolicy(
+    "club.sizes.read",
+    "club",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("club.sizes.read", resource.clubId),
+  ),
   // Plugins (P2.7, ADR 0051): operators see the installation's plugins;
   // a club's plugins are enabled and configured with a second factor;
   // grant reports are read by those who report them too; background checks

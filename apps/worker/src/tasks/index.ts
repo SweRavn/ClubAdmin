@@ -30,6 +30,7 @@ import {
   notificationsRetentionTask,
   responseRemindersTask,
   responseRequestsTask,
+  sizeChecksTask,
 } from "../notifications/tasks.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
@@ -229,6 +230,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
     "notifications:event_reminders": eventRemindersTask({ db: deps.db, channels }),
     // Volunteer duties (P2.6): the reminder the day before a shift.
     "notifications:duty_reminders": dutyRemindersTask({ db: deps.db, channels }),
+    // Clothing sizes (P2.11): the twice-yearly question.
+    "notifications:size_checks": sizeChecksTask({ db: deps.db, channels }),
     "notifications:retention": notificationsRetentionTask(deps.db),
     // At least two administrators (P1.15 A3).
     "administrators:daily": administratorsTask(deps.db, channels),
@@ -257,7 +260,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * grace period reminders) hourly at :11; abandoned document uploads (P2.2)
  * hourly at :29; documents' deletion dates daily at 03:23 UTC; scheduled
  * announcements (P2.3) every minute; duty shift reminders (P2.6) every 15
- * minutes, the day before.
+ * minutes, the day before; the clothing sizes' question (P2.11) daily at
+ * 08:13 UTC in the clubs' check months.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -287,6 +291,7 @@ export const crontab = [
   "29 * * * * documents:cleanup ?max=1",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "* * * * * announcements:due ?max=1",
+  "13 8 * * * notifications:size_checks ?fill=2d",
 ].join("\n");
 
 /**

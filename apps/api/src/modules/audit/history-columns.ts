@@ -172,6 +172,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       person_id: "hidden",
       function: enumOf("function", "functions"),
       queue_bypass_reason: text("queue_bypass_reason"),
+      // P2.11: the player's number in the team.
+      jersey_number: num("jersey_number"),
       ...validity,
     },
   },
@@ -451,6 +453,23 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       { column: "group_id", kind: "group" },
     ],
     columns: { series_id: "hidden", group_id: "hidden" },
+  },
+  // Clothing sizes (P2.11): global, about the person; the values are not shown
+  // (they say something about a child's body), only that they changed.
+  {
+    table: "public.person_clothing_sizes",
+    resource: "person_clothing_sizes",
+    global: true,
+    link: { kind: "person", column: "person_id" },
+    about: [{ column: "person_id", kind: "person" }],
+    columns: {
+      person_id: "hidden",
+      top: "name_only",
+      bottom: "name_only",
+      shoe: "name_only",
+      confirmed_at: "hidden",
+      confirmed_by_person_id: "hidden",
+    },
   },
   // Call-ups across groups (P2.10).
   {

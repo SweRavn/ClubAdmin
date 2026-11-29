@@ -7,6 +7,8 @@ export const NO: CountryPack = {
   code: "NO",
   // GDPR consent age in Norway is 13 (personopplysningsloven § 5).
   ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
+  // February and August: the spring and autumn seasons start (P2.11).
+  sizeCheck: { months: [2, 8], untilAge: 20 },
   normalizeOrganizationNumber: normalizeOrganisasjonsnummer,
   personalIdFormat: personalIdFormat(parseFodselsnummer),
   localeDefaults: { locale: "nb-NO", timeZone: "Europe/Oslo", currency: "NOK" },

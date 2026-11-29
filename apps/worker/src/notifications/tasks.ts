@@ -9,11 +9,20 @@
 //   have not answered;
 // - `notifications:event_reminders` (every 15 minutes): 24 hours before an
 //   event's sign-up closes, its audience who have not signed up;
+// - `notifications:size_checks` (daily, P2.11): are the clothing sizes still right?
 // - `notifications:retention` (daily): notices after 90 days, deliveries
 //   after 30, devices 90 days after they were last seen.
 
+import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
 import { type Database, sql, type Tx } from "@clubadmin/db";
-import { NOTICE_HORIZON_DAYS, NOTICE_LEAD_HOURS, z } from "@clubadmin/shared";
+import {
+  NOTICE_HORIZON_DAYS,
+  NOTICE_LEAD_HOURS,
+  SIZE_CHECK_FRESH_DAYS,
+  SIZE_CHECK_UNTIL_AGE,
+  yearsOld,
+  z,
+} from "@clubadmin/shared";
 import type { Task } from "graphile-worker";
 
 import { type Channels, createNotices, type Notice, uuidArray } from "./fanout.ts";
@@ -428,5 +437,94 @@ export function notificationsRetentionTask(db: Database, now?: () => Date): Task
       };
     });
     helpers.logger.info("notification retention", result);
+  };
+}
+
+/**
+ * `notifications:size_checks` (daily, P2.11, ADR 0058): in a club's check
+ * months (its own or the country's), its active members under the age limit
+ * whose clothing sizes were not confirmed in the last three months are asked
+ * whether they are still right: the person from the club's child age with a
+ * login, otherwise the guardians who act for them. Once per person and
+ * half-year, whichever of their clubs asks first. Sizes never in the notice.
+ */
+export function sizeChecksTask(deps: NotificationTaskDependencies): Task {
+  return async (_payload, helpers) => {
+    const at = deps.now?.() ?? new Date();
+    let asked = 0;
+    for (const clubId of await clubIds(deps.db)) {
+      asked += await deps.db.withSystem("notifications:size_checks", { clubId }, async (tx) => {
+        const { rows: clubs } = await tx.execute<{
+          country: string;
+          time_zone: string;
+          size_check_months: number[] | null;
+          size_check_child_age: number | null;
+        }>(sql`
+          SELECT country, time_zone, size_check_months, size_check_child_age
+          FROM public.clubs WHERE id = ${clubId}::uuid`);
+        const club = clubs[0];
+        if (!club) return 0;
+        const pack = isSupportedCountry(club.country) ? getCountryPack(club.country) : null;
+        const months = club.size_check_months ?? [...(pack?.sizeCheck.months ?? [2, 8])];
+        const untilAge = pack?.sizeCheck.untilAge ?? SIZE_CHECK_UNTIL_AGE;
+        const childAge = club.size_check_child_age ?? pack?.ageRules.consentAge ?? 13;
+        const today = new Intl.DateTimeFormat("sv-SE", {
+          timeZone: club.time_zone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(at);
+        const month = Number(today.slice(5, 7));
+        if (!months.includes(month)) return 0;
+        const half = month <= 6 ? 1 : 2;
+        // Active members under the limit, by the club's membership index; the
+        // sizes by person (unique). Born after today minus untilAge years.
+        const { rows } = await tx.execute<{
+          person_id: string;
+          birth_date: string;
+          has_account: boolean;
+        }>(sql`
+          SELECT m.person_id, p.birth_date::text AS birth_date,
+            EXISTS (SELECT 1 FROM public.accounts a WHERE a.person_id = m.person_id) AS has_account
+          FROM public.club_memberships m
+          JOIN public.people p ON p.id = m.person_id
+          LEFT JOIN public.person_clothing_sizes s ON s.person_id = m.person_id
+          WHERE m.club_id = ${clubId}::uuid AND m.valid_to IS NULL AND m.status = 'active'
+            AND p.birth_date > (${today}::date - make_interval(years => ${untilAge}))
+            AND (s.confirmed_at IS NULL
+              OR s.confirmed_at < ${new Date(at.getTime() - SIZE_CHECK_FRESH_DAYS * DAY_MS).toISOString()}::timestamptz)
+          ORDER BY m.person_id
+          LIMIT 5000`);
+        let n = 0;
+        for (const row of rows) {
+          const self = row.has_account && yearsOld(row.birth_date, today) >= childAge;
+          const recipients = self
+            ? new Map([[row.person_id, [] as string[]]])
+            : new Map(
+                [...(await withGuardians(tx, [row.person_id], ["act_on_behalf"]))].filter(
+                  ([recipient]) => recipient !== row.person_id,
+                ),
+              );
+          if (recipients.size === 0) continue;
+          await createNotices(
+            tx,
+            [...recipients].map(([recipient, about]) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "sizes.check" as const,
+              subjectType: "sizes",
+              subjectId: row.person_id,
+              about,
+              params: {},
+              dedupeKey: `sizes.check:${row.person_id}:${today.slice(0, 4)}-${half}`,
+            })),
+            { channels: deps.channels, now: at },
+          );
+          n++;
+        }
+        return n;
+      });
+    }
+    if (asked > 0) helpers.logger.info("size checks", { asked });
   };
 }

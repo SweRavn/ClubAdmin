@@ -37,6 +37,7 @@ export const HISTORY_RESOURCES = [
   "activity_series_invitee",
   "activity_invitee_override",
   "activity_callup_revocation",
+  "person_clothing_sizes",
   "event",
   "event_group",
   "event_activity",

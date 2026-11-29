@@ -42,6 +42,7 @@ import {
   jsonb,
   numeric,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -114,6 +115,10 @@ export const clubs = pgTable(
     administratorsGraceUntil: timestamp(tz),
     /** When an operator extended the grace period (once per club). */
     administratorsGraceExtendedAt: timestamp(tz),
+    /** The months the members' clothing sizes are checked (P2.11); null: the country's. */
+    sizeCheckMonths: smallint().array(),
+    /** From this age a child is asked about their sizes, not the guardians; null: the country's. */
+    sizeCheckChildAge: smallint(),
     /** The club type it was created from (P1.15 B; global club_types, migration 0036). */
     clubTypeId: uuid(),
     ...timestamps,

@@ -44,14 +44,15 @@ describe("roles (P1.15 A1)", () => {
         WHERE r.club_id = ${club.id}`);
       return rows;
     });
-    // The guest role (P2.10) comes from the club types' template roles only.
+    // The guest role (P2.10) and the kit manager (P2.11) come from the club
+    // types' template roles only.
     expect(rows.map((r) => r.row).filter((r) => r.startsWith("group:guest_player:"))).toEqual([
       "group:guest_player:group.participate",
     ]);
     expect(
       rows
         .map((r) => r.row)
-        .filter((r) => !r.startsWith("group:guest_player:"))
+        .filter((r) => !r.startsWith("group:guest_player:") && !r.startsWith("club:kit_manager:"))
         .sort(),
     ).toEqual(templateRows());
     const locked = new Set(rows.filter((r) => r.locked).map((r) => r.row.split(":")[1]));

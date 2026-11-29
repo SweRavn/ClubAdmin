@@ -250,6 +250,9 @@ export function noticeLink(input: NoticeInput): string {
       });
       return input.clubId ? `/clubs/${input.clubId}/grants?${query}` : "/";
     }
+    // Clothing sizes (P2.11): mine and my wards' sizes.
+    case "sizes":
+      return "/me/sizes";
     // Background checks (P2.8): one's own status, the club's follow-up.
     case "my_background_check":
       return input.clubId ? `/me/background-checks?clubId=${input.clubId}` : "/me";

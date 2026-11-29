@@ -90,6 +90,15 @@ export const ClubDetailSchema = ClubSchema.extend({
   groupSettings: z
     .object({ ownersCanAppointCoOwners: z.boolean(), groupOwnersAdmitToClub: z.boolean() })
     .optional(),
+  /** Clothing sizes (P2.11): the club's months and child age, null where the country's apply. */
+  sizeCheck: z
+    .object({
+      months: z.array(z.number().int()).nullable(),
+      childAge: z.number().int().nullable(),
+      countryMonths: z.array(z.number().int()),
+      countryChildAge: z.number().int(),
+    })
+    .optional(),
 }).openapi("ClubDetail");
 export type ClubDetail = z.infer<typeof ClubDetailSchema>;
 

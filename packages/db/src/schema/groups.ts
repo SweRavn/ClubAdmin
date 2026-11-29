@@ -155,6 +155,8 @@ export const groupMemberships = pgTable(
     participates: boolean().notNull().default(false),
     /** A guest membership (P2.10): its role is a guest role; kept by the role trigger. */
     guest: boolean().notNull().default(false),
+    /** The player's number in the team (P2.11), unique among the group's open memberships. */
+    jerseyNumber: smallint(),
     leads: boolean().notNull().default(false),
     /** Why a `member` was added past people waiting (P1.10b; audited, listed for club managers). */
     queueBypassReason: text(),

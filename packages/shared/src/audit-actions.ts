@@ -161,6 +161,11 @@ export const AUDIT_ACTIONS = [
   "activity.series.invitees.changed",
   "activity.invitee.overridden",
   "activity.callup.revoked",
+  // P2.11: clothing sizes (changed or confirmed), a jersey number, an export.
+  "person.sizes.changed",
+  "person.sizes.confirmed",
+  "group.jersey_number.set",
+  "sizes.exported",
   "event.created",
   "event.updated",
   "event.published",

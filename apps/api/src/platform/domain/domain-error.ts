@@ -147,6 +147,8 @@ export const DOMAIN_ERRORS = {
   range_too_long: "validation",
   group_not_managed: "forbidden",
   activity_cancelled: "conflict",
+  // P2.11: a jersey number another open membership of the group has.
+  jersey_number_taken: "conflict",
   activity_not_cancelled: "conflict",
   // Responses and attendance (P1.5)
   activity_has_responses: "conflict",

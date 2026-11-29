@@ -18,8 +18,12 @@ import {
   type GroupMembershipResponse,
   GroupMembershipSchema,
   GroupParamsSchema,
+  type JerseyNumber,
+  JerseyNumberSchema,
   type PageQuery,
   PageQuerySchema,
+  type SetJerseyNumberInput,
+  SetJerseyNumberSchema,
   z,
 } from "@clubadmin/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
@@ -185,6 +189,29 @@ export class GroupMembersController {
       },
     });
     return { id: row.id, personId: row.personId, function: row.function, roleId: role.id };
+  }
+
+  @Endpoint({
+    method: "PATCH",
+    path: ":groupId/memberships/:membershipId",
+    summary: "A team member's jersey number (P2.11): unique among the group's open memberships",
+    tags: ["groups"],
+    access: { permission: "group.jersey_numbers.manage", resource: "group" },
+    request: { params: GroupMembershipParamsSchema, body: SetJerseyNumberSchema },
+    response: JerseyNumberSchema,
+  })
+  setJerseyNumber(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupMembershipParamsSchema>,
+    @Body() body: SetJerseyNumberInput,
+  ): Promise<JerseyNumber> {
+    const group = resourceOf(authz, "group");
+    return this.memberships.setJerseyNumber(
+      tenantContext(authz, group.clubId),
+      group.groupId,
+      params.membershipId,
+      body.jerseyNumber ?? null,
+    );
   }
 
   @Endpoint({

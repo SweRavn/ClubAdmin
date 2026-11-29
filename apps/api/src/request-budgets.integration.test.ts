@@ -617,8 +617,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/me/permissions?clubId=${key("svk")}`,
     // P2.7: the template roles' new permissions (plugins, grants, background
     // checks) are more role_permissions rows for each club's roles.
+    // P2.11: one more template role (Materialansvarig) and three permissions.
     statements: 1,
-    pages: 175,
+    pages: 200,
   },
   {
     route: "GET /api/v1/club-types",
@@ -639,8 +640,9 @@ const CASES: Case[] = [
     // their permissions, the groups' ancestors in one statement. It grows
     // with the club's groups, not with the data (about 90 pages, 125 on the
     // larger data; P2.7's template permissions about 155).
+    // P2.11: one more template role (Materialansvarig) and three permissions.
     statements: 3,
-    pages: 165,
+    pages: 190,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/administrators",
@@ -661,8 +663,9 @@ const CASES: Case[] = [
     // P1.15 B: plus the club type's template (by the club's row and the
     // template's keys) and the archived roles' keys; P2.7's template
     // permissions add a few pages.
+    // P2.11: one more template role (Materialansvarig) and three permissions.
     statements: 5,
-    pages: 255,
+    pages: 290,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/permissions/{permission}/holders",
@@ -1144,6 +1147,41 @@ const CASES: Case[] = [
     body: () => ({ calledUp: true }),
     statements: 19,
     pages: 360,
+  },
+  // Clothing sizes (P2.11): mine and my wards' (the app's settings), the
+  // twice-yearly "Stämmer" and the team's list for its leaders.
+  {
+    route: "GET /api/v1/me/sizes",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/sizes",
+    statements: 5,
+    pages: 130,
+  },
+  {
+    route: "POST /api/v1/me/sizes/{personId}/confirm",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/me/sizes/${key("elsa")}/confirm`,
+    statements: 4,
+    pages: 90,
+  },
+  {
+    route: "PUT /api/v1/me/sizes/{personId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/me/sizes/${key("elsa")}`,
+    body: () => ({ top: "140" }),
+    statements: 4,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/sizes",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/sizes`,
+    statements: 4,
+    pages: 130,
   },
   {
     route: "PATCH /api/v1/me/preferences",

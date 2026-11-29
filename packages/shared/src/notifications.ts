@@ -79,6 +79,8 @@ export const NOTIFICATION_TYPES = {
   "callup.removed": { category: "schedule" },
   // P2.10: a call-up taken back after it went out, with the reason.
   "callup.revoked": { category: "schedule" },
+  // P2.11: twice a year until 20, are the sizes still right? (to the guardians for children).
+  "sizes.check": { category: "family" },
   "response.reminder": { category: "responses" },
   // The answer request a chosen time before a session (P1.14).
   "response.requested": { category: "responses" },

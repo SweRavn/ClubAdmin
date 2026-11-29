@@ -423,3 +423,30 @@ export const erasureRequests = pgTable(
       .where(sql`${t.doneAt} IS NOT NULL`),
   ],
 );
+
+/**
+ * A person's clothing sizes (P2.11, ADR 0058): global, one row per person,
+ * written by the person or a guardian; read in a club by those holding
+ * group.sizes.read or club.sizes.read. Values from CLOTHING_SIZES.
+ */
+export const personClothingSizes = pgTable(
+  "person_clothing_sizes",
+  {
+    id: id(),
+    personId: uuid()
+      .notNull()
+      .references((): AnyPgColumn => people.id),
+    top: text(),
+    bottom: text(),
+    shoe: text(),
+    /** When the sizes were last saved or confirmed ("Stämmer"). */
+    confirmedAt: timestamp(tz),
+    confirmedByPersonId: uuid().references((): AnyPgColumn => people.id),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("person_clothing_sizes_person_unique").on(t.personId),
+    index("person_clothing_sizes_confirmed_idx").on(t.confirmedAt),
+    index("person_clothing_sizes_confirmer_idx").on(t.confirmedByPersonId),
+  ],
+);

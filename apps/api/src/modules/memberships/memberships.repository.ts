@@ -444,3 +444,74 @@ export async function activeMembers(
       AND m.person_id = ANY (${`{${[...new Set(personIds)].join(",")}}`}::uuid[])`);
   return new Set(rows.map((r) => r.person_id));
 }
+
+// --- P2.11: kit (sizes' lists and jersey numbers) ----------------------------------------
+
+export interface KitRosterRow {
+  personId: string;
+  membershipId: string | null;
+  jerseyNumber: number | null;
+}
+
+/**
+ * A page of the people whose kit is listed, keyset by person: a group's
+ * participants (open memberships, with the number), or the club's active
+ * members (one group's participants with `groupId`).
+ */
+export async function kitRoster(
+  tx: Tx,
+  clubId: string,
+  scope: { groupId: string; members: "group" | "club" } | { groupId: null; members: "club" },
+  page: { cursor: string | null; limit: number },
+): Promise<KitRosterRow[]> {
+  const after = page.cursor ? sql`AND x.person_id > ${page.cursor}::uuid` : sql``;
+  const { rows } = await tx.execute<{
+    person_id: string;
+    membership_id: string | null;
+    jersey_number: number | null;
+  }>(
+    scope.members === "group" || scope.groupId
+      ? sql`
+          SELECT x.person_id, x.membership_id, x.jersey_number FROM (
+            SELECT DISTINCT ON (gm.person_id) gm.person_id, gm.id AS membership_id, gm.jersey_number
+            FROM public.group_memberships gm
+            ${
+              scope.members === "club"
+                ? sql`JOIN public.club_memberships m ON m.club_id = gm.club_id
+                    AND m.person_id = gm.person_id AND m.valid_to IS NULL AND m.status = 'active'`
+                : sql``
+            }
+            WHERE gm.club_id = ${clubId}::uuid AND gm.group_id = ${scope.groupId}::uuid
+              AND gm.valid_to IS NULL AND gm.participates
+            ORDER BY gm.person_id, gm.jersey_number NULLS LAST) x
+          WHERE true ${after}
+          ORDER BY x.person_id LIMIT ${page.limit}`
+      : sql`
+          SELECT x.person_id, NULL::uuid AS membership_id, NULL::smallint AS jersey_number
+          FROM public.club_memberships x
+          WHERE x.club_id = ${clubId}::uuid AND x.valid_to IS NULL AND x.status = 'active' ${after}
+          ORDER BY x.person_id LIMIT ${page.limit}`,
+  );
+  return rows.map((r) => ({
+    personId: r.person_id,
+    membershipId: r.membership_id,
+    jerseyNumber: r.jersey_number,
+  }));
+}
+
+/** Sets an open membership's jersey number; null when it is not the group's or ended. */
+export async function setJerseyNumber(
+  tx: Tx,
+  groupId: string,
+  membershipId: string,
+  jerseyNumber: number | null,
+): Promise<{ id: string; previous: number | null } | null> {
+  const { rows } = await tx.execute<{ id: string; previous: number | null }>(sql`
+    UPDATE public.group_memberships gm SET jersey_number = ${jerseyNumber}
+    FROM (SELECT id, jersey_number AS previous FROM public.group_memberships
+      WHERE id = ${membershipId}::uuid FOR UPDATE) old
+    WHERE gm.id = old.id AND gm.group_id = ${groupId}::uuid AND gm.valid_to IS NULL
+      AND gm.participates
+    RETURNING gm.id, old.previous`);
+  return rows[0] ?? null;
+}
