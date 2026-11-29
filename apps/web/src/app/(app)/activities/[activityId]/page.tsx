@@ -124,6 +124,35 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             : t("activities.cancelledNoReason")}
         </p>
       ) : null}
+      {/* My or my wards' call-up taken back (P2.10), with the reason, until it has ended. */}
+      {(activity.revocations ?? []).map((r) => (
+        <div
+          key={r.personId}
+          role="status"
+          className="rounded-md border border-amber-500 px-3 py-2"
+          data-testid="activity-revoked"
+        >
+          <p className="font-medium">
+            {t("invitees.revokedNotice")}
+            {r.person ? (
+              <>
+                {" · "}
+                <PersonName person={r.person} protectedLabel={protectedLabel} />
+              </>
+            ) : null}
+          </p>
+          <p>“{r.reason}”</p>
+          <p className="text-sm text-muted">
+            {r.revokedBy ? `${personLabel(r.revokedBy)} · ` : ""}
+            <ClubTime
+              value={r.revokedAt}
+              timeZone={activity.timeZone}
+              dateStyle="medium"
+              timeStyle="short"
+            />
+          </p>
+        </div>
+      ))}
 
       <dl
         className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2"

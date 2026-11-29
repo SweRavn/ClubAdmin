@@ -213,6 +213,7 @@ export class ClubRolesController {
         .map((r) => ({
           id: r.id,
           templateKey: r.templateKey,
+          guest: r.guest,
           names: r.names,
           permissions: r.permissions,
         })),

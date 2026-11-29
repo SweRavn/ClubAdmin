@@ -201,6 +201,25 @@ export default function ScheduleScreen() {
                       : null}
                   </View>
                   {cancelled && entry.cancelledReason ? <Body>{entry.cancelledReason}</Body> : null}
+                  {/* A call-up taken back (P2.10): the reason, until it has ended. */}
+                  {(entry.revocations ?? [])
+                    .filter((r) => person === null || r.personId === person)
+                    .map((r) => {
+                      const who = entry.people.find((p) => p.id === r.personId);
+                      return (
+                        <View key={r.personId} testID="schedule-revoked">
+                          <RoleBadge
+                            tone="accent"
+                            label={
+                              several && who
+                                ? `${t("invitees.revokedNotice")} · ${personLabel(who)}`
+                                : t("invitees.revokedNotice")
+                            }
+                          />
+                          <Body>“{r.reason}”</Body>
+                        </View>
+                      );
+                    })}
                   {!cancelled
                     ? (entry.responses ?? [])
                         .filter((r) => r.canRespond && (person === null || r.personId === person))

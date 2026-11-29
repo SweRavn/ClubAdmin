@@ -64,3 +64,13 @@ players the same way (`notInvited` on `POST /clubs/:id/events`,
 `events.invitees_only` and `event_invitees`): only they sign up, and the
 notice of publication goes to them. Calling up people from outside the
 activity's groups stays ADR 0056 (P2.10).
+
+## Amendment (P2.10, 2026-11-29)
+
+ADR 0056 extends call-ups: people from the club's other groups can be
+called up, a series has its own call-up, and decision 7 is replaced: a
+call-up goes out with its answer request or 72 hours before the start;
+until then (and 15 minutes after) changes are silent, after it those added
+are told and a removal is a revocation with a reason (`callup.revoked`).
+`callup.removed` stays a valid type but is no longer sent. Call-ups are not
+changed after the start (`activity_started`).

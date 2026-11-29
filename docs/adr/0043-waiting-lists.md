@@ -112,3 +112,10 @@ presenter. The web says "Ansök om plats" for direct groups and "Ställ dig i
 kön" for waiting lists, explains `closed` groups, and the group form
 explains the three modes (decision 2). The insiders' open-groups list
 includes direct groups and returns `admissionMode`.
+
+## Amendment (P2.10, 2026-11-29)
+
+Guests take no places: memberships with a guest role
+(`group_memberships.guest`, ADR 0056) are left out of `app.group_places`
+and so of the waiting list's free places and offers, and adding a guest
+needs no `overCapacity` and no queue-bypass reason.

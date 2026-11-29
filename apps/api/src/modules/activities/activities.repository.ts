@@ -547,7 +547,7 @@ export function scheduleQuery(input: ScheduleInput): SQL {
       -- back (shown with its reason until the session has ended).
       SELECT se.*, x.person_id, x.participates FROM (
         SELECT i.activity_id, i.person_id, true AS participates FROM public.activity_invitees i
-        WHERE i.person_id = ANY (${uuidArray(input.personIds)}::uuid[])
+        WHERE i.guest AND i.person_id = ANY (${uuidArray(input.personIds)}::uuid[])
           ${input.clubId ? sql`AND i.club_id = ${input.clubId}` : sql``}
         UNION
         SELECT v.activity_id, v.person_id, false FROM public.activity_callup_revocations v

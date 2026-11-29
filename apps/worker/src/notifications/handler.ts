@@ -323,9 +323,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           // The person and their guardians (view_schedule), at once. The
           // reason is free text, so it is shown in the app, never in the
           // notice; one notice per person for a series' change (P2.10).
-          const { clubId, activityIds, personIds, seriesId } = DOMAIN_EVENTS[
-            "activity.callup.revoked"
-          ].parse(event.payload);
+          const { clubId, activityIds, personIds } = DOMAIN_EVENTS["activity.callup.revoked"].parse(
+            event.payload,
+          );
           const coming: ActivityFacts[] = [];
           for (const id of activityIds) {
             const a = await activityFacts(tx, clubId, id);
@@ -335,7 +335,6 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           coming.sort((x, y) => x.startsAt.getTime() - y.startsAt.getTime());
           const first = coming[0];
           if (!first) return;
-          const series = seriesId !== null && coming.length > 1;
           const people = await withGuardians(tx, personIds, RIGHTS.schedule);
           await notify(
             tx,
@@ -343,8 +342,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               recipientPersonId: recipient,
               clubId,
               type: "callup.revoked" as const,
-              subjectType: series ? "series" : "activity",
-              subjectId: series ? seriesId : first.id,
+              // The first session (also for a series): its page shows the reason.
+              subjectType: "activity",
+              subjectId: first.id,
               about,
               params: { ...activityParams(first), count: coming.length },
               dedupeKey: `callup:revoked:${event.idempotencyKey}`,

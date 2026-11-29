@@ -157,6 +157,7 @@ import {
   RolePreviewSchema,
   SchedulePageSchema,
   SeasonListSchema,
+  SeriesInviteesSchema,
   type SeriesPreviewInput,
   SeriesPreviewResultSchema,
   SeriesSchema,
@@ -657,10 +658,20 @@ export const getResponseList = cache((activityId: string) =>
   }),
 );
 /** Who may be called up and who is (#19), or null if the viewer does not lead the activity. */
-export const getInvitees = cache((activityId: string) =>
-  apiGet(`/api/v1/activities/${requireId(activityId)}/invitees`, InviteesSchema, {
-    nullOn: [403],
-  }),
+export const getInvitees = cache((activityId: string, q?: string) =>
+  apiGet(
+    `/api/v1/activities/${requireId(activityId)}/invitees${q ? `?q=${encodeURIComponent(q)}` : ""}`,
+    InviteesSchema,
+    { nullOn: [403] },
+  ),
+);
+// A series' call-up and the grid of its coming sessions (P2.10).
+export const getSeriesInvitees = cache((seriesId: string, cursor?: string) =>
+  apiGet(
+    `/api/v1/activity-series/${requireId(seriesId)}/invitees${cursor ? `?cursor=${requireId(cursor)}` : ""}`,
+    SeriesInviteesSchema,
+    { nullOn: [403] },
+  ),
 );
 // Events with sign-up (P1.6).
 export const getClubEvents = cache((clubId: string, from: string) =>

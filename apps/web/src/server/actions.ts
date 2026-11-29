@@ -785,10 +785,49 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       const personIds = inviteesOnly
         ? form.getAll("invite").filter((v): v is string => typeof v === "string" && isUuid(v))
         : [];
+      // After the call-up went out, removing someone needs a reason (P2.10).
+      const reason = text(form, "revocationReason").trim();
       return {
         path: `/api/v1/activities/${activityId}/invitees`,
         method: "PUT",
-        body: { inviteesOnly, personIds },
+        body: { inviteesOnly, personIds, ...(reason ? { revocationReason: reason } : {}) },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  // One person (P2.10): call up someone from elsewhere, or take one call-up
+  // back (a series session: an exception to the series' call-up).
+  "set-invitee": {
+    call: (form) => {
+      const activityId = id(form, "activityId");
+      const personId = id(form, "personId");
+      if (!activityId || !personId) return null;
+      const reason = text(form, "revocationReason").trim();
+      return {
+        path: `/api/v1/activities/${activityId}/invitees/${personId}`,
+        method: "PUT",
+        body: {
+          calledUp: text(form, "calledUp") === "true",
+          ...(reason ? { revocationReason: reason } : {}),
+        },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  // A series' call-up (P2.10): its list, or the whole groups again.
+  "set-series-invitees": {
+    call: (form) => {
+      const seriesId = id(form, "seriesId");
+      if (!seriesId) return null;
+      const inviteesOnly = text(form, "inviteesOnly") === "selected";
+      const personIds = inviteesOnly
+        ? form.getAll("invite").filter((v): v is string => typeof v === "string" && isUuid(v))
+        : [];
+      const reason = text(form, "revocationReason").trim();
+      return {
+        path: `/api/v1/activity-series/${seriesId}/invitees`,
+        method: "PUT",
+        body: { inviteesOnly, personIds, ...(reason ? { revocationReason: reason } : {}) },
       };
     },
     done: (form) => withParam(back(form), "saved", "1"),

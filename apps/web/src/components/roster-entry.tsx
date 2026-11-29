@@ -10,6 +10,8 @@ export interface RosterTexts {
   functions: Record<GroupFunction, string>;
   /** For a function a newer API added (ADR 0029). */
   otherFunction: string;
+  /** A guest of the group (P2.10): takes part, takes no place. */
+  guest: string;
 }
 
 export function RosterEntry({
@@ -17,7 +19,7 @@ export function RosterEntry({
   clubId,
   texts,
 }: {
-  entry: { person: PersonSummary; functions: GroupFunction[] };
+  entry: { person: PersonSummary; functions: GroupFunction[]; guest?: boolean | undefined };
   clubId: string;
   texts: RosterTexts;
 }) {
@@ -28,13 +30,17 @@ export function RosterEntry({
         href={`/people/${entry.person.id}?clubId=${clubId}`}
         protectedLabel={texts.protectedTooltip}
       />
-      {entry.functions.map((fn) => (
-        <RoleBadge
-          key={fn}
-          tone={fn === "member" ? "neutral" : "accent"}
-          label={texts.functions[fn] ?? texts.otherFunction}
-        />
-      ))}
+      {entry.guest ? (
+        <RoleBadge tone="neutral" label={texts.guest} />
+      ) : (
+        entry.functions.map((fn) => (
+          <RoleBadge
+            key={fn}
+            tone={fn === "member" ? "neutral" : "accent"}
+            label={texts.functions[fn] ?? texts.otherFunction}
+          />
+        ))
+      )}
     </span>
   );
 }

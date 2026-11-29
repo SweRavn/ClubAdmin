@@ -134,6 +134,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
       GROUP_FUNCTIONS.map((fn) => [fn, t(enumKey("functions", fn))]),
     ) as Record<GroupFunction, string>,
     otherFunction: t("common.other"),
+    guest: t("invitees.guest"),
   };
 
   return (
@@ -478,6 +479,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
                 {t("group.memberCount", { count: roster.totalCount })}
               </span>
             </h2>
+            {group.canManageMembers && !group.archived ? (
+              <p className="mb-2 text-sm">
+                <a
+                  href={`/groups/${group.id}/manage?guest=1#add-member`}
+                  className="underline"
+                  data-testid="group-add-guest"
+                >
+                  {t("group.addGuest")}
+                </a>
+                <span className="block text-muted">{t("group.guestHint")}</span>
+              </p>
+            ) : null}
             {roster.items.length === 0 ? (
               <p className="text-muted">{t("group.noMembers")}</p>
             ) : roster.nextCursor ? (

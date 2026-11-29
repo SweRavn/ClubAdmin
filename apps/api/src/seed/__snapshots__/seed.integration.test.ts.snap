@@ -369,7 +369,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
     "svk-f2017": {
       "admission": "waitlist",
       "capacity": 10,
-      "generated": 7,
+      "generated": 8,
       "kind": "team",
       "named": [
         "alva",

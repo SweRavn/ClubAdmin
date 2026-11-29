@@ -188,6 +188,8 @@ export type SetInviteeInput = z.input<typeof SetInviteeSchema>;
 export const CallUpRevocationSchema = z
   .object({
     personId: z.uuid(),
+    /** The person (on the call-up page, for leaders). */
+    person: PersonSummarySchema.optional(),
     reason: z.string(),
     /** Who took it back (left out when the viewer may not see them). */
     revokedBy: PersonSummarySchema.optional(),

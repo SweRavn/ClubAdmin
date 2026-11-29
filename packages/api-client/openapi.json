@@ -511,6 +511,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
           "reason": {
             "type": "string"
           },
@@ -19965,6 +19968,9 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "guest": {
+                  "type": "boolean"
                 }
               },
               "required": [

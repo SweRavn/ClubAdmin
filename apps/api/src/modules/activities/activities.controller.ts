@@ -488,6 +488,7 @@ export class ActivitiesController {
         .filter((r) => byId.has(r.personId))
         .map((r) => ({
           personId: r.personId,
+          person: byId.get(r.personId)!,
           reason: r.reason,
           ...(r.revokedByPersonId && byId.has(r.revokedByPersonId)
             ? { revokedBy: byId.get(r.revokedByPersonId)! }

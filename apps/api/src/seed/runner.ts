@@ -16,6 +16,7 @@ import { attendanceDemoStep } from "./steps/attendance.ts";
 import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
 import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
+import { callUpsDemoStep } from "./steps/callups.ts";
 import { carpoolsDemoStep } from "./steps/carpools.ts";
 import { chatDemoStep } from "./steps/chat.ts";
 import { type DemoResult, seedCore } from "./steps/core.ts";
@@ -52,6 +53,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   announcementsDemoStep,
   governingDemoStep,
   carpoolsDemoStep,
+  // After the car pools' match (P2.10).
+  callUpsDemoStep,
   dutiesDemoStep,
   programmesDemoStep,
 ];

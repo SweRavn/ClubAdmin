@@ -108,8 +108,10 @@ export default defineConfig({
           testMatch: /programmes\.spec\.ts/,
           dependencies: ["background-checks"],
         },
+        // Call-ups across groups (P2.10): calls up one more guest to SVK F2017's match.
+        { name: "call-ups", testMatch: /call-ups\.spec\.ts/, dependencies: ["programmes"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["programmes"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["call-ups"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

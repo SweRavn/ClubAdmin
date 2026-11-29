@@ -275,8 +275,9 @@ const CASES: Case[] = [
       `/api/v1/groups/${key("svk-f2017")}/activities?from=${daysFromNow(0)}&to=${daysFromNow(28)}&limit=50`,
     // The activities, their places, groups and answers' counts: 8 statements, 263→522 pages.
     // P2.10: the call-ups' branch of the schedule (ad hoc guests, revocations).
+    // P2.10: the demo's activity and the Tuesday series now have a call-up (who is called up, per member).
     statements: 8,
-    pages: 620,
+    pages: 850,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/locations",
@@ -870,24 +871,27 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/responses/summary`,
+    // P2.10: the demo's activity and the Tuesday series now have a call-up (who is called up, per member).
     statements: 6,
-    pages: 200,
+    pages: 240,
   },
   {
     route: "GET /api/v1/activities/{activityId}/responses",
     persona: "erik",
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/responses?limit=200`,
+    // P2.10: the demo's activity and the Tuesday series now have a call-up (who is called up, per member).
     statements: 6,
-    pages: 320,
+    pages: 400,
   },
   {
     route: "GET /api/v1/activities/{activityId}/attendance",
     persona: "erik",
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/attendance`,
+    // P2.10: the demo's activity and the Tuesday series now have a call-up (who is called up, per member).
     statements: 8,
-    pages: 260,
+    pages: 300,
   },
   {
     route: "GET /api/v1/events/{eventId}",
@@ -921,7 +925,7 @@ const CASES: Case[] = [
     body: () => ({ status: "attending" }),
     // P2.10: the roster's branch of those called up from other groups.
     statements: 9,
-    pages: 240,
+    pages: 270,
   },
   {
     route: "POST /api/v1/me/notifications/read",
@@ -1122,7 +1126,7 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/invitees?q=wi`,
     statements: 12,
-    pages: 380,
+    pages: 420,
   },
   {
     route: "GET /api/v1/activity-series/{seriesId}/invitees",
@@ -1138,8 +1142,8 @@ const CASES: Case[] = [
     method: "PUT",
     url: () => `/api/v1/activities/${ids.activity}/invitees/${key("elsa")}`,
     body: () => ({ calledUp: true }),
-    statements: 18,
-    pages: 320,
+    statements: 19,
+    pages: 360,
   },
   {
     route: "PATCH /api/v1/me/preferences",

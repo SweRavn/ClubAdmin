@@ -211,7 +211,9 @@
     "birthYears": "Born",
     "birthYearRange": "{from}–{to}",
     "capacity": "Places",
-    "subgroups": "Groups in {group}"
+    "subgroups": "Groups in {group}",
+    "addGuest": "Add a guest",
+    "guestHint": "A guest from another group trains here: takes part and answers, but takes no place in the group."
   },
   "protected": {
     "label": "Protected identity",
@@ -377,7 +379,8 @@
     "assistant_coach": "Assistant coach",
     "team_manager": "Team manager",
     "physio": "Physio",
-    "other_leader": "Leader"
+    "other_leader": "Leader",
+    "guest_player": "Guest player"
   },
   "kinds": {
     "section": "Section",
@@ -1658,7 +1661,24 @@
     "onlyInvited": "Only those called up take part.",
     "readOnly": "Those who plan the activity change the call-up.",
     "noCandidates": "There are no members in the group to call up.",
-    "closed": "The activity has already taken place or is cancelled."
+    "closed": "The activity has already taken place or is cancelled.",
+    "sentAt": "The call-up went out",
+    "sentHint": "Anyone added is told; anyone removed gets a withdrawal with the reason.",
+    "graceHint": "Changes in the first 15 minutes are silent.",
+    "notSent": "The call-up has not gone out yet: nobody is told of changes until it does (with the answer request, otherwise 72 hours before the start).",
+    "followsSeries": "This session follows the series' call-up; a change here is an exception for this session only.",
+    "seriesLink": "The series' call-up",
+    "guest": "Guest",
+    "reason": "Reason if anyone is removed",
+    "reasonHint": "The call-up has already gone out. The player and their guardians are told it was withdrawn and see the reason.",
+    "others": "Call up from other groups",
+    "searchPlaceholder": "Search the club's members",
+    "search": "Search",
+    "noneFound": "No active member found.",
+    "call": "Call up",
+    "revoked": "Withdrawn call-ups",
+    "revokedNotice": "The call-up was withdrawn",
+    "revoke": "Withdraw the call-up"
   },
   "attendanceStatus": {
     "present": "Present",
@@ -5444,5 +5464,20 @@
       "archived": "The template is archived.",
       "updated": "The change is saved."
     }
+  },
+  "seriesInvitees": {
+    "title": "The series' call-up",
+    "selectedHint": "Applies to every coming session that follows the series; exceptions per session are kept.",
+    "findGuests": "Find guests in other groups",
+    "reasonHint": "Some sessions' call-ups have gone out. Anyone removed from them is told it was withdrawn, with the reason.",
+    "grid": "Coming sessions",
+    "gridHint": "Tap a cell to make an exception for that session. Sessions whose call-up went out are changed on their own call-up page.",
+    "person": "Person",
+    "sent": "Sent",
+    "detached": "Own call-up",
+    "on": "Called up",
+    "off": "Not called up",
+    "exception": "exception",
+    "more": "More sessions"
   }
 }

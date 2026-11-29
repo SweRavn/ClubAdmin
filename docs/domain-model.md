@@ -766,6 +766,21 @@ managers and registrars get the notice `membership.left`.
   players, all ticked, and those unticked are left out
   (`notCalledUp` on create; none left out: no call-up). The title starts as
   the kind's name ("Match", "Träning") and can be changed.
+- **Call-ups across groups** (P2.10, ADR 0056): any active member of the
+  club can be called up (ad hoc guests: participants of that activity only,
+  marked as guests). A permanent guest of a group holds the group role
+  "Gästspelare" (`roles.guest`; `group_memberships.guest`, kept by the role
+  trigger): takes part and answers, takes no place, is not a player for
+  duty quotas, and is in the default channel only with
+  `groups.guests_in_channel`. A series has its own call-up
+  (`activity_series.invitees_only`, `activity_series_invitees`) applied to
+  its coming sessions, with per-session exceptions
+  (`activity_invitee_overrides`, `added` or `removed`); `activity_invitees`
+  stays the read model. A call-up goes out with its answer request or 72
+  hours before the start; after that (and 15 minutes' grace) a removal is a
+  revocation (`activity_callup_revocations`: reason, who, when; club-owned,
+  readable by the person and their guardians; deleted with attendance's
+  retention and on erasure). Not after the start, nor on an event's session.
 - `activity_responses` (club-owned): one per activity and person on the
   roster: `status` (`attending`, `not_attending`), `note` (to the leaders,
   200 characters, may be about health: only the leaders and the person's

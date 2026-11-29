@@ -44,6 +44,8 @@ export interface AgendaItem {
     status: "attending" | "not_attending" | null;
     canRespond: boolean;
   }[];
+  /** Call-ups of mine or my wards' taken back (P2.10), with the reason. */
+  revoked?: { personId: string; label: string | null; reason: string; by: string | null }[];
   /** For those who manage it (group calendar). */
   counts?: { attending: number; notAttending: number; notAnswered: number };
   /** The car pool for the viewer's family (P2.7c): seats there and home. */
@@ -148,6 +150,20 @@ export async function Agenda({
                     {cancelled && item.cancelledReason ? (
                       <span className="block text-sm">{item.cancelledReason}</span>
                     ) : null}
+                    {(item.revoked ?? []).map((r) => (
+                      <span
+                        key={r.personId}
+                        className="mt-1 block rounded border border-amber-500 p-2 text-sm"
+                        data-testid="agenda-revoked"
+                      >
+                        <span className="font-medium">
+                          {t("invitees.revokedNotice")}
+                          {r.label ? ` · ${r.label}` : ""}
+                        </span>
+                        <span className="block">“{r.reason}”</span>
+                        {r.by ? <span className="block text-muted">{r.by}</span> : null}
+                      </span>
+                    ))}
                     {item.counts ? (
                       <span className="block text-xs text-muted" data-testid="agenda-counts">
                         {t("responses.countsShort", item.counts)}

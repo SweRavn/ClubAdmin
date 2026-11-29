@@ -58,6 +58,9 @@ export function rolesDoc(): string {
   out("create its own roles (named at least in the club's language and English).");
   out("A participant of a group is someone whose group role holds");
   out("`group.participate`; a leader one whose role holds `group.lead`.");
+  out("Every club also has the group role **Gästspelare** (`guest_player`, from");
+  out("its club type, `group.participate` only): a guest takes part and answers");
+  out("but takes no place and is not a player for duty quotas (ADR 0056).");
   out();
   out("Role keys that still decide something, on purpose: the locked");
   out("`club_manager` (the last administrator cannot leave or be removed, the");

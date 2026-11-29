@@ -1570,6 +1570,45 @@ export function useCancelActivity(activityId: string) {
   });
 }
 
+/** An activity's call-up (P2.10): leaders toggle single people. */
+export type Invitees = Schemas["Invitees"];
+export function useInvitees(activityId: string, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["invitees", activityId, ...scope],
+    enabled,
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/activities/{activityId}/invitees", {
+          params: { path: { activityId } },
+        }),
+      ),
+  });
+}
+
+/** Calls one person up or takes the call-up back (with a reason once it went out). */
+export function useSetInvitee(activityId: string) {
+  const { api } = useSession();
+  const refresh = useActivityRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (change: { personId: string; calledUp: boolean; reason?: string }) => {
+      const reason = change.reason?.trim();
+      return data(
+        await api.PUT("/api/v1/activities/{activityId}/invitees/{personId}", {
+          params: { path: { activityId, personId: change.personId } },
+          body: { calledUp: change.calledUp, ...(reason ? { revocationReason: reason } : {}) },
+        }),
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["invitees", activityId] });
+      refresh();
+    },
+  });
+}
+
 /** How far back "Närvaro" looks: the default attendance lock (ADR 0035). */
 export const ATTENDANCE_LOOKBACK_DAYS = DEFAULT_ATTENDANCE_LOCK_DAYS;
 

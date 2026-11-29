@@ -105,6 +105,17 @@ export default async function SeriesPage({ params, searchParams }: Props) {
         {series.title}
       </h1>
       <HistoryLink clubId={series.clubId} href={`/activity-series/${series.id}/history`} />
+      {series.canManage ? (
+        <p>
+          <a
+            href={`/activity-series/${series.id}/invitees`}
+            className="underline"
+            data-testid="series-invitees-link"
+          >
+            {t("seriesInvitees.title")}
+          </a>
+        </p>
+      ) : null}
       {query.saved ? <Notice>{t("series.saved")}</Notice> : null}
       {query.updated ? <Notice>{t("series.updated")}</Notice> : null}
       {query.removed ? <Notice>{t("series.datesRemoved")}</Notice> : null}

@@ -259,6 +259,8 @@ export const AssignableRolesSchema = z
         templateKey: z.string().nullable(),
         names: RoleTextsSchema.nullable(),
         permissions: z.array(z.string()),
+        /** A guest role (P2.10). */
+        guest: z.boolean().optional(),
       }),
     ),
   })

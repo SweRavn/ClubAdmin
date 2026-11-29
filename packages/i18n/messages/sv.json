@@ -211,7 +211,9 @@
     "birthYears": "Födda",
     "birthYearRange": "{from}–{to}",
     "capacity": "Platser",
-    "subgroups": "Grupper i {group}"
+    "subgroups": "Grupper i {group}",
+    "addGuest": "Lägg till gäst",
+    "guestHint": "En gäst från en annan grupp tränar med här: deltar och svarar, men tar ingen plats i gruppen."
   },
   "protected": {
     "label": "Skyddad identitet",
@@ -377,7 +379,8 @@
     "assistant_coach": "Assisterande tränare",
     "team_manager": "Lagledare",
     "physio": "Fysioterapeut",
-    "other_leader": "Ledare"
+    "other_leader": "Ledare",
+    "guest_player": "Gästspelare"
   },
   "kinds": {
     "section": "Sektion",
@@ -1658,7 +1661,24 @@
     "onlyInvited": "Bara kallade deltar.",
     "readOnly": "Det är de som planerar aktiviteten som ändrar kallelsen.",
     "noCandidates": "Det finns inga medlemmar i gruppen att kalla.",
-    "closed": "Aktiviteten har redan varit eller är inställd."
+    "closed": "Aktiviteten har redan varit eller är inställd.",
+    "sentAt": "Kallelsen gick ut",
+    "sentHint": "Den som läggs till får ett meddelande; den som tas bort får en återkallelse med anledningen.",
+    "graceHint": "Ändringar de första 15 minuterna är tysta.",
+    "notSent": "Kallelsen har inte gått ut än: ändringar skickas inte till någon förrän den gör det (med svarsförfrågan, annars 72 timmar före start).",
+    "followsSeries": "Passet följer seriens kallelse; en ändring här blir ett undantag för just det här passet.",
+    "seriesLink": "Seriens kallelse",
+    "guest": "Gäst",
+    "reason": "Anledning om någon tas bort",
+    "reasonHint": "Kallelsen har redan gått ut. Spelaren och vårdnadshavarna får ett meddelande om återkallelse och ser anledningen.",
+    "others": "Kalla från andra grupper",
+    "searchPlaceholder": "Sök medlem i klubben",
+    "search": "Sök",
+    "noneFound": "Ingen aktiv medlem hittades.",
+    "call": "Kalla",
+    "revoked": "Återkallade kallelser",
+    "revokedNotice": "Kallelsen återkallades",
+    "revoke": "Återkalla kallelsen"
   },
   "attendanceStatus": {
     "present": "Närvarande",
@@ -5444,5 +5464,20 @@
       "archived": "Mallen är arkiverad.",
       "updated": "Ändringen är sparad."
     }
+  },
+  "seriesInvitees": {
+    "title": "Kallelse för serien",
+    "selectedHint": "Gäller alla kommande pass som följer serien; undantag per pass behålls.",
+    "findGuests": "Hitta gäster i andra grupper",
+    "reasonHint": "Några pass har redan fått sin kallelse. Den som tas bort från dem får ett meddelande om återkallelse med anledningen.",
+    "grid": "Kommande pass",
+    "gridHint": "Tryck i en ruta för att göra ett undantag för just det passet. Pass vars kallelse gått ut ändras på passets kallelsesida.",
+    "person": "Person",
+    "sent": "Utskickad",
+    "detached": "Egen kallelse",
+    "on": "Kallad",
+    "off": "Inte kallad",
+    "exception": "undantag",
+    "more": "Fler pass"
   }
 }

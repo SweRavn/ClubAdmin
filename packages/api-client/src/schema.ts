@@ -7685,6 +7685,7 @@ export interface components {
     CallUpRevocation: {
       /** Format: uuid */
       personId: string;
+      person?: components["schemas"]["PersonSummary"];
       reason: string;
       revokedBy?: components["schemas"]["PersonSummary"];
       /** Format: date-time */
@@ -12636,6 +12637,7 @@ export interface components {
         templateKey: string | null;
         names: components["schemas"]["RoleTexts"];
         permissions: string[];
+        guest?: boolean;
       }[];
     };
     GroupAttendance: {

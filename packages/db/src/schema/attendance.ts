@@ -74,6 +74,8 @@ export const activityInvitees = pgTable(
     activityId: uuid().notNull(),
     personId: personRef(),
     invitedByPersonId: personRef(),
+    /** Called up from outside the activity's groups (P2.10; set by a trigger on insert). */
+    guest: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [
@@ -87,6 +89,12 @@ export const activityInvitees = pgTable(
     // "My schedule": is this person called up?
     index("activity_invitees_person_idx").on(t.personId, t.activityId),
     index("activity_invitees_inviter_idx").on(t.invitedByPersonId),
+    index("activity_invitees_guest_idx")
+      .on(t.personId, t.activityId)
+      .where(sql`${t.guest}`),
+    index("activity_invitees_guest_activity_idx")
+      .on(t.activityId)
+      .where(sql`${t.guest}`),
   ],
 );
 

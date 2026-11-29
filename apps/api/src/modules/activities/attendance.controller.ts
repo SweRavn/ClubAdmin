@@ -484,6 +484,7 @@ export class AttendanceController {
           ? [
               {
                 personId: r.personId,
+                person: shown.get(r.personId)!,
                 reason: r.reason,
                 ...(r.revokedByPersonId && shown.has(r.revokedByPersonId)
                   ? { revokedBy: shown.get(r.revokedByPersonId)! }

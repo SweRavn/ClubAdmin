@@ -506,6 +506,17 @@ schedule (Ola left two years ago).
   with two cleaning shifts and coffee) for every team. Try
   `/groups/<svk-f2017>/programmes` as Erik (open the cup, lay out the
   template on a new date) and `/clubs/<ikn>/programmes` as Karin.
+- **Call-ups across groups** (P2.10, `apps/api/src/seed/steps/callups.ts`,
+  after the car pools): in SVK F2017 a Minivolley player (Saga) trains with
+  the team as a permanent guest (the role "Gästspelare": she takes part and
+  answers but takes no place). Erik gave the Tuesday series its own call-up
+  (the whole team and the guest) and left Elsa out of next week's session,
+  which has not gone out yet (silent; the grid shows the exception). The
+  practice match against Norrby VK within the next days has an ad hoc guest
+  from Minivolley (Hedda), and Alva's call-up to it was taken back after it
+  went out, with a reason her guardians see. Try
+  `/activity-series/<tuesday series>/invitees` and the match's call-up
+  page as Erik, Home as Sara (Alva's mother) and the match in the app.
 
 ## Club-defined roles (P1.15)
 

@@ -291,8 +291,19 @@ describe("field visibility and people", () => {
   });
 
   it("shows an erased person as a deleted user, never their values", async () => {
-    const audit = await page<AuditPage>("sara", `/api/v1/clubs/${svk()}/audit-events?limit=100`);
-    const erased = audit.items.filter(
+    // The newest pages: later demo steps (P2.10's call-ups) come after the erasure.
+    const items: AuditPage["items"] = [];
+    let cursor: string | null = null;
+    for (let i = 0; i < 5; i++) {
+      const audit: AuditPage = await page<AuditPage>(
+        "sara",
+        `/api/v1/clubs/${svk()}/audit-events?limit=100${cursor ? `&cursor=${cursor}` : ""}`,
+      );
+      items.push(...audit.items);
+      cursor = audit.nextCursor;
+      if (!cursor) break;
+    }
+    const erased = items.filter(
       (i) => i.actor.kind === "erased" || i.about?.kind === "erased_person",
     );
     expect(erased.length).toBeGreaterThan(0);

@@ -136,7 +136,7 @@ export async function participants(tx: Tx, activityId: string): Promise<string[]
     -- Called up from outside its groups (P2.10).
     SELECT i.person_id FROM public.activities a
     JOIN public.activity_invitees i ON i.activity_id = a.id
-    WHERE a.id = ${activityId} AND a.invitees_only`);
+    WHERE a.id = ${activityId} AND a.invitees_only AND i.guest`);
   return rows.map((r) => r.person_id);
 }
 
@@ -158,7 +158,7 @@ export async function answerers(tx: Tx, activityId: string): Promise<string[]> {
     UNION
     SELECT i.person_id FROM public.activities a
     JOIN public.activity_invitees i ON i.activity_id = a.id
-    WHERE a.id = ${activityId} AND a.invitees_only`);
+    WHERE a.id = ${activityId} AND a.invitees_only AND i.guest`);
   return rows.map((r) => r.person_id);
 }
 

@@ -24,6 +24,7 @@ import {
   useResponseList,
   useResponseSummary,
 } from "../../../api/queries.ts";
+import { CallUpToggles, RevokedCallUps } from "../../../components/call-up.tsx";
 import { CarpoolSection } from "../../../components/carpool.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { DutyShifts } from "../../../components/duties.tsx";
@@ -148,6 +149,8 @@ function Activity({ activityId }: { activityId: string }) {
             : t("activities.cancelledNoReason")}
         </Body>
       ) : null}
+      {/* My or my wards' call-up taken back (P2.10), also from the cached schedule offline. */}
+      <RevokedCallUps revocations={a?.revocations ?? cached?.revocations ?? []} timeZone={zone} />
 
       {answers.data && answers.data.responseMode !== "none" ? (
         <Section title={t("responses.title")}>
@@ -195,6 +198,7 @@ function Activity({ activityId }: { activityId: string }) {
         </Section>
       ) : null}
       {a?.canManage ? <ManageActivity activityId={activityId} cancelled={cancelled} /> : null}
+      {a?.canManage && !cancelled ? <CallUpToggles activityId={activityId} /> : null}
       {leads ? (
         <Button
           label={t("mobile.takeAttendance")}

@@ -236,7 +236,7 @@ test("switch clubs, browse groups and members; the last club is remembered", asy
 });
 
 test("a roster longer than a page loads the next page on request", async ({ browser }) => {
-  // Anna manages Strandviken; F2017 has 13 members.
+  // Anna manages Strandviken; F2017 has 13 members and a guest from Minivolley (P2.10).
   const page = await asPersona(browser, PERSONAS.anna);
   await page.goto(`/groups/${GROUPS.svkF2017}?limit=10`);
   const roster = page.getByTestId("group-members");
@@ -246,7 +246,7 @@ test("a roster longer than a page loads the next page on request", async ({ brow
   await expect(async () => {
     const more = roster.getByRole("button", { name: "Visa fler" });
     if (await more.isEnabled().catch(() => false)) await more.click({ timeout: 1_000 });
-    await expect(roster.locator("li")).toHaveCount(13, { timeout: 2_000 });
+    await expect(roster.locator("li")).toHaveCount(14, { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await expect(roster.getByRole("button", { name: "Visa fler" })).toHaveCount(0);
   await page.context().close();

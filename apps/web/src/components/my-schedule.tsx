@@ -179,6 +179,15 @@ export async function MySchedule({
           })(),
           ...(e.responseMode ? { responseMode: e.responseMode } : {}),
           respondBy: e.respondBy ?? null,
+          revoked: (e.revocations ?? []).map((r) => {
+            const who = e.people.find((p) => p.id === r.personId);
+            return {
+              personId: r.personId,
+              label: e.people.length > 1 && who ? personLabel(who) : null,
+              reason: r.reason,
+              by: r.revokedBy ? personLabel(r.revokedBy) : null,
+            };
+          }),
           responses: (e.responses ?? []).map((r) => {
             const who = e.people.find((p) => p.id === r.personId);
             return {

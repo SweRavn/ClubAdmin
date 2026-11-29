@@ -132,3 +132,39 @@ Checked against the code after P2.9 (details in the P2.10 prompt,
 - The guest flag is on `roles` and `club_type_roles`; the group setting is
   `groups.guests_in_channel`.
 
+
+## As implemented (P2.10, 2026-11-29)
+
+- **Guests**: the template group role "Gästspelare" (`guest_player`,
+  `group.participate`, `roles.guest`) comes from the club types' template
+  roles, so every club has it; the shared built-in template
+  (`BUILT_IN_ROLE_TEMPLATE`), keyed by the old group functions, is
+  unchanged. `group_memberships.guest` is kept by the role trigger (as
+  `participates`), so places, rosters, duty quotas and the default channel
+  read no roles. A guest is added without capacity or queue checks;
+  `GroupMemberList` items carry `guest`. A planned end date for a guest is
+  not implemented: memberships have no planned end yet.
+- **Ad hoc guests**: any active member of the club can be called up
+  (`not_callable` otherwise, and for the group's leaders); the call-up
+  page searches the club (`q`). Those called up, and those whose call-up
+  was taken back, read the activity (`ActivityResource.calledUp`, read in
+  the same statement as the activity's scope) and have it in "My schedule"
+  (a branch of the schedule query and the `callup_read` policy).
+- **Revocations** are stored in `activity_callup_revocations` (reason, who,
+  when; retention with attendance, erased with the person) and shown to the
+  person and guardians with `view_schedule` in "My schedule" and on the
+  activity until it has ended, and to leaders on the call-up page. The
+  `callup.revoked` notice names the activity (the first session for a
+  series' change, with the number of sessions) and links there; it does
+  **not** carry the reason or the leader's name, since notice texts never
+  carry free text or names (lock screens); the page shows both.
+- **Series**: `activity_series_invitees` and per-session overrides in
+  `activity_invitee_overrides`; a session's own toggle on a series that
+  has a call-up is an override. The web grid shows eight sessions per page;
+  a cell on a session whose call-up went out links to that session's
+  call-up page, where removing someone asks for the reason.
+- **Not after the start** (`activity_started`, previously `activity_ended`)
+  and not on an event's session (`event_session`).
+- The app shows revoked call-ups (schedule and activity) and lets those who
+  manage an activity toggle single people, asking for the reason once the
+  call-up went out; the grid stays on the web.

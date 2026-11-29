@@ -211,7 +211,9 @@
     "birthYears": "Født",
     "birthYearRange": "{from}–{to}",
     "capacity": "Plasser",
-    "subgroups": "Grupper i {group}"
+    "subgroups": "Grupper i {group}",
+    "addGuest": "Legg til gjest",
+    "guestHint": "En gjest fra en annen gruppe trener her: deltar og svarer, men tar ingen plass i gruppen."
   },
   "protected": {
     "label": "Beskyttet identitet",
@@ -377,7 +379,8 @@
     "assistant_coach": "Assistenttrener",
     "team_manager": "Lagleder",
     "physio": "Fysioterapeut",
-    "other_leader": "Leder"
+    "other_leader": "Leder",
+    "guest_player": "Gjestespiller"
   },
   "kinds": {
     "section": "Seksjon",
@@ -1658,7 +1661,24 @@
     "onlyInvited": "Bare innkalte deltar.",
     "readOnly": "Det er de som planlegger aktiviteten som endrer innkallingen.",
     "noCandidates": "Det finnes ingen medlemmer i gruppen å kalle inn.",
-    "closed": "Aktiviteten har allerede vært eller er avlyst."
+    "closed": "Aktiviteten har allerede vært eller er avlyst.",
+    "sentAt": "Innkallingen ble sendt",
+    "sentHint": "Den som legges til får beskjed; den som fjernes får en tilbaketrekking med begrunnelsen.",
+    "graceHint": "Endringer de første 15 minuttene er stille.",
+    "notSent": "Innkallingen er ikke sendt ennå: ingen får beskjed om endringer før den sendes (med svarsforespørselen, ellers 72 timer før start).",
+    "followsSeries": "Økten følger seriens innkalling; en endring her blir et unntak bare for denne økten.",
+    "seriesLink": "Seriens innkalling",
+    "guest": "Gjest",
+    "reason": "Begrunnelse hvis noen fjernes",
+    "reasonHint": "Innkallingen er allerede sendt. Spilleren og foresatte får beskjed om tilbaketrekkingen og ser begrunnelsen.",
+    "others": "Innkall fra andre grupper",
+    "searchPlaceholder": "Søk medlem i klubben",
+    "search": "Søk",
+    "noneFound": "Ingen aktive medlemmer funnet.",
+    "call": "Innkall",
+    "revoked": "Tilbakekalte innkallinger",
+    "revokedNotice": "Innkallingen ble trukket tilbake",
+    "revoke": "Trekk tilbake innkallingen"
   },
   "attendanceStatus": {
     "present": "Til stede",
@@ -5444,5 +5464,20 @@
       "archived": "Malen er arkivert.",
       "updated": "Endringen er lagret."
     }
+  },
+  "seriesInvitees": {
+    "title": "Innkalling for serien",
+    "selectedHint": "Gjelder alle kommende økter som følger serien; unntak per økt beholdes.",
+    "findGuests": "Finn gjester i andre grupper",
+    "reasonHint": "Noen økter har allerede fått innkallingen. Den som fjernes fra dem får beskjed om tilbaketrekking med begrunnelsen.",
+    "grid": "Kommende økter",
+    "gridHint": "Trykk i en rute for å lage et unntak for akkurat den økten. Økter der innkallingen er sendt endres på øktens innkallingsside.",
+    "person": "Person",
+    "sent": "Sendt",
+    "detached": "Egen innkalling",
+    "on": "Innkalt",
+    "off": "Ikke innkalt",
+    "exception": "unntak",
+    "more": "Flere økter"
   }
 }

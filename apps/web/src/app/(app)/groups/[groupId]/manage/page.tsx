@@ -63,7 +63,10 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
   // function names stand for the template roles.
   const assignable = group.canManageMembers ? await getAssignableRoles(group.id) : null;
   const roleParam = one(query.role);
-  const chosen = assignable?.items.find((r) => r.id === roleParam);
+  // "Lägg till gäst" (P2.10): the club's guest role.
+  const chosen =
+    assignable?.items.find((r) => r.id === roleParam) ??
+    (one(query.guest) === "1" ? assignable?.items.find((r) => r.guest) : undefined);
   const fnParam = chosen ? (chosen.templateKey ?? "") : one(query.function);
   const fn = (GROUP_FUNCTIONS as readonly string[]).includes(fnParam) ? fnParam : "member";
   const [members, seasons, groupSeasons, ownerMatches, memberMatches] = await Promise.all([
@@ -213,7 +216,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
         ) : null}
       </section>
 
-      <section className="space-y-3" data-testid="group-members-admin">
+      <section id="add-member" className="space-y-3" data-testid="group-members-admin">
         <h2 className="text-lg font-semibold">{t("groupAdmin.membersTitle")}</h2>
         {!members || members.items.length === 0 ? (
           <p className="text-sm text-muted">{t("groupAdmin.membersEmpty")}</p>
@@ -261,7 +264,12 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
               <label className="flex items-center gap-2 text-sm">
                 {t("rolesAdmin.groupRole")}
                 {assignable ? (
-                  <select name="role" defaultValue={chosen?.id ?? ""} className={inputClass}>
+                  <select
+                    name="role"
+                    defaultValue={chosen?.id ?? ""}
+                    className={inputClass}
+                    data-testid="member-role"
+                  >
                     {assignable.items.map((r) => (
                       <option key={r.id} value={r.id}>
                         {roleName(t, locale, { ...r, scope: "group" })}

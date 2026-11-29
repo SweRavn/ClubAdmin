@@ -61,11 +61,17 @@ export function rosterQuery(
   // With a call-up (invitees_only, #19) only the people called up are
   // participants; the leaders stay. wholeGroups: everyone who could be called
   // up from the groups, and those called up from elsewhere.
+  // Those called up are read once per activity (not per member: P2.10's series
+  // call-ups made this a lookup per member and session).
+  const invited = options.wholeGroups
+    ? sql``
+    : sql`LEFT JOIN LATERAL (
+        SELECT array_agg(i.person_id) AS ids FROM public.activity_invitees i
+        WHERE i.club_id = a.club_id AND i.activity_id = a.id) inv ON a.invitees_only`;
   const calledUp = options.wholeGroups
     ? sql``
-    : sql`AND (NOT gm.participates OR NOT a.invitees_only OR EXISTS (
-        SELECT 1 FROM public.activity_invitees i
-        WHERE i.club_id = a.club_id AND i.activity_id = a.id AND i.person_id = gm.person_id))`;
+    : sql`AND (NOT gm.participates OR NOT a.invitees_only
+        OR gm.person_id = ANY (coalesce(inv.ids, '{}'::uuid[])))`;
   // P2.10: called up from another group (ad hoc guests) are participants of
   // the activity only; a guest role of the group takes part without being a
   // member (permanent guests). `guest`: no ordinary participation.
@@ -77,6 +83,7 @@ export function rosterQuery(
       SELECT ag.activity_id, gm.person_id, gm.participates AS part,
         gm.participates AND NOT gm.guest AS member
       FROM public.activities a
+      ${invited}
       JOIN public.activity_groups ag ON ag.activity_id = a.id
       JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
         AND gm.valid_from <= a.starts_at AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
@@ -85,6 +92,7 @@ export function rosterQuery(
       SELECT i.activity_id, i.person_id, true, false
       FROM public.activities a
       JOIN public.activity_invitees i ON i.club_id = a.club_id AND i.activity_id = a.id
+        AND i.guest
       WHERE a.id = ANY (${uuidArray(activityIds)}::uuid[]) AND a.invitees_only
     ) m
     GROUP BY m.activity_id, m.person_id`;
