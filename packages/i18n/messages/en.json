@@ -5504,5 +5504,43 @@
     "off": "Not called up",
     "exception": "exception",
     "more": "More sessions"
+  },
+  "sizes": {
+    "title": "Sizes",
+    "intro": "Clothing sizes for you and your children, for the club's kit and clothing orders. The team's leaders and the club's kit manager see them, nobody else.",
+    "saved": "The sizes were saved.",
+    "confirmedNotice": "Thank you! The sizes are confirmed.",
+    "dueQuestion": "Are the sizes still right?",
+    "confirm": "Yes, still right",
+    "garments": {
+      "top": "Top",
+      "bottom": "Shorts/trousers",
+      "shoe": "Shoe"
+    },
+    "none": "Not given",
+    "save": "Save sizes",
+    "lastConfirmed": "Last confirmed {date}",
+    "never": "Not given yet.",
+    "groupTitle": "Sizes and numbers",
+    "groupIntro": "The players' clothing sizes and jersey numbers for orders. A number is used by one player in the team only.",
+    "numberSaved": "The number was saved.",
+    "export": "Export (CSV)",
+    "number": "No.",
+    "person": "Name",
+    "confirmedColumn": "Confirmed",
+    "numberFor": "Jersey number for {name}",
+    "saveNumber": "Save",
+    "hidden": "{count, plural, one {# person with protected identity is not shown.} other {# people with protected identity are not shown.}}",
+    "clubTitle": "The club's sizes",
+    "clubIntro": "Every active member's clothing sizes, for the whole club's orders. Choose a group to see the team's numbers.",
+    "allGroups": "All members",
+    "show": "Show",
+    "more": "More",
+    "settingsTitle": "The sizes' question",
+    "settingsIntro": "Twice a year the club asks whether the members' sizes are still right, until they turn 20. For children under the age limit the question goes to the guardians.",
+    "months": "Months (the country's default: {months})",
+    "childAge": "The child is asked from (years; the country's default {age})",
+    "saveSettings": "Save",
+    "link": "Sizes and numbers"
   }
 }

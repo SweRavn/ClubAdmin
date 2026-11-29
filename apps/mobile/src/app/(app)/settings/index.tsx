@@ -202,6 +202,9 @@ export default function Settings() {
         <Row onPress={() => router.push("/settings/carpool")} testID="open-carpool-settings">
           <Body>{t("carpool.defaults.title")}</Body>
         </Row>
+        <Row onPress={() => router.push("/settings/sizes")} testID="open-sizes">
+          <Body>{t("sizes.title")}</Body>
+        </Row>
         <Row onPress={() => router.push("/settings/roles")} testID="open-my-roles">
           <Body>{t("rolesAdmin.myRoles")}</Body>
         </Row>

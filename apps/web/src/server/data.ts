@@ -122,6 +122,7 @@ import {
   MyProfileSchema,
   MyProgrammesSchema,
   MySignatureRequestListSchema,
+  MySizesSchema,
   MyTaskPageSchema,
   MyWaitlistsSchema,
   MyWardsSchema,
@@ -162,6 +163,7 @@ import {
   SeriesPreviewResultSchema,
   SeriesSchema,
   SessionListSchema,
+  SizesListSchema,
   SourceResponseSchema,
   StorageSchema,
   SubscriptionResponseSchema,
@@ -1216,6 +1218,23 @@ export const getCarpool = cache((activityId: string) =>
   required(`/api/v1/activities/${requireId(activityId)}/carpool`, CarpoolSchema),
 );
 export const getMyCarpools = cache(() => required("/api/v1/me/carpools", MyCarpoolListSchema));
+// Clothing sizes and jersey numbers (P2.11).
+export const getMySizes = cache(() => required("/api/v1/me/sizes", MySizesSchema));
+export const getGroupSizes = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/sizes?limit=500`, SizesListSchema, {
+    nullOn: [403],
+  }),
+);
+export const getClubSizes = cache(
+  (clubId: string, groupId: string | null, cursor: string | null) => {
+    const query = new URLSearchParams({ limit: "200" });
+    if (groupId) query.set("groupId", requireId(groupId));
+    if (cursor) query.set("cursor", requireId(cursor));
+    return apiGet(`/api/v1/clubs/${requireId(clubId)}/sizes?${query}`, SizesListSchema, {
+      nullOn: [403],
+    });
+  },
+);
 // Background checks (P2.8): the club's follow-up and requirements, and one's own.
 export const getBackgroundCheckOverview = cache(
   (clubId: string, status: string | null, cursor: string | null) => {

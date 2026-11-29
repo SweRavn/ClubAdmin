@@ -766,6 +766,18 @@ managers and registrars get the notice `membership.left`.
   players, all ticked, and those unticked are left out
   (`notCalledUp` on create; none left out: no call-up). The title starts as
   the kind's name ("Match", "Träning") and can be changed.
+- **Clothing sizes and jersey numbers** (P2.11, ADR 0058):
+  `person_clothing_sizes` (global, one row per person: `top`, `bottom`,
+  `shoe` from a fixed catalogue, `confirmed_at`, `confirmed_by_person_id`),
+  set or confirmed by the person or a guardian who acts for them; read in a
+  club by its leaders (`group.sizes.read`, the group's participants) and by
+  holders of `club.sizes.read` (club managers, the template club role
+  "Klädansvarig"), with CSV exports; deleted a year after the last club
+  membership and on erasure. `group_memberships.jersey_number` (0–99),
+  unique among a group's open memberships. The clubs' `size_check_months`
+  and `size_check_child_age` (else the country pack's) decide when the
+  twice-yearly question is asked and from which age the child is asked
+  instead of the guardians, until 20.
 - **Call-ups across groups** (P2.10, ADR 0056): any active member of the
   club can be called up (ad hoc guests: participants of that activity only,
   marked as guests). A permanent guest of a group holds the group role

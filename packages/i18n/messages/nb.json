@@ -372,7 +372,7 @@
     "safeguarding_officer": "Trygghetsansvarlig",
     "communications": "Kommunikasjon",
     "staff": "Ansatt",
-    "kit_manager": "Materialansvarlig"
+    "kit_manager": "Klesansvarlig"
   },
   "functions": {
     "member": "Medlem",
@@ -5504,5 +5504,43 @@
     "off": "Ikke innkalt",
     "exception": "unntak",
     "more": "Flere økter"
+  },
+  "sizes": {
+    "title": "Størrelser",
+    "intro": "Klesstørrelser for deg og barna dine, til klubbens bestillinger av drakter og klær. Lagets ledere og klubbens klesansvarlige ser dem, ingen andre.",
+    "saved": "Størrelsene ble lagret.",
+    "confirmedNotice": "Takk! Størrelsene er bekreftet.",
+    "dueQuestion": "Stemmer størrelsene fortsatt?",
+    "confirm": "Ja, stemmer",
+    "garments": {
+      "top": "Overdel",
+      "bottom": "Bukse/shorts",
+      "shoe": "Sko"
+    },
+    "none": "Ikke oppgitt",
+    "save": "Lagre størrelser",
+    "lastConfirmed": "Sist bekreftet {date}",
+    "never": "Ikke oppgitt ennå.",
+    "groupTitle": "Størrelser og numre",
+    "groupIntro": "Spillernes klesstørrelser og draktnumre til bestillinger. Et nummer brukes bare av én spiller i laget.",
+    "numberSaved": "Nummeret ble lagret.",
+    "export": "Eksporter (CSV)",
+    "number": "Nr",
+    "person": "Navn",
+    "confirmedColumn": "Bekreftet",
+    "numberFor": "Draktnummer for {name}",
+    "saveNumber": "Lagre",
+    "hidden": "{count, plural, one {# person med beskyttet identitet vises ikke.} other {# personer med beskyttet identitet vises ikke.}}",
+    "clubTitle": "Klubbens størrelser",
+    "clubIntro": "Alle aktive medlemmers klesstørrelser, til bestillinger for hele klubben. Velg en gruppe for å se lagets numre.",
+    "allGroups": "Alle medlemmer",
+    "show": "Vis",
+    "more": "Flere",
+    "settingsTitle": "Størrelsesspørsmålet",
+    "settingsIntro": "To ganger i året spør klubben om medlemmenes størrelser stemmer, til de fyller 20. For barn under aldersgrensen går spørsmålet til foresatte.",
+    "months": "Måneder (landets standard: {months})",
+    "childAge": "Barnet får spørsmålet selv fra (år; landets standard {age})",
+    "saveSettings": "Lagre",
+    "link": "Størrelser og numre"
   }
 }

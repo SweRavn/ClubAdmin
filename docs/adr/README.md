@@ -59,7 +59,8 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0051](0051-reporting-plugins.md) | Plugins for grant reporting and background checks | Accepted |
 | [0052](0052-assigned-tasks.md) | Assigned tasks: one system for duty shifts and meeting action items | Accepted |
 | [0053](0053-announcements.md) | Announcements: one message, chosen channels, no text in push | Accepted |
-| [0054](0054-programmes-and-templates.md) | Programmes and templates: a container for activities and shifts, copied without people | Proposed (P2.9) |
+| [0054](0054-programmes-and-templates.md) | Programmes and templates: a container for activities and shifts, copied without people | Accepted (built in P2.9) |
 | [0055](0055-web-updates-in-place.md) | The web app updates in place; one tap for a single choice | Accepted (built in P2.7b) |
-| [0056](0056-call-ups-across-groups-and-series.md) | Call-ups across groups and for series; revoking a call-up with a reason | Proposed (P2.10) |
+| [0056](0056-call-ups-across-groups-and-series.md) | Call-ups across groups and for series; revoking a call-up with a reason | Accepted (built in P2.10) |
 | [0057](0057-contact-details-and-email-change.md) | Registrars see and change members' phone and address; changing one's login email with a code | Accepted (P2.7d) |
+| [0058](0058-clothing-sizes-and-jersey-numbers.md) | Clothing sizes per person, asked twice a year until 20; jersey numbers per team | Accepted (P2.11) |

@@ -157,6 +157,15 @@ export default async function ClubPage({ params, searchParams }: Params) {
               {t("programmes.title")}
             </a>
           ) : null}
+          {permissions.includes("club.sizes.read") ? (
+            <a
+              href={`/clubs/${club.id}/sizes`}
+              className="text-sm text-accent underline"
+              data-testid="club-sizes-link"
+            >
+              {t("sizes.clubTitle")}
+            </a>
+          ) : null}
           {permissions.includes("club.grants.read") ? (
             <a
               href={`/clubs/${club.id}/grants`}

@@ -12663,6 +12663,8 @@ export interface components {
       waitlistAutoOffer?: boolean;
       waitingCount?: number;
       canManageWaitlist?: boolean;
+      canReadSizes?: boolean;
+      canSetJerseyNumbers?: boolean;
     };
     GroupCalendar: components["schemas"]["ActivityPage"] & {
       canManage: boolean;

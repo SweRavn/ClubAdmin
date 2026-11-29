@@ -372,7 +372,7 @@
     "safeguarding_officer": "Trygghetsansvarig",
     "communications": "Kommunikation",
     "staff": "Personal",
-    "kit_manager": "Materialansvarig"
+    "kit_manager": "Klädansvarig"
   },
   "functions": {
     "member": "Medlem",
@@ -5504,5 +5504,43 @@
     "off": "Inte kallad",
     "exception": "undantag",
     "more": "Fler pass"
+  },
+  "sizes": {
+    "title": "Storlekar",
+    "intro": "Klädstorlekar för dig och dina barn, inför föreningens beställningar av matchställ och kläder. Lagets ledare och föreningens klädansvarig ser dem, ingen annan.",
+    "saved": "Storlekarna sparades.",
+    "confirmedNotice": "Tack! Storlekarna är bekräftade.",
+    "dueQuestion": "Stämmer storlekarna fortfarande?",
+    "confirm": "Ja, stämmer",
+    "garments": {
+      "top": "Tröja",
+      "bottom": "Byxor/shorts",
+      "shoe": "Sko"
+    },
+    "none": "Ej angiven",
+    "save": "Spara storlekar",
+    "lastConfirmed": "Senast bekräftad {date}",
+    "never": "Inte angivna än.",
+    "groupTitle": "Storlekar och nummer",
+    "groupIntro": "Spelarnas klädstorlekar och tröjnummer inför beställningar. Ett nummer kan bara användas av en spelare i laget.",
+    "numberSaved": "Numret sparades.",
+    "export": "Exportera (CSV)",
+    "number": "Nr",
+    "person": "Namn",
+    "confirmedColumn": "Bekräftad",
+    "numberFor": "Tröjnummer för {name}",
+    "saveNumber": "Spara",
+    "hidden": "{count, plural, one {# person med skyddad identitet visas inte.} other {# personer med skyddad identitet visas inte.}}",
+    "clubTitle": "Föreningens storlekar",
+    "clubIntro": "Alla aktiva medlemmars klädstorlekar, för beställningar till hela föreningen. Välj en grupp för att se lagets nummer.",
+    "allGroups": "Alla medlemmar",
+    "show": "Visa",
+    "more": "Fler",
+    "settingsTitle": "Storleksfrågan",
+    "settingsIntro": "Två gånger om året frågar föreningen om medlemmarnas storlekar stämmer, tills de fyller 20. För barn under åldersgränsen går frågan till vårdnadshavarna.",
+    "months": "Månader (landets standard: {months})",
+    "childAge": "Barnet får frågan själv från (år; landets standard {age})",
+    "saveSettings": "Spara",
+    "link": "Storlekar och nummer"
   }
 }

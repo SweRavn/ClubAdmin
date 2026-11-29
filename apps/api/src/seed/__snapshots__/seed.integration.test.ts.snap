@@ -702,6 +702,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "protected": false,
       "roles": [
         "svk: registrar",
+        "svk: staff",
       ],
     },
     "jonas": {

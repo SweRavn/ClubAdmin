@@ -1570,6 +1570,64 @@ export function useCancelActivity(activityId: string) {
   });
 }
 
+/** My and my wards' clothing sizes (P2.11); kept in the cache like the settings. */
+export type MySizes = Schemas["MySizes"];
+export function useMySizes() {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["sizes", "mine", ...scope],
+    queryFn: async () => data(await api.GET("/api/v1/me/sizes")),
+  });
+}
+
+/** Saves one person's sizes, or confirms them ("Ja, stämmer"). */
+export function useSaveSizes() {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      change:
+        | {
+            personId: string;
+            sizes: { top: string | null; bottom: string | null; shoe: string | null };
+          }
+        | { personId: string; confirm: true },
+    ) => {
+      if ("confirm" in change) {
+        return data(
+          await api.POST("/api/v1/me/sizes/{personId}/confirm", {
+            params: { path: { personId: change.personId } },
+          }),
+        );
+      }
+      return data(
+        await api.PUT("/api/v1/me/sizes/{personId}", {
+          params: { path: { personId: change.personId } },
+          body: change.sizes as Schemas["SetClothingSizesRequest"],
+        }),
+      );
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["sizes"] }),
+  });
+}
+
+/** A team's sizes and jersey numbers (its leaders, read-only in the app). */
+export function useGroupSizes(groupId: string, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["sizes", "group", groupId, ...scope],
+    enabled,
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/groups/{groupId}/sizes", {
+          params: { path: { groupId }, query: { limit: 500 } },
+        }),
+      ),
+  });
+}
+
 /** An activity's call-up (P2.10): leaders toggle single people. */
 export type Invitees = Schemas["Invitees"];
 export function useInvitees(activityId: string, enabled: boolean) {

@@ -110,8 +110,10 @@ export default defineConfig({
         },
         // Call-ups across groups (P2.10): calls up one more guest to SVK F2017's match.
         { name: "call-ups", testMatch: /call-ups\.spec\.ts/, dependencies: ["programmes"] },
+        // Clothing sizes and jersey numbers (P2.11): confirms Alva's sizes, numbers Elsa.
+        { name: "sizes", testMatch: /sizes\.spec\.ts/, dependencies: ["call-ups"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["call-ups"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["sizes"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

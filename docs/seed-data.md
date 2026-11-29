@@ -172,7 +172,7 @@ club has roughly 10 named/central users plus generated players.
 | 7 | **Sara Ahmed** | 35 | yes | SVK **club manager** + **treasurer** + F2017 **team manager** (cash desk) + parent of Alva → several roles in one club, second manager; MFA required. Not the registrar: since P1.15 A2 she administers SVK but does not see the register's details, guardians or consents (the roles page offers her the registrar role) |
 | 8 | **Alva Ahmed** | 9 | no | SVK F2017 player; **no photo consent** → tests consent filtering |
 | 9 | **Gunilla Berg** | 68 | yes | Grandmother of Alva, **relative** with view-only rights → restricted guardian kind |
-| 10 | **Johan Nilsson** | 27 | yes | SVK **registrar** (the full member register without manager rights, P1.2), Herr senior player and F2017 **assistant coach**; background check **valid** (ticked off by Anna, P2.8) |
+| 10 | **Johan Nilsson** | 27 | yes | SVK **registrar** (the full member register without manager rights, P1.2), Herr senior player and F2017 **assistant coach**; background check **valid** (ticked off by Anna, P2.8); SVK's **Klädansvarig** (the club's clothing sizes, P2.11) |
 | 11 | **Lars Haugen** | 45 | yes | Norwegian. FIL **club manager** + **registrar** (created the club via self sign-up) + **board member** + J2014 **head coach**; also **member/player in SVK Herr senior**, where he holds SVK's own group role **Materialansvarig** (P1.15 A2) (membership **paused**, P1.2) and IKN supporting member → person in all three clubs, nb-NO locale preference, politiattest **valid** in FIL (shown digitally, P2.8); his SVK role needs no check |
 | 12 | **Ingrid Haugen** | 12 | no | Daughter of Lars, FIL J2014 player |
 | 13 | **Karin Ek** | 52 | yes | IKN **club manager** + **registrar** + **safeguarding officer** + **secretary** (governing documents, P2.4); employed part-time as club administrator (staff, time reporting) |
@@ -506,6 +506,13 @@ schedule (Ola left two years ago).
   with two cleaning shifts and coffee) for every team. Try
   `/groups/<svk-f2017>/programmes` as Erik (open the cup, lay out the
   template on a new date) and `/clubs/<ikn>/programmes` as Karin.
+- **Clothing sizes and jersey numbers** (P2.11, `apps/api/src/seed/steps/sizes.ts`):
+  SVK F2017's players have sizes and jersey numbers (Alva 3; Elsa none
+  yet); Alva's sizes were confirmed eight months ago and SVK checks the
+  sizes this month, so Sara is asked "Stämmer storlekarna?" on
+  `/me/sizes` (and in the app's Settings → Storlekar). Johan is SVK's
+  "Klädansvarig": `/clubs/<svk>/sizes` lists every member's sizes and
+  exports them. Try `/groups/<svk-f2017>/sizes` as Erik (give Elsa a number).
 - **Call-ups across groups** (P2.10, `apps/api/src/seed/steps/callups.ts`,
   after the car pools): in SVK F2017 a Minivolley player (Saga) trains with
   the team as a permanent guest (the role "Gästspelare": she takes part and

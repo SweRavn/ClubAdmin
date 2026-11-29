@@ -121,6 +121,13 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-attendance",
         }
       : null,
+    group.data?.canReadSizes
+      ? {
+          label: t("sizes.link"),
+          href: `/sizes/${groupId}`,
+          testID: "group-sizes",
+        }
+      : null,
     mayPost
       ? {
           label: t("mobile.newAnnouncement"),

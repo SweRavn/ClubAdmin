@@ -814,6 +814,71 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "saved", "1"),
   },
+  // Clothing sizes (P2.11): one person's three sizes (empty: none); confirming them.
+  "set-sizes": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      if (!personId) return null;
+      const one = (name: string) => {
+        const v = text(form, name).trim();
+        return v === "" ? null : v;
+      };
+      return {
+        path: `/api/v1/me/sizes/${personId}`,
+        method: "PUT",
+        body: { top: one("top"), bottom: one("bottom"), shoe: one("shoe") },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  "confirm-sizes": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      return personId
+        ? { path: `/api/v1/me/sizes/${personId}/confirm`, method: "POST", body: {} }
+        : null;
+    },
+    done: (form) => withParam(back(form), "confirmed", "1"),
+  },
+  // The club's sizes' question (P2.11): months (empty: the country's) and the child's age.
+  "set-size-check": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      if (!clubId) return null;
+      const months = form
+        .getAll("month")
+        .map((m) => Number(m))
+        .filter((m) => Number.isInteger(m) && m >= 1 && m <= 12)
+        .slice(0, 2);
+      const age = text(form, "childAge").trim();
+      return {
+        path: `/api/v1/clubs/${clubId}/settings`,
+        method: "PATCH",
+        body: {
+          sizeCheckMonths: months.length > 0 ? months : null,
+          sizeCheckChildAge: age === "" ? null : Number(age),
+        },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  // A team member's jersey number (P2.11): empty clears it.
+  "set-jersey-number": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const membershipId = id(form, "membershipId");
+      if (!groupId || !membershipId) return null;
+      const raw = text(form, "jerseyNumber").trim();
+      const n = raw === "" ? null : Number(raw);
+      if (n !== null && (!Number.isInteger(n) || n < 0 || n > 99)) return null;
+      return {
+        path: `/api/v1/groups/${groupId}/memberships/${membershipId}`,
+        method: "PATCH",
+        body: { jerseyNumber: n },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
   // A series' call-up (P2.10): its list, or the whole groups again.
   "set-series-invitees": {
     call: (form) => {

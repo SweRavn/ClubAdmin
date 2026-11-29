@@ -1,0 +1,34 @@
+# Clothing sizes (P2.11): SVK checks the sizes this month, so Sara is asked
+# whether Alva's are still right in Settings → Sizes and confirms them in
+# one tap; the question goes away.
+appId: ${APP_ID}
+name: Confirm a child's sizes
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000007
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "open-sizes"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "open-sizes"
+- extendedWaitUntil:
+    visible:
+      id: "sizes-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "sizes-confirm"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "sizes-confirm"
+- extendedWaitUntil:
+    notVisible:
+      id: "sizes-due"
+    timeout: 20000

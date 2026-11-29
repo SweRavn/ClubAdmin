@@ -617,7 +617,7 @@ const CASES: Case[] = [
     url: () => `/api/v1/me/permissions?clubId=${key("svk")}`,
     // P2.7: the template roles' new permissions (plugins, grants, background
     // checks) are more role_permissions rows for each club's roles.
-    // P2.11: one more template role (Materialansvarig) and three permissions.
+    // P2.11: one more template role (Klädansvarig) and three permissions.
     statements: 1,
     pages: 200,
   },
@@ -640,7 +640,7 @@ const CASES: Case[] = [
     // their permissions, the groups' ancestors in one statement. It grows
     // with the club's groups, not with the data (about 90 pages, 125 on the
     // larger data; P2.7's template permissions about 155).
-    // P2.11: one more template role (Materialansvarig) and three permissions.
+    // P2.11: one more template role (Klädansvarig) and three permissions.
     statements: 3,
     pages: 190,
   },
@@ -663,7 +663,7 @@ const CASES: Case[] = [
     // P1.15 B: plus the club type's template (by the club's row and the
     // template's keys) and the archived roles' keys; P2.7's template
     // permissions add a few pages.
-    // P2.11: one more template role (Materialansvarig) and three permissions.
+    // P2.11: one more template role (Klädansvarig) and three permissions.
     statements: 5,
     pages: 290,
   },

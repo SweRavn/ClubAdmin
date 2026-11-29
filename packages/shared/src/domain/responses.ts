@@ -199,6 +199,10 @@ export const GroupDetailSchema = GroupSchema.extend({
   waitingCount: z.number().int().optional(),
   /** The viewer runs the waiting list (group.waitlist.manage, P1.10b). */
   canManageWaitlist: z.boolean().optional(),
+  /** The viewer sees the group's sizes and numbers (group.sizes.read, P2.11). */
+  canReadSizes: z.boolean().optional(),
+  /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
+  canSetJerseyNumbers: z.boolean().optional(),
 }).openapi("GroupDetail");
 export type GroupDetail = z.infer<typeof GroupDetailSchema>;
 

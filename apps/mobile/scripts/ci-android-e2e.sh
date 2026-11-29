@@ -57,6 +57,9 @@ flows carpools maestro/15-carpool-rides.yaml
 # A call-up taken back, with its reason (P2.10).
 flows callups maestro/20-revoked-callup.yaml
 
+# Clothing sizes: confirming a child's in one tap (P2.11).
+flows sizes maestro/21-sizes.yaml
+
 # Leaders' and members' everyday actions (P2.7g): a new match, an
 # announcement, a car in one tap, the chats tab.
 flows everyday maestro/16-new-activity.yaml maestro/17-announcement.yaml \

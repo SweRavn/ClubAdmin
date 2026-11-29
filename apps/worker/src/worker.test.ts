@@ -49,6 +49,7 @@ describe("worker", () => {
       "documents:deletion_dates",
       "announcements:due",
       "notifications:size_checks",
+      "sizes:retention",
     ]);
     for (const item of items) expect(taskList[item.task]).toBeTypeOf("function");
   });

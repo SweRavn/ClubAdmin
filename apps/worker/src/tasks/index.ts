@@ -54,6 +54,7 @@ import {
 } from "./privacy.ts";
 import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-views.ts";
 import { signaturePageTask } from "./signature-page.ts";
+import { sizesRetentionTask } from "./sizes.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
 
 export interface TaskDependencies {
@@ -168,6 +169,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "documents:deletion_dates": deletionDatesTask(deps.db),
     "documents:signature_page": signaturePageTask(deps.db, deps.storage ?? null),
     "announcements:due": dueAnnouncementsTask(deps.db),
+    "sizes:retention": sizesRetentionTask(deps.db),
     ...billingTasks(deps),
     ...notificationTasks(deps),
     ...privacyTasks(deps),
@@ -261,7 +263,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * hourly at :29; documents' deletion dates daily at 03:23 UTC; scheduled
  * announcements (P2.3) every minute; duty shift reminders (P2.6) every 15
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
- * 08:13 UTC in the clubs' check months.
+ * 08:13 UTC in the clubs' check months, and the sizes of people who left
+ * every club a year ago daily at 05:41 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -292,6 +295,7 @@ export const crontab = [
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "* * * * * announcements:due ?max=1",
   "13 8 * * * notifications:size_checks ?fill=2d",
+  "41 5 * * * sizes:retention ?fill=2d",
 ].join("\n");
 
 /**

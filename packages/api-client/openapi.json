@@ -19494,6 +19494,12 @@
               },
               "canManageWaitlist": {
                 "type": "boolean"
+              },
+              "canReadSizes": {
+                "type": "boolean"
+              },
+              "canSetJerseyNumbers": {
+                "type": "boolean"
               }
             },
             "required": [

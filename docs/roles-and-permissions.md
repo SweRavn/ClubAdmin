@@ -14,7 +14,7 @@ A participant of a group is someone whose group role holds
 Every club also has the group role **Gästspelare** (`guest_player`, from
 its club type, `group.participate` only): a guest takes part and answers
 but takes no place and is not a player for duty quotas (ADR 0056).
-The club role **Materialansvarig** (`kit_manager`, from its club type,
+The club role **Klädansvarig** (`kit_manager`, from its club type,
 `club.sizes.read`) sees every active member's clothing sizes and exports
 them for ordering kit (ADR 0058).
 
