@@ -54,6 +54,9 @@ flows responses maestro/08-answer.yaml maestro/09-offline-attendance.yaml
 # Seats in a car from My schedule (P2.7c).
 flows carpools maestro/15-carpool-rides.yaml
 
+# A call-up taken back, with its reason (P2.10).
+flows callups maestro/20-revoked-callup.yaml
+
 # Leaders' and members' everyday actions (P2.7g): a new match, an
 # announcement, a car in one tap, the chats tab.
 flows everyday maestro/16-new-activity.yaml maestro/17-announcement.yaml \

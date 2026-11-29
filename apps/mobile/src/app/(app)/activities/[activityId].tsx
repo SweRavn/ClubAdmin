@@ -198,7 +198,6 @@ function Activity({ activityId }: { activityId: string }) {
         </Section>
       ) : null}
       {a?.canManage ? <ManageActivity activityId={activityId} cancelled={cancelled} /> : null}
-      {a?.canManage && !cancelled ? <CallUpToggles activityId={activityId} /> : null}
       {leads ? (
         <Button
           label={t("mobile.takeAttendance")}
@@ -348,6 +347,7 @@ function Activity({ activityId }: { activityId: string }) {
       <Muted>{groups.map((g) => g.name).join(", ")}</Muted>
       {/* Last: the details above stay on the first screen for leaders. */}
       {leads && !cancelled ? <LeaderAnswers activityId={activityId} /> : null}
+      {a?.canManage && !cancelled ? <CallUpToggles activityId={activityId} /> : null}
     </Screen>
   );
 }
