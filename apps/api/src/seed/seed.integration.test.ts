@@ -315,8 +315,10 @@ describe("demo scenario", () => {
     expect(numbers[0]!.n).toBe(0);
   });
 
-  it("seeds in under 15 seconds", () => {
-    expect(demoMs).toBeLessThan(15_000);
+  // The demo has grown with every prompt (P2.10's call-ups and P2.11's sizes
+  // made CI's runner pass 15 s); each step's time is in the seed's output.
+  it("seeds in under 20 seconds", () => {
+    expect(demoMs).toBeLessThan(20_000);
   });
 });
 

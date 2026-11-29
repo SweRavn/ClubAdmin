@@ -71,8 +71,17 @@ export const sizesDemoStep: DemoStep = {
     });
 
     // Johan is the club's kit manager.
-    const roles = await s.clubRoles.listRoles(as("sara", "svk"));
-    const kit = roles.roles.find((r) => r.templateKey === "kit_manager");
+    const kit = (await s.clubRoles.rolesByIds(as("sara", "svk"), await kitRoleIds(env, svk)))[0];
     if (kit) await s.clubRoles.assignClubRole(as("sara", "svk"), id("johan"), kit.id);
   },
 };
+
+/** The club's template role "Klädansvarig" (kit_manager). */
+async function kitRoleIds(env: Parameters<DemoStep["run"]>[0], clubId: string): Promise<string[]> {
+  const { rows } = await env.db.withSystem("seed:sizes", { clubId }, (tx) =>
+    tx.execute<{ id: string }>(sql`
+      SELECT id FROM public.roles
+      WHERE club_id = ${clubId}::uuid AND scope = 'club' AND template_key = 'kit_manager'`),
+  );
+  return rows.map((r) => r.id);
+}

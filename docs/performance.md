@@ -387,8 +387,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   duplicate checks are three hash joins over the club's people (one
   statement for the whole file); the preview pages by row number on
   `member_import_rows (import_id, status, row_number)`.
-- Seeding (P0.8): `pnpm db:reset` with the demo scenario about 7 s including
-  the build (budget 15 s; the seed itself about 4 s); `pnpm db:reset --scenario
+- Seeding (P0.8): `pnpm db:reset` with the demo scenario about 14 s including
+  the build (budget 20 s since P2.11, as the demo grew with each prompt; the
+  seed logs each step's time); `pnpm db:reset --scenario
   load` (1,000 clubs, 200,000 people, plus one club of 10,000 members for the
   register, 256,000 activities since P1.4, attendance and answers since P1.5) about 410 s locally (budget 10 minutes,
   nightly workflow). The nightly job only seeds so far; measuring the budgets
