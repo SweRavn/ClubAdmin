@@ -17,8 +17,9 @@ Foundation (Phase 0) prompts are infrastructure-heavy, so they use a single
 ## How to use a prompt
 
 Give the agent: "Implement `docs/prompts/<file>` following `CLAUDE.md`.
-Work on `main`, commit with sign-off, keep CI green, and update the docs the
-prompt names." Review the result against the prompt's acceptance criteria
+Work on the branch the maintainer names (agents other than the maintainer's
+main agent: their own branch, and `MISTRAL.md`), commit with sign-off, keep
+CI green, and update the docs the prompt names." Review the result against the prompt's acceptance criteria
 before starting the next one.
 
 ## Phase 0 — Foundation
@@ -98,6 +99,7 @@ prompt (like P1.14) before Phase 2 starts.
 | Prompt | Depends on |
 |---|---|
 | [P3.1 A compact app](P3.1-compact-app.md) | P2.7g |
+| [P3.4 Dietary choices](P3.4-dietary-choices.md) | P2.11 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions

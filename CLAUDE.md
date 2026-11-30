@@ -222,7 +222,12 @@ only run if listed in `onlyBuiltDependencies`.
 - Source files start with `// SPDX-License-Identifier: AGPL-3.0-only`.
 - `apps/mobile` and anything it bundles must not depend on GPL/LGPL/AGPL
   third-party code (app-store exception, `docs/licensing.md`).
-- Work happens on `main` for now (single maintainer); keep `main` green.
+- Branches: an agent asks the maintainer which branch to work on before its
+  first commit, unless the maintainer has already said so. The maintainer's
+  main agent works on `main`; other agents work on their own branch
+  (`agent/<agent>/<work package>`), merge `main` into it often, and the
+  maintainer merges it after review. Other agents also follow `MISTRAL.md`.
+  Keep `main` green.
 
 ## When working from a prompt in `docs/prompts/`
 
