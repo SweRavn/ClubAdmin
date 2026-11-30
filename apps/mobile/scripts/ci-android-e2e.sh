@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 app_id="org.clubadmin.app.dev"
 scheme="clubadmin-dev"
 out="${MAESTRO_OUT:-/tmp/maestro}"
-mkdir -p "$out"
+mkdir -p "$out" "$out/screenshots"
 # Node's fetch (the e2e user script) trusts Caddy's CA.
 export NODE_EXTRA_CA_CERTS="$PWD/../../.local/caddy-root.crt"
 
@@ -67,6 +67,10 @@ flows everyday maestro/16-new-activity.yaml maestro/17-announcement.yaml \
 
 # The inbox and notification settings (P1.7).
 flows notifications maestro/10-notifications.yaml
+
+# A compact app (P3.1): a swipe answers, a section folds, both densities
+# (screenshots in the report).
+flows compact -e SHOTS="$out/screenshots" maestro/22-compact.yaml
 
 # Consents (P1.8a) and account deletion (P1.8b).
 flows privacy maestro/11-consents.yaml maestro/12-account-deletion.yaml

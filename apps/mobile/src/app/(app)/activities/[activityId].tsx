@@ -8,6 +8,7 @@
 // it (P2.7g; online only).
 
 import { describeRecurrence, enumKey } from "@clubadmin/i18n";
+import { personLabel } from "@clubadmin/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
@@ -33,7 +34,7 @@ import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
-import { ResponseButtons, ResponseNote } from "../../../components/response-buttons.tsx";
+import { ResponseButtons, ResponseNote, useAnswer } from "../../../components/response-buttons.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
@@ -325,7 +326,13 @@ function Activity({ activityId }: { activityId: string }) {
 
       <NoticeDocuments kind="activities" noticeId={activityId} />
 
-      <Section title={t("activities.leaders")}>
+      <Section
+        title={t("activities.leaders")}
+        collapsible
+        storageKey="activity.leaders"
+        {...(a ? { summary: String(a.leaders.length) } : {})}
+        testID="activity-leaders"
+      >
         {a ? (
           a.leaders.length === 0 ? (
             <Row last>
@@ -352,23 +359,58 @@ function Activity({ activityId }: { activityId: string }) {
   );
 }
 
-/** The leaders' list (P1.6b): each participant with their answer, which leaders may set. */
+/**
+ * The leaders' list (P1.6b): each participant with their answer, which
+ * leaders may set, also with a swipe (P3.1); the counts next to the title.
+ */
 function LeaderAnswers({ activityId }: { activityId: string }) {
   const t = useTranslations();
   const list = useResponseList(activityId, true);
+  const answer = useAnswer();
   const [answered, setAnswered] = useState<Record<string, "attending" | "not_attending">>({});
   const items = list.data?.items ?? [];
   if (items.length === 0) return null;
+  const statusOf = (r: (typeof items)[number]) => answered[r.person.id] ?? r.status;
+  const set = (personId: string, status: "attending" | "not_attending") => {
+    setAnswered({ ...answered, [personId]: status });
+    answer(activityId, personId, status);
+  };
   return (
-    <Section title={t("responses.leadersList")}>
+    <Section
+      title={t("responses.leadersList")}
+      collapsible
+      summary={t("responses.summary", {
+        coming: items.filter((r) => statusOf(r) === "attending").length,
+        notComing: items.filter((r) => statusOf(r) === "not_attending").length,
+        open: items.filter((r) => !statusOf(r)).length,
+      })}
+      testID="leader-answers"
+    >
       {items.map((r, index) => (
-        <Row key={r.person.id} last={index === items.length - 1}>
+        <Row
+          key={r.person.id}
+          last={index === items.length - 1}
+          actionsTitle={personLabel(r.person)}
+          actions={[
+            {
+              key: "attending",
+              label: t("responses.coming"),
+              onAction: () => set(r.person.id, "attending"),
+            },
+            {
+              key: "not_attending",
+              label: t("responses.notComing"),
+              onAction: () => set(r.person.id, "not_attending"),
+            },
+          ]}
+          testID={`leader-answer-${r.person.id}`}
+        >
           <PersonName person={r.person} />
           {r.note ? <Muted>{r.note}</Muted> : null}
           <ResponseButtons
             activityId={activityId}
             personId={r.person.id}
-            status={answered[r.person.id] ?? r.status}
+            status={statusOf(r)}
             deadlinePassed={false}
             onAnswer={(status) => setAnswered({ ...answered, [r.person.id]: status })}
           />

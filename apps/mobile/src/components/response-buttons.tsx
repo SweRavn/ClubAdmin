@@ -3,7 +3,8 @@
 // outbox (sent at once when online, later when not) and shows at once in
 // the cached schedule; after the deadline only "Not coming" is offered.
 // Leaders answer for participants with the same control (P1.6b, `onAnswer`
-// updates their list).
+// updates their list). Compact (P3.1): a smaller control whose touch target
+// stays 44 pt through its hit slop; `useAnswer` answers from a swipe.
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
@@ -41,6 +42,16 @@ function useOptimisticAnswer() {
     );
 }
 
+/** Answers for a person (the outbox and the cached schedule), e.g. from a swipe (P3.1). */
+export function useAnswer() {
+  const send = useOutbox();
+  const optimistic = useOptimisticAnswer();
+  return (activityId: string, personId: string, status: Status) => {
+    optimistic(activityId, personId, status);
+    send({ kind: "response", activityId, personId, status });
+  };
+}
+
 export function ResponseButtons({
   activityId,
   personId,
@@ -64,15 +75,14 @@ export function ResponseButtons({
 }) {
   const t = useTranslations();
   const theme = useTheme();
-  const send = useOutbox();
-  const optimistic = useOptimisticAnswer();
+  const send = useAnswer();
   const book = useBookCarpoolSeat(activityId);
   const [choosing, setChoosing] = useState(false);
+  const compact = theme.density === "compact";
   const answer = (next: Status) => {
     if (next === status) return;
-    optimistic(activityId, personId, next);
     onAnswer?.(next);
-    send({ kind: "response", activityId, personId, status: next });
+    send(activityId, personId, next);
   };
   const withRides = rides.length > 0 && status !== "attending";
   const button = (value: Status, text: string) => {
@@ -87,18 +97,23 @@ export function ResponseButtons({
         accessibilityState={{ selected }}
         accessibilityLabel={label ? `${label}: ${text}` : text}
         testID={`answer-${value}-${activityId}-${personId}`}
+        hitSlop={compact ? { top: 6, bottom: 6 } : undefined}
         style={{
-          minHeight: theme.touch,
+          minHeight: compact ? theme.touch - 12 : theme.touch,
           justifyContent: "center",
           paddingHorizontal: theme.space(3),
-          borderRadius: 8,
+          borderRadius: compact ? 16 : 8,
           borderWidth: 1,
           borderColor: selected ? theme.colors.accent : theme.colors.border,
           backgroundColor: selected ? theme.colors.accent : "transparent",
         }}
       >
         <Text
-          style={{ color: selected ? theme.colors.accentFg : theme.colors.fg, fontWeight: "600" }}
+          style={{
+            color: selected ? theme.colors.accentFg : theme.colors.fg,
+            fontSize: compact ? theme.type.small : theme.type.body,
+            fontWeight: "600",
+          }}
         >
           {text}
         </Text>
@@ -109,7 +124,9 @@ export function ResponseButtons({
     <View
       style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.space(2) }}
     >
-      {label ? <Text style={{ color: theme.colors.fg }}>{label}</Text> : null}
+      {label ? (
+        <Text style={{ color: theme.colors.fg, fontSize: theme.type.small }}>{label}</Text>
+      ) : null}
       {deadlinePassed ? null : button("attending", t("responses.coming"))}
       {button("not_attending", t("responses.notComing"))}
       {choosing && withRides ? (

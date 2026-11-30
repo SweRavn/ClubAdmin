@@ -6,6 +6,8 @@
 // from the persisted cache when there is no coverage. Guests (P2.7g): a
 // member of my other groups in the club, found as one types, marked like
 // the others. Screenshots are blocked while protected people are shown.
+// Compact (P3.1): one line per person with short labels, the sections'
+// counts next to their titles, a swipe right for "Här" and left for "Borta".
 
 import { enumKey } from "@clubadmin/i18n";
 import { personLabel, type PersonSummary } from "@clubadmin/shared";
@@ -129,44 +131,92 @@ function Sheet({ activityId }: { activityId: string }) {
     );
   };
 
+  const compact = theme.density === "compact";
+  const mark = (personId: string, status: Status) =>
+    setMarks((current) => ({ ...current, [personId]: status }));
+  const summary = (list: readonly Mark[]) => {
+    const count = (status: Status) => list.filter((m) => marks[m.person.id] === status).length;
+    return t("attendance.summary", {
+      present: count("present"),
+      absent: count("absent"),
+      open: list.filter((m) => !marks[m.person.id]).length,
+    });
+  };
   const row = (m: Mark, index: number, list: readonly Mark[]) => (
-    <Row key={m.person.id} last={index === list.length - 1} testID={`attendance-${m.person.id}`}>
-      <PersonName person={m.person} />
-      <View style={{ flexDirection: "row", gap: theme.space(2), flexWrap: "wrap" }}>
-        {STATUSES.map((status) => {
-          const selected = marks[m.person.id] === status;
-          return (
-            <Pressable
-              key={status}
-              disabled={!editable}
-              onPress={() => setMarks((current) => ({ ...current, [m.person.id]: status }))}
-              accessibilityRole="radio"
-              accessibilityState={{ selected, disabled: !editable }}
-              accessibilityLabel={t(enumKey("attendanceStatus", status))}
-              testID={`mark-${status}-${m.person.id}`}
-              style={{
-                minHeight: 48,
-                minWidth: 96,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 8,
-                borderWidth: 1,
-                borderColor: selected ? theme.colors.accent : theme.colors.border,
-                backgroundColor: selected ? theme.colors.accent : "transparent",
-                opacity: editable ? 1 : 0.6,
-              }}
-            >
-              <Text
+    <Row
+      key={m.person.id}
+      last={index === list.length - 1}
+      testID={`attendance-${m.person.id}`}
+      {...(editable
+        ? {
+            actionsTitle: personLabel(m.person),
+            actions: [
+              {
+                key: "present",
+                label: t("attendanceShort.present"),
+                onAction: () => mark(m.person.id, "present"),
+              },
+              {
+                key: "absent",
+                label: t("attendanceShort.absent"),
+                onAction: () => mark(m.person.id, "absent"),
+              },
+            ],
+          }
+        : {})}
+    >
+      <View
+        style={{
+          flexDirection: compact ? "row" : "column",
+          flexWrap: "wrap",
+          alignItems: compact ? "center" : "stretch",
+          gap: theme.space(2),
+        }}
+      >
+        <View style={compact ? { flexGrow: 1, flexShrink: 1, minWidth: 120 } : undefined}>
+          <PersonName person={m.person} />
+        </View>
+        <View style={{ flexDirection: "row", gap: theme.space(compact ? 1 : 2), flexWrap: "wrap" }}>
+          {STATUSES.map((status) => {
+            const selected = marks[m.person.id] === status;
+            return (
+              <Pressable
+                key={status}
+                disabled={!editable}
+                onPress={() => mark(m.person.id, status)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected, disabled: !editable }}
+                accessibilityLabel={t(enumKey("attendanceStatus", status))}
+                testID={`mark-${status}-${m.person.id}`}
+                hitSlop={compact ? { top: 6, bottom: 6 } : undefined}
                 style={{
-                  color: selected ? theme.colors.accentFg : theme.colors.fg,
-                  fontWeight: "600",
+                  minHeight: compact ? theme.touch - 12 : 48,
+                  minWidth: compact ? 56 : 96,
+                  paddingHorizontal: compact ? theme.space(2) : 0,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: compact ? 16 : 8,
+                  borderWidth: 1,
+                  borderColor: selected ? theme.colors.accent : theme.colors.border,
+                  backgroundColor: selected ? theme.colors.accent : "transparent",
+                  opacity: editable ? 1 : 0.6,
                 }}
               >
-                {t(enumKey("attendanceStatus", status))}
-              </Text>
-            </Pressable>
-          );
-        })}
+                <Text
+                  style={{
+                    color: selected ? theme.colors.accentFg : theme.colors.fg,
+                    fontSize: compact ? theme.type.small : theme.type.body,
+                    fontWeight: "600",
+                  }}
+                >
+                  {compact
+                    ? t(`attendanceShort.${status}`)
+                    : t(enumKey("attendanceStatus", status))}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </Row>
   );
@@ -186,10 +236,27 @@ function Sheet({ activityId }: { activityId: string }) {
       {data.hints.map((h) => (
         <Muted key={h.code}>{t(enumKey("grantHints.lok", h.code))}</Muted>
       ))}
-      <Section title={t("attendance.participants")}>{data.participants.map(row)}</Section>
-      <Section title={t("attendance.leaders")}>{data.leaders.map(row)}</Section>
+      <Section
+        title={t("attendance.participants")}
+        collapsible
+        summary={summary(data.participants)}
+        testID="attendance-participants"
+      >
+        {data.participants.map(row)}
+      </Section>
+      <Section
+        title={t("attendance.leaders")}
+        collapsible
+        storageKey="attendance.leaders"
+        summary={summary(data.leaders)}
+        testID="attendance-leaders"
+      >
+        {data.leaders.map(row)}
+      </Section>
       {newGuests.length > 0 ? (
-        <Section title={t("attendance.guests")}>{newGuests.map(row)}</Section>
+        <Section title={t("attendance.guests")} summary={summary(newGuests)} collapsible>
+          {newGuests.map(row)}
+        </Section>
       ) : null}
       {editable ? (
         <GuestPicker

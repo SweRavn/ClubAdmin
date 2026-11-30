@@ -4,9 +4,12 @@
 // scales with the system font size. Spacing and type come from the theme's
 // density (P3.1, ADR 0059); sections can fold away.
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
+  type AccessibilityActionEvent,
   ActivityIndicator,
+  Alert,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -15,7 +18,12 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
+import ReanimatedSwipeable, {
+  type SwipeableMethods,
+  SwipeDirection,
+} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTranslations } from "use-intl";
 
 import { appSettings } from "../cache/settings.ts";
 import { useTheme } from "../theme.ts";
@@ -173,6 +181,7 @@ export function Section({
       {header}
       {collapsed ? null : (
         <View
+          testID={testID ? `${testID}-body` : undefined}
           style={{
             backgroundColor: theme.colors.surface,
             borderColor: theme.colors.border,
@@ -188,18 +197,34 @@ export function Section({
   );
 }
 
+/** A row's main action (P3.1, ADR 0059): swiped, long-pressed or chosen by a screen reader. */
+export interface RowAction {
+  key: string;
+  label: string;
+  onAction: () => void;
+}
+
 export function Row({
   children,
   onPress,
   accessibilityLabel,
   last,
   testID,
+  actions,
+  actionsTitle,
 }: {
   children: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
   last?: boolean;
   testID?: string;
+  /**
+   * At most two: swipe right runs the first, left the second; a long-press
+   * opens a menu with them; screen readers offer them as actions.
+   */
+  actions?: readonly RowAction[];
+  /** The long-press menu's title (e.g. the person's or activity's name). */
+  actionsTitle?: string;
 }) {
   const theme = useTheme();
   const style: ViewStyle = {
@@ -210,6 +235,20 @@ export function Row({
     justifyContent: "center",
     gap: theme.space(1),
   };
+  if (actions && actions.length > 0) {
+    return (
+      <ActionRow
+        style={style}
+        actions={actions}
+        title={actionsTitle ?? accessibilityLabel ?? ""}
+        {...(onPress ? { onPress } : {})}
+        {...(accessibilityLabel ? { accessibilityLabel } : {})}
+        {...(testID ? { testID } : {})}
+      >
+        {children}
+      </ActionRow>
+    );
+  }
   if (!onPress) {
     return (
       <View style={style} testID={testID}>
@@ -227,6 +266,104 @@ export function Row({
     >
       {children}
     </Pressable>
+  );
+}
+
+/** Opens a menu with a row's actions (Android shows up to three buttons; tapping outside cancels). */
+export function openActionMenu(title: string, actions: readonly RowAction[], cancel: string) {
+  Alert.alert(
+    title,
+    undefined,
+    [
+      ...actions.map((a) => ({ text: a.label, onPress: a.onAction })),
+      ...(Platform.OS === "ios" ? [{ text: cancel, style: "cancel" as const }] : []),
+    ],
+    { cancelable: true },
+  );
+}
+
+function ActionRow({
+  children,
+  style,
+  actions,
+  title,
+  onPress,
+  accessibilityLabel,
+  testID,
+}: {
+  children: ReactNode;
+  style: ViewStyle;
+  actions: readonly RowAction[];
+  title: string;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  testID?: string;
+}) {
+  const theme = useTheme();
+  const t = useTranslations();
+  const swipeable = useRef<SwipeableMethods>(null);
+  const [first, second] = actions;
+  const panel = (action: RowAction, side: "left" | "right") => (
+    <View
+      style={{
+        justifyContent: "center",
+        alignItems: side === "left" ? "flex-start" : "flex-end",
+        paddingHorizontal: theme.space(4),
+        minWidth: 120,
+        backgroundColor: side === "left" ? theme.colors.accent : theme.colors.muted,
+      }}
+    >
+      <Text
+        style={{
+          color: side === "left" ? theme.colors.accentFg : theme.colors.surface,
+          fontSize: theme.type.body,
+          fontWeight: "700",
+        }}
+      >
+        {action.label}
+      </Text>
+    </View>
+  );
+  return (
+    <ReanimatedSwipeable
+      ref={swipeable}
+      friction={2}
+      leftThreshold={60}
+      rightThreshold={60}
+      {...(first ? { renderLeftActions: () => panel(first, "left") } : {})}
+      {...(second ? { renderRightActions: () => panel(second, "right") } : {})}
+      onSwipeableOpen={(direction) => {
+        const action = direction === SwipeDirection.RIGHT ? first : second;
+        action?.onAction();
+        swipeable.current?.close();
+      }}
+      {...(testID ? { testID: `${testID}-swipe` } : {})}
+    >
+      <Pressable
+        {...(onPress ? { onPress } : {})}
+        onLongPress={() => openActionMenu(title, actions, t("mobile.cancelAction"))}
+        accessibilityRole={onPress ? "button" : undefined}
+        {...(accessibilityLabel ? { accessibilityLabel } : {})}
+        accessibilityHint={
+          first && second
+            ? t("mobile.swipeHint", { right: first.label, left: second.label })
+            : undefined
+        }
+        accessibilityActions={actions.map((a) => ({ name: a.key, label: a.label }))}
+        onAccessibilityAction={(event: AccessibilityActionEvent) =>
+          actions.find((a) => a.key === event.nativeEvent.actionName)?.onAction()
+        }
+        style={({ pressed }) => [
+          style,
+          // Covers the action behind it while swiping.
+          { backgroundColor: theme.colors.surface },
+          pressed && onPress ? { opacity: 0.6 } : null,
+        ]}
+        testID={testID}
+      >
+        {children}
+      </Pressable>
+    </ReanimatedSwipeable>
   );
 }
 

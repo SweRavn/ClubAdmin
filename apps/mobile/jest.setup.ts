@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Native modules the unit tests do not exercise.
 
+import type * as ReactModule from "react";
+import type { ReactNode } from "react";
+import type * as ReactNativeModule from "react-native";
+
 jest.mock("expo-secure-store", () => {
   const values = new Map<string, string>();
   return {
@@ -46,3 +50,21 @@ jest.mock("expo-notifications", () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+// The swipeable row (P3.1): its actions are tested through the row's
+// accessibility actions and long-press menu, which run the same handlers.
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
+  const React = jest.requireActual<typeof ReactModule>("react");
+  const { View } = jest.requireActual<typeof ReactNativeModule>("react-native");
+  const Swipeable = React.forwardRef(function Swipeable(
+    { children, testID }: { children?: ReactNode; testID?: string },
+    _ref: unknown,
+  ) {
+    return React.createElement(View, { testID }, children);
+  });
+  return {
+    __esModule: true,
+    default: Swipeable,
+    SwipeDirection: { LEFT: "left", RIGHT: "right" },
+  };
+});

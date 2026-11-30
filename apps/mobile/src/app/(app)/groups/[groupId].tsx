@@ -259,7 +259,13 @@ function Group({ groupId }: { groupId: string }) {
           ))}
         </Section>
       ) : null}
-      <Section title={t("group.owners")}>
+      <Section
+        title={t("group.owners")}
+        collapsible
+        storageKey="group.owners"
+        summary={String(group.data.owners.length)}
+        testID="group-owners"
+      >
         {group.data.owners.length === 0 ? (
           <EmptyState title={t("group.noOwners")} />
         ) : (
@@ -276,7 +282,13 @@ function Group({ groupId }: { groupId: string }) {
         </Section>
       ) : (
         <>
-          <Section title={t("group.leaders")}>
+          <Section
+            title={t("group.leaders")}
+            collapsible
+            storageKey="group.leaders"
+            summary={String(leaders.length)}
+            testID="group-leaders"
+          >
             {leaders.length === 0 ? (
               <EmptyState title={t("group.noLeaders")} />
             ) : (

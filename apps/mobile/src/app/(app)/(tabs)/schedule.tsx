@@ -4,7 +4,9 @@
 // one person. Pull to refresh; offline it shows the persisted cache (with
 // its age) and leaves out what has already ended. Cancelled activities stay,
 // marked, with the reason. Answers per person go through the offline outbox
-// (P1.5). Planning is on the web.
+// (P1.5). Planning is on the web. Compact (P3.1): the kind goes on the
+// second line and the answer is a small control; a row with one person to
+// answer for answers with a swipe or a long-press.
 
 import { enumKey } from "@clubadmin/i18n";
 import { personLabel } from "@clubadmin/shared";
@@ -23,7 +25,7 @@ import { CarpoolQuickButton } from "../../../components/carpool.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { OutboxBanner } from "../../../components/outbox-banner.tsx";
-import { ResponseButtons } from "../../../components/response-buttons.tsx";
+import { ResponseButtons, useAnswer } from "../../../components/response-buttons.tsx";
 import { carsFor, RideChoices, useRideText } from "../../../components/ride-choices.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { scheduleDays } from "../../../components/schedule-days.ts";
@@ -73,6 +75,8 @@ export default function ScheduleScreen() {
     [schedule.data, person],
   );
   const rideText = useRideText();
+  const answer = useAnswer();
+  const compact = theme.density === "compact";
   // The car pools of the coming activities (P2.7c): one request per club.
   const carpools = useCarpoolSummaries(
     (schedule.data?.items ?? [])
@@ -168,6 +172,18 @@ export default function ScheduleScreen() {
           >
             {day.items.map((entry, index) => {
               const cancelled = entry.status === "cancelled";
+              const deadlinePassed = entry.respondBy
+                ? Date.parse(entry.respondBy) < Date.now()
+                : false;
+              const answerable = cancelled
+                ? []
+                : (entry.responses ?? []).filter(
+                    (r) => r.canRespond && (person === null || r.personId === person),
+                  );
+              const only = answerable.length === 1 ? answerable[0] : undefined;
+              const kind = t(enumKey("activityKinds", entry.kind));
+              const badges =
+                !compact || cancelled || (several && person === null && entry.people.length > 0);
               return (
                 <Row
                   key={entry.activityId}
@@ -175,6 +191,25 @@ export default function ScheduleScreen() {
                   accessibilityLabel={entry.title}
                   last={index === day.items.length - 1}
                   testID={`schedule-item-${entry.activityId}`}
+                  // One person to answer for: "Kommer" with a swipe right, "Kommer inte" left (P3.1).
+                  {...(only && !deadlinePassed
+                    ? {
+                        actionsTitle: entry.title,
+                        actions: [
+                          {
+                            key: "attending",
+                            label: t("responses.coming"),
+                            onAction: () => answer(entry.activityId, only.personId, "attending"),
+                          },
+                          {
+                            key: "not_attending",
+                            label: t("responses.notComing"),
+                            onAction: () =>
+                              answer(entry.activityId, only.personId, "not_attending"),
+                          },
+                        ],
+                      }
+                    : {})}
                 >
                   <Body
                     style={{
@@ -187,19 +222,26 @@ export default function ScheduleScreen() {
                       : `${time(entry, entry.startsAt)}–${time(entry, entry.endsAt)} · ${entry.title}`}
                   </Body>
                   <Muted>
-                    {[entry.place, entry.groups.map((g) => g.name).join(", "), entry.club.name]
+                    {[
+                      compact ? kind : null,
+                      entry.place,
+                      entry.groups.map((g) => g.name).join(", "),
+                      entry.club.name,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </Muted>
-                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
-                    <RoleBadge label={t(enumKey("activityKinds", entry.kind))} />
-                    {cancelled ? (
-                      <RoleBadge tone="accent" label={t("activities.cancelled")} />
-                    ) : null}
-                    {several && person === null
-                      ? entry.people.map((p) => <RoleBadge key={p.id} label={personLabel(p)} />)
-                      : null}
-                  </View>
+                  {badges ? (
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
+                      {compact ? null : <RoleBadge label={kind} />}
+                      {cancelled ? (
+                        <RoleBadge tone="accent" label={t("activities.cancelled")} />
+                      ) : null}
+                      {several && person === null
+                        ? entry.people.map((p) => <RoleBadge key={p.id} label={personLabel(p)} />)
+                        : null}
+                    </View>
+                  ) : null}
                   {cancelled && entry.cancelledReason ? <Body>{entry.cancelledReason}</Body> : null}
                   {/* A call-up taken back (P2.10): the reason, until it has ended. */}
                   {(entry.revocations ?? [])
@@ -233,9 +275,7 @@ export default function ScheduleScreen() {
                                 activityId={entry.activityId}
                                 personId={r.personId}
                                 status={r.status}
-                                deadlinePassed={
-                                  entry.respondBy ? Date.parse(entry.respondBy) < Date.now() : false
-                                }
+                                deadlinePassed={deadlinePassed}
                                 {...(several && who ? { label: personLabel(who) } : {})}
                                 rides={
                                   carpool && r.status !== "attending"

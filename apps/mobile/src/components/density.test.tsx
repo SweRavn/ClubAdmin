@@ -8,7 +8,7 @@ import path from "node:path";
 import { withFallback } from "@clubadmin/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Text } from "react-native";
+import { Alert, Text } from "react-native";
 import { IntlProvider } from "use-intl";
 
 import { appSettings } from "../cache/settings.ts";
@@ -113,6 +113,70 @@ describe("Section", () => {
     );
     expect(screen.queryByTestId("s-toggle")).toBeNull();
     expect(screen.getByText("Måndag")).toBeTruthy();
+  });
+});
+
+describe("a row's actions", () => {
+  const actions = (calls: string[]) => [
+    { key: "attending", label: "Kommer", onAction: () => calls.push("attending") },
+    { key: "not_attending", label: "Kommer inte", onAction: () => calls.push("not_attending") },
+  ];
+
+  it("are offered to screen readers, with a hint for the swipe", () => {
+    const calls: string[] = [];
+    render(
+      wrap(
+        <Row actions={actions(calls)} actionsTitle="Träning" testID="row">
+          <Text>Träning</Text>
+        </Row>,
+      ),
+    );
+    const row = screen.getByTestId("row");
+    expect(
+      (row.props as { accessibilityActions: { name: string; label: string }[] })
+        .accessibilityActions,
+    ).toEqual([
+      { name: "attending", label: "Kommer" },
+      { name: "not_attending", label: "Kommer inte" },
+    ]);
+    expect((row.props as { accessibilityHint: string }).accessibilityHint).toBe(
+      "Svep åt höger för Kommer, åt vänster för Kommer inte",
+    );
+    fireEvent(row, "accessibilityAction", { nativeEvent: { actionName: "not_attending" } });
+    expect(calls).toEqual(["not_attending"]);
+    // The swipe container is there for the gestures.
+    expect(screen.getByTestId("row-swipe")).toBeTruthy();
+  });
+
+  it("open a menu on a long-press", () => {
+    const calls: string[] = [];
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    render(
+      wrap(
+        <Row actions={actions(calls)} actionsTitle="Träning" testID="row">
+          <Text>Träning</Text>
+        </Row>,
+      ),
+    );
+    fireEvent(screen.getByTestId("row"), "longPress");
+    const [title, , buttons] = alert.mock.calls[0]!;
+    expect(title).toBe("Träning");
+    const list = buttons as { text: string; onPress?: () => void }[];
+    expect(list.map((b) => b.text).slice(0, 2)).toEqual(["Kommer", "Kommer inte"]);
+    list[0]!.onPress?.();
+    expect(calls).toEqual(["attending"]);
+    alert.mockRestore();
+  });
+
+  it("are not there for an ordinary row", () => {
+    render(
+      wrap(
+        <Row testID="row">
+          <Text>x</Text>
+        </Row>,
+      ),
+    );
+    expect(screen.queryByTestId("row-swipe")).toBeNull();
   });
 });
 

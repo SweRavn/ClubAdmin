@@ -508,8 +508,8 @@ describe("screens", () => {
     expect(screen.queryByTestId("schedule-item-a0")).toBeNull();
     expect(screen.getByText("Hallen är upptagen av kommunen")).toBeTruthy();
     expect(screen.getByTestId(`schedule-person-${ELSA}`)).toBeTruthy();
-    // An activity kind this app version does not know.
-    expect(screen.getAllByText("Other").length).toBeGreaterThan(0);
+    // An activity kind this app version does not know, first on the second line (compact, P3.1).
+    expect(screen.getAllByText(/^Other · /).length).toBeGreaterThan(0);
   });
 
   it("an activity shows the schedule's cached entry before its details arrive", () => {

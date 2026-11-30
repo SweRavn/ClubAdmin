@@ -37,3 +37,26 @@ suffer, and some users prefer the roomier layout.
 **Consequences.** Lists show about half again as many rows per screen.
 Every new screen uses the theme's tokens (the test enforces font sizes;
 reviews the rest). Swipe actions are an addition, never the only way.
+
+## As implemented (P3.1, 2026-11-30)
+
+- `theme.ts`: `density`, `space`, `layout` (screen, sections, rowPadding)
+  and `type` per density; `DensityProvider`/`useDensity` read and keep the
+  choice in the app's settings (MMKV, `density`). `Section` takes
+  `collapsible`, `summary` and `storageKey` (`collapsed.<key>`); `Row`
+  takes `actions` (at most two) and `actionsTitle`, wrapped in a
+  Reanimated swipeable under the app's `GestureHandlerRootView`.
+- The schedule: the kind on the second line, the answer as a small
+  control (32 pt high with a 6 pt hit slop above and below); a row with one
+  person to answer for, before the deadline, answers with a swipe or a
+  long-press (`useAnswer`, through the outbox).
+- Attendance: one line per person with "Här/Borta/Anmält", a swipe right
+  for "Här" and left for "Borta" (saved with the sheet as before), the
+  sections' counts next to their titles; the leaders' section remembers
+  being folded.
+- The activity: the leaders' list and the leaders' answers fold (the latter
+  with counts, its rows answer with a swipe); a group's owners and leaders
+  fold and remember it.
+- Maestro `22-compact.yaml` swipes an answer, folds the leaders and takes
+  screenshots of both densities (`screenshots/` in the "maestro-report"
+  artifact, now uploaded on every run).

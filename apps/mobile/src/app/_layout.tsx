@@ -9,6 +9,7 @@ import { getCalendars, getLocales } from "expo-localization";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
@@ -22,15 +23,18 @@ import { DensityProvider, ThemeProvider, useTheme } from "../theme.ts";
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <DensityProvider>
-        <SessionProvider>
-          <ClubProvider>
-            <LocaleLayer />
-          </ClubProvider>
-        </SessionProvider>
-      </DensityProvider>
-    </SafeAreaProvider>
+    // Gestures (swipe actions, P3.1) need the root view.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <DensityProvider>
+          <SessionProvider>
+            <ClubProvider>
+              <LocaleLayer />
+            </ClubProvider>
+          </SessionProvider>
+        </DensityProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

@@ -1,0 +1,96 @@
+# A compact app (P3.1, ADR 0059): Anna's schedule for Oskar in the compact
+# layout (the default), "Kommer inte" with a swipe to the left, the
+# activity's leaders folded away and back, then "Luftigt" in Settings and
+# back. Screenshots of both densities go to the Maestro report.
+appId: ${APP_ID}
+name: Compact app
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000001
+- back
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 20000
+- tapOn:
+    id: "schedule-person-0199a000-0000-7000-8000-000000000004"
+- extendedWaitUntil:
+    visible:
+      id: "schedule-item-.*"
+    timeout: 20000
+- takeScreenshot: ${SHOTS}/schedule-compact
+# Swipe left on next Saturday's joint training (always ahead, whatever the
+# time of the run): "Kommer inte", through the outbox.
+- scrollUntilVisible:
+    element: ".*Gemensam träning P/F.*"
+    direction: DOWN
+    timeout: 20000
+- swipe:
+    from: ".*Gemensam träning P/F.*"
+    direction: LEFT
+- extendedWaitUntil:
+    visible:
+      id: "answer-not_attending-.*-0199a000-0000-7000-8000-000000000004"
+      selected: true
+    timeout: 10000
+- assertNotVisible:
+    id: "outbox-failed"
+- extendedWaitUntil:
+    notVisible:
+      id: "outbox-pending"
+    timeout: 20000
+# The activity's leaders fold away and come back.
+- tapOn: ".*Gemensam träning P/F.*"
+- extendedWaitUntil:
+    visible:
+      id: "activity-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "activity-leaders-toggle"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "activity-leaders-body"
+- tapOn:
+    id: "activity-leaders-toggle"
+- assertNotVisible:
+    id: "activity-leaders-body"
+- tapOn:
+    id: "activity-leaders-toggle"
+- assertVisible:
+    id: "activity-leaders-body"
+- back
+# "Luftigt" in Settings, the schedule again, then back to "Kompakt".
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 20000
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "density-comfortable"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "density-comfortable"
+- assertVisible: "Luftigt · .*"
+- back
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 20000
+- takeScreenshot: ${SHOTS}/schedule-comfortable
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "density-compact"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "density-compact"
+- assertVisible: "Kompakt · .*"
