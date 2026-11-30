@@ -28,10 +28,15 @@ test("the bell counts unread notices; opening one marks it read and follows its 
   await expect(cancelled).toContainText("Elsa Lindqvist");
   await cancelled.getByRole("button").click();
   await expect(page).toHaveURL(/\/activities\/[0-9a-f-]{36}$/);
-  await expect(badge).toHaveText(String(unread - 1));
+  // Read now: no longer among the unread (counts can grow meanwhile: the
+  // worker may send an answer request at any time).
+  await expect(badge).toHaveText(/^\d+$/);
+  expect(Number(await badge.textContent())).toBeLessThanOrEqual(unread);
 
   await page.goto("/me/notifications?unread=true");
-  await expect(page.getByTestId("notifications").locator("li")).toHaveCount(unread - 1);
+  await expect(
+    page.getByTestId("notifications").locator("li", { hasText: "Inställt:" }),
+  ).toHaveCount(0);
   await page.getByTestId("notifications-mark-all").click();
   await expect(page.getByTestId("notifications-empty")).toBeVisible();
   await expect(page.getByTestId("notifications-badge")).toHaveCount(0);

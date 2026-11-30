@@ -228,7 +228,9 @@ export const carpoolsDemoStep: DemoStep = {
     const trainings = (
       await s.activities.groupCalendar(svk("anna"), id("svk-f2017"), {
         from: new Date(now + DAY_MS).toISOString(),
-        to: new Date(now + 14 * DAY_MS).toISOString(),
+        // Three weeks: holidays and a cancelled session can leave fewer than
+        // two trainings in two weeks.
+        to: new Date(now + 21 * DAY_MS).toISOString(),
         limit: 50,
       })
     ).items
@@ -236,6 +238,11 @@ export const carpoolsDemoStep: DemoStep = {
       .filter((a) => a.kind === "training" && a.status === "scheduled")
       .slice(0, 2);
     const [next, after] = trainings;
+    // Alva comes to both (the answers step covers two weeks only): her rides
+    // are offered once she has said she is coming.
+    for (const training of trainings) {
+      await s.attendance.respond(svk("sara"), training.id, id("alva"), { status: "attending" });
+    }
     if (next) {
       const at = (minutesBefore: number) =>
         new Date(next.startsAt.getTime() - minutesBefore * 60_000).toISOString();

@@ -30,6 +30,10 @@ import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
 
+/** A birth date `years` (fractional) before now, so ages stay what the tests need. */
+const yearsAgo = (years: number) =>
+  new Date(Date.now() - years * 365.25 * 86_400_000).toISOString().slice(0, 10);
+
 let t: TestDatabase;
 let s: CoreServices;
 let app: TestApp;
@@ -82,14 +86,15 @@ beforeAll(async () => {
   coach = await buildPerson(s);
   await s.memberships.addMember(club.ctx, coach.id);
   await s.memberships.addToGroup(club.ctx, teamId, coach.id, "head_coach");
-  a = await buildFamily(s, { club, childBirthDate: "2015-03-01" });
+  // About 11 years old: too young for the kiosk (13).
+  a = await buildFamily(s, { club, childBirthDate: yearsAgo(11.25) });
   await s.memberships.addToGroup(club.ctx, teamId, a.child.id);
   // A family with two players in the team.
-  siblings = await buildFamily(s, { club, childBirthDate: "2015-06-01" });
+  siblings = await buildFamily(s, { club, childBirthDate: yearsAgo(11) });
   await s.memberships.addToGroup(club.ctx, teamId, siblings.child.id);
   const { child } = await s.guardianships.addChild(
     { actorKind: "person", personId: siblings.guardian.id, requestId: "test" },
-    { givenName: "Syskon", familyName: siblings.guardian.familyName, birthDate: "2015-09-01" },
+    { givenName: "Syskon", familyName: siblings.guardian.familyName, birthDate: yearsAgo(10.75) },
   );
   secondChild = child.id;
   await s.memberships.addMember(club.ctx, secondChild);

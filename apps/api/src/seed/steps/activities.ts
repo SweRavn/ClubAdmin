@@ -83,7 +83,9 @@ export const activitiesDemoStep: DemoStep = {
     );
     // F2017: two days with different times, until further notice (P1.14), the group
     // asked to answer three days before each session at 18:00; one week skipped
-    // (the autumn break, four weeks ago) and the coming Christmas break removed as a range.
+    // (the autumn break, four weeks ago) and a Christmas break removed as a range:
+    // this year's when it starts more than five weeks from now, else next year's,
+    // so the coming weeks the demo and the tests use always have sessions.
     await series(s.activities, anna, id("svk-f2017"), DEMO_ACTIVITY_IDS.svkF2017Series, {
       title: "Träning",
       slots: [
@@ -99,22 +101,30 @@ export const activitiesDemoStep: DemoStep = {
       notes: "Ta med vattenflaska och inneskor.",
       leaderNotes: "Bollvagnen står i förrådet, koden är 1932.",
     });
-    const christmas = Number(today.slice(5, 7)) === 12 && today.slice(8) > "20" ? 1 : 0;
-    const year = Number(today.slice(0, 4)) + christmas;
+    const thisYear = Number(today.slice(0, 4));
+    const breakFar =
+      Date.parse(`${thisYear}-12-21T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`) > 35 * DAY_MS;
+    const year = breakFar ? thisYear : thisYear + 1;
     await s.activities.skipDates(anna, DEMO_ACTIVITY_IDS.svkF2017Series, {
       from: `${year}-12-21`,
       to: `${year + 1}-01-06`,
     });
     const f2017 = await sessions(s.activities, anna, id("svk-f2017"), date(1), date(42));
-    // Next week's Tuesday: the hall is taken by the municipality.
-    const taken = f2017.find((a) => a.occurrenceOn === weekday(1, 2));
+    // Next week's Tuesday: the hall is taken by the municipality (when that
+    // Tuesday is a holiday, next week's first session).
+    const taken =
+      f2017.find((a) => a.occurrenceOn === weekday(1, 2)) ??
+      f2017.find((a) => (a.occurrenceOn ?? "") >= weekday(1, 1));
     if (taken) {
       await s.activities.cancelActivity(anna, taken.id, {
         reason: "Hallen är upptagen av kommunen",
       });
     }
-    // The Thursday after: moved to the school's gym (detached from the series).
-    const moved = f2017.find((a) => a.occurrenceOn === weekday(1, 4));
+    // The Thursday after: moved to the school's gym (detached from the series;
+    // when that Thursday is a holiday, the session after the cancelled one).
+    const moved =
+      f2017.find((a) => a.occurrenceOn === weekday(1, 4) && a.id !== taken?.id) ??
+      f2017.find((a) => (a.occurrenceOn ?? "") > (taken?.occurrenceOn ?? "9999"));
     if (moved) {
       await s.activities.updateActivity(anna, moved.id, {
         locationId: DEMO_ACTIVITY_IDS.strandvikenSchool,

@@ -22,6 +22,9 @@ function templateChecksum(): string {
     hash.update(readFileSync(new URL(source, import.meta.url)));
   }
   for (const file of readMigrationFiles()) hash.update(`${file.name}:${file.checksum}\n`);
+  // The migrations create the history partitions from the current month on:
+  // a template from an earlier month has fewer than the tests expect.
+  hash.update(new Date().toISOString().slice(0, 7));
   return hash.digest("hex");
 }
 

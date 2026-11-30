@@ -27,6 +27,7 @@ import {
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
+import { ProgrammesService } from "./programmes.service.ts";
 
 let t: TestDatabase;
 let s: CoreServices;
@@ -75,6 +76,10 @@ beforeAll(async () => {
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
     ...NO_RATE_LIMITS,
   });
+  // The programmes' days are fixed in 2027: so is the service's "today"
+  // (which programmes are current, e.g. /me/programmes), else they would
+  // drop out once those days have passed.
+  Object.assign(app.app.get(ProgrammesService), { now: () => new Date("2027-01-01T12:00:00Z") });
   club = await buildClub(s);
   other = await buildClub(s);
   teamId = (await s.groups.createGroup(club.ctx, { name: "P2012", kind: "team" })).id;

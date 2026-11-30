@@ -54,6 +54,9 @@ let teen: BuiltFamily;
 let locationId: string;
 let activityId: string;
 
+/** A birth date `years` (fractional) before now, so ages stay what the tests need. */
+const yearsAgo = (years: number) =>
+  new Date(Date.now() - years * 365.25 * 86_400_000).toISOString().slice(0, 10);
 const day = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
@@ -96,7 +99,8 @@ beforeAll(async () => {
   await s.memberships.addToGroup(club.ctx, teamId, player.id);
   a = await buildFamily(s, { club, childBirthDate: "2014-03-01" });
   b = await buildFamily(s, { club, childBirthDate: "2014-05-01" });
-  teen = await buildFamily(s, { club, childBirthDate: "2011-02-01" });
+  // 14 and a half: books from the default age (13), not from 16.
+  teen = await buildFamily(s, { club, childBirthDate: yearsAgo(14.5) });
   for (const f of [a, b, teen]) await s.memberships.addToGroup(club.ctx, teamId, f.child.id);
   const place = await api(coach.id, "POST", `/clubs/${club.id}/locations`, {
     name: "Bortaplan",

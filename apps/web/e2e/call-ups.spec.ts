@@ -10,6 +10,7 @@ import { expect, test } from "@playwright/test";
 import { GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 const FRIENDLY_MATCH = "0199a000-0000-7000-8015-000000000015";
+const F2017_SERIES = "0199a000-0000-7000-8014-000000000001";
 const REASON = "Vi är för många till matchen";
 
 test("a guardian sees the call-up taken back, with the reason", async ({ page }) => {
@@ -43,15 +44,9 @@ test("the leader calls up a player from another group after the call-up went out
 });
 
 test("the Tuesday series has its own call-up with an exception next week", async ({ page }) => {
-  await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  // A session of the Tuesday series (titled just "Träning").
-  await page
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("heading", { name: /^tisdag/ }) })
-    .locator('a[href^="/activities/"]', { hasText: /^Träning$/ })
-    .first()
-    .click();
-  await page.getByTestId("activity-recurrence").getByRole("link").click();
+  // The series itself (before Christmas or a holiday the group's coming
+  // weeks may have no Tuesday session to start from).
+  await loginAs(page, PERSONAS.erik, { returnTo: `/activity-series/${F2017_SERIES}` });
   await page.getByTestId("series-invitees-link").click();
   await expect(page.getByTestId("series-invitees-selected")).toBeChecked();
   const grid = page.getByTestId("series-grid");

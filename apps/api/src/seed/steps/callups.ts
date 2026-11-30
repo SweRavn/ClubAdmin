@@ -50,7 +50,7 @@ export const callUpsDemoStep: DemoStep = {
     const coming = (
       await s.activities.groupCalendar(as("erik", "svk"), f2017, {
         from: now.toISOString(),
-        to: new Date(now.getTime() + 16 * DAY_MS).toISOString(),
+        to: new Date(now.getTime() + 21 * DAY_MS).toISOString(),
         limit: 500,
       })
     ).items
@@ -59,13 +59,13 @@ export const callUpsDemoStep: DemoStep = {
 
     // The Tuesday series' call-up: the whole team and the guest; Elsa is left
     // out of next week's session (more than three days ahead: silent).
-    const nextWeek = coming.find(
-      (a) =>
-        a.seriesId !== null &&
-        a.kind === "training" &&
-        a.startsAt.getTime() > now.getTime() + 6 * DAY_MS &&
-        a.startsAt.getTime() < now.getTime() + 13 * DAY_MS,
-    );
+    // (When holidays leave no session next week: the first one more than three days ahead.)
+    const fromSeries = (a: (typeof coming)[number], after: number) =>
+      a.seriesId !== null && a.kind === "training" && a.startsAt.getTime() > now.getTime() + after;
+    const nextWeek =
+      coming.find(
+        (a) => fromSeries(a, 6 * DAY_MS) && a.startsAt.getTime() < now.getTime() + 13 * DAY_MS,
+      ) ?? coming.find((a) => fromSeries(a, 3 * DAY_MS));
     if (nextWeek?.seriesId) {
       const grid = await s.attendance.seriesInvitees(as("erik", "svk"), nextWeek.seriesId, {
         limit: 8,

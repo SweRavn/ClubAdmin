@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Grant reports in the web app (P2.7 part C): Anna (SVK's club manager and
-// registrar) checks the club's LOK plugin with a second factor, opens this
-// half-year's LOK report with what counts and why, locks it and downloads
-// its CSV file.
+// registrar) checks the club's LOK plugin with a second factor, opens the
+// half-year's LOK report (that of two weeks ago) with what counts and why,
+// locks it and downloads its CSV file.
 import { expect, test } from "@playwright/test";
 
 import { CLUBS, loginAs, PERSONAS } from "./personas.ts";
 
-const now = new Date();
-const period = `${now.getUTCFullYear()}-${now.getUTCMonth() < 6 ? 1 : 2}`;
+// The half-year two weeks ago: in a half-year's first days no session has
+// been held yet, and earlier periods are listed too.
+const then = new Date(Date.now() - 14 * 86_400_000);
+const period = `${then.getUTCFullYear()}-${then.getUTCMonth() < 6 ? 1 : 2}`;
 
 test("Anna sees SVK's LOK plugin and its settings (second factor)", async ({ page }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}/plugins`, mfa: true });
