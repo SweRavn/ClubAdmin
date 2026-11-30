@@ -512,7 +512,8 @@ schedule (Ola left two years ago).
 - **Clothing sizes and jersey numbers** (P2.11, `apps/api/src/seed/steps/sizes.ts`):
   SVK F2017's players have sizes and jersey numbers (Alva 3; Elsa none
   yet); Alva's sizes were confirmed eight months ago and SVK checks the
-  sizes this month, so Sara is asked "Stämmer storlekarna?" on
+  sizes this month (and in six months; in a month's last three days, this
+  month and the next, so the question survives midnight), so Sara is asked "Stämmer storlekarna?" on
   `/me/sizes` (and in the app's Settings → Storlekar). Johan is SVK's
   "Klädansvarig": `/clubs/<svk>/sizes` lists every member's sizes and
   exports them. Try `/groups/<svk-f2017>/sizes` as Erik (give Elsa a number).

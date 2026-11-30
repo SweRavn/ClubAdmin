@@ -39,13 +39,20 @@ export const sizesDemoStep: DemoStep = {
     ];
 
     // The club asks this month and in six months (the demo shows the question).
-    const month = Number(
-      new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", month: "numeric" }).format(
-        now,
-      ),
-    );
+    // In a month's last three days it asks this month and the next, so the
+    // question is still there when the demo is used after midnight.
+    const local = (date: Date, part: "month" | "day") =>
+      Number(
+        new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "Europe/Stockholm",
+          [part]: "numeric",
+        }).format(date),
+      );
+    const month = local(now, "month");
+    const monthEnds = local(new Date(now.getTime() + 3 * DAY_MS), "month") !== month;
+    const other = monthEnds ? (month % 12) + 1 : ((month + 5) % 12) + 1;
     await s.clubs.updateSettings(as("sara", "svk"), {
-      sizeCheckMonths: [month, ((month + 5) % 12) + 1].sort((a, b) => a - b),
+      sizeCheckMonths: [month, other].sort((a, b) => a - b),
     });
 
     await env.db.withSystem("seed:sizes", { clubId: svk }, async (tx) => {
