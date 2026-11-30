@@ -88,8 +88,9 @@ jobs:
     name: Local services, integration and end-to-end tests
     runs-on: ubuntu-24.04
     # Two integration runs (billing off and on), e2e, the production build
-    # and Lighthouse: about 30 minutes since P1.15 A3.
-    timeout-minutes: 40
+    # and Lighthouse: about 30 minutes since P1.15 A3, but more than twice
+    # as long on slow runners (40 minutes ran out twice on 2026-11-30).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
