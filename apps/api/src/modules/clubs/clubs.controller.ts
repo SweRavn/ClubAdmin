@@ -19,6 +19,7 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { AdministratorsService } from "../administrators/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { RolesService } from "../roles/index.ts";
 import { toClubResponse } from "./club-response.ts";
@@ -27,17 +28,20 @@ import { type Club, type ClubPhoneNumber, ClubsService } from "./clubs.service.t
 @Controller("clubs")
 export class ClubsController {
   private readonly clubs: ClubsService;
+  private readonly administrators: AdministratorsService;
   private readonly roles: RolesService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
 
   constructor(
     clubs: ClubsService,
+    administrators: AdministratorsService,
     roles: RolesService,
     people: PeopleService,
     presenter: PersonPresenter,
   ) {
     this.clubs = clubs;
+    this.administrators = administrators;
     this.roles = roles;
     this.people = people;
     this.presenter = presenter;
@@ -98,8 +102,9 @@ export class ClubsController {
     const context = tenantContext(authz, clubId);
     // One connection per call: the reads run one after the other.
     const club = await this.clubs.getClub(context);
-    // P1.15: administrators are those who hold club.roles.manage, not just the locked club_manager role (issue #25)
-    const managerIds = await this.roles.permissionHolders(context, "club.roles.manage");
+    // Per decision in #25: administrators are those who hold club.roles.manage through any role
+    const { administrators: adminRows } = await this.administrators.overview(context);
+    const managerIds = adminRows.map((a) => a.personId);
     const phoneNumbers = await this.clubs.phoneNumbers(context);
     const managers = await this.presenter.present(
       authz,

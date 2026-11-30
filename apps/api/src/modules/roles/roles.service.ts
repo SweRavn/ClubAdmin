@@ -13,7 +13,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@clubadmin/db";
-import { type ClubRole, ClubRoleSchema, type RolePermission } from "@clubadmin/shared";
+import { type ClubRole, ClubRoleSchema } from "@clubadmin/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
@@ -154,10 +154,10 @@ export class RolesService {
     });
   }
 
-  /** Managers with the start of their role, longest-serving first (P1.15: by permission, not role key). */
+  /** Managers with the start of their role, longest-serving first. */
   managers(context: TenantContext): Promise<{ personId: string; validFrom: Date }[]> {
     return this.db.withTenant(context, (tx) =>
-      repo.permissionHoldersSince(tx, context.clubId, "club.roles.manage"),
+      repo.activeHoldersSince(tx, context.clubId, "club_manager"),
     );
   }
 
@@ -240,17 +240,6 @@ export class RolesService {
 
   activeHoldersInTx(tx: Tx, clubId: string, role: ClubRole): Promise<string[]> {
     return repo.activeHolders(tx, clubId, role);
-  }
-
-  /** People currently holding the permission through any role in the club (P1.15, ADR 0046). */
-  permissionHolders(context: TenantContext, permission: RolePermission): Promise<string[]> {
-    return this.db.withTenant(context, (tx) =>
-      repo.permissionHolders(tx, context.clubId, permission),
-    );
-  }
-
-  permissionHoldersInTx(tx: Tx, clubId: string, permission: RolePermission): Promise<string[]> {
-    return repo.permissionHolders(tx, clubId, permission);
   }
 
   async isActiveInTx(tx: Tx, clubId: string, personId: string, role: ClubRole): Promise<boolean> {
