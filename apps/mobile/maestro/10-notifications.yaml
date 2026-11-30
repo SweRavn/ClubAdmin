@@ -16,8 +16,16 @@ name: Notifications inbox and settings
     visible:
       id: "notifications-screen"
     timeout: 20000
-- assertVisible: ".*Inställt: Träning.*"
-- assertVisible: ".*Kallad: .*"
+# Newer notices (answer requests from the worker, depending on the time of
+# day) can push these below the fold.
+- scrollUntilVisible:
+    element: ".*Kallad: .*"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Inställt: Träning.*"
+    direction: DOWN
+    timeout: 20000
 - tapOn: ".*Inställt: Träning.*"
 - extendedWaitUntil:
     visible:

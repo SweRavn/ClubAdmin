@@ -2,7 +2,7 @@
 // Demo personas and groups (docs/demodata, fixed IDs; ADR 0026) and helpers
 // to log in as them.
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 const person = (n: number) => `0199a000-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const club = (n: number) => `0199a000-0000-7000-8001-${String(n).padStart(12, "0")}`;
@@ -74,4 +74,19 @@ export async function loginAs(
     .click();
   await page.waitForURL((url) => url.pathname === returnTo.split("?")[0]);
   await expect(page.getByTestId("user-menu")).toBeVisible();
+}
+
+/**
+ * The first of these agenda rows (`agenda-item`, with `data-starts-at`) that
+ * starts more than five minutes from now: an ongoing activity offers less
+ * (no car pool) and can end while the test runs.
+ */
+export async function firstUpcoming(rows: Locator): Promise<Locator> {
+  await expect(rows.first()).toBeVisible();
+  const starts = await rows.evaluateAll((items) =>
+    items.map((item) => Date.parse(item.getAttribute("data-starts-at") ?? "")),
+  );
+  const index = starts.findIndex((startsAt) => startsAt > Date.now() + 5 * 60_000);
+  expect(index, "an agenda row that has not started").toBeGreaterThanOrEqual(0);
+  return rows.nth(index);
 }

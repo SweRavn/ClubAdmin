@@ -8,7 +8,7 @@
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, firstUpcoming, GROUPS, loginAs, PERSONAS } from "./personas.ts";
 
 /** A date `days` from today (YYYY-MM-DD, UTC). */
 const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -251,7 +251,8 @@ test("Anna asks for a place in a group with direct admission (P1.14)", async ({ 
 });
 
 test("Anna uses the club calendar and adds a location", async ({ page }) => {
-  await loginAs(page, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}/calendar` });
+  // The winter schedule starts in two weeks (on the Wednesday when that Monday is a holiday).
+  await loginAs(page, PERSONAS.anna, { returnTo: `/clubs/${CLUBS.svk}/calendar?week=2` });
   await expect(page.getByTestId("club-calendar")).toContainText("Träning herr (vinterschema)");
   await page.goto(`/clubs/${CLUBS.svk}/locations`);
   await expect(page.getByTestId("locations")).toContainText("Strandvikens sporthall");
@@ -271,11 +272,15 @@ test("Erik, F2017's head coach, answers that he is coming to the next training (
   await page.evaluate(() => {
     (window as unknown as { noReload: boolean }).noReload = true;
   });
-  const mine = page.getByTestId(`response-${PERSONAS.erik.id}`).first();
+  // An activity that has not started (an ongoing one can end during the test).
+  const row = await firstUpcoming(
+    page
+      .getByTestId("agenda-item")
+      .filter({ has: page.getByTestId(`response-${PERSONAS.erik.id}`) }),
+  );
+  const mine = row.getByTestId(`response-${PERSONAS.erik.id}`);
   await mine.getByTestId("response-attending").click();
-  await expect(
-    page.getByTestId(`response-${PERSONAS.erik.id}`).first().getByTestId("response-attending"),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(mine.getByTestId("response-attending")).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => (window as unknown as { noReload?: boolean }).noReload)).toBe(
     true,
   );
@@ -285,10 +290,11 @@ test("Anna answers for Elsa with one tap on the activity page; the note is saved
   page,
 }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: "/?weeks=4" });
-  const item = page
-    .getByTestId("agenda-item")
-    .filter({ has: page.getByTestId(`response-${PERSONAS.elsa.id}`) })
-    .first();
+  const item = await firstUpcoming(
+    page
+      .getByTestId("agenda-item")
+      .filter({ has: page.getByTestId(`response-${PERSONAS.elsa.id}`) }),
+  );
   await item.getByRole("link").first().click();
   await page.waitForURL(/\/activities\//);
   await page.evaluate(() => {
@@ -317,17 +323,10 @@ test("Anna arranges a car pool for Oskar's next training with one tap (P2.7b)", 
   await loginAs(page, PERSONAS.anna, { returnTo: `/groups/${GROUPS.iknP2012}` });
   // The next training that has not started: today's (Monday and Wednesday
   // 17:00) is listed while it is on, and a started activity offers no car pool.
-  const trainings = page
-    .getByTestId("group-calendar")
-    .getByTestId("agenda-item")
-    .filter({ hasText: "Träning" });
-  await expect(trainings.first()).toBeVisible();
-  const starts = await trainings.evaluateAll((items) =>
-    items.map((item) => Date.parse(item.getAttribute("data-starts-at") ?? "")),
+  const next = await firstUpcoming(
+    page.getByTestId("group-calendar").getByTestId("agenda-item").filter({ hasText: "Träning" }),
   );
-  const next = starts.findIndex((startsAt) => startsAt > Date.now() + 5 * 60_000);
-  expect(next).toBeGreaterThanOrEqual(0);
-  await trainings.nth(next).getByRole("link").first().click();
+  await next.getByRole("link").first().click();
   await page.waitForURL(/\/activities\//);
   await page.evaluate(() => {
     (window as unknown as { noReload: boolean }).noReload = true;

@@ -85,7 +85,10 @@ export default function Settings() {
         <Row
           key={value ?? "auto"}
           onPress={() => onChoose(value)}
-          accessibilityLabel={label(value)}
+          // The chosen one says so to screen readers too.
+          accessibilityLabel={
+            (current ?? null) === value ? `${label(value)} · ${t("mobile.selected")}` : label(value)
+          }
           last={index === options.length - 1}
           testID={`${testPrefix}-${value ?? "auto"}`}
         >

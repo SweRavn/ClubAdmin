@@ -14,10 +14,11 @@ test("the bell counts unread notices; opening one marks it read and follows its 
 }) => {
   await loginAs(page, PERSONAS.anna);
   const bell = page.getByTestId("notifications-bell");
-  // The seed's two unread notices, and an answer request if the worker's
-  // five-minute job (notifications:response_requests) ran since the seed.
+  // The seed's two unread notices, and the answer requests the worker's
+  // five-minute job (notifications:response_requests) sent since the seed:
+  // how many depends on the time of day (a series asks at 18:00 local time).
   const badge = page.getByTestId("notifications-badge");
-  await expect(badge).toHaveText(/^[23]$/);
+  await expect(badge).toHaveText(/^[2-9]$/);
   const unread = Number(await badge.textContent());
   await bell.click();
   await expect(page).toHaveURL(/\/me\/notifications$/);
@@ -27,10 +28,15 @@ test("the bell counts unread notices; opening one marks it read and follows its 
   await expect(cancelled).toContainText("Elsa Lindqvist");
   await cancelled.getByRole("button").click();
   await expect(page).toHaveURL(/\/activities\/[0-9a-f-]{36}$/);
-  await expect(badge).toHaveText(String(unread - 1));
+  // Read now: no longer among the unread (counts can grow meanwhile: the
+  // worker may send an answer request at any time).
+  await expect(badge).toHaveText(/^\d+$/);
+  expect(Number(await badge.textContent())).toBeLessThanOrEqual(unread);
 
   await page.goto("/me/notifications?unread=true");
-  await expect(page.getByTestId("notifications").locator("li")).toHaveCount(unread - 1);
+  await expect(
+    page.getByTestId("notifications").locator("li", { hasText: "Inställt:" }),
+  ).toHaveCount(0);
   await page.getByTestId("notifications-mark-all").click();
   await expect(page.getByTestId("notifications-empty")).toBeVisible();
   await expect(page.getByTestId("notifications-badge")).toHaveCount(0);

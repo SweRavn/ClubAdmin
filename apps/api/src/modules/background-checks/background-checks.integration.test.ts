@@ -30,6 +30,7 @@ import { auditActionsOf } from "../../testing/core.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
+import { addMonths } from "./background-checks.rules.ts";
 
 let t: TestDatabase;
 let s: CoreServices;
@@ -293,13 +294,8 @@ describe("the overview and my status", () => {
     const me = res.json<MyBackgroundChecks>();
     expect(me.status).toBe("valid");
     expect(me.required[0]).toMatchObject({ category: "regular_contact_with_children" });
-    expect(me.expiresOn).toBe(
-      (() => {
-        const d = new Date(`${day(-10)}T00:00:00Z`);
-        d.setUTCMonth(d.getUTCMonth() + 36);
-        return d.toISOString().slice(0, 10);
-      })(),
-    );
+    // 36 months on, clamped to the month's end (29 February).
+    expect(me.expiresOn).toBe(addMonths(day(-10), 36));
     const mine = await api(parent.id, "GET", `/me/background-checks?clubId=${club.id}`);
     expect(mine.json<MyBackgroundChecks>().status).toBe("not_required");
   });
