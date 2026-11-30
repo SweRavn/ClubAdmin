@@ -78,7 +78,11 @@ name: Compact app
     timeout: 20000
 - tapOn:
     id: "density-comfortable"
-- assertVisible: "Luftigt · .*"
+# The roomier layout moves the choice down the screen.
+- scrollUntilVisible:
+    element: "Luftigt · .*"
+    direction: DOWN
+    timeout: 10000
 - back
 - extendedWaitUntil:
     visible:
@@ -94,4 +98,8 @@ name: Compact app
     timeout: 20000
 - tapOn:
     id: "density-compact"
-- assertVisible: "Kompakt · .*"
+# The compact layout moves the choice up the screen.
+- scrollUntilVisible:
+    element: "Kompakt · .*"
+    direction: UP
+    timeout: 10000
