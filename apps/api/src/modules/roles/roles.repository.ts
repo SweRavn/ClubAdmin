@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { and, eq, isNull, schema, sql, type Tx } from "@clubadmin/db";
-import type { ClubRole } from "@clubadmin/shared";
+import type { ClubRole, RolePermission } from "@clubadmin/shared";
 
 const {
   clubRoleAssignments: roles,
   clubManagerHandovers: handovers,
   clubManagerReassignments: reassignments,
+  rolePermissions,
 } = schema;
 
 export type RoleAssignmentRow = typeof roles.$inferSelect;
@@ -96,6 +97,27 @@ export async function activeHolders(tx: Tx, clubId: string, role: ClubRole): Pro
   return rows.map((r) => r.personId);
 }
 
+/** People currently holding a permission through any role in the club (P1.15, ADR 0046). */
+export async function permissionHolders(
+  tx: Tx,
+  clubId: string,
+  permission: RolePermission,
+): Promise<string[]> {
+  const rows = await tx
+    .select({ personId: roles.personId })
+    .from(roles)
+    .where(and(eq(roles.clubId, clubId), isNull(roles.validTo)))
+    .innerJoin(
+      rolePermissions,
+      and(
+        eq(rolePermissions.clubId, roles.clubId),
+        eq(rolePermissions.roleId, roles.roleId),
+        eq(rolePermissions.permission, permission),
+      ),
+    );
+  return rows.map((r) => r.personId);
+}
+
 export async function endAssignment(tx: Tx, id: string, endedBy: string | null): Promise<void> {
   await tx
     .update(roles)
@@ -166,6 +188,27 @@ export async function activeHoldersSince(
     .select({ personId: roles.personId, validFrom: roles.validFrom })
     .from(roles)
     .where(and(eq(roles.clubId, clubId), eq(roles.role, role), isNull(roles.validTo)))
+    .orderBy(roles.validFrom, roles.personId);
+}
+
+/** Current holders of a permission with the start of their role assignment, longest first (P1.15, ADR 0046). */
+export async function permissionHoldersSince(
+  tx: Tx,
+  clubId: string,
+  permission: RolePermission,
+): Promise<{ personId: string; validFrom: Date }[]> {
+  return tx
+    .select({ personId: roles.personId, validFrom: roles.validFrom })
+    .from(roles)
+    .where(and(eq(roles.clubId, clubId), isNull(roles.validTo)))
+    .innerJoin(
+      rolePermissions,
+      and(
+        eq(rolePermissions.clubId, roles.clubId),
+        eq(rolePermissions.roleId, roles.roleId),
+        eq(rolePermissions.permission, permission),
+      ),
+    )
     .orderBy(roles.validFrom, roles.personId);
 }
 

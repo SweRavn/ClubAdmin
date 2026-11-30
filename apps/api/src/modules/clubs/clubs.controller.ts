@@ -98,7 +98,8 @@ export class ClubsController {
     const context = tenantContext(authz, clubId);
     // One connection per call: the reads run one after the other.
     const club = await this.clubs.getClub(context);
-    const managerIds = await this.roles.activeHolders(context, "club_manager");
+    // P1.15: administrators are those who hold club.roles.manage, not just the locked club_manager role (issue #25)
+    const managerIds = await this.roles.permissionHolders(context, "club.roles.manage");
     const phoneNumbers = await this.clubs.phoneNumbers(context);
     const managers = await this.presenter.present(
       authz,
