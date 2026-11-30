@@ -69,7 +69,7 @@ function AnnouncementView({ clubId, announcementId }: { clubId: string; announce
       <Stack.Screen options={{ title: a.groupName ?? a.clubName }} />
       <DataAge updatedAt={detail.dataUpdatedAt} />
       <View style={{ gap: theme.space(1) }}>
-        <Body style={{ fontWeight: "700", fontSize: 20 }}>{a.title}</Body>
+        <Body style={{ fontWeight: "700", fontSize: theme.type.title }}>{a.title}</Body>
         {a.sender ? <PersonName person={a.sender} /> : null}
         <Muted>{meta.join(" · ")}</Muted>
       </View>

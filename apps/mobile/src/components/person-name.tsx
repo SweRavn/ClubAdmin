@@ -28,7 +28,7 @@ export function PersonName<P extends PersonSummary>({
     <Text
       style={{
         color: href ? theme.colors.accent : theme.colors.fg,
-        fontSize: 16,
+        fontSize: theme.type.body,
         fontWeight: "600",
       }}
     >

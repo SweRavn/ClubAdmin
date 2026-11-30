@@ -482,7 +482,15 @@
     "channelGroup": "Hele gruppen",
     "channelLeaders": "Gruppens ledere",
     "serverUnreachable": "Serveren svarer ikke. Lagrede opplysninger vises.",
-    "serverUnreachableLoad": "Serveren svarer ikke akkurat nå. Prøv igjen om litt."
+    "serverUnreachableLoad": "Serveren svarer ikke akkurat nå. Prøv igjen om litt.",
+    "density": "Visning",
+    "densities": {
+      "compact": "Kompakt",
+      "comfortable": "Luftig"
+    },
+    "actionsFor": "Handlinger for {name}",
+    "cancelAction": "Avbryt",
+    "swipeHint": "Sveip til høyre for {right}, til venstre for {left}"
   },
   "email": {
     "footer": "Denne e-posten ble sendt av ClubAdmin på vegne av {club}.",
@@ -1605,7 +1613,8 @@
     "saveNote": "Lagre meldingen",
     "noteSaved": "Meldingen er lagret",
     "ownWay": "Kommer meg dit selv",
-    "rideWith": "Sitter på med:"
+    "rideWith": "Sitter på med:",
+    "summary": "{coming} kommer · {notComing} kommer ikke · {open} ikke svart"
   },
   "responseModes": {
     "none": "Ingen svar",
@@ -1633,7 +1642,7 @@
     "correctionReason": "Begrunnelse for rettelsen (ikke om personen)",
     "correct": "Lagre rettelse",
     "corrected": "Rettet: {reason}",
-    "summary": "Oppmøte",
+    "summary": "{present} her · {absent} borte · {open} ikke markert",
     "period": "Periode",
     "from": "Fra",
     "to": "Til",
@@ -5542,5 +5551,10 @@
     "childAge": "Barnet får spørsmålet selv fra (år; landets standard {age})",
     "saveSettings": "Lagre",
     "link": "Størrelser og numre"
+  },
+  "attendanceShort": {
+    "present": "Her",
+    "absent": "Borte",
+    "excused": "Meldt"
   }
 }

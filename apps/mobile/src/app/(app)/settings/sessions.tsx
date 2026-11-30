@@ -17,9 +17,11 @@ import {
   Screen,
   Section,
 } from "../../../components/ui.tsx";
+import { useTheme } from "../../../theme.ts";
 
 export default function Sessions() {
   const t = useTranslations();
+  const theme = useTheme();
   const sessions = useSessions();
   const revoke = useRevokeSession();
   if (!sessions.data) {
@@ -50,7 +52,7 @@ export default function Sessions() {
               <Muted>
                 {session.client === "mobile" ? t("mobile.clientApp") : t("mobile.clientWeb")}
               </Muted>
-              <DateTime value={session.lastSeenAt} style={{ fontSize: 14 }} />
+              <DateTime value={session.lastSeenAt} style={{ fontSize: theme.type.small }} />
               {session.current ? null : (
                 <LinkButton
                   label={t("sessions.revoke")}

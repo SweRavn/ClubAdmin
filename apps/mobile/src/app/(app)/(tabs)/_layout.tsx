@@ -27,7 +27,7 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
         tabBarActiveTintColor: theme.colors.accent,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: { fontSize: 13, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: theme.type.tiny, fontWeight: "600" },
         tabBarIconStyle: { display: "none" },
         sceneStyle: { backgroundColor: theme.colors.bg },
       }}

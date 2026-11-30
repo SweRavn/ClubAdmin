@@ -93,6 +93,12 @@ prompt (like P1.14) before Phase 2 starts.
 | [P2.10 Call-ups across groups, for series, and revoking a call-up](P2.10-call-ups-across-groups.md) | P2.7b |
 | [P2.11 Clothing sizes and jersey numbers](P2.11-clothing-sizes-and-jersey-numbers.md) | P2.10 |
 
+## Phase 3 — The app for everyone, money and content
+
+| Prompt | Depends on |
+|---|---|
+| [P3.1 A compact app](P3.1-compact-app.md) | P2.7g |
+
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
 are entries in the catalogue (ADR 0046); each prompt names the template

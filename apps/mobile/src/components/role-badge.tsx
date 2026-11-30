@@ -17,7 +17,7 @@ export function RoleBadge({
   return (
     <Text
       style={{
-        fontSize: 13,
+        fontSize: theme.type.tiny,
         fontWeight: "500",
         color: accent ? theme.colors.fg : theme.colors.muted,
         backgroundColor: accent ? theme.colors.accentSoft : "transparent",

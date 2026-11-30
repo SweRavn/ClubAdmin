@@ -482,7 +482,15 @@
     "channelGroup": "The whole group",
     "channelLeaders": "The group's leaders",
     "serverUnreachable": "The server is not answering. Saved information is shown.",
-    "serverUnreachableLoad": "The server is not answering right now. Try again in a while."
+    "serverUnreachableLoad": "The server is not answering right now. Try again in a while.",
+    "density": "Display",
+    "densities": {
+      "compact": "Compact",
+      "comfortable": "Spacious"
+    },
+    "actionsFor": "Actions for {name}",
+    "cancelAction": "Cancel",
+    "swipeHint": "Swipe right for {right}, left for {left}"
   },
   "email": {
     "footer": "This email was sent by ClubAdmin on behalf of {club}.",
@@ -1605,7 +1613,8 @@
     "saveNote": "Save the message",
     "noteSaved": "Message saved",
     "ownWay": "Getting there myself",
-    "rideWith": "Ride with:"
+    "rideWith": "Ride with:",
+    "summary": "{coming} coming · {notComing} not coming · {open} no answer"
   },
   "responseModes": {
     "none": "Not asked for",
@@ -1633,7 +1642,7 @@
     "correctionReason": "Reason for the correction (not about the person)",
     "correct": "Save correction",
     "corrected": "Corrected: {reason}",
-    "summary": "Attendance",
+    "summary": "{present} here · {absent} away · {open} not marked",
     "period": "Period",
     "from": "From",
     "to": "To",
@@ -5542,5 +5551,10 @@
     "childAge": "The child is asked from (years; the country's default {age})",
     "saveSettings": "Save",
     "link": "Sizes and numbers"
+  },
+  "attendanceShort": {
+    "present": "Here",
+    "absent": "Away",
+    "excused": "Excused"
   }
 }

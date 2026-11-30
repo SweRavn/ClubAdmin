@@ -50,8 +50,6 @@ function Inline({ nodes }: { nodes: readonly MarkdownInline[] }): ReactNode {
   });
 }
 
-const HEADING_SIZE = { 1: 22, 2: 19, 3: 17 } as const;
-
 export function Markdown({
   source,
   testID,
@@ -63,7 +61,12 @@ export function Markdown({
   settings?: boolean;
 }) {
   const theme = useTheme();
-  const text = { color: theme.colors.fg, fontSize: 16, lineHeight: 22 };
+  const heading = { 1: theme.type.h1, 2: theme.type.title, 3: theme.type.h2 } as const;
+  const text = {
+    color: theme.colors.fg,
+    fontSize: theme.type.body,
+    lineHeight: theme.type.body + 6,
+  };
   return (
     <View style={{ gap: theme.space(2) }} testID={testID}>
       {parseMarkdown(source, { settings }).map((block, i) =>
@@ -73,8 +76,8 @@ export function Markdown({
             accessibilityRole="header"
             style={{
               ...text,
-              fontSize: HEADING_SIZE[block.level],
-              lineHeight: HEADING_SIZE[block.level] + 6,
+              fontSize: heading[block.level],
+              lineHeight: heading[block.level] + 6,
               fontWeight: "700",
             }}
           >

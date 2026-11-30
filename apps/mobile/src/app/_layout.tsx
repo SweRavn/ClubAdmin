@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Root of the app: login and cache (SessionProvider), the current club,
-// language and time zone (same chain as the web), theme, and the gates for a
-// required update and biometric unlock.
+// language and time zone (same chain as the web), theme and density (P3.1),
+// and the gates for a required update and biometric unlock.
 
 import "../i18n/types.ts";
 
@@ -18,16 +18,18 @@ import { acceptLanguage, resolveLocale, resolveTimeZone } from "../i18n/locale.t
 import { I18nProvider } from "../i18n/provider.tsx";
 import { ClubProvider, useCurrentClub } from "../state/club.tsx";
 import { SessionProvider, useSession } from "../state/session.tsx";
-import { ThemeProvider, useTheme } from "../theme.ts";
+import { DensityProvider, ThemeProvider, useTheme } from "../theme.ts";
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <ClubProvider>
-          <LocaleLayer />
-        </ClubProvider>
-      </SessionProvider>
+      <DensityProvider>
+        <SessionProvider>
+          <ClubProvider>
+            <LocaleLayer />
+          </ClubProvider>
+        </SessionProvider>
+      </DensityProvider>
     </SafeAreaProvider>
   );
 }

@@ -37,7 +37,7 @@ export function ProtectedBadge() {
         <CrossedCamera color={theme.colors.danger} />
       </Pressable>
       {open ? (
-        <Text style={{ color: theme.colors.muted, fontSize: 13, marginTop: 4 }}>
+        <Text style={{ color: theme.colors.muted, fontSize: theme.type.tiny, marginTop: 4 }}>
           {t("tooltip")}
         </Text>
       ) : null}

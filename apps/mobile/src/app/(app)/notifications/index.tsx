@@ -99,7 +99,7 @@ export default function Notifications() {
                     .filter(Boolean)
                     .join(" · ")}
                 </Muted>
-                <DateTime value={n.createdAt} style={{ fontSize: 13 }} />
+                <DateTime value={n.createdAt} style={{ fontSize: theme.type.tiny }} />
               </Row>
             );
           })

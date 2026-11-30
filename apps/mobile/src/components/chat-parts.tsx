@@ -65,7 +65,11 @@ export function ChatRow({
       <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
         <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           <Text
-            style={{ color: theme.colors.fg, fontSize: 16, fontWeight: unread > 0 ? "700" : "500" }}
+            style={{
+              color: theme.colors.fg,
+              fontSize: theme.type.body,
+              fontWeight: unread > 0 ? "700" : "500",
+            }}
           >
             {title(chat)}
           </Text>
@@ -109,7 +113,7 @@ export function ChatRow({
               paddingHorizontal: 8,
               paddingVertical: 2,
               fontWeight: "600",
-              fontSize: 13,
+              fontSize: theme.type.tiny,
             }}
           >
             {t("chat.unread", { count: unread >= 99 ? 99 : unread })}

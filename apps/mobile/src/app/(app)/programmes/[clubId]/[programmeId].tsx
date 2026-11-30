@@ -92,7 +92,7 @@ function Programme({
     >
       <Stack.Screen options={{ title: p.title }} />
       <View style={{ gap: 4 }}>
-        <Body style={{ fontWeight: "700", fontSize: 20 }}>{p.title}</Body>
+        <Body style={{ fontWeight: "700", fontSize: theme.type.title }}>{p.title}</Body>
         <Muted>{p.groups.map((g) => g.name).join(", ")}</Muted>
       </View>
       {p.days.length > 1 ? (

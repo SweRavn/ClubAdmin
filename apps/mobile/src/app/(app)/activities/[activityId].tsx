@@ -131,7 +131,7 @@ function Activity({ activityId }: { activityId: string }) {
       {a ? <DataAge updatedAt={activity.dataUpdatedAt} /> : null}
       <Body
         style={{
-          fontSize: 20,
+          fontSize: theme.type.title,
           fontWeight: "700",
           textDecorationLine: cancelled ? "line-through" : "none",
         }}

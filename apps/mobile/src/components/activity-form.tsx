@@ -408,7 +408,7 @@ function CallUpList({
               style={{
                 width: 24,
                 textAlign: "center",
-                fontSize: 18,
+                fontSize: theme.type.h2,
                 color: on ? theme.colors.accent : theme.colors.muted,
               }}
             >

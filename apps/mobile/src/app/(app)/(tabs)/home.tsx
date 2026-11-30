@@ -100,7 +100,7 @@ export default function Home() {
     <Screen refreshing={refreshing} onRefresh={refresh} testID="home-screen">
       <Stack.Screen options={{ headerRight: () => settingsLink }} />
       {me.data ? (
-        <Body style={{ fontSize: 20, fontWeight: "700" }}>
+        <Body style={{ fontSize: theme.type.title, fontWeight: "700" }}>
           {t("home.greeting", { name: personLabel(me.data.person) })}
         </Body>
       ) : null}

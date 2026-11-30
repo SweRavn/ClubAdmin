@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Layout primitives: screen, section, row, button, empty state. Text comes
 // from the message catalogues; touch targets are at least 44 pt and text
-// scales with the system font size.
+// scales with the system font size. Spacing and type come from the theme's
+// density (P3.1, ADR 0059); sections can fold away.
 
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -16,6 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { appSettings } from "../cache/settings.ts";
 import { useTheme } from "../theme.ts";
 
 export function Screen({
@@ -35,9 +37,9 @@ export function Screen({
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.colors.bg }}
       contentContainerStyle={{
-        padding: theme.space(4),
-        paddingBottom: theme.space(4) + insets.bottom,
-        gap: theme.space(5),
+        padding: theme.layout.screen,
+        paddingBottom: theme.layout.screen + insets.bottom,
+        gap: theme.layout.sections,
       }}
       refreshControl={
         onRefresh ? (
@@ -58,7 +60,7 @@ export function Heading({ children, level = 1 }: { children: ReactNode; level?: 
       accessibilityRole="header"
       style={{
         color: theme.colors.fg,
-        fontSize: level === 1 ? 24 : 18,
+        fontSize: level === 1 ? theme.type.h1 : theme.type.h2,
         fontWeight: "700",
       }}
     >
@@ -78,7 +80,10 @@ export function Muted({
 }) {
   const theme = useTheme();
   return (
-    <Text style={[{ color: theme.colors.muted, fontSize: 14 }, style]} testID={testID}>
+    <Text
+      style={[{ color: theme.colors.muted, fontSize: theme.type.small }, style]}
+      testID={testID}
+    >
       {children}
     </Text>
   );
@@ -95,28 +100,90 @@ export function Body({
 }) {
   const theme = useTheme();
   return (
-    <Text style={[{ color: theme.colors.fg, fontSize: 16 }, style]} testID={testID}>
+    <Text style={[{ color: theme.colors.fg, fontSize: theme.type.body }, style]} testID={testID}>
       {children}
     </Text>
   );
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * A titled group of rows. `collapsible` folds it away with a tap on the
+ * title (the `summary` shows next to the title, e.g. counts); `storageKey`
+ * remembers the choice on the phone (a fixed key, never personal data).
+ */
+export function Section({
+  title,
+  children,
+  collapsible,
+  storageKey,
+  initiallyCollapsed = false,
+  summary,
+  testID,
+}: {
+  title: string;
+  children: ReactNode;
+  collapsible?: boolean;
+  storageKey?: string;
+  initiallyCollapsed?: boolean;
+  summary?: string;
+  testID?: string;
+}) {
   const theme = useTheme();
-  return (
-    <View style={{ gap: theme.space(2) }}>
-      <Heading level={2}>{title}</Heading>
-      <View
-        style={{
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
-          borderWidth: 1,
-          borderRadius: 8,
-          paddingHorizontal: theme.space(3),
-        }}
+  const [collapsed, setCollapsed] = useState(() =>
+    collapsible ? (storageKey ? appSettings.collapsed(storageKey) : initiallyCollapsed) : false,
+  );
+  const toggle = () => {
+    const next = !collapsed;
+    if (storageKey) appSettings.setCollapsed(storageKey, next);
+    setCollapsed(next);
+  };
+  const header = collapsible ? (
+    <Pressable
+      onPress={toggle}
+      accessibilityRole="button"
+      accessibilityLabel={summary ? `${title}, ${summary}` : title}
+      accessibilityState={{ expanded: !collapsed }}
+      testID={testID ? `${testID}-toggle` : undefined}
+      hitSlop={{ top: 8, bottom: 8 }}
+      style={{
+        minHeight: theme.touch - 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: theme.space(2),
+      }}
+    >
+      <Text
+        accessibilityRole="header"
+        style={{ flex: 1, color: theme.colors.fg, fontSize: theme.type.h2, fontWeight: "700" }}
       >
-        {children}
-      </View>
+        {title}
+      </Text>
+      {summary ? (
+        <Text style={{ color: theme.colors.muted, fontSize: theme.type.small }}>{summary}</Text>
+      ) : null}
+      <Text style={{ color: theme.colors.muted, fontSize: theme.type.body }}>
+        {collapsed ? "▸" : "▾"}
+      </Text>
+    </Pressable>
+  ) : (
+    <Heading level={2}>{title}</Heading>
+  );
+  return (
+    <View style={{ gap: theme.space(2) }} testID={testID}>
+      {header}
+      {collapsed ? null : (
+        <View
+          style={{
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.colors.border,
+            borderWidth: 1,
+            borderRadius: 8,
+            paddingHorizontal: theme.space(3),
+          }}
+        >
+          {children}
+        </View>
+      )}
     </View>
   );
 }
@@ -137,7 +204,7 @@ export function Row({
   const theme = useTheme();
   const style: ViewStyle = {
     minHeight: theme.touch,
-    paddingVertical: theme.space(2),
+    paddingVertical: theme.layout.rowPadding,
     borderBottomWidth: last ? 0 : 1,
     borderBottomColor: theme.colors.border,
     justifyContent: "center",
@@ -208,7 +275,7 @@ export function Button({
       })}
     >
       {busy ? <ActivityIndicator color={color} /> : null}
-      <Text style={{ color, fontSize: 16, fontWeight: "600" }}>{label}</Text>
+      <Text style={{ color, fontSize: theme.type.body, fontWeight: "600" }}>{label}</Text>
     </Pressable>
   );
 }
@@ -262,7 +329,13 @@ export function Banner({
         gap: theme.space(3),
       }}
     >
-      <Text style={{ flex: 1, color: warning ? theme.colors.warningFg : theme.colors.fg }}>
+      <Text
+        style={{
+          flex: 1,
+          color: warning ? theme.colors.warningFg : theme.colors.fg,
+          fontSize: theme.type.small,
+        }}
+      >
         {children}
       </Text>
       {action}
@@ -288,7 +361,9 @@ export function LinkButton({
       testID={testID}
       style={{ minHeight: theme.touch, justifyContent: "center" }}
     >
-      <Text style={{ color: theme.colors.accent, fontWeight: "600" }}>{label}</Text>
+      <Text style={{ color: theme.colors.accent, fontSize: theme.type.body, fontWeight: "600" }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

@@ -23,12 +23,14 @@ import {
   Section,
 } from "../../../components/ui.tsx";
 import { appConfig } from "../../../config.ts";
+import { useTheme } from "../../../theme.ts";
 
 /** The web app next to the API (api.<host> → <host>). */
 const webUrl = (path: string) => `${appConfig.apiUrl.replace("://api.", "://")}${path}`;
 
 export default function CalendarSubscriptionScreen() {
   const t = useTranslations();
+  const theme = useTheme();
   const feeds = useCalendarFeeds();
   const create = useCreateCalendarFeed();
   if (!feeds.data) {
@@ -78,7 +80,7 @@ export default function CalendarSubscriptionScreen() {
                 <Muted>{feed.group?.name ?? feed.club?.name}</Muted>
               ) : null}
               {feed.lastFetchedAt ? (
-                <DateTime value={feed.lastFetchedAt} style={{ fontSize: 14 }} />
+                <DateTime value={feed.lastFetchedAt} style={{ fontSize: theme.type.small }} />
               ) : (
                 <Muted>{t("calendar.ui.neverFetched")}</Muted>
               )}

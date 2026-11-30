@@ -64,3 +64,4 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0056](0056-call-ups-across-groups-and-series.md) | Call-ups across groups and for series; revoking a call-up with a reason | Accepted (built in P2.10) |
 | [0057](0057-contact-details-and-email-change.md) | Registrars see and change members' phone and address; changing one's login email with a code | Accepted (P2.7d) |
 | [0058](0058-clothing-sizes-and-jersey-numbers.md) | Clothing sizes per person, asked twice a year until 20; jersey numbers per team | Accepted (P2.11) |
+| [0059](0059-app-layout-and-density.md) | The app's layout: compact and comfortable densities, folding sections, swipe for a row's main action | Accepted (P3.1) |

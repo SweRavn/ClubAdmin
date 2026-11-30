@@ -37,6 +37,7 @@ export default function EventScreen() {
 
 function Event({ eventId }: { eventId: string }) {
   const t = useTranslations();
+  const theme = useTheme();
   const format = useFormatter();
   const event = useEvent(eventId);
   const e = event.data;
@@ -72,7 +73,7 @@ function Event({ eventId }: { eventId: string }) {
     >
       <Stack.Screen options={{ title: e.title }} />
       <View style={{ gap: 4 }}>
-        <Body style={{ fontWeight: "700", fontSize: 20 }}>{e.title}</Body>
+        <Body style={{ fontWeight: "700", fontSize: theme.type.title }}>{e.title}</Body>
         <Muted>
           {at(e.startsAt)} – {at(e.endsAt)}
         </Muted>
@@ -228,7 +229,7 @@ function SignUpForm({
         backgroundColor: selected ? theme.colors.accentSoft : "transparent",
       }}
     >
-      <Text style={{ color: theme.colors.fg, fontSize: 16 }}>{label}</Text>
+      <Text style={{ color: theme.colors.fg, fontSize: theme.type.body }}>{label}</Text>
     </Pressable>
   );
   const input = {
@@ -238,7 +239,7 @@ function SignUpForm({
     borderRadius: 6,
     minHeight: theme.touch,
     paddingHorizontal: theme.space(2),
-    fontSize: 16,
+    fontSize: theme.type.body,
   };
   return (
     <View style={{ gap: theme.space(3) }} testID="sign-up-form">

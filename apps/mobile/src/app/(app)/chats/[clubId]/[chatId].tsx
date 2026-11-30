@@ -472,7 +472,7 @@ function Messages({
         ) : (
           <Body>{m.body}</Body>
         )}
-        <Muted style={{ fontSize: 12 }}>
+        <Muted style={{ fontSize: theme.type.tiny }}>
           {format.dateTime(new Date(m.createdAt), { dateStyle: "short", timeStyle: "short" })}
           {m.editedAt ? ` · ${t("chat.edited")}` : ""}
         </Muted>
@@ -514,7 +514,7 @@ function Messages({
                     setSelected(null);
                   }}
                 >
-                  <Text style={{ fontSize: 22 }}>{emoji}</Text>
+                  <Text style={{ fontSize: theme.type.h1 }}>{emoji}</Text>
                 </Pressable>
               ))}
             </View>
@@ -706,7 +706,7 @@ function Messages({
                 paddingHorizontal: theme.space(3),
                 paddingVertical: theme.space(2),
                 color: theme.colors.fg,
-                fontSize: 16,
+                fontSize: theme.type.body,
               }}
             />
             <Button

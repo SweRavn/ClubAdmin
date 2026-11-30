@@ -482,7 +482,15 @@
     "channelGroup": "Hela gruppen",
     "channelLeaders": "Gruppens ledare",
     "serverUnreachable": "Servern svarar inte. Sparade uppgifter visas.",
-    "serverUnreachableLoad": "Servern svarar inte just nu. Försök igen om en stund."
+    "serverUnreachableLoad": "Servern svarar inte just nu. Försök igen om en stund.",
+    "density": "Visning",
+    "densities": {
+      "compact": "Kompakt",
+      "comfortable": "Luftigt"
+    },
+    "actionsFor": "Åtgärder för {name}",
+    "cancelAction": "Avbryt",
+    "swipeHint": "Svep åt höger för {right}, åt vänster för {left}"
   },
   "email": {
     "footer": "Det här mejlet skickades av ClubAdmin för {club}.",
@@ -1605,7 +1613,8 @@
     "saveNote": "Spara meddelandet",
     "noteSaved": "Meddelandet sparat",
     "ownWay": "Tar mig dit själv",
-    "rideWith": "Åker med:"
+    "rideWith": "Åker med:",
+    "summary": "{coming} kommer · {notComing} kommer inte · {open} ej svarat"
   },
   "responseModes": {
     "none": "Inga svar",
@@ -1633,7 +1642,7 @@
     "correctionReason": "Orsak till rättelsen (inte om personen)",
     "correct": "Spara rättelse",
     "corrected": "Rättad: {reason}",
-    "summary": "Närvaro",
+    "summary": "{present} här · {absent} borta · {open} ej markerade",
     "period": "Period",
     "from": "Från",
     "to": "Till",
@@ -5542,5 +5551,10 @@
     "childAge": "Barnet får frågan själv från (år; landets standard {age})",
     "saveSettings": "Spara",
     "link": "Storlekar och nummer"
+  },
+  "attendanceShort": {
+    "present": "Här",
+    "absent": "Borta",
+    "excused": "Anmält"
   }
 }

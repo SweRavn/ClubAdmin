@@ -17,7 +17,7 @@ import { appSettings } from "../../../cache/settings.ts";
 import { Body, Button, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { hasFeature } from "../../../state/client-info.ts";
 import { useSession } from "../../../state/session.tsx";
-import { useTheme } from "../../../theme.ts";
+import { DENSITIES, useDensity, useTheme } from "../../../theme.ts";
 
 /** IANA zone names as Intl accepts them. */
 export function isTimeZone(value: string): boolean {
@@ -70,6 +70,7 @@ export default function Settings() {
   const [zoneQuery, setZoneQuery] = useState("");
   const [biometric, setBiometric] = useState(appSettings.biometricUnlock());
   const [leaving, setLeaving] = useState(false);
+  const { density, setDensity } = useDensity();
 
   const choose = <T extends string>(
     title: string,
@@ -163,6 +164,15 @@ export default function Settings() {
           )}
         </>
       ) : null}
+      {/* Kompakt/Luftigt on this phone (P3.1, ADR 0059). */}
+      {choose(
+        t("mobile.density"),
+        DENSITIES,
+        density,
+        (value) => t(`mobile.densities.${value ?? "compact"}`),
+        (value) => setDensity(value ?? "compact"),
+        "density",
+      )}
 
       <Section title={t("mobile.security")}>
         <Row>

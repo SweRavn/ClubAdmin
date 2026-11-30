@@ -236,7 +236,12 @@ export function DateTimeField({
             borderRadius: 8,
           }}
         >
-          <Text style={{ color: value ? theme.colors.fg : theme.colors.muted, fontSize: 16 }}>
+          <Text
+            style={{
+              color: value ? theme.colors.fg : theme.colors.muted,
+              fontSize: theme.type.body,
+            }}
+          >
             {value || t("activities.notGiven")}
           </Text>
         </Pressable>
