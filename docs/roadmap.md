@@ -102,40 +102,61 @@ sizes. What Phase 3 builds on:
 
 The app comes first (decided 2026-11-30): it is what members and leaders
 use daily, and a denser layout and the leaders' administration in the app
-pay off before the money features add more screens. Payments come next as
-one foundation that fees, the team cash desk, paying claims and buying out
-duties all use. Content and help come last, when the screens they describe
-have settled.
+pay off before the money features add more screens. Profile pictures and
+dietary choices follow, small packages on the pattern of clothing sizes
+that the app's lists and the events use. Payments come next as one
+foundation that fees, the team cash desk, paying claims and buying out
+duties all use. Content and help come after, when the screens they
+describe have settled. Facility booking comes last (decided 2026-11-30): it
+needs integrations with the municipalities' and other owners' booking
+systems, so it is built on a general integration-plugin system.
 
 | ID | Work package | Depends on | Decisions |
 |---|---|---|---|
 | P3.1 | **A compact app.** Design tokens for density (spacing, row height, type scale) used by every screen; list rows of one or two lines with the touch target kept at 44 pt by the row, not by padding; section headers that collapse; swipe and long-press actions where lists have one main action (answer, mark, call up); a compact schedule (several activities per screen, the answer as a small control) and compact rosters and attendance; a setting for "Kompakt/Luftigt" (compact the default) and the system's font size respected; Maestro and screenshot checks for both. | — | ADR (app layout and density) |
 | P3.2 | **Administration in the app.** For those who hold the permissions, on the phone: club roles (read and change a role's permissions with the same preview of who gains and loses what as the web, create, copy and archive roles), assigning roles to people and group roles to members, the club's members (search, profile, status), join requests and invitations (closes #17), a group's members and guests, waiting-list offers, attesting expense claims, planning duty shifts. Second factor and recent sign-in where the web asks for them (`@RequireMfa`, `@RecentAuth`). | P3.1 | — |
-| P3.3 | **Payments foundation.** Payment providers as plugins per country (ADR 0051): Swish for Sweden and Vipps for Norway, cards through Stripe Connect; each club uses its own agreement, so ClubAdmin never holds the clubs' money. A payment request, its payment, refunds and reconciliation (`payments`, `payment_requests`), webhooks into the outbox, receipts, the club's payout account; works with billing off (self-hosted). | — | ADR (payments and money handling), issue for the provider agreements |
-| P3.4 | **Member fees and invoicing.** Fee plans per membership type, group and season (family caps and sibling discounts, part-year rules), invoices to members or the guardians who pay, reminders, paid by Swish/card (P3.3) or bank giro reference, credit notes, an export for the bookkeeping (SIE export comes in Phase 4); a member's fees in "Mina avgifter" on web and app. | P3.3 | ADR (fees, invoices and VAT for associations) |
-| P3.5 | **Team cash desk.** A ledger per group (lagkassa): deposits and costs with receipts (photo from the app), contributions requested from the team's families through P3.3, the balance shown to the team's leaders and the treasurer, the club's overview of every cash desk. | P3.3, P3.2 | — |
-| P3.6 | **Paying claims and buying out duties.** Attested claims (mileage first, then receipts for purchases, ADR 0048) paid in batches (a bank file or Swish payouts where the provider allows), marked paid; buying out a duty shift or quota share at the club's price, paid through P3.3, marking the shift bought out (ADR 0050 decision 9). | P3.3 | ADR 0048 and 0050 amended |
-| P3.7 | **Club budget.** A budget per season for the club and its groups, the outcome from fees, cash desks, claims and buy-outs, follow-up for the board and treasurer; documents to the annual meeting (ADR 0049). | P3.4, P3.5, P3.6 | — |
-| P3.8 | **Public club pages.** A public website per club (`/c/<slug>`): the club, its groups with open places and the waiting list's join form, public documents (ADR 0049), public events and their sign-up, news from announcements marked public, contact; the club's colours and logo; protected people never shown; a custom domain later. | — | ADR (public pages, caching, privacy) |
-| P3.9 | **Sponsors.** A register of sponsors and agreements (amount, period, exposure), sponsor placements on the public pages and in the app (logos, no tracking, never targeted at children), the sponsor's invoice through P3.4. | P3.4, P3.8 | — |
-| P3.10 | **Training plan library.** Exercises and session plans (text, images, video links), versioned; shared within the club, with other clubs or publicly under a chosen licence (CC BY, CC BY-SA or all rights reserved), copied and adapted; attached to activities and series so the leaders see the plan in the app. | P3.1 | ADR (shared content across clubs, licences) |
-| P3.11 | **Facility booking.** Bookable places and their parts (a field, half a hall), opening hours, booking requests from groups and outside renters, approval, conflicts with activities shown at once, prices and invoices through P3.4; activities and programmes book their place (ADR 0034, ADR 0054). | P3.4 | ADR (booking model) |
-| P3.12 | **User documentation and help in the apps.** A help site per role in sv, en and nb with screenshots taken from the demo data by the end-to-end tests (kept current by CI), also shown to clubs considering ClubAdmin; help in the web and app at the point of use (a "?" per page linking to its section, short explanations of permissions and settings). | the screens above | — |
+| P3.3 | **Profile pictures.** Every person may have a picture: one per club (`club_profiles`) and one common picture for all clubs (on the person); everywhere the system shows a person it uses the club's picture first, then the common one, then a generated avatar (initials and a colour from the person's ID, never from the name's meaning). Uploaded from the web and the app (camera or library), cropped square, resized to a few sizes and stripped of metadata (EXIF, location), stored in object storage through the document pipeline's virus scan (ADR 0049); set by the person or the guardians who act for a child, removable at once. Pictures go through `PersonVisibility` (ADR 0022) like names: a protected person's picture is never shown to those who may not see them, and calendar feeds and notices carry none. Children's pictures need the guardians' consent where the country pack says so; a club may hide pictures of children from other members. Leaders may remove an offensive picture in their club (audited). | P3.1 | ADR (profile pictures and avatars) |
+| P3.4 | **Dietary choices.** Like clothing sizes (ADR 0058): a person's food preferences and allergies on the person, set by the person or guardians, shared by every club. Choices from a fixed catalogue (vegetarian, vegan, halal, kosher, no pork, no fish or shellfish, lactose-free, gluten-free/coeliac, nut allergy, egg allergy and others) plus a free-text note; severe allergies marked so they stand out. Seen by the leaders of the person's groups and those who organise an event with food (the event's sign-ups show the counts per choice and, for the organiser, who has which), an export for the kitchen or the cup's organiser. Allergies and some choices are special categories of personal data (health; halal and kosher can reveal religion, GDPR art. 9): the person or a guardian gives explicit consent when filling them in, the free text and allergies are encrypted at field level, never in logs, notices or the general member export, and deleted with the sizes' retention. Optionally the same yearly "Stämmer det fortfarande?" question as sizes. | — | ADR (dietary choices and special categories) |
+| P3.5 | **Payments foundation.** Payment providers as plugins per country (ADR 0051): Swish for Sweden and Vipps for Norway, cards through Stripe Connect. Each club uses its own agreement (decided 2026-11-30), so ClubAdmin never holds the clubs' money. The platform is still built to handle money: a double-entry ledger per club (every payment, refund, fee and payout as balanced entries in integer minor units with the currency), a provider abstraction that also allows a platform-level provider later (a marketplace account, which would need the platform to meet the payment-services rules first), payment requests, payments, refunds and reconciliation, idempotent webhooks into the outbox, receipts, the club's payout account; works with billing off (self-hosted). | — | ADR (payments, ledger and money handling) |
+| P3.6 | **Member fees and invoicing.** Fee plans per membership type, group and season (family caps and sibling discounts, part-year rules), invoices to members or the guardians who pay, reminders, paid by Swish/card (P3.5) or bank giro/OCR reference, credit notes, an export for the bookkeeping (SIE export comes in Phase 4); a member's fees in "Mina avgifter" on web and app. VAT and invoice rules come from the country packs (decided 2026-11-30): which fees are exempt for non-profit associations, VAT rates for sales, the invoice's required fields, numbering, reference formats (OCR in Sweden, KID in Norway) and due-date and reminder-fee rules. | P3.5 | ADR (fees, invoices and the country packs' VAT rules) |
+| P3.7 | **Team cash desk.** A ledger per group (lagkassa) in the club's ledger: deposits and costs with receipts (photo from the app), contributions requested from the team's families through P3.5, the balance shown to the team's leaders and the treasurer, the club's overview of every cash desk. | P3.5, P3.2 | — |
+| P3.8 | **Paying claims and buying out duties.** Attested claims (mileage first, then receipts for purchases, ADR 0048) paid in batches (a bank file or Swish payouts where the provider allows), marked paid; buying out a duty shift or quota share at the club's price, paid through P3.5, marking the shift bought out (ADR 0050 decision 9). | P3.5 | ADR 0048 and 0050 amended |
+| P3.9 | **Club budget.** A budget per season for the club and its groups, the outcome from fees, cash desks, claims and buy-outs, follow-up for the board and treasurer; documents to the annual meeting (ADR 0049). | P3.6, P3.7, P3.8 | — |
+| P3.10 | **Public club pages.** A public website per club (`/c/<slug>`) and on the club's own domain (decided 2026-11-30: the club points its domain or a subdomain such as `www.minklubb.se` at the service, certificates issued automatically, the domain verified by a DNS record before it is served): the club, its groups with open places and the waiting list's join form, public documents (ADR 0049), public events and their sign-up, news from announcements marked public, contact; the club's colours and logo; protected people never shown, pictures of children only with consent. | P3.3 | ADR (public pages, custom domains, caching, privacy) |
+| P3.11 | **Sponsors.** A register of sponsors and agreements (amount, period, exposure), sponsor placements on the public pages and in the app (logos, no tracking, never targeted at children), the sponsor's invoice through P3.6. | P3.6, P3.10 | — |
+| P3.12 | **Training plan library.** Exercises and session plans (text, images, video links), versioned; shared within the club, with other clubs or publicly under a licence the author chooses (below), copied and adapted; attached to activities and series so the leaders see the plan in the app. | P3.1 | ADR (shared content across clubs, licences) |
+| P3.13 | **User documentation and help in the apps.** A help site per role in sv, en and nb with screenshots taken from the demo data by the end-to-end tests (kept current by CI), also shown to clubs considering the service; help in the web and app at the point of use (a "?" per page linking to its section, short explanations of permissions and settings). | the screens above | — |
+| P3.14 | **Integration plugins and facility booking.** First the plugin system grows from rules (ADR 0051) to integrations: plugins that sync with outside systems (booking systems of municipalities and facility owners, later the federations' registers), with their own credentials per club, scheduled syncs and webhooks, and limits on what data they reach. Then booking on top: bookable places and their parts (a field, half a hall), opening hours, booking requests from groups and outside renters, approval, conflicts with activities shown at once, prices and invoices through P3.6, bookings in an owner's system through its plugin; activities and programmes book their place (ADR 0034, ADR 0054). | P3.6, P3.12 | ADR 0051 amended (integration plugins), ADR (booking model) |
+
+**Licences for shared training plans (P3.12).** When a leader shares an
+exercise or a session plan outside the club, the licence says what others
+may do with it. Proposed, as plain choices in the UI: "Fri att använda och
+ändra, ange upphovet" (CC BY 4.0, the default), "Fri att använda och ändra,
+ändringar delas lika" (CC BY-SA 4.0) and "Får visas, inte kopieras" (all
+rights reserved: other clubs can read it but not copy it into their own
+library). Within the author's own club everything may be copied as today.
 
 Alongside, from the open issues: the club page's administrators by
 permission instead of the role key (#25), the club's full export (#24),
 synchronous invalidation of authorization caches (#8), and whether the app
 can connect to self-hosted servers (#12, a decision needed before P3.1
-ships to the stores).
+ships to the stores). The product needs a new name before the apps go to
+the stores, since "ClubAdmin" is already used by another product
+(decision-needed; the code's package names can stay).
+
+**Decided 2026-11-30:** each club uses its own payment agreements (P3.5),
+while the ledger and provider abstraction keep a platform-level provider
+possible later; VAT and invoice rules come from the country packs (P3.6);
+public pages support the club's own domain (P3.10); facility booking comes
+last, on integration plugins (P3.14).
 
 **Open decisions for Phase 3** (each settled in its ADR before its
-prompt): the payment providers to start with and whether a club needs its
-own Swish/Vipps agreement (P3.3; proposed yes, so the platform never
-handles club money); VAT and the invoice rules for associations (P3.4);
-whether fees and payments are an entitlement of a paid plan when billing is
-on (`entitlements`, ADR 0031); the licences offered for shared training
-plans (P3.10); and the public pages' address scheme and custom domains
-(P3.8).
+prompt): the payment providers to start with (P3.5); whether fees and
+payments are an entitlement of a paid plan when billing is on
+(`entitlements`, ADR 0031); the dietary catalogue and whether children's
+choices need the guardians' consent or the club's legal basis (P3.4); the
+licence default for shared training plans (P3.12, proposed CC BY 4.0); and
+the product's new name.
 
 ## Phase 4 — Heavy and specialised
 
