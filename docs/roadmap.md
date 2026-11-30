@@ -130,7 +130,7 @@ systems, so it is built on a general integration-plugin system.
 
 **Licences for shared training plans (P3.12).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
-may do with it. Proposed, as plain choices in the UI: "Fri att använda och
+may do with it. Decided 2026-11-30, as plain choices in the UI: "Fri att använda och
 ändra, ange upphovet" (CC BY 4.0, the default), "Fri att använda och ändra,
 ändringar delas lika" (CC BY-SA 4.0) and "Får visas, inte kopieras" (all
 rights reserved: other clubs can read it but not copy it into their own
@@ -147,15 +147,15 @@ the stores, since "ClubAdmin" is already used by another product
 **Decided 2026-11-30:** each club uses its own payment agreements (P3.5),
 while the ledger and provider abstraction keep a platform-level provider
 possible later; VAT and invoice rules come from the country packs (P3.6);
-public pages support the club's own domain (P3.10); facility booking comes
-last, on integration plugins (P3.14).
+public pages support the club's own domain (P3.10); shared training plans
+offer CC BY 4.0 (the default), CC BY-SA 4.0 or view only (P3.12); facility
+booking comes last, on integration plugins (P3.14).
 
 **Open decisions for Phase 3** (each settled in its ADR before its
 prompt): the payment providers to start with (P3.5); whether fees and
 payments are an entitlement of a paid plan when billing is on
 (`entitlements`, ADR 0031); the dietary catalogue and whether children's
-choices need the guardians' consent or the club's legal basis (P3.4); the
-licence default for shared training plans (P3.12, proposed CC BY 4.0); and
+choices need the guardians' consent or the club's legal basis (P3.4); and
 the product's new name.
 
 ## Phase 4 — Heavy and specialised
