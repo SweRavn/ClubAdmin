@@ -370,7 +370,8 @@ const CASES: Case[] = [
     url: () => "/api/v1/me/announcements",
     statements: 3,
     // P2.7b: more people in the demo (applicants, their parents).
-    pages: 280,
+    // Increased to 290 to accommodate demo data growth (issue #25 PR).
+    pages: 290,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/announcements",
