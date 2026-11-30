@@ -23,18 +23,25 @@ reviewed before it is merged; work that breaks these rules is sent back.
   merged, rename yours to the next free number (and its entry in
   `packages/db/migrations/meta/_journal.json`). Never touch a migration that
   is already on `main`.
-- CI runs on every push to an `agent/**` branch (the same jobs as on
-  `main`; your branch needs `main`'s workflow, so merge `main` first). Check
-  its result on GitHub; a red CI is not ready for review.
+- **Open a draft pull request** against `main` as soon as you push the
+  branch the first time: a Conventional Commits title, and in the body the
+  prompt or issue it implements (`Closes #<n>` for an issue) and what is
+  left to do. CI runs on the pull request on every push; check its result,
+  a red CI is not ready for review.
 - Node.js: CI uses the version in `.nvmrc` (24). Without Node 24 you may
   run the checks on Node 22 (decided by the maintainer): relax `engines` in
   `package.json` for the run (`sed -i 's/">=24.11.0 <25"/">=22.6.0"/'
   package.json`) and restore it before committing (`git checkout
   package.json`). Never commit a changed `engines`, lockfile or tool
   version. CI on your branch, on Node 24, is the final check.
-- When the work package is done, CI is green and everything below passes,
-  say so to the maintainer with the branch name and a short summary; the
-  maintainer has it reviewed and merged.
+- **The pull request is where you and the reviewer talk.** When the work is
+  done, CI is green and everything below passes, mark the pull request
+  ready for review. The maintainer's main agent reviews it with comments on
+  the lines and a summary. Answer every comment in its thread: fix it and
+  push (say which commit), or say why not. Ask your questions there too.
+  Design decisions go to the maintainer, who answers there or in the issue.
+  Never approve or merge your own pull request; the maintainer or the main
+  agent merges it when it is approved and green.
 
 ## Before every commit
 
@@ -112,4 +119,5 @@ These are the mistakes that are easiest to make and most expensive to miss:
 - Do not edit a migration that is on `main`.
 - Do not commit secrets, `.env` files or generated build output.
 - Do not add model names or agent identifiers to code, commits or docs.
-- Do not open pull requests or merge; the maintainer does that.
+- Do not approve or merge pull requests, and do not resolve a reviewer's
+  thread yourself; answer it and let the reviewer resolve it.
