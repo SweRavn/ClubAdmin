@@ -136,7 +136,7 @@ function Sheet({ activityId }: { activityId: string }) {
     setMarks((current) => ({ ...current, [personId]: status }));
   const summary = (list: readonly Mark[]) => {
     const count = (status: Status) => list.filter((m) => marks[m.person.id] === status).length;
-    return t("attendance.summary", {
+    return t("attendance.markSummary", {
       present: count("present"),
       absent: count("absent"),
       open: list.filter((m) => !marks[m.person.id]).length,

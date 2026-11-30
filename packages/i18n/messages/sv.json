@@ -1642,7 +1642,7 @@
     "correctionReason": "Orsak till rättelsen (inte om personen)",
     "correct": "Spara rättelse",
     "corrected": "Rättad: {reason}",
-    "summary": "{present} här · {absent} borta · {open} ej markerade",
+    "summary": "Närvaro",
     "period": "Period",
     "from": "Från",
     "to": "Till",
@@ -1656,7 +1656,8 @@
     "notRecorded": "Inte tagen",
     "presentCount": "{present} närvarande, {leaders} ledare",
     "noSessions": "Inga genomförda tillfällen under perioden.",
-    "protectedNotice": "Några här har skyddad identitet: fotografera eller dela inte listan."
+    "protectedNotice": "Några här har skyddad identitet: fotografera eller dela inte listan.",
+    "markSummary": "{present} här · {absent} borta · {open} ej markerade"
   },
   "invitees": {
     "title": "Kallelse",

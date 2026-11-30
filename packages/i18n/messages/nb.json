@@ -1642,7 +1642,7 @@
     "correctionReason": "Begrunnelse for rettelsen (ikke om personen)",
     "correct": "Lagre rettelse",
     "corrected": "Rettet: {reason}",
-    "summary": "{present} her · {absent} borte · {open} ikke markert",
+    "summary": "Oppmøte",
     "period": "Periode",
     "from": "Fra",
     "to": "Til",
@@ -1656,7 +1656,8 @@
     "notRecorded": "Ikke registrert",
     "presentCount": "{present} til stede, {leaders} ledere",
     "noSessions": "Ingen gjennomførte økter i perioden.",
-    "protectedNotice": "Noen her har beskyttet identitet: ikke fotografer eller del listen."
+    "protectedNotice": "Noen her har beskyttet identitet: ikke fotografer eller del listen.",
+    "markSummary": "{present} her · {absent} borte · {open} ikke markert"
   },
   "invitees": {
     "title": "Innkalling",

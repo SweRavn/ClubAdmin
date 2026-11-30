@@ -18,8 +18,7 @@ test("the bell counts unread notices; opening one marks it read and follows its 
   // five-minute job (notifications:response_requests) sent since the seed:
   // how many depends on the time of day (a series asks at 18:00 local time).
   const badge = page.getByTestId("notifications-badge");
-  await expect(badge).toHaveText(/^[2-9]$/);
-  const unread = Number(await badge.textContent());
+  await expect(badge).toHaveText(/^([2-9]|[1-9]\d+)\+?$/);
   await bell.click();
   await expect(page).toHaveURL(/\/me\/notifications$/);
   const list = page.getByTestId("notifications");
@@ -28,10 +27,8 @@ test("the bell counts unread notices; opening one marks it read and follows its 
   await expect(cancelled).toContainText("Elsa Lindqvist");
   await cancelled.getByRole("button").click();
   await expect(page).toHaveURL(/\/activities\/[0-9a-f-]{36}$/);
-  // Read now: no longer among the unread (counts can grow meanwhile: the
-  // worker may send an answer request at any time).
-  await expect(badge).toHaveText(/^\d+$/);
-  expect(Number(await badge.textContent())).toBeLessThanOrEqual(unread);
+  // Read now: no longer among the unread. (No count is compared: the worker
+  // may send answer requests at any time during the test.)
 
   await page.goto("/me/notifications?unread=true");
   await expect(

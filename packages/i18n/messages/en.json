@@ -1642,7 +1642,7 @@
     "correctionReason": "Reason for the correction (not about the person)",
     "correct": "Save correction",
     "corrected": "Corrected: {reason}",
-    "summary": "{present} here · {absent} away · {open} not marked",
+    "summary": "Attendance",
     "period": "Period",
     "from": "From",
     "to": "To",
@@ -1656,7 +1656,8 @@
     "notRecorded": "Not taken",
     "presentCount": "{present} present, {leaders} leaders",
     "noSessions": "No sessions held in this period.",
-    "protectedNotice": "Some people here have protected identity: do not photograph or share this list."
+    "protectedNotice": "Some people here have protected identity: do not photograph or share this list.",
+    "markSummary": "{present} here · {absent} away · {open} not marked"
   },
   "invitees": {
     "title": "Call-up",
