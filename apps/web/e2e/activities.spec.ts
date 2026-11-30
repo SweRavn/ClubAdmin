@@ -315,14 +315,19 @@ test("Anna arranges a car pool for Oskar's next training with one tap (P2.7b)", 
   page,
 }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: `/groups/${GROUPS.iknP2012}` });
-  await page
+  // The next training that has not started: today's (Monday and Wednesday
+  // 17:00) is listed while it is on, and a started activity offers no car pool.
+  const trainings = page
     .getByTestId("group-calendar")
     .getByTestId("agenda-item")
-    .filter({ hasText: "Träning" })
-    .first()
-    .getByRole("link")
-    .first()
-    .click();
+    .filter({ hasText: "Träning" });
+  await expect(trainings.first()).toBeVisible();
+  const starts = await trainings.evaluateAll((items) =>
+    items.map((item) => Date.parse(item.getAttribute("data-starts-at") ?? "")),
+  );
+  const next = starts.findIndex((startsAt) => startsAt > Date.now() + 5 * 60_000);
+  expect(next).toBeGreaterThanOrEqual(0);
+  await trainings.nth(next).getByRole("link").first().click();
   await page.waitForURL(/\/activities\//);
   await page.evaluate(() => {
     (window as unknown as { noReload: boolean }).noReload = true;

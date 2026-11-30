@@ -108,6 +108,7 @@ export async function Agenda({
                   className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2"
                   data-testid="agenda-item"
                   data-status={item.status}
+                  data-starts-at={item.startsAt}
                 >
                   <span className="w-28 shrink-0 tabular-nums text-sm">
                     {item.allDay
