@@ -26,8 +26,12 @@ reviewed before it is merged; work that breaks these rules is sent back.
 - CI runs on every push to an `agent/**` branch (the same jobs as on
   `main`; your branch needs `main`'s workflow, so merge `main` first). Check
   its result on GitHub; a red CI is not ready for review.
-- Use the Node.js version in `.nvmrc`. Never change `package.json`'s
-  `engines`, the lockfile or tool versions to make something run locally.
+- Node.js: CI uses the version in `.nvmrc` (24). Without Node 24 you may
+  run the checks on Node 22 (decided by the maintainer): relax `engines` in
+  `package.json` for the run (`sed -i 's/">=24.11.0 <25"/">=22.6.0"/'
+  package.json`) and restore it before committing (`git checkout
+  package.json`). Never commit a changed `engines`, lockfile or tool
+  version. CI on your branch, on Node 24, is the final check.
 - When the work package is done, CI is green and everything below passes,
   say so to the maintainer with the branch name and a short summary; the
   maintainer has it reviewed and merged.
