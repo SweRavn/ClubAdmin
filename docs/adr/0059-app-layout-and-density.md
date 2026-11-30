@@ -58,5 +58,5 @@ reviews the rest). Swipe actions are an addition, never the only way.
   with counts, its rows answer with a swipe); a group's owners and leaders
   fold and remember it.
 - Maestro `22-compact.yaml` swipes an answer, folds the leaders and takes
-  screenshots of both densities (`screenshots/` in the "maestro-report"
+  screenshots of both densities (`compact-screens/` in the "maestro-report"
   artifact, now uploaded on every run).

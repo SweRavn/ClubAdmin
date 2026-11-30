@@ -14,10 +14,11 @@ test("the bell counts unread notices; opening one marks it read and follows its 
 }) => {
   await loginAs(page, PERSONAS.anna);
   const bell = page.getByTestId("notifications-bell");
-  // The seed's two unread notices, and an answer request if the worker's
-  // five-minute job (notifications:response_requests) ran since the seed.
+  // The seed's two unread notices, and the answer requests the worker's
+  // five-minute job (notifications:response_requests) sent since the seed:
+  // how many depends on the time of day (a series asks at 18:00 local time).
   const badge = page.getByTestId("notifications-badge");
-  await expect(badge).toHaveText(/^[23]$/);
+  await expect(badge).toHaveText(/^[2-9]$/);
   const unread = Number(await badge.textContent());
   await bell.click();
   await expect(page).toHaveURL(/\/me\/notifications$/);

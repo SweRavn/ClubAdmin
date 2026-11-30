@@ -1,7 +1,8 @@
 # A compact app (P3.1, ADR 0059): Anna's schedule for Oskar in the compact
 # layout (the default), "Kommer inte" with a swipe to the left, the
 # activity's leaders folded away and back, then "Luftigt" in Settings and
-# back. Screenshots of both densities go to the Maestro report.
+# back. Screenshots of both densities go to the Maestro report (its test
+# output folder, "compact-screens/").
 appId: ${APP_ID}
 name: Compact app
 ---
@@ -20,7 +21,7 @@ name: Compact app
     visible:
       id: "schedule-item-.*"
     timeout: 20000
-- takeScreenshot: ${SHOTS}/schedule-compact
+- takeScreenshot: schedule-compact
 # Swipe left on next Saturday's joint training (always ahead, whatever the
 # time of the run): "Kommer inte", through the outbox.
 - scrollUntilVisible:
@@ -83,7 +84,7 @@ name: Compact app
     visible:
       id: "schedule-screen"
     timeout: 20000
-- takeScreenshot: ${SHOTS}/schedule-comfortable
+- takeScreenshot: schedule-comfortable
 - tapOn:
     id: "open-settings"
 - scrollUntilVisible:
