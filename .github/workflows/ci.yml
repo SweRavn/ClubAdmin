@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+  # Other agents' branches are checked through their draft pull requests (MISTRAL.md).
   pull_request:
 
 permissions:
