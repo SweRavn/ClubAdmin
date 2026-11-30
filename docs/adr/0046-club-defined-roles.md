@@ -342,3 +342,13 @@ by key (no type names in the packs); the operators' editor uses the same
 permission picker by area as the clubs' editor but no holder preview
 (templates have no holders); the demo chess club is Ekuddens Schackklubb.
 
+
+## Club page administrators list (decision 2026-11-30, issue #25)
+
+**Decision.**
+
+- **Club page lists all administrators.** The club page (`GET /api/v1/clubs/:clubId`) lists everyone who holds `club.roles.manage` through any role (the locked `club_manager` role or a club-defined role), each person once, and only current assignments. It uses `AdministratorsService.overview()` which calls `app.club_administrators()` (SQL function from migration 0033), the same definition as the "at least two administrators" rule (part A3), so the page and the rule agree.
+- **Managers page unchanged.** The managers page (`GET /api/v1/clubs/:clubId/managers`) stays on the locked `club_manager` role. It is where that role is appointed, removed and handed over (ADR 0018); `RolesService.managers()` is not changed.
+- **Member-facing contact.** Member-facing "who to contact" texts use the club page's list.
+
+**Consequences.** The club page and the administrators rule now use the same logic. A person with both `club_manager` and a club-defined role with `club.roles.manage` is listed once. The managers page remains the place to manage the locked `club_manager` role.

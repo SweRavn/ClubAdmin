@@ -161,7 +161,11 @@ number is checked and formatted by the country pack (`se`: 10 digits, Luhn,
 P1.6b): `label` ("Kansli"), `number`, `sort_order`; at most ten per club,
 replaced as a whole (`PUT /clubs/:clubId/phone-numbers`). Contact details
 are shown to people related to the club; club managers change them on the
-settings page (with a second factor).
+settings page (with a second factor). **Administrators**: a club's administrators
+are those who hold `club.roles.manage` through any role (the locked `club_manager`
+role or a club-defined role), listed on the club page via `app.club_administrators()`
+(ADR 0046, issue #25); the managers page (`/clubs/:clubId/managers`) lists only the
+locked `club_manager` role holders.
 
 ### `club_profiles`
 What a club sees about a person: **member number** (running number per club,

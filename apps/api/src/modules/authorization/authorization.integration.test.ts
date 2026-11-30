@@ -2444,6 +2444,68 @@ describe("reads", () => {
     expect(section.owners.map((p) => p.id)).toEqual([m.owner.id]);
   });
 
+  // Per decision in #25: club page lists administrators via AdministratorsService
+  it("GET /clubs/:clubId lists administrators by permission (issue #25)", async () => {
+    // Create a club-defined role with club.roles.manage permission
+    const role = await c.s.clubRoles.createRole(m.clubA.ctx, {
+      scope: "club",
+      key: "custom_admin",
+      name: { sv: "Anpassad admin", en: "Custom Admin" },
+      description: { sv: "", en: "" },
+      permissions: ["club.roles.manage"],
+    });
+    // Assign this role to the member
+    await c.s.roles.assignRole(m.clubA.ctx, m.member.id, role.key);
+    // Member now holds club.roles.manage through custom role
+    const club = (await get(m.member.id, `/api/v1/clubs/${m.clubA.id}`)).json<{
+      managers: { id: string }[];
+    }>();
+    // Member should be listed
+    expect(club.managers.map((p) => p.id)).toContain(m.member.id);
+    // Manager should still be listed
+    expect(club.managers.map((p) => p.id)).toContain(m.manager.id);
+  });
+
+  it("GET /clubs/:clubId does not duplicate administrators with both club_manager and custom role (issue #25)", async () => {
+    // Create a club-defined role with club.roles.manage permission
+    const role = await c.s.clubRoles.createRole(m.clubA.ctx, {
+      scope: "club",
+      key: "custom_admin_dup",
+      name: { sv: "Anpassad admin", en: "Custom Admin" },
+      description: { sv: "", en: "" },
+      permissions: ["club.roles.manage"],
+    });
+    // Assign this role to the manager (who already has club_manager)
+    await c.s.roles.assignRole(m.clubA.ctx, m.manager.id, role.key);
+    // Manager now holds club.roles.manage through both club_manager and custom role
+    const club = (await get(m.member.id, `/api/v1/clubs/${m.clubA.id}`)).json<{
+      managers: { id: string }[];
+    }>();
+    // Manager should be listed only once
+    expect(club.managers.map((p) => p.id)).toEqual([m.manager.id]);
+  });
+
+  it("GET /clubs/:clubId/managers still lists only club_manager holders (issue #25)", async () => {
+    // Create a club-defined role with club.roles.manage permission
+    const role = await c.s.clubRoles.createRole(m.clubA.ctx, {
+      scope: "club",
+      key: "custom_admin_mgr",
+      name: { sv: "Anpassad admin", en: "Custom Admin" },
+      description: { sv: "", en: "" },
+      permissions: ["club.roles.manage"],
+    });
+    // Assign this role to the member
+    await c.s.roles.assignRole(m.clubA.ctx, m.member.id, role.key);
+    // Member now holds club.roles.manage but NOT club_manager
+    const managers = (await get(m.manager.id, `/api/v1/clubs/${m.clubA.id}/managers`)).json<{
+      managers: { id: string; validFrom: string }[];
+    }>();
+    // Only the manager (with club_manager role) should be listed
+    expect(managers.managers.map((p) => p.id)).toEqual([m.manager.id]);
+    // Member should NOT be listed
+    expect(managers.managers.map((p) => p.id)).not.toContain(m.member.id);
+  });
+
   it("PATCH /clubs/:clubId/settings and PUT phone-numbers (with MFA) show in GET /clubs/:clubId (P1.6b)", async () => {
     const send = async (method: "PATCH" | "PUT", url: string, payload: object) =>
       inject({
