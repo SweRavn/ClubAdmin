@@ -138,6 +138,27 @@ export class AdministratorsService {
     return this.db.withTenant(context, (tx) => this.factsInTx(tx, context.clubId));
   }
 
+  /**
+   * The club's administrators for its page and "who to contact" (issue #25):
+   * everyone holding club.roles.manage through a current assignment of any
+   * role, each once. The same holders as app.club_administrators (migration
+   * 0033, the minimum of two), without its facts on accounts and ages, and
+   * starting from the few roles with the permission (role_permissions'
+   * club and permission index, then the assignments' club and role index).
+   */
+  async holders(context: TenantContext): Promise<string[]> {
+    const { rows } = await this.db.withTenant(context, (tx) =>
+      tx.execute<{ person_id: string }>(sql`
+        SELECT DISTINCT r.person_id
+        FROM public.role_permissions rp
+        JOIN public.club_role_assignments r ON r.club_id = rp.club_id AND r.role_id = rp.role_id
+        WHERE rp.club_id = ${context.clubId} AND rp.permission = 'club.roles.manage'
+          AND r.valid_to IS NULL AND r.valid_from <= now()
+        ORDER BY r.person_id`),
+    );
+    return rows.map((r) => r.person_id);
+  }
+
   async factsInTx(tx: Tx, clubId: string): Promise<AdministratorsFacts> {
     const { rows } = await tx.execute<{
       person_id: string;

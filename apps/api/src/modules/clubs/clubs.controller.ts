@@ -12,6 +12,7 @@ import {
 import { Body, Controller } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { AdministratorsService } from "../administrators/index.ts";
 import {
   CurrentAuthorization,
   PersonPresenter,
@@ -20,25 +21,24 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { RolesService } from "../roles/index.ts";
 import { toClubResponse } from "./club-response.ts";
 import { type Club, type ClubPhoneNumber, ClubsService } from "./clubs.service.ts";
 
 @Controller("clubs")
 export class ClubsController {
   private readonly clubs: ClubsService;
-  private readonly roles: RolesService;
+  private readonly administrators: AdministratorsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
 
   constructor(
     clubs: ClubsService,
-    roles: RolesService,
+    administrators: AdministratorsService,
     people: PeopleService,
     presenter: PersonPresenter,
   ) {
     this.clubs = clubs;
-    this.roles = roles;
+    this.administrators = administrators;
     this.people = people;
     this.presenter = presenter;
   }
@@ -98,7 +98,9 @@ export class ClubsController {
     const context = tenantContext(authz, clubId);
     // One connection per call: the reads run one after the other.
     const club = await this.clubs.getClub(context);
-    const managerIds = await this.roles.activeHolders(context, "club_manager");
+    // The club's administrators: club.roles.manage through any role, each
+    // once (issue #25); the managers page keeps the locked club_manager role.
+    const managerIds = await this.administrators.holders(context);
     const phoneNumbers = await this.clubs.phoneNumbers(context);
     const managers = await this.presenter.present(
       authz,

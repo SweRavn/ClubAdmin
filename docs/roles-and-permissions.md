@@ -23,8 +23,10 @@ Role keys that still decide something, on purpose: the locked
 club's creator gets it, the invitation preset "administrator"; ADR 0018,
 ADR 0046 A3) and the locked `chair` (recovering a club without
 administrators). Everywhere else a role key is only a label
-(`clubadmin/no-role-names`). The club page's administrator list is
-[#25](https://github.com/SweRavn/ClubAdmin/issues/25).
+(`clubadmin/no-role-names`). The club page lists the administrators by
+the permission (`club.roles.manage` through any role, each once; issue
+#25, ADR 0046 A3); the managers page, which appoints and hands over the
+locked role, lists its holders.
 
 ## The built-in template's roles
 

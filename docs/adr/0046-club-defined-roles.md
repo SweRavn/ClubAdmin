@@ -242,6 +242,17 @@ erasure request, which the application role (as a system job) could also
 write; push devices of a suspended administrator's app sessions stay
 registered until the sessions' refresh fails.
 
+**Amended 2026-12-02 (issue #25, maintainer's decision 2026-11-30).** The
+club page (`GET /clubs/{clubId}`, its `managers`, and the member-facing
+"who to contact" texts that use it) lists the club's **administrators**:
+everyone holding `club.roles.manage` through a current assignment of any
+role, each person once, the same holders as `app.club_administrators`
+(`AdministratorsService.holders`, a test compares the two). It used to list
+the holders of the locked `club_manager` role only, which missed clubs'
+own administrator roles. The managers page (`/clubs/{clubId}/managers`)
+stays on the locked role: it appoints, removes and hands over that role
+(ADR 0018).
+
 ## Part A4: invitations to several groups, each with a role
 
 **Decision** (maintainer, 2026-11-08: decisions 7 and 8 of the prompt).

@@ -427,7 +427,8 @@ history are the registrar's (ADR 0046). A club's own roles fill the old
 `role`/`function` columns with a stand-in for older readers.
 
 **Administrators** (P1.15 A3, ADR 0046): whoever holds `club.roles.manage`,
-through any role. They count towards the minimum of **two** when they have
+through any role. The club page lists them, each once (issue #25); the
+managers page lists the holders of the locked `club_manager` role. They count towards the minimum of **two** when they have
 an account and are adults by the club's country pack. With fewer than two
 who count and no grace period (`clubs.administrators_grace_until`), a club
 is "needs an administrator": it adds no members (except its founder and an

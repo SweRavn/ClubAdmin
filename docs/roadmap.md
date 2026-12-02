@@ -137,8 +137,7 @@ may do with it. Decided 2026-11-30, as plain choices in the UI: "Fri att använd
 rights reserved: other clubs can read it but not copy it into their own
 library). Within the author's own club everything may be copied as today.
 
-Alongside, from the open issues: the club page's administrators by
-permission instead of the role key (#25), the club's full export (#24),
+Alongside, from the open issues: the club's full export (#24),
 synchronous invalidation of authorization caches (#8), and whether the app
 can connect to self-hosted servers (#12, a decision needed before P3.1
 ships to the stores). The product needs a new name before the apps go to
