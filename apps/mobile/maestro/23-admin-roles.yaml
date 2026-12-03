@@ -28,6 +28,11 @@ name: Roles in the app with step-up
     id: "role-new-name"
 - inputText: "Kansli i appen"
 - hideKeyboard
+# A name in the club's language and in English (the API asks for both).
+- tapOn:
+    id: "role-new-name-en"
+- inputText: "Office in the app"
+- hideKeyboard
 - tapOn:
     id: "role-new-create"
 # Managing roles needs a second factor: sign in again on the spot.

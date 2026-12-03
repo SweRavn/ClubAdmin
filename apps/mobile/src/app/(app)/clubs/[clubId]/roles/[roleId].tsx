@@ -120,7 +120,13 @@ function RoleEditor({ clubId, role }: { clubId: string; role: Role }) {
     create.mutate(
       {
         scope: role.scope,
-        names: { sv: t("rolesAdmin.copyName", { name }) },
+        // Every language the API may require (the club's and English).
+        names: Object.fromEntries(
+          (["sv", "en", "nb"] as const).map((lang) => [
+            lang,
+            t("rolesAdmin.copyName", { name: role.names?.[lang] ?? name }).slice(0, 60),
+          ]),
+        ),
         permissions: role.permissions,
       },
       { onSuccess: (created) => router.replace(`/clubs/${clubId}/roles/${created.id}`) },
