@@ -71,9 +71,11 @@ name: Roles in the app with step-up
     timeout: 20000
 - tapOn:
     id: "role-save"
-- extendedWaitUntil:
-    visible:
+# The confirmation shows at the top of the screen.
+- scrollUntilVisible:
+    element:
       id: "role-saved"
+    direction: UP
     timeout: 20000
 # Give the role to Johan (SVK's registrar).
 - scrollUntilVisible:
