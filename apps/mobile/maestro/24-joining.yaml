@@ -79,7 +79,7 @@ name: Joining in the app
     visible:
       id: "invitation-club"
     timeout: 20000
-- assertVisible: ".*Strandvikens VK.*"
+- assertVisible: ".*Strandvikens Volleybollklubb.*"
 - tapOn:
     id: "invitation-accept"
 - extendedWaitUntil:
