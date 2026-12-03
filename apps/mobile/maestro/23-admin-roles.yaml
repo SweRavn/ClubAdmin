@@ -63,6 +63,12 @@ name: Roles in the app with step-up
     visible:
       id: "role-preview"
     timeout: 20000
+# The preview pushes the save button below the emulator's small screen.
+- scrollUntilVisible:
+    element:
+      id: "role-save"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "role-save"
 - extendedWaitUntil:

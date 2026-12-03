@@ -38,6 +38,8 @@ test("an action item in Mina uppgifter is marked done", async ({ page }) => {
   await page.goto("/me/tasks?status=closed");
   const done = page.getByTestId("task").filter({ hasText: "Skicka budgeten till revisorerna" });
   await done.getByTestId("task-toggle").click();
+  // Reopened once it has left the closed list (then open the open list).
+  await expect(done).toHaveCount(0);
   await page.goto("/me/tasks");
   await expect(page.getByTestId("task")).toHaveCount(1);
 });
