@@ -89,7 +89,7 @@ catalog:
   typescript-eslint: ^8.70.0
   unplugin-swc: ^2.0.0
   vitest: ^5.0.0
-  ws: ^8.22.0
+  ws: ^8.23.0
   zod: ^4.0.0
 # The mobile app's React must equal the version its React Native release
 # renders with (Expo SDK 57: React 19.2.3), which may lag the web's.
@@ -111,7 +111,9 @@ minimumReleaseAge: 10080
 # Example:
 #   # GHSA-xxxx-xxxx-xxxx (critical), until 2026-11-02
 #   - some-package@1.2.4
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # GHSA-ghv9-86vm-4v8m (critical), until 2026-12-05
+  - cross-spawn@7.1.0
 
 # Security overrides of transitive dependencies (keep this list short; remove
 # when the parent package updates).
@@ -126,8 +128,19 @@ overrides:
   # fixed in 5.12.6); 12.2.0 depends on 5.12.7. Remove once 12.2.0 is installed.
   "@nestjs/platform-fastify>fastify": 5.12.7
   # @expo/cli pins node-forge 1.4.0 (eleven advisories fixed in 1.4.1, four more
-  # in 1.4.3); remove once @expo/cli depends on 1.4.3 or later.
-  "node-forge@1.4.0": 1.4.3
+  # in 1.4.3, GHSA-w73w-hhm4-q25p in 1.4.4); remove once @expo/cli depends on
+  # 1.4.4 or later.
+  "node-forge@1.4.0": 1.4.4
+  # cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, critical: command injection through
+  # cmd.exe on Windows), fixed in 7.1.0; remove once the parents depend on it.
+  "cross-spawn@7.0.6": 7.1.0
+  # ws 7.5.13 (GHSA-37g9-w4hg-h9qr), a dependency of React Native's dev tooling;
+  # fixed in 7.5.14.
+  "ws@7.5.13": 7.5.14
+  # and ws 8.22.0 (the same advisory) in @expo/cli and jsdom; fixed in 8.23.0.
+  "ws@8.22.0": 8.23.0
+  # terser 5.51.2 (GHSA-6jpm-p5cq-9q44), build tooling; fixed in 5.51.3.
+  "terser@5.51.2": 5.51.3
 
 # Explicitly accepted peer-dependency mismatches (keep this list short).
 peerDependencyRules:
