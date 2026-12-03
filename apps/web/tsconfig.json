@@ -11,6 +11,14 @@
     "incremental": true,
     "plugins": [{ "name": "next" }]
   },
-  "include": ["src", "e2e", "scripts", "*.ts", "next-env.d.ts", ".next/types/**/*.ts"],
+  "include": [
+    "src",
+    "src/app/.well-known/**/*.ts",
+    "e2e",
+    "scripts",
+    "*.ts",
+    "next-env.d.ts",
+    ".next/types/**/*.ts"
+  ],
   "exclude": ["node_modules", ".next"]
 }

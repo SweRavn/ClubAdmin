@@ -131,6 +131,12 @@ export default function Home() {
         onPress={() => router.push("/tasks")}
         testID="open-tasks"
       />
+      {/* Applications, waiting lists and hand-overs (P3.2, #17). */}
+      <LinkButton
+        label={t("mobile.joining.applications")}
+        onPress={() => router.push("/me/applications")}
+        testID="open-applications"
+      />
 
       {actingWards.length > 0 ? (
         <Section title={t("viewingAs.label")}>
@@ -157,7 +163,18 @@ export default function Home() {
 
       {myClubs.length === 0 ? (
         <Section title={t("onboarding.title")}>
-          <EmptyState title={t("onboarding.text")} body={t("onboarding.comingSoon")} />
+          <EmptyState title={t("onboarding.text")} body={t("onboarding.findClubText")} />
+          {/* Joining in the app (P3.2, #17); creating a club stays on the web. */}
+          <LinkButton
+            label={t("onboarding.findClub")}
+            onPress={() => router.push("/join/find")}
+            testID="onboarding-find-club"
+          />
+          <LinkButton
+            label={t("onboarding.haveCode")}
+            onPress={() => router.push("/join/code")}
+            testID="onboarding-have-code"
+          />
         </Section>
       ) : (
         <Section title={t("home.myClubs")}>

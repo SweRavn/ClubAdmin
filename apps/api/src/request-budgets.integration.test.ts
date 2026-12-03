@@ -700,6 +700,65 @@ const CASES: Case[] = [
     statements: 2,
     pages: 280,
   },
+  // Members and joining in the app (P3.2 part B, #17).
+  {
+    route: "GET /api/v1/clubs",
+    persona: "emma",
+    method: "GET",
+    url: () => "/api/v1/clubs?q=strand&limit=20",
+    // The listed clubs by name (clubs_search index): measured 1 statement, 3→6 pages.
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/invitations/lookup",
+    persona: "emma",
+    method: "GET",
+    url: () => "/api/v1/invitations/lookup?code=KNB7DEMA",
+    // The invitation by its code's hash, its club, groups and roles: measured
+    // 3 statements, 4 pages.
+    statements: 3,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/me/join-requests",
+    persona: "henrik",
+    method: "GET",
+    url: () => "/api/v1/me/join-requests",
+    // Mine and my wards' requests with their clubs and people: measured 3
+    // statements, 23→53 pages.
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/me/manager-handovers",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/manager-handovers",
+    // Proposals to or from me (by the person indexes): measured 1 statement, 1 page.
+    statements: 1,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/join-requests",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/join-requests?status=pending&limit=50`,
+    // The club's pending requests (club and status index), the people and the
+    // preferred groups: measured 3 statements, 88→189 pages.
+    statements: 3,
+    pages: 260,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/invitations",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invitations`,
+    // The club's invitations (club index), their group rows and creators:
+    // measured 4 statements, 79→115 pages.
+    statements: 4,
+    pages: 180,
+  },
   {
     route: "POST /api/v1/clubs/{clubId}/roles/{roleId}/preview",
     persona: "sara",
@@ -1255,6 +1314,32 @@ const CASES: Case[] = [
  * budget here, with the reason.
  */
 const NOT_HERE: Record<string, string> = {
+  // Members and joining in the app (P3.2 part B, #17): writes the web makes
+  // too, covered by the joining, invitations, waitlists, onboarding and
+  // memberships tests; each reads or locks its row by key, checks its
+  // policy and writes with audit, history and outbox.
+  "PATCH /api/v1/clubs/{clubId}/members/{personId}/membership":
+    "one membership by key; ending it ends the person's groups and roles (memberships tests)",
+  "POST /api/v1/clubs/{clubId}/invitations":
+    "one invitation and its group rows (invitations tests)",
+  "POST /api/v1/clubs/{clubId}/invitations/{invitationId}/revoke": "one invitation by key",
+  "POST /api/v1/clubs/{clubId}/join-requests":
+    "a request per applicant (at most ten), or a membership in an open club (joining tests)",
+  "POST /api/v1/clubs/{clubId}/join-requests/{joinRequestId}/decision":
+    "the request by key, a membership on approval, the linked queue entries (joining tests)",
+  "POST /api/v1/groups/{groupId}/waitlist": "one queue entry (waitlists tests)",
+  "POST /api/v1/invitations/accept":
+    "the invitation by its hash, a membership and the preset groups and roles (invitations tests)",
+  "POST /api/v1/manager-handovers/{handoverId}/accept":
+    "the hand-over by key, the club's manager assignments swapped (onboarding tests)",
+  "POST /api/v1/manager-handovers/{handoverId}/cancel": "the hand-over by key",
+  "POST /api/v1/manager-handovers/{handoverId}/decline": "the hand-over by key",
+  "POST /api/v1/me/join-requests/{joinRequestId}/withdraw": "the request by key (joining tests)",
+  "POST /api/v1/me/waitlists/{entryId}/accept":
+    "the entry by key, a membership or a join request (waitlists tests)",
+  "POST /api/v1/me/waitlists/{entryId}/decline":
+    "the entry by key, the next offer (waitlists tests)",
+  "POST /api/v1/me/waitlists/{entryId}/withdraw": "the entry by key (waitlists tests)",
   // Administration in the app (P3.2): writes the web makes too, covered by
   // the roles, onboarding and memberships tests; each locks or reads its
   // resource by key, checks its policy (a second factor for roles) and

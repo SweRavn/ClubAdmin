@@ -516,8 +516,12 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
 - Decided join requests and invitations that can no longer be used are
   deleted after 12 months (worker `joining:retention`, `docs/gdpr.md`).
 - Not yet: abandoned-club handling ([#16](https://github.com/SweRavn/ClubAdmin/issues/16)),
-  challenges and per-domain limits against abuse ([#15](https://github.com/SweRavn/ClubAdmin/issues/15)),
-  mobile screens ([#17](https://github.com/SweRavn/ClubAdmin/issues/17)).
+  challenges and per-domain limits against abuse ([#15](https://github.com/SweRavn/ClubAdmin/issues/15)).
+- The app (P3.2 part B, #17) finds clubs, asks to join, applies to waiting
+  lists, accepts invitations by code or link and answers hand-overs; an
+  invitation link (`/join/<token>`) opens the app where the web serves the
+  app-link files (`MOBILE_ANDROID_CERT_SHA256`, `MOBILE_IOS_APP_ID`).
+  Creating a club stays on the web.
 
 ### `guardianships` (global, confirmed per club)
 `guardian_person_id`, `ward_person_id`, `kind` (`parent`, `legal_guardian`,

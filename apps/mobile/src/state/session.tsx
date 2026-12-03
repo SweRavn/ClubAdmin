@@ -322,6 +322,12 @@ function QueryLayer({
         maxAge: 30 * 24 * 60 * 60 * 1000,
         // A cache written by another app version (or cache layout) is discarded, not misread.
         buster: `${APP_VERSION}:${CACHE_SCHEMA_VERSION}`,
+        dehydrateOptions: {
+          // An invitation's lookup has its secret in the key (P3.2): never stored.
+          shouldDehydrateQuery: (query) =>
+            query.state.status === "success" &&
+            !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation"),
+        },
       }}
       // Writes made offline in an earlier run are sent now (in order).
       onSuccess={() => void client.resumePausedMutations()}

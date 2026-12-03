@@ -1,0 +1,107 @@
+# Members and joining in the app (P3.2 part B, #17): Anna, SVK's club
+# manager, approves a join request and creates an invitation code; Emma, who
+# has no club yet, types the code, sees what it gives and joins SVK; Patrik
+# accepts the place his daughter Wilma was offered in F2017.
+appId: ${APP_ID}
+name: Joining in the app
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000001
+- openLink: ${APP_SCHEME}://clubs/0199a000-0000-7000-8001-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "club-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "admin-join-requests"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "admin-join-requests"
+- extendedWaitUntil:
+    visible:
+      id: "join-requests-screen"
+    timeout: 20000
+- tapOn:
+    id: "join-request-approve-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Klart."
+    timeout: 20000
+- back
+- scrollUntilVisible:
+    element:
+      id: "admin-invitations"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "admin-invitations"
+- extendedWaitUntil:
+    visible:
+      id: "invitations-screen"
+    timeout: 20000
+- tapOn:
+    id: "invitation-kind-code"
+- scrollUntilVisible:
+    element:
+      id: "invitation-submit"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "invitation-submit"
+- scrollUntilVisible:
+    element:
+      id: "invitation-secret"
+    direction: UP
+    timeout: 20000
+- copyTextFrom:
+    id: "invitation-secret"
+# Emma types the code: the invitation is looked up and shown first.
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000021
+- openLink: ${APP_SCHEME}://join/code
+- extendedWaitUntil:
+    visible:
+      id: "join-code-screen"
+    timeout: 20000
+- tapOn:
+    id: "join-code-input"
+- pasteText
+- hideKeyboard
+- tapOn:
+    id: "join-code-use"
+- extendedWaitUntil:
+    visible:
+      id: "invitation-club"
+    timeout: 20000
+- assertVisible: ".*Strandvikens VK.*"
+- tapOn:
+    id: "invitation-accept"
+- extendedWaitUntil:
+    visible:
+      id: "club-screen"
+    timeout: 20000
+# Patrik accepts Wilma's place in F2017.
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000042
+- openLink: ${APP_SCHEME}://me/applications
+- extendedWaitUntil:
+    visible:
+      id: "my-waitlists"
+    timeout: 20000
+- tapOn:
+    id: "accept-offer-.*"
+    index: 0
+# Accepted: waiting for the club, or admitted if her join request was the
+# one Anna approved above; either way no longer an open offer.
+- extendedWaitUntil:
+    notVisible:
+      id: "accept-offer-.*"
+    timeout: 20000

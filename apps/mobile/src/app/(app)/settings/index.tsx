@@ -221,6 +221,9 @@ export default function Settings() {
         <Row onPress={() => router.push("/settings/roles")} testID="open-my-roles">
           <Body>{t("rolesAdmin.myRoles")}</Body>
         </Row>
+        <Row onPress={() => router.push("/me/applications")} testID="open-my-applications">
+          <Body>{t("mobile.joining.applications")}</Body>
+        </Row>
         <Row onPress={() => router.push("/settings/protection")} testID="open-protection">
           <Body>{t("protection.title")}</Body>
         </Row>

@@ -534,6 +534,12 @@
       "end": "End the role",
       "endConfirm": "End {role} for {name}?",
       "noAssignable": "There are no roles you can give in this group."
+    },
+    "joining": {
+      "applications": "Applications, waiting lists and hand-overs",
+      "nothing": "You have no pending applications, waiting-list places or hand-overs.",
+      "preferred": "Groups you would like to join (optional, at most five)",
+      "share": "Share"
     }
   },
   "email": {

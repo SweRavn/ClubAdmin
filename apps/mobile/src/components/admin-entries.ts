@@ -12,6 +12,24 @@ export function useAdminEntries(clubId: string) {
   const my = useMyPermissions(clubId);
   const entries = [
     {
+      key: "members",
+      label: t("administration.register"),
+      href: `/clubs/${clubId}/members`,
+      show: holds(my.data, "club.members.read"),
+    },
+    {
+      key: "join-requests",
+      label: t("administration.joinRequests"),
+      href: `/clubs/${clubId}/join-requests`,
+      show: holds(my.data, "club.join_requests.manage"),
+    },
+    {
+      key: "invitations",
+      label: t("administration.invitations"),
+      href: `/clubs/${clubId}/invitations`,
+      show: holds(my.data, "club.invitations.manage"),
+    },
+    {
       key: "roles",
       label: t("mobile.admin.roles"),
       href: `/clubs/${clubId}/roles`,

@@ -534,6 +534,12 @@
       "end": "Avsluta rollen",
       "endConfirm": "Avsluta {role} för {name}?",
       "noAssignable": "Det finns inga roller som du kan ge i gruppen."
+    },
+    "joining": {
+      "applications": "Ansökningar, köer och överlämningar",
+      "nothing": "Du har inga pågående ansökningar, köplatser eller överlämningar.",
+      "preferred": "Grupper ni helst vill till (valfritt, högst fem)",
+      "share": "Dela"
     }
   },
   "email": {

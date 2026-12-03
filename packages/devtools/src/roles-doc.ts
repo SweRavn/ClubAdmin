@@ -78,7 +78,8 @@ export function rolesDoc(): string {
   out("The app (P3.2) offers the same administration where the permissions");
   out('allow it (Club → Administration, a group\'s "Roller i gruppen"): the roles');
   out("and their permissions with the preview, who holds a club role, group");
-  out("roles and the club managers. Actions that need a second factor ask the");
+  out("roles, the club managers, the members (pause, resume, end), join");
+  out("requests and invitations. Actions that need a second factor ask the");
   out("person to sign in again on the spot (ADR 0060).");
   out();
   out("## The built-in template's roles");

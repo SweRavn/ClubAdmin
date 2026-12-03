@@ -40,9 +40,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const { suffix, name, scheme } = VARIANTS[variant];
   const appId = `${env.APP_ID ?? "org.clubadmin.app"}${suffix}`;
   const updatesUrl = env.EXPO_UPDATES_URL;
+  const apiUrl = env.MOBILE_API_URL ?? "https://api.clubadmin.localhost";
+  // Invitation links (P3.2): the web's /join/<token> opens the app (Android
+  // App Links, iOS Universal Links; the web serves the association files,
+  // apps/web/src/server/app-links.ts). The scheme (<scheme>://join/<token>)
+  // works without them.
+  const webHost = new URL(env.MOBILE_WEB_URL ?? apiUrl.replace("://api.", "://")).host;
+  const iosAppId = env.MOBILE_IOS_APP_ID?.trim();
   const extra: AppExtra = {
     variant,
-    apiUrl: env.MOBILE_API_URL ?? "https://api.clubadmin.localhost",
+    apiUrl,
     authIssuer: env.AUTH_ISSUER ?? "https://auth.clubadmin.localhost",
     authClientId: env.AUTH_MOBILE_CLIENT_ID ?? "",
     authProjectId: env.AUTH_PROJECT_ID ?? env.AUTH_AUDIENCE ?? "",
@@ -63,6 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundleIdentifier: appId,
       supportsTablet: false,
       config: { usesNonExemptEncryption: false },
+      ...(iosAppId ? { associatedDomains: [`applinks:${webHost}`] } : {}),
       infoPlist: {
         NSFaceIDUsageDescription: "Unlock ClubAdmin with Face ID.",
       },
@@ -72,6 +80,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // The query cache holds names of protected people: never in device backups.
       allowBackup: false,
       adaptiveIcon: { foregroundImage: "./assets/icon.png", backgroundColor: "#1f4e79" },
+      intentFilters: [
+        {
+          action: "VIEW",
+          autoVerify: true,
+          data: [{ scheme: "https", host: webHost, pathPrefix: "/join/" }],
+          category: ["BROWSABLE", "DEFAULT"],
+        },
+      ],
     },
     // Over-the-air updates (ADR 0028): JavaScript updates reach only builds
     // with the same native code (runtime version from the native fingerprint).

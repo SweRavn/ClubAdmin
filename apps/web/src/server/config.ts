@@ -25,6 +25,14 @@ const schema = z
     DEV_AUTH_KEY: z.string().min(32).optional(),
     /** Login attempts (/auth/*) per client IP and minute. */
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
+    /**
+     * App links for invitation links (P3.2): the Android app's package and
+     * its signing certificates' SHA-256 fingerprints (comma-separated), and
+     * the iOS app ID ("TEAMID.bundle.id"). Unset: the files are not served.
+     */
+    MOBILE_ANDROID_PACKAGE: z.string().default("org.clubadmin.app"),
+    MOBILE_ANDROID_CERT_SHA256: z.string().optional(),
+    MOBILE_IOS_APP_ID: z.string().optional(),
   })
   .superRefine((config, ctx) => {
     const devAuth = devAuthViolation(config);
