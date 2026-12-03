@@ -290,12 +290,16 @@ jobs:
           pnpm dev:services
           pnpm db:reset
 
-      - name: Start the API (DEV_AUTH on, as in development)
+      # The worker too: it invalidates the authorization cache after a change
+      # (ADR 0025), so an accepted invitation or a changed role shows at once.
+      - name: Start the API and the worker (DEV_AUTH on, as in development)
         run: |
           echo "127.0.0.1 clubadmin.localhost auth.clubadmin.localhost api.clubadmin.localhost mail.clubadmin.localhost s3.clubadmin.localhost" | sudo tee -a /etc/hosts
           set -a; . ./.env.local; set +a
           pnpm --filter @clubadmin/api build
+          pnpm --filter @clubadmin/worker build
           (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd apps/worker && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/worker.log" 2>&1 &)
           timeout 120 sh -c "until curl -sf -o /dev/null http://127.0.0.1:4000/health/ready; do sleep 2; done"
 
       - name: Build the Android app (development variant, release build)
@@ -373,4 +377,4 @@ jobs:
         if: failure()
         run: |
           docker compose --project-name clubadmin logs --no-color --tail 200
-          tail -n 200 "$RUNNER_TEMP/api.log" || true
+          tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log" || true
