@@ -32,6 +32,7 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
+import { holds } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
 import {
   Body,
@@ -119,6 +120,14 @@ function Group({ groupId }: { groupId: string }) {
           label: t("attendance.title"),
           href: `/attendance?groupId=${groupId}`,
           testID: "group-attendance",
+        }
+      : null,
+    // Roles in the group (P3.2): for those who manage its members.
+    holds(permissions.data, "group.members.manage", groupId)
+      ? {
+          label: t("mobile.admin.groupRoles"),
+          href: `/group-roles/${groupId}`,
+          testID: "group-roles",
         }
       : null,
     group.data?.canReadSizes

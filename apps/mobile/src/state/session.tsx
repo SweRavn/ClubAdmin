@@ -44,6 +44,14 @@ import { unregisterPush } from "./push.ts";
 
 export type SessionStatus = "starting" | "signedOut" | "signedIn";
 
+/**
+ * Signing in again for an action that needs it (ADR 0060): `mfa` for a
+ * second factor (`403 mfa-required`), `recent` for a fresh login
+ * (`403 reauthentication-required`).
+ */
+export type StepUpNeed = "mfa" | "recent";
+export type StepUpResult = "done" | "cancelled" | "no-second-factor" | "other-account";
+
 export interface Session {
   status: SessionStatus;
   personId: string | null;
@@ -53,6 +61,8 @@ export interface Session {
   setViewingAs: (wardId: string | null) => void;
   signIn: () => Promise<"success" | "cancelled">;
   signInAsPersona: (personId: string, mfa: boolean) => Promise<void>;
+  /** Signs in again as the same person, with a second factor where needed (ADR 0060). */
+  stepUp: (need: StepUpNeed) => Promise<StepUpResult>;
   signOut: () => Promise<void>;
   /** Preferred languages for API calls (set by the locale provider). */
   setAcceptLanguage: (value: string) => void;
@@ -148,7 +158,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [tokens, enter, leave]);
 
   /** Who the tokens belong to: GET /me (also creates the account on the first login). */
-  const whoAmI = useCallback(async (set: TokenSet): Promise<string> => {
+  /** GET /me with a token set: who it is and whether it carries a second factor. */
+  const me = useCallback(async (set: TokenSet): Promise<{ personId: string; mfa: boolean }> => {
     const res = await fetch(`${appConfig.apiUrl}/api/v1/me`, {
       headers: {
         authorization: `Bearer ${set.accessToken}`,
@@ -157,9 +168,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
     });
     if (!res.ok) throw new Error(`me: HTTP ${res.status}`);
-    const body = (await res.json()) as { personId: string };
-    return body.personId;
+    return (await res.json()) as { personId: string; mfa: boolean };
   }, []);
+
+  const whoAmI = useCallback(
+    async (set: TokenSet): Promise<string> => (await me(set)).personId,
+    [me],
+  );
 
   const switchTo = useCallback(
     async (id: string) => {
@@ -198,6 +213,38 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [tokens, whoAmI, switchTo],
   );
 
+  const stepUp = useCallback(
+    async (need: StepUpNeed): Promise<StepUpResult> => {
+      const id = tokens.personId;
+      if (!id) return "cancelled";
+      if (tokens.kind === "dev") {
+        // Development builds: the persona's tokens with a second factor.
+        const set = await fetchDevTokens(id, true);
+        await tokens.signedInWith({ kind: "dev", personId: id, mfa: true }, set);
+        return "done";
+      }
+      const result = await signInWithZitadel({ reauthenticate: true });
+      if (result.kind === "cancelled") return "cancelled";
+      const who = await me(result.tokens);
+      if (who.personId !== id) {
+        // Someone else signed in: keep the session as it was, drop the new login.
+        await signOutOfZitadel(result.refreshToken, result.tokens.idToken);
+        return "other-account";
+      }
+      await tokens.signedInWith(
+        {
+          kind: "oidc",
+          personId: id,
+          refreshToken: result.refreshToken,
+          idToken: result.tokens.idToken,
+        },
+        result.tokens,
+      );
+      return need === "mfa" && !who.mfa ? "no-second-factor" : "done";
+    },
+    [tokens, me],
+  );
+
   const signOut = useCallback(async () => {
     const id = tokens.personId;
     const kind = tokens.kind;
@@ -231,6 +278,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setViewingAs,
     signIn,
     signInAsPersona,
+    stepUp,
     signOut,
     setAcceptLanguage,
   };

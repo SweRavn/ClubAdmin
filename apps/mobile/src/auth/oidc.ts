@@ -9,6 +9,7 @@ import {
   exchangeCodeAsync,
   fetchDiscoveryAsync,
   makeRedirectUri,
+  Prompt,
   refreshAsync,
   ResponseType,
   revokeAsync,
@@ -57,7 +58,15 @@ export function tokenSetOf(response: TokenResponse, now = Date.now()): TokenSet 
 export type SignInResult =
   { kind: "success"; tokens: TokenSet; refreshToken: string } | { kind: "cancelled" };
 
-export async function signInWithZitadel(): Promise<SignInResult> {
+/**
+ * Signs in with Zitadel. `reauthenticate` (step-up, ADR 0060): the person
+ * signs in again even with a session in the browser (`prompt=login`,
+ * `max_age=0`), with every factor they have set up, so the new tokens carry
+ * a fresh `auth_time` and, for someone with a second factor, `mfa`.
+ */
+export async function signInWithZitadel(
+  options: { reauthenticate?: boolean } = {},
+): Promise<SignInResult> {
   const doc = await discover();
   const request = new AuthRequest({
     clientId: appConfig.authClientId,
@@ -65,6 +74,7 @@ export async function signInWithZitadel(): Promise<SignInResult> {
     scopes: scopes(appConfig.authProjectId),
     responseType: ResponseType.Code,
     usePKCE: true,
+    ...(options.reauthenticate ? { prompt: Prompt.Login, extraParams: { max_age: "0" } } : {}),
   });
   const result = await request.promptAsync(doc);
   if (result.type !== "success") {

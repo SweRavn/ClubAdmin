@@ -65,3 +65,4 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0057](0057-contact-details-and-email-change.md) | Registrars see and change members' phone and address; changing one's login email with a code | Accepted (P2.7d) |
 | [0058](0058-clothing-sizes-and-jersey-numbers.md) | Clothing sizes per person, asked twice a year until 20; jersey numbers per team | Accepted (P2.11) |
 | [0059](0059-app-layout-and-density.md) | The app's layout: compact and comfortable densities, folding sections, swipe for a row's main action | Accepted (P3.1) |
+| [0060](0060-step-up-in-the-app.md) | Step-up sign-in in the app: sign in again on `mfa-required` and `reauthentication-required`, retry once | Accepted (P3.2) |

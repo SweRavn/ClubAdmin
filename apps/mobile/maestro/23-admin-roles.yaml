@@ -1,0 +1,85 @@
+# Administration in the app (P3.2 part A, ADR 0060): Anna, SVK's club
+# manager, signed in without a second factor, creates a role on the phone:
+# the API asks for a second factor and the app signs her in again on the
+# spot (a development build: the persona's tokens with a second factor),
+# then retries. She adds a permission, reviews the change in the preview,
+# saves it and gives the role to Johan.
+appId: ${APP_ID}
+name: Roles in the app with step-up
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000001
+- openLink: ${APP_SCHEME}://clubs/0199a000-0000-7000-8001-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "club-screen"
+    timeout: 20000
+- tapOn:
+    id: "admin-roles"
+- extendedWaitUntil:
+    visible:
+      id: "roles-screen"
+    timeout: 20000
+- tapOn:
+    id: "role-new"
+- tapOn:
+    id: "role-new-name"
+- inputText: "Kansli i appen"
+- hideKeyboard
+- tapOn:
+    id: "role-new-create"
+# Managing roles needs a second factor: sign in again on the spot.
+- extendedWaitUntil:
+    visible:
+      id: "step-up"
+    timeout: 20000
+- tapOn:
+    id: "step-up-button"
+- extendedWaitUntil:
+    visible:
+      id: "role-screen"
+    timeout: 20000
+- assertVisible: ".*Kansli i appen.*"
+# The members area is folded (the role has none of its permissions yet).
+- tapOn:
+    id: "area-members-toggle"
+- tapOn:
+    id: "permission-club.members.read"
+- scrollUntilVisible:
+    element:
+      id: "role-review"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "role-review"
+- extendedWaitUntil:
+    visible:
+      id: "role-preview"
+    timeout: 20000
+- tapOn:
+    id: "role-save"
+- extendedWaitUntil:
+    visible:
+      id: "role-saved"
+    timeout: 20000
+# Give the role to Johan (SVK's registrar).
+- scrollUntilVisible:
+    element:
+      id: "role-assign-search"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "role-assign-search"
+- inputText: "Johan"
+- extendedWaitUntil:
+    visible:
+      id: "role-assign-search-result-.*"
+    timeout: 20000
+- tapOn:
+    id: "role-assign-search-result-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*Rollen är given.*"
+    timeout: 20000

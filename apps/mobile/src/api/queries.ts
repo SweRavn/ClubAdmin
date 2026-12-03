@@ -32,7 +32,7 @@ export type ClientInfo = Schemas["ClientInfoResponse"];
 export type Preferences = Schemas["Preferences"];
 
 /** Unwraps an openapi-fetch result (errors are thrown by the client's middleware). */
-function data<T>(result: { data?: T }): T {
+export function data<T>(result: { data?: T }): T {
   if (result.data === undefined) throw new Error("empty response");
   return result.data;
 }

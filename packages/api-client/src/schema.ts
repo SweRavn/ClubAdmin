@@ -12899,6 +12899,8 @@ export interface components {
             | "team_manager"
             | "physio"
             | "other_leader";
+          /** Format: uuid */
+          roleId?: string;
         }[];
         guest?: boolean;
       }[];

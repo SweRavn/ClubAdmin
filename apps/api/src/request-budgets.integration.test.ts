@@ -52,6 +52,8 @@ let ids: {
   announcement: string;
   minutes: string;
   assignment: string;
+  /** SVK's registrar role (P3.2: a role's holders in the app). */
+  role: string;
 };
 
 interface Case {
@@ -659,6 +661,56 @@ const CASES: Case[] = [
     statements: 3,
     pages: 90,
   },
+  // Administration in the app (P3.2): a role's holders, a member search to
+  // give a role, the managers, the group roles one may give, a role's preview.
+  {
+    route: "GET /api/v1/clubs/{clubId}/role-matrix",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/role-matrix?roleId=${ids.role}&limit=50`,
+    // Measured 3 statements, 8→13 pages.
+    statements: 3,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/members",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/members?q=an&limit=10`,
+    // The register's search (P1.9): measured 2 statements, 86→185 pages.
+    statements: 2,
+    pages: 260,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/managers",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/managers`,
+    // Measured 2 statements, 7→11 pages.
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/assignable-roles",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/assignable-roles`,
+    // The club's group roles and my permissions (no escalation): measured 2
+    // statements, 139→211 pages.
+    statements: 2,
+    pages: 280,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/roles/{roleId}/preview",
+    persona: "sara",
+    method: "POST",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("svk")}/roles/${ids.role}/preview`,
+    body: () => ({ permissions: ["club.members.read"] }),
+    // The role, its holders and their other roles: measured 4 statements, 50→63 pages.
+    statements: 4,
+    pages: 100,
+  },
   {
     route: "GET /api/v1/clubs/{clubId}/roles",
     persona: "sara",
@@ -1203,6 +1255,27 @@ const CASES: Case[] = [
  * budget here, with the reason.
  */
 const NOT_HERE: Record<string, string> = {
+  // Administration in the app (P3.2): writes the web makes too, covered by
+  // the roles, onboarding and memberships tests; each locks or reads its
+  // resource by key, checks its policy (a second factor for roles) and
+  // writes with audit, history and outbox.
+  "POST /api/v1/clubs/{clubId}/roles": "a rare write: one role and its permissions (roles tests)",
+  "PATCH /api/v1/clubs/{clubId}/roles/{roleId}":
+    "the role locked by key, its permissions replaced, the holders' caches invalidated",
+  "DELETE /api/v1/clubs/{clubId}/roles/{roleId}":
+    "the role by key, its assignments moved or ended (roles tests)",
+  "POST /api/v1/clubs/{clubId}/roles/from-template": "as creating a role, from the template",
+  "POST /api/v1/clubs/{clubId}/role-assignments": "one assignment by key (roles tests)",
+  "DELETE /api/v1/clubs/{clubId}/role-assignments/{assignmentId}": "one assignment by key",
+  "POST /api/v1/clubs/{clubId}/managers":
+    "the club locked by key, one assignment (onboarding tests)",
+  "DELETE /api/v1/clubs/{clubId}/managers/{personId}":
+    "the club locked by key, the managers counted, one assignment ended",
+  "POST /api/v1/clubs/{clubId}/manager-handovers":
+    "one hand-over and its notice (onboarding tests)",
+  "POST /api/v1/groups/{groupId}/members":
+    "the group's policy and places, one membership (memberships tests)",
+  "DELETE /api/v1/groups/{groupId}/memberships/{membershipId}": "one membership by key",
   // Laying out a programme (P2.9) is a write that is not repeatable: a
   // constant number of statements per kind of item (one insert of all the
   // activities, their groups, the read model, audit, outbox; the same for the
@@ -1467,6 +1540,7 @@ beforeAll(async () => {
     announcement: string;
     minutes: string;
     assignment: string;
+    role: string;
     programme: string;
     programmeDay: string;
     series: string;
@@ -1493,8 +1567,10 @@ beforeAll(async () => {
        (SELECT p.id FROM programmes p JOIN events e ON e.id = p.event_id
         WHERE e.title = 'Höstcupen i Strandviken' AND e.status = 'published') AS programme,
        (SELECT p.first_day::text FROM programmes p JOIN events e ON e.id = p.event_id
-        WHERE e.title = 'Höstcupen i Strandviken' AND e.status = 'published') AS "programmeDay"`,
-    [key("svk-f2017"), key("ikn-f2015")],
+        WHERE e.title = 'Höstcupen i Strandviken' AND e.status = 'published') AS "programmeDay",
+       (SELECT id FROM roles WHERE club_id = $3 AND scope = 'club'
+          AND template_key = 'registrar') AS role`,
+    [key("svk-f2017"), key("ikn-f2015"), key("svk")],
   );
   ids = rows[0]!;
   if (process.env.BUDGET_EXPLAIN) {

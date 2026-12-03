@@ -67,6 +67,27 @@ export default function SignedInLayout() {
         <Stack.Screen name="events/[eventId]" options={{ title: t("events.title") }} />
         <Stack.Screen name="clubs/[clubId]/index" options={{ title: t("club.overview") }} />
         <Stack.Screen name="clubs/[clubId]/groups" options={{ title: t("club.groups") }} />
+        <Stack.Screen name="clubs/[clubId]/admin" options={{ title: t("mobile.admin.title") }} />
+        <Stack.Screen
+          name="clubs/[clubId]/roles/index"
+          options={{ title: t("rolesAdmin.title") }}
+        />
+        <Stack.Screen
+          name="clubs/[clubId]/roles/new"
+          options={{ title: t("rolesAdmin.newRole") }}
+        />
+        <Stack.Screen
+          name="clubs/[clubId]/roles/[roleId]"
+          options={{ title: t("rolesAdmin.title") }}
+        />
+        <Stack.Screen
+          name="clubs/[clubId]/managers"
+          options={{ title: t("mobile.admin.managers") }}
+        />
+        <Stack.Screen
+          name="group-roles/[groupId]"
+          options={{ title: t("mobile.admin.groupRoles") }}
+        />
         <Stack.Screen name="groups/[groupId]" options={{ title: t("nav.groups") }} />
         <Stack.Screen name="chats/new" options={{ title: t("chat.newChannel") }} />
         <Stack.Screen name="chats/[clubId]/[chatId]" options={{ title: t("chat.nav") }} />

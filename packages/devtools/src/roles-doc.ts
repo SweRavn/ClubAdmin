@@ -74,6 +74,12 @@ export function rolesDoc(): string {
   out("the permission (`club.roles.manage` through any role, each once; issue");
   out("#25, ADR 0046 A3); the managers page, which appoints and hands over the");
   out("locked role, lists its holders.");
+  out("");
+  out("The app (P3.2) offers the same administration where the permissions");
+  out('allow it (Club → Administration, a group\'s "Roller i gruppen"): the roles');
+  out("and their permissions with the preview, who holds a club role, group");
+  out("roles and the club managers. Actions that need a second factor ask the");
+  out("person to sign in again on the spot (ADR 0060).");
   out();
   out("## The built-in template's roles");
   out();

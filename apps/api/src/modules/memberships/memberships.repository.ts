@@ -215,7 +215,7 @@ export interface GroupMembersPageRow {
   items: {
     personId: string;
     functions: GroupFunction[];
-    memberships: { id: string; function: GroupFunction }[];
+    memberships: { id: string; function: GroupFunction; roleId: string }[];
     /** Only a guest of the group (P2.10). */
     guest: boolean;
   }[];
@@ -255,7 +255,7 @@ export function groupMembersPageQuery(
       LIMIT 1
     ), page AS (
       SELECT v.person_id, array_agg(v.function ORDER BY v.function) AS functions,
-        jsonb_agg(jsonb_build_object('id', v.id, 'function', v.function) ORDER BY v.function) AS memberships,
+        jsonb_agg(jsonb_build_object('id', v.id, 'function', v.function, 'roleId', v.role_id) ORDER BY v.function) AS memberships,
         -- Only a guest (P2.10): every membership has a guest role.
         bool_and(v.guest) AS guest,
         row_number() OVER (ORDER BY v.sort_given_name, v.person_id) AS ord

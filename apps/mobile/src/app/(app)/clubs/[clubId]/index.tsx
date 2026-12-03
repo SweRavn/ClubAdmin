@@ -2,10 +2,11 @@
 // Club overview: name, managers, language and time zone, top-level groups.
 
 import { enumKey } from "@clubadmin/i18n";
-import { Link, Stack } from "expo-router";
+import { Link, router, Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
 import { useClub, useClubGroups } from "../../../../api/queries.ts";
+import { useAdminEntries } from "../../../../components/admin-entries.ts";
 import { BillingNotice } from "../../../../components/banners.tsx";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { DateTime } from "../../../../components/date-time.tsx";
@@ -35,6 +36,7 @@ function Club({ clubId }: { clubId: string }) {
   const theme = useTheme();
   const club = useClub(clubId);
   const groups = useClubGroups(clubId);
+  const admin = useAdminEntries(clubId);
   if (!club.data) {
     if (club.isError)
       return (
@@ -54,6 +56,21 @@ function Club({ clubId }: { clubId: string }) {
       <Stack.Screen options={{ title: club.data.name }} />
       <DataAge updatedAt={club.dataUpdatedAt} />
       <BillingNotice clubId={clubId} />
+      {admin.entries.length > 0 ? (
+        <Section title={t("mobile.admin.title")}>
+          {admin.entries.map((e, index) => (
+            <Row
+              key={e.key}
+              onPress={() => router.push(e.href)}
+              accessibilityLabel={e.label}
+              last={index === admin.entries.length - 1}
+              testID={`admin-${e.key}`}
+            >
+              <Body style={{ color: theme.colors.accent, fontWeight: "600" }}>{e.label}</Body>
+            </Row>
+          ))}
+        </Section>
+      ) : null}
       <Section title={t("club.managers")}>
         {club.data.managers.length === 0 ? (
           <EmptyState title={t("club.noManagers")} />

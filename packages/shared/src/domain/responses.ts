@@ -235,7 +235,14 @@ export const GroupMemberListSchema = z
         functions: z.array(z.enum(GROUP_FUNCTIONS)),
         /** Each open function with its ID, for those who end them (group.members.manage, P1.10a). */
         memberships: z
-          .array(z.object({ id: z.uuid(), function: z.enum(GROUP_FUNCTIONS) }))
+          .array(
+            z.object({
+              id: z.uuid(),
+              function: z.enum(GROUP_FUNCTIONS),
+              /** The club's group role of this membership (P3.2: shown and changed in the app). */
+              roleId: z.uuid().optional(),
+            }),
+          )
           .optional(),
         /** Only a guest of the group (a guest role, P2.10): takes part, takes no place. */
         guest: z.boolean().optional(),

@@ -456,6 +456,13 @@
       "when": 1795211200000,
       "tag": "0064_kit_manager_name",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1795297600000,
+      "tag": "0065_group_members_role",
+      "breakpoints": true
     }
   ]
 }

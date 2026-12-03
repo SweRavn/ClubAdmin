@@ -20425,6 +20425,10 @@
                           "physio",
                           "other_leader"
                         ]
+                      },
+                      "roleId": {
+                        "type": "string",
+                        "format": "uuid"
                       }
                     },
                     "required": [

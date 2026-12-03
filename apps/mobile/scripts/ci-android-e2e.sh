@@ -72,6 +72,9 @@ flows notifications maestro/10-notifications.yaml
 # (screenshots in the report).
 flows compact --test-output-dir "$out/compact-screens" maestro/22-compact.yaml
 
+# Administration in the app (P3.2): roles with step-up.
+flows admin maestro/23-admin-roles.yaml
+
 # Consents (P1.8a) and account deletion (P1.8b).
 flows privacy maestro/11-consents.yaml maestro/12-account-deletion.yaml
 

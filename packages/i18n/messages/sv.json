@@ -429,8 +429,6 @@
     "offline": "Du är offline. Sparade uppgifter visas.",
     "savedAt": "Sparat {time}",
     "loadFailed": "Det gick inte att hämta. Kontrollera anslutningen och försök igen.",
-    "stepUpTitle": "Inte tillgängligt i appen än",
-    "stepUpBody": "Det här kräver tvåstegsverifiering. Använd webbappen så länge.",
     "updateRequiredTitle": "Uppdatera ClubAdmin",
     "updateRequiredBody": "Servern stöder inte längre den här versionen av appen. Installera den senaste versionen för att fortsätta.",
     "updateAvailable": "En nyare version av appen finns.",
@@ -490,7 +488,53 @@
     },
     "actionsFor": "Åtgärder för {name}",
     "cancelAction": "Avbryt",
-    "swipeHint": "Svep åt höger för {right}, åt vänster för {left}"
+    "swipeHint": "Svep åt höger för {right}, åt vänster för {left}",
+    "stepUp": {
+      "title": "Bekräfta att det är du",
+      "mfa": "Det här kräver att du loggar in igen med din andra faktor (kod eller säkerhetsnyckel).",
+      "recent": "Det här kräver att du har loggat in nyss. Logga in igen så fortsätter vi.",
+      "button": "Bekräfta med inloggning",
+      "noSecondFactor": "Ditt konto har ingen andra faktor än. Lägg till en (en app för engångskoder eller en säkerhetsnyckel) och försök igen.",
+      "addSecondFactor": "Lägg till en andra faktor",
+      "otherAccount": "Du loggade in med ett annat konto. Logga in som dig själv för att fortsätta.",
+      "failed": "Inloggningen misslyckades. Försök igen."
+    },
+    "admin": {
+      "title": "Administration",
+      "roles": "Roller och behörigheter",
+      "managers": "Föreningsansvariga",
+      "groupRoles": "Roller i gruppen",
+      "searchMember": "Sök medlem (namn eller medlemsnummer)",
+      "noMatches": "Ingen medlem matchar.",
+      "offline": "Ändringar kräver uppkoppling. Försök igen när du har täckning."
+    },
+    "roles": {
+      "holdersList": "Har rollen",
+      "assign": "Ge rollen till en medlem",
+      "archive": "Arkivera rollen",
+      "archiveConfirm": "Arkivera {name}? {count, plural, =0 {Ingen har rollen.} one {Den som har rollen förlorar den.} other {De # som har rollen förlorar den.}}",
+      "cancel": "Avbryt",
+      "manageHint": "Du kan se rollerna men inte ändra dem.",
+      "unchanged": "Inga ändringar att granska.",
+      "missingTemplate": "Saknas från mallen",
+      "groupHolderHint": "Grupproller ges till gruppens medlemmar på gruppens sida."
+    },
+    "managers": {
+      "since": "Sedan {date}",
+      "appoint": "Utse en till föreningsansvarig",
+      "handover": "Lämna över till en efterträdare",
+      "handoverHint": "Efterträdaren blir föreningsansvarig när hen tackar ja, och du lämnar då uppdraget.",
+      "remove": "Ta bort",
+      "stepDown": "Lämna uppdraget",
+      "removeConfirm": "Ta bort {name} som föreningsansvarig?",
+      "handoverSent": "Förslaget är skickat. {name} får svara i appen eller på webben."
+    },
+    "groupRoles": {
+      "add": "Ge en roll",
+      "end": "Avsluta rollen",
+      "endConfirm": "Avsluta {role} för {name}?",
+      "noAssignable": "Det finns inga roller som du kan ge i gruppen."
+    }
   },
   "email": {
     "footer": "Det här mejlet skickades av ClubAdmin för {club}.",

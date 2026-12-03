@@ -429,8 +429,6 @@
     "offline": "You are offline. Showing saved data.",
     "savedAt": "Saved {time}",
     "loadFailed": "Could not load. Check your connection and try again.",
-    "stepUpTitle": "Not available in the app yet",
-    "stepUpBody": "This needs two-factor authentication. Use the web app for now.",
     "updateRequiredTitle": "Update ClubAdmin",
     "updateRequiredBody": "This version of the app is no longer supported by the server. Install the latest version to continue.",
     "updateAvailable": "A newer version of the app is available.",
@@ -490,7 +488,53 @@
     },
     "actionsFor": "Actions for {name}",
     "cancelAction": "Cancel",
-    "swipeHint": "Swipe right for {right}, left for {left}"
+    "swipeHint": "Swipe right for {right}, left for {left}",
+    "stepUp": {
+      "title": "Confirm it is you",
+      "mfa": "This needs you to sign in again with your second factor (a code or a security key).",
+      "recent": "This needs a recent sign-in. Sign in again and we will carry on.",
+      "button": "Confirm by signing in",
+      "noSecondFactor": "Your account has no second factor yet. Add one (a one-time code app or a security key) and try again.",
+      "addSecondFactor": "Add a second factor",
+      "otherAccount": "You signed in with another account. Sign in as yourself to carry on.",
+      "failed": "Signing in failed. Try again."
+    },
+    "admin": {
+      "title": "Administration",
+      "roles": "Roles and permissions",
+      "managers": "Club managers",
+      "groupRoles": "Roles in the group",
+      "searchMember": "Find a member (name or member number)",
+      "noMatches": "No member matches.",
+      "offline": "Changes need a connection. Try again when you have coverage."
+    },
+    "roles": {
+      "holdersList": "Hold the role",
+      "assign": "Give the role to a member",
+      "archive": "Archive the role",
+      "archiveConfirm": "Archive {name}? {count, plural, =0 {Nobody holds the role.} one {The person holding it loses it.} other {The # people holding it lose it.}}",
+      "cancel": "Cancel",
+      "manageHint": "You can see the roles but not change them.",
+      "unchanged": "No changes to review.",
+      "missingTemplate": "Missing from the template",
+      "groupHolderHint": "Group roles are given to a group's members on the group's page."
+    },
+    "managers": {
+      "since": "Since {date}",
+      "appoint": "Appoint another club manager",
+      "handover": "Hand over to a successor",
+      "handoverHint": "The successor becomes club manager when they accept, and you step down then.",
+      "remove": "Remove",
+      "stepDown": "Step down",
+      "removeConfirm": "Remove {name} as club manager?",
+      "handoverSent": "The proposal is sent. {name} answers in the app or on the web."
+    },
+    "groupRoles": {
+      "add": "Give a role",
+      "end": "End the role",
+      "endConfirm": "End {role} for {name}?",
+      "noAssignable": "There are no roles you can give in this group."
+    }
   },
   "email": {
     "footer": "This email was sent by ClubAdmin on behalf of {club}.",
