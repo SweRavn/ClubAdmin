@@ -99,6 +99,7 @@ prompt (like P1.14) before Phase 2 starts.
 | Prompt | Depends on |
 |---|---|
 | [P3.1 A compact app](P3.1-compact-app.md) | P2.7g |
+| [P3.2 Administration in the app](P3.2-administration-in-the-app.md) | P3.1 |
 | [P3.4 Dietary choices](P3.4-dietary-choices.md) | P2.11 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
