@@ -70,8 +70,10 @@ export function rolesDoc(): string {
   out('club\'s creator gets it, the invitation preset "administrator"; ADR 0018,');
   out("ADR 0046 A3) and the locked `chair` (recovering a club without");
   out("administrators). Everywhere else a role key is only a label");
-  out("(`clubadmin/no-role-names`). The club page's administrator list is");
-  out("[#25](https://github.com/SweRavn/ClubAdmin/issues/25).");
+  out("(`clubadmin/no-role-names`). The club page lists the administrators by");
+  out("the permission (`club.roles.manage` through any role, each once; issue");
+  out("#25, ADR 0046 A3); the managers page, which appoints and hands over the");
+  out("locked role, lists its holders.");
   out();
   out("## The built-in template's roles");
   out();
