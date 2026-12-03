@@ -1,0 +1,64 @@
+# Groups and money in the app (P3.2 part C): Erik, F2017's head coach and
+# owner, offers the first in the queue a place on the phone; the group is
+# full, so the app asks before going over. Peter, IKN's treasurer, attests
+# Anna's mileage claim from the club's administration.
+appId: ${APP_ID}
+name: A coach offers a waiting-list place; a treasurer attests a claim
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "group-waitlist"
+    timeout: 20000
+- tapOn:
+    id: "group-waitlist"
+- extendedWaitUntil:
+    visible:
+      id: "waitlist-screen"
+    timeout: 20000
+- assertVisible: ".*Nummer 1 av.*"
+- tapOn:
+    id: "waitlist-offer-.*"
+    index: 0
+# F2017 is full: offer the place all the same.
+- extendedWaitUntil:
+    visible:
+      id: "waitlist-over-capacity-.*"
+    timeout: 20000
+- tapOn:
+    id: "waitlist-over-capacity-.*"
+- extendedWaitUntil:
+    visible: "Platsen erbjöds."
+    timeout: 20000
+# Peter attests the claim waiting in IKN.
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000016
+- openLink: ${APP_SCHEME}://clubs/0199a000-0000-7000-8001-000000000002
+- extendedWaitUntil:
+    visible:
+      id: "club-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "admin-expenses"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "admin-expenses"
+- extendedWaitUntil:
+    visible:
+      id: "expenses-screen"
+    timeout: 20000
+- assertVisible: ".*Kalmarby.*"
+- tapOn:
+    id: "expense-approve-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Beslutet är sparat."
+    timeout: 20000

@@ -506,7 +506,8 @@
       "groupRoles": "Roller i gruppen",
       "searchMember": "Sök medlem (namn eller medlemsnummer)",
       "noMatches": "Ingen medlem matchar.",
-      "offline": "Ändringar kräver uppkoppling. Försök igen när du har täckning."
+      "offline": "Ändringar kräver uppkoppling. Försök igen när du har täckning.",
+      "clubDuties": "Föreningens arbetspass"
     },
     "roles": {
       "holdersList": "Har rollen",

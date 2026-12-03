@@ -79,8 +79,11 @@ export function rolesDoc(): string {
   out('allow it (Club → Administration, a group\'s "Roller i gruppen"): the roles');
   out("and their permissions with the preview, who holds a club role, group");
   out("roles, the club managers, the members (pause, resume, end), join");
-  out("requests and invitations. Actions that need a second factor ask the");
-  out("person to sign in again on the spot (ADR 0060).");
+  out("requests and invitations; adding a member or a guest to a group, the");
+  out("group's waiting list (offer, withdraw, admit, remove), attesting expense");
+  out("claims (`club.expenses.read`: club and group attesters) and planning a");
+  out("group's or the club's duty shifts. Actions that need a second factor ask");
+  out("the person to sign in again on the spot (ADR 0060).");
   out();
   out("## The built-in template's roles");
   out();

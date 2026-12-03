@@ -76,10 +76,11 @@ Planned 2026-11-30 from the state of the code after P2.11. Phase 2 is
 built: chat, documents, announcements, governing documents and meetings,
 car pools with an attestation flow, volunteer duties, grant and
 background-check plugins, programmes, call-ups across groups, clothing
-sizes. Built so far: P3.1 (the compact app, ADR 0059); P3.2 parts A
-(step-up in the app, ADR 0060; roles and managers in the app) and B
-(members, join requests, invitations; joining, invitation links and
-hand-overs for members, #17). What Phase 3
+sizes. Built so far: P3.1 (the compact app, ADR 0059); P3.2
+(administration in the app: step-up, ADR 0060; roles and managers;
+members, join requests, invitations, joining, invitation links and
+hand-overs for members, #17; a group's members and guests, waiting
+lists, attesting expense claims, planning duty shifts). What Phase 3
 builds on:
 
 - **The app** (Expo) covers the everyday: schedule and answers, chats,

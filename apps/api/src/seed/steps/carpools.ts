@@ -22,6 +22,8 @@ export const DEMO_CARPOOL_IDS = {
   awayMatch: "0199a000-0000-7000-8015-000000000010",
   pastMatch1: "0199a000-0000-7000-8015-000000000011",
   pastMatch2: "0199a000-0000-7000-8015-000000000012",
+  /** An older away match whose claim waits for attest (P3.2 part C: the treasurer in the app). */
+  pastMatch3: "0199a000-0000-7000-8015-000000000017",
   /** SVK F2017's away match with two families' cars (P2.7c). */
   svkF2017Match: "0199a000-0000-7000-8015-000000000013",
   /** F2017's coming sessions nobody drives to yet: "Skapa samåkning" for Erik and Mikael. */
@@ -140,8 +142,9 @@ export const carpoolsDemoStep: DemoStep = {
       });
     }
 
-    // Two earlier away matches Anna drove to, each there and back (offered before them).
+    // Three earlier away matches Anna drove to, each there and back (offered before them).
     for (const [offset, matchId] of [
+      [-38, DEMO_CARPOOL_IDS.pastMatch3],
       [-24, DEMO_CARPOOL_IDS.pastMatch1],
       [-10, DEMO_CARPOOL_IDS.pastMatch2],
     ] as const) {
@@ -180,6 +183,12 @@ export const carpoolsDemoStep: DemoStep = {
     await s.expenses.decide(ahmed, scope, second.id, {
       decision: "reject",
       reason: "Laget åkte buss till den matchen. Hör av dig om något är fel.",
+    });
+    // The third waits for attest (Peter, IKN's treasurer, attests it in the app).
+    await s.expenses.createMileageClaim(actor("anna"), {
+      clubId,
+      groupId: teamId,
+      offerIds: of(DEMO_CARPOOL_IDS.pastMatch3),
     });
 
     // SVK F2017's away match (P2.7c): Elsa's father Mikael drives there and

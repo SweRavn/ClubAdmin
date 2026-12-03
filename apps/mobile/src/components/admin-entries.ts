@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The club's administration entries I may use (P3.2): from my permissions
-// (GET /me/permissions), never role keys; the API decides in the end.
+// (GET /me/permissions, and GET /me/clubs for those the policies derive,
+// such as attesting a group's expense claims), never role keys; the API
+// decides in the end.
 import { useTranslations } from "use-intl";
 
-import { useMyPermissions } from "../api/queries.ts";
+import { useMyClubs, useMyPermissions } from "../api/queries.ts";
 import { holds } from "./roles.ts";
 
 /** The club's administration entries I may use. */
 export function useAdminEntries(clubId: string) {
   const t = useTranslations();
   const my = useMyPermissions(clubId);
+  const clubs = useMyClubs();
+  const derived = clubs.data?.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
   const entries = [
     {
       key: "members",
@@ -40,6 +44,18 @@ export function useAdminEntries(clubId: string) {
       label: t("mobile.admin.managers"),
       href: `/clubs/${clubId}/managers`,
       show: holds(my.data, "club.roles.manage"),
+    },
+    {
+      key: "expenses",
+      label: t("expenses.queue"),
+      href: `/clubs/${clubId}/expenses`,
+      show: derived.includes("club.expenses.read"),
+    },
+    {
+      key: "duties",
+      label: t("mobile.admin.clubDuties"),
+      href: `/clubs/${clubId}/duties`,
+      show: holds(my.data, "club.duties.manage"),
     },
   ].filter((e) => e.show);
   return { entries, loading: my.data === undefined && !my.isError };

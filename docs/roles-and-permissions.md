@@ -32,8 +32,11 @@ The app (P3.2) offers the same administration where the permissions
 allow it (Club → Administration, a group's "Roller i gruppen"): the roles
 and their permissions with the preview, who holds a club role, group
 roles, the club managers, the members (pause, resume, end), join
-requests and invitations. Actions that need a second factor ask the
-person to sign in again on the spot (ADR 0060).
+requests and invitations; adding a member or a guest to a group, the
+group's waiting list (offer, withdraw, admit, remove), attesting expense
+claims (`club.expenses.read`: club and group attesters) and planning a
+group's or the club's duty shifts. Actions that need a second factor ask
+the person to sign in again on the spot (ADR 0060).
 
 ## The built-in template's roles
 

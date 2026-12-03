@@ -32,6 +32,7 @@ jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
 jest.mock("../config.ts", () => ({ appConfig: { authClientId: "app" } }));
 jest.mock("../api/queries.ts", () => ({
   useMyPermissions: () => ({ data: mockPermissions, isError: false }),
+  useMyClubs: () => ({ data: undefined }),
 }));
 jest.mock("../api/joining.ts", () => ({
   useInvitationLookup: () => ({

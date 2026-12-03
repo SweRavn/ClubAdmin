@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Roles in a group (P3.2, ADR 0046): each member with their group roles
 // (one membership per role); those who manage the group's members give a
-// role from the ones they may give (no escalation) or end one.
+// role from the ones they may give (no escalation) or end one, and add a
+// club member to the group as a participant or a guest (part C, P2.10).
 import { enumKey } from "@clubadmin/i18n";
 import { personLabel } from "@clubadmin/shared";
 import { Stack } from "expo-router";
@@ -10,14 +11,15 @@ import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import { useAssignableRoles, useGroupRoleChange } from "../../../api/admin.ts";
+import { useAddGroupMember, useGroupCandidates } from "../../../api/group-admin.ts";
 import { type RosterEntry, useGroup, useRoster } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
+import { FormError, formErrorsOf, TextField, useOnline } from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useRoleTexts } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
 import { ActionError } from "../../../components/step-up.tsx";
-import { Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
+import { Banner, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
 
@@ -84,6 +86,7 @@ function GroupRoles({ groupId }: { groupId: string }) {
       <ActionError error={change.error} retry={() => last && run(last)}>
         <FormError errors={formErrorsOf(change.error)} />
       </ActionError>
+      {roles.length > 0 ? <AddMember groupId={groupId} roles={roles} /> : null}
       <Section title={group.data.name}>
         {entries.map((entry, index) => {
           const memberships = entry.memberships ?? [];
@@ -155,5 +158,133 @@ function GroupRoles({ groupId }: { groupId: string }) {
         />
       ) : null}
     </Screen>
+  );
+}
+
+type AssignableRole = NonNullable<ReturnType<typeof useAssignableRoles>["data"]>["items"][number];
+
+/** Adds a club member who is not in the group yet, with a role (a guest takes no place). */
+function AddMember({ groupId, roles }: { groupId: string; roles: AssignableRole[] }) {
+  const t = useTranslations();
+  const theme = useTheme();
+  const texts = useRoleTexts();
+  const online = useOnline();
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<{ id: string; label: string } | null>(null);
+  const [last, setLast] = useState<{ roleId: string; overCapacity?: boolean } | null>(null);
+  const [bypass, setBypass] = useState("");
+  const candidates = useGroupCandidates(groupId, picked ? "" : q);
+  const add = useAddGroupMember(groupId);
+  const run = (input: { roleId: string; overCapacity?: boolean }) => {
+    if (!picked) return;
+    setLast(input);
+    add.mutate(
+      {
+        personId: picked.id,
+        ...input,
+        ...(bypass.trim() ? { queueBypassReason: bypass.trim() } : {}),
+      },
+      {
+        onSuccess: () => {
+          setPicked(null);
+          setQ("");
+          setBypass("");
+        },
+      },
+    );
+  };
+  const code = formErrorsOf(add.error).form;
+  const full = code === "group_full";
+  // The group's own roles first, the guest role last.
+  const ordered = [...roles].sort((a, b) => Number(Boolean(a.guest)) - Number(Boolean(b.guest)));
+  return (
+    <Section title={t("groupAdmin.addMemberTitle")} testID="group-add">
+      <View style={{ paddingVertical: theme.space(2), gap: theme.space(2) }}>
+        {add.isSuccess && !picked ? <Banner>{t("groupAdmin.memberAdded")}</Banner> : null}
+        {picked ? (
+          <>
+            <Muted>{picked.label}</Muted>
+            {ordered.map((r) => (
+              <Button
+                key={r.id}
+                kind={r.guest ? "secondary" : "primary"}
+                label={
+                  r.guest
+                    ? `${texts.roleName({ ...r, scope: "group" })} · ${t("group.addGuest")}`
+                    : texts.roleName({ ...r, scope: "group" })
+                }
+                onPress={() => run({ roleId: r.id })}
+                busy={add.isPending && last?.roleId === r.id}
+                disabled={!online || add.isPending}
+                testID={`group-add-role-${r.id}`}
+              />
+            ))}
+            {full && last ? (
+              <Button
+                kind="secondary"
+                label={t("groupAdmin.overCapacity")}
+                onPress={() => run({ roleId: last.roleId, overCapacity: true })}
+                testID="group-add-over-capacity"
+              />
+            ) : null}
+            {code === "queue_bypass_reason_required" || bypass ? (
+              <TextField
+                label={t("history.columns.queue_bypass_reason")}
+                value={bypass}
+                onChange={setBypass}
+                name="group-add-bypass"
+                maxLength={500}
+              />
+            ) : null}
+            <ActionError error={add.error} retry={() => last && run(last)}>
+              <FormError errors={formErrorsOf(add.error)} />
+            </ActionError>
+            <Button
+              kind="secondary"
+              label={t("mobile.roles.cancel")}
+              onPress={() => setPicked(null)}
+              testID="group-add-cancel"
+            />
+          </>
+        ) : (
+          <>
+            <TextField
+              label={t("groupAdmin.search")}
+              value={q}
+              onChange={setQ}
+              name="group-add-q"
+            />
+            {(candidates.data?.items ?? []).map((c) => {
+              const label = [
+                personLabel(c.person),
+                c.birthYear !== null ? t("groupAdmin.born", { year: String(c.birthYear) }) : null,
+                c.memberNumber !== null
+                  ? t("groupAdmin.memberNumber", { number: c.memberNumber })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              return (
+                <Row
+                  key={c.person.id}
+                  onPress={() => {
+                    add.reset();
+                    setPicked({ id: c.person.id, label });
+                  }}
+                  accessibilityLabel={label}
+                  testID={`group-add-candidate-${c.person.id}`}
+                >
+                  <PersonName person={c.person} />
+                  <Muted>{label}</Muted>
+                </Row>
+              );
+            })}
+            {candidates.data && candidates.data.items.length === 0 ? (
+              <Muted>{t("mobile.admin.noMatches")}</Muted>
+            ) : null}
+          </>
+        )}
+      </View>
+    </Section>
   );
 }

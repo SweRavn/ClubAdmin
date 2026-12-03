@@ -51,21 +51,23 @@ test("a guardian confirms that the child rides home alone with the driver", asyn
   await expect(page.getByTestId("carpool-age").first()).toHaveAttribute("placeholder", "13");
 });
 
-test("claims: approved and rejected for Anna, in the queue for Ahmed", async ({
+test("claims: approved, rejected and submitted for Anna, in the queue for Ahmed", async ({
   page,
   context,
 }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: "/me/expenses" });
   const claims = page.getByTestId("my-claim");
-  await expect(claims).toHaveCount(2);
+  await expect(claims).toHaveCount(3);
   await expect(claims.filter({ hasText: "Attesterat" })).toHaveCount(1);
   await expect(claims.filter({ hasText: "Avslaget" })).toContainText("buss");
+  await expect(claims.filter({ hasText: "Inskickat" })).toHaveCount(1);
 
   await context.clearCookies();
   await loginAs(page, PERSONAS.ahmed, { returnTo: `/clubs/${IKN}/expenses?status=approved` });
   await expect(page.getByTestId("queue-claim").first()).toContainText("Anna");
   await page.goto(`/clubs/${IKN}/expenses`);
-  await expect(page.getByTestId("queue-empty")).toBeVisible();
+  await expect(page.getByTestId("queue-claim")).toHaveCount(1);
+  await expect(page.getByTestId("queue-claim")).toContainText("Anna");
 
   await page.goto(`/groups/${GROUPS.iknP2012}/carpools`);
   await expect(page.getByTestId("carpool-stats")).toContainText("Anna");

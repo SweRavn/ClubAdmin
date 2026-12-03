@@ -506,7 +506,8 @@
       "groupRoles": "Roles in the group",
       "searchMember": "Find a member (name or member number)",
       "noMatches": "No member matches.",
-      "offline": "Changes need a connection. Try again when you have coverage."
+      "offline": "Changes need a connection. Try again when you have coverage.",
+      "clubDuties": "The club's duty shifts"
     },
     "roles": {
       "holdersList": "Hold the role",

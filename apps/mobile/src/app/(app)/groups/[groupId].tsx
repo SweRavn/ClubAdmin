@@ -130,6 +130,21 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-roles",
         }
       : null,
+    // P3.2 part C: the waiting list and the duty shifts.
+    group.data?.canManageWaitlist
+      ? {
+          label: t("waitlist.tab"),
+          href: `/waitlist/${groupId}`,
+          testID: "group-waitlist",
+        }
+      : null,
+    canManage
+      ? {
+          label: t("duties.title"),
+          href: `/duties/${groupId}`,
+          testID: "group-duties",
+        }
+      : null,
     group.data?.canReadSizes
       ? {
           label: t("sizes.link"),

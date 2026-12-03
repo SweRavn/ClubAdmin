@@ -465,9 +465,10 @@ schedule (Ola left two years ago).
   Oskar and Liam ride with her; on the way home Liam is the only child with
   Anna, so his seat waits for Ahmed's confirmation in "Mina samåkningar".
   Ahmed's car has four seats, five players booked themselves (from 13) and
-  one has no ride, which the leaders see. Anna drove to two earlier away
-  matches; Ahmed approved her claim for the first and rejected the second
-  ("Laget åkte buss …"). Try `/activities/<away match>` as Anna or Ahmed,
+  one has no ride, which the leaders see. Anna drove to three earlier away
+  matches; Ahmed approved her claim for one and rejected another ("Laget
+  åkte buss …"), and the claim for the oldest waits for attest (Peter,
+  IKN's treasurer, or Ahmed). Try `/activities/<away match>` as Anna or Ahmed,
   `/me/expenses` as Anna and `/clubs/<ikn>/expenses` as Ahmed. SVK F2017
   plays away against Bergby VK in five days (P2.7c): Elsa's father Mikael
   drives there (from Strandviksskolan) and home (from Bergby sporthall), the

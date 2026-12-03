@@ -174,6 +174,43 @@ const CASES: Case[] = [
     statements: 14,
     pages: 120,
   },
+  // Planning duty shifts and attesting claims in the app (P3.2 part C).
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/duty-shifts?${dutyPeriod()}`,
+    // P2012's shifts with their people and the staff's checks: 7 statements, 63→117 pages.
+    statements: 7,
+    pages: 160,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/duty-shifts",
+    persona: "karin",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/duty-shifts?${dutyPeriod()}`,
+    // IKN has no shifts of its own (2 statements, 2→3 pages); by the club's index.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/duty-types",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/duty-types`,
+    // The club's catalogue: 2 statements, 2→3 pages.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/expense-claims",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/expense-claims?status=submitted&limit=50`,
+    // Anna's claim waiting for attest with its lines: 2 statements, 17→29 pages.
+    statements: 2,
+    pages: 60,
+  },
   // Car pools (P2.5): Saturday's away match of IK Norrbacka P2012 with two
   // cars there and back; Ahmed drives one and his son has seats in Anna's.
   {
@@ -476,7 +513,7 @@ const CASES: Case[] = [
     pages: 40,
   },
   ...(BILLING ? BILLING_CASES : []),
-  // Group administration (P1.10a, web only).
+  // Group administration (P1.10a; the app adds members from P3.2 part C).
   {
     route: "GET /api/v1/groups/{groupId}/candidates",
     persona: "sara",
@@ -567,7 +604,7 @@ const CASES: Case[] = [
     // little between machines.
     pages: 700,
   },
-  // Waiting lists (P1.10b, web only). Writes that change the queue
+  // Waiting lists (P1.10b; in the app from P3.2 part C). Writes that change the queue
   // (apply, offer, admit, accept) cannot run twice on the same data; their
   // statements are counted in waitlists.integration.test.ts.
   {
@@ -1313,7 +1350,41 @@ const CASES: Case[] = [
  * Endpoints the app calls that are measured elsewhere or are not worth a
  * budget here, with the reason.
  */
+/** The app's duty planner's period: two weeks back, six weeks ahead. */
+function dutyPeriod(): string {
+  const day = (offset: number) =>
+    new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  return `from=${day(-14)}&to=${day(42)}`;
+}
+
 const NOT_HERE: Record<string, string> = {
+  // Groups, money and duties in the app (P3.2 part C): writes the web makes
+  // too, covered by the waitlists, expenses and duties tests; each reads or
+  // locks its row by key, checks its policy and writes with audit and history.
+  "POST /api/v1/groups/{groupId}/waitlist/{entryId}/offer":
+    "the entry by key, the group's places and the queue before it (waitlists tests)",
+  "POST /api/v1/groups/{groupId}/waitlist/{entryId}/admit": "as an offer, plus the membership",
+  "POST /api/v1/groups/{groupId}/waitlist/{entryId}/withdraw-offer": "the entry by key",
+  "POST /api/v1/groups/{groupId}/waitlist/{entryId}/remove": "the entry by key",
+  "POST /api/v1/clubs/{clubId}/expense-claims/{claimId}/decision":
+    "the claim by key, the attester's scope, one update (expenses tests)",
+  "POST /api/v1/clubs/{clubId}/duty-shifts": "one shift (duties tests)",
+  "PATCH /api/v1/clubs/{clubId}/duty-shifts/{shiftId}": "the shift by key",
+  "DELETE /api/v1/clubs/{clubId}/duty-shifts/{shiftId}": "the shift by key and its assignments",
+  "POST /api/v1/clubs/{clubId}/duty-shifts/{shiftId}/assignments":
+    "the shift by key, the person's checks, one assignment",
+  "DELETE /api/v1/clubs/{clubId}/duty-shifts/{shiftId}/assignments/{assignmentId}":
+    "the assignment by key",
+  "POST /api/v1/clubs/{clubId}/duty-shifts/{shiftId}/assignments/{assignmentId}/status":
+    "the assignment by key",
+  "POST /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts": "as the club's",
+  "PATCH /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts/{shiftId}": "as the club's",
+  "DELETE /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts/{shiftId}": "as the club's",
+  "POST /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts/{shiftId}/assignments": "as the club's",
+  "DELETE /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts/{shiftId}/assignments/{assignmentId}":
+    "as the club's",
+  "POST /api/v1/clubs/{clubId}/groups/{groupId}/duty-shifts/{shiftId}/assignments/{assignmentId}/status":
+    "as the club's",
   // Members and joining in the app (P3.2 part B, #17): writes the web makes
   // too, covered by the joining, invitations, waitlists, onboarding and
   // memberships tests; each reads or locks its row by key, checks its
