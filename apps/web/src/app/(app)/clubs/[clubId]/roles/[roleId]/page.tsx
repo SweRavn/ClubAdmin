@@ -312,7 +312,21 @@ export default async function RolePage({ params, searchParams }: Props) {
           <ActionForm action="create-role">
             <input type="hidden" name="clubId" value={club.id} />
             <input type="hidden" name="scope" value={role.scope} />
-            <input type="hidden" name="nameSv" value={t("rolesAdmin.copyName", { name })} />
+            {/* The API needs the club's language and English: name the copy in all three. */}
+            {(
+              [
+                ["nameSv", "sv"],
+                ["nameEn", "en"],
+                ["nameNb", "nb"],
+              ] as const
+            ).map(([field, lang]) => (
+              <input
+                key={field}
+                type="hidden"
+                name={field}
+                value={t("rolesAdmin.copyName", { name: role.names?.[lang] ?? name }).slice(0, 60)}
+              />
+            ))}
             <input type="hidden" name="back" value={back} />
             {role.permissions.map((p) => (
               <input key={p} type="hidden" name="permission" value={p} />

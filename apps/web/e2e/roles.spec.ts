@@ -34,6 +34,15 @@ test("changing a role goes through a preview of who loses what", async ({ page }
   await expect(page.getByTestId("role-reaches")).toContainText("Ger inga behörigheter");
 });
 
+test("copying a role names the copy in the club's language and English", async ({ page }) => {
+  await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/roles`, mfa: true });
+  await page.getByRole("link", { name: "Revisor", exact: true }).click();
+  await page.getByRole("button", { name: "Kopiera roll" }).click();
+  // The API asks for both names (role_names_required): the copy opens saved.
+  await expect(page).toHaveURL(/\/roles\/[0-9a-f-]+\?saved=1/);
+  await expect(page.getByRole("heading", { name: "Revisor (kopia)" })).toBeVisible();
+});
+
 test("the help explains roles; a member sees their own roles", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: "/me/roles" });
   const mine = page.getByTestId("my-roles");
