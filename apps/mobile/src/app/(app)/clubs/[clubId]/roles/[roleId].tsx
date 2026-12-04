@@ -105,7 +105,8 @@ function RoleEditor({
   const locked = new Set(role.lockedPermissions ?? []);
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(role.permissions));
   const [preview, setPreview] = useState<RolePreview | null>(null);
-  const [saved, setSaved] = useState(justSaved);
+  const [saved, setSaved] = useState(false);
+  const [touched, setTouched] = useState(false);
   const previewing = useRolePreview(clubId, role.id);
   const update = useUpdateRole(clubId, role.id);
   const create = useCreateRole(clubId);
@@ -118,6 +119,7 @@ function RoleEditor({
   const toggle = (permission: string, on: boolean) => {
     setPreview(null);
     setSaved(false);
+    setTouched(true);
     setChosen((current) => {
       const copy = new Set(current);
       if (on) copy.add(permission);
@@ -126,17 +128,18 @@ function RoleEditor({
     });
   };
   const review = () => previewing.mutate(next, { onSuccess: setPreview });
-  const save = () =>
-    update.mutate(
-      { version: role.version, permissions: next },
-      {
-        onSuccess: (updated) => {
-          setPreview(null);
-          setSaved(true);
-          onSaved(updated.version);
-        },
-      },
-    );
+  // The promise, not mutate's callbacks: the refresh restarts this editor
+  // (a new version) before they would run, and they do not run once it has.
+  const save = () => {
+    void update
+      .mutateAsync({ version: role.version, permissions: next })
+      .then((updated) => {
+        onSaved(updated.version);
+        setPreview(null);
+        setSaved(true);
+      })
+      .catch(() => undefined); // shown from update.error
+  };
   const copyRole = () =>
     create.mutate(
       {
@@ -180,7 +183,9 @@ function RoleEditor({
           {role.locked ? ` · ${t("rolesAdmin.lockedHint")}` : ""}
         </Muted>
       </View>
-      {saved ? <Banner testID="role-saved">{t("rolesAdmin.saved")}</Banner> : null}
+      {saved || (justSaved && !touched) ? (
+        <Banner testID="role-saved">{t("rolesAdmin.saved")}</Banner>
+      ) : null}
       {!online && canManage ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
 
       {permissionsByArea(role.scope).map(({ area, permissions }) => {
