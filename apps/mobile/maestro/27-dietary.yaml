@@ -1,6 +1,8 @@
 # Dietary choices and allergies (P3.4): Anna marks herself vegetarian in
 # Settings → Diet and allergies, gives the consent and saves; the saved
-# needs show above the form.
+# needs show at the top of her card. Her own card comes first (the person
+# before their wards), so the first match of each ID is hers; Oskar's saved
+# needs are far below, under Elsa's form.
 appId: ${APP_ID}
 name: Save one's dietary needs
 ---
@@ -19,38 +21,32 @@ name: Save one's dietary needs
     id: "open-dietary"
 - extendedWaitUntil:
     visible:
-      id: "dietary-screen"
+      id: "dietary-vegetarian"
     timeout: 20000
+- assertVisible:
+    id: "dietary-none"
 - tapOn:
     id: "dietary-vegetarian"
-    childOf:
-      id: "dietary-person-0199a000-0000-7000-8000-000000000001"
 - scrollUntilVisible:
     element:
       id: "dietary-consent"
-      childOf:
-        id: "dietary-person-0199a000-0000-7000-8000-000000000001"
     direction: DOWN
     timeout: 30000
 - tapOn:
     id: "dietary-consent"
-    childOf:
-      id: "dietary-person-0199a000-0000-7000-8000-000000000001"
 - scrollUntilVisible:
     element:
       id: "dietary-save"
-      childOf:
-        id: "dietary-person-0199a000-0000-7000-8000-000000000001"
     direction: DOWN
     timeout: 20000
 - tapOn:
     id: "dietary-save"
-    childOf:
-      id: "dietary-person-0199a000-0000-7000-8000-000000000001"
 - scrollUntilVisible:
     element:
-      id: "dietary-current"
-      childOf:
-        id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+      id: "person-0199a000-0000-7000-8000-000000000001"
     direction: UP
     timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "dietary-current"
+    timeout: 20000
