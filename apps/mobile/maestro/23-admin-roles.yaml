@@ -52,11 +52,13 @@ name: Roles in the app with step-up
     id: "area-members-toggle"
 - tapOn:
     id: "permission-club.members.read"
+# The open members area is long (it grows with the catalogue: P3.3 added
+# two permissions, P3.4 the group's dietary list).
 - scrollUntilVisible:
     element:
       id: "role-review"
     direction: DOWN
-    timeout: 20000
+    timeout: 40000
 - tapOn:
     id: "role-review"
 - extendedWaitUntil:
@@ -77,8 +79,8 @@ name: Roles in the app with step-up
       id: "role-saved"
     direction: UP
     timeout: 20000
-# Fold the members area again (it grows with the catalogue, P3.3 added two
-# permissions) so the holders are a few swipes away.
+# Fold the members area again (it grows with the catalogue) so the holders
+# are a few swipes away.
 - tapOn:
     id: "area-members-toggle"
 # Give the role to Johan (SVK's registrar).
