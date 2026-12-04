@@ -2583,9 +2583,15 @@ describe("reads", () => {
       "guardians",
       "person",
       "phone",
+      "pictureRemoval",
       "protection",
     ]);
-    expect(asManager).toMatchObject({ contactEditable: "club", email: null });
+    // P3.3: and may take the child's picture away in the club.
+    expect(asManager).toMatchObject({
+      contactEditable: "club",
+      email: null,
+      pictureRemoval: { via: "club" },
+    });
     // The child is reached through the guardians (with their login emails).
     const guardians = (asManager as { guardians?: { kind: string; email?: unknown }[] }).guardians;
     const parentRow = guardians?.find((g) => g.kind === "parent");

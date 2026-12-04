@@ -75,6 +75,9 @@ flows compact --test-output-dir "$out/compact-screens" maestro/22-compact.yaml
 # Administration in the app (P3.2): roles with step-up.
 flows admin maestro/23-admin-roles.yaml maestro/24-joining.yaml maestro/25-group-admin.yaml
 
+# Profile pictures (P3.3): one's picture from the photos, shown in the roster.
+flows pictures maestro/26-profile-picture.yaml
+
 # Consents (P1.8a) and account deletion (P1.8b).
 flows privacy maestro/11-consents.yaml maestro/12-account-deletion.yaml
 
