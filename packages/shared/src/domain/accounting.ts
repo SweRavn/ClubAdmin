@@ -58,6 +58,8 @@ export const POSTING_ROLES = [
   "vat_settlement",
   "retained_result",
   "year_result",
+  /** The result account of class 8 the year-end closing books the result on (8999, 8800). */
+  "result_transfer",
   "membership_fees",
   "training_fees",
   "event_fees",
@@ -264,6 +266,59 @@ export const UpdateLedgerAccountSchema = z
   .partial()
   .openapi("UpdateLedgerAccount");
 export type UpdateLedgerAccountInput = z.infer<typeof UpdateLedgerAccountSchema>;
+
+export const ACCOUNTING_DIMENSIONS = ["cost_centre", "project"] as const;
+export type AccountingDimension = (typeof ACCOUNTING_DIMENSIONS)[number];
+
+/** A cost centre (optionally a group's) or a project (optionally an event's). */
+export const AccountingObjectSchema = z
+  .object({
+    id: z.uuid(),
+    dimension: z.enum(ACCOUNTING_DIMENSIONS),
+    code: z.string(),
+    name: z.string(),
+    groupId: z.uuid().nullable(),
+    eventId: z.uuid().nullable(),
+    active: z.boolean(),
+  })
+  .openapi("AccountingObject");
+export type AccountingObject = z.infer<typeof AccountingObjectSchema>;
+
+export const AccountingObjectListSchema = z
+  .object({ items: z.array(AccountingObjectSchema) })
+  .openapi("AccountingObjectList");
+export type AccountingObjectList = z.infer<typeof AccountingObjectListSchema>;
+
+const objectCode = z.string().regex(/^[A-Za-z0-9_-]{1,20}$/);
+const objectName = z.string().trim().min(1).max(100);
+
+export const CreateAccountingObjectSchema = z
+  .object({
+    dimension: z.enum(ACCOUNTING_DIMENSIONS),
+    code: objectCode,
+    name: objectName,
+    /** A cost centre may be a group's; a project may be an event's. */
+    groupId: z.uuid().nullable().optional(),
+    eventId: z.uuid().nullable().optional(),
+  })
+  .refine((o) => !(o.dimension === "cost_centre" && o.eventId), {
+    message: "a cost centre is a group's, never an event's",
+  })
+  .refine((o) => !(o.dimension === "project" && o.groupId), {
+    message: "a project is an event's, never a group's",
+  })
+  .openapi("CreateAccountingObject");
+export type CreateAccountingObjectInput = z.infer<typeof CreateAccountingObjectSchema>;
+
+export const UpdateAccountingObjectSchema = z
+  .object({ code: objectCode, name: objectName, active: z.boolean() })
+  .partial()
+  .openapi("UpdateAccountingObject");
+export type UpdateAccountingObjectInput = z.infer<typeof UpdateAccountingObjectSchema>;
+
+/** Locks the year's dates up to and including `through`; null unlocks the whole year. */
+export const LockPeriodSchema = z.object({ through: isoDate.nullable() }).openapi("LockPeriod");
+export type LockPeriodInput = z.infer<typeof LockPeriodSchema>;
 
 export const VoucherSeriesSchema = z
   .object({

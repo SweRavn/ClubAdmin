@@ -1467,6 +1467,33 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { method: "accrual" },
     },
+    "PUT /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/lock": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/lock`,
+      expected: CLUB_FORBIDDEN,
+      body: { through: null },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/close`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/reopen": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/reopen`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/accounting/objects": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/objects": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects`,
+      expected: CLUB_FORBIDDEN,
+      body: { dimension: "project", code: "M", name: "Matrix" },
+    },
+    "PATCH /api/v1/clubs/:clubId/accounting/objects/:objectId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix" },
+    },
     "GET /api/v1/clubs/:clubId/accounting/accounts": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/accounts`,
       expected: { ...CLUB_FORBIDDEN, manager: 409 },

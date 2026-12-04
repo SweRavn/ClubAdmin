@@ -124,6 +124,7 @@ const ACCOUNTS: readonly ChartTemplateAccount[] = [
   // 8 Finansiella poster
   a("8310", "income", "Ränteintäkter", "Interest income"),
   a("8410", "expense", "Räntekostnader", "Interest costs"),
+  a("8999", "expense", "Årets resultat", "Result for the year"),
 ];
 
 export const SE_ACCOUNTING: AccountingRules = {
@@ -137,6 +138,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     { code: "C", names: { sv: "Avgifter och fakturor", en: "Fees and invoices" } },
     { code: "D", names: { sv: "Utlägg", en: "Expense claims" } },
     { code: "K", names: { sv: "Kassa", en: "Cash desk" } },
+    { code: "Y", names: { sv: "Bokslut", en: "Year-end closing" } },
   ],
   vatCodes: [
     {
@@ -207,6 +209,7 @@ export const SE_ACCOUNTING: AccountingRules = {
         vat_settlement: "2650",
         retained_result: "2067",
         year_result: "2069",
+        result_transfer: "8999",
         membership_fees: "3010",
         training_fees: "3020",
         event_fees: "3030",

@@ -7,6 +7,8 @@
 
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
 import type {
+  AccountingObject,
+  AccountingObjectList,
   AccountingSettings,
   FiscalYear,
   FiscalYearList,
@@ -66,6 +68,7 @@ let auditor: BuiltPerson;
 let member: BuiltPerson;
 let base: string;
 let yearId: string;
+let nextYearId: string;
 let seriesA: string;
 let bank: string;
 let fees: string;
@@ -186,6 +189,7 @@ describe("fiscal years", () => {
       method: "accrual",
     });
     expect(next.statusCode).toBe(201);
+    nextYearId = next.json<FiscalYear>().id;
     const list = await api(auditor.id, "GET", `${base}/fiscal-years`);
     expect(list.json<FiscalYearList>().items.map((y) => y.currency)).toEqual(
       expect.arrayContaining(["SEK", "EUR"]),
@@ -404,3 +408,167 @@ describe("posting from other modules", () => {
     expect(res.json<Voucher>().lines.map((l) => l.account.number)).toEqual(["1930", "3030"]);
   });
 });
+
+describe("dimensions", () => {
+  it("keeps cost centres for groups and projects, codes unique per dimension", async () => {
+    const team = await s.groups.createGroup(club.ctx, { name: "P2014", kind: "team" });
+    const theirs = await s.groups.createGroup(other.ctx, { name: "F2014", kind: "team" });
+    const created = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "cost_centre",
+      code: "P2014",
+      name: "Pojkar 2014",
+      groupId: team.id,
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json<AccountingObject>()).toMatchObject({ groupId: team.id, active: true });
+    const taken = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "cost_centre",
+      code: "P2014",
+      name: "Dubblett",
+    });
+    expect([taken.statusCode, detail(taken)]).toEqual([409, "accounting_object_code_taken"]);
+    const foreign = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "cost_centre",
+      code: "F2014",
+      name: "Fel klubb",
+      groupId: theirs.id,
+    });
+    expect([foreign.statusCode, detail(foreign)]).toEqual([400, "accounting_reference_unknown"]);
+    const wrong = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "project",
+      code: "X",
+      name: "Fel",
+      groupId: team.id,
+    });
+    expect(wrong.statusCode).toBe(400);
+    const project = await api(treasurer.id, "POST", `${base}/objects`, {
+      dimension: "project",
+      code: "CUP",
+      name: "Cupen",
+    });
+    const changed = await api(
+      treasurer.id,
+      "PATCH",
+      `${base}/objects/${project.json<AccountingObject>().id}`,
+      { active: false },
+    );
+    expect(changed.json<AccountingObject>().active).toBe(false);
+    const list = await api(auditor.id, "GET", `${base}/objects`);
+    expect(list.json<AccountingObjectList>().items.map((o) => o.code)).toEqual(["P2014", "CUP"]);
+  });
+});
+
+describe("locking and closing", () => {
+  const draft = (date: string) =>
+    api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesA,
+      date,
+      text: "Utkast",
+      lines: [line(bank, 100), line(fees, -100)],
+    });
+
+  it("locks a period with a second factor, never over drafts", async () => {
+    const url = `${base}/fiscal-years/${yearId}/lock`;
+    expect((await api(treasurer.id, "PUT", url, { through: `${YEAR}-03-31` })).statusCode).toBe(
+      403,
+    );
+    const pending = (await draft(`${YEAR}-02-01`)).json<Voucher>();
+    const blocked = await api(
+      treasurer.id,
+      "PUT",
+      url,
+      { through: `${YEAR}-03-31` },
+      { mfa: true },
+    );
+    expect([blocked.statusCode, detail(blocked)]).toEqual([409, "fiscal_year_has_drafts"]);
+    await api(treasurer.id, "DELETE", `${base}/vouchers/${pending.id}`);
+    const locked = await api(treasurer.id, "PUT", url, { through: `${YEAR}-03-31` }, { mfa: true });
+    expect(locked.json<FiscalYear>().lockedThrough).toBe(`${YEAR}-03-31`);
+    const late = (await draft(`${YEAR}-03-20`)).json<Voucher>();
+    const post = await api(treasurer.id, "POST", `${base}/vouchers/${late.id}/post`);
+    expect([post.statusCode, detail(post)]).toEqual([409, "accounting_period_locked"]);
+    await api(treasurer.id, "DELETE", `${base}/vouchers/${late.id}`);
+    expect(await auditActionsOf(t, yearId)).toContain("accounting.year.locked");
+  });
+
+  it("closes the year in its book currency, with no drafts left", async () => {
+    const url = `${base}/fiscal-years/${yearId}/close`;
+    expect((await api(treasurer.id, "POST", url)).statusCode).toBe(403);
+    const currency = await api(treasurer.id, "POST", url, undefined, { mfa: true });
+    expect([currency.statusCode, detail(currency)]).toEqual([400, "exchange_rate_missing"]);
+    await api(treasurer.id, "PATCH", `${base}/fiscal-years/${nextYearId}`, { currency: "SEK" });
+    const pending = (await draft(`${YEAR}-06-01`)).json<Voucher>();
+    const drafts = await api(treasurer.id, "POST", url, undefined, { mfa: true });
+    expect([drafts.statusCode, detail(drafts)]).toEqual([409, "fiscal_year_has_drafts"]);
+    await api(treasurer.id, "DELETE", `${base}/vouchers/${pending.id}`);
+
+    const closed = await api(treasurer.id, "POST", url, undefined, { mfa: true });
+    expect(closed.statusCode).toBe(200);
+    expect(closed.json<FiscalYear>()).toMatchObject({ status: "closed" });
+    // The result (fees 100 + 25 kr) moves to equity: 8999 against 2069, and
+    // the next year opens with the bank and the result of earlier years.
+    expect(await openingBalances(nextYearId)).toEqual({ "1930": 12_500, "2067": -12_500 });
+    const late = await draft(`${YEAR}-12-01`);
+    expect([late.statusCode, detail(late)]).toEqual([409, "fiscal_year_not_open"]);
+  });
+
+  it("reopens a closed year before the adoption, reversing the closing", async () => {
+    const url = `${base}/fiscal-years/${yearId}/reopen`;
+    const reopened = await api(treasurer.id, "POST", url, undefined, { mfa: true });
+    expect(reopened.statusCode).toBe(200);
+    expect(reopened.json<FiscalYear>().status).toBe("open");
+    expect(await openingBalances(nextYearId)).toEqual({});
+    const { rows } = await t.query<{ source: string | null; reverses: string | null }>(
+      "admin",
+      `SELECT source, reverses_voucher_id AS reverses FROM accounting_vouchers
+       WHERE fiscal_year_id = $1 AND date = $2 ORDER BY id`,
+      [yearId, `${YEAR}-12-31`],
+    );
+    expect(rows.map((r) => [r.source, r.reverses !== null])).toEqual([
+      ["accounting.closing", false],
+      [null, true],
+    ]);
+    // Closed again: a new closing voucher, the same opening balances.
+    const again = await api(
+      treasurer.id,
+      "POST",
+      `${base}/fiscal-years/${yearId}/close`,
+      undefined,
+      { mfa: true },
+    );
+    expect(again.statusCode).toBe(200);
+    expect(await openingBalances(nextYearId)).toEqual({ "1930": 12_500, "2067": -12_500 });
+    expect(await auditActionsOf(t, yearId)).toEqual(
+      expect.arrayContaining(["accounting.year.closed", "accounting.year.reopened"]),
+    );
+  });
+
+  it("leaves a year locked by closing to the signed reopening", async () => {
+    await api(
+      treasurer.id,
+      "PATCH",
+      `${base}/settings/locking`,
+      { lockRule: "closing" },
+      { mfa: true },
+    );
+    const res = await api(
+      treasurer.id,
+      "POST",
+      `${base}/fiscal-years/${yearId}/reopen`,
+      undefined,
+      { mfa: true },
+    );
+    expect([res.statusCode, detail(res)]).toEqual([409, "fiscal_year_reopen_needs_signatures"]);
+  });
+});
+
+async function openingBalances(fiscalYearId: string): Promise<Record<string, number>> {
+  const { rows } = await t.query<{ number: string; amount: string }>(
+    "admin",
+    `SELECT a.number, o.amount_minor::text AS amount FROM accounting_opening_balances o
+     JOIN accounting_accounts a ON a.id = o.account_id WHERE o.fiscal_year_id = $1
+     ORDER BY a.number`,
+    [fiscalYearId],
+  );
+  return Object.fromEntries(rows.map((r) => [r.number, Number(r.amount)]));
+}

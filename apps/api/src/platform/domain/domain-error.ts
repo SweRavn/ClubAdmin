@@ -566,6 +566,18 @@ export const DOMAIN_ERRORS = {
   /** A line in another currency needs its rate. */
   exchange_rate_missing: "validation",
   /** The club's posting rules name no account for the role. */
+  /** Drafts remain in the year or the period being locked: post or delete them first. */
+  fiscal_year_has_drafts: "conflict",
+  /** An earlier year is still open: years are closed in order. */
+  fiscal_year_previous_open: "conflict",
+  /** The next year is closed: reopen it first. */
+  fiscal_year_next_closed: "conflict",
+  fiscal_year_not_closed: "conflict",
+  /** The year is adopted (or locked by closing): only a signed reopening request reopens it. */
+  fiscal_year_reopen_needs_signatures: "conflict",
+  /** The balance sheet does not balance (the opening balances are wrong). */
+  accounting_balance_mismatch: "conflict",
+  accounting_object_code_taken: "conflict",
   posting_role_unmapped: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 

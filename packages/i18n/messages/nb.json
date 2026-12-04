@@ -3209,7 +3209,9 @@
       "applied": "la ut",
       "overridden": "gjorde unntak for",
       "posted": "bokførte",
-      "reversed": "reverserte"
+      "reversed": "reverserte",
+      "unlocked": "låste opp",
+      "reopened": "gjenåpnet"
     },
     "actions": {
       "members_exported": "{actor} eksporterte medlemsregisteret",

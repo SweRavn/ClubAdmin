@@ -3209,7 +3209,9 @@
       "applied": "laid out",
       "overridden": "made an exception for",
       "posted": "posted",
-      "reversed": "reversed"
+      "reversed": "reversed",
+      "unlocked": "unlocked",
+      "reopened": "reopened"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",

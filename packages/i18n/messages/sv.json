@@ -3209,7 +3209,9 @@
       "applied": "lade ut",
       "overridden": "gjorde undantag för",
       "posted": "bokförde",
-      "reversed": "vände"
+      "reversed": "vände",
+      "unlocked": "låste upp",
+      "reopened": "öppnade igen"
     },
     "actions": {
       "members_exported": "{actor} exporterade medlemsregistret",

@@ -109,6 +109,7 @@ const ACCOUNTS: readonly ChartTemplateAccount[] = [
   a("8060", "income", "Kursgevinster i valuta", "Exchange gains"),
   a("8140", "expense", "Rentekostnader", "Interest costs"),
   a("8160", "expense", "Kurstap i valuta", "Exchange losses"),
+  a("8800", "expense", "Årsresultat", "Result for the year"),
 ];
 
 export const NO_ACCOUNTING: AccountingRules = {
@@ -122,6 +123,7 @@ export const NO_ACCOUNTING: AccountingRules = {
     { code: "C", names: { nb: "Avgifter og fakturaer", en: "Fees and invoices" } },
     { code: "D", names: { nb: "Utlegg", en: "Expense claims" } },
     { code: "K", names: { nb: "Kasse", en: "Cash desk" } },
+    { code: "Y", names: { nb: "Årsavslutning", en: "Year-end closing" } },
   ],
   vatCodes: [
     {
@@ -185,6 +187,7 @@ export const NO_ACCOUNTING: AccountingRules = {
         vat_settlement: "2740",
         retained_result: "2050",
         year_result: "2050",
+        result_transfer: "8800",
         membership_fees: "3100",
         training_fees: "3110",
         event_fees: "3120",

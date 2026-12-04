@@ -6,6 +6,10 @@
 // club.accounting.close with MFA. People only through the presenter.
 import { localName } from "@clubadmin/country-packs";
 import {
+  type AccountingObject,
+  type AccountingObjectList,
+  AccountingObjectListSchema,
+  AccountingObjectSchema,
   type AccountingSettings,
   AccountingSettingsSchema,
   type AccountListQuery,
@@ -13,6 +17,8 @@ import {
   type AttachVoucherDocumentInput,
   AttachVoucherDocumentSchema,
   ClubParamsSchema,
+  type CreateAccountingObjectInput,
+  CreateAccountingObjectSchema,
   type CreateFiscalYearInput,
   CreateFiscalYearSchema,
   type CreateLedgerAccountInput,
@@ -30,9 +36,13 @@ import {
   type LedgerAccountPage,
   LedgerAccountPageSchema,
   LedgerAccountSchema,
+  type LockPeriodInput,
+  LockPeriodSchema,
   type PersonSummary,
   type ReverseVoucherInput,
   ReverseVoucherSchema,
+  type UpdateAccountingObjectInput,
+  UpdateAccountingObjectSchema,
   type UpdateAccountingSettingsInput,
   UpdateAccountingSettingsSchema,
   type UpdateFiscalYearInput,
@@ -67,7 +77,7 @@ import {
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
-import type { AccountRow, SeriesRow, YearRow } from "./accounting.repository.ts";
+import type { AccountRow, ObjectRow, SeriesRow, YearRow } from "./accounting.repository.ts";
 import { AccountingService, type VoucherView } from "./accounting.service.ts";
 
 const TAGS = ["accounting"];
@@ -77,6 +87,9 @@ const AccountParamsSchema = ClubParamsSchema.extend({ accountId: z.uuid() });
 const SeriesParamsSchema = ClubParamsSchema.extend({ seriesId: z.uuid() });
 const VoucherParamsSchema = ClubParamsSchema.extend({ voucherId: z.uuid() });
 const AttachmentParamsSchema = VoucherParamsSchema.extend({ documentId: z.uuid() });
+const ObjectParamsSchema = ClubParamsSchema.extend({ objectId: z.uuid() });
+
+const toObject = (o: ObjectRow): AccountingObject => ({ ...o });
 
 const toYear = (y: YearRow): FiscalYear => ({
   id: y.id,
@@ -325,6 +338,136 @@ export class AccountingController {
       await this.accounting.updateYear(
         tenantContext(authz, params.clubId),
         params.fiscalYearId,
+        body,
+      ),
+    );
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: `${BASE}/fiscal-years/:fiscalYearId/lock`,
+    summary: "Lock the year's dates up to a date (null or an earlier date unlocks)",
+    tags: TAGS,
+    access: { permission: "club.accounting.close", resource: "club" },
+    request: { params: YearParamsSchema, body: LockPeriodSchema },
+    response: FiscalYearSchema,
+  })
+  @RequireMfa()
+  @RequiresEntitlement("accounting")
+  async lockPeriod(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; fiscalYearId: string },
+    @Body() body: LockPeriodInput,
+  ): Promise<FiscalYear> {
+    return toYear(
+      await this.accounting.lockPeriod(
+        tenantContext(authz, params.clubId),
+        params.fiscalYearId,
+        body,
+      ),
+    );
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: `${BASE}/fiscal-years/:fiscalYearId/close`,
+    summary: "Close the year: the result to equity, the next year's opening balances",
+    tags: TAGS,
+    access: { permission: "club.accounting.close", resource: "club" },
+    request: { params: YearParamsSchema },
+    response: FiscalYearSchema,
+    status: 200,
+  })
+  @RequireMfa()
+  @RequiresEntitlement("accounting")
+  async closeYear(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; fiscalYearId: string },
+  ): Promise<FiscalYear> {
+    return toYear(
+      await this.accounting.closeYear(tenantContext(authz, params.clubId), params.fiscalYearId),
+    );
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: `${BASE}/fiscal-years/:fiscalYearId/reopen`,
+    summary: "Reopen a closed year before it is adopted (the closing is reversed)",
+    tags: TAGS,
+    access: { permission: "club.accounting.close", resource: "club" },
+    request: { params: YearParamsSchema },
+    response: FiscalYearSchema,
+    status: 200,
+  })
+  @RequireMfa()
+  @RequiresEntitlement("accounting")
+  async reopenYear(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; fiscalYearId: string },
+  ): Promise<FiscalYear> {
+    return toYear(
+      await this.accounting.reopenYear(tenantContext(authz, params.clubId), params.fiscalYearId),
+    );
+  }
+
+  // --- Dimensions ----------------------------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: `${BASE}/objects`,
+    summary: "The club's cost centres and projects",
+    tags: TAGS,
+    access: { permission: "club.accounting.read", resource: "club" },
+    request: { params: ClubParamsSchema },
+    response: AccountingObjectListSchema,
+  })
+  @RequiresEntitlement("accounting")
+  async objects(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+  ): Promise<AccountingObjectList> {
+    const rows = await this.accounting.objects(tenantContext(authz, params.clubId));
+    return { items: rows.map(toObject) };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: `${BASE}/objects`,
+    summary: "Add a cost centre (a group's or the club's own) or a project (an event's or own)",
+    tags: TAGS,
+    access: { permission: "club.accounting.manage", resource: "club" },
+    request: { params: ClubParamsSchema, body: CreateAccountingObjectSchema },
+    response: AccountingObjectSchema,
+    status: 201,
+  })
+  @RequiresEntitlement("accounting")
+  async createObject(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+    @Body() body: CreateAccountingObjectInput,
+  ): Promise<AccountingObject> {
+    return toObject(await this.accounting.createObject(tenantContext(authz, params.clubId), body));
+  }
+
+  @Endpoint({
+    method: "PATCH",
+    path: `${BASE}/objects/:objectId`,
+    summary: "Rename, recode or deactivate a cost centre or project",
+    tags: TAGS,
+    access: { permission: "club.accounting.manage", resource: "club" },
+    request: { params: ObjectParamsSchema, body: UpdateAccountingObjectSchema },
+    response: AccountingObjectSchema,
+  })
+  @RequiresEntitlement("accounting")
+  async updateObject(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; objectId: string },
+    @Body() body: UpdateAccountingObjectInput,
+  ): Promise<AccountingObject> {
+    return toObject(
+      await this.accounting.updateObject(
+        tenantContext(authz, params.clubId),
+        params.objectId,
         body,
       ),
     );

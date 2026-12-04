@@ -5,6 +5,7 @@
 // the voucher or the account (their indexes).
 import { sql, type Tx } from "@clubadmin/db";
 import type {
+  AccountingDimension,
   AccountingMethod,
   AccountKind,
   AttestationSettings,
@@ -229,6 +230,101 @@ export async function updateYear(
     WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
 }
 
+export async function setLockedThrough(tx: Tx, id: string, through: string | null): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.accounting_fiscal_years SET locked_through = ${through}::date
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+}
+
+export async function setYearStatus(
+  tx: Tx,
+  id: string,
+  status: FiscalYearStatus,
+  by: string | null,
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.accounting_fiscal_years
+    SET status = ${status},
+      closed_at = CASE WHEN ${status} = 'open' THEN NULL ELSE coalesce(closed_at, now()) END,
+      closed_by_person_id = CASE WHEN ${status} = 'open' THEN NULL ELSE coalesce(closed_by_person_id, ${by}::uuid) END
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+}
+
+/** Drafts of a year dated on or before a date (all of them without one). */
+export async function draftsOfYear(tx: Tx, yearId: string, through?: string): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM public.accounting_vouchers
+    WHERE fiscal_year_id = ${yearId}::uuid AND club_id = app.current_club_id() AND status = 'draft'
+      ${through ? sql`AND date <= ${through}::date` : sql``}`);
+  return rows[0]?.n ?? 0;
+}
+
+/**
+ * The closing balance of every account with movements in a year: its
+ * opening balance plus its posted lines (a sum over the year's vouchers).
+ */
+export async function yearBalances(
+  tx: Tx,
+  yearId: string,
+): Promise<{ accountId: string; kind: AccountKind; amountMinor: number }[]> {
+  const { rows } = await tx.execute<{ account_id: string; kind: AccountKind; amount: string }>(sql`
+    SELECT b.account_id, a.kind, sum(b.amount)::text AS amount
+    FROM (
+      SELECT o.account_id, o.amount_minor AS amount FROM public.accounting_opening_balances o
+      WHERE o.fiscal_year_id = ${yearId}::uuid AND o.club_id = app.current_club_id()
+      UNION ALL
+      SELECT l.account_id, l.amount_minor FROM public.accounting_vouchers v
+      JOIN public.accounting_voucher_lines l ON l.voucher_id = v.id
+      WHERE v.fiscal_year_id = ${yearId}::uuid AND v.club_id = app.current_club_id()
+        AND v.status = 'posted'
+    ) b
+    JOIN public.accounting_accounts a ON a.id = b.account_id
+    GROUP BY b.account_id, a.kind
+    HAVING sum(b.amount) <> 0`);
+  return rows.map((r) => ({
+    accountId: r.account_id,
+    kind: r.kind,
+    amountMinor: Number(r.amount),
+  }));
+}
+
+/** Replaces a year's opening balances (the year-end closing writes them; reopening clears them). */
+export async function replaceOpeningBalances(
+  tx: Tx,
+  yearId: string,
+  rows: readonly { accountId: string; amountMinor: number }[],
+): Promise<void> {
+  await tx.execute(sql`
+    DELETE FROM public.accounting_opening_balances
+    WHERE fiscal_year_id = ${yearId}::uuid AND club_id = app.current_club_id()`);
+  if (rows.length === 0) return;
+  await tx.execute(sql`
+    INSERT INTO public.accounting_opening_balances (club_id, fiscal_year_id, account_id, amount_minor)
+    SELECT app.current_club_id(), ${yearId}::uuid, account_id, amount
+    FROM unnest(${uuidArray(rows.map((r) => r.accountId))}::uuid[],
+      ${`{${rows.map((r) => r.amountMinor).join(",")}}`}::bigint[]) AS t (account_id, amount)`);
+}
+
+/** The year's closing voucher that stands (posted, not reversed), if any. */
+export async function closingVoucher(tx: Tx, yearId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT v.id FROM public.accounting_vouchers v
+    WHERE v.fiscal_year_id = ${yearId}::uuid AND v.club_id = app.current_club_id()
+      AND v.status = 'posted' AND v.source = 'accounting.closing'
+      AND NOT EXISTS (SELECT 1 FROM public.accounting_vouchers r WHERE r.reverses_voucher_id = v.id)
+    ORDER BY v.id DESC LIMIT 1`);
+  return rows[0]?.id ?? null;
+}
+
+/** Whether a year's accounts are adopted (a current, not superseded, adoption). */
+export async function isAdopted(tx: Tx, yearId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ adopted: boolean }>(sql`
+    SELECT EXISTS (SELECT 1 FROM public.accounting_year_adoptions
+      WHERE fiscal_year_id = ${yearId}::uuid AND club_id = app.current_club_id()
+        AND superseded_at IS NULL) AS adopted`);
+  return rows[0]?.adopted ?? false;
+}
+
 // --- Accounts ------------------------------------------------------------------------
 
 export interface AccountRow {
@@ -387,6 +483,54 @@ export async function objectsByIds(
     SELECT id, dimension FROM public.accounting_objects
     WHERE club_id = app.current_club_id() AND id = ANY (${uuidArray(ids)}::uuid[])`);
   return new Map(rows.map((r) => [r.id, r]));
+}
+
+export type ObjectRow = {
+  id: string;
+  dimension: AccountingDimension;
+  code: string;
+  name: string;
+  groupId: string | null;
+  eventId: string | null;
+  active: boolean;
+};
+
+const objectColumns = sql`id, dimension, code, name, group_id AS "groupId", event_id AS "eventId", active`;
+
+export async function objects(tx: Tx): Promise<ObjectRow[]> {
+  const { rows } = await tx.execute<ObjectRow>(sql`
+    SELECT ${objectColumns} FROM public.accounting_objects
+    WHERE club_id = app.current_club_id() ORDER BY dimension, code`);
+  return rows;
+}
+
+export async function object(tx: Tx, id: string): Promise<ObjectRow | null> {
+  const { rows } = await tx.execute<ObjectRow>(sql`
+    SELECT ${objectColumns} FROM public.accounting_objects
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+  return rows[0] ?? null;
+}
+
+export async function insertObject(tx: Tx, row: Omit<ObjectRow, "active">): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id, event_id)
+    VALUES (${row.id}::uuid, app.current_club_id(), ${row.dimension}, ${row.code}, ${row.name},
+      ${row.groupId}::uuid, ${row.eventId}::uuid)`);
+}
+
+export async function updateObject(
+  tx: Tx,
+  id: string,
+  patch: { code?: string; name?: string; active?: boolean },
+): Promise<void> {
+  const sets = [];
+  if (patch.code !== undefined) sets.push(sql`code = ${patch.code}`);
+  if (patch.name !== undefined) sets.push(sql`name = ${patch.name}`);
+  if (patch.active !== undefined) sets.push(sql`active = ${patch.active}`);
+  if (sets.length === 0) return;
+  await tx.execute(sql`
+    UPDATE public.accounting_objects SET ${sql.join(sets, sql`, `)}
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
 }
 
 // --- Series --------------------------------------------------------------------------

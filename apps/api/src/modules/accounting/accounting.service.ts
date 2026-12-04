@@ -24,6 +24,8 @@ import {
 } from "@clubadmin/db";
 import {
   type AccountListQuery,
+  type CreateAccountingObjectInput,
+  CreateAccountingObjectSchema,
   type CreateFiscalYearInput,
   CreateFiscalYearSchema,
   type CreateLedgerAccountInput,
@@ -33,10 +35,14 @@ import {
   type EnableAccountingInput,
   EnableAccountingSchema,
   localDate,
+  type LockPeriodInput,
+  LockPeriodSchema,
   type PostingRole,
   type PostingRules,
   type ReverseVoucherInput,
   ReverseVoucherSchema,
+  type UpdateAccountingObjectInput,
+  UpdateAccountingObjectSchema,
   type UpdateAccountingSettingsInput,
   UpdateAccountingSettingsSchema,
   type UpdateFiscalYearInput,
@@ -92,6 +98,30 @@ export interface PostingInput {
 }
 
 const MAX_RANGE_DAYS = 550;
+
+/** The series of the year-end closing and its texts (P3.5 decision 8). */
+const CLOSING_SERIES = "Y";
+const CLOSING_TEXT = {
+  sv: "Bokslut: årets resultat",
+  nb: "Årsavslutning: årsresultat",
+  en: "Year-end closing: result for the year",
+};
+const REOPENING_TEXT = {
+  sv: "Bokslutet återöppnat",
+  nb: "Årsavslutningen gjenåpnet",
+  en: "Year-end closing reopened",
+};
+
+/** ISO date `months` after `date` (the same day of the month, or the month's last). */
+function addMonths(date: string, months: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
+  const last = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  target.setUTCDate(Math.min(d.getUTCDate(), last));
+  return target.toISOString().slice(0, 10);
+}
 
 /** ISO date `days` after `date`. */
 function addDays(date: string, days: number): string {
@@ -268,6 +298,266 @@ export class AccountingService {
       });
       const updated = await repo.year(tx, yearId);
       if (!updated) throw new Error("fiscal year vanished");
+      return updated;
+    });
+  }
+
+  /**
+   * Locks the year's dates up to and including `through` (nothing is posted
+   * on them), or moves the lock back (unlocking: MFA in the controller). The
+   * drafts dated in the newly locked period are posted or deleted first.
+   */
+  lockPeriod(
+    context: TenantContext,
+    yearId: string,
+    input: LockPeriodInput,
+  ): Promise<repo.YearRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(LockPeriodSchema, input);
+      await this.requireSettings(tx);
+      const year = await repo.year(tx, yearId, true);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+      const through = data.through;
+      if (through !== null && (through < year.startsOn || through > year.endsOn)) {
+        throw new DomainError("invalid_input");
+      }
+      if (through === year.lockedThrough) return year;
+      const unlocking =
+        through === null || (year.lockedThrough !== null && through < year.lockedThrough);
+      if (!unlocking && through && (await repo.draftsOfYear(tx, yearId, through)) > 0) {
+        throw new DomainError("fiscal_year_has_drafts");
+      }
+      await repo.setLockedThrough(tx, yearId, through);
+      await audit.record(tx, {
+        action: unlocking ? "accounting.year.unlocked" : "accounting.year.locked",
+        resourceType: "accounting_fiscal_year",
+        resourceId: yearId,
+        changedFields: ["locked_through"],
+      });
+      const updated = await repo.year(tx, yearId);
+      if (!updated) throw new Error("fiscal year vanished");
+      return updated;
+    });
+  }
+
+  /**
+   * The year-end closing (P3.5 decision 8): the result is booked from the
+   * result account (8999, 8800) to the year's result in equity, the year is
+   * closed, and the next year (created when missing) gets its opening
+   * balances from the balance sheet accounts, the year's result moved to the
+   * result of earlier years. Years are closed in order; no drafts remain.
+   */
+  closeYear(context: TenantContext, yearId: string): Promise<repo.YearRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const me = actorPersonId(context);
+      const settings = await this.requireSettings(tx, true);
+      const year = await repo.year(tx, yearId, true);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+      const all = await repo.years(tx);
+      if (all.some((y) => y.startsOn < year.startsOn && y.status === "open")) {
+        throw new DomainError("fiscal_year_previous_open");
+      }
+      if ((await repo.draftsOfYear(tx, yearId)) > 0)
+        throw new DomainError("fiscal_year_has_drafts");
+      const club = await repo.clubInfo(tx);
+      const rules = this.rulesOf(club.country);
+      const language = club.defaultLocale.slice(0, 2);
+
+      let next = all.find((y) => y.startsOn === addDays(year.endsOn, 1)) ?? null;
+      if (next && next.currency !== year.currency) {
+        // Converting the opening balances at the closing rate comes with the Riksbank's rates.
+        throw new DomainError("exchange_rate_missing");
+      }
+
+      const balances = await repo.yearBalances(tx, yearId);
+      const resultMinor = -balances
+        .filter((b) => b.kind === "income" || b.kind === "expense")
+        .reduce((sum, b) => sum + b.amountMinor, 0);
+      const accounts = await this.roleAccounts(tx, settings, [
+        "result_transfer",
+        "year_result",
+        "retained_result",
+      ]);
+      if (resultMinor !== 0) {
+        await this.postSystemVoucher(tx, settings, year, club, {
+          seriesCode: CLOSING_SERIES,
+          date: year.endsOn,
+          text: localName(CLOSING_TEXT, language),
+          source: "accounting.closing",
+          sourceId: uuidv7(),
+          reversesVoucherId: null,
+          lines: [
+            { accountId: accounts.result_transfer.id, amountMinor: resultMinor },
+            { accountId: accounts.year_result.id, amountMinor: -resultMinor },
+          ],
+          by: me,
+        });
+      }
+
+      // The balance sheet after the closing: it balances, and it is the next year's start.
+      const closing = await repo.yearBalances(tx, yearId);
+      const sheet = closing.filter(
+        (b) => b.kind === "asset" || b.kind === "liability" || b.kind === "equity",
+      );
+      if (sheet.reduce((sum, b) => sum + b.amountMinor, 0) !== 0) {
+        throw new DomainError("accounting_balance_mismatch");
+      }
+      const opening = new Map<string, number>();
+      for (const b of sheet) {
+        const accountId =
+          b.accountId === accounts.year_result.id ? accounts.retained_result.id : b.accountId;
+        opening.set(accountId, (opening.get(accountId) ?? 0) + b.amountMinor);
+      }
+      if (!next) {
+        const id = await this.insertYear(tx, rules, language, {
+          startsOn: addDays(year.endsOn, 1),
+          endsOn: addDays(addMonths(addDays(year.endsOn, 1), 12), -1),
+          currency: year.currency,
+          method: year.method,
+        });
+        next = await repo.year(tx, id);
+        if (!next) throw new Error("fiscal year vanished");
+        await audit.record(tx, {
+          action: "accounting.year.created",
+          resourceType: "accounting_fiscal_year",
+          resourceId: id,
+          changedFields: ["starts_on", "ends_on", "currency", "method"],
+        });
+      }
+      await repo.replaceOpeningBalances(
+        tx,
+        next.id,
+        [...opening]
+          .filter(([, amount]) => amount !== 0)
+          .map(([accountId, amountMinor]) => ({
+            accountId,
+            amountMinor,
+          })),
+      );
+      await repo.setYearStatus(tx, yearId, "closed", me);
+      await audit.record(tx, {
+        action: "accounting.year.closed",
+        resourceType: "accounting_fiscal_year",
+        resourceId: yearId,
+        changedFields: ["status", "opening_balances"],
+      });
+      const updated = await repo.year(tx, yearId);
+      if (!updated) throw new Error("fiscal year vanished");
+      return updated;
+    });
+  }
+
+  /**
+   * Reopens a closed year before it is adopted (P3.5 decision 15: the
+   * auditors' corrections): the closing voucher is reversed and the next
+   * year's opening balances are cleared until the year is closed again. An
+   * adopted year, or one locked by closing, reopens only by signatures.
+   */
+  reopenYear(context: TenantContext, yearId: string): Promise<repo.YearRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const me = actorPersonId(context);
+      const settings = await this.requireSettings(tx, true);
+      const year = await repo.year(tx, yearId, true);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "closed") throw new DomainError("fiscal_year_not_closed");
+      if (settings.lockRule !== "adoption" || (await repo.isAdopted(tx, yearId))) {
+        throw new DomainError("fiscal_year_reopen_needs_signatures");
+      }
+      const all = await repo.years(tx);
+      const next = all.find((y) => y.startsOn === addDays(year.endsOn, 1)) ?? null;
+      if (next && next.status !== "open") throw new DomainError("fiscal_year_next_closed");
+      await repo.setYearStatus(tx, yearId, "open", null);
+      const reopened = await repo.year(tx, yearId);
+      if (!reopened) throw new Error("fiscal year vanished");
+      const closingId = await repo.closingVoucher(tx, yearId);
+      if (closingId) {
+        const club = await repo.clubInfo(tx);
+        const original = await repo.voucher(tx, closingId);
+        const lines = await repo.lines(tx, closingId);
+        await this.postSystemVoucher(tx, settings, reopened, club, {
+          seriesCode: original?.seriesCode ?? CLOSING_SERIES,
+          date: year.endsOn,
+          text: localName(REOPENING_TEXT, club.defaultLocale.slice(0, 2)),
+          source: null,
+          sourceId: null,
+          reversesVoucherId: closingId,
+          lines: lines.map((l) => ({ accountId: l.accountId, amountMinor: -l.amountMinor })),
+          by: me,
+        });
+      }
+      if (next) await repo.replaceOpeningBalances(tx, next.id, []);
+      await audit.record(tx, {
+        action: "accounting.year.reopened",
+        resourceType: "accounting_fiscal_year",
+        resourceId: yearId,
+        changedFields: ["status", "opening_balances"],
+      });
+      const updated = await repo.year(tx, yearId);
+      if (!updated) throw new Error("fiscal year vanished");
+      return updated;
+    });
+  }
+
+  // --- Dimensions ----------------------------------------------------------------------
+
+  objects(context: TenantContext): Promise<repo.ObjectRow[]> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      return repo.objects(tx);
+    });
+  }
+
+  createObject(
+    context: TenantContext,
+    input: CreateAccountingObjectInput,
+  ): Promise<repo.ObjectRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(CreateAccountingObjectSchema, input);
+      await this.requireSettings(tx);
+      const id = uuidv7();
+      await this.writeObject(tx, () =>
+        repo.insertObject(tx, {
+          id,
+          dimension: data.dimension,
+          code: data.code,
+          name: data.name,
+          groupId: data.groupId ?? null,
+          eventId: data.eventId ?? null,
+        }),
+      );
+      await audit.record(tx, {
+        action: "accounting.object.created",
+        resourceType: "accounting_object",
+        resourceId: id,
+        changedFields: ["dimension", "code", "name"],
+      });
+      const created = await repo.object(tx, id);
+      if (!created) throw new Error("object vanished");
+      return created;
+    });
+  }
+
+  updateObject(
+    context: TenantContext,
+    objectId: string,
+    input: UpdateAccountingObjectInput,
+  ): Promise<repo.ObjectRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(UpdateAccountingObjectSchema, input);
+      await this.requireSettings(tx);
+      if (!(await repo.object(tx, objectId))) throw new DomainError("not_found");
+      const patch = definedOnly(data);
+      await this.writeObject(tx, () => repo.updateObject(tx, objectId, patch));
+      await audit.record(tx, {
+        action: "accounting.object.changed",
+        resourceType: "accounting_object",
+        resourceId: objectId,
+        changedFields: Object.keys(patch),
+      });
+      const updated = await repo.object(tx, objectId);
+      if (!updated) throw new Error("object vanished");
       return updated;
     });
   }
@@ -714,6 +1004,104 @@ export class AccountingService {
 
   // --- Internals -----------------------------------------------------------------------
 
+  /** The accounts the club's posting rules name for roles. */
+  private async roleAccounts<R extends PostingRole>(
+    tx: Tx,
+    settings: repo.SettingsRow,
+    roles: readonly R[],
+  ): Promise<Record<R, { id: string; number: string }>> {
+    const numbers = roles.map((role) => settings.postingRules[role]);
+    if (numbers.some((n) => !n)) throw new DomainError("posting_role_unmapped");
+    const found = await repo.accountsByNumbers(tx, numbers as string[]);
+    const result = {} as Record<R, { id: string; number: string }>;
+    roles.forEach((role, i) => {
+      const account = found.get(numbers[i] ?? "");
+      if (!account) throw new DomainError("posting_role_unmapped");
+      result[role] = account;
+    });
+    return result;
+  }
+
+  /**
+   * Posts a voucher the books make themselves (the closing, its reversal,
+   * revaluations) on a date of an open year, also inside its locked period:
+   * the lock is lifted for the posting and put back in the same transaction.
+   */
+  private async postSystemVoucher(
+    tx: Tx,
+    settings: repo.SettingsRow,
+    year: repo.YearRow,
+    club: repo.ClubInfo,
+    v: {
+      seriesCode: string;
+      date: string;
+      text: string;
+      source: string | null;
+      sourceId: string | null;
+      reversesVoucherId: string | null;
+      lines: readonly { accountId: string; amountMinor: number }[];
+      by: string | null;
+    },
+  ): Promise<string> {
+    const series =
+      (await repo.seriesByCode(tx, year.id, v.seriesCode)) ??
+      (await this.ensureSeries(tx, year.id, v.seriesCode, club));
+    const id = uuidv7();
+    await repo.insertVoucher(tx, {
+      id,
+      fiscalYearId: year.id,
+      seriesId: series.id,
+      date: v.date,
+      text: v.text,
+      counterpartPersonId: null,
+      counterpartName: null,
+      source: v.source,
+      sourceId: v.sourceId,
+      reversesVoucherId: v.reversesVoucherId,
+      by: v.by,
+    });
+    await repo.replaceLines(
+      tx,
+      id,
+      v.lines
+        .filter((l) => l.amountMinor !== 0)
+        .map((l) => ({
+          accountId: l.accountId,
+          amountMinor: l.amountMinor,
+          originalAmountMinor: null,
+          originalCurrency: null,
+          rate: null,
+          rateDate: null,
+          rateSource: null,
+          vatCode: null,
+          costCentreId: null,
+          projectId: null,
+          text: null,
+        })),
+    );
+    const lifted = year.lockedThrough !== null && v.date <= year.lockedThrough;
+    if (lifted) {
+      await repo.setLockedThrough(tx, year.id, v.date > year.startsOn ? addDays(v.date, -1) : null);
+    }
+    await this.postInTxById(tx, settings, id, v.by, true);
+    if (lifted) await repo.setLockedThrough(tx, year.id, year.lockedThrough);
+    return id;
+  }
+
+  /** Writes a dimension object: a taken code or a group or event of another club are refused. */
+  private async writeObject(tx: Tx, write: () => Promise<void>): Promise<void> {
+    try {
+      await savepoint(tx, write);
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new DomainError("accounting_object_code_taken");
+      const code = databaseError(error)?.code;
+      if (code === "23503" || isCheckViolation(error)) {
+        throw new DomainError("accounting_reference_unknown");
+      }
+      throw error;
+    }
+  }
+
   private rulesOf(country: string): AccountingRules {
     if (!isSupportedCountry(country)) throw new DomainError("accounting_template_unknown");
     return getCountryPack(country).accounting;
@@ -896,11 +1284,15 @@ export class AccountingService {
     settings: repo.SettingsRow,
     voucherId: string,
     by: string | null,
+    system = false,
   ): Promise<void> {
     const current = await repo.voucher(tx, voucherId, true);
     if (!current) throw new DomainError("not_found");
     if (current.status !== "draft") throw new DomainError("voucher_posted");
-    const year = await this.openYearOn(tx, current.date);
+    const year = system
+      ? await repo.yearOn(tx, current.date)
+      : await this.openYearOn(tx, current.date);
+    if (!year) throw new DomainError("fiscal_year_missing");
     if (year.id !== current.fiscalYearId) throw new DomainError("fiscal_year_missing");
     const lines = await repo.lines(tx, voucherId);
     const sum = lines.reduce((s, l) => s + l.amountMinor, 0);
