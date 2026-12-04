@@ -5,11 +5,35 @@
 // the person's ID (avatarFor, shared with the app). Decorative: the name is
 // always shown next to it, so it has no alternative text of its own.
 
-import { avatarFor, type Exactly, type PersonSummary } from "@clubadmin/shared";
+import { type AVATAR_COLORS, avatarFor, type Exactly, type PersonSummary } from "@clubadmin/shared";
 
-/** Pixel sizes: lists (ADR 0059's compact rows), headers, the profile. */
-const SIZES = { xs: 20, sm: 28, md: 40, lg: 96 } as const;
+/**
+ * Pixel sizes: lists (ADR 0059's compact rows), headers, the profile. As
+ * classes, never inline styles (the CSP has no 'unsafe-inline' for styles).
+ */
+const SIZES = {
+  xs: { px: 20, className: "size-5 text-[8px]" },
+  sm: { px: 28, className: "size-7 text-[11px]" },
+  md: { px: 40, className: "size-10 text-base" },
+  lg: { px: 96, className: "size-24 text-4xl" },
+} as const;
 export type PersonAvatarSize = keyof typeof SIZES;
+
+/** The generated avatar's backgrounds (AVATAR_COLORS) as literal classes for Tailwind. */
+export const AVATAR_BACKGROUND_CLASSES: Record<(typeof AVATAR_COLORS)[number], string> = {
+  "#1d4ed8": "bg-[#1d4ed8]",
+  "#0f766e": "bg-[#0f766e]",
+  "#b45309": "bg-[#b45309]",
+  "#7c3aed": "bg-[#7c3aed]",
+  "#be123c": "bg-[#be123c]",
+  "#15803d": "bg-[#15803d]",
+  "#0369a1": "bg-[#0369a1]",
+  "#a21caf": "bg-[#a21caf]",
+  "#c2410c": "bg-[#c2410c]",
+  "#4338ca": "bg-[#4338ca]",
+  "#047857": "bg-[#047857]",
+  "#9f1239": "bg-[#9f1239]",
+};
 
 export interface PersonAvatarProps<P extends PersonSummary> {
   person: Exactly<PersonSummary, P>;
@@ -20,7 +44,7 @@ export function PersonAvatar<P extends PersonSummary>({
   person,
   size = "sm",
 }: PersonAvatarProps<P>) {
-  const px = SIZES[size];
+  const { px, className } = SIZES[size];
   const picture = person.picture;
   if (picture) {
     // 64 px images for list sizes, 192 for the profile (sharp on high-density screens).
@@ -39,8 +63,7 @@ export function PersonAvatar<P extends PersonSummary>({
         height={px}
         loading="lazy"
         decoding="async"
-        className="shrink-0 rounded-full bg-surface object-cover"
-        style={{ width: px, height: px }}
+        className={`${className} shrink-0 rounded-full bg-surface object-cover`}
         data-picture-id={picture.id}
       />
     );
@@ -49,14 +72,7 @@ export function PersonAvatar<P extends PersonSummary>({
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none"
-      style={{
-        width: px,
-        height: px,
-        background: avatar.background,
-        color: avatar.foreground,
-        fontSize: Math.round(px * 0.4),
-      }}
+      className={`${className} ${AVATAR_BACKGROUND_CLASSES[avatar.background]} inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none text-white`}
       data-avatar="generated"
     >
       {avatar.initials}

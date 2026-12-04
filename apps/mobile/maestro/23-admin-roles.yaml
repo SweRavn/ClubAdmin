@@ -77,12 +77,16 @@ name: Roles in the app with step-up
       id: "role-saved"
     direction: UP
     timeout: 20000
+# Fold the members area again (it grows with the catalogue, P3.3 added two
+# permissions) so the holders are a few swipes away.
+- tapOn:
+    id: "area-members-toggle"
 # Give the role to Johan (SVK's registrar).
 - scrollUntilVisible:
     element:
       id: "role-assign-search"
     direction: DOWN
-    timeout: 20000
+    timeout: 40000
 - tapOn:
     id: "role-assign-search"
 - inputText: "Johan"

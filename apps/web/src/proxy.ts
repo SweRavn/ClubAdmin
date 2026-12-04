@@ -27,6 +27,16 @@ export const realtimeOrigins = (): string[] =>
     }
   });
 
+/** The object storage's public origin: profile pictures are pre-signed links to it (P3.3). */
+export const pictureOrigins = (): string[] =>
+  [process.env.S3_PUBLIC_ENDPOINT ?? process.env.S3_ENDPOINT].flatMap((url) => {
+    try {
+      return url ? [new URL(url).origin] : [];
+    } catch {
+      return [];
+    }
+  });
+
 const formActions = (): string[] => {
   const issuer = process.env.AUTH_ISSUER;
   try {
@@ -42,6 +52,7 @@ export function proxy(request: NextRequest): NextResponse {
     development: process.env.NODE_ENV === "development",
     formActions: [...formActions(), ...checkoutOrigins()],
     connectSources: realtimeOrigins(),
+    imageSources: pictureOrigins(),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("content-security-policy", csp);

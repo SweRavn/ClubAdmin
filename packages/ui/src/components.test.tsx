@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { PersonSummary } from "@clubadmin/shared";
+import { AVATAR_COLORS, type PersonSummary } from "@clubadmin/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { DataList } from "./data-list.tsx";
 import { DateTime, formatDateTime, sameOffset } from "./date-time.tsx";
-import { PersonAvatar } from "./person-avatar.tsx";
+import { AVATAR_BACKGROUND_CLASSES, PersonAvatar } from "./person-avatar.tsx";
 import { personLabel, PersonName } from "./person-name.tsx";
 
 const person = (overrides: Partial<PersonSummary> = {}): PersonSummary => ({
@@ -50,6 +50,7 @@ describe("PersonAvatar", () => {
     expect(list).toContain('src="https://s3.test/64.webp"');
     expect(list).toContain('loading="lazy"');
     expect(list).toContain('alt=""');
+    expect(list).not.toContain("style=");
     const profile = renderToStaticMarkup(<PersonAvatar person={person({ picture })} size="lg" />);
     expect(profile).toContain('src="https://s3.test/192.webp"');
     expect(profile).toContain("https://s3.test/512.webp 2x");
@@ -60,6 +61,15 @@ describe("PersonAvatar", () => {
     expect(html).toContain(">NK<");
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("<img");
+    // No inline styles: the CSP allows none (P3.3).
+    expect(html).not.toContain("style=");
+  });
+
+  it("has a background class for every avatar colour", () => {
+    expect(Object.keys(AVATAR_BACKGROUND_CLASSES).sort()).toEqual([...AVATAR_COLORS].sort());
+    for (const colour of AVATAR_COLORS) {
+      expect(AVATAR_BACKGROUND_CLASSES[colour]).toBe(`bg-[${colour}]`);
+    }
   });
 
   it("comes before the name when asked", () => {

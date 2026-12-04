@@ -70,3 +70,15 @@ describe("the chat's WebSocket (P2.1)", () => {
     expect(csp).toContain("connect-src 'self' wss://api.example;");
   });
 });
+
+describe("profile pictures (P3.3)", () => {
+  it("lets images load from the object storage's origin only", () => {
+    const csp = contentSecurityPolicy({
+      nonce: "n",
+      development: false,
+      formActions: [],
+      imageSources: ["https://s3.example"],
+    });
+    expect(csp).toContain("img-src 'self' data: blob: https://s3.example;");
+  });
+});

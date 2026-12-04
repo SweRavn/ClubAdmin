@@ -17,6 +17,8 @@ export interface CspOptions {
   formActions: readonly string[];
   /** Origins scripts may connect to besides this site (the chat's WebSocket on the API, P2.1). */
   connectSources?: readonly string[];
+  /** Origins images may load from besides this site (profile pictures' pre-signed links, P3.3). */
+  imageSources?: readonly string[];
 }
 
 export function contentSecurityPolicy({
@@ -24,6 +26,7 @@ export function contentSecurityPolicy({
   development,
   formActions,
   connectSources = [],
+  imageSources = [],
 }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -35,7 +38,7 @@ export function contentSecurityPolicy({
     ],
     // `next dev` injects its error overlay's styles without a nonce.
     "style-src": ["'self'", ...(development ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`])],
-    "img-src": ["'self'", "data:", "blob:"],
+    "img-src": ["'self'", "data:", "blob:", ...imageSources],
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...connectSources, ...(development ? ["ws:", "wss:"] : [])],
     "object-src": ["'none'"],
