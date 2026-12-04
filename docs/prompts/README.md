@@ -102,6 +102,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.2 Administration in the app](P3.2-administration-in-the-app.md) | P3.1 |
 | [P3.3 Profile pictures](P3.3-profile-pictures.md) | P3.1 |
 | [P3.4 Dietary choices](P3.4-dietary-choices.md) | P2.11 |
+| [P3.5 Payments foundation](P3.5-payments-foundation.md) | P3.4 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
