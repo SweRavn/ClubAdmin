@@ -25,12 +25,13 @@ name: Set one's picture from the library and see it in the roster
     timeout: 20000
 - tapOn:
     id: "my-picture-library"
-# The system photo picker: the newest photo is the one just added.
+# The system photo picker: the newest photo is the one just added (its
+# label is "Photo taken on <date>"; the "Photos" tab must not match).
 - extendedWaitUntil:
-    visible: ".*(Photo|Foto|Bild|Image).*"
+    visible: "Photo taken on .*"
     timeout: 20000
 - tapOn:
-    text: ".*(Photo|Foto|Bild|Image).*"
+    text: "Photo taken on .*"
     index: 0
 # The square crop (allowsEditing): accept it as it is.
 - runFlow:
