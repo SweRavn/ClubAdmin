@@ -19,6 +19,7 @@ import {
   type WaitlistEntry,
 } from "../../../api/group-admin.ts";
 import { useGroup } from "../../../api/queries.ts";
+import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import {
   Choice,
@@ -87,6 +88,7 @@ function Waitlist({ groupId }: { groupId: string }) {
       testID="waitlist-screen"
     >
       <Stack.Screen options={{ title: t("waitlist.title", { group: group.data?.name ?? "" }) }} />
+      <DataAge updatedAt={entries.dataUpdatedAt} />
       {s ? (
         <Muted>
           {s.capacity === null

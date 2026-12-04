@@ -21,6 +21,7 @@ import {
 } from "../api/group-admin.ts";
 import { useClub, useGroupMembers } from "../api/queries.ts";
 import { useTheme } from "../theme.ts";
+import { DataAge } from "./data-age.tsx";
 import { ErrorView } from "./error-view.tsx";
 import { Choice, DateTimeField, FormError, formErrorsOf, TextField, useOnline } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
@@ -89,6 +90,7 @@ export function DutyPlanner({ scope, testID }: { scope: DutyScope; testID: strin
       onRefresh={() => void shifts.refetch()}
       testID={testID}
     >
+      <DataAge updatedAt={shifts.dataUpdatedAt} />
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
       {change.isSuccess ? <Banner>{t("duties.saved")}</Banner> : null}
       <ActionError error={change.error} retry={() => last && run(last)}>

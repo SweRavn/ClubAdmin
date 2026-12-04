@@ -13,6 +13,7 @@ import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { useDecideExpenseClaim, useExpenseClaims } from "../../../../api/group-admin.ts";
+import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { FormError, formErrorsOf, TextField, useOnline } from "../../../../components/form.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
@@ -74,6 +75,7 @@ function Expenses({ clubId }: { clubId: string }) {
       testID="expenses-screen"
     >
       <Stack.Screen options={{ title: t("expenses.queue") }} />
+      <DataAge updatedAt={list.dataUpdatedAt} />
       <Muted>{t("expenses.queueIntro")}</Muted>
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
       {decide.isSuccess ? <Banner>{t("expenses.decided")}</Banner> : null}

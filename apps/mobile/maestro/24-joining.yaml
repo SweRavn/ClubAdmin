@@ -1,7 +1,8 @@
 # Members and joining in the app (P3.2 part B, #17): Anna, SVK's club
 # manager, approves a join request and creates an invitation code; Emma, who
 # has no club yet, types the code, sees what it gives and joins SVK; Patrik
-# accepts the place his daughter Wilma was offered in F2017.
+# accepts the place his daughter Wilma was offered in F2017; Peter accepts
+# Karin's hand-over of IKN's club manager role.
 appId: ${APP_ID}
 name: Joining in the app
 ---
@@ -104,4 +105,22 @@ name: Joining in the app
 - extendedWaitUntil:
     notVisible:
       id: "accept-offer-.*"
+    timeout: 20000
+# Peter accepts the hand-over Karin proposed: he becomes IKN's club manager.
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000016
+- openLink: ${APP_SCHEME}://me/applications
+- extendedWaitUntil:
+    visible:
+      id: "handovers"
+    timeout: 20000
+- assertVisible: ".*Karin.*"
+- tapOn:
+    id: "accept-handover-.*"
+    index: 0
+- extendedWaitUntil:
+    notVisible:
+      id: "accept-handover-.*"
     timeout: 20000

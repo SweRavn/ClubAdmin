@@ -15,6 +15,7 @@ import {
   useInvitations,
   useRevokeInvitation,
 } from "../../../../api/joining.ts";
+import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import {
   Choice,
@@ -117,6 +118,7 @@ function Invitations({ clubId }: { clubId: string }) {
       testID="invitations-screen"
     >
       <Stack.Screen options={{ title: t("invitations.title") }} />
+      <DataAge updatedAt={list.dataUpdatedAt} />
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
       {created && shareText ? (
         <View style={{ gap: theme.space(2) }} testID="invitation-created">

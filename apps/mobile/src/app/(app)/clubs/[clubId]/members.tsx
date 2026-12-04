@@ -17,6 +17,7 @@ import {
   useUpdateMembership,
 } from "../../../../api/joining.ts";
 import { useClubGroups, useMyPermissions } from "../../../../api/queries.ts";
+import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import {
   Choice,
@@ -115,6 +116,7 @@ function Members({ clubId }: { clubId: string }) {
       testID="members-screen"
     >
       <Stack.Screen options={{ title: t("administration.register") }} />
+      <DataAge updatedAt={list.dataUpdatedAt} />
       <TextField label={t("members.searchLabel")} value={q} onChange={setQ} name="members-q" />
       <Choice
         label={t("members.status")}

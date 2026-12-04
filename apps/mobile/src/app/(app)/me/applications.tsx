@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { type JoiningAction, useJoiningAction, useMyJoining } from "../../../api/joining.ts";
+import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { ActionError } from "../../../components/step-up.tsx";
@@ -81,6 +82,7 @@ export default function Applications() {
       testID="applications-screen"
     >
       <Stack.Screen options={{ title: t("pending.title") }} />
+      <DataAge updatedAt={requests.dataUpdatedAt} />
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
       <ActionError error={act.error} retry={() => last && run(last)}>
         <FormError errors={formErrorsOf(act.error)} />

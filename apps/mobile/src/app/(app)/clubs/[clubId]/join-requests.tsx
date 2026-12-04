@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { useDecideJoinRequest, useJoinRequests } from "../../../../api/joining.ts";
+import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { FormError, formErrorsOf, TextField, useOnline } from "../../../../components/form.tsx";
 import { PersonName } from "../../../../components/person-name.tsx";
@@ -69,6 +70,7 @@ function JoinRequests({ clubId }: { clubId: string }) {
       testID="join-requests-screen"
     >
       <Stack.Screen options={{ title: t("joinRequests.title") }} />
+      <DataAge updatedAt={list.dataUpdatedAt} />
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
       {decide.isSuccess ? <Banner>{t("joinRequests.decided")}</Banner> : null}
       <ActionError error={decide.error} retry={() => last && run(last)}>

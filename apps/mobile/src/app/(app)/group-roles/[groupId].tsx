@@ -13,9 +13,11 @@ import { useTranslations } from "use-intl";
 import { useAssignableRoles, useGroupRoleChange } from "../../../api/admin.ts";
 import { useAddGroupMember, useGroupCandidates } from "../../../api/group-admin.ts";
 import { type RosterEntry, useGroup, useRoster } from "../../../api/queries.ts";
+import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, TextField, useOnline } from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
+import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useRoleTexts } from "../../../components/roles.ts";
 import { useIdParam } from "../../../components/route-id.ts";
 import { ActionError } from "../../../components/step-up.tsx";
@@ -40,6 +42,10 @@ function GroupRoles({ groupId }: { groupId: string }) {
   const roster = useRoster(groupId);
   const assignable = useAssignableRoles(groupId);
   const change = useGroupRoleChange(groupId);
+  useProtectScreen(
+    (roster.data?.pages ?? []).some((p) => p.items.some((e) => e.person.protected === true)),
+    `group-roles-${groupId}`,
+  );
   const [last, setLast] = useState<Change | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const run = (next: Change) => {
@@ -79,6 +85,7 @@ function GroupRoles({ groupId }: { groupId: string }) {
       testID="group-roles-screen"
     >
       <Stack.Screen options={{ title: `${t("mobile.admin.groupRoles")} · ${group.data.name}` }} />
+      <DataAge updatedAt={roster.dataUpdatedAt} />
       {!online ? <Muted>{t("mobile.admin.offline")}</Muted> : null}
       {assignable.data && roles.length === 0 ? (
         <Muted>{t("mobile.groupRoles.noAssignable")}</Muted>
