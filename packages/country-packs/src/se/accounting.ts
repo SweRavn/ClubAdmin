@@ -143,6 +143,7 @@ export const SE_ACCOUNTING: AccountingRules = {
   vatCodes: [
     {
       code: "se.out25",
+      boxes: { base: "05", vat: "10" },
       rate: 25,
       kind: "output",
       vatRole: "output_vat_25",
@@ -150,6 +151,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     },
     {
       code: "se.out12",
+      boxes: { base: "05", vat: "11" },
       rate: 12,
       kind: "output",
       vatRole: "output_vat_12",
@@ -157,6 +159,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     },
     {
       code: "se.out6",
+      boxes: { base: "05", vat: "12" },
       rate: 6,
       kind: "output",
       vatRole: "output_vat_6",
@@ -164,6 +167,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     },
     {
       code: "se.in25",
+      boxes: { vat: "48" },
       rate: 25,
       kind: "input",
       vatRole: "input_vat",
@@ -171,6 +175,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     },
     {
       code: "se.in12",
+      boxes: { vat: "48" },
       rate: 12,
       kind: "input",
       vatRole: "input_vat",
@@ -178,6 +183,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     },
     {
       code: "se.in6",
+      boxes: { vat: "48" },
       rate: 6,
       kind: "input",
       vatRole: "input_vat",
@@ -185,6 +191,7 @@ export const SE_ACCOUNTING: AccountingRules = {
     },
     {
       code: "se.exempt",
+      boxes: { base: "42" },
       rate: 0,
       kind: "exempt",
       names: { sv: "Momsfri", en: "VAT exempt" },

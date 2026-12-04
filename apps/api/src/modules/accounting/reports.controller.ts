@@ -24,6 +24,10 @@ import {
   ReportQuerySchema,
   type TrialBalance,
   TrialBalanceSchema,
+  type VatQuery,
+  VatQuerySchema,
+  type VatReport,
+  VatReportSchema,
   z,
 } from "@clubadmin/shared";
 import { Controller, Param, Query, Res } from "@nestjs/common";
@@ -154,6 +158,24 @@ export class AccountingReportsController {
 
   @Endpoint({
     method: "GET",
+    path: `${BASE}/vat`,
+    summary: "VAT of a period: per code, per box of the VAT return, and net",
+    tags: TAGS,
+    access: { permission: "club.accounting.read", resource: "club" },
+    request: { params: ClubParamsSchema, query: VatQuerySchema },
+    response: VatReportSchema,
+  })
+  @RequiresEntitlement("accounting")
+  async vat(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+    @Query() query: VatQuery,
+  ): Promise<VatReport> {
+    return this.reports.vat(tenantContext(authz, params.clubId), query);
+  }
+
+  @Endpoint({
+    method: "GET",
     path: `${BASE}/export`,
     summary: "A report as CSV (all rows)",
     tags: TAGS,
@@ -235,6 +257,26 @@ export class AccountingReportsController {
             ]),
           ),
           ["equity_liabilities", "", "", "", amount(r.yearResultMinor), "", r.currency],
+        ];
+        break;
+      }
+      case "vat": {
+        const r = await this.reports.vat(context, period);
+        rows = [
+          ["code", "name", "kind", "rate", "base", "vat", "currency"],
+          ...r.codes.map((c) => [
+            c.code,
+            c.name,
+            c.kind,
+            String(c.rate),
+            amount(c.baseMinor),
+            amount(c.vatMinor),
+            r.currency,
+          ]),
+          [],
+          ["box", "", "", "", "amount", "", "currency"],
+          ...r.boxes.map((b) => [b.box, "", "", "", amount(b.amountMinor), "", r.currency]),
+          ["net", "", "", "", amount(r.netMinor), "", r.currency],
         ];
         break;
       }

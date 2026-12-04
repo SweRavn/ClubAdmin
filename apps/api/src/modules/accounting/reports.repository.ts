@@ -251,3 +251,60 @@ export async function ledger(
     })),
   };
 }
+
+export const VAT_SETTLEMENT_SOURCE = "accounting.vat_settlement";
+
+export interface VatSum {
+  accountId: string;
+  number: string;
+  vatCode: string | null;
+  amountMinor: number;
+}
+
+/**
+ * The period's posted lines per account and VAT code, for the VAT report:
+ * lines with a code and the lines of the given VAT accounts. Settlements of
+ * VAT are left out (they move the period's VAT to the settlement account).
+ */
+export async function vatSums(
+  tx: Tx,
+  p: { yearId: string; from: string; to: string; vatAccountIds: readonly string[] },
+): Promise<VatSum[]> {
+  const { rows } = await tx.execute<{
+    account_id: string;
+    number: string;
+    vat_code: string | null;
+    amount: string;
+  }>(sql`
+    SELECT l.account_id, a.number, l.vat_code, sum(l.amount_minor)::text AS amount
+    FROM public.accounting_vouchers v
+    JOIN public.accounting_voucher_lines l ON l.voucher_id = v.id
+    JOIN public.accounting_accounts a ON a.id = l.account_id
+    WHERE v.fiscal_year_id = ${p.yearId}::uuid AND v.club_id = app.current_club_id()
+      AND v.status = 'posted' AND v.date BETWEEN ${p.from}::date AND ${p.to}::date
+      AND v.source IS DISTINCT FROM ${VAT_SETTLEMENT_SOURCE}
+      AND (l.vat_code IS NOT NULL
+        OR l.account_id = ANY (${`{${p.vatAccountIds.join(",")}}`}::uuid[]))
+    GROUP BY l.account_id, a.number, l.vat_code
+    ORDER BY a.number, l.vat_code`);
+  return rows.map((r) => ({
+    accountId: r.account_id,
+    number: r.number,
+    vatCode: r.vat_code,
+    amountMinor: Number(r.amount),
+  }));
+}
+
+/** A settlement of VAT (draft or posted, not reversed) dated in the period. */
+export async function vatSettlementIn(
+  tx: Tx,
+  p: { yearId: string; from: string; to: string },
+): Promise<string | null> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT v.id FROM public.accounting_vouchers v
+    WHERE v.fiscal_year_id = ${p.yearId}::uuid AND v.club_id = app.current_club_id()
+      AND v.source = ${VAT_SETTLEMENT_SOURCE} AND v.date BETWEEN ${p.from}::date AND ${p.to}::date
+      AND NOT EXISTS (SELECT 1 FROM public.accounting_vouchers r WHERE r.reverses_voucher_id = v.id)
+    LIMIT 1`);
+  return rows[0]?.id ?? null;
+}

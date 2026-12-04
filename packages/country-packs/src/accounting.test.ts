@@ -19,6 +19,14 @@ describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
       expect(rules.retention.years).toBeGreaterThanOrEqual(5);
     });
 
+    it("reports every VAT code in a box of the VAT return", () => {
+      for (const vat of rules.vatCodes) {
+        // VAT goes to a box when there is VAT; sales and exempt sales report their base.
+        expect(Boolean(vat.boxes.vat), vat.code).toBe(vat.kind !== "exempt");
+        if (vat.kind !== "input") expect(vat.boxes.base, vat.code).toBeTruthy();
+      }
+    });
+
     it.each(rules.charts.map((c) => [c.key, c] as const))(
       "chart %s: unique numbers, the class structure's kinds, names in the language and en",
       (_key, chart) => {

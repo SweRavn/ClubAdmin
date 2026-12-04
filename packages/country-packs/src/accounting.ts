@@ -41,6 +41,11 @@ export interface VatCode {
   kind: "output" | "input" | "exempt";
   /** The posting role of the VAT account (output_vat_25, input_vat, …); none when exempt. */
   vatRole?: string;
+  /**
+   * The boxes of the VAT return (momsdeklarationen's rutor, the
+   * mva-melding's codes) the code's base and VAT amounts are reported in.
+   */
+  boxes: { base?: string; vat?: string };
   names: Readonly<Record<string, string>>;
 }
 

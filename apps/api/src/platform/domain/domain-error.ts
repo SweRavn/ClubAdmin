@@ -527,6 +527,12 @@ export const DOMAIN_ERRORS = {
   accounting_off: "conflict",
   /** Bookkeeping is enabled already. */
   accounting_on_already: "conflict",
+  /** The club does not report VAT (turn VAT on in the settings). */
+  accounting_vat_off: "conflict",
+  /** The period's VAT is settled already (reverse that settlement first). */
+  vat_settlement_exists: "conflict",
+  /** No VAT to settle in the period. */
+  vat_settlement_empty: "conflict",
   /** No such chart template in the club's country pack. */
   accounting_template_unknown: "validation",
   /** The country does not allow this book currency. */

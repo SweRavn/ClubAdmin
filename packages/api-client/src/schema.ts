@@ -1080,6 +1080,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/vat-settlement": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft the settlement of a period's VAT (to the settlement account)
+     * @description Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Accounting_createVatSettlement"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/objects": {
     parameters: {
       query?: never;
@@ -1236,6 +1256,26 @@ export interface paths {
      * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["AccountingReports_trialBalance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/reports/vat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * VAT of a period: per code, per box of the VAT return, and net
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_vat"];
     put?: never;
     post?: never;
     delete?: never;
@@ -9996,6 +10036,92 @@ export interface components {
       code: string;
       name: string;
     };
+    Voucher: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      fiscalYearId: string;
+      series: {
+        /** Format: uuid */
+        id: string;
+        code: string;
+      };
+      number: number | null;
+      /** Format: date */
+      date: string;
+      text: string;
+      /** @enum {string} */
+      status: "draft" | "posted";
+      totalMinor: number;
+      counterpart:
+        | {
+            /** @enum {string} */
+            kind: "person";
+            person: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+          }
+        | {
+            /** @enum {string} */
+            kind: "name";
+            name: string;
+          }
+        | null;
+      source: string | null;
+      /** Format: uuid */
+      sourceId: string | null;
+      /** Format: uuid */
+      reversesVoucherId: string | null;
+      /** Format: uuid */
+      reversedByVoucherId: string | null;
+      balanced: boolean;
+      registeredBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      registeredAt: string;
+      postedBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      postedAt: string | null;
+      lines: components["schemas"]["VoucherLine"][];
+      attachments: {
+        /** Format: uuid */
+        documentId: string;
+        name: string;
+      }[];
+    };
+    VoucherLine: {
+      /** Format: uuid */
+      id: string;
+      position: number;
+      account: {
+        /** Format: uuid */
+        id: string;
+        number: string;
+        name: string;
+      };
+      debitMinor: number;
+      creditMinor: number;
+      foreign: {
+        amountMinor: number;
+        currency: string;
+        rate: string;
+        /** Format: date */
+        rateDate: string;
+        /** @enum {string} */
+        rateSource: "riksbank" | "manual";
+      } | null;
+      vatCode: string | null;
+      /** Format: uuid */
+      costCentreId: string | null;
+      /** Format: uuid */
+      projectId: string | null;
+      text: string | null;
+    };
+    CreateVatSettlement: {
+      /** Format: date */
+      from: string;
+      /** Format: date */
+      to: string;
+      /** Format: date */
+      date?: string;
+    };
     AccountingObjectList: {
       items: components["schemas"]["AccountingObject"][];
     };
@@ -10178,6 +10304,32 @@ export interface components {
       debitMinor: number;
       creditMinor: number;
     };
+    VatReport: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      /** Format: date */
+      from: string;
+      /** Format: date */
+      to: string;
+      currency: string;
+      codes: {
+        code: string;
+        name: string;
+        /** @enum {string} */
+        kind: "output" | "input" | "exempt";
+        rate: number;
+        baseMinor: number;
+        vatMinor: number;
+      }[];
+      boxes: {
+        box: string;
+        amountMinor: number;
+      }[];
+      unassignedMinor: number;
+      outputMinor: number;
+      inputMinor: number;
+      netMinor: number;
+    };
     UpdateVoucherSeries: {
       name: string;
     };
@@ -10267,84 +10419,6 @@ export interface components {
       status: "draft" | "posted";
       totalMinor: number;
       attachments: number;
-    };
-    Voucher: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      fiscalYearId: string;
-      series: {
-        /** Format: uuid */
-        id: string;
-        code: string;
-      };
-      number: number | null;
-      /** Format: date */
-      date: string;
-      text: string;
-      /** @enum {string} */
-      status: "draft" | "posted";
-      totalMinor: number;
-      counterpart:
-        | {
-            /** @enum {string} */
-            kind: "person";
-            person: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
-          }
-        | {
-            /** @enum {string} */
-            kind: "name";
-            name: string;
-          }
-        | null;
-      source: string | null;
-      /** Format: uuid */
-      sourceId: string | null;
-      /** Format: uuid */
-      reversesVoucherId: string | null;
-      /** Format: uuid */
-      reversedByVoucherId: string | null;
-      balanced: boolean;
-      registeredBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
-      /** Format: date-time */
-      registeredAt: string;
-      postedBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
-      /** Format: date-time */
-      postedAt: string | null;
-      lines: components["schemas"]["VoucherLine"][];
-      attachments: {
-        /** Format: uuid */
-        documentId: string;
-        name: string;
-      }[];
-    };
-    VoucherLine: {
-      /** Format: uuid */
-      id: string;
-      position: number;
-      account: {
-        /** Format: uuid */
-        id: string;
-        number: string;
-        name: string;
-      };
-      debitMinor: number;
-      creditMinor: number;
-      foreign: {
-        amountMinor: number;
-        currency: string;
-        rate: string;
-        /** Format: date */
-        rateDate: string;
-        /** @enum {string} */
-        rateSource: "riksbank" | "manual";
-      } | null;
-      vatCode: string | null;
-      /** Format: uuid */
-      costCentreId: string | null;
-      /** Format: uuid */
-      projectId: string | null;
-      text: string | null;
     };
     VoucherInput: {
       /** Format: uuid */
@@ -21369,6 +21443,87 @@ export interface operations {
       };
     };
   };
+  Accounting_createVatSettlement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        fiscalYearId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateVatSettlement"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Voucher"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Accounting_objects: {
     parameters: {
       query?: never;
@@ -21693,7 +21848,8 @@ export interface operations {
         to?: string;
         costCentreId?: string;
         projectId?: string;
-        report: "journal" | "ledger" | "trial-balance" | "income-statement" | "balance-sheet";
+        report:
+          "journal" | "ledger" | "trial-balance" | "income-statement" | "balance-sheet" | "vat";
         accountId?: string;
         date?: string;
       };
@@ -22043,6 +22199,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TrialBalance"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_vat: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        from?: string;
+        to?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["VatReport"];
         };
       };
       /** @description Invalid request */

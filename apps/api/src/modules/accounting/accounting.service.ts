@@ -30,6 +30,8 @@ import {
   CreateFiscalYearSchema,
   type CreateLedgerAccountInput,
   CreateLedgerAccountSchema,
+  type CreateVatSettlementInput,
+  CreateVatSettlementSchema,
   type CreateVoucherSeriesInput,
   CreateVoucherSeriesSchema,
   type EnableAccountingInput,
@@ -59,6 +61,8 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
 import * as repo from "./accounting.repository.ts";
 import { type AttestationGate, attestationGate } from "./attestation.ts";
+import { VAT_SETTLEMENT_SOURCE, vatSettlementIn } from "./reports.repository.ts";
+import { vatFigures } from "./reports.service.ts";
 
 export interface SettingsView {
   settings: repo.SettingsRow | null;
@@ -105,6 +109,13 @@ const CLOSING_TEXT = {
   sv: "Bokslut: årets resultat",
   nb: "Årsavslutning: årsresultat",
   en: "Year-end closing: result for the year",
+};
+/** The series and text of a settlement of VAT (P3.5 decision 8). */
+const VAT_SETTLEMENT_SERIES = "A";
+const VAT_SETTLEMENT_TEXT = {
+  sv: "Momsavräkning",
+  nb: "Oppgjør merverdiavgift",
+  en: "VAT settlement",
 };
 const REOPENING_TEXT = {
   sv: "Bokslutet återöppnat",
@@ -749,6 +760,84 @@ export class AccountingService {
     return this.db.withTenant(context, async (tx) => {
       await this.requireSettings(tx);
       return this.view(tx, voucherId);
+    });
+  }
+
+  /**
+   * A draft that settles a period's VAT: each VAT account's movement in the
+   * period is moved to the settlement account (what is paid or got back).
+   * Posting it is a separate step, like any draft.
+   */
+  createVatSettlement(
+    context: TenantContext,
+    yearId: string,
+    input: CreateVatSettlementInput,
+  ): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(CreateVatSettlementSchema, input);
+      const me = actorPersonId(context);
+      const settings = await this.requireSettings(tx);
+      if (!settings.vatEnabled) throw new DomainError("accounting_vat_off");
+      const year = await repo.year(tx, yearId);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+      const date = data.date ?? data.to;
+      if (data.from < year.startsOn || data.to > year.endsOn) {
+        throw new DomainError("invalid_input");
+      }
+      const period = { yearId: year.id, from: data.from, to: data.to };
+      if (await vatSettlementIn(tx, period)) throw new DomainError("vat_settlement_exists");
+      const club = await repo.clubInfo(tx);
+      const language = club.defaultLocale.slice(0, 2);
+      const figures = await vatFigures(tx, settings, club.country, language, period);
+      const moved = figures.vatAccounts.filter((a) => a.amountMinor !== 0);
+      if (moved.length === 0) throw new DomainError("vat_settlement_empty");
+      const { vat_settlement: settlement } = await this.roleAccounts(tx, settings, [
+        "vat_settlement",
+      ]);
+      const series =
+        (await repo.seriesByCode(tx, year.id, VAT_SETTLEMENT_SERIES)) ??
+        (await this.ensureSeries(tx, year.id, VAT_SETTLEMENT_SERIES, club));
+      const placed = await this.placeDraft(tx, series.id, date);
+      const id = uuidv7();
+      await repo.insertVoucher(tx, {
+        id,
+        fiscalYearId: placed.year.id,
+        seriesId: series.id,
+        date,
+        text: `${localName(VAT_SETTLEMENT_TEXT, language)} ${data.from} – ${data.to}`,
+        counterpartPersonId: null,
+        counterpartName: null,
+        source: VAT_SETTLEMENT_SOURCE,
+        sourceId: uuidv7(),
+        reversesVoucherId: null,
+        by: me,
+      });
+      const line = (accountId: string, amountMinor: number) => ({
+        accountId,
+        amountMinor,
+        originalAmountMinor: null,
+        originalCurrency: null,
+        rate: null,
+        rateDate: null,
+        rateSource: null,
+        vatCode: null,
+        costCentreId: null,
+        projectId: null,
+        text: null,
+      });
+      const total = moved.reduce((sum, a) => sum + a.amountMinor, 0);
+      await repo.replaceLines(tx, id, [
+        ...moved.map((a) => line(a.accountId, -a.amountMinor)),
+        ...(total !== 0 ? [line(settlement.id, total)] : []),
+      ]);
+      await audit.record(tx, {
+        action: "accounting.voucher.created",
+        resourceType: "accounting_voucher",
+        resourceId: id,
+        changedFields: ["date", "lines"],
+      });
+      return this.view(tx, id);
     });
   }
 

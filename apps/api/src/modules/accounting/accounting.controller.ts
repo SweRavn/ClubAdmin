@@ -23,6 +23,8 @@ import {
   CreateFiscalYearSchema,
   type CreateLedgerAccountInput,
   CreateLedgerAccountSchema,
+  type CreateVatSettlementInput,
+  CreateVatSettlementSchema,
   type CreateVoucherSeriesInput,
   CreateVoucherSeriesSchema,
   debitCredit,
@@ -682,6 +684,33 @@ export class AccountingController {
       authz,
       params.clubId,
       await this.accounting.voucher(tenantContext(authz, params.clubId), params.voucherId),
+    );
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: `${BASE}/fiscal-years/:fiscalYearId/vat-settlement`,
+    summary: "Draft the settlement of a period's VAT (to the settlement account)",
+    tags: TAGS,
+    access: { permission: "club.accounting.manage", resource: "club" },
+    request: { params: YearParamsSchema, body: CreateVatSettlementSchema },
+    response: VoucherSchema,
+    status: 201,
+  })
+  @RequiresEntitlement("accounting")
+  async createVatSettlement(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; fiscalYearId: string },
+    @Body() body: CreateVatSettlementInput,
+  ): Promise<Voucher> {
+    return this.present(
+      authz,
+      params.clubId,
+      await this.accounting.createVatSettlement(
+        tenantContext(authz, params.clubId),
+        params.fiscalYearId,
+        body,
+      ),
     );
   }
 

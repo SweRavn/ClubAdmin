@@ -1480,6 +1480,12 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/reopen`,
       expected: CLUB_FORBIDDEN,
     },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/vat-settlement": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/vat-settlement`,
+      expected: CLUB_FORBIDDEN,
+      body: { from: "2026-01-01", to: "2026-03-31" },
+    },
     "GET /api/v1/clubs/:clubId/accounting/objects": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects`,
       expected: { ...CLUB_FORBIDDEN, manager: 409 },
@@ -1516,6 +1522,10 @@ describe("permission matrix", () => {
     "GET /api/v1/clubs/:clubId/accounting/reports/balance-sheet": {
       url: () =>
         `/api/v1/clubs/${m.clubA.id}/accounting/reports/balance-sheet?fiscalYearId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reports/vat": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reports/vat?fiscalYearId=${SOME_ID}`,
       expected: { ...CLUB_FORBIDDEN, manager: 409 },
     },
     "GET /api/v1/clubs/:clubId/accounting/reports/export": {

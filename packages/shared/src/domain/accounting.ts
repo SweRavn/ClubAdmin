@@ -502,6 +502,7 @@ export const ACCOUNTING_REPORTS = [
   "trial-balance",
   "income-statement",
   "balance-sheet",
+  "vat",
 ] as const;
 export type AccountingReport = (typeof ACCOUNTING_REPORTS)[number];
 
@@ -677,3 +678,53 @@ export const LedgerSchema = z
   })
   .openapi("Ledger");
 export type Ledger = z.infer<typeof LedgerSchema>;
+
+// --- VAT (P3.5 decision 8) ---------------------------------------------------------------
+
+export const VatQuerySchema = z.object({
+  fiscalYearId: z.uuid(),
+  /** The VAT period (default: the whole year). */
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+});
+export type VatQuery = z.infer<typeof VatQuerySchema>;
+
+export const VatReportSchema = z
+  .object({
+    fiscalYearId: z.uuid(),
+    from: isoDate,
+    to: isoDate,
+    currency: z.string(),
+    /** Per VAT code: the base (lines with the code) and the VAT (on its VAT account). */
+    codes: z.array(
+      z.object({
+        code: z.string(),
+        name: z.string(),
+        kind: z.enum(["output", "input", "exempt"]),
+        rate: z.number(),
+        baseMinor: z.number().int(),
+        vatMinor: z.number().int(),
+      }),
+    ),
+    /** The boxes of the country's VAT return (rutor, mva-koder) and their amounts. */
+    boxes: z.array(z.object({ box: z.string(), amountMinor: z.number().int() })),
+    /** VAT on VAT accounts that no code could be found for (lines without a code). */
+    unassignedMinor: z.number().int(),
+    outputMinor: z.number().int(),
+    inputMinor: z.number().int(),
+    /** Output minus input VAT: positive is to pay, negative is to get back. */
+    netMinor: z.number().int(),
+  })
+  .openapi("VatReport");
+export type VatReport = z.infer<typeof VatReportSchema>;
+
+export const CreateVatSettlementSchema = z
+  .object({
+    from: isoDate,
+    to: isoDate,
+    /** The voucher's date (default: the period's last day). */
+    date: isoDate.optional(),
+  })
+  .refine((v) => v.from <= v.to, { path: ["to"] })
+  .openapi("CreateVatSettlement");
+export type CreateVatSettlementInput = z.infer<typeof CreateVatSettlementSchema>;

@@ -6224,6 +6224,357 @@
           "name"
         ]
       },
+      "Voucher": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fiscalYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "series": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "code"
+            ]
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "posted"
+            ]
+          },
+          "totalMinor": {
+            "type": "integer"
+          },
+          "counterpart": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "person"
+                    ]
+                  },
+                  "person": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/PersonSummary"
+                      },
+                      {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "person"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "name"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "reversesVoucherId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "reversedByVoucherId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "balanced": {
+            "type": "boolean"
+          },
+          "registeredBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "postedBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "postedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherLine"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "documentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "documentId",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "fiscalYearId",
+          "series",
+          "number",
+          "date",
+          "text",
+          "status",
+          "totalMinor",
+          "counterpart",
+          "source",
+          "sourceId",
+          "reversesVoucherId",
+          "reversedByVoucherId",
+          "balanced",
+          "registeredBy",
+          "registeredAt",
+          "postedBy",
+          "postedAt",
+          "lines",
+          "attachments"
+        ]
+      },
+      "VoucherLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "account": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "number": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "number",
+              "name"
+            ]
+          },
+          "debitMinor": {
+            "type": "integer"
+          },
+          "creditMinor": {
+            "type": "integer"
+          },
+          "foreign": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "amountMinor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "rate": {
+                "type": "string"
+              },
+              "rateDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "rateSource": {
+                "type": "string",
+                "enum": [
+                  "riksbank",
+                  "manual"
+                ]
+              }
+            },
+            "required": [
+              "amountMinor",
+              "currency",
+              "rate",
+              "rateDate",
+              "rateSource"
+            ]
+          },
+          "vatCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "costCentreId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "account",
+          "debitMinor",
+          "creditMinor",
+          "foreign",
+          "vatCode",
+          "costCentreId",
+          "projectId",
+          "text"
+        ]
+      },
+      "CreateVatSettlement": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
       "AccountingObjectList": {
         "type": "object",
         "properties": {
@@ -6921,6 +7272,107 @@
           "creditMinor"
         ]
       },
+      "VatReport": {
+        "type": "object",
+        "properties": {
+          "fiscalYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "output",
+                    "input",
+                    "exempt"
+                  ]
+                },
+                "rate": {
+                  "type": "number"
+                },
+                "baseMinor": {
+                  "type": "integer"
+                },
+                "vatMinor": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "kind",
+                "rate",
+                "baseMinor",
+                "vatMinor"
+              ]
+            }
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "box": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "box",
+                "amountMinor"
+              ]
+            }
+          },
+          "unassignedMinor": {
+            "type": "integer"
+          },
+          "outputMinor": {
+            "type": "integer"
+          },
+          "inputMinor": {
+            "type": "integer"
+          },
+          "netMinor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fiscalYearId",
+          "from",
+          "to",
+          "currency",
+          "codes",
+          "boxes",
+          "unassignedMinor",
+          "outputMinor",
+          "inputMinor",
+          "netMinor"
+        ]
+      },
       "UpdateVoucherSeries": {
         "type": "object",
         "properties": {
@@ -7280,336 +7732,6 @@
           "status",
           "totalMinor",
           "attachments"
-        ]
-      },
-      "Voucher": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "fiscalYearId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "series": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "code": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "code"
-            ]
-          },
-          "number": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "text": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "posted"
-            ]
-          },
-          "totalMinor": {
-            "type": "integer"
-          },
-          "counterpart": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "person"
-                    ]
-                  },
-                  "person": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/PersonSummary"
-                      },
-                      {
-                        "type": [
-                          "object",
-                          "null"
-                        ]
-                      }
-                    ]
-                  }
-                },
-                "required": [
-                  "kind",
-                  "person"
-                ]
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "name"
-                    ]
-                  },
-                  "name": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "name"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "source": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sourceId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "reversesVoucherId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "reversedByVoucherId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "balanced": {
-            "type": "boolean"
-          },
-          "registeredBy": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PersonSummary"
-              },
-              {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              }
-            ]
-          },
-          "registeredAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "postedBy": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PersonSummary"
-              },
-              {
-                "type": [
-                  "object",
-                  "null"
-                ]
-              }
-            ]
-          },
-          "postedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/VoucherLine"
-            }
-          },
-          "attachments": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "documentId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "name": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "documentId",
-                "name"
-              ]
-            }
-          }
-        },
-        "required": [
-          "id",
-          "fiscalYearId",
-          "series",
-          "number",
-          "date",
-          "text",
-          "status",
-          "totalMinor",
-          "counterpart",
-          "source",
-          "sourceId",
-          "reversesVoucherId",
-          "reversedByVoucherId",
-          "balanced",
-          "registeredBy",
-          "registeredAt",
-          "postedBy",
-          "postedAt",
-          "lines",
-          "attachments"
-        ]
-      },
-      "VoucherLine": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "position": {
-            "type": "integer"
-          },
-          "account": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "number": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "number",
-              "name"
-            ]
-          },
-          "debitMinor": {
-            "type": "integer"
-          },
-          "creditMinor": {
-            "type": "integer"
-          },
-          "foreign": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "amountMinor": {
-                "type": "integer"
-              },
-              "currency": {
-                "type": "string"
-              },
-              "rate": {
-                "type": "string"
-              },
-              "rateDate": {
-                "type": "string",
-                "format": "date"
-              },
-              "rateSource": {
-                "type": "string",
-                "enum": [
-                  "riksbank",
-                  "manual"
-                ]
-              }
-            },
-            "required": [
-              "amountMinor",
-              "currency",
-              "rate",
-              "rateDate",
-              "rateSource"
-            ]
-          },
-          "vatCode": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "costCentreId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "projectId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "text": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "position",
-          "account",
-          "debitMinor",
-          "creditMinor",
-          "foreign",
-          "vatCode",
-          "costCentreId",
-          "projectId",
-          "text"
         ]
       },
       "VoucherInput": {
@@ -36497,6 +36619,123 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/vat-settlement": {
+      "post": {
+        "operationId": "Accounting_createVatSettlement",
+        "summary": "Draft the settlement of a period's VAT (to the settlement account)",
+        "tags": [
+          "accounting"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "fiscalYearId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVatSettlement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voucher"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/accounting/objects": {
       "get": {
         "operationId": "Accounting_objects",
@@ -37010,7 +37249,8 @@
                 "ledger",
                 "trial-balance",
                 "income-statement",
-                "balance-sheet"
+                "balance-sheet",
+                "vat"
               ]
             },
             "required": true,
@@ -37646,6 +37886,131 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TrialBalance"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/accounting/reports/vat": {
+      "get": {
+        "operationId": "AccountingReports_vat",
+        "summary": "VAT of a period: per code, per box of the VAT return, and net",
+        "tags": [
+          "accounting"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "fiscalYearId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VatReport"
                 }
               }
             }

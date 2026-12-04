@@ -18,6 +18,7 @@ import type {
   Ledger,
   LedgerAccountPage,
   TrialBalance,
+  VatReport,
   Voucher,
   VoucherPage,
   VoucherSeriesList,
@@ -694,6 +695,105 @@ describe("reports", () => {
     expect(
       (await api(member.id, "GET", `${reports}/trial-balance?fiscalYearId=${yearId}`)).statusCode,
     ).toBe(403);
+  });
+});
+
+describe("VAT", () => {
+  let number: Map<string, string>;
+  let seriesNext: string;
+  const q1 = () => `fiscalYearId=${nextYearId}&from=${YEAR + 1}-01-01&to=${YEAR + 1}-03-31`;
+
+  beforeAll(async () => {
+    const { items } = (
+      await api(auditor.id, "GET", `${base}/accounts?limit=500`)
+    ).json<LedgerAccountPage>();
+    number = new Map(items.map((a) => [a.number, a.id]));
+    const cost = items.find((a) => a.kind === "expense" && a.number.startsWith("5"));
+    number.set("cost", cost!.id);
+    seriesNext = (await api(auditor.id, "GET", `${base}/fiscal-years/${nextYearId}/series`))
+      .json<VoucherSeriesList>()
+      .items.find((x) => x.code === "A")!.id;
+  });
+
+  const post = async (date: string, lines: object[]) => {
+    const draft = await api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesNext,
+      date,
+      text: "Moms",
+      lines,
+    });
+    expect(draft.statusCode).toBe(201);
+    await api(treasurer.id, "POST", `${base}/vouchers/${draft.json<Voucher>().id}/post`);
+  };
+
+  it("reports a period's VAT per code and box of the return", async () => {
+    const off = await api(auditor.id, "GET", `${base}/reports/vat?${q1()}`);
+    expect([off.statusCode, detail(off)]).toEqual([409, "accounting_vat_off"]);
+    const on = await api(treasurer.id, "PATCH", `${base}/settings`, { vatEnabled: true });
+    expect(on.statusCode).toBe(204);
+    // A sale of 100 kr + 25 % VAT and a purchase of 40 kr + 10 kr VAT
+    // (input VAT without a code: every input code shares box 48).
+    await post(`${YEAR + 1}-02-10`, [
+      line(number.get("1930")!, 12_500),
+      { ...line(number.get("3010")!, -10_000), vatCode: "se.out25" },
+      line(number.get("2610")!, -2_500),
+    ]);
+    await post(`${YEAR + 1}-02-20`, [
+      { ...line(number.get("cost")!, 4_000), vatCode: "se.in25" },
+      line(number.get("2640")!, 1_000),
+      line(number.get("1930")!, -5_000),
+    ]);
+    const res = await api(auditor.id, "GET", `${base}/reports/vat?${q1()}`);
+    expect(res.statusCode).toBe(200);
+    const vat = res.json<VatReport>();
+    expect(vat).toMatchObject({
+      outputMinor: 2_500,
+      inputMinor: 1_000,
+      netMinor: 1_500,
+      unassignedMinor: 0,
+    });
+    expect(vat.boxes).toEqual([
+      { box: "05", amountMinor: 10_000 },
+      { box: "10", amountMinor: 2_500 },
+      { box: "48", amountMinor: 1_000 },
+    ]);
+    expect(vat.codes.find((c) => c.code === "se.out25")).toMatchObject({
+      baseMinor: 10_000,
+      vatMinor: 2_500,
+    });
+    expect(vat.codes.find((c) => c.code === "se.in25")).toMatchObject({ baseMinor: 4_000 });
+    const csv = await api(auditor.id, "GET", `${base}/reports/export?report=vat&${q1()}`);
+    expect(csv.body.split("\r\n")).toContain("net,,,,15.00,,SEK");
+  });
+
+  it("drafts the settlement once, which the report leaves out", async () => {
+    const url = `${base}/fiscal-years/${nextYearId}/vat-settlement`;
+    const body = { from: `${YEAR + 1}-01-01`, to: `${YEAR + 1}-03-31` };
+    expect((await api(auditor.id, "POST", url, body)).statusCode).toBe(403);
+    const res = await api(treasurer.id, "POST", url, body);
+    expect(res.statusCode).toBe(201);
+    const v = res.json<Voucher>();
+    expect(v).toMatchObject({
+      status: "draft",
+      date: `${YEAR + 1}-03-31`,
+      source: "accounting.vat_settlement",
+      balanced: true,
+    });
+    expect(v.lines.map((l) => [l.account.number, l.debitMinor, l.creditMinor])).toEqual([
+      ["2610", 2_500, 0],
+      ["2640", 0, 1_000],
+      ["2650", 0, 1_500],
+    ]);
+    const again = await api(treasurer.id, "POST", url, body);
+    expect([again.statusCode, detail(again)]).toEqual([409, "vat_settlement_exists"]);
+    await api(treasurer.id, "POST", `${base}/vouchers/${v.id}/post`);
+    const after = (await api(auditor.id, "GET", `${base}/reports/vat?${q1()}`)).json<VatReport>();
+    expect(after.netMinor).toBe(1_500);
+    const empty = await api(treasurer.id, "POST", url, {
+      from: `${YEAR + 1}-04-01`,
+      to: `${YEAR + 1}-06-30`,
+    });
+    expect([empty.statusCode, detail(empty)]).toEqual([409, "vat_settlement_empty"]);
   });
 });
 

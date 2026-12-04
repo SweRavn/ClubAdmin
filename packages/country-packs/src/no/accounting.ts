@@ -128,6 +128,7 @@ export const NO_ACCOUNTING: AccountingRules = {
   vatCodes: [
     {
       code: "no.out25",
+      boxes: { base: "3", vat: "3" },
       rate: 25,
       kind: "output",
       vatRole: "output_vat_25",
@@ -135,6 +136,7 @@ export const NO_ACCOUNTING: AccountingRules = {
     },
     {
       code: "no.out15",
+      boxes: { base: "31", vat: "31" },
       rate: 15,
       kind: "output",
       vatRole: "output_vat_15",
@@ -142,6 +144,7 @@ export const NO_ACCOUNTING: AccountingRules = {
     },
     {
       code: "no.out12",
+      boxes: { base: "33", vat: "33" },
       rate: 12,
       kind: "output",
       vatRole: "output_vat_12",
@@ -149,6 +152,7 @@ export const NO_ACCOUNTING: AccountingRules = {
     },
     {
       code: "no.in25",
+      boxes: { vat: "1" },
       rate: 25,
       kind: "input",
       vatRole: "input_vat",
@@ -156,6 +160,7 @@ export const NO_ACCOUNTING: AccountingRules = {
     },
     {
       code: "no.in15",
+      boxes: { vat: "11" },
       rate: 15,
       kind: "input",
       vatRole: "input_vat",
@@ -163,6 +168,7 @@ export const NO_ACCOUNTING: AccountingRules = {
     },
     {
       code: "no.exempt",
+      boxes: { base: "6" },
       rate: 0,
       kind: "exempt",
       names: { nb: "Fritatt", en: "VAT exempt" },

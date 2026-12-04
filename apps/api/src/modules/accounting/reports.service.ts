@@ -23,6 +23,8 @@ import type {
   LedgerQuery,
   ReportQuery,
   TrialBalance,
+  VatQuery,
+  VatReport,
 } from "@clubadmin/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
@@ -49,6 +51,109 @@ function addDays(date: string, days: number): string {
 const SHEET_KINDS = new Set(["asset", "liability", "equity"]);
 
 type Section = IncomeStatement["sections"][number];
+
+/** The VAT of a period (P3.5 decision 8): per code, per box of the return, and net. */
+export interface VatFigures {
+  codes: VatReport["codes"];
+  boxes: VatReport["boxes"];
+  unassignedMinor: number;
+  outputMinor: number;
+  inputMinor: number;
+  netMinor: number;
+  /** Each VAT account's movement in the period (signed, debit positive). */
+  vatAccounts: { accountId: string; amountMinor: number }[];
+}
+
+/**
+ * Sums a period's VAT. The base of a code is its lines on other accounts,
+ * its VAT the lines on its VAT account: lines with the code, and lines
+ * without one when the account's codes agree on kind and box (input VAT of
+ * all rates on one account). Output VAT and bases count credits, input VAT
+ * debits.
+ */
+export async function vatFigures(
+  tx: Tx,
+  settings: repo.SettingsRow,
+  country: string,
+  language: string,
+  period: { yearId: string; from: string; to: string },
+): Promise<VatFigures> {
+  if (!isSupportedCountry(country)) throw new DomainError("accounting_template_unknown");
+  const codes = getCountryPack(country).accounting.vatCodes;
+  const rules: Readonly<Record<string, string | undefined>> = settings.postingRules;
+  const numbers = [
+    ...new Set(codes.flatMap((c) => (c.vatRole ? [rules[c.vatRole] ?? ""] : []))),
+  ].filter(Boolean);
+  const accounts = await repo.accountsByNumbers(tx, numbers);
+  const codesOf = new Map<string, typeof codes>();
+  for (const c of codes) {
+    const account = c.vatRole ? accounts.get(rules[c.vatRole] ?? "") : undefined;
+    if (account) codesOf.set(account.id, [...(codesOf.get(account.id) ?? []), c]);
+  }
+  const sums = await reports.vatSums(tx, { ...period, vatAccountIds: [...codesOf.keys()] });
+  const sign = (kind: string) => (kind === "input" ? 1 : -1);
+  const perCode = new Map(codes.map((c) => [c.code, { base: 0, vat: 0 }]));
+  const boxes = new Map<string, number>();
+  const toBox = (box: string | undefined, amount: number) => {
+    if (box) boxes.set(box, (boxes.get(box) ?? 0) + amount);
+  };
+  let output = 0;
+  let input = 0;
+  let unassigned = 0;
+  const vatAccounts = new Map<string, number>();
+  for (const s of sums) {
+    const candidates = codesOf.get(s.accountId);
+    if (candidates) {
+      vatAccounts.set(s.accountId, (vatAccounts.get(s.accountId) ?? 0) + s.amountMinor);
+      const tagged = candidates.find((c) => c.code === s.vatCode);
+      const first = candidates[0];
+      const agree =
+        first !== undefined &&
+        candidates.every((c) => c.kind === first.kind && c.boxes.vat === first.boxes.vat);
+      const code = tagged ?? (agree ? first : undefined);
+      if (!code) {
+        unassigned -= s.amountMinor;
+        continue;
+      }
+      const amount = sign(code.kind) * s.amountMinor;
+      if (tagged !== undefined || candidates.length === 1) {
+        const figures = perCode.get(code.code);
+        if (figures) figures.vat += amount;
+      }
+      toBox(code.boxes.vat, amount);
+      if (code.kind === "input") input += amount;
+      else output += amount;
+      continue;
+    }
+    const code = codes.find((c) => c.code === s.vatCode);
+    if (!code) continue;
+    const amount = sign(code.kind) * s.amountMinor;
+    const figures = perCode.get(code.code);
+    if (figures) figures.base += amount;
+    toBox(code.boxes.base, amount);
+  }
+  return {
+    codes: codes.map((c) => ({
+      code: c.code,
+      name: localName(c.names, language),
+      kind: c.kind,
+      rate: c.rate,
+      baseMinor: perCode.get(c.code)?.base ?? 0,
+      vatMinor: perCode.get(c.code)?.vat ?? 0,
+    })),
+    boxes: [...boxes.entries()]
+      .map(([box, amountMinor]) => ({ box, amountMinor }))
+      .sort((a, b) => a.box.localeCompare(b.box, undefined, { numeric: true })),
+    unassignedMinor: unassigned,
+    outputMinor: output,
+    inputMinor: input,
+    netMinor: output - input + unassigned,
+    vatAccounts: [...vatAccounts.entries()].map(([accountId, amountMinor]) => ({
+      accountId,
+      amountMinor,
+    })),
+  };
+}
 
 export class AccountingReportsService {
   private readonly db: Database;
@@ -179,6 +284,32 @@ export class AccountingReportsService {
         yearResultMinor,
         assetsMinor: side("assets"),
         equityLiabilitiesMinor: side("equity_liabilities") + yearResultMinor,
+      };
+    });
+  }
+
+  vat(context: TenantContext, query: VatQuery): Promise<VatReport> {
+    return this.db.withTenant(context, async (tx) => {
+      const settings = await this.settings(tx);
+      if (!settings.vatEnabled) throw new DomainError("accounting_vat_off");
+      const { year, from, to } = await this.period(tx, query.fiscalYearId, query.from, query.to);
+      const club = await repo.clubInfo(tx);
+      const figures = await vatFigures(tx, settings, club.country, club.defaultLocale.slice(0, 2), {
+        yearId: year.id,
+        from,
+        to,
+      });
+      return {
+        fiscalYearId: year.id,
+        from,
+        to,
+        currency: year.currency,
+        codes: figures.codes,
+        boxes: figures.boxes,
+        unassignedMinor: figures.unassignedMinor,
+        outputMinor: figures.outputMinor,
+        inputMinor: figures.inputMinor,
+        netMinor: figures.netMinor,
       };
     });
   }
