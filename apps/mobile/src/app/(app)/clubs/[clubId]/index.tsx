@@ -77,7 +77,11 @@ function Club({ clubId }: { clubId: string }) {
         ) : (
           club.data.managers.map((person, index) => (
             <Row key={person.id} last={index === club.data.managers.length - 1}>
-              <PersonName person={person} href={`/people/${person.id}?clubId=${clubId}`} />
+              <PersonName
+                avatar="xs"
+                person={person}
+                href={`/people/${person.id}?clubId=${clubId}`}
+              />
             </Row>
           ))
         )}

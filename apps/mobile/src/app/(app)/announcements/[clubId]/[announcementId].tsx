@@ -70,7 +70,7 @@ function AnnouncementView({ clubId, announcementId }: { clubId: string; announce
       <DataAge updatedAt={detail.dataUpdatedAt} />
       <View style={{ gap: theme.space(1) }}>
         <Body style={{ fontWeight: "700", fontSize: theme.type.title }}>{a.title}</Body>
-        {a.sender ? <PersonName person={a.sender} /> : null}
+        {a.sender ? <PersonName avatar="xs" person={a.sender} /> : null}
         <Muted>{meta.join(" · ")}</Muted>
       </View>
       <Markdown source={a.body} testID="announcement-body" />

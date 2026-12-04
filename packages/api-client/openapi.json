@@ -26420,6 +26420,43 @@
               "null"
             ]
           },
+          "pictureRemoval": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "via": {
+                    "type": "string",
+                    "enum": [
+                      "club"
+                    ]
+                  }
+                },
+                "required": [
+                  "via"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "via": {
+                    "type": "string",
+                    "enum": [
+                      "group"
+                    ]
+                  },
+                  "groupId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "via",
+                  "groupId"
+                ]
+              }
+            ]
+          },
           "contactEditable": {
             "type": "string",
             "enum": [

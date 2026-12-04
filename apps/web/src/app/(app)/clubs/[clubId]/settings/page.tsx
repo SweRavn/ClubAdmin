@@ -214,6 +214,34 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
           </button>
         </ActionForm>
       </section>
+
+      {/* P3.3 (ADR 0061): who sees children's profile pictures; one tap saves it. */}
+      {club.pictureSettings ? (
+        <section className="space-y-3" data-testid="club-picture-settings">
+          <h2 className="text-lg font-semibold">{t("pictures.settings.title")}</h2>
+          <p className="text-sm text-muted">{t("pictures.settings.intro")}</p>
+          <ActionForm action="update-club-picture-settings" className="flex flex-wrap gap-2">
+            <input type="hidden" name="clubId" value={club.id} />
+            <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
+            {([false, true] as const).map((hide) => {
+              const on = club.pictureSettings?.hideMinorPictures === hide;
+              return (
+                <button
+                  key={String(hide)}
+                  type="submit"
+                  name="hideMinorPictures"
+                  value={String(hide)}
+                  aria-pressed={on}
+                  className={on ? buttonClass : secondaryButtonClass}
+                  data-testid={`minor-pictures-${hide ? "hidden" : "shown"}`}
+                >
+                  {hide ? t("pictures.settings.hide") : t("pictures.settings.show")}
+                </button>
+              );
+            })}
+          </ActionForm>
+        </section>
+      ) : null}
     </div>
   );
 }

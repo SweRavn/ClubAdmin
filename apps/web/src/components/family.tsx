@@ -81,7 +81,7 @@ export async function GuardianRow({
   return (
     <li className="space-y-2 py-2" data-testid="guardian" data-person={entry.person.id}>
       <div className="flex flex-wrap items-center gap-2">
-        <PersonName person={entry.person} protectedLabel={t("protected.tooltip")} />
+        <PersonName avatar="xs" person={entry.person} protectedLabel={t("protected.tooltip")} />
         <RoleBadge label={t(enumKey("guardianKinds", entry.kind))} tone="accent" />
         {entry.isYou ? <RoleBadge label={t("family.you")} /> : null}
         {entry.recordedByClub ? <RoleBadge label={t("family.recordedByClub")} /> : null}

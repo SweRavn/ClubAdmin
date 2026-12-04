@@ -26,6 +26,7 @@ export function RosterEntry({
   return (
     <span className="flex flex-wrap items-center gap-2">
       <PersonName
+        avatar="xs"
         person={entry.person}
         href={`/people/${entry.person.id}?clubId=${clubId}`}
         protectedLabel={texts.protectedTooltip}

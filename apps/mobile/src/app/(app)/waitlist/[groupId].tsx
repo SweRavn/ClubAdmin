@@ -196,7 +196,7 @@ function Entry({
   ].filter(Boolean);
   return (
     <Row last={last} testID={`waitlist-entry-${entry.id}`}>
-      <PersonName person={entry.person} />
+      <PersonName avatar="xs" person={entry.person} />
       <Muted>{lines.join(" · ")}</Muted>
       {entry.fitsBirthYears === false ? <Muted>{t("waitlist.outsideBirthYears")}</Muted> : null}
       {entry.status === "offered" && entry.offerExpiresAt ? (

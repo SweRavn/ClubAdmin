@@ -41,7 +41,7 @@ export async function CallUpList({
                 className="h-5 w-5"
                 data-testid="call-up"
               />
-              <PersonName person={p} protectedLabel={t("protected.tooltip")} />
+              <PersonName avatar="xs" person={p} protectedLabel={t("protected.tooltip")} />
             </label>
           </li>
         ))}

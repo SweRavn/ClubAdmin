@@ -306,6 +306,17 @@ export const PersonProfileSchema = z
      * their behalf), `club` through PATCH /people/:personId/club-contact
      * with the clubId (registrars, second factor). Absent: neither.
      */
+    /**
+     * The caller may take the person's picture away in this club (P3.3):
+     * as a holder of club.people.pictures.remove, or as a leader of one of
+     * the person's groups (the group to use).
+     */
+    pictureRemoval: z
+      .union([
+        z.object({ via: z.literal("club") }),
+        z.object({ via: z.literal("group"), groupId: z.uuid() }),
+      ])
+      .optional(),
     contactEditable: z.enum(["self", "club"]).optional(),
     /**
      * P1.12: the protection state, for the person, full guardians and (with

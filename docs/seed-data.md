@@ -518,6 +518,13 @@ schedule (Ola left two years ago).
   `/me/sizes` (and in the app's Settings → Storlekar). Johan is SVK's
   "Klädansvarig": `/clubs/<svk>/sizes` lists every member's sizes and
   exports them. Try `/groups/<svk-f2017>/sizes` as Erik (give Elsa a number).
+- **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):
+  Anna, Erik, Sara and Karin have a common picture (abstract images in
+  `docs/demodata/pictures/`), written only when the seed has object
+  storage (`S3_*`). No child and no protected persona has one, so lists
+  show the generated avatars (initials on a colour) too. Try
+  `/groups/<svk-f2017>` as Erik, "Min profil" as Mats (set and remove a
+  picture) and `/me/family` as Samira (Nadia's avatar).
 - **Call-ups across groups** (P2.10, `apps/api/src/seed/steps/callups.ts`,
   after the car pools): in SVK F2017 a Minivolley player (Saga) trains with
   the team as a permanent guest (the role "Gästspelare": she takes part and

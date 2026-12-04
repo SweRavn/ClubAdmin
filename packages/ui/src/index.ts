@@ -16,6 +16,7 @@ export {
 } from "./date-time.tsx";
 export { EmptyState, type EmptyStateProps, Skeleton } from "./empty-state.tsx";
 export { Menu, type MenuItem, type MenuProps } from "./menu.tsx";
+export { PersonAvatar, type PersonAvatarProps, type PersonAvatarSize } from "./person-avatar.tsx";
 export { personLabel, PersonName, type PersonNameProps } from "./person-name.tsx";
 export { ProtectedBadge, type ProtectedBadgeProps } from "./protected-badge.tsx";
 export { RoleBadge, type RoleBadgeProps } from "./role-badge.tsx";

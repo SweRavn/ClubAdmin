@@ -1063,7 +1063,8 @@
     "picture_too_large": "Bildet er for stort (maks 10 MB).",
     "picture_child_needs_guardian": "En foresatt velger og fjerner et barns bilde.",
     "picture_upload_limit": "For mange bilder lastet opp i dag. Prøv igjen i morgen.",
-    "picture_upload_not_open": "Opplastingen er ikke lenger åpen. Last opp bildet på nytt."
+    "picture_upload_not_open": "Opplastingen er ikke lenger åpen. Last opp bildet på nytt.",
+    "picture_upload_failed": "Bildet kunne ikke lastes opp. Prøv igjen."
   },
   "memberExport": {
     "columns": {
@@ -5630,5 +5631,43 @@
     "present": "Her",
     "absent": "Borte",
     "excused": "Meldt"
+  },
+  "pictures": {
+    "title": "Profilbilde",
+    "intro": "Bildet vises ved siden av navnet ditt for dem som ser navnet: i tropper, oppmøte, chatter og samkjøring.",
+    "noPicture": "Ikke noe bilde ennå. Uten bilde vises initialene dine.",
+    "noClubPicture": "Ikke noe eget bilde i klubben: det felles bildet vises.",
+    "processing": "Bildet kontrolleres og forminskes. Det vises om en liten stund.",
+    "failed": "Det siste bildet kunne ikke brukes. Prøv et annet JPEG-, PNG- eller WebP-bilde.",
+    "hiddenInClub": "En leder har fjernet det felles bildet i klubben. Last opp et nytt om du vil.",
+    "choose": "Velg et bilde",
+    "change": "Bytt bilde",
+    "help": "JPEG, PNG eller WebP, maks {mb} MB. Bildet beskjæres til et kvadrat.",
+    "upload": "Last opp",
+    "remove": "Fjern bildet",
+    "uploaded": "Bildet er lastet opp og vises når det er kontrollert.",
+    "removed": "Bildet er fjernet.",
+    "clubPictures": "Eget bilde per klubb",
+    "clubIntro": "En klubbs eget bilde vises i klubben i stedet for det felles.",
+    "wardPicture": "Profilbilde",
+    "settings": {
+      "title": "Barns profilbilder",
+      "intro": "Vis barns bilder bare for barnet, familien, de som leser medlemsregisteret og lederne i barnets grupper. Andre ser initialene.",
+      "show": "Vis for alle som ser navnet",
+      "hide": "Bare familie og ledere"
+    },
+    "takeAway": {
+      "title": "Fjern profilbildet",
+      "intro": "Bildet skjules i klubben, og personen (eller foresatte) får vite hvorfor. Velg grunn:",
+      "done": "Bildet er fjernet i klubben."
+    },
+    "reasons": {
+      "offensive": "Støtende",
+      "not_a_portrait": "Ikke et portrett",
+      "shows_others": "Viser andre personer"
+    },
+    "fromLibrary": "Velg fra bildebiblioteket",
+    "takePhoto": "Ta et bilde",
+    "cameraDenied": "Appen får ikke bruke kameraet. Tillat det i telefonens innstillinger."
   }
 }

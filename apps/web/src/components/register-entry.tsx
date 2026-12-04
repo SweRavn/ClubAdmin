@@ -40,6 +40,7 @@ export function RegisterEntry({
     >
       <span className="font-medium">
         <PersonName
+          avatar="xs"
           person={member.person}
           href={`/people/${member.person.id}?clubId=${clubId}`}
           protectedLabel={texts.protectedTooltip}

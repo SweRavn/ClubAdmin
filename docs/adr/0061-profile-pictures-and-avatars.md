@@ -90,6 +90,16 @@ below on 2026-12-04, changing two of the prompt's proposals (4 and 7).
    retention role may insert outbox events); the deletion ledger replays
    it after a restore.
 
+9. **Clients.** The web posts the image to its own route, which puts it
+   to the pre-signed link (forms work without client JavaScript, as the
+   file archive's, ADR 0049). The app crops to a square and scales to at
+   most 1024 px as JPEG on the phone (HEIC never leaves it) and caches
+   images on disk by the picture's ID. Both show the avatar in rosters,
+   attendance, members, call-ups, car pools, direct chats and the
+   profile. The person profile says whether and how the viewer may take
+   the picture away (`pictureRemoval`), so the clients do not work out
+   the permissions.
+
 **Consequences.** One table and one code path for both kinds of picture.
 Lists cost no extra statements once the club's rules are cached; the first
 request after a change reads them (two statements). A picture becomes

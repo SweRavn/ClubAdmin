@@ -16,8 +16,14 @@ import {
 import { CarpoolDefaults } from "../../../../components/carpool-defaults.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
-import { getMyCarpoolSettings, getMyProfile, getMyWards } from "../../../../server/data.ts";
+import {
+  getMyCarpoolSettings,
+  getMyClubs,
+  getMyProfile,
+  getMyWards,
+} from "../../../../server/data.ts";
 import { safeReturnTo } from "../../../../server/return-to.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -38,6 +44,10 @@ export default async function ProfilePage({ searchParams }: Props) {
   const carpool = profile.complete ? await getMyCarpoolSettings() : null;
   // The person's own zone (their setting, the club's, the browser's), never the server's.
   const zone = await resolveTimeZone();
+  // A club's own picture where the person is a member (P3.3).
+  const memberClubs = profile.complete
+    ? (await getMyClubs()).clubs.filter((c) => c.membership !== null).map((c) => c.club)
+    : [];
   const wards = profile.complete
     ? (await getMyWards()).wards.filter((w) => w.rights.includes("act_on_behalf"))
     : [];
@@ -49,11 +59,13 @@ export default async function ProfilePage({ searchParams }: Props) {
         {saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
         {saved === "email" ? <Notice>{t("contact.emailSaved")}</Notice> : null}
         {saved === "carpool" ? <Notice>{t("carpool.defaults.saved")}</Notice> : null}
+        {params.picture === "processing" ? <Notice>{t("pictures.uploaded")}</Notice> : null}
+        {params.picture === "removed" ? <Notice>{t("pictures.removed")}</Notice> : null}
       </div>
 
       <section className="space-y-3">
         <p className="text-lg">
-          <PersonName person={profile.person} protectedLabel={t("protected.tooltip")} />
+          <PersonName avatar="md" person={profile.person} protectedLabel={t("protected.tooltip")} />
         </p>
         {profile.complete ? null : <p className="text-muted">{t("profileForm.intro")}</p>}
         <ActionForm
@@ -81,6 +93,32 @@ export default async function ProfilePage({ searchParams }: Props) {
           )}
         </ActionForm>
       </section>
+
+      {profile.complete ? (
+        <section className="space-y-3" data-testid="own-picture">
+          <h2 className="text-lg font-semibold">{t("pictures.title")}</h2>
+          <p className="text-sm text-muted">{t("pictures.intro")}</p>
+          <PictureEditor person={profile.person} />
+          {memberClubs.length > 0 ? (
+            <details className="space-y-3" data-testid="club-pictures">
+              <summary className="cursor-pointer text-sm font-medium">
+                {t("pictures.clubPictures")}
+              </summary>
+              <p className="text-sm text-muted">{t("pictures.clubIntro")}</p>
+              {memberClubs.map((club) => (
+                <div key={club.id} className="space-y-2">
+                  <h3 className="font-medium">{club.name}</h3>
+                  <PictureEditor
+                    person={profile.person}
+                    clubId={club.id}
+                    testId={`club-picture-${club.id}`}
+                  />
+                </div>
+              ))}
+            </details>
+          ) : null}
+        </section>
+      ) : null}
 
       {profile.complete ? (
         <section className="space-y-3" data-testid="own-contact">
@@ -175,7 +213,11 @@ export default async function ProfilePage({ searchParams }: Props) {
             {wards.map((w) => (
               <li key={w.person.id}>
                 <a href={`/people/${w.person.id}`} className="underline">
-                  <PersonName person={w.person} protectedLabel={t("protected.tooltip")} />
+                  <PersonName
+                    avatar="xs"
+                    person={w.person}
+                    protectedLabel={t("protected.tooltip")}
+                  />
                 </a>
               </li>
             ))}

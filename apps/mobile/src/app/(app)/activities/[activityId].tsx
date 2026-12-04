@@ -175,7 +175,7 @@ function Activity({ activityId }: { activityId: string }) {
           </Row>
           {answers.data.mine.map((r, index) => (
             <Row key={r.person.id} last={index === answers.data.mine.length - 1}>
-              <PersonName person={r.person} />
+              <PersonName avatar="xs" person={r.person} />
               {r.canRespond && !cancelled ? (
                 <View>
                   <ResponseButtons
@@ -341,7 +341,11 @@ function Activity({ activityId }: { activityId: string }) {
           ) : (
             a.leaders.map((person, index) => (
               <Row key={person.id} last={index === a.leaders.length - 1}>
-                <PersonName person={person} href={`/people/${person.id}?clubId=${a.clubId}`} />
+                <PersonName
+                  avatar="xs"
+                  person={person}
+                  href={`/people/${person.id}?clubId=${a.clubId}`}
+                />
               </Row>
             ))
           )
@@ -405,7 +409,7 @@ function LeaderAnswers({ activityId }: { activityId: string }) {
           ]}
           testID={`leader-answer-${r.person.id}`}
         >
-          <PersonName person={r.person} />
+          <PersonName avatar="xs" person={r.person} />
           {r.note ? <Muted>{r.note}</Muted> : null}
           <ResponseButtons
             activityId={activityId}

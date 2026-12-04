@@ -3,7 +3,7 @@
 // person's label (only as the API presented them, ADR 0022), the list row of
 // "Mina kanaler" and of a group's channels.
 import type { ChatPerson, ChatSummary } from "@clubadmin/shared";
-import { personLabel, RoleBadge } from "@clubadmin/ui";
+import { PersonAvatar, personLabel, RoleBadge } from "@clubadmin/ui";
 import { getTranslations } from "next-intl/server";
 
 /** The words for people the viewer may not see by name. */
@@ -57,6 +57,10 @@ export async function ChatRow({
       className="flex items-start gap-3 rounded-md px-3 py-2 hover:bg-surface"
       data-testid="chat-row"
     >
+      {/* A direct chat: the other person's picture or avatar (P3.3). */}
+      {chat.kind === "direct" && chat.counterpart?.kind === "person" ? (
+        <PersonAvatar person={chat.counterpart.person} size="md" />
+      ) : null}
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className={unread > 0 ? "font-semibold" : ""}>{chatTitle(labels, chat)}</span>

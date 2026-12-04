@@ -105,6 +105,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Push notifications (P1.7): Expo Push; the token is registered after login.
       ["expo-notifications", { defaultChannel: "default" }],
       ["expo-local-authentication", { faceIDPermission: "Unlock ClubAdmin with Face ID." }],
+      // Profile pictures (P3.3): taken with the camera or chosen from the library.
+      [
+        "expo-image-picker",
+        {
+          photosPermission: "Choose a profile picture from your photos.",
+          cameraPermission: "Take a profile picture with the camera.",
+          microphonePermission: false,
+        },
+      ],
       // Development builds trust Caddy's local CA (never preview or production).
       ["./plugins/with-development-ca.ts", { enabled: variant === "development" }],
     ],

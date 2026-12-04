@@ -8,6 +8,7 @@
 import { type Exactly, personLabel, type PersonSummary } from "@clubadmin/shared";
 import type { ReactNode } from "react";
 
+import { PersonAvatar, type PersonAvatarSize } from "./person-avatar.tsx";
 import { ProtectedBadge } from "./protected-badge.tsx";
 
 export { personLabel };
@@ -18,6 +19,8 @@ export interface PersonNameProps<P extends PersonSummary> {
   href?: string;
   /** The translated protected-identity tooltip; the icon shows when the person is protected. */
   protectedLabel: string;
+  /** The picture or generated avatar before the name (P3.3): lists, headers. */
+  avatar?: PersonAvatarSize;
   children?: ReactNode;
 }
 
@@ -25,11 +28,13 @@ export function PersonName<P extends PersonSummary>({
   person,
   href,
   protectedLabel,
+  avatar,
   children,
 }: PersonNameProps<P>) {
   const name = personLabel(person);
   return (
     <span className="inline-flex items-center gap-1.5" data-person-id={person.id}>
+      {avatar ? <PersonAvatar person={person} size={avatar} /> : null}
       {href ? (
         <a href={href} className="font-medium text-accent underline-offset-2 hover:underline">
           {name}

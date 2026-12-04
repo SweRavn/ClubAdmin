@@ -1063,7 +1063,8 @@
     "picture_too_large": "The picture is too large (at most 10 MB).",
     "picture_child_needs_guardian": "A guardian sets and removes a child's picture.",
     "picture_upload_limit": "Too many pictures uploaded today. Please try again tomorrow.",
-    "picture_upload_not_open": "This upload is no longer open. Please upload the picture again."
+    "picture_upload_not_open": "This upload is no longer open. Please upload the picture again.",
+    "picture_upload_failed": "The picture could not be uploaded. Please try again."
   },
   "memberExport": {
     "columns": {
@@ -5630,5 +5631,43 @@
     "present": "Here",
     "absent": "Away",
     "excused": "Excused"
+  },
+  "pictures": {
+    "title": "Profile picture",
+    "intro": "The picture is shown next to your name to those who see the name: in rosters, attendance, chats and car pools.",
+    "noPicture": "No picture yet. Without one, your initials are shown.",
+    "noClubPicture": "No picture of the club's own: the common picture is shown.",
+    "processing": "The picture is being checked and resized. It shows in a little while.",
+    "failed": "The latest picture could not be used. Try another JPEG, PNG or WebP image.",
+    "hiddenInClub": "A leader took the common picture away in the club. Upload a new one if you like.",
+    "choose": "Choose a picture",
+    "change": "Change picture",
+    "help": "JPEG, PNG or WebP, at most {mb} MB. The picture is cropped to a square.",
+    "upload": "Upload",
+    "remove": "Remove the picture",
+    "uploaded": "The picture is uploaded and shows once it has been checked.",
+    "removed": "The picture is removed.",
+    "clubPictures": "A picture per club",
+    "clubIntro": "A club's own picture is shown in the club instead of the common one.",
+    "wardPicture": "Profile picture",
+    "settings": {
+      "title": "Children's profile pictures",
+      "intro": "Show children's pictures only to the child, their family, those who read the member register and the leaders of the child's groups. Others see the initials.",
+      "show": "Show to everyone who sees the name",
+      "hide": "Family and leaders only"
+    },
+    "takeAway": {
+      "title": "Take the profile picture away",
+      "intro": "The picture is hidden in the club and the person (or their guardians) is told why. Choose a reason:",
+      "done": "The picture is taken away in the club."
+    },
+    "reasons": {
+      "offensive": "Offensive",
+      "not_a_portrait": "Not a portrait",
+      "shows_others": "Shows other people"
+    },
+    "fromLibrary": "Choose from your photos",
+    "takePhoto": "Take a photo",
+    "cameraDenied": "The app may not use the camera. Allow it in the phone's settings."
   }
 }

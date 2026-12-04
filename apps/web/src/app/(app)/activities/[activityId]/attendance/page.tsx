@@ -66,7 +66,7 @@ export default async function AttendancePage({ params, searchParams }: Props) {
       data-testid="attendance-row"
     >
       <span className="min-w-48 flex-1">
-        <PersonName person={mark.person} protectedLabel={protectedLabel} />
+        <PersonName avatar="xs" person={mark.person} protectedLabel={protectedLabel} />
         {mark.guest ? (
           <span className="ml-2 text-xs text-muted">({t("attendance.guests")})</span>
         ) : null}

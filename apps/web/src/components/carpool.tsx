@@ -69,7 +69,7 @@ export async function CarpoolSection({
       >
         <p className="flex flex-wrap items-center gap-2">
           {o.driver ? (
-            <PersonName person={o.driver} protectedLabel={protectedLabel} />
+            <PersonName avatar="xs" person={o.driver} protectedLabel={protectedLabel} />
           ) : (
             <span className="text-muted">{t("carpool.hiddenDriver")}</span>
           )}
@@ -106,7 +106,7 @@ export async function CarpoolSection({
                 data-testid="carpool-booking"
               >
                 {b.passenger ? (
-                  <PersonName person={b.passenger} protectedLabel={protectedLabel} />
+                  <PersonName avatar="xs" person={b.passenger} protectedLabel={protectedLabel} />
                 ) : (
                   <span className="text-muted">{t("carpool.bookedSeat")}</span>
                 )}

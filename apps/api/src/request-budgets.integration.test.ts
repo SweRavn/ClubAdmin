@@ -1588,6 +1588,12 @@ const NOT_HERE: Record<string, string> = {
     "a rare write by a chat's managers: the message by key, audit and outbox",
   "POST /api/v1/clubs/{clubId}/direct-chats":
     "once per pair; the refusal check and the lookup by both people (chat tests)",
+  // Profile pictures (P3.3): a leader's moderation cannot be repeated (the
+  // second call has nothing to take away: 404).
+  "POST /api/v1/clubs/{clubId}/people/{personId}/picture/remove":
+    "a rare write: the club profile and picture by key, audit and outbox (person-pictures tests)",
+  "POST /api/v1/groups/{groupId}/members/{personId}/picture/remove":
+    "as in the club, plus the group membership by key",
 };
 
 interface Measure {

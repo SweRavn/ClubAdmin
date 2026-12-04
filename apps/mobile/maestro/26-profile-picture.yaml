@@ -1,0 +1,62 @@
+# Profile pictures (P3.3, ADR 0061): Erik, F2017's head coach, chooses a new
+# picture from the phone's photos in Settings (the system picker and its
+# square crop), waits for the server's check and sees the picture next to
+# his name in F2017's roster. The picture (media/picture.png) is an
+# abstract image made for the tests.
+appId: ${APP_ID}
+name: Set one's picture from the library and see it in the roster
+---
+- addMedia:
+    - media/picture.png
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- back
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 20000
+- tapOn:
+    id: "open-settings"
+- extendedWaitUntil:
+    visible:
+      id: "my-picture"
+    timeout: 20000
+- tapOn:
+    id: "my-picture-library"
+# The system photo picker: the newest photo is the one just added.
+- extendedWaitUntil:
+    visible: ".*(Photo|Foto|Bild|Image).*"
+    timeout: 20000
+- tapOn:
+    text: ".*(Photo|Foto|Bild|Image).*"
+    index: 0
+# The square crop (allowsEditing): accept it as it is.
+- runFlow:
+    when:
+      visible: "(Crop|CROP|Beskär|BESKÄR|Done|Klar)"
+    commands:
+      - tapOn: "(Crop|CROP|Beskär|BESKÄR|Done|Klar)"
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 20000
+# Uploaded; the worker checks and resizes it before it shows.
+- extendedWaitUntil:
+    notVisible:
+      id: "my-picture-processing"
+    timeout: 90000
+- assertNotVisible:
+    id: "form-error"
+- assertVisible:
+    id: "avatar-picture-.*"
+# F2017's roster shows the picture next to Erik's name.
+- openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000001
+- scrollUntilVisible:
+    element:
+      id: "person-0199a000-0000-7000-8000-000000000005"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "avatar-picture-.*"

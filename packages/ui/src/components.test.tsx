@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { DataList } from "./data-list.tsx";
 import { DateTime, formatDateTime, sameOffset } from "./date-time.tsx";
+import { PersonAvatar } from "./person-avatar.tsx";
 import { personLabel, PersonName } from "./person-name.tsx";
 
 const person = (overrides: Partial<PersonSummary> = {}): PersonSummary => ({
@@ -34,6 +35,38 @@ describe("PersonName", () => {
     const row = { ...person(), personalIdentityNumber: "x" };
     // @ts-expect-error -- extra keys are refused
     expect(personLabel(row)).toBe("Nadia K");
+  });
+});
+
+describe("PersonAvatar", () => {
+  it("shows the picture, small in lists and larger on the profile", () => {
+    const picture = {
+      id: "0199a000-0000-7000-8000-0000000000aa",
+      small: "https://s3.test/64.webp",
+      medium: "https://s3.test/192.webp",
+      large: "https://s3.test/512.webp",
+    };
+    const list = renderToStaticMarkup(<PersonAvatar person={person({ picture })} />);
+    expect(list).toContain('src="https://s3.test/64.webp"');
+    expect(list).toContain('loading="lazy"');
+    expect(list).toContain('alt=""');
+    const profile = renderToStaticMarkup(<PersonAvatar person={person({ picture })} size="lg" />);
+    expect(profile).toContain('src="https://s3.test/192.webp"');
+    expect(profile).toContain("https://s3.test/512.webp 2x");
+  });
+
+  it("shows the initials on the person's colour without a picture", () => {
+    const html = renderToStaticMarkup(<PersonAvatar person={person({ picture: null })} />);
+    expect(html).toContain(">NK<");
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain("<img");
+  });
+
+  it("comes before the name when asked", () => {
+    const html = renderToStaticMarkup(
+      <PersonName person={person()} protectedLabel="p" avatar="xs" />,
+    );
+    expect(html.indexOf('data-avatar="generated"')).toBeLessThan(html.indexOf("Nadia K"));
   });
 });
 

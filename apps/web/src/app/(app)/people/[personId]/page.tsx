@@ -2,7 +2,7 @@
 // A person's profile as the viewer may see it: the API leaves out fields the
 // relationship does not include (docs/domain-model.md, "Field visibility").
 import { enumKey } from "@clubadmin/i18n";
-import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES } from "@clubadmin/shared";
+import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@clubadmin/shared";
 import { personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -152,7 +152,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="person-profile">
       <h1 className="text-2xl font-semibold">
-        <PersonName person={profile.person} protectedLabel={protectedLabel} />
+        <PersonName avatar="lg" person={profile.person} protectedLabel={protectedLabel} />
       </h1>
       {profile.club ? (
         <HistoryLink
@@ -174,6 +174,33 @@ export default async function PersonPage({ params, searchParams }: Props) {
           </button>
         </ActionForm>
       ) : null}
+      {/* Profile pictures (P3.3): a leader takes the picture away in the club, with a reason. */}
+      {profile.pictureRemoval && profile.person.picture && profile.club ? (
+        <details className="space-y-2" data-testid="take-away-picture">
+          <summary className="cursor-pointer text-sm">{t("pictures.takeAway.title")}</summary>
+          <p className="text-sm text-muted">{t("pictures.takeAway.intro")}</p>
+          <ActionForm action="take-away-picture" className="flex flex-wrap gap-2">
+            <input type="hidden" name="personId" value={personId} />
+            <input type="hidden" name="clubId" value={profile.club.clubId} />
+            {profile.pictureRemoval.via === "group" ? (
+              <input type="hidden" name="groupId" value={profile.pictureRemoval.groupId} />
+            ) : null}
+            {PICTURE_REMOVAL_REASONS.map((reason) => (
+              <button
+                key={reason}
+                type="submit"
+                name="reason"
+                value={reason}
+                className={secondaryButtonClass}
+                data-testid={`take-away-${reason}`}
+              >
+                {t(`pictures.reasons.${reason}`)}
+              </button>
+            ))}
+          </ActionForm>
+        </details>
+      ) : null}
+      {query.picture === "takenAway" ? <Notice>{t("pictures.takeAway.done")}</Notice> : null}
       {/* Protected identity (P1.12): the viewer is told that views are logged. */}
       {profile.viewsLogged && !profile.protection?.canChangeGlobal ? (
         <p className="rounded-md bg-surface px-3 py-2 text-sm" data-testid="views-logged">
@@ -407,7 +434,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
                         <input type="hidden" name="clubId" value={guardianClub.club.id} />
                         <input type="hidden" name="personId" value={personId} />
                         <input type="hidden" name="guardianPersonId" value={m.person.id} />
-                        <PersonName person={m.person} protectedLabel={protectedLabel} />
+                        <PersonName avatar="xs" person={m.person} protectedLabel={protectedLabel} />
                         <select
                           name="kind"
                           className="rounded-md border border-border bg-bg px-2 py-1"
@@ -492,7 +519,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           <ul className="space-y-1">
             {profile.guardians.map((g) => (
               <li key={g.person.id} className="flex flex-wrap items-center gap-2">
-                <PersonName person={g.person} protectedLabel={protectedLabel} />
+                <PersonName avatar="xs" person={g.person} protectedLabel={protectedLabel} />
                 <RoleBadge label={t(enumKey("guardianKinds", g.kind))} />
                 {g.phone ? <span className="text-sm text-muted">{g.phone}</span> : null}
                 {g.email ? <span className="text-sm text-muted">{g.email}</span> : null}
@@ -510,7 +537,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           <ul className="space-y-1">
             {profile.guardians.map((g) => (
               <li key={g.person.id} className="flex flex-wrap items-center gap-2">
-                <PersonName person={g.person} protectedLabel={protectedLabel} />
+                <PersonName avatar="xs" person={g.person} protectedLabel={protectedLabel} />
                 {g.phone ? <span className="text-sm text-muted">{g.phone}</span> : null}
                 {g.email ? <span className="text-sm text-muted">{g.email}</span> : null}
               </li>

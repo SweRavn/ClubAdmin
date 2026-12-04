@@ -14734,6 +14734,17 @@ export interface components {
         email?: string | null;
       }[];
       email?: string | null;
+      pictureRemoval?:
+        | {
+            /** @enum {string} */
+            via: "club";
+          }
+        | {
+            /** @enum {string} */
+            via: "group";
+            /** Format: uuid */
+            groupId: string;
+          };
       /** @enum {string} */
       contactEditable?: "self" | "club";
       protection?: components["schemas"]["ProtectionState"];

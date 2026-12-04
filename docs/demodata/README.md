@@ -12,6 +12,7 @@ prose and tables; change both together.
 | `relationships.json` | Guardianships, club memberships, roles, group functions, manager hand-overs, own logins, employments, consents, shared fields, join requests, club invitations, platform operators and support grants |
 | `waitlists.json` | Waiting-list entries (named or generated applicants, status, queue time, offers) |
 | `history.json` | Changes replayed with their past time so the History panel has content |
+| `pictures/` | Profile pictures of a few adult personas (`<persona>-<px>.webp`, 64, 192 and 512 px, as the worker makes them): abstract compositions made for the demo, no people in them, under the repository's licence (P3.3) |
 
 People, clubs and groups are referred to by key (`anna`, `svk`,
 `svk-f2017`). Times are relative to the day of seeding: `now`, `-6y`,

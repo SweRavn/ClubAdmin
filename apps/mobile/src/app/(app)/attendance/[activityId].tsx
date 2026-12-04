@@ -93,7 +93,8 @@ function Sheet({ activityId }: { activityId: string }) {
   const newGuests: Mark[] = guests
     .filter((p) => !onSheet.has(p.id))
     .map((person) => ({
-      person,
+      // A shared PersonSummary may lack the picture; the API's type has it or null.
+      person: { ...person, picture: person.picture ?? null },
       role: "participant",
       status: null,
       suggested: null,
@@ -174,7 +175,7 @@ function Sheet({ activityId }: { activityId: string }) {
         }}
       >
         <View style={compact ? { flexGrow: 1, flexShrink: 1, minWidth: 120 } : undefined}>
-          <PersonName person={m.person} />
+          <PersonName avatar="xs" person={m.person} />
         </View>
         <View style={{ flexDirection: "row", gap: theme.space(compact ? 1 : 2), flexWrap: "wrap" }}>
           {STATUSES.map((status) => {
@@ -381,7 +382,7 @@ function GuestPicker({
           last={index === matches.length - 1}
           testID={`guest-${p.id}`}
         >
-          <PersonName person={p} />
+          <PersonName avatar="xs" person={p} />
         </Row>
       ))}
     </Section>

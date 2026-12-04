@@ -176,7 +176,7 @@ function Members({ clubId }: { clubId: string }) {
                 last={index === items.length - 1}
                 testID={`member-${m.person.id}`}
               >
-                <PersonName person={m.person} />
+                <PersonName avatar="xs" person={m.person} />
                 <Muted>
                   {[
                     t("members.memberNumber", { number: m.memberNumber }),

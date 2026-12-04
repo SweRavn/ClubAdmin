@@ -19,6 +19,7 @@ import {
   PendingInvitations,
 } from "../../../../components/family.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { ProtectionControls } from "../../../../components/protection.tsx";
 import {
   getCarpoolAge,
@@ -90,6 +91,8 @@ export default async function FamilyPage({ searchParams }: Props) {
       ) : null}
 
       {query.protection === "on" ? <Notice>{t("protection.turnedOn")}</Notice> : null}
+      {query.picture === "processing" ? <Notice>{t("pictures.uploaded")}</Notice> : null}
+      {query.picture === "removed" ? <Notice>{t("pictures.removed")}</Notice> : null}
       {query.protection === "off" ? <Notice>{t("protection.turnedOff")}</Notice> : null}
       {/* Protected identity (P1.12): a guardian's name can reveal the child. */}
       {childProtected && !meProtected ? (
@@ -133,7 +136,11 @@ export default async function FamilyPage({ searchParams }: Props) {
                 {[pair.person, pair.duplicate].map((side) => (
                   <dl key={side.person.id} className="rounded-md bg-surface p-2 text-sm">
                     <dt className="font-medium">
-                      <PersonName person={side.person} protectedLabel={protectedLabel} />
+                      <PersonName
+                        avatar="xs"
+                        person={side.person}
+                        protectedLabel={protectedLabel}
+                      />
                     </dt>
                     <dd>
                       {side.birthDate
@@ -210,7 +217,7 @@ export default async function FamilyPage({ searchParams }: Props) {
             >
               <h3 className="flex flex-wrap items-center gap-2 text-lg font-medium">
                 <a href={`/people/${ward.person.id}`} className="underline">
-                  <PersonName person={ward.person} protectedLabel={protectedLabel} />
+                  <PersonName avatar="xs" person={ward.person} protectedLabel={protectedLabel} />
                 </a>
                 {age !== null ? (
                   <span className="text-sm text-muted">{t("family.age", { age })}</span>
@@ -235,6 +242,15 @@ export default async function FamilyPage({ searchParams }: Props) {
                   rights: ward.rights.map((r) => t(enumKey("guardianRights", r))).join(", "),
                 })}
               </p>
+              {/* Profile picture (P3.3): below the consent age only a guardian sets it. */}
+              {ward.rights.includes("act_on_behalf") ? (
+                <details data-testid="ward-picture">
+                  <summary className="cursor-pointer">{t("pictures.wardPicture")}</summary>
+                  <div className="mt-3">
+                    <PictureEditor person={ward.person} testId={`ward-picture-${ward.person.id}`} />
+                  </div>
+                </details>
+              ) : null}
               {childProfiles[index]?.protection ? (
                 <ProtectionControls
                   personId={ward.person.id}
@@ -343,7 +359,7 @@ export default async function FamilyPage({ searchParams }: Props) {
               return (
                 <li key={w.person.id} className="space-y-1 py-2" data-testid="shared-ward">
                   <div className="flex flex-wrap items-center gap-2">
-                    <PersonName person={w.person} protectedLabel={protectedLabel} />
+                    <PersonName avatar="xs" person={w.person} protectedLabel={protectedLabel} />
                   </div>
                   {own ? (
                     <ul>

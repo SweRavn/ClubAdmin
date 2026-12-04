@@ -437,6 +437,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
             {group.owners.map((person) => (
               <li key={person.id}>
                 <PersonName
+                  avatar="xs"
                   person={person}
                   href={profile(person.id)}
                   protectedLabel={protectedLabel}
@@ -464,6 +465,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
                 {leaders.map((entry) => (
                   <li key={entry.person.id} className="flex flex-wrap items-center gap-2">
                     <PersonName
+                      avatar="xs"
                       person={entry.person}
                       href={profile(entry.person.id)}
                       protectedLabel={protectedLabel}

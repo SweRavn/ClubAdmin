@@ -13,6 +13,7 @@ import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf } from "../../../components/form.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
+import { TakeAwayPicture } from "../../../components/picture-picker.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
@@ -109,7 +110,7 @@ function Person({ personId, clubId }: { personId: string; clubId: string | null 
       testID="person-screen"
     >
       <Stack.Screen options={{ title: t("person.title") }} />
-      <PersonName person={p.person} />
+      <PersonName avatar="lg" person={p.person} />
       <DataAge updatedAt={profile.dataUpdatedAt} />
       {canMessage ? (
         <Button
@@ -157,11 +158,29 @@ function Person({ personId, clubId }: { personId: string; clubId: string | null 
           ))}
         </Section>
       ) : null}
+      {/* Profile pictures (P3.3): a leader takes the picture away, with a reason. */}
+      {p.pictureRemoval && p.person.picture && p.club ? (
+        <Section
+          title={t("pictures.takeAway.title")}
+          collapsible
+          initiallyCollapsed
+          storageKey="person-take-away-picture"
+        >
+          <TakeAwayPicture
+            personId={personId}
+            via={
+              p.pictureRemoval.via === "group" && "groupId" in p.pictureRemoval
+                ? { groupId: p.pictureRemoval.groupId }
+                : { clubId: p.club.clubId }
+            }
+          />
+        </Section>
+      ) : null}
       {p.guardians?.length ? (
         <Section title={t("person.guardians")}>
           {p.guardians.map((g, index, all) => (
             <Row key={g.person.id} last={index === all.length - 1}>
-              <PersonName person={g.person}>
+              <PersonName avatar="xs" person={g.person}>
                 <RoleBadge label={t(enumKey("guardianKinds", g.kind))} />
               </PersonName>
               {g.phone ? <Muted>{g.phone}</Muted> : null}

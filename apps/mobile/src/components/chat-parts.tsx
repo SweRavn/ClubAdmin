@@ -11,6 +11,7 @@ import { useFormatter, useTranslations } from "use-intl";
 
 import type { ChatPerson, ChatSummary } from "../api/queries.ts";
 import { useTheme } from "../theme.ts";
+import { PersonAvatar } from "./person-avatar.tsx";
 import { ProtectedBadge } from "./protected-badge.tsx";
 import { RoleBadge } from "./role-badge.tsx";
 import { Muted, Row } from "./ui.tsx";
@@ -63,6 +64,10 @@ export function ChatRow({
       testID={`chat-${chat.id}`}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
+        {/* A direct chat: the other person's picture or avatar (P3.3). */}
+        {chat.kind === "direct" && chat.counterpart?.kind === "person" ? (
+          <PersonAvatar person={chat.counterpart.person} size="sm" />
+        ) : null}
         <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
           <Text
             style={{

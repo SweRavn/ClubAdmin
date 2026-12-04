@@ -48,7 +48,7 @@ export function RevokedCallUps({
           testID="revoked-callup"
         >
           <Body style={{ fontWeight: "700" }}>{t("invitees.revokedNotice")}</Body>
-          {r.person ? <PersonName person={r.person} /> : null}
+          {r.person ? <PersonName avatar="xs" person={r.person} /> : null}
           <Body>“{r.reason}”</Body>
           <Muted>
             {r.revokedBy ? `${personLabel(r.revokedBy)} · ` : ""}
@@ -101,7 +101,7 @@ export function CallUpToggles({ activityId }: { activityId: string }) {
                 gap: theme.space(2),
               }}
             >
-              <PersonName person={c.person} />
+              <PersonName avatar="xs" person={c.person} />
               {c.guest ? <RoleBadge label={t("invitees.guest")} /> : null}
             </View>
             <Button

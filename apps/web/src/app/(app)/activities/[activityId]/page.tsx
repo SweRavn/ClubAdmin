@@ -137,7 +137,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             {r.person ? (
               <>
                 {" · "}
-                <PersonName person={r.person} protectedLabel={protectedLabel} />
+                <PersonName avatar="xs" person={r.person} protectedLabel={protectedLabel} />
               </>
             ) : null}
           </p>
@@ -306,7 +306,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
               {answers.mine.map((r) => (
                 <div key={r.person.id} className="space-y-1 rounded-lg border border-border p-3">
                   <p className="text-sm">
-                    <PersonName person={r.person} protectedLabel={protectedLabel} />
+                    <PersonName avatar="xs" person={r.person} protectedLabel={protectedLabel} />
                     {r.status ? (
                       <>
                         {" · "}
@@ -341,7 +341,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                 <ul className="flex flex-wrap gap-2" data-testid="attending-list">
                   {answers.attending.map((p) => (
                     <li key={p.id} className="rounded-full bg-surface px-2 py-0.5 text-sm">
-                      <PersonName person={p} protectedLabel={protectedLabel} />
+                      <PersonName avatar="xs" person={p} protectedLabel={protectedLabel} />
                     </li>
                   ))}
                 </ul>
@@ -358,6 +358,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                 {list.items.map((r) => (
                   <li key={r.person.id} className="flex flex-wrap items-baseline gap-2 px-3 py-2">
                     <PersonName
+                      avatar="xs"
                       person={r.person}
                       href={`/people/${r.person.id}?clubId=${activity.clubId}`}
                       protectedLabel={protectedLabel}
@@ -438,6 +439,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             {activity.leaders.map((person) => (
               <li key={person.id}>
                 <PersonName
+                  avatar="xs"
                   person={person}
                   href={`/people/${person.id}?clubId=${activity.clubId}`}
                   protectedLabel={protectedLabel}

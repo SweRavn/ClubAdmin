@@ -185,7 +185,7 @@ function Car({
     <Row last={last} testID="carpool-car">
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
         {offer.driver ? (
-          <PersonName person={offer.driver} />
+          <PersonName avatar="xs" person={offer.driver} />
         ) : (
           <Muted>{t("carpool.hiddenDriver")}</Muted>
         )}
@@ -215,7 +215,7 @@ function Car({
           testID="carpool-booking"
         >
           {b.passenger ? (
-            <PersonName person={b.passenger} />
+            <PersonName avatar="xs" person={b.passenger} />
           ) : (
             <Text style={{ color: theme.colors.muted }}>{t("carpool.bookedSeat")}</Text>
           )}

@@ -12,6 +12,7 @@ import { useTranslations } from "use-intl";
 import { type MyWards, useMyWards, useWardGuardians } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
+import { PicturePicker } from "../../../components/picture-picker.tsx";
 import { ProtectionToggle } from "../../../components/protection-toggle.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import {
@@ -31,7 +32,7 @@ function WardSection({ ward }: { ward: MyWards["wards"][number] }) {
   return (
     <Section title={t("family.guardiansOf", { name: personLabel(ward.person) })}>
       <Row testID={`family-ward-${ward.person.id}`}>
-        <PersonName person={ward.person} />
+        <PersonName avatar="xs" person={ward.person} />
         <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
           <RoleBadge label={t(enumKey("guardianKinds", ward.kind))} tone="accent" />
         </View>
@@ -46,6 +47,10 @@ function WardSection({ ward }: { ward: MyWards["wards"][number] }) {
             personId={ward.person.id}
             testID={`ward-protection-${ward.person.id}`}
           />
+        ) : null}
+        {/* Profile picture (P3.3): below the consent age only a guardian sets it. */}
+        {ward.rights.includes("act_on_behalf") ? (
+          <PicturePicker person={ward.person} testID={`ward-picture-${ward.person.id}`} />
         ) : null}
         {isFullGuardianshipKind(ward.kind) ? (
           // Chat (P2.1 part B, ADR 0047 rule 6): the child's chats and who is in them.

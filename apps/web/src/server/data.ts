@@ -136,6 +136,7 @@ import {
   PermissionHolderPageSchema,
   PersonConsentsSchema,
   PersonProfileSchema,
+  PictureStateSchema,
   PlanListSchema,
   PrivacyPolicySchema,
   ProfileViewPageSchema,
@@ -399,6 +400,15 @@ export const getPerson = cache((personId: string, clubId: string | null) =>
   required(
     `/api/v1/people/${requireId(personId)}${clubId && isUuid(clubId) ? `?clubId=${clubId}` : ""}`,
     PersonProfileSchema,
+  ),
+);
+
+// Profile pictures (P3.3): one's own or a ward's picture of a scope (null: not theirs to change).
+export const getPictureState = cache((personId: string, clubId: string | null) =>
+  apiGet(
+    `/api/v1/people/${requireId(personId)}/picture${clubId && isUuid(clubId) ? `?clubId=${clubId}` : ""}`,
+    PictureStateSchema,
+    { nullOn: [403, 404] },
   ),
 );
 

@@ -14,6 +14,7 @@ import { useTranslations } from "use-intl";
 import { usePendingWrites } from "../../../api/outbox.ts";
 import { useClientInfo, useMe, useUpdatePreferences } from "../../../api/queries.ts";
 import { appSettings } from "../../../cache/settings.ts";
+import { PicturePicker } from "../../../components/picture-picker.tsx";
 import { Body, Button, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { hasFeature } from "../../../state/client-info.ts";
 import { useSession } from "../../../state/session.tsx";
@@ -103,6 +104,12 @@ export default function Settings() {
 
   return (
     <Screen testID="settings-screen">
+      {/* My profile picture (P3.3, ADR 0061). */}
+      {me.data ? (
+        <Section title={t("pictures.title")}>
+          <PicturePicker person={me.data.person} testID="my-picture" />
+        </Section>
+      ) : null}
       {hasFeature(info.data, "me.preferences") && preferences ? (
         <>
           {choose(

@@ -174,7 +174,11 @@ function Group({ groupId }: { groupId: string }) {
     onlyLeaders: boolean,
   ) => (
     <Row key={entry.person.id} last={index === list.length - 1}>
-      <PersonName person={entry.person} href={`/people/${entry.person.id}?clubId=${clubId}`}>
+      <PersonName
+        avatar="xs"
+        person={entry.person}
+        href={`/people/${entry.person.id}?clubId=${clubId}`}
+      >
         {entry.functions
           .filter((fn) => !onlyLeaders || fn !== "member")
           .map((fn) => (
@@ -295,7 +299,11 @@ function Group({ groupId }: { groupId: string }) {
         ) : (
           group.data.owners.map((person, index) => (
             <Row key={person.id} last={index === group.data.owners.length - 1}>
-              <PersonName person={person} href={`/people/${person.id}?clubId=${clubId}`} />
+              <PersonName
+                avatar="xs"
+                person={person}
+                href={`/people/${person.id}?clubId=${clubId}`}
+              />
             </Row>
           ))
         )}

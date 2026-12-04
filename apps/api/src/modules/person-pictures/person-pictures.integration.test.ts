@@ -254,6 +254,16 @@ describe("taking a picture away", () => {
   it("lets a group's leader take it away in the club; the member is told", async () => {
     const x = await team();
     const picture = await setPicture(x.member.id, x.member.id);
+    // The profile tells the clients whether and how the viewer may take it away.
+    const removal = async (viewer: string) => {
+      const res = await api(viewer, "GET", `/people/${x.member.id}?clubId=${x.club.id}`);
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json<{ pictureRemoval?: unknown }>().pictureRemoval;
+    };
+    expect(await removal(x.coach.id)).toEqual({ via: "group", groupId: x.groupId });
+    expect(await removal(x.club.manager.id)).toEqual({ via: "club" });
+    expect(await removal(x.member.id)).toBeUndefined();
+    expect(await removal(x.hidden.id)).toBeUndefined();
     const byMember = await api(
       x.member.id,
       "POST",

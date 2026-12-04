@@ -10,16 +10,20 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { useTheme } from "../theme.ts";
+import { PersonAvatar, type PersonAvatarSize } from "./person-avatar.tsx";
 import { ProtectedBadge } from "./protected-badge.tsx";
 
 export function PersonName<P extends PersonSummary>({
   person,
   href,
+  avatar,
   children,
 }: {
   person: Exactly<PersonSummary, P>;
   /** The person's profile. */
   href?: Href;
+  /** The picture or generated avatar before the name (P3.3). */
+  avatar?: PersonAvatarSize;
   children?: ReactNode;
 }) {
   const theme = useTheme();
@@ -40,6 +44,7 @@ export function PersonName<P extends PersonSummary>({
       style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}
       testID={`person-${person.id}`}
     >
+      {avatar ? <PersonAvatar person={person} size={avatar} /> : null}
       {href ? (
         <Link
           href={href}

@@ -91,7 +91,7 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
               {summary.members.map((m) => (
                 <tr key={m.person.id}>
                   <td className="py-1 pr-3">
-                    <PersonName person={m.person} protectedLabel={protectedLabel} />
+                    <PersonName avatar="xs" person={m.person} protectedLabel={protectedLabel} />
                   </td>
                   <td className="py-1 pr-3 text-right tabular-nums">{m.sessions}</td>
                   <td className="py-1 pr-3 text-right tabular-nums">{m.present}</td>

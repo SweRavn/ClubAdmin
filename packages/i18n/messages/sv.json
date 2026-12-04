@@ -1063,7 +1063,8 @@
     "picture_too_large": "Bilden är för stor (högst 10 MB).",
     "picture_child_needs_guardian": "En vårdnadshavare väljer och tar bort ett barns bild.",
     "picture_upload_limit": "För många bilder uppladdade i dag. Försök igen i morgon.",
-    "picture_upload_not_open": "Uppladdningen är inte längre öppen. Ladda upp bilden igen."
+    "picture_upload_not_open": "Uppladdningen är inte längre öppen. Ladda upp bilden igen.",
+    "picture_upload_failed": "Bilden kunde inte laddas upp. Försök igen."
   },
   "memberExport": {
     "columns": {
@@ -5630,5 +5631,43 @@
     "present": "Här",
     "absent": "Borta",
     "excused": "Anmält"
+  },
+  "pictures": {
+    "title": "Profilbild",
+    "intro": "Bilden visas bredvid ditt namn för dem som ser namnet: i trupper, närvaro, chattar och samåkningar.",
+    "noPicture": "Ingen bild ännu. Utan bild visas dina initialer.",
+    "noClubPicture": "Ingen egen bild i föreningen: den gemensamma bilden visas.",
+    "processing": "Bilden kontrolleras och förminskas. Den visas om en liten stund.",
+    "failed": "Den senaste bilden kunde inte användas. Prova en annan JPEG-, PNG- eller WebP-bild.",
+    "hiddenInClub": "En ledare har tagit bort den gemensamma bilden i föreningen. Ladda upp en ny om du vill.",
+    "choose": "Välj en bild",
+    "change": "Byt bild",
+    "help": "JPEG, PNG eller WebP, högst {mb} MB. Bilden beskärs till en kvadrat.",
+    "upload": "Ladda upp",
+    "remove": "Ta bort bilden",
+    "uploaded": "Bilden är uppladdad och visas när den har kontrollerats.",
+    "removed": "Bilden är borttagen.",
+    "clubPictures": "Egen bild per förening",
+    "clubIntro": "En förenings egen bild visas i föreningen i stället för den gemensamma.",
+    "wardPicture": "Profilbild",
+    "settings": {
+      "title": "Barns profilbilder",
+      "intro": "Visa barns bilder bara för barnet, familjen, medlemsregistrets läsare och ledarna i barnets grupper. Andra ser initialerna.",
+      "show": "Visa för alla som ser namnet",
+      "hide": "Bara familj och ledare"
+    },
+    "takeAway": {
+      "title": "Ta bort profilbilden",
+      "intro": "Bilden döljs i föreningen och personen (eller vårdnadshavarna) får veta varför. Välj skäl:",
+      "done": "Bilden är borttagen i föreningen."
+    },
+    "reasons": {
+      "offensive": "Stötande",
+      "not_a_portrait": "Inte ett porträtt",
+      "shows_others": "Visar andra personer"
+    },
+    "fromLibrary": "Välj från bildbiblioteket",
+    "takePhoto": "Ta ett foto",
+    "cameraDenied": "Appen får inte använda kameran. Tillåt det i telefonens inställningar."
   }
 }

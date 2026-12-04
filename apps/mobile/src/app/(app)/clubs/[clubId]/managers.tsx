@@ -92,7 +92,7 @@ function Managers({ clubId }: { clubId: string }) {
             last={index === items.length - 1}
             testID={`manager-${m.person.id}`}
           >
-            <PersonName person={m.person} />
+            <PersonName avatar="xs" person={m.person} />
             <Muted>
               {t("mobile.managers.since", {
                 date: format.dateTime(new Date(m.since), { dateStyle: "medium" }),

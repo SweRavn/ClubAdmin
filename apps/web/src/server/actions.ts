@@ -41,6 +41,7 @@ import {
   type MemberExportColumn,
   MEMBERSHIP_TYPES,
   NOTIFICATION_CATEGORIES,
+  PICTURE_REMOVAL_REASONS,
   QUESTION_TYPES,
   RegisterFilterSchema,
   RESPONSE_MODES,
@@ -3956,7 +3957,63 @@ const BACKGROUND_CHECK_ACTIONS: Record<string, FormAction> = {
   },
 };
 
+// Profile pictures (P3.3, ADR 0061): uploading goes through /me/picture/upload.
+const PICTURE_ACTIONS: Record<string, FormAction> = {
+  /** The person or a guardian removes the common picture or (clubId) the club's own. */
+  "remove-picture": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      if (!personId) return null;
+      const clubId = id(form, "clubId");
+      return {
+        path: `/api/v1/people/${personId}/picture${clubId ? `?clubId=${clubId}` : ""}`,
+        method: "DELETE",
+      };
+    },
+    done: (form) => withParam(back(form), "picture", "removed"),
+  },
+  /** A leader takes a member's picture away in the club, or as a leader of their group. */
+  "take-away-picture": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      const reason = oneOf(PICTURE_REMOVAL_REASONS, text(form, "reason"));
+      if (!personId || !reason) return null;
+      const clubId = id(form, "clubId");
+      const groupId = id(form, "groupId");
+      if (groupId) {
+        return {
+          path: `/api/v1/groups/${groupId}/members/${personId}/picture/remove`,
+          method: "POST",
+          body: { reason },
+        };
+      }
+      if (!clubId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/people/${personId}/picture/remove`,
+        method: "POST",
+        body: { reason },
+      };
+    },
+    done: (form) => withParam(back(form), "picture", "takenAway"),
+  },
+  /** Children's pictures only to the child, their family and their leaders (one tap). */
+  "update-club-picture-settings": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const hide = text(form, "hideMinorPictures");
+      if (!clubId || (hide !== "true" && hide !== "false")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/settings`,
+        method: "PATCH",
+        body: { hideMinorPictures: hide === "true" },
+      };
+    },
+    done: (form) => withParam(back(form), "updated", "1"),
+  },
+};
+
 export const FORM_ACTIONS: Record<string, FormAction> = {
+  ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,
   ...GRANT_ACTIONS,
