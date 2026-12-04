@@ -1670,6 +1670,15 @@ const CASES: Record<Permission, Case[]> = {
     { name: "teammate", actor: teammate, resource: teamR, allowed: false },
     { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
   ],
+  // P3.4: the team's leaders and owners; no club-wide list (not the club manager).
+  "group.dietary.read": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "physio", actor: physio, resource: teamR, allowed: false },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
   "group.jersey_numbers.manage": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },
     { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },

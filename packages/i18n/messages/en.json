@@ -1064,7 +1064,10 @@
     "picture_child_needs_guardian": "A guardian sets and removes a child's picture.",
     "picture_upload_limit": "Too many pictures uploaded today. Please try again tomorrow.",
     "picture_upload_not_open": "This upload is no longer open. Please upload the picture again.",
-    "picture_upload_failed": "The picture could not be uploaded. Please try again."
+    "picture_upload_failed": "The picture could not be uploaded. Please try again.",
+    "dietary_consent_required": "Tick the consent to save the dietary needs.",
+    "dietary_consent_age": "From the age of 13 a person records their own dietary needs; a guardian does it for a younger child.",
+    "event_serves_no_food": "This event serves no food."
   },
   "memberExport": {
     "columns": {
@@ -2790,7 +2793,8 @@
       "attendance": "Attendance",
       "callUps": "Call-ups",
       "eventRegistrations": "Event sign-ups",
-      "invitationsSent": "Club invitations sent"
+      "invitationsSent": "Club invitations sent",
+      "dietaryNeeds": "Dietary needs and allergies"
     },
     "fields": {
       "givenName": "Given name",
@@ -3060,7 +3064,8 @@
       "activity_series_invitee": "Called up for the series",
       "activity_invitee_override": "Exception to the series' call-up",
       "activity_callup_revocation": "Withdrawn call-up",
-      "person_clothing_sizes": "Clothing sizes"
+      "person_clothing_sizes": "Clothing sizes",
+      "person_dietary_needs": "Dietary needs"
     },
     "statuses": {
       "scheduled": "Scheduled",
@@ -4231,6 +4236,11 @@
         "name": "See the group's sizes and numbers",
         "description": "Can see the clothing sizes and jersey numbers of the group's players and export them.",
         "example": "For example, they can get the sizes for the cup's jersey order."
+      },
+      "group_dietary_read": {
+        "name": "See the group's dietary needs",
+        "description": "Can see the dietary choices and allergies of the group's participants, with the counts, and export the list (with a second factor).",
+        "example": "For example, they can tell the hostel how many vegetarians are coming and who has a severe nut allergy."
       },
       "group_jersey_numbers_manage": {
         "name": "Give jersey numbers",
@@ -5626,6 +5636,71 @@
     "childAge": "The child is asked from (years; the country's default {age})",
     "saveSettings": "Save",
     "link": "Sizes and numbers"
+  },
+  "dietary": {
+    "title": "Diet and allergies",
+    "intro": "Dietary choices and allergies for you and your children, so whoever cooks at cups, camps and trips knows. They are shown only to the team's leaders and to the organisers of an event that serves food – never to teammates. They are deleted a year after the last membership ends.",
+    "saved": "The dietary needs are saved.",
+    "withdrawn": "The consent is withdrawn and the dietary needs deleted.",
+    "none": "No dietary needs saved.",
+    "noChoices": "No special dietary choices.",
+    "consentedAt": "Consent given {date}",
+    "cannotEdit": "From 13, the person records their dietary needs themselves, with their own account.",
+    "withdraw": "Delete the details",
+    "preferences": "Dietary choices",
+    "allergies": "Intolerances and allergies",
+    "severeHint": "Tick “Severe” if even traces are dangerous (for example when an adrenaline pen is needed).",
+    "severe": "Severe",
+    "note": "Note (optional)",
+    "noteHint": "For example “Adrenaline pen in the bag”. At most 300 characters.",
+    "consent": "I consent to the dietary needs being stored and shown to the team's leaders and to organisers of events with food, to plan meals. The consent can be withdrawn at any time.",
+    "save": "Save",
+    "severeChoice": "{choice} (severe)",
+    "summary": "{withNeeds} of {participants} {participants, plural, one {participant has} other {participants have}} dietary needs.",
+    "counts": "Summary",
+    "severeCount": "({count} severe)",
+    "noneRecorded": "No participant has recorded dietary needs.",
+    "people": "Per person",
+    "hidden": "{count, plural, one {# person with protected identity is} other {# people with protected identity are}} counted but not shown by name.",
+    "export": "Download as CSV",
+    "exportHint": "Needs two-factor sign-in. The download is logged.",
+    "groupTitle": "Diet and allergies",
+    "groupIntro": "The group's participants with dietary choices and allergies. Shown to the leaders only.",
+    "eventTitle": "Diet and allergies",
+    "eventIntro": "Dietary choices and allergies of everyone with a place at the event, for whoever plans the food.",
+    "link": "Diet",
+    "eventMine": "Dietary needs the organisers see: {needs}.",
+    "eventMineNone": "No dietary needs saved.",
+    "change": "Change",
+    "servesFood": "Serves food",
+    "servesFoodHint": "The organisers then see the dietary choices and allergies of everyone with a place.",
+    "choices": {
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "pescetarian": "Pescetarian",
+      "halal": "Halal",
+      "kosher": "Kosher",
+      "no_pork": "No pork",
+      "no_beef": "No beef",
+      "lactose_intolerance": "Lactose intolerance",
+      "milk_allergy": "Milk protein allergy",
+      "gluten_free": "Gluten-free (coeliac)",
+      "nut_allergy": "Nut allergy",
+      "peanut_allergy": "Peanut allergy",
+      "egg_allergy": "Egg allergy",
+      "fish_allergy": "Fish allergy",
+      "shellfish_allergy": "Shellfish allergy",
+      "soy_allergy": "Soy allergy",
+      "sesame_allergy": "Sesame allergy",
+      "other_allergy": "Other allergy",
+      "other": "Other"
+    },
+    "csv": {
+      "name": "Name",
+      "choices": "Dietary needs",
+      "severe": "Severe allergy",
+      "note": "Note"
+    }
   },
   "attendanceShort": {
     "present": "Here",

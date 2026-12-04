@@ -347,6 +347,26 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/sizes/export`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
     },
+    // Dietary needs (P3.4): the team's leaders and owners (not the club
+    // manager: no club-wide list); the export needs MFA, which no matrix
+    // token has (403 for those allowed). The matrix event serves no food:
+    // its organisers get 409, the kitchen list 403 (MFA first).
+    "GET /api/v1/groups/:groupId/dietary": {
+      url: () => `/api/v1/groups/${m.team.id}/dietary`,
+      expected: { ...CLUB_FORBIDDEN, owner: 200, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/dietary/export": {
+      url: () => `/api/v1/groups/${m.team.id}/dietary/export`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/events/:eventId/dietary": {
+      url: () => `/api/v1/events/${m.eventId}/dietary`,
+      expected: TEAM_MANAGERS(409),
+    },
+    "GET /api/v1/events/:eventId/dietary/export": {
+      url: () => `/api/v1/events/${m.eventId}/dietary/export`,
+      expected: TEAM_MANAGERS(403),
+    },
     // Profile pictures (P3.3): club managers and registrars take a member's
     // picture away in the club, a group's leaders (and owners) in their group;
     // the member has none, so those allowed get 404.
@@ -2329,6 +2349,8 @@ describe("tenant isolation", () => {
       `/api/v1/activity-series/${m.seriesId}/invitees`,
       `/api/v1/groups/${m.team.id}/sizes`,
       `/api/v1/clubs/${m.clubA.id}/sizes`,
+      `/api/v1/groups/${m.team.id}/dietary`,
+      `/api/v1/events/${m.eventId}/dietary`,
       `/api/v1/groups/${m.team.id}/attendance?from=2026-01-01T00:00:00Z&to=2026-12-31T00:00:00Z`,
       `/api/v1/events/${m.eventId}`,
       `/api/v1/events/${m.eventId}/registrations`,

@@ -51,6 +51,7 @@ with two entries:
 | `account` | Login email, language, time zone, theme, notification settings (never the identity provider's subject or session handles) |
 | `pushDevices` | Phones with notifications: service, platform, app variant, last used, turned off (never the token) |
 | `calendarFeeds` | Calendar subscriptions (P1.11): scope, club and group, the chosen people, label, last fetched, revoked and why (never the secret or its hash) |
+| `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
 | `guardianships` | Family links where the subject is the guardian or the child: kind, rights, status, period, the decision at the adult age |
 | `guardianInvitations` | Family invitations the subject sent (without the invited address) |
 | `notifications` | The inbox of the last 90 days: type, category, what it is about, read |

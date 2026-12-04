@@ -13,6 +13,7 @@ import type { Locale } from "@clubadmin/i18n";
 import { type ConsentPurpose, DATA_EXPORT_SCHEMA_VERSION } from "@clubadmin/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
+import type { DietaryService } from "../../dietary/index.ts";
 import type { EventsService } from "../../events/index.ts";
 import type { PeopleService } from "../../people/index.ts";
 import { renderDefaultText } from "../privacy-texts.ts";
@@ -56,6 +57,8 @@ export interface CollectDeps {
   retentionDb: Database | null;
   people: PeopleService;
   events: EventsService;
+  /** Dietary needs (P3.4): decrypted for the person's own file only. */
+  dietary: DietaryService;
   presenter: PersonPresenter;
 }
 
@@ -147,6 +150,22 @@ async function clubsOf(deps: CollectDeps, authz: RequestAuthorization, subjectId
   return [...new Set([...system.rows, ...own.rows].map((r) => r.club_id))].sort();
 }
 
+/** The person's dietary needs (one row, or none). */
+async function dietaryRows(deps: CollectDeps, tx: Tx, subjectId: string): Promise<ExportRow[]> {
+  const needs = await deps.dietary.unsealedInTx(tx, subjectId);
+  return needs
+    ? [
+        {
+          choices: needs.choices,
+          severe: needs.severe,
+          note: needs.note,
+          consentedAt: needs.consentedAt.toISOString(),
+          updatedAt: needs.updatedAt.toISOString(),
+        },
+      ]
+    : [];
+}
+
 /** The platform's part: the person, the account, guardianships, notices, requests. */
 async function platformPart(
   deps: CollectDeps,
@@ -195,6 +214,8 @@ async function platformPart(
             WHERE f.person_id = ${subjectId} ORDER BY f.created_at`,
         ),
       },
+      // Dietary needs (P3.4): decrypted for the file, as the person chose them.
+      { key: "dietaryNeeds", rows: await dietaryRows(deps, tx, subjectId) },
       {
         key: "guardianships",
         rows: await rows(

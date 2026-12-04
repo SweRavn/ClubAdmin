@@ -56,6 +56,7 @@ import {
   ConsentTextVersionsSchema,
   DataExportsPageSchema,
   DecisionsPageSchema,
+  DietaryListSchema,
   DocumentDetailSchema,
   DocumentSeriesPageSchema,
   DutyQuotaSchema,
@@ -112,6 +113,7 @@ import {
   MyClubCreationRequestsSchema,
   MyClubsSchema,
   MyConsentsSchema,
+  MyDietarySchema,
   MyDocumentPageSchema,
   MyDutiesSchema,
   MyEventsSchema,
@@ -1244,6 +1246,18 @@ export const getClubSizes = cache(
       nullOn: [403],
     });
   },
+);
+// Dietary choices and allergies (P3.4): mine; a group's or a food-serving event's list.
+export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
+export const getGroupDietary = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/dietary?limit=500`, DietaryListSchema, {
+    nullOn: [403],
+  }),
+);
+export const getEventDietary = cache((eventId: string) =>
+  apiGet(`/api/v1/events/${requireId(eventId)}/dietary?limit=500`, DietaryListSchema, {
+    nullOn: [403, 409],
+  }),
 );
 // Background checks (P2.8): the club's follow-up and requirements, and one's own.
 export const getBackgroundCheckOverview = cache(

@@ -20,6 +20,7 @@ import { callUpsDemoStep } from "./steps/callups.ts";
 import { carpoolsDemoStep } from "./steps/carpools.ts";
 import { chatDemoStep } from "./steps/chat.ts";
 import { type DemoResult, seedCore } from "./steps/core.ts";
+import { dietaryDemoStep } from "./steps/dietary.ts";
 import { documentsDemoStep } from "./steps/documents.ts";
 import { dutiesDemoStep } from "./steps/duties.ts";
 import { eventsDemoStep } from "./steps/events.ts";
@@ -59,6 +60,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   callUpsDemoStep,
   // Clothing sizes and jersey numbers (P2.11).
   sizesDemoStep,
+  // Dietary choices and allergies (P3.4).
+  dietaryDemoStep,
   dutiesDemoStep,
   programmesDemoStep,
   // Profile pictures (P3.3): a few adults.

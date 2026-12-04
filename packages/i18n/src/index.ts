@@ -177,7 +177,8 @@ export type EnumNamespace =
   | "governing.signerRoles"
   | "governing.decisionBodies"
   | "meetings.statuses"
-  | "tasks.statuses";
+  | "tasks.statuses"
+  | "dietary.choices";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

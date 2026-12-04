@@ -1064,7 +1064,10 @@
     "picture_child_needs_guardian": "En foresatt velger og fjerner et barns bilde.",
     "picture_upload_limit": "For mange bilder lastet opp i dag. Prøv igjen i morgen.",
     "picture_upload_not_open": "Opplastingen er ikke lenger åpen. Last opp bildet på nytt.",
-    "picture_upload_failed": "Bildet kunne ikke lastes opp. Prøv igjen."
+    "picture_upload_failed": "Bildet kunne ikke lastes opp. Prøv igjen.",
+    "dietary_consent_required": "Kryss av for samtykke for å lagre kostopplysningene.",
+    "dietary_consent_age": "Fra 13 år fyller man inn sine egne kostopplysninger; for yngre barn gjør en foresatt det.",
+    "event_serves_no_food": "Det serveres ikke mat på dette arrangementet."
   },
   "memberExport": {
     "columns": {
@@ -2790,7 +2793,8 @@
       "attendance": "Oppmøte",
       "callUps": "Innkallinger",
       "eventRegistrations": "Påmeldinger til arrangementer",
-      "invitationsSent": "Sendte klubbinvitasjoner"
+      "invitationsSent": "Sendte klubbinvitasjoner",
+      "dietaryNeeds": "Kosthold og allergier"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3060,7 +3064,8 @@
       "activity_series_invitee": "Innkalt til serien",
       "activity_invitee_override": "Unntak i seriens innkalling",
       "activity_callup_revocation": "Tilbakekalt innkalling",
-      "person_clothing_sizes": "Klesstørrelser"
+      "person_clothing_sizes": "Klesstørrelser",
+      "person_dietary_needs": "Kostopplysninger"
     },
     "statuses": {
       "scheduled": "Planlagt",
@@ -4231,6 +4236,11 @@
         "name": "Se gruppens størrelser og numre",
         "description": "Kan se klesstørrelser og draktnumre for gruppens spillere og eksportere dem.",
         "example": "Kan for eksempel hente størrelsene til cupens draktbestilling."
+      },
+      "group_dietary_read": {
+        "name": "Se gruppens kosthold og allergier",
+        "description": "Kan se kostvalg og allergier for gruppens deltakere, med antall per valg, og eksportere listen (med tofaktorbekreftelse).",
+        "example": "For eksempel kan de fortelle vandrerhjemmet hvor mange vegetarianere som kommer og hvem som har alvorlig nøtteallergi."
       },
       "group_jersey_numbers_manage": {
         "name": "Dele ut draktnumre",
@@ -5626,6 +5636,71 @@
     "childAge": "Barnet får spørsmålet selv fra (år; landets standard {age})",
     "saveSettings": "Lagre",
     "link": "Størrelser og numre"
+  },
+  "dietary": {
+    "title": "Kosthold og allergier",
+    "intro": "Kostvalg og allergier for deg og barna dine, slik at den som lager mat på cuper, leirer og turer vet det. Opplysningene vises bare for lagets ledere og for arrangørene av et arrangement som serverer mat – aldri for lagkamerater. De slettes et år etter at det siste medlemskapet er avsluttet.",
+    "saved": "Kostopplysningene er lagret.",
+    "withdrawn": "Samtykket er trukket tilbake og kostopplysningene slettet.",
+    "none": "Ingen kostopplysninger lagret.",
+    "noChoices": "Ingen særskilte kostvalg.",
+    "consentedAt": "Samtykke gitt {date}",
+    "cannotEdit": "Fra 13 år oppgir personen kostopplysningene selv, med egen konto.",
+    "withdraw": "Slett opplysningene",
+    "preferences": "Kostvalg",
+    "allergies": "Intoleranser og allergier",
+    "severeHint": "Kryss av for «Alvorlig» hvis selv spor er farlige (for eksempel når adrenalinpenn trengs).",
+    "severe": "Alvorlig",
+    "note": "Merknad (valgfri)",
+    "noteHint": "For eksempel «Adrenalinpenn i sekken». Høyst 300 tegn.",
+    "consent": "Jeg samtykker til at kostopplysningene lagres og vises for lagets ledere og for arrangører av arrangementer med mat, for å planlegge måltider. Samtykket kan trekkes tilbake når som helst.",
+    "save": "Lagre",
+    "severeChoice": "{choice} (alvorlig)",
+    "summary": "{withNeeds} av {participants} deltakere har kostopplysninger.",
+    "counts": "Oppsummering",
+    "severeCount": "({count} alvorlig)",
+    "noneRecorded": "Ingen deltakere har oppgitt kostopplysninger.",
+    "people": "Per person",
+    "hidden": "{count, plural, one {# person med skjermet identitet} other {# personer med skjermet identitet}} telles med, men vises ikke med navn.",
+    "export": "Last ned som CSV",
+    "exportHint": "Krever tofaktorinnlogging. Nedlastingen logges.",
+    "groupTitle": "Kosthold og allergier",
+    "groupIntro": "Gruppens deltakere med kostvalg og allergier. Vises bare for lederne.",
+    "eventTitle": "Kosthold og allergier",
+    "eventIntro": "Kostvalg og allergier for alle med plass på arrangementet, for den som planlegger maten.",
+    "link": "Kost",
+    "eventMine": "Kostopplysninger arrangørene ser: {needs}.",
+    "eventMineNone": "Ingen kostopplysninger lagret.",
+    "change": "Endre",
+    "servesFood": "Serverer mat",
+    "servesFoodHint": "Arrangørene ser da kostvalg og allergier for alle med plass.",
+    "choices": {
+      "vegetarian": "Vegetarianer",
+      "vegan": "Veganer",
+      "pescetarian": "Pescetarianer",
+      "halal": "Halal",
+      "kosher": "Kosher",
+      "no_pork": "Ikke svinekjøtt",
+      "no_beef": "Ikke storfekjøtt",
+      "lactose_intolerance": "Laktoseintoleranse",
+      "milk_allergy": "Melkeproteinallergi",
+      "gluten_free": "Glutenfri (cøliaki)",
+      "nut_allergy": "Nøtteallergi",
+      "peanut_allergy": "Peanøttallergi",
+      "egg_allergy": "Eggallergi",
+      "fish_allergy": "Fiskeallergi",
+      "shellfish_allergy": "Skalldyrallergi",
+      "soy_allergy": "Soyaallergi",
+      "sesame_allergy": "Sesamallergi",
+      "other_allergy": "Annen allergi",
+      "other": "Annet"
+    },
+    "csv": {
+      "name": "Navn",
+      "choices": "Kosthold",
+      "severe": "Alvorlig allergi",
+      "note": "Merknad"
+    }
   },
   "attendanceShort": {
     "present": "Her",

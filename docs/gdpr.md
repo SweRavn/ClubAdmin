@@ -42,6 +42,7 @@
 | Photos/video publication, streaming | Consent (guardian consent for children below consent age) |
 | Newsletters to non-members | Consent |
 | Clothing sizes and jersey numbers (P2.11) | Legitimate interest (kit for the club's activities); shown only to the person, their guardians, the team's leaders and the club's kit manager |
+| Dietary choices and allergies (P3.4, ADR 0062) | Explicit consent (art. 9(2)(a): allergies are health data, halal and kosher can reveal religion), given by the person from the consent age, by a guardian who acts for a younger child; purpose: food at the clubs' activities. Sealed (field-level encryption); shown only to the person, their guardians (`act_on_behalf`, `see_medical`), the leaders of the person's groups and the organisers of an event that serves food; exports need MFA and are audited; never in notices, logs or the member export. Withdrawing the consent deletes it |
 | Profile pictures (P3.3, ADR 0061) | Consent, given by uploading (a guardian for a child below the consent age) and withdrawn by removing the picture; shown only to those who see the person's name, never in feeds, emails, push, exports or history; metadata stripped by re-encoding on the server |
 | Salary | Contract + legal obligation |
 
@@ -129,6 +130,7 @@ what). The club's privacy notice says so.
 | Event registrations (P1.6; retention: `event_registrations`) | As answers and attendance: the club's `attendance_retention_months` after the event ended (`attendance:retention`) |
 | Answers to sensitive sign-up questions (health, allergies, medication; P1.6; retention: `sensitive_event_answers`) | 30 days after the event ended, then deleted (`app.purge_expired_event_data`); sealed with field-level encryption until then, shown only to organisers, the participant and guardians with `see_medical`, never in emails, logs or calendars |
 | Accounting records: the service's invoices, credit notes, their lines and payments, the invoice PDFs (retention: `accounting_records`; `billing:retention`, yearly, billing on only) | 7 years after the end of the invoice's calendar year (Bokföringslagen); billing contact fields (invoice email, reference) are cleared when no records remain |
+| Dietary choices and allergies (P3.4, ADR 0062; retention: `dietary:retention`) | A year after the person's last club membership ended, then deleted (daily); at once on erasure and when the consent is withdrawn. The history keeps only that they changed (the sealed value is redacted) |
 | Clothing sizes (P2.11, ADR 0058; retention: `sizes:retention`) | A year after the person's last club membership ended, then deleted (daily); at once on erasure. The history keeps only that they changed, never the values |
 | Profile pictures (P3.3, ADR 0061) | Until the person or a guardian removes them; the images at once (the worker), on erasure too. Uploads never completed are failed after an hour and deleted after a week; the bucket expires uploads after two days. A picture taken away by a leader in a club stays the person's common picture elsewhere |
 | Chat messages (retention: `chat_messages`, planned) | Until room deleted, or club rule (e.g. 2 years) |

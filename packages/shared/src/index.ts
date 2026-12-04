@@ -22,6 +22,7 @@ export * from "./domain/carpool.ts";
 export * from "./domain/chat.ts";
 export * from "./domain/club-types.ts";
 export * from "./domain/core.ts";
+export * from "./domain/dietary.ts";
 export * from "./domain/documents.ts";
 export * from "./domain/duties.ts";
 export * from "./domain/events.ts";

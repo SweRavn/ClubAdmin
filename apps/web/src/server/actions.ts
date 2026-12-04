@@ -832,6 +832,37 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "saved", "1"),
   },
+  // Dietary needs (P3.4): saved with the consent ticked; withdrawing deletes them.
+  "set-dietary": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      if (!personId) return null;
+      const strings = (name: string) => [
+        ...new Set(form.getAll(name).filter((v): v is string => typeof v === "string")),
+      ];
+      const choices = strings("choice");
+      const note = text(form, "note").trim();
+      return {
+        path: `/api/v1/me/dietary/${personId}`,
+        method: "PUT",
+        // A severe box without its allergy ticked means nothing.
+        body: {
+          choices,
+          severe: strings("severe").filter((c) => choices.includes(c)),
+          note: note === "" ? null : note,
+          consent: text(form, "consent") === "true",
+        },
+      };
+    },
+    done: (form) => withParam(back(form), "saved", "1"),
+  },
+  "withdraw-dietary": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      return personId ? { path: `/api/v1/me/dietary/${personId}`, method: "DELETE" } : null;
+    },
+    done: (form) => withParam(back(form), "withdrawn", "1"),
+  },
   "confirm-sizes": {
     call: (form) => {
       const personId = id(form, "personId");
@@ -1152,6 +1183,7 @@ function eventFieldsOf(form: FormData, clear: boolean) {
     ...(capacity !== null ? { capacity } : clear ? { capacity: null } : {}),
     ...(waitlistMode ? { waitlistMode } : {}),
     ...(Number.isInteger(hours) && hours >= 1 && hours <= 168 ? { offerReplyHours: hours } : {}),
+    servesFood: text(form, "servesFood") === "on",
     questions,
   };
 }

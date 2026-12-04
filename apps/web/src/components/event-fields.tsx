@@ -39,6 +39,7 @@ export interface EventFieldValues {
   capacity?: number | null;
   waitlistMode?: string;
   offerReplyHours?: number;
+  servesFood?: boolean;
   questions?: readonly EventQuestion[];
 }
 
@@ -298,6 +299,20 @@ export async function EventFields({
           min: 1,
           max: 168,
         })}
+        {/* P3.4: the organisers then see the dietary needs of those with a place. */}
+        <label className="flex items-start gap-2 sm:col-span-2">
+          <input
+            type="checkbox"
+            name="servesFood"
+            className="mt-1"
+            defaultChecked={checked(draft, "servesFood", values.servesFood ?? false)}
+            data-testid="event-servesFood"
+          />
+          <span>
+            <span className="block text-sm">{t("dietary.servesFood")}</span>
+            <span className="block text-sm text-muted">{t("dietary.servesFoodHint")}</span>
+          </span>
+        </label>
       </fieldset>
 
       <section className="space-y-3" data-testid="event-questions">

@@ -1019,6 +1019,15 @@ export const POLICIES: readonly Policy[] = [
         actor.ownsGroup(resource) ||
         actor.holds("club.sizes.read", resource.clubId)),
   ),
+  // Dietary needs (P3.4, ADR 0062): a group's participants' needs by its
+  // leaders and owners only (no club-wide list).
+  definePolicy(
+    "group.dietary.read",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("group.dietary.read", resource) || actor.ownsGroup(resource)),
+  ),
   definePolicy(
     "group.jersey_numbers.manage",
     "group",

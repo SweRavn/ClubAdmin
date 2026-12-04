@@ -53,6 +53,8 @@ export const events = pgTable(
     locationText: text(),
     /** Shown as written; no payments (Phase 3). */
     priceText: text(),
+    /** Food is served: organisers see the participants' dietary needs (P3.4). */
+    servesFood: boolean().notNull().default(false),
     /** Null: open when published. */
     registrationOpensAt: timestamp(tz),
     registrationClosesAt: timestamp(tz).notNull(),

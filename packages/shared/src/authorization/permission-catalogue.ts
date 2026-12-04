@@ -250,6 +250,8 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   // P3.3: taking an offensive profile picture away (audited, the person told).
   "club.people.pictures.remove": role("club", "members"),
   "group.people.pictures.remove": role("group", "members"),
+  // P3.4: allergies are health data (special category, sensitive).
+  "group.dietary.read": role("group", "members", true),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -476,6 +478,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.expenses.attest",
       "group.duties.manage",
       "group.sizes.read",
+      "group.dietary.read",
       "group.jersey_numbers.manage",
       "group.people.pictures.remove",
     ],
@@ -489,6 +492,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.announcements.send",
       "group.duties.manage",
       "group.sizes.read",
+      "group.dietary.read",
       "group.jersey_numbers.manage",
     ],
   },
@@ -502,6 +506,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.expenses.attest",
       "group.duties.manage",
       "group.sizes.read",
+      "group.dietary.read",
       "group.jersey_numbers.manage",
       "group.people.pictures.remove",
     ],
@@ -547,6 +552,8 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.jersey_numbers.manage",
   // P3.3: owners take an offensive picture of the group's members away.
   "group.people.pictures.remove",
+  // P3.4: owners see the group's dietary needs (and appoint leaders who do).
+  "group.dietary.read",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

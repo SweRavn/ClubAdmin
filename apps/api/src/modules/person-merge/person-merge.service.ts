@@ -25,6 +25,7 @@ import {
   CLUB_PROFILE_PERSON_REFERENCES,
   type ClubProfilesService,
 } from "../club-profiles/index.ts";
+import { DIETARY_PERSON_REFERENCES } from "../dietary/index.ts";
 import { DOCUMENT_PERSON_REFERENCES } from "../documents/index.ts";
 import { DUTY_PERSON_REFERENCES } from "../duties/index.ts";
 import { EVENT_PERSON_REFERENCES } from "../events/index.ts";
@@ -68,6 +69,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...PRIVACY_PERSON_REFERENCES,
   ...PROGRAMME_PERSON_REFERENCES,
   ...SIZES_PERSON_REFERENCES,
+  ...DIETARY_PERSON_REFERENCES,
   ...PICTURES_PERSON_REFERENCES,
 ];
 

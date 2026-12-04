@@ -18,6 +18,7 @@ import { ChatService, SafeguardingService } from "./modules/chat/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
 import { ClubTypesService } from "./modules/club-types/index.ts";
 import { ClubsService } from "./modules/clubs/index.ts";
+import { DietaryService } from "./modules/dietary/index.ts";
 import { DocumentsService, GoverningService } from "./modules/documents/index.ts";
 import { DutiesService } from "./modules/duties/index.ts";
 import { EventsService } from "./modules/events/index.ts";
@@ -76,6 +77,8 @@ export interface CoreServices {
   activities: ActivitiesService;
   attendance: AttendanceService;
   events: EventsService;
+  /** Dietary needs (P3.4): sealed with the global key. */
+  dietary: DietaryService;
   /** Chat (P2.1); real-time events stay in this process (no Valkey). */
   chat: ChatService;
   checks: BackgroundChecksService;
@@ -187,6 +190,7 @@ export function createCoreServices(
     activities,
     attendance,
     events,
+    dietary: new DietaryService(db, { encryption, accounts, memberships, events }),
     chat: new ChatService(db, {
       publisher: new RealtimePublisher(new RealtimeBus(undefined)),
       clubs,

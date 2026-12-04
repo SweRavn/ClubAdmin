@@ -458,6 +458,21 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
     ],
     columns: { series_id: "hidden", group_id: "hidden" },
   },
+  // Dietary needs (P3.4, ADR 0062): global, about the person; the sealed
+  // value is redacted by the trigger and never shown, only that it changed.
+  {
+    table: "public.person_dietary_needs",
+    resource: "person_dietary_needs",
+    global: true,
+    link: { kind: "person", column: "person_id" },
+    about: [{ column: "person_id", kind: "person" }],
+    columns: {
+      person_id: "hidden",
+      sealed: "name_only",
+      consented_at: "hidden",
+      consented_by_person_id: "hidden",
+    },
+  },
   // Clothing sizes (P2.11): global, about the person; the values are not shown
   // (they say something about a child's body), only that they changed.
   {
@@ -535,6 +550,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       location_id: ref("location_id", "location"),
       location_text: text("location_text"),
       price_text: "name_only",
+      serves_food: "name_only",
       registration_opens_at: datetime("registration_opens_at"),
       registration_closes_at: datetime("registration_closes_at"),
       cancellation_closes_at: "name_only",

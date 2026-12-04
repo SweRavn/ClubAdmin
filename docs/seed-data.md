@@ -518,6 +518,14 @@ schedule (Ola left two years ago).
   `/me/sizes` (and in the app's Settings → Storlekar). Johan is SVK's
   "Klädansvarig": `/clubs/<svk>/sizes` lists every member's sizes and
   exports them. Try `/groups/<svk-f2017>/sizes` as Erik (give Elsa a number).
+- **Dietary needs** (P3.4, `apps/api/src/seed/steps/dietary.ts`, only
+  with `ENCRYPTION_MASTER_KEYS`): Sara recorded that Alva is vegetarian,
+  Erik that Maja is gluten-free with a severe milk allergy, and Oskar (14,
+  his own login) his severe nut allergy with a note; Elsa has none.
+  "Höstcupen i Strandviken" serves food. Try `/me/dietary` as Anna (record
+  Elsa's; Oskar's are his to change, Anna may only delete them),
+  `/groups/<svk-f2017>/dietary` as Erik (the counts and the list) and the
+  cup's "Kost" as Erik (the kitchen list).
 - **Profile pictures** (P3.3, `apps/api/src/seed/steps/pictures.ts`):
   Anna, Erik, Sara and Karin have a common picture (abstract images in
   `docs/demodata/pictures/`), written only when the seed has object

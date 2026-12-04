@@ -544,6 +544,21 @@ export class AccountsService {
     return this.ageRulesFor(countries);
   }
 
+  /** ageRulesInTx for several people at once (two statements, not two per person). */
+  async ageRulesOfPeopleInTx(tx: Tx, personIds: readonly string[]): Promise<Map<string, AgeRules>> {
+    const clubIds = await this.memberships.clubIdsOfPeopleInTx(tx, personIds);
+    const all = [...new Set([...clubIds.values()].flat())];
+    const country = new Map(
+      (all.length > 0 ? await this.clubs.findClubsInTx(tx, all) : []).map((c) => [c.id, c.country]),
+    );
+    return new Map(
+      personIds.map((id) => [
+        id,
+        this.ageRulesFor((clubIds.get(id) ?? []).flatMap((c) => country.get(c) ?? [])),
+      ]),
+    );
+  }
+
   /** The strictest age rules of these countries (the default country if none is supported). */
   ageRulesFor(countries: readonly string[]): AgeRules {
     const packs = [...new Set(countries)]

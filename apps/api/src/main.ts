@@ -7,6 +7,7 @@ import { loadApiConfig } from "./config.ts";
 import { ActivitiesService } from "./modules/activities/index.ts";
 import { AuthorizationService, PersonPresenter } from "./modules/authorization/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
+import { DietaryService } from "./modules/dietary/index.ts";
 import { EventsService } from "./modules/events/index.ts";
 import { GrantsService } from "./modules/grants/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
@@ -66,6 +67,7 @@ function privacyJobDeps() {
       storage,
       people: app.get(PeopleService),
       events: app.get(EventsService),
+      dietary: app.get(DietaryService),
       presenter: app.get(PersonPresenter),
       authorization: app.get(AuthorizationService),
     },

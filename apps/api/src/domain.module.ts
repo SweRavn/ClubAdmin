@@ -17,6 +17,7 @@ import { ClubTypesModule } from "./modules/club-types/index.ts";
 // Not in the clubs module's index: it depends on the roles module, which depends on clubs.
 import { ClubsApiModule } from "./modules/clubs/clubs-api.module.ts";
 import { ClubsModule } from "./modules/clubs/index.ts";
+import { DietaryModule } from "./modules/dietary/index.ts";
 import { DocumentsModule } from "./modules/documents/index.ts";
 import { DutiesModule } from "./modules/duties/index.ts";
 import { EventsModule } from "./modules/events/index.ts";
@@ -75,6 +76,7 @@ const MODULES = [
   BackgroundChecksModule,
   ProgrammesModule,
   SizesModule,
+  DietaryModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

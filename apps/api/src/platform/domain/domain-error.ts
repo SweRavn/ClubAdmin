@@ -341,6 +341,13 @@ export const DOMAIN_ERRORS = {
   picture_upload_limit: "rate-limited",
   /** The upload was already completed, failed or was replaced. */
   picture_upload_not_open: "conflict",
+  // Dietary needs (P3.4, ADR 0062)
+  /** Saving without the explicit consent (GDPR art. 9). */
+  dietary_consent_required: "validation",
+  /** The person gives it from the consent age, a guardian below it. */
+  dietary_consent_age: "forbidden",
+  /** The dietary list of an event that serves no food. */
+  event_serves_no_food: "conflict",
   // The file archive (P2.2, ADR 0049).
   /** No object storage is configured (uploads and downloads need it). */
   documents_storage_unavailable: "unavailable",

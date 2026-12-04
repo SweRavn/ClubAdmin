@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, eq, isNull, registerConditions, schema, sql, type Tx } from "@clubadmin/db";
+import { and, eq, inArray, isNull, registerConditions, schema, sql, type Tx } from "@clubadmin/db";
 import type { GroupFunction } from "@clubadmin/shared";
 
 const { clubMemberships, groupMemberships } = schema;
@@ -178,6 +178,14 @@ export function clubsOfPersonQuery(tx: Tx, personId: string) {
     .from(clubMemberships)
     .where(and(eq(clubMemberships.personId, personId), isNull(clubMemberships.validTo)))
     .orderBy(clubMemberships.clubId);
+}
+
+/** The clubs of several people's open memberships (by person, its index). */
+export function clubsOfPeopleQuery(tx: Tx, personIds: readonly string[]) {
+  return tx
+    .select({ personId: clubMemberships.personId, clubId: clubMemberships.clubId })
+    .from(clubMemberships)
+    .where(and(inArray(clubMemberships.personId, [...personIds]), isNull(clubMemberships.validTo)));
 }
 
 /** "My groups" (by person, across clubs): group_memberships_person_idx. */

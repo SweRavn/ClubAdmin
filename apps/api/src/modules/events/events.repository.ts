@@ -531,3 +531,12 @@ export async function anyRegistrations(tx: Tx, eventId: string): Promise<boolean
       WHERE event_id = ${eventId}::uuid) AS found`);
   return rows[0]?.found === true;
 }
+
+/** The people with a place at the event: confirmed or offered one (P3.4). */
+export async function peopleWithPlace(tx: Tx, eventId: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    SELECT person_id FROM public.event_registrations
+    WHERE event_id = ${eventId} AND status IN ('confirmed', 'offered')
+    ORDER BY person_id`);
+  return rows.map((r) => r.person_id);
+}

@@ -828,6 +828,7 @@ export function toEvent(view: EventView, canManage: boolean): Event {
     location: view.location ? toLocationResponse(view.location) : null,
     locationText: e.locationText,
     priceText: e.priceText,
+    servesFood: e.servesFood,
     registrationOpensAt: iso_(e.registrationOpensAt),
     registrationClosesAt: iso(e.registrationClosesAt),
     cancellationClosesAt: iso_(e.cancellationClosesAt),

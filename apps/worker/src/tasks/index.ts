@@ -38,6 +38,7 @@ import { attendanceRetentionTask } from "./attendance.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncPersonTask } from "./chat.ts";
+import { dietaryRetentionTask } from "./dietary.ts";
 import { cleanupTask, deleteObjectsTask, deletionDatesTask, scanTask } from "./documents.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
@@ -182,6 +183,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "pictures:cleanup": pictureCleanupTask(deps.db, deps.storage ?? null),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
+    "dietary:retention": dietaryRetentionTask(deps.db),
     ...billingTasks(deps),
     ...notificationTasks(deps),
     ...privacyTasks(deps),
@@ -309,6 +311,7 @@ export const crontab = [
   "* * * * * announcements:due ?max=1",
   "13 8 * * * notifications:size_checks ?fill=2d",
   "41 5 * * * sizes:retention ?fill=2d",
+  "47 5 * * * dietary:retention ?fill=2d",
 ].join("\n");
 
 /**

@@ -171,6 +171,10 @@ export const AUDIT_ACTIONS = [
   "person.picture.verified",
   "person.picture.removed",
   "person.picture.moderated",
+  // P3.4: dietary needs (changed, consent withdrawn), an export of a list.
+  "person.dietary.changed",
+  "person.dietary.withdrawn",
+  "dietary.exported",
   "event.created",
   "event.updated",
   "event.published",

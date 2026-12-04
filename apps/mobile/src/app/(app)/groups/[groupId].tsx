@@ -152,6 +152,13 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-sizes",
         }
       : null,
+    group.data?.canReadDietary
+      ? {
+          label: t("dietary.link"),
+          href: `/dietary/${groupId}`,
+          testID: "group-dietary",
+        }
+      : null,
     mayPost
       ? {
           label: t("mobile.newAnnouncement"),

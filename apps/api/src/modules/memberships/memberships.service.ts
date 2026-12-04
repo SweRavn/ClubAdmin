@@ -715,6 +715,16 @@ export class MembershipsService {
     return (await repo.clubsOfPersonQuery(tx, personId)).map((c) => c.clubId);
   }
 
+  /** Per person, the clubs where they have an open membership (one statement). */
+  async clubIdsOfPeopleInTx(tx: Tx, personIds: readonly string[]): Promise<Map<string, string[]>> {
+    const byPerson = new Map<string, string[]>(personIds.map((id) => [id, []]));
+    if (personIds.length === 0) return byPerson;
+    for (const row of await repo.clubsOfPeopleQuery(tx, personIds)) {
+      byPerson.get(row.personId)?.push(row.clubId);
+    }
+    return byPerson;
+  }
+
   private async createMembershipInTx(
     tx: Tx,
     context: TenantContext,

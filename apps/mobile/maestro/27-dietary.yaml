@@ -1,0 +1,56 @@
+# Dietary choices and allergies (P3.4): Anna marks herself vegetarian in
+# Settings → Diet and allergies, gives the consent and saves; the saved
+# needs show above the form.
+appId: ${APP_ID}
+name: Save one's dietary needs
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000001
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "open-dietary"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "open-dietary"
+- extendedWaitUntil:
+    visible:
+      id: "dietary-screen"
+    timeout: 20000
+- tapOn:
+    id: "dietary-vegetarian"
+    childOf:
+      id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+- scrollUntilVisible:
+    element:
+      id: "dietary-consent"
+      childOf:
+        id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "dietary-consent"
+    childOf:
+      id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+- scrollUntilVisible:
+    element:
+      id: "dietary-save"
+      childOf:
+        id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "dietary-save"
+    childOf:
+      id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+- scrollUntilVisible:
+    element:
+      id: "dietary-current"
+      childOf:
+        id: "dietary-person-0199a000-0000-7000-8000-000000000001"
+    direction: UP
+    timeout: 30000

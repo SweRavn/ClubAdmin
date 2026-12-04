@@ -60,6 +60,9 @@ flows callups maestro/20-revoked-callup.yaml
 # Clothing sizes: confirming a child's in one tap (P2.11).
 flows sizes maestro/21-sizes.yaml
 
+# Dietary needs: one's own saved with the consent (P3.4).
+flows dietary maestro/27-dietary.yaml
+
 # Leaders' and members' everyday actions (P2.7g): a new match, an
 # announcement, a car in one tap, the chats tab.
 flows everyday maestro/16-new-activity.yaml maestro/17-announcement.yaml \

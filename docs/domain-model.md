@@ -783,6 +783,18 @@ managers and registrars get the notice `membership.left`.
   and `size_check_child_age` (else the country pack's) decide when the
   twice-yearly question is asked and from which age the child is asked
   instead of the guardians, until 20.
+- **Dietary choices and allergies** (P3.4, ADR 0062):
+  `person_dietary_needs` (global, one row per person: `sealed`, the
+  choices from `DIETARY_CHOICES`, the allergies marked severe and a note as
+  one encrypted value; `consented_at`, `consented_by_person_id`), set with
+  explicit consent by the person from the consent age or a guardian who
+  acts for a younger child; withdrawing the consent deletes the row. Read
+  by the person and guardians with `act_on_behalf` or `see_medical`, by a
+  group's leaders (`group.dietary.read`, its participants) and by the
+  organisers of an event with `events.serves_food` (those with a place),
+  with the counts per choice and MFA-gated, audited CSV exports; no
+  club-wide list. Deleted a year after the last club membership and on
+  erasure.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →

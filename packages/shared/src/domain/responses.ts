@@ -203,6 +203,8 @@ export const GroupDetailSchema = GroupSchema.extend({
   canManageWaitlist: z.boolean().optional(),
   /** The viewer sees the group's sizes and numbers (group.sizes.read, P2.11). */
   canReadSizes: z.boolean().optional(),
+  /** The viewer sees the group's dietary needs (group.dietary.read, P3.4). */
+  canReadDietary: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
 }).openapi("GroupDetail");

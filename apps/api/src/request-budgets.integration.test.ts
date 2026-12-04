@@ -14,9 +14,11 @@ import { join } from "node:path";
 
 import { sql } from "@clubadmin/db";
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@clubadmin/server-kit/crypto";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { loadDemoData } from "./seed/demodata.ts";
 import { seed } from "./seed/runner.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
@@ -1337,6 +1339,46 @@ const CASES: Case[] = [
     statements: 4,
     pages: 130,
   },
+  // Dietary needs (P3.4): mine and my wards' (the app's settings), a
+  // parent saves and withdraws a child's, the team's list for its leaders.
+  // The family's age rules are read in one go (not per person).
+  {
+    route: "GET /api/v1/me/dietary",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/dietary",
+    statements: 5,
+    pages: 90,
+  },
+  {
+    route: "PUT /api/v1/me/dietary/{personId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/me/dietary/${key("elsa")}`,
+    body: () => ({
+      choices: ["vegetarian", "nut_allergy"],
+      severe: ["nut_allergy"],
+      consent: true,
+    }),
+    statements: 7,
+    pages: 130,
+  },
+  {
+    route: "DELETE /api/v1/me/dietary/{personId}",
+    persona: "anna",
+    method: "DELETE",
+    url: () => `/api/v1/me/dietary/${key("elsa")}`,
+    statements: 4,
+    pages: 80,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/dietary",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/dietary`,
+    statements: 4,
+    pages: 100,
+  },
   // Profile pictures (P3.3): a parent sets their child's picture (the
   // upload link, the "uploaded" call, the state while the worker processes
   // it) and removes it. Repeated calls of "uploaded" take its cheapest path
@@ -1700,6 +1742,7 @@ function mobileRoutes(): string[] {
   return [...routes].sort();
 }
 
+const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
 
@@ -1709,7 +1752,15 @@ beforeAll(async () => {
   await t.query("admin", "INSERT INTO app_meta.seed_mode DEFAULT VALUES");
   const env = {
     db: t.db,
-    services: createCoreServices(t.db),
+    // The app reads what the seed sealed (dietary needs, P3.4): one set of keys.
+    services: createCoreServices(t.db, {
+      encryption: new FieldEncryption(
+        createKeyring({
+          masterKeys: parseMasterKeys(KEYS.masterKeys),
+          blindIndexKey: KEYS.blindIndexKey,
+        }),
+      ),
+    }),
     clock: new SeedClock(),
     addPlatformOperator: async (personId: string) => {
       await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [personId]);
@@ -1796,6 +1847,8 @@ beforeAll(async () => {
     }
   }
   app = await createTestApp({
+    ENCRYPTION_MASTER_KEYS: KEYS.masterKeys,
+    BLIND_INDEX_KEY: KEYS.blindIndexKey,
     NODE_ENV: "development",
     DATABASE_URL: t.url("app"),
     DEV_AUTH: "true",

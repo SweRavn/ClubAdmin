@@ -220,6 +220,7 @@ export class EventsService {
         locationId,
         locationText: locationId ? null : (data.locationText ?? null),
         priceText: data.priceText ?? null,
+        servesFood: data.servesFood ?? false,
         registrationOpensAt: data.registrationOpensAt ? new Date(data.registrationOpensAt) : null,
         registrationClosesAt,
         cancellationClosesAt: data.cancellationClosesAt
@@ -309,6 +310,23 @@ export class EventsService {
     return { event, activityIds, groupIds };
   }
 
+  /**
+   * Who eats at the event (P3.4, the dietary list): the people with a place
+   * (confirmed or offered one), and whether the event serves food. Null: no
+   * such event in the club.
+   */
+  async foodParticipantsInTx(
+    tx: Tx,
+    eventId: string,
+  ): Promise<{ servesFood: boolean; personIds: string[] } | null> {
+    const event = await repo.findEvent(tx, eventId);
+    if (!event) return null;
+    return {
+      servesFood: event.servesFood,
+      personIds: event.servesFood ? await repo.peopleWithPlace(tx, eventId) : [],
+    };
+  }
+
   /** Whether anyone has registered for the event (a programme is no longer untouched). */
   async anyRegistrationsInTx(tx: Tx, eventId: string): Promise<boolean> {
     return repo.anyRegistrations(tx, eventId);
@@ -352,6 +370,7 @@ export class EventsService {
         ...(data.startsAt === undefined ? {} : { startsAt: new Date(data.startsAt) }),
         ...(data.endsAt === undefined ? {} : { endsAt: new Date(data.endsAt) }),
         ...("priceText" in data ? { priceText: data.priceText ?? null } : {}),
+        ...(data.servesFood === undefined ? {} : { servesFood: data.servesFood }),
         ...("registrationOpensAt" in data
           ? {
               registrationOpensAt: data.registrationOpensAt

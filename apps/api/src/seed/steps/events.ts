@@ -3,7 +3,8 @@
 // service with the persona as actor: Erik's "Höstcupen i Strandviken" for
 // SVK F2017 (six places, offers on the waiting list, a form with a T-shirt
 // size, allergies as a sensitive question and "can drive", two matches and
-// a lunch (an "other" session with a label) created with it), full with four waiting; one player cancelled
+// a lunch (an "other" session with a label) created with it; it serves food,
+// P3.4), full with four waiting; one player cancelled
 // yesterday, so the first in the queue had an offer that has run out (the
 // API's job expires it and offers the place to the next). Karin's
 // "Avslutningsfest" for all of IKN (places move up automatically), with
@@ -67,6 +68,8 @@ export const eventsDemoStep: DemoStep = {
       capacity: 6,
       waitlistMode: "offer",
       offerReplyHours: 24,
+      // The organisers see the players' dietary needs (P3.4).
+      servesFood: true,
       questions: [
         {
           id: "tshirt",

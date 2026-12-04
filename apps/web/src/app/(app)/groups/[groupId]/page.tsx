@@ -370,6 +370,15 @@ export default async function GroupPage({ params, searchParams }: Params) {
                     {t("sizes.link")}
                   </a>
                 ) : null}
+                {group.canReadDietary ? (
+                  <a
+                    href={`/groups/${group.id}/dietary`}
+                    className={secondaryButtonClass}
+                    data-testid="group-dietary"
+                  >
+                    {t("dietary.link")}
+                  </a>
+                ) : null}
                 {calendar.canReadAttendance ? (
                   <a
                     href={`/groups/${group.id}/attendance`}

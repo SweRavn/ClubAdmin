@@ -25,10 +25,11 @@ async function EventAgendaLink({ eventId }: { eventId: string }) {
   if (!agenda || (agenda.items.length === 0 && !agenda.canEdit)) return null;
   return <AgendaLink href={`/events/${eventId}/agenda`} />;
 }
+import { dietaryLabels } from "../../../../components/dietary.tsx";
 import { answerText, EventQuestions } from "../../../../components/event-questions.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
-import { getEvent, getEventRegistrations } from "../../../../server/data.ts";
+import { getEvent, getEventRegistrations, getMyDietary } from "../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -44,7 +45,12 @@ const OPEN = ["confirmed", "waitlisted", "offered"];
 export default async function EventPage({ params, searchParams }: Props) {
   const [{ eventId }, query] = await Promise.all([params, searchParams]);
   const [t, event] = await Promise.all([getTranslations(), getEvent(eventId)]);
-  const registrations = await getEventRegistrations(event.id);
+  const [registrations, dietary, { dietaryText }] = await Promise.all([
+    getEventRegistrations(event.id),
+    // P3.4: those signing up for a meal see what the organisers will see.
+    event.servesFood && event.mine.length > 0 ? getMyDietary() : null,
+    dietaryLabels(),
+  ]);
   const protectedLabel = t("protected.tooltip");
   const yes = t("events.yes");
   const no = t("events.no");
@@ -211,6 +217,19 @@ export default async function EventPage({ params, searchParams }: Props) {
                     </ActionForm>
                   </details>
                 ) : null}
+                {dietary ? (
+                  <p className="text-sm text-muted" data-testid="event-dietary-mine">
+                    {(() => {
+                      const needs = dietary.items.find((d) => d.person.id === m.person.id)?.needs;
+                      return needs && needs.choices.length > 0
+                        ? t("dietary.eventMine", { needs: dietaryText(needs) })
+                        : t("dietary.eventMineNone");
+                    })()}{" "}
+                    <a href="/me/dietary" className="underline">
+                      {t("dietary.change")}
+                    </a>
+                  </p>
+                ) : null}
                 {!reg && !m.canRegister ? (
                   <p className="text-sm text-muted">
                     {event.open ? t("events.cannotRegister") : t("events.notOpen")}
@@ -271,6 +290,15 @@ export default async function EventPage({ params, searchParams }: Props) {
             >
               {t("events.editTitle")}
             </a>
+            {event.servesFood ? (
+              <a
+                href={`/events/${event.id}/dietary`}
+                className={secondaryButtonClass}
+                data-testid="event-dietary"
+              >
+                {t("dietary.link")}
+              </a>
+            ) : null}
             {/* P2.9: the event's programme (made when first opened). */}
             <ActionForm action="event-programme">
               <input type="hidden" name="eventId" value={event.id} />

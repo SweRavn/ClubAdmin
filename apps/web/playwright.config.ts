@@ -112,8 +112,10 @@ export default defineConfig({
         { name: "call-ups", testMatch: /call-ups\.spec\.ts/, dependencies: ["programmes"] },
         // Clothing sizes and jersey numbers (P2.11): confirms Alva's sizes, numbers Elsa.
         { name: "sizes", testMatch: /sizes\.spec\.ts/, dependencies: ["call-ups"] },
+        // Dietary needs (P3.4): records Elsa's allergy, reads F2017's counts.
+        { name: "dietary", testMatch: /dietary\.spec\.ts/, dependencies: ["sizes"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["sizes"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["dietary"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

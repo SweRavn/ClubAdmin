@@ -454,6 +454,32 @@ export const personClothingSizes = pgTable(
 );
 
 /**
+ * A person's dietary choices and allergies (P3.4, ADR 0062): global, one row
+ * per person, written by the person or a guardian with explicit consent. The
+ * choices, the severe allergies and the note are one sealed value (the
+ * global key, AAD `person_dietary_needs:<id>`); the history redacts it.
+ */
+export const personDietaryNeeds = pgTable(
+  "person_dietary_needs",
+  {
+    id: id(),
+    personId: uuid()
+      .notNull()
+      .references((): AnyPgColumn => people.id),
+    sealed: text().notNull(),
+    consentedAt: timestamp(tz).notNull(),
+    consentedByPersonId: uuid()
+      .notNull()
+      .references((): AnyPgColumn => people.id),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("person_dietary_needs_person_unique").on(t.personId),
+    index("person_dietary_needs_consenter_idx").on(t.consentedByPersonId),
+  ],
+);
+
+/**
  * Profile pictures (P3.3, ADR 0061): a person's common picture (no club) or
  * a club's own picture of a member, from upload to ready. The images are
  * stored under pictures/<person>/<picture>/<size>.webp.

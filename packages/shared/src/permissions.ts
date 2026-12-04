@@ -169,6 +169,9 @@ export const PERMISSIONS = [
   // head coach, team manager and owners).
   "club.people.pictures.remove",
   "group.people.pictures.remove",
+  // Dietary choices and allergies (P3.4, ADR 0062): a group's participants'
+  // needs and the kitchen list (its leaders; owners derive it).
+  "group.dietary.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

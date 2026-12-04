@@ -173,6 +173,8 @@ const eventFields = {
   locationText: text(200).nullish(),
   /** Shown as written; no payments (Phase 3). */
   priceText: text(100).nullish(),
+  /** Food is served: organisers see the participants' dietary needs (P3.4). */
+  servesFood: z.boolean().optional(),
   /** Null: open when published. */
   registrationOpensAt: time.nullish(),
   /** Default: the start (P1.6b). */
@@ -222,6 +224,7 @@ export const UpdateEventSchema = z
     locationId: eventFields.locationId,
     locationText: eventFields.locationText,
     priceText: eventFields.priceText,
+    servesFood: z.boolean(),
     registrationOpensAt: eventFields.registrationOpensAt,
     registrationClosesAt: eventFields.registrationClosesAt,
     cancellationClosesAt: eventFields.cancellationClosesAt,
@@ -312,6 +315,8 @@ export const EventSchema = z
     location: LocationSchema.nullable(),
     locationText: z.string().nullable(),
     priceText: z.string().nullable(),
+    /** Food is served (P3.4): organisers see the dietary needs. */
+    servesFood: z.boolean(),
     registrationOpensAt: time.nullable(),
     registrationClosesAt: time,
     cancellationClosesAt: time.nullable(),

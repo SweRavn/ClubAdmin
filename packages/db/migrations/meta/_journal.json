@@ -470,6 +470,13 @@
       "when": 1795384000000,
       "tag": "0066_profile_pictures",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795484000000,
+      "tag": "0067_dietary_needs",
+      "breakpoints": true
     }
   ]
 }

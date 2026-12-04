@@ -1064,7 +1064,10 @@
     "picture_child_needs_guardian": "En vårdnadshavare väljer och tar bort ett barns bild.",
     "picture_upload_limit": "För många bilder uppladdade i dag. Försök igen i morgon.",
     "picture_upload_not_open": "Uppladdningen är inte längre öppen. Ladda upp bilden igen.",
-    "picture_upload_failed": "Bilden kunde inte laddas upp. Försök igen."
+    "picture_upload_failed": "Bilden kunde inte laddas upp. Försök igen.",
+    "dietary_consent_required": "Kryssa i samtycket för att spara kostuppgifterna.",
+    "dietary_consent_age": "Från 13 år fyller man i sina kostuppgifter själv; för yngre barn gör en vårdnadshavare det.",
+    "event_serves_no_food": "Det serveras ingen mat på det här evenemanget."
   },
   "memberExport": {
     "columns": {
@@ -2790,7 +2793,8 @@
       "attendance": "Närvaro",
       "callUps": "Kallelser",
       "eventRegistrations": "Anmälningar till evenemang",
-      "invitationsSent": "Skickade klubbinbjudningar"
+      "invitationsSent": "Skickade klubbinbjudningar",
+      "dietaryNeeds": "Kost och allergier"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3060,7 +3064,8 @@
       "activity_series_invitee": "Kallad till serien",
       "activity_invitee_override": "Undantag i seriens kallelse",
       "activity_callup_revocation": "Återkallad kallelse",
-      "person_clothing_sizes": "Klädstorlekar"
+      "person_clothing_sizes": "Klädstorlekar",
+      "person_dietary_needs": "Kostuppgifter"
     },
     "statuses": {
       "scheduled": "Planerad",
@@ -4231,6 +4236,11 @@
         "name": "Se gruppens storlekar och nummer",
         "description": "Kan se klädstorlekar och tröjnummer för gruppens spelare och exportera dem.",
         "example": "Kan till exempel ta fram storlekarna inför cupens tröjbeställning."
+      },
+      "group_dietary_read": {
+        "name": "Se gruppens kost och allergier",
+        "description": "Kan se kostval och allergier för gruppens deltagare, med antal per val, och exportera listan (kräver tvåfaktorsinloggning).",
+        "example": "Till exempel kan hen berätta för vandrarhemmet hur många vegetarianer som kommer och vem som har svår nötallergi."
       },
       "group_jersey_numbers_manage": {
         "name": "Dela ut tröjnummer",
@@ -5626,6 +5636,71 @@
     "childAge": "Barnet får frågan själv från (år; landets standard {age})",
     "saveSettings": "Spara",
     "link": "Storlekar och nummer"
+  },
+  "dietary": {
+    "title": "Kost och allergier",
+    "intro": "Kostval och allergier för dig och dina barn, så att den som lagar mat på cuper, läger och resor vet. Uppgifterna visas bara för lagets ledare och för arrangörerna av ett evenemang som serverar mat – aldrig för lagkamrater. De tas bort ett år efter att det sista medlemskapet upphört.",
+    "saved": "Kostuppgifterna är sparade.",
+    "withdrawn": "Samtycket är återkallat och kostuppgifterna borttagna.",
+    "none": "Inga kostuppgifter sparade.",
+    "noChoices": "Inga särskilda kostval.",
+    "consentedAt": "Samtycke lämnat {date}",
+    "cannotEdit": "Från 13 år anger personen sina kostuppgifter själv, med ett eget konto.",
+    "withdraw": "Ta bort uppgifterna",
+    "preferences": "Kostval",
+    "allergies": "Intoleranser och allergier",
+    "severeHint": "Markera ”Svår” om även spår är farliga (till exempel om adrenalinpenna behövs).",
+    "severe": "Svår",
+    "note": "Anteckning (valfri)",
+    "noteHint": "Till exempel ”Adrenalinpenna i väskan”. Högst 300 tecken.",
+    "consent": "Jag samtycker till att kostuppgifterna sparas och visas för lagets ledare och för arrangörer av evenemang med mat, för att planera måltider. Samtycket kan återkallas när som helst.",
+    "save": "Spara",
+    "severeChoice": "{choice} (svår)",
+    "summary": "{withNeeds} av {participants} deltagare har kostuppgifter.",
+    "counts": "Sammanställning",
+    "severeCount": "({count} svår)",
+    "noneRecorded": "Ingen deltagare har angett kostuppgifter.",
+    "people": "Per person",
+    "hidden": "{count, plural, one {# person med skyddad identitet} other {# personer med skyddad identitet}} räknas med men visas inte med namn.",
+    "export": "Ladda ner som CSV",
+    "exportHint": "Kräver tvåfaktorsinloggning. Nedladdningen loggas.",
+    "groupTitle": "Kost och allergier",
+    "groupIntro": "Gruppens deltagare med kostval och allergier. Visas bara för ledarna.",
+    "eventTitle": "Kost och allergier",
+    "eventIntro": "Kostval och allergier för alla med plats på evenemanget, för den som planerar maten.",
+    "link": "Kost",
+    "eventMine": "Kostuppgifter som arrangörerna ser: {needs}.",
+    "eventMineNone": "Inga kostuppgifter sparade.",
+    "change": "Ändra",
+    "servesFood": "Serverar mat",
+    "servesFoodHint": "Arrangörerna ser då kostval och allergier för alla med plats.",
+    "choices": {
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "pescetarian": "Pescetarian",
+      "halal": "Halal",
+      "kosher": "Kosher",
+      "no_pork": "Inget fläskkött",
+      "no_beef": "Inget nötkött",
+      "lactose_intolerance": "Laktosintolerans",
+      "milk_allergy": "Mjölkproteinallergi",
+      "gluten_free": "Glutenfri (celiaki)",
+      "nut_allergy": "Nötallergi",
+      "peanut_allergy": "Jordnötsallergi",
+      "egg_allergy": "Äggallergi",
+      "fish_allergy": "Fiskallergi",
+      "shellfish_allergy": "Skaldjursallergi",
+      "soy_allergy": "Sojaallergi",
+      "sesame_allergy": "Sesamallergi",
+      "other_allergy": "Annan allergi",
+      "other": "Annat"
+    },
+    "csv": {
+      "name": "Namn",
+      "choices": "Kost",
+      "severe": "Svår allergi",
+      "note": "Anteckning"
+    }
   },
   "attendanceShort": {
     "present": "Här",

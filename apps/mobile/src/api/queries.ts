@@ -1628,6 +1628,54 @@ export function useGroupSizes(groupId: string, enabled: boolean) {
   });
 }
 
+/** My and my wards' dietary needs (P3.4, ADR 0062); kept in the cache like the sizes. */
+export type MyDietary = Schemas["MyDietary"];
+export function useMyDietary() {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["dietary", "mine", ...scope],
+    queryFn: async () => data(await api.GET("/api/v1/me/dietary")),
+  });
+}
+
+/** Saves one person's needs with the consent given, or withdraws it (deletes them). */
+export function useSaveDietary() {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      change:
+        | { personId: string; needs: Schemas["SetDietaryNeedsRequest"] }
+        | { personId: string; withdraw: true },
+    ) => {
+      const params = { path: { personId: change.personId } };
+      if ("withdraw" in change) {
+        await api.DELETE("/api/v1/me/dietary/{personId}", { params });
+        return null;
+      }
+      return data(await api.PUT("/api/v1/me/dietary/{personId}", { params, body: change.needs }));
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["dietary"] }),
+  });
+}
+
+/** A team's dietary needs and counts (its leaders, read-only in the app; cached for the cup). */
+export function useGroupDietary(groupId: string, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["dietary", "group", groupId, ...scope],
+    enabled,
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/groups/{groupId}/dietary", {
+          params: { path: { groupId }, query: { limit: 500 } },
+        }),
+      ),
+  });
+}
+
 /** An activity's call-up (P2.10): leaders toggle single people. */
 export type Invitees = Schemas["Invitees"];
 export function useInvitees(activityId: string, enabled: boolean) {
