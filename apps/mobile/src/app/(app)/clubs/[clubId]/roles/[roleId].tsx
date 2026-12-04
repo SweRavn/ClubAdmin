@@ -60,6 +60,8 @@ export default function RoleScreen() {
 function RoleLoader({ clubId, roleId }: { clubId: string; roleId: string }) {
   const t = useTranslations();
   const roles = useClubRoles(clubId);
+  // The version just saved: the editor starts again from it, the notice stays.
+  const [savedVersion, setSavedVersion] = useState<number | null>(null);
   if (!roles.data) {
     if (roles.isError)
       return (
@@ -72,10 +74,28 @@ function RoleLoader({ clubId, roleId }: { clubId: string; roleId: string }) {
   const role = roles.data.items.find((r) => r.id === roleId);
   if (!role) return <NotFound />;
   // A new version after saving: start the editor again from it.
-  return <RoleEditor key={`${role.id}-${role.version}`} clubId={clubId} role={role} />;
+  return (
+    <RoleEditor
+      key={`${role.id}-${role.version}`}
+      clubId={clubId}
+      role={role}
+      justSaved={savedVersion === role.version}
+      onSaved={setSavedVersion}
+    />
+  );
 }
 
-function RoleEditor({ clubId, role }: { clubId: string; role: Role }) {
+function RoleEditor({
+  clubId,
+  role,
+  justSaved,
+  onSaved,
+}: {
+  clubId: string;
+  role: Role;
+  justSaved: boolean;
+  onSaved: (version: number) => void;
+}) {
   const t = useTranslations();
   const theme = useTheme();
   const texts = useRoleTexts();
@@ -85,7 +105,7 @@ function RoleEditor({ clubId, role }: { clubId: string; role: Role }) {
   const locked = new Set(role.lockedPermissions ?? []);
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(role.permissions));
   const [preview, setPreview] = useState<RolePreview | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(justSaved);
   const previewing = useRolePreview(clubId, role.id);
   const update = useUpdateRole(clubId, role.id);
   const create = useCreateRole(clubId);
@@ -110,9 +130,10 @@ function RoleEditor({ clubId, role }: { clubId: string; role: Role }) {
     update.mutate(
       { version: role.version, permissions: next },
       {
-        onSuccess: () => {
+        onSuccess: (updated) => {
           setPreview(null);
           setSaved(true);
+          onSaved(updated.version);
         },
       },
     );
