@@ -1124,6 +1124,126 @@ export interface paths {
     patch: operations["Accounting_updateObject"];
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/reports/balance-sheet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The balance sheet at a date against the year's opening balances
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_balanceSheet"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/reports/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A report as CSV (all rows)
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_export"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/reports/income-statement": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The income statement with the same period a year earlier
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_incomeStatement"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/reports/journal": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The journal: posted vouchers in registration order
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_journal"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/reports/ledger": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The general ledger of an account: its lines and running balance
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_ledger"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/reports/trial-balance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The trial balance: each account's opening, debit, credit and closing
+     * @description Requires permission `club.accounting.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["AccountingReports_trialBalance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/series/{seriesId}": {
     parameters: {
       query?: never;
@@ -9906,6 +10026,157 @@ export interface components {
       code?: string;
       name?: string;
       active?: boolean;
+    };
+    BalanceSheet: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      /** Format: date */
+      date: string;
+      currency: string;
+      /** Format: date */
+      comparisonDate: string;
+      sections: {
+        key: string;
+        name: string;
+        accounts: {
+          account: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+          };
+          amountMinor: number;
+          comparisonMinor: number | null;
+        }[];
+        totalMinor: number;
+        comparisonMinor: number | null;
+        /** @enum {string} */
+        side: "assets" | "equity_liabilities";
+      }[];
+      yearResultMinor: number;
+      assetsMinor: number;
+      equityLiabilitiesMinor: number;
+    };
+    IncomeStatement: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      /** Format: date */
+      from: string;
+      /** Format: date */
+      to: string;
+      currency: string;
+      comparison: {
+        /** Format: date */
+        from: string;
+        /** Format: date */
+        to: string;
+      } | null;
+      sections: {
+        key: string;
+        name: string;
+        accounts: {
+          account: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+          };
+          amountMinor: number;
+          comparisonMinor: number | null;
+        }[];
+        totalMinor: number;
+        comparisonMinor: number | null;
+      }[];
+      resultMinor: number;
+      comparisonResultMinor: number | null;
+    };
+    Journal: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      currency: string;
+      items: {
+        /** Format: uuid */
+        voucherId: string;
+        series: string;
+        number: number;
+        /** Format: date */
+        date: string;
+        text: string;
+        /** Format: date-time */
+        registeredAt: string;
+        /** Format: date-time */
+        postedAt: string;
+        /** Format: uuid */
+        reversesVoucherId: string | null;
+        lines: {
+          account: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+          };
+          debitMinor: number;
+          creditMinor: number;
+          costCentre: string | null;
+          project: string | null;
+          text: string | null;
+        }[];
+      }[];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    Ledger: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      currency: string;
+      account: {
+        /** Format: uuid */
+        id: string;
+        number: string;
+        name: string;
+      };
+      openingMinor: number;
+      items: {
+        /** Format: uuid */
+        lineId: string;
+        /** Format: uuid */
+        voucherId: string;
+        series: string;
+        number: number;
+        /** Format: date */
+        date: string;
+        text: string;
+        debitMinor: number;
+        creditMinor: number;
+        balanceMinor: number;
+      }[];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    TrialBalance: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      /** Format: date */
+      from: string;
+      /** Format: date */
+      to: string;
+      currency: string;
+      rows: {
+        account: {
+          /** Format: uuid */
+          id: string;
+          number: string;
+          name: string;
+        };
+        /** @enum {string} */
+        kind: "asset" | "liability" | "equity" | "income" | "expense";
+        openingMinor: number;
+        debitMinor: number;
+        creditMinor: number;
+        closingMinor: number;
+      }[];
+      debitMinor: number;
+      creditMinor: number;
     };
     UpdateVoucherSeries: {
       name: string;
@@ -21277,6 +21548,501 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AccountingObject"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_balanceSheet: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        date?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BalanceSheet"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_export: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        from?: string;
+        to?: string;
+        costCentreId?: string;
+        projectId?: string;
+        report: "journal" | "ledger" | "trial-balance" | "income-statement" | "balance-sheet";
+        accountId?: string;
+        date?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_incomeStatement: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        from?: string;
+        to?: string;
+        costCentreId?: string;
+        projectId?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncomeStatement"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_journal: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        from?: string;
+        to?: string;
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Journal"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_ledger: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        from?: string;
+        to?: string;
+        costCentreId?: string;
+        projectId?: string;
+        accountId: string;
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Ledger"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  AccountingReports_trialBalance: {
+    parameters: {
+      query: {
+        fiscalYearId: string;
+        from?: string;
+        to?: string;
+        costCentreId?: string;
+        projectId?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrialBalance"];
         };
       };
       /** @description Invalid request */

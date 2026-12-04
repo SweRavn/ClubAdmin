@@ -190,6 +190,76 @@ export const SE_ACCOUNTING: AccountingRules = {
       names: { sv: "Momsfri", en: "VAT exempt" },
     },
   ],
+  reports: {
+    incomeStatement: [
+      {
+        key: "income",
+        names: { sv: "Verksamhetens intäkter", en: "Operating income" },
+        prefixes: ["3"],
+      },
+      {
+        key: "goods",
+        names: { sv: "Varor och material", en: "Goods and materials" },
+        prefixes: ["4"],
+      },
+      {
+        key: "external",
+        names: { sv: "Övriga externa kostnader", en: "Other external costs" },
+        prefixes: ["5", "6"],
+      },
+      {
+        key: "staff",
+        names: { sv: "Personalkostnader", en: "Staff costs" },
+        prefixes: ["70", "71", "72", "73", "74", "75", "76", "77"],
+      },
+      { key: "depreciation", names: { sv: "Avskrivningar", en: "Depreciation" }, prefixes: ["78"] },
+      {
+        key: "other_operating",
+        names: { sv: "Övriga rörelsekostnader", en: "Other operating costs" },
+        prefixes: ["79"],
+      },
+      {
+        key: "financial",
+        names: { sv: "Finansiella poster", en: "Financial items" },
+        prefixes: ["8"],
+      },
+    ],
+    balanceSheet: [
+      {
+        key: "fixed_assets",
+        names: { sv: "Anläggningstillgångar", en: "Fixed assets" },
+        prefixes: ["10", "11", "12", "13"],
+        side: "assets",
+      },
+      {
+        key: "current_assets",
+        names: { sv: "Omsättningstillgångar", en: "Current assets" },
+        prefixes: ["14", "15", "16", "17", "18", "19"],
+        side: "assets",
+      },
+      {
+        key: "equity",
+        names: { sv: "Eget kapital", en: "Equity" },
+        prefixes: ["20"],
+        side: "equity_liabilities",
+      },
+      {
+        key: "long_term",
+        names: {
+          sv: "Avsättningar och långfristiga skulder",
+          en: "Provisions and long-term liabilities",
+        },
+        prefixes: ["21", "22", "23"],
+        side: "equity_liabilities",
+      },
+      {
+        key: "short_term",
+        names: { sv: "Kortfristiga skulder", en: "Short-term liabilities" },
+        prefixes: ["24", "25", "26", "27", "28", "29"],
+        side: "equity_liabilities",
+      },
+    ],
+  },
   charts: [
     {
       key: "se.sports_club",

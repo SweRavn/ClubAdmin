@@ -1494,6 +1494,35 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { name: "Matrix" },
     },
+    "GET /api/v1/clubs/:clubId/accounting/reports/journal": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reports/journal?fiscalYearId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reports/ledger": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/reports/ledger?fiscalYearId=${SOME_ID}&accountId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reports/trial-balance": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/reports/trial-balance?fiscalYearId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reports/income-statement": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/reports/income-statement?fiscalYearId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reports/balance-sheet": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/reports/balance-sheet?fiscalYearId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reports/export": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/reports/export?fiscalYearId=${SOME_ID}&report=trial-balance`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
     "GET /api/v1/clubs/:clubId/accounting/accounts": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/accounts`,
       expected: { ...CLUB_FORBIDDEN, manager: 409 },

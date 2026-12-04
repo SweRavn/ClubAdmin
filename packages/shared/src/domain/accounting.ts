@@ -493,3 +493,187 @@ export function debitCredit(amountMinor: number): { debitMinor: number; creditMi
     ? { debitMinor: amountMinor, creditMinor: 0 }
     : { debitMinor: 0, creditMinor: -amountMinor };
 }
+
+// --- Reports (P3.5 decision 9) -----------------------------------------------------------
+
+export const ACCOUNTING_REPORTS = [
+  "journal",
+  "ledger",
+  "trial-balance",
+  "income-statement",
+  "balance-sheet",
+] as const;
+export type AccountingReport = (typeof ACCOUNTING_REPORTS)[number];
+
+/** A period of a fiscal year (default: the whole year) and the dimension filters. */
+export const ReportQuerySchema = z.object({
+  fiscalYearId: z.uuid(),
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+  /** Only the lines of a cost centre or project (opening balances have no dimensions). */
+  costCentreId: z.uuid().optional(),
+  projectId: z.uuid().optional(),
+});
+export type ReportQuery = z.infer<typeof ReportQuerySchema>;
+
+const REPORT_PAGE_MAX = 500;
+
+export const JournalQuerySchema = ReportQuerySchema.omit({
+  costCentreId: true,
+  projectId: true,
+}).extend({
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(REPORT_PAGE_MAX).default(100),
+});
+export type JournalQuery = z.infer<typeof JournalQuerySchema>;
+
+export const LedgerQuerySchema = ReportQuerySchema.extend({
+  accountId: z.uuid(),
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(REPORT_PAGE_MAX).default(200),
+});
+export type LedgerQuery = z.infer<typeof LedgerQuerySchema>;
+
+export const BalanceSheetQuerySchema = z.object({
+  fiscalYearId: z.uuid(),
+  /** The balance at the end of this day (default: the year's last day). */
+  date: isoDate.optional(),
+});
+export type BalanceSheetQuery = z.infer<typeof BalanceSheetQuerySchema>;
+
+/** CSV of a report: the report's own query (all rows, no pages). */
+export const ReportExportQuerySchema = ReportQuerySchema.extend({
+  report: z.enum(ACCOUNTING_REPORTS),
+  accountId: z.uuid().optional(),
+  date: isoDate.optional(),
+});
+export type ReportExportQuery = z.infer<typeof ReportExportQuerySchema>;
+
+const reportAccount = z.object({ id: z.uuid(), number: z.string(), name: z.string() });
+
+export const TrialBalanceSchema = z
+  .object({
+    fiscalYearId: z.uuid(),
+    from: isoDate,
+    to: isoDate,
+    currency: z.string(),
+    rows: z.array(
+      z.object({
+        account: reportAccount,
+        kind: z.enum(ACCOUNT_KINDS),
+        /** The balance before the period (the opening balance and earlier lines of the year). */
+        openingMinor: z.number().int(),
+        debitMinor: z.number().int(),
+        creditMinor: z.number().int(),
+        closingMinor: z.number().int(),
+      }),
+    ),
+    debitMinor: z.number().int(),
+    creditMinor: z.number().int(),
+  })
+  .openapi("TrialBalance");
+export type TrialBalance = z.infer<typeof TrialBalanceSchema>;
+
+const ReportSectionSchema = z.object({
+  key: z.string(),
+  name: z.string(),
+  accounts: z.array(
+    z.object({
+      account: reportAccount,
+      /** Income, assets, equity and liabilities positive; costs negative in the income statement. */
+      amountMinor: z.number().int(),
+      comparisonMinor: z.number().int().nullable(),
+    }),
+  ),
+  totalMinor: z.number().int(),
+  comparisonMinor: z.number().int().nullable(),
+});
+
+export const IncomeStatementSchema = z
+  .object({
+    fiscalYearId: z.uuid(),
+    from: isoDate,
+    to: isoDate,
+    currency: z.string(),
+    /** The same period a year earlier, in the previous fiscal year; null without one. */
+    comparison: z.object({ from: isoDate, to: isoDate }).nullable(),
+    sections: z.array(ReportSectionSchema),
+    resultMinor: z.number().int(),
+    comparisonResultMinor: z.number().int().nullable(),
+  })
+  .openapi("IncomeStatement");
+export type IncomeStatement = z.infer<typeof IncomeStatementSchema>;
+
+export const BalanceSheetSchema = z
+  .object({
+    fiscalYearId: z.uuid(),
+    date: isoDate,
+    currency: z.string(),
+    /** The year's opening balances (the previous year's closing). */
+    comparisonDate: isoDate,
+    sections: z.array(
+      ReportSectionSchema.extend({ side: z.enum(["assets", "equity_liabilities"]) }),
+    ),
+    /** The result of the year so far, not yet closed to equity. */
+    yearResultMinor: z.number().int(),
+    assetsMinor: z.number().int(),
+    equityLiabilitiesMinor: z.number().int(),
+  })
+  .openapi("BalanceSheet");
+export type BalanceSheet = z.infer<typeof BalanceSheetSchema>;
+
+export const JournalSchema = z
+  .object({
+    fiscalYearId: z.uuid(),
+    currency: z.string(),
+    items: z.array(
+      z.object({
+        voucherId: z.uuid(),
+        series: z.string(),
+        number: z.number().int(),
+        date: isoDate,
+        text: z.string(),
+        registeredAt: z.iso.datetime(),
+        postedAt: z.iso.datetime(),
+        reversesVoucherId: z.uuid().nullable(),
+        lines: z.array(
+          z.object({
+            account: reportAccount,
+            debitMinor: z.number().int(),
+            creditMinor: z.number().int(),
+            costCentre: z.string().nullable(),
+            project: z.string().nullable(),
+            text: z.string().nullable(),
+          }),
+        ),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("Journal");
+export type Journal = z.infer<typeof JournalSchema>;
+
+export const LedgerSchema = z
+  .object({
+    fiscalYearId: z.uuid(),
+    currency: z.string(),
+    account: reportAccount,
+    /** The balance before this page's first line. */
+    openingMinor: z.number().int(),
+    items: z.array(
+      z.object({
+        lineId: z.uuid(),
+        voucherId: z.uuid(),
+        series: z.string(),
+        number: z.number().int(),
+        date: isoDate,
+        text: z.string(),
+        debitMinor: z.number().int(),
+        creditMinor: z.number().int(),
+        balanceMinor: z.number().int(),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("Ledger");
+export type Ledger = z.infer<typeof LedgerSchema>;

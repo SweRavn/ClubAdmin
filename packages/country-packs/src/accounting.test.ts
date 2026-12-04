@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { kindOfNumber, localName } from "./accounting.ts";
+import { kindOfNumber, localName, sectionOf } from "./accounting.ts";
 import { COUNTRY_PACKS } from "./index.ts";
 
 describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
@@ -60,6 +60,27 @@ describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
         }
       },
     );
+
+    it("places every template account of its kind in a report line", () => {
+      const { incomeStatement, balanceSheet } = rules.reports;
+      const language = pack.localeDefaults.locale.slice(0, 2);
+      for (const section of [...incomeStatement, ...balanceSheet]) {
+        expect(localName(section.names, language)).not.toBe("");
+        expect(section.names.en).toBeTruthy();
+      }
+      for (const chart of rules.charts) {
+        for (const account of chart.accounts) {
+          const sheet = ["asset", "liability", "equity"].includes(account.kind);
+          const section = sectionOf(sheet ? balanceSheet : incomeStatement, account.number);
+          expect(section, account.number).not.toBeNull();
+          if (sheet) {
+            expect(section?.side, account.number).toBe(
+              account.kind === "asset" ? "assets" : "equity_liabilities",
+            );
+          }
+        }
+      }
+    });
   },
 );
 

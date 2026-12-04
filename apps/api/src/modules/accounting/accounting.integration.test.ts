@@ -10,9 +10,14 @@ import type {
   AccountingObject,
   AccountingObjectList,
   AccountingSettings,
+  BalanceSheet,
   FiscalYear,
   FiscalYearList,
+  IncomeStatement,
+  Journal,
+  Ledger,
   LedgerAccountPage,
+  TrialBalance,
   Voucher,
   VoucherPage,
   VoucherSeriesList,
@@ -571,4 +576,133 @@ async function openingBalances(fiscalYearId: string): Promise<Record<string, num
     [fiscalYearId],
   );
   return Object.fromEntries(rows.map((r) => [r.number, Number(r.amount)]));
+}
+
+describe("reports", () => {
+  let reports: string;
+  beforeAll(() => {
+    reports = `${base}/reports`;
+  });
+
+  it("balances the trial balance and leaves the closing out of the income statement", async () => {
+    const res = await api(auditor.id, "GET", `${reports}/trial-balance?fiscalYearId=${yearId}`);
+    expect(res.statusCode).toBe(200);
+    const tb = res.json<TrialBalance>();
+    expect(tb.debitMinor).toBe(tb.creditMinor);
+    const closing = Object.fromEntries(tb.rows.map((r) => [r.account.number, r.closingMinor]));
+    expect(closing).toMatchObject({
+      "1930": 12_500,
+      "3010": -10_000,
+      "3030": -2_500,
+      "8999": 12_500,
+      "2069": -12_500,
+    });
+
+    const is = (
+      await api(auditor.id, "GET", `${reports}/income-statement?fiscalYearId=${yearId}`)
+    ).json<IncomeStatement>();
+    expect(is.resultMinor).toBe(12_500);
+    expect(is.comparison).toBeNull();
+    expect(is.sections.flatMap((s) => s.accounts.map((a) => a.account.number))).toEqual([
+      "3010",
+      "3030",
+    ]);
+    expect(is.sections[0]).toMatchObject({ key: "income", totalMinor: 12_500 });
+  });
+
+  it("shows the balance sheet against the opening balances, and the next year compared", async () => {
+    const bs = (
+      await api(auditor.id, "GET", `${reports}/balance-sheet?fiscalYearId=${yearId}`)
+    ).json<BalanceSheet>();
+    expect(bs).toMatchObject({ assetsMinor: 12_500, equityLiabilitiesMinor: 12_500 });
+    expect(bs.yearResultMinor).toBe(0);
+    const next = (
+      await api(auditor.id, "GET", `${reports}/balance-sheet?fiscalYearId=${nextYearId}`)
+    ).json<BalanceSheet>();
+    const equity = next.sections.find((s) => s.key === "equity");
+    expect(
+      equity?.accounts.map((a) => [a.account.number, a.amountMinor, a.comparisonMinor]),
+    ).toEqual([["2067", 12_500, 12_500]]);
+    const nextIs = (
+      await api(auditor.id, "GET", `${reports}/income-statement?fiscalYearId=${nextYearId}`)
+    ).json<IncomeStatement>();
+    expect(nextIs.comparison).toEqual({ from: `${YEAR}-01-01`, to: `${YEAR}-12-31` });
+    expect(nextIs).toMatchObject({ resultMinor: 0, comparisonResultMinor: 12_500 });
+  });
+
+  it("pages the journal in registration order and the ledger with its running balance", async () => {
+    const first = (
+      await api(auditor.id, "GET", `${reports}/journal?fiscalYearId=${yearId}&limit=3`)
+    ).json<Journal>();
+    expect(first.items.map((v) => `${v.series}${v.number}`)).toEqual(["A1", "A2", "A3"]);
+    expect(first.nextCursor).toBe(first.items[2]?.voucherId);
+    const rest = (
+      await api(
+        auditor.id,
+        "GET",
+        `${reports}/journal?fiscalYearId=${yearId}&limit=100&cursor=${first.nextCursor}`,
+      )
+    ).json<Journal>();
+    expect(rest.items.map((v) => `${v.series}${v.number}`)).toEqual(["C1", "Y1", "Y2", "Y3"]);
+    expect(rest.nextCursor).toBeNull();
+
+    const url = `${reports}/ledger?fiscalYearId=${yearId}&accountId=${bank}`;
+    const page = (await api(auditor.id, "GET", `${url}&limit=2`)).json<Ledger>();
+    expect(page.items.map((l) => l.balanceMinor)).toEqual([50_000, 60_000]);
+    const next = (
+      await api(auditor.id, "GET", `${url}&limit=2&cursor=${page.nextCursor}`)
+    ).json<Ledger>();
+    expect(next.openingMinor).toBe(60_000);
+    expect(next.items.map((l) => l.balanceMinor)).toEqual([10_000, 12_500]);
+    expect(next.nextCursor).toBeNull();
+  });
+
+  it("filters by dimension and exports CSV, for readers only", async () => {
+    const { items } = (
+      await api(auditor.id, "GET", `${base}/objects`)
+    ).json<AccountingObjectList>();
+    const filtered = (
+      await api(
+        auditor.id,
+        "GET",
+        `${reports}/trial-balance?fiscalYearId=${yearId}&costCentreId=${items[0]!.id}`,
+      )
+    ).json<TrialBalance>();
+    expect(filtered.rows).toEqual([]);
+    const csv = await api(
+      auditor.id,
+      "GET",
+      `${reports}/export?report=trial-balance&fiscalYearId=${yearId}`,
+    );
+    expect(csv.statusCode).toBe(200);
+    expect(csv.headers["content-type"]).toContain("text/csv");
+    expect(csv.body.split("\r\n")).toContain(
+      `1930,${closingName(csv.body)},0.00,625.00,500.00,125.00,SEK`,
+    );
+    const ledgerCsv = await api(
+      auditor.id,
+      "GET",
+      `${reports}/export?report=ledger&fiscalYearId=${yearId}&accountId=${bank}`,
+    );
+    expect(ledgerCsv.body.trim().split("\r\n")).toHaveLength(5);
+    const outside = await api(
+      auditor.id,
+      "GET",
+      `${reports}/trial-balance?fiscalYearId=${yearId}&from=${YEAR - 1}-12-01`,
+    );
+    expect(outside.statusCode).toBe(400);
+    expect(
+      (await api(member.id, "GET", `${reports}/trial-balance?fiscalYearId=${yearId}`)).statusCode,
+    ).toBe(403);
+  });
+});
+
+/** The bank account's name as the CSV writes it. */
+function closingName(body: string): string {
+  return (
+    body
+      .split("\r\n")
+      .find((l) => l.startsWith("1930,"))
+      ?.split(",")[1] ?? ""
+  );
 }

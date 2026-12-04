@@ -44,6 +44,18 @@ export interface VatCode {
   names: Readonly<Record<string, string>>;
 }
 
+/**
+ * A line of a report layout: the accounts whose number starts with one of
+ * the prefixes (the longest matching prefix wins). Balance sheet lines are
+ * on the assets side or the equity and liabilities side.
+ */
+export interface ReportSection {
+  key: string;
+  names: Readonly<Record<string, string>>;
+  prefixes: readonly string[];
+  side?: "assets" | "equity_liabilities";
+}
+
 export interface AccountingRules {
   /** ISO 4217 codes a fiscal year may be kept in; the first is the default. */
   bookCurrencies: readonly string[];
@@ -59,6 +71,29 @@ export interface AccountingRules {
   series: readonly { code: string; names: Readonly<Record<string, string>> }[];
   vatCodes: readonly VatCode[];
   charts: readonly ChartTemplate[];
+  /** The layouts of the income statement and the balance sheet (P3.5 decision 9). */
+  reports: {
+    incomeStatement: readonly ReportSection[];
+    balanceSheet: readonly ReportSection[];
+  };
+}
+
+/** The layout line an account number falls in: the longest matching prefix. */
+export function sectionOf(
+  sections: readonly ReportSection[],
+  number: string,
+): ReportSection | null {
+  let best: ReportSection | null = null;
+  let length = 0;
+  for (const section of sections) {
+    for (const prefix of section.prefixes) {
+      if (number.startsWith(prefix) && prefix.length > length) {
+        best = section;
+        length = prefix.length;
+      }
+    }
+  }
+  return best;
 }
 
 /** The name in a language, falling back to the first given. */

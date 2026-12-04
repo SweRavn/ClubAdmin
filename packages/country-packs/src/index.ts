@@ -11,9 +11,10 @@ export type {
   AccountKind,
   ChartTemplate,
   ChartTemplateAccount,
+  ReportSection,
   VatCode,
 } from "./accounting.ts";
-export { kindOfNumber, localName } from "./accounting.ts";
+export { kindOfNumber, localName, sectionOf } from "./accounting.ts";
 export type {
   AgendaTemplateDefault,
   AgeRules,

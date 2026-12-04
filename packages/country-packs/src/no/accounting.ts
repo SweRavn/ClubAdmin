@@ -168,6 +168,52 @@ export const NO_ACCOUNTING: AccountingRules = {
       names: { nb: "Fritatt", en: "VAT exempt" },
     },
   ],
+  reports: {
+    incomeStatement: [
+      { key: "income", names: { nb: "Driftsinntekter", en: "Operating income" }, prefixes: ["3"] },
+      { key: "goods", names: { nb: "Varekostnad", en: "Cost of goods" }, prefixes: ["4"] },
+      { key: "staff", names: { nb: "Lønnskostnad", en: "Staff costs" }, prefixes: ["5"] },
+      { key: "depreciation", names: { nb: "Avskrivninger", en: "Depreciation" }, prefixes: ["60"] },
+      {
+        key: "other_operating",
+        names: { nb: "Annen driftskostnad", en: "Other operating costs" },
+        prefixes: ["61", "62", "63", "64", "65", "66", "67", "68", "69", "7"],
+      },
+      { key: "financial", names: { nb: "Finansposter", en: "Financial items" }, prefixes: ["8"] },
+    ],
+    balanceSheet: [
+      {
+        key: "fixed_assets",
+        names: { nb: "Anleggsmidler", en: "Fixed assets" },
+        prefixes: ["10", "11", "12", "13"],
+        side: "assets",
+      },
+      {
+        key: "current_assets",
+        names: { nb: "Omløpsmidler", en: "Current assets" },
+        prefixes: ["14", "15", "16", "17", "18", "19"],
+        side: "assets",
+      },
+      {
+        key: "equity",
+        names: { nb: "Egenkapital", en: "Equity" },
+        prefixes: ["20"],
+        side: "equity_liabilities",
+      },
+      {
+        key: "long_term",
+        names: { nb: "Langsiktig gjeld", en: "Long-term liabilities" },
+        prefixes: ["21", "22"],
+        side: "equity_liabilities",
+      },
+      {
+        key: "short_term",
+        names: { nb: "Kortsiktig gjeld", en: "Short-term liabilities" },
+        prefixes: ["23", "24", "25", "26", "27", "28", "29"],
+        side: "equity_liabilities",
+      },
+    ],
+  },
   charts: [
     {
       key: "no.sports_club",
