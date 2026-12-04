@@ -10,6 +10,7 @@
 
 import type { PictureRemovalReason } from "@clubadmin/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { File, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
 import { useSession } from "../state/session.tsx";
@@ -44,7 +45,7 @@ function refetchPeople(queryClient: ReturnType<typeof useQueryClient>) {
 }
 
 /** A square JPEG of at most UPLOAD_SIDE px from what the picker returned. */
-async function prepared(uri: string, width: number, height: number): Promise<Blob> {
+async function prepared(uri: string, width: number, height: number): Promise<File> {
   const context = ImageManipulator.manipulate(uri);
   const side = Math.min(width, height);
   if (width !== height && side > 0) {
@@ -58,7 +59,7 @@ async function prepared(uri: string, width: number, height: number): Promise<Blo
   if (side > UPLOAD_SIDE) context.resize({ width: UPLOAD_SIDE, height: UPLOAD_SIDE });
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
-  return (await fetch(saved.uri)).blob();
+  return new File(saved.uri);
 }
 
 export function useSetPicture(personId: string, clubId: string | null = null) {
@@ -66,19 +67,26 @@ export function useSetPicture(personId: string, clubId: string | null = null) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { uri: string; width: number; height: number }) => {
-      const blob = await prepared(input.uri, input.width, input.height);
+      const file = await prepared(input.uri, input.width, input.height);
       const started = data(
         await api.POST("/api/v1/people/{personId}/picture/uploads", {
           params: { path: { personId } },
-          body: { contentType: "image/jpeg", size: blob.size, ...(clubId ? { clubId } : {}) },
+          body: { contentType: "image/jpeg", size: file.size, ...(clubId ? { clubId } : {}) },
         }),
       );
-      const put = await fetch(started.uploadUrl, {
-        method: "PUT",
-        headers: started.headers,
-        body: blob,
-      });
-      if (!put.ok) throw new Error(`upload failed: ${put.status}`);
+      // The link is signed for exactly this content type and length. React
+      // Native's fetch with a Blob body may send another content type
+      // (Garage then refuses the signature), so the file is sent as it is
+      // from disk with only the signed content type; the length is the file's.
+      const put = await file
+        .createUploadTask(started.uploadUrl, {
+          httpMethod: "PUT",
+          uploadType: UploadType.BINARY_CONTENT,
+          headers: { "content-type": started.headers["content-type"] ?? "image/jpeg" },
+          sessionType: "foreground",
+        })
+        .uploadAsync();
+      if (put.status < 200 || put.status >= 300) throw new Error(`upload failed: ${put.status}`);
       await api.POST("/api/v1/people/{personId}/picture/uploads/{pictureId}/complete", {
         params: { path: { personId, pictureId: started.pictureId } },
       });
