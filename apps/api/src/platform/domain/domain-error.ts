@@ -571,6 +571,8 @@ export const DOMAIN_ERRORS = {
   voucher_needs_attestation: "conflict",
   /** A line in another currency needs its rate. */
   exchange_rate_missing: "validation",
+  /** The Riksbank's rates cannot be fetched right now (try again, or give the rate by hand). */
+  exchange_rate_unavailable: "unavailable",
   /** The club's posting rules name no account for the role. */
   /** Drafts remain in the year or the period being locked: post or delete them first. */
   fiscal_year_has_drafts: "conflict",

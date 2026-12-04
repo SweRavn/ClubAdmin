@@ -60,6 +60,9 @@ export const apiConfigSchema = z
     ZITADEL_API_URL: z.url().optional(),
     /** Token of the clubadmin-api machine user (pnpm auth:configure), to end Zitadel sessions. */
     ZITADEL_API_TOKEN: z.string().optional(),
+    /** The Riksbank's SWEA API for exchange rates (P3.5); the key is optional (higher limits). */
+    RIKSBANK_API_URL: z.url().default("https://api.riksbank.se/swea/v1"),
+    RIKSBANK_API_KEY: z.string().min(1).optional(),
     /** Development login (docs/seed-data.md); refused outside development. */
     DEV_AUTH: envBoolean(false),
     /** HS256 key shared with the web app for DEV_AUTH tokens (at least 32 characters). */

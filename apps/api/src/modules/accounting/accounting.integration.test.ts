@@ -5,12 +5,15 @@
 // (also not directly in the database), reversal, the auditor who reads but
 // never writes, tenant isolation and `postInTx` for other modules.
 
+import { createServer, type Server } from "node:http";
+
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
 import type {
   AccountingObject,
   AccountingObjectList,
   AccountingSettings,
   BalanceSheet,
+  ExchangeRate,
   FiscalYear,
   FiscalYearList,
   IncomeStatement,
@@ -83,7 +86,34 @@ let firstVoucher: string;
 const line = (accountId: string, amount: number) =>
   amount >= 0 ? { accountId, debitMinor: amount } : { accountId, creditMinor: -amount };
 
+/** Recorded SWEA observations (SEK per unit), served on localhost: never the network. */
+const OBSERVATIONS: Record<string, { date: string; value: number }[]> = {
+  SEKEURPMI: [
+    { date: `${YEAR - 5}-12-30`, value: 10 },
+    { date: `${YEAR + 1}-02-03`, value: 11.5 },
+  ],
+  SEKNOKPMI: [{ date: `${YEAR + 1}-02-03`, value: 0.95 }],
+};
+let swea: Server;
+let sweaRequests = 0;
+
 beforeAll(async () => {
+  swea = createServer((req, res) => {
+    sweaRequests += 1;
+    const [, series = "", from = "", to = ""] =
+      /^\/v1\/Observations\/([A-Z]+)\/([\d-]+)\/([\d-]+)$/.exec(req.url ?? "") ?? [];
+    const rows = OBSERVATIONS[series];
+    if (!rows) {
+      res.writeHead(404).end();
+      return;
+    }
+    res
+      .writeHead(200, { "content-type": "application/json" })
+      .end(JSON.stringify(rows.filter((r) => r.date >= from && r.date <= to)));
+  });
+  await new Promise<void>((resolve) => swea.listen(0, "127.0.0.1", resolve));
+  const address = swea.address();
+  const port = typeof address === "object" && address ? address.port : 0;
   t = await createTestDatabase();
   s = createCoreServices(t.db);
   app = await createTestApp({
@@ -91,6 +121,7 @@ beforeAll(async () => {
     DATABASE_URL: t.url("app"),
     DEV_AUTH: "true",
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
+    RIKSBANK_API_URL: `http://127.0.0.1:${port}/v1`,
     ...NO_RATE_LIMITS,
   });
   club = await buildClub(s);
@@ -106,6 +137,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await app?.close();
+  await new Promise((resolve) => swea?.close(resolve));
   await t?.drop();
 });
 
@@ -794,6 +826,127 @@ describe("VAT", () => {
       to: `${YEAR + 1}-06-30`,
     });
     expect([empty.statusCode, detail(empty)]).toEqual([409, "vat_settlement_empty"]);
+  });
+});
+
+describe("exchange rates", () => {
+  it("gives the Riksbank's rate of the latest banking day, cross rates through SEK", async () => {
+    const before = sweaRequests;
+    const url = `/exchange-rates?currency=EUR&date=${YEAR + 1}-02-05`;
+    const res = await api(member.id, "GET", url);
+    expect(res.statusCode).toBe(200);
+    expect(res.json<ExchangeRate>()).toEqual({
+      from: "EUR",
+      to: "SEK",
+      date: `${YEAR + 1}-02-05`,
+      rate: "11.5",
+      observedOn: `${YEAR + 1}-02-03`,
+      source: "riksbank",
+    });
+    await api(member.id, "GET", url);
+    expect(sweaRequests - before).toBe(1);
+    const cross = await api(member.id, "GET", `${url}&in=NOK`);
+    expect(cross.json<ExchangeRate>().rate).toBe("12.1052631579");
+    const unknown = await api(member.id, "GET", `/exchange-rates?currency=XXX&date=${YEAR}-01-05`);
+    expect([unknown.statusCode, detail(unknown)]).toEqual([400, "exchange_rate_missing"]);
+  });
+
+  it("fills in the rate of a line in another currency, a rate by hand wins", async () => {
+    const series = (await api(auditor.id, "GET", `${base}/fiscal-years/${nextYearId}/series`))
+      .json<VoucherSeriesList>()
+      .items.find((x) => x.code === "A")!.id;
+    const res = await api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: series,
+      date: `${YEAR + 1}-02-05`,
+      text: "Domare",
+      lines: [
+        { ...line(bank, 11_500), foreign: { amountMinor: 1_000, currency: "EUR" } },
+        {
+          ...line(fees, -11_600),
+          foreign: {
+            amountMinor: 1_000,
+            currency: "EUR",
+            rate: "11.6",
+            rateDate: `${YEAR + 1}-02-05`,
+          },
+        },
+        line(bank, 100),
+      ],
+    });
+    expect(res.statusCode).toBe(201);
+    const v = res.json<Voucher>();
+    expect(v.lines.map((l) => l.foreign)).toEqual([
+      {
+        amountMinor: 1_000,
+        currency: "EUR",
+        rate: "11.5",
+        rateDate: `${YEAR + 1}-02-03`,
+        rateSource: "riksbank",
+      },
+      {
+        amountMinor: -1_000,
+        currency: "EUR",
+        rate: "11.6",
+        rateDate: `${YEAR + 1}-02-05`,
+        rateSource: "manual",
+      },
+      null,
+    ]);
+    await api(treasurer.id, "DELETE", `${base}/vouchers/${v.id}`);
+  });
+
+  it("opens a next year in another book currency at the closing day's rate", async () => {
+    const third = await buildClub(s);
+    await subscribeToFeatures(t, [third.id], ["accounting"]);
+    const keeper = await buildPerson(s);
+    await s.memberships.addMember(third.ctx, keeper.id);
+    await s.roles.assignRole(third.ctx, keeper.id, "treasurer");
+    const books = `/clubs/${third.id}/accounting`;
+    const enabled = await api(
+      keeper.id,
+      "POST",
+      `${books}/enable`,
+      {
+        template: "se.sports_club",
+        fiscalYear: {
+          startsOn: `${YEAR - 5}-01-01`,
+          endsOn: `${YEAR - 5}-12-31`,
+          currency: "SEK",
+          method: "cash",
+        },
+      },
+      { mfa: true },
+    );
+    expect(enabled.statusCode).toBe(201);
+    const years = (await api(keeper.id, "GET", `${books}/fiscal-years`)).json<FiscalYearList>();
+    const first = years.items[0]!.id;
+    const { items } = (await api(keeper.id, "GET", `${books}/accounts`)).json<LedgerAccountPage>();
+    const id = (n: string) => items.find((a) => a.number === n)!.id;
+    const series = (await api(keeper.id, "GET", `${books}/fiscal-years/${first}/series`))
+      .json<VoucherSeriesList>()
+      .items.find((x) => x.code === "A")!.id;
+    const draft = await api(keeper.id, "POST", `${books}/vouchers`, {
+      seriesId: series,
+      date: `${YEAR - 5}-06-01`,
+      text: "Avgifter",
+      lines: [line(id("1930"), 10_000), line(id("3010"), -10_000)],
+    });
+    await api(keeper.id, "POST", `${books}/vouchers/${draft.json<Voucher>().id}/post`);
+    const next = await api(keeper.id, "POST", `${books}/fiscal-years`, {
+      startsOn: `${YEAR - 4}-01-01`,
+      endsOn: `${YEAR - 4}-12-31`,
+      currency: "EUR",
+      method: "cash",
+    });
+    const closed = await api(keeper.id, "POST", `${books}/fiscal-years/${first}/close`, undefined, {
+      mfa: true,
+    });
+    expect(closed.statusCode).toBe(200);
+    // 100 kr at 10 SEK per EUR: 10 EUR in the bank and in retained result.
+    expect(await openingBalances(next.json<FiscalYear>().id)).toEqual({
+      "1930": 1_000,
+      "2067": -1_000,
+    });
   });
 });
 

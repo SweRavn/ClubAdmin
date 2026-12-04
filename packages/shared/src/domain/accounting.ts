@@ -728,3 +728,28 @@ export const CreateVatSettlementSchema = z
   .refine((v) => v.from <= v.to, { path: ["to"] })
   .openapi("CreateVatSettlement");
 export type CreateVatSettlementInput = z.infer<typeof CreateVatSettlementSchema>;
+
+// --- Exchange rates (P3.5 decision 5) --------------------------------------------------
+
+export const ExchangeRateQuerySchema = z.object({
+  /** The currency to convert from. */
+  currency,
+  /** The currency to convert to (default SEK); other pairs are cross rates through SEK. */
+  in: currency.default("SEK"),
+  date: isoDate,
+});
+export type ExchangeRateQuery = z.infer<typeof ExchangeRateQuerySchema>;
+
+export const ExchangeRateSchema = z
+  .object({
+    from: z.string(),
+    to: z.string(),
+    date: isoDate,
+    /** Units of `to` per unit of `from`, as a decimal string. */
+    rate: z.string(),
+    /** The banking day of the rate (the latest one on or before the date). */
+    observedOn: isoDate,
+    source: z.enum(["riksbank"]),
+  })
+  .openapi("ExchangeRate");
+export type ExchangeRate = z.infer<typeof ExchangeRateSchema>;

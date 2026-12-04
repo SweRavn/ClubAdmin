@@ -1,22 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Module } from "@nestjs/common";
 
+import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { AccountingController } from "./accounting.controller.ts";
 import { AccountingService } from "./accounting.service.ts";
+import { ExchangeRatesController } from "./exchange-rates.controller.ts";
+import { ExchangeRatesService } from "./exchange-rates.ts";
 import { AccountingReportsController } from "./reports.controller.ts";
 import { AccountingReportsService } from "./reports.service.ts";
+import { RiksbankClient } from "./riksbank.ts";
 
 @Module({
   imports: [AuthorizationModule, PeopleModule],
-  controllers: [AccountingController, AccountingReportsController],
+  controllers: [AccountingController, AccountingReportsController, ExchangeRatesController],
   providers: [
     {
+      provide: ExchangeRatesService,
+      inject: [DATABASE, API_CONFIG],
+      useFactory: (db: OptionalDatabase, config: ApiConfig) =>
+        new ExchangeRatesService(
+          requireDatabase(db),
+          new RiksbankClient({ baseUrl: config.RIKSBANK_API_URL, apiKey: config.RIKSBANK_API_KEY }),
+        ),
+    },
+    {
       provide: AccountingService,
-      inject: [DATABASE],
-      useFactory: (db: OptionalDatabase) => new AccountingService(requireDatabase(db)),
+      inject: [DATABASE, ExchangeRatesService],
+      useFactory: (db: OptionalDatabase, rates: ExchangeRatesService) =>
+        new AccountingService(requireDatabase(db), { rates }),
     },
     {
       provide: AccountingReportsService,
@@ -24,6 +38,6 @@ import { AccountingReportsService } from "./reports.service.ts";
       useFactory: (db: OptionalDatabase) => new AccountingReportsService(requireDatabase(db)),
     },
   ],
-  exports: [AccountingService],
+  exports: [AccountingService, ExchangeRatesService],
 })
 export class AccountingModule {}

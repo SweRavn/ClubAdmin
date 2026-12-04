@@ -61,6 +61,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
 import * as repo from "./accounting.repository.ts";
 import { type AttestationGate, attestationGate } from "./attestation.ts";
+import { convertMinor, type ExchangeRate, type ExchangeRatesService } from "./exchange-rates.ts";
 import { VAT_SETTLEMENT_SOURCE, vatSettlementIn } from "./reports.repository.ts";
 import { vatFigures } from "./reports.service.ts";
 
@@ -142,11 +143,17 @@ function addDays(date: string, days: number): string {
 export class AccountingService {
   private readonly db: Database;
   private readonly gate: AttestationGate;
+  private readonly rates: ExchangeRatesService | null;
   private readonly now: () => Date;
 
-  constructor(db: Database, deps: { gate?: AttestationGate } = {}, now?: () => Date) {
+  constructor(
+    db: Database,
+    deps: { gate?: AttestationGate; rates?: ExchangeRatesService } = {},
+    now?: () => Date,
+  ) {
     this.db = db;
     this.gate = deps.gate ?? attestationGate;
+    this.rates = deps.rates ?? null;
     this.now = now ?? (() => new Date());
   }
 
@@ -359,7 +366,23 @@ export class AccountingService {
    * balances from the balance sheet accounts, the year's result moved to the
    * result of earlier years. Years are closed in order; no drafts remain.
    */
-  closeYear(context: TenantContext, yearId: string): Promise<repo.YearRow> {
+  async closeYear(context: TenantContext, yearId: string): Promise<repo.YearRow> {
+    // A next year in another book currency opens at the closing day's rate,
+    // fetched before the closing's transaction.
+    const currencies = await this.db.withTenant(context, async (tx) => {
+      const year = await repo.year(tx, yearId);
+      if (!year) return null;
+      const next = (await repo.years(tx)).find((y) => y.startsOn === addDays(year.endsOn, 1));
+      return { year, next };
+    });
+    const changeRate =
+      currencies?.next && currencies.next.currency !== currencies.year.currency && this.rates
+        ? await this.rates.rate(
+            currencies.year.currency,
+            currencies.next.currency,
+            currencies.year.endsOn,
+          )
+        : null;
     return this.db.withTenant(context, async (tx) => {
       const me = actorPersonId(context);
       const settings = await this.requireSettings(tx, true);
@@ -377,8 +400,8 @@ export class AccountingService {
       const language = club.defaultLocale.slice(0, 2);
 
       let next = all.find((y) => y.startsOn === addDays(year.endsOn, 1)) ?? null;
-      if (next && next.currency !== year.currency) {
-        // Converting the opening balances at the closing rate comes with the Riksbank's rates.
+      const converted = next && next.currency !== year.currency ? next.currency : null;
+      if (converted && (changeRate?.from !== year.currency || changeRate.to !== converted)) {
         throw new DomainError("exchange_rate_missing");
       }
 
@@ -420,6 +443,17 @@ export class AccountingService {
         const accountId =
           b.accountId === accounts.year_result.id ? accounts.retained_result.id : b.accountId;
         opening.set(accountId, (opening.get(accountId) ?? 0) + b.amountMinor);
+      }
+      if (converted && changeRate) {
+        // Every balance at the closing day's rate; the rounding goes to retained result.
+        let sum = 0;
+        for (const [accountId, amount] of opening) {
+          const value = convertMinor(amount, changeRate.rate);
+          opening.set(accountId, value);
+          sum += value;
+        }
+        const retained = accounts.retained_result.id;
+        opening.set(retained, (opening.get(retained) ?? 0) - sum);
       }
       if (!next) {
         const id = await this.insertYear(tx, rules, language, {
@@ -841,13 +875,14 @@ export class AccountingService {
     });
   }
 
-  createDraft(context: TenantContext, input: VoucherInput): Promise<VoucherView> {
+  async createDraft(context: TenantContext, input: VoucherInput): Promise<VoucherView> {
+    const data = parseInput(VoucherInputSchema, input);
+    const fetched = await this.riksbankRates(context, data);
     return this.db.withTenant(context, async (tx) => {
-      const data = parseInput(VoucherInputSchema, input);
       const me = actorPersonId(context);
       await this.requireSettings(tx);
       const placed = await this.placeDraft(tx, data.seriesId, data.date);
-      const lines = await this.checkedLines(tx, placed.year, data.lines);
+      const lines = await this.checkedLines(tx, placed.year, data.lines, fetched, data.date);
       const id = uuidv7();
       await repo.insertVoucher(tx, {
         id,
@@ -873,19 +908,20 @@ export class AccountingService {
     });
   }
 
-  updateDraft(
+  async updateDraft(
     context: TenantContext,
     voucherId: string,
     input: VoucherInput,
   ): Promise<VoucherView> {
+    const data = parseInput(VoucherInputSchema, input);
+    const fetched = await this.riksbankRates(context, data);
     return this.db.withTenant(context, async (tx) => {
-      const data = parseInput(VoucherInputSchema, input);
       await this.requireSettings(tx);
       const current = await repo.voucher(tx, voucherId, true);
       if (!current) throw new DomainError("not_found");
       if (current.status !== "draft") throw new DomainError("voucher_posted");
       const placed = await this.placeDraft(tx, data.seriesId, data.date);
-      const lines = await this.checkedLines(tx, placed.year, data.lines);
+      const lines = await this.checkedLines(tx, placed.year, data.lines, fetched, data.date);
       await repo.updateDraft(tx, voucherId, {
         fiscalYearId: placed.year.id,
         seriesId: placed.series.id,
@@ -1306,11 +1342,41 @@ export class AccountingService {
     return { year, series };
   }
 
+  /**
+   * The Riksbank's rates for a draft's lines in another currency without a
+   * rate of their own, fetched before the draft's transaction (one request
+   * per currency and date; the cache answers repeats). Keyed by currency
+   * and date; a missing year leaves the check to the draft itself.
+   */
+  private async riksbankRates(
+    context: TenantContext,
+    data: { date: string; lines: VoucherInput["lines"] },
+  ): Promise<Map<string, ExchangeRate>> {
+    const fetched = new Map<string, ExchangeRate>();
+    const needed = data.lines.filter((l) => l.foreign && !l.foreign.rate);
+    if (needed.length === 0 || !this.rates) return fetched;
+    const book = await this.db.withTenant(
+      context,
+      async (tx) => (await repo.yearOn(tx, data.date))?.currency ?? null,
+    );
+    if (!book) return fetched;
+    for (const l of needed) {
+      if (!l.foreign || l.foreign.currency === book) continue;
+      const date = l.foreign.rateDate ?? data.date;
+      const key = `${l.foreign.currency}|${date}`;
+      if (!fetched.has(key))
+        fetched.set(key, await this.rates.rate(l.foreign.currency, book, date));
+    }
+    return fetched;
+  }
+
   /** Validates a draft's lines against the chart, the dimensions and the VAT codes. */
   private async checkedLines(
     tx: Tx,
     year: repo.YearRow,
     input: VoucherInput["lines"],
+    fetched: ReadonlyMap<string, ExchangeRate>,
+    date: string,
   ): Promise<repo.NewLine[]> {
     const accounts = await repo.accountsByIds(
       tx,
@@ -1344,17 +1410,28 @@ export class AccountingService {
         rateSource: null,
       };
       if (l.foreign && l.foreign.currency !== year.currency) {
-        // The Riksbank's rate is filled in by P3.5 part B; a rate given by hand is kept.
-        if (!l.foreign.rate) throw new DomainError("exchange_rate_missing");
+        // A rate given by hand is kept; otherwise the Riksbank's rate of the date.
         const sign = Math.sign(amountMinor);
-        foreign = {
-          originalAmountMinor: sign * Math.abs(l.foreign.amountMinor),
-          originalCurrency: l.foreign.currency,
-          rate: l.foreign.rate,
-          rateDate: l.foreign.rateDate ?? null,
-          rateSource: "manual",
-        };
-        if (!foreign.rateDate) throw new DomainError("exchange_rate_missing");
+        if (l.foreign.rate) {
+          if (!l.foreign.rateDate) throw new DomainError("exchange_rate_missing");
+          foreign = {
+            originalAmountMinor: sign * Math.abs(l.foreign.amountMinor),
+            originalCurrency: l.foreign.currency,
+            rate: l.foreign.rate,
+            rateDate: l.foreign.rateDate,
+            rateSource: "manual",
+          };
+        } else {
+          const rate = fetched.get(`${l.foreign.currency}|${l.foreign.rateDate ?? date}`);
+          if (rate?.to !== year.currency) throw new DomainError("exchange_rate_missing");
+          foreign = {
+            originalAmountMinor: sign * Math.abs(l.foreign.amountMinor),
+            originalCurrency: l.foreign.currency,
+            rate: rate.rate,
+            rateDate: rate.observedOn,
+            rateSource: "riksbank",
+          };
+        }
       }
       return {
         accountId: l.accountId,
