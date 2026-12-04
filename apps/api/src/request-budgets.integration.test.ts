@@ -665,8 +665,9 @@ const CASES: Case[] = [
     // P2.7: the template roles' new permissions (plugins, grants, background
     // checks) are more role_permissions rows for each club's roles.
     // P2.11: one more template role (Klädansvarig) and three permissions.
+    // P3.5: four bookkeeping permissions on seven template roles.
     statements: 1,
-    pages: 200,
+    pages: 220,
   },
   {
     route: "GET /api/v1/club-types",
@@ -688,8 +689,9 @@ const CASES: Case[] = [
     // with the club's groups, not with the data (about 90 pages, 125 on the
     // larger data; P2.7's template permissions about 155).
     // P2.11: one more template role (Klädansvarig) and three permissions.
+    // P3.5: four bookkeeping permissions on seven template roles.
     statements: 3,
-    pages: 190,
+    pages: 210,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/administrators",
@@ -820,8 +822,9 @@ const CASES: Case[] = [
     // template's keys) and the archived roles' keys; P2.7's template
     // permissions add a few pages.
     // P2.11: one more template role (Klädansvarig) and three permissions.
+    // P3.5: four bookkeeping permissions on seven template roles.
     statements: 5,
-    pages: 290,
+    pages: 320,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/permissions/{permission}/holders",

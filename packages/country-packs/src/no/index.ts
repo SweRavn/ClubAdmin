@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { addDays, type CountryPack, easterSunday, isoDate, personalIdFormat } from "../types.ts";
+import { NO_ACCOUNTING } from "./accounting.ts";
 import { parseFodselsnummer } from "./fodselsnummer.ts";
 import { normalizeOrganisasjonsnummer } from "./organisasjonsnummer.ts";
 
 export const NO: CountryPack = {
   code: "NO",
+  accounting: NO_ACCOUNTING,
   // GDPR consent age in Norway is 13 (personopplysningsloven § 5).
   ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
   // February and August: the spring and autumn seasons start (P2.11).

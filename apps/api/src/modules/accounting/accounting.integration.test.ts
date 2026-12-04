@@ -1,0 +1,406 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Bookkeeping (P3.5 part A) through the API: turning it on with a chart
+// template (step-up), fiscal years (adjacent only), the chart, drafts that
+// are posted with the series' next number and never change afterwards
+// (also not directly in the database), reversal, the auditor who reads but
+// never writes, tenant isolation and `postInTx` for other modules.
+
+import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import type {
+  AccountingSettings,
+  FiscalYear,
+  FiscalYearList,
+  LedgerAccountPage,
+  Voucher,
+  VoucherPage,
+  VoucherSeriesList,
+} from "@clubadmin/shared";
+import type { InjectOptions } from "fastify";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { subscribeToFeatures } from "../../testing/billing.ts";
+import {
+  buildClub,
+  buildPerson,
+  type BuiltClub,
+  type BuiltPerson,
+} from "../../testing/builders.ts";
+import { auditActionsOf } from "../../testing/core.ts";
+import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
+import { type CoreServices, createCoreServices } from "../../testing/services.ts";
+import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
+import { AccountingService } from "./accounting.service.ts";
+
+let t: TestDatabase;
+let s: CoreServices;
+let app: TestApp;
+
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+async function api(
+  personId: string,
+  method: Method,
+  url: string,
+  body?: unknown,
+  options: { mfa?: boolean } = {},
+) {
+  return app.app
+    .getHttpAdapter()
+    .getInstance()
+    .inject({
+      method,
+      url: `/api/v1${url}`,
+      headers: {
+        authorization: `Bearer ${await devToken(personId, { mfa: options.mfa ?? false })}`,
+      },
+      ...(body !== undefined ? { payload: body as Record<string, unknown> } : {}),
+    } satisfies InjectOptions);
+}
+const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().detail;
+
+const YEAR = new Date().getUTCFullYear();
+let club: BuiltClub;
+let other: BuiltClub;
+let treasurer: BuiltPerson;
+let auditor: BuiltPerson;
+let member: BuiltPerson;
+let base: string;
+let yearId: string;
+let seriesA: string;
+let bank: string;
+let fees: string;
+let firstVoucher: string;
+
+const line = (accountId: string, amount: number) =>
+  amount >= 0 ? { accountId, debitMinor: amount } : { accountId, creditMinor: -amount };
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  s = createCoreServices(t.db);
+  app = await createTestApp({
+    NODE_ENV: "development",
+    DATABASE_URL: t.url("app"),
+    DEV_AUTH: "true",
+    DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
+    ...NO_RATE_LIMITS,
+  });
+  club = await buildClub(s);
+  other = await buildClub(s);
+  await subscribeToFeatures(t, [club.id, other.id], ["accounting"]);
+  treasurer = await buildPerson(s);
+  auditor = await buildPerson(s);
+  member = await buildPerson(s);
+  for (const p of [treasurer, auditor, member]) await s.memberships.addMember(club.ctx, p.id);
+  await s.roles.assignRole(club.ctx, treasurer.id, "treasurer");
+  await s.roles.assignRole(club.ctx, auditor.id, "auditor");
+  base = `/clubs/${club.id}/accounting`;
+});
+afterAll(async () => {
+  await app?.close();
+  await t?.drop();
+});
+
+describe("turning bookkeeping on", () => {
+  it("shows it off with the country's templates", async () => {
+    const res = await api(treasurer.id, "GET", `${base}/settings`);
+    expect(res.statusCode).toBe(200);
+    const settings = res.json<AccountingSettings>();
+    expect(settings).toMatchObject({ enabled: false, template: null, lockRule: "adoption" });
+    expect(settings.country.code).toBe("SE");
+    expect(settings.country.bookCurrencies).toContain("SEK");
+    expect(settings.country.templates.map((x) => x.key)).toContain("se.sports_club");
+  });
+
+  it("needs step-up, a known template and an allowed currency", async () => {
+    const body = {
+      template: "se.sports_club",
+      fiscalYear: {
+        startsOn: `${YEAR}-01-01`,
+        endsOn: `${YEAR}-12-31`,
+        currency: "SEK",
+        method: "cash",
+      },
+    };
+    const noMfa = await api(treasurer.id, "POST", `${base}/enable`, body);
+    expect(noMfa.statusCode).toBe(403);
+    const unknown = await api(
+      treasurer.id,
+      "POST",
+      `${base}/enable`,
+      { ...body, template: "no.sports_club" },
+      { mfa: true },
+    );
+    expect([unknown.statusCode, detail(unknown)]).toEqual([400, "accounting_template_unknown"]);
+    const nok = await api(
+      treasurer.id,
+      "POST",
+      `${base}/enable`,
+      { ...body, fiscalYear: { ...body.fiscalYear, currency: "NOK" } },
+      { mfa: true },
+    );
+    expect([nok.statusCode, detail(nok)]).toEqual([400, "accounting_currency_not_allowed"]);
+    const member403 = await api(member.id, "POST", `${base}/enable`, body, { mfa: true });
+    expect(member403.statusCode).toBe(403);
+
+    const res = await api(treasurer.id, "POST", `${base}/enable`, body, { mfa: true });
+    expect(res.statusCode).toBe(201);
+    const year = res.json<FiscalYear>();
+    expect(year).toMatchObject({ status: "open", currency: "SEK", hasPostedVouchers: false });
+    yearId = year.id;
+    const again = await api(treasurer.id, "POST", `${base}/enable`, body, { mfa: true });
+    expect([again.statusCode, detail(again)]).toEqual([409, "accounting_on_already"]);
+    expect(await auditActionsOf(t, club.id)).toContain("accounting.enabled");
+  });
+
+  it("copies the template's chart in the club's language and the series", async () => {
+    const res = await api(auditor.id, "GET", `${base}/accounts`);
+    expect(res.statusCode).toBe(200);
+    const { items } = res.json<LedgerAccountPage>();
+    expect(items.length).toBeGreaterThan(50);
+    expect(items.map((a) => a.number)).toEqual([...items.map((a) => a.number)].sort());
+    const byNumber = new Map(items.map((a) => [a.number, a]));
+    expect(byNumber.get("1930")?.kind).toBe("asset");
+    expect(byNumber.get("3010")?.kind).toBe("income");
+    bank = byNumber.get("1930")!.id;
+    fees = byNumber.get("3010")!.id;
+    const series = await api(auditor.id, "GET", `${base}/fiscal-years/${yearId}/series`);
+    const codes = series.json<VoucherSeriesList>().items.map((x) => x.code);
+    expect(codes).toEqual(expect.arrayContaining(["A", "B", "C", "D", "K"]));
+    seriesA = series.json<VoucherSeriesList>().items.find((x) => x.code === "A")!.id;
+  });
+});
+
+describe("fiscal years", () => {
+  it("only adds an adjacent year", async () => {
+    const gap = await api(treasurer.id, "POST", `${base}/fiscal-years`, {
+      startsOn: `${YEAR + 1}-02-01`,
+      endsOn: `${YEAR + 2}-01-31`,
+      currency: "SEK",
+      method: "cash",
+    });
+    expect([gap.statusCode, detail(gap)]).toEqual([409, "fiscal_year_not_adjacent"]);
+    const next = await api(treasurer.id, "POST", `${base}/fiscal-years`, {
+      startsOn: `${YEAR + 1}-01-01`,
+      endsOn: `${YEAR + 1}-12-31`,
+      currency: "EUR",
+      method: "accrual",
+    });
+    expect(next.statusCode).toBe(201);
+    const list = await api(auditor.id, "GET", `${base}/fiscal-years`);
+    expect(list.json<FiscalYearList>().items.map((y) => y.currency)).toEqual(
+      expect.arrayContaining(["SEK", "EUR"]),
+    );
+  });
+});
+
+describe("vouchers", () => {
+  it("posts a balanced draft with the series' next number", async () => {
+    const draft = await api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesA,
+      date: `${YEAR}-03-15`,
+      text: "Medlemsavgifter",
+      counterpartName: "Bankgiro",
+      lines: [line(bank, 50_000), line(fees, -50_000)],
+    });
+    expect(draft.statusCode).toBe(201);
+    const v = draft.json<Voucher>();
+    expect(v).toMatchObject({ status: "draft", number: null, balanced: true, totalMinor: 50_000 });
+    expect(v.counterpart).toEqual({ kind: "name", name: "Bankgiro" });
+    const posted = await api(treasurer.id, "POST", `${base}/vouchers/${v.id}/post`);
+    expect(posted.statusCode).toBe(200);
+    expect(posted.json<Voucher>()).toMatchObject({ status: "posted", number: 1 });
+    firstVoucher = v.id;
+
+    const second = await api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesA,
+      date: `${YEAR}-03-16`,
+      text: "Avgift",
+      counterpartPersonId: member.id,
+      lines: [line(bank, 10_000), line(fees, -10_000)],
+    });
+    const secondPosted = await api(
+      treasurer.id,
+      "POST",
+      `${base}/vouchers/${second.json<Voucher>().id}/post`,
+    );
+    expect(secondPosted.json<Voucher>()).toMatchObject({ number: 2 });
+    expect(secondPosted.json<Voucher>().counterpart).toMatchObject({ kind: "person" });
+    expect(await auditActionsOf(t, v.id)).toEqual([
+      "accounting.voucher.created",
+      "accounting.voucher.posted",
+    ]);
+  });
+
+  it("never posts an unbalanced draft or a date outside the open years", async () => {
+    const draft = await api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesA,
+      date: `${YEAR}-04-01`,
+      text: "Fel",
+      lines: [line(bank, 100), line(fees, -90)],
+    });
+    expect(draft.json<Voucher>().balanced).toBe(false);
+    const res = await api(
+      treasurer.id,
+      "POST",
+      `${base}/vouchers/${draft.json<Voucher>().id}/post`,
+    );
+    expect([res.statusCode, detail(res)]).toEqual([400, "voucher_unbalanced"]);
+    const deleted = await api(
+      treasurer.id,
+      "DELETE",
+      `${base}/vouchers/${draft.json<Voucher>().id}`,
+    );
+    expect(deleted.statusCode).toBe(204);
+    const outside = await api(treasurer.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesA,
+      date: `${YEAR - 1}-12-31`,
+      text: "Fel år",
+      lines: [line(bank, 100), line(fees, -100)],
+    });
+    expect(outside.statusCode).toBeGreaterThanOrEqual(400);
+  });
+
+  it("keeps a posted voucher as it is, also in the database", async () => {
+    const put = await api(treasurer.id, "PUT", `${base}/vouchers/${firstVoucher}`, {
+      seriesId: seriesA,
+      date: `${YEAR}-03-15`,
+      text: "Ändrad",
+      lines: [line(bank, 1), line(fees, -1)],
+    });
+    expect([put.statusCode, detail(put)]).toEqual([409, "voucher_posted"]);
+    const del = await api(treasurer.id, "DELETE", `${base}/vouchers/${firstVoucher}`);
+    expect([del.statusCode, detail(del)]).toEqual([409, "voucher_posted"]);
+    // The trigger refuses it even for the database owner.
+    await expect(
+      t.query("admin", "UPDATE public.accounting_vouchers SET text = 'x' WHERE id = $1", [
+        firstVoucher,
+      ]),
+    ).rejects.toThrow();
+    await expect(
+      t.query(
+        "admin",
+        "UPDATE public.accounting_voucher_lines SET amount_minor = 1 WHERE voucher_id = $1",
+        [firstVoucher],
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("corrects by reversal, once", async () => {
+    const res = await api(treasurer.id, "POST", `${base}/vouchers/${firstVoucher}/reverse`, {
+      date: `${YEAR}-05-01`,
+    });
+    expect(res.statusCode).toBe(201);
+    const reversal = res.json<Voucher>();
+    expect(reversal).toMatchObject({ status: "draft", reversesVoucherId: firstVoucher });
+    expect(reversal.lines.map((l) => [l.debitMinor, l.creditMinor])).toEqual([
+      [0, 50_000],
+      [50_000, 0],
+    ]);
+    await api(treasurer.id, "POST", `${base}/vouchers/${reversal.id}/post`);
+    const original = await api(auditor.id, "GET", `${base}/vouchers/${firstVoucher}`);
+    expect(original.json<Voucher>().reversedByVoucherId).toBe(reversal.id);
+    const again = await api(treasurer.id, "POST", `${base}/vouchers/${firstVoucher}/reverse`, {});
+    expect([again.statusCode, detail(again)]).toEqual([409, "voucher_reversed_already"]);
+  });
+
+  it("lists the year's vouchers, newest first", async () => {
+    const res = await api(auditor.id, "GET", `${base}/vouchers?fiscalYearId=${yearId}`);
+    expect(res.statusCode).toBe(200);
+    const { items } = res.json<VoucherPage>();
+    expect(items.length).toBe(3);
+    expect(items[0]!.date >= items[1]!.date).toBe(true);
+  });
+
+  it("refuses an unknown attachment", async () => {
+    const res = await api(treasurer.id, "POST", `${base}/vouchers/${firstVoucher}/attachments`, {
+      documentId: "01900000-0000-7000-8000-000000000000",
+    });
+    expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("the chart", () => {
+  it("adds an account and never deletes one in use", async () => {
+    const created = await api(treasurer.id, "POST", `${base}/accounts`, {
+      number: "3011",
+      name: "Medlemsavgifter ungdom",
+      kind: "income",
+    });
+    expect(created.statusCode).toBe(201);
+    const taken = await api(treasurer.id, "POST", `${base}/accounts`, {
+      number: "3011",
+      name: "Dubblett",
+      kind: "income",
+    });
+    expect([taken.statusCode, detail(taken)]).toEqual([409, "account_number_taken"]);
+    const used = await api(treasurer.id, "DELETE", `${base}/accounts/${bank}`);
+    expect([used.statusCode, detail(used)]).toEqual([409, "account_in_use"]);
+    const unused = await api(
+      treasurer.id,
+      "DELETE",
+      `${base}/accounts/${created.json<{ id: string }>().id}`,
+    );
+    expect(unused.statusCode).toBe(204);
+  });
+});
+
+describe("access", () => {
+  it("lets the auditor read but never write", async () => {
+    expect(
+      (await api(auditor.id, "GET", `${base}/vouchers?fiscalYearId=${yearId}`)).statusCode,
+    ).toBe(200);
+    const write = await api(auditor.id, "POST", `${base}/vouchers`, {
+      seriesId: seriesA,
+      date: `${YEAR}-06-01`,
+      text: "Nej",
+      lines: [line(bank, 1), line(fees, -1)],
+    });
+    expect(write.statusCode).toBe(403);
+    expect((await api(member.id, "GET", `${base}/settings`)).statusCode).toBe(403);
+  });
+
+  it("hides the books from another club's treasurer", async () => {
+    const theirs = await buildPerson(s);
+    await s.memberships.addMember(other.ctx, theirs.id);
+    await s.roles.assignRole(other.ctx, theirs.id, "treasurer");
+    const res = await api(theirs.id, "GET", `${base}/vouchers/${firstVoucher}`);
+    expect(res.statusCode).toBe(404);
+    const own = await api(
+      theirs.id,
+      "GET",
+      `/clubs/${other.id}/accounting/vouchers/${firstVoucher}`,
+    );
+    // Their own club's books are off; the voucher is never reached.
+    expect([own.statusCode, detail(own)]).toEqual([409, "accounting_off"]);
+  });
+});
+
+describe("posting from other modules", () => {
+  it("does nothing when the books are off and posts once per source", async () => {
+    const accounting = new AccountingService(t.db);
+    const input = {
+      source: "test",
+      sourceId: "01900000-0000-7000-8000-000000000001",
+      date: `${YEAR}-07-01`,
+      seriesCode: "C",
+      text: "Avgift",
+      lines: [
+        { role: "bank" as const, amountMinor: 2_500 },
+        { role: "event_fees" as const, amountMinor: -2_500 },
+      ],
+    };
+    expect(await t.db.withTenant(other.ctx, (tx) => accounting.postInTx(tx, input))).toBeNull();
+    const id = await t.db.withTenant(club.ctx, (tx) => accounting.postInTx(tx, input));
+    expect(id).toBeTruthy();
+    const again = await t.db.withTenant(club.ctx, (tx) => accounting.postInTx(tx, input));
+    expect(again).toBe(id);
+    const res = await api(auditor.id, "GET", `${base}/vouchers/${id}`);
+    expect(res.json<Voucher>()).toMatchObject({
+      status: "posted",
+      number: 1,
+      series: { code: "C" },
+      source: "test",
+    });
+    expect(res.json<Voucher>().lines.map((l) => l.account.number)).toEqual(["1930", "3030"]);
+  });
+});

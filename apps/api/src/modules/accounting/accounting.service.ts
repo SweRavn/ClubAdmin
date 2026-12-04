@@ -1,0 +1,939 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The club's bookkeeping (P3.5, ADR 0063): enabling it from a country
+// pack's chart template, fiscal years, the chart of accounts, series and
+// vouchers (drafts, posting with gapless numbers, reversal, attachments),
+// and `postInTx` through which other modules (payments, fees, claims) post
+// automatically. Every change of the books is audited (IDs and amounts);
+// the record history keeps every row's changes.
+import {
+  type AccountingRules,
+  type ChartTemplate,
+  getCountryPack,
+  isSupportedCountry,
+  localName,
+} from "@clubadmin/country-packs";
+import {
+  audit,
+  type Database,
+  databaseError,
+  isCheckViolation,
+  isUniqueViolation,
+  savepoint,
+  type TenantContext,
+  type Tx,
+} from "@clubadmin/db";
+import {
+  type AccountListQuery,
+  type CreateFiscalYearInput,
+  CreateFiscalYearSchema,
+  type CreateLedgerAccountInput,
+  CreateLedgerAccountSchema,
+  type CreateVoucherSeriesInput,
+  CreateVoucherSeriesSchema,
+  type EnableAccountingInput,
+  EnableAccountingSchema,
+  localDate,
+  type PostingRole,
+  type PostingRules,
+  type ReverseVoucherInput,
+  ReverseVoucherSchema,
+  type UpdateAccountingSettingsInput,
+  UpdateAccountingSettingsSchema,
+  type UpdateFiscalYearInput,
+  UpdateFiscalYearSchema,
+  type UpdateLedgerAccountInput,
+  UpdateLedgerAccountSchema,
+  uuidv7,
+  type VoucherInput,
+  VoucherInputSchema,
+  type VoucherListQuery,
+} from "@clubadmin/shared";
+
+import { DomainError } from "../../platform/domain/domain-error.ts";
+import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
+import * as repo from "./accounting.repository.ts";
+import { type AttestationGate, attestationGate } from "./attestation.ts";
+
+export interface SettingsView {
+  settings: repo.SettingsRow | null;
+  country: string;
+  language: string;
+  rules: AccountingRules | null;
+}
+
+export interface VoucherView {
+  voucher: repo.VoucherRow;
+  lines: repo.LineRow[];
+  attachments: { documentId: string; name: string }[];
+}
+
+/** What another module posts (P3.5 decision 7). */
+export interface PostingInput {
+  /** The posting module and its record: posted once (a repeat returns the first voucher). */
+  source: string;
+  sourceId: string;
+  /** The business date; a locked or closed date posts on the first open date instead. */
+  date: string;
+  /** The series' code (B payments, C fees, D claims, …); created in the year when missing. */
+  seriesCode: string;
+  text: string;
+  counterpartPersonId?: string | null;
+  lines: readonly {
+    /** A posting role (mapped by the club's rules) or an account number of the chart. */
+    role?: PostingRole;
+    accountNumber?: string;
+    /** Minor units of the book currency; debit positive. */
+    amountMinor: number;
+    vatCode?: string | null;
+    costCentreId?: string | null;
+    projectId?: string | null;
+    text?: string | null;
+  }[];
+}
+
+const MAX_RANGE_DAYS = 550;
+
+/** ISO date `days` after `date`. */
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+export class AccountingService {
+  private readonly db: Database;
+  private readonly gate: AttestationGate;
+  private readonly now: () => Date;
+
+  constructor(db: Database, deps: { gate?: AttestationGate } = {}, now?: () => Date) {
+    this.db = db;
+    this.gate = deps.gate ?? attestationGate;
+    this.now = now ?? (() => new Date());
+  }
+
+  // --- Settings ------------------------------------------------------------------------
+
+  settings(context: TenantContext): Promise<SettingsView> {
+    return this.db.withTenant(context, async (tx) => {
+      const club = await repo.clubInfo(tx);
+      return {
+        settings: await repo.settings(tx),
+        country: club.country,
+        language: club.defaultLocale.slice(0, 2),
+        rules: isSupportedCountry(club.country) ? getCountryPack(club.country).accounting : null,
+      };
+    });
+  }
+
+  /** Enables bookkeeping: the chart from a template (or empty), the first year and its series. */
+  enable(context: TenantContext, input: EnableAccountingInput): Promise<{ fiscalYearId: string }> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(EnableAccountingSchema, input);
+      const me = actorPersonId(context);
+      if (await repo.settings(tx, true)) throw new DomainError("accounting_on_already");
+      const club = await repo.clubInfo(tx);
+      const rules = this.rulesOf(club.country);
+      const language = club.defaultLocale.slice(0, 2);
+      let chart: ChartTemplate | null = null;
+      if (data.template !== null) {
+        chart = rules.charts.find((c) => c.key === data.template) ?? null;
+        if (!chart) throw new DomainError("accounting_template_unknown");
+      }
+      await repo.insertSettings(tx, {
+        id: uuidv7(),
+        template: chart?.key ?? null,
+        lockRule: rules.lockRule,
+        postingRules: chart?.postingRoles ?? {},
+        by: me,
+      });
+      if (chart) {
+        await repo.insertAccounts(
+          tx,
+          chart.accounts.map((a) => ({
+            id: uuidv7(),
+            number: a.number,
+            name: localName(a.names, language),
+            kind: a.kind,
+            vatCode: a.vatCode ?? null,
+            sruCode: null,
+            currency: null,
+          })),
+        );
+      }
+      const fiscalYearId = await this.insertYear(tx, rules, language, data.fiscalYear);
+      await audit.record(tx, {
+        action: "accounting.enabled",
+        resourceType: "club",
+        resourceId: context.clubId,
+        changedFields: ["template", "fiscal_year"],
+      });
+      return { fiscalYearId };
+    });
+  }
+
+  updateSettings(context: TenantContext, input: UpdateAccountingSettingsInput): Promise<void> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(UpdateAccountingSettingsSchema, input);
+      const current = await this.requireSettings(tx, true);
+      let postingRules: PostingRules | undefined;
+      if (data.postingRules) {
+        postingRules = { ...current.postingRules, ...data.postingRules };
+        const numbers = Object.values(postingRules).filter((n): n is string => Boolean(n));
+        const found = await repo.accountsByNumbers(tx, numbers);
+        if (numbers.some((n) => !found.has(n))) {
+          throw new DomainError("accounting_reference_unknown");
+        }
+      }
+      await repo.updateSettings(
+        tx,
+        definedOnly({
+          vatEnabled: data.vatEnabled,
+          vatPeriod: data.vatPeriod,
+          lockRule: data.lockRule,
+          reopenSignatures: data.reopenSignatures,
+          reopenRequiresAuditor: data.reopenRequiresAuditor,
+          postingRules,
+          attestation: data.attestation,
+        }),
+      );
+      await audit.record(tx, {
+        action: "accounting.settings.changed",
+        resourceType: "club",
+        resourceId: context.clubId,
+        changedFields: Object.keys(definedOnly(data)),
+      });
+    });
+  }
+
+  // --- Fiscal years --------------------------------------------------------------------
+
+  years(context: TenantContext): Promise<repo.YearRow[]> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      return repo.years(tx);
+    });
+  }
+
+  /** A new year right after the last one (or right before the first, moving from another system). */
+  createYear(context: TenantContext, input: CreateFiscalYearInput): Promise<repo.YearRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(CreateFiscalYearSchema, input);
+      await this.requireSettings(tx, true);
+      const club = await repo.clubInfo(tx);
+      const rules = this.rulesOf(club.country);
+      const all = await repo.years(tx);
+      const first = all[0];
+      const last = all.at(-1);
+      const adjacent =
+        !first ||
+        !last ||
+        data.startsOn === addDays(last.endsOn, 1) ||
+        data.endsOn === addDays(first.startsOn, -1);
+      if (!adjacent) throw new DomainError("fiscal_year_not_adjacent");
+      const id = await this.insertYear(tx, rules, club.defaultLocale.slice(0, 2), data);
+      await audit.record(tx, {
+        action: "accounting.year.created",
+        resourceType: "accounting_fiscal_year",
+        resourceId: id,
+        changedFields: ["starts_on", "ends_on", "currency", "method"],
+      });
+      const created = await repo.year(tx, id);
+      if (!created) throw new Error("fiscal year vanished");
+      return created;
+    });
+  }
+
+  updateYear(
+    context: TenantContext,
+    yearId: string,
+    input: UpdateFiscalYearInput,
+  ): Promise<repo.YearRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(UpdateFiscalYearSchema, input);
+      await this.requireSettings(tx);
+      const year = await repo.year(tx, yearId, true);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+      if (year.hasPostedVouchers) throw new DomainError("fiscal_year_has_posted");
+      if (data.currency) {
+        const club = await repo.clubInfo(tx);
+        if (!this.rulesOf(club.country).bookCurrencies.includes(data.currency)) {
+          throw new DomainError("accounting_currency_not_allowed");
+        }
+      }
+      await repo.updateYear(tx, yearId, definedOnly(data));
+      await audit.record(tx, {
+        action: "accounting.year.changed",
+        resourceType: "accounting_fiscal_year",
+        resourceId: yearId,
+        changedFields: Object.keys(definedOnly(data)),
+      });
+      const updated = await repo.year(tx, yearId);
+      if (!updated) throw new Error("fiscal year vanished");
+      return updated;
+    });
+  }
+
+  // --- Accounts ------------------------------------------------------------------------
+
+  accounts(
+    context: TenantContext,
+    query: AccountListQuery,
+  ): Promise<{ items: repo.AccountRow[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      const rows = await repo.accounts(tx, {
+        cursor: query.cursor ?? null,
+        limit: query.limit + 1,
+        active: query.active,
+      });
+      const items = rows.slice(0, query.limit);
+      return {
+        items,
+        nextCursor: rows.length > query.limit ? (items.at(-1)?.id ?? null) : null,
+      };
+    });
+  }
+
+  createAccount(context: TenantContext, input: CreateLedgerAccountInput): Promise<repo.AccountRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(CreateLedgerAccountSchema, input);
+      await this.requireSettings(tx);
+      const club = await repo.clubInfo(tx);
+      this.assertVatCode(club.country, data.vatCode ?? null);
+      if ((await repo.accountsByNumbers(tx, [data.number])).size > 0) {
+        throw new DomainError("account_number_taken");
+      }
+      const id = uuidv7();
+      await repo.insertAccounts(tx, [
+        {
+          id,
+          number: data.number,
+          name: data.name,
+          kind: data.kind,
+          vatCode: data.vatCode ?? null,
+          sruCode: data.sruCode ?? null,
+          currency: data.currency ?? null,
+        },
+      ]);
+      await audit.record(tx, {
+        action: "accounting.account.created",
+        resourceType: "accounting_account",
+        resourceId: id,
+        changedFields: ["number", "name", "kind"],
+      });
+      const created = await repo.account(tx, id);
+      if (!created) throw new Error("account vanished");
+      return created;
+    });
+  }
+
+  updateAccount(
+    context: TenantContext,
+    accountId: string,
+    input: UpdateLedgerAccountInput,
+  ): Promise<repo.AccountRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(UpdateLedgerAccountSchema, input);
+      const settings = await this.requireSettings(tx);
+      const current = await repo.account(tx, accountId);
+      if (!current) throw new DomainError("not_found");
+      const club = await repo.clubInfo(tx);
+      if (data.vatCode !== undefined) this.assertVatCode(club.country, data.vatCode);
+      if (data.kind !== undefined && data.kind !== current.kind && current.used) {
+        throw new DomainError("account_in_use");
+      }
+      if (data.active === false && Object.values(settings.postingRules).includes(current.number)) {
+        throw new DomainError("account_in_use");
+      }
+      const patch = definedOnly(data);
+      await repo.updateAccount(tx, accountId, patch);
+      await audit.record(tx, {
+        action: "accounting.account.changed",
+        resourceType: "accounting_account",
+        resourceId: accountId,
+        changedFields: Object.keys(patch),
+      });
+      const updated = await repo.account(tx, accountId);
+      if (!updated) throw new Error("account vanished");
+      return updated;
+    });
+  }
+
+  /** Deletes an unused account that no posting rule names. */
+  deleteAccount(context: TenantContext, accountId: string): Promise<void> {
+    return this.db.withTenant(context, async (tx) => {
+      const settings = await this.requireSettings(tx);
+      const current = await repo.account(tx, accountId);
+      if (!current) throw new DomainError("not_found");
+      if (current.used || Object.values(settings.postingRules).includes(current.number)) {
+        throw new DomainError("account_in_use");
+      }
+      await repo.deleteAccount(tx, accountId);
+      await audit.record(tx, {
+        action: "accounting.account.deleted",
+        resourceType: "accounting_account",
+        resourceId: accountId,
+        changedFields: [],
+      });
+    });
+  }
+
+  // --- Series --------------------------------------------------------------------------
+
+  seriesOfYear(context: TenantContext, yearId: string): Promise<repo.SeriesRow[]> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      if (!(await repo.year(tx, yearId))) throw new DomainError("not_found");
+      return repo.seriesOfYear(tx, yearId);
+    });
+  }
+
+  createSeries(
+    context: TenantContext,
+    yearId: string,
+    input: CreateVoucherSeriesInput,
+  ): Promise<repo.SeriesRow> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(CreateVoucherSeriesSchema, input);
+      await this.requireSettings(tx);
+      const year = await repo.year(tx, yearId, true);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+      if (await repo.seriesByCode(tx, yearId, data.code)) {
+        throw new DomainError("series_code_taken");
+      }
+      const id = uuidv7();
+      await repo.insertSeries(tx, [{ id, fiscalYearId: yearId, code: data.code, name: data.name }]);
+      await audit.record(tx, {
+        action: "accounting.series.created",
+        resourceType: "accounting_series",
+        resourceId: id,
+        changedFields: ["code", "name"],
+      });
+      const created = await repo.series(tx, id);
+      if (!created) throw new Error("series vanished");
+      return created;
+    });
+  }
+
+  renameSeries(context: TenantContext, seriesId: string, name: string): Promise<repo.SeriesRow> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      if (!(await repo.series(tx, seriesId))) throw new DomainError("not_found");
+      await repo.renameSeries(tx, seriesId, name);
+      await audit.record(tx, {
+        action: "accounting.series.changed",
+        resourceType: "accounting_series",
+        resourceId: seriesId,
+        changedFields: ["name"],
+      });
+      const updated = await repo.series(tx, seriesId);
+      if (!updated) throw new Error("series vanished");
+      return updated;
+    });
+  }
+
+  // --- Vouchers ------------------------------------------------------------------------
+
+  vouchers(
+    context: TenantContext,
+    query: VoucherListQuery,
+  ): Promise<{ items: repo.VoucherSummaryRow[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      const rows = await repo.vouchers(tx, {
+        fiscalYearId: query.fiscalYearId,
+        status: query.status,
+        seriesId: query.seriesId,
+        cursor: query.cursor ?? null,
+        limit: query.limit + 1,
+      });
+      const items = rows.slice(0, query.limit);
+      return {
+        items,
+        nextCursor: rows.length > query.limit ? (items.at(-1)?.id ?? null) : null,
+      };
+    });
+  }
+
+  voucher(context: TenantContext, voucherId: string): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      return this.view(tx, voucherId);
+    });
+  }
+
+  createDraft(context: TenantContext, input: VoucherInput): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(VoucherInputSchema, input);
+      const me = actorPersonId(context);
+      await this.requireSettings(tx);
+      const placed = await this.placeDraft(tx, data.seriesId, data.date);
+      const lines = await this.checkedLines(tx, placed.year, data.lines);
+      const id = uuidv7();
+      await repo.insertVoucher(tx, {
+        id,
+        fiscalYearId: placed.year.id,
+        seriesId: placed.series.id,
+        date: data.date,
+        text: data.text,
+        counterpartPersonId: data.counterpartPersonId ?? null,
+        counterpartName: data.counterpartName ?? null,
+        source: null,
+        sourceId: null,
+        reversesVoucherId: null,
+        by: me,
+      });
+      await repo.replaceLines(tx, id, lines);
+      await audit.record(tx, {
+        action: "accounting.voucher.created",
+        resourceType: "accounting_voucher",
+        resourceId: id,
+        changedFields: ["date", "lines"],
+      });
+      return this.view(tx, id);
+    });
+  }
+
+  updateDraft(
+    context: TenantContext,
+    voucherId: string,
+    input: VoucherInput,
+  ): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(VoucherInputSchema, input);
+      await this.requireSettings(tx);
+      const current = await repo.voucher(tx, voucherId, true);
+      if (!current) throw new DomainError("not_found");
+      if (current.status !== "draft") throw new DomainError("voucher_posted");
+      const placed = await this.placeDraft(tx, data.seriesId, data.date);
+      const lines = await this.checkedLines(tx, placed.year, data.lines);
+      await repo.updateDraft(tx, voucherId, {
+        fiscalYearId: placed.year.id,
+        seriesId: placed.series.id,
+        date: data.date,
+        text: data.text,
+        counterpartPersonId: data.counterpartPersonId ?? null,
+        counterpartName: data.counterpartName ?? null,
+      });
+      await repo.replaceLines(tx, voucherId, lines);
+      await audit.record(tx, {
+        action: "accounting.voucher.changed",
+        resourceType: "accounting_voucher",
+        resourceId: voucherId,
+        changedFields: ["date", "text", "lines"],
+      });
+      return this.view(tx, voucherId);
+    });
+  }
+
+  deleteDraft(context: TenantContext, voucherId: string): Promise<void> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      const current = await repo.voucher(tx, voucherId, true);
+      if (!current) throw new DomainError("not_found");
+      if (current.status !== "draft") throw new DomainError("voucher_posted");
+      await repo.deleteDraft(tx, voucherId);
+      await audit.record(tx, {
+        action: "accounting.voucher.deleted",
+        resourceType: "accounting_voucher",
+        resourceId: voucherId,
+        changedFields: [],
+      });
+    });
+  }
+
+  /** Posts a draft: it balances, its date is open, it gets the series' next number. */
+  post(context: TenantContext, voucherId: string): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      const settings = await this.requireSettings(tx);
+      await this.postInTxById(tx, settings, voucherId, context.personId ?? null);
+      return this.view(tx, voucherId);
+    });
+  }
+
+  /** A draft that reverses a posted voucher line by line (the correction, P3.5 decision 6). */
+  reverse(
+    context: TenantContext,
+    voucherId: string,
+    input: ReverseVoucherInput,
+  ): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(ReverseVoucherSchema, input);
+      const me = actorPersonId(context);
+      await this.requireSettings(tx);
+      const original = await repo.voucher(tx, voucherId, true);
+      if (!original) throw new DomainError("not_found");
+      if (original.status !== "posted") throw new DomainError("voucher_not_posted");
+      if (original.reversedByVoucherId) throw new DomainError("voucher_reversed_already");
+      const club = await repo.clubInfo(tx);
+      const date =
+        data.date ?? (await this.firstOpenDate(tx, localDate(this.now(), club.timeZone)));
+      const year = await this.openYearOn(tx, date);
+      const series =
+        (await repo.seriesByCode(tx, year.id, original.seriesCode)) ??
+        (await this.ensureSeries(tx, year.id, original.seriesCode, club));
+      const lines = await repo.lines(tx, voucherId);
+      const id = uuidv7();
+      await repo.insertVoucher(tx, {
+        id,
+        fiscalYearId: year.id,
+        seriesId: series.id,
+        date,
+        text: (
+          data.text ?? `${original.seriesCode}${original.number ?? ""}: ${original.text}`
+        ).slice(0, 200),
+        counterpartPersonId: original.counterpartPersonId,
+        counterpartName: original.counterpartName,
+        source: null,
+        sourceId: null,
+        reversesVoucherId: voucherId,
+        by: me,
+      });
+      await repo.replaceLines(
+        tx,
+        id,
+        lines.map((l) => ({
+          accountId: l.accountId,
+          amountMinor: -l.amountMinor,
+          originalAmountMinor: l.originalAmountMinor === null ? null : -l.originalAmountMinor,
+          originalCurrency: l.originalCurrency,
+          rate: l.rate,
+          rateDate: l.rateDate,
+          rateSource: l.rateSource,
+          vatCode: l.vatCode,
+          costCentreId: l.costCentreId,
+          projectId: l.projectId,
+          text: l.text,
+        })),
+      );
+      await audit.record(tx, {
+        action: "accounting.voucher.reversed",
+        resourceType: "accounting_voucher",
+        resourceId: voucherId,
+        changedFields: ["reversed_by"],
+      });
+      return this.view(tx, id);
+    });
+  }
+
+  attach(context: TenantContext, voucherId: string, documentId: string): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      const me = actorPersonId(context);
+      await this.requireSettings(tx);
+      if (!(await repo.voucher(tx, voucherId))) throw new DomainError("not_found");
+      if (!(await repo.documentExists(tx, documentId))) {
+        throw new DomainError("accounting_reference_unknown");
+      }
+      if (await repo.attach(tx, voucherId, documentId, me)) {
+        await audit.record(tx, {
+          action: "accounting.voucher.attachment.added",
+          resourceType: "accounting_voucher",
+          resourceId: voucherId,
+          changedFields: ["attachments"],
+        });
+      }
+      return this.view(tx, voucherId);
+    });
+  }
+
+  detach(context: TenantContext, voucherId: string, documentId: string): Promise<VoucherView> {
+    return this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      const current = await repo.voucher(tx, voucherId, true);
+      if (!current) throw new DomainError("not_found");
+      if (current.status !== "draft") throw new DomainError("voucher_posted");
+      if (await repo.detach(tx, voucherId, documentId)) {
+        await audit.record(tx, {
+          action: "accounting.voucher.attachment.removed",
+          resourceType: "accounting_voucher",
+          resourceId: voucherId,
+          changedFields: ["attachments"],
+        });
+      }
+      return this.view(tx, voucherId);
+    });
+  }
+
+  /**
+   * Posts another module's money in its own transaction (P3.5 decision 7):
+   * a no-op (null) when the club keeps no books here; once per source.
+   */
+  async postInTx(tx: Tx, input: PostingInput): Promise<string | null> {
+    const settings = await repo.settings(tx);
+    if (!settings) return null;
+    const existing = await repo.voucherBySource(tx, input.source, input.sourceId);
+    if (existing) return existing;
+    const club = await repo.clubInfo(tx);
+    const date = await this.firstOpenDate(tx, input.date, localDate(this.now(), club.timeZone));
+    const year = await this.openYearOn(tx, date);
+    const series =
+      (await repo.seriesByCode(tx, year.id, input.seriesCode)) ??
+      (await this.ensureSeries(tx, year.id, input.seriesCode, club));
+    const numbers = input.lines.map((l) => {
+      if (l.accountNumber) return l.accountNumber;
+      const mapped = l.role ? settings.postingRules[l.role] : undefined;
+      if (!mapped) throw new DomainError("posting_role_unmapped");
+      return mapped;
+    });
+    const accounts = await repo.accountsByNumbers(tx, numbers);
+    const lines: repo.NewLine[] = input.lines.map((l, i) => {
+      const account = accounts.get(numbers[i] ?? "");
+      if (!account) throw new DomainError("posting_role_unmapped");
+      return {
+        accountId: account.id,
+        amountMinor: l.amountMinor,
+        originalAmountMinor: null,
+        originalCurrency: null,
+        rate: null,
+        rateDate: null,
+        rateSource: null,
+        vatCode: l.vatCode ?? null,
+        costCentreId: l.costCentreId ?? null,
+        projectId: l.projectId ?? null,
+        text: l.text ?? null,
+      };
+    });
+    const id = uuidv7();
+    await repo.insertVoucher(tx, {
+      id,
+      fiscalYearId: year.id,
+      seriesId: series.id,
+      date,
+      text: input.text.slice(0, 200),
+      counterpartPersonId: input.counterpartPersonId ?? null,
+      counterpartName: null,
+      source: input.source,
+      sourceId: input.sourceId,
+      reversesVoucherId: null,
+      by: null,
+    });
+    await repo.replaceLines(tx, id, lines);
+    await this.postInTxById(tx, settings, id, null);
+    return id;
+  }
+
+  // --- Internals -----------------------------------------------------------------------
+
+  private rulesOf(country: string): AccountingRules {
+    if (!isSupportedCountry(country)) throw new DomainError("accounting_template_unknown");
+    return getCountryPack(country).accounting;
+  }
+
+  private async requireSettings(tx: Tx, forUpdate = false): Promise<repo.SettingsRow> {
+    const settings = await repo.settings(tx, forUpdate);
+    if (!settings) throw new DomainError("accounting_off");
+    return settings;
+  }
+
+  private assertVatCode(country: string, code: string | null): void {
+    if (code === null) return;
+    if (!this.rulesOf(country).vatCodes.some((v) => v.code === code)) {
+      throw new DomainError("vat_code_unknown");
+    }
+  }
+
+  private async insertYear(
+    tx: Tx,
+    rules: AccountingRules,
+    language: string,
+    data: CreateFiscalYearInput,
+  ): Promise<string> {
+    if (!rules.bookCurrencies.includes(data.currency)) {
+      throw new DomainError("accounting_currency_not_allowed");
+    }
+    const days = (Date.parse(data.endsOn) - Date.parse(data.startsOn)) / 86_400_000;
+    if (!(days > 0) || days > MAX_RANGE_DAYS) throw new DomainError("invalid_input");
+    const id = uuidv7();
+    try {
+      await savepoint(tx, () => repo.insertYear(tx, { id, ...data }));
+    } catch (error) {
+      // 6–18 months (check), or another year overlaps (the trigger) or starts the same day.
+      if (isCheckViolation(error)) throw new DomainError("invalid_input");
+      if (isUniqueViolation(error) || databaseError(error)?.code === "23P01") {
+        throw new DomainError("fiscal_year_not_adjacent");
+      }
+      throw error;
+    }
+    await repo.insertSeries(
+      tx,
+      rules.series.map((s) => ({
+        id: uuidv7(),
+        fiscalYearId: id,
+        code: s.code,
+        name: localName(s.names, language),
+      })),
+    );
+    return id;
+  }
+
+  private async ensureSeries(
+    tx: Tx,
+    yearId: string,
+    code: string,
+    club: repo.ClubInfo,
+  ): Promise<repo.SeriesRow> {
+    const template = this.rulesOf(club.country).series.find((s) => s.code === code);
+    const id = uuidv7();
+    await repo.insertSeries(tx, [
+      {
+        id,
+        fiscalYearId: yearId,
+        code,
+        name: template ? localName(template.names, club.defaultLocale.slice(0, 2)) : code,
+      },
+    ]);
+    const created = await repo.series(tx, id);
+    if (!created) throw new Error("series vanished");
+    return created;
+  }
+
+  /** The open year that covers a date after its locked period. */
+  private async openYearOn(tx: Tx, date: string): Promise<repo.YearRow> {
+    const year = await repo.yearOn(tx, date);
+    if (!year) throw new DomainError("fiscal_year_missing");
+    if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+    if (year.lockedThrough !== null && date <= year.lockedThrough) {
+      throw new DomainError("accounting_period_locked");
+    }
+    return year;
+  }
+
+  /**
+   * The date itself when it can be posted on; otherwise the fallback (today)
+   * or the first day after the locked period of the year covering it.
+   */
+  private async firstOpenDate(tx: Tx, date: string, fallback?: string): Promise<string> {
+    for (const candidate of [date, fallback]) {
+      if (!candidate) continue;
+      const year = await repo.yearOn(tx, candidate);
+      if (!year || year.status !== "open") continue;
+      if (year.lockedThrough === null || candidate > year.lockedThrough) return candidate;
+      const next = addDays(year.lockedThrough, 1);
+      if (next <= year.endsOn) return next;
+    }
+    return date;
+  }
+
+  /** A draft's year (open, covering the date) and series (of that year). */
+  private async placeDraft(
+    tx: Tx,
+    seriesId: string,
+    date: string,
+  ): Promise<{ year: repo.YearRow; series: repo.SeriesRow }> {
+    const series = await repo.series(tx, seriesId);
+    if (!series) throw new DomainError("accounting_reference_unknown");
+    const year = await repo.yearOn(tx, date);
+    if (!year) throw new DomainError("fiscal_year_missing");
+    if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+    if (series.fiscalYearId !== year.id) throw new DomainError("accounting_reference_unknown");
+    return { year, series };
+  }
+
+  /** Validates a draft's lines against the chart, the dimensions and the VAT codes. */
+  private async checkedLines(
+    tx: Tx,
+    year: repo.YearRow,
+    input: VoucherInput["lines"],
+  ): Promise<repo.NewLine[]> {
+    const accounts = await repo.accountsByIds(
+      tx,
+      input.map((l) => l.accountId),
+    );
+    const objects = await repo.objectsByIds(
+      tx,
+      input.flatMap((l) => [l.costCentreId, l.projectId]).filter((x): x is string => Boolean(x)),
+    );
+    const club = await repo.clubInfo(tx);
+    return input.map((l) => {
+      const account = accounts.get(l.accountId);
+      if (!account) throw new DomainError("accounting_reference_unknown");
+      if (!account.active) throw new DomainError("account_inactive");
+      if (l.costCentreId && objects.get(l.costCentreId)?.dimension !== "cost_centre") {
+        throw new DomainError("accounting_reference_unknown");
+      }
+      if (l.projectId && objects.get(l.projectId)?.dimension !== "project") {
+        throw new DomainError("accounting_reference_unknown");
+      }
+      this.assertVatCode(club.country, l.vatCode ?? null);
+      const amountMinor = (l.debitMinor ?? 0) - (l.creditMinor ?? 0);
+      let foreign: Pick<
+        repo.NewLine,
+        "originalAmountMinor" | "originalCurrency" | "rate" | "rateDate" | "rateSource"
+      > = {
+        originalAmountMinor: null,
+        originalCurrency: null,
+        rate: null,
+        rateDate: null,
+        rateSource: null,
+      };
+      if (l.foreign && l.foreign.currency !== year.currency) {
+        // The Riksbank's rate is filled in by P3.5 part B; a rate given by hand is kept.
+        if (!l.foreign.rate) throw new DomainError("exchange_rate_missing");
+        const sign = Math.sign(amountMinor);
+        foreign = {
+          originalAmountMinor: sign * Math.abs(l.foreign.amountMinor),
+          originalCurrency: l.foreign.currency,
+          rate: l.foreign.rate,
+          rateDate: l.foreign.rateDate ?? null,
+          rateSource: "manual",
+        };
+        if (!foreign.rateDate) throw new DomainError("exchange_rate_missing");
+      }
+      return {
+        accountId: l.accountId,
+        amountMinor,
+        ...foreign,
+        vatCode: l.vatCode ?? null,
+        costCentreId: l.costCentreId ?? null,
+        projectId: l.projectId ?? null,
+        text: l.text ?? null,
+      };
+    });
+  }
+
+  private async postInTxById(
+    tx: Tx,
+    settings: repo.SettingsRow,
+    voucherId: string,
+    by: string | null,
+  ): Promise<void> {
+    const current = await repo.voucher(tx, voucherId, true);
+    if (!current) throw new DomainError("not_found");
+    if (current.status !== "draft") throw new DomainError("voucher_posted");
+    const year = await this.openYearOn(tx, current.date);
+    if (year.id !== current.fiscalYearId) throw new DomainError("fiscal_year_missing");
+    const lines = await repo.lines(tx, voucherId);
+    const sum = lines.reduce((s, l) => s + l.amountMinor, 0);
+    if (lines.length < 2 || sum !== 0) throw new DomainError("voucher_unbalanced");
+    this.gate.assertMayPost({
+      settings: settings.attestation,
+      voucher: {
+        id: voucherId,
+        totalMinor: current.totalMinor,
+        source: current.source,
+        registeredByPersonId: current.registeredByPersonId,
+      },
+      posterPersonId: by,
+    });
+    // The series row lock serialises the numbers: gapless, in posting order.
+    if (!(await repo.series(tx, current.seriesId, true))) throw new Error("series vanished");
+    const number = await repo.takeNumber(tx, current.seriesId);
+    await repo.markPosted(tx, voucherId, number, by);
+    await audit.record(tx, {
+      action: "accounting.voucher.posted",
+      resourceType: "accounting_voucher",
+      resourceId: voucherId,
+      changedFields: ["status", "number"],
+    });
+  }
+
+  private async view(tx: Tx, voucherId: string): Promise<VoucherView> {
+    const voucher = await repo.voucher(tx, voucherId);
+    if (!voucher) throw new DomainError("not_found");
+    const [lines, attachments] = [
+      await repo.lines(tx, voucherId),
+      await repo.attachments(tx, voucherId),
+    ];
+    return { voucher, lines, attachments };
+  }
+}

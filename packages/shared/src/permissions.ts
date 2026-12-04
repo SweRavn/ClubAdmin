@@ -172,6 +172,13 @@ export const PERMISSIONS = [
   // Dietary choices and allergies (P3.4, ADR 0062): a group's participants'
   // needs and the kitchen list (its leaders; owners derive it).
   "group.dietary.read",
+  // Bookkeeping (P3.5, ADR 0063): reading the books and reports (the board,
+  // the auditor), keeping them, closing and adopting years and moving
+  // money between systems (SIE), signing a request to reopen an adopted year.
+  "club.accounting.read",
+  "club.accounting.manage",
+  "club.accounting.close",
+  "club.accounting.sign_reopening",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

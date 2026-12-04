@@ -3207,7 +3207,9 @@
       "locked": "locked",
       "requirements_changed": "changed the requirements for",
       "applied": "laid out",
-      "overridden": "made an exception for"
+      "overridden": "made an exception for",
+      "posted": "posted",
+      "reversed": "reversed"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",
@@ -3646,7 +3648,8 @@
       "streaming": "streaming",
       "documents": "documents",
       "finance": "finance",
-      "sponsors": "sponsors"
+      "sponsors": "sponsors",
+      "accounting": "bookkeeping"
     },
     "scheduled": "Changes to {plan} on {date}.",
     "undo": "Undo the change",
@@ -4261,6 +4264,26 @@
         "name": "Remove the group's pictures",
         "description": "Can take a group member's profile picture away in the club when it is offensive or not a portrait. The member is told why.",
         "example": "For example, a coach can remove a player's picture that is not a portrait."
+      },
+      "club_accounting_read": {
+        "name": "See the books",
+        "description": "Can see the club's bookkeeping: the chart of accounts, vouchers with their receipts, fiscal years and reports.",
+        "example": "For example, can read the balance sheet before the annual meeting."
+      },
+      "club_accounting_manage": {
+        "name": "Keep the books",
+        "description": "Can record and post vouchers, correct them with reversing vouchers and change the chart of accounts, dimensions and posting rules.",
+        "example": "For example, can post the hall rent with the receipt attached."
+      },
+      "club_accounting_close": {
+        "name": "Close and adopt fiscal years",
+        "description": "Can lock periods, close the year, record the annual meeting's adoption, ask to reopen an adopted year and move the books to and from other systems with SIE (needs two-factor sign-in).",
+        "example": "For example, can record that the annual meeting adopted the balance sheet."
+      },
+      "club_accounting_sign_reopening": {
+        "name": "Sign the reopening of a fiscal year",
+        "description": "Can approve or refuse a request to reopen an adopted fiscal year after a serious error. Several people in the club must sign.",
+        "example": "For example, the chair and the auditor sign when an error in last year's accounts must be corrected."
       }
     }
   },

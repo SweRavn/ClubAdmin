@@ -2,6 +2,7 @@
 // The core domain modules (P0.5) and their read endpoints (P0.7).
 import { Module } from "@nestjs/common";
 
+import { AccountingModule } from "./modules/accounting/index.ts";
 import { AccountsModule } from "./modules/accounts/index.ts";
 import { ActivitiesModule } from "./modules/activities/index.ts";
 import { AdministratorsModule } from "./modules/administrators/index.ts";
@@ -77,6 +78,7 @@ const MODULES = [
   ProgrammesModule,
   SizesModule,
   DietaryModule,
+  AccountingModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

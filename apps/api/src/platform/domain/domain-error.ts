@@ -522,6 +522,51 @@ export const DOMAIN_ERRORS = {
   grant_report_locked: "conflict",
   /** Lock the report before exporting it. */
   grant_report_not_locked: "conflict",
+  // Bookkeeping (P3.5, ADR 0063)
+  /** The club keeps no books here (enable bookkeeping first). */
+  accounting_off: "conflict",
+  /** Bookkeeping is enabled already. */
+  accounting_on_already: "conflict",
+  /** No such chart template in the club's country pack. */
+  accounting_template_unknown: "validation",
+  /** The country does not allow this book currency. */
+  accounting_currency_not_allowed: "validation",
+  /** A new fiscal year starts the day after the last one ends (or ends the day before the first). */
+  fiscal_year_not_adjacent: "conflict",
+  /** The fiscal year is closed or adopted. */
+  fiscal_year_not_open: "conflict",
+  /** The book currency and method are fixed once a voucher is posted. */
+  fiscal_year_has_posted: "conflict",
+  /** No fiscal year covers the date. */
+  fiscal_year_missing: "conflict",
+  /** The date is in a locked period. */
+  accounting_period_locked: "conflict",
+  /** The club's chart has this account number already. */
+  account_number_taken: "conflict",
+  /** The account is used (or a posting rule names it): deactivate it instead. */
+  account_in_use: "conflict",
+  /** The account is deactivated. */
+  account_inactive: "validation",
+  /** No such account, cost centre, project or series in the club's books. */
+  accounting_reference_unknown: "validation",
+  /** Not a VAT code of the club's country. */
+  vat_code_unknown: "validation",
+  /** The fiscal year has a series with this code already. */
+  series_code_taken: "conflict",
+  /** A posted voucher never changes: reverse it. */
+  voucher_posted: "conflict",
+  /** Debit and credit differ, or the voucher has fewer than two lines. */
+  voucher_unbalanced: "validation",
+  /** Only a posted voucher is reversed. */
+  voucher_not_posted: "conflict",
+  /** The voucher is reversed already. */
+  voucher_reversed_already: "conflict",
+  /** The voucher must be attested before it is posted (attestation, when the club turns it on). */
+  voucher_needs_attestation: "conflict",
+  /** A line in another currency needs its rate. */
+  exchange_rate_missing: "validation",
+  /** The club's posting rules name no account for the role. */
+  posting_role_unmapped: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

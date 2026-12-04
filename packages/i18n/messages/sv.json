@@ -3207,7 +3207,9 @@
       "locked": "låste",
       "requirements_changed": "ändrade kraven för",
       "applied": "lade ut",
-      "overridden": "gjorde undantag för"
+      "overridden": "gjorde undantag för",
+      "posted": "bokförde",
+      "reversed": "vände"
     },
     "actions": {
       "members_exported": "{actor} exporterade medlemsregistret",
@@ -3646,7 +3648,8 @@
       "streaming": "streaming",
       "documents": "dokument",
       "finance": "ekonomi",
-      "sponsors": "sponsorer"
+      "sponsors": "sponsorer",
+      "accounting": "bokföring"
     },
     "scheduled": "Byter till {plan} den {date}.",
     "undo": "Ångra ändringen",
@@ -4261,6 +4264,26 @@
         "name": "Ta bort gruppens bilder",
         "description": "Kan ta bort en gruppmedlems profilbild i föreningen när den är stötande eller inte är ett porträtt. Medlemmen får veta varför.",
         "example": "En tränare kan till exempel ta bort en spelares bild som inte är ett porträtt."
+      },
+      "club_accounting_read": {
+        "name": "Se bokföringen",
+        "description": "Kan se föreningens bokföring: kontoplan, verifikationer med underlag, räkenskapsår och rapporter.",
+        "example": "Kan till exempel läsa balansräkningen inför årsmötet."
+      },
+      "club_accounting_manage": {
+        "name": "Bokföra",
+        "description": "Kan registrera och bokföra verifikationer, rätta dem med vändande verifikationer och ändra kontoplan, dimensioner och konteringsregler.",
+        "example": "Kan till exempel bokföra hallhyran med kvittot som underlag."
+      },
+      "club_accounting_close": {
+        "name": "Stänga och fastställa räkenskapsår",
+        "description": "Kan låsa perioder, göra bokslut, registrera årsmötets fastställelse, begära att ett fastställt år öppnas igen och flytta bokföringen till och från andra system med SIE (kräver tvåfaktorsinloggning).",
+        "example": "Kan till exempel registrera att årsmötet fastställde balansräkningen."
+      },
+      "club_accounting_sign_reopening": {
+        "name": "Signera återöppning av räkenskapsår",
+        "description": "Kan godkänna eller avslå en begäran om att öppna ett fastställt räkenskapsår igen efter ett allvarligt fel. Flera i föreningen måste signera.",
+        "example": "Till exempel signerar ordföranden och revisorn när ett fel i fjolårets bokslut måste rättas."
       }
     }
   },

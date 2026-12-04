@@ -1,0 +1,440 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Bookkeeping (P3.5, ADR 0063): the club's complete double-entry books.
+// The chart of accounts is the club's (from the country pack's template,
+// imported or its own); vouchers (verifikationer) are numbered gaplessly per
+// series when posted and never change afterwards (a correction is a
+// reversing voucher); fiscal years have a book currency and a method and
+// are locked when adopted. Amounts are integer minor units of the year's
+// book currency. People appear only as PersonSummary from the presenter
+// (ADR 0022).
+
+import { PersonSummarySchema } from "../auth/schemas.ts";
+import { z } from "../zod.ts";
+
+export const ACCOUNT_KINDS = ["asset", "liability", "equity", "income", "expense"] as const;
+export type AccountKind = (typeof ACCOUNT_KINDS)[number];
+
+export const ACCOUNTING_METHODS = ["cash", "accrual"] as const;
+export type AccountingMethod = (typeof ACCOUNTING_METHODS)[number];
+
+export const FISCAL_YEAR_STATUSES = ["open", "closed", "adopted"] as const;
+export type FiscalYearStatus = (typeof FISCAL_YEAR_STATUSES)[number];
+
+/** When a year is locked: when adopted (the annual meeting) or when closed (ADR 0063). */
+export const YEAR_LOCK_RULES = ["adoption", "closing"] as const;
+export type YearLockRule = (typeof YEAR_LOCK_RULES)[number];
+
+export const VAT_PERIODS = ["monthly", "quarterly", "yearly"] as const;
+export type VatPeriod = (typeof VAT_PERIODS)[number];
+
+/**
+ * draft → posted. Attestation (ADR 0063 decision 17) will add `submitted`
+ * and `attested` between them; clients treat unknown statuses as drafts.
+ */
+export const VOUCHER_STATUSES = ["draft", "posted"] as const;
+export type VoucherStatus = (typeof VOUCHER_STATUSES)[number];
+
+/** Attestation of vouchers: prepared, only `off` today (ADR 0063 decision 17). */
+export const ATTESTATION_MODES = ["off"] as const;
+export type AttestationMode = (typeof ATTESTATION_MODES)[number];
+
+/**
+ * Posting roles (P3.5 decision 7): the accounts other modules post to by
+ * name; the club's posting rules map each to an account of its chart
+ * (defaults from the country pack's template).
+ */
+export const POSTING_ROLES = [
+  "cash",
+  "bank",
+  "receivables",
+  "payables",
+  "member_payables",
+  "prepaid_income",
+  "output_vat_25",
+  "output_vat_15",
+  "output_vat_12",
+  "output_vat_6",
+  "input_vat",
+  "vat_settlement",
+  "retained_result",
+  "year_result",
+  "membership_fees",
+  "training_fees",
+  "event_fees",
+  "other_income",
+  "exchange_gain",
+  "exchange_loss",
+  "bank_charges",
+  "mileage",
+  "other_costs",
+] as const;
+export type PostingRole = (typeof POSTING_ROLES)[number];
+export const isPostingRole = (value: string): value is PostingRole =>
+  (POSTING_ROLES as readonly string[]).includes(value);
+
+/** Who adopts a year's accounts (ADR 0063 decision 15). */
+export const ADOPTION_BODIES = ["annual_meeting", "extraordinary_meeting", "board"] as const;
+export type AdoptionBody = (typeof ADOPTION_BODIES)[number];
+export const DISCHARGE_DECISIONS = ["granted", "refused", "deferred"] as const;
+export type DischargeDecision = (typeof DISCHARGE_DECISIONS)[number];
+
+export const REOPENING_STATUSES = [
+  "pending",
+  "reopened",
+  "refused",
+  "withdrawn",
+  "expired",
+] as const;
+export type ReopeningStatus = (typeof REOPENING_STATUSES)[number];
+export const REOPENING_SIGNER_ROLES = [
+  "treasurer",
+  "chair",
+  "club_manager",
+  "auditor",
+  "board_member",
+  "other",
+] as const;
+export type ReopeningSignerRole = (typeof REOPENING_SIGNER_ROLES)[number];
+
+/** A voucher has at most this many lines. */
+export const VOUCHER_MAX_LINES = 500;
+/** A chart has at most this many accounts. */
+export const CHART_MAX_ACCOUNTS = 3000;
+
+const minor = z.number().int().min(-9_000_000_000_000).max(9_000_000_000_000);
+const currency = z.string().regex(/^[A-Z]{3}$/);
+const accountNumber = z.string().regex(/^[0-9]{1,10}$/);
+const isoDate = z.iso.date();
+/** An exchange rate as a decimal string (book currency per unit), never a float. */
+const rate = z
+  .string()
+  .regex(/^[0-9]{1,10}(\.[0-9]{1,10})?$/)
+  .refine((v) => Number(v) > 0, "rate must be positive");
+
+export const PostingRulesSchema = z
+  .partialRecord(z.enum(POSTING_ROLES), accountNumber)
+  .openapi("PostingRules");
+export type PostingRules = z.infer<typeof PostingRulesSchema>;
+
+export const AttestationSettingsSchema = z
+  .object({ mode: z.enum(ATTESTATION_MODES) })
+  .openapi("AttestationSettings");
+export type AttestationSettings = z.infer<typeof AttestationSettingsSchema>;
+
+export const AccountingSettingsSchema = z
+  .object({
+    enabled: z.boolean(),
+    template: z.string().nullable(),
+    vatEnabled: z.boolean(),
+    vatPeriod: z.enum(VAT_PERIODS),
+    lockRule: z.enum(YEAR_LOCK_RULES),
+    reopenSignatures: z.number().int(),
+    reopenRequiresAuditor: z.boolean(),
+    postingRules: PostingRulesSchema,
+    attestation: AttestationSettingsSchema,
+    /** What the club's country pack offers. */
+    country: z.object({
+      code: z.string(),
+      bookCurrencies: z.array(z.string()),
+      defaultMethod: z.enum(ACCOUNTING_METHODS),
+      defaultLockRule: z.enum(YEAR_LOCK_RULES),
+      templates: z.array(z.object({ key: z.string(), name: z.string(), accounts: z.number() })),
+      vatCodes: z.array(
+        z.object({
+          code: z.string(),
+          name: z.string(),
+          rate: z.number(),
+          kind: z.enum(["output", "input", "exempt"]),
+        }),
+      ),
+    }),
+  })
+  .openapi("AccountingSettings");
+export type AccountingSettings = z.infer<typeof AccountingSettingsSchema>;
+
+const fiscalYearFields = {
+  startsOn: isoDate,
+  endsOn: isoDate,
+  currency,
+  method: z.enum(ACCOUNTING_METHODS),
+};
+
+export const EnableAccountingSchema = z
+  .object({
+    /** A template of the club's country pack; null: an empty chart (import or build your own). */
+    template: z.string().min(1).max(60).nullable(),
+    fiscalYear: z.object(fiscalYearFields),
+  })
+  .openapi("EnableAccounting");
+export type EnableAccountingInput = z.infer<typeof EnableAccountingSchema>;
+
+export const UpdateAccountingSettingsSchema = z
+  .object({
+    vatEnabled: z.boolean(),
+    vatPeriod: z.enum(VAT_PERIODS),
+    lockRule: z.enum(YEAR_LOCK_RULES),
+    reopenSignatures: z.number().int().min(2).max(5),
+    reopenRequiresAuditor: z.boolean(),
+    /** Replaces the given roles; a role set to the template's account may be left out. */
+    postingRules: PostingRulesSchema,
+    attestation: AttestationSettingsSchema,
+  })
+  .partial()
+  .openapi("UpdateAccountingSettings");
+export type UpdateAccountingSettingsInput = z.infer<typeof UpdateAccountingSettingsSchema>;
+
+export const FiscalYearSchema = z
+  .object({
+    id: z.uuid(),
+    ...fiscalYearFields,
+    status: z.enum(FISCAL_YEAR_STATUSES),
+    lockedThrough: isoDate.nullable(),
+    closedAt: z.iso.datetime().nullable(),
+    /** The book currency and method are fixed once a voucher is posted. */
+    hasPostedVouchers: z.boolean(),
+  })
+  .openapi("FiscalYear");
+export type FiscalYear = z.infer<typeof FiscalYearSchema>;
+
+export const FiscalYearListSchema = z
+  .object({ items: z.array(FiscalYearSchema) })
+  .openapi("FiscalYearList");
+export type FiscalYearList = z.infer<typeof FiscalYearListSchema>;
+
+export const CreateFiscalYearSchema = z.object(fiscalYearFields).openapi("CreateFiscalYear");
+export type CreateFiscalYearInput = z.infer<typeof CreateFiscalYearSchema>;
+
+export const UpdateFiscalYearSchema = z
+  .object({ currency, method: z.enum(ACCOUNTING_METHODS) })
+  .partial()
+  .openapi("UpdateFiscalYear");
+export type UpdateFiscalYearInput = z.infer<typeof UpdateFiscalYearSchema>;
+
+export const LedgerAccountSchema = z
+  .object({
+    id: z.uuid(),
+    number: z.string(),
+    name: z.string(),
+    kind: z.enum(ACCOUNT_KINDS),
+    vatCode: z.string().nullable(),
+    sruCode: z.string().nullable(),
+    currency: z.string().nullable(),
+    active: z.boolean(),
+    /** Used on a voucher or an opening balance: cannot be deleted or change kind. */
+    used: z.boolean(),
+  })
+  .openapi("LedgerAccount");
+export type LedgerAccount = z.infer<typeof LedgerAccountSchema>;
+
+export const LedgerAccountPageSchema = z
+  .object({ items: z.array(LedgerAccountSchema), nextCursor: z.uuid().nullable() })
+  .openapi("LedgerAccountPage");
+export type LedgerAccountPage = z.infer<typeof LedgerAccountPageSchema>;
+
+export const AccountListQuerySchema = z.object({
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(CHART_MAX_ACCOUNTS).default(500),
+  /** Only active accounts (choosing one for a line). */
+  active: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
+});
+export type AccountListQuery = z.infer<typeof AccountListQuerySchema>;
+
+const accountFields = {
+  name: z.string().trim().min(1).max(100),
+  kind: z.enum(ACCOUNT_KINDS),
+  vatCode: z.string().min(1).max(20).nullable(),
+  sruCode: z
+    .string()
+    .regex(/^[0-9]{1,10}$/)
+    .nullable(),
+  currency: currency.nullable(),
+};
+
+export const CreateLedgerAccountSchema = z
+  .object({ number: accountNumber, ...accountFields })
+  .partial({ vatCode: true, sruCode: true, currency: true })
+  .openapi("CreateLedgerAccount");
+export type CreateLedgerAccountInput = z.infer<typeof CreateLedgerAccountSchema>;
+
+export const UpdateLedgerAccountSchema = z
+  .object({ ...accountFields, active: z.boolean() })
+  .partial()
+  .openapi("UpdateLedgerAccount");
+export type UpdateLedgerAccountInput = z.infer<typeof UpdateLedgerAccountSchema>;
+
+export const VoucherSeriesSchema = z
+  .object({
+    id: z.uuid(),
+    fiscalYearId: z.uuid(),
+    code: z.string(),
+    name: z.string(),
+    nextNumber: z.number().int(),
+  })
+  .openapi("VoucherSeries");
+export type VoucherSeries = z.infer<typeof VoucherSeriesSchema>;
+
+export const VoucherSeriesListSchema = z
+  .object({ items: z.array(VoucherSeriesSchema) })
+  .openapi("VoucherSeriesList");
+export type VoucherSeriesList = z.infer<typeof VoucherSeriesListSchema>;
+
+export const CreateVoucherSeriesSchema = z
+  .object({ code: z.string().regex(/^[A-Z0-9]{1,4}$/), name: z.string().trim().min(1).max(60) })
+  .openapi("CreateVoucherSeries");
+export type CreateVoucherSeriesInput = z.infer<typeof CreateVoucherSeriesSchema>;
+
+export const UpdateVoucherSeriesSchema = z
+  .object({ name: z.string().trim().min(1).max(60) })
+  .openapi("UpdateVoucherSeries");
+export type UpdateVoucherSeriesInput = z.infer<typeof UpdateVoucherSeriesSchema>;
+
+/** An amount in another currency: the original, its currency and the rate used. */
+export const ForeignAmountSchema = z
+  .object({
+    amountMinor: minor,
+    currency,
+    /** Book currency per unit; omitted: the Riksbank's rate of the date (P3.5 part B). */
+    rate: rate.optional(),
+    rateDate: isoDate.optional(),
+  })
+  .openapi("ForeignAmount");
+export type ForeignAmount = z.infer<typeof ForeignAmountSchema>;
+
+export const VoucherLineInputSchema = z
+  .object({
+    accountId: z.uuid(),
+    /** One of debit and credit, in minor units of the book currency. */
+    debitMinor: z.number().int().min(0).max(9_000_000_000_000).default(0),
+    creditMinor: z.number().int().min(0).max(9_000_000_000_000).default(0),
+    foreign: ForeignAmountSchema.optional(),
+    vatCode: z.string().min(1).max(20).nullable().optional(),
+    costCentreId: z.uuid().nullable().optional(),
+    projectId: z.uuid().nullable().optional(),
+    text: z.string().trim().min(1).max(200).nullable().optional(),
+  })
+  .refine((l) => l.debitMinor > 0 !== l.creditMinor > 0, {
+    message: "a line has either a debit or a credit amount",
+  })
+  .openapi("VoucherLineInput");
+export type VoucherLineInput = z.input<typeof VoucherLineInputSchema>;
+
+export const VoucherInputSchema = z
+  .object({
+    seriesId: z.uuid(),
+    date: isoDate,
+    text: z.string().trim().min(1).max(200),
+    counterpartPersonId: z.uuid().nullable().optional(),
+    counterpartName: z.string().trim().min(1).max(120).nullable().optional(),
+    lines: z.array(VoucherLineInputSchema).min(1).max(VOUCHER_MAX_LINES),
+  })
+  .refine((v) => !(v.counterpartPersonId && v.counterpartName), {
+    message: "a counterpart is a person or a name",
+  })
+  .openapi("VoucherInput");
+export type VoucherInput = z.input<typeof VoucherInputSchema>;
+
+export const VoucherLineSchema = z
+  .object({
+    id: z.uuid(),
+    position: z.number().int(),
+    account: z.object({ id: z.uuid(), number: z.string(), name: z.string() }),
+    debitMinor: z.number().int(),
+    creditMinor: z.number().int(),
+    foreign: z
+      .object({
+        amountMinor: z.number().int(),
+        currency: z.string(),
+        rate: z.string(),
+        rateDate: isoDate,
+        rateSource: z.enum(["riksbank", "manual"]),
+      })
+      .nullable(),
+    vatCode: z.string().nullable(),
+    costCentreId: z.uuid().nullable(),
+    projectId: z.uuid().nullable(),
+    text: z.string().nullable(),
+  })
+  .openapi("VoucherLine");
+export type VoucherLine = z.infer<typeof VoucherLineSchema>;
+
+const voucherCommon = {
+  id: z.uuid(),
+  fiscalYearId: z.uuid(),
+  series: z.object({ id: z.uuid(), code: z.string() }),
+  /** Set when posted. */
+  number: z.number().int().nullable(),
+  date: isoDate,
+  text: z.string(),
+  status: z.enum(VOUCHER_STATUSES),
+  /** The debit (= credit) total. */
+  totalMinor: z.number().int(),
+};
+
+export const VoucherSummarySchema = z
+  .object({ ...voucherCommon, attachments: z.number().int() })
+  .openapi("VoucherSummary");
+export type VoucherSummary = z.infer<typeof VoucherSummarySchema>;
+
+export const VoucherPageSchema = z
+  .object({ items: z.array(VoucherSummarySchema), nextCursor: z.uuid().nullable() })
+  .openapi("VoucherPage");
+export type VoucherPage = z.infer<typeof VoucherPageSchema>;
+
+export const VoucherListQuerySchema = z.object({
+  fiscalYearId: z.uuid(),
+  status: z.enum(VOUCHER_STATUSES).optional(),
+  seriesId: z.uuid().optional(),
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+export type VoucherListQuery = z.infer<typeof VoucherListQuerySchema>;
+
+export const VoucherSchema = z
+  .object({
+    ...voucherCommon,
+    /** A person (null when hidden from the caller) or a name; none. */
+    counterpart: z
+      .discriminatedUnion("kind", [
+        z.object({ kind: z.literal("person"), person: PersonSummarySchema.nullable() }),
+        z.object({ kind: z.literal("name"), name: z.string() }),
+      ])
+      .nullable(),
+    source: z.string().nullable(),
+    sourceId: z.uuid().nullable(),
+    reversesVoucherId: z.uuid().nullable(),
+    /** The voucher that reverses this one, if any. */
+    reversedByVoucherId: z.uuid().nullable(),
+    balanced: z.boolean(),
+    registeredBy: PersonSummarySchema.nullable(),
+    registeredAt: z.iso.datetime(),
+    postedBy: PersonSummarySchema.nullable(),
+    postedAt: z.iso.datetime().nullable(),
+    lines: z.array(VoucherLineSchema),
+    attachments: z.array(z.object({ documentId: z.uuid(), name: z.string() })),
+  })
+  .openapi("Voucher");
+export type Voucher = z.infer<typeof VoucherSchema>;
+
+export const ReverseVoucherSchema = z
+  .object({
+    /** Default: today, or the first open date after the locked period. */
+    date: isoDate.optional(),
+    text: z.string().trim().min(1).max(200).optional(),
+  })
+  .openapi("ReverseVoucher");
+export type ReverseVoucherInput = z.infer<typeof ReverseVoucherSchema>;
+
+export const AttachVoucherDocumentSchema = z
+  .object({ documentId: z.uuid() })
+  .openapi("AttachVoucherDocument");
+export type AttachVoucherDocumentInput = z.infer<typeof AttachVoucherDocumentSchema>;
+
+/** Splits a signed amount (debit positive) into debit and credit. */
+export function debitCredit(amountMinor: number): { debitMinor: number; creditMinor: number } {
+  return amountMinor >= 0
+    ? { debitMinor: amountMinor, creditMinor: 0 }
+    : { debitMinor: 0, creditMinor: -amountMinor };
+}

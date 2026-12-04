@@ -252,6 +252,11 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.people.pictures.remove": role("group", "members"),
   // P3.4: allergies are health data (special category, sensitive).
   "group.dietary.read": role("group", "members", true),
+  // P3.5: the club's whole finances (money, counterparts, receipts).
+  "club.accounting.read": role("club", "finance", true),
+  "club.accounting.manage": role("club", "finance", true),
+  "club.accounting.close": role("club", "finance", true),
+  "club.accounting.sign_reopening": role("club", "finance", true),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -402,6 +407,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.background_checks.manage",
       "club.programmes.manage",
       "club.people.pictures.remove",
+      "club.accounting.read",
+      "club.accounting.sign_reopening",
     ],
   },
   registrar: {
@@ -428,9 +435,11 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.announcements.send",
       "club.governing_documents.manage",
       "club.governing_documents.adopt",
+      "club.accounting.read",
+      "club.accounting.sign_reopening",
     ],
   },
-  vice_chair: { scope: "club", permissions: BOARD },
+  vice_chair: { scope: "club", permissions: [...BOARD, "club.accounting.read"] },
   treasurer: {
     scope: "club",
     permissions: [
@@ -442,6 +451,10 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.expenses.attest",
       "club.grants.read",
       "club.grants.report",
+      "club.accounting.read",
+      "club.accounting.manage",
+      "club.accounting.close",
+      "club.accounting.sign_reopening",
     ],
   },
   secretary: {
@@ -454,9 +467,13 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.governing_documents.adopt",
     ],
   },
-  board_member: { scope: "club", permissions: BOARD },
+  board_member: { scope: "club", permissions: [...BOARD, "club.accounting.read"] },
   deputy_board_member: { scope: "club", permissions: BOARD },
-  auditor: { scope: "club", permissions: [] },
+  // P3.5: the auditor reads the books and signs reopenings of adopted years.
+  auditor: {
+    scope: "club",
+    permissions: ["club.accounting.read", "club.accounting.sign_reopening"],
+  },
   nomination_committee: { scope: "club", permissions: [] },
   // Reports and safeguarding cases (P2.1 part B, ADR 0047 rule 7).
   safeguarding_officer: {

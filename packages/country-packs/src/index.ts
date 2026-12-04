@@ -7,6 +7,14 @@ import { SE } from "./se/index.ts";
 import type { CountryPack } from "./types.ts";
 
 export type {
+  AccountingRules,
+  AccountKind,
+  ChartTemplate,
+  ChartTemplateAccount,
+  VatCode,
+} from "./accounting.ts";
+export { kindOfNumber, localName } from "./accounting.ts";
+export type {
   AgendaTemplateDefault,
   AgeRules,
   CountryPack,

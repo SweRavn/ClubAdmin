@@ -977,6 +977,34 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the groups a programme is for: on the programme page (programme.applied)",
   "public.storage_quotas":
     "the club's own storage limits: on the storage settings page and in the audit log (documents.storage.updated)",
+  // Bookkeeping (P3.5): the books are their own trail (a posted voucher never
+  // changes, corrections are reversals); every change is in the audit log
+  // (accounting.*) and the record history stays for the auditor.
+  "public.accounting_settings":
+    "the club's bookkeeping settings: on the settings page, changes in the audit log (accounting.settings.changed)",
+  "public.accounting_fiscal_years":
+    "fiscal years and their status: on the books' pages, changes in the audit log (accounting.year.*)",
+  "public.accounting_accounts":
+    "the chart of accounts: on the chart page, changes in the audit log (accounting.account.*)",
+  "public.accounting_objects":
+    "cost centres and projects: on the dimensions page, in the audit log (accounting.*)",
+  "public.accounting_opening_balances":
+    "a year's opening balances: in the books' reports, set by the year-end closing (accounting.year.*)",
+  "public.accounting_series":
+    "a year's voucher series and next numbers: on the series page (accounting.series.*)",
+  "public.accounting_vouchers":
+    "vouchers: in the journal; posted ones never change, corrections are reversals (accounting.voucher.*)",
+  "public.accounting_voucher_lines":
+    "a voucher's lines: shown with the voucher (accounting.voucher.*)",
+  "public.accounting_voucher_attachments":
+    "a voucher's receipts: shown with the voucher (accounting.voucher.attachment.*)",
+  "public.accounting_year_adoptions":
+    "the adoption of a year's accounts: on the year's page and in the audit log",
+  "public.accounting_year_reopenings":
+    "requests to reopen an adopted year: on the year's page and in the audit log",
+  "public.accounting_year_reopening_signatures":
+    "the signatures of a reopening: shown with the request and in the audit log",
+  "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",
 };
 
 const byTable = new Map(HISTORY_POLICY.map((p) => [p.table, p]));

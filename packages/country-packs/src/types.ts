@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Country pack interfaces (ADR 0015). The core never branches on country
 // codes; it asks the club's pack. Packs are pure functions and data.
+import type { AccountingRules } from "./accounting.ts";
 
 export interface AgeRules {
   /** Age from which a person can consent to data processing themselves. */
@@ -120,6 +121,8 @@ export interface CountryPack {
    * forbid it where its pack allows it, never the reverse.
    */
   dutyRules: DutyRules;
+  /** Bookkeeping (P3.5, ADR 0063): currencies, method, locking, retention, series, VAT, charts. */
+  accounting: AccountingRules;
 }
 
 export interface DutyRules {

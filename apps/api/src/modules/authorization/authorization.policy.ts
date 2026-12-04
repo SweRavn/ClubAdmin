@@ -1085,6 +1085,36 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.grants.report", resource.clubId),
   ),
+  // Bookkeeping (P3.5, ADR 0063): reading the books follows any of the
+  // accounting permissions; keeping them, closing years and signing a
+  // reopening are separate (the endpoints add MFA and recent sign-in).
+  definePolicy(
+    "club.accounting.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.accounting.read", resource.clubId) ||
+        actor.holds("club.accounting.manage", resource.clubId) ||
+        actor.holds("club.accounting.close", resource.clubId)),
+  ),
+  definePolicy(
+    "club.accounting.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.accounting.manage", resource.clubId),
+  ),
+  definePolicy(
+    "club.accounting.close",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.accounting.close", resource.clubId),
+  ),
+  definePolicy(
+    "club.accounting.sign_reopening",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.accounting.sign_reopening", resource.clubId),
+  ),
   definePolicy(
     "club.background_checks.manage",
     "club",

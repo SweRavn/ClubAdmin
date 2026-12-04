@@ -15,6 +15,7 @@ import { audit, type Database, inClub, outbox, type TenantContext, type Tx } fro
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { PersonReference } from "../../platform/domain/person-references.ts";
 import { actorPersonId, type Context, hasClub, runAs } from "../../platform/domain/run.ts";
+import { ACCOUNTING_PERSON_REFERENCES } from "../accounting/index.ts";
 import { ACTIVITY_PERSON_REFERENCES } from "../activities/index.ts";
 import { ADMINISTRATOR_PERSON_REFERENCES } from "../administrators/index.ts";
 import { ANNOUNCEMENT_PERSON_REFERENCES } from "../announcements/index.ts";
@@ -71,6 +72,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...SIZES_PERSON_REFERENCES,
   ...DIETARY_PERSON_REFERENCES,
   ...PICTURES_PERSON_REFERENCES,
+  ...ACCOUNTING_PERSON_REFERENCES,
 ];
 
 export type PersonMerge = repo.MergeRow;

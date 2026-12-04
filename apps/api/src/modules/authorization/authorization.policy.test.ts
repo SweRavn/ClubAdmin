@@ -87,6 +87,8 @@ const handoverR: Resource = {
   toPersonId: successorSet.personId,
 };
 const chair = as({ ...member(), roles: [{ clubId: club, role: "chair" }] }, { mfa: true });
+// Bookkeeping (P3.5): the club's auditor reads the books and signs reopenings.
+const auditor = as({ ...member(), roles: [{ clubId: club, role: "auditor" }] }, { mfa: true });
 // Child safety in chat (P2.1 part B): the club's safeguarding officer.
 const safeguardingOfficer = as(
   { ...member(), roles: [{ clubId: club, role: "safeguarding_officer" }] },
@@ -1685,6 +1687,36 @@ const CASES: Record<Permission, Case[]> = {
     { name: "physio", actor: physio, resource: teamR, allowed: false },
     { name: "teammate", actor: teammate, resource: teamR, allowed: false },
     { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
+  "club.accounting.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.accounting.manage": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: false },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.accounting.close": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: false },
+    { name: "chair", actor: chair, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.accounting.sign_reopening": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "club.sizes.read": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },

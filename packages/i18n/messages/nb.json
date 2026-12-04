@@ -3207,7 +3207,9 @@
       "locked": "låste",
       "requirements_changed": "endret kravene for",
       "applied": "la ut",
-      "overridden": "gjorde unntak for"
+      "overridden": "gjorde unntak for",
+      "posted": "bokførte",
+      "reversed": "reverserte"
     },
     "actions": {
       "members_exported": "{actor} eksporterte medlemsregisteret",
@@ -3646,7 +3648,8 @@
       "streaming": "strømming",
       "documents": "dokumenter",
       "finance": "økonomi",
-      "sponsors": "sponsorer"
+      "sponsors": "sponsorer",
+      "accounting": "regnskap"
     },
     "scheduled": "Bytter til {plan} {date}.",
     "undo": "Angre endringen",
@@ -4261,6 +4264,26 @@
         "name": "Fjerne gruppens bilder",
         "description": "Kan fjerne et gruppemedlems profilbilde i klubben når det er støtende eller ikke er et portrett. Medlemmet får vite hvorfor.",
         "example": "En trener kan for eksempel fjerne en spillers bilde som ikke er et portrett."
+      },
+      "club_accounting_read": {
+        "name": "Se regnskapet",
+        "description": "Kan se klubbens regnskap: kontoplan, bilag med dokumentasjon, regnskapsår og rapporter.",
+        "example": "Kan for eksempel lese balansen før årsmøtet."
+      },
+      "club_accounting_manage": {
+        "name": "Føre regnskapet",
+        "description": "Kan registrere og bokføre bilag, rette dem med reverserende bilag og endre kontoplan, dimensjoner og konteringsregler.",
+        "example": "Kan for eksempel bokføre hall-leien med kvitteringen som dokumentasjon."
+      },
+      "club_accounting_close": {
+        "name": "Avslutte og godkjenne regnskapsår",
+        "description": "Kan låse perioder, avslutte året, registrere årsmøtets godkjenning, be om å åpne et godkjent år igjen og flytte regnskapet til og fra andre systemer med SIE (krever innlogging med to faktorer).",
+        "example": "Kan for eksempel registrere at årsmøtet godkjente regnskapet."
+      },
+      "club_accounting_sign_reopening": {
+        "name": "Signere gjenåpning av regnskapsår",
+        "description": "Kan godkjenne eller avslå en forespørsel om å åpne et godkjent regnskapsår igjen etter en alvorlig feil. Flere i klubben må signere.",
+        "example": "For eksempel signerer lederen og revisor når en feil i fjorårets regnskap må rettes."
       }
     }
   },

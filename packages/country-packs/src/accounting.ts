@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Bookkeeping rules of a country (P3.5, ADR 0063): the book currencies the
+// law allows, the default method, when a year is locked, how long the books
+// are kept, the voucher series a new year gets, the VAT codes and the chart
+// templates for sports clubs.
+//
+// The templates are ours: they follow the account classes and numbering
+// structure of the national standard (BAS in Sweden, NS 4102 in Norway), so
+// a club's licensed plan imports beside them, but the selection and the
+// names are written for this project. Never copy text from BAS or NS 4102.
+
+export type AccountKind = "asset" | "liability" | "equity" | "income" | "expense";
+
+/** A template account: names by language (the pack's language and en). */
+export interface ChartTemplateAccount {
+  number: string;
+  kind: AccountKind;
+  names: Readonly<Record<string, string>>;
+  /** The VAT code lines on the account get by default. */
+  vatCode?: string;
+}
+
+export interface ChartTemplate {
+  /** Stable key, e.g. "se.sports_club". */
+  key: string;
+  names: Readonly<Record<string, string>>;
+  accounts: readonly ChartTemplateAccount[];
+  /**
+   * The account each posting role uses by default (P3.5 decision 7): other
+   * modules post to roles, the club's posting rules map them to accounts.
+   */
+  postingRoles: Readonly<Record<string, string>>;
+}
+
+export interface VatCode {
+  /** Stable code, e.g. "se.out25". */
+  code: string;
+  /** Percent, e.g. 25. */
+  rate: number;
+  /** Output VAT (on sales), input VAT (on purchases) or exempt. */
+  kind: "output" | "input" | "exempt";
+  /** The posting role of the VAT account (output_vat_25, input_vat, …); none when exempt. */
+  vatRole?: string;
+  names: Readonly<Record<string, string>>;
+}
+
+export interface AccountingRules {
+  /** ISO 4217 codes a fiscal year may be kept in; the first is the default. */
+  bookCurrencies: readonly string[];
+  defaultMethod: "cash" | "accrual";
+  /**
+   * When a year is locked (P3.5 decision 15): when the adopting body (the
+   * annual meeting) adopts it, or as soon as it is closed.
+   */
+  lockRule: "adoption" | "closing";
+  /** How long the books are kept, counted from the end of the fiscal or calendar year. */
+  retention: { years: number; from: "fiscal_year_end" | "calendar_year_end" };
+  /** The series a new fiscal year gets. */
+  series: readonly { code: string; names: Readonly<Record<string, string>> }[];
+  vatCodes: readonly VatCode[];
+  charts: readonly ChartTemplate[];
+}
+
+/** The name in a language, falling back to the first given. */
+export function localName(names: Readonly<Record<string, string>>, language: string): string {
+  return names[language] ?? Object.values(names)[0] ?? "";
+}
+
+/** The kind an account number has in a chart with the BAS or NS 4102 class structure. */
+export function kindOfNumber(country: "SE" | "NO", number: string): AccountKind | null {
+  const first = number[0];
+  if (!first || !/^[0-9]+$/.test(number)) return null;
+  switch (first) {
+    case "1":
+      return "asset";
+    case "2":
+      return number.startsWith("20") ? "equity" : "liability";
+    case "3":
+      return "income";
+    case "4":
+    case "5":
+    case "6":
+    case "7":
+      return "expense";
+    case "8":
+      if (country === "SE") {
+        // 80–83 financial income, 84 financial costs, 88–89 appropriations, tax and the result.
+        return ["80", "81", "82", "83"].includes(number.slice(0, 2)) ? "income" : "expense";
+      }
+      // NS 4102: 80 financial income, 81 financial costs, 8x the rest.
+      return number.startsWith("80") ? "income" : "expense";
+    default:
+      return null;
+  }
+}

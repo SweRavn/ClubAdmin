@@ -10,6 +10,7 @@ export * from "./authorization/permission-catalogue.ts";
 export * from "./billing/index.ts";
 export * from "./calendar/ical.ts";
 export * from "./demodata.ts";
+export * from "./domain/accounting.ts";
 export * from "./domain/activities.ts";
 export * from "./domain/administrators.ts";
 export * from "./domain/announcements.ts";

@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Swedish bookkeeping rules (P3.5, ADR 0063). Bokföringslagen (1999:1078):
+// SEK or euro as the book currency (4 kap. 6 §), records kept until the end
+// of the seventh year after the calendar year in which the fiscal year ended
+// (7 kap. 2 §); cash method for associations with small turnover. The
+// annual meeting adopts the accounts (RF's model bylaws), which locks the
+// year.
+//
+// The chart is this project's own selection for sports clubs, numbered in
+// the BAS class structure (1 assets, 2 equity and liabilities, 3 income,
+// 4–7 costs, 8 financial items) with our own names; a club with a BAS
+// licence imports the full plan instead.
+import type { AccountingRules, ChartTemplateAccount } from "../accounting.ts";
+
+const a = (
+  number: string,
+  kind: ChartTemplateAccount["kind"],
+  sv: string,
+  en: string,
+  vatCode?: string,
+): ChartTemplateAccount => ({ number, kind, names: { sv, en }, ...(vatCode ? { vatCode } : {}) });
+
+const ACCOUNTS: readonly ChartTemplateAccount[] = [
+  // 1 Tillgångar
+  a("1220", "asset", "Inventarier och idrottsutrustning", "Fixtures and sports equipment"),
+  a("1229", "asset", "Värdeminskning på inventarier", "Depreciation of fixtures"),
+  a("1460", "asset", "Lager av varor att sälja", "Stock of goods for sale"),
+  a("1510", "asset", "Fordringar på kunder", "Receivables from customers"),
+  a("1515", "asset", "Fordringar på medlemmar", "Receivables from members"),
+  a("1630", "asset", "Skattekontot", "Tax account"),
+  a("1650", "asset", "Moms att få tillbaka", "VAT to be refunded"),
+  a("1680", "asset", "Andra kortfristiga fordringar", "Other short-term receivables"),
+  a("1710", "asset", "Betalda kostnader för kommande period", "Costs paid in advance"),
+  a("1790", "asset", "Intäkter att få", "Income earned, not yet received"),
+  a("1910", "asset", "Kontantkassa", "Cash box"),
+  a("1930", "asset", "Bankkonto för den löpande verksamheten", "Bank account, day-to-day"),
+  a("1940", "asset", "Sparkonto", "Savings account"),
+  a("1945", "asset", "Bankkonto i utländsk valuta", "Bank account in a foreign currency"),
+  // 2 Eget kapital och skulder
+  a("2066", "equity", "Medel avsatta för särskilda ändamål", "Funds set aside for set purposes"),
+  a("2067", "equity", "Resultat från tidigare år", "Result of earlier years"),
+  a("2069", "equity", "Årets resultat", "Result for the year"),
+  a("2440", "liability", "Skulder till leverantörer", "Owed to suppliers"),
+  a("2610", "liability", "Moms på försäljning, 25 %", "VAT on sales, 25 %"),
+  a("2620", "liability", "Moms på försäljning, 12 %", "VAT on sales, 12 %"),
+  a("2630", "liability", "Moms på försäljning, 6 %", "VAT on sales, 6 %"),
+  a("2640", "liability", "Moms på inköp", "VAT on purchases"),
+  a("2650", "liability", "Moms att redovisa", "VAT to settle"),
+  a("2710", "liability", "Avdragen skatt för anställda", "Tax withheld for employees"),
+  a("2730", "liability", "Arbetsgivaravgifter att betala", "Employer's contributions to pay"),
+  a("2891", "liability", "Utlägg att betala tillbaka", "Expense claims to repay"),
+  a("2893", "liability", "Andra kortfristiga skulder", "Other short-term liabilities"),
+  a("2970", "liability", "Avgifter betalda i förskott", "Fees paid in advance"),
+  a("2990", "liability", "Kostnader att betala", "Costs incurred, not yet paid"),
+  // 3 Intäkter
+  a("3010", "income", "Medlemsavgifter", "Membership fees"),
+  a("3020", "income", "Träningsavgifter", "Training fees"),
+  a("3030", "income", "Avgifter för cuper och läger", "Cup and camp fees"),
+  a("3040", "income", "Entré och biljetter", "Admission and tickets"),
+  a(
+    "3110",
+    "income",
+    "Försäljning av klubbkläder och utrustning",
+    "Sales of club kit and equipment",
+    "se.out25",
+  ),
+  a("3120", "income", "Försäljning i kiosk och café", "Kiosk and café sales", "se.out12"),
+  a("3130", "income", "Lotterier och bingo", "Lotteries and bingo"),
+  a("3210", "income", "Sponsring", "Sponsorship", "se.out25"),
+  a("3220", "income", "Reklam och annonser", "Advertising", "se.out25"),
+  a("3510", "income", "Uthyrning av lokaler och material", "Rental of premises and equipment"),
+  a("3960", "income", "Kursvinster i valuta", "Exchange gains"),
+  a("3980", "income", "Bidrag från kommunen", "Municipal grants"),
+  a("3981", "income", "Statligt aktivitetsstöd (LOK-stöd)", "State activity grant (LOK)"),
+  a("3982", "income", "Bidrag från förbund och distrikt", "Grants from federations and districts"),
+  a("3985", "income", "Andra bidrag", "Other grants"),
+  a("3987", "income", "Gåvor", "Gifts"),
+  a("3990", "income", "Andra intäkter", "Other income"),
+  // 4 Kostnader för verksamheten
+  a("4010", "expense", "Varor att sälja", "Goods for resale", "se.in25"),
+  a("4020", "expense", "Varor till kiosk och café", "Kiosk and café goods", "se.in12"),
+  a("4110", "expense", "Anmälnings- och startavgifter", "Entry fees"),
+  a("4120", "expense", "Domare", "Referees"),
+  a("4130", "expense", "Licenser och förbundsavgifter", "Licences and federation fees"),
+  a("4140", "expense", "Cuper och läger", "Cups and camps"),
+  a("4150", "expense", "Resor till träning och tävling", "Travel to training and competitions"),
+  a("4160", "expense", "Mat och logi vid tävling", "Meals and lodging at competitions"),
+  a("4170", "expense", "Priser och utmärkelser", "Prizes and awards"),
+  // 5 Lokaler, material, resor
+  a("5010", "expense", "Hyra av hall och plan", "Hall and pitch rent"),
+  a("5020", "expense", "El, värme och vatten", "Electricity, heating and water"),
+  a("5060", "expense", "Städning", "Cleaning"),
+  a(
+    "5070",
+    "expense",
+    "Reparation och underhåll av lokaler",
+    "Repairs and maintenance of premises",
+  ),
+  a("5410", "expense", "Inventarier som inte skrivs av", "Small equipment"),
+  a("5420", "expense", "Idrottsmaterial", "Sports gear"),
+  a("5430", "expense", "Matchställ och dräkter", "Match kits"),
+  a("5460", "expense", "Förbrukningsmaterial", "Consumables"),
+  a("5800", "expense", "Resor för styrelse och kansli", "Travel for the board and office"),
+  a("5910", "expense", "Marknadsföring", "Marketing"),
+  // 6 Övriga externa kostnader
+  a("6110", "expense", "Kontorsmaterial", "Office supplies"),
+  a("6210", "expense", "Telefon och internet", "Phone and internet"),
+  a("6230", "expense", "Programvara och IT-tjänster", "Software and IT services"),
+  a("6250", "expense", "Porto", "Postage"),
+  a("6310", "expense", "Försäkringar", "Insurance"),
+  a("6420", "expense", "Revision", "Audit"),
+  a("6570", "expense", "Bankavgifter", "Bank charges"),
+  a("6590", "expense", "Andra tjänster", "Other services"),
+  a("6981", "expense", "Avgifter till andra organisationer", "Fees to other organisations"),
+  a("6990", "expense", "Andra externa kostnader", "Other external costs"),
+  // 7 Personal, avskrivningar
+  a("7010", "expense", "Löner till tränare och anställda", "Salaries of coaches and staff"),
+  a("7331", "expense", "Skattefri bilersättning", "Tax-free mileage allowance"),
+  a("7510", "expense", "Arbetsgivaravgifter", "Employer's contributions"),
+  a("7610", "expense", "Utbildning", "Training and courses"),
+  a("7690", "expense", "Andra personalkostnader", "Other staff costs"),
+  a("7832", "expense", "Avskrivning av inventarier", "Depreciation of fixtures"),
+  a("7960", "expense", "Kursförluster i valuta", "Exchange losses"),
+  // 8 Finansiella poster
+  a("8310", "income", "Ränteintäkter", "Interest income"),
+  a("8410", "expense", "Räntekostnader", "Interest costs"),
+];
+
+export const SE_ACCOUNTING: AccountingRules = {
+  bookCurrencies: ["SEK", "EUR"],
+  defaultMethod: "cash",
+  lockRule: "adoption",
+  retention: { years: 7, from: "calendar_year_end" },
+  series: [
+    { code: "A", names: { sv: "Manuella verifikationer", en: "Manual vouchers" } },
+    { code: "B", names: { sv: "Betalningar", en: "Payments" } },
+    { code: "C", names: { sv: "Avgifter och fakturor", en: "Fees and invoices" } },
+    { code: "D", names: { sv: "Utlägg", en: "Expense claims" } },
+    { code: "K", names: { sv: "Kassa", en: "Cash desk" } },
+  ],
+  vatCodes: [
+    {
+      code: "se.out25",
+      rate: 25,
+      kind: "output",
+      vatRole: "output_vat_25",
+      names: { sv: "Utgående moms 25 %", en: "Output VAT 25 %" },
+    },
+    {
+      code: "se.out12",
+      rate: 12,
+      kind: "output",
+      vatRole: "output_vat_12",
+      names: { sv: "Utgående moms 12 %", en: "Output VAT 12 %" },
+    },
+    {
+      code: "se.out6",
+      rate: 6,
+      kind: "output",
+      vatRole: "output_vat_6",
+      names: { sv: "Utgående moms 6 %", en: "Output VAT 6 %" },
+    },
+    {
+      code: "se.in25",
+      rate: 25,
+      kind: "input",
+      vatRole: "input_vat",
+      names: { sv: "Ingående moms 25 %", en: "Input VAT 25 %" },
+    },
+    {
+      code: "se.in12",
+      rate: 12,
+      kind: "input",
+      vatRole: "input_vat",
+      names: { sv: "Ingående moms 12 %", en: "Input VAT 12 %" },
+    },
+    {
+      code: "se.in6",
+      rate: 6,
+      kind: "input",
+      vatRole: "input_vat",
+      names: { sv: "Ingående moms 6 %", en: "Input VAT 6 %" },
+    },
+    {
+      code: "se.exempt",
+      rate: 0,
+      kind: "exempt",
+      names: { sv: "Momsfri", en: "VAT exempt" },
+    },
+  ],
+  charts: [
+    {
+      key: "se.sports_club",
+      names: { sv: "Idrottsförening", en: "Sports club" },
+      accounts: ACCOUNTS,
+      postingRoles: {
+        cash: "1910",
+        bank: "1930",
+        receivables: "1515",
+        payables: "2440",
+        member_payables: "2891",
+        prepaid_income: "2970",
+        output_vat_25: "2610",
+        output_vat_12: "2620",
+        output_vat_6: "2630",
+        input_vat: "2640",
+        vat_settlement: "2650",
+        retained_result: "2067",
+        year_result: "2069",
+        membership_fees: "3010",
+        training_fees: "3020",
+        event_fees: "3030",
+        other_income: "3990",
+        exchange_gain: "3960",
+        exchange_loss: "7960",
+        bank_charges: "6570",
+        mileage: "7331",
+        other_costs: "6990",
+      },
+    },
+  ],
+};

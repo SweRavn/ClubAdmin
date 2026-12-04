@@ -7,11 +7,13 @@ import {
   isoDate,
   personalIdFormat,
 } from "../types.ts";
+import { SE_ACCOUNTING } from "./accounting.ts";
 import { normalizeOrganisationsnummer } from "./organisationsnummer.ts";
 import { parsePersonnummer } from "./personnummer.ts";
 
 export const SE: CountryPack = {
   code: "SE",
+  accounting: SE_ACCOUNTING,
   // GDPR consent age in Sweden is 13 (Lag 2018:218, 2 kap. 4 §).
   ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
   // February and August: the spring and autumn seasons start (P2.11).

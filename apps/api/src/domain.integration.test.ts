@@ -313,6 +313,38 @@ describe("tenant isolation of club-owned tables", () => {
       await tx.execute(sql`
         INSERT INTO agenda_templates (club_id, meeting_kind, name, items)
         VALUES (${a.id}, 'board_meeting', 'Fixture', '[{"title": "Öppnande"}]'::jsonb)`);
+      // Bookkeeping (P3.5): the settings, a year with a series, two
+      // accounts, an opening balance, a cost centre, a draft with a line and
+      // a receipt, the year's adoption and a reopening with a signer.
+      await tx.execute(sql`
+        WITH st AS (INSERT INTO accounting_settings (club_id, template, lock_rule)
+                    VALUES (${a.id}, 'se.sports_club', 'adoption')),
+        y AS (INSERT INTO accounting_fiscal_years (club_id, starts_on, ends_on, currency, method)
+              VALUES (${a.id}, '2030-01-01', '2030-12-31', 'SEK', 'cash') RETURNING id),
+        ac AS (INSERT INTO accounting_accounts (club_id, number, name, kind)
+               VALUES (${a.id}, '1930', 'Bank', 'asset'), (${a.id}, '3010', 'Avgifter', 'income')
+               RETURNING id, number),
+        ob AS (INSERT INTO accounting_opening_balances (club_id, fiscal_year_id, account_id, amount_minor)
+               SELECT ${a.id}, y.id, ac.id, 100 FROM y, ac WHERE ac.number = '1930'),
+        ob2 AS (INSERT INTO accounting_objects (club_id, dimension, code, name, group_id)
+                VALUES (${a.id}, 'cost_centre', 'F1', 'Fixture', ${group.id}) RETURNING id),
+        se AS (INSERT INTO accounting_series (club_id, fiscal_year_id, code, name)
+               SELECT ${a.id}, id, 'A', 'Fixture' FROM y RETURNING id),
+        v AS (INSERT INTO accounting_vouchers (club_id, fiscal_year_id, series_id, date, text)
+              SELECT ${a.id}, y.id, se.id, '2030-03-01', 'Fixture' FROM y, se RETURNING id),
+        vl AS (INSERT INTO accounting_voucher_lines (club_id, voucher_id, position, account_id,
+                 amount_minor, cost_centre_id)
+               SELECT ${a.id}, v.id, 1, ac.id, 100, ob2.id FROM v, ac, ob2 WHERE ac.number = '1930'),
+        va AS (INSERT INTO accounting_voucher_attachments (club_id, voucher_id, document_id)
+               SELECT ${a.id}, v.id, (SELECT id FROM documents WHERE club_id = ${a.id} LIMIT 1) FROM v),
+        ad AS (INSERT INTO accounting_year_adoptions (club_id, fiscal_year_id, body, adopted_on)
+               SELECT ${a.id}, id, 'annual_meeting', '2031-03-15' FROM y),
+        ro AS (INSERT INTO accounting_year_reopenings (club_id, fiscal_year_id, reason,
+                 required_signatures, requires_auditor, expires_at)
+               SELECT ${a.id}, id, 'Fixture reason', 3, true, now() + interval '30 days' FROM y
+               RETURNING id)
+        INSERT INTO accounting_year_reopening_signatures (club_id, reopening_id, signer_person_id, role)
+        SELECT ${a.id}, id, ${member.id}, 'chair' FROM ro`);
     });
 
     const { rows: tables } = await c.t.query<{ table_name: string }>(

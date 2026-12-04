@@ -28,7 +28,7 @@ const PLANS = [
     name: "Standard",
     kind: "base",
     priceMinor: 49_900,
-    features: ["chat", "calendar_feeds", "documents", "finance", "sponsors"],
+    features: ["chat", "calendar_feeds", "documents", "finance", "sponsors", "accounting"],
     limits: { members_max: 1000, storage_gb: 50, streaming_hours: 0 },
   },
   {

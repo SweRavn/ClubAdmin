@@ -136,7 +136,7 @@ beforeAll(async () => {
   await subscribeToFeatures(
     t,
     [m.clubA.id, m.clubB.id],
-    ["calendar_feeds", "chat", "documents", "finance"],
+    ["accounting", "calendar_feeds", "chat", "documents", "finance"],
   );
   await dispatchPending();
 });
@@ -1421,6 +1421,133 @@ describe("permission matrix", () => {
     },
     "GET /api/v1/clubs/:clubId/expense-claims/export": {
       url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/export?from=2026-01-01&to=2026-01-31`,
+      expected: CLUB_FORBIDDEN,
+    },
+    // Bookkeeping (P3.5 part A): the club manager reads the books (and
+    // signs reopenings) but never keeps them; the matrix has no treasurer.
+    // Its books are off: reading them is a conflict for the manager.
+    "GET /api/v1/clubs/:clubId/accounting/settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/settings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/enable": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/enable`,
+      expected: CLUB_FORBIDDEN,
+      body: {
+        template: null,
+        fiscalYear: {
+          startsOn: "2026-01-01",
+          endsOn: "2026-12-31",
+          currency: "SEK",
+          method: "cash",
+        },
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/accounting/settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/settings`,
+      expected: CLUB_FORBIDDEN,
+      body: { vatEnabled: true },
+    },
+    "PATCH /api/v1/clubs/:clubId/accounting/settings/locking": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/settings/locking`,
+      expected: CLUB_FORBIDDEN,
+      body: { lockRule: "closing" },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/fiscal-years": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years`,
+      expected: CLUB_FORBIDDEN,
+      body: { startsOn: "2027-01-01", endsOn: "2027-12-31", currency: "SEK", method: "cash" },
+    },
+    "PATCH /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { method: "accrual" },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/accounts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/accounts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/accounts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/accounts`,
+      expected: CLUB_FORBIDDEN,
+      body: { number: "3999", name: "Matrix", kind: "income" },
+    },
+    "PATCH /api/v1/clubs/:clubId/accounting/accounts/:accountId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/accounts/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix" },
+    },
+    "DELETE /api/v1/clubs/:clubId/accounting/accounts/:accountId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/accounts/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/series": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/series`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/series": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/series`,
+      expected: CLUB_FORBIDDEN,
+      body: { code: "M", name: "Matrix" },
+    },
+    "PATCH /api/v1/clubs/:clubId/accounting/series/:seriesId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/series/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/vouchers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers?fiscalYearId=${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/vouchers/:voucherId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/vouchers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers`,
+      expected: CLUB_FORBIDDEN,
+      body: {
+        seriesId: SOME_ID,
+        date: "2026-01-01",
+        text: "Matrix",
+        lines: [{ accountId: SOME_ID, debitMinor: 1 }],
+      },
+    },
+    "PUT /api/v1/clubs/:clubId/accounting/vouchers/:voucherId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: {
+        seriesId: SOME_ID,
+        date: "2026-01-01",
+        text: "Matrix",
+        lines: [{ accountId: SOME_ID, debitMinor: 1 }],
+      },
+    },
+    "DELETE /api/v1/clubs/:clubId/accounting/vouchers/:voucherId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/accounting/vouchers/:voucherId/post": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}/post`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/accounting/vouchers/:voucherId/reverse": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}/reverse`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/accounting/vouchers/:voucherId/attachments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}/attachments`,
+      expected: CLUB_FORBIDDEN,
+      body: { documentId: SOME_ID },
+    },
+    "DELETE /api/v1/clubs/:clubId/accounting/vouchers/:voucherId/attachments/:documentId": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}/attachments/${SOME_ID}`,
       expected: CLUB_FORBIDDEN,
     },
     // Volunteer duties (P2.6 part A): the catalogue and settings for those
