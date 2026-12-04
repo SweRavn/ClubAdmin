@@ -86,13 +86,18 @@ name: Roles in the app with step-up
 - tapOn:
     id: "role-assign-search"
 - inputText: "Johan"
-- extendedWaitUntil:
-    visible:
+# The keyboard covers the results on the emulator's small screen.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
       id: "role-assign-search-result-.*"
+    direction: DOWN
     timeout: 20000
 - tapOn:
     id: "role-assign-search-result-.*"
     index: 0
-- extendedWaitUntil:
-    visible: ".*Rollen är given.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Rollen är given.*"
+    direction: DOWN
     timeout: 20000
