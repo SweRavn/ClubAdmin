@@ -122,6 +122,7 @@ function contactOf(club: Club, phoneNumbers: readonly ClubPhoneNumber[]) {
       ownersCanAppointCoOwners: club.ownersCanAppointCoOwners,
       groupOwnersAdmitToClub: club.groupOwnersAdmitToClub,
     },
+    pictureSettings: { hideMinorPictures: club.hideMinorPictures },
     sizeCheck: sizeCheckOf(club),
   };
 }

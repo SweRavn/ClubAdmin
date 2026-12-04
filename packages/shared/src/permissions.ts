@@ -164,6 +164,11 @@ export const PERMISSIONS = [
   "group.sizes.read",
   "group.jersey_numbers.manage",
   "club.sizes.read",
+  // Profile pictures (P3.3, ADR 0061): taking an offensive picture away in
+  // the club (club managers, registrars) or from a group's members (its
+  // head coach, team manager and owners).
+  "club.people.pictures.remove",
+  "group.people.pictures.remove",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

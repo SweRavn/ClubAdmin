@@ -33,6 +33,7 @@ import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
 import { PeopleModule } from "./modules/people/index.ts";
 import { PersonMergeModule } from "./modules/person-merge/index.ts";
+import { PersonPicturesModule } from "./modules/person-pictures/index.ts";
 import { PersonProfilesModule } from "./modules/person-profiles/index.ts";
 import { PluginsModule } from "./modules/plugins/index.ts";
 import { PrivacyModule } from "./modules/privacy/index.ts";
@@ -74,6 +75,7 @@ const MODULES = [
   BackgroundChecksModule,
   ProgrammesModule,
   SizesModule,
+  PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,
   NotificationsModule,

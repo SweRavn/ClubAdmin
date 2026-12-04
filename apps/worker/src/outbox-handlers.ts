@@ -27,6 +27,7 @@ import { notificationsHandler, type NotificationsOptions } from "./notifications
 import { chatHandler } from "./tasks/chat.ts";
 import { documentsHandler } from "./tasks/documents.ts";
 import { grantsHandler } from "./tasks/grants.ts";
+import { picturesHandler } from "./tasks/pictures.ts";
 import { privacyHandler } from "./tasks/privacy.ts";
 import { profileViewsHandler } from "./tasks/profile-views.ts";
 
@@ -71,6 +72,7 @@ export function createOutboxHandlers(deps: {
     profileViewsHandler(),
     chatHandler(),
     documentsHandler(),
+    picturesHandler(),
     grantsHandler(),
   ];
   if (deps.mail) handlers.push(mailHandler(deps.mail));

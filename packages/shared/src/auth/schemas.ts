@@ -11,6 +11,25 @@ import { SessionMetadataSchema } from "./sessions.ts";
  * (apps/api/src/modules/authorization/presenters, ADR 0022): people the
  * viewer may not see are left out of lists entirely.
  */
+/**
+ * A person's profile picture (P3.3, ADR 0061): square WebP images of 64, 192
+ * and 512 pixels behind short-lived links. `id` changes with every new
+ * picture: clients cache the images by it, not by the links (which are
+ * signed again each day).
+ */
+export const PersonPictureSchema = z
+  .object({
+    id: z.uuid(),
+    /** 64 px: list rows. */
+    small: z.url(),
+    /** 192 px: headers and cards. */
+    medium: z.url(),
+    /** 512 px: the profile. */
+    large: z.url(),
+  })
+  .openapi("PersonPicture");
+export type PersonPicture = z.infer<typeof PersonPictureSchema>;
+
 export const PersonSummarySchema = z
   .object({
     id: z.uuid(),
@@ -19,6 +38,12 @@ export const PersonSummarySchema = z
     familyName: z.string(),
     /** Protected identity: show the crossed-camera icon; do not photograph, film, publish or share. */
     protected: z.boolean(),
+    /**
+     * The picture shown in this context (P3.3): the club's own, else the
+     * common one; null: none (or not shown to this viewer), show the
+     * generated avatar (avatarFor). Absent from older servers.
+     */
+    picture: PersonPictureSchema.nullable().optional(),
   })
   .openapi("PersonSummary");
 export type PersonSummary = z.infer<typeof PersonSummarySchema>;

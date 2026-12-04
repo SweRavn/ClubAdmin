@@ -1057,7 +1057,13 @@
     "activity_started": "Aktiviteten har redan börjat.",
     "event_session": "Kallelsen till ett evenemangspass ändras på evenemanget.",
     "not_callable": "Den personen kan inte kallas hit.",
-    "jersey_number_taken": "Numret används redan av någon annan i laget."
+    "jersey_number_taken": "Numret används redan av någon annan i laget.",
+    "pictures_storage_unavailable": "Bilder kan inte laddas upp just nu. Försök igen senare.",
+    "picture_type_not_allowed": "Ladda upp en bild i JPEG, PNG eller WebP.",
+    "picture_too_large": "Bilden är för stor (högst 10 MB).",
+    "picture_child_needs_guardian": "En vårdnadshavare väljer och tar bort ett barns bild.",
+    "picture_upload_limit": "För många bilder uppladdade i dag. Försök igen i morgon.",
+    "picture_upload_not_open": "Uppladdningen är inte längre öppen. Ladda upp bilden igen."
   },
   "memberExport": {
     "columns": {
@@ -2410,6 +2416,12 @@
       "check": {
         "title": "Stämmer storlekarna?",
         "body": "Kontrollera klädstorlekarna inför kommande beställningar. {club}"
+      }
+    },
+    "picture": {
+      "removed": {
+        "title": "En profilbild togs bort i {club}",
+        "body": "En ledare tog bort bilden ({reason, select, offensive {den uppfattades som stötande} not_a_portrait {den är inte ett porträtt} shows_others {den visar andra personer} other {annat}}). Du kan ladda upp en ny."
       }
     }
   },
@@ -4228,6 +4240,16 @@
         "name": "Se föreningens storlekar",
         "description": "Kan se alla aktiva medlemmars klädstorlekar och tröjnummer och exportera dem för beställning.",
         "example": "Kan till exempel exportera alla storlekar till leverantören inför säsongen."
+      },
+      "club_people_pictures_remove": {
+        "name": "Ta bort medlemmars bilder",
+        "description": "Kan ta bort en medlems profilbild i föreningen när den är stötande eller inte är ett porträtt. Medlemmen får veta varför.",
+        "example": "Kan till exempel ta bort en bild som visar någon annan."
+      },
+      "group_people_pictures_remove": {
+        "name": "Ta bort gruppens bilder",
+        "description": "Kan ta bort en gruppmedlems profilbild i föreningen när den är stötande eller inte är ett porträtt. Medlemmen får veta varför.",
+        "example": "En tränare kan till exempel ta bort en spelares bild som inte är ett porträtt."
       }
     }
   },

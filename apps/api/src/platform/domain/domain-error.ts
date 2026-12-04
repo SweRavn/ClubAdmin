@@ -330,6 +330,17 @@ export const DOMAIN_ERRORS = {
   /** Reading a reported chat needs a request confirmed by a second officer. */
   chat_read_not_confirmed: "forbidden",
   chat_report_closed: "conflict",
+  // Profile pictures (P3.3, ADR 0061).
+  /** No object storage is configured (pictures need it). */
+  pictures_storage_unavailable: "unavailable",
+  picture_type_not_allowed: "unsupported-media-type",
+  picture_too_large: "payload-too-large",
+  /** Below the consent age only a guardian sets or removes the picture. */
+  picture_child_needs_guardian: "forbidden",
+  /** Too many uploads in a day. */
+  picture_upload_limit: "rate-limited",
+  /** The upload was already completed, failed or was replaced. */
+  picture_upload_not_open: "conflict",
   // The file archive (P2.2, ADR 0049).
   /** No object storage is configured (uploads and downloads need it). */
   documents_storage_unavailable: "unavailable",

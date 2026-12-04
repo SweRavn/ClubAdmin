@@ -347,6 +347,19 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/sizes/export`,
       expected: { ...CLUB_FORBIDDEN, manager: 200 },
     },
+    // Profile pictures (P3.3): club managers and registrars take a member's
+    // picture away in the club, a group's leaders (and owners) in their group;
+    // the member has none, so those allowed get 404.
+    "POST /api/v1/clubs/:clubId/people/:personId/picture/remove": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/people/${m.member.id}/picture/remove`,
+      expected: ADMINS(404),
+      body: { reason: "offensive" },
+    },
+    "POST /api/v1/groups/:groupId/members/:personId/picture/remove": {
+      url: () => `/api/v1/groups/${m.team.id}/members/${m.member.id}/picture/remove`,
+      expected: { ...TEAM_MANAGERS(404), registrar: 404 },
+      body: { reason: "not_a_portrait" },
+    },
     "PATCH /api/v1/groups/:groupId/memberships/:membershipId": {
       url: () => `/api/v1/groups/${m.team.id}/memberships/${m.memberMembershipId}`,
       expected: TEAM_MANAGERS(200),
@@ -2380,6 +2393,8 @@ describe("reads", () => {
       // Given to the registrar by the matrix scenario (P2.4).
       "club.governing_documents.manage",
       "club.governing_documents.adopt",
+      // Taking members' pictures away (P3.3; the template role's rows come before the scenario's).
+      "club.people.pictures.remove",
       // Grant reports and background checks (P2.7).
       "club.grants.read",
       "club.grants.report",

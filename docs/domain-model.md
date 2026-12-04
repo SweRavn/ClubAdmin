@@ -783,6 +783,18 @@ managers and registrars get the notice `membership.left`.
   and `size_check_child_age` (else the country pack's) decide when the
   twice-yearly question is asked and from which age the child is asked
   instead of the guardians, until 20.
+- **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
+  uploaded picture: `person_id`, `club_id` null for the common picture or
+  the club of a club's own picture, `status` uploading → processing →
+  ready or failed, `uploaded_by_person_id`); `people.picture_id` (the
+  common picture shown), `club_profiles.picture_id` (the club's own,
+  shown in that club first) and `club_profiles.hidden_picture_id` (a
+  common picture a leader took away in the club); `clubs.hide_minor_pictures`.
+  Set and removed by the person (from the consent age) or a guardian who
+  acts for them; taken away in a club by `club.people.pictures.remove`
+  (club managers, registrars) or, for a group's members,
+  `group.people.pictures.remove` (head coach, team manager, owners).
+  Shown as `PersonSummary.picture` through the presenter, like the name.
 - **Call-ups across groups** (P2.10, ADR 0056): any active member of the
   club can be called up (ad hoc guests: participants of that activity only,
   marked as guests). A permanent guest of a group holds the group role

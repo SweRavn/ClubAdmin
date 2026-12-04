@@ -42,6 +42,7 @@
 | Photos/video publication, streaming | Consent (guardian consent for children below consent age) |
 | Newsletters to non-members | Consent |
 | Clothing sizes and jersey numbers (P2.11) | Legitimate interest (kit for the club's activities); shown only to the person, their guardians, the team's leaders and the club's kit manager |
+| Profile pictures (P3.3, ADR 0061) | Consent, given by uploading (a guardian for a child below the consent age) and withdrawn by removing the picture; shown only to those who see the person's name, never in feeds, emails, push, exports or history; metadata stripped by re-encoding on the server |
 | Salary | Contract + legal obligation |
 
 ## Data subject rights (self-service)
@@ -129,6 +130,7 @@ what). The club's privacy notice says so.
 | Answers to sensitive sign-up questions (health, allergies, medication; P1.6; retention: `sensitive_event_answers`) | 30 days after the event ended, then deleted (`app.purge_expired_event_data`); sealed with field-level encryption until then, shown only to organisers, the participant and guardians with `see_medical`, never in emails, logs or calendars |
 | Accounting records: the service's invoices, credit notes, their lines and payments, the invoice PDFs (retention: `accounting_records`; `billing:retention`, yearly, billing on only) | 7 years after the end of the invoice's calendar year (Bokföringslagen); billing contact fields (invoice email, reference) are cleared when no records remain |
 | Clothing sizes (P2.11, ADR 0058; retention: `sizes:retention`) | A year after the person's last club membership ended, then deleted (daily); at once on erasure. The history keeps only that they changed, never the values |
+| Profile pictures (P3.3, ADR 0061) | Until the person or a guardian removes them; the images at once (the worker), on erasure too. Uploads never completed are failed after an hour and deleted after a week; the bucket expires uploads after two days. A picture taken away by a leader in a club stays the person's common picture elsewhere |
 | Chat messages (retention: `chat_messages`, planned) | Until room deleted, or club rule (e.g. 2 years) |
 | Grant reports (P2.7: a period's evaluation with person IDs and reason codes, the totals, who locked it; no names, no personal identity numbers) | Kept by the club as the documentation the grant rules require (LOK: the club keeps its basis for the application); a retention rule per scheme is planned (`grant_reports`). An erased person's ID stays in a report but no longer leads to a name. Locking and exports stay in the audit log |
 | Background-check verification metadata (P2.8: type, country, issued, verified, by whom, how, until when; never the document, a picture, a code or a negative outcome; retention: `background_checks`) | Kept until someone with `club.background_checks.manage` deletes it (audited, no automatic deletion). Trygghet → Registerutdrag lists a record for deletion 12 months after the person last held a role that needs a check; a newer record supersedes the older one (kept until deleted as well). Erasure deletes a person's records and requests |
@@ -178,6 +180,10 @@ restore, through the anonymisation ledger); retention in the table above.
 - Safe communication rules (see `domain-model.md`).
 - Streaming and photos of children require explicit consent per child; the
   stream UI shows which participants lack consent.
+- Profile pictures (ADR 0061): below the consent age only a guardian who
+  acts for the child sets or removes the child's picture. A club can show
+  children's pictures only to the child, their family, the register's
+  readers and their groups' leaders (`hide_minor_pictures`).
 
 ## Hosting location
 

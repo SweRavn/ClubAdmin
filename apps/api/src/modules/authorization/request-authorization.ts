@@ -10,6 +10,7 @@ import type { FastifyRequest } from "fastify";
 
 import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
+import type { PictureRules } from "./authorization-cache.ts";
 import type { Resource, Resources } from "./policy.ts";
 import type { Actor } from "./relationship-set.ts";
 
@@ -22,6 +23,8 @@ export interface RequestAuthorization {
   resource: Resource | null;
   /** Protected sets per club, loaded at most once per request. */
   protectedSets: Map<string, Promise<ReadonlySet<string>>>;
+  /** Picture rules per club (P3.3), loaded at most once per request; absent in older callers. */
+  pictureRules?: Map<string, Promise<PictureRules>>;
   /** The caller's authorization version (x-authz-version, P1.15 A2). */
   authzVersion?: string;
 }

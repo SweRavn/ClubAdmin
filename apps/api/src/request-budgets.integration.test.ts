@@ -54,6 +54,8 @@ let ids: {
   assignment: string;
   /** SVK's registrar role (P3.2: a role's holders in the app). */
   role: string;
+  /** An upload of Elsa's picture (P3.3). */
+  picture: string;
 };
 
 interface Case {
@@ -1335,6 +1337,44 @@ const CASES: Case[] = [
     statements: 4,
     pages: 130,
   },
+  // Profile pictures (P3.3): a parent sets their child's picture (the
+  // upload link, the "uploaded" call, the state while the worker processes
+  // it) and removes it. Repeated calls of "uploaded" take its cheapest path
+  // (already processing); its first call adds the audit event and the
+  // outbox event (2 statements more).
+  {
+    route: "POST /api/v1/people/{personId}/picture/uploads",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/people/${key("elsa")}/picture/uploads`,
+    body: () => ({ contentType: "image/jpeg", size: 250_000 }),
+    statements: 8,
+    pages: 120,
+  },
+  {
+    route: "POST /api/v1/people/{personId}/picture/uploads/{pictureId}/complete",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/people/${key("elsa")}/picture/uploads/${ids.picture}/complete`,
+    statements: 4,
+    pages: 60,
+  },
+  {
+    route: "GET /api/v1/people/{personId}/picture",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/people/${key("elsa")}/picture`,
+    statements: 4,
+    pages: 60,
+  },
+  {
+    route: "DELETE /api/v1/people/{personId}/picture",
+    persona: "anna",
+    method: "DELETE",
+    url: () => `/api/v1/people/${key("elsa")}/picture?clubId=${key("svk")}`,
+    statements: 4,
+    pages: 60,
+  },
   {
     route: "PATCH /api/v1/me/preferences",
     persona: "anna",
@@ -1728,7 +1768,14 @@ beforeAll(async () => {
           AND template_key = 'registrar') AS role`,
     [key("svk-f2017"), key("ikn-f2015"), key("svk")],
   );
-  ids = rows[0]!;
+  // Elsa's picture, uploaded by Anna (P3.3): the "uploaded" call's case.
+  const picture = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO person_pictures (person_id, content_type, size, uploaded_by_person_id)
+     VALUES ($1, 'image/jpeg', 250000, $2) RETURNING id`,
+    [key("elsa"), key("anna")],
+  );
+  ids = { ...rows[0]!, picture: picture.rows[0]!.id };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
     for (const setting of [

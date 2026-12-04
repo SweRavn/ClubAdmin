@@ -463,6 +463,13 @@
       "when": 1795297600000,
       "tag": "0065_group_members_role",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795384000000,
+      "tag": "0066_profile_pictures",
+      "breakpoints": true
     }
   ]
 }

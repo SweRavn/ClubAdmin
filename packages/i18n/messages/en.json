@@ -1057,7 +1057,13 @@
     "activity_started": "The activity has already started.",
     "event_session": "The call-up of an event session is changed on the event.",
     "not_callable": "That person cannot be called up here.",
-    "jersey_number_taken": "Someone else in the team already has that number."
+    "jersey_number_taken": "Someone else in the team already has that number.",
+    "pictures_storage_unavailable": "Pictures cannot be uploaded right now. Please try again later.",
+    "picture_type_not_allowed": "Upload a JPEG, PNG or WebP image.",
+    "picture_too_large": "The picture is too large (at most 10 MB).",
+    "picture_child_needs_guardian": "A guardian sets and removes a child's picture.",
+    "picture_upload_limit": "Too many pictures uploaded today. Please try again tomorrow.",
+    "picture_upload_not_open": "This upload is no longer open. Please upload the picture again."
   },
   "memberExport": {
     "columns": {
@@ -2410,6 +2416,12 @@
       "check": {
         "title": "Are the sizes still right?",
         "body": "Check the clothing sizes for coming orders. {club}"
+      }
+    },
+    "picture": {
+      "removed": {
+        "title": "A profile picture was removed in {club}",
+        "body": "A leader removed the picture ({reason, select, offensive {it was found offensive} not_a_portrait {it is not a portrait} shows_others {it shows other people} other {other}}). You can upload another one."
       }
     }
   },
@@ -4228,6 +4240,16 @@
         "name": "See the club's sizes",
         "description": "Can see every active member's clothing sizes and jersey numbers and export them for ordering.",
         "example": "For example, they can export every size for the supplier before the season."
+      },
+      "club_people_pictures_remove": {
+        "name": "Remove members' pictures",
+        "description": "Can take a member's profile picture away in the club when it is offensive or not a portrait. The member is told why.",
+        "example": "For example, they can remove a picture that shows someone else."
+      },
+      "group_people_pictures_remove": {
+        "name": "Remove the group's pictures",
+        "description": "Can take a group member's profile picture away in the club when it is offensive or not a portrait. The member is told why.",
+        "example": "For example, a coach can remove a player's picture that is not a portrait."
       }
     }
   },

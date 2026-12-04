@@ -66,6 +66,8 @@ export const people = pgTable(
     /** Who turned the global flag on last, and when (P1.12; the removal rule). Cleared when off. */
     protectedIdentitySetByPersonId: uuid().references((): AnyPgColumn => people.id),
     protectedIdentitySetAt: timestamp(tz),
+    /** The common profile picture shown (P3.3, ADR 0061); set by the worker when one is ready. */
+    pictureId: uuid().references((): AnyPgColumn => personPictures.id, { onDelete: "set null" }),
     phone: text(),
     address: jsonb().$type<PostalAddress>(),
     deceasedAt: timestamp(tz),
@@ -448,5 +450,37 @@ export const personClothingSizes = pgTable(
     uniqueIndex("person_clothing_sizes_person_unique").on(t.personId),
     index("person_clothing_sizes_confirmed_idx").on(t.confirmedAt),
     index("person_clothing_sizes_confirmer_idx").on(t.confirmedByPersonId),
+  ],
+);
+
+/**
+ * Profile pictures (P3.3, ADR 0061): a person's common picture (no club) or
+ * a club's own picture of a member, from upload to ready. The images are
+ * stored under pictures/<person>/<picture>/<size>.webp.
+ */
+export const personPictures = pgTable(
+  "person_pictures",
+  {
+    id: id(),
+    personId: uuid()
+      .notNull()
+      .references((): AnyPgColumn => people.id),
+    /** A club's own picture; null: the common picture. */
+    clubId: uuid(),
+    status: text()
+      .$type<"uploading" | "processing" | "ready" | "failed">()
+      .notNull()
+      .default("uploading"),
+    contentType: text().notNull(),
+    size: integer().notNull(),
+    uploadedByPersonId: uuid()
+      .notNull()
+      .references((): AnyPgColumn => people.id),
+    processedAt: timestamp(tz),
+    ...timestamps,
+  },
+  (t) => [
+    index("person_pictures_person_idx").on(t.personId, t.clubId),
+    index("person_pictures_uploader_idx").on(t.uploadedByPersonId),
   ],
 );

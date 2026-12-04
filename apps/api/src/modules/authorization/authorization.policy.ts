@@ -1033,6 +1033,23 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) => !actor.onBehalfOf && actor.holds("club.sizes.read", resource.clubId),
   ),
+  // Profile pictures (P3.3, ADR 0061): an offensive picture taken away in
+  // the club, or from a group's members by its leaders and owners.
+  definePolicy(
+    "club.people.pictures.remove",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.people.pictures.remove", resource.clubId),
+  ),
+  definePolicy(
+    "group.people.pictures.remove",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("group.people.pictures.remove", resource) ||
+        actor.ownsGroup(resource) ||
+        actor.holds("club.people.pictures.remove", resource.clubId)),
+  ),
   // Plugins (P2.7, ADR 0051): operators see the installation's plugins;
   // a club's plugins are enabled and configured with a second factor;
   // grant reports are read by those who report them too; background checks

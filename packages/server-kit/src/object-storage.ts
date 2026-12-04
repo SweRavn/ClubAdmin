@@ -159,6 +159,8 @@ export const FILE_EXPIRY_RULES = [
   { id: "member-imports", prefix: "imports/", days: 2 },
   { id: "data-exports", prefix: "data-exports/", days: 8 },
   { id: "billing-invoices", prefix: "billing/", days: 2922 },
+  // P3.3: uploaded profile pictures the worker never processed.
+  { id: "picture-uploads", prefix: "uploads/pictures/", days: 2 },
 ] as const;
 
 /** S3_* settings (api and worker); without S3_ENDPOINT there is no object storage. */
@@ -437,6 +439,22 @@ export class ObjectStorage {
       expiresSeconds: options.expiresSeconds,
       method: "PUT",
       headers: { "content-length": String(options.size), "content-type": options.contentType },
+    });
+  }
+
+  /**
+   * A link that shows the object in the browser (a profile picture, P3.3),
+   * on the public endpoint. Signed at `signedAt`: links signed at the same
+   * moment are the same string, so a client may cache them.
+   */
+  presignView(key: string, options: { expiresSeconds: number; signedAt: Date }): string {
+    return presignGetUrl({
+      url: this.objectUrl(key, this.config.publicEndpoint),
+      region: this.config.region,
+      accessKeyId: this.config.accessKeyId,
+      secretAccessKey: this.config.secretAccessKey,
+      expiresSeconds: options.expiresSeconds,
+      now: options.signedAt,
     });
   }
 

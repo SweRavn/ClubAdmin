@@ -109,6 +109,14 @@ export const CLUB_SETTINGS = {
     default: true,
     decidedBy: "manager",
   },
+  // Profile pictures (P3.3, ADR 0061): children's pictures shown only to the
+  // child, their guardians and the leaders of their groups.
+  hide_minor_pictures: {
+    field: "hideMinorPictures",
+    type: "boolean",
+    default: false,
+    decidedBy: "manager",
+  },
   privacy_contact_email: {
     field: "privacyContactEmail",
     type: "email",

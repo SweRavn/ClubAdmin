@@ -178,6 +178,10 @@ export class ClubsService {
           resourceId: context.clubId,
           changedFields: changed,
         });
+        // Whose pictures members see (P3.3): the cached picture rules are read again.
+        if (changed.includes("hideMinorPictures")) {
+          await outbox.publish(tx, "club.pictures.changed", { clubId: context.clubId });
+        }
       }
       return this.getClubInTx(tx, context.clubId);
     }

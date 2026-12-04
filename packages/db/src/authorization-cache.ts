@@ -2,14 +2,16 @@
 // Outbox handler that invalidates the authorization caches (ADR 0006,
 // ADR 0022): relationship changes bump the version of every affected
 // person's relationship set, protection and membership changes the version of
-// the protected sets. The API compares versions on every read, so a change is
-// visible on the first request after the worker handled the event.
+// the protected sets, picture changes a club's picture rules (P3.3). The API
+// compares versions on every read, so a change is visible on the first
+// request after the worker handled the event.
 //
 // group.parent.changed needs no invalidation: group hierarchies are read with
 // each group resource, not cached in relationship sets.
 
 import {
   type DomainEventType,
+  pictureRulesVersionKey,
   PROTECTED_GLOBAL_VERSION_KEY,
   protectedVersionKey,
   relationshipVersionKey,
@@ -33,6 +35,7 @@ const TYPES = [
   "guardianship.changed",
   "person.protection.changed",
   "person.merged",
+  "club.pictures.changed",
 ] as const satisfies readonly DomainEventType[];
 
 /** Active guardians of the people (their relationship sets include their wards' memberships). */
@@ -123,6 +126,12 @@ export async function invalidatedKeys(event: OutboxEvent, tx: Tx): Promise<strin
         people.add(guardian);
       // Memberships moved between people, possibly in several clubs.
       keys.add(PROTECTED_GLOBAL_VERSION_KEY);
+      break;
+    }
+    case "club.pictures.changed": {
+      // P3.3 (ADR 0061): the club's picture rules (its own pictures, hidden ones, the setting).
+      const { clubId } = event.payload as OutboxEvent<"club.pictures.changed">["payload"];
+      keys.add(pictureRulesVersionKey(clubId));
       break;
     }
     default:

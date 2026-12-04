@@ -166,6 +166,11 @@ export const AUDIT_ACTIONS = [
   "person.sizes.confirmed",
   "group.jersey_number.set",
   "sizes.exported",
+  // P3.3: profile pictures (uploaded, checked and shown, removed, taken away by a leader).
+  "person.picture.added",
+  "person.picture.verified",
+  "person.picture.removed",
+  "person.picture.moderated",
   "event.created",
   "event.updated",
   "event.published",

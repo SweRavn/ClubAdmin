@@ -265,6 +265,38 @@ export async function loadProtectedSet(tx: Tx, clubId: string): Promise<string[]
   return rows.map((r) => r.id);
 }
 
+/**
+ * A club's picture rules (P3.3, ADR 0061): the setting and country, and the
+ * members with a club picture or a hidden common one (a partial index).
+ */
+export async function loadPictureRules(
+  tx: Tx,
+  clubId: string,
+): Promise<{
+  hideMinors: boolean;
+  country: string;
+  rows: { personId: string; pictureId: string | null; hiddenPictureId: string | null }[];
+}> {
+  const { rows: clubs } = await tx.execute<{ hide_minor_pictures: boolean; country: string }>(sql`
+    SELECT hide_minor_pictures, country FROM public.clubs WHERE id = ${clubId}`);
+  const { rows } = await tx.execute<{
+    person_id: string;
+    picture_id: string | null;
+    hidden_picture_id: string | null;
+  }>(sql`
+    SELECT cp.person_id, cp.picture_id, cp.hidden_picture_id FROM public.club_profiles cp
+    WHERE cp.club_id = ${clubId} AND (cp.picture_id IS NOT NULL OR cp.hidden_picture_id IS NOT NULL)`);
+  return {
+    hideMinors: clubs[0]?.hide_minor_pictures === true,
+    country: clubs[0]?.country ?? "",
+    rows: rows.map((r) => ({
+      personId: r.person_id,
+      pictureId: r.picture_id,
+      hiddenPictureId: r.hidden_picture_id,
+    })),
+  };
+}
+
 /** The statement of loadProtectedSet (partial indexes on the protected flags). */
 export function protectedSetQuery(clubId: string) {
   return sql`

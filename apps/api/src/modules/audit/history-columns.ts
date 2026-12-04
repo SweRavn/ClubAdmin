@@ -100,6 +100,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       merged_into_person_id: "hidden",
       created_by_person_id: "hidden",
       orphaned_since: "hidden",
+      // Profile pictures (P3.3) are never shown in history (ADR 0061).
+      picture_id: "hidden",
     },
   },
   {
@@ -145,6 +147,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       protected_identity_club_set_by_person_id: "hidden",
       protected_identity_club_set_at: "hidden",
       club_data_purged_at: "name_only",
+      picture_id: "hidden",
+      hidden_picture_id: "hidden",
     },
   },
   {
@@ -621,6 +625,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       next_member_number: "hidden",
       owners_can_appoint_co_owners: "name_only",
       group_owners_admit_to_club: "name_only",
+      hide_minor_pictures: "name_only",
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),
       attendance_retention_months: num("attendance_retention_months"),
@@ -812,6 +817,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
 
 /** History-enabled tables no panel or club-wide view shows, with the reason. */
 export const NEVER_SHOWN: Readonly<Record<string, string>> = {
+  "public.person_pictures":
+    "profile pictures never appear in history (ADR 0061); adding and removing them is audited",
   "billing.*": "billing is operator bookkeeping; clubs see their subscription on its own page",
   "public.accounts":
     "login data (email, identity provider); never shown to clubs; the person gets it in the data export",

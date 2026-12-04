@@ -41,6 +41,8 @@ export async function findSummaries(tx: Tx, ids: readonly string[]): Promise<Per
       givenName: people.givenName,
       familyName: people.familyName,
       protectedIdentity: people.protectedIdentity,
+      pictureId: people.pictureId,
+      birthDate: people.birthDate,
     })
     .from(people)
     .where(inArray(people.id, [...ids]));
@@ -70,6 +72,10 @@ export interface PersonSummaryRow {
   givenName: string;
   familyName: string;
   protectedIdentity: boolean;
+  /** The common picture (P3.3); absent from rows read for history views. */
+  pictureId?: string | null;
+  /** For a club that keeps children's pictures from other members (P3.3). */
+  birthDate?: string | null;
 }
 
 export async function findPerson(tx: Tx, id: string): Promise<PersonRow | null> {

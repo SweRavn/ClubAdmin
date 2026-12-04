@@ -219,6 +219,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "privacy.erasure.blocked",
       "calendar.feed.revoked",
       "person.protection.changed",
+      // Profile pictures (P3.3): a leader took one away.
+      "person.picture.removed",
       // Billing (P1.13; published only with billing on).
       "billing.invoice.issued",
       "billing.invoice.overdue",
@@ -1461,6 +1463,29 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             }
           }
           await notify(tx, notices);
+          return;
+        }
+        // Profile pictures (P3.3, ADR 0061): the person and the guardians who
+        // act for them are told why a leader took their picture away.
+        case "person.picture.removed": {
+          const { clubId, personId, reason } = DOMAIN_EVENTS["person.picture.removed"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const guardians = await withGuardians(tx, [personId], RIGHTS.messages);
+          await notify(
+            tx,
+            [...guardians.keys()].map((recipient) => ({
+              recipientPersonId: recipient,
+              clubId,
+              type: "picture.removed",
+              subjectType: "person",
+              subjectId: personId,
+              about: recipient === personId ? [] : [personId],
+              params: { reason },
+              dedupeKey: `picture.removed:${event.idempotencyKey}:${recipient}`,
+            })),
+          );
           return;
         }
         // Calendar subscriptions (P1.11): the owner is told when the system

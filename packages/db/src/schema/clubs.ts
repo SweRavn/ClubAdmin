@@ -119,6 +119,8 @@ export const clubs = pgTable(
     sizeCheckMonths: smallint().array(),
     /** From this age a child is asked about their sizes, not the guardians; null: the country's. */
     sizeCheckChildAge: smallint(),
+    /** Children's pictures only to the child, their guardians and their groups' leaders (P3.3). */
+    hideMinorPictures: boolean().notNull().default(false),
     /** The club type it was created from (P1.15 B; global club_types, migration 0036). */
     clubTypeId: uuid(),
     ...timestamps,
@@ -212,6 +214,10 @@ export const clubProfiles = pgTable(
     protectedIdentityClubSetAt: timestamp(tz),
     /** The former-member purge ran for this person and club (P1.8a). */
     clubDataPurgedAt: timestamp(tz),
+    /** The club's own picture of the member (P3.3), shown in the club before the common one. */
+    pictureId: uuid(),
+    /** A common picture a leader took away in this club (P3.3); a new one shows again. */
+    hiddenPictureId: uuid(),
     ...timestamps,
   },
   (t) => [

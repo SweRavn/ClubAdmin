@@ -6,6 +6,8 @@
 
 import {
   AUTHZ_CACHE_TTL_SECONDS,
+  pictureRulesKey,
+  pictureRulesVersionKey,
   PROTECTED_GLOBAL_VERSION_KEY,
   protectedSetKey,
   protectedVersionKey,
@@ -15,6 +17,21 @@ import {
 
 import type { ValkeyClient } from "../../platform/infra/valkey.ts";
 import type { RelationshipSet } from "./relationship-set.ts";
+
+/**
+ * What a club shows of its members' pictures (P3.3, ADR 0061): its own
+ * pictures, the common pictures its leaders took away and whether children's
+ * pictures are kept from other members. Small: only members with either.
+ */
+export interface PictureRules {
+  hideMinors: boolean;
+  /** The country's adult age (children are younger). */
+  adultAge: number;
+  /** Person ID → the club's own picture. */
+  clubPictures: Record<string, string>;
+  /** Person ID → the common picture taken away in this club. */
+  hidden: Record<string, string>;
+}
 
 interface Versioned<T> {
   v: string;
@@ -85,6 +102,28 @@ export class AuthorizationCache {
       .set(
         protectedSetKey(clubId),
         JSON.stringify({ v: version, g: global, value } satisfies Versioned<string[]>),
+        "EX",
+        AUTHZ_CACHE_TTL_SECONDS,
+      )
+      .catch(() => undefined);
+    return value;
+  }
+
+  async pictureRules(clubId: string, load: () => Promise<PictureRules>): Promise<PictureRules> {
+    const client = this.client;
+    const read = await client
+      ?.mget(pictureRulesVersionKey(clubId), pictureRulesKey(clubId))
+      .catch(() => undefined);
+    if (!client || !read) return load();
+    const [v, raw] = read;
+    const version = v ?? "0";
+    const cached = parse<PictureRules>(raw ?? null);
+    if (cached && cached.v === version) return cached.value;
+    const value = await load();
+    await client
+      .set(
+        pictureRulesKey(clubId),
+        JSON.stringify({ v: version, value } satisfies Versioned<PictureRules>),
         "EX",
         AUTHZ_CACHE_TTL_SECONDS,
       )

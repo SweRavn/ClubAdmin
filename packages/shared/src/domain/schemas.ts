@@ -125,6 +125,8 @@ export const UpdateClubSettingsSchema = z
     joinPolicy: z.enum(JOIN_POLICIES),
     ownersCanAppointCoOwners: z.boolean(),
     groupOwnersAdmitToClub: z.boolean(),
+    /** Children's pictures only to the child, their guardians and their groups' leaders (P3.3). */
+    hideMinorPictures: z.boolean(),
     /** Days after an activity during which its leaders record attendance (P1.5). */
     attendanceLockDays: z.number().int().min(1).max(365),
     /** Months after an activity that its answers and attendance are kept (at least 12). */

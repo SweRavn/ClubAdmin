@@ -247,6 +247,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.sizes.read": role("group", "members", true),
   "group.jersey_numbers.manage": role("group", "groups"),
   "club.sizes.read": role("club", "members", true),
+  // P3.3: taking an offensive profile picture away (audited, the person told).
+  "club.people.pictures.remove": role("club", "members"),
+  "group.people.pictures.remove": role("group", "members"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -396,6 +399,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.grants.read",
       "club.background_checks.manage",
       "club.programmes.manage",
+      "club.people.pictures.remove",
     ],
   },
   registrar: {
@@ -403,6 +407,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     permissions: [
       ...ADMIN,
       "club.people.contact.edit",
+      "club.people.pictures.remove",
       "club.members.routine",
       "club.roles.read",
       "club.grants.read",
@@ -472,6 +477,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.duties.manage",
       "group.sizes.read",
       "group.jersey_numbers.manage",
+      "group.people.pictures.remove",
     ],
   },
   assistant_coach: {
@@ -497,6 +503,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.duties.manage",
       "group.sizes.read",
       "group.jersey_numbers.manage",
+      "group.people.pictures.remove",
     ],
   },
   physio: { scope: "group", permissions: LEADER },
@@ -538,6 +545,8 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   // P2.11: owners see the group's sizes and give jersey numbers (and appoint coaches who do).
   "group.sizes.read",
   "group.jersey_numbers.manage",
+  // P3.3: owners take an offensive picture of the group's members away.
+  "group.people.pictures.remove",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

@@ -90,6 +90,8 @@ export const ClubDetailSchema = ClubSchema.extend({
   groupSettings: z
     .object({ ownersCanAppointCoOwners: z.boolean(), groupOwnersAdmitToClub: z.boolean() })
     .optional(),
+  /** Profile pictures (P3.3): children's pictures only to the child, guardians and their leaders. */
+  pictureSettings: z.object({ hideMinorPictures: z.boolean() }).optional(),
   /** Clothing sizes (P2.11): the club's months and child age, null where the country's apply. */
   sizeCheck: z
     .object({

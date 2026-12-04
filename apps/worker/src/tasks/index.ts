@@ -44,6 +44,11 @@ import { flagAdultWardsTask } from "./guardianships.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
 import {
+  cleanupTask as pictureCleanupTask,
+  deleteObjectsTask as pictureDeleteObjectsTask,
+  processTask as pictureProcessTask,
+} from "./pictures.ts";
+import {
   applyDecisionsTask,
   auditRetentionTask,
   expireDataExportsTask,
@@ -168,6 +173,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "documents:cleanup": cleanupTask(deps.db, deps.storage ?? null),
     "documents:deletion_dates": deletionDatesTask(deps.db),
     "documents:signature_page": signaturePageTask(deps.db, deps.storage ?? null),
+    "pictures:process": pictureProcessTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "pictures:delete_objects": pictureDeleteObjectsTask(deps.storage ?? null),
+    "pictures:cleanup": pictureCleanupTask(deps.db, deps.storage ?? null),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     ...billingTasks(deps),
@@ -260,7 +272,7 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * a club, rows after 24 months, the anonymisation ledger after 13) daily at
  * 05:19 UTC (P1.12); administrators (P1.15 A3: expired suspension requests,
  * grace period reminders) hourly at :11; abandoned document uploads (P2.2)
- * hourly at :29; documents' deletion dates daily at 03:23 UTC; scheduled
+ * hourly at :29 and abandoned picture uploads (P3.3) at :31; documents' deletion dates daily at 03:23 UTC; scheduled
  * announcements (P2.3) every minute; duty shift reminders (P2.6) every 15
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
  * 08:13 UTC in the clubs' check months, and the sizes of people who left
@@ -292,6 +304,7 @@ export const crontab = [
   "11 * * * * administrators:daily ?max=1",
   "47 2 * * * chat:maintenance ?fill=2d",
   "29 * * * * documents:cleanup ?max=1",
+  "31 * * * * pictures:cleanup ?max=1",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "* * * * * announcements:due ?max=1",
   "13 8 * * * notifications:size_checks ?fill=2d",

@@ -18,7 +18,7 @@ const taskList = createTaskList({
 });
 
 describe("worker", () => {
-  it("schedules heartbeat, history maintenance, the adult-ward check, backup metrics, joining and attendance retention, export expiry, import purging, notifications, privacy, waiting-list offers, calendar retention, the profile view log, administrators, chat, abandoned uploads, scheduled announcements, duty reminders and the sizes' check; every cron task exists", () => {
+  it("schedules heartbeat, history maintenance, the adult-ward check, backup metrics, joining and attendance retention, export expiry, import purging, notifications, privacy, waiting-list offers, calendar retention, the profile view log, administrators, chat, abandoned uploads (files and pictures), scheduled announcements, duty reminders and the sizes' check; every cron task exists", () => {
     const items = parseCrontab(crontab);
     expect(items.map((i) => i.task)).toEqual([
       "heartbeat",
@@ -46,6 +46,7 @@ describe("worker", () => {
       "administrators:daily",
       "chat:maintenance",
       "documents:cleanup",
+      "pictures:cleanup",
       "documents:deletion_dates",
       "announcements:due",
       "notifications:size_checks",

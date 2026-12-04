@@ -25,6 +25,15 @@ export const PROTECTED_GLOBAL_VERSION_KEY = "authz:prot:v:global";
 /** A club's cached protected set ({ version, globalVersion, personIds }). */
 export const protectedSetKey = (clubId: string): string => `authz:prot:${clubId}`;
 
+/** Version of a club's picture rules (P3.3, ADR 0061). */
+export const pictureRulesVersionKey = (clubId: string): string => `authz:pic:v:${clubId}`;
+/**
+ * A club's cached picture rules ({ version, rules }): its own pictures of
+ * members, the common pictures it hides and whether children's pictures are
+ * shown to other members.
+ */
+export const pictureRulesKey = (clubId: string): string => `authz:pic:1:${clubId}`;
+
 /**
  * Valkey pub/sub channel: a club ID published here drops that club's
  * entitlements from every API instance's cache (P0.12).

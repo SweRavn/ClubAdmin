@@ -282,6 +282,27 @@ export const DOMAIN_EVENTS = {
     personIds: z.array(id).min(1),
     seriesId: id.nullable(),
   }),
+  /**
+   * Profile pictures (P3.3, ADR 0061). An upload finished: the worker checks,
+   * scans and resizes it (`clubId`: a club's own picture; null: the common one).
+   */
+  "person.picture.uploaded": z.object({ personId: id, pictureId: id, clubId: id.nullable() }),
+  /** Pictures were removed (or the person erased): the worker deletes their stored images. */
+  "person.pictures.deleted": z.object({
+    personId: id,
+    pictureIds: z.array(id).min(1).max(1000),
+  }),
+  /**
+   * What a club shows of pictures changed (a club picture, one taken away,
+   * the setting for children's pictures): the cached rules are read again.
+   */
+  "club.pictures.changed": z.object({ clubId: id }),
+  /** A leader took a person's picture away in a club: the person (or their guardians) is told. */
+  "person.picture.removed": z.object({
+    clubId: id,
+    personId: id,
+    reason: z.enum(["offensive", "not_a_portrait", "shows_others"]),
+  }),
 } as const;
 
 export type DomainEventType = keyof typeof DOMAIN_EVENTS;

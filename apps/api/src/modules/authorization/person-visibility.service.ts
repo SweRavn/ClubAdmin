@@ -8,11 +8,23 @@
 // A protected person is visible to themselves, their guardians and wards,
 // the club's managers and registrars, and owners (incl. parent groups) and
 // leaders of groups they belong to. Hidden for everyone else.
+//
+// Pictures (P3.3, ADR 0061) are shown to whoever sees the person: the club's
+// own picture, else the common one unless a leader took it away in the club.
+// Where the club keeps children's pictures from other members, a child's
+// picture is shown to the child, their family, the club's registrars and
+// managers and the leaders of the child's groups (the same query as above).
 
+import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
 import type { Database } from "@clubadmin/db";
+import { yearsOld } from "@clubadmin/shared";
 
-import { loadGroupsOfPeople, loadProtectedSet } from "./authorization.repository.ts";
-import type { AuthorizationCache } from "./authorization-cache.ts";
+import {
+  loadGroupsOfPeople,
+  loadPictureRules,
+  loadProtectedSet,
+} from "./authorization.repository.ts";
+import type { AuthorizationCache, PictureRules } from "./authorization-cache.ts";
 import type { GroupResource } from "./policy.ts";
 import type { Actor } from "./relationship-set.ts";
 import type { RequestAuthorization } from "./request-authorization.ts";
@@ -39,6 +51,16 @@ export interface ResolveOptions {
 }
 
 const JOB = "authorization:visibility";
+/** The adult age where the club's country has no pack. */
+const DEFAULT_ADULT_AGE = 18;
+
+/** What the picture rules need of a shown person. */
+export interface PicturedPerson {
+  id: string;
+  /** The common picture (people.picture_id). */
+  pictureId?: string | null | undefined;
+  birthDate?: string | null | undefined;
+}
 
 export class PersonVisibility {
   private readonly db: Database;
@@ -122,6 +144,93 @@ export class PersonVisibility {
       }
     }
     for (const id of undecided) result.set(id, visible.has(id) ? "protected_visible" : "hidden");
+    return result;
+  }
+
+  /** A club's picture rules (cached; once per request). */
+  pictureRules(authorization: RequestAuthorization, clubId: string): Promise<PictureRules> {
+    authorization.pictureRules ??= new Map();
+    let rules = authorization.pictureRules.get(clubId);
+    if (!rules) {
+      rules = this.cache.pictureRules(clubId, async () => {
+        const loaded = await this.db.withSystem(JOB, { clubId }, (tx) =>
+          loadPictureRules(tx, clubId),
+        );
+        const pack = isSupportedCountry(loaded.country) ? getCountryPack(loaded.country) : null;
+        return {
+          hideMinors: loaded.hideMinors,
+          adultAge: pack?.ageRules.adultAge ?? DEFAULT_ADULT_AGE,
+          clubPictures: Object.fromEntries(
+            loaded.rows.flatMap((r) => (r.pictureId ? [[r.personId, r.pictureId]] : [])),
+          ),
+          hidden: Object.fromEntries(
+            loaded.rows.flatMap((r) =>
+              r.hiddenPictureId ? [[r.personId, r.hiddenPictureId]] : [],
+            ),
+          ),
+        };
+      });
+      authorization.pictureRules.set(clubId, rules);
+    }
+    return rules;
+  }
+
+  /**
+   * The picture shown of each person (P3.3, ADR 0061), for people the viewer
+   * sees: the club's own, else the common one unless taken away in the club;
+   * a child's only to those named above where the club keeps them from
+   * other members. Outside a club, the common picture.
+   */
+  async pictures(
+    authorization: RequestAuthorization,
+    clubId: string | null,
+    people: readonly PicturedPerson[],
+    options: Pick<ResolveOptions, "group"> & { today?: string } = {},
+  ): Promise<Map<string, string | null>> {
+    const result = new Map<string, string | null>();
+    if (!clubId) {
+      for (const p of people) result.set(p.id, p.pictureId ?? null);
+      return result;
+    }
+    const rules = await this.pictureRules(authorization, clubId);
+    const viewer = authorization.actor;
+    const today = options.today ?? new Date().toISOString().slice(0, 10);
+    const children: string[] = [];
+    for (const p of people) {
+      const common = p.pictureId && rules.hidden[p.id] !== p.pictureId ? p.pictureId : null;
+      const picture = rules.clubPictures[p.id] ?? common;
+      result.set(p.id, picture);
+      if (
+        picture &&
+        rules.hideMinors &&
+        p.birthDate &&
+        yearsOld(p.birthDate, today) < rules.adultAge &&
+        !this.isFamily(viewer, p.id) &&
+        !viewer.holds("club.members.read", clubId) &&
+        !viewer.holds("club.people.protected", clubId) &&
+        !(options.group && this.privilegedForGroup(viewer, options.group))
+      ) {
+        children.push(p.id);
+      }
+    }
+    if (children.length === 0) return result;
+    // The leaders of the children's groups see their pictures.
+    const leads =
+      viewer.relationships.ownedGroups.some((o) => o.clubId === clubId) ||
+      viewer.holdsInAnyGroup("group.people.details", clubId);
+    const visible = new Set<string>();
+    if (leads) {
+      const groups = await this.db.withSystem(JOB, { clubId }, (tx) =>
+        loadGroupsOfPeople(tx, clubId, children),
+      );
+      for (const g of groups) {
+        const group = { clubId, groupId: g.groupId, ancestorIds: g.ancestorIds };
+        if (viewer.ownsGroup(group) || viewer.holds("group.people.details", group)) {
+          visible.add(g.personId);
+        }
+      }
+    }
+    for (const id of children) if (!visible.has(id)) result.set(id, null);
     return result;
   }
 
