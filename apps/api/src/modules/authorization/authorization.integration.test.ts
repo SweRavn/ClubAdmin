@@ -1481,8 +1481,7 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
     },
     "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/vat-settlement": {
-      url: () =>
-        `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/vat-settlement`,
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/vat-settlement`,
       expected: CLUB_FORBIDDEN,
       body: { from: "2026-01-01", to: "2026-03-31" },
     },
