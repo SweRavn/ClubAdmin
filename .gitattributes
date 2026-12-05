@@ -7,6 +7,8 @@
 *.jpg binary
 *.ico binary
 *.woff2 binary
+# SIE files keep their bytes: PC8 and CRLF, as other programs write them.
+*.se binary
 
 # Sample import files keep their bytes (Windows-1252, CRLF), like real exports.
 docs/demodata/imports/*.csv -text
