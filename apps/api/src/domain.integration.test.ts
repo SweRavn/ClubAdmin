@@ -345,6 +345,20 @@ describe("tenant isolation of club-owned tables", () => {
                RETURNING id)
         INSERT INTO accounting_year_reopening_signatures (club_id, reopening_id, signer_person_id, role)
         SELECT ${a.id}, id, ${member.id}, 'chair' FROM ro`);
+      // Payments (P3.6): a paid request for the member with its attempt, a
+      // refund and the receipt series.
+      await tx.execute(sql`
+        WITH rq AS (INSERT INTO payment_requests (club_id, purpose, resource_id, person_id,
+                      amount_minor, currency, description, status, paid_at)
+                    VALUES (${a.id}, 'event_registration', uuidv7(), ${member.id}, 15000, 'SEK',
+                      'Fixture', 'paid', now()) RETURNING id),
+        rs AS (INSERT INTO payment_receipt_series (club_id, next_number) VALUES (${a.id}, 2)),
+        pm AS (INSERT INTO payments (club_id, request_id, provider, method, status, amount_minor,
+                 currency, callback_token_hash, paid_at, receipt_number, started_by_person_id)
+               SELECT ${a.id}, id, 'dev.clubadmin.fake-payments', 'fake', 'paid', 15000, 'SEK',
+                 repeat('a', 64), now(), 1, ${member.id} FROM rq RETURNING id)
+        INSERT INTO payment_refunds (club_id, payment_id, amount_minor, reason)
+        SELECT ${a.id}, id, 5000, 'Fixture' FROM pm`);
     });
 
     const { rows: tables } = await c.t.query<{ table_name: string }>(

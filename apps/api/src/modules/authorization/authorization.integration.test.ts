@@ -136,7 +136,7 @@ beforeAll(async () => {
   await subscribeToFeatures(
     t,
     [m.clubA.id, m.clubB.id],
-    ["accounting", "calendar_feeds", "chat", "documents", "finance"],
+    ["accounting", "calendar_feeds", "chat", "documents", "finance", "payments"],
   );
   await dispatchPending();
 });
@@ -1663,6 +1663,42 @@ describe("permission matrix", () => {
       url: () =>
         `/api/v1/clubs/${m.clubA.id}/accounting/vouchers/${SOME_ID}/attachments/${SOME_ID}`,
       expected: CLUB_FORBIDDEN,
+    },
+    // Member payments (P3.6 part A): the club's payments for those who read
+    // them (the matrix's manager; it has no treasurer, so refunds are
+    // forbidden to all), an event's fees for its organisers. Requests and
+    // payments the matrix does not have are 404 for everyone.
+    "GET /api/v1/me/payments": { url: () => "/api/v1/me/payments", expected: ALL_OK },
+    "GET /api/v1/clubs/:clubId/payment-requests/:requestId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payment-requests/${SOME_ID}`,
+      expected: { ...ALL_NOT_FOUND },
+    },
+    "POST /api/v1/clubs/:clubId/payment-requests/:requestId/payments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payment-requests/${SOME_ID}/payments`,
+      expected: { ...ALL_NOT_FOUND },
+      body: { method: "fake" },
+    },
+    "POST /api/v1/clubs/:clubId/payments/:paymentId/refresh": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments/${SOME_ID}/refresh`,
+      expected: { ...ALL_NOT_FOUND },
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/payments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/payments/:paymentId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments/${SOME_ID}`,
+      expected: { ...ALL_NOT_FOUND },
+    },
+    "POST /api/v1/clubs/:clubId/payments/:paymentId/refunds": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments/${SOME_ID}/refunds`,
+      expected: CLUB_FORBIDDEN,
+      body: { amountMinor: 100, reason: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/events/:eventId/payments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/events/${m.eventId}/payments`,
+      expected: { ...TEAM_MANAGERS(200), registrar: 200 },
     },
     // Volunteer duties (P2.6 part A): the catalogue and settings for those
     // who plan shifts anywhere (the club's manager, the team's coach, the

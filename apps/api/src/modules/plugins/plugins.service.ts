@@ -7,6 +7,8 @@
 // (a plugin may wait on a remote service); a failed call is audited and
 // contained.
 
+import { request as httpsRequest } from "node:https";
+
 import { audit, type Database, type TenantContext, type Tx } from "@clubadmin/db";
 import {
   callPlugin,
@@ -43,15 +45,61 @@ import type { ClubsService } from "../clubs/index.ts";
 import type { PluginRegistry } from "./plugins.registry.ts";
 import * as repo from "./plugins.repository.ts";
 
-type Send = (url: string, init: PluginHttpRequest) => Promise<PluginHttpResponse>;
+/** A request as the host sends it: a client certificate resolved from the club's secrets (mTLS). */
+export type HostHttpRequest = Omit<PluginHttpRequest, "clientCertificate"> & {
+  tls?: { cert: string; key: string; ca?: string };
+};
+type Send = (url: string, init: HostHttpRequest) => Promise<PluginHttpResponse>;
+
+const SEND_TIMEOUT_MS = 8_000;
+
+/** HTTPS with a client certificate (node:https; fetch has no client certificates). */
+function tlsSend(url: string, init: HostHttpRequest): Promise<PluginHttpResponse> {
+  return new Promise((resolve, reject) => {
+    const tls = init.tls!;
+    const request = httpsRequest(
+      url,
+      {
+        method: init.method ?? "GET",
+        headers: init.headers ?? {},
+        cert: tls.cert,
+        key: tls.key,
+        ...(tls.ca ? { ca: tls.ca } : {}),
+        timeout: SEND_TIMEOUT_MS,
+      },
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("end", () => {
+          const headers: Record<string, string> = {};
+          for (const [key, value] of Object.entries(response.headers)) {
+            if (typeof value === "string") headers[key] = value;
+            else if (Array.isArray(value)) headers[key] = value.join(", ");
+          }
+          resolve({
+            status: response.statusCode ?? 0,
+            headers,
+            body: Buffer.concat(chunks).toString("utf8"),
+          });
+        });
+        response.on("error", reject);
+      },
+    );
+    request.on("timeout", () => request.destroy(new Error("timeout")));
+    request.on("error", reject);
+    if (init.body !== undefined) request.write(init.body);
+    request.end();
+  });
+}
 
 /** HTTPS requests with a timeout; the restricted client decides which hosts. */
 const fetchSend: Send = async (url, init) => {
+  if (init.tls) return tlsSend(url, init);
   const response = await fetch(url, {
     method: init.method ?? "GET",
     headers: init.headers ?? {},
     ...(init.body === undefined ? {} : { body: init.body }),
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     redirect: "error",
   });
   return {
@@ -315,7 +363,22 @@ export class PluginsService {
       log: safeLogger((level, event, fields) =>
         this.logger?.[level]({ pluginId, clubId: context.clubId, event, ...fields }, "plugin log"),
       ),
-      http: restrictedHttp(plugin.manifest.network, this.send, (host) => refused.push(host)),
+      http: restrictedHttp(
+        plugin.manifest.network,
+        (url, init) => {
+          const { clientCertificate, ...rest } = init;
+          if (!clientCertificate) return this.send(url, rest);
+          // mTLS (plugin API 1.1.0): the PEM certificate and key from the club's secrets.
+          const cert = settings.secrets[clientCertificate.certSecret];
+          const key = settings.secrets[clientCertificate.keySecret];
+          const ca = clientCertificate.caSecret
+            ? settings.secrets[clientCertificate.caSecret]
+            : undefined;
+          if (!cert || !key) return Promise.reject(new Error("client certificate not set"));
+          return this.send(url, { ...rest, tls: { cert, key, ...(ca ? { ca } : {}) } });
+        },
+        (host) => refused.push(host),
+      ),
       state,
     };
     const result = await callPlugin(() => call(plugin, ctx), schema, this.timeoutMs);

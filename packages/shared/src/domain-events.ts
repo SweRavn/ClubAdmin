@@ -106,6 +106,9 @@ export const DOMAIN_EVENTS = {
   // withdrawn or expired: to its signers and the club's treasurers).
   "accounting.reopening.requested": z.object({ clubId: id, reopeningId: id }),
   "accounting.reopening.decided": z.object({ clubId: id, reopeningId: id }),
+  // Payments (P3.6): a payment was paid (the receipt) or refunded (to the payer).
+  "payment.paid": z.object({ clubId: id, paymentId: id }),
+  "payment.refunded": z.object({ clubId: id, paymentId: id, refundId: id }),
   // Grant reports (P2.7 part C): a period's deadline is near and its report
   // is not locked yet (14 and 3 days before; plugin, scheme and period keys).
   "grant.deadline.near": z.object({

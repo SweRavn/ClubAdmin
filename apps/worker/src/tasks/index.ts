@@ -45,6 +45,7 @@ import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
+import { paymentsRetentionTask } from "./payments.ts";
 import {
   cleanupTask as pictureCleanupTask,
   deleteObjectsTask as pictureDeleteObjectsTask,
@@ -156,6 +157,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "joining:retention": joiningRetentionTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
+    // Payments (P3.6): seven years after the calendar year, through the retention role.
+    "payments:retention": paymentsRetentionTask(deps.privacy?.retentionDb ?? null),
     "calendar:retention": calendarRetentionTask(deps.db),
     "chat:sync_person": syncPersonTask(deps.db, deps.valkey),
     "chat:sync_family": syncFamilyTask(deps.db, deps.valkey),
@@ -280,7 +283,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * announcements (P2.3) every minute; duty shift reminders (P2.6) every 15
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
  * 08:13 UTC in the clubs' check months, and the sizes of people who left
- * every club a year ago daily at 05:41 UTC.
+ * every club a year ago daily at 05:41 UTC; payments past seven years
+ * (P3.6) daily at 05:53 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -304,6 +308,7 @@ export const crontab = [
   "43 5 * * * audit:retention ?fill=2d",
   "*/5 * * * * waitlists:offers ?max=1",
   "41 * * * * accounting:expire_reopenings ?max=1",
+  "53 5 * * * payments:retention ?fill=2d",
   "13 5 * * * calendar:retention ?fill=2d",
   "19 5 * * * privacy:profile_views ?fill=2d",
   "11 * * * * administrators:daily ?max=1",

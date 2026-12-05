@@ -571,3 +571,35 @@ export async function loadProgrammeTemplateScope(
     SELECT group_id FROM public.programme_templates WHERE id = ${templateId}::uuid`);
   return rows[0] ? { groupId: rows[0].group_id } : null;
 }
+
+/** A payment request's people (P3.6), or null when it is not in the club. */
+export async function loadPaymentRequestScope(
+  tx: Tx,
+  clubId: string,
+  requestId: string,
+): Promise<{ personId: string; payerPersonId: string | null } | null> {
+  const { rows } = await tx.execute<{ person_id: string; payer_person_id: string | null }>(sql`
+    SELECT person_id, payer_person_id FROM public.payment_requests
+    WHERE id = ${requestId}::uuid AND club_id = ${clubId}::uuid`);
+  return rows[0] ? { personId: rows[0].person_id, payerPersonId: rows[0].payer_person_id } : null;
+}
+
+/** A payment's request and people (P3.6), or null when it is not in the club. */
+export async function loadPaymentScope(
+  tx: Tx,
+  clubId: string,
+  paymentId: string,
+): Promise<{ requestId: string; personId: string; payerPersonId: string | null } | null> {
+  const { rows } = await tx.execute<{
+    request_id: string;
+    person_id: string;
+    payer_person_id: string | null;
+  }>(sql`
+    SELECT p.request_id, r.person_id, r.payer_person_id
+    FROM public.payments p JOIN public.payment_requests r ON r.id = p.request_id
+    WHERE p.id = ${paymentId}::uuid AND p.club_id = ${clubId}::uuid`);
+  const row = rows[0];
+  return row
+    ? { requestId: row.request_id, personId: row.person_id, payerPersonId: row.payer_person_id }
+    : null;
+}

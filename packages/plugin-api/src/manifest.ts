@@ -8,9 +8,10 @@
 import { z } from "@clubadmin/shared";
 
 /** The version of this contract; a plugin states the range it needs (`pluginApi`). */
-export const PLUGIN_API_VERSION = "1.0.0";
+export const PLUGIN_API_VERSION = "1.1.0";
 
-export const CAPABILITIES = ["grant-reporting", "background-checks"] as const;
+/** 1.1.0 (P3.6): `payments`, the `payerPhone` data field and client certificates. */
+export const CAPABILITIES = ["grant-reporting", "background-checks", "payments"] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
 /**
@@ -32,6 +33,8 @@ export const DATA_FIELDS = [
   "leaders",
   "clubRoles",
   "groupRoles",
+  /** The payer's phone number for a payment started on the web (1.1.0); never stored. */
+  "payerPhone",
 ] as const;
 export type DataField = (typeof DATA_FIELDS)[number];
 

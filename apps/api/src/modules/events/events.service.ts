@@ -45,6 +45,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput, runAs } from "../../platform/domain/run.ts";
 import type { ActivitiesService, AttendanceService, Location } from "../activities/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
+import type { EventFeeHandler, RegistrationFee } from "./event-fees.ts";
 import * as repo from "./events.repository.ts";
 
 const HOUR_MS = 3_600_000;
@@ -159,11 +160,29 @@ export class EventsService {
   private readonly db: Database;
   private readonly deps: Deps;
   private readonly now: () => Date;
+  /** The payments module's handler of fees (P3.6); none: nothing is charged. */
+  private fees: EventFeeHandler | null = null;
 
   constructor(db: Database, deps: Deps, now: () => Date = () => new Date()) {
     this.db = db;
     this.deps = deps;
     this.now = now;
+  }
+
+  /** Registers the handler of event fees (the payments module, P3.6). */
+  setFeeHandler(handler: EventFeeHandler): void {
+    this.fees = handler;
+  }
+
+  /** The fee of these registrations (P3.6), by registration ID; empty without a handler. */
+  feesOf(
+    context: TenantContext,
+    registrationIds: readonly string[],
+  ): Promise<Map<string, RegistrationFee>> {
+    const fees = this.fees;
+    if (!fees || registrationIds.length === 0)
+      return Promise.resolve(new Map<string, RegistrationFee>());
+    return this.db.withTenant(context, (tx) => fees.feesOf(tx, registrationIds));
   }
 
   // --- Events --------------------------------------------------------------------------
@@ -220,6 +239,9 @@ export class EventsService {
         locationId,
         locationText: locationId ? null : (data.locationText ?? null),
         priceText: data.priceText ?? null,
+        priceMinor: data.priceMinor ?? null,
+        // The fee is in the club's currency (P3.6).
+        currency: data.priceMinor ? club.currency : null,
         servesFood: data.servesFood ?? false,
         registrationOpensAt: data.registrationOpensAt ? new Date(data.registrationOpensAt) : null,
         registrationClosesAt,
@@ -370,6 +392,14 @@ export class EventsService {
         ...(data.startsAt === undefined ? {} : { startsAt: new Date(data.startsAt) }),
         ...(data.endsAt === undefined ? {} : { endsAt: new Date(data.endsAt) }),
         ...("priceText" in data ? { priceText: data.priceText ?? null } : {}),
+        ...("priceMinor" in data
+          ? {
+              priceMinor: data.priceMinor || null,
+              currency: data.priceMinor
+                ? (await this.deps.clubs.getClubInTx(tx, context.clubId)).currency
+                : null,
+            }
+          : {}),
         ...(data.servesFood === undefined ? {} : { servesFood: data.servesFood }),
         ...("registrationOpensAt" in data
           ? {
@@ -453,6 +483,17 @@ export class EventsService {
       });
       await this.publishChange(tx, event, "updated");
       await this.moveUp(tx, context, event);
+      if (
+        this.fees &&
+        (event.priceMinor !== current.priceMinor || event.currency !== current.currency)
+      ) {
+        await this.fees.feeChanged(
+          tx,
+          event,
+          { priceMinor: current.priceMinor, currency: current.currency },
+          await repo.confirmedRegistrations(tx, eventId),
+        );
+      }
       return (await this.views(tx, context.clubId, [event]))[0]!;
     });
   }
@@ -491,6 +532,15 @@ export class EventsService {
         resourceId: eventId,
       });
       await this.publishChange(tx, event, "cancelled");
+      // Open fees of a cancelled event are cancelled; paid ones stay (refunds are the treasurer's).
+      if (this.fees && current.priceMinor !== null) {
+        await this.fees.feeChanged(
+          tx,
+          event,
+          { priceMinor: current.priceMinor, currency: current.currency },
+          [],
+        );
+      }
       return (await this.views(tx, context.clubId, [event]))[0]!;
     });
   }
@@ -751,7 +801,7 @@ export class EventsService {
         resourceType: "event_registration",
         resourceId: id,
       });
-      await this.registrationChanged(tx, registration);
+      await this.registrationChanged(tx, registration, event);
       if (free) await this.syncCallUp(tx, context, eventId);
       return this.result(tx, context, event, registration);
     });
@@ -835,7 +885,7 @@ export class EventsService {
         resourceType: "event_registration",
         resourceId: current.id,
       });
-      await this.registrationChanged(tx, registration);
+      await this.registrationChanged(tx, registration, event);
       await this.syncCallUp(tx, context, eventId);
       return this.result(tx, context, event, registration);
     });
@@ -892,7 +942,7 @@ export class EventsService {
         resourceId: current.id,
         changedFields: ["status", "decision_reason"],
       });
-      await this.registrationChanged(tx, registration);
+      await this.registrationChanged(tx, registration, event);
       await outbox.publish(tx, "event.offer.made", {
         clubId: event.clubId,
         eventId,
@@ -1049,7 +1099,7 @@ export class EventsService {
       offerExpiresAt: null,
       ...extra,
     });
-    await this.registrationChanged(tx, registration);
+    await this.registrationChanged(tx, registration, event);
     if (current.status === "confirmed" || current.status === "offered") {
       await this.moveUp(tx, context, event);
     }
@@ -1082,7 +1132,7 @@ export class EventsService {
         resourceId: waiting.id,
         changedFields: ["status"],
       });
-      await this.registrationChanged(tx, moved);
+      await this.registrationChanged(tx, moved, event);
       await outbox.publish(tx, "event.offer.made", {
         clubId: event.clubId,
         eventId: event.id,
@@ -1107,7 +1157,13 @@ export class EventsService {
     }
   }
 
-  private async registrationChanged(tx: Tx, r: repo.RegistrationRow): Promise<void> {
+  private async registrationChanged(
+    tx: Tx,
+    r: repo.RegistrationRow,
+    event: repo.EventRow,
+  ): Promise<void> {
+    // A fee only where the event has one (P3.6).
+    if (this.fees && event.priceMinor !== null) await this.fees.placeChanged(tx, event, r);
     await outbox.publish(tx, "event.registration.changed", {
       clubId: r.clubId,
       eventId: r.eventId,

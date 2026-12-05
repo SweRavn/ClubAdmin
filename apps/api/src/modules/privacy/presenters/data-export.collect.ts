@@ -433,6 +433,32 @@ async function clubPart(
           WHERE i.club_id = ${clubId} AND i.person_id = ${subjectId} ORDER BY a.starts_at`),
       },
       { key: "eventRegistrations", rows: registrations },
+      // Payments (P3.6): what the person owes or paid for, and the attempts
+      // they or their payer made (never the callback token).
+      {
+        key: "paymentRequests",
+        rows: await of(sql`
+          SELECT id, purpose, event_id, person_id, payer_person_id, description,
+            amount_minor::float8, currency, due_at, status, paid_at, cancelled_at, created_at
+          FROM public.payment_requests
+          WHERE club_id = ${clubId}
+            AND (person_id = ${subjectId} OR payer_person_id = ${subjectId})
+          ORDER BY created_at`),
+      },
+      {
+        key: "payments",
+        rows: await of(sql`
+          SELECT p.id, p.request_id, p.method, p.status, p.amount_minor::float8, p.currency,
+            p.receipt_number, p.payment_reference, p.paid_at, p.error_code,
+            p.started_by_person_id, p.created_at,
+            (SELECT coalesce(sum(f.amount_minor), 0)::float8 FROM public.payment_refunds f
+              WHERE f.payment_id = p.id AND f.status = 'refunded') AS refunded_minor
+          FROM public.payments p JOIN public.payment_requests r ON r.id = p.request_id
+          WHERE p.club_id = ${clubId}
+            AND (r.person_id = ${subjectId} OR r.payer_person_id = ${subjectId}
+              OR p.started_by_person_id = ${subjectId})
+          ORDER BY p.created_at`),
+      },
       {
         key: "invitationsSent",
         rows: await of(sql`

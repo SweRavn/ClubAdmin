@@ -209,6 +209,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // Bookkeeping (P3.5): a reopening requested or ended.
       "accounting.reopening.requested",
       "accounting.reopening.decided",
+      // Payments (P3.6): the receipt, a refund.
+      "payment.paid",
+      "payment.refunded",
       // Background checks (P2.8): a check ends soon; the club's weekly follow-up.
       "background_check.expiring",
       "background_check.follow_up",
@@ -949,6 +952,34 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: `accounting.reopening_decided:${reopeningId}`,
             })),
           );
+          return;
+        }
+        // Payments (P3.6): the receipt and a refund, to the one who paid.
+        case "payment.paid":
+        case "payment.refunded": {
+          const { clubId, paymentId } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ request_id: string; payer: string | null }>(sql`
+            SELECT p.request_id, coalesce(p.paid_by_person_id, p.started_by_person_id) AS payer
+            FROM public.payments p WHERE p.id = ${paymentId}::uuid AND p.status = 'paid'`);
+          const row = rows[0];
+          if (!row?.payer) return;
+          const refundId =
+            event.type === "payment.refunded"
+              ? DOMAIN_EVENTS["payment.refunded"].parse(event.payload).refundId
+              : null;
+          await notify(tx, [
+            {
+              recipientPersonId: row.payer,
+              clubId,
+              type: event.type === "payment.paid" ? "payment.receipt" : "payment.refunded",
+              subjectType: "payment_request",
+              subjectId: row.request_id,
+              about: [],
+              params: {},
+              dedupeKey: refundId ? `payment.refunded:${refundId}` : `payment.receipt:${paymentId}`,
+            },
+          ]);
           return;
         }
         // A person's background check ends in 60 or 14 days (P2.8): to them.

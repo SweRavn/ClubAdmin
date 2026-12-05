@@ -242,6 +242,11 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "person.protection.removal_refused",
   "person.club_data.purged",
   "club.settings.decided",
+  // Payments (P3.6): "paid: payment" reads wrongly.
+  "payment.paid",
+  "payment.failed",
+  "payment.refunded",
+  "payment.refund_failed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

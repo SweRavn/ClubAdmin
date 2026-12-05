@@ -611,6 +611,17 @@ export const DOMAIN_ERRORS = {
   accounting_balance_mismatch: "conflict",
   accounting_object_code_taken: "conflict",
   posting_role_unmapped: "conflict",
+  // Payments (P3.6, ADR 0064)
+  /** The request is paid, cancelled or refunded. */
+  payment_request_not_open: "conflict",
+  /** An attempt of the request is under way already (double click, another device). */
+  payment_pending: "conflict",
+  /** Only a paid payment is refunded. */
+  payment_not_paid: "conflict",
+  /** The refunds would exceed what was paid. */
+  refund_too_large: "validation",
+  /** The provider could not be reached or refused the call; try again. */
+  payment_provider_unavailable: "unavailable",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

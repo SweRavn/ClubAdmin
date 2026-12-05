@@ -20,6 +20,7 @@ export {
   canRespondInGroup,
   canSendAnnouncements,
   clubPermissions,
+  paysFor,
   permits,
   type ProfileAccess,
   profileAccess,

@@ -1,0 +1,26 @@
+{
+  "name": "@clubadmin/plugin-fake-payments",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A payment provider for development, tests and the demo (P3.6): payments succeed without money; never bundled in production",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clubadmin/plugin-api": "workspace:*"
+  },
+  "devDependencies": {
+    "@clubadmin/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

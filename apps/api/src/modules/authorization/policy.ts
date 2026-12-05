@@ -165,6 +165,28 @@ export interface ProgrammeTemplateResource {
   group: GroupRef | null;
 }
 
+/**
+ * A payment request (:requestId within :clubId; P3.6): who it is for and who
+ * pays (a guardian, or the person themselves when null).
+ */
+export interface PaymentRequestResource {
+  kind: "payment_request";
+  clubId: string;
+  requestId: string;
+  personId: string;
+  payerPersonId: string | null;
+}
+
+/** A payment (:paymentId within :clubId; P3.6) with its request's people. */
+export interface PaymentResource {
+  kind: "payment";
+  clubId: string;
+  paymentId: string;
+  requestId: string;
+  personId: string;
+  payerPersonId: string | null;
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -180,6 +202,8 @@ export interface Resources {
   announcement: AnnouncementResource;
   programme: ProgrammeResource;
   programme_template: ProgrammeTemplateResource;
+  payment_request: PaymentRequestResource;
+  payment: PaymentResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

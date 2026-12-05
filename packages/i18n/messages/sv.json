@@ -1116,7 +1116,12 @@
     "voucher_unbalanced": "Debet och kredit är inte lika.",
     "voucher_amount_invalid": "Ett belopp är inte ett tal (t.ex. 1234,50).",
     "voucher_line_invalid": "Varje rad behöver ett konto och antingen debet eller kredit.",
-    "voucher_foreign_invalid": "Annan valuta kräver en kod på tre bokstäver, ett belopp och en giltig kurs."
+    "voucher_foreign_invalid": "Annan valuta kräver en kod på tre bokstäver, ett belopp och en giltig kurs.",
+    "payment_request_not_open": "Avgiften är redan betald eller avbruten.",
+    "payment_pending": "En betalning pågår redan. Vänta på svaret i appen.",
+    "payment_not_paid": "Bara en genomförd betalning kan återbetalas.",
+    "refund_too_large": "Återbetalningen är större än det som återstår av betalningen.",
+    "payment_provider_unavailable": "Betaltjänsten svarar inte just nu. Försök igen om en stund."
   },
   "memberExport": {
     "columns": {
@@ -2486,6 +2491,16 @@
         "title": "{status, select, reopened {Ett räkenskapsår har återöppnats} refused {En återöppning avslogs} withdrawn {En återöppning drogs tillbaka} expired {En återöppning gick ut} other {En återöppning har avgjorts}}",
         "body": "Öppna Bokföring i {club} för att se begäran."
       }
+    },
+    "payment": {
+      "receipt": {
+        "title": "Tack för din betalning",
+        "body": "Kvittot från {club} finns under Mina betalningar."
+      },
+      "refunded": {
+        "title": "Du har fått pengar tillbaka",
+        "body": "{club} har gjort en återbetalning. Se Mina betalningar."
+      }
     }
   },
   "notifyCategories": {
@@ -2853,6 +2868,8 @@
       "callUps": "Kallelser",
       "eventRegistrations": "Anmälningar till evenemang",
       "invitationsSent": "Skickade klubbinbjudningar",
+      "paymentRequests": "Betalningskrav",
+      "payments": "Betalningar",
       "dietaryNeeds": "Kost och allergier"
     },
     "fields": {
@@ -3316,7 +3333,11 @@
       "group_waitlist_offer_withdrawn": "{actor} drog tillbaka en erbjuden plats",
       "group_waitlist_admitted": "{actor} antog någon från en kö",
       "calendar_feed_regenerated": "{actor} skapade en ny länk för en kalenderprenumeration",
-      "person_protection_removal_refused": "{actor} försökte slå av skyddad identitet som någon annan satt (nekades)"
+      "person_protection_removal_refused": "{actor} försökte slå av skyddad identitet som någon annan satt (nekades)",
+      "payment_paid": "En betalning genomfördes",
+      "payment_failed": "En betalning misslyckades",
+      "payment_refunded": "{actor} återbetalade en betalning",
+      "payment_refund_failed": "En återbetalning misslyckades"
     }
   },
   "groupAdmin": {
@@ -3712,7 +3733,8 @@
       "documents": "dokument",
       "finance": "ekonomi",
       "sponsors": "sponsorer",
-      "accounting": "bokföring"
+      "accounting": "bokföring",
+      "payments": "betalningar"
     },
     "scheduled": "Byter till {plan} den {date}.",
     "undo": "Ångra ändringen",
@@ -4352,6 +4374,16 @@
         "name": "Revidera bokföringen",
         "description": "Räknas som föreningens revisor: när föreningen kräver det måste en av dem som signerar en återöppning av ett fastställt räkenskapsår ha den här behörigheten.",
         "example": "Till exempel den valda revisorn som granskade fjolårets räkenskaper."
+      },
+      "club_payments_read": {
+        "name": "Se betalningar",
+        "description": "Kan se föreningens betalningar: vem som har betalat vad, kvitton och återbetalningar.",
+        "example": "Kan till exempel se vilka som har betalat cupavgiften."
+      },
+      "club_payments_manage": {
+        "name": "Hantera betalningar",
+        "description": "Kan återbetala betalningar helt eller delvis (med tvåstegsverifiering) och ställa in föreningens betalsätt.",
+        "example": "Kan till exempel betala tillbaka avgiften när en cup ställs in."
       }
     }
   },

@@ -406,6 +406,15 @@ export async function confirmedPeople(tx: Tx, eventId: string): Promise<string[]
   return rows.map((r) => r.personId);
 }
 
+/** Confirmed registrations of an event (the places that pay its fee, P3.6). */
+export async function confirmedRegistrations(tx: Tx, eventId: string): Promise<RegistrationRow[]> {
+  return tx
+    .select()
+    .from(eventRegistrations)
+    .where(and(eq(eventRegistrations.eventId, eventId), eq(eventRegistrations.status, "confirmed")))
+    .orderBy(asc(eventRegistrations.id));
+}
+
 /** Whether a question has been answered by anyone (it may not change type or go away). */
 export async function answeredQuestionIds(tx: Tx, eventId: string): Promise<Set<string>> {
   const { rows } = await tx.execute<{ id: string }>(sql`

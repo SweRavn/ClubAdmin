@@ -258,6 +258,9 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId ? `/me/background-checks?clubId=${input.clubId}` : "/me";
     case "club_background_checks":
       return input.clubId ? `/clubs/${input.clubId}/safeguarding/background-checks` : "/";
+    // Payments (P3.6): the request's page with its receipt.
+    case "payment_request":
+      return input.clubId && id ? `/me/payments/${input.clubId}/${id}` : "/me/payments";
     default:
       return "/";
   }

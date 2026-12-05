@@ -51,8 +51,11 @@ export const events = pgTable(
     endsAt: timestamp(tz).notNull(),
     locationId: uuid(),
     locationText: text(),
-    /** Shown as written; no payments (Phase 3). */
+    /** Shown as written, next to the price (P3.6). */
     priceText: text(),
+    /** The fee per place (P3.6, migration 0071) in minor units of `currency`. */
+    priceMinor: integer(),
+    currency: text(),
     /** Food is served: organisers see the participants' dietary needs (P3.4). */
     servesFood: boolean().notNull().default(false),
     /** Null: open when published. */

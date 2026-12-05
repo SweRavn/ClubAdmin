@@ -36,6 +36,18 @@ import type { Actor, GroupRef } from "./relationship-set.ts";
  */
 export type ProfileAccess = "self" | "admin" | "leader" | "member";
 
+/** The payer, the person, or a guardian of the person who may act for them (P3.6). */
+export function paysFor(
+  actor: Actor,
+  resource: { personId: string; payerPersonId: string | null },
+): boolean {
+  return (
+    actor.isSelf(resource.personId) ||
+    (resource.payerPersonId !== null && actor.isSelf(resource.payerPersonId)) ||
+    actor.isGuardianOf(resource.personId, "act_on_behalf")
+  );
+}
+
 export function profileAccess(actor: Actor, resource: PersonResource): ProfileAccess | null {
   const { personId, clubId, inClub, groups } = resource;
   if (actor.isSelf(personId) || actor.isGuardianOf(personId, "act_on_behalf")) return "self";
@@ -1121,6 +1133,30 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.accounting.audit", resource.clubId),
+  ),
+  // P3.6 (ADR 0064): the payer, the person and their guardians (act_on_behalf)
+  // pay and see a request; the treasurer follows and refunds the club's.
+  definePolicy(
+    "club.payments.read",
+    "club",
+    ({ actor, resource }) =>
+      actor.holds("club.payments.read", resource.clubId) ||
+      actor.holds("club.payments.manage", resource.clubId),
+  ),
+  definePolicy(
+    "club.payments.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.payments.manage", resource.clubId),
+  ),
+  definePolicy("payment.pay", "payment_request", ({ actor, resource }) => paysFor(actor, resource)),
+  definePolicy(
+    "payment.read",
+    "payment",
+    ({ actor, resource }) =>
+      paysFor(actor, resource) ||
+      actor.holds("club.payments.read", resource.clubId) ||
+      actor.holds("club.payments.manage", resource.clubId),
   ),
   definePolicy(
     "club.background_checks.manage",

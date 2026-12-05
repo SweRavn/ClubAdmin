@@ -35,6 +35,8 @@ import {
   loadGroupScopes,
   loadGroupsOfPeople,
   loadHandoverScope,
+  loadPaymentRequestScope,
+  loadPaymentScope,
   loadPersonInClub,
   loadProgrammeScope,
   loadProgrammeTemplateScope,
@@ -53,6 +55,8 @@ import type {
   FolderResource,
   GroupResource,
   HandoverResource,
+  PaymentRequestResource,
+  PaymentResource,
   PersonResource,
   ProgrammeResource,
   ProgrammeTemplateResource,
@@ -219,6 +223,13 @@ export class AuthorizationService {
         ? "forbidden"
         : "not-found";
     }
+    // Someone else's payments do not exist, except for those who follow the club's (P3.6).
+    if (resource.kind === "payment_request" || resource.kind === "payment") {
+      return actor.holds("club.payments.read", resource.clubId) ||
+        actor.holds("club.payments.manage", resource.clubId)
+        ? "forbidden"
+        : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -260,7 +271,35 @@ export class AuthorizationService {
         return this.programmeResource(request);
       case "programme_template":
         return this.programmeTemplateResource(request);
+      case "payment_request":
+        return this.paymentRequestResource(request);
+      case "payment":
+        return this.paymentResource(request);
     }
+  }
+
+  /** A payment request within :clubId (P3.6): who it is for and who pays. */
+  private paymentRequestResource(request: FastifyRequest): Promise<PaymentRequestResource> {
+    const { clubId } = this.clubResource(request);
+    const requestId = param(request, "requestId");
+    if (!requestId || !isUuid(requestId)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:payment-requests", { clubId }, async (tx) => {
+      const scope = await loadPaymentRequestScope(tx, clubId, requestId);
+      if (!scope) throw new ProblemError("not-found");
+      return { kind: "payment_request" as const, clubId, requestId, ...scope };
+    });
+  }
+
+  /** A payment within :clubId (P3.6) with its request's people. */
+  private paymentResource(request: FastifyRequest): Promise<PaymentResource> {
+    const { clubId } = this.clubResource(request);
+    const paymentId = param(request, "paymentId");
+    if (!paymentId || !isUuid(paymentId)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:payments", { clubId }, async (tx) => {
+      const scope = await loadPaymentScope(tx, clubId, paymentId);
+      if (!scope) throw new ProblemError("not-found");
+      return { kind: "payment" as const, clubId, paymentId, ...scope };
+    });
   }
 
   /** A programme within :clubId (P2.9) with its groups and their ancestors. */

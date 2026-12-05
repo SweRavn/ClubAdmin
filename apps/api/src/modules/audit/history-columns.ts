@@ -1004,6 +1004,17 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "requests to reopen an adopted year: on the year's page and in the audit log",
   "public.accounting_year_reopening_signatures":
     "the signatures of a reopening: shown with the request and in the audit log",
+  // Payments (P3.6): shown on the request's and the club's payment pages,
+  // every change in the audit log (payment.*); the record history stays
+  // for the auditor (seven years, like the books).
+  "public.payment_requests":
+    "what a person owes for a place: on the request's page and the event's fee list (payment.*)",
+  "public.payment_receipt_series":
+    "the club's next receipt number (no personal data): taken when a payment is paid",
+  "public.payments":
+    "payment attempts and receipts: on the request's page and the club's payments (payment.*)",
+  "public.payment_refunds":
+    "refunds of a payment: shown with the payment and in the audit log (payment.refunded)",
   "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",
 };
 

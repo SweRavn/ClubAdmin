@@ -4,7 +4,7 @@ import { Module } from "@nestjs/common";
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { FIELD_ENCRYPTION, type FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
-import { BUNDLED_PLUGINS } from "../../plugins.ts";
+import { bundledPlugins } from "../../plugins.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { PluginsController } from "./plugins.controller.ts";
@@ -18,7 +18,8 @@ import { PluginsService } from "./plugins.service.ts";
     {
       provide: PLUGIN_REGISTRY,
       inject: [API_CONFIG],
-      useFactory: (c: ApiConfig) => PluginRegistry.fromConfig(BUNDLED_PLUGINS, c.PLUGINS),
+      useFactory: (c: ApiConfig) =>
+        PluginRegistry.fromConfig(bundledPlugins(c.NODE_ENV === "production"), c.PLUGINS),
     },
     {
       provide: PluginsService,

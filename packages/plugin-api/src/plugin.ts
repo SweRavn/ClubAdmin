@@ -6,11 +6,13 @@
 import type { BackgroundChecks } from "./checks.ts";
 import type { GrantReporting } from "./grants.ts";
 import { type Manifest, type ManifestInput, ManifestSchema } from "./manifest.ts";
+import type { Payments } from "./payments.ts";
 
 export interface Plugin {
   manifest: Manifest;
   grantReporting?: GrantReporting;
   backgroundChecks?: BackgroundChecks;
+  payments?: Payments;
 }
 
 /** Declares a plugin; the manifest is parsed here, so defaults are filled and mistakes found at start. */
@@ -18,6 +20,7 @@ export function definePlugin(plugin: {
   manifest: ManifestInput;
   grantReporting?: GrantReporting;
   backgroundChecks?: BackgroundChecks;
+  payments?: Payments;
 }): Plugin {
   return { ...plugin, manifest: ManifestSchema.parse(plugin.manifest) };
 }
@@ -31,6 +34,9 @@ export function capabilityProblems(plugin: Plugin): string[] {
   }
   if (declared.has("background-checks") !== Boolean(plugin.backgroundChecks)) {
     problems.push("background-checks is declared but not implemented, or the other way round");
+  }
+  if (declared.has("payments") !== Boolean(plugin.payments)) {
+    problems.push("payments is declared but not implemented, or the other way round");
   }
   return problems;
 }

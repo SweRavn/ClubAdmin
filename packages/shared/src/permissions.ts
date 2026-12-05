@@ -182,6 +182,13 @@ export const PERMISSIONS = [
   // The auditor of the books: counts as the auditor when a reopening must
   // be signed by one (P3.5 decision 16; permissions decide, ADR 0046).
   "club.accounting.audit",
+  // Payments (P3.6, ADR 0064): the club's payments (treasurer, club
+  // manager), refunds (treasurer, MFA); paying a request (its payer, the
+  // person or a guardian who acts for them) and reading a payment.
+  "club.payments.read",
+  "club.payments.manage",
+  "payment.pay",
+  "payment.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

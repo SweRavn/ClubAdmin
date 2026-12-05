@@ -31,6 +31,12 @@ export interface PluginHttpRequest {
   headers?: Record<string, string>;
   /** A string body (JSON or XML, as the remote service wants). */
   body?: string;
+  /**
+   * Mutual TLS (1.1.0): the names of the club's secrets holding the PEM
+   * client certificate and its key (and, optionally, the CA to trust). The
+   * host reads them; the request still reaches only declared hosts.
+   */
+  clientCertificate?: { certSecret: string; keySecret: string; caSecret?: string };
 }
 
 export interface PluginHttpResponse {

@@ -1116,7 +1116,12 @@
     "voucher_unbalanced": "Debit and credit are not equal.",
     "voucher_amount_invalid": "An amount is not a number (e.g. 1234,50).",
     "voucher_line_invalid": "Each line needs an account and either a debit or a credit.",
-    "voucher_foreign_invalid": "Another currency needs a three-letter code, an amount and a valid rate."
+    "voucher_foreign_invalid": "Another currency needs a three-letter code, an amount and a valid rate.",
+    "payment_request_not_open": "The fee is already paid or cancelled.",
+    "payment_pending": "A payment is already under way. Wait for the answer in the app.",
+    "payment_not_paid": "Only a completed payment can be refunded.",
+    "refund_too_large": "The refund is larger than what remains of the payment.",
+    "payment_provider_unavailable": "The payment service is not answering right now. Try again in a while."
   },
   "memberExport": {
     "columns": {
@@ -2486,6 +2491,16 @@
         "title": "{status, select, reopened {A fiscal year has been reopened} refused {A reopening was refused} withdrawn {A reopening was withdrawn} expired {A reopening expired} other {A reopening was decided}}",
         "body": "Open Bookkeeping in {club} to see the request."
       }
+    },
+    "payment": {
+      "receipt": {
+        "title": "Thank you for your payment",
+        "body": "The receipt from {club} is under My payments."
+      },
+      "refunded": {
+        "title": "You have been refunded",
+        "body": "{club} has made a refund. See My payments."
+      }
     }
   },
   "notifyCategories": {
@@ -2853,6 +2868,8 @@
       "callUps": "Call-ups",
       "eventRegistrations": "Event sign-ups",
       "invitationsSent": "Club invitations sent",
+      "paymentRequests": "Payment requests",
+      "payments": "Payments",
       "dietaryNeeds": "Dietary needs and allergies"
     },
     "fields": {
@@ -3316,7 +3333,11 @@
       "group_waitlist_offer_withdrawn": "{actor} withdrew an offered place",
       "group_waitlist_admitted": "{actor} admitted someone from a waiting list",
       "calendar_feed_regenerated": "{actor} made a new link for a calendar subscription",
-      "person_protection_removal_refused": "{actor} tried to turn off protected identity set by someone else (refused)"
+      "person_protection_removal_refused": "{actor} tried to turn off protected identity set by someone else (refused)",
+      "payment_paid": "A payment was completed",
+      "payment_failed": "A payment failed",
+      "payment_refunded": "{actor} refunded a payment",
+      "payment_refund_failed": "A refund failed"
     }
   },
   "groupAdmin": {
@@ -3712,7 +3733,8 @@
       "documents": "documents",
       "finance": "finance",
       "sponsors": "sponsors",
-      "accounting": "bookkeeping"
+      "accounting": "bookkeeping",
+      "payments": "payments"
     },
     "scheduled": "Changes to {plan} on {date}.",
     "undo": "Undo the change",
@@ -4352,6 +4374,16 @@
         "name": "Audit the books",
         "description": "Counts as the club's auditor: when the club requires it, one of those who sign the reopening of an adopted fiscal year must hold this permission.",
         "example": "For example, the elected auditor who reviewed last year's accounts."
+      },
+      "club_payments_read": {
+        "name": "See payments",
+        "description": "Can see the club's payments: who paid what, receipts and refunds.",
+        "example": "For example, can see who has paid the cup fee."
+      },
+      "club_payments_manage": {
+        "name": "Manage payments",
+        "description": "Can refund payments in full or in part (with two-step verification) and set up the club's payment methods.",
+        "example": "For example, can pay back the fee when a cup is cancelled."
       }
     }
   },

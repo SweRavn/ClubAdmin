@@ -42,6 +42,7 @@ describe("worker", () => {
       "audit:retention",
       "waitlists:offers",
       "accounting:expire_reopenings",
+      "payments:retention",
       "calendar:retention",
       "privacy:profile_views",
       "administrators:daily",

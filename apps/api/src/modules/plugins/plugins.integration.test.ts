@@ -361,11 +361,13 @@ describe("the endpoints", () => {
     await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
     const res = await api(operator.id, "GET", "/ops/plugins");
     expect(res.statusCode).toBe(200);
-    // The bundled plugins: LOK (Sweden), samordnet rapportering (Norway) and
-    // the two countries' background checks (P2.8).
+    // The bundled plugins: LOK (Sweden), samordnet rapportering (Norway),
+    // the two countries' background checks (P2.8) and, outside production,
+    // the fake payment provider (P3.6).
     const installed = res.json<InstalledPluginList>();
-    expect(installed.pluginApi).toBe("1.0.0");
+    expect(installed.pluginApi).toBe("1.1.0");
     expect(installed.items.map((p) => [p.id, p.regions])).toEqual([
+      ["dev.clubadmin.fake-payments", ["SE", "NO"]],
       ["no.nif.politiattest", ["NO"]],
       ["no.nif.samordnet", ["NO"]],
       ["se.rf.lok", ["SE"]],
@@ -377,8 +379,10 @@ describe("the endpoints", () => {
   it("needs club.plugins.manage with a second factor, and hides another club's", async () => {
     const res = await api(club.manager.id, "GET", `/clubs/${club.id}/plugins`);
     expect(res.statusCode).toBe(200);
-    // A Swedish club sees LOK, off until it turns it on, and the extract, on by default (P2.8).
+    // A Swedish club sees LOK, off until it turns it on, the extract, on by
+    // default (P2.8), and outside production the fake payment provider (P3.6).
     expect(res.json<ClubPluginList>().items.map((p) => [p.id, p.enabled])).toEqual([
+      ["dev.clubadmin.fake-payments", false],
       ["se.rf.lok", false],
       ["se.rf.registerutdrag", true],
     ]);

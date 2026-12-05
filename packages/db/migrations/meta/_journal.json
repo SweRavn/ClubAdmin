@@ -498,6 +498,13 @@
       "when": 1795784000000,
       "tag": "0070_accounting_reopenings",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1795884000000,
+      "tag": "0071_payments",
+      "breakpoints": true
     }
   ]
 }

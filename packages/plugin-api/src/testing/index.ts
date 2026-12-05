@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The conformance suite every plugin runs (P2.7 tests, item 1): the manifest
+// The conformance suite every plugin runs (P2.7 tests, item 1; payments in
+// 1.1.0, P3.6): the manifest
 // is valid and its texts complete in sv, en and nb for every label and every
 // reason code the plugin returns; outputs are valid; the same input gives the
 // same output; the plugin reads only the data it declares and calls only the
@@ -46,6 +47,7 @@ import {
   SnapshotSchema,
 } from "../grants.ts";
 import { callPlugin, pluginProblems } from "../host.ts";
+import { PaymentStateSchema, RefundStateSchema, type StartPaymentInput } from "../payments.ts";
 import type { Plugin } from "../plugin.ts";
 
 export interface ConformanceSamples {
@@ -61,6 +63,8 @@ export interface ConformanceSamples {
     requests?: StartRequestInput[];
     feed?: { since: string; people: { id: string; personalIdentityNumber?: string | null }[] };
   };
+  /** Payments to start; a paid one is then refunded in part and in full (state changes: called once each). */
+  payments?: { start: StartPaymentInput[] };
   /** A call slower than this is a problem (default 2 s). */
   timeoutMs?: number;
 }
@@ -80,7 +84,10 @@ function textKeysIn(value: unknown, into: Set<string>): Set<string> {
       if (key === "codes" && Array.isArray(v)) for (const c of v) into.add(String(c));
       else if (key === "name" && "mediaType" in value)
         continue; // a file name, not a text
-      else if (["reason", "name", "measure", "cost"].includes(key) && typeof v === "string") {
+      else if (
+        ["reason", "name", "measure", "cost", "errorCode"].includes(key) &&
+        typeof v === "string"
+      ) {
         into.add(v);
       } else if (key === "basis" && typeof v === "string" && "category" in value) {
         into.add(v);
@@ -326,6 +333,68 @@ export async function checkConformance(
         z.array(FeedEntrySchema),
       );
       for (const e of entries ?? []) resultOk("feed", e.result);
+    }
+  }
+
+  const payments = plugin.payments;
+  if (payments) {
+    const samplesStart = samples.payments?.start ?? [];
+    if (!samplesStart.length) problems.push("payments: no sample payment given");
+    for (const [i, input] of samplesStart.entries()) {
+      if (input.payerPhone && !manifest.data.includes("payerPhone")) {
+        problems.push(`start[${i}]: payerPhone given but not declared`);
+      }
+      const started = await call(
+        `start[${i}]`,
+        () => payments.start(ctx, input),
+        PaymentStateSchema,
+        false,
+      );
+      if (!started) continue;
+      if (started.status === "paid" && started.paidAmountMinor !== input.amountMinor) {
+        problems.push(`start[${i}]: paid an amount other than asked`);
+      }
+      const state = await call(
+        `status[${i}]`,
+        () => payments.status(ctx, started.reference),
+        PaymentStateSchema,
+        false,
+      );
+      if (!state || state.status !== "paid") continue;
+      if (state.paidAmountMinor !== input.amountMinor) {
+        problems.push(`status[${i}]: paid an amount other than asked`);
+      }
+      if (!state.paymentReference) problems.push(`status[${i}]: paid without a payment reference`);
+      const refund = (refundId: string, amountMinor: number) =>
+        call(
+          `refund[${i}].${amountMinor}`,
+          () =>
+            payments.refund(ctx, {
+              refundId,
+              paymentReference: state.paymentReference ?? "",
+              providerReference: state.reference,
+              amountMinor,
+              currency: input.currency,
+              message: "Refund",
+              callbackUrl: input.callbackUrl,
+            }),
+          RefundStateSchema,
+          false,
+        );
+      const part = Math.max(1, Math.floor(input.amountMinor / 3));
+      const first = await refund(`${input.paymentId.slice(0, -1)}a`, part);
+      if (first && first.status !== "failed") {
+        await call(
+          `refundStatus[${i}]`,
+          () => payments.refundStatus(ctx, first.reference),
+          RefundStateSchema,
+          false,
+        );
+      }
+      const tooMuch = await refund(`${input.paymentId.slice(0, -1)}b`, input.amountMinor);
+      if (tooMuch && tooMuch.status === "refunded") {
+        problems.push(`refund[${i}]: refunded more than was paid`);
+      }
     }
   }
 

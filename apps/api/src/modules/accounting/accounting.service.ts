@@ -23,6 +23,7 @@ import {
   type Tx,
 } from "@clubadmin/db";
 import {
+  type AccountingMethod,
   type AccountListQuery,
   type CreateAccountingObjectInput,
   CreateAccountingObjectSchema,
@@ -1200,6 +1201,20 @@ export class AccountingService {
       }
       return this.view(tx, voucherId);
     });
+  }
+
+  /**
+   * The method (cash or accrual) and book currency of the year covering a
+   * date, for a module deciding what to post (P3.6); null when the club
+   * keeps no books here or no year covers the date.
+   */
+  async bookOnInTx(
+    tx: Tx,
+    date: string,
+  ): Promise<{ method: AccountingMethod; currency: string } | null> {
+    if (!(await repo.settings(tx))) return null;
+    const year = await repo.yearOn(tx, date);
+    return year ? { method: year.method, currency: year.currency } : null;
   }
 
   /**

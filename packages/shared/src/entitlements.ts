@@ -18,6 +18,8 @@ export const ENTITLEMENT_FEATURES = [
   "sponsors",
   // Bookkeeping (P3.5, ADR 0063).
   "accounting",
+  // Payments (P3.6, ADR 0064).
+  "payments",
 ] as const;
 export type EntitlementFeature = (typeof ENTITLEMENT_FEATURES)[number];
 
@@ -49,6 +51,7 @@ export const BILLING_OFF_DEFAULTS: {
     finance: true,
     sponsors: true,
     accounting: true,
+    payments: true,
   },
   limits: { members_max: null, storage_gb: null, streaming_hours: null },
 };

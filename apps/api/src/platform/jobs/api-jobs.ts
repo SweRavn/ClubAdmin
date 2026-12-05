@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Jobs that run in the API process (ADR 0033) because they act through the
 // domain services, which live here: member imports, expiring event offers
-// (P1.6, ADR 0038), and "download my data" and erasure (P1.8b, ADR 0041). A Graphile Worker runner with only these tasks
-// shares the queue with the worker app, which never picks them up (each
-// runner fetches only the tasks it knows). Payloads are IDs only.
+// (P1.6, ADR 0038), "download my data" and erasure (P1.8b, ADR 0041), and
+// asking payment providers about pending payments (P3.6, ADR 0064). A
+// Graphile Worker runner with only these tasks shares the queue with the
+// worker app, which never picks them up (each runner fetches only the tasks
+// it knows). Payloads are IDs only.
 
 import type { Logger } from "@clubadmin/server-kit";
 import { z } from "@clubadmin/shared";
@@ -20,6 +22,7 @@ import type { BackgroundChecksService } from "../../modules/background-checks/in
 import type { EventsService } from "../../modules/events/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
+import type { PaymentsService } from "../../modules/payments/index.ts";
 import {
   type DataExportJobDeps,
   type ErasureJobDeps,
@@ -88,6 +91,16 @@ export function backgroundCheckTasks(checks: BackgroundChecksService): TaskList 
   };
 }
 
+export function paymentTasks(payments: PaymentsService): TaskList {
+  return {
+    // Payments (P3.6): pending attempts and refunds asked about again; each
+    // provider call outside a transaction, each answer in its own.
+    "payments:refresh": async () => {
+      await payments.refreshDue();
+    },
+  };
+}
+
 const ExportPayload = z.object({ exportId: z.uuid() });
 
 export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps): TaskList {
@@ -103,13 +116,15 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
 }
 
 /**
- * Every minute: an offer is answered by its time to the minute. Every ten
+ * Every minute: an offer is answered by its time to the minute; pending
+ * payments and refunds are asked about (P3.6). Every ten
  * minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
  * reminders (P2.8).
  */
 export const API_CRONTAB = [
   "* * * * * events:expire_offers ?max=1",
+  "* * * * * payments:refresh ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
   "23 2 * * * activities:extend_series ?max=1",
   "41 6 * * * grants:deadline_reminders ?max=1",
@@ -135,6 +150,7 @@ export function startApiJobs(options: {
   activities: ActivitiesService;
   grants: GrantsService;
   checks: BackgroundChecksService;
+  payments: PaymentsService;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
   logger: Logger;
@@ -150,6 +166,7 @@ export function startApiJobs(options: {
       ...activityTasks(options.activities),
       ...grantTasks(options.grants),
       ...backgroundCheckTasks(options.checks),
+      ...paymentTasks(options.payments),
       ...privacyTasks(options.exports, options.erasure),
     },
     crontab: API_CRONTAB,

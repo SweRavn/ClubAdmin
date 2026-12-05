@@ -14,7 +14,8 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /**
  * Which resource the authorization module loads for the policy (from
- * :clubId, :groupId, :personId, :handoverId, :suspensionId, :chatId;
+ * :clubId, :groupId, :personId, :handoverId, :suspensionId, :chatId,
+ * :requestId, :paymentId;
  * "platform": the installation).
  */
 export type EndpointResource =
@@ -31,7 +32,9 @@ export type EndpointResource =
   | "document"
   | "announcement"
   | "programme"
-  | "programme_template";
+  | "programme_template"
+  | "payment_request"
+  | "payment";
 
 /**
  * Who may call the endpoint: `public` needs no login, `authenticated` any

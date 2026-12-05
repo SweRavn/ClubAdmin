@@ -1116,7 +1116,12 @@
     "voucher_unbalanced": "Debet og kredit er ikke like.",
     "voucher_amount_invalid": "Et beløp er ikke et tall (f.eks. 1234,50).",
     "voucher_line_invalid": "Hver linje trenger en konto og enten debet eller kredit.",
-    "voucher_foreign_invalid": "Annen valuta krever en kode på tre bokstaver, et beløp og en gyldig kurs."
+    "voucher_foreign_invalid": "Annen valuta krever en kode på tre bokstaver, et beløp og en gyldig kurs.",
+    "payment_request_not_open": "Avgiften er allerede betalt eller avbrutt.",
+    "payment_pending": "En betaling pågår allerede. Vent på svaret i appen.",
+    "payment_not_paid": "Bare en gjennomført betaling kan tilbakebetales.",
+    "refund_too_large": "Tilbakebetalingen er større enn det som gjenstår av betalingen.",
+    "payment_provider_unavailable": "Betalingstjenesten svarer ikke akkurat nå. Prøv igjen om litt."
   },
   "memberExport": {
     "columns": {
@@ -2486,6 +2491,16 @@
         "title": "{status, select, reopened {Et regnskapsår er gjenåpnet} refused {En gjenåpning ble avslått} withdrawn {En gjenåpning ble trukket tilbake} expired {En gjenåpning gikk ut} other {En gjenåpning er avgjort}}",
         "body": "Åpne Regnskap i {club} for å se forespørselen."
       }
+    },
+    "payment": {
+      "receipt": {
+        "title": "Takk for betalingen",
+        "body": "Kvitteringen fra {club} finner du under Mine betalinger."
+      },
+      "refunded": {
+        "title": "Du har fått penger tilbake",
+        "body": "{club} har gjort en tilbakebetaling. Se Mine betalinger."
+      }
     }
   },
   "notifyCategories": {
@@ -2853,6 +2868,8 @@
       "callUps": "Innkallinger",
       "eventRegistrations": "Påmeldinger til arrangementer",
       "invitationsSent": "Sendte klubbinvitasjoner",
+      "paymentRequests": "Betalingskrav",
+      "payments": "Betalinger",
       "dietaryNeeds": "Kosthold og allergier"
     },
     "fields": {
@@ -3316,7 +3333,11 @@
       "group_waitlist_offer_withdrawn": "{actor} trakk tilbake en tilbudt plass",
       "group_waitlist_admitted": "{actor} tok opp noen fra en kø",
       "calendar_feed_regenerated": "{actor} lagde en ny lenke for et kalenderabonnement",
-      "person_protection_removal_refused": "{actor} prøvde å slå av beskyttet identitet som noen andre satte (avvist)"
+      "person_protection_removal_refused": "{actor} prøvde å slå av beskyttet identitet som noen andre satte (avvist)",
+      "payment_paid": "En betaling ble gjennomført",
+      "payment_failed": "En betaling mislyktes",
+      "payment_refunded": "{actor} tilbakebetalte en betaling",
+      "payment_refund_failed": "En tilbakebetaling mislyktes"
     }
   },
   "groupAdmin": {
@@ -3712,7 +3733,8 @@
       "documents": "dokumenter",
       "finance": "økonomi",
       "sponsors": "sponsorer",
-      "accounting": "regnskap"
+      "accounting": "regnskap",
+      "payments": "betalinger"
     },
     "scheduled": "Bytter til {plan} {date}.",
     "undo": "Angre endringen",
@@ -4352,6 +4374,16 @@
         "name": "Revidere regnskapet",
         "description": "Regnes som klubbens revisor: når klubben krever det, må en av dem som signerer en gjenåpning av et godkjent regnskapsår ha denne tillatelsen.",
         "example": "For eksempel den valgte revisoren som gikk gjennom fjorårets regnskap."
+      },
+      "club_payments_read": {
+        "name": "Se betalinger",
+        "description": "Kan se klubbens betalinger: hvem som har betalt hva, kvitteringer og tilbakebetalinger.",
+        "example": "Kan for eksempel se hvem som har betalt cupavgiften."
+      },
+      "club_payments_manage": {
+        "name": "Håndtere betalinger",
+        "description": "Kan tilbakebetale betalinger helt eller delvis (med totrinnsbekreftelse) og sette opp klubbens betalingsmåter.",
+        "example": "Kan for eksempel betale tilbake avgiften når en cup blir avlyst."
       }
     }
   },

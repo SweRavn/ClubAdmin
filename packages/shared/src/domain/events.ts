@@ -171,8 +171,13 @@ const eventFields = {
   endsAt: time.optional(),
   locationId: z.uuid().nullish(),
   locationText: text(200).nullish(),
-  /** Shown as written; no payments (Phase 3). */
+  /** Shown as written, next to the price ("inkl. lunch"). */
   priceText: text(100).nullish(),
+  /**
+   * The fee per place in minor units of the club's currency (P3.6): a place
+   * creates a payment request. Null or left out: free.
+   */
+  priceMinor: z.number().int().min(0).max(10_000_000).nullish(),
   /** Food is served: organisers see the participants' dietary needs (P3.4). */
   servesFood: z.boolean().optional(),
   /** Null: open when published. */
@@ -224,6 +229,7 @@ export const UpdateEventSchema = z
     locationId: eventFields.locationId,
     locationText: eventFields.locationText,
     priceText: eventFields.priceText,
+    priceMinor: eventFields.priceMinor,
     servesFood: z.boolean(),
     registrationOpensAt: eventFields.registrationOpensAt,
     registrationClosesAt: eventFields.registrationClosesAt,
@@ -315,6 +321,9 @@ export const EventSchema = z
     location: LocationSchema.nullable(),
     locationText: z.string().nullable(),
     priceText: z.string().nullable(),
+    /** The fee per place (P3.6) in minor units of `currency`; null: free. */
+    priceMinor: z.number().int().nullable().optional(),
+    currency: z.string().nullable().optional(),
     /** Food is served (P3.4): organisers see the dietary needs. */
     servesFood: z.boolean(),
     registrationOpensAt: time.nullable(),
@@ -369,6 +378,18 @@ export const EventDetailSchema = EventSchema.extend({
       person: PersonSummarySchema,
       registration: RegistrationSchema.nullable(),
       canRegister: z.boolean(),
+      /** The fee of the place (P3.6), for those who may pay it. */
+      fee: z
+        .object({
+          requestId: z.uuid(),
+          status: z.enum(["open", "paid", "cancelled", "refunded"]),
+          pending: z.boolean(),
+          amountMinor: z.number().int(),
+          currency: z.string(),
+          canPay: z.boolean(),
+        })
+        .nullable()
+        .optional(),
     }),
   ),
   /** Confirmed participants the viewer may see (null: names not shown to this viewer). */

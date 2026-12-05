@@ -219,6 +219,31 @@ const memberChild = as({
   groups: [{ clubId: club, groupId: team, function: "member" }],
 });
 
+// P3.6: a request for the ward, paid by the parent; one for a member paying themself.
+const wardRequestR = (payer: string | null): Resource => ({
+  kind: "payment_request",
+  clubId: club,
+  requestId: uuidv7(),
+  personId: ward,
+  payerPersonId: payer,
+});
+const ownPaymentR = (personId: string): Resource => ({
+  kind: "payment",
+  clubId: club,
+  paymentId: uuidv7(),
+  requestId: uuidv7(),
+  personId,
+  payerPersonId: null,
+});
+const wardPaymentR: Resource = {
+  kind: "payment",
+  clubId: club,
+  paymentId: uuidv7(),
+  requestId: uuidv7(),
+  personId: ward,
+  payerPersonId: null,
+};
+
 interface Case {
   name: string;
   actor: Actor;
@@ -1723,6 +1748,55 @@ const CASES: Record<Permission, Case[]> = {
     { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
     { name: "chair", actor: chair, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.payments.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.payments.manage": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "plain member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "payment.pay": [
+    { name: "parent (act_on_behalf)", actor: parent, resource: wardRequestR(null), allowed: true },
+    { name: "acting for the ward", actor: onBehalf, resource: wardRequestR(null), allowed: true },
+    {
+      name: "the named payer",
+      actor: plainMember,
+      resource: wardRequestR(plainMember.personId),
+      allowed: true,
+    },
+    {
+      name: "relative without the right",
+      actor: relative,
+      resource: wardRequestR(null),
+      allowed: false,
+    },
+    { name: "treasurer", actor: treasurer, resource: wardRequestR(null), allowed: false },
+    { name: "outsider", actor: outsider, resource: wardRequestR(null), allowed: false },
+  ],
+  "payment.read": [
+    { name: "parent (act_on_behalf)", actor: parent, resource: wardPaymentR, allowed: true },
+    {
+      name: "the person themself",
+      actor: plainMember,
+      resource: ownPaymentR(plainMember.personId),
+      allowed: true,
+    },
+    { name: "treasurer", actor: treasurer, resource: wardPaymentR, allowed: true },
+    { name: "club manager", actor: manager, resource: wardPaymentR, allowed: true },
+    { name: "teammate", actor: teammate, resource: wardPaymentR, allowed: false },
+    { name: "relative without the right", actor: relative, resource: wardPaymentR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: wardPaymentR,
+      allowed: false,
+    },
   ],
   "club.sizes.read": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },

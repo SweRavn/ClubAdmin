@@ -9,4 +9,5 @@ export * from "./data.ts";
 export * from "./grants.ts";
 export * from "./host.ts";
 export * from "./manifest.ts";
+export * from "./payments.ts";
 export * from "./plugin.ts";

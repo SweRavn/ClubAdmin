@@ -58,12 +58,14 @@ import {
   CurrentAuthorization,
   type EventResource,
   type GroupRef,
+  paysFor,
   PersonPresenter,
   type RequestAuthorization,
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
+import type { RegistrationFee } from "./event-fees.ts";
 import {
   type EventScope,
   EventsService,
@@ -757,6 +759,14 @@ export class EventsController {
     ]);
     const organiser = canManageEvent(actor, resource);
     const invited = await this.events.invitedAmong(context, [view.event], family);
+    // The fee of each place (P3.6): only for events with a fee.
+    const fees =
+      view.event.priceMinor === null
+        ? new Map<string, RegistrationFee>()
+        : await this.events.feesOf(
+            context,
+            registrations.map((r) => r.registration.id),
+          );
     return {
       ...toEvent(view, organiser),
       mine: family.flatMap((personId) => {
@@ -765,11 +775,23 @@ export class EventsController {
         const reg = registrations.find((r) => r.registration.personId === personId) ?? null;
         const audience = inAudience(actor, personId, resource) && invited(view.event.id, personId);
         if (!reg && !audience) return [];
+        const fee = reg ? fees.get(reg.registration.id) : undefined;
         return [
           {
             person,
             registration: reg ? toRegistration(reg, shown, { organiser }) : null,
             canRegister: view.open && audience && signUp.has(personId),
+            fee:
+              fee && paysFor(actor, fee)
+                ? {
+                    requestId: fee.requestId,
+                    status: fee.status,
+                    pending: fee.pending,
+                    amountMinor: fee.amountMinor,
+                    currency: fee.currency,
+                    canPay: fee.status === "open" && !fee.pending,
+                  }
+                : null,
           },
         ];
       }),
@@ -828,6 +850,8 @@ export function toEvent(view: EventView, canManage: boolean): Event {
     location: view.location ? toLocationResponse(view.location) : null,
     locationText: e.locationText,
     priceText: e.priceText,
+    priceMinor: e.priceMinor,
+    currency: e.currency,
     servesFood: e.servesFood,
     registrationOpensAt: iso_(e.registrationOpensAt),
     registrationClosesAt: iso(e.registrationClosesAt),

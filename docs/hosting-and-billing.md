@@ -26,7 +26,7 @@ Everything is configured by environment variables (documented in
 | `USER_SIGNUP` | `open` | `open`: anyone can create an account; `invite_only`: accounts only via invitation |
 | `CLUB_CREATION` | `open` if hosted, else `operators_only` | `open`: any signed-up person can create a club and becomes its manager; `approval`: operator approves new clubs; `operators_only` |
 | `DEFAULT_COUNTRY` | `SE` | Country pack for new clubs |
-| `FEATURE_*` | `true` | Turn a feature off for the whole installation: `FEATURE_CHAT`, `FEATURE_CALENDAR_FEEDS`, `FEATURE_STREAMING`, `FEATURE_DOCUMENTS`, `FEATURE_FINANCE`, `FEATURE_SPONSORS`, `FEATURE_ACCOUNTING`. Its routes then answer 404 |
+| `FEATURE_*` | `true` | Turn a feature off for the whole installation: `FEATURE_CHAT`, `FEATURE_CALENDAR_FEEDS`, `FEATURE_STREAMING`, `FEATURE_DOCUMENTS`, `FEATURE_FINANCE`, `FEATURE_SPONSORS`, `FEATURE_ACCOUNTING`, `FEATURE_PAYMENTS`. Its routes then answer 404 |
 | `BILLING_DEFAULT_PLAN` | `free` | Billing on: plan key for clubs without a (current) subscription, and the plan of a new club's trial |
 | `BILLING_TRIAL_DAYS` | `30` | Billing on, hosted: length of the trial a new club starts with |
 

@@ -258,6 +258,12 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.accounting.close": role("club", "finance", true),
   "club.accounting.sign_reopening": role("club", "finance", true),
   "club.accounting.audit": role("club", "finance", true),
+  // Payments (P3.6): the club's payments and refunds; paying and reading
+  // one's own (the payer, the person, their guardians) is built in.
+  "club.payments.read": role("club", "finance", true),
+  "club.payments.manage": role("club", "finance", true),
+  "payment.pay": builtIn,
+  "payment.read": builtIn,
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -410,6 +416,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.people.pictures.remove",
       "club.accounting.read",
       "club.accounting.sign_reopening",
+      "club.payments.read",
     ],
   },
   registrar: {
@@ -456,6 +463,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.manage",
       "club.accounting.close",
       "club.accounting.sign_reopening",
+      "club.payments.read",
+      "club.payments.manage",
     ],
   },
   secretary: {

@@ -177,6 +177,11 @@ export const NOTIFICATION_TYPES = {
   // ended (to its signers and the treasurers). Fixed texts.
   "accounting.reopening_requested": { category: "club_admin", immediate: true },
   "accounting.reopening_decided": { category: "club_admin" },
+  // Payments (P3.6): a receipt and a refund, to the payer, always by e-mail
+  // too (proof of payment). Fixed texts with a link, never an amount or a
+  // name in push.
+  "payment.receipt": { category: "account", mandatoryEmail: true, immediate: true },
+  "payment.refunded": { category: "account", mandatoryEmail: true, immediate: true },
   // Background checks (P2.8): one's own check ends soon; the club's
   // follow-up (counts, never names) to those who follow up.
   "background_check.expiring": { category: "account", mandatoryEmail: true },

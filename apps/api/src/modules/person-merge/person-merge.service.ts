@@ -36,6 +36,7 @@ import { GUARDIANSHIP_PERSON_REFERENCES } from "../guardianships/index.ts";
 import { MEETING_PERSON_REFERENCES } from "../meetings/index.ts";
 import { MEMBERS_PERSON_REFERENCES } from "../members/index.ts";
 import { JOINING_PERSON_REFERENCES, MEMBERSHIP_PERSON_REFERENCES } from "../memberships/index.ts";
+import { PAYMENT_PERSON_REFERENCES } from "../payments/index.ts";
 import type { PeopleService } from "../people/index.ts";
 import { PICTURES_PERSON_REFERENCES } from "../person-pictures/index.ts";
 import { PLUGIN_PERSON_REFERENCES } from "../plugins/index.ts";
@@ -73,6 +74,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...DIETARY_PERSON_REFERENCES,
   ...PICTURES_PERSON_REFERENCES,
   ...ACCOUNTING_PERSON_REFERENCES,
+  ...PAYMENT_PERSON_REFERENCES,
 ];
 
 export type PersonMerge = repo.MergeRow;
