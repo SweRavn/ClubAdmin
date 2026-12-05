@@ -19,6 +19,7 @@ export async function ActionForm({
   testId,
   guard,
   draft,
+  multipart,
 }: {
   action: string;
   children: ReactNode;
@@ -36,6 +37,8 @@ export async function ActionForm({
    * (a new event), offered again when the form is opened. Implies guard.
    */
   draft?: string;
+  /** The form has file fields (sent as multipart/form-data). */
+  multipart?: boolean;
 }) {
   const [session, path, t, tAll] = await Promise.all([
     requireSession(),
@@ -63,6 +66,7 @@ export async function ActionForm({
       action={`/actions/${action}`}
       className={className}
       testId={testId}
+      multipart={multipart}
       fieldErrors={fieldErrors.length > 0 ? fieldErrors : undefined}
       guard={
         guarded
@@ -114,6 +118,7 @@ const NOTICE_PARAMS = [
   "merged",
   "undone",
   "saved",
+  "refunded",
   "locked",
   "deleted",
   "uploaded",

@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Shared parts of the payment pages (P3.6): a request's state in words and
+// its receipt. People only as the API presented them (ADR 0022); amounts in
+// the request's currency, formatted for the locale.
+import { enumKey } from "@clubadmin/i18n";
+import type { PaymentRequest, Receipt } from "@clubadmin/shared";
+import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
+
+import { money } from "./billing.tsx";
+
+/** What a request's latest attempt says, or the request's own status. */
+export async function requestStateText(r: PaymentRequest): Promise<string> {
+  const t = await getTranslations();
+  if (r.status === "open" && r.payment && r.payment.status !== "paid") {
+    return t(enumKey("payments.attempt", r.payment.status));
+  }
+  return t(enumKey("payments.status", r.status));
+}
+
+export async function PaymentReceipt({ receipt }: { receipt: Receipt }) {
+  const [t, locale, timeZone] = await Promise.all([getTranslations(), getLocale(), getTimeZone()]);
+  const protectedLabel = t("protected.tooltip");
+  const vatMinor = receipt.vatExempt
+    ? 0
+    : Math.round((receipt.amountMinor * receipt.vatRateBp) / (10_000 + receipt.vatRateBp));
+  return (
+    <section
+      aria-labelledby="payment-receipt"
+      className="space-y-2 rounded-lg border border-border bg-raised p-4"
+      data-testid="payment-receipt"
+    >
+      <h2 id="payment-receipt" className="text-lg font-semibold">
+        {t("payments.receiptNumber", { number: receipt.number })}
+      </h2>
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-muted">{t("payments.club")}</dt>
+        <dd>{receipt.clubName}</dd>
+        {receipt.organisationNumber ? (
+          <>
+            <dt className="text-muted">{t("payments.organisationNumber")}</dt>
+            <dd>{receipt.organisationNumber}</dd>
+          </>
+        ) : null}
+        <dt className="text-muted">{t("payments.description")}</dt>
+        <dd>{receipt.description}</dd>
+        <dt className="text-muted">{t("payments.amount")}</dt>
+        <dd data-testid="receipt-amount">{money(locale, receipt.amountMinor, receipt.currency)}</dd>
+        <dt className="text-muted">{t("payments.vat")}</dt>
+        <dd>
+          {receipt.vatExempt
+            ? t("payments.vatExempt")
+            : t("payments.vatIncluded", { amount: money(locale, vatMinor, receipt.currency) })}
+        </dd>
+        <dt className="text-muted">{t("payments.paidAt")}</dt>
+        <dd>
+          {formatDateTime(receipt.paidAt, {
+            locale,
+            timeZone,
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+        </dd>
+        {receipt.paidBy ? (
+          <>
+            <dt className="text-muted">{t("payments.paidBy")}</dt>
+            <dd>
+              <PersonName person={receipt.paidBy} protectedLabel={protectedLabel} />
+            </dd>
+          </>
+        ) : null}
+        <dt className="text-muted">{t("payments.methodLabel")}</dt>
+        <dd>{t(enumKey("payments.methods", receipt.method))}</dd>
+        <dt className="text-muted">{t("payments.reference")}</dt>
+        <dd className="font-mono">{receipt.providerReference}</dd>
+      </dl>
+    </section>
+  );
+}

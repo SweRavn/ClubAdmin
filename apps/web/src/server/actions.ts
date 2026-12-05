@@ -54,7 +54,8 @@ import {
   zonedTime,
 } from "@clubadmin/shared";
 
-import { ACCOUNTING_ACTIONS } from "./accounting-actions.ts";
+import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
+import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
 
@@ -1138,6 +1139,9 @@ function eventFieldsOf(form: FormData, clear: boolean) {
   if (capacity !== null && !(Number.isInteger(capacity) && capacity > 0)) return null;
   const waitlistMode = oneOf(WAITLIST_MODES, text(form, "waitlistMode"));
   const hours = Number(text(form, "offerReplyHours") || "24");
+  // The fee per place (P3.6): empty is free.
+  const priceMinor = parseAmount(text(form, "price"));
+  if (priceMinor === null || priceMinor < 0) return null;
   return {
     title: text(form, "title"),
     ...clearable(form, ["description", "priceText"], clear),
@@ -1156,6 +1160,7 @@ function eventFieldsOf(form: FormData, clear: boolean) {
     ...(waitlistMode ? { waitlistMode } : {}),
     ...(Number.isInteger(hours) && hours >= 1 && hours <= 168 ? { offerReplyHours: hours } : {}),
     servesFood: text(form, "servesFood") === "on",
+    ...(priceMinor > 0 ? { priceMinor } : clear ? { priceMinor: null } : {}),
     questions,
   };
 }
@@ -4018,6 +4023,7 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 
 export const FORM_ACTIONS: Record<string, FormAction> = {
   ...ACCOUNTING_ACTIONS,
+  ...PAYMENT_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

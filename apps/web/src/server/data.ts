@@ -48,6 +48,8 @@ import {
   ClubDetailSchema,
   ClubDuplicatesSchema,
   ClubGuardiansSchema,
+  ClubPaymentPageSchema,
+  ClubPaymentSchema,
   ClubPlansSchema,
   ClubPluginListSchema,
   ClubPrivacySchema,
@@ -69,6 +71,7 @@ import {
   EntitlementsResponseSchema,
   EventDetailSchema,
   EventPageSchema,
+  EventPaymentsSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
   FiscalYearAdoptionListSchema,
@@ -129,6 +132,7 @@ import {
   MyGroupsSchema,
   MyHandoversSchema,
   MyJoinRequestsSchema,
+  MyPaymentsSchema,
   MyPermissionsSchema,
   MyProfileSchema,
   MyProgrammesSchema,
@@ -144,6 +148,7 @@ import {
   OpenGroupsSchema,
   OperatorSubscriptionPageSchema,
   PaymentPageSchema,
+  PaymentRequestSchema,
   PermissionCatalogueSchema,
   PermissionHolderPageSchema,
   PersonConsentsSchema,
@@ -1331,6 +1336,37 @@ export const getClubSizes = cache(
 );
 // Dietary choices and allergies (P3.4): mine; a group's or a food-serving event's list.
 export const getMyDietary = cache(() => required("/api/v1/me/dietary", MyDietarySchema));
+// Payments (P3.6): mine and my wards', one request with its receipt, the
+// club's payments for its treasurers and an event's paid column.
+export const getMyPayments = cache((cursor: string | null) =>
+  required(
+    `/api/v1/me/payments?limit=50${cursor ? `&cursor=${requireId(cursor)}` : ""}`,
+    MyPaymentsSchema,
+  ),
+);
+export const getPaymentRequest = cache((clubId: string, requestId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/payment-requests/${requireId(requestId)}`,
+    PaymentRequestSchema,
+  ),
+);
+export const getClubPayments = cache((clubId: string, query: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/payments?${query}`, ClubPaymentPageSchema),
+);
+export const getClubPayment = cache((clubId: string, paymentId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/payments/${requireId(paymentId)}`,
+    ClubPaymentSchema,
+  ),
+);
+/** The paid column of an event's organisers; null without the right or the entitlement. */
+export const getEventPayments = cache((clubId: string, eventId: string) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/events/${requireId(eventId)}/payments`,
+    EventPaymentsSchema,
+    { nullOn: [402, 403] },
+  ),
+);
 export const getGroupDietary = cache((groupId: string) =>
   apiGet(`/api/v1/groups/${requireId(groupId)}/dietary?limit=500`, DietaryListSchema, {
     nullOn: [403],

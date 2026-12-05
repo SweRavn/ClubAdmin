@@ -14,6 +14,7 @@ import { ActionForm, buttonClass, inputClass } from "../../../../../components/a
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { pluginName } from "../../../../../components/plugins.ts";
 import { getClub, getClubPlugins, getMyClubs } from "../../../../../server/data.ts";
+import { FILE_AS_TEXT } from "../../../../../server/file-fields.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -100,6 +101,7 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
       </details>
       <ActionForm
         action="club-plugin-save"
+        multipart={plugin.secrets.length > 0}
         className="space-y-3"
         testId={`plugin-form-${plugin.id}`}
       >
@@ -176,6 +178,16 @@ async function PluginCard({ plugin, clubId }: { plugin: ClubPlugin; clubId: stri
                 autoComplete="off"
                 className={inputClass}
                 placeholder={s.set ? t("plugins.secretKeep") : ""}
+              />
+            </label>
+            {/* A certificate or key as a file (P3.6): its text becomes the secret. */}
+            <label className="flex flex-wrap items-center gap-2 text-sm">
+              <span>{t("plugins.secretFile")}</span>
+              <input
+                type="file"
+                name={`${FILE_AS_TEXT}secret.${s.name}`}
+                accept=".pem,.crt,.cer,.key,.txt,text/plain"
+                data-testid={`plugin-secret-file-${s.name}`}
               />
             </label>
             {s.set ? (

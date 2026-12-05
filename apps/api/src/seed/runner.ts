@@ -28,6 +28,7 @@ import { eventsDemoStep } from "./steps/events.ts";
 import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
+import { paymentsDemoStep } from "./steps/payments.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
 import { pluginsDemoStep } from "./steps/plugins.ts";
 import { privacyDemoStep } from "./steps/privacy.ts";
@@ -58,6 +59,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   governingDemoStep,
   // Bookkeeping (P3.5) before the later steps, so SVK's newest audit events stay mixed.
   accountingDemoStep,
+  // Payments (P3.6) after the books, so the paid one is posted.
+  paymentsDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,

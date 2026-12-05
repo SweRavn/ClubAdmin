@@ -62,6 +62,9 @@ let ids: {
   year: string;
   lastYear: string;
   voucher: string;
+  /** Erik's open request for Maja and Sara's paid payment for Alva (Höstcupen, P3.6). */
+  majaRequest: string;
+  alvaPayment: string;
 };
 
 interface Case {
@@ -77,6 +80,11 @@ interface Case {
   pages: number;
   /** The token carries a second factor (club managers' audit log, P1.9). */
   mfa?: boolean;
+  /**
+   * Puts the data back before each request and once after the last (not
+   * measured): a write that cannot repeat, leaving nothing for the other cases.
+   */
+  reset?: () => Promise<void>;
 }
 
 const range = () => {
@@ -1131,7 +1139,8 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/events/${ids.event}`,
-    statements: 14,
+    // One more with a fee (P3.6): the family's payment requests by registration.
+    statements: 15,
     pages: 170,
   },
   {
@@ -1412,6 +1421,72 @@ const CASES: Case[] = [
     url: () => `/api/v1/groups/${key("svk-f2017")}/sizes`,
     statements: 4,
     pages: 130,
+  },
+  // Payments (P3.6): Erik's open request for Maja (Höstcupen, 150 kr), his
+  // list, starting a payment with the fake provider (the attempt removed
+  // before each request) and asking about Sara's paid one, as the
+  // app does while it waits; the event's paid column for its organiser and
+  // the club's payments for Sara (treasurer, web). Each starts from the
+  // person, the request or the club.
+  {
+    route: "GET /api/v1/me/payments",
+    persona: "erik",
+    method: "GET",
+    url: () => "/api/v1/me/payments",
+    statements: 6,
+    pages: 120,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payment-requests/{requestId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/payment-requests/${ids.majaRequest}`,
+    statements: 8,
+    pages: 120,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/payment-requests/{requestId}/payments",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/payment-requests/${ids.majaRequest}/payments`,
+    body: () => ({ method: "fake" }),
+    reset: async () => {
+      await t.query("admin", "DELETE FROM payments WHERE request_id = $1", [ids.majaRequest]);
+    },
+    statements: 25,
+    pages: 300,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/payments/{paymentId}/refresh",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/payments/${ids.alvaPayment}/refresh`,
+    statements: 10,
+    pages: 150,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/events/{eventId}/payments",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/events/${ids.event}/payments`,
+    statements: 11,
+    pages: 170,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payments",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/payments`,
+    statements: 5,
+    pages: 120,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payments/{paymentId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/payments/${ids.alvaPayment}`,
+    statements: 5,
+    pages: 120,
   },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
@@ -1735,8 +1810,10 @@ async function measure(c: Case): Promise<Measure> {
     expect(res.statusCode, `${c.route}: ${res.body.slice(0, 200)}`).toBeLessThan(300);
   };
   // Warm: the connection's catalogue cache, the relationship set and the protected sets.
-  await request();
-  await request();
+  for (let i = 0; i < 2; i++) {
+    await c.reset?.();
+    await request();
+  }
   // The steady state: the cheapest of three requests. A cache that expires
   // during one of them (slower CI machines) is not the request's own cost.
   // pg_stat_statements is shared by every test database on the server: when
@@ -1752,6 +1829,7 @@ async function measure(c: Case): Promise<Measure> {
   let best: Measure | null = null;
   for (let run = 0, valid = 0; valid < 3; run++) {
     if (run >= 20) throw new Error(`${c.route}: pg_stat_statements kept evicting entries`);
+    await c.reset?.();
     const before = await dealloc();
     await t.query(
       "admin",
@@ -1791,6 +1869,7 @@ async function measure(c: Case): Promise<Measure> {
       `### ${c.route}\n${detail.rows.map((r) => `${r.calls}x ${r.pages}p ${r.query}`).join("\n")}`,
     );
   }
+  await c.reset?.();
   return best!;
 }
 
@@ -1874,6 +1953,8 @@ beforeAll(async () => {
     year: string;
     lastYear: string;
     voucher: string;
+    majaRequest: string;
+    alvaPayment: string;
   }>(
     "admin",
     `SELECT
@@ -1906,8 +1987,11 @@ beforeAll(async () => {
         ORDER BY starts_on DESC LIMIT 1) AS "lastYear",
        (SELECT v.id FROM accounting_vouchers v JOIN accounting_fiscal_years y ON y.id = v.fiscal_year_id
         WHERE v.club_id = $3 AND y.status = 'open' AND v.status = 'posted'
-        ORDER BY v.number DESC LIMIT 1) AS voucher`,
-    [key("svk-f2017"), key("ikn-f2015"), key("svk")],
+        ORDER BY v.number DESC LIMIT 1) AS voucher,
+       (SELECT id FROM payment_requests WHERE person_id = $4 AND status = 'open') AS "majaRequest",
+       (SELECT p.id FROM payments p JOIN payment_requests r ON r.id = p.request_id
+        WHERE r.person_id = $5 AND p.status = 'paid') AS "alvaPayment"`,
+    [key("svk-f2017"), key("ikn-f2015"), key("svk"), key("maja"), key("alva")],
   );
   // Elsa's picture, uploaded by Anna (P3.3): the "uploaded" call's case.
   const picture = await t.query<{ id: string }>(

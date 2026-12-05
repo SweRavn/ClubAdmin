@@ -117,8 +117,10 @@ export default defineConfig({
         // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
         // reopening signed by Mikael, FIL's year closed and adopted.
         { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["dietary"] },
+        // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
+        { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["accounting"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["payments"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

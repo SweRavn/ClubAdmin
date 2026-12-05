@@ -19,6 +19,7 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.grants.read",
   "club.accounting.read",
   "club.accounting.sign_reopening",
+  "club.payments.read",
   "billing.subscription.read",
   "club.documents.manage",
   "club.audit.read",

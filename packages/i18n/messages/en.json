@@ -1121,7 +1121,9 @@
     "payment_pending": "A payment is already under way. Wait for the answer in the app.",
     "payment_not_paid": "Only a completed payment can be refunded.",
     "refund_too_large": "The refund is larger than what remains of the payment.",
-    "payment_provider_unavailable": "The payment service is not answering right now. Try again in a while."
+    "payment_provider_unavailable": "The payment service is not answering right now. Try again in a while.",
+    "payment_phone_invalid": "Enter a Swedish mobile number, for example 070-123 45 67.",
+    "refund_amount_invalid": "Enter an amount, for example 150 or 75.50."
   },
   "memberExport": {
     "columns": {
@@ -5353,12 +5355,15 @@
       "attendance": "Attendance",
       "leaders": "Leaders",
       "clubRoles": "Roles in the club",
-      "groupRoles": "Functions in groups"
+      "groupRoles": "Functions in groups",
+      "payerPhone": "The payer's mobile number (only when paying)"
     },
     "capabilities": {
       "grant-reporting": "Grant reporting",
-      "background-checks": "Background checks"
-    }
+      "background-checks": "Background checks",
+      "payments": "Payments"
+    },
+    "secretFile": "or choose a file"
   },
   "grants": {
     "title": "Grants",
@@ -5455,7 +5460,8 @@
     "kindManageHint": "Pages where you change settings or manage something.",
     "kindView": "Overview",
     "kindViewHint": "Pages that only show information.",
-    "accounting": "Bookkeeping"
+    "accounting": "Bookkeeping",
+    "payments": "Payments"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6144,5 +6150,98 @@
       "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs a second factor).",
       "export": "Download the SIE file"
     }
+  },
+  "payments": {
+    "title": "My payments",
+    "intro": "Fees for you and your children, for example for events, and receipts for what has been paid.",
+    "empty": "You have no payments.",
+    "openSection": "To pay",
+    "doneSection": "Paid",
+    "otherSection": "Cancelled and refunded",
+    "pay": "Pay",
+    "forPerson": "For {person}",
+    "due": "By {date}",
+    "status": {
+      "open": "To pay",
+      "paid": "Paid",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "attempt": {
+      "pending": "Waiting for the payment …",
+      "paid": "Paid",
+      "declined": "The payment was declined.",
+      "error": "The payment could not be completed.",
+      "cancelled": "The payment was cancelled."
+    },
+    "methodLabel": "Payment method",
+    "methods": {
+      "swish": "Swish",
+      "fake": "Test payment (no real money)"
+    },
+    "phone": "Your mobile number in Swish",
+    "phoneHint": "Then approve the payment in the Swish app. The number is used for this payment only and is not stored.",
+    "openApp": "Open Swish",
+    "noMethods": "The club does not take payments here yet.",
+    "waitingHint": "The page updates when the payment is done.",
+    "stillWaiting": "No answer yet. Check the status again in a moment.",
+    "check": "Check status",
+    "tryAgain": "Try again",
+    "paidNotice": "Thank you! The payment is done.",
+    "receipt": "Receipt",
+    "receiptNumber": "Receipt no. {number}",
+    "club": "Club",
+    "organisationNumber": "Organisation number",
+    "description": "For",
+    "amount": "Amount",
+    "vat": "VAT",
+    "vatExempt": "VAT exempt (non-profit sports)",
+    "vatIncluded": "including VAT {amount}",
+    "paidAt": "Paid",
+    "paidBy": "Paid by",
+    "reference": "Reference",
+    "refundedAmount": "Refunded: {amount}",
+    "backToList": "Back to My payments",
+    "eventFee": "Fee: {amount}",
+    "eventPaid": "Paid",
+    "eventPending": "Payment under way",
+    "eventRefunded": "Refunded",
+    "price": "Price",
+    "priceHint": "Leave empty if the event is free. The fee is paid once the place is confirmed.",
+    "paidColumn": "Paid",
+    "fee": {
+      "paid": "Paid",
+      "pending": "Under way",
+      "open": "Not paid",
+      "refunded": "Refunded",
+      "none": "–"
+    },
+    "eventCounts": "Paid: {paid} · not paid: {open} · under way: {pending}",
+    "clubTitle": "Payments",
+    "clubIntro": "The club's payments, newest first. A payment can be refunded in full or in part.",
+    "clubEmpty": "There are no payments.",
+    "all": "All",
+    "filter": "Show",
+    "person": "For",
+    "startedAt": "Started",
+    "voucher": "Voucher",
+    "openVoucher": "Show the voucher",
+    "refunds": "Refunds",
+    "refundTitle": "Refund",
+    "refundAmount": "Amount",
+    "refundReason": "Reason",
+    "refundSubmit": "Refund",
+    "refundMfa": "Refunds need you to have signed in with two-step verification.",
+    "refunded": "The refund has been recorded.",
+    "refundStatus": {
+      "pending": "Under way",
+      "refunded": "Refunded",
+      "failed": "Failed"
+    },
+    "more": "Show more",
+    "backToClub": "Back to Payments",
+    "statusLabel": "Status",
+    "payWithSwish": "Pay with Swish",
+    "payWithFake": "Pay (test payment)"
   }
 }

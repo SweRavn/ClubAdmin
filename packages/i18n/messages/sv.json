@@ -1121,7 +1121,9 @@
     "payment_pending": "En betalning pågår redan. Vänta på svaret i appen.",
     "payment_not_paid": "Bara en genomförd betalning kan återbetalas.",
     "refund_too_large": "Återbetalningen är större än det som återstår av betalningen.",
-    "payment_provider_unavailable": "Betaltjänsten svarar inte just nu. Försök igen om en stund."
+    "payment_provider_unavailable": "Betaltjänsten svarar inte just nu. Försök igen om en stund.",
+    "payment_phone_invalid": "Ange ett svenskt mobilnummer, till exempel 070-123 45 67.",
+    "refund_amount_invalid": "Ange ett belopp, till exempel 150 eller 75,50."
   },
   "memberExport": {
     "columns": {
@@ -5353,12 +5355,15 @@
       "attendance": "Närvaro",
       "leaders": "Ledare",
       "clubRoles": "Roller i föreningen",
-      "groupRoles": "Funktioner i grupper"
+      "groupRoles": "Funktioner i grupper",
+      "payerPhone": "Betalarens mobilnummer (bara vid betalningen)"
     },
     "capabilities": {
       "grant-reporting": "Bidragsrapportering",
-      "background-checks": "Utdrag ur belastningsregistret"
-    }
+      "background-checks": "Utdrag ur belastningsregistret",
+      "payments": "Betalningar"
+    },
+    "secretFile": "eller välj en fil"
   },
   "grants": {
     "title": "Bidrag",
@@ -5455,7 +5460,8 @@
     "kindManageHint": "Sidor där du ändrar inställningar eller hanterar något.",
     "kindView": "Översikt",
     "kindViewHint": "Sidor som bara visar information.",
-    "accounting": "Bokföring"
+    "accounting": "Bokföring",
+    "payments": "Betalningar"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -6144,5 +6150,98 @@
       "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsinloggning).",
       "export": "Ladda ner SIE-filen"
     }
+  },
+  "payments": {
+    "title": "Mina betalningar",
+    "intro": "Avgifter för dig och dina barn, till exempel för evenemang, och kvitton för det som är betalt.",
+    "empty": "Du har inga betalningar.",
+    "openSection": "Att betala",
+    "doneSection": "Betalda",
+    "otherSection": "Avbrutna och återbetalda",
+    "pay": "Betala",
+    "forPerson": "För {person}",
+    "due": "Senast {date}",
+    "status": {
+      "open": "Att betala",
+      "paid": "Betald",
+      "cancelled": "Avbruten",
+      "refunded": "Återbetald"
+    },
+    "attempt": {
+      "pending": "Väntar på betalningen …",
+      "paid": "Betald",
+      "declined": "Betalningen nekades.",
+      "error": "Betalningen kunde inte genomföras.",
+      "cancelled": "Betalningen avbröts."
+    },
+    "methodLabel": "Betalsätt",
+    "methods": {
+      "swish": "Swish",
+      "fake": "Testbetalning (inga riktiga pengar)"
+    },
+    "phone": "Ditt mobilnummer i Swish",
+    "phoneHint": "Godkänn sedan betalningen i Swish-appen. Numret används bara för den här betalningen och sparas inte.",
+    "openApp": "Öppna Swish",
+    "noMethods": "Föreningen tar inte emot betalningar här ännu.",
+    "waitingHint": "Sidan uppdateras när betalningen är klar.",
+    "stillWaiting": "Inget svar ännu. Uppdatera status om en stund.",
+    "check": "Uppdatera status",
+    "tryAgain": "Försök igen",
+    "paidNotice": "Tack! Betalningen är klar.",
+    "receipt": "Kvitto",
+    "receiptNumber": "Kvitto nr {number}",
+    "club": "Förening",
+    "organisationNumber": "Organisationsnummer",
+    "description": "Avser",
+    "amount": "Belopp",
+    "vat": "Moms",
+    "vatExempt": "Momsfri (ideell idrottsverksamhet)",
+    "vatIncluded": "varav moms {amount}",
+    "paidAt": "Betald",
+    "paidBy": "Betald av",
+    "reference": "Referens",
+    "refundedAmount": "Återbetalt: {amount}",
+    "backToList": "Tillbaka till Mina betalningar",
+    "eventFee": "Avgift: {amount}",
+    "eventPaid": "Betald",
+    "eventPending": "Betalning pågår",
+    "eventRefunded": "Återbetald",
+    "price": "Pris (kr)",
+    "priceHint": "Lämna tomt om evenemanget är gratis. Avgiften betalas när platsen är bekräftad.",
+    "paidColumn": "Betalt",
+    "fee": {
+      "paid": "Betald",
+      "pending": "Pågår",
+      "open": "Ej betald",
+      "refunded": "Återbetald",
+      "none": "–"
+    },
+    "eventCounts": "Betalt: {paid} · ej betalt: {open} · pågår: {pending}",
+    "clubTitle": "Betalningar",
+    "clubIntro": "Föreningens betalningar, de senaste först. En betalning kan återbetalas helt eller delvis.",
+    "clubEmpty": "Det finns inga betalningar.",
+    "all": "Alla",
+    "filter": "Visa",
+    "person": "Avser",
+    "startedAt": "Startad",
+    "voucher": "Verifikation",
+    "openVoucher": "Visa verifikationen",
+    "refunds": "Återbetalningar",
+    "refundTitle": "Återbetala",
+    "refundAmount": "Belopp (kr)",
+    "refundReason": "Skäl",
+    "refundSubmit": "Återbetala",
+    "refundMfa": "Återbetalningar kräver att du har loggat in med tvåstegsverifiering.",
+    "refunded": "Återbetalningen är registrerad.",
+    "refundStatus": {
+      "pending": "Pågår",
+      "refunded": "Återbetald",
+      "failed": "Misslyckades"
+    },
+    "more": "Visa fler",
+    "backToClub": "Tillbaka till Betalningar",
+    "statusLabel": "Status",
+    "payWithSwish": "Betala med Swish",
+    "payWithFake": "Betala (testbetalning)"
   }
 }

@@ -44,6 +44,11 @@ export default async function AccountPage() {
           </a>
         </li>
         <li>
+          <a href="/me/payments" className="text-accent underline" data-testid="me-payments">
+            {t("payments.title")}
+          </a>
+        </li>
+        <li>
           <a href="/me/preferences" className="text-accent underline">
             {t("userMenu.language")}
           </a>

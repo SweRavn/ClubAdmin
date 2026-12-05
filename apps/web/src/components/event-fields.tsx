@@ -33,6 +33,8 @@ export interface EventFieldValues {
   locationId?: string | null;
   locationText?: string | null;
   priceText?: string | null;
+  /** The fee per place (P3.6) in minor units; null: free. */
+  priceMinor?: number | null | undefined;
   registrationOpensAt?: string | null;
   registrationClosesAt?: string;
   cancellationClosesAt?: string | null;
@@ -41,6 +43,12 @@ export interface EventFieldValues {
   offerReplyHours?: number;
   servesFood?: boolean;
   questions?: readonly EventQuestion[];
+}
+
+/** A fee in minor units as the form shows it ("150", "75,50"); empty when free. */
+function priceText(minor: number | null | undefined): string {
+  if (!minor) return "";
+  return minor % 100 === 0 ? String(minor / 100) : (minor / 100).toFixed(2).replace(".", ",");
 }
 
 /** Local date and time fields of an instant in the club's time zone. */
@@ -207,6 +215,22 @@ export async function EventFields({
       <div className="grid gap-3 sm:grid-cols-2">
         {field("title", t("events.titleField"), values.title, { required: true, maxLength: 200 })}
         {field("priceText", t("events.priceText"), values.priceText, { maxLength: 100 })}
+        {/* The fee per place (P3.6): paid once the place is confirmed. */}
+        <label className="block space-y-1">
+          <span className="text-sm">{t("payments.price")}</span>
+          <input
+            name="price"
+            inputMode="decimal"
+            maxLength={12}
+            className={inputClass}
+            defaultValue={fromDraft(draft, "price", priceText(values.priceMinor))}
+            aria-describedby="event-price-hint"
+            data-testid="event-price"
+          />
+          <span id="event-price-hint" className="block text-sm text-muted">
+            {t("payments.priceHint")}
+          </span>
+        </label>
         <label className="block space-y-1 sm:col-span-2">
           <span className="text-sm">{t("events.description")}</span>
           <textarea

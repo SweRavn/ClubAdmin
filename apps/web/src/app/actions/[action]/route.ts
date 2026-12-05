@@ -10,6 +10,7 @@ import { apiFetch } from "../../../server/api.ts";
 import { checkoutOrigins } from "../../../server/config.ts";
 import { CSRF_COOKIE, SESSION_COOKIE } from "../../../server/cookies.ts";
 import { checkCsrf } from "../../../server/csrf.ts";
+import { inlineTextFiles } from "../../../server/file-fields.ts";
 import { clearFormDraft, KEEP_VALUES_ACTIONS, saveFormDraft } from "../../../server/form-drafts.ts";
 import { formFieldOf } from "../../../server/form-fields.ts";
 import {
@@ -109,6 +110,8 @@ export async function POST(
   const action = FORM_ACTIONS[name];
   if (!action) return problem("not-found");
   const form = await request.formData();
+  // A certificate or key chosen as a file (P3.6) becomes its text field.
+  await inlineTextFiles(form);
   const back = safeReturnTo(formText(form, "back"));
   const loaded = await loadSession(request.cookies.get(SESSION_COOKIE)?.value);
   if (!loaded) return redirectTo(`/login?returnTo=${encodeURIComponent(back)}`);

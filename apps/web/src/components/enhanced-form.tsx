@@ -31,9 +31,12 @@ export function EnhancedForm({
   guard,
   draft,
   fieldErrors,
+  multipart,
   children,
 }: {
   action: string;
+  /** Files among the fields (P3.6: a plugin's certificate): posted as multipart without JavaScript too. */
+  multipart?: boolean | undefined;
   className?: string | undefined;
   testId?: string | undefined;
   /** Ask before leaving with unsaved changes (P2.7b). */
@@ -131,6 +134,7 @@ export function EnhancedForm({
         ref={formRef}
         method="post"
         action={action}
+        encType={multipart ? "multipart/form-data" : undefined}
         className={className}
         data-testid={testId}
         data-enhanced="true"

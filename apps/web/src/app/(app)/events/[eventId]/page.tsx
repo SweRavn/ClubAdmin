@@ -7,7 +7,7 @@
 // JavaScript.
 import { enumKey } from "@clubadmin/i18n";
 import { PersonName } from "@clubadmin/ui";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   ActionForm,
@@ -25,11 +25,17 @@ async function EventAgendaLink({ eventId }: { eventId: string }) {
   if (!agenda || (agenda.items.length === 0 && !agenda.canEdit)) return null;
   return <AgendaLink href={`/events/${eventId}/agenda`} />;
 }
+import { money } from "../../../../components/billing.tsx";
 import { dietaryLabels } from "../../../../components/dietary.tsx";
 import { answerText, EventQuestions } from "../../../../components/event-questions.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
-import { getEvent, getEventRegistrations, getMyDietary } from "../../../../server/data.ts";
+import {
+  getEvent,
+  getEventPayments,
+  getEventRegistrations,
+  getMyDietary,
+} from "../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ eventId: string }>;
@@ -44,13 +50,16 @@ const OPEN = ["confirmed", "waitlisted", "offered"];
 
 export default async function EventPage({ params, searchParams }: Props) {
   const [{ eventId }, query] = await Promise.all([params, searchParams]);
-  const [t, event] = await Promise.all([getTranslations(), getEvent(eventId)]);
-  const [registrations, dietary, { dietaryText }] = await Promise.all([
+  const [t, locale, event] = await Promise.all([getTranslations(), getLocale(), getEvent(eventId)]);
+  const [registrations, dietary, { dietaryText }, fees] = await Promise.all([
     getEventRegistrations(event.id),
     // P3.4: those signing up for a meal see what the organisers will see.
     event.servesFood && event.mine.length > 0 ? getMyDietary() : null,
     dietaryLabels(),
+    // P3.6: the organisers' paid column, for an event with a fee.
+    event.canManage && event.priceMinor ? getEventPayments(event.clubId, event.id) : null,
   ]);
+  const feeOf = new Map(fees?.items.map((f) => [f.person.id, f.state]) ?? []);
   const protectedLabel = t("protected.tooltip");
   const yes = t("events.yes");
   const no = t("events.no");
@@ -117,6 +126,12 @@ export default async function EventPage({ params, searchParams }: Props) {
             <dd>{event.priceText}</dd>
           </>
         ) : null}
+        {event.priceMinor && event.currency ? (
+          <>
+            <dt className="text-muted">{t("payments.price")}</dt>
+            <dd data-testid="event-price">{money(locale, event.priceMinor, event.currency)}</dd>
+          </>
+        ) : null}
         <dt className="text-muted">{t("events.places")}</dt>
         <dd data-testid="event-counts">
           {event.counts.placesLeft === null
@@ -173,6 +188,34 @@ export default async function EventPage({ params, searchParams }: Props) {
                     </span>
                   ) : null}
                 </p>
+                {m.fee ? (
+                  <p className="flex flex-wrap items-center gap-2" data-testid="registration-fee">
+                    <span>
+                      {t("payments.eventFee", {
+                        amount: money(locale, m.fee.amountMinor, m.fee.currency),
+                      })}
+                    </span>
+                    <span className="font-medium" data-testid="registration-fee-state">
+                      ·{" "}
+                      {m.fee.status === "paid"
+                        ? t("payments.eventPaid")
+                        : m.fee.status === "refunded"
+                          ? t("payments.eventRefunded")
+                          : m.fee.pending
+                            ? t("payments.eventPending")
+                            : t("payments.status.open")}
+                    </span>
+                    {m.fee.status === "open" || m.fee.status === "paid" ? (
+                      <a
+                        href={`/me/payments/${event.clubId}/${m.fee.requestId}`}
+                        className={m.fee.canPay ? buttonClass : "text-sm underline"}
+                        data-testid={m.fee.canPay ? "registration-pay" : "registration-receipt"}
+                      >
+                        {m.fee.canPay ? t("payments.pay") : t("payments.receipt")}
+                      </a>
+                    ) : null}
+                  </p>
+                ) : null}
                 {reg?.status === "offered" && reg.offerExpiresAt ? (
                   <div className="space-y-2">
                     <p>
@@ -354,6 +397,11 @@ export default async function EventPage({ params, searchParams }: Props) {
               {t("events.export")}
             </a>
           </div>
+          {fees ? (
+            <p className="text-sm text-muted" data-testid="event-payment-counts">
+              {t("payments.eventCounts", fees.counts)}
+            </p>
+          ) : null}
           {event.questions.some((q) => q.sensitive) ? (
             <p className="text-sm text-muted">{t("events.sensitiveRetention")}</p>
           ) : null}
@@ -363,6 +411,7 @@ export default async function EventPage({ params, searchParams }: Props) {
                 <tr className="text-left">
                   <th className="p-2">{t("events.person")}</th>
                   <th className="p-2">{t("events.status")}</th>
+                  {fees ? <th className="p-2">{t("payments.paidColumn")}</th> : null}
                   {event.questions.map((q) => (
                     <th key={q.id} className="p-2">
                       {q.label}
@@ -380,6 +429,11 @@ export default async function EventPage({ params, searchParams }: Props) {
                         <PersonName person={r.person} protectedLabel={protectedLabel} />
                       </td>
                       <td className="p-2">{status(r)}</td>
+                      {fees ? (
+                        <td className="p-2" data-testid="registration-paid">
+                          {t(enumKey("payments.fee", feeOf.get(r.person.id) ?? "none"))}
+                        </td>
+                      ) : null}
                       {event.questions.map((q) => (
                         <td key={q.id} className="p-2">
                           {answerText(answers[q.id], yes, no)}
