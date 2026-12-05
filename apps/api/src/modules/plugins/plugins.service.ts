@@ -54,7 +54,7 @@ type Send = (url: string, init: HostHttpRequest) => Promise<PluginHttpResponse>;
 const SEND_TIMEOUT_MS = 8_000;
 
 /** HTTPS with a client certificate (node:https; fetch has no client certificates). */
-function tlsSend(url: string, init: HostHttpRequest): Promise<PluginHttpResponse> {
+export function tlsSend(url: string, init: HostHttpRequest): Promise<PluginHttpResponse> {
   return new Promise((resolve, reject) => {
     const tls = init.tls!;
     const request = httpsRequest(

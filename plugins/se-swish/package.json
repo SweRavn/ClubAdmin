@@ -1,0 +1,26 @@
+{
+  "name": "@clubadmin/plugin-se-swish",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Swish Handel (Sweden) as a payment plugin (P3.6): the club's own agreement, its merchant certificate over mutual TLS",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clubadmin/plugin-api": "workspace:*"
+  },
+  "devDependencies": {
+    "@clubadmin/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

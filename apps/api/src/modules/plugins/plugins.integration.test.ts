@@ -362,8 +362,8 @@ describe("the endpoints", () => {
     const res = await api(operator.id, "GET", "/ops/plugins");
     expect(res.statusCode).toBe(200);
     // The bundled plugins: LOK (Sweden), samordnet rapportering (Norway),
-    // the two countries' background checks (P2.8) and, outside production,
-    // the fake payment provider (P3.6).
+    // the two countries' background checks (P2.8), Swish (P3.6) and, outside
+    // production, the fake payment provider (P3.6).
     const installed = res.json<InstalledPluginList>();
     expect(installed.pluginApi).toBe("1.1.0");
     expect(installed.items.map((p) => [p.id, p.regions])).toEqual([
@@ -372,6 +372,7 @@ describe("the endpoints", () => {
       ["no.nif.samordnet", ["NO"]],
       ["se.rf.lok", ["SE"]],
       ["se.rf.registerutdrag", ["SE"]],
+      ["se.swish.handel", ["SE"]],
     ]);
     expect((await api(club.manager.id, "GET", "/ops/plugins")).statusCode).toBe(403);
   });
@@ -385,6 +386,7 @@ describe("the endpoints", () => {
       ["dev.clubadmin.fake-payments", false],
       ["se.rf.lok", false],
       ["se.rf.registerutdrag", true],
+      ["se.swish.handel", false],
     ]);
     expect(
       (await api(club.manager.id, "GET", `/clubs/${club.id}/plugins`, undefined, false)).statusCode,

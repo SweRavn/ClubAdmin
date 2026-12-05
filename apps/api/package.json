@@ -46,6 +46,7 @@
     "@clubadmin/plugin-no-lam": "workspace:*",
     "@clubadmin/plugin-se-background-check": "workspace:*",
     "@clubadmin/plugin-se-lok": "workspace:*",
+    "@clubadmin/plugin-se-swish": "workspace:*",
     "@clubadmin/shared": "workspace:*",
     "@fastify/cors": "catalog:",
     "@fastify/helmet": "catalog:",

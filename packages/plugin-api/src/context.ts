@@ -27,7 +27,8 @@ export interface PluginLogger {
 }
 
 export interface PluginHttpRequest {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  /** PATCH since 1.1.0 (Swish cancels a payment request with a JSON Patch). */
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   headers?: Record<string, string>;
   /** A string body (JSON or XML, as the remote service wants). */
   body?: string;

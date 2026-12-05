@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/swish-cpcapi/api/v2/paymentrequests/0199A00000007000800000000000A1A1"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "location": "https://mss.cpc.getswish.net/swish-cpcapi/api/v1/paymentrequests/0199A00000007000800000000000A1A1",
+      "paymentrequesttoken": "c28a4061470f4af48973bd2a4642b4fa"
+    },
+    "body": ""
+  }
+}

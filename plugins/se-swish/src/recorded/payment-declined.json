@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/swish-cpcapi/api/v1/paymentrequests/0199A00000007000800000000000A1A1"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json" },
+    "body": {
+      "id": "0199A00000007000800000000000A1A1",
+      "paymentReference": null,
+      "payeeAlias": "1231181189",
+      "amount": 150.0,
+      "currency": "SEK",
+      "status": "DECLINED",
+      "dateCreated": "2026-11-18T12:00:00.000+0000",
+      "datePaid": null,
+      "errorCode": null,
+      "errorMessage": null
+    }
+  }
+}

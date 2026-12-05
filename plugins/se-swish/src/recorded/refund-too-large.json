@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/swish-cpcapi/api/v2/refunds/0199A00000007000800000000000B1B1"
+  },
+  "response": {
+    "status": 422,
+    "headers": { "content-type": "application/json" },
+    "body": [
+      {
+        "errorCode": "RF08",
+        "errorMessage": "Amount value is too large, or amount exceeds the amount of the original payment minus any previous refunds",
+        "additionalInformation": null
+      }
+    ]
+  }
+}

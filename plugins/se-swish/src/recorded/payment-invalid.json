@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/swish-cpcapi/api/v2/paymentrequests/0199A00000007000800000000000A1A1"
+  },
+  "response": {
+    "status": 422,
+    "headers": { "content-type": "application/json" },
+    "body": [
+      {
+        "errorCode": "BE18",
+        "errorMessage": "Payer alias is invalid",
+        "additionalInformation": null
+      }
+    ]
+  }
+}

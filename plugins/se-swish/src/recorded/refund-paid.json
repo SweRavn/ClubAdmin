@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/swish-cpcapi/api/v1/refunds/0199A00000007000800000000000B1B1"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "content-type": "application/json" },
+    "body": {
+      "id": "0199A00000007000800000000000B1B1",
+      "paymentReference": "0BB0E33A3CDD4E1E9A0D7A4BC70C9B4C",
+      "originalPaymentReference": "6D6CD7406ECE4542A80152D909EF9F6B",
+      "payerAlias": "1231181189",
+      "amount": 50.0,
+      "currency": "SEK",
+      "status": "PAID",
+      "dateCreated": "2026-11-18T13:00:00.000+0000",
+      "datePaid": "2026-11-18T13:00:02.000+0000",
+      "errorCode": null,
+      "errorMessage": null
+    }
+  }
+}
