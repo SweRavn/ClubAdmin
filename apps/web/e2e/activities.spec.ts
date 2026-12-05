@@ -378,8 +378,12 @@ test("a new activity is titled by its kind and called up to the ticked players (
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}/activities/new` });
   // The title follows the kind until one is written.
   const title = page.getByTestId("activity-title");
-  await page.getByTestId("activity-kind").selectOption("training");
-  await expect(title).toHaveValue("Träning");
+  // The title is set in the browser: a choice before hydration is lost, so
+  // choose until it holds.
+  await expect(async () => {
+    await page.getByTestId("activity-kind").selectOption("training");
+    await expect(title).toHaveValue("Träning", { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
   await page.getByTestId("activity-kind").selectOption("match");
   await expect(title).toHaveValue("Match");
   // Everyone in F2017 is ticked; Elsa is not called up.
