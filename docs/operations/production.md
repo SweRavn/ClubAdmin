@@ -8,19 +8,22 @@ grown to several machines when the load calls for it.
 > marked *(P3.16)* do not exist yet: the app images, `compose.prod.yml`,
 > `scripts/install.sh`, `scripts/deploy.sh`,
 > `apps/mobile/scripts/build-for-server.sh` and the load tests are built by
-> [P3.16](../prompts/P3.16-production-and-load.md), the last package of
-> Phase 3. Until then the manual steps in each section work with what the
-> repository has; update this document when P3.16 lands.
+> [P3.16](../prompts/P3.16-production-and-load.md); the update server and
+> publishing of app updates, marked *(P3.17)*, by
+> [P3.17](../prompts/P3.17-app-updates.md). They close Phase 3. Until then
+> the manual steps in each section work with what the repository has;
+> update this document when they land.
 
 ## Contents
 1. [What runs where](#what-runs-where)
 2. [Installing on one machine](#installing-on-one-machine)
 3. [Updating: fetch, back up, migrate, switch](#updating-fetch-back-up-migrate-switch)
 4. [Testing from a real phone](#testing-from-a-real-phone)
-5. [Monitoring and backups](#monitoring-and-backups)
-6. [How ClubAdmin scales](#how-clubadmin-scales)
-7. [Growing to several machines](#growing-to-several-machines)
-8. [Load testing](#load-testing)
+5. [App updates: JavaScript or native](#app-updates-javascript-or-native)
+6. [Monitoring and backups](#monitoring-and-backups)
+7. [How ClubAdmin scales](#how-clubadmin-scales)
+8. [Growing to several machines](#growing-to-several-machines)
+9. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -195,11 +198,75 @@ URI (`clubadmin-preview://…`) in Zitadel.
 (`expo prebuild --platform ios`, then build and install from Xcode, or
 TestFlight), or EAS Build.
 
-**JavaScript updates** without reinstalling: set `EXPO_UPDATES_URL` when
-building (ADR 0028); native changes still need a new build.
+**Updates without reinstalling**: see the next section.
 
 Whether a store app can choose its server is open
 ([#12](https://github.com/SweRavn/ClubAdmin/issues/12)).
+
+## App updates: JavaScript or native
+
+The app has two layers. The **native layer** is the compiled app: React
+Native itself, the Expo SDK and every library with native code
+(`expo-notifications`, `expo-secure-store`, `expo-local-authentication`,
+`expo-image-picker`, `expo-image-manipulator`, `expo-screen-capture`,
+`react-native-mmkv`, `react-native-reanimated`, `react-native-screens`,
+`react-native-svg`, `react-native-gesture-handler`, the date picker,
+NetInfo, …), plus everything the app config compiles into it: the app ID,
+name, icon, URL schemes, permissions and their texts, deep-link domains,
+the update server's URL and signing certificate. The **JavaScript layer**
+is the bundle that runs on top: every screen, the logic, the API client,
+the texts and the images it imports.
+
+An over-the-air update replaces only the JavaScript layer *(P3.17)*. The
+app's runtime version is a fingerprint of the native layer
+(`runtimeVersion: { policy: "fingerprint" }`), so an update reaches only
+the builds whose native layer is exactly the one the update was made
+for; a build with other native code never receives it and keeps working
+with its own bundle.
+
+**A JavaScript update is enough** when the change is only in TypeScript,
+texts or bundled assets, using native modules the app already has:
+- bug fixes in screens, queries, caching or validation;
+- new or changed screens and flows built from existing components and
+  modules (a new settings page, a new list, another form);
+- texts and translations (`packages/i18n`), formatting, layout, colours,
+  the compact density;
+- using new API fields or endpoints (deploy the API first: ADR 0029, the
+  API only grows);
+- new images or fonts imported by the JavaScript;
+- changes in shared packages (`@clubadmin/shared`, Zod schemas,
+  `api-client`) bundled into the app.
+
+**A native build (and for production a store release) is needed** when
+the native layer changes:
+- adding, removing or upgrading a library with native code, or a version
+  of one bumped by `pnpm install` (the fingerprint shows it);
+- upgrading Expo's SDK or React Native;
+- new or changed permissions and their texts (camera, photos, location,
+  Face ID, notifications), new entitlements (push, associated domains);
+- the app ID, name, icon, splash screen, URL schemes, deep-link hosts;
+- the config plugins in `apps/mobile/plugins/` or anything in
+  `app.config.ts` outside `extra` that ends up in the native project
+  (Android manifest, `Info.plist`, Gradle);
+- the update server's URL or its signing certificate (they are compiled
+  in), and the API URL of a build made for one server.
+
+How to tell: `npx expo-updates fingerprint:generate --platform android` (or the publish
+script, *(P3.17)*) computes the runtime version; if it differs from the
+released build's, the change needs a new build. When a change needs both,
+ship the native build first and let the JavaScript update follow for
+those who have it; older builds keep their bundle until they update from
+the store, and `GET /api/v1/meta/client` (`MOBILE_MIN_VERSION`) can ask
+them to.
+
+The stores allow this: Apple and Google permit JavaScript updates that fix
+and improve the app without changing its main purpose; new features that
+change what the app is still go through review.
+
+Releasing an update *(P3.17)*: `scripts/publish-app-update.sh preview`
+(signed with our key, served from our own update server), test on a
+`preview` build, promote to `production`; `rollback` withdraws it. Apps
+download in the background and use the update at their next start.
 
 ## Monitoring and backups
 - **Readiness**: `GET /health/ready` (API) from an outside uptime monitor
