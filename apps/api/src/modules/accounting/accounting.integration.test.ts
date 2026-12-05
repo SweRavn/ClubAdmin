@@ -5,6 +5,7 @@
 // (also not directly in the database), reversal, the auditor who reads but
 // never writes, tenant isolation and `postInTx` for other modules.
 
+import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
@@ -20,6 +21,7 @@ import type {
   Journal,
   Ledger,
   LedgerAccountPage,
+  SieImportReport,
   TrialBalance,
   VatReport,
   Voucher,
@@ -41,6 +43,7 @@ import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
 import { AccountingService } from "./accounting.service.ts";
+import { decodePc8 } from "./sie.ts";
 
 let t: TestDatabase;
 let s: CoreServices;
@@ -993,6 +996,172 @@ describe("exchange rates", () => {
       "1930": 1_000,
       "2067": -1_000,
     });
+  });
+});
+
+/** A new club with books from the template and its first year; its treasurer. */
+async function newBooks(startsOn: string, endsOn: string) {
+  const books = await buildClub(s);
+  await subscribeToFeatures(t, [books.id], ["accounting"]);
+  const keeper = await buildPerson(s);
+  await s.memberships.addMember(books.ctx, keeper.id);
+  await s.roles.assignRole(books.ctx, keeper.id, "treasurer");
+  const url = `/clubs/${books.id}/accounting`;
+  const enabled = await api(
+    keeper.id,
+    "POST",
+    `${url}/enable`,
+    {
+      template: "se.sports_club",
+      fiscalYear: { startsOn, endsOn, currency: "SEK", method: "cash" },
+    },
+    { mfa: true },
+  );
+  expect(enabled.statusCode).toBe(201);
+  const year = (await api(keeper.id, "GET", `${url}/fiscal-years`)).json<FiscalYearList>()
+    .items[0]!;
+  return { url, keeper, yearId: year.id };
+}
+
+const closingOf = (tb: TrialBalance) =>
+  Object.fromEntries(
+    tb.rows.filter((r) => r.closingMinor !== 0).map((r) => [r.account.number, r.closingMinor]),
+  );
+
+describe("SIE 4", () => {
+  let exported: Buffer;
+
+  it("exports the year with a second factor, never a counterpart", async () => {
+    const url = `${base}/fiscal-years/${yearId}/sie`;
+    expect((await api(treasurer.id, "GET", url)).statusCode).toBe(403);
+    expect((await api(auditor.id, "GET", url, undefined, { mfa: true })).statusCode).toBe(403);
+    const res = await api(treasurer.id, "GET", url, undefined, { mfa: true });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain("IBM437");
+    exported = res.rawPayload;
+    const text = decodePc8(exported);
+    expect(text).toMatch(/^#FLAGGA 0\r\n#FORMAT PC8\r\n#SIETYP 4\r\n/);
+    expect(text).toContain(`#RAR 0 ${YEAR}0101 ${YEAR}1231`);
+    expect(text).toContain("#KTYP 1930 T");
+    expect(text).toMatch(/#VER A 1 \d{8} "Medlemsavgifter" \d{8}/);
+    expect(text).not.toContain("Bankgiro");
+    expect(await auditActionsOf(t, yearId)).toContain("accounting.sie.exported");
+  });
+
+  it("imports the file into another club's empty year: the same books", async () => {
+    const copy = await newBooks(`${YEAR}-01-01`, `${YEAR}-12-31`);
+    const body = { fiscalYearId: copy.yearId, content: exported.toString("base64") };
+    const noMfa = await api(copy.keeper.id, "POST", `${copy.url}/sie-import`, body);
+    expect(noMfa.statusCode).toBe(403);
+    const dry = await api(copy.keeper.id, "POST", `${copy.url}/sie-import`, body, { mfa: true });
+    expect(dry.statusCode).toBe(200);
+    const report = dry.json<SieImportReport>();
+    expect(report).toMatchObject({ dryRun: true, applied: false, errors: [], renumbered: 0 });
+    expect(report.vouchers).toBeGreaterThan(4);
+    const source = (
+      await api(auditor.id, "GET", `${base}/reports/trial-balance?fiscalYearId=${yearId}`)
+    ).json<TrialBalance>();
+    const before = (
+      await api(
+        copy.keeper.id,
+        "GET",
+        `${copy.url}/reports/trial-balance?fiscalYearId=${copy.yearId}`,
+      )
+    ).json<TrialBalance>();
+    expect(before.rows).toEqual([]);
+
+    const applied = await api(
+      copy.keeper.id,
+      "POST",
+      `${copy.url}/sie-import`,
+      { ...body, dryRun: false },
+      { mfa: true },
+    );
+    expect(applied.json<SieImportReport>()).toMatchObject({ applied: true, errors: [] });
+    const after = (
+      await api(
+        copy.keeper.id,
+        "GET",
+        `${copy.url}/reports/trial-balance?fiscalYearId=${copy.yearId}`,
+      )
+    ).json<TrialBalance>();
+    expect(closingOf(after)).toEqual(closingOf(source));
+    const again = await api(copy.keeper.id, "POST", `${copy.url}/sie-import`, body, { mfa: true });
+    expect(again.json<SieImportReport>().errors).toContainEqual({
+      line: 0,
+      code: "sie_year_not_empty",
+    });
+  });
+
+  it("imports a file from another program: chart, objects, opening balances, vouchers", async () => {
+    const other = await newBooks("2025-01-01", "2025-12-31");
+    const content = readFileSync(new URL("./fixtures/other-system.se", import.meta.url)).toString(
+      "base64",
+    );
+    const res = await api(
+      other.keeper.id,
+      "POST",
+      `${other.url}/sie-import`,
+      { fiscalYearId: other.yearId, content, dryRun: false },
+      { mfa: true },
+    );
+    expect(res.statusCode).toBe(200);
+    const report = res.json<SieImportReport>();
+    expect(report).toMatchObject({
+      applied: true,
+      errors: [],
+      program: "Exempelbokföring",
+      objects: { added: 3 },
+      openingBalances: 3,
+      vouchers: 4,
+      lines: 9,
+    });
+    expect(report.warnings.map((w) => w.code)).toEqual(["sie_dimension_ignored"]);
+    const tb = (
+      await api(
+        other.keeper.id,
+        "GET",
+        `${other.url}/reports/trial-balance?fiscalYearId=${other.yearId}`,
+      )
+    ).json<TrialBalance>();
+    expect(closingOf(tb)).toMatchObject({
+      "1910": 50_000,
+      "1930": 1_800_040,
+      "2067": -1_550_000,
+      "3010": -300_000,
+      "3990": -120_000,
+      "5010": 125_000,
+      "8310": -5_040,
+    });
+    expect(tb.debitMinor).toBe(tb.creditMinor);
+  });
+
+  it("refuses a file that does not fit the year, applying nothing", async () => {
+    const other = await newBooks("2024-01-01", "2024-12-31");
+    const content = Buffer.from(
+      [
+        "#RAR 0 20240101 20241231",
+        '#KONTO 1930 "Bank"',
+        '#VER A 1 20240105 "Obalanserad"',
+        "{",
+        "#TRANS 1930 {} 100.00",
+        "#TRANS 9999 {} -90.00",
+        "}",
+      ].join("\r\n"),
+    ).toString("base64");
+    const res = await api(
+      other.keeper.id,
+      "POST",
+      `${other.url}/sie-import`,
+      { fiscalYearId: other.yearId, content, dryRun: false },
+      { mfa: true },
+    );
+    const report = res.json<SieImportReport>();
+    expect(report.applied).toBe(false);
+    expect(report.errors).toEqual([
+      { line: 3, code: "sie_unknown_account" },
+      { line: 3, code: "sie_voucher_unbalanced" },
+    ]);
   });
 });
 

@@ -12,10 +12,17 @@ import { ExchangeRatesService } from "./exchange-rates.ts";
 import { AccountingReportsController } from "./reports.controller.ts";
 import { AccountingReportsService } from "./reports.service.ts";
 import { RiksbankClient } from "./riksbank.ts";
+import { SieController } from "./sie.controller.ts";
+import { SieService } from "./sie.service.ts";
 
 @Module({
   imports: [AuthorizationModule, PeopleModule],
-  controllers: [AccountingController, AccountingReportsController, ExchangeRatesController],
+  controllers: [
+    AccountingController,
+    AccountingReportsController,
+    ExchangeRatesController,
+    SieController,
+  ],
   providers: [
     {
       provide: ExchangeRatesService,
@@ -31,6 +38,11 @@ import { RiksbankClient } from "./riksbank.ts";
       inject: [DATABASE, ExchangeRatesService],
       useFactory: (db: OptionalDatabase, rates: ExchangeRatesService) =>
         new AccountingService(requireDatabase(db), { rates }),
+    },
+    {
+      provide: SieService,
+      inject: [DATABASE],
+      useFactory: (db: OptionalDatabase) => new SieService(requireDatabase(db)),
     },
     {
       provide: AccountingReportsService,

@@ -1490,6 +1490,15 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { from: "2026-01-01", to: "2026-03-31" },
     },
+    "GET /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/sie": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/sie`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/accounting/sie-import": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/sie-import`,
+      expected: CLUB_FORBIDDEN,
+      body: { fiscalYearId: SOME_ID, content: "I0ZMQUdHQSAw" },
+    },
     "GET /api/v1/clubs/:clubId/accounting/objects": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/objects`,
       expected: { ...CLUB_FORBIDDEN, manager: 409 },

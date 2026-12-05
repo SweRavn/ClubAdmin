@@ -761,3 +761,53 @@ export const ExchangeRateSchema = z
   })
   .openapi("ExchangeRate");
 export type ExchangeRate = z.infer<typeof ExchangeRateSchema>;
+
+// --- SIE 4 (P3.5 decision 11) -----------------------------------------------------------
+
+/** The largest SIE file an import takes (the request body carries it as base64). */
+export const SIE_IMPORT_MAX_BYTES = 700_000;
+
+export const SieImportSchema = z
+  .object({
+    /** The year the opening balances and vouchers go into (its dates must match the file's). */
+    fiscalYearId: z.uuid(),
+    /** The file, base64 (SIE 4 in PC8). */
+    content: z
+      .string()
+      .min(1)
+      .max(Math.ceil(SIE_IMPORT_MAX_BYTES / 3) * 4)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    /** What to import: the chart is always merged (new accounts only). */
+    openingBalances: z.boolean().default(true),
+    vouchers: z.boolean().default(true),
+    /** Only validate and report (default); false applies it all in one transaction. */
+    dryRun: z.boolean().default(true),
+  })
+  .openapi("SieImport");
+export type SieImportInput = z.input<typeof SieImportSchema>;
+
+export const SieImportReportSchema = z
+  .object({
+    dryRun: z.boolean(),
+    applied: z.boolean(),
+    program: z.string().nullable(),
+    year: z.object({ startsOn: isoDate, endsOn: isoDate }).nullable(),
+    accounts: z.object({
+      /** In the file and not in the chart: added. */
+      added: z.number().int(),
+      /** In the chart already (names are kept). */
+      existing: z.number().int(),
+    }),
+    objects: z.object({ added: z.number().int(), existing: z.number().int() }),
+    openingBalances: z.number().int(),
+    vouchers: z.number().int(),
+    lines: z.number().int(),
+    /** Vouchers numbered again because the file's numbers were not 1, 2, 3, … per series. */
+    renumbered: z.number().int(),
+    /** What stops the import (nothing is applied while any remain), by line of the file. */
+    errors: z.array(z.object({ line: z.number().int(), code: z.string() })),
+    /** What was left out (other dimensions, …). */
+    warnings: z.array(z.object({ line: z.number().int(), code: z.string() })),
+  })
+  .openapi("SieImportReport");
+export type SieImportReport = z.infer<typeof SieImportReportSchema>;

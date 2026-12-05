@@ -1100,6 +1100,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/sie": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The year as a SIE 4 file (PC8): chart, balances, result and vouchers
+     * @description Requires permission `club.accounting.close` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Sie_export"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/vat-settlement": {
     parameters: {
       query?: never;
@@ -1366,6 +1386,26 @@ export interface paths {
      * @description Requires permission `club.accounting.close` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     patch: operations["Accounting_updateLocking"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/accounting/sie-import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Import a SIE 4 file into an empty open year (a dry run reports first)
+     * @description Requires permission `club.accounting.close` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Sie_import"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/clubs/{clubId}/accounting/vouchers": {
@@ -10436,6 +10476,48 @@ export interface components {
     AttestationSettings: {
       /** @enum {string} */
       mode: "off";
+    };
+    SieImportReport: {
+      dryRun: boolean;
+      applied: boolean;
+      program: string | null;
+      year: {
+        /** Format: date */
+        startsOn: string;
+        /** Format: date */
+        endsOn: string;
+      } | null;
+      accounts: {
+        added: number;
+        existing: number;
+      };
+      objects: {
+        added: number;
+        existing: number;
+      };
+      openingBalances: number;
+      vouchers: number;
+      lines: number;
+      renumbered: number;
+      errors: {
+        line: number;
+        code: string;
+      }[];
+      warnings: {
+        line: number;
+        code: string;
+      }[];
+    };
+    SieImport: {
+      /** Format: uuid */
+      fiscalYearId: string;
+      content: string;
+      /** @default true */
+      openingBalances: boolean;
+      /** @default true */
+      vouchers: boolean;
+      /** @default true */
+      dryRun: boolean;
     };
     VoucherPage: {
       items: components["schemas"]["VoucherSummary"][];
@@ -21576,6 +21658,83 @@ export interface operations {
       };
     };
   };
+  Sie_export: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        fiscalYearId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/plain": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Accounting_createVatSettlement: {
     parameters: {
       query?: never;
@@ -22737,6 +22896,86 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Sie_import: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SieImport"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SieImportReport"];
+        };
       };
       /** @description Invalid request */
       400: {

@@ -1,0 +1,62 @@
+#FLAGGA 0
+#PROGRAM "Exempelbokfîring" 2024.3
+#FORMAT PC8
+#GEN 20260115 "KN"
+#SIETYP 4
+#FNAMN "Exempelfîreningen IF"
+#ORGNR 802400-0000
+#ADRESS "Kassîren" "IdrottsvÑgen 1" "123 45 SmÜstad" "010-000 00 00"
+#RAR 0 20250101 20251231
+#RAR -1 20240101 20241231
+#KPTYP BAS2014
+#VALUTA SEK
+#KONTO 1910 "Kassa"
+#KTYP 1910 T
+#KONTO 1930 "Fîretagskonto/checkkonto"
+#KTYP 1930 T
+#SRU 1930 7281
+#KONTO 2069 "èrets resultat"
+#KONTO 2067 "Balanserat resultat"
+#KONTO 2440 "Leverantîrsskulder"
+#KONTO 3010 "Medlemsavgifter"
+#KTYP 3010 I
+#KONTO 3990 "ôvriga intÑkter, \"diverse\""
+#KONTO 5010 "Lokalhyra"
+#KTYP 5010 K
+#KONTO 8310 "RÑnteintÑkter"
+#DIM 1 "KostnadsstÑlle"
+#DIM 6 "Projekt"
+#DIM 7 "AnstÑlld"
+#OBJEKT 1 "10" "Fotboll"
+#OBJEKT 1 "20" "Innebandy"
+#OBJEKT 6 "CUP25" "Sommarcupen"
+#IB -1 1930 8000.00
+#UB -1 1930 15000.00
+#IB 0 1910 500.00
+#IB 0 1930 15000.00
+#IB 0 2067 -15500.00
+#UB 0 1930 16950.00
+#RES 0 3010 -3000.00
+#VER A 1 20250115 "Medlemsavgifter januari" 20250116
+{
+   #TRANS 1930 {} 3000.00 20250115 "Bankgiro"
+   #TRANS 3010 {1 "10"} -3000.00
+}
+#VER A 2 20250201 "Hyra februari" 20250203 "KN"
+{
+   #TRANS 5010 {1 "20" 7 "17"} 1250.00
+   #TRANS 2440 {} -1250.00
+}
+#VER B 1 20250210 "Betalning hyra"
+{
+   #BTRANS 1930 {} -1200.00 20250210 "" 0 "KN"
+   #RTRANS 1930 {} -1250.00 20250210 "" 0 "KN"
+   #TRANS 1930 {} -1250.00 20250210
+   #TRANS 2440 {} 1250.00
+}
+#VER A 3 20250630 "CupintÑkter och rÑnta"
+{
+   #TRANS 1930 {} 1250.40
+   #TRANS 3990 {6 "CUP25"} -1200.00
+   #TRANS 8310 {} -50.40
+}

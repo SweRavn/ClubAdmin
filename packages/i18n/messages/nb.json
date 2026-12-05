@@ -3211,7 +3211,8 @@
       "posted": "bokførte",
       "reversed": "reverserte",
       "unlocked": "låste opp",
-      "reopened": "gjenåpnet"
+      "reopened": "gjenåpnet",
+      "imported": "importerte"
     },
     "actions": {
       "members_exported": "{actor} eksporterte medlemsregisteret",

@@ -184,6 +184,8 @@ export const AUDIT_ACTIONS = [
   "accounting.year.unlocked",
   "accounting.year.closed",
   "accounting.year.reopened",
+  "accounting.sie.exported",
+  "accounting.sie.imported",
   "accounting.object.created",
   "accounting.object.changed",
   "accounting.account.created",

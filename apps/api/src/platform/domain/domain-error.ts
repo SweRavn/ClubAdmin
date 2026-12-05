@@ -541,6 +541,8 @@ export const DOMAIN_ERRORS = {
   revaluation_empty: "conflict",
   /** A currency account's opening balance has no foreign amount to revalue from. */
   revaluation_opening_unknown: "conflict",
+  /** The SIE file is larger than an import takes. */
+  sie_too_large: "validation",
   /** No such chart template in the club's country pack. */
   accounting_template_unknown: "validation",
   /** The country does not allow this book currency. */

@@ -3211,7 +3211,8 @@
       "posted": "bokförde",
       "reversed": "vände",
       "unlocked": "låste upp",
-      "reopened": "öppnade igen"
+      "reopened": "öppnade igen",
+      "imported": "importerade"
     },
     "actions": {
       "members_exported": "{actor} exporterade medlemsregistret",

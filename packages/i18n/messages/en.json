@@ -3211,7 +3211,8 @@
       "posted": "posted",
       "reversed": "reversed",
       "unlocked": "unlocked",
-      "reopened": "reopened"
+      "reopened": "reopened",
+      "imported": "imported"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",
