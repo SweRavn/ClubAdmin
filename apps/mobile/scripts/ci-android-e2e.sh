@@ -84,6 +84,9 @@ flows pictures maestro/26-profile-picture.yaml
 # Consents (P1.8a) and account deletion (P1.8b).
 flows privacy maestro/11-consents.yaml maestro/12-account-deletion.yaml
 
+# Payments (P3.6): Erik pays Maja's cup fee with the fake provider.
+flows payments maestro/28-payments.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.
