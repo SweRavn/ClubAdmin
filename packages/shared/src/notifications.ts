@@ -173,6 +173,10 @@ export const NOTIFICATION_TYPES = {
   // Grant reports (P2.7 part C): a deadline 14 and 3 days ahead, to those
   // who lock and export the club's reports.
   "grant.deadline": { category: "club_admin" },
+  // Bookkeeping (P3.5): a reopening waits for one's signature; a reopening
+  // ended (to its signers and the treasurers). Fixed texts.
+  "accounting.reopening_requested": { category: "club_admin", immediate: true },
+  "accounting.reopening_decided": { category: "club_admin" },
   // Background checks (P2.8): one's own check ends soon; the club's
   // follow-up (counts, never names) to those who follow up.
   "background_check.expiring": { category: "account", mandatoryEmail: true },

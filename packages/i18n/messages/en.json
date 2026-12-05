@@ -2427,6 +2427,16 @@
         "title": "A profile picture was removed in {club}",
         "body": "A leader removed the picture ({reason, select, offensive {it was found offensive} not_a_portrait {it is not a portrait} shows_others {it shows other people} other {other}}). You can upload another one."
       }
+    },
+    "accounting": {
+      "reopening_requested": {
+        "title": "A reopening of the books waits for your signature",
+        "body": "The treasurer of {club} asks to reopen an adopted fiscal year. Open Bookkeeping to read the reason and sign or refuse."
+      },
+      "reopening_decided": {
+        "title": "{status, select, reopened {A fiscal year has been reopened} refused {A reopening was refused} withdrawn {A reopening was withdrawn} expired {A reopening expired} other {A reopening was decided}}",
+        "body": "Open Bookkeeping in {club} to see the request."
+      }
     }
   },
   "notifyCategories": {
@@ -3212,7 +3222,8 @@
       "reversed": "reversed",
       "unlocked": "unlocked",
       "reopened": "reopened",
-      "imported": "imported"
+      "imported": "imported",
+      "refused": "refused"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",
@@ -4287,6 +4298,11 @@
         "name": "Sign the reopening of a fiscal year",
         "description": "Can approve or refuse a request to reopen an adopted fiscal year after a serious error. Several people in the club must sign.",
         "example": "For example, the chair and the auditor sign when an error in last year's accounts must be corrected."
+      },
+      "club_accounting_audit": {
+        "name": "Audit the books",
+        "description": "Counts as the club's auditor: when the club requires it, one of those who sign the reopening of an adopted fiscal year must hold this permission.",
+        "example": "For example, the elected auditor who reviewed last year's accounts."
       }
     }
   },

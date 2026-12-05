@@ -101,6 +101,11 @@ export const DOMAIN_EVENTS = {
    * The API names whom to tell (never the actor); the worker adds guardians
    * for children without a login.
    */
+  // Bookkeeping (P3.5 decision 16): a reopening request was made (to its
+  // named signers who have not answered) or ended (reopened, refused,
+  // withdrawn or expired: to its signers and the club's treasurers).
+  "accounting.reopening.requested": z.object({ clubId: id, reopeningId: id }),
+  "accounting.reopening.decided": z.object({ clubId: id, reopeningId: id }),
   // Grant reports (P2.7 part C): a period's deadline is near and its report
   // is not locked yet (14 and 3 days before; plugin, scheme and period keys).
   "grant.deadline.near": z.object({

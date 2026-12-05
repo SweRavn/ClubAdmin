@@ -98,6 +98,28 @@ export const REOPENING_SIGNER_ROLES = [
 ] as const;
 export type ReopeningSignerRole = (typeof REOPENING_SIGNER_ROLES)[number];
 
+/**
+ * Why a person signs a reopening, from what they hold in the club
+ * (permissions decide, ADR 0046; the locked roles may be named):
+ * club.accounting.audit makes them the auditor, the chair is the chair,
+ * club.accounting.close the treasurer, the club manager the club manager.
+ */
+export function reopeningSignerRole(held: {
+  audits: boolean;
+  closes: boolean;
+  chair: boolean;
+  clubManager: boolean;
+}): ReopeningSignerRole {
+  if (held.audits) return "auditor";
+  if (held.chair) return "chair";
+  if (held.closes) return "treasurer";
+  if (held.clubManager) return "club_manager";
+  return "other";
+}
+
+/** Whether a signer counts for the rule that an auditor signs. */
+export const signsAsAuditor = (role: ReopeningSignerRole): boolean => role === "auditor";
+
 /** A voucher has at most this many lines. */
 export const VOUCHER_MAX_LINES = 500;
 /** A chart has at most this many accounts. */
@@ -736,6 +758,135 @@ export const CreateRevaluationSchema = z
   })
   .openapi("CreateRevaluation");
 export type CreateRevaluationInput = z.infer<typeof CreateRevaluationSchema>;
+
+// --- Adoption and reopening (P3.5 decisions 15 and 16) --------------------------------
+
+export const AdoptFiscalYearSchema = z
+  .object({
+    body: z.enum(ADOPTION_BODIES),
+    adoptedOn: isoDate,
+    /** The meeting (an event) and its decision, when recorded in the meetings module. */
+    eventId: z.uuid().nullable().optional(),
+    decisionId: z.uuid().nullable().optional(),
+    /** The minutes and the auditors' report (documents of the club). */
+    minutesDocumentId: z.uuid().nullable().optional(),
+    auditReportDocumentId: z.uuid().nullable().optional(),
+    /** Discharge of the board, where the country uses it. */
+    discharge: z.enum(DISCHARGE_DECISIONS).nullable().optional(),
+  })
+  .strict()
+  .openapi("AdoptFiscalYear");
+export type AdoptFiscalYearInput = z.infer<typeof AdoptFiscalYearSchema>;
+
+export const FiscalYearAdoptionSchema = z
+  .object({
+    id: z.uuid(),
+    fiscalYearId: z.uuid(),
+    body: z.enum(ADOPTION_BODIES),
+    adoptedOn: isoDate,
+    eventId: z.uuid().nullable(),
+    decisionId: z.uuid().nullable(),
+    minutesDocumentId: z.uuid().nullable(),
+    auditReportDocumentId: z.uuid().nullable(),
+    discharge: z.enum(DISCHARGE_DECISIONS).nullable(),
+    /** None: not known or hidden (protected identity). */
+    recordedBy: PersonSummarySchema.nullable(),
+    recordedAt: z.iso.datetime(),
+    /** Set when the year was reopened (the adoption stays as the record). */
+    supersededAt: z.iso.datetime().nullable(),
+  })
+  .openapi("FiscalYearAdoption");
+export type FiscalYearAdoption = z.infer<typeof FiscalYearAdoptionSchema>;
+
+export const FiscalYearAdoptionListSchema = z
+  .object({ items: z.array(FiscalYearAdoptionSchema) })
+  .openapi("FiscalYearAdoptionList");
+export type FiscalYearAdoptionList = z.infer<typeof FiscalYearAdoptionListSchema>;
+
+/** Days a reopening request waits for its signatures. */
+export const REOPENING_EXPIRY_DAYS = 30;
+
+export const CreateReopeningSchema = z
+  .object({
+    /** Why (a serious error): shown to the signers. */
+    reason: z.string().trim().min(10).max(2000),
+    /** The other signers (the requester signs when asking and counts as one). */
+    signers: z.array(z.uuid()).min(1).max(4),
+  })
+  .strict()
+  .openapi("CreateReopening");
+export type CreateReopeningInput = z.infer<typeof CreateReopeningSchema>;
+
+export const SignReopeningSchema = z
+  .object({ decision: z.enum(["approve", "refuse"]) })
+  .strict()
+  .openapi("SignReopening");
+export type SignReopeningInput = z.infer<typeof SignReopeningSchema>;
+
+export const ReopeningSignatureSchema = z
+  .object({
+    /** None: hidden (protected identity). */
+    person: PersonSummarySchema.nullable(),
+    role: z.enum(REOPENING_SIGNER_ROLES),
+    decision: z.enum(["approve", "refuse"]).nullable(),
+    signedAt: z.iso.datetime().nullable(),
+    level: z.enum(["simple"]).nullable(),
+    provider: z.string().nullable(),
+    /** The caller is this signer. */
+    mine: z.boolean(),
+  })
+  .openapi("ReopeningSignature");
+export type ReopeningSignature = z.infer<typeof ReopeningSignatureSchema>;
+
+export const ReopeningSchema = z
+  .object({
+    id: z.uuid(),
+    fiscalYearId: z.uuid(),
+    startsOn: isoDate,
+    endsOn: isoDate,
+    reason: z.string(),
+    status: z.enum(REOPENING_STATUSES),
+    requiredSignatures: z.number().int(),
+    requiresAuditor: z.boolean(),
+    /** Approving signatures so far (the requester's included). */
+    approvals: z.number().int(),
+    requestedBy: PersonSummarySchema.nullable(),
+    createdAt: z.iso.datetime(),
+    expiresAt: z.iso.datetime(),
+    decidedAt: z.iso.datetime().nullable(),
+    /** SHA-256 (hex) of the request that the signers sign. */
+    sha256: z.string(),
+    signatures: z.array(ReopeningSignatureSchema),
+    /** The caller is a named signer who has not answered and the request is pending. */
+    canSign: z.boolean(),
+  })
+  .openapi("Reopening");
+export type Reopening = z.infer<typeof ReopeningSchema>;
+
+export const ReopeningListSchema = z
+  .object({ items: z.array(ReopeningSchema) })
+  .openapi("ReopeningList");
+export type ReopeningList = z.infer<typeof ReopeningListSchema>;
+
+export const MyReopeningRequestSchema = z
+  .object({
+    reopeningId: z.uuid(),
+    clubId: z.uuid(),
+    clubName: z.string(),
+    fiscalYearId: z.uuid(),
+    startsOn: isoDate,
+    endsOn: isoDate,
+    role: z.enum(REOPENING_SIGNER_ROLES),
+    requestedAt: z.iso.datetime(),
+    expiresAt: z.iso.datetime(),
+  })
+  .openapi("MyReopeningRequest");
+export type MyReopeningRequest = z.infer<typeof MyReopeningRequestSchema>;
+
+export const MyReopeningRequestListSchema = z
+  .object({ items: z.array(MyReopeningRequestSchema) })
+  .openapi("MyReopeningRequestList");
+export type MyReopeningRequestList = z.infer<typeof MyReopeningRequestListSchema>;
 
 // --- Exchange rates (P3.5 decision 5) --------------------------------------------------
 

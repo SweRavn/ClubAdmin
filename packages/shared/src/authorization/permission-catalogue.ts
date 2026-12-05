@@ -257,6 +257,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.accounting.manage": role("club", "finance", true),
   "club.accounting.close": role("club", "finance", true),
   "club.accounting.sign_reopening": role("club", "finance", true),
+  "club.accounting.audit": role("club", "finance", true),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -469,10 +470,15 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   },
   board_member: { scope: "club", permissions: [...BOARD, "club.accounting.read"] },
   deputy_board_member: { scope: "club", permissions: BOARD },
-  // P3.5: the auditor reads the books and signs reopenings of adopted years.
+  // P3.5: the auditor reads the books and signs reopenings of adopted years
+  // (as the auditor the club's reopening rule asks for).
   auditor: {
     scope: "club",
-    permissions: ["club.accounting.read", "club.accounting.sign_reopening"],
+    permissions: [
+      "club.accounting.read",
+      "club.accounting.sign_reopening",
+      "club.accounting.audit",
+    ],
   },
   nomination_committee: { scope: "club", permissions: [] },
   // Reports and safeguarding cases (P2.1 part B, ADR 0047 rule 7).

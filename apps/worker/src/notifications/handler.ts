@@ -206,6 +206,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "expense_claim.decided",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
+      // Bookkeeping (P3.5): a reopening requested or ended.
+      "accounting.reopening.requested",
+      "accounting.reopening.decided",
       // Background checks (P2.8): a check ends soon; the club's weekly follow-up.
       "background_check.expiring",
       "background_check.follow_up",
@@ -884,6 +887,66 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
                 count: payload.days,
               },
               dedupeKey: `grant.deadline:${payload.pluginId}:${payload.scheme}:${payload.period}:${payload.days}`,
+            })),
+          );
+          return;
+        }
+        // A reopening of an adopted year (P3.5 decision 16): its named
+        // signers who have not answered are asked, at once.
+        case "accounting.reopening.requested": {
+          const { clubId, reopeningId } = DOMAIN_EVENTS["accounting.reopening.requested"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ signer_person_id: string }>(sql`
+            SELECT s.signer_person_id FROM public.accounting_year_reopening_signatures s
+            JOIN public.accounting_year_reopenings r ON r.id = s.reopening_id AND r.status = 'pending'
+            WHERE s.reopening_id = ${reopeningId}::uuid AND s.signed_at IS NULL`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.signer_person_id,
+              clubId,
+              type: "accounting.reopening_requested" as const,
+              subjectType: "accounting_reopening",
+              subjectId: reopeningId,
+              about: [],
+              params: {},
+              dedupeKey: `accounting.reopening_requested:${reopeningId}:${r.signer_person_id}`,
+            })),
+          );
+          return;
+        }
+        // A reopening ended: its signers and those who close the club's years.
+        case "accounting.reopening.decided": {
+          const { clubId, reopeningId } = DOMAIN_EVENTS["accounting.reopening.decided"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string; status: string }>(sql`
+            SELECT DISTINCT p.person_id, r.status
+            FROM public.accounting_year_reopenings r
+            CROSS JOIN LATERAL (
+              SELECT s.signer_person_id AS person_id FROM public.accounting_year_reopening_signatures s
+              WHERE s.reopening_id = r.id
+              UNION
+              SELECT a.person_id FROM public.club_role_assignments a
+              JOIN public.role_permissions rp ON rp.club_id = a.club_id AND rp.role_id = a.role_id
+                AND rp.permission = 'club.accounting.close'
+              WHERE a.club_id = r.club_id AND a.valid_to IS NULL
+            ) p
+            WHERE r.id = ${reopeningId}::uuid AND r.status <> 'pending'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "accounting.reopening_decided" as const,
+              subjectType: "accounting_reopening",
+              subjectId: reopeningId,
+              about: [],
+              params: { status: r.status },
+              dedupeKey: `accounting.reopening_decided:${reopeningId}`,
             })),
           );
           return;

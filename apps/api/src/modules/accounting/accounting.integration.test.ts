@@ -16,11 +16,15 @@ import type {
   BalanceSheet,
   ExchangeRate,
   FiscalYear,
+  FiscalYearAdoption,
+  FiscalYearAdoptionList,
   FiscalYearList,
   IncomeStatement,
   Journal,
   Ledger,
   LedgerAccountPage,
+  Reopening,
+  ReopeningList,
   SieImportReport,
   TrialBalance,
   VatReport,
@@ -1020,7 +1024,7 @@ async function newBooks(startsOn: string, endsOn: string) {
   expect(enabled.statusCode).toBe(201);
   const year = (await api(keeper.id, "GET", `${url}/fiscal-years`)).json<FiscalYearList>()
     .items[0]!;
-  return { url, keeper, yearId: year.id };
+  return { url, keeper, yearId: year.id, club: books };
 }
 
 const closingOf = (tb: TrialBalance) =>
@@ -1174,3 +1178,214 @@ function closingName(body: string): string {
       ?.split(",")[1] ?? ""
   );
 }
+
+describe("adoption and reopening with signatures", () => {
+  const Y = YEAR - 3;
+  let url: string;
+  let keeper: BuiltPerson;
+  let books: string;
+  let chair: BuiltPerson;
+  let revisor: BuiltPerson;
+  let bystander: BuiltPerson;
+  let reopeningId: string;
+
+  const close = () =>
+    api(keeper.id, "POST", `${url}/fiscal-years/${books}/close`, undefined, { mfa: true });
+  const adopt = (body: Record<string, unknown>) =>
+    api(keeper.id, "POST", `${url}/fiscal-years/${books}/adoption`, body, { mfa: true });
+  const ask = (signers: string[], person = keeper.id) =>
+    api(
+      person,
+      "POST",
+      `${url}/fiscal-years/${books}/reopenings`,
+      { reason: "Fel i öppningsbalansen för banken", signers },
+      { mfa: true },
+    );
+  const sign = (person: string, reopening: string, decision: "approve" | "refuse") =>
+    api(person, "POST", `${url}/reopenings/${reopening}/signatures`, { decision }, { mfa: true });
+  const yearStatus = async () =>
+    (await api(keeper.id, "GET", `${url}/fiscal-years`))
+      .json<FiscalYearList>()
+      .items.find((y) => y.id === books)?.status;
+
+  beforeAll(async () => {
+    const made = await newBooks(`${Y}-01-01`, `${Y}-12-31`);
+    url = made.url;
+    keeper = made.keeper;
+    books = made.yearId;
+    const ctx = made.club.ctx;
+    chair = await buildPerson(s);
+    revisor = await buildPerson(s);
+    bystander = await buildPerson(s);
+    for (const p of [chair, revisor, bystander]) await s.memberships.addMember(ctx, p.id);
+    await s.roles.assignRole(ctx, chair.id, "chair");
+    await s.roles.assignRole(ctx, revisor.id, "auditor");
+  });
+
+  it("adopts a closed year by the annual meeting and locks it", async () => {
+    expect((await adopt({ body: "annual_meeting", adoptedOn: `${Y + 1}-03-15` })).statusCode).toBe(
+      409,
+    );
+    expect((await close()).statusCode).toBe(200);
+    const noMfa = await api(keeper.id, "POST", `${url}/fiscal-years/${books}/adoption`, {
+      body: "annual_meeting",
+      adoptedOn: `${Y + 1}-03-15`,
+    });
+    expect(noMfa.statusCode).toBe(403);
+    const early = await adopt({ body: "annual_meeting", adoptedOn: `${Y}-12-31` });
+    expect([early.statusCode, detail(early)]).toEqual([400, "adoption_before_year_end"]);
+    const unknown = await adopt({
+      body: "annual_meeting",
+      adoptedOn: `${Y + 1}-03-15`,
+      minutesDocumentId: "0190f0f0-0000-7000-8000-000000000000",
+    });
+    expect([unknown.statusCode, detail(unknown)]).toEqual([400, "adoption_reference_unknown"]);
+    const adopted = await adopt({
+      body: "annual_meeting",
+      adoptedOn: `${Y + 1}-03-15`,
+      discharge: "granted",
+    });
+    expect(adopted.statusCode).toBe(201);
+    expect(adopted.json<FiscalYearAdoption>()).toMatchObject({
+      body: "annual_meeting",
+      discharge: "granted",
+      supersededAt: null,
+      recordedBy: { id: keeper.id },
+    });
+    expect(await yearStatus()).toBe("adopted");
+    const twice = await adopt({ body: "annual_meeting", adoptedOn: `${Y + 1}-03-16` });
+    expect([twice.statusCode, detail(twice)]).toEqual([409, "fiscal_year_adopted"]);
+    const alone = await api(keeper.id, "POST", `${url}/fiscal-years/${books}/reopen`, undefined, {
+      mfa: true,
+    });
+    expect([alone.statusCode, detail(alone)]).toEqual([409, "fiscal_year_reopen_needs_signatures"]);
+  });
+
+  it("asks for a reopening only with enough signers who may sign, one an auditor", async () => {
+    const few = await ask([chair.id]);
+    expect([few.statusCode, detail(few)]).toEqual([400, "reopening_signers_invalid"]);
+    const outsider = await ask([chair.id, bystander.id]);
+    expect([outsider.statusCode, detail(outsider)]).toEqual([400, "reopening_signers_invalid"]);
+    // The club has an auditor and requires one: the chair and the treasurer are not enough.
+    const noAuditor = await ask([chair.id, chair.id]);
+    expect([noAuditor.statusCode, detail(noAuditor)]).toEqual([400, "reopening_signers_invalid"]);
+    expect((await ask([chair.id, revisor.id], chair.id)).statusCode).toBe(403);
+
+    const asked = await ask([chair.id, revisor.id]);
+    expect(asked.statusCode).toBe(201);
+    const r = asked.json<Reopening>();
+    reopeningId = r.id;
+    expect(r).toMatchObject({
+      status: "pending",
+      requiredSignatures: 3,
+      requiresAuditor: true,
+      approvals: 1,
+      canSign: false,
+    });
+    expect(r.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(r.signatures.map((x) => [x.role, x.decision, x.mine])).toEqual([
+      ["treasurer", "approve", true],
+      ["chair", null, false],
+      ["auditor", null, false],
+    ]);
+    const again = await ask([chair.id, revisor.id]);
+    expect([again.statusCode, detail(again)]).toEqual([409, "reopening_pending"]);
+  });
+
+  it("lists the request under /me for its signers only", async () => {
+    const mine = (await api(revisor.id, "GET", "/me/reopening-requests")).json<{
+      items: { reopeningId: string; role: string }[];
+    }>();
+    expect(mine.items).toEqual([expect.objectContaining({ reopeningId, role: "auditor" })]);
+    const none = (await api(bystander.id, "GET", "/me/reopening-requests")).json<{
+      items: unknown[];
+    }>();
+    expect(none.items).toEqual([]);
+    const seen = (
+      await api(revisor.id, "GET", `${url}/reopenings/${reopeningId}`)
+    ).json<Reopening>();
+    expect(seen.canSign).toBe(true);
+  });
+
+  it("reopens the year when the last required signer approves", async () => {
+    const noMfa = await api(revisor.id, "POST", `${url}/reopenings/${reopeningId}/signatures`, {
+      decision: "approve",
+    });
+    expect(noMfa.statusCode).toBe(403);
+    const first = await sign(revisor.id, reopeningId, "approve");
+    expect(first.statusCode).toBe(201);
+    expect(first.json<Reopening>()).toMatchObject({ status: "pending", approvals: 2 });
+    const twice = await sign(revisor.id, reopeningId, "approve");
+    expect([twice.statusCode, detail(twice)]).toEqual([409, "already_signed"]);
+    expect((await sign(bystander.id, reopeningId, "approve")).statusCode).toBe(403);
+
+    const last = await sign(chair.id, reopeningId, "approve");
+    expect(last.json<Reopening>()).toMatchObject({ status: "reopened", approvals: 3 });
+    expect(await yearStatus()).toBe("open");
+    const adoptions = (
+      await api(keeper.id, "GET", `${url}/fiscal-years/${books}/adoptions`)
+    ).json<FiscalYearAdoptionList>();
+    expect(adoptions.items).toHaveLength(1);
+    expect(adoptions.items[0]?.supersededAt).not.toBeNull();
+    expect(await auditActionsOf(t, reopeningId)).toEqual(
+      expect.arrayContaining(["accounting.reopening.requested", "accounting.reopening.signed"]),
+    );
+    expect(await auditActionsOf(t, books)).toEqual(
+      expect.arrayContaining(["accounting.year.adopted", "accounting.year.reopened"]),
+    );
+    const { rows } = await t.query<{ type: string }>(
+      "admin",
+      `SELECT type FROM outbox.events WHERE payload->>'reopeningId' = $1 ORDER BY id`,
+      [reopeningId],
+    );
+    expect(rows.map((r) => r.type)).toEqual([
+      "accounting.reopening.requested",
+      "accounting.reopening.decided",
+    ]);
+  });
+
+  it("ends a request on a refusal, a withdrawal or its expiry", async () => {
+    expect((await close()).statusCode).toBe(200);
+    expect((await adopt({ body: "annual_meeting", adoptedOn: `${Y + 1}-04-01` })).statusCode).toBe(
+      201,
+    );
+    const refused = (await ask([chair.id, revisor.id])).json<Reopening>();
+    const no = await sign(chair.id, refused.id, "refuse");
+    expect(no.json<Reopening>().status).toBe("refused");
+    expect(await yearStatus()).toBe("adopted");
+    expect((await sign(revisor.id, refused.id, "approve")).statusCode).toBe(409);
+
+    const withdrawn = (await ask([chair.id, revisor.id])).json<Reopening>();
+    const back = await api(
+      keeper.id,
+      "POST",
+      `${url}/reopenings/${withdrawn.id}/withdraw`,
+      undefined,
+      {
+        mfa: true,
+      },
+    );
+    expect(back.json<Reopening>().status).toBe("withdrawn");
+
+    const late = (await ask([chair.id, revisor.id])).json<Reopening>();
+    await t.query(
+      "admin",
+      `UPDATE accounting_year_reopenings SET expires_at = now() - interval '1 minute' WHERE id = $1`,
+      [late.id],
+    );
+    const expired = await sign(chair.id, late.id, "approve");
+    expect([expired.statusCode, detail(expired)]).toEqual([409, "reopening_not_pending"]);
+    const list = (
+      await api(revisor.id, "GET", `${url}/fiscal-years/${books}/reopenings`)
+    ).json<ReopeningList>();
+    expect(list.items.map((x) => x.status)).toEqual([
+      "pending",
+      "withdrawn",
+      "refused",
+      "reopened",
+    ]);
+    expect(
+      (await api(revisor.id, "GET", "/me/reopening-requests")).json<{ items: unknown[] }>().items,
+    ).toEqual([]);
+  });
+});

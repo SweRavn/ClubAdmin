@@ -2427,6 +2427,16 @@
         "title": "En profilbild togs bort i {club}",
         "body": "En ledare tog bort bilden ({reason, select, offensive {den uppfattades som stötande} not_a_portrait {den är inte ett porträtt} shows_others {den visar andra personer} other {annat}}). Du kan ladda upp en ny."
       }
+    },
+    "accounting": {
+      "reopening_requested": {
+        "title": "En återöppning av bokföringen väntar på din signatur",
+        "body": "Kassören i {club} vill återöppna ett fastställt räkenskapsår. Öppna Bokföring för att läsa skälet och signera eller avslå."
+      },
+      "reopening_decided": {
+        "title": "{status, select, reopened {Ett räkenskapsår har återöppnats} refused {En återöppning avslogs} withdrawn {En återöppning drogs tillbaka} expired {En återöppning gick ut} other {En återöppning har avgjorts}}",
+        "body": "Öppna Bokföring i {club} för att se begäran."
+      }
     }
   },
   "notifyCategories": {
@@ -3212,7 +3222,8 @@
       "reversed": "vände",
       "unlocked": "låste upp",
       "reopened": "öppnade igen",
-      "imported": "importerade"
+      "imported": "importerade",
+      "refused": "sa nej till"
     },
     "actions": {
       "members_exported": "{actor} exporterade medlemsregistret",
@@ -4287,6 +4298,11 @@
         "name": "Signera återöppning av räkenskapsår",
         "description": "Kan godkänna eller avslå en begäran om att öppna ett fastställt räkenskapsår igen efter ett allvarligt fel. Flera i föreningen måste signera.",
         "example": "Till exempel signerar ordföranden och revisorn när ett fel i fjolårets bokslut måste rättas."
+      },
+      "club_accounting_audit": {
+        "name": "Revidera bokföringen",
+        "description": "Räknas som föreningens revisor: när föreningen kräver det måste en av dem som signerar en återöppning av ett fastställt räkenskapsår ha den här behörigheten.",
+        "example": "Till exempel den valda revisorn som granskade fjolårets räkenskaper."
       }
     }
   },

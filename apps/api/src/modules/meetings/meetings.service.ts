@@ -19,7 +19,13 @@
 // event.manage; templates club.governing_documents.manage.
 
 import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import { type ActorContext, audit, type Database, type TenantContext } from "@clubadmin/db";
+import {
+  type ActorContext,
+  audit,
+  type Database,
+  type TenantContext,
+  type Tx,
+} from "@clubadmin/db";
 import { format, type Locale, localeOf } from "@clubadmin/i18n";
 import type {
   PutAgendaInput,
@@ -74,6 +80,18 @@ export class MeetingsService {
     this.clubs = deps.clubs;
     this.memberships = deps.memberships;
     this.governing = deps.governing;
+  }
+
+  /**
+   * The meeting a decision of the club was made at, in the caller's tenant
+   * transaction (bookkeeping links a year's adoption to it); none when it is
+   * not the club's.
+   */
+  decisionMeetingInTx(
+    tx: Tx,
+    decisionId: string,
+  ): Promise<{ eventId: string | null; activityId: string | null } | null> {
+    return repo.decisionMeeting(tx, decisionId);
   }
 
   // --- Templates ----------------------------------------------------------------

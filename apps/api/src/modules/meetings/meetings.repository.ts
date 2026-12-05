@@ -440,3 +440,16 @@ export async function assignmentClub(tx: Tx, assignmentId: string): Promise<stri
     SELECT app.my_task_assignment_club(${assignmentId}::uuid) AS club_id`);
   return rows[0]?.club_id ?? null;
 }
+
+/** The meeting a decision of the club was made at (none: not the club's decision). */
+export async function decisionMeeting(
+  tx: Tx,
+  decisionId: string,
+): Promise<{ eventId: string | null; activityId: string | null } | null> {
+  const { rows } = await tx.execute<{ event_id: string | null; activity_id: string | null }>(sql`
+    SELECT i.event_id, i.activity_id FROM public.meeting_decisions d
+    JOIN public.meeting_agenda_items i ON i.id = d.item_id
+    WHERE d.id = ${decisionId}::uuid AND d.club_id = app.current_club_id()`);
+  const row = rows[0];
+  return row ? { eventId: row.event_id, activityId: row.activity_id } : null;
+}

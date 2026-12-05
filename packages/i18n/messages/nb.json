@@ -2427,6 +2427,16 @@
         "title": "Et profilbilde ble fjernet i {club}",
         "body": "En leder fjernet bildet ({reason, select, offensive {det ble oppfattet som støtende} not_a_portrait {det er ikke et portrett} shows_others {det viser andre personer} other {annet}}). Du kan laste opp et nytt."
       }
+    },
+    "accounting": {
+      "reopening_requested": {
+        "title": "En gjenåpning av regnskapet venter på din signatur",
+        "body": "Kassereren i {club} vil gjenåpne et godkjent regnskapsår. Åpne Regnskap for å lese begrunnelsen og signere eller avslå."
+      },
+      "reopening_decided": {
+        "title": "{status, select, reopened {Et regnskapsår er gjenåpnet} refused {En gjenåpning ble avslått} withdrawn {En gjenåpning ble trukket tilbake} expired {En gjenåpning gikk ut} other {En gjenåpning er avgjort}}",
+        "body": "Åpne Regnskap i {club} for å se forespørselen."
+      }
     }
   },
   "notifyCategories": {
@@ -3212,7 +3222,8 @@
       "reversed": "reverserte",
       "unlocked": "låste opp",
       "reopened": "gjenåpnet",
-      "imported": "importerte"
+      "imported": "importerte",
+      "refused": "sa nei til"
     },
     "actions": {
       "members_exported": "{actor} eksporterte medlemsregisteret",
@@ -4287,6 +4298,11 @@
         "name": "Signere gjenåpning av regnskapsår",
         "description": "Kan godkjenne eller avslå en forespørsel om å åpne et godkjent regnskapsår igjen etter en alvorlig feil. Flere i klubben må signere.",
         "example": "For eksempel signerer lederen og revisor når en feil i fjorårets regnskap må rettes."
+      },
+      "club_accounting_audit": {
+        "name": "Revidere regnskapet",
+        "description": "Regnes som klubbens revisor: når klubben krever det, må en av dem som signerer en gjenåpning av et godkjent regnskapsår ha denne tillatelsen.",
+        "example": "For eksempel den valgte revisoren som gikk gjennom fjorårets regnskap."
       }
     }
   },

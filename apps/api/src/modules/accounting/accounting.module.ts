@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { inAppSignatureProvider } from "@clubadmin/server-kit/signatures";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
+import { MeetingsModule, MeetingsService } from "../meetings/index.ts";
 import { PeopleModule } from "../people/index.ts";
 import { AccountingController } from "./accounting.controller.ts";
 import { AccountingService } from "./accounting.service.ts";
@@ -14,14 +16,17 @@ import { AccountingReportsService } from "./reports.service.ts";
 import { RiksbankClient } from "./riksbank.ts";
 import { SieController } from "./sie.controller.ts";
 import { SieService } from "./sie.service.ts";
+import { YearAdoptionController } from "./year-adoption.controller.ts";
+import { YearAdoptionService } from "./year-adoption.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, PeopleModule],
+  imports: [AuthorizationModule, PeopleModule, MeetingsModule],
   controllers: [
     AccountingController,
     AccountingReportsController,
     ExchangeRatesController,
     SieController,
+    YearAdoptionController,
   ],
   providers: [
     {
@@ -43,6 +48,20 @@ import { SieService } from "./sie.service.ts";
       provide: SieService,
       inject: [DATABASE],
       useFactory: (db: OptionalDatabase) => new SieService(requireDatabase(db)),
+    },
+    {
+      provide: YearAdoptionService,
+      inject: [DATABASE, AccountingService, MeetingsService],
+      useFactory: (
+        db: OptionalDatabase,
+        accounting: AccountingService,
+        meetings: MeetingsService,
+      ) =>
+        new YearAdoptionService(requireDatabase(db), {
+          accounting,
+          meetings,
+          signer: inAppSignatureProvider(),
+        }),
     },
     {
       provide: AccountingReportsService,

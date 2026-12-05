@@ -522,43 +522,62 @@ export class AccountingService {
       const settings = await this.requireSettings(tx, true);
       const year = await repo.year(tx, yearId, true);
       if (!year) throw new DomainError("not_found");
+      if (year.status === "adopted") throw new DomainError("fiscal_year_reopen_needs_signatures");
       if (year.status !== "closed") throw new DomainError("fiscal_year_not_closed");
       if (settings.lockRule !== "adoption" || (await repo.isAdopted(tx, yearId))) {
         throw new DomainError("fiscal_year_reopen_needs_signatures");
       }
-      const all = await repo.years(tx);
-      const next = all.find((y) => y.startsOn === addDays(year.endsOn, 1)) ?? null;
-      if (next && next.status !== "open") throw new DomainError("fiscal_year_next_closed");
-      await repo.setYearStatus(tx, yearId, "open", null);
-      const reopened = await repo.year(tx, yearId);
-      if (!reopened) throw new Error("fiscal year vanished");
-      const closingId = await repo.closingVoucher(tx, yearId);
-      if (closingId) {
-        const club = await repo.clubInfo(tx);
-        const original = await repo.voucher(tx, closingId);
-        const lines = await repo.lines(tx, closingId);
-        await this.postSystemVoucher(tx, settings, reopened, club, {
-          seriesCode: original?.seriesCode ?? CLOSING_SERIES,
-          date: year.endsOn,
-          text: localName(REOPENING_TEXT, club.defaultLocale.slice(0, 2)),
-          source: null,
-          sourceId: null,
-          reversesVoucherId: closingId,
-          lines: lines.map((l) => ({ accountId: l.accountId, amountMinor: -l.amountMinor })),
-          by: me,
-        });
-      }
-      if (next) await repo.replaceOpeningBalances(tx, next.id, []);
-      await audit.record(tx, {
-        action: "accounting.year.reopened",
-        resourceType: "accounting_fiscal_year",
-        resourceId: yearId,
-        changedFields: ["status", "opening_balances"],
-      });
-      const updated = await repo.year(tx, yearId);
-      if (!updated) throw new Error("fiscal year vanished");
-      return updated;
+      return this.reopenInTx(tx, settings, year, me);
     });
+  }
+
+  /**
+   * Reopens a closed or adopted year in the caller's transaction (the
+   * treasurer's reopening above, or a signed reopening request): the
+   * closing voucher is reversed, the next year's opening balances are
+   * cleared until the year is closed again, a current adoption is
+   * superseded. Only the latest closed year reopens (the next one is open).
+   */
+  async reopenInTx(
+    tx: Tx,
+    settings: repo.SettingsRow,
+    year: repo.YearRow,
+    me: string | null,
+  ): Promise<repo.YearRow> {
+    const yearId = year.id;
+    const all = await repo.years(tx);
+    const next = all.find((y) => y.startsOn === addDays(year.endsOn, 1)) ?? null;
+    if (next && next.status !== "open") throw new DomainError("fiscal_year_next_closed");
+    await repo.supersedeAdoption(tx, yearId);
+    await repo.setYearStatus(tx, yearId, "open", null);
+    const reopened = await repo.year(tx, yearId);
+    if (!reopened) throw new Error("fiscal year vanished");
+    const closingId = await repo.closingVoucher(tx, yearId);
+    if (closingId) {
+      const club = await repo.clubInfo(tx);
+      const original = await repo.voucher(tx, closingId);
+      const lines = await repo.lines(tx, closingId);
+      await this.postSystemVoucher(tx, settings, reopened, club, {
+        seriesCode: original?.seriesCode ?? CLOSING_SERIES,
+        date: year.endsOn,
+        text: localName(REOPENING_TEXT, club.defaultLocale.slice(0, 2)),
+        source: null,
+        sourceId: null,
+        reversesVoucherId: closingId,
+        lines: lines.map((l) => ({ accountId: l.accountId, amountMinor: -l.amountMinor })),
+        by: me,
+      });
+    }
+    if (next) await repo.replaceOpeningBalances(tx, next.id, []);
+    await audit.record(tx, {
+      action: "accounting.year.reopened",
+      resourceType: "accounting_fiscal_year",
+      resourceId: yearId,
+      changedFields: ["status", "opening_balances"],
+    });
+    const updated = await repo.year(tx, yearId);
+    if (!updated) throw new Error("fiscal year vanished");
+    return updated;
   }
 
   // --- Dimensions ----------------------------------------------------------------------

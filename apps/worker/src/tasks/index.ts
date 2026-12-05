@@ -32,6 +32,7 @@ import {
   responseRequestsTask,
   sizeChecksTask,
 } from "../notifications/tasks.ts";
+import { expireReopeningsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
 import { attendanceRetentionTask } from "./attendance.ts";
@@ -154,6 +155,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "ops:backup_metrics": backupMetricsTask(deps.db),
     "joining:retention": joiningRetentionTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
+    "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     "calendar:retention": calendarRetentionTask(deps.db),
     "chat:sync_person": syncPersonTask(deps.db, deps.valkey),
     "chat:sync_family": syncFamilyTask(deps.db, deps.valkey),
@@ -301,6 +303,7 @@ export const crontab = [
   "7 * * * * privacy:expire_exports ?max=1",
   "43 5 * * * audit:retention ?fill=2d",
   "*/5 * * * * waitlists:offers ?max=1",
+  "41 * * * * accounting:expire_reopenings ?max=1",
   "13 5 * * * calendar:retention ?fill=2d",
   "19 5 * * * privacy:profile_views ?fill=2d",
   "11 * * * * administrators:daily ?max=1",

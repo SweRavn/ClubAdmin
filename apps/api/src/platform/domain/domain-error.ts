@@ -593,6 +593,20 @@ export const DOMAIN_ERRORS = {
   fiscal_year_not_closed: "conflict",
   /** The year is adopted (or locked by closing): only a signed reopening request reopens it. */
   fiscal_year_reopen_needs_signatures: "conflict",
+  /** The year's accounts are adopted already (reopen it to adopt again). */
+  fiscal_year_adopted: "conflict",
+  /** The adoption is dated before the year ends. */
+  adoption_before_year_end: "validation",
+  /** The meeting, decision or document named in an adoption is not the club's. */
+  adoption_reference_unknown: "validation",
+  /** The treasurer reopens this year alone (it is closed, not adopted, and the lock rule is adoption). */
+  reopening_not_needed: "conflict",
+  /** The year has a pending reopening request already. */
+  reopening_pending: "conflict",
+  /** The signers do not meet the club's rule (too few, not allowed to sign, or no auditor). */
+  reopening_signers_invalid: "validation",
+  /** The reopening request is no longer pending. */
+  reopening_not_pending: "conflict",
   /** The balance sheet does not balance (the opening balances are wrong). */
   accounting_balance_mismatch: "conflict",
   accounting_object_code_taken: "conflict",

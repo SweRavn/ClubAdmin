@@ -1490,6 +1490,37 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { from: "2026-01-01", to: "2026-03-31" },
     },
+    "GET /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/adoptions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/adoptions`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/adoption": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/adoption`,
+      expected: CLUB_FORBIDDEN,
+      body: { body: "annual_meeting", adoptedOn: "2027-03-15" },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/reopenings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/reopenings`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/reopenings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/reopenings`,
+      expected: CLUB_FORBIDDEN,
+      body: { reason: "A serious error in the books", signers: [SOME_ID] },
+    },
+    "GET /api/v1/clubs/:clubId/accounting/reopenings/:reopeningId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reopenings/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409 },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/reopenings/:reopeningId/signatures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reopenings/${SOME_ID}/signatures`,
+      expected: CLUB_FORBIDDEN,
+      body: { decision: "approve" },
+    },
+    "POST /api/v1/clubs/:clubId/accounting/reopenings/:reopeningId/withdraw": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reopenings/${SOME_ID}/withdraw`,
+      expected: CLUB_FORBIDDEN,
+    },
     "GET /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/sie": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/sie`,
       expected: CLUB_FORBIDDEN,

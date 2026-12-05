@@ -1077,3 +1077,11 @@ export async function accountReferenced(tx: Tx, accountId: string): Promise<bool
       AS used`);
   return rows[0]?.used ?? false;
 }
+
+/** Marks a year's current adoption as superseded (the year is reopened). */
+export async function supersedeAdoption(tx: Tx, yearId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.accounting_year_adoptions SET superseded_at = now()
+    WHERE fiscal_year_id = ${yearId}::uuid AND club_id = app.current_club_id()
+      AND superseded_at IS NULL`);
+}

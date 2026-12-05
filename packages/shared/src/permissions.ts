@@ -179,6 +179,9 @@ export const PERMISSIONS = [
   "club.accounting.manage",
   "club.accounting.close",
   "club.accounting.sign_reopening",
+  // The auditor of the books: counts as the auditor when a reopening must
+  // be signed by one (P3.5 decision 16; permissions decide, ADR 0046).
+  "club.accounting.audit",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
