@@ -1248,6 +1248,26 @@ export interface paths {
     patch: operations["Accounting_updateObject"];
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/reopening-signers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Who may sign a reopening of a year, and what a request needs
+     * @description Requires permission `club.accounting.close` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["YearAdoption_signers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/reopenings/{reopeningId}": {
     parameters: {
       query?: never;
@@ -10464,6 +10484,15 @@ export interface components {
       code?: string;
       name?: string;
       active?: boolean;
+    };
+    ReopeningSignerList: {
+      items: {
+        person: components["schemas"]["PersonSummary"];
+        /** @enum {string} */
+        role: "treasurer" | "chair" | "club_manager" | "auditor" | "board_member" | "other";
+      }[];
+      requiresAuditor: boolean;
+      requiredSignatures: number;
     };
     SignReopening: {
       /** @enum {string} */
@@ -22569,6 +22598,82 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AccountingObject"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  YearAdoption_signers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReopeningSignerList"];
         };
       };
       /** @description Invalid request */

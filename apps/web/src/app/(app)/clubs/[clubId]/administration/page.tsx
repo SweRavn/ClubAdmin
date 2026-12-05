@@ -152,6 +152,13 @@ export default async function AdministrationPage({ params }: Props) {
           show: has("club.grants.read"),
         },
         {
+          key: "accounting",
+          kind: "manage",
+          href: `${base}/accounting`,
+          label: t("administration.accounting"),
+          show: has("club.accounting.read", "club.accounting.sign_reopening"),
+        },
+        {
           key: "billing",
           kind: "manage",
           href: `${base}/billing`,

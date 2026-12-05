@@ -888,6 +888,18 @@ export const MyReopeningRequestListSchema = z
   .openapi("MyReopeningRequestList");
 export type MyReopeningRequestList = z.infer<typeof MyReopeningRequestListSchema>;
 
+/** Who may sign a reopening (club.accounting.sign_reopening), with the role they sign as. */
+export const ReopeningSignerListSchema = z
+  .object({
+    items: z.array(z.object({ person: PersonSummarySchema, role: z.enum(REOPENING_SIGNER_ROLES) })),
+    /** Whether a request needs one of them to sign as the auditor. */
+    requiresAuditor: z.boolean(),
+    /** Signatures a request needs (the requester's included). */
+    requiredSignatures: z.number().int(),
+  })
+  .openapi("ReopeningSignerList");
+export type ReopeningSignerList = z.infer<typeof ReopeningSignerListSchema>;
+
 // --- Exchange rates (P3.5 decision 5) --------------------------------------------------
 
 export const ExchangeRateQuerySchema = z.object({

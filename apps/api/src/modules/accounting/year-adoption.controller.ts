@@ -21,6 +21,8 @@ import {
   type ReopeningList,
   ReopeningListSchema,
   ReopeningSchema,
+  type ReopeningSignerList,
+  ReopeningSignerListSchema,
   type SignReopeningInput,
   SignReopeningSchema,
   z,
@@ -225,6 +227,37 @@ export class YearAdoptionController {
       params.reopeningId,
     );
     return (await this.present(authz, params.clubId, [view]))[0] as Reopening;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: `${BASE}/reopening-signers`,
+    summary: "Who may sign a reopening of a year, and what a request needs",
+    tags: TAGS,
+    access: { permission: "club.accounting.close", resource: "club" },
+    request: { params: ClubParamsSchema },
+    response: ReopeningSignerListSchema,
+  })
+  @RequiresEntitlement("accounting")
+  async signers(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+  ): Promise<ReopeningSignerList> {
+    const found = await this.adoption.signers(tenantContext(authz, params.clubId));
+    const persons = await this.persons(
+      authz,
+      params.clubId,
+      found.signers.map((s) => s.personId),
+    );
+    return {
+      // Hidden people are left out (the presenter's rule).
+      items: found.signers.flatMap((s) => {
+        const person = persons.get(s.personId);
+        return person ? [{ person, role: s.role }] : [];
+      }),
+      requiredSignatures: found.requiredSignatures,
+      requiresAuditor: found.requiresAuditor,
+    };
   }
 
   @Endpoint({

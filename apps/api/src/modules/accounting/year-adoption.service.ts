@@ -27,6 +27,7 @@ import {
   type CreateReopeningInput,
   CreateReopeningSchema,
   REOPENING_EXPIRY_DAYS,
+  type ReopeningSignerRole,
   type SignReopeningInput,
   SignReopeningSchema,
   signsAsAuditor,
@@ -176,6 +177,25 @@ export class YearAdoptionService {
         signatures: signatures.get(r.id) ?? [],
         sha256: reopeningHash(context.clubId, r),
       }));
+    });
+  }
+
+  /** Who may sign a reopening, with the role they sign as, and what a request needs. */
+  signers(context: TenantContext): Promise<{
+    signers: { personId: string; role: ReopeningSignerRole }[];
+    requiredSignatures: number;
+    requiresAuditor: boolean;
+  }> {
+    return this.db.withTenant(context, async (tx) => {
+      const settings = await requireSettings(tx);
+      const roles = await repo.eligibleSigners(tx, null);
+      const signers = [...roles].map(([personId, role]) => ({ personId, role }));
+      return {
+        signers,
+        requiredSignatures: settings.reopenSignatures,
+        requiresAuditor:
+          settings.reopenRequiresAuditor && signers.some((s) => signsAsAuditor(s.role)),
+      };
     });
   }
 

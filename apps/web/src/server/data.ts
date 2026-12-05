@@ -6,6 +6,8 @@
 
 import {
   AccountDeletionPreviewSchema,
+  AccountingObjectListSchema,
+  AccountingSettingsSchema,
   ActivityDetailSchema,
   type ActivityPage,
   ActivityPageSchema,
@@ -25,6 +27,7 @@ import {
   AuditPageSchema,
   BackgroundCheckOverviewSchema,
   BackgroundCheckRequirementsSchema,
+  BalanceSheetSchema,
   BillingAccountResponseSchema,
   CalendarFeedListSchema,
   CarpoolAgeSchema,
@@ -68,6 +71,8 @@ import {
   EventPageSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
+  FiscalYearAdoptionListSchema,
+  FiscalYearListSchema,
   FolderContentSchema,
   FolderPageSchema,
   GoverningDocumentSchema,
@@ -88,6 +93,7 @@ import {
   GroupWaitlistSchema,
   GuardianInvitationLookupSchema,
   HistoryPageSchema,
+  IncomeStatementSchema,
   InstalledPluginListSchema,
   InvitationListSchema,
   InvitationLookupSchema,
@@ -97,7 +103,10 @@ import {
   InvoicePageSchema,
   isUuid,
   JoinRequestListSchema,
+  JournalSchema,
   LeavePreviewSchema,
+  LedgerAccountPageSchema,
+  LedgerSchema,
   LocationConflictsSchema,
   type LocationList,
   LocationListSchema,
@@ -123,6 +132,7 @@ import {
   MyPermissionsSchema,
   MyProfileSchema,
   MyProgrammesSchema,
+  MyReopeningRequestListSchema,
   MySignatureRequestListSchema,
   MySizesSchema,
   MyTaskPageSchema,
@@ -153,6 +163,8 @@ import {
   RegisterFacetsSchema,
   RegisterPageSchema,
   RegistrationListSchema,
+  ReopeningListSchema,
+  ReopeningSignerListSchema,
   ResponseListSchema,
   ResponseSummarySchema,
   RoleAssignmentListSchema,
@@ -171,9 +183,14 @@ import {
   StorageSchema,
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
+  TrialBalanceSchema,
   TrustedPeopleSchema,
   UnreadCountSchema,
+  VatReportSchema,
   VersionResponseSchema,
+  VoucherPageSchema,
+  VoucherSchema,
+  VoucherSeriesListSchema,
   WaitlistSummarySchema,
   WardErasurePreviewSchema,
   WardGuardiansSchema,
@@ -890,6 +907,71 @@ export const getGrantReport = cache(
       GrantReportSchema,
       locale,
     ),
+);
+
+// Bookkeeping (P3.5): read when its pages are opened; expected refusals
+// (the books off, a second factor, an unknown period) come back as the
+// problem's code for the page to explain.
+const books = (clubId: string) => `/api/v1/clubs/${requireId(clubId)}/accounting`;
+export const getAccountingSettings = cache((clubId: string, locale: string) =>
+  localizedGet(`${books(clubId)}/settings`, AccountingSettingsSchema, locale),
+);
+export const getFiscalYears = cache((clubId: string, locale: string) =>
+  localizedGet(`${books(clubId)}/fiscal-years`, FiscalYearListSchema, locale),
+);
+/** The active accounts to choose from (a chart has at most 3,000). */
+export const getLedgerAccounts = cache((clubId: string) =>
+  required(`${books(clubId)}/accounts?active=true&limit=3000`, LedgerAccountPageSchema),
+);
+export const getAccountingObjects = cache((clubId: string) =>
+  required(`${books(clubId)}/objects`, AccountingObjectListSchema),
+);
+export const getVoucherSeries = cache((clubId: string, yearId: string) =>
+  required(`${books(clubId)}/fiscal-years/${requireId(yearId)}/series`, VoucherSeriesListSchema),
+);
+export const getVouchers = cache(
+  (clubId: string, yearId: string, status: string | null, cursor: string | null) => {
+    const query = new URLSearchParams({ fiscalYearId: requireId(yearId), limit: "50" });
+    if (status === "draft" || status === "posted") query.set("status", status);
+    if (cursor && isUuid(cursor)) query.set("cursor", cursor);
+    return required(`${books(clubId)}/vouchers?${query}`, VoucherPageSchema);
+  },
+);
+export const getVoucher = cache((clubId: string, voucherId: string) =>
+  required(`${books(clubId)}/vouchers/${requireId(voucherId)}`, VoucherSchema),
+);
+const REPORT_SCHEMAS = {
+  journal: JournalSchema,
+  ledger: LedgerSchema,
+  "trial-balance": TrialBalanceSchema,
+  "income-statement": IncomeStatementSchema,
+  "balance-sheet": BalanceSheetSchema,
+  vat: VatReportSchema,
+} as const;
+/** A report; `query` is the report's own query string (checked by the API). */
+export const getAccountingReport = cache(
+  <K extends keyof typeof REPORT_SCHEMAS>(
+    clubId: string,
+    report: K,
+    query: string,
+    locale: string,
+  ) => localizedGet(`${books(clubId)}/reports/${report}?${query}`, REPORT_SCHEMAS[report], locale),
+);
+export const getYearAdoptions = cache((clubId: string, yearId: string) =>
+  required(
+    `${books(clubId)}/fiscal-years/${requireId(yearId)}/adoptions`,
+    FiscalYearAdoptionListSchema,
+  ),
+);
+export const getYearReopenings = cache((clubId: string, yearId: string) =>
+  required(`${books(clubId)}/fiscal-years/${requireId(yearId)}/reopenings`, ReopeningListSchema),
+);
+/** Who may sign a reopening; null without club.accounting.close. */
+export const getReopeningSigners = cache((clubId: string) =>
+  apiGet(`${books(clubId)}/reopening-signers`, ReopeningSignerListSchema, { nullOn: [403] }),
+);
+export const getMyReopeningRequests = cache(() =>
+  required("/api/v1/me/reopening-requests", MyReopeningRequestListSchema),
 );
 
 /** A detail page's history: path like "groups/<id>" (IDs checked), query with cursor etc. */

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Uploading to the file archive (P2.2, ADR 0049): the form posts the file
 // here (session and CSRF checked, at most 25 MB) with its target: a folder
-// (a new file), a file (a new version), or an activity's or event's notice.
+// (a new file), a file (a new version), an activity's or event's notice, or
+// a voucher's receipt (P3.5: a new file in the chosen folder, then attached
+// to the voucher).
 // The server starts the upload in the API, puts the file to the pre-signed
 // link and tells the API it is uploaded; the worker then scans it. The
 // browser never talks to the storage, so the pages work without client
@@ -71,7 +73,17 @@ export async function POST(
   const session = await freshSession(loaded);
   if (!session) return redirectTo(`/login?returnTo=${encodeURIComponent(back)}`);
   const targetId = formText(form, "targetId");
-  const path = isUuid(targetId) ? startPath(clubId, formText(form, "target"), targetId) : null;
+  const target = formText(form, "target");
+  // A receipt goes into a folder of the archive first (the folder's access applies).
+  const folderId = formText(form, "folderId");
+  const voucherId = target === "voucher" && isUuid(targetId) ? targetId : null;
+  const path = voucherId
+    ? isUuid(folderId)
+      ? startPath(clubId, "folder", folderId)
+      : null
+    : isUuid(targetId)
+      ? startPath(clubId, target, targetId)
+      : null;
   const file = form.get("file");
   if (!path || !(file instanceof File) || file.size === 0) return fail("invalid_input");
   if (file.size > DOCUMENT_MAX_BYTES) return fail("document_too_large");
@@ -120,5 +132,20 @@ export async function POST(
     { method: "POST", forwardedFor },
   );
   if (!uploaded.ok) return fail(codeOf(await uploaded.json().catch(() => null), uploaded.status));
+  if (voucherId) {
+    const attached = await apiFetch(
+      `/api/v1/clubs/${clubId}/accounting/vouchers/${voucherId}/attachments`,
+      session.record,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ documentId }),
+        forwardedFor,
+      },
+    );
+    if (!attached.ok) {
+      return fail(codeOf(await attached.json().catch(() => null), attached.status));
+    }
+  }
   return redirectTo(withParam(back, "uploaded", "1"));
 }

@@ -58,6 +58,10 @@ let ids: {
   role: string;
   /** An upload of Elsa's picture (P3.3). */
   picture: string;
+  /** SVK's open fiscal year, last year (adopted, a reopening pending) and a posted voucher (P3.5). */
+  year: string;
+  lastYear: string;
+  voucher: string;
 };
 
 interface Case {
@@ -156,6 +160,73 @@ const CASES: Case[] = [
     },
     statements: 15,
     pages: 450,
+  },
+  // Bookkeeping (P3.5, web): SVK's books as Sara (treasurer). Its year of
+  // about thirty vouchers; each by the club's and the year's indexes.
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/fiscal-years",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/fiscal-years`,
+    // 2 statements, 6→6 pages.
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/vouchers",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/vouchers?fiscalYearId=${ids.year}`,
+    // a page of 50 with their totals by the year's index: 2 statements, 70→70 pages.
+    statements: 2,
+    pages: 120,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/vouchers/{voucherId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/vouchers/${ids.voucher}`,
+    // the voucher, lines, attachments and people by key: 5 statements, 15→16 pages.
+    statements: 5,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/reports/trial-balance",
+    persona: "sara",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("svk")}/accounting/reports/trial-balance?fiscalYearId=${ids.year}`,
+    // the year's lines by its index: 3 statements, 12→12 pages.
+    statements: 3,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/reopenings",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/fiscal-years/${ids.lastYear}/reopenings`,
+    // the request, its signatures and people: 5 statements, 13→16 pages.
+    statements: 5,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/accounting/reopening-signers",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/accounting/reopening-signers`,
+    // the club's role assignments and permissions, the people: 3 statements, 76→80 pages.
+    statements: 3,
+    pages: 120,
+  },
+  // "Väntar på min signatur": Mikael (SVK's auditor) is asked to sign.
+  {
+    route: "GET /api/v1/me/reopening-requests",
+    persona: "mikael",
+    method: "GET",
+    url: () => "/api/v1/me/reopening-requests",
+    // the caller's signatures across clubs: 1 statement, 10→14 pages.
+    statements: 1,
+    pages: 40,
   },
   // Volunteer duties (P2.6): the kiosk and score table at P2012's home match,
   // Anna signed up for Oskar and Ahmed's shift offered to another family.
@@ -1800,6 +1871,9 @@ beforeAll(async () => {
     programme: string;
     programmeDay: string;
     series: string;
+    year: string;
+    lastYear: string;
+    voucher: string;
   }>(
     "admin",
     `SELECT
@@ -1825,7 +1899,14 @@ beforeAll(async () => {
        (SELECT p.first_day::text FROM programmes p JOIN events e ON e.id = p.event_id
         WHERE e.title = 'Höstcupen i Strandviken' AND e.status = 'published') AS "programmeDay",
        (SELECT id FROM roles WHERE club_id = $3 AND scope = 'club'
-          AND template_key = 'registrar') AS role`,
+          AND template_key = 'registrar') AS role,
+       (SELECT id FROM accounting_fiscal_years WHERE club_id = $3 AND status = 'open'
+        ORDER BY starts_on DESC LIMIT 1) AS year,
+       (SELECT id FROM accounting_fiscal_years WHERE club_id = $3 AND status = 'adopted'
+        ORDER BY starts_on DESC LIMIT 1) AS "lastYear",
+       (SELECT v.id FROM accounting_vouchers v JOIN accounting_fiscal_years y ON y.id = v.fiscal_year_id
+        WHERE v.club_id = $3 AND y.status = 'open' AND v.status = 'posted'
+        ORDER BY v.number DESC LIMIT 1) AS voucher`,
     [key("svk-f2017"), key("ikn-f2015"), key("svk")],
   );
   // Elsa's picture, uploaded by Anna (P3.3): the "uploaded" call's case.

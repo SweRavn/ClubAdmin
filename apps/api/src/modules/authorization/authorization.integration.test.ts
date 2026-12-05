@@ -1521,6 +1521,10 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reopenings/${SOME_ID}/withdraw`,
       expected: CLUB_FORBIDDEN,
     },
+    "GET /api/v1/clubs/:clubId/accounting/reopening-signers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/reopening-signers`,
+      expected: CLUB_FORBIDDEN,
+    },
     "GET /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/sie": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/sie`,
       expected: CLUB_FORBIDDEN,

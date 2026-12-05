@@ -232,7 +232,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "sara",
       ],
       "memberships": {
-        "active": 25,
+        "active": 26,
         "left": 3,
         "paused": 1,
       },
@@ -738,6 +738,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "protected": false,
       "roles": [
         "fil: club_manager",
+        "fil: treasurer",
       ],
     },
     "karin": {
@@ -890,10 +891,14 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "groups": [],
       "guardians": [],
       "hasBirthDate": true,
-      "memberships": [],
+      "memberships": [
+        "svk: active (supporting)",
+      ],
       "pendingGuardianInvitations": 0,
       "protected": false,
-      "roles": [],
+      "roles": [
+        "svk: auditor",
+      ],
     },
     "nadia": {
       "account": null,

@@ -8,6 +8,7 @@ import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
 import { inAppSignatureProvider } from "@clubadmin/server-kit/signatures";
 import { DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES } from "@clubadmin/shared";
 
+import { AccountingService, YearAdoptionService } from "./modules/accounting/index.ts";
 import { AccountsService } from "./modules/accounts/index.ts";
 import { ActivitiesService, AttendanceService } from "./modules/activities/index.ts";
 import { AdministratorsService } from "./modules/administrators/index.ts";
@@ -88,6 +89,9 @@ export interface CoreServices {
   documents: DocumentsService;
   governing: GoverningService;
   meetings: MeetingsService;
+  /** Bookkeeping (P3.5): no exchange-rate fetching here (rates are given). */
+  accounting: AccountingService;
+  yearAdoption: YearAdoptionService;
   carpools: CarpoolsService;
   expenses: ExpensesService;
   duties: DutiesService;
@@ -175,6 +179,8 @@ export function createCoreServices(
   // written by the seed directly (no plugin calls without the API).
   const checks = new BackgroundChecksService(db, { registry: new PluginRegistry(BUNDLED_PLUGINS) });
   const duties = new DutiesService(db, { clubs, checks });
+  const meetings = new MeetingsService(db, { clubs, memberships, governing });
+  const accounting = new AccountingService(db);
   return {
     checks,
     encryption,
@@ -208,7 +214,13 @@ export function createCoreServices(
     consents,
     clubPrivacy,
     governing,
-    meetings: new MeetingsService(db, { clubs, memberships, governing }),
+    meetings,
+    accounting,
+    yearAdoption: new YearAdoptionService(db, {
+      accounting,
+      meetings,
+      signer: inAppSignatureProvider(),
+    }),
     dataExports: new DataExportsService(db, { storage: options.storage ?? null }),
     erasure: new ErasureService(db, {
       graceDays: options.erasureGraceDays ?? 14,

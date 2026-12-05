@@ -54,40 +54,12 @@ import {
   zonedTime,
 } from "@clubadmin/shared";
 
+import { ACCOUNTING_ACTIONS } from "./accounting-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
 
-export interface ApiCall {
-  path: string;
-  method: "POST" | "PUT" | "PATCH" | "DELETE";
-  body?: unknown;
-}
-
-/** A form that is not valid, with the code the page explains next to the field. */
-export interface InvalidForm {
-  invalid: string;
-  /**
-   * What is wrong per form field (P2.7c): the field's `name` and an error
-   * code (`required`, `invalid_date`, `event_period_invalid`, ...), shown
-   * next to the field.
-   */
-  fields?: Record<string, string>;
-}
-
-export interface FormAction {
-  /**
-   * The API call, or null if the form is not valid (then: back with
-   * ?error=invalid_input), or `{ invalid: code }` for a specific reason.
-   */
-  call(form: FormData): ApiCall | readonly ApiCall[] | InvalidForm | null;
-  /** Where to go on success; `result` is the API's JSON body (or null). */
-  done(form: FormData, result: unknown): string;
-  /**
-   * The form field of each request body field the API may refuse (P2.7c),
-   * where the names differ (`startsAt` → `startDate`); others keep their name.
-   */
-  apiFields?: Record<string, string>;
-}
+export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
+import type { FormAction, InvalidForm } from "./form-action.ts";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -4045,6 +4017,7 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 };
 
 export const FORM_ACTIONS: Record<string, FormAction> = {
+  ...ACCOUNTING_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

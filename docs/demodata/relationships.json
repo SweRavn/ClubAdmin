@@ -300,6 +300,13 @@
       "club": "esk",
       "since": "-3y",
       "by": "britt"
+    },
+    {
+      "person": "mikael",
+      "club": "svk",
+      "since": "-1y",
+      "by": "anna",
+      "membershipType": "supporting"
     }
   ],
   "roles": [
@@ -413,6 +420,18 @@
       "role": "club_manager",
       "since": "-2y",
       "by": "britt"
+    },
+    {
+      "person": "mikael",
+      "club": "svk",
+      "role": "auditor",
+      "since": "-1y"
+    },
+    {
+      "person": "kari",
+      "club": "fil",
+      "role": "treasurer",
+      "since": "-1y"
     }
   ],
   "groupMemberships": [

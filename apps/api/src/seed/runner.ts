@@ -10,6 +10,7 @@ import type { DemoStep, SeedEnvironment } from "./environment.ts";
 import { Generator } from "./generator.ts";
 import { seedLoad } from "./load.ts";
 import { seedMinimal } from "./minimal.ts";
+import { accountingDemoStep } from "./steps/accounting.ts";
 import { activitiesDemoStep } from "./steps/activities.ts";
 import { announcementsDemoStep } from "./steps/announcements.ts";
 import { attendanceDemoStep } from "./steps/attendance.ts";
@@ -55,6 +56,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   documentsDemoStep,
   announcementsDemoStep,
   governingDemoStep,
+  // Bookkeeping (P3.5) before the later steps, so SVK's newest audit events stay mixed.
+  accountingDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,
@@ -66,6 +69,7 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   programmesDemoStep,
   // Profile pictures (P3.3): a few adults.
   picturesDemoStep,
+  // Bookkeeping (P3.5): SVK and FIL keep their books.
 ];
 
 export interface SeedOptions {

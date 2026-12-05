@@ -16,6 +16,9 @@ export const KEEP_VALUES_ACTIONS = new Set([
   "update-group",
   "update-club-settings",
   "set-club-phone-numbers",
+  "accounting-voucher-create",
+  "accounting-voucher-update",
+  "accounting-reopening-request",
 ]);
 
 const TTL_SECONDS = 600;

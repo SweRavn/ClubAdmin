@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The shape of a form action (posted form → API call → redirect), shared by
+// actions.ts and the modules' own action maps (accounting-actions.ts).
+
+export interface ApiCall {
+  path: string;
+  method: "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+}
+
+/** A form that is not valid, with the code the page explains next to the field. */
+export interface InvalidForm {
+  invalid: string;
+  /**
+   * What is wrong per form field (P2.7c): the field's `name` and an error
+   * code (`required`, `invalid_date`, `event_period_invalid`, ...), shown
+   * next to the field.
+   */
+  fields?: Record<string, string>;
+}
+
+export interface FormAction {
+  /**
+   * The API call, or null if the form is not valid (then: back with
+   * ?error=invalid_input), or `{ invalid: code }` for a specific reason.
+   */
+  call(form: FormData): ApiCall | readonly ApiCall[] | InvalidForm | null;
+  /** Where to go on success; `result` is the API's JSON body (or null). */
+  done(form: FormData, result: unknown): string;
+  /**
+   * The form field of each request body field the API may refuse (P2.7c),
+   * where the names differ (`startsAt` → `startDate`); others keep their name.
+   */
+  apiFields?: Record<string, string>;
+}

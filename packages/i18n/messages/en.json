@@ -1067,7 +1067,56 @@
     "picture_upload_failed": "The picture could not be uploaded. Please try again.",
     "dietary_consent_required": "Tick the consent to save the dietary needs.",
     "dietary_consent_age": "From the age of 13 a person records their own dietary needs; a guardian does it for a younger child.",
-    "event_serves_no_food": "This event serves no food."
+    "event_serves_no_food": "This event serves no food.",
+    "account_currency_mismatch": "The account is kept in another currency.",
+    "account_in_use": "The account is used and cannot be removed.",
+    "account_inactive": "The account is not active.",
+    "account_number_taken": "There is already an account with that number.",
+    "accounting_balance_mismatch": "The balances do not add up.",
+    "accounting_currency_not_allowed": "That book currency is not allowed here.",
+    "accounting_object_code_taken": "The code is already used.",
+    "accounting_off": "The club does not keep its books here.",
+    "accounting_on_already": "Bookkeeping is already on.",
+    "accounting_period_locked": "The date is in a locked period.",
+    "accounting_reference_unknown": "Something the voucher refers to does not exist.",
+    "accounting_template_unknown": "Unknown chart of accounts.",
+    "accounting_vat_off": "VAT is not on for the club.",
+    "adoption_before_year_end": "The decision must be after the year's last day.",
+    "adoption_reference_unknown": "The meeting, decision or document was not found.",
+    "exchange_rate_missing": "There is no exchange rate for that date. Give the rate by hand.",
+    "exchange_rate_unavailable": "The Riksbank could not be reached. Give the rate by hand or try again.",
+    "fiscal_year_adopted": "The year is adopted and locked.",
+    "fiscal_year_has_drafts": "The year has drafts: post or delete them first.",
+    "fiscal_year_has_posted": "The year already has posted vouchers.",
+    "fiscal_year_missing": "The next fiscal year must exist first.",
+    "fiscal_year_next_closed": "The next year is already closed.",
+    "fiscal_year_not_adjacent": "The year must follow the previous one without a gap.",
+    "fiscal_year_not_closed": "The year is not closed.",
+    "fiscal_year_not_open": "The year is not open.",
+    "fiscal_year_previous_open": "The previous year must be closed first.",
+    "fiscal_year_reopen_needs_signatures": "The year is locked: only a reopening signed by several people opens it.",
+    "posting_role_unmapped": "The chart has no account for this kind of posting.",
+    "reopening_not_needed": "The year is not locked; it needs no signatures.",
+    "reopening_not_pending": "The request is no longer waiting.",
+    "reopening_pending": "A request is already waiting for signatures.",
+    "reopening_signers_invalid": "Choose enough signers who may sign (with an auditor when needed).",
+    "reopening_reason_short": "Write why (at least 10 characters).",
+    "revaluation_empty": "There is nothing to revalue.",
+    "revaluation_exists": "The year is already revalued on that date.",
+    "revaluation_opening_unknown": "The opening rate is not known.",
+    "series_code_taken": "The series code is already used.",
+    "sie_too_large": "The SIE file is too large.",
+    "vat_code_unknown": "Unknown VAT code.",
+    "vat_settlement_empty": "There is no VAT to settle.",
+    "vat_settlement_exists": "The period's VAT is already settled.",
+    "voucher_needs_attestation": "The voucher must be attested before it is posted.",
+    "voucher_not_posted": "The voucher is not posted.",
+    "voucher_posted": "The voucher is posted and cannot be changed.",
+    "voucher_reversed_already": "The voucher is already reversed.",
+    "voucher_unbalanced": "Debit and credit are not equal.",
+    "voucher_amount_invalid": "An amount is not a number (e.g. 1234,50).",
+    "voucher_line_invalid": "Each line needs an account and either a debit or a credit.",
+    "voucher_foreign_invalid": "Another currency needs a three-letter code, an amount and a valid rate."
   },
   "memberExport": {
     "columns": {
@@ -5373,7 +5422,8 @@
     "kindManage": "Change",
     "kindManageHint": "Pages where you change settings or manage something.",
     "kindView": "Overview",
-    "kindViewHint": "Pages that only show information."
+    "kindViewHint": "Pages that only show information.",
+    "accounting": "Bookkeeping"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -5786,5 +5836,281 @@
     "fromLibrary": "Choose from your photos",
     "takePhoto": "Take a photo",
     "cameraDenied": "The app may not use the camera. Allow it in the phone's settings."
+  },
+  "accounting": {
+    "title": "Bookkeeping",
+    "intro": "The club's books: vouchers, reports, closing and adopting the year.",
+    "off": "The club does not keep its books here.",
+    "enabledNotice": "Bookkeeping is on.",
+    "updatedNotice": "Saved.",
+    "yearCreatedNotice": "The fiscal year was created.",
+    "years": "Fiscal years",
+    "yearLabel": "Fiscal year",
+    "newYear": "New fiscal year",
+    "createYear": "Create the year",
+    "noYears": "There are no fiscal years yet.",
+    "lockedThrough": "Locked through {date}",
+    "show": "Show",
+    "tabs": {
+      "overview": "Overview",
+      "vouchers": "Vouchers",
+      "reports": "Reports"
+    },
+    "yearStatuses": {
+      "open": "Open",
+      "closed": "Closed",
+      "adopted": "Adopted"
+    },
+    "methods": {
+      "cash": "Cash method",
+      "accrual": "Accrual method"
+    },
+    "voucherStatuses": {
+      "draft": "Draft",
+      "posted": "Posted"
+    },
+    "rateSources": {
+      "riksbank": "the Riksbank",
+      "manual": "by hand"
+    },
+    "signerRoles": {
+      "treasurer": "treasurer",
+      "chair": "chair",
+      "club_manager": "club manager",
+      "auditor": "auditor",
+      "board_member": "board member",
+      "other": "signer"
+    },
+    "enable": {
+      "title": "Turn on bookkeeping",
+      "intro": "Choose a chart of accounts from the country pack (or start empty and import a SIE file) and the first fiscal year.",
+      "template": "Chart of accounts",
+      "templateOption": "{name} ({accounts} accounts)",
+      "emptyChart": "Empty chart (import or build your own)",
+      "submit": "Turn on bookkeeping"
+    },
+    "year": {
+      "startsOn": "First day",
+      "endsOn": "Last day",
+      "currency": "Book currency",
+      "method": "Method"
+    },
+    "locking": {
+      "title": "Locking the year",
+      "rule": "When is a year locked?",
+      "rules": {
+        "adoption": "When the annual meeting has adopted the accounts (the balance sheet). The treasurer can reopen a closed year until then.",
+        "closing": "When the year is closed (the board adopts the accounts at the closing)."
+      },
+      "countryDefault": {
+        "adoption": "In this country the annual meeting adopts the accounts; that locks the year.",
+        "closing": "In this country the year is locked when it is closed."
+      },
+      "signatures": "Signatures to reopen a locked year (the requester's included)",
+      "auditor": "An auditor must be one of them (when the club has one)"
+    },
+    "vouchers": {
+      "title": "Vouchers",
+      "new": "New voucher",
+      "newIn": "New voucher, {year}",
+      "none": "No vouchers.",
+      "number": "No.",
+      "date": "Date",
+      "text": "Text",
+      "amount": "Amount",
+      "status": "Status",
+      "allStatuses": "All",
+      "attachments": "{count, plural, one {# receipt} other {# receipts}}",
+      "deletedNotice": "The draft was deleted."
+    },
+    "voucherForm": {
+      "series": "Series",
+      "counterpart": "Counterpart",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "costCentre": "Cost centre",
+      "project": "Project",
+      "lineText": "Line text",
+      "foreign": "Another currency",
+      "currency": "Currency",
+      "foreignAmount": "Amount in that currency",
+      "rate": "Rate ({currency} per unit)",
+      "rateHint": "Leave the rate empty to use the Riksbank's rate of the date.",
+      "addLine": "Add a line",
+      "removeLine": "Remove the line",
+      "balanceHint": "Debit and credit must be equal before the voucher can be posted.",
+      "saveDraft": "Save as draft"
+    },
+    "voucher": {
+      "title": "Voucher",
+      "draftNumber": "{series} (draft)",
+      "counterpart": "Counterpart:",
+      "reverses": "This voucher reverses another",
+      "reversedBy": "Reversed by another voucher",
+      "foreign": "{amount} at {rate} ({source}, {date})",
+      "total": "Total",
+      "unbalanced": "Not balanced",
+      "registeredBy": "Registered by",
+      "postedBy": "posted by",
+      "source": "created by {source}",
+      "receipts": "Receipts",
+      "noReceipts": "No receipts attached.",
+      "folder": "Save in folder",
+      "attach": "Attach receipt",
+      "detach": "Remove",
+      "post": "Post",
+      "delete": "Delete the draft",
+      "edit": "Change the draft",
+      "reverse": "Correct by reversal",
+      "reverseHint": "A posted voucher is never changed: a new voucher reverses it, and you register the right one.",
+      "reverseSubmit": "Reverse",
+      "postedNotice": "The voucher is posted.",
+      "savedNotice": "The draft is saved.",
+      "reversalNotice": "The reversal was created (a draft): post it.",
+      "receiptNotice": "The receipt is attached.",
+      "noFolder": "Receipts are kept in the file archive: create a folder there first.",
+      "toDocuments": "The file archive"
+    },
+    "reports": {
+      "title": "Reports",
+      "report": "Report",
+      "names": {
+        "journal": "Journal",
+        "ledger": "Ledger",
+        "trial-balance": "Trial balance",
+        "income-statement": "Income statement",
+        "balance-sheet": "Balance sheet",
+        "vat": "VAT"
+      },
+      "from": "From",
+      "to": "To",
+      "date": "Balance on (balance sheet)",
+      "account": "Account (ledger)",
+      "filtersHint": "Empty dates: the whole year. Cost centres and projects filter the ledger, trial balance and income statement.",
+      "chooseAccount": "Choose an account to see its ledger.",
+      "csv": "Download as CSV",
+      "opening": "Opening",
+      "closing": "Closing",
+      "amount": "Amount",
+      "comparison": "Year before",
+      "sectionTotal": "Total {name}",
+      "result": "Result",
+      "yearResult": "Result of the year (not yet closed)",
+      "assets": "Total assets",
+      "equityLiabilities": "Total equity and liabilities",
+      "balance": "Balance",
+      "vatCode": "VAT code",
+      "vatBase": "Base",
+      "vat": "VAT",
+      "vatNet": "To pay (negative: to get back): {amount}"
+    },
+    "yearPage": {
+      "title": "Fiscal year",
+      "heading": "Fiscal year {year}",
+      "explain": {
+        "open": "Vouchers can be posted in the open periods.",
+        "closed": "The year is closed: its result is carried to the next year. Under the lock rule \"closing\" it is locked; otherwise it waits for the annual meeting.",
+        "adopted": "The accounts are adopted and the year is locked. Only a reopening signed by several people opens it again."
+      },
+      "lockTitle": "Lock periods",
+      "lockHint": "Nothing can be posted on or before the date (e.g. after a VAT return). Empty: unlock the year.",
+      "lockThrough": "Locked through",
+      "lock": "Save the lock",
+      "closeTitle": "Close the year",
+      "closeHint": {
+        "adoption": "The result is booked to equity and carried to the next year (which must exist). The annual meeting then adopts the accounts.",
+        "closing": "The result is booked to equity and carried to the next year (which must exist). The year is then locked."
+      },
+      "close": "Close the year",
+      "reopenHint": "Until the annual meeting has adopted the accounts, the closing can be undone.",
+      "reopen": "Undo the closing",
+      "notices": {
+        "locked": "The lock is saved.",
+        "closed": "The year is closed.",
+        "reopened": "The year is open again.",
+        "adopted": "The adoption is recorded and the year is locked.",
+        "requested": "The reopening is requested; the signers are notified.",
+        "withdrawn": "The request is withdrawn."
+      }
+    },
+    "adoption": {
+      "title": "Adoption of the accounts",
+      "intro": "Record the decision that adopted the balance sheet and income statement (in Sweden and Norway the annual meeting). It locks the year.",
+      "body": "Decided by",
+      "adoptedOn": "Date of the decision",
+      "discharge": "Discharge of the board",
+      "noDischarge": "Not decided here",
+      "submit": "Record the adoption",
+      "bodies": {
+        "annual_meeting": "the annual meeting",
+        "extraordinary_meeting": "an extraordinary meeting",
+        "board": "the board"
+      },
+      "discharges": {
+        "granted": "Granted",
+        "refused": "Refused",
+        "deferred": "Deferred"
+      },
+      "dischargeResult": {
+        "granted": "discharge granted",
+        "refused": "discharge refused",
+        "deferred": "discharge deferred"
+      },
+      "history": "Adoptions",
+      "adoptedBy": "Adopted by {body} on {date}",
+      "decisionLinked": "the meeting's decision is linked",
+      "recordedBy": "Recorded by",
+      "superseded": "replaced by a reopening {when}"
+    },
+    "reopening": {
+      "title": "Reopening",
+      "requestTitle": "Ask to reopen the year",
+      "requestIntro": "Only after a serious error. {required} people must sign (you are the first); each signs with a recent second factor. Any refusal stops the request; it expires after 30 days.",
+      "needsAuditor": "One of them must be an auditor.",
+      "reason": "Why (shown to the signers)",
+      "signers": "Signers",
+      "noSigners": "Nobody else may sign reopenings. Give someone the role first.",
+      "request": "Ask and sign",
+      "requestedBy": "Requested by",
+      "progress": "{approvals} of {required} signatures.",
+      "expires": "Expires {when}.",
+      "until": "until {date}",
+      "hiddenSigner": "A signer",
+      "waiting": "has not signed yet",
+      "decisions": {
+        "approve": "signed {when}",
+        "refuse": "refused {when}"
+      },
+      "hash": "Signed document (SHA-256): {sha256}",
+      "approve": "Sign: reopen the year",
+      "refuse": "Refuse",
+      "withdraw": "Withdraw the request",
+      "signedNotice": "Your signature is recorded.",
+      "refusedNotice": "You refused; the request is ended.",
+      "waitingForMe": "Reopenings waiting for my signature",
+      "waitingItem": "Reopen the fiscal year {year} ({club})",
+      "statuses": {
+        "pending": "Waiting for signatures",
+        "reopened": "Reopened",
+        "refused": "Refused",
+        "withdrawn": "Withdrawn",
+        "expired": "Expired"
+      }
+    },
+    "sie": {
+      "importTitle": "Import a SIE file",
+      "importIntro": "SIE 4 (at most {size} KB) into an open year without vouchers. New accounts are added; first check the file, then tick \"apply\".",
+      "year": "Into the year",
+      "openingBalances": "Opening balances",
+      "vouchers": "Vouchers",
+      "apply": "Apply (otherwise only check)",
+      "import": "Import",
+      "checked": "Checked: {vouchers} vouchers, {accounts} new accounts, {errors} errors. Nothing was imported.",
+      "applied": "Imported: {vouchers} vouchers, {accounts} new accounts.",
+      "exportTitle": "SIE file",
+      "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs a second factor).",
+      "export": "Download the SIE file"
+    }
   }
 }

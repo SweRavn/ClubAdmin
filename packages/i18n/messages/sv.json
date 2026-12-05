@@ -1067,7 +1067,56 @@
     "picture_upload_failed": "Bilden kunde inte laddas upp. Försök igen.",
     "dietary_consent_required": "Kryssa i samtycket för att spara kostuppgifterna.",
     "dietary_consent_age": "Från 13 år fyller man i sina kostuppgifter själv; för yngre barn gör en vårdnadshavare det.",
-    "event_serves_no_food": "Det serveras ingen mat på det här evenemanget."
+    "event_serves_no_food": "Det serveras ingen mat på det här evenemanget.",
+    "account_currency_mismatch": "Kontot förs i en annan valuta.",
+    "account_in_use": "Kontot används och kan inte tas bort.",
+    "account_inactive": "Kontot är inte aktivt.",
+    "account_number_taken": "Det finns redan ett konto med det numret.",
+    "accounting_balance_mismatch": "Balanserna går inte ihop.",
+    "accounting_currency_not_allowed": "Den redovisningsvalutan går inte här.",
+    "accounting_object_code_taken": "Koden används redan.",
+    "accounting_off": "Föreningen bokför inte här.",
+    "accounting_on_already": "Bokföringen är redan påslagen.",
+    "accounting_period_locked": "Datumet ligger i en låst period.",
+    "accounting_reference_unknown": "Något som verifikationen hänvisar till finns inte.",
+    "accounting_template_unknown": "Okänd kontoplan.",
+    "accounting_vat_off": "Moms är inte påslaget för föreningen.",
+    "adoption_before_year_end": "Beslutet måste vara efter årets sista dag.",
+    "adoption_reference_unknown": "Mötet, beslutet eller dokumentet hittades inte.",
+    "exchange_rate_missing": "Det finns ingen växelkurs för datumet. Ange kursen för hand.",
+    "exchange_rate_unavailable": "Riksbanken svarade inte. Ange kursen för hand eller försök igen.",
+    "fiscal_year_adopted": "Året är fastställt och låst.",
+    "fiscal_year_has_drafts": "Året har utkast: bokför eller ta bort dem först.",
+    "fiscal_year_has_posted": "Året har redan bokförda verifikationer.",
+    "fiscal_year_missing": "Nästa räkenskapsår måste finnas först.",
+    "fiscal_year_next_closed": "Nästa år är redan bokslutat.",
+    "fiscal_year_not_adjacent": "Året måste följa direkt på det föregående.",
+    "fiscal_year_not_closed": "Bokslutet är inte gjort.",
+    "fiscal_year_not_open": "Året är inte öppet.",
+    "fiscal_year_previous_open": "Föregående år måste bokslutas först.",
+    "fiscal_year_reopen_needs_signatures": "Året är låst: bara en återöppning som flera signerar öppnar det.",
+    "posting_role_unmapped": "Kontoplanen saknar konto för den här sortens bokning.",
+    "reopening_not_needed": "Året är inte låst; det behövs inga signaturer.",
+    "reopening_not_pending": "Begäran väntar inte längre.",
+    "reopening_pending": "En begäran väntar redan på signaturer.",
+    "reopening_signers_invalid": "Välj tillräckligt många som får signera (med en revisor när det krävs).",
+    "reopening_reason_short": "Skriv varför (minst 10 tecken).",
+    "revaluation_empty": "Det finns inget att omvärdera.",
+    "revaluation_exists": "Året är redan omvärderat det datumet.",
+    "revaluation_opening_unknown": "Ingångskursen är okänd.",
+    "series_code_taken": "Seriekoden används redan.",
+    "sie_too_large": "SIE-filen är för stor.",
+    "vat_code_unknown": "Okänd momskod.",
+    "vat_settlement_empty": "Det finns ingen moms att redovisa.",
+    "vat_settlement_exists": "Periodens moms är redan redovisad.",
+    "voucher_needs_attestation": "Verifikationen måste attesteras innan den bokförs.",
+    "voucher_not_posted": "Verifikationen är inte bokförd.",
+    "voucher_posted": "Verifikationen är bokförd och kan inte ändras.",
+    "voucher_reversed_already": "Verifikationen är redan rättad.",
+    "voucher_unbalanced": "Debet och kredit är inte lika.",
+    "voucher_amount_invalid": "Ett belopp är inte ett tal (t.ex. 1234,50).",
+    "voucher_line_invalid": "Varje rad behöver ett konto och antingen debet eller kredit.",
+    "voucher_foreign_invalid": "Annan valuta kräver en kod på tre bokstäver, ett belopp och en giltig kurs."
   },
   "memberExport": {
     "columns": {
@@ -5373,7 +5422,8 @@
     "kindManage": "Ändra",
     "kindManageHint": "Sidor där du ändrar inställningar eller hanterar något.",
     "kindView": "Översikt",
-    "kindViewHint": "Sidor som bara visar information."
+    "kindViewHint": "Sidor som bara visar information.",
+    "accounting": "Bokföring"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -5786,5 +5836,281 @@
     "fromLibrary": "Välj från bildbiblioteket",
     "takePhoto": "Ta ett foto",
     "cameraDenied": "Appen får inte använda kameran. Tillåt det i telefonens inställningar."
+  },
+  "accounting": {
+    "title": "Bokföring",
+    "intro": "Föreningens bokföring: verifikationer, rapporter, bokslut och fastställelse.",
+    "off": "Föreningen bokför inte här.",
+    "enabledNotice": "Bokföringen är påslagen.",
+    "updatedNotice": "Sparat.",
+    "yearCreatedNotice": "Räkenskapsåret är skapat.",
+    "years": "Räkenskapsår",
+    "yearLabel": "Räkenskapsår",
+    "newYear": "Nytt räkenskapsår",
+    "createYear": "Skapa året",
+    "noYears": "Det finns inga räkenskapsår än.",
+    "lockedThrough": "Låst t.o.m. {date}",
+    "show": "Visa",
+    "tabs": {
+      "overview": "Översikt",
+      "vouchers": "Verifikationer",
+      "reports": "Rapporter"
+    },
+    "yearStatuses": {
+      "open": "Öppet",
+      "closed": "Bokslut gjort",
+      "adopted": "Fastställt"
+    },
+    "methods": {
+      "cash": "Kontantmetoden",
+      "accrual": "Faktureringsmetoden"
+    },
+    "voucherStatuses": {
+      "draft": "Utkast",
+      "posted": "Bokförd"
+    },
+    "rateSources": {
+      "riksbank": "Riksbanken",
+      "manual": "angiven för hand"
+    },
+    "signerRoles": {
+      "treasurer": "kassör",
+      "chair": "ordförande",
+      "club_manager": "föreningsansvarig",
+      "auditor": "revisor",
+      "board_member": "styrelseledamot",
+      "other": "signerare"
+    },
+    "enable": {
+      "title": "Slå på bokföringen",
+      "intro": "Välj en kontoplan från landspaketet (eller börja tom och importera en SIE-fil) och det första räkenskapsåret.",
+      "template": "Kontoplan",
+      "templateOption": "{name} ({accounts} konton)",
+      "emptyChart": "Tom kontoplan (importera eller bygg egen)",
+      "submit": "Slå på bokföringen"
+    },
+    "year": {
+      "startsOn": "Första dag",
+      "endsOn": "Sista dag",
+      "currency": "Redovisningsvaluta",
+      "method": "Metod"
+    },
+    "locking": {
+      "title": "Låsning av året",
+      "rule": "När låses ett år?",
+      "rules": {
+        "adoption": "När årsmötet har fastställt räkenskaperna (balansräkningen). Kassören kan öppna ett bokslutat år fram till dess.",
+        "closing": "När bokslutet görs (styrelsen fastställer räkenskaperna i bokslutet)."
+      },
+      "countryDefault": {
+        "adoption": "I det här landet fastställer årsmötet räkenskaperna; det låser året.",
+        "closing": "I det här landet låses året när bokslutet görs."
+      },
+      "signatures": "Signaturer för att öppna ett låst år (den som begär inräknad)",
+      "auditor": "En revisor måste vara en av dem (om föreningen har en)"
+    },
+    "vouchers": {
+      "title": "Verifikationer",
+      "new": "Ny verifikation",
+      "newIn": "Ny verifikation, {year}",
+      "none": "Inga verifikationer.",
+      "number": "Nr",
+      "date": "Datum",
+      "text": "Text",
+      "amount": "Belopp",
+      "status": "Status",
+      "allStatuses": "Alla",
+      "attachments": "{count, plural, one {# underlag} other {# underlag}}",
+      "deletedNotice": "Utkastet är borttaget."
+    },
+    "voucherForm": {
+      "series": "Serie",
+      "counterpart": "Motpart",
+      "account": "Konto",
+      "debit": "Debet",
+      "credit": "Kredit",
+      "costCentre": "Kostnadsställe",
+      "project": "Projekt",
+      "lineText": "Radtext",
+      "foreign": "Annan valuta",
+      "currency": "Valuta",
+      "foreignAmount": "Belopp i den valutan",
+      "rate": "Kurs ({currency} per enhet)",
+      "rateHint": "Lämna kursen tom för att använda Riksbankens kurs för dagen.",
+      "addLine": "Lägg till rad",
+      "removeLine": "Ta bort raden",
+      "balanceHint": "Debet och kredit måste vara lika innan verifikationen kan bokföras.",
+      "saveDraft": "Spara som utkast"
+    },
+    "voucher": {
+      "title": "Verifikation",
+      "draftNumber": "{series} (utkast)",
+      "counterpart": "Motpart:",
+      "reverses": "Den här verifikationen rättar en annan",
+      "reversedBy": "Rättad genom en annan verifikation",
+      "foreign": "{amount} till kurs {rate} ({source}, {date})",
+      "total": "Summa",
+      "unbalanced": "Går inte jämnt ut",
+      "registeredBy": "Registrerad av",
+      "postedBy": "bokförd av",
+      "source": "skapad av {source}",
+      "receipts": "Underlag",
+      "noReceipts": "Inga underlag bifogade.",
+      "folder": "Spara i mapp",
+      "attach": "Bifoga underlag",
+      "detach": "Ta bort",
+      "post": "Bokför",
+      "delete": "Ta bort utkastet",
+      "edit": "Ändra utkastet",
+      "reverse": "Rätta med en rättelsepost",
+      "reverseHint": "En bokförd verifikation ändras aldrig: en ny verifikation tar ut den, och du registrerar den rätta.",
+      "reverseSubmit": "Gör rättelsepost",
+      "postedNotice": "Verifikationen är bokförd.",
+      "savedNotice": "Utkastet är sparat.",
+      "reversalNotice": "Rättelseposten är skapad (ett utkast): bokför den.",
+      "receiptNotice": "Underlaget är bifogat.",
+      "noFolder": "Underlag sparas i dokumentarkivet: skapa en mapp där först.",
+      "toDocuments": "Dokumentarkivet"
+    },
+    "reports": {
+      "title": "Rapporter",
+      "report": "Rapport",
+      "names": {
+        "journal": "Grundbok",
+        "ledger": "Huvudbok",
+        "trial-balance": "Saldobalans",
+        "income-statement": "Resultaträkning",
+        "balance-sheet": "Balansräkning",
+        "vat": "Moms"
+      },
+      "from": "Från",
+      "to": "Till",
+      "date": "Balans per (balansräkning)",
+      "account": "Konto (huvudbok)",
+      "filtersHint": "Tomma datum: hela året. Kostnadsställen och projekt filtrerar huvudbok, saldobalans och resultaträkning.",
+      "chooseAccount": "Välj ett konto för att se huvudboken.",
+      "csv": "Ladda ner som CSV",
+      "opening": "Ingående",
+      "closing": "Utgående",
+      "amount": "Belopp",
+      "comparison": "Föregående år",
+      "sectionTotal": "Summa {name}",
+      "result": "Resultat",
+      "yearResult": "Årets resultat (ej bokslutat)",
+      "assets": "Summa tillgångar",
+      "equityLiabilities": "Summa eget kapital och skulder",
+      "balance": "Saldo",
+      "vatCode": "Momskod",
+      "vatBase": "Underlag",
+      "vat": "Moms",
+      "vatNet": "Att betala (negativt: att få tillbaka): {amount}"
+    },
+    "yearPage": {
+      "title": "Räkenskapsår",
+      "heading": "Räkenskapsår {year}",
+      "explain": {
+        "open": "Verifikationer kan bokföras i de öppna perioderna.",
+        "closed": "Bokslutet är gjort: resultatet förs över till nästa år. Med låsregeln \"bokslut\" är året låst; annars väntar det på årsmötet.",
+        "adopted": "Räkenskaperna är fastställda och året är låst. Bara en återöppning som flera signerar öppnar det igen."
+      },
+      "lockTitle": "Lås perioder",
+      "lockHint": "Inget kan bokföras på eller före datumet (t.ex. efter en momsdeklaration). Tomt: lås upp året.",
+      "lockThrough": "Låst t.o.m.",
+      "lock": "Spara låsningen",
+      "closeTitle": "Gör bokslut",
+      "closeHint": {
+        "adoption": "Resultatet bokas mot eget kapital och förs till nästa år (som måste finnas). Årsmötet fastställer sedan räkenskaperna.",
+        "closing": "Resultatet bokas mot eget kapital och förs till nästa år (som måste finnas). Året låses då."
+      },
+      "close": "Gör bokslut",
+      "reopenHint": "Tills årsmötet har fastställt räkenskaperna kan bokslutet ångras.",
+      "reopen": "Ångra bokslutet",
+      "notices": {
+        "locked": "Låsningen är sparad.",
+        "closed": "Bokslutet är gjort.",
+        "reopened": "Året är öppet igen.",
+        "adopted": "Fastställelsen är registrerad och året är låst.",
+        "requested": "Återöppningen är begärd; signerarna har fått besked.",
+        "withdrawn": "Begäran är återkallad."
+      }
+    },
+    "adoption": {
+      "title": "Fastställelse av räkenskaperna",
+      "intro": "Registrera beslutet som fastställde balans- och resultaträkningen (i Sverige och Norge årsmötet). Det låser året.",
+      "body": "Beslutat av",
+      "adoptedOn": "Beslutsdatum",
+      "discharge": "Ansvarsfrihet för styrelsen",
+      "noDischarge": "Inte beslutat här",
+      "submit": "Registrera fastställelsen",
+      "bodies": {
+        "annual_meeting": "årsmötet",
+        "extraordinary_meeting": "ett extra årsmöte",
+        "board": "styrelsen"
+      },
+      "discharges": {
+        "granted": "Beviljad",
+        "refused": "Inte beviljad",
+        "deferred": "Bordlagd"
+      },
+      "dischargeResult": {
+        "granted": "ansvarsfrihet beviljad",
+        "refused": "ansvarsfrihet inte beviljad",
+        "deferred": "ansvarsfrihet bordlagd"
+      },
+      "history": "Fastställelser",
+      "adoptedBy": "Fastställt av {body} {date}",
+      "decisionLinked": "mötets beslut är kopplat",
+      "recordedBy": "Registrerat av",
+      "superseded": "ersatt av en återöppning {when}"
+    },
+    "reopening": {
+      "title": "Återöppning",
+      "requestTitle": "Begär att året öppnas igen",
+      "requestIntro": "Bara efter ett allvarligt fel. {required} personer måste signera (du är den första); var och en signerar med en nyligen gjord tvåstegsinloggning. Ett nej stoppar begäran; den upphör efter 30 dagar.",
+      "needsAuditor": "En av dem måste vara revisor.",
+      "reason": "Varför (visas för signerarna)",
+      "signers": "Signerare",
+      "noSigners": "Ingen annan får signera återöppningar. Ge någon rollen först.",
+      "request": "Begär och signera",
+      "requestedBy": "Begärd av",
+      "progress": "{approvals} av {required} signaturer.",
+      "expires": "Upphör {when}.",
+      "until": "till {date}",
+      "hiddenSigner": "En signerare",
+      "waiting": "har inte signerat än",
+      "decisions": {
+        "approve": "signerade {when}",
+        "refuse": "sa nej {when}"
+      },
+      "hash": "Signerat dokument (SHA-256): {sha256}",
+      "approve": "Signera: öppna året",
+      "refuse": "Säg nej",
+      "withdraw": "Återkalla begäran",
+      "signedNotice": "Din signatur är registrerad.",
+      "refusedNotice": "Du sa nej; begäran är avslutad.",
+      "waitingForMe": "Återöppningar som väntar på min signatur",
+      "waitingItem": "Öppna räkenskapsår {year} ({club})",
+      "statuses": {
+        "pending": "Väntar på signaturer",
+        "reopened": "Öppnat igen",
+        "refused": "Nekad",
+        "withdrawn": "Återkallad",
+        "expired": "Utgången"
+      }
+    },
+    "sie": {
+      "importTitle": "Importera en SIE-fil",
+      "importIntro": "SIE 4 (högst {size} kB) till ett öppet år utan verifikationer. Nya konton läggs till; kontrollera filen först och kryssa sedan i \"genomför\".",
+      "year": "Till året",
+      "openingBalances": "Ingående balanser",
+      "vouchers": "Verifikationer",
+      "apply": "Genomför (annars bara kontroll)",
+      "import": "Importera",
+      "checked": "Kontrollerad: {vouchers} verifikationer, {accounts} nya konton, {errors} fel. Inget importerades.",
+      "applied": "Importerat: {vouchers} verifikationer, {accounts} nya konton.",
+      "exportTitle": "SIE-fil",
+      "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsinloggning).",
+      "export": "Ladda ner SIE-filen"
+    }
   }
 }

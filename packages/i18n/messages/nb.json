@@ -1067,7 +1067,56 @@
     "picture_upload_failed": "Bildet kunne ikke lastes opp. Prøv igjen.",
     "dietary_consent_required": "Kryss av for samtykke for å lagre kostopplysningene.",
     "dietary_consent_age": "Fra 13 år fyller man inn sine egne kostopplysninger; for yngre barn gjør en foresatt det.",
-    "event_serves_no_food": "Det serveres ikke mat på dette arrangementet."
+    "event_serves_no_food": "Det serveres ikke mat på dette arrangementet.",
+    "account_currency_mismatch": "Kontoen føres i en annen valuta.",
+    "account_in_use": "Kontoen er i bruk og kan ikke fjernes.",
+    "account_inactive": "Kontoen er ikke aktiv.",
+    "account_number_taken": "Det finnes allerede en konto med det nummeret.",
+    "accounting_balance_mismatch": "Balansene går ikke opp.",
+    "accounting_currency_not_allowed": "Den regnskapsvalutaen er ikke tillatt her.",
+    "accounting_object_code_taken": "Koden er allerede brukt.",
+    "accounting_off": "Klubben fører ikke regnskapet her.",
+    "accounting_on_already": "Regnskapet er allerede slått på.",
+    "accounting_period_locked": "Datoen ligger i en låst periode.",
+    "accounting_reference_unknown": "Noe bilaget viser til, finnes ikke.",
+    "accounting_template_unknown": "Ukjent kontoplan.",
+    "accounting_vat_off": "Mva er ikke slått på for klubben.",
+    "adoption_before_year_end": "Vedtaket må være etter årets siste dag.",
+    "adoption_reference_unknown": "Møtet, vedtaket eller dokumentet ble ikke funnet.",
+    "exchange_rate_missing": "Det finnes ingen valutakurs for datoen. Angi kursen manuelt.",
+    "exchange_rate_unavailable": "Riksbanken svarte ikke. Angi kursen manuelt eller prøv igjen.",
+    "fiscal_year_adopted": "Året er fastsatt og låst.",
+    "fiscal_year_has_drafts": "Året har utkast: bokfør eller slett dem først.",
+    "fiscal_year_has_posted": "Året har allerede bokførte bilag.",
+    "fiscal_year_missing": "Neste regnskapsår må finnes først.",
+    "fiscal_year_next_closed": "Neste år er allerede avsluttet.",
+    "fiscal_year_not_adjacent": "Året må følge direkte etter det forrige.",
+    "fiscal_year_not_closed": "Året er ikke avsluttet.",
+    "fiscal_year_not_open": "Året er ikke åpent.",
+    "fiscal_year_previous_open": "Forrige år må avsluttes først.",
+    "fiscal_year_reopen_needs_signatures": "Året er låst: bare en gjenåpning som flere signerer, åpner det.",
+    "posting_role_unmapped": "Kontoplanen mangler konto for denne typen bokføring.",
+    "reopening_not_needed": "Året er ikke låst; det trengs ingen signaturer.",
+    "reopening_not_pending": "Forespørselen venter ikke lenger.",
+    "reopening_pending": "En forespørsel venter allerede på signaturer.",
+    "reopening_signers_invalid": "Velg nok signatarer som kan signere (med en revisor når det kreves).",
+    "reopening_reason_short": "Skriv hvorfor (minst 10 tegn).",
+    "revaluation_empty": "Det er ingenting å omvurdere.",
+    "revaluation_exists": "Året er allerede omvurdert på den datoen.",
+    "revaluation_opening_unknown": "Inngangskursen er ukjent.",
+    "series_code_taken": "Seriekoden er allerede brukt.",
+    "sie_too_large": "SIE-filen er for stor.",
+    "vat_code_unknown": "Ukjent mva-kode.",
+    "vat_settlement_empty": "Det er ingen mva å avregne.",
+    "vat_settlement_exists": "Periodens mva er allerede avregnet.",
+    "voucher_needs_attestation": "Bilaget må attesteres før det bokføres.",
+    "voucher_not_posted": "Bilaget er ikke bokført.",
+    "voucher_posted": "Bilaget er bokført og kan ikke endres.",
+    "voucher_reversed_already": "Bilaget er allerede reversert.",
+    "voucher_unbalanced": "Debet og kredit er ikke like.",
+    "voucher_amount_invalid": "Et beløp er ikke et tall (f.eks. 1234,50).",
+    "voucher_line_invalid": "Hver linje trenger en konto og enten debet eller kredit.",
+    "voucher_foreign_invalid": "Annen valuta krever en kode på tre bokstaver, et beløp og en gyldig kurs."
   },
   "memberExport": {
     "columns": {
@@ -5373,7 +5422,8 @@
     "kindManage": "Endre",
     "kindManageHint": "Sider der du endrer innstillinger eller håndterer noe.",
     "kindView": "Oversikt",
-    "kindViewHint": "Sider som bare viser informasjon."
+    "kindViewHint": "Sider som bare viser informasjon.",
+    "accounting": "Regnskap"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -5786,5 +5836,281 @@
     "fromLibrary": "Velg fra bildebiblioteket",
     "takePhoto": "Ta et bilde",
     "cameraDenied": "Appen får ikke bruke kameraet. Tillat det i telefonens innstillinger."
+  },
+  "accounting": {
+    "title": "Regnskap",
+    "intro": "Klubbens regnskap: bilag, rapporter, årsavslutning og fastsettelse.",
+    "off": "Klubben fører ikke regnskapet her.",
+    "enabledNotice": "Regnskapet er slått på.",
+    "updatedNotice": "Lagret.",
+    "yearCreatedNotice": "Regnskapsåret er opprettet.",
+    "years": "Regnskapsår",
+    "yearLabel": "Regnskapsår",
+    "newYear": "Nytt regnskapsår",
+    "createYear": "Opprett året",
+    "noYears": "Det finnes ingen regnskapsår ennå.",
+    "lockedThrough": "Låst t.o.m. {date}",
+    "show": "Vis",
+    "tabs": {
+      "overview": "Oversikt",
+      "vouchers": "Bilag",
+      "reports": "Rapporter"
+    },
+    "yearStatuses": {
+      "open": "Åpent",
+      "closed": "Avsluttet",
+      "adopted": "Fastsatt"
+    },
+    "methods": {
+      "cash": "Kontantprinsippet",
+      "accrual": "Periodiseringsprinsippet"
+    },
+    "voucherStatuses": {
+      "draft": "Utkast",
+      "posted": "Bokført"
+    },
+    "rateSources": {
+      "riksbank": "Riksbanken",
+      "manual": "angitt manuelt"
+    },
+    "signerRoles": {
+      "treasurer": "kasserer",
+      "chair": "leder",
+      "club_manager": "klubbansvarlig",
+      "auditor": "revisor",
+      "board_member": "styremedlem",
+      "other": "signatar"
+    },
+    "enable": {
+      "title": "Slå på regnskapet",
+      "intro": "Velg en kontoplan fra landspakken (eller start tom og importer en SIE-fil) og det første regnskapsåret.",
+      "template": "Kontoplan",
+      "templateOption": "{name} ({accounts} kontoer)",
+      "emptyChart": "Tom kontoplan (importer eller lag din egen)",
+      "submit": "Slå på regnskapet"
+    },
+    "year": {
+      "startsOn": "Første dag",
+      "endsOn": "Siste dag",
+      "currency": "Regnskapsvaluta",
+      "method": "Prinsipp"
+    },
+    "locking": {
+      "title": "Låsing av året",
+      "rule": "Når låses et år?",
+      "rules": {
+        "adoption": "Når årsmøtet har fastsatt regnskapet (balansen). Kassereren kan åpne et avsluttet år igjen frem til da.",
+        "closing": "Når året avsluttes (styret fastsetter regnskapet ved avslutningen)."
+      },
+      "countryDefault": {
+        "adoption": "I dette landet fastsetter årsmøtet regnskapet; det låser året.",
+        "closing": "I dette landet låses året når det avsluttes."
+      },
+      "signatures": "Signaturer for å åpne et låst år igjen (den som ber om det medregnet)",
+      "auditor": "En revisor må være en av dem (når klubben har en)"
+    },
+    "vouchers": {
+      "title": "Bilag",
+      "new": "Nytt bilag",
+      "newIn": "Nytt bilag, {year}",
+      "none": "Ingen bilag.",
+      "number": "Nr",
+      "date": "Dato",
+      "text": "Tekst",
+      "amount": "Beløp",
+      "status": "Status",
+      "allStatuses": "Alle",
+      "attachments": "{count, plural, one {# vedlegg} other {# vedlegg}}",
+      "deletedNotice": "Utkastet er slettet."
+    },
+    "voucherForm": {
+      "series": "Serie",
+      "counterpart": "Motpart",
+      "account": "Konto",
+      "debit": "Debet",
+      "credit": "Kredit",
+      "costCentre": "Kostnadssted",
+      "project": "Prosjekt",
+      "lineText": "Linjetekst",
+      "foreign": "Annen valuta",
+      "currency": "Valuta",
+      "foreignAmount": "Beløp i den valutaen",
+      "rate": "Kurs ({currency} per enhet)",
+      "rateHint": "La kursen stå tom for å bruke Riksbankens kurs for datoen.",
+      "addLine": "Legg til linje",
+      "removeLine": "Fjern linjen",
+      "balanceHint": "Debet og kredit må være like før bilaget kan bokføres.",
+      "saveDraft": "Lagre som utkast"
+    },
+    "voucher": {
+      "title": "Bilag",
+      "draftNumber": "{series} (utkast)",
+      "counterpart": "Motpart:",
+      "reverses": "Dette bilaget reverserer et annet",
+      "reversedBy": "Reversert av et annet bilag",
+      "foreign": "{amount} til kurs {rate} ({source}, {date})",
+      "total": "Sum",
+      "unbalanced": "Ikke i balanse",
+      "registeredBy": "Registrert av",
+      "postedBy": "bokført av",
+      "source": "opprettet av {source}",
+      "receipts": "Vedlegg",
+      "noReceipts": "Ingen vedlegg.",
+      "folder": "Lagre i mappe",
+      "attach": "Legg ved",
+      "detach": "Fjern",
+      "post": "Bokfør",
+      "delete": "Slett utkastet",
+      "edit": "Endre utkastet",
+      "reverse": "Korriger med reversering",
+      "reverseHint": "Et bokført bilag endres aldri: et nytt bilag reverserer det, og du registrerer det riktige.",
+      "reverseSubmit": "Reverser",
+      "postedNotice": "Bilaget er bokført.",
+      "savedNotice": "Utkastet er lagret.",
+      "reversalNotice": "Reverseringen er opprettet (et utkast): bokfør den.",
+      "receiptNotice": "Vedlegget er lagt ved.",
+      "noFolder": "Vedlegg lagres i dokumentarkivet: opprett en mappe der først.",
+      "toDocuments": "Dokumentarkivet"
+    },
+    "reports": {
+      "title": "Rapporter",
+      "report": "Rapport",
+      "names": {
+        "journal": "Dagbok",
+        "ledger": "Hovedbok",
+        "trial-balance": "Saldobalanse",
+        "income-statement": "Resultatregnskap",
+        "balance-sheet": "Balanse",
+        "vat": "Merverdiavgift"
+      },
+      "from": "Fra",
+      "to": "Til",
+      "date": "Balanse per (balanse)",
+      "account": "Konto (hovedbok)",
+      "filtersHint": "Tomme datoer: hele året. Kostnadssteder og prosjekter filtrerer hovedbok, saldobalanse og resultatregnskap.",
+      "chooseAccount": "Velg en konto for å se hovedboken.",
+      "csv": "Last ned som CSV",
+      "opening": "Inngående",
+      "closing": "Utgående",
+      "amount": "Beløp",
+      "comparison": "Året før",
+      "sectionTotal": "Sum {name}",
+      "result": "Resultat",
+      "yearResult": "Årets resultat (ikke avsluttet)",
+      "assets": "Sum eiendeler",
+      "equityLiabilities": "Sum egenkapital og gjeld",
+      "balance": "Saldo",
+      "vatCode": "Mva-kode",
+      "vatBase": "Grunnlag",
+      "vat": "Mva",
+      "vatNet": "Å betale (negativt: til gode): {amount}"
+    },
+    "yearPage": {
+      "title": "Regnskapsår",
+      "heading": "Regnskapsår {year}",
+      "explain": {
+        "open": "Bilag kan bokføres i de åpne periodene.",
+        "closed": "Året er avsluttet: resultatet føres over til neste år. Med låseregelen \"avslutning\" er året låst; ellers venter det på årsmøtet.",
+        "adopted": "Regnskapet er fastsatt og året er låst. Bare en gjenåpning som flere signerer, åpner det igjen."
+      },
+      "lockTitle": "Lås perioder",
+      "lockHint": "Ingenting kan bokføres på eller før datoen (f.eks. etter en mva-melding). Tomt: lås opp året.",
+      "lockThrough": "Låst t.o.m.",
+      "lock": "Lagre låsingen",
+      "closeTitle": "Avslutt året",
+      "closeHint": {
+        "adoption": "Resultatet føres mot egenkapitalen og overføres til neste år (som må finnes). Årsmøtet fastsetter så regnskapet.",
+        "closing": "Resultatet føres mot egenkapitalen og overføres til neste år (som må finnes). Året låses da."
+      },
+      "close": "Avslutt året",
+      "reopenHint": "Inntil årsmøtet har fastsatt regnskapet, kan avslutningen angres.",
+      "reopen": "Angre avslutningen",
+      "notices": {
+        "locked": "Låsingen er lagret.",
+        "closed": "Året er avsluttet.",
+        "reopened": "Året er åpent igjen.",
+        "adopted": "Fastsettelsen er registrert og året er låst.",
+        "requested": "Gjenåpningen er bedt om; signatarene er varslet.",
+        "withdrawn": "Forespørselen er trukket tilbake."
+      }
+    },
+    "adoption": {
+      "title": "Fastsettelse av regnskapet",
+      "intro": "Registrer vedtaket som fastsatte balansen og resultatregnskapet (i Sverige og Norge årsmøtet). Det låser året.",
+      "body": "Vedtatt av",
+      "adoptedOn": "Vedtaksdato",
+      "discharge": "Ansvarsfrihet for styret",
+      "noDischarge": "Ikke vedtatt her",
+      "submit": "Registrer fastsettelsen",
+      "bodies": {
+        "annual_meeting": "årsmøtet",
+        "extraordinary_meeting": "et ekstraordinært årsmøte",
+        "board": "styret"
+      },
+      "discharges": {
+        "granted": "Innvilget",
+        "refused": "Ikke innvilget",
+        "deferred": "Utsatt"
+      },
+      "dischargeResult": {
+        "granted": "ansvarsfrihet innvilget",
+        "refused": "ansvarsfrihet ikke innvilget",
+        "deferred": "ansvarsfrihet utsatt"
+      },
+      "history": "Fastsettelser",
+      "adoptedBy": "Fastsatt av {body} {date}",
+      "decisionLinked": "møtets vedtak er koblet",
+      "recordedBy": "Registrert av",
+      "superseded": "erstattet av en gjenåpning {when}"
+    },
+    "reopening": {
+      "title": "Gjenåpning",
+      "requestTitle": "Be om å åpne året igjen",
+      "requestIntro": "Bare etter en alvorlig feil. {required} personer må signere (du er den første); hver signerer med en nylig tofaktorinnlogging. Ett nei stopper forespørselen; den utløper etter 30 dager.",
+      "needsAuditor": "En av dem må være revisor.",
+      "reason": "Hvorfor (vises for signatarene)",
+      "signers": "Signatarer",
+      "noSigners": "Ingen andre kan signere gjenåpninger. Gi noen rollen først.",
+      "request": "Be om og signer",
+      "requestedBy": "Bedt om av",
+      "progress": "{approvals} av {required} signaturer.",
+      "expires": "Utløper {when}.",
+      "until": "til {date}",
+      "hiddenSigner": "En signatar",
+      "waiting": "har ikke signert ennå",
+      "decisions": {
+        "approve": "signerte {when}",
+        "refuse": "sa nei {when}"
+      },
+      "hash": "Signert dokument (SHA-256): {sha256}",
+      "approve": "Signer: åpne året",
+      "refuse": "Si nei",
+      "withdraw": "Trekk tilbake forespørselen",
+      "signedNotice": "Signaturen din er registrert.",
+      "refusedNotice": "Du sa nei; forespørselen er avsluttet.",
+      "waitingForMe": "Gjenåpninger som venter på min signatur",
+      "waitingItem": "Åpne regnskapsår {year} ({club})",
+      "statuses": {
+        "pending": "Venter på signaturer",
+        "reopened": "Åpnet igjen",
+        "refused": "Avslått",
+        "withdrawn": "Trukket tilbake",
+        "expired": "Utløpt"
+      }
+    },
+    "sie": {
+      "importTitle": "Importer en SIE-fil",
+      "importIntro": "SIE 4 (høyst {size} kB) til et åpent år uten bilag. Nye kontoer legges til; kontroller filen først og kryss så av for \"gjennomfør\".",
+      "year": "Til året",
+      "openingBalances": "Inngående balanser",
+      "vouchers": "Bilag",
+      "apply": "Gjennomfør (ellers bare kontroll)",
+      "import": "Importer",
+      "checked": "Kontrollert: {vouchers} bilag, {accounts} nye kontoer, {errors} feil. Ingenting ble importert.",
+      "applied": "Importert: {vouchers} bilag, {accounts} nye kontoer.",
+      "exportTitle": "SIE-fil",
+      "exportIntro": "Året som SIE 4-fil til revisoren eller et annet program (krever tofaktorinnlogging).",
+      "export": "Last ned SIE-filen"
+    }
   }
 }

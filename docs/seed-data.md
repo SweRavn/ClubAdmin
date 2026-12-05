@@ -164,7 +164,7 @@ club has roughly 10 named/central users plus generated players.
 | # | Person | Age | Has login | Relationships (what it tests) |
 |---|---|---|---|---|
 | 1 | **Anna Lindqvist** | 41 | yes | SVK: **chair** (board) + **club manager** + **registrar** (does the register's work herself, P1.15 A2). Parent of Elsa (SVK) and Oskar (IKN) → board role + parent in two clubs |
-| 2 | **Mikael Lindqvist** | 43 | yes | Parent of Elsa and Oskar; separate household from Anna (divorced) → two full guardians, separate addresses |
+| 2 | **Mikael Lindqvist** | 43 | yes | Parent of Elsa and Oskar; separate household from Anna (divorced) → two full guardians, separate addresses. SVK **supporting member** and **auditor** (revisor, P3.5): signs reopenings of a fiscal year as the auditor |
 | 3 | **Elsa Lindqvist** | 9 | **no** | SVK F2017 player → child without account, managed by guardians |
 | 4 | **Oskar Lindqvist** | 14 | yes | IKN P2012 player → teen with own login *and* guardians; was created by Anna as a child without email and **got his own email/login last year** (visible in history) |
 | 5 | **Erik Johansson** | 38 | yes | SVK F2017 **head coach**; IKN floorball F2015 **assistant coach**; parent of Maja → leader in two clubs + parent; background checks **valid** in SVK and IKN (P2.8) |
@@ -200,7 +200,7 @@ club has roughly 10 named/central users plus generated players.
 | 35 | **Mats Berg** | 48 | yes | SVK **club manager**, the third administrator: with three, two can suspend the third without outside help (P1.15 A3) |
 | 36 | **Linnea Holm** | 33 | yes | Was an SVK club manager; **suspended** last week by Anna and Sara (suspected break-in, demoted to an ordinary member) → a confirmed suspension on the administrators page and in the audit log |
 | 37 | **Göran Lund** | 58 | yes | IKN **club manager** next to Karin (the minimum of two); new IKN P2012 **assistant coach** with **no background check** → refused in the children's chats and on "Sekretariat" shifts (P2.8) |
-| 38 | **Kari Haugen** | 44 | yes | Norwegian (nb). FIL **club manager** next to Lars: FIL has exactly two administrators; new J2014 **team manager**, politiattest **requested** (purpose confirmed, P2.8) |
+| 38 | **Kari Haugen** | 44 | yes | Norwegian (nb). FIL **club manager** next to Lars: FIL has exactly two administrators; new J2014 **team manager**, politiattest **requested** (purpose confirmed, P2.8); FIL's **treasurer** (kasserer, P3.5) |
 | 39 | **Ulf Ek** | 63 | yes | Founded **Lövsta Bordtennisklubb** and is its only administrator: the grace period's banner and reminders |
 | 40 | **Britt Sjöberg** | 58 | yes | Founded **Ekuddens Schackklubb**, of the club type Schackklubb: its roles came from the type's template (P1.15 B) |
 | 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt |
@@ -544,6 +544,20 @@ schedule (Ola left two years ago).
   went out, with a reason her guardians see. Try
   `/activity-series/<tuesday series>/invitees` and the match's call-up
   page as Erik, Home as Sara (Alva's mother) and the match in the app.
+- **Bookkeeping** (P3.5, `apps/api/src/seed/steps/accounting.ts`): SVK
+  keeps its books with the Swedish chart for sports clubs
+  (`se.sports_club`). Last year is **closed and adopted** by the annual
+  meeting ("Årsmöte", its decision linked, discharge granted); this year has
+  about thirty posted vouchers (fees, grants, hall rent, a DKK cup fee at
+  the manual rate 1.55, a wrong voucher and its reversal), cost centres for
+  F2017, Minivolley and Herr, periods locked through the end of the month
+  before last and two drafts. Sara (treasurer) has asked to **reopen** last
+  year with Anna and Mikael (auditor) as signers; Anna has approved, so the
+  request waits for Mikael. FIL keeps its books in NOK with the Norwegian
+  chart (`no.sports_club`, accrual), with a SEK voucher at the rate 0.98,
+  and Kari is its treasurer. Try `/clubs/<svk>/accounting` as Sara (reports,
+  SIE export, the year page), "Väntar på min signatur" on `/me/documents`
+  as Mikael (sign the reopening) and `/clubs/<fil>/accounting` as Kari.
 
 ## Club-defined roles (P1.15)
 

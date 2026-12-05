@@ -124,6 +124,7 @@ const NOTICE_PARAMS = [
   "qrows",
   "srows",
   "prows",
+  "vrows",
   "owner",
   "member",
   "season",
@@ -131,6 +132,14 @@ const NOTICE_PARAMS = [
   "adopted",
   "signed",
   "assembled",
+  // Bookkeeping (P3.5).
+  "enabled",
+  "posted",
+  "reversal",
+  "closed",
+  "reopened",
+  "withdrawn",
+  "imported",
 ];
 
 export const buttonClass = "rounded-md bg-accent px-4 py-2 text-sm text-accent-fg";

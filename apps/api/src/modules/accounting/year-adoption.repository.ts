@@ -278,10 +278,11 @@ export async function markSigned(
  */
 export async function eligibleSigners(
   tx: Tx,
-  personIds: readonly string[],
+  /** null: everyone in the club who may sign. */
+  personIds: readonly string[] | null,
 ): Promise<Map<string, ReopeningSignerRole>> {
   const out = new Map<string, ReopeningSignerRole>();
-  if (personIds.length === 0) return out;
+  if (personIds?.length === 0) return out;
   const { rows } = await tx.execute<{
     person_id: string;
     audits: boolean;
@@ -297,7 +298,8 @@ export async function eligibleSigners(
     FROM public.club_role_assignments a
     JOIN public.role_permissions rp ON rp.club_id = a.club_id AND rp.role_id = a.role_id
     WHERE a.club_id = app.current_club_id() AND a.valid_to IS NULL
-      AND a.person_id = ANY (${`{${personIds.join(",")}}`}::uuid[])
+      AND (${personIds === null}::boolean
+        OR a.person_id = ANY (${`{${(personIds ?? []).join(",")}}`}::uuid[]))
     GROUP BY a.person_id
     HAVING bool_or(rp.permission = 'club.accounting.sign_reopening')`);
   for (const r of rows) {

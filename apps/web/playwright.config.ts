@@ -114,8 +114,11 @@ export default defineConfig({
         { name: "sizes", testMatch: /sizes\.spec\.ts/, dependencies: ["call-ups"] },
         // Dietary needs (P3.4): records Elsa's allergy, reads F2017's counts.
         { name: "dietary", testMatch: /dietary\.spec\.ts/, dependencies: ["sizes"] },
+        // Bookkeeping (P3.5): a voucher with a receipt, reports, SIE, SVK's
+        // reopening signed by Mikael, FIL's year closed and adopted.
+        { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["dietary"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["dietary"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["accounting"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
