@@ -795,6 +795,31 @@ managers and registrars get the notice `membership.left`.
   with the counts per choice and MFA-gated, audited CSV exports; no
   club-wide list. Deleted a year after the last club membership and on
   erasure.
+- **Bookkeeping** (P3.5, ADR 0063; migrations 0068–0070): the club's own
+  double-entry books, never shared with the platform's `billing` schema.
+  `accounting_settings` (one per club: enabled, template, VAT and its
+  period, posting rules, the lock rule `adoption | closing`, the reopening
+  rule: signatures and whether an auditor must sign, attestation `off`),
+  `accounting_fiscal_years` (start, end, book currency, cash or accrual,
+  `open | closed | adopted`, `locked_through`), `accounting_accounts` (the
+  club's chart from its country pack's template or imported),
+  `accounting_objects` (cost centres linked to groups, projects linked to
+  events or free), `accounting_series` (per year, gapless numbers),
+  `accounting_vouchers` (draft or posted, the counterpart a person or a
+  name, a unique `source`/`source_id` for automatic postings, the voucher
+  it reverses) with `accounting_voucher_lines` (signed minor units of the
+  book currency; the original currency, amount, rate, rate date and
+  source) and `accounting_voucher_attachments` (documents in the club's
+  archive), `accounting_opening_balances` (written by the year-end
+  closing, cleared by a reopening), `accounting_year_adoptions` (the body,
+  date, meeting and decision, minutes, auditors' report, discharge,
+  superseded), `accounting_year_reopenings` and their signatures. Posted
+  vouchers and lines are immutable (triggers), posting needs an open date
+  after `locked_through` and a balanced voucher. Global `exchange_rates`
+  (the Riksbank's SEK per unit, by date). Other modules post through
+  `AccountingService.post(tx, …)`; a no-op when bookkeeping is off.
+  Person IDs (counterparts, registered and posted by, signers) are
+  declared in `accounting.references.ts`; erasure keeps the books.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →

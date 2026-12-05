@@ -164,6 +164,24 @@ our own code. Third-party code keeps its own licence. Therefore:
 - CI runs a separate, stricter licence check for the mobile bundle
   (`pnpm licenses:check --mobile`).
 
+## Charts of accounts and data standards (P3.5, ADR 0063)
+
+- **BAS** (Sweden, BAS-intressenternas Förening) and **NS 4102** (Norway,
+  Standard Norge) are licensed works that may not be redistributed. The
+  country packs' sports-club charts (`packages/country-packs/src/*/
+  accounting.ts`) are **our own**: they follow the public account classes
+  and numbering structure (class 1 assets, 2 equity and liabilities, 3
+  income, 4–7 costs, 8 financial items and the result) with our own
+  selection of accounts and our own names. Never copy account names,
+  descriptions or other text from BAS or NS documents into this
+  repository. A club that holds a licence imports its plan from a SIE file
+  (`#KONTO`) or a CSV; it is stored as the club's data, not shipped.
+- **SIE 4** is an open format published by SIE-Gruppen; we implement it
+  from the public specification and ship no text from it.
+- **The Riksbank's SWEA API** is open; its rates are fetched at run time
+  and cached, not redistributed in the repository (tests use recorded
+  responses, never the network).
+
 ## Contributor terms
 
 **Decision: Developer Certificate of Origin (DCO).** There are no plans to

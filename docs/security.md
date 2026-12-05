@@ -203,6 +203,29 @@ later phase. Backup and disaster recovery are in
   The web app's CSP `form-action` allows the provider's checkout origin
   (`BILLING_CHECKOUT_ORIGINS`) and action redirects go only there.
 
+### Bookkeeping (P3.5, ADR 0063)
+- Reading needs `club.accounting.read`, keeping the books
+  `club.accounting.manage`; enabling bookkeeping, closing, locking and
+  unlocking periods, reopening a year before adoption, recording an
+  adoption, SIE export and import need `club.accounting.close` and MFA.
+- Posted vouchers and their lines are immutable (triggers); corrections are
+  reversing vouchers; numbers are gapless under a row lock; posting checks
+  the balance and the locked date in the database.
+- An adopted (or, with the `closing` rule, a closed) year reopens only by a
+  multi-signature request: distinct signers with
+  `club.accounting.sign_reopening`, each with MFA and a login of the last
+  10 minutes, the SHA-256 of the request recorded with each signature
+  (ADR 0049); an auditor (`club.accounting.audit`) among them when the
+  club requires it; one refusal ends it, it expires after 30 days. Every
+  step is audited and notified.
+- SIE imports are parsed strictly (700 kB, PC8, every line validated, at
+  most 100 issues listed), shown as a dry run, and applied in one
+  transaction or not at all. Exports and CSV reports never contain
+  counterparts' names.
+- Exchange rates are fetched from the Riksbank outside any transaction,
+  with a timeout and without redirects; the optional `RIKSBANK_API_KEY`
+  comes from the environment.
+
 ### Data protection
 - TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private
   network; database connections use TLS.
