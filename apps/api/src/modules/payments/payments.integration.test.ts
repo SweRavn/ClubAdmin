@@ -21,6 +21,7 @@ import type {
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { subscribeToFeatures } from "../../testing/billing.ts";
 import {
   actor,
   buildClub,
@@ -92,6 +93,8 @@ interface Team {
 /** A team with a coach, an adult member and a child with a parent; a treasurer; the fake provider on. */
 async function team(options: { payments?: boolean } = {}): Promise<Team> {
   const club = await buildClub(s);
+  // Payments and the books are plan features when billing is on (CI's billing leg).
+  await subscribeToFeatures(t, [club.id], ["payments", "accounting"]);
   const group = await s.groups.createGroup(club.ctx, { name: "P2015", kind: "team" });
   const join = async (fn: "member" | "head_coach") => {
     const person = await buildPerson(s);
