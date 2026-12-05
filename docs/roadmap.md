@@ -115,7 +115,9 @@ team cash desk, paying claims and buying out duties all post to. Payments
 follow as one foundation that those features use. Content and help come after, when the screens they
 describe have settled. Facility booking comes last (decided 2026-11-30): it
 needs integrations with the municipalities' and other owners' booking
-systems, so it is built on a general integration-plugin system.
+systems, so it is built on a general integration-plugin system. The phase
+closes with production deployment and load tests (P3.16), once the
+features it deploys and measures have settled.
 
 | ID | Work package | Depends on | Decisions |
 |---|---|---|---|
@@ -134,6 +136,7 @@ systems, so it is built on a general integration-plugin system.
 | P3.13 | **Training plan library.** Exercises and session plans (text, images, video links), versioned; shared within the club, with other clubs or publicly under a licence the author chooses (below), copied and adapted; attached to activities and series so the leaders see the plan in the app. | P3.1 | ADR (shared content across clubs, licences) |
 | P3.14 | **User documentation and help in the apps.** A help site per role in sv, en and nb with screenshots taken from the demo data by the end-to-end tests (kept current by CI), also shown to clubs considering the service; help in the web and app at the point of use (a "?" per page linking to its section, short explanations of permissions and settings). | the screens above | — |
 | P3.15 | **Integration plugins and facility booking.** First the plugin system grows from rules (ADR 0051) to integrations: plugins that sync with outside systems (booking systems of municipalities and facility owners, later the federations' registers), with their own credentials per club, scheduled syncs and webhooks, and limits on what data they reach. Then booking on top: bookable places and their parts (a field, half a hall), opening hours, booking requests from groups and outside renters, approval, conflicts with activities shown at once, prices and invoices through P3.7, bookings in an owner's system through its plugin; activities and programmes book their place (ADR 0034, ADR 0054). | P3.7, P3.13 | ADR 0051 amended (integration plugins), ADR (booking model) |
+| [P3.16](prompts/P3.16-production-and-load.md) | **Production deployment, updates and load tests** (last in Phase 3). App images (api, worker, web, tools) built and signed in CI, `compose.prod.yml` with real certificates, `install.sh` for a fresh machine and `deploy.sh` that fetches a version from git, backs up, migrates and switches only when the new version is ready (the previous release tested against the new schema in CI); the app built for a given server; two API instances behind one load balancer in CI; k6 load tests (a Sunday evening, a match day, a sign-up rush) nightly and on a production-sized machine, and concurrency tests on shared rows. Processes in `docs/operations/production.md`. | P3.1–P3.15 | ADR (production deployment, updates and load testing) |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others

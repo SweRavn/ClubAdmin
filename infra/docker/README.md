@@ -28,6 +28,7 @@ they pass the project name (`clubadmin`) and the `.env`/`.env.local` files.
 - **Self-hosting:** `compose.yml` is the starting point for the self-hosted
   deployment. Backups: profile `backup` and the settings in
   `infra/backup/README.md`. Production settings (real certificates, app
-  containers, no published database ports) are added in later packages.
+  containers, no published database ports) come with P3.16; the processes
+  are described in `docs/operations/production.md`.
 - **Caddy** also serves Garage's S3 API as `s3.clubadmin.localhost` inside the
   Docker network (network alias), because pgBackRest only speaks HTTPS.

@@ -188,6 +188,7 @@ See ADR 0045.
 
 - `infra/docker/compose.yml` with all services, including Zitadel, object
   storage (Garage), Valkey, Caddy with automatic TLS, backup sidecar.
-- `docs/self-hosting.md` (Phase 0): requirements (e.g. 4 vCPU / 8 GB RAM for
-  ~5,000 members), install, upgrade, backup/restore, monitoring.
+- `docs/operations/production.md`: requirements (e.g. 4 vCPU / 8 GB RAM for
+  ~5,000 members), install, upgrade, backup/restore, monitoring, scaling;
+  the scripts it describes are built by P3.16.
 - An installer CLI (`clubadmin-setup`) that generates secrets and the `.env`.
