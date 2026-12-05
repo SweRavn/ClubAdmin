@@ -116,6 +116,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       // Development builds trust Caddy's local CA (never preview or production).
       ["./plugins/with-development-ca.ts", { enabled: variant === "development" }],
+      // A fixed version for dependencies requested by a range (CI's Android build).
+      "./plugins/with-pinned-android-dependencies.ts",
     ],
     experiments: { typedRoutes: true },
     extra: { ...extra, router: {} },
