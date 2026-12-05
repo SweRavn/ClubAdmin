@@ -30,6 +30,8 @@ import {
   CreateFiscalYearSchema,
   type CreateLedgerAccountInput,
   CreateLedgerAccountSchema,
+  type CreateRevaluationInput,
+  CreateRevaluationSchema,
   type CreateVatSettlementInput,
   CreateVatSettlementSchema,
   type CreateVoucherSeriesInput,
@@ -117,6 +119,11 @@ const VAT_SETTLEMENT_TEXT = {
   sv: "Momsavräkning",
   nb: "Oppgjør merverdiavgift",
   en: "VAT settlement",
+};
+const REVALUATION_TEXT = {
+  sv: "Omvärdering av valutakonton",
+  nb: "Omregning av valutakontoer",
+  en: "Revaluation of currency accounts",
 };
 const REOPENING_TEXT = {
   sv: "Bokslutet återöppnat",
@@ -471,6 +478,13 @@ export class AccountingService {
           changedFields: ["starts_on", "ends_on", "currency", "method"],
         });
       }
+      // Accounts kept in another currency carry their foreign balance over.
+      const nextCurrency = next.currency;
+      const foreign = new Map(
+        (await repo.currencyAccounts(tx, yearId, year.endsOn))
+          .filter((a) => a.currency !== nextCurrency && !a.openingUnknown)
+          .map((a) => [a.accountId, a]),
+      );
       await repo.replaceOpeningBalances(
         tx,
         next.id,
@@ -479,6 +493,8 @@ export class AccountingService {
           .map(([accountId, amountMinor]) => ({
             accountId,
             amountMinor,
+            originalAmountMinor: foreign.get(accountId)?.foreignMinor ?? null,
+            originalCurrency: foreign.get(accountId)?.currency ?? null,
           })),
       );
       await repo.setYearStatus(tx, yearId, "closed", me);
@@ -794,6 +810,104 @@ export class AccountingService {
     return this.db.withTenant(context, async (tx) => {
       await this.requireSettings(tx);
       return this.view(tx, voucherId);
+    });
+  }
+
+  /**
+   * A draft that revalues the accounts kept in another currency at the
+   * Riksbank's rate of a date (default: the year's last day): each
+   * account's foreign balance at that rate against its book balance, the
+   * difference to exchange gains or losses. Once per year from that date.
+   */
+  async createRevaluation(
+    context: TenantContext,
+    yearId: string,
+    input: CreateRevaluationInput,
+  ): Promise<VoucherView> {
+    const data = parseInput(CreateRevaluationSchema, input);
+    const before = await this.db.withTenant(context, async (tx) => {
+      await this.requireSettings(tx);
+      const year = await repo.year(tx, yearId);
+      if (!year) throw new DomainError("not_found");
+      const date = data.date ?? year.endsOn;
+      const accounts = await repo.currencyAccounts(tx, year.id, date);
+      return { year, date, currencies: [...new Set(accounts.map((a) => a.currency))] };
+    });
+    const rates = new Map<string, ExchangeRate>();
+    for (const currency of before.currencies) {
+      if (currency === before.year.currency) continue;
+      if (!this.rates) throw new DomainError("exchange_rate_missing");
+      rates.set(currency, await this.rates.rate(currency, before.year.currency, before.date));
+    }
+    return this.db.withTenant(context, async (tx) => {
+      const me = actorPersonId(context);
+      const settings = await this.requireSettings(tx);
+      const year = await repo.year(tx, yearId);
+      if (!year) throw new DomainError("not_found");
+      if (year.status !== "open") throw new DomainError("fiscal_year_not_open");
+      const date = before.date;
+      if (date < year.startsOn || date > year.endsOn) throw new DomainError("invalid_input");
+      if (await repo.revaluationFrom(tx, year.id, date)) {
+        throw new DomainError("revaluation_exists");
+      }
+      const club = await repo.clubInfo(tx);
+      const roles = await this.roleAccounts(tx, settings, ["exchange_gain", "exchange_loss"]);
+      const lines: { accountId: string; amountMinor: number }[] = [];
+      for (const a of await repo.currencyAccounts(tx, year.id, date)) {
+        if (a.currency === year.currency) continue;
+        if (a.openingUnknown) throw new DomainError("revaluation_opening_unknown");
+        const rate = rates.get(a.currency);
+        if (rate?.to !== year.currency) throw new DomainError("exchange_rate_missing");
+        const difference = convertMinor(a.foreignMinor, rate.rate) - a.bookMinor;
+        if (difference === 0) continue;
+        lines.push({ accountId: a.accountId, amountMinor: difference });
+        lines.push({
+          accountId: difference > 0 ? roles.exchange_gain.id : roles.exchange_loss.id,
+          amountMinor: -difference,
+        });
+      }
+      if (lines.length === 0) throw new DomainError("revaluation_empty");
+      const series =
+        (await repo.seriesByCode(tx, year.id, CLOSING_SERIES)) ??
+        (await this.ensureSeries(tx, year.id, CLOSING_SERIES, club));
+      const placed = await this.placeDraft(tx, series.id, date);
+      const id = uuidv7();
+      await repo.insertVoucher(tx, {
+        id,
+        fiscalYearId: placed.year.id,
+        seriesId: series.id,
+        date,
+        text: localName(REVALUATION_TEXT, club.defaultLocale.slice(0, 2)),
+        counterpartPersonId: null,
+        counterpartName: null,
+        source: repo.REVALUATION_SOURCE,
+        sourceId: uuidv7(),
+        reversesVoucherId: null,
+        by: me,
+      });
+      await repo.replaceLines(
+        tx,
+        id,
+        lines.map((l) => ({
+          ...l,
+          originalAmountMinor: null,
+          originalCurrency: null,
+          rate: null,
+          rateDate: null,
+          rateSource: null,
+          vatCode: null,
+          costCentreId: null,
+          projectId: null,
+          text: null,
+        })),
+      );
+      await audit.record(tx, {
+        action: "accounting.voucher.created",
+        resourceType: "accounting_voucher",
+        resourceId: id,
+        changedFields: ["date", "lines"],
+      });
+      return this.view(tx, id);
     });
   }
 
@@ -1391,6 +1505,14 @@ export class AccountingService {
       const account = accounts.get(l.accountId);
       if (!account) throw new DomainError("accounting_reference_unknown");
       if (!account.active) throw new DomainError("account_inactive");
+      // An account kept in another currency only takes amounts in that currency.
+      if (
+        account.currency &&
+        account.currency !== year.currency &&
+        l.foreign?.currency !== account.currency
+      ) {
+        throw new DomainError("account_currency_mismatch");
+      }
       if (l.costCentreId && objects.get(l.costCentreId)?.dimension !== "cost_centre") {
         throw new DomainError("accounting_reference_unknown");
       }

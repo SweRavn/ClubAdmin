@@ -1056,6 +1056,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/revaluation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft the revaluation of the currency accounts at the Riksbank's rate
+     * @description Requires permission `club.accounting.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Accounting_createRevaluation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/accounting/fiscal-years/{fiscalYearId}/series": {
     parameters: {
       query?: never;
@@ -10037,22 +10057,6 @@ export interface components {
       /** Format: date */
       through: string | null;
     };
-    VoucherSeriesList: {
-      items: components["schemas"]["VoucherSeries"][];
-    };
-    VoucherSeries: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      fiscalYearId: string;
-      code: string;
-      name: string;
-      nextNumber: number;
-    };
-    CreateVoucherSeries: {
-      code: string;
-      name: string;
-    };
     Voucher: {
       /** Format: uuid */
       id: string;
@@ -10130,6 +10134,26 @@ export interface components {
       /** Format: uuid */
       projectId: string | null;
       text: string | null;
+    };
+    CreateRevaluation: {
+      /** Format: date */
+      date?: string;
+    };
+    VoucherSeriesList: {
+      items: components["schemas"]["VoucherSeries"][];
+    };
+    VoucherSeries: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      fiscalYearId: string;
+      code: string;
+      name: string;
+      nextNumber: number;
+    };
+    CreateVoucherSeries: {
+      code: string;
+      name: string;
     };
     CreateVatSettlement: {
       /** Format: date */
@@ -21255,6 +21279,87 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FiscalYear"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Accounting_createRevaluation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        fiscalYearId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateRevaluation"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Voucher"];
         };
       };
       /** @description Invalid request */

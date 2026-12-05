@@ -729,6 +729,14 @@ export const CreateVatSettlementSchema = z
   .openapi("CreateVatSettlement");
 export type CreateVatSettlementInput = z.infer<typeof CreateVatSettlementSchema>;
 
+export const CreateRevaluationSchema = z
+  .object({
+    /** The rate's date (default: the year's last day). */
+    date: isoDate.optional(),
+  })
+  .openapi("CreateRevaluation");
+export type CreateRevaluationInput = z.infer<typeof CreateRevaluationSchema>;
+
 // --- Exchange rates (P3.5 decision 5) --------------------------------------------------
 
 export const ExchangeRateQuerySchema = z.object({

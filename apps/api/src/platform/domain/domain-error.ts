@@ -533,6 +533,14 @@ export const DOMAIN_ERRORS = {
   vat_settlement_exists: "conflict",
   /** No VAT to settle in the period. */
   vat_settlement_empty: "conflict",
+  /** The account is kept in another currency: its lines need an amount in that currency. */
+  account_currency_mismatch: "validation",
+  /** The year's currency accounts are revalued already on or after that date. */
+  revaluation_exists: "conflict",
+  /** No currency account needs revaluing. */
+  revaluation_empty: "conflict",
+  /** A currency account's opening balance has no foreign amount to revalue from. */
+  revaluation_opening_unknown: "conflict",
   /** No such chart template in the club's country pack. */
   accounting_template_unknown: "validation",
   /** The country does not allow this book currency. */

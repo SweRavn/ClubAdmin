@@ -288,21 +288,107 @@ export async function yearBalances(
   }));
 }
 
-/** Replaces a year's opening balances (the year-end closing writes them; reopening clears them). */
+/**
+ * Replaces a year's opening balances (the year-end closing writes them;
+ * reopening clears them). An account kept in another currency keeps its
+ * foreign balance beside the book amount.
+ */
 export async function replaceOpeningBalances(
   tx: Tx,
   yearId: string,
-  rows: readonly { accountId: string; amountMinor: number }[],
+  rows: readonly {
+    accountId: string;
+    amountMinor: number;
+    originalAmountMinor?: number | null;
+    originalCurrency?: string | null;
+  }[],
 ): Promise<void> {
   await tx.execute(sql`
     DELETE FROM public.accounting_opening_balances
     WHERE fiscal_year_id = ${yearId}::uuid AND club_id = app.current_club_id()`);
   if (rows.length === 0) return;
+  const originals = rows.map((r) =>
+    r.originalCurrency ? String(r.originalAmountMinor ?? 0) : null,
+  );
   await tx.execute(sql`
-    INSERT INTO public.accounting_opening_balances (club_id, fiscal_year_id, account_id, amount_minor)
-    SELECT app.current_club_id(), ${yearId}::uuid, account_id, amount
+    INSERT INTO public.accounting_opening_balances
+      (club_id, fiscal_year_id, account_id, amount_minor, original_amount_minor, original_currency)
+    SELECT app.current_club_id(), ${yearId}::uuid, account_id, amount, original, currency
     FROM unnest(${uuidArray(rows.map((r) => r.accountId))}::uuid[],
-      ${`{${rows.map((r) => r.amountMinor).join(",")}}`}::bigint[]) AS t (account_id, amount)`);
+      ${`{${rows.map((r) => r.amountMinor).join(",")}}`}::bigint[],
+      ${textArray(originals)}::bigint[],
+      ${textArray(rows.map((r) => r.originalCurrency ?? null))}::text[])
+      AS t (account_id, amount, original, currency)`);
+}
+
+export const REVALUATION_SOURCE = "accounting.revaluation";
+
+export interface CurrencyAccount {
+  accountId: string;
+  number: string;
+  currency: string;
+  /** Book currency, debit positive: the opening balance and the lines through the date. */
+  bookMinor: number;
+  /** The account's currency: the opening's foreign balance and the lines' original amounts. */
+  foreignMinor: number;
+  /** An opening balance without its foreign amount (kept before foreign openings existed). */
+  openingUnknown: boolean;
+}
+
+/**
+ * The accounts kept in another currency and their balances through a date,
+ * starting from those accounts (few) and their lines (by account). The
+ * revaluations' own lines move only the book amount.
+ */
+export async function currencyAccounts(
+  tx: Tx,
+  yearId: string,
+  through: string,
+): Promise<CurrencyAccount[]> {
+  const { rows } = await tx.execute<{
+    id: string;
+    number: string;
+    currency: string;
+    book: string;
+    foreign: string;
+    opening_unknown: boolean;
+  }>(sql`
+    SELECT a.id, a.number, a.currency,
+      (coalesce(o.amount_minor, 0) + coalesce(l.book, 0))::text AS book,
+      (coalesce(o.original_amount_minor, 0) + coalesce(l.foreign, 0))::text AS foreign,
+      (coalesce(o.amount_minor, 0) <> 0 AND o.original_amount_minor IS NULL) AS opening_unknown
+    FROM public.accounting_accounts a
+    LEFT JOIN public.accounting_opening_balances o
+      ON o.account_id = a.id AND o.fiscal_year_id = ${yearId}::uuid
+    LEFT JOIN LATERAL (
+      SELECT sum(x.amount_minor) AS book,
+        sum(x.original_amount_minor) FILTER (WHERE x.original_currency = a.currency) AS foreign
+      FROM public.accounting_voucher_lines x
+      JOIN public.accounting_vouchers v ON v.id = x.voucher_id
+      WHERE x.account_id = a.id AND v.fiscal_year_id = ${yearId}::uuid
+        AND v.status = 'posted' AND v.date <= ${through}::date
+    ) l ON true
+    WHERE a.club_id = app.current_club_id() AND a.currency IS NOT NULL
+    ORDER BY a.number`);
+  return rows.map((r) => ({
+    accountId: r.id,
+    number: r.number,
+    currency: r.currency,
+    bookMinor: Number(r.book),
+    foreignMinor: Number(r.foreign),
+    openingUnknown: r.opening_unknown,
+  }));
+}
+
+/** A revaluation (draft or posted, not reversed) of the year dated on or after a date. */
+export async function revaluationFrom(tx: Tx, yearId: string, from: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ found: boolean }>(sql`
+    SELECT EXISTS (SELECT 1 FROM public.accounting_vouchers v
+      WHERE v.fiscal_year_id = ${yearId}::uuid AND v.club_id = app.current_club_id()
+        AND v.source = ${REVALUATION_SOURCE} AND v.date >= ${from}::date
+        AND NOT EXISTS (SELECT 1 FROM public.accounting_vouchers r
+          WHERE r.reverses_voucher_id = v.id)) AS found`);
+  return rows[0]?.found ?? false;
 }
 
 /** The year's closing voucher that stands (posted, not reversed), if any. */
@@ -398,11 +484,22 @@ export async function account(tx: Tx, id: string): Promise<AccountRow | null> {
 export async function accountsByIds(
   tx: Tx,
   ids: readonly string[],
-): Promise<Map<string, { id: string; number: string; name: string; active: boolean }>> {
+): Promise<
+  Map<
+    string,
+    { id: string; number: string; name: string; active: boolean; currency: string | null }
+  >
+> {
   if (ids.length === 0) return new Map();
-  const { rows } = await tx.execute<{ id: string; number: string; name: string; active: boolean }>(
+  const { rows } = await tx.execute<{
+    id: string;
+    number: string;
+    name: string;
+    active: boolean;
+    currency: string | null;
+  }>(
     sql`
-      SELECT id, number, name, active FROM public.accounting_accounts
+      SELECT id, number, name, active, currency FROM public.accounting_accounts
       WHERE club_id = app.current_club_id() AND id = ANY (${uuidArray(ids)}::uuid[])`,
   );
   return new Map(rows.map((r) => [r.id, r]));

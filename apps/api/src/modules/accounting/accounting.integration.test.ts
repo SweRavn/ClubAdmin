@@ -91,6 +91,7 @@ const OBSERVATIONS: Record<string, { date: string; value: number }[]> = {
   SEKEURPMI: [
     { date: `${YEAR - 5}-12-30`, value: 10 },
     { date: `${YEAR + 1}-02-03`, value: 11.5 },
+    { date: `${YEAR + 1}-06-30`, value: 12 },
   ],
   SEKNOKPMI: [{ date: `${YEAR + 1}-02-03`, value: 0.95 }],
 };
@@ -892,6 +893,51 @@ describe("exchange rates", () => {
       },
       null,
     ]);
+    await api(treasurer.id, "DELETE", `${base}/vouchers/${v.id}`);
+  });
+
+  it("keeps a currency account in its currency and revalues it at the rate of a date", async () => {
+    const account = await api(treasurer.id, "POST", `${base}/accounts`, {
+      number: "1931",
+      name: "Bank EUR",
+      kind: "asset",
+      currency: "EUR",
+    });
+    expect(account.statusCode).toBe(201);
+    const euros = account.json<{ id: string }>().id;
+    const series = (await api(auditor.id, "GET", `${base}/fiscal-years/${nextYearId}/series`))
+      .json<VoucherSeriesList>()
+      .items.find((x) => x.code === "A")!.id;
+    const voucher = (lines: object[]) =>
+      api(treasurer.id, "POST", `${base}/vouchers`, {
+        seriesId: series,
+        date: `${YEAR + 1}-02-05`,
+        text: "Cupintäkt",
+        lines,
+      });
+    const plain = await voucher([line(euros, 11_500), line(fees, -11_500)]);
+    expect([plain.statusCode, detail(plain)]).toEqual([400, "account_currency_mismatch"]);
+    const draft = await voucher([
+      { ...line(euros, 11_500), foreign: { amountMinor: 1_000, currency: "EUR" } },
+      line(fees, -11_500),
+    ]);
+    expect(draft.statusCode).toBe(201);
+    await api(treasurer.id, "POST", `${base}/vouchers/${draft.json<Voucher>().id}/post`);
+
+    const url = `${base}/fiscal-years/${nextYearId}/revaluation`;
+    const body = { date: `${YEAR + 1}-06-30` };
+    expect((await api(auditor.id, "POST", url, body)).statusCode).toBe(403);
+    const res = await api(treasurer.id, "POST", url, body);
+    expect(res.statusCode).toBe(201);
+    // 10 EUR booked at 11.50, worth 12.00 on 30 June: 5 kr exchange gain.
+    const v = res.json<Voucher>();
+    expect(v).toMatchObject({ status: "draft", source: "accounting.revaluation", balanced: true });
+    expect(v.lines.map((l) => [l.account.number, l.debitMinor, l.creditMinor])).toEqual([
+      ["1931", 500, 0],
+      ["3960", 0, 500],
+    ]);
+    const again = await api(treasurer.id, "POST", url, body);
+    expect([again.statusCode, detail(again)]).toEqual([409, "revaluation_exists"]);
     await api(treasurer.id, "DELETE", `${base}/vouchers/${v.id}`);
   });
 

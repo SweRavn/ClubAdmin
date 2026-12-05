@@ -1480,6 +1480,11 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/reopen`,
       expected: CLUB_FORBIDDEN,
     },
+    "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/revaluation": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/revaluation`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
     "POST /api/v1/clubs/:clubId/accounting/fiscal-years/:fiscalYearId/vat-settlement": {
       url: () => `/api/v1/clubs/${m.clubA.id}/accounting/fiscal-years/${SOME_ID}/vat-settlement`,
       expected: CLUB_FORBIDDEN,
