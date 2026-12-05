@@ -228,6 +228,9 @@ export default function Settings() {
         <Row onPress={() => router.push("/settings/dietary")} testID="open-dietary">
           <Body>{t("dietary.title")}</Body>
         </Row>
+        <Row onPress={() => router.push("/settings/payments")} testID="open-payments">
+          <Body>{t("payments.title")}</Body>
+        </Row>
         <Row onPress={() => router.push("/settings/roles")} testID="open-my-roles">
           <Body>{t("rolesAdmin.myRoles")}</Body>
         </Row>

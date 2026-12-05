@@ -9,7 +9,7 @@
 import { ApiError } from "@clubadmin/api-client";
 import { enumKey } from "@clubadmin/i18n";
 import { personLabel } from "@clubadmin/shared";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Switch, Text, TextInput, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
@@ -18,6 +18,7 @@ import { type EventQuestion, useEvent, useRegistration } from "../../../api/quer
 import { useOnline } from "../../../components/banners.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
+import { useMoney } from "../../../components/payments.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
@@ -40,6 +41,7 @@ function Event({ eventId }: { eventId: string }) {
   const theme = useTheme();
   const format = useFormatter();
   const event = useEvent(eventId);
+  const money = useMoney();
   const e = event.data;
   if (!e) {
     if (event.isError) {
@@ -86,6 +88,9 @@ function Event({ eventId }: { eventId: string }) {
         ) : null}
         {e.description ? <Body>{e.description}</Body> : null}
         {e.priceText ? <Muted>{`${t("events.priceText")}: ${e.priceText}`}</Muted> : null}
+        {e.priceMinor && e.currency ? (
+          <Muted testID="event-price">{`${t("payments.price")}: ${money(e.priceMinor, e.currency)}`}</Muted>
+        ) : null}
         <Muted testID="event-counts">{counts}</Muted>
         <Muted>{`${t("events.closesField")}: ${at(e.registrationClosesAt)}`}</Muted>
       </View>
@@ -107,6 +112,8 @@ function Person({
   at: (value: string) => string;
 }) {
   const t = useTranslations();
+  const router = useRouter();
+  const money = useMoney();
   const online = useOnline();
   const change = useRegistration(event.id);
   const reg = mine.registration;
@@ -134,6 +141,29 @@ function Person({
       <Row last>
         <PersonName person={mine.person} />
         {status ? <Muted testID="registration-status">{status}</Muted> : null}
+        {mine.fee ? (
+          <View style={{ gap: 8 }}>
+            <Muted testID="registration-fee">
+              {`${t("payments.eventFee", { amount: money(mine.fee.amountMinor, mine.fee.currency) })} · ${
+                mine.fee.status === "paid"
+                  ? t("payments.eventPaid")
+                  : mine.fee.status === "refunded"
+                    ? t("payments.eventRefunded")
+                    : mine.fee.pending
+                      ? t("payments.eventPending")
+                      : t("payments.status.open")
+              }`}
+            </Muted>
+            {mine.fee.status === "open" || mine.fee.status === "paid" ? (
+              <Button
+                label={mine.fee.canPay ? t("payments.pay") : t("payments.receipt")}
+                kind={mine.fee.canPay ? "primary" : "secondary"}
+                onPress={() => router.push(`/payments/${event.clubId}/${mine.fee!.requestId}`)}
+                testID={mine.fee.canPay ? "registration-pay" : "registration-receipt"}
+              />
+            ) : null}
+          </View>
+        ) : null}
         {!online ? <Muted>{t("events.needsConnection")}</Muted> : null}
         {error ? <Muted testID="registration-error">{error}</Muted> : null}
         {reg?.status === "offered" && reg.offerExpiresAt ? (

@@ -1968,3 +1968,77 @@ export function useGroupsMembers(groupIds: readonly string[]) {
     })),
   });
 }
+
+// --- Payments (P3.6, ADR 0064) -------------------------------------------------------------
+// "Mina betalningar" (cached like other lists) and one request; paying and
+// asking about a pending payment need a connection. Each answer is the
+// request as it now stands, so the screen shows it at once.
+
+export type PaymentRequest = Schemas["PaymentRequest"];
+
+export function useMyPayments() {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["payments", "mine", ...scope],
+    queryFn: async () => data(await api.GET("/api/v1/me/payments")),
+  });
+}
+
+export type MyPayment = NonNullable<ReturnType<typeof useMyPayments>["data"]>["items"][number];
+
+const paymentRequestKey = (scope: Scope, requestId: string) =>
+  ["payments", "request", requestId, ...scope] as const;
+
+export function usePaymentRequest(clubId: string, requestId: string) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: paymentRequestKey(scope, requestId),
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/clubs/{clubId}/payment-requests/{requestId}", {
+          params: { path: { clubId, requestId } },
+        }),
+      ),
+  });
+}
+
+/** Starts a payment (`start`) or asks about a pending one (`refresh`). */
+export function usePayment(clubId: string, requestId: string) {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  const scope = useScope();
+  return useMutation({
+    mutationFn: async (
+      change:
+        | { action: "start"; method: PaymentRequest["methods"][number] }
+        | { action: "refresh"; paymentId: string },
+    ) =>
+      change.action === "start"
+        ? data(
+            await api.POST("/api/v1/clubs/{clubId}/payment-requests/{requestId}/payments", {
+              params: { path: { clubId, requestId } },
+              body: { method: change.method },
+            }),
+          )
+        : data(
+            await api.POST("/api/v1/clubs/{clubId}/payments/{paymentId}/refresh", {
+              params: { path: { clubId, paymentId: change.paymentId } },
+            }),
+          ),
+    onSuccess: (request) => {
+      // The answer leaves out the receipt and methods (the request's own page has them).
+      const before = queryClient.getQueryData<PaymentRequest>(paymentRequestKey(scope, requestId));
+      queryClient.setQueryData(paymentRequestKey(scope, requestId), {
+        ...request,
+        methods: request.methods.length > 0 ? request.methods : (before?.methods ?? []),
+      });
+      if (request.payment?.status !== "pending") {
+        void queryClient.invalidateQueries({ queryKey: ["payments"] });
+        if (request.eventId)
+          void queryClient.invalidateQueries({ queryKey: ["event", request.eventId] });
+      }
+    },
+  });
+}
