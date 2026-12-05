@@ -69,3 +69,4 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0061](0061-profile-pictures-and-avatars.md) | Profile pictures: common and per club, processed by the worker, shown through the presenter like the name; generated avatars | Accepted (P3.3) |
 | [0062](0062-dietary-needs.md) | Dietary choices and allergies per person, sealed, with explicit consent; seen by a group's leaders and a food-serving event's organisers | Accepted (P3.4) |
 | [0063](0063-bookkeeping.md) | Bookkeeping: the club's own chart, vouchers, currencies at the Riksbank's rates, SIE 4; years locked on adoption and reopened only by several signatures; attestation prepared | Accepted (P3.5) |
+| [0064](0064-payments.md) | Payments with the club's own agreement: providers as plugins (Swish, a fake provider), callbacks as hints, receipts, refunds with MFA, everything posted to the club's books | Accepted (P3.6) |

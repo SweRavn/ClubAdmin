@@ -310,6 +310,13 @@ pnpm db:reset --scenario minimal && bash infra/backup/ci-drill.sh   # the CI dri
 Settings, schedules and restores: `infra/backup/README.md` and
 `infra/backup/runbooks/`.
 
+With backups on, every WAL segment is archived into Garage, and the
+integration tests and `pnpm db:reset` write a lot of WAL: the PostgreSQL
+and Garage volumes then grow by gigabytes a day. Turn backups off when you
+don't need them (`BACKUP_ENABLED=false` in `.env.local`, then
+`pnpm dev:services`); `pnpm dev:clean` frees the space (it deletes the
+local data).
+
 ## Commands
 
 | Command                                 | Does                                                                                                                                 |

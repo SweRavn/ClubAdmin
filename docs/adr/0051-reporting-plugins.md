@@ -263,3 +263,25 @@ RF's Idrottsarenan needs a vendor agreement
   ticking off, requests, requirements), the role editor's category,
   **Mitt konto → Registerutdrag** (`/me/background-checks`), and the
   blocked-chat and duty explanations on the web and in the mobile app.
+
+## Amendment: plugin API 1.1.0 (P3.6, payments, 2026-12-05)
+
+The contract grows without breaking 1.0 plugins (ADR 0064):
+- A **`payments` capability**: start a payment, ask for its status,
+  cancel it, refund all or part of it and ask about a refund. The host
+  owns requests, amounts, idempotency, permissions and the posting to the
+  books; it refuses a paid amount other than its own. A callback from the
+  provider only makes the host ask the plugin again.
+- A **`payerPhone` data field**: the payer's phone number for a payment
+  started on the web, given only to a plugin that declares it, only for
+  the call, never stored or logged.
+- **`PATCH`** in `PluginHttpRequest` (Swish cancels a payment request with
+  a JSON Patch).
+- **Client certificates** (mutual TLS): `clientCertificate` names the
+  club's secrets holding the PEM certificate, its key and, optionally, a
+  CA to trust; the host reads them and the request still reaches only the
+  manifest's declared hosts. Multi-line secrets are uploaded as files on
+  the plugin page.
+A plugin whose `pluginApi` range needs 1.1.0 runs only on a host of 1.1.0 or later;
+the bundled plugins are `se-swish` and, outside production,
+`dev.clubadmin.fake-payments`.

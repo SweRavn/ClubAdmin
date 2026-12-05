@@ -226,6 +226,25 @@ later phase. Backup and disaster recovery are in
   with a timeout and without redirects; the optional `RIKSBANK_API_KEY`
   comes from the environment.
 
+### Payments (P3.6, ADR 0064)
+- Each club uses its own provider agreement: the money never passes
+  ClubAdmin. The Swish certificate and key are the club's plugin secrets
+  (encrypted, write-only, uploaded as files); the plugin's requests use
+  them for mutual TLS and reach only the manifest's hosts.
+- Callbacks are not trusted: the public endpoint takes a random per-payment
+  token (stored hashed), is rate limited, always answers 204, stores
+  nothing from the body and only makes the host ask the provider. The host
+  applies the provider's answer to the locked row once, and refuses a paid
+  amount other than the request's.
+- At most one pending attempt per request (a unique index); provider calls
+  run outside transactions; references are unique per club and provider.
+- Paying needs to be the request's payer, a guardian with
+  `act_on_behalf` or the person; the club's payments need
+  `club.payments.read`; refunds need `club.payments.manage` and MFA.
+- The payer's phone number goes to the plugin only for the call and is
+  never stored or logged; logs carry payment and request IDs only. Push
+  notices of a receipt carry no amounts or names.
+
 ### Data protection
 - TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private
   network; database connections use TLS.

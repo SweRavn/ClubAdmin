@@ -558,6 +558,16 @@ schedule (Ola left two years ago).
   and Kari is its treasurer. Try `/clubs/<svk>/accounting` as Sara (reports,
   SIE export, the year page), "Väntar på min signatur" on `/me/documents`
   as Mikael (sign the reopening) and `/clubs/<fil>/accounting` as Kari.
+- **Payments** (P3.6, `apps/api/src/seed/steps/payments.ts`): SVK takes
+  payments with the fake provider (`dev.clubadmin.fake-payments`, no real
+  money; the Swish plugin stays off without a certificate). "Höstcupen i
+  Strandviken" costs 150 kr (exempt from VAT): Sara has paid for Alva (a
+  receipt, posted to the books in series B), Erik's request for Maja is
+  open and one generated player's payment was declined (the fake provider
+  declines numbers ending in 13). FIL takes no payments. Try
+  `/me/payments` as Erik (pay for Maja), the cup's page as Erik (the paid
+  column) and `/clubs/<svk>/payments` as Sara (vouchers, refunds with a
+  second factor).
 
 ## Club-defined roles (P1.15)
 

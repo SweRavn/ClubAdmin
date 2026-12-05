@@ -820,6 +820,24 @@ managers and registrars get the notice `membership.left`.
   `AccountingService.post(tx, …)`; a no-op when bookkeeping is off.
   Person IDs (counterparts, registered and posted by, signers) are
   declared in `accounting.references.ts`; erasure keeps the books.
+- **Payments** (P3.6, ADR 0064; migration 0071): the club charges with its
+  own provider agreement through a payment plugin. `payment_requests`
+  (what is owed: `purpose` `event_registration`, the resource and event,
+  the person it is for and the payer, the description snapshotted,
+  amount and currency, `open | paid | cancelled | refunded`, the voucher
+  of an accrual posting; one open request per purpose and resource),
+  `payments` (attempts: the provider plugin and its reference, `pending |
+  paid | declined | error | cancelled`, the hashed callback token, the
+  error code, the gapless receipt number per club from
+  `payment_receipt_series`, who started and who paid, the voucher; at most
+  one pending per request) and `payment_refunds` (amount, reason, status,
+  the provider's reference, by whom, the voucher). `events.price_minor`
+  and `events.currency` (the club's currency): a place with a fee gets a
+  request; a changed price updates open requests without a pending
+  attempt, paid ones never change. Posted through `accounting.post`
+  (series B). Person IDs are declared in `payments.references.ts`;
+  erasure keeps the records; `payments:retention` deletes them seven
+  years after the calendar year they ended in.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →
