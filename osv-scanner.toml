@@ -53,6 +53,10 @@ id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-01-31
 reason = "minimatch 9.0.9 and 10.2.6 (fixed only in minimatch 11, a new major): used by ESLint, typescript-eslint, Jest, glob and Expo tooling with the repository's own patterns; not in the app bundle or any server."
 
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-31
+reason = "glob 13.0.6 and 7.2.3 (fixed only in glob 14, a new major): used by @expo/cli, Jest's reporters and build tooling on the repository's own files; not in the app bundle or any server. Revisit with the next Expo SDK."
 
 # Advisory of 2026-11 without a fixed version (accepted by the maintainer 2026-11-17).
 

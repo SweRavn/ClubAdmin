@@ -129,9 +129,10 @@ overrides:
   # in 1.4.3, GHSA-w73w-hhm4-q25p in 1.4.4); remove once @expo/cli depends on
   # 1.4.4 or later.
   "node-forge@1.4.0": 1.4.4
-  # cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, critical: command injection through
-  # cmd.exe on Windows), fixed in 7.1.0; remove once the parents depend on it.
-  "cross-spawn@7.0.6": 7.1.0
+  # cross-spawn before 7.1.2 (GHSA-ghv9-86vm-4v8m, critical: command injection
+  # through cmd.exe on Windows, fixed in 7.1.0; GHSA-w3gc-668g-rf8f, high, fixed
+  # in 7.1.1); remove once the parents depend on 7.1.2 or later.
+  "cross-spawn@<7.1.2": 7.1.2
   # ws 7.5.13 (GHSA-37g9-w4hg-h9qr), a dependency of React Native's dev tooling;
   # fixed in 7.5.14.
   "ws@7.5.13": 7.5.14
