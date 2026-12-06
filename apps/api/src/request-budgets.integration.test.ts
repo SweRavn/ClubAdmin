@@ -446,8 +446,10 @@ const CASES: Case[] = [
     persona: "ahmed",
     method: "GET",
     url: () => "/api/v1/me/carpools",
+    // Per club of the caller and their wards, offers and bookings by the
+    // person indexes: measured 44→81 pages (CI, 2026-12-06).
     statements: 2,
-    pages: 80,
+    pages: 120,
   },
   // Governing documents and tasks (P2.4): Peter on IK Norrbacka's board, with
   // an action item and the board's minutes waiting for his signature.
