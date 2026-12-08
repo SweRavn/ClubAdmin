@@ -23,11 +23,15 @@ name: Compact app
     timeout: 20000
 - takeScreenshot: schedule-compact
 # Swipe left on next Saturday's joint training (always ahead, whatever the
-# time of the run): "Kommer inte", through the outbox.
+# time of the run): "Kommer inte", through the outbox. Centred and wholly
+# visible first: on some weekdays it stops at the bottom edge, under the
+# tab bar, where the swipe never reaches the row.
 - scrollUntilVisible:
     element: ".*Gemensam träning P/F.*"
     direction: DOWN
     timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
 - swipe:
     from: ".*Gemensam träning P/F.*"
     direction: LEFT
