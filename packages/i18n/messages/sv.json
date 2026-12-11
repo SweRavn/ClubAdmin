@@ -1129,6 +1129,7 @@
     "bank_account_invalid": "Kontonumret stämmer inte. Kontrollera siffrorna.",
     "bank_account_kind_unavailable": "Den här sortens konto används inte i föreningens land.",
     "reminder_fee_too_high": "Påminnelseavgiften är högre än lagen tillåter.",
+    "reminder_fee_needs_terms": "Påminnelseavgiften måste stå i villkoren. Skriv in villkoren först.",
     "fee_plan_targets_invalid": "En av grupperna finns inte i föreningen.",
     "fee_plan_inactive": "Avgiften är inte aktiv.",
     "fee_period_unknown": "Det finns inget räkenskapsår eller säsong som innehåller datumet.",
@@ -2516,6 +2517,24 @@
         "title": "Du har fått pengar tillbaka",
         "body": "{club} har gjort en återbetalning. Se Mina betalningar."
       }
+    },
+    "fee": {
+      "invoice": {
+        "title": "Ny faktura",
+        "body": "{club} har skickat en faktura. Se Avgifter och betalningar."
+      },
+      "credit_note": {
+        "title": "Faktura krediterad",
+        "body": "{club} har krediterat en faktura. Se Avgifter och betalningar."
+      },
+      "reminder": {
+        "title": "Påminnelse om faktura",
+        "body": "En faktura från {club} är inte betald. Se Avgifter och betalningar."
+      },
+      "due_soon": {
+        "title": "Faktura förfaller snart",
+        "body": "En faktura från {club} förfaller snart. Se Avgifter och betalningar."
+      }
     }
   },
   "notifyCategories": {
@@ -2887,6 +2906,7 @@
       "payments": "Betalningar",
       "feeInvoices": "Fakturor",
       "feeInvoiceLines": "Fakturarader",
+      "feeInvoiceReminders": "Påminnelser om fakturor",
       "feePayers": "Betalare av avgifter",
       "feeExemptions": "Befrielser från avgifter",
       "dietaryNeeds": "Kost och allergier"
@@ -3363,7 +3383,8 @@
       "invoice_paid": "En faktura blev betald",
       "invoice_payment_registered": "{actor} registrerade en betalning av en faktura",
       "invoice_credited": "{actor} krediterade en faktura",
-      "invoice_refunded": "En betalning av en faktura återbetalades"
+      "invoice_refunded": "En betalning av en faktura återbetalades",
+      "invoice_reminded": "{actor} skickade en påminnelse om en faktura"
     }
   },
   "groupAdmin": {
@@ -6282,5 +6303,53 @@
     "statusLabel": "Status",
     "payWithSwish": "Betala med Swish",
     "payWithFake": "Betala (testbetalning)"
+  },
+  "fees": {
+    "pdf": {
+      "invoice": "Faktura",
+      "creditNote": "Kreditfaktura",
+      "reminder": "Påminnelse",
+      "number": "Fakturanummer",
+      "date": "Fakturadatum",
+      "due": "Förfallodatum",
+      "reminderDate": "Datum",
+      "reminderStep": "Påminnelse {step}",
+      "originalDue": "Ursprungligt förfallodatum",
+      "credits": "Krediterar faktura",
+      "reason": "Orsak",
+      "from": "Från",
+      "to": "Till",
+      "orgNumber": "Org.nr",
+      "description": "Beskrivning",
+      "period": "Period",
+      "vat": "Moms",
+      "amount": "Belopp",
+      "total": "Summa",
+      "vatIncluded": "Varav moms",
+      "credited": "Krediterat",
+      "paid": "Betalt",
+      "left": "Kvar av fakturan",
+      "reminderFee": "Påminnelseavgift",
+      "toPay": "Att betala",
+      "credit": "Att återfå",
+      "reminderText": "Vi har inte fått betalt för faktura {number} som förföll {due}. Har du redan betalat kan du bortse från påminnelsen.",
+      "payment": "Betalning",
+      "payTo": "Betala till {kind} {account}",
+      "reference": "{kind}: {reference}",
+      "payBy": "Senast {due}",
+      "ocr": "OCR-nummer",
+      "kid": "KID",
+      "referenceOther": "Referens",
+      "accountKinds": {
+        "bankgiro": "bankgiro",
+        "plusgiro": "plusgiro",
+        "iban": "IBAN",
+        "no_account": "kontonummer"
+      },
+      "payInApp": "Du kan också betala i appen under Avgifter och betalningar.",
+      "terms": "Villkor",
+      "instalment": "delbetalning {instalment} av {instalments}",
+      "hidden": "En person i familjen"
+    }
   }
 }

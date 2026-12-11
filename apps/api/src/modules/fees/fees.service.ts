@@ -36,7 +36,9 @@ import {
   type Tx,
 } from "@clubadmin/db";
 import type { Logger } from "@clubadmin/server-kit";
+import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
 import {
+  addDays,
   type ClubFeeInvoicesQuery,
   ClubFeeInvoicesQuerySchema,
   type CreateFeeCreditNoteInput,
@@ -45,10 +47,14 @@ import {
   CreateFeeExemptionSchema,
   type CreateFeePlanInput,
   CreateFeePlanSchema,
+  FEE_REMINDER_BATCH_MAX,
+  FEE_REMINDER_DUE_DAYS,
   type FeeInvoiceRunInput,
   FeeInvoiceRunInputSchema,
   type FeeInvoiceStatus,
   type FeeKind,
+  type FeeReminderRunInput,
+  FeeReminderRunInputSchema,
   type FeeSettingsInput,
   FeeSettingsInputSchema,
   type FeeSummaryQuery,
@@ -78,6 +84,8 @@ import * as repo from "./fees.repository.ts";
 
 /** The voucher series of fees and invoices (P3.5 decision 7). */
 const SERIES = "C";
+/** How long a PDF link works. */
+const PDF_SECONDS = 300;
 
 const INCOME_ROLE: Record<FeeKind, PostingRole> = {
   membership: "membership_fees",
@@ -88,6 +96,8 @@ const INCOME_ROLE: Record<FeeKind, PostingRole> = {
 export interface FeesDeps {
   accounting: AccountingService;
   payments: PaymentsService;
+  /** The PDFs (null without S3: no links). */
+  storage?: Pick<ObjectStorage, "presignDownload"> | null;
   logger?: Pick<Logger, "warn">;
 }
 
@@ -95,6 +105,8 @@ export interface SettingsView extends repo.SettingsRow {
   available: boolean;
   currency: string;
   rules: InvoicingRules | null;
+  /** The reminder steps in force: the club's, else the pack's. */
+  reminderSteps: number[];
 }
 
 export interface PlanView extends repo.PlanRow {
@@ -116,7 +128,22 @@ export interface InvoiceView {
   payments: repo.InvoicePaymentRow[];
   credits: { id: string; number: number } | null;
   creditNotes: { id: string; number: number }[];
+  reminders: repo.ReminderRow[];
   overdue: boolean;
+}
+
+export interface ReminderRunView {
+  sent: boolean;
+  currency: string;
+  items: {
+    invoice: repo.InvoiceRow;
+    step: number;
+    balanceMinor: number;
+    feeMinor: number;
+    dueDate: string;
+    reminderId: string | null;
+  }[];
+  more: boolean;
 }
 
 export interface PayerView {
@@ -126,20 +153,33 @@ export interface PayerView {
   candidates: string[];
 }
 
-/** What is left to pay on an invoice (negative: paid too much). */
-export const balanceOf = (i: Pick<repo.InvoiceRow, "totalMinor" | "paidMinor" | "creditedMinor">) =>
-  i.totalMinor - i.creditedMinor - i.paidMinor;
+/** What is left to pay on an invoice, a charged reminder fee included (negative: paid too much). */
+export const balanceOf = (
+  i: Pick<repo.InvoiceRow, "totalMinor" | "paidMinor" | "creditedMinor" | "reminderFeeMinor">,
+) => i.totalMinor - i.creditedMinor + i.reminderFeeMinor - i.paidMinor;
 
-/** An invoice's status from its money. */
+/** An invoice's status from its money (a fully credited invoice owes no reminder fee). */
 export function statusOf(
   totalMinor: number,
   paidMinor: number,
   creditedMinor: number,
+  reminderFeeMinor = 0,
 ): FeeInvoiceStatus {
   const due = totalMinor - creditedMinor;
   if (due <= 0) return "credited";
-  if (paidMinor >= due) return "paid";
+  if (paidMinor >= due + reminderFeeMinor) return "paid";
   return paidMinor > 0 ? "partly_paid" : "open";
+}
+
+/** The part of a payment that pays the reminder fee: what goes beyond the lines' balance. */
+export function feePartOf(
+  invoice: Pick<repo.InvoiceRow, "totalMinor" | "creditedMinor" | "reminderFeeMinor">,
+  paidBefore: number,
+  amountMinor: number,
+): number {
+  const lines = invoice.totalMinor - invoice.creditedMinor;
+  const onFee = (paid: number) => Math.min(Math.max(paid - lines, 0), invoice.reminderFeeMinor);
+  return onFee(paidBefore + amountMinor) - onFee(paidBefore);
 }
 
 export class FeesService {
@@ -211,18 +251,31 @@ export class FeesService {
       ) {
         throw new DomainError("reminder_fee_too_high");
       }
+      // A reminder fee may only be charged when the terms state it.
+      if (data.reminderFeeMinor !== null && !data.terms) {
+        throw new DomainError("reminder_fee_needs_terms");
+      }
       await repo.saveSettings(tx, {
         bankAccountKind: data.bankAccount?.kind ?? null,
         bankAccount,
         reminderFeeMinor: data.reminderFeeMinor,
         terms: data.terms || null,
         leaderView: data.leaderView,
+        reminderDays: data.reminderDays,
+        dueNoticeDays: data.dueNoticeDays,
       });
       await audit.record(tx, {
         action: "fee_settings.changed",
         resourceType: "fee_settings",
         resourceId: context.clubId,
-        changedFields: ["bank_account", "reminder_fee_minor", "terms", "leader_view"],
+        changedFields: [
+          "bank_account",
+          "reminder_fee_minor",
+          "terms",
+          "leader_view",
+          "reminder_days",
+          "due_notice_days",
+        ],
       });
       return this.settingsInTx(tx);
     });
@@ -233,11 +286,13 @@ export class FeesService {
     const rules = isSupportedCountry(club.country)
       ? (getCountryPack(club.country).invoicing ?? null)
       : null;
+    const settings = await repo.settings(tx);
     return {
-      ...(await repo.settings(tx)),
+      ...settings,
       available: rules !== null,
       currency: club.currency,
       rules,
+      reminderSteps: settings.reminderDays ?? rules?.reminderSteps.map((r) => r.daysAfterDue) ?? [],
     };
   }
 
@@ -804,6 +859,7 @@ export class FeesService {
       payments: await repo.paymentsOf(tx, invoice.id),
       credits: credited ? { id: credited.id, number: credited.number } : null,
       creditNotes: await repo.creditNotesOf(tx, invoice.id),
+      reminders: await repo.remindersOf(tx, [invoice.id]),
       overdue: isOverdue(invoice, localDate(this.now(), club.timeZone)),
     };
   }
@@ -857,7 +913,12 @@ export class FeesService {
     const id = uuidv7();
     await repo.insertPayment(tx, { id, invoiceId: invoice.id, ...p });
     const paidMinor = invoice.paidMinor + p.amountMinor;
-    const status = statusOf(invoice.totalMinor, paidMinor, invoice.creditedMinor);
+    const status = statusOf(
+      invoice.totalMinor,
+      paidMinor,
+      invoice.creditedMinor,
+      invoice.reminderFeeMinor,
+    );
     await repo.updateInvoiceMoney(tx, invoice.id, {
       paidMinor,
       creditedMinor: invoice.creditedMinor,
@@ -867,7 +928,7 @@ export class FeesService {
       await this.deps.payments.settleRequestInTx(
         tx,
         invoice.paymentRequestId,
-        invoice.totalMinor - invoice.creditedMinor - paidMinor,
+        balanceOf({ ...invoice, paidMinor }),
       );
     }
     const club = await repo.clubFacts(tx);
@@ -885,7 +946,13 @@ export class FeesService {
               { role: "bank", amountMinor: p.amountMinor },
               { role: "receivables", amountMinor: -p.amountMinor },
             ]
-          : await this.cashLines(tx, club.country, invoice, p.amountMinor),
+          : await this.cashLines(
+              tx,
+              club.country,
+              invoice,
+              p.amountMinor,
+              feePartOf(invoice, invoice.paidMinor, p.amountMinor),
+            ),
       });
       if (voucherId) await repo.setPaymentVoucher(tx, id, voucherId);
     }
@@ -980,17 +1047,27 @@ export class FeesService {
       await repo.insertLines(tx, noteLines);
       for (const c of credits) await repo.addLineCredit(tx, c.line.id, c.amountMinor);
       const creditedMinor = invoice.creditedMinor + total;
+      const status = statusOf(
+        invoice.totalMinor,
+        invoice.paidMinor,
+        creditedMinor,
+        invoice.reminderFeeMinor,
+      );
+      // A fully credited invoice owes no reminder fee either.
+      const waived = status === "credited" ? invoice.reminderFeeMinor : 0;
+      const after = {
+        ...invoice,
+        creditedMinor,
+        reminderFeeMinor: invoice.reminderFeeMinor - waived,
+      };
       await repo.updateInvoiceMoney(tx, invoice.id, {
         paidMinor: invoice.paidMinor,
         creditedMinor,
-        status: statusOf(invoice.totalMinor, invoice.paidMinor, creditedMinor),
+        status,
+        reminderFeeMinor: after.reminderFeeMinor,
       });
       if (invoice.paymentRequestId) {
-        await this.deps.payments.settleRequestInTx(
-          tx,
-          invoice.paymentRequestId,
-          invoice.totalMinor - creditedMinor - invoice.paidMinor,
-        );
+        await this.deps.payments.settleRequestInTx(tx, invoice.paymentRequestId, balanceOf(after));
       }
       // Only what was booked is reversed: the claim (accrual, the invoice posted).
       if (invoice.voucherId && (await this.bookMethod(tx, invoice.currency, issueDate))) {
@@ -1016,6 +1093,26 @@ export class FeesService {
         });
         if (voucherId) await repo.setInvoiceVoucher(tx, noteId, voucherId);
       }
+      if (
+        waived > 0 &&
+        invoice.voucherId &&
+        (await this.bookMethod(tx, invoice.currency, issueDate))
+      ) {
+        await this.post(tx, {
+          source: "fee_reminder_fee_waived",
+          sourceId: noteId,
+          seriesCode: SERIES,
+          date: issueDate,
+          text: data.reason,
+          counterpartPersonId: invoice.payerPersonId,
+          lines: [
+            { role: "receivables", amountMinor: -waived },
+            this.reminderFeeLine(club.country, waived),
+          ],
+        });
+      }
+      // The worker renders the credit note's PDF and tells the payer.
+      await outbox.publish(tx, "invoice.issued", { clubId: invoice.clubId, invoiceIds: [noteId] });
       await audit.record(tx, {
         action: "invoice.credited",
         resourceType: "fee_invoice",
@@ -1023,6 +1120,143 @@ export class FeesService {
         changedFields: ["credited_minor", "status"],
       });
       return this.invoiceInTx(tx, noteId);
+    });
+  }
+
+  // --- Reminders and documents ---------------------------------------------------------
+
+  /**
+   * Reminders of overdue invoices (decision 5): a preview lists the invoices
+   * due for their next step (the club's steps, else the pack's); sending
+   * writes the reminders with a new last day to pay, charges the reminder
+   * fee once per invoice (only when set and stated in the terms), posts it
+   * as its own income and tells the worker (the PDF, the payer told: a
+   * guardian for a child, never the child).
+   */
+  async remind(context: TenantContext, input: FeeReminderRunInput): Promise<ReminderRunView> {
+    const data = parseInput(FeeReminderRunInputSchema, input);
+    return this.db.withTenant(context, async (tx) => {
+      const settings = await this.settingsInTx(tx);
+      if (!settings.rules) throw new DomainError("fees_unavailable");
+      const club = await repo.clubFacts(tx);
+      const today = localDate(this.now(), club.timeZone);
+      const dueDate = addDays(today, FEE_REMINDER_DUE_DAYS);
+      const rows = settings.reminderSteps.length
+        ? await repo.reminderCandidates(tx, {
+            today,
+            steps: settings.reminderSteps,
+            invoiceIds: data.invoiceIds ?? null,
+            limit: FEE_REMINDER_BATCH_MAX + 1,
+            lock: data.send,
+          })
+        : [];
+      // Only what is left of the lines is reminded (a fee alone is not).
+      const batch = rows
+        .slice(0, FEE_REMINDER_BATCH_MAX)
+        .filter((i) => i.totalMinor - i.creditedMinor - i.paidMinor > 0);
+      const charged = await repo.feeCharged(
+        tx,
+        batch.map((i) => i.id),
+      );
+      const fee =
+        settings.reminderFeeMinor !== null && settings.terms ? settings.reminderFeeMinor : 0;
+      const items = batch.map((invoice) => ({
+        invoice,
+        step: invoice.reminderStep + 1,
+        balanceMinor: invoice.totalMinor - invoice.creditedMinor - invoice.paidMinor,
+        feeMinor: charged.has(invoice.id) || invoice.reminderFeeMinor > 0 ? 0 : fee,
+        dueDate,
+        reminderId: data.send ? uuidv7() : null,
+      }));
+      const view: ReminderRunView = {
+        sent: data.send,
+        currency: club.currency,
+        items,
+        more: rows.length > FEE_REMINDER_BATCH_MAX,
+      };
+      if (!data.send || items.length === 0) return view;
+      const byPersonId = actorPersonId(context);
+      await repo.insertReminders(
+        tx,
+        items.map((r) => ({
+          id: r.reminderId!,
+          invoiceId: r.invoice.id,
+          step: r.step,
+          sentOn: today,
+          dueDate,
+          balanceMinor: r.balanceMinor,
+          feeMinor: r.feeMinor,
+          byPersonId,
+        })),
+      );
+      for (const r of items) {
+        if (r.feeMinor === 0) continue;
+        const after = { ...r.invoice, reminderFeeMinor: r.feeMinor };
+        if (r.invoice.paymentRequestId) {
+          await this.deps.payments.settleRequestInTx(
+            tx,
+            r.invoice.paymentRequestId,
+            balanceOf(after),
+          );
+        }
+        // Booked as a claim only when the invoice was (accrual); else when paid.
+        if (r.invoice.voucherId && (await this.bookMethod(tx, r.invoice.currency, today))) {
+          const voucherId = await this.post(tx, {
+            source: "fee_reminder",
+            sourceId: r.reminderId!,
+            seriesCode: SERIES,
+            date: today,
+            text: `${r.invoice.number}`,
+            counterpartPersonId: r.invoice.payerPersonId,
+            lines: [
+              { role: "receivables", amountMinor: r.feeMinor },
+              this.reminderFeeLine(club.country, -r.feeMinor),
+            ],
+          });
+          if (voucherId) await repo.setReminderVoucher(tx, r.reminderId!, voucherId);
+        }
+      }
+      await audit.recordMany(
+        tx,
+        items.map((r) => ({
+          action: "invoice.reminded" as const,
+          resourceType: "fee_invoice",
+          resourceId: r.invoice.id,
+          changedFields:
+            r.feeMinor > 0 ? ["reminder_step", "reminder_fee_minor"] : ["reminder_step"],
+        })),
+      );
+      await outbox.publish(tx, "invoice.reminded", {
+        clubId: context.clubId,
+        reminderIds: items.map((r) => r.reminderId!),
+      });
+      return view;
+    });
+  }
+
+  /** A short-lived link to the PDF of an invoice, a credit note or a reminder. */
+  pdfLink(
+    context: TenantContext,
+    invoiceId: string,
+    reminderId: string | null,
+  ): Promise<{ url: string; expiresAt: string }> {
+    return this.db.withTenant(context, async (tx) => {
+      const invoice = await repo.invoice(tx, invoiceId);
+      if (!invoice) throw new DomainError("not_found");
+      let key = invoice.pdfObjectKey;
+      let filename = `${invoice.number}.pdf`;
+      if (reminderId) {
+        const reminder = await repo.reminder(tx, invoiceId, reminderId);
+        if (!reminder) throw new DomainError("not_found");
+        key = reminder.pdfObjectKey;
+        filename = `${invoice.number}-${reminder.step}.pdf`;
+      }
+      const storage = this.deps.storage;
+      if (!key || !storage) throw new DomainError("pdf_unavailable");
+      return {
+        url: storage.presignDownload(key, { expiresSeconds: PDF_SECONDS, filename }),
+        expiresAt: new Date(this.now().getTime() + PDF_SECONDS * 1000).toISOString(),
+      };
     });
   }
 
@@ -1124,8 +1358,33 @@ export class FeesService {
     return [{ role: "receivables", amountMinor: sign * totalMinor }, ...credit.values()];
   }
 
-  /** Cash method (or an invoice not posted): bank against the income of the invoice's lines. */
+  /**
+   * Cash method (or an invoice not posted): bank against the income of the
+   * invoice's lines, and the part paying a reminder fee against its income.
+   */
   private async cashLines(
+    tx: Tx,
+    country: string,
+    invoice: repo.InvoiceRow,
+    amountMinor: number,
+    feeMinor = 0,
+  ): Promise<PostingInput["lines"]> {
+    const fee = feeMinor === 0 ? [] : [this.reminderFeeLine(country, -feeMinor)];
+    if (amountMinor === feeMinor) return [{ role: "bank", amountMinor }, ...fee];
+    const income = await this.linesIncome(tx, country, invoice, amountMinor - feeMinor);
+    return [{ role: "bank", amountMinor }, ...income, ...fee];
+  }
+
+  /** A reminder fee's income line (credit negative), outside VAT. */
+  private reminderFeeLine(country: string, amountMinor: number): PostingInput["lines"][number] {
+    return {
+      role: "other_income",
+      amountMinor,
+      vatCode: this.rulesOf(country).exemptVatCode,
+    };
+  }
+
+  private async linesIncome(
     tx: Tx,
     country: string,
     invoice: repo.InvoiceRow,
@@ -1151,8 +1410,7 @@ export class FeesService {
         vatMinor: Math.round((l.vatMinor * part) / (l.amountMinor || 1)),
       };
     });
-    const income = this.incomeLines(country, parts, plans, amountMinor, 1).slice(1);
-    return [{ role: "bank", amountMinor }, ...income];
+    return this.incomeLines(country, parts, plans, amountMinor, 1).slice(1);
   }
 
   private async bookMethod(

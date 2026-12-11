@@ -1032,6 +1032,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.fee_invoice_lines": "an invoice's lines: shown with the invoice (invoice.*)",
   "public.fee_invoice_payments":
     "payments of an invoice: shown with the invoice (invoice.payment_registered, invoice.paid)",
+  "public.fee_invoice_reminders":
+    "reminders of an invoice and a charged reminder fee: shown with the invoice (invoice.reminded)",
   "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",
 };
 

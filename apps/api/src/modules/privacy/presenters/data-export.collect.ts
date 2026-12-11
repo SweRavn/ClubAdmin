@@ -466,7 +466,8 @@ async function clubPart(
         rows: await of(sql`
           SELECT i.id, i.kind, i.number, i.credits_invoice_id, i.payer_person_id, i.issue_date,
             i.due_date, i.reference, i.total_minor::float8, i.paid_minor::float8,
-            i.credited_minor::float8, i.currency, i.status, i.reason, i.created_at
+            i.credited_minor::float8, i.reminder_fee_minor::float8, i.currency, i.status, i.reason,
+            i.created_at
           FROM public.fee_invoices i
           WHERE i.club_id = ${clubId}
             AND (i.payer_person_id = ${subjectId} OR EXISTS (
@@ -483,6 +484,15 @@ async function clubPart(
           FROM public.fee_invoice_lines
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
+      },
+      {
+        key: "feeInvoiceReminders",
+        rows: await of(sql`
+          SELECT r.id, r.invoice_id, r.step, r.sent_on, r.due_date, r.balance_minor::float8,
+            r.fee_minor::float8, r.created_at
+          FROM public.fee_invoice_reminders r JOIN public.fee_invoices i ON i.id = r.invoice_id
+          WHERE r.club_id = ${clubId} AND i.payer_person_id = ${subjectId}
+          ORDER BY r.created_at`),
       },
       {
         key: "feePayers",

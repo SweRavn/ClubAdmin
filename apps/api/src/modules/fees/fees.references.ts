@@ -36,4 +36,5 @@ export const FEES_PERSON_REFERENCES: readonly PersonReference[] = [
     },
   },
   { table: "public.fee_invoice_payments", column: "by_person_id", clubScoped: true },
+  { table: "public.fee_invoice_reminders", column: "by_person_id", clubScoped: true },
 ];

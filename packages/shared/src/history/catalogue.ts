@@ -255,6 +255,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "invoice.payment_registered",
   "invoice.credited",
   "invoice.refunded",
+  "invoice.reminded",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

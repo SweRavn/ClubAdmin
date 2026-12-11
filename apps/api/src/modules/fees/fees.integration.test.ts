@@ -7,7 +7,9 @@
 // through the fake provider or registered by hand (partly, then fully);
 // credit notes with a second factor, after which a re-run charges the
 // period again; "Avgifter och betalningar" for the family; another club's
-// treasurer gets 404.
+// treasurer gets 404. Reminders (part B): previewed and sent by step, a
+// reminder fee charged once (only with terms), part of what is left and
+// waived when the invoice is wholly credited; the PDF link.
 
 import { getCountryPack, isValidPaymentReference } from "@clubadmin/country-packs";
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
@@ -17,6 +19,7 @@ import type {
   FeeInvoiceRunPreview,
   FeePayer,
   FeePlan,
+  FeeReminderRun,
   FeeSettings,
   FeeSummary,
   GroupFees,
@@ -472,6 +475,169 @@ describe("money", () => {
     });
   });
 });
+
+describe("reminders", () => {
+  it("are sent by step with a fee charged once, part of the balance, waived by a credit note", async () => {
+    const x = await club();
+    const settingsUrl = `/clubs/${x.club.id}/fee-settings`;
+    const noTerms = await api(x.treasurer.id, "PUT", settingsUrl, {
+      body: { bankAccount: null, reminderFeeMinor: 6_000, terms: null },
+    });
+    expect(detail(noTerms)).toBe("reminder_fee_needs_terms");
+    const saved = await api(x.treasurer.id, "PUT", settingsUrl, {
+      body: {
+        bankAccount: { kind: "bankgiro", number: "5050-1055" },
+        reminderFeeMinor: 6_000,
+        terms: "Påminnelseavgift 60 kr tas ut vid försenad betalning.",
+        reminderDays: [10, 25],
+      },
+    });
+    expect(saved.statusCode, saved.body).toBe(200);
+    expect(saved.json<FeeSettings>()).toMatchObject({
+      reminderDays: [10, 25],
+      reminderSteps: [10, 25],
+      dueNoticeDays: 3,
+    });
+    const { membership } = await plans(x);
+    await run(x, [membership.id], { confirm: true });
+    const page = await invoices(x);
+    const memberInvoice = page.items.find((i) => i.payer.id === x.member.id)!;
+    const treasurerInvoice = page.items.find((i) => i.payer.id === x.treasurer.id)!;
+    const url = `/clubs/${x.club.id}/invoice-reminders`;
+
+    // Nothing is due for a reminder before the due date has passed by the step's days.
+    const none = await api(x.treasurer.id, "POST", url, { body: {} });
+    expect(none.statusCode, none.body).toBe(200);
+    expect(none.json<FeeReminderRun>()).toMatchObject({ sent: false, items: [] });
+
+    // Due 15 days ago: step 1 for all of them.
+    await t.query(
+      "admin",
+      `UPDATE fee_invoices SET issue_date = current_date - 45, due_date = current_date - 15
+       WHERE club_id = $1`,
+      [x.club.id],
+    );
+    await register(x, memberInvoice.id, 10_000);
+    const preview = await api(x.treasurer.id, "POST", url, { body: { send: false } });
+    const previewed = preview.json<FeeReminderRun>();
+    expect(previewed.items).toHaveLength(page.items.length);
+    expect(previewed.items.find((i) => i.invoiceId === memberInvoice.id)).toMatchObject({
+      step: 1,
+      balanceMinor: 20_000,
+      feeMinor: 6_000,
+      reminderId: null,
+    });
+    // A preview writes nothing.
+    expect((await invoice(x, x.treasurer.id, memberInvoice.id)).reminders).toEqual([]);
+
+    const vouchers = await seriesC(x.club.id);
+    const sent = await api(x.treasurer.id, "POST", url, {
+      body: { send: true, invoiceIds: [memberInvoice.id, treasurerInvoice.id] },
+    });
+    expect(sent.statusCode, sent.body).toBe(200);
+    expect(sent.json<FeeReminderRun>()).toMatchObject({ sent: true });
+    expect(sent.json<FeeReminderRun>().items).toHaveLength(2);
+    // The fee is posted as its own income (receivables against other income).
+    expect(await seriesC(x.club.id)).toBe(vouchers + 2);
+    const reminded = await invoice(x, x.member.id, memberInvoice.id);
+    expect(reminded).toMatchObject({
+      status: "partly_paid",
+      reminderFeeMinor: 6_000,
+      balanceMinor: 26_000,
+      reminders: [{ step: 1, balanceMinor: 20_000, feeMinor: 6_000, pdfAvailable: false }],
+      pdfAvailable: false,
+    });
+    // The request asks for what is left, the fee included.
+    expect(await requestAmount(memberInvoice.paymentRequestId!)).toBe(26_000);
+    const { rows: audits } = await t.query<{ n: number }>(
+      "admin",
+      "SELECT count(*)::int AS n FROM audit.events WHERE club_id = $1 AND action = 'invoice.reminded'",
+      [x.club.id],
+    );
+    expect(audits[0]!.n).toBe(2);
+    const { rows: events } = await t.query<{ n: number }>(
+      "admin",
+      "SELECT count(*)::int AS n FROM outbox.events WHERE club_id = $1 AND type = 'invoice.reminded'",
+      [x.club.id],
+    );
+    expect(events[0]!.n).toBe(1);
+
+    // Step 2 waits for the reminder's own due date; then no second fee.
+    const waiting = await api(x.treasurer.id, "POST", url, {
+      body: { send: false, invoiceIds: [memberInvoice.id] },
+    });
+    expect(waiting.json<FeeReminderRun>().items).toEqual([]);
+    await t.query(
+      "admin",
+      `UPDATE fee_invoice_reminders SET sent_on = current_date - 20, due_date = current_date - 10
+       WHERE invoice_id = $1`,
+      [memberInvoice.id],
+    );
+    await t.query(
+      "admin",
+      `UPDATE fee_invoices SET issue_date = current_date - 70, due_date = current_date - 40
+       WHERE id = $1`,
+      [memberInvoice.id],
+    );
+    const second = await api(x.treasurer.id, "POST", url, {
+      body: { send: true, invoiceIds: [memberInvoice.id] },
+    });
+    expect(second.json<FeeReminderRun>().items).toMatchObject([{ step: 2, feeMinor: 0 }]);
+    // Paying what is left, the fee included, pays the invoice.
+    const rest = await register(x, memberInvoice.id, 26_000);
+    expect(rest).toMatchObject({ status: "paid", balanceMinor: 0 });
+
+    // A wholly credited invoice owes no reminder fee either.
+    const note = await api(
+      x.treasurer.id,
+      "POST",
+      `/clubs/${x.club.id}/fee-invoices/${treasurerInvoice.id}/credit-notes`,
+      { body: { reason: "Fel avgift" }, mfa: true },
+    );
+    expect(note.statusCode, note.body).toBe(201);
+    expect(await invoice(x, x.treasurer.id, treasurerInvoice.id)).toMatchObject({
+      status: "credited",
+      reminderFeeMinor: 0,
+      balanceMinor: 0,
+    });
+
+    // Without object storage there is no PDF to link to.
+    const pdf = await api(
+      x.member.id,
+      "GET",
+      `/clubs/${x.club.id}/fee-invoices/${memberInvoice.id}/pdf`,
+    );
+    expect(pdf.statusCode).toBe(503);
+    expect(detail(pdf)).toBe("pdf_unavailable");
+    const stranger = await buildPerson(s);
+    const hidden = await api(
+      stranger.id,
+      "GET",
+      `/clubs/${x.club.id}/fee-invoices/${memberInvoice.id}/pdf`,
+    );
+    expect(hidden.statusCode).toBe(404);
+  });
+});
+
+async function register(x: Club, invoiceId: string, amountMinor: number): Promise<FeeInvoice> {
+  const res = await api(
+    x.treasurer.id,
+    "POST",
+    `/clubs/${x.club.id}/fee-invoices/${invoiceId}/payments`,
+    { body: { amountMinor, paidOn: `${YEAR}-06-01` } },
+  );
+  expect(res.statusCode, res.body).toBe(201);
+  return res.json<FeeInvoice>();
+}
+
+async function requestAmount(requestId: string): Promise<number> {
+  const { rows } = await t.query<{ amount_minor: string }>(
+    "admin",
+    "SELECT amount_minor FROM payment_requests WHERE id = $1",
+    [requestId],
+  );
+  return Number(rows[0]!.amount_minor);
+}
 
 describe("the leaders' view", () => {
   it("is off until the club turns it on; then the head coach sees paid or not, without amounts", async () => {

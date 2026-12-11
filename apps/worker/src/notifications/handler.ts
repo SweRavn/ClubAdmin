@@ -212,6 +212,10 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // Payments (P3.6): the receipt, a refund.
       "payment.paid",
       "payment.refunded",
+      // Member fees (P3.7): an invoice or credit note, a reminder, a notice before the due date.
+      "invoice.issued",
+      "invoice.reminded",
+      "invoice.due_soon",
       // Background checks (P2.8): a check ends soon; the club's weekly follow-up.
       "background_check.expiring",
       "background_check.follow_up",
@@ -980,6 +984,68 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: refundId ? `payment.refunded:${refundId}` : `payment.receipt:${paymentId}`,
             },
           ]);
+          return;
+        }
+        // Member fees (P3.7): to the payer (a guardian pays a child's fees,
+        // so the child is never told), with a link to the invoice.
+        case "invoice.issued":
+        case "invoice.due_soon": {
+          const { clubId, invoiceIds } = DOMAIN_EVENTS[event.type].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            id: string;
+            kind: "invoice" | "credit_note";
+            payer_person_id: string;
+          }>(sql`
+            SELECT i.id, i.kind, i.payer_person_id FROM public.fee_invoices i
+            WHERE i.id = ANY (${`{${invoiceIds.join(",")}}`}::uuid[])
+              AND (${event.type} = 'invoice.issued' OR i.status IN ('open', 'partly_paid'))`);
+          const type = (kind: string) =>
+            event.type === "invoice.due_soon"
+              ? ("fee.due_soon" as const)
+              : kind === "credit_note"
+                ? ("fee.credit_note" as const)
+                : ("fee.invoice" as const);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.payer_person_id,
+              clubId,
+              type: type(r.kind),
+              subjectType: "fee_invoice",
+              subjectId: r.id,
+              about: [],
+              params: {},
+              dedupeKey: `${type(r.kind)}:${r.id}`,
+            })),
+          );
+          return;
+        }
+        case "invoice.reminded": {
+          const { clubId, reminderIds } = DOMAIN_EVENTS["invoice.reminded"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            id: string;
+            invoice_id: string;
+            payer_person_id: string;
+          }>(sql`
+            SELECT r.id, r.invoice_id, i.payer_person_id
+            FROM public.fee_invoice_reminders r
+            JOIN public.fee_invoices i ON i.id = r.invoice_id
+            WHERE r.id = ANY (${`{${reminderIds.join(",")}}`}::uuid[])`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.payer_person_id,
+              clubId,
+              type: "fee.reminder" as const,
+              subjectType: "fee_invoice",
+              subjectId: r.invoice_id,
+              about: [],
+              params: {},
+              dedupeKey: `fee.reminder:${r.id}`,
+            })),
+          );
           return;
         }
         // A person's background check ends in 60 or 14 days (P2.8): to them.

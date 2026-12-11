@@ -1785,6 +1785,19 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { reason: "Matrix" },
     },
+    "POST /api/v1/clubs/:clubId/invoice-reminders": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-reminders`,
+      expected: CLUB_FORBIDDEN,
+      body: { send: false },
+    },
+    "GET /api/v1/clubs/:clubId/fee-invoices/:invoiceId/pdf": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-invoices/${SOME_ID}/pdf`,
+      expected: { ...ALL_NOT_FOUND },
+    },
+    "GET /api/v1/clubs/:clubId/fee-invoices/:invoiceId/reminders/:reminderId/pdf": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-invoices/${SOME_ID}/reminders/${SOME_ID}/pdf`,
+      expected: { ...ALL_NOT_FOUND },
+    },
     "GET /api/v1/clubs/:clubId/groups/:groupId/fees": {
       url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/fees`,
       expected: CLUB_FORBIDDEN,

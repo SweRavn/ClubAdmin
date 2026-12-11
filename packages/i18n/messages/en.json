@@ -1129,6 +1129,7 @@
     "bank_account_invalid": "The account number is not valid. Check the digits.",
     "bank_account_kind_unavailable": "This kind of account is not used in the club's country.",
     "reminder_fee_too_high": "The reminder fee is higher than the law allows.",
+    "reminder_fee_needs_terms": "The reminder fee must be stated in the terms. Enter the terms first.",
     "fee_plan_targets_invalid": "One of the groups is not in the club.",
     "fee_plan_inactive": "The fee is not active.",
     "fee_period_unknown": "No fiscal year or season contains the date.",
@@ -2516,6 +2517,24 @@
         "title": "You have been refunded",
         "body": "{club} has made a refund. See My payments."
       }
+    },
+    "fee": {
+      "invoice": {
+        "title": "New invoice",
+        "body": "{club} has sent you an invoice. See Fees and payments."
+      },
+      "credit_note": {
+        "title": "Invoice credited",
+        "body": "{club} has credited an invoice. See Fees and payments."
+      },
+      "reminder": {
+        "title": "Invoice reminder",
+        "body": "An invoice from {club} has not been paid. See Fees and payments."
+      },
+      "due_soon": {
+        "title": "Invoice due soon",
+        "body": "An invoice from {club} is due soon. See Fees and payments."
+      }
     }
   },
   "notifyCategories": {
@@ -2887,6 +2906,7 @@
       "payments": "Payments",
       "feeInvoices": "Invoices",
       "feeInvoiceLines": "Invoice lines",
+      "feeInvoiceReminders": "Invoice reminders",
       "feePayers": "Fee payers",
       "feeExemptions": "Fee exemptions",
       "dietaryNeeds": "Dietary needs and allergies"
@@ -3363,7 +3383,8 @@
       "invoice_paid": "An invoice was paid",
       "invoice_payment_registered": "{actor} registered a payment of an invoice",
       "invoice_credited": "{actor} credited an invoice",
-      "invoice_refunded": "A payment of an invoice was refunded"
+      "invoice_refunded": "A payment of an invoice was refunded",
+      "invoice_reminded": "{actor} sent a reminder of an invoice"
     }
   },
   "groupAdmin": {
@@ -6282,5 +6303,53 @@
     "statusLabel": "Status",
     "payWithSwish": "Pay with Swish",
     "payWithFake": "Pay (test payment)"
+  },
+  "fees": {
+    "pdf": {
+      "invoice": "Invoice",
+      "creditNote": "Credit note",
+      "reminder": "Reminder",
+      "number": "Invoice number",
+      "date": "Invoice date",
+      "due": "Due date",
+      "reminderDate": "Date",
+      "reminderStep": "Reminder {step}",
+      "originalDue": "Original due date",
+      "credits": "Credits invoice",
+      "reason": "Reason",
+      "from": "From",
+      "to": "To",
+      "orgNumber": "Org. no.",
+      "description": "Description",
+      "period": "Period",
+      "vat": "VAT",
+      "amount": "Amount",
+      "total": "Total",
+      "vatIncluded": "Of which VAT",
+      "credited": "Credited",
+      "paid": "Paid",
+      "left": "Left of the invoice",
+      "reminderFee": "Reminder fee",
+      "toPay": "To pay",
+      "credit": "To get back",
+      "reminderText": "We have not received payment of invoice {number}, which was due on {due}. If you have already paid, please ignore this reminder.",
+      "payment": "Payment",
+      "payTo": "Pay to {kind} {account}",
+      "reference": "{kind}: {reference}",
+      "payBy": "By {due}",
+      "ocr": "OCR number",
+      "kid": "KID",
+      "referenceOther": "Reference",
+      "accountKinds": {
+        "bankgiro": "bankgiro",
+        "plusgiro": "plusgiro",
+        "iban": "IBAN",
+        "no_account": "account number"
+      },
+      "payInApp": "You can also pay in the app under Fees and payments.",
+      "terms": "Terms",
+      "instalment": "instalment {instalment} of {instalments}",
+      "hidden": "A family member"
+    }
   }
 }

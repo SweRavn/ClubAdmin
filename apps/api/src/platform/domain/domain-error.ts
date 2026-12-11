@@ -632,6 +632,8 @@ export const DOMAIN_ERRORS = {
   bank_account_kind_unavailable: "validation",
   /** The reminder fee is above what the country allows. */
   reminder_fee_too_high: "validation",
+  /** A reminder fee needs terms that state it. */
+  reminder_fee_needs_terms: "validation",
   /** A group of the plan is not the club's. */
   fee_plan_targets_invalid: "validation",
   /** The fee plan is not active. */

@@ -512,6 +512,13 @@
       "when": 1795970400000,
       "tag": "0072_member_fees",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796056800000,
+      "tag": "0073_fee_reminders",
+      "breakpoints": true
     }
   ]
 }

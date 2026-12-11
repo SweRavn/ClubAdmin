@@ -17,6 +17,8 @@ import {
   type CreateFeePlanInput,
   CreateFeePlanSchema,
   FEE_INVOICE_RUN_PREVIEW_MAX,
+  type FeeDocumentLink,
+  FeeDocumentLinkSchema,
   type FeeExemption,
   type FeeExemptionList,
   FeeExemptionListSchema,
@@ -38,6 +40,10 @@ import {
   type FeePlanList,
   FeePlanListSchema,
   FeePlanSchema,
+  type FeeReminderRun,
+  type FeeReminderRunInput,
+  FeeReminderRunInputSchema,
+  FeeReminderRunSchema,
   type FeeSettings,
   type FeeSettingsInput,
   FeeSettingsInputSchema,
@@ -82,6 +88,7 @@ import {
   type InvoiceListItem,
   type InvoiceView,
   type PayerView,
+  type ReminderRunView,
   type RunPreview,
   type SettingsView,
 } from "./fees.service.ts";
@@ -90,6 +97,7 @@ const TAGS = ["fees"];
 const PlanParamsSchema = ClubParamsSchema.extend({ planId: z.uuid() });
 const ExemptionParamsSchema = ClubParamsSchema.extend({ exemptionId: z.uuid() });
 const InvoiceParamsSchema = ClubParamsSchema.extend({ invoiceId: z.uuid() });
+const ReminderParamsSchema = InvoiceParamsSchema.extend({ reminderId: z.uuid() });
 const GroupParamsSchema = ClubParamsSchema.extend({ groupId: z.uuid() });
 const PayerQuerySchema = z.object({ clubId: z.uuid() });
 
@@ -467,6 +475,65 @@ export class FeesController {
     return this.toInvoice(authz, params.clubId, view);
   }
 
+  // --- Reminders and documents ---------------------------------------------------------
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/invoice-reminders",
+    summary: "Previews the reminders of overdue invoices, or sends them",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: ClubParamsSchema, body: FeeReminderRunInputSchema },
+    response: FeeReminderRunSchema,
+    status: 200,
+    rateLimit: { max: 30, timeWindowMs: 60_000 },
+  })
+  @RequiresEntitlement("member_fees")
+  async remind(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ClubParamsSchema>,
+    @Body() body: FeeReminderRunInput,
+  ): Promise<FeeReminderRun> {
+    const view = await this.fees.remind(tenantContext(authz, params.clubId), body);
+    return this.toReminderRun(authz, params.clubId, view);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/fee-invoices/:invoiceId/pdf",
+    summary: "A link to the PDF of an invoice or credit note (valid five minutes)",
+    tags: TAGS,
+    access: { permission: "invoice.read", resource: "invoice" },
+    request: { params: InvoiceParamsSchema },
+    response: FeeDocumentLinkSchema,
+  })
+  async pdf(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof InvoiceParamsSchema>,
+  ): Promise<FeeDocumentLink> {
+    return this.fees.pdfLink(tenantContext(authz, params.clubId), params.invoiceId, null);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/fee-invoices/:invoiceId/reminders/:reminderId/pdf",
+    summary: "A link to the PDF of a reminder (valid five minutes)",
+    tags: TAGS,
+    access: { permission: "invoice.read", resource: "invoice" },
+    request: { params: ReminderParamsSchema },
+    response: FeeDocumentLinkSchema,
+  })
+  async reminderPdf(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ReminderParamsSchema>,
+  ): Promise<FeeDocumentLink> {
+    return this.fees.pdfLink(
+      tenantContext(authz, params.clubId),
+      params.invoiceId,
+      params.reminderId,
+    );
+  }
+
   // --- Overviews ------------------------------------------------------------------------
 
   @Endpoint({
@@ -648,6 +715,49 @@ export class FeesController {
       organisationNumber: view.organisationNumber,
       runId: invoice.runId,
       voucherId: invoice.voucherId,
+      reminders: view.reminders.map((r) => ({
+        id: r.id,
+        step: r.step,
+        sentOn: r.sentOn,
+        dueDate: r.dueDate,
+        balanceMinor: r.balanceMinor,
+        feeMinor: r.feeMinor,
+        pdfAvailable: r.pdfObjectKey !== null,
+      })),
+      pdfAvailable: invoice.pdfObjectKey !== null,
+    };
+  }
+
+  private async toReminderRun(
+    authz: RequestAuthorization,
+    clubId: string,
+    view: ReminderRunView,
+  ): Promise<FeeReminderRun> {
+    const people = await this.present(
+      authz,
+      clubId,
+      view.items.map((i) => i.invoice.payerPersonId),
+    );
+    return {
+      sent: view.sent,
+      currency: view.currency,
+      more: view.more,
+      items: view.items.flatMap((i) => {
+        const payer = people.get(i.invoice.payerPersonId);
+        if (!payer) return [];
+        return [
+          {
+            invoiceId: i.invoice.id,
+            number: i.invoice.number,
+            payer,
+            step: i.step,
+            balanceMinor: i.balanceMinor,
+            feeMinor: i.feeMinor,
+            dueDate: i.dueDate,
+            reminderId: i.reminderId,
+          },
+        ];
+      }),
     };
   }
 
@@ -743,6 +853,9 @@ function toSettings(s: SettingsView): FeeSettings {
     maxReminderFeeMinor: rules?.maxReminderFeeMinor ?? null,
     terms: s.terms,
     leaderView: s.leaderView,
+    reminderDays: s.reminderDays,
+    reminderSteps: s.reminderSteps,
+    dueNoticeDays: s.dueNoticeDays,
     referenceKind: rules?.reference.kind ?? null,
     defaultDueDays: rules?.defaultDueDays ?? null,
   };
@@ -830,6 +943,7 @@ function toSummary(i: InvoiceListItem, people: People): FeeInvoiceSummary | null
     totalMinor: inv.totalMinor,
     paidMinor: inv.paidMinor,
     creditedMinor: inv.creditedMinor,
+    reminderFeeMinor: inv.reminderFeeMinor,
     balanceMinor: inv.kind === "invoice" ? balanceOf(inv) : 0,
     overdue: i.overdue,
     paymentRequestId: inv.paymentRequestId,

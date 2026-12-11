@@ -3387,6 +3387,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A link to the PDF of an invoice or credit note (valid five minutes)
+     * @description Requires permission `invoice.read` on the invoice. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_pdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/reminders/{reminderId}/pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A link to the PDF of a reminder (valid five minutes)
+     * @description Requires permission `invoice.read` on the invoice. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_reminderPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/fee-plans": {
     parameters: {
       query?: never;
@@ -4245,6 +4285,26 @@ export interface paths {
      * @description Requires permission `club.invitations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Invitations_revoke"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/invoice-reminders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Previews the reminders of overdue invoices, or sends them
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_remind"];
     delete?: never;
     options?: never;
     head?: never;
@@ -12662,6 +12722,7 @@ export interface components {
       totalMinor: number;
       paidMinor: number;
       creditedMinor: number;
+      reminderFeeMinor: number;
       balanceMinor: number;
       overdue: boolean;
       /** Format: uuid */
@@ -12691,6 +12752,7 @@ export interface components {
       totalMinor: number;
       paidMinor: number;
       creditedMinor: number;
+      reminderFeeMinor: number;
       balanceMinor: number;
       overdue: boolean;
       /** Format: uuid */
@@ -12720,6 +12782,8 @@ export interface components {
       runId: string | null;
       /** Format: uuid */
       voucherId: string | null;
+      reminders: components["schemas"]["FeeInvoiceReminder"][];
+      pdfAvailable: boolean;
     };
     FeeInvoiceLine: {
       /** Format: uuid */
@@ -12754,6 +12818,18 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
     };
+    FeeInvoiceReminder: {
+      /** Format: uuid */
+      id: string;
+      step: number;
+      /** Format: date */
+      sentOn: string;
+      /** Format: date */
+      dueDate: string;
+      balanceMinor: number;
+      feeMinor: number;
+      pdfAvailable: boolean;
+    };
     CreateFeeCreditNoteRequest: {
       reason: string;
       lines?: {
@@ -12766,6 +12842,12 @@ export interface components {
       amountMinor: number;
       /** Format: date */
       paidOn: string;
+    };
+    FeeDocumentLink: {
+      /** Format: uri */
+      url: string;
+      /** Format: date-time */
+      expiresAt: string;
     };
     FeePlanList: {
       items: components["schemas"]["FeePlan"][];
@@ -12903,6 +12985,9 @@ export interface components {
       maxReminderFeeMinor: number | null;
       terms: string | null;
       leaderView: boolean;
+      reminderDays: number[] | null;
+      reminderSteps: number[];
+      dueNoticeDays: number | null;
       /** @enum {string|null} */
       referenceKind: "ocr" | "kid" | null;
       defaultDueDays: number | null;
@@ -12917,6 +13002,10 @@ export interface components {
       terms: string | null;
       /** @default false */
       leaderView: boolean;
+      /** @default null */
+      reminderDays: number[] | null;
+      /** @default 3 */
+      dueNoticeDays: number | null;
     };
     FeeSummary: {
       currency: string;
@@ -13460,6 +13549,29 @@ export interface components {
       groupId: string;
       /** Format: uuid */
       roleId?: string;
+    };
+    FeeReminderRun: {
+      sent: boolean;
+      currency: string;
+      items: {
+        /** Format: uuid */
+        invoiceId: string;
+        number: number;
+        payer: components["schemas"]["PersonSummary"];
+        step: number;
+        balanceMinor: number;
+        feeMinor: number;
+        /** Format: date */
+        dueDate: string;
+        /** Format: uuid */
+        reminderId: string | null;
+      }[];
+      more: boolean;
+    };
+    FeeReminderRunRequest: {
+      invoiceIds?: string[];
+      /** @default false */
+      send: boolean;
     };
     FeeInvoiceRunList: {
       items: components["schemas"]["FeeInvoiceRun"][];
@@ -33754,6 +33866,161 @@ export interface operations {
       };
     };
   };
+  Fees_pdf: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeDocumentLink"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_reminderPdf: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        invoiceId: string;
+        reminderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeDocumentLink"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Fees_plans: {
     parameters: {
       query?: never;
@@ -38194,6 +38461,86 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Ok"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_remind: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FeeReminderRunRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeReminderRun"];
         };
       };
       /** @description Invalid request */

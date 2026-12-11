@@ -182,6 +182,13 @@ export const NOTIFICATION_TYPES = {
   // name in push.
   "payment.receipt": { category: "account", mandatoryEmail: true, immediate: true },
   "payment.refunded": { category: "account", mandatoryEmail: true, immediate: true },
+  // Member fees (P3.7): an invoice, a credit note and a reminder to the
+  // payer (a guardian for a child), always by e-mail too; a friendly notice
+  // before the due date. Fixed texts with a link, never an amount or a name.
+  "fee.invoice": { category: "account", mandatoryEmail: true, immediate: true },
+  "fee.credit_note": { category: "account", mandatoryEmail: true, immediate: true },
+  "fee.reminder": { category: "account", mandatoryEmail: true, immediate: true },
+  "fee.due_soon": { category: "account" },
   // Background checks (P2.8): one's own check ends soon; the club's
   // follow-up (counts, never names) to those who follow up.
   "background_check.expiring": { category: "account", mandatoryEmail: true },

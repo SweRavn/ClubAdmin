@@ -229,6 +229,7 @@ export const AUDIT_ACTIONS = [
   "invoice.payment_registered",
   "invoice.credited",
   "invoice.refunded",
+  "invoice.reminded",
   "event.created",
   "event.updated",
   "event.published",

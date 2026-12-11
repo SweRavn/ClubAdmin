@@ -41,6 +41,7 @@ import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncPersonTask } from "./chat.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import { cleanupTask, deleteObjectsTask, deletionDatesTask, scanTask } from "./documents.ts";
+import { feesDailyTask, feesRetentionTask, renderFeePdfTask } from "./fees.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { joiningRetentionTask } from "./joining.ts";
@@ -159,6 +160,10 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     // Payments (P3.6): seven years after the calendar year, through the retention role.
     "payments:retention": paymentsRetentionTask(deps.privacy?.retentionDb ?? null),
+    // Member fees (P3.7): the documents' PDFs; notices and the overdue mark.
+    "fees:render_pdf": renderFeePdfTask(deps.db, deps.storage ?? null),
+    "fees:daily": feesDailyTask(deps.db),
+    "fees:retention": feesRetentionTask(deps.privacy?.retentionDb ?? null, deps.storage ?? null),
     "calendar:retention": calendarRetentionTask(deps.db),
     "chat:sync_person": syncPersonTask(deps.db, deps.valkey),
     "chat:sync_family": syncFamilyTask(deps.db, deps.valkey),
@@ -284,7 +289,9 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * minutes, the day before; the clothing sizes' question (P2.11) daily at
  * 08:13 UTC in the clubs' check months, and the sizes of people who left
  * every club a year ago daily at 05:41 UTC; payments past seven years
- * (P3.6) daily at 05:53 UTC.
+ * (P3.6) daily at 05:53 UTC; member fees (P3.7): notices before the due
+ * date and the overdue mark daily at 06:13 UTC, settled invoices past seven
+ * years daily at 05:49 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -320,6 +327,8 @@ export const crontab = [
   "13 8 * * * notifications:size_checks ?fill=2d",
   "41 5 * * * sizes:retention ?fill=2d",
   "47 5 * * * dietary:retention ?fill=2d",
+  "13 6 * * * fees:daily ?fill=2d",
+  "49 5 * * * fees:retention ?fill=2d",
 ].join("\n");
 
 /**

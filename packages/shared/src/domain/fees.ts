@@ -71,6 +71,15 @@ export const FEE_BANK_ACCOUNT_KINDS = ["bankgiro", "plusgiro", "iban", "no_accou
 /** A preview lists at most this many invoices (the counts and totals cover all). */
 export const FEE_INVOICE_RUN_PREVIEW_MAX = 500;
 
+/** At most this many reminder steps per invoice. */
+export const FEE_REMINDER_STEPS_MAX = 3;
+/** Days a reminder gives to pay. */
+export const FEE_REMINDER_DUE_DAYS = 10;
+/** The friendly notice's default: days before the due date. */
+export const FEE_DUE_NOTICE_DAYS = 3;
+/** At most this many invoices are reminded at once. */
+export const FEE_REMINDER_BATCH_MAX = 500;
+
 const time = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
 const currency = z.string().regex(/^[A-Z]{3}$/);
@@ -294,6 +303,16 @@ export const FeeSettingsInputSchema = z
     terms: z.string().trim().max(4000).nullable(),
     /** Leaders with group.fees.read see whether their players' fees are paid (off by default). */
     leaderView: z.boolean().default(false),
+    /** Reminder steps: days after the due date (null: the country pack's). */
+    reminderDays: z
+      .array(z.number().int().min(1).max(120))
+      .min(1)
+      .max(FEE_REMINDER_STEPS_MAX)
+      .refine((d) => d.every((v, i) => i === 0 || v > d[i - 1]!), "increasing")
+      .nullable()
+      .default(null),
+    /** A friendly notice this many days before the due date (null: none). */
+    dueNoticeDays: z.number().int().min(1).max(30).nullable().default(FEE_DUE_NOTICE_DAYS),
   })
   .strict()
   .openapi("FeeSettingsRequest");
@@ -316,6 +335,11 @@ export const FeeSettingsSchema = z
     maxReminderFeeMinor: z.number().int().nullable(),
     terms: z.string().nullable(),
     leaderView: z.boolean(),
+    /** The club's reminder steps, or null for the pack's. */
+    reminderDays: z.array(z.number().int()).nullable(),
+    /** The steps in force (the club's or the pack's). */
+    reminderSteps: z.array(z.number().int()),
+    dueNoticeDays: z.number().int().nullable(),
     referenceKind: z.enum(["ocr", "kid"]).nullable(),
     defaultDueDays: z.number().int().nullable(),
   })
@@ -445,6 +469,20 @@ export const FeeInvoicePaymentSchema = z
   .openapi("FeeInvoicePayment");
 export type FeeInvoicePayment = z.infer<typeof FeeInvoicePaymentSchema>;
 
+export const FeeInvoiceReminderSchema = z
+  .object({
+    id: z.uuid(),
+    step: z.number().int(),
+    sentOn: isoDate,
+    /** The new last day to pay. */
+    dueDate: isoDate,
+    balanceMinor: z.number().int(),
+    feeMinor: z.number().int(),
+    pdfAvailable: z.boolean(),
+  })
+  .openapi("FeeInvoiceReminder");
+export type FeeInvoiceReminder = z.infer<typeof FeeInvoiceReminderSchema>;
+
 const invoiceFields = {
   id: z.uuid(),
   clubId: z.uuid(),
@@ -464,6 +502,8 @@ const invoiceFields = {
   totalMinor: z.number().int(),
   paidMinor: z.number().int(),
   creditedMinor: z.number().int(),
+  /** A charged reminder fee still owed (part of the balance). */
+  reminderFeeMinor: z.number().int(),
   /** What is left to pay (negative: paid too much). */
   balanceMinor: z.number().int(),
   overdue: z.boolean(),
@@ -490,6 +530,9 @@ export const FeeInvoiceSchema = z
     runId: z.uuid().nullable(),
     /** The voucher it was posted on, for those who keep the books. */
     voucherId: z.uuid().nullable(),
+    reminders: z.array(FeeInvoiceReminderSchema),
+    /** The PDF is ready (GET …/pdf gives a link). */
+    pdfAvailable: z.boolean(),
   })
   .openapi("FeeInvoice");
 export type FeeInvoice = z.infer<typeof FeeInvoiceSchema>;
@@ -549,6 +592,50 @@ export const CreateFeeCreditNoteSchema = z
   .strict()
   .openapi("CreateFeeCreditNoteRequest");
 export type CreateFeeCreditNoteInput = z.input<typeof CreateFeeCreditNoteSchema>;
+
+// --- Reminders and documents -----------------------------------------------------------------
+
+/**
+ * Reminders of overdue invoices: a preview (send false) lists what would be
+ * sent; the invoices left out are every invoice due for its next step.
+ */
+export const FeeReminderRunInputSchema = z
+  .object({
+    invoiceIds: z.array(z.uuid()).min(1).max(FEE_REMINDER_BATCH_MAX).optional(),
+    send: z.boolean().default(false),
+  })
+  .strict()
+  .openapi("FeeReminderRunRequest");
+export type FeeReminderRunInput = z.input<typeof FeeReminderRunInputSchema>;
+
+export const FeeReminderRunSchema = z
+  .object({
+    sent: z.boolean(),
+    currency,
+    items: z.array(
+      z.object({
+        invoiceId: z.uuid(),
+        number: z.number().int(),
+        payer: PersonSummarySchema,
+        step: z.number().int(),
+        balanceMinor: z.number().int(),
+        feeMinor: z.number().int(),
+        dueDate: isoDate,
+        /** The reminder (null in a preview). */
+        reminderId: z.uuid().nullable(),
+      }),
+    ),
+    /** Due for a reminder but more than one batch: send again for the rest. */
+    more: z.boolean(),
+  })
+  .openapi("FeeReminderRun");
+export type FeeReminderRun = z.infer<typeof FeeReminderRunSchema>;
+
+/** A short-lived link to a document (a PDF in the object storage). */
+export const FeeDocumentLinkSchema = z
+  .object({ url: z.url(), expiresAt: time })
+  .openapi("FeeDocumentLink");
+export type FeeDocumentLink = z.infer<typeof FeeDocumentLinkSchema>;
 
 // --- Overviews -----------------------------------------------------------------------------
 

@@ -113,6 +113,12 @@ export const DOMAIN_EVENTS = {
   // one by one) and an invoice was paid in full.
   "invoice.issued": z.object({ clubId: id, invoiceIds: z.array(id).min(1).max(1000) }),
   "invoice.paid": z.object({ clubId: id, invoiceId: id }),
+  /** Reminders sent (the worker renders their PDFs and tells the payers). */
+  "invoice.reminded": z.object({ clubId: id, reminderIds: z.array(id).min(1).max(1000) }),
+  /** Invoices due in a few days and unpaid: a friendly notice, once each (the daily job). */
+  "invoice.due_soon": z.object({ clubId: id, invoiceIds: z.array(id).min(1).max(1000) }),
+  /** Invoices past their due date and unpaid, once each (the daily job). */
+  "invoice.overdue": z.object({ clubId: id, invoiceIds: z.array(id).min(1).max(1000) }),
   // Grant reports (P2.7 part C): a period's deadline is near and its report
   // is not locked yet (14 and 3 days before; plugin, scheme and period keys).
   "grant.deadline.near": z.object({

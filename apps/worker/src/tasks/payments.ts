@@ -3,7 +3,8 @@
 // refunds are kept for seven years after the calendar year they ended in
 // (Bokföringslagen 7 kap. 2 §; the receipts are accounting records), then
 // deleted daily through the retention role. Open requests are never
-// deleted; nor is a request with an attempt or refund inside the period.
+// deleted; nor is a request with an attempt or refund inside the period,
+// nor one a fee invoice still refers to (fees:retention deletes it first).
 
 import { type Database, sql } from "@clubadmin/db";
 import type { Task } from "graphile-worker";
@@ -27,6 +28,7 @@ export async function runPaymentsRetention(
         AND NOT EXISTS (
           SELECT 1 FROM public.payments p JOIN public.payment_refunds f ON f.payment_id = p.id
           WHERE p.request_id = r.id AND f.updated_at >= ${cutoff}::date)
+        AND NOT EXISTS (SELECT 1 FROM public.fee_invoices i WHERE i.payment_request_id = r.id)
       LIMIT 5000`);
     if (rows.length === 0) return { requests: 0 };
     const list = `{${rows.map((r) => r.id).join(",")}}`;

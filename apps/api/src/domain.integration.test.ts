@@ -383,7 +383,10 @@ describe("tenant isolation of club-owned tables", () => {
         li AS (INSERT INTO fee_invoice_lines (club_id, invoice_id, person_id, plan_id,
                  period_start, period_end, description, base_minor, amount_minor, vat_code)
                SELECT ${a.id}, iv.id, ${member.id}, pl.id, '2030-01-01', '2030-12-31', 'Fixture',
-                 30000, 30000, 'se.exempt' FROM iv, pl)
+                 30000, 30000, 'se.exempt' FROM iv, pl),
+        rm AS (INSERT INTO fee_invoice_reminders (club_id, invoice_id, step, sent_on, due_date,
+                 balance_minor)
+               SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
     });

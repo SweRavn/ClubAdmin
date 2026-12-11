@@ -1129,6 +1129,7 @@
     "bank_account_invalid": "Kontonummeret er ikke gyldig. Kontroller sifrene.",
     "bank_account_kind_unavailable": "Denne kontotypen brukes ikke i klubbens land.",
     "reminder_fee_too_high": "Purregebyret er høyere enn loven tillater.",
+    "reminder_fee_needs_terms": "Purregebyret må stå i vilkårene. Skriv inn vilkårene først.",
     "fee_plan_targets_invalid": "En av gruppene finnes ikke i klubben.",
     "fee_plan_inactive": "Avgiften er ikke aktiv.",
     "fee_period_unknown": "Det finnes ikke noe regnskapsår eller sesong som inneholder datoen.",
@@ -2516,6 +2517,24 @@
         "title": "Du har fått penger tilbake",
         "body": "{club} har gjort en tilbakebetaling. Se Mine betalinger."
       }
+    },
+    "fee": {
+      "invoice": {
+        "title": "Ny faktura",
+        "body": "{club} har sendt deg en faktura. Se Kontingenter og betalinger."
+      },
+      "credit_note": {
+        "title": "Faktura kreditert",
+        "body": "{club} har kreditert en faktura. Se Kontingenter og betalinger."
+      },
+      "reminder": {
+        "title": "Purring på faktura",
+        "body": "En faktura fra {club} er ikke betalt. Se Kontingenter og betalinger."
+      },
+      "due_soon": {
+        "title": "Faktura forfaller snart",
+        "body": "En faktura fra {club} forfaller snart. Se Kontingenter og betalinger."
+      }
     }
   },
   "notifyCategories": {
@@ -2887,6 +2906,7 @@
       "payments": "Betalinger",
       "feeInvoices": "Fakturaer",
       "feeInvoiceLines": "Fakturalinjer",
+      "feeInvoiceReminders": "Purringer på fakturaer",
       "feePayers": "Betalere av kontingent",
       "feeExemptions": "Fritak fra kontingent",
       "dietaryNeeds": "Kosthold og allergier"
@@ -3363,7 +3383,8 @@
       "invoice_paid": "En faktura ble betalt",
       "invoice_payment_registered": "{actor} registrerte en betaling av en faktura",
       "invoice_credited": "{actor} krediterte en faktura",
-      "invoice_refunded": "En betaling av en faktura ble tilbakebetalt"
+      "invoice_refunded": "En betaling av en faktura ble tilbakebetalt",
+      "invoice_reminded": "{actor} sendte en påminnelse om en faktura"
     }
   },
   "groupAdmin": {
@@ -6282,5 +6303,53 @@
     "statusLabel": "Status",
     "payWithSwish": "Betal med Swish",
     "payWithFake": "Betal (testbetaling)"
+  },
+  "fees": {
+    "pdf": {
+      "invoice": "Faktura",
+      "creditNote": "Kreditnota",
+      "reminder": "Purring",
+      "number": "Fakturanummer",
+      "date": "Fakturadato",
+      "due": "Forfallsdato",
+      "reminderDate": "Dato",
+      "reminderStep": "Purring {step}",
+      "originalDue": "Opprinnelig forfallsdato",
+      "credits": "Krediterer faktura",
+      "reason": "Årsak",
+      "from": "Fra",
+      "to": "Til",
+      "orgNumber": "Org.nr.",
+      "description": "Beskrivelse",
+      "period": "Periode",
+      "vat": "Mva.",
+      "amount": "Beløp",
+      "total": "Sum",
+      "vatIncluded": "Herav mva.",
+      "credited": "Kreditert",
+      "paid": "Betalt",
+      "left": "Igjen av fakturaen",
+      "reminderFee": "Purregebyr",
+      "toPay": "Å betale",
+      "credit": "Til gode",
+      "reminderText": "Vi har ikke mottatt betaling for faktura {number}, som forfalt {due}. Har du allerede betalt, kan du se bort fra purringen.",
+      "payment": "Betaling",
+      "payTo": "Betal til {kind} {account}",
+      "reference": "{kind}: {reference}",
+      "payBy": "Innen {due}",
+      "ocr": "OCR-nummer",
+      "kid": "KID",
+      "referenceOther": "Referanse",
+      "accountKinds": {
+        "bankgiro": "bankgiro",
+        "plusgiro": "plusgiro",
+        "iban": "IBAN",
+        "no_account": "kontonummer"
+      },
+      "payInApp": "Du kan også betale i appen under Kontingenter og betalinger.",
+      "terms": "Vilkår",
+      "instalment": "avdrag {instalment} av {instalments}",
+      "hidden": "En i familien"
+    }
   }
 }

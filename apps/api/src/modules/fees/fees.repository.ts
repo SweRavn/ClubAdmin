@@ -6,17 +6,18 @@
 // invoices and lines in a few statements, not one per member.
 
 import { sql, type Tx } from "@clubadmin/db";
-import type {
-  FeeDiscountKind,
-  FeeDueRule,
-  FeeInvoiceGrouping,
-  FeeInvoiceKind,
-  FeeInvoicePaymentSource,
-  FeeInvoiceStatus,
-  FeeKind,
-  FeePartYear,
-  FeePeriod,
-  MembershipType,
+import {
+  FEE_DUE_NOTICE_DAYS,
+  type FeeDiscountKind,
+  type FeeDueRule,
+  type FeeInvoiceGrouping,
+  type FeeInvoiceKind,
+  type FeeInvoicePaymentSource,
+  type FeeInvoiceStatus,
+  type FeeKind,
+  type FeePartYear,
+  type FeePeriod,
+  type MembershipType,
 } from "@clubadmin/shared";
 
 const date = (v: Date | string | null): string | null =>
@@ -103,6 +104,8 @@ export interface SettingsRow {
   reminderFeeMinor: number | null;
   terms: string | null;
   leaderView: boolean;
+  reminderDays: number[] | null;
+  dueNoticeDays: number | null;
 }
 
 export async function settings(tx: Tx): Promise<SettingsRow> {
@@ -112,8 +115,11 @@ export async function settings(tx: Tx): Promise<SettingsRow> {
     reminder_fee_minor: number | null;
     terms: string | null;
     leader_view: boolean;
+    reminder_days: number[] | null;
+    due_notice_days: number | null;
   }>(sql`
-    SELECT bank_account_kind, bank_account, reminder_fee_minor, terms, leader_view
+    SELECT bank_account_kind, bank_account, reminder_fee_minor, terms, leader_view, reminder_days,
+      due_notice_days
     FROM public.fee_settings
     WHERE club_id = app.current_club_id()`);
   const r = rows[0];
@@ -123,18 +129,22 @@ export async function settings(tx: Tx): Promise<SettingsRow> {
     reminderFeeMinor: r?.reminder_fee_minor ?? null,
     terms: r?.terms ?? null,
     leaderView: r?.leader_view ?? false,
+    reminderDays: r?.reminder_days ?? null,
+    dueNoticeDays: r ? r.due_notice_days : FEE_DUE_NOTICE_DAYS,
   };
 }
 
 export async function saveSettings(tx: Tx, s: SettingsRow): Promise<void> {
   await tx.execute(sql`
     INSERT INTO public.fee_settings (club_id, bank_account_kind, bank_account, reminder_fee_minor,
-      terms, leader_view)
+      terms, leader_view, reminder_days, due_notice_days)
     VALUES (app.current_club_id(), ${s.bankAccountKind}, ${s.bankAccount}, ${s.reminderFeeMinor},
-      ${s.terms}, ${s.leaderView})
+      ${s.terms}, ${s.leaderView},
+      ${s.reminderDays ? `{${s.reminderDays.join(",")}}` : null}::smallint[], ${s.dueNoticeDays})
     ON CONFLICT (club_id) DO UPDATE SET bank_account_kind = EXCLUDED.bank_account_kind,
       bank_account = EXCLUDED.bank_account, reminder_fee_minor = EXCLUDED.reminder_fee_minor,
-      terms = EXCLUDED.terms, leader_view = EXCLUDED.leader_view`);
+      terms = EXCLUDED.terms, leader_view = EXCLUDED.leader_view,
+      reminder_days = EXCLUDED.reminder_days, due_notice_days = EXCLUDED.due_notice_days`);
 }
 
 // --- Plans ---------------------------------------------------------------------------------
@@ -697,6 +707,9 @@ export interface InvoiceRow {
   voucherId: string | null;
   bankAccountKind: string | null;
   bankAccount: string | null;
+  reminderFeeMinor: number;
+  reminderStep: number;
+  pdfObjectKey: string | null;
   createdAt: Date;
 }
 
@@ -721,6 +734,9 @@ type RawInvoice = {
   voucher_id: string | null;
   bank_account_kind: string | null;
   bank_account: string | null;
+  reminder_fee_minor: number;
+  reminder_step: number;
+  pdf_object_key: string | null;
   created_at: Date;
 };
 
@@ -728,7 +744,8 @@ const invoiceColumns = sql.raw(`i.id, i.club_id, i.kind, i.number, i.run_id, i.c
   i.payer_person_id, i.issue_date::text AS issue_date, i.due_date::text AS due_date, i.reference,
   i.currency, i.total_minor::text AS total_minor, i.paid_minor::text AS paid_minor,
   i.credited_minor::text AS credited_minor, i.status, i.reason, i.payment_request_id, i.voucher_id,
-  i.bank_account_kind, i.bank_account, i.created_at`);
+  i.bank_account_kind, i.bank_account, i.reminder_fee_minor, i.reminder_step, i.pdf_object_key,
+  i.created_at`);
 
 const toInvoice = (r: RawInvoice): InvoiceRow => ({
   id: r.id,
@@ -751,6 +768,9 @@ const toInvoice = (r: RawInvoice): InvoiceRow => ({
   voucherId: r.voucher_id,
   bankAccountKind: r.bank_account_kind,
   bankAccount: r.bank_account,
+  reminderFeeMinor: r.reminder_fee_minor,
+  reminderStep: r.reminder_step,
+  pdfObjectKey: r.pdf_object_key,
   createdAt: new Date(r.created_at),
 });
 
@@ -783,11 +803,17 @@ export async function invoiceOfRequest(tx: Tx, requestId: string): Promise<Invoi
 export async function updateInvoiceMoney(
   tx: Tx,
   id: string,
-  v: { paidMinor: number; creditedMinor: number; status: FeeInvoiceStatus },
+  v: {
+    paidMinor: number;
+    creditedMinor: number;
+    status: FeeInvoiceStatus;
+    reminderFeeMinor?: number;
+  },
 ): Promise<void> {
   await tx.execute(sql`
     UPDATE public.fee_invoices SET paid_minor = ${v.paidMinor},
-      credited_minor = ${v.creditedMinor}, status = ${v.status}
+      credited_minor = ${v.creditedMinor}, status = ${v.status},
+      reminder_fee_minor = coalesce(${v.reminderFeeMinor ?? null}::integer, reminder_fee_minor)
     WHERE club_id = app.current_club_id() AND id = ${id}::uuid`);
 }
 
@@ -1092,4 +1118,155 @@ export async function summary(
       overdue: r.n_overdue,
     },
   };
+}
+
+// --- Reminders -----------------------------------------------------------------------------
+
+export interface ReminderRow {
+  id: string;
+  invoiceId: string;
+  step: number;
+  sentOn: string;
+  dueDate: string;
+  balanceMinor: number;
+  feeMinor: number;
+  pdfObjectKey: string | null;
+}
+
+type RawReminder = {
+  id: string;
+  invoice_id: string;
+  step: number;
+  sent_on: string;
+  due_date: string;
+  balance_minor: string;
+  fee_minor: number;
+  pdf_object_key: string | null;
+};
+
+const toReminder = (r: RawReminder): ReminderRow => ({
+  id: r.id,
+  invoiceId: r.invoice_id,
+  step: r.step,
+  sentOn: r.sent_on,
+  dueDate: r.due_date,
+  balanceMinor: Number(r.balance_minor),
+  feeMinor: r.fee_minor,
+  pdfObjectKey: r.pdf_object_key,
+});
+
+const reminderColumns = sql.raw(`r.id, r.invoice_id, r.step, r.sent_on::text AS sent_on,
+  r.due_date::text AS due_date, r.balance_minor::text AS balance_minor, r.fee_minor,
+  r.pdf_object_key`);
+
+/** The reminders of invoices, by step (the unique (invoice_id, step) index). */
+export async function remindersOf(tx: Tx, invoiceIds: readonly string[]): Promise<ReminderRow[]> {
+  if (invoiceIds.length === 0) return [];
+  const { rows } = await tx.execute<RawReminder>(sql`
+    SELECT ${reminderColumns} FROM public.fee_invoice_reminders r
+    WHERE r.club_id = app.current_club_id() AND r.invoice_id = ANY (${uuids(invoiceIds)}::uuid[])
+    ORDER BY r.invoice_id, r.step`);
+  return rows.map(toReminder);
+}
+
+export async function reminder(
+  tx: Tx,
+  invoiceId: string,
+  reminderId: string,
+): Promise<ReminderRow | null> {
+  const { rows } = await tx.execute<RawReminder>(sql`
+    SELECT ${reminderColumns} FROM public.fee_invoice_reminders r
+    WHERE r.club_id = app.current_club_id() AND r.id = ${reminderId}::uuid
+      AND r.invoice_id = ${invoiceId}::uuid`);
+  return rows[0] ? toReminder(rows[0]) : null;
+}
+
+/**
+ * Unpaid invoices due for a reminder step: the step after the last sent
+ * whose days after the due date (or after the last reminder's new due
+ * date) have passed. From the unpaid index, oldest due date first; locked
+ * when sending.
+ */
+export async function reminderCandidates(
+  tx: Tx,
+  o: {
+    today: string;
+    steps: readonly number[];
+    invoiceIds: readonly string[] | null;
+    limit: number;
+    lock: boolean;
+  },
+): Promise<InvoiceRow[]> {
+  const steps = `{${o.steps.join(",")}}`;
+  const { rows } = await tx.execute<RawInvoice>(sql`
+    SELECT ${invoiceColumns} FROM public.fee_invoices i
+    WHERE i.club_id = app.current_club_id() AND i.kind = 'invoice'
+      AND i.status IN ('open', 'partly_paid')
+      AND i.due_date < ${o.today}::date
+      AND i.reminder_step < cardinality(${steps}::smallint[])
+      AND i.due_date + (${steps}::smallint[])[i.reminder_step + 1] <= ${o.today}::date
+      AND NOT EXISTS (
+        SELECT 1 FROM public.fee_invoice_reminders r
+        WHERE r.invoice_id = i.id AND r.step = i.reminder_step AND r.due_date >= ${o.today}::date)
+      ${o.invoiceIds ? sql`AND i.id = ANY (${uuids(o.invoiceIds)}::uuid[])` : sql``}
+    ORDER BY i.due_date, i.id
+    LIMIT ${o.limit}
+    ${o.lock ? sql`FOR UPDATE OF i SKIP LOCKED` : sql``}`);
+  return rows.map(toInvoice);
+}
+
+export interface NewReminder {
+  id: string;
+  invoiceId: string;
+  step: number;
+  sentOn: string;
+  dueDate: string;
+  balanceMinor: number;
+  feeMinor: number;
+  byPersonId: string | null;
+}
+
+export async function insertReminders(tx: Tx, rows: readonly NewReminder[]): Promise<void> {
+  if (rows.length === 0) return;
+  await tx.execute(sql`
+    INSERT INTO public.fee_invoice_reminders (id, club_id, invoice_id, step, sent_on, due_date,
+      balance_minor, fee_minor, by_person_id)
+    SELECT x.id, app.current_club_id(), x.invoice_id, x.step, x.sent_on, x.due_date,
+      x.balance_minor, x.fee_minor, x.by_person_id
+    FROM jsonb_to_recordset(${JSON.stringify(
+      rows.map((r) => ({
+        id: r.id,
+        invoice_id: r.invoiceId,
+        step: r.step,
+        sent_on: r.sentOn,
+        due_date: r.dueDate,
+        balance_minor: r.balanceMinor,
+        fee_minor: r.feeMinor,
+        by_person_id: r.byPersonId,
+      })),
+    )}::jsonb) AS x(id uuid, invoice_id uuid, step smallint, sent_on date, due_date date,
+      balance_minor bigint, fee_minor integer, by_person_id uuid)`);
+  await tx.execute(sql`
+    UPDATE public.fee_invoices i SET reminder_step = x.step,
+      reminder_fee_minor = i.reminder_fee_minor + x.fee_minor
+    FROM jsonb_to_recordset(${JSON.stringify(
+      rows.map((r) => ({ invoice_id: r.invoiceId, step: r.step, fee_minor: r.feeMinor })),
+    )}::jsonb) AS x(invoice_id uuid, step smallint, fee_minor integer)
+    WHERE i.club_id = app.current_club_id() AND i.id = x.invoice_id`);
+}
+
+export async function setReminderVoucher(tx: Tx, id: string, voucherId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.fee_invoice_reminders SET voucher_id = ${voucherId}::uuid
+    WHERE club_id = app.current_club_id() AND id = ${id}::uuid`);
+}
+
+/** Whether a reminder fee was ever charged on the invoice (at most once). */
+export async function feeCharged(tx: Tx, invoiceIds: readonly string[]): Promise<Set<string>> {
+  if (invoiceIds.length === 0) return new Set();
+  const { rows } = await tx.execute<{ invoice_id: string }>(sql`
+    SELECT DISTINCT r.invoice_id FROM public.fee_invoice_reminders r
+    WHERE r.club_id = app.current_club_id() AND r.invoice_id = ANY (${uuids(invoiceIds)}::uuid[])
+      AND r.fee_minor > 0`);
+  return new Set(rows.map((r) => r.invoice_id));
 }

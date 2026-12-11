@@ -13939,6 +13939,9 @@
           "creditedMinor": {
             "type": "integer"
           },
+          "reminderFeeMinor": {
+            "type": "integer"
+          },
           "balanceMinor": {
             "type": "integer"
           },
@@ -13973,6 +13976,7 @@
           "totalMinor",
           "paidMinor",
           "creditedMinor",
+          "reminderFeeMinor",
           "balanceMinor",
           "overdue",
           "paymentRequestId",
@@ -14046,6 +14050,9 @@
             "type": "integer"
           },
           "creditedMinor": {
+            "type": "integer"
+          },
+          "reminderFeeMinor": {
             "type": "integer"
           },
           "balanceMinor": {
@@ -14164,6 +14171,15 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeInvoiceReminder"
+            }
+          },
+          "pdfAvailable": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -14182,6 +14198,7 @@
           "totalMinor",
           "paidMinor",
           "creditedMinor",
+          "reminderFeeMinor",
           "balanceMinor",
           "overdue",
           "paymentRequestId",
@@ -14194,7 +14211,9 @@
           "bankAccount",
           "organisationNumber",
           "runId",
-          "voucherId"
+          "voucherId",
+          "reminders",
+          "pdfAvailable"
         ]
       },
       "FeeInvoiceLine": {
@@ -14334,6 +14353,44 @@
           "createdAt"
         ]
       },
+      "FeeInvoiceReminder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "step": {
+            "type": "integer"
+          },
+          "sentOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "balanceMinor": {
+            "type": "integer"
+          },
+          "feeMinor": {
+            "type": "integer"
+          },
+          "pdfAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "step",
+          "sentOn",
+          "dueDate",
+          "balanceMinor",
+          "feeMinor",
+          "pdfAvailable"
+        ]
+      },
       "CreateFeeCreditNoteRequest": {
         "type": "object",
         "properties": {
@@ -14389,6 +14446,23 @@
           "paidOn"
         ],
         "additionalProperties": false
+      },
+      "FeeDocumentLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
       },
       "FeePlanList": {
         "type": "object",
@@ -15009,6 +15083,27 @@
           "leaderView": {
             "type": "boolean"
           },
+          "reminderDays": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            }
+          },
+          "reminderSteps": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "dueNoticeDays": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "referenceKind": {
             "type": [
               "string",
@@ -15036,6 +15131,9 @@
           "maxReminderFeeMinor",
           "terms",
           "leaderView",
+          "reminderDays",
+          "reminderSteps",
+          "dueNoticeDays",
           "referenceKind",
           "defaultDueDays"
         ]
@@ -15088,6 +15186,29 @@
           "leaderView": {
             "type": "boolean",
             "default": false
+          },
+          "reminderDays": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "default": null
+          },
+          "dueNoticeDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 30,
+            "default": 3
           }
         },
         "required": [
@@ -17132,6 +17253,94 @@
         "required": [
           "groupId"
         ],
+        "additionalProperties": false
+      },
+      "FeeReminderRun": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "number": {
+                  "type": "integer"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/PersonSummary"
+                },
+                "step": {
+                  "type": "integer"
+                },
+                "balanceMinor": {
+                  "type": "integer"
+                },
+                "feeMinor": {
+                  "type": "integer"
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "reminderId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "invoiceId",
+                "number",
+                "payer",
+                "step",
+                "balanceMinor",
+                "feeMinor",
+                "dueDate",
+                "reminderId"
+              ]
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent",
+          "currency",
+          "items",
+          "more"
+        ]
+      },
+      "FeeReminderRunRequest": {
+        "type": "object",
+        "properties": {
+          "invoiceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "send": {
+            "type": "boolean",
+            "default": false
+          }
+        },
         "additionalProperties": false
       },
       "FeeInvoiceRunList": {
@@ -55371,6 +55580,229 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/pdf": {
+      "get": {
+        "operationId": "Fees_pdf",
+        "summary": "A link to the PDF of an invoice or credit note (valid five minutes)",
+        "tags": [
+          "fees"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `invoice.read` on the invoice. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "invoiceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDocumentLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/reminders/{reminderId}/pdf": {
+      "get": {
+        "operationId": "Fees_reminderPdf",
+        "summary": "A link to the PDF of a reminder (valid five minutes)",
+        "tags": [
+          "fees"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `invoice.read` on the invoice. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "invoiceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "reminderId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeDocumentLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/fee-plans": {
       "get": {
         "operationId": "Fees_plans",
@@ -61833,6 +62265,114 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/invoice-reminders": {
+      "post": {
+        "operationId": "Fees_remind",
+        "summary": "Previews the reminders of overdue invoices, or sends them",
+        "tags": [
+          "fees"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeReminderRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeReminderRun"
                 }
               }
             }
