@@ -505,6 +505,13 @@
       "when": 1795884000000,
       "tag": "0071_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1795970400000,
+      "tag": "0072_member_fees",
+      "breakpoints": true
     }
   ]
 }

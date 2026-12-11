@@ -247,6 +247,14 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "payment.failed",
   "payment.refunded",
   "payment.refund_failed",
+  // Member fees (P3.7).
+  "fee_exemption.granted",
+  "invoice_run.sent",
+  "invoice.issued",
+  "invoice.paid",
+  "invoice.payment_registered",
+  "invoice.credited",
+  "invoice.refunded",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

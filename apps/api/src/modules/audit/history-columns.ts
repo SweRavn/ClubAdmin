@@ -1015,6 +1015,23 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "payment attempts and receipts: on the request's page and the club's payments (payment.*)",
   "public.payment_refunds":
     "refunds of a payment: shown with the payment and in the audit log (payment.refunded)",
+  // Member fees (P3.7): plans and invoices on the treasurer's pages, every
+  // change in the audit log (fee_plan.*, invoice.*); the record history
+  // stays for the auditor (seven years, like the books).
+  "public.fee_settings":
+    "the club's fee settings (bank account, reminder fee, terms): on the fee settings page (fee_settings.changed)",
+  "public.fee_plans": "fee plans: on the fee plans page (fee_plan.*)",
+  "public.fee_exemptions":
+    "exemptions from a fee (the reason can be sensitive): for those who manage fees (fee_exemption.*)",
+  "public.fee_payers": "who pays a child's fees: on the family's fee page (fee_payer.changed)",
+  "public.fee_invoice_runs": "invoice runs: on the runs page (invoice_run.sent)",
+  "public.fee_invoice_series":
+    "the club's next invoice number (no personal data): taken when invoices are issued",
+  "public.fee_invoices":
+    "invoices and credit notes: never edited once issued, on the invoice's page (invoice.*)",
+  "public.fee_invoice_lines": "an invoice's lines: shown with the invoice (invoice.*)",
+  "public.fee_invoice_payments":
+    "payments of an invoice: shown with the invoice (invoice.payment_registered, invoice.paid)",
   "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",
 };
 

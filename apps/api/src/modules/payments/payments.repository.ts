@@ -104,6 +104,33 @@ export async function insertRequest(
   return toRequest(rows[0]!);
 }
 
+/** Requests of one purpose in one statement (an invoice run). */
+export async function insertRequests(
+  tx: Tx,
+  purpose: PaymentPurpose,
+  rows: readonly {
+    id: string;
+    clubId: string;
+    resourceId: string;
+    personId: string;
+    payerPersonId: string | null;
+    amountMinor: number;
+    currency: string;
+    description: string;
+    dueAt: Date | null;
+  }[],
+): Promise<void> {
+  const json = JSON.stringify(rows.map((r) => ({ ...r, dueAt: r.dueAt?.toISOString() ?? null })));
+  await tx.execute(sql`
+    INSERT INTO public.payment_requests (id, club_id, purpose, resource_id, person_id,
+      payer_person_id, amount_minor, currency, description, due_at)
+    SELECT r.id, r."clubId", ${purpose}, r."resourceId", r."personId", r."payerPersonId",
+      r."amountMinor", r.currency, r.description, r."dueAt"
+    FROM jsonb_to_recordset(${json}::jsonb) AS r(id uuid, "clubId" uuid, "resourceId" uuid,
+      "personId" uuid, "payerPersonId" uuid, "amountMinor" integer, currency text,
+      description text, "dueAt" timestamptz)`);
+}
+
 export async function request(tx: Tx, id: string, forUpdate = false): Promise<RequestRow | null> {
   const { rows } = await tx.execute<RawRequest>(sql`
     SELECT ${requestColumns} FROM public.payment_requests r WHERE r.id = ${id}::uuid

@@ -38,6 +38,7 @@ import {
   type MemberPaymentMethod,
   type MyPaymentsQuery,
   PAYMENT_PENDING_MAX_MINUTES,
+  type PaymentPurpose,
   type PostingRole,
   type RefundPaymentInput,
   RefundPaymentSchema,
@@ -68,6 +69,36 @@ const PER_RUN = 200;
 
 export type PaymentCaller = PluginCaller;
 
+/**
+ * Another module's requests (P3.7 invoices): it posts and records the money
+ * itself, in the payment's transaction; payments then posts nothing.
+ */
+export interface PaymentPurposeHandler {
+  paid(
+    tx: Tx,
+    request: repo.RequestRow,
+    payment: { id: string; amountMinor: number; paidAt: Date; paidByPersonId: string | null },
+  ): Promise<void>;
+  refunded(
+    tx: Tx,
+    request: repo.RequestRow,
+    refund: { id: string; paymentId: string; amountMinor: number; refundedAt: Date },
+  ): Promise<void>;
+}
+
+/** A request of another module's purpose. */
+export interface PurposeRequestInput {
+  id: string;
+  clubId: string;
+  resourceId: string;
+  personId: string;
+  payerPersonId: string | null;
+  amountMinor: number;
+  currency: string;
+  description: string;
+  dueAt: Date | null;
+}
+
 export interface PaymentsDeps {
   plugins: PluginsService;
   registry: PluginRegistry;
@@ -95,11 +126,55 @@ export class PaymentsService {
   private readonly db: Database;
   private readonly deps: PaymentsDeps;
   private readonly now: () => Date;
+  private readonly purposes = new Map<PaymentPurpose, PaymentPurposeHandler>();
 
   constructor(db: Database, deps: PaymentsDeps, now: () => Date = () => new Date()) {
     this.db = db;
     this.deps = deps;
     this.now = now;
+  }
+
+  // --- Other modules' requests (P3.7 invoices) ---------------------------------------------
+
+  /** The module that posts and records the money of a purpose's requests. */
+  registerPurpose(
+    purpose: Exclude<PaymentPurpose, "event_registration">,
+    handler: PaymentPurposeHandler,
+  ): void {
+    this.purposes.set(purpose, handler);
+  }
+
+  /** Opens requests of a purpose in the caller's transaction (one statement). */
+  async openRequestsInTx(
+    tx: Tx,
+    purpose: Exclude<PaymentPurpose, "event_registration">,
+    rows: readonly PurposeRequestInput[],
+  ): Promise<void> {
+    if (rows.length === 0) return;
+    await repo.insertRequests(tx, purpose, rows);
+    await audit.recordMany(
+      tx,
+      rows.map((r) => ({
+        action: "payment.requested" as const,
+        resourceType: "payment_request",
+        resourceId: r.id,
+        changedFields: ["amount_minor", "status"],
+      })),
+    );
+  }
+
+  /**
+   * Sets what is left to pay on an open request of a purpose, or cancels it
+   * when nothing is left. An attempt under way keeps its amount (the
+   * provider has it): false, and the caller records what it pays.
+   */
+  async settleRequestInTx(tx: Tx, requestId: string, amountMinor: number): Promise<boolean> {
+    const r = await repo.request(tx, requestId, true);
+    if (!r || r.status !== "open") return true;
+    if (await repo.pendingOfRequest(tx, r.id)) return false;
+    if (amountMinor <= 0) await this.cancelRequest(tx, r);
+    else if (amountMinor !== r.amountMinor) await this.changeAmount(tx, r, amountMinor);
+    return true;
   }
 
   // --- Event fees (the events module's handler) -----------------------------------------
@@ -537,22 +612,31 @@ export class PaymentsService {
     }
     const payment = (await repo.payment(tx, f.paymentId, true))!;
     const request = (await repo.request(tx, payment.requestId, true))!;
-    const voucherId = (await this.bookMethod(tx, payment.currency))
-      ? await this.post(tx, {
-          source: "payment_refund",
-          sourceId: f.id,
-          seriesCode: SERIES,
-          date: await this.today(tx),
-          text: request.description,
-          counterpartPersonId: payment.paidByPersonId ?? request.personId,
-          lines: lines(["event_fees", f.amountMinor], ["bank", -f.amountMinor]),
-        })
-      : null;
+    const handler = this.purposes.get(request.purpose);
+    const voucherId =
+      !handler && (await this.bookMethod(tx, payment.currency))
+        ? await this.post(tx, {
+            source: "payment_refund",
+            sourceId: f.id,
+            seriesCode: SERIES,
+            date: await this.today(tx),
+            text: request.description,
+            counterpartPersonId: payment.paidByPersonId ?? request.personId,
+            lines: lines(["event_fees", f.amountMinor], ["bank", -f.amountMinor]),
+          })
+        : null;
+    const refundedAt = this.now();
     await repo.updateRefund(tx, f.id, {
       status: "refunded",
       providerReference: state.reference,
-      refundedAt: this.now(),
+      refundedAt,
       voucherId,
+    });
+    await handler?.refunded(tx, request, {
+      id: f.id,
+      paymentId: payment.id,
+      amountMinor: f.amountMinor,
+      refundedAt,
     });
     const refunded = (await repo.refundedSums(tx, [payment.id])).get(payment.id) ?? 0;
     if (refunded >= payment.amountMinor && request.status === "paid") {
@@ -712,7 +796,8 @@ export class PaymentsService {
     const request = (await repo.request(tx, p.requestId, true))!;
     const receiptNumber = await repo.nextReceiptNumber(tx, p.clubId);
     const paidAt = this.now();
-    const method = await this.bookMethod(tx, p.currency);
+    const handler = this.purposes.get(request.purpose);
+    const method = handler ? null : await this.bookMethod(tx, p.currency);
     const voucherId = method
       ? await this.post(tx, {
           source: "payment",
@@ -748,6 +833,12 @@ export class PaymentsService {
       resourceType: "payment",
       resourceId: p.id,
       changedFields: ["status", "receipt_number"],
+    });
+    await handler?.paid(tx, request, {
+      id: p.id,
+      amountMinor: p.amountMinor,
+      paidAt,
+      paidByPersonId: p.startedByPersonId,
     });
     await outbox.publish(tx, "payment.paid", { clubId: p.clubId, paymentId: p.id });
   }

@@ -136,7 +136,7 @@ beforeAll(async () => {
   await subscribeToFeatures(
     t,
     [m.clubA.id, m.clubB.id],
-    ["accounting", "calendar_feeds", "chat", "documents", "finance", "payments"],
+    ["accounting", "calendar_feeds", "chat", "documents", "finance", "payments", "member_fees"],
   );
   await dispatchPending();
 });
@@ -1700,6 +1700,100 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/events/${m.eventId}/payments`,
       expected: { ...TEAM_MANAGERS(200), registrar: 200 },
     },
+    // Member fees (P3.7 part A): the club's fees are read by the club
+    // manager and the registrar; the matrix has no treasurer, so managing
+    // them is forbidden to all. A child's payer is chosen by their parent
+    // (a guardian who acts for them); to anyone else the child's payer does
+    // not exist. Invoices the matrix does not have are
+    // 404 for everyone; a group's paid/unpaid list is for its head coach
+    // (group.fees.read) once the club turns it on: off here, so 403.
+    "GET /api/v1/clubs/:clubId/fee-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-settings`,
+      expected: ADMINS(200),
+    },
+    "PUT /api/v1/clubs/:clubId/fee-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-settings`,
+      expected: CLUB_FORBIDDEN,
+      body: { bankAccount: null, reminderFeeMinor: null, terms: null },
+    },
+    "GET /api/v1/clubs/:clubId/fee-plans": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-plans`,
+      expected: ADMINS(200),
+    },
+    "POST /api/v1/clubs/:clubId/fee-plans": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-plans`,
+      expected: CLUB_FORBIDDEN,
+      body: {
+        name: "Matrix",
+        kind: "membership",
+        targets: { membershipTypes: ["active"] },
+        period: { kind: "calendar_year" },
+        amountMinor: 30000,
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/fee-plans/:planId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-plans/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix 2" },
+    },
+    "GET /api/v1/clubs/:clubId/fee-exemptions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-exemptions`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/fee-exemptions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-exemptions`,
+      expected: CLUB_FORBIDDEN,
+      body: { personId: SOME_ID, planId: SOME_ID, reason: "Matrix" },
+    },
+    "DELETE /api/v1/clubs/:clubId/fee-exemptions/:exemptionId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-exemptions/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/people/:personId/fee-payer": {
+      url: () => `/api/v1/people/${m.child.id}/fee-payer?clubId=${m.clubA.id}`,
+      expected: { ...ALL_NOT_FOUND, parent: 200 },
+    },
+    "PUT /api/v1/people/:personId/fee-payer": {
+      url: () => `/api/v1/people/${m.child.id}/fee-payer?clubId=${m.clubA.id}`,
+      expected: { ...ALL_NOT_FOUND, parent: 200 },
+      body: () => ({ payerPersonId: m.parent.id }),
+    },
+    "POST /api/v1/clubs/:clubId/invoice-runs": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix", planIds: [SOME_ID], onDate: "2026-01-15" },
+    },
+    "GET /api/v1/clubs/:clubId/invoice-runs": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/invoice-runs`,
+      expected: ADMINS(200),
+    },
+    "GET /api/v1/clubs/:clubId/fee-invoices": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-invoices`,
+      expected: ADMINS(200),
+    },
+    "GET /api/v1/clubs/:clubId/fee-invoices/:invoiceId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-invoices/${SOME_ID}`,
+      expected: { ...ALL_NOT_FOUND },
+    },
+    "POST /api/v1/clubs/:clubId/fee-invoices/:invoiceId/payments": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-invoices/${SOME_ID}/payments`,
+      expected: CLUB_FORBIDDEN,
+      body: { amountMinor: 100, paidOn: "2026-01-15" },
+    },
+    "POST /api/v1/clubs/:clubId/fee-invoices/:invoiceId/credit-notes": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-invoices/${SOME_ID}/credit-notes`,
+      expected: CLUB_FORBIDDEN,
+      body: { reason: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/groups/:groupId/fees": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/fees`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/fees/summary": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fees/summary`,
+      expected: ADMINS(200),
+    },
+    "GET /api/v1/me/fees": { url: () => "/api/v1/me/fees", expected: ALL_OK },
     // Volunteer duties (P2.6 part A): the catalogue and settings for those
     // who plan shifts anywhere (the club's manager, the team's coach, the
     // section's owner), kept by the club manager; a group's shifts and quotas
@@ -2697,6 +2791,8 @@ describe("reads", () => {
       // Grant reports and background checks (P2.7).
       "club.grants.read",
       "club.grants.report",
+      // Following the club's fees (P3.7).
+      "club.fees.read",
       "club.background_checks.manage",
       "club.background_checks.read",
       "club.background_checks.verify",

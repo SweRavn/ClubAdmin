@@ -1123,7 +1123,20 @@
     "refund_too_large": "The refund is larger than what remains of the payment.",
     "payment_provider_unavailable": "The payment service is not answering right now. Try again in a while.",
     "payment_phone_invalid": "Enter a Swedish mobile number, for example 070-123 45 67.",
-    "refund_amount_invalid": "Enter an amount, for example 150 or 75.50."
+    "refund_amount_invalid": "Enter an amount, for example 150 or 75.50.",
+    "fees_unavailable": "The club's country has no invoicing rules yet, so the club cannot send invoices.",
+    "fees_leader_view_off": "The club does not show leaders whether fees are paid.",
+    "bank_account_invalid": "The account number is not valid. Check the digits.",
+    "bank_account_kind_unavailable": "This kind of account is not used in the club's country.",
+    "reminder_fee_too_high": "The reminder fee is higher than the law allows.",
+    "fee_plan_targets_invalid": "One of the groups is not in the club.",
+    "fee_plan_inactive": "The fee is not active.",
+    "fee_period_unknown": "No fiscal year or season contains the date.",
+    "fee_payer_invalid": "The payer must be a guardian who may act for the child.",
+    "fee_exemption_exists": "The person is already exempted from this fee for that period.",
+    "invoice_credited": "The invoice has already been credited.",
+    "credit_too_large": "The credit is more than what is left on the line.",
+    "invoice_line_unknown": "One of the lines is not on the invoice."
   },
   "memberExport": {
     "columns": {
@@ -2872,6 +2885,10 @@
       "invitationsSent": "Club invitations sent",
       "paymentRequests": "Payment requests",
       "payments": "Payments",
+      "feeInvoices": "Invoices",
+      "feeInvoiceLines": "Invoice lines",
+      "feePayers": "Fee payers",
+      "feeExemptions": "Fee exemptions",
       "dietaryNeeds": "Dietary needs and allergies"
     },
     "fields": {
@@ -3339,7 +3356,14 @@
       "payment_paid": "A payment was completed",
       "payment_failed": "A payment failed",
       "payment_refunded": "{actor} refunded a payment",
-      "payment_refund_failed": "A refund failed"
+      "payment_refund_failed": "A refund failed",
+      "fee_exemption_granted": "{actor} exempted a person from a fee",
+      "invoice_run_sent": "{actor} sent invoices",
+      "invoice_issued": "{actor} issued an invoice",
+      "invoice_paid": "An invoice was paid",
+      "invoice_payment_registered": "{actor} registered a payment of an invoice",
+      "invoice_credited": "{actor} credited an invoice",
+      "invoice_refunded": "A payment of an invoice was refunded"
     }
   },
   "groupAdmin": {
@@ -4386,6 +4410,21 @@
         "name": "Manage payments",
         "description": "Can refund payments in full or in part (with two-step verification) and set up the club's payment methods.",
         "example": "For example, can pay back the fee when a cup is cancelled."
+      },
+      "club_fees_read": {
+        "name": "View fees",
+        "description": "Can see the club's membership and training fees: invoices, who has paid and what is overdue.",
+        "example": "For example, can see who has not paid this year's membership fee."
+      },
+      "club_fees_manage": {
+        "name": "Manage fees",
+        "description": "Can set up fees, raise invoices, register payments and issue credit notes (credits and changed fees with two-step verification).",
+        "example": "For example, can send the spring training fees and register a bank giro payment."
+      },
+      "group_fees_read": {
+        "name": "View paid training fees",
+        "description": "Can see whether the group's players have paid their training fee, without amounts.",
+        "example": "For example, can see who in the team has not paid yet."
       }
     }
   },

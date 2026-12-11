@@ -1158,6 +1158,47 @@ export const POLICIES: readonly Policy[] = [
       actor.holds("club.payments.read", resource.clubId) ||
       actor.holds("club.payments.manage", resource.clubId),
   ),
+  // P3.7 (ADR 0065): the treasurer manages fees; the treasurer, club
+  // managers and registrars see who has paid; leaders with the group
+  // permission see their players paid or not (no amounts); the payer, the
+  // people on an invoice and their guardians read it.
+  definePolicy(
+    "club.fees.read",
+    "club",
+    ({ actor, resource }) =>
+      actor.holds("club.fees.read", resource.clubId) ||
+      actor.holds("club.fees.manage", resource.clubId),
+  ),
+  definePolicy(
+    "club.fees.manage",
+    "club",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("club.fees.manage", resource.clubId),
+  ),
+  definePolicy(
+    "group.fees.read",
+    "group",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("group.fees.read", resource),
+  ),
+  definePolicy(
+    "person.fee_payer.manage",
+    "person",
+    ({ actor, resource }) =>
+      resource.clubId !== null &&
+      (actor.isGuardianOf(resource.personId, "act_on_behalf") ||
+        (!actor.onBehalfOf &&
+          resource.inClub !== null &&
+          actor.holds("club.fees.manage", resource.clubId))),
+  ),
+  definePolicy(
+    "invoice.read",
+    "invoice",
+    ({ actor, resource }) =>
+      [resource.payerPersonId, ...resource.personIds].some(
+        (id) => actor.isSelf(id) || actor.isGuardianOf(id, "act_on_behalf"),
+      ) ||
+      actor.holds("club.fees.read", resource.clubId) ||
+      actor.holds("club.fees.manage", resource.clubId),
+  ),
   definePolicy(
     "club.background_checks.manage",
     "club",

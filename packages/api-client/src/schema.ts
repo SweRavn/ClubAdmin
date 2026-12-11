@@ -3263,6 +3263,218 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/fee-exemptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * People exempted from a fee (with the reason, for those who manage fees)
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_exemptions"];
+    put?: never;
+    /**
+     * Exempts a person from a fee, for one period or all
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_grantExemption"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-exemptions/{exemptionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Removes an exemption (later runs charge the fee)
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Fees_removeExemption"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's invoices and credit notes, newest first
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_invoices"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * An invoice or credit note: its lines, payments and credit notes
+     * @description Requires permission `invoice.read` on the invoice. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_invoice"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/credit-notes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Credits an invoice, whole or parts of lines (answers with the credit note)
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_credit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/payments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registers a payment made outside the app (bank transfer, cash)
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_registerPayment"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's fee plans
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_plans"];
+    put?: never;
+    /**
+     * Creates a fee plan: what is charged, to whom, for which period and how
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_createPlan"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-plans/{planId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Changes a fee plan (a second factor once it has invoices)
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["Fees_updatePlan"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's invoicing settings: bank account, reminder fee, terms
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_settings"];
+    /**
+     * Sets the bank account invoices are paid into, the reminder fee and the terms
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Fees_saveSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fees/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Invoiced, credited, paid, open and overdue amounts
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_summary"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/folders": {
     parameters: {
       query?: never;
@@ -3891,6 +4103,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/groups/{groupId}/fees": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Whether each participant's fees are paid (no amounts)
+     * @description Requires permission `group.fees.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_groupFees"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/groups/{groupId}/folders": {
     parameters: {
       query?: never;
@@ -4013,6 +4245,30 @@ export interface paths {
      * @description Requires permission `club.invitations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Invitations_revoke"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/invoice-runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's invoice runs, newest first
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_runs"];
+    put?: never;
+    /**
+     * Previews an invoice run, or writes it when confirmed
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_run"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7585,6 +7841,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/fees": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My and my wards' invoices across my clubs, newest first */
+    get: operations["Fees_mine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/groups": {
     parameters: {
       query?: never;
@@ -8651,6 +8924,30 @@ export interface paths {
      * @description Requires permission `person.profile.update` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     patch: operations["PersonProfiles_updateOwnContact"];
+    trace?: never;
+  };
+  "/api/v1/people/{personId}/fee-payer": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Who pays a person's fees in a club, and who could instead
+     * @description Requires permission `person.fee_payer.manage` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_payer"];
+    /**
+     * Chooses which guardian pays a child's fees in a club
+     * @description Requires permission `person.fee_payer.manage` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Fees_setPayer"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/people/{personId}/history": {
@@ -12308,6 +12605,334 @@ export interface components {
       decision: "approve" | "reject";
       reason?: string | null;
     };
+    FeeExemptionList: {
+      items: components["schemas"]["FeeExemption"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    FeeExemption: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      planId: string;
+      person: components["schemas"]["PersonSummary"];
+      /** Format: date */
+      periodStart: string | null;
+      reason: string;
+      by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateFeeExemptionRequest: {
+      /** Format: uuid */
+      personId: string;
+      /** Format: uuid */
+      planId: string;
+      /**
+       * Format: date
+       * @default null
+       */
+      periodStart: string | null;
+      reason: string;
+    };
+    FeeInvoicePage: {
+      items: components["schemas"]["FeeInvoiceSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    FeeInvoiceSummary: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      clubId: string;
+      clubName: string;
+      /** @enum {string} */
+      kind: "invoice" | "credit_note";
+      number: number;
+      /** @enum {string} */
+      status: "open" | "partly_paid" | "paid" | "credited";
+      payer: components["schemas"]["PersonSummary"];
+      people: components["schemas"]["PersonSummary"][];
+      /** Format: date */
+      issueDate: string;
+      /** Format: date */
+      dueDate: string;
+      reference: string | null;
+      currency: string;
+      totalMinor: number;
+      paidMinor: number;
+      creditedMinor: number;
+      balanceMinor: number;
+      overdue: boolean;
+      /** Format: uuid */
+      paymentRequestId: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    FeeInvoice: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      clubId: string;
+      clubName: string;
+      /** @enum {string} */
+      kind: "invoice" | "credit_note";
+      number: number;
+      /** @enum {string} */
+      status: "open" | "partly_paid" | "paid" | "credited";
+      payer: components["schemas"]["PersonSummary"];
+      people: components["schemas"]["PersonSummary"][];
+      /** Format: date */
+      issueDate: string;
+      /** Format: date */
+      dueDate: string;
+      reference: string | null;
+      currency: string;
+      totalMinor: number;
+      paidMinor: number;
+      creditedMinor: number;
+      balanceMinor: number;
+      overdue: boolean;
+      /** Format: uuid */
+      paymentRequestId: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      lines: components["schemas"]["FeeInvoiceLine"][];
+      payments: components["schemas"]["FeeInvoicePayment"][];
+      credits: {
+        /** Format: uuid */
+        id: string;
+        number: number;
+      } | null;
+      creditNotes: {
+        /** Format: uuid */
+        id: string;
+        number: number;
+      }[];
+      reason: string | null;
+      bankAccount: {
+        /** @enum {string} */
+        kind: "bankgiro" | "plusgiro" | "iban" | "no_account";
+        display: string;
+      } | null;
+      organisationNumber: string | null;
+      /** Format: uuid */
+      runId: string | null;
+      /** Format: uuid */
+      voucherId: string | null;
+    };
+    FeeInvoiceLine: {
+      /** Format: uuid */
+      id: string;
+      person: components["schemas"]["PersonSummary"];
+      /** Format: uuid */
+      planId: string | null;
+      description: string;
+      /** Format: date */
+      periodStart: string | null;
+      /** Format: date */
+      periodEnd: string | null;
+      baseMinor: number;
+      discountMinor: number;
+      amountMinor: number;
+      discounts: ("part_year" | "sibling" | "family_cap")[];
+      vatCode: string;
+      vatMinor: number;
+      creditedMinor: number;
+    };
+    FeeInvoicePayment: {
+      /** Format: uuid */
+      id: string;
+      amountMinor: number;
+      /** Format: date */
+      paidOn: string;
+      /** @enum {string} */
+      source: "provider" | "manual" | "bank_file";
+      /** Format: uuid */
+      paymentId: string | null;
+      by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateFeeCreditNoteRequest: {
+      reason: string;
+      lines?: {
+        /** Format: uuid */
+        lineId: string;
+        amountMinor?: number;
+      }[];
+    };
+    RegisterFeeInvoicePaymentRequest: {
+      amountMinor: number;
+      /** Format: date */
+      paidOn: string;
+    };
+    FeePlanList: {
+      items: components["schemas"]["FeePlan"][];
+    };
+    FeePlan: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** @enum {string} */
+      kind: "membership" | "training" | "other";
+      targets: {
+        membershipTypes: ("active" | "supporting" | "honorary" | "family")[];
+        groupIds: string[];
+      };
+      period: components["schemas"]["FeePeriod"];
+      instalments: number;
+      amountMinor: number;
+      currency: string;
+      vatCode: string;
+      accountNumber: string | null;
+      dueRule: components["schemas"]["FeeDueRule"];
+      partYear: components["schemas"]["FeePartYear"];
+      siblingDiscountPercent: number | null;
+      familyCapMinor: number | null;
+      active: boolean;
+      invoiced: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    FeePeriod:
+      | {
+          /** @enum {string} */
+          kind: "calendar_year";
+        }
+      | {
+          /** @enum {string} */
+          kind: "fiscal_year";
+        }
+      | {
+          /** @enum {string} */
+          kind: "season";
+        }
+      | {
+          /** @enum {string} */
+          kind: "group_season";
+        }
+      | {
+          /** @enum {string} */
+          kind: "dates";
+          /** Format: date */
+          startsOn: string;
+          /** Format: date */
+          endsOn: string;
+        };
+    FeeDueRule:
+      | {
+          /** @enum {string} */
+          kind: "days";
+          days: number;
+        }
+      | {
+          /** @enum {string} */
+          kind: "date";
+          /** Format: date */
+          date: string;
+        };
+    FeePartYear:
+      | {
+          /** @enum {string} */
+          kind: "full";
+        }
+      | {
+          /** @enum {string} */
+          kind: "halved_after";
+          monthDay: string;
+        }
+      | {
+          /** @enum {string} */
+          kind: "per_started_month";
+        };
+    CreateFeePlanRequest: {
+      name: string;
+      /** @enum {string} */
+      kind: "membership" | "training" | "other";
+      targets: components["schemas"]["FeeTargets"];
+      period: components["schemas"]["FeePeriod"];
+      /** @default 1 */
+      instalments: 1 | 2 | 4 | 12;
+      amountMinor: number;
+      /** @default null */
+      vatCode: string | null;
+      /** @default null */
+      accountNumber: string | null;
+      dueRule?: components["schemas"]["FeeDueRule"];
+      partYear?: components["schemas"]["FeePartYear"];
+      /** @default null */
+      siblingDiscountPercent: number | null;
+      /** @default null */
+      familyCapMinor: number | null;
+      /** @default true */
+      active: boolean;
+    };
+    FeeTargets: {
+      /** @default [] */
+      membershipTypes: ("active" | "supporting" | "honorary" | "family")[];
+      /** @default [] */
+      groupIds: string[];
+    };
+    UpdateFeePlanRequest: {
+      name?: string;
+      targets?: components["schemas"]["FeeTargets"];
+      period?: components["schemas"]["FeePeriod"];
+      instalments?: 1 | 2 | 4 | 12;
+      amountMinor?: number;
+      vatCode?: string | null;
+      accountNumber?: string | null;
+      dueRule?: components["schemas"]["FeeDueRule"];
+      partYear?: components["schemas"]["FeePartYear"];
+      siblingDiscountPercent?: number | null;
+      familyCapMinor?: number | null;
+      active?: boolean;
+    };
+    FeeSettings: {
+      available: boolean;
+      currency: string;
+      bankAccount: {
+        /** @enum {string} */
+        kind: "bankgiro" | "plusgiro" | "iban" | "no_account";
+        display: string;
+      } | null;
+      bankAccountKinds: ("bankgiro" | "plusgiro" | "iban" | "no_account")[];
+      reminderFeeMinor: number | null;
+      maxReminderFeeMinor: number | null;
+      terms: string | null;
+      leaderView: boolean;
+      /** @enum {string|null} */
+      referenceKind: "ocr" | "kid" | null;
+      defaultDueDays: number | null;
+    };
+    FeeSettingsRequest: {
+      bankAccount: {
+        /** @enum {string} */
+        kind: "bankgiro" | "plusgiro" | "iban" | "no_account";
+        number: string;
+      } | null;
+      reminderFeeMinor: number | null;
+      terms: string | null;
+      /** @default false */
+      leaderView: boolean;
+    };
+    FeeSummary: {
+      currency: string;
+      invoicedMinor: number;
+      creditedMinor: number;
+      paidMinor: number;
+      openMinor: number;
+      overdueMinor: number;
+      counts: {
+        open: number;
+        partlyPaid: number;
+        paid: number;
+        credited: number;
+        overdue: number;
+      };
+    };
     FolderPage: {
       items: components["schemas"]["FolderSummary"][];
       /** Format: uuid */
@@ -12647,6 +13272,19 @@ export interface components {
       /** @enum {string|null} */
       visibility: "open" | "names" | "leaders" | null;
     };
+    GroupFees: {
+      items: {
+        person: components["schemas"]["PersonSummary"];
+        /** @enum {string} */
+        state: "paid" | "open" | "overdue" | "none";
+      }[];
+      counts: {
+        paid: number;
+        open: number;
+        overdue: number;
+        none: number;
+      };
+    };
     Ok: {
       /** @enum {boolean} */
       ok: true;
@@ -12822,6 +13460,81 @@ export interface components {
       groupId: string;
       /** Format: uuid */
       roleId?: string;
+    };
+    FeeInvoiceRunList: {
+      items: components["schemas"]["FeeInvoiceRun"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    FeeInvoiceRun: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      planIds: string[];
+      /** Format: date */
+      onDate: string;
+      /** @enum {string} */
+      grouping: "per_payer" | "per_payer_and_kind" | "per_person";
+      invoiceCount: number;
+      totalMinor: number;
+      currency: string;
+      by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      createdAt: string;
+    };
+    FeeInvoiceRunPreview: {
+      /** Format: uuid */
+      runId: string | null;
+      currency: string;
+      invoiceCount: number;
+      lineCount: number;
+      totalMinor: number;
+      alreadyInvoiced: number;
+      exempted: number;
+      invoices: {
+        payer: components["schemas"]["PersonSummary"];
+        /** Format: date */
+        dueDate: string;
+        totalMinor: number;
+        lines: components["schemas"]["FeeInvoiceLineDraft"][];
+      }[];
+      truncated: boolean;
+      withoutPayer: {
+        person: components["schemas"]["PersonSummary"];
+        /** Format: uuid */
+        planId: string;
+      }[];
+    };
+    FeeInvoiceLineDraft: {
+      person: components["schemas"]["PersonSummary"];
+      /** Format: uuid */
+      planId: string;
+      description: string;
+      /** Format: date */
+      periodStart: string;
+      /** Format: date */
+      periodEnd: string;
+      instalment: number;
+      instalments: number;
+      baseMinor: number;
+      discountMinor: number;
+      amountMinor: number;
+      discounts: ("part_year" | "sibling" | "family_cap")[];
+    };
+    FeeInvoiceRunRequest: {
+      name: string;
+      planIds: string[];
+      /** Format: date */
+      onDate: string;
+      /**
+       * @default per_payer
+       * @enum {string}
+       */
+      grouping: "per_payer" | "per_payer_and_kind" | "per_person";
+      /** Format: date */
+      issueDate?: string;
+      /** @default false */
+      confirm: boolean;
     };
     PayLink: {
       /** Format: uri */
@@ -13473,7 +14186,7 @@ export interface components {
       clubId: string;
       clubName: string;
       /** @enum {string} */
-      purpose: "event_registration";
+      purpose: "event_registration" | "invoice";
       /** Format: uuid */
       resourceId: string;
       /** Format: uuid */
@@ -15597,6 +16310,11 @@ export interface components {
           | "club.payments.manage"
           | "payment.pay"
           | "payment.read"
+          | "club.fees.read"
+          | "club.fees.manage"
+          | "group.fees.read"
+          | "invoice.read"
+          | "person.fee_payer.manage"
         )[];
       }[];
     };
@@ -16861,6 +17579,16 @@ export interface components {
     GiveConsent: {
       textVersion: string;
       clubNote?: string;
+    };
+    FeePayer: {
+      person: components["schemas"]["PersonSummary"];
+      payer: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      chosen: boolean;
+      candidates: components["schemas"]["PersonSummary"][];
+    };
+    SetFeePayerRequest: {
+      /** Format: uuid */
+      payerPersonId: string;
     };
     MergeResult: {
       /** Format: uuid */
@@ -32469,6 +33197,1035 @@ export interface operations {
       };
     };
   };
+  Fees_exemptions: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeExemptionList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_grantExemption: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateFeeExemptionRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeExemption"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_removeExemption: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        exemptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_invoices: {
+    parameters: {
+      query?: {
+        status?: "open" | "partly_paid" | "paid" | "credited";
+        kind?: "invoice" | "credit_note";
+        overdue?: "true" | "false";
+        payerPersonId?: string;
+        runId?: string;
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoicePage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_invoice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoice"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_credit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateFeeCreditNoteRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoice"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_registerPayment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RegisterFeeInvoicePaymentRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoice"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_plans: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeePlanList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_createPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateFeePlanRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeePlan"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_updatePlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateFeePlanRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeePlan"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_saveSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FeeSettingsRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_summary: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeSummary"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Documents_clubFolders: {
     parameters: {
       query?: {
@@ -35738,6 +37495,83 @@ export interface operations {
       };
     };
   };
+  Fees_groupFees: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupFees"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Documents_groupFolders: {
     parameters: {
       query?: {
@@ -36360,6 +38194,165 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Ok"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_runs: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoiceRunList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_run: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FeeInvoiceRunRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoiceRunPreview"];
         };
       };
       /** @description Invalid request */
@@ -52954,6 +54947,74 @@ export interface operations {
       };
     };
   };
+  Fees_mine: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeInvoicePage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Me_myGroups: {
     parameters: {
       query?: never;
@@ -57731,6 +59792,166 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Ok"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_payer: {
+    parameters: {
+      query: {
+        clubId: string;
+      };
+      header?: never;
+      path: {
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeePayer"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_setPayer: {
+    parameters: {
+      query: {
+        clubId: string;
+      };
+      header?: never;
+      path: {
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetFeePayerRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeePayer"];
         };
       };
       /** @description Invalid request */

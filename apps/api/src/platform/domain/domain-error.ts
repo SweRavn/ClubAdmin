@@ -622,6 +622,32 @@ export const DOMAIN_ERRORS = {
   refund_too_large: "validation",
   /** The provider could not be reached or refused the call; try again. */
   payment_provider_unavailable: "unavailable",
+  // Member fees (P3.7, ADR 0065)
+  /** The club's country pack has no invoicing rules: the club cannot invoice. */
+  fees_unavailable: "conflict",
+  fees_leader_view_off: "forbidden",
+  /** The bank account number fails its check digit or format. */
+  bank_account_invalid: "validation",
+  /** The kind of bank account is not used in the club's country. */
+  bank_account_kind_unavailable: "validation",
+  /** The reminder fee is above what the country allows. */
+  reminder_fee_too_high: "validation",
+  /** A group of the plan is not the club's. */
+  fee_plan_targets_invalid: "validation",
+  /** The fee plan is not active. */
+  fee_plan_inactive: "conflict",
+  /** No fiscal year or season contains the date. */
+  fee_period_unknown: "conflict",
+  /** The payer must be the person or a guardian who acts for them. */
+  fee_payer_invalid: "validation",
+  /** The person is already exempted from the fee for that period. */
+  fee_exemption_exists: "conflict",
+  /** The invoice is wholly credited already. */
+  invoice_credited: "conflict",
+  /** The credit is more than is left on the line. */
+  credit_too_large: "validation",
+  /** A line is not on the invoice. */
+  invoice_line_unknown: "validation",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

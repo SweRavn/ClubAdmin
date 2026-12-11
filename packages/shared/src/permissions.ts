@@ -189,6 +189,18 @@ export const PERMISSIONS = [
   "club.payments.manage",
   "payment.pay",
   "payment.read",
+  // Member fees and invoices (P3.7, ADR 0065): who has paid (treasurer,
+  // club manager, registrar); plans, runs, payments and credits
+  // (treasurer); a group's players paid or not, without amounts (a group
+  // permission in no template: a club gives it to its leaders); reading an
+  // invoice (its payer, the people on it and their guardians).
+  "club.fees.read",
+  "club.fees.manage",
+  "group.fees.read",
+  "invoice.read",
+  // Who pays a child's fees: their guardians who act for them, or the
+  // treasurer (P3.7 decision 1).
+  "person.fee_payer.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

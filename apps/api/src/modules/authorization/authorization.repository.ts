@@ -584,6 +584,22 @@ export async function loadPaymentRequestScope(
   return rows[0] ? { personId: rows[0].person_id, payerPersonId: rows[0].payer_person_id } : null;
 }
 
+/** An invoice's payer and the people on its lines (P3.7), or null when it is not in the club. */
+export async function loadInvoiceScope(
+  tx: Tx,
+  clubId: string,
+  invoiceId: string,
+): Promise<{ payerPersonId: string; personIds: string[] } | null> {
+  const { rows } = await tx.execute<{ payer_person_id: string; person_ids: string[] | null }>(sql`
+    SELECT i.payer_person_id,
+      (SELECT array_agg(DISTINCT l.person_id) FROM public.fee_invoice_lines l
+        WHERE l.invoice_id = i.id) AS person_ids
+    FROM public.fee_invoices i
+    WHERE i.id = ${invoiceId}::uuid AND i.club_id = ${clubId}::uuid`);
+  const row = rows[0];
+  return row ? { payerPersonId: row.payer_person_id, personIds: row.person_ids ?? [] } : null;
+}
+
 /** A payment's request and people (P3.6), or null when it is not in the club. */
 export async function loadPaymentScope(
   tx: Tx,

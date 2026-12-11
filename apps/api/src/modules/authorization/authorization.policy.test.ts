@@ -244,6 +244,33 @@ const wardPaymentR: Resource = {
   payerPersonId: null,
 };
 
+// P3.7: the ward's invoice, paid by the parent; a coach given the leaders' fee view.
+const wardInvoiceR: Resource = {
+  kind: "invoice",
+  clubId: club,
+  invoiceId: uuidv7(),
+  payerPersonId: uuidv7(),
+  personIds: [ward],
+};
+const parentInvoiceR = (payer: string): Resource => ({
+  kind: "invoice",
+  clubId: club,
+  invoiceId: uuidv7(),
+  payerPersonId: payer,
+  personIds: [ward],
+});
+const feeCoach = as({
+  ...member(),
+  groups: [
+    {
+      clubId: club,
+      groupId: team,
+      function: "head_coach",
+      permissions: ["group.lead", "group.fees.read"],
+    },
+  ],
+});
+
 interface Case {
   name: string;
   actor: Actor;
@@ -1795,6 +1822,73 @@ const CASES: Record<Permission, Case[]> = {
       name: "manager of another club",
       actor: otherClubManager,
       resource: wardPaymentR,
+      allowed: false,
+    },
+  ],
+  "club.fees.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.fees.manage": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "parent", actor: parent, resource: clubR, allowed: false },
+  ],
+  "group.fees.read": [
+    { name: "coach given the fee view", actor: feeCoach, resource: teamR, allowed: true },
+    { name: "head coach (not in the template)", actor: coach, resource: teamR, allowed: false },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: false },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+  ],
+  "person.fee_payer.manage": [
+    { name: "parent", actor: parent, resource: personResource(ward, club), allowed: true },
+    { name: "treasurer", actor: treasurer, resource: personResource(player, club), allowed: true },
+    {
+      name: "treasurer, person not in the club",
+      actor: treasurer,
+      resource: personResource(player, club, { inClub: false }),
+      allowed: false,
+    },
+    {
+      name: "parent without a club",
+      actor: parent,
+      resource: personResource(ward, null),
+      allowed: false,
+    },
+    {
+      name: "relative without the right",
+      actor: relative,
+      resource: personResource(ward, club),
+      allowed: false,
+    },
+    {
+      name: "club manager",
+      actor: manager,
+      resource: personResource(player, club),
+      allowed: false,
+    },
+  ],
+  "invoice.read": [
+    { name: "parent of the person on it", actor: parent, resource: wardInvoiceR, allowed: true },
+    {
+      name: "the payer",
+      actor: plainMember,
+      resource: parentInvoiceR(plainMember.personId),
+      allowed: true,
+    },
+    { name: "treasurer", actor: treasurer, resource: wardInvoiceR, allowed: true },
+    { name: "registrar", actor: registrar, resource: wardInvoiceR, allowed: true },
+    { name: "teammate", actor: teammate, resource: wardInvoiceR, allowed: false },
+    { name: "relative without the right", actor: relative, resource: wardInvoiceR, allowed: false },
+    { name: "head coach", actor: coach, resource: wardInvoiceR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: wardInvoiceR,
       allowed: false,
     },
   ],

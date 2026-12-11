@@ -10,6 +10,7 @@ import {
   type EntitlementLimit,
   featureFlagName,
   type SubscriptionStatus,
+  withRequirements,
 } from "@clubadmin/shared";
 
 export interface ClubEntitlementsBase {
@@ -43,9 +44,11 @@ export class FlagsEntitlements implements EntitlementSource {
 
   constructor(enabled: Record<EntitlementFeature, boolean>) {
     this.value = {
-      features: Object.fromEntries(
-        ENTITLEMENT_FEATURES.map((f) => [f, BILLING_OFF_DEFAULTS.features[f] && enabled[f]]),
-      ) as Record<EntitlementFeature, boolean>,
+      features: withRequirements(
+        Object.fromEntries(
+          ENTITLEMENT_FEATURES.map((f) => [f, BILLING_OFF_DEFAULTS.features[f] && enabled[f]]),
+        ) as Record<EntitlementFeature, boolean>,
+      ),
       limits: { ...BILLING_OFF_DEFAULTS.limits },
       plan: null,
       subscriptionStatus: null,

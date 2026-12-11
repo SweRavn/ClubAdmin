@@ -24,6 +24,7 @@ import { DutiesModule } from "./modules/duties/index.ts";
 import { EventsModule } from "./modules/events/index.ts";
 import { ExpensesModule } from "./modules/expenses/index.ts";
 import { FamiliesModule } from "./modules/families/index.ts";
+import { FeesModule } from "./modules/fees/index.ts";
 import { GrantsModule } from "./modules/grants/index.ts";
 import { GroupsModule } from "./modules/groups/index.ts";
 import { GuardianshipsModule } from "./modules/guardianships/index.ts";
@@ -81,6 +82,7 @@ const MODULES = [
   DietaryModule,
   AccountingModule,
   PaymentsModule,
+  FeesModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

@@ -264,6 +264,13 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.payments.manage": role("club", "finance", true),
   "payment.pay": builtIn,
   "payment.read": builtIn,
+  // Member fees (P3.7): who owes what for whom; exemption reasons can be
+  // sensitive (financial hardship). Leaders see paid or not, no amounts.
+  "club.fees.read": role("club", "finance", true),
+  "club.fees.manage": role("club", "finance", true),
+  "group.fees.read": role("group", "members", true),
+  "invoice.read": builtIn,
+  "person.fee_payer.manage": builtIn,
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -417,6 +424,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.read",
       "club.accounting.sign_reopening",
       "club.payments.read",
+      "club.fees.read",
     ],
   },
   registrar: {
@@ -431,6 +439,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.grants.report",
       "club.background_checks.manage",
       "club.background_checks.verify",
+      "club.fees.read",
     ],
   },
   chair: {
@@ -465,6 +474,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.sign_reopening",
       "club.payments.read",
       "club.payments.manage",
+      "club.fees.read",
+      "club.fees.manage",
     ],
   },
   secretary: {
@@ -513,6 +524,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.dietary.read",
       "group.jersey_numbers.manage",
       "group.people.pictures.remove",
+      "group.fees.read",
     ],
   },
   assistant_coach: {
@@ -541,6 +553,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.dietary.read",
       "group.jersey_numbers.manage",
       "group.people.pictures.remove",
+      "group.fees.read",
     ],
   },
   physio: { scope: "group", permissions: LEADER },
@@ -586,6 +599,8 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.people.pictures.remove",
   // P3.4: owners see the group's dietary needs (and appoint leaders who do).
   "group.dietary.read",
+  // P3.7: owners see whether the group's players have paid (once the club turns it on).
+  "group.fees.read",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

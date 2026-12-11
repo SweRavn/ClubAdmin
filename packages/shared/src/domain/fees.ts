@@ -1,0 +1,592 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Member fees and invoices (P3.7, ADR 0065): clubs charging their members
+// membership, training and other fees. How a club invoices is its own
+// choice (decision 1): the period each fee covers, instalments and how a
+// run puts invoices together. An invoice is paid through a P3.6 payment
+// request (purpose `invoice`) or by bank transfer with the country pack's
+// reference (OCR, KID), registered by the treasurer. Mistakes are fixed
+// with credit notes, never by editing. Amounts are integer minor units.
+// People appear only as PersonSummary from the presenter (ADR 0022).
+
+import { PersonSummarySchema } from "../auth/schemas.ts";
+import { z } from "../zod.ts";
+import { MEMBERSHIP_TYPES } from "./core.ts";
+
+/** What a fee is for; decides its default income account. The enum may grow (ADR 0029). */
+export const FEE_KINDS = ["membership", "training", "other"] as const;
+export type FeeKind = (typeof FEE_KINDS)[number];
+
+/**
+ * The period a fee covers: the calendar year, the club's fiscal year (its
+ * books), the club's season, the group's season (the season the group
+ * takes part in) or dates the club sets. The enum may grow (ADR 0029).
+ */
+export const FEE_PERIOD_KINDS = [
+  "calendar_year",
+  "fiscal_year",
+  "season",
+  "group_season",
+  "dates",
+] as const;
+export type FeePeriodKind = (typeof FEE_PERIOD_KINDS)[number];
+
+/** The whole period at once, half-years, quarters or months. */
+export const FEE_INSTALMENTS = [1, 2, 4, 12] as const;
+export type FeeInstalments = (typeof FEE_INSTALMENTS)[number];
+
+/**
+ * How a run puts invoices together: one per payer (every fee and child on
+ * it), one per payer and fee kind, or one per person. The enum may grow.
+ */
+export const FEE_INVOICE_GROUPINGS = ["per_payer", "per_payer_and_kind", "per_person"] as const;
+export type FeeInvoiceGrouping = (typeof FEE_INVOICE_GROUPINGS)[number];
+
+/** The enum may grow (ADR 0029). */
+export const FEE_INVOICE_KINDS = ["invoice", "credit_note"] as const;
+export type FeeInvoiceKind = (typeof FEE_INVOICE_KINDS)[number];
+
+/**
+ * An invoice's state (a credit note is always `credited`). Overdue is not a
+ * status: an open or partly paid invoice past its due date is overdue.
+ * The enum may grow (ADR 0029).
+ */
+export const FEE_INVOICE_STATUSES = ["open", "partly_paid", "paid", "credited"] as const;
+export type FeeInvoiceStatus = (typeof FEE_INVOICE_STATUSES)[number];
+
+/** Where a payment of an invoice came from. The enum may grow (ADR 0029). */
+export const FEE_INVOICE_PAYMENT_SOURCES = ["provider", "manual", "bank_file"] as const;
+export type FeeInvoicePaymentSource = (typeof FEE_INVOICE_PAYMENT_SOURCES)[number];
+
+/** Why a line costs less than the fee. The enum may grow (ADR 0029). */
+export const FEE_DISCOUNT_KINDS = ["part_year", "sibling", "family_cap"] as const;
+export type FeeDiscountKind = (typeof FEE_DISCOUNT_KINDS)[number];
+
+/** A leader's view of a player's training fee (no amounts). */
+export const GROUP_FEE_STATES = ["paid", "open", "overdue", "none"] as const;
+export type GroupFeeState = (typeof GROUP_FEE_STATES)[number];
+
+/** The bank account kinds a club can be paid into (the pack says which apply). */
+export const FEE_BANK_ACCOUNT_KINDS = ["bankgiro", "plusgiro", "iban", "no_account"] as const;
+
+/** A preview lists at most this many invoices (the counts and totals cover all). */
+export const FEE_INVOICE_RUN_PREVIEW_MAX = 500;
+
+const time = z.iso.datetime({ offset: true });
+const isoDate = z.iso.date();
+const currency = z.string().regex(/^[A-Z]{3}$/);
+const amount = z.number().int().min(0).max(10_000_000);
+const monthDay = z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+
+// --- Plans ---------------------------------------------------------------------------------
+
+export const FeePeriodSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("calendar_year") }).strict(),
+    z.object({ kind: z.literal("fiscal_year") }).strict(),
+    z.object({ kind: z.literal("season") }).strict(),
+    z.object({ kind: z.literal("group_season") }).strict(),
+    z
+      .object({ kind: z.literal("dates"), startsOn: isoDate, endsOn: isoDate })
+      .strict()
+      .refine((p) => p.endsOn >= p.startsOn, {
+        message: "ends before it starts",
+        path: ["endsOn"],
+      }),
+  ])
+  .openapi("FeePeriod");
+export type FeePeriod = z.infer<typeof FeePeriodSchema>;
+
+/** Days after the invoice date, or a fixed date (only for a fee paid at once). */
+export const FeeDueRuleSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("days"), days: z.number().int().min(0).max(365) }).strict(),
+    z.object({ kind: z.literal("date"), date: isoDate }).strict(),
+  ])
+  .openapi("FeeDueRule");
+export type FeeDueRule = z.infer<typeof FeeDueRuleSchema>;
+
+/**
+ * Joining after the period started: the full fee, half from a day of the
+ * period (month and day), or per started month.
+ */
+export const FeePartYearSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("full") }).strict(),
+    z.object({ kind: z.literal("halved_after"), monthDay }).strict(),
+    z.object({ kind: z.literal("per_started_month") }).strict(),
+  ])
+  .openapi("FeePartYear");
+export type FeePartYear = z.infer<typeof FeePartYearSchema>;
+
+/** Who a fee applies to: members of these types, and/or participants of these groups. */
+export const FeeTargetsSchema = z
+  .object({
+    membershipTypes: z.array(z.enum(MEMBERSHIP_TYPES)).max(MEMBERSHIP_TYPES.length).default([]),
+    groupIds: z.array(z.uuid()).max(200).default([]),
+  })
+  .strict()
+  .refine((t) => t.membershipTypes.length + t.groupIds.length > 0, {
+    message: "a fee needs someone to apply to",
+  })
+  .openapi("FeeTargets");
+export type FeeTargets = z.infer<typeof FeeTargetsSchema>;
+
+const planFields = {
+  name: z.string().trim().min(1).max(100),
+  kind: z.enum(FEE_KINDS),
+  targets: FeeTargetsSchema,
+  period: FeePeriodSchema,
+  instalments: z.union(FEE_INSTALMENTS.map((n) => z.literal(n))).default(1),
+  amountMinor: amount,
+  /** The country pack's VAT code; null: the pack's exemption (a non-profit's fees). */
+  vatCode: z.string().max(40).nullable().default(null),
+  /** An account of the chart; null: the kind's posting role (membership_fees, …). */
+  accountNumber: z
+    .string()
+    .regex(/^[0-9]{1,10}$/)
+    .nullable()
+    .default(null),
+  dueRule: FeeDueRuleSchema.default({ kind: "days", days: 30 }),
+  partYear: FeePartYearSchema.default({ kind: "full" }),
+  /** Off the second and further child of the same payer on this fee (percent). */
+  siblingDiscountPercent: z.number().int().min(1).max(100).nullable().default(null),
+  /** The most one payer pays for this fee per period. */
+  familyCapMinor: amount.nullable().default(null),
+  active: z.boolean().default(true),
+};
+
+/** A fixed due date only for a fee paid at once. */
+const dueDateRule = (p: { instalments?: number | undefined; dueRule?: FeeDueRule | undefined }) =>
+  !(p.dueRule?.kind === "date" && (p.instalments ?? 1) > 1);
+const dueDateIssue = {
+  message: "a fixed due date needs a fee paid at once",
+  path: ["dueRule"],
+};
+
+export const CreateFeePlanSchema = z
+  .object(planFields)
+  .strict()
+  .refine(dueDateRule, dueDateIssue)
+  .openapi("CreateFeePlanRequest");
+export type CreateFeePlanInput = z.input<typeof CreateFeePlanSchema>;
+
+/** Changing a plan that has invoices needs a second factor (decision: MFA). */
+export const UpdateFeePlanSchema = z
+  .object({
+    name: planFields.name.optional(),
+    targets: FeeTargetsSchema.optional(),
+    period: FeePeriodSchema.optional(),
+    instalments: z.union(FEE_INSTALMENTS.map((n) => z.literal(n))).optional(),
+    amountMinor: amount.optional(),
+    vatCode: z.string().max(40).nullable().optional(),
+    accountNumber: z
+      .string()
+      .regex(/^[0-9]{1,10}$/)
+      .nullable()
+      .optional(),
+    dueRule: FeeDueRuleSchema.optional(),
+    partYear: FeePartYearSchema.optional(),
+    siblingDiscountPercent: z.number().int().min(1).max(100).nullable().optional(),
+    familyCapMinor: amount.nullable().optional(),
+    active: z.boolean().optional(),
+  })
+  .strict()
+  .refine(dueDateRule, dueDateIssue)
+  .openapi("UpdateFeePlanRequest");
+export type UpdateFeePlanInput = z.input<typeof UpdateFeePlanSchema>;
+
+export const FeePlanSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    kind: z.enum(FEE_KINDS),
+    targets: z.object({
+      membershipTypes: z.array(z.enum(MEMBERSHIP_TYPES)),
+      groupIds: z.array(z.uuid()),
+    }),
+    period: FeePeriodSchema,
+    instalments: z.number().int(),
+    amountMinor: z.number().int(),
+    currency,
+    vatCode: z.string(),
+    accountNumber: z.string().nullable(),
+    dueRule: FeeDueRuleSchema,
+    partYear: FeePartYearSchema,
+    siblingDiscountPercent: z.number().int().nullable(),
+    familyCapMinor: z.number().int().nullable(),
+    active: z.boolean(),
+    /** Invoices were raised by it: changes need a second factor. */
+    invoiced: z.boolean(),
+    createdAt: time,
+    updatedAt: time,
+  })
+  .openapi("FeePlan");
+export type FeePlan = z.infer<typeof FeePlanSchema>;
+
+export const FeePlanListSchema = z.object({ items: z.array(FeePlanSchema) }).openapi("FeePlanList");
+export type FeePlanList = z.infer<typeof FeePlanListSchema>;
+
+// --- Exemptions and payers -----------------------------------------------------------------
+
+export const CreateFeeExemptionSchema = z
+  .object({
+    personId: z.uuid(),
+    planId: z.uuid(),
+    /** The period's first day; null: every period of the plan. */
+    periodStart: isoDate.nullable().default(null),
+    /** Shown only to those who manage fees (it can be sensitive). */
+    reason: z.string().trim().min(1).max(500),
+  })
+  .strict()
+  .openapi("CreateFeeExemptionRequest");
+export type CreateFeeExemptionInput = z.input<typeof CreateFeeExemptionSchema>;
+
+export const FeeExemptionSchema = z
+  .object({
+    id: z.uuid(),
+    planId: z.uuid(),
+    person: PersonSummarySchema,
+    periodStart: isoDate.nullable(),
+    reason: z.string(),
+    by: PersonSummarySchema.nullable(),
+    createdAt: time,
+  })
+  .openapi("FeeExemption");
+export type FeeExemption = z.infer<typeof FeeExemptionSchema>;
+
+export const FeeExemptionListSchema = z
+  .object({ items: z.array(FeeExemptionSchema), nextCursor: z.uuid().nullable() })
+  .openapi("FeeExemptionList");
+export type FeeExemptionList = z.infer<typeof FeeExemptionListSchema>;
+
+/** Who pays a child's fees: one of their guardians who acts for them (decision 1). */
+export const SetFeePayerSchema = z
+  .object({ payerPersonId: z.uuid() })
+  .strict()
+  .openapi("SetFeePayerRequest");
+export type SetFeePayerInput = z.input<typeof SetFeePayerSchema>;
+
+export const FeePayerSchema = z
+  .object({
+    person: PersonSummarySchema,
+    /** Null: nobody can pay (no guardian who acts for them). */
+    payer: PersonSummarySchema.nullable(),
+    /** Chosen by the family (or the treasurer), not the default. */
+    chosen: z.boolean(),
+    /** The guardians who could pay instead. */
+    candidates: z.array(PersonSummarySchema),
+  })
+  .openapi("FeePayer");
+export type FeePayer = z.infer<typeof FeePayerSchema>;
+
+// --- Settings ------------------------------------------------------------------------------
+
+export const FeeSettingsInputSchema = z
+  .object({
+    /** The account invoices are paid into (checked by the country pack). */
+    bankAccount: z
+      .object({ kind: z.enum(FEE_BANK_ACCOUNT_KINDS), number: z.string().trim().min(1).max(40) })
+      .strict()
+      .nullable(),
+    /** A reminder fee, off by default and capped by the pack (decision 5). */
+    reminderFeeMinor: z.number().int().min(1).max(100_000).nullable(),
+    /** The club's fee terms (stated before a reminder fee may be charged). */
+    terms: z.string().trim().max(4000).nullable(),
+    /** Leaders with group.fees.read see whether their players' fees are paid (off by default). */
+    leaderView: z.boolean().default(false),
+  })
+  .strict()
+  .openapi("FeeSettingsRequest");
+export type FeeSettingsInput = z.input<typeof FeeSettingsInputSchema>;
+
+export const FeeSettingsSchema = z
+  .object({
+    /** The pack lets the club invoice (it has invoicing rules). */
+    available: z.boolean(),
+    currency,
+    bankAccount: z
+      .object({
+        kind: z.enum(FEE_BANK_ACCOUNT_KINDS),
+        /** The number as the pack writes it (e.g. 1234-5678). */
+        display: z.string(),
+      })
+      .nullable(),
+    bankAccountKinds: z.array(z.enum(FEE_BANK_ACCOUNT_KINDS)),
+    reminderFeeMinor: z.number().int().nullable(),
+    maxReminderFeeMinor: z.number().int().nullable(),
+    terms: z.string().nullable(),
+    leaderView: z.boolean(),
+    referenceKind: z.enum(["ocr", "kid"]).nullable(),
+    defaultDueDays: z.number().int().nullable(),
+  })
+  .openapi("FeeSettings");
+export type FeeSettings = z.infer<typeof FeeSettingsSchema>;
+
+// --- Runs ----------------------------------------------------------------------------------
+
+export const FeeInvoiceRunInputSchema = z
+  .object({
+    name: z.string().trim().min(1).max(100),
+    planIds: z.array(z.uuid()).min(1).max(50),
+    /** The periods of the plans are those that contain this date. */
+    onDate: isoDate,
+    grouping: z.enum(FEE_INVOICE_GROUPINGS).default("per_payer"),
+    /** The invoice date; today when left out. */
+    issueDate: isoDate.optional(),
+    /** False (the default): a preview, nothing is written. */
+    confirm: z.boolean().default(false),
+  })
+  .strict()
+  .openapi("FeeInvoiceRunRequest");
+export type FeeInvoiceRunInput = z.input<typeof FeeInvoiceRunInputSchema>;
+
+export const FeeInvoiceLineDraftSchema = z
+  .object({
+    person: PersonSummarySchema,
+    planId: z.uuid(),
+    description: z.string(),
+    periodStart: isoDate,
+    periodEnd: isoDate,
+    /** 1-based instalment of the period, and how many there are. */
+    instalment: z.number().int(),
+    instalments: z.number().int(),
+    /** The fee before discounts, the discounts, and what is charged. */
+    baseMinor: z.number().int(),
+    discountMinor: z.number().int(),
+    amountMinor: z.number().int(),
+    discounts: z.array(z.enum(FEE_DISCOUNT_KINDS)),
+  })
+  .openapi("FeeInvoiceLineDraft");
+export type FeeInvoiceLineDraft = z.infer<typeof FeeInvoiceLineDraftSchema>;
+
+export const FeeInvoiceRunPreviewSchema = z
+  .object({
+    /** Set when confirmed: the run that was written. */
+    runId: z.uuid().nullable(),
+    currency,
+    invoiceCount: z.number().int(),
+    lineCount: z.number().int(),
+    totalMinor: z.number().int(),
+    /** Lines already invoiced (a re-run only adds what is missing). */
+    alreadyInvoiced: z.number().int(),
+    /** Lines left out by an exemption. */
+    exempted: z.number().int(),
+    /** At most FEE_INVOICE_RUN_PREVIEW_MAX invoices; `truncated` when there are more. */
+    invoices: z.array(
+      z.object({
+        payer: PersonSummarySchema,
+        dueDate: isoDate,
+        totalMinor: z.number().int(),
+        lines: z.array(FeeInvoiceLineDraftSchema),
+      }),
+    ),
+    truncated: z.boolean(),
+    /** People with a fee but nobody to pay it (a child without a guardian who acts for them). */
+    withoutPayer: z.array(z.object({ person: PersonSummarySchema, planId: z.uuid() })),
+  })
+  .openapi("FeeInvoiceRunPreview");
+export type FeeInvoiceRunPreview = z.infer<typeof FeeInvoiceRunPreviewSchema>;
+
+export const FeeInvoiceRunSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    planIds: z.array(z.uuid()),
+    onDate: isoDate,
+    grouping: z.enum(FEE_INVOICE_GROUPINGS),
+    invoiceCount: z.number().int(),
+    totalMinor: z.number().int(),
+    currency,
+    by: PersonSummarySchema.nullable(),
+    createdAt: time,
+  })
+  .openapi("FeeInvoiceRun");
+export type FeeInvoiceRun = z.infer<typeof FeeInvoiceRunSchema>;
+
+export const FeeInvoiceRunListSchema = z
+  .object({ items: z.array(FeeInvoiceRunSchema), nextCursor: z.uuid().nullable() })
+  .openapi("FeeInvoiceRunList");
+export type FeeInvoiceRunList = z.infer<typeof FeeInvoiceRunListSchema>;
+
+// --- Invoices ------------------------------------------------------------------------------
+
+export const FeeInvoiceLineSchema = z
+  .object({
+    id: z.uuid(),
+    person: PersonSummarySchema,
+    planId: z.uuid().nullable(),
+    description: z.string(),
+    periodStart: isoDate.nullable(),
+    periodEnd: isoDate.nullable(),
+    baseMinor: z.number().int(),
+    discountMinor: z.number().int(),
+    amountMinor: z.number().int(),
+    discounts: z.array(z.enum(FEE_DISCOUNT_KINDS)),
+    vatCode: z.string(),
+    /** VAT included in the amount (0 when exempt). */
+    vatMinor: z.number().int(),
+    /** What credit notes have taken off this line. */
+    creditedMinor: z.number().int(),
+  })
+  .openapi("FeeInvoiceLine");
+export type FeeInvoiceLine = z.infer<typeof FeeInvoiceLineSchema>;
+
+export const FeeInvoicePaymentSchema = z
+  .object({
+    id: z.uuid(),
+    amountMinor: z.number().int(),
+    paidOn: isoDate,
+    source: z.enum(FEE_INVOICE_PAYMENT_SOURCES),
+    /** The P3.6 payment when paid through a provider. */
+    paymentId: z.uuid().nullable(),
+    by: PersonSummarySchema.nullable(),
+    createdAt: time,
+  })
+  .openapi("FeeInvoicePayment");
+export type FeeInvoicePayment = z.infer<typeof FeeInvoicePaymentSchema>;
+
+const invoiceFields = {
+  id: z.uuid(),
+  clubId: z.uuid(),
+  clubName: z.string(),
+  kind: z.enum(FEE_INVOICE_KINDS),
+  number: z.number().int(),
+  status: z.enum(FEE_INVOICE_STATUSES),
+  payer: PersonSummarySchema,
+  /** The people the lines are for (the payer's family). */
+  people: z.array(PersonSummarySchema),
+  issueDate: isoDate,
+  dueDate: isoDate,
+  /** The payment reference (OCR, KID); null on a credit note. */
+  reference: z.string().nullable(),
+  currency,
+  /** Negative on a credit note. */
+  totalMinor: z.number().int(),
+  paidMinor: z.number().int(),
+  creditedMinor: z.number().int(),
+  /** What is left to pay (negative: paid too much). */
+  balanceMinor: z.number().int(),
+  overdue: z.boolean(),
+  /** The P3.6 request to pay it with (Swish, …); null when not payable that way. */
+  paymentRequestId: z.uuid().nullable(),
+  createdAt: time,
+};
+
+export const FeeInvoiceSummarySchema = z.object(invoiceFields).openapi("FeeInvoiceSummary");
+export type FeeInvoiceSummary = z.infer<typeof FeeInvoiceSummarySchema>;
+
+export const FeeInvoiceSchema = z
+  .object({
+    ...invoiceFields,
+    lines: z.array(FeeInvoiceLineSchema),
+    payments: z.array(FeeInvoicePaymentSchema),
+    /** The invoice a credit note credits; the credit notes of an invoice. */
+    credits: z.object({ id: z.uuid(), number: z.number().int() }).nullable(),
+    creditNotes: z.array(z.object({ id: z.uuid(), number: z.number().int() })),
+    /** Why it was credited (a credit note). */
+    reason: z.string().nullable(),
+    bankAccount: z.object({ kind: z.enum(FEE_BANK_ACCOUNT_KINDS), display: z.string() }).nullable(),
+    organisationNumber: z.string().nullable(),
+    runId: z.uuid().nullable(),
+    /** The voucher it was posted on, for those who keep the books. */
+    voucherId: z.uuid().nullable(),
+  })
+  .openapi("FeeInvoice");
+export type FeeInvoice = z.infer<typeof FeeInvoiceSchema>;
+
+export const FeeInvoicePageSchema = z
+  .object({ items: z.array(FeeInvoiceSummarySchema), nextCursor: z.uuid().nullable() })
+  .openapi("FeeInvoicePage");
+export type FeeInvoicePage = z.infer<typeof FeeInvoicePageSchema>;
+
+export const ClubFeeInvoicesQuerySchema = z.object({
+  status: z.enum(FEE_INVOICE_STATUSES).optional(),
+  kind: z.enum(FEE_INVOICE_KINDS).optional(),
+  overdue: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
+  payerPersonId: z.uuid().optional(),
+  runId: z.uuid().optional(),
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+export type ClubFeeInvoicesQuery = z.input<typeof ClubFeeInvoicesQuerySchema>;
+
+export const MyFeesQuerySchema = z.object({
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+export type MyFeesQuery = z.infer<typeof MyFeesQuerySchema>;
+
+export const RegisterFeeInvoicePaymentSchema = z
+  .object({
+    amountMinor: z.number().int().min(1).max(100_000_000),
+    paidOn: isoDate,
+  })
+  .strict()
+  .openapi("RegisterFeeInvoicePaymentRequest");
+export type RegisterFeeInvoicePaymentInput = z.input<typeof RegisterFeeInvoicePaymentSchema>;
+
+/** A credit note for the whole invoice (no lines) or for parts of lines. */
+export const CreateFeeCreditNoteSchema = z
+  .object({
+    reason: z.string().trim().min(1).max(200),
+    lines: z
+      .array(
+        z
+          .object({
+            lineId: z.uuid(),
+            /** What to take off; the rest of the line when left out. */
+            amountMinor: z.number().int().min(1).max(100_000_000).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(500)
+      .optional(),
+  })
+  .strict()
+  .openapi("CreateFeeCreditNoteRequest");
+export type CreateFeeCreditNoteInput = z.input<typeof CreateFeeCreditNoteSchema>;
+
+// --- Overviews -----------------------------------------------------------------------------
+
+export const GroupFeesSchema = z
+  .object({
+    items: z.array(z.object({ person: PersonSummarySchema, state: z.enum(GROUP_FEE_STATES) })),
+    /** Every participant, protected people the viewer may not see included. */
+    counts: z.object({
+      paid: z.number().int(),
+      open: z.number().int(),
+      overdue: z.number().int(),
+      none: z.number().int(),
+    }),
+  })
+  .openapi("GroupFees");
+export type GroupFees = z.infer<typeof GroupFeesSchema>;
+
+export const FeeSummaryQuerySchema = z.object({
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+});
+export type FeeSummaryQuery = z.infer<typeof FeeSummaryQuerySchema>;
+
+export const FeeSummarySchema = z
+  .object({
+    currency,
+    invoicedMinor: z.number().int(),
+    creditedMinor: z.number().int(),
+    paidMinor: z.number().int(),
+    openMinor: z.number().int(),
+    overdueMinor: z.number().int(),
+    counts: z.object({
+      open: z.number().int(),
+      partlyPaid: z.number().int(),
+      paid: z.number().int(),
+      credited: z.number().int(),
+      overdue: z.number().int(),
+    }),
+  })
+  .openapi("FeeSummary");
+export type FeeSummary = z.infer<typeof FeeSummarySchema>;

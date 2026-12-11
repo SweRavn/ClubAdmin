@@ -187,6 +187,18 @@ export interface PaymentResource {
   payerPersonId: string | null;
 }
 
+/**
+ * An invoice or credit note (:invoiceId within :clubId; P3.7): its payer and
+ * the people on its lines.
+ */
+export interface InvoiceResource {
+  kind: "invoice";
+  clubId: string;
+  invoiceId: string;
+  payerPersonId: string;
+  personIds: readonly string[];
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -204,6 +216,7 @@ export interface Resources {
   programme_template: ProgrammeTemplateResource;
   payment_request: PaymentRequestResource;
   payment: PaymentResource;
+  invoice: InvoiceResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

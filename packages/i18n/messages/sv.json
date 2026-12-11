@@ -1123,7 +1123,20 @@
     "refund_too_large": "Återbetalningen är större än det som återstår av betalningen.",
     "payment_provider_unavailable": "Betaltjänsten svarar inte just nu. Försök igen om en stund.",
     "payment_phone_invalid": "Ange ett svenskt mobilnummer, till exempel 070-123 45 67.",
-    "refund_amount_invalid": "Ange ett belopp, till exempel 150 eller 75,50."
+    "refund_amount_invalid": "Ange ett belopp, till exempel 150 eller 75,50.",
+    "fees_unavailable": "Föreningens land har inga regler för fakturor ännu, så föreningen kan inte fakturera.",
+    "fees_leader_view_off": "Föreningen visar inte ledarna om avgifterna är betalda.",
+    "bank_account_invalid": "Kontonumret stämmer inte. Kontrollera siffrorna.",
+    "bank_account_kind_unavailable": "Den här sortens konto används inte i föreningens land.",
+    "reminder_fee_too_high": "Påminnelseavgiften är högre än lagen tillåter.",
+    "fee_plan_targets_invalid": "En av grupperna finns inte i föreningen.",
+    "fee_plan_inactive": "Avgiften är inte aktiv.",
+    "fee_period_unknown": "Det finns inget räkenskapsår eller säsong som innehåller datumet.",
+    "fee_payer_invalid": "Den som betalar måste vara en vårdnadshavare som får företräda barnet.",
+    "fee_exemption_exists": "Personen är redan befriad från avgiften för den perioden.",
+    "invoice_credited": "Fakturan är redan krediterad.",
+    "credit_too_large": "Krediteringen är större än det som återstår på raden.",
+    "invoice_line_unknown": "En av raderna finns inte på fakturan."
   },
   "memberExport": {
     "columns": {
@@ -2872,6 +2885,10 @@
       "invitationsSent": "Skickade klubbinbjudningar",
       "paymentRequests": "Betalningskrav",
       "payments": "Betalningar",
+      "feeInvoices": "Fakturor",
+      "feeInvoiceLines": "Fakturarader",
+      "feePayers": "Betalare av avgifter",
+      "feeExemptions": "Befrielser från avgifter",
       "dietaryNeeds": "Kost och allergier"
     },
     "fields": {
@@ -3339,7 +3356,14 @@
       "payment_paid": "En betalning genomfördes",
       "payment_failed": "En betalning misslyckades",
       "payment_refunded": "{actor} återbetalade en betalning",
-      "payment_refund_failed": "En återbetalning misslyckades"
+      "payment_refund_failed": "En återbetalning misslyckades",
+      "fee_exemption_granted": "{actor} befriade en person från en avgift",
+      "invoice_run_sent": "{actor} skickade fakturor",
+      "invoice_issued": "{actor} utfärdade en faktura",
+      "invoice_paid": "En faktura blev betald",
+      "invoice_payment_registered": "{actor} registrerade en betalning av en faktura",
+      "invoice_credited": "{actor} krediterade en faktura",
+      "invoice_refunded": "En betalning av en faktura återbetalades"
     }
   },
   "groupAdmin": {
@@ -4386,6 +4410,21 @@
         "name": "Hantera betalningar",
         "description": "Kan återbetala betalningar helt eller delvis (med tvåstegsverifiering) och ställa in föreningens betalsätt.",
         "example": "Kan till exempel betala tillbaka avgiften när en cup ställs in."
+      },
+      "club_fees_read": {
+        "name": "Se avgifter",
+        "description": "Kan se föreningens medlems- och träningsavgifter: fakturor, vem som har betalat och vad som är förfallet.",
+        "example": "Kan till exempel se vilka som inte har betalat medlemsavgiften i år."
+      },
+      "club_fees_manage": {
+        "name": "Hantera avgifter",
+        "description": "Kan lägga upp avgifter, skapa fakturor, registrera betalningar och kreditera (kreditering och ändrade avgifter med tvåstegsverifiering).",
+        "example": "Kan till exempel skicka vårterminens träningsavgifter och registrera en bankgirobetalning."
+      },
+      "group_fees_read": {
+        "name": "Se betalda träningsavgifter",
+        "description": "Kan se om gruppens spelare har betalat träningsavgiften, utan belopp.",
+        "example": "Kan till exempel se vilka i laget som inte har betalat än."
       }
     }
   },

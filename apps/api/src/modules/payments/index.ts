@@ -4,4 +4,9 @@
 // that asks providers about pending attempts.
 export { PaymentsModule } from "./payments.module.ts";
 export { PAYMENT_PERSON_REFERENCES } from "./payments.references.ts";
-export { PaymentsService } from "./payments.service.ts";
+export type { RequestRow as PaymentRequestRow } from "./payments.repository.ts";
+export {
+  type PaymentPurposeHandler,
+  PaymentsService,
+  type PurposeRequestInput,
+} from "./payments.service.ts";

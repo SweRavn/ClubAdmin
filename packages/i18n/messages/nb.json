@@ -1123,7 +1123,20 @@
     "refund_too_large": "Tilbakebetalingen er større enn det som gjenstår av betalingen.",
     "payment_provider_unavailable": "Betalingstjenesten svarer ikke akkurat nå. Prøv igjen om litt.",
     "payment_phone_invalid": "Oppgi et svensk mobilnummer, for eksempel 070-123 45 67.",
-    "refund_amount_invalid": "Oppgi et beløp, for eksempel 150 eller 75,50."
+    "refund_amount_invalid": "Oppgi et beløp, for eksempel 150 eller 75,50.",
+    "fees_unavailable": "Klubbens land har ingen regler for fakturaer ennå, så klubben kan ikke fakturere.",
+    "fees_leader_view_off": "Klubben viser ikke lederne om kontingenten er betalt.",
+    "bank_account_invalid": "Kontonummeret er ikke gyldig. Kontroller sifrene.",
+    "bank_account_kind_unavailable": "Denne kontotypen brukes ikke i klubbens land.",
+    "reminder_fee_too_high": "Purregebyret er høyere enn loven tillater.",
+    "fee_plan_targets_invalid": "En av gruppene finnes ikke i klubben.",
+    "fee_plan_inactive": "Avgiften er ikke aktiv.",
+    "fee_period_unknown": "Det finnes ikke noe regnskapsår eller sesong som inneholder datoen.",
+    "fee_payer_invalid": "Den som betaler må være en foresatt som kan opptre på vegne av barnet.",
+    "fee_exemption_exists": "Personen er allerede fritatt fra avgiften for den perioden.",
+    "invoice_credited": "Fakturaen er allerede kreditert.",
+    "credit_too_large": "Krediteringen er større enn det som gjenstår på linjen.",
+    "invoice_line_unknown": "En av linjene finnes ikke på fakturaen."
   },
   "memberExport": {
     "columns": {
@@ -2872,6 +2885,10 @@
       "invitationsSent": "Sendte klubbinvitasjoner",
       "paymentRequests": "Betalingskrav",
       "payments": "Betalinger",
+      "feeInvoices": "Fakturaer",
+      "feeInvoiceLines": "Fakturalinjer",
+      "feePayers": "Betalere av kontingent",
+      "feeExemptions": "Fritak fra kontingent",
       "dietaryNeeds": "Kosthold og allergier"
     },
     "fields": {
@@ -3339,7 +3356,14 @@
       "payment_paid": "En betaling ble gjennomført",
       "payment_failed": "En betaling mislyktes",
       "payment_refunded": "{actor} tilbakebetalte en betaling",
-      "payment_refund_failed": "En tilbakebetaling mislyktes"
+      "payment_refund_failed": "En tilbakebetaling mislyktes",
+      "fee_exemption_granted": "{actor} fritok en person fra en avgift",
+      "invoice_run_sent": "{actor} sendte fakturaer",
+      "invoice_issued": "{actor} utstedte en faktura",
+      "invoice_paid": "En faktura ble betalt",
+      "invoice_payment_registered": "{actor} registrerte en betaling av en faktura",
+      "invoice_credited": "{actor} krediterte en faktura",
+      "invoice_refunded": "En betaling av en faktura ble tilbakebetalt"
     }
   },
   "groupAdmin": {
@@ -4386,6 +4410,21 @@
         "name": "Håndtere betalinger",
         "description": "Kan tilbakebetale betalinger helt eller delvis (med totrinnsbekreftelse) og sette opp klubbens betalingsmåter.",
         "example": "Kan for eksempel betale tilbake avgiften når en cup blir avlyst."
+      },
+      "club_fees_read": {
+        "name": "Se kontingenter",
+        "description": "Kan se klubbens medlems- og treningsavgifter: fakturaer, hvem som har betalt og hva som er forfalt.",
+        "example": "Kan for eksempel se hvem som ikke har betalt medlemskontingenten i år."
+      },
+      "club_fees_manage": {
+        "name": "Administrere kontingenter",
+        "description": "Kan sette opp avgifter, lage fakturaer, registrere betalinger og kreditere (kreditering og endrede avgifter med totrinnsbekreftelse).",
+        "example": "Kan for eksempel sende vårens treningsavgifter og registrere en bankbetaling."
+      },
+      "group_fees_read": {
+        "name": "Se betalte treningsavgifter",
+        "description": "Kan se om gruppens spillere har betalt treningsavgiften, uten beløp.",
+        "example": "Kan for eksempel se hvem på laget som ikke har betalt ennå."
       }
     }
   },

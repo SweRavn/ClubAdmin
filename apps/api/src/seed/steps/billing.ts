@@ -36,6 +36,7 @@ const PLANS = [
       "sponsors",
       "accounting",
       "payments",
+      "member_fees",
     ],
     limits: { members_max: 1000, storage_gb: 50, streaming_hours: 0 },
   },

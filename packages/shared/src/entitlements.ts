@@ -20,6 +20,8 @@ export const ENTITLEMENT_FEATURES = [
   "accounting",
   // Payments (P3.6, ADR 0064).
   "payments",
+  // Member fees and invoicing (P3.7, ADR 0065); requires payments.
+  "member_fees",
 ] as const;
 export type EntitlementFeature = (typeof ENTITLEMENT_FEATURES)[number];
 
@@ -30,6 +32,25 @@ export const isEntitlementFeature = (value: string): value is EntitlementFeature
   (ENTITLEMENT_FEATURES as readonly string[]).includes(value);
 export const isEntitlementLimit = (value: string): value is EntitlementLimit =>
   (ENTITLEMENT_LIMITS as readonly string[]).includes(value);
+
+/** Features that need another feature: off whenever what they need is off. */
+export const ENTITLEMENT_REQUIRES: Partial<
+  Record<EntitlementFeature, readonly EntitlementFeature[]>
+> = { member_fees: ["payments"] };
+
+/** The features with those whose requirements are off turned off too. */
+export function withRequirements(
+  features: Record<EntitlementFeature, boolean>,
+): Record<EntitlementFeature, boolean> {
+  const result = { ...features };
+  for (const [feature, needs] of Object.entries(ENTITLEMENT_REQUIRES) as [
+    EntitlementFeature,
+    readonly EntitlementFeature[],
+  ][]) {
+    if (needs.some((n) => !result[n])) result[feature] = false;
+  }
+  return result;
+}
 
 /** The environment variable that turns a feature off for the whole installation. */
 export const featureFlagName = (feature: EntitlementFeature): string =>
@@ -52,6 +73,7 @@ export const BILLING_OFF_DEFAULTS: {
     sponsors: true,
     accounting: true,
     payments: true,
+    member_fees: true,
   },
   limits: { members_max: null, storage_gb: null, streaming_hours: null },
 };

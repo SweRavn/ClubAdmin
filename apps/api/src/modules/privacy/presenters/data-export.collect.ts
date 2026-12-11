@@ -459,6 +459,48 @@ async function clubPart(
               OR p.started_by_person_id = ${subjectId})
           ORDER BY p.created_at`),
       },
+      // Member fees (P3.7): invoices they pay or are on, their lines, who
+      // pays their fees and the exemptions they have.
+      {
+        key: "feeInvoices",
+        rows: await of(sql`
+          SELECT i.id, i.kind, i.number, i.credits_invoice_id, i.payer_person_id, i.issue_date,
+            i.due_date, i.reference, i.total_minor::float8, i.paid_minor::float8,
+            i.credited_minor::float8, i.currency, i.status, i.reason, i.created_at
+          FROM public.fee_invoices i
+          WHERE i.club_id = ${clubId}
+            AND (i.payer_person_id = ${subjectId} OR EXISTS (
+              SELECT 1 FROM public.fee_invoice_lines l
+              WHERE l.invoice_id = i.id AND l.person_id = ${subjectId}))
+          ORDER BY i.created_at`),
+      },
+      {
+        key: "feeInvoiceLines",
+        rows: await of(sql`
+          SELECT id, invoice_id, plan_id, description, period_start, period_end,
+            base_minor::float8, discount_minor::float8, amount_minor::float8, discounts,
+            vat_code, credited_minor::float8, created_at
+          FROM public.fee_invoice_lines
+          WHERE club_id = ${clubId} AND person_id = ${subjectId}
+          ORDER BY created_at`),
+      },
+      {
+        key: "feePayers",
+        rows: await of(sql`
+          SELECT id, person_id, payer_person_id, chosen_by_person_id, created_at, updated_at
+          FROM public.fee_payers
+          WHERE club_id = ${clubId}
+            AND (person_id = ${subjectId} OR payer_person_id = ${subjectId})
+          ORDER BY created_at`),
+      },
+      {
+        key: "feeExemptions",
+        rows: await of(sql`
+          SELECT id, plan_id, period_start, reason, created_at
+          FROM public.fee_exemptions
+          WHERE club_id = ${clubId} AND person_id = ${subjectId}
+          ORDER BY created_at`),
+      },
       {
         key: "invitationsSent",
         rows: await of(sql`

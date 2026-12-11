@@ -13,6 +13,7 @@ import {
   type EntitlementLimit,
   isEntitlementFeature,
   isEntitlementLimit,
+  withRequirements,
 } from "@clubadmin/shared";
 
 import type {
@@ -68,7 +69,7 @@ export class PlanEntitlements implements EntitlementSource {
         }
       }
       return {
-        features,
+        features: withRequirements(features),
         limits,
         plan: base ? { key: base.key, name: base.name } : null,
         subscriptionStatus: subscription?.status ?? null,

@@ -35,6 +35,7 @@ import {
   loadGroupScopes,
   loadGroupsOfPeople,
   loadHandoverScope,
+  loadInvoiceScope,
   loadPaymentRequestScope,
   loadPaymentScope,
   loadPersonInClub,
@@ -55,6 +56,7 @@ import type {
   FolderResource,
   GroupResource,
   HandoverResource,
+  InvoiceResource,
   PaymentRequestResource,
   PaymentResource,
   PersonResource,
@@ -230,6 +232,13 @@ export class AuthorizationService {
         ? "forbidden"
         : "not-found";
     }
+    // Someone else's invoices do not exist, except for those who follow the club's fees (P3.7).
+    if (resource.kind === "invoice") {
+      return actor.holds("club.fees.read", resource.clubId) ||
+        actor.holds("club.fees.manage", resource.clubId)
+        ? "forbidden"
+        : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -275,6 +284,8 @@ export class AuthorizationService {
         return this.paymentRequestResource(request);
       case "payment":
         return this.paymentResource(request);
+      case "invoice":
+        return this.invoiceResource(request);
     }
   }
 
@@ -299,6 +310,18 @@ export class AuthorizationService {
       const scope = await loadPaymentScope(tx, clubId, paymentId);
       if (!scope) throw new ProblemError("not-found");
       return { kind: "payment" as const, clubId, paymentId, ...scope };
+    });
+  }
+
+  /** An invoice within :clubId (P3.7) with its payer and the people on it. */
+  private invoiceResource(request: FastifyRequest): Promise<InvoiceResource> {
+    const { clubId } = this.clubResource(request);
+    const invoiceId = param(request, "invoiceId");
+    if (!invoiceId || !isUuid(invoiceId)) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:invoices", { clubId }, async (tx) => {
+      const scope = await loadInvoiceScope(tx, clubId, invoiceId);
+      if (!scope) throw new ProblemError("not-found");
+      return { kind: "invoice" as const, clubId, invoiceId, ...scope };
     });
   }
 

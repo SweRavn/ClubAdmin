@@ -109,6 +109,10 @@ export const DOMAIN_EVENTS = {
   // Payments (P3.6): a payment was paid (the receipt) or refunded (to the payer).
   "payment.paid": z.object({ clubId: id, paymentId: id }),
   "payment.refunded": z.object({ clubId: id, paymentId: id, refundId: id }),
+  // Member fees (P3.7): invoices were issued (to their payers, by a run or
+  // one by one) and an invoice was paid in full.
+  "invoice.issued": z.object({ clubId: id, invoiceIds: z.array(id).min(1).max(1000) }),
+  "invoice.paid": z.object({ clubId: id, invoiceId: id }),
   // Grant reports (P2.7 part C): a period's deadline is near and its report
   // is not locked yet (14 and 3 days before; plugin, scheme and period keys).
   "grant.deadline.near": z.object({

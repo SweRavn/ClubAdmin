@@ -9,8 +9,8 @@
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
 
-/** What a request is for (P3.7 adds member fees). The enum may grow (ADR 0029). */
-export const PAYMENT_PURPOSES = ["event_registration"] as const;
+/** What a request is for: an event place, or an invoice (P3.7). The enum may grow (ADR 0029). */
+export const PAYMENT_PURPOSES = ["event_registration", "invoice"] as const;
 export type PaymentPurpose = (typeof PAYMENT_PURPOSES)[number];
 
 /** The enum may grow (ADR 0029). */

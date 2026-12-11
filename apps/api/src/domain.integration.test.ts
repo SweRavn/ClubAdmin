@@ -359,6 +359,33 @@ describe("tenant isolation of club-owned tables", () => {
                  repeat('a', 64), now(), 1, ${member.id} FROM rq RETURNING id)
         INSERT INTO payment_refunds (club_id, payment_id, amount_minor, reason)
         SELECT ${a.id}, id, 5000, 'Fixture' FROM pm`);
+      // Member fees (P3.7): settings, a plan with an exemption, a payer, a
+      // run with an invoice, its line and a payment, the number series.
+      await tx.execute(sql`
+        WITH fs AS (INSERT INTO fee_settings (club_id, leader_view) VALUES (${a.id}, true)),
+        pl AS (INSERT INTO fee_plans (club_id, name, kind, membership_types, period_kind,
+                 amount_minor, currency, vat_code, due_days)
+               VALUES (${a.id}, 'Fixture', 'membership', '{active}', 'calendar_year', 30000,
+                 'SEK', 'se.exempt', 30) RETURNING id),
+        ex AS (INSERT INTO fee_exemptions (club_id, person_id, plan_id, reason)
+               SELECT ${a.id}, ${member.id}, id, 'Fixture' FROM pl),
+        fp AS (INSERT INTO fee_payers (club_id, person_id, payer_person_id)
+               VALUES (${a.id}, ${member.id}, ${member.id})),
+        sr AS (INSERT INTO fee_invoice_series (club_id, next_number) VALUES (${a.id}, 2)),
+        ru AS (INSERT INTO fee_invoice_runs (club_id, name, plan_ids, on_date, grouping,
+                 issue_date, invoice_count, total_minor, currency)
+               SELECT ${a.id}, 'Fixture', ARRAY[id], '2030-03-01', 'per_payer', '2030-03-01', 1,
+                 30000, 'SEK' FROM pl RETURNING id),
+        iv AS (INSERT INTO fee_invoices (club_id, kind, number, run_id, payer_person_id,
+                 issue_date, due_date, reference, currency, total_minor, paid_minor, status)
+               SELECT ${a.id}, 'invoice', 1, id, ${member.id}, '2030-03-01', '2030-03-31',
+                 '1060', 'SEK', 30000, 10000, 'partly_paid' FROM ru RETURNING id),
+        li AS (INSERT INTO fee_invoice_lines (club_id, invoice_id, person_id, plan_id,
+                 period_start, period_end, description, base_minor, amount_minor, vat_code)
+               SELECT ${a.id}, iv.id, ${member.id}, pl.id, '2030-01-01', '2030-12-31', 'Fixture',
+                 30000, 30000, 'se.exempt' FROM iv, pl)
+        INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
+        SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
     });
 
     const { rows: tables } = await c.t.query<{ table_name: string }>(
