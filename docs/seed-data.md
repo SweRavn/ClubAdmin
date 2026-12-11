@@ -568,6 +568,20 @@ schedule (Ola left two years ago).
   `/me/payments` as Erik (pay for Maja), the cup's page as Erik (the paid
   column) and `/clubs/<svk>/payments` as Sara (vouchers, refunds with a
   second factor).
+- **Member fees** (P3.7, `apps/api/src/seed/steps/fees.ts`): Sara keeps
+  SVK's fees (bank giro 5050-1055, OCR references, the leaders' paid view
+  on). The year's membership fees (300 kr active, 150 kr supporting, 0
+  honorary) were invoiced six weeks ago, F2017's training fee for the half
+  year (1 200 kr, 20 % off for a sibling) ten days ago; one invoice per
+  payer, and the generated F2017 players, who have no guardian who pays,
+  are listed by the run. Anna paid her membership fee with the fake
+  provider; Elsa's training fee is invoiced to her and open. Erik's
+  invoice for himself and Maja is overdue with one reminder; Johan's was
+  credited (wrong date) and issued again; Sara registered Mikael's bank
+  giro payment by hand. Oskar plays in IKN, which does not invoice, so no
+  seeded invoice has a sibling discount (the fees tests cover it). FIL
+  invoices its membership fee in NOK with KID references (a Norwegian
+  account); Kari registered Lars's payment.
 
 ## Club-defined roles (P1.15)
 

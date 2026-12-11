@@ -14,9 +14,26 @@ import { audit, sql, type TenantContext } from "@clubadmin/db";
 import { PaymentsService } from "../../modules/payments/index.ts";
 import { PluginRegistry, PluginsService } from "../../modules/plugins/index.ts";
 import { bundledPlugins } from "../../plugins.ts";
-import type { DemoStep } from "../environment.ts";
+import type { DemoStep, SeedEnvironment } from "../environment.ts";
 
 const FAKE = "dev.clubadmin.fake-payments";
+
+/** The payments service as the API builds it, with the bundled plugins (also for the fees step). */
+export function demoPayments(env: SeedEnvironment): PaymentsService {
+  const s = env.services;
+  const registry = new PluginRegistry(bundledPlugins(false));
+  const plugins = new PluginsService(env.db, {
+    registry,
+    clubs: s.clubs,
+    encryption: s.encryption,
+  });
+  return new PaymentsService(env.db, {
+    plugins,
+    registry,
+    accounting: s.accounting,
+    publicApiUrl: "https://api.clubadmin.localhost",
+  });
+}
 
 export const paymentsDemoStep: DemoStep = {
   name: "payments",
@@ -47,18 +64,7 @@ export const paymentsDemoStep: DemoStep = {
       });
     });
 
-    const registry = new PluginRegistry(bundledPlugins(false));
-    const plugins = new PluginsService(env.db, {
-      registry,
-      clubs: s.clubs,
-      encryption: s.encryption,
-    });
-    const payments = new PaymentsService(env.db, {
-      plugins,
-      registry,
-      accounting: s.accounting,
-      publicApiUrl: "https://api.clubadmin.localhost",
-    });
+    const payments = demoPayments(env);
     // Confirmed places with a fee get their requests, here and in later steps.
     s.events.setFeeHandler(payments.eventFees());
 

@@ -25,6 +25,7 @@ import { dietaryDemoStep } from "./steps/dietary.ts";
 import { documentsDemoStep } from "./steps/documents.ts";
 import { dutiesDemoStep } from "./steps/duties.ts";
 import { eventsDemoStep } from "./steps/events.ts";
+import { feesDemoStep } from "./steps/fees.ts";
 import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
@@ -61,6 +62,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   accountingDemoStep,
   // Payments (P3.6) after the books, so the paid one is posted.
   paymentsDemoStep,
+  // Member fees (P3.7) after the payments, so Anna pays with the fake provider.
+  feesDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,

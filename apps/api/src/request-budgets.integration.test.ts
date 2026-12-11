@@ -65,6 +65,8 @@ let ids: {
   /** Erik's open request for Maja and Sara's paid payment for Alva (Höstcupen, P3.6). */
   majaRequest: string;
   alvaPayment: string;
+  /** Erik's overdue membership invoice with one reminder (P3.7). */
+  erikInvoice: string;
 };
 
 interface Case {
@@ -1490,6 +1492,85 @@ const CASES: Case[] = [
     statements: 5,
     pages: 120,
   },
+  // Member fees (P3.7): a parent's fees and invoices ("Avgifter och
+  // betalningar"), Erik's overdue invoice with its reminder, the payer of a
+  // child; the treasurer's invoices, plans, settings, the summary and the
+  // reminder preview (from the partial index of unpaid invoices); a
+  // leader's paid-or-not list for the group. Each starts from the person,
+  // the invoice, the group or the club.
+  {
+    route: "GET /api/v1/me/fees",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/fees",
+    statements: 6,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fee-invoices/{invoiceId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fee-invoices/${ids.erikInvoice}`,
+    statements: 9,
+    pages: 60,
+  },
+  {
+    route: "GET /api/v1/people/{personId}/fee-payer",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/people/${key("elsa")}/fee-payer?clubId=${key("svk")}`,
+    statements: 8,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fee-invoices",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fee-invoices`,
+    statements: 5,
+    pages: 100,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fee-plans",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fee-plans`,
+    statements: 3,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fee-settings",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fee-settings`,
+    statements: 3,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fees/summary",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fees/summary`,
+    statements: 3,
+    pages: 20,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/invoice-reminders",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-reminders`,
+    body: () => ({ send: false }),
+    statements: 7,
+    pages: 80,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/fees",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/fees`,
+    statements: 7,
+    pages: 180,
+  },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
   // The family's age rules are read in one go (not per person).
@@ -1957,6 +2038,7 @@ beforeAll(async () => {
     voucher: string;
     majaRequest: string;
     alvaPayment: string;
+    erikInvoice: string;
   }>(
     "admin",
     `SELECT
@@ -1992,8 +2074,9 @@ beforeAll(async () => {
         ORDER BY v.number DESC LIMIT 1) AS voucher,
        (SELECT id FROM payment_requests WHERE person_id = $4 AND status = 'open') AS "majaRequest",
        (SELECT p.id FROM payments p JOIN payment_requests r ON r.id = p.request_id
-        WHERE r.person_id = $5 AND p.status = 'paid') AS "alvaPayment"`,
-    [key("svk-f2017"), key("ikn-f2015"), key("svk"), key("maja"), key("alva")],
+        WHERE r.person_id = $5 AND p.status = 'paid') AS "alvaPayment",
+       (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice"`,
+    [key("svk-f2017"), key("ikn-f2015"), key("svk"), key("maja"), key("alva"), key("erik")],
   );
   // Elsa's picture, uploaded by Anna (P3.3): the "uploaded" call's case.
   const picture = await t.query<{ id: string }>(
