@@ -2,6 +2,7 @@
 // Country pack interfaces (ADR 0015). The core never branches on country
 // codes; it asks the club's pack. Packs are pure functions and data.
 import type { AccountingRules } from "./accounting.ts";
+import type { InvoicingRules } from "./invoicing.ts";
 
 export interface AgeRules {
   /** Age from which a person can consent to data processing themselves. */
@@ -123,6 +124,12 @@ export interface CountryPack {
   dutyRules: DutyRules;
   /** Bookkeeping (P3.5, ADR 0063): currencies, method, locking, retention, series, VAT, charts. */
   accounting: AccountingRules;
+  /**
+   * Member fees and invoices (P3.7): the payment reference, account kinds,
+   * due days, reminders and the largest reminder fee. None: the pack's clubs
+   * cannot invoice.
+   */
+  invoicing?: InvoicingRules;
 }
 
 export interface DutyRules {

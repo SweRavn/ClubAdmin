@@ -14,6 +14,16 @@ import { parsePersonnummer } from "./personnummer.ts";
 export const SE: CountryPack = {
   code: "SE",
   accounting: SE_ACCOUNTING,
+  invoicing: {
+    reference: { kind: "ocr" },
+    accountKinds: ["bankgiro", "plusgiro", "iban"],
+    defaultDueDays: 30,
+    reminderSteps: [{ daysAfterDue: 10 }, { daysAfterDue: 25 }],
+    // Lagen (1981:739) om ersättning för inkassokostnader m.m.: 60 kr, once, if agreed in advance.
+    maxReminderFeeMinor: 6000,
+    exemptVatCode: "se.exempt",
+    reminderFeeSource: "Lagen (1981:739) om ersättning för inkassokostnader m.m.",
+  },
   // GDPR consent age in Sweden is 13 (Lag 2018:218, 2 kap. 4 §).
   ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
   // February and August: the spring and autumn seasons start (P2.11).

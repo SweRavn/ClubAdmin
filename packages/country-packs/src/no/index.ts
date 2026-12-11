@@ -7,6 +7,16 @@ import { normalizeOrganisasjonsnummer } from "./organisasjonsnummer.ts";
 export const NO: CountryPack = {
   code: "NO",
   accounting: NO_ACCOUNTING,
+  invoicing: {
+    reference: { kind: "kid", modulus: 10 },
+    accountKinds: ["no_account", "iban"],
+    defaultDueDays: 14,
+    reminderSteps: [{ daysAfterDue: 14 }, { daysAfterDue: 28 }],
+    // Inkassoforskriften: a reminder fee of 1/20 of the inkassosats (750 kr in 2026).
+    maxReminderFeeMinor: 3800,
+    exemptVatCode: "no.exempt",
+    reminderFeeSource: "Inkassoforskriften § 1-1 (purregebyr, 1/20 av inkassosatsen)",
+  },
   // GDPR consent age in Norway is 13 (personopplysningsloven § 5).
   ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
   // February and August: the spring and autumn seasons start (P2.11).

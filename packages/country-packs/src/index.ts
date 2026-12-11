@@ -15,6 +15,14 @@ export type {
   VatCode,
 } from "./accounting.ts";
 export { kindOfNumber, localName, sectionOf } from "./accounting.ts";
+export type { BankAccountKind, InvoicingRules, ReminderStep } from "./invoicing.ts";
+export {
+  isValidPaymentReference,
+  mod10CheckDigit,
+  mod11CheckDigit,
+  normalizeBankAccount,
+  paymentReference,
+} from "./invoicing.ts";
 export type {
   AgendaTemplateDefault,
   AgeRules,
