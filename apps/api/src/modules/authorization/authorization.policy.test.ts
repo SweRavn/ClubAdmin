@@ -1840,7 +1840,7 @@ const CASES: Record<Permission, Case[]> = {
   ],
   "group.fees.read": [
     { name: "coach given the fee view", actor: feeCoach, resource: teamR, allowed: true },
-    { name: "head coach (not in the template)", actor: coach, resource: teamR, allowed: false },
+    { name: "head coach (in the template)", actor: coach, resource: teamR, allowed: true },
     { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: false },
     { name: "teammate", actor: teammate, resource: teamR, allowed: false },
   ],
