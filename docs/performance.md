@@ -207,8 +207,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | `PUT` an answer | 9 | 105 → 166 |
   | `GET /me/consents` (P1.8a) | 4 | 51 → 107 |
   | `GET /me/data-exports` (P1.8b) | 2 | 3 → 4 |
-  | `GET /me/account/deletion` (P1.8b) | 3 | 42 → 63 |
-  | `GET /me/wards/{personId}/erasure` (P1.8b) | 4 | 40 → 58 |
+  | `GET /me/account/deletion` (P1.8b; one more for open fee invoices since P3.7) | 4 | 66 → 79 |
+  | `GET /me/wards/{personId}/erasure` (P1.8b; as above) | 5 | 61 → 71 |
   | `GET /groups/:id/consents` (a team) | 5 | 176 → 290 |
   | `GET /people/:id/consents`, `PUT` a consent | 7, 6 | 36, 35 → 36, 34 |
   | Club privacy page, policy, decisions, texts | 2–6 | 3–9 → 4–12 |
@@ -219,6 +219,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | `GET /people/:id` (with the view log and the protection state, P1.12) | 7 | 67 → 86 |
   | `GET /people/:id/access-log`, `GET /clubs/:id/profile-views` (P1.12) | 3, 4 | 15 → 16, 9 → 20 |
   | A "My schedule" feed, a group feed (rendered, no cache; P1.11) | 6, 10 | 138 → 227, 174 → 305 |
+  | `GET /me/fees`, an invoice (P3.7) | 5, 8 | 24 → 40, 14 → 16 |
+  | The club's invoices, a group's fees for its leaders (P3.7) | 4, 6 | 29 → 44, 52 → 90 |
+  | Reminder preview (P3.7) | 6 | 25 → 33 |
+  | The register's search with the membership fee column (P3.7, one statement more by person index) | 3 | budget 260 |
 
   History reads go to their own pool (ADR 0042); their pages are mostly one
   index probe per record and monthly partition, bounded by the panel's scope

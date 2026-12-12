@@ -838,6 +838,25 @@ managers and registrars get the notice `membership.left`.
   (series B). Person IDs are declared in `payments.references.ts`;
   erasure keeps the records; `payments:retention` deletes them seven
   years after the calendar year they ended in.
+- **Member fees** (P3.7, ADR 0065; migrations 0072–0074): `fee_settings`
+  (per club: the bank account, normalised by the country pack, an optional
+  reminder fee, the terms, whether group leaders see paid or not),
+  `fee_plans` (membership, training or other fees with the club's own
+  period, instalments, grouping per payer or per person, prices and
+  discounts), `fee_exemptions` (a person exempted from a plan; the reason
+  only for `club.fees.manage`), `fee_payers` (who pays for a person),
+  `fee_invoice_runs` (a preview, then a confirmation), `fee_invoices`
+  (gapless numbers per club from `fee_invoice_series`, `invoice` or
+  `credit_note`, the OCR/KID reference, `open | partly_paid | paid |
+  credited`, the bank account snapshotted, the P3.6 payment request with purpose `invoice`),
+  `fee_invoice_lines` (person, plan and period; a partial unique index
+  makes runs idempotent), `fee_invoice_payments` (through payment
+  requests or registered by hand) and `fee_invoice_reminders`. Posted
+  through `accounting.post` (series C). Person IDs are declared in
+  `fees.references.ts`; an open invoice blocks leaving and erasure
+  (`app.open_fee_invoice_count`, ADR 0041); erasure keeps the records;
+  `fees:retention` deletes them seven years after the calendar year they
+  ended in.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →

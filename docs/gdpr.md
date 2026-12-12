@@ -46,6 +46,7 @@
 | Profile pictures (P3.3, ADR 0061) | Consent, given by uploading (a guardian for a child below the consent age) and withdrawn by removing the picture; shown only to those who see the person's name, never in feeds, emails, push, exports or history; metadata stripped by re-encoding on the server |
 | Bookkeeping (P3.5, ADR 0063): vouchers, their counterparts and receipts | Legal obligation (art. 6(1)(c), Bokföringslagen, bokføringsloven) where the club must keep books, otherwise legitimate interest; shown only to holders of `club.accounting.read`, people through the presenter; counterparts never in SIE files, CSV reports, notices or logs; erasure keeps the records (art. 17(3)(b)) |
 | Payments (P3.6, ADR 0064): payment requests, attempts, refunds and receipts | Legal obligation (Bokföringslagen, bokføringsloven: receipts are accounting records) and contract (paying for a place); seen by the payer, the person and their guardians, `club.payments.read`, and per registration (paid or not, no other amounts) by the event's organisers; the payer's phone number only passed to the provider for the call, never stored; the provider (the club's own Swish agreement) is the club's processor or a controller of its own; erasure keeps the records (art. 17(3)(b)); in the data export |
+| Member fees (P3.7, ADR 0065): fee plans, exemptions, payers, invoices, credit notes, payments and reminders with their PDFs | Legal obligation (Bokföringslagen, bokføringsloven: invoices are accounting records) and contract (membership and training); seen by the payer, the people on the invoice and guardians who act for them, `club.fees.read`, and by the group's leaders as paid or not only, when the club turns that on; an exemption's reason (it may reveal financial hardship) only to `club.fees.manage`, never on an invoice or in an export; PDFs leave out protected people's names and a protected payer's address; emails and push carry no amounts in the subject or notice; erasure keeps the records (art. 17(3)(b)), and an open invoice blocks leaving and erasure; in the data export |
 | Salary | Contract + legal obligation |
 
 ## Data subject rights (self-service)
@@ -87,7 +88,7 @@
   pending requests, waiting places, coming event registrations and
   consents; it is refused while the person holds a club role, a leader
   function or a group ownership (step down first) or has unsettled invoices
-  from the club. "Remove my contact details now" purges the club's data at
+  from the club (member fee invoices the person pays, P3.7). "Remove my contact details now" purges the club's data at
   once. Former members are purged after the club's period and people
   without a login and without any relationship are erased after
   `ORPHAN_RETENTION_MONTHS` (worker `privacy:retention`, as

@@ -245,6 +245,22 @@ later phase. Backup and disaster recovery are in
   never stored or logged; logs carry payment and request IDs only. Push
   notices of a receipt carry no amounts or names.
 
+### Member fees (P3.7, ADR 0065)
+- Invoice numbers are gapless per club, taken under the series' row lock;
+  a run is idempotent through a partial unique index on plan, person and
+  period, so a double confirmation adds nothing. An invoice is never
+  edited: credit notes, with MFA, as are changes to a plan with invoices.
+- Paying uses the invoice's P3.6 payment request and its checks; payments
+  by hand, reminders and credits need `club.fees.manage`. The leaders' view
+  shows paid or not, never amounts, only when the club turns it on.
+- An exemption's reason is shown only to `club.fees.manage`. PDFs are
+  rendered once from the invoice's rows, stored privately and handed out
+  as short-lived signed links; protected people's names and a protected
+  payer's address are left out. Logs carry invoice and run IDs only.
+- `app.open_fee_invoice_count` reads past the tenant policy only for the
+  caller, their wards or inside the club's own context, and returns a
+  count.
+
 ### Data protection
 - TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private
   network; database connections use TLS.
