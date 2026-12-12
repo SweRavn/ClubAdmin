@@ -24,6 +24,7 @@ import { DocumentsService, GoverningService } from "./modules/documents/index.ts
 import { DutiesService } from "./modules/duties/index.ts";
 import { EventsService } from "./modules/events/index.ts";
 import { ExpensesService } from "./modules/expenses/index.ts";
+import { FEE_OBLIGATIONS } from "./modules/fees/index.ts";
 import { GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import {
@@ -224,7 +225,7 @@ export function createCoreServices(
     dataExports: new DataExportsService(db, { storage: options.storage ?? null }),
     erasure: new ErasureService(db, {
       graceDays: options.erasureGraceDays ?? 14,
-      obligations: options.obligations ?? [],
+      obligations: options.obligations ?? [FEE_OBLIGATIONS],
     }),
     leaving: new LeavingService(db, {
       clubs,
@@ -234,7 +235,7 @@ export function createCoreServices(
       joinRequests,
       events,
       consents,
-      obligations: options.obligations ?? [],
+      obligations: options.obligations ?? [FEE_OBLIGATIONS],
     }),
     people,
     merge: new PersonMergeService(db, { people, profiles }),

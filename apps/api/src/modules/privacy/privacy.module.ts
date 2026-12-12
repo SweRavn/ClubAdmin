@@ -27,7 +27,8 @@ import {
   type OutstandingObligationsProvider,
 } from "./outstanding-obligations.ts";
 
-// Global for PENDING_DELETION only (GET /me in the identity module, P1.8b).
+// Global for PENDING_DELETION (GET /me in the identity module, P1.8b) and
+// OUTSTANDING_OBLIGATIONS (modules that invoice members add their provider).
 @Global()
 @Module({
   imports: [
@@ -42,7 +43,8 @@ import {
   ],
   controllers: [ConsentsController, ClubPrivacyController, LeavingController, DataRightsController],
   providers: [
-    // Modules that issue invoices to members register a provider here (finance, Phase 3).
+    // Modules that issue invoices to members add their provider to this list
+    // when they start (member fees, P3.7); privacy never imports them.
     { provide: OUTSTANDING_OBLIGATIONS, useValue: [] satisfies OutstandingObligationsProvider[] },
     {
       provide: ConsentsService,

@@ -733,6 +733,32 @@ describe("the member register", () => {
   });
 });
 
+describe("leaving and deleting the account", () => {
+  it("an open invoice the person pays is money owed until it is paid", async () => {
+    const x = await club();
+    const { membership } = await plans(x);
+    await run(x, [membership.id], { confirm: true, grouping: "per_person" });
+    const own = (await invoices(x)).items.find((i) => i.payer.id === x.member.id)!;
+    const owed = [{ code: "outstanding_invoices", count: 1, contactRole: "treasurer" }];
+    expect((await s.leaving.preview(actor(x.member.id, x.club.id), x.member.id)).blockers).toEqual(
+      owed,
+    );
+    // Deleting the account asks without the club's context.
+    expect((await s.erasure.deletionPreview(actor(x.member.id))).blockers).toEqual([
+      expect.objectContaining(owed[0]),
+    ]);
+    // The children's invoices are their parent's, not theirs.
+    expect((await s.leaving.preview(actor(x.parent.id, x.club.id), x.child.id)).blockers).toEqual(
+      [],
+    );
+    await register(x, own.id, own.totalMinor);
+    expect((await s.leaving.preview(actor(x.member.id, x.club.id), x.member.id)).blockers).toEqual(
+      [],
+    );
+    expect((await s.erasure.deletionPreview(actor(x.member.id))).blockers).toEqual([]);
+  });
+});
+
 describe("the family's view and isolation", () => {
   it("the parent sees the children's invoices; others and other clubs do not", async () => {
     const x = await club();

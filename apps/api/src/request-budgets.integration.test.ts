@@ -1333,7 +1333,8 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => `/api/v1/me/clubs/${key("svk")}/leave-preview?personId=${key("elsa")}`,
-    statements: 5,
+    // One more since P3.7: the person's open fee invoices (by payer index).
+    statements: 6,
     pages: 30,
   },
   {
@@ -1353,7 +1354,8 @@ const CASES: Case[] = [
     // Wards and their logins, assignments in every club, a pending request.
     // Anna also holds the registrar role in her club since P1.15 A2: one more
     // assignment to explain, a few pages, not a cost that grows with the data.
-    statements: 3,
+    // One more since P3.7: open fee invoices per club (by payer index).
+    statements: 4,
     pages: 90,
   },
   {
@@ -1362,7 +1364,7 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/me/wards/${key("elsa")}/erasure`,
     // As the deletion preview, for one ward.
-    statements: 4,
+    statements: 5,
     pages: 75,
   },
   // Call-ups across groups (P2.10): the call-up page (the activity's groups,
@@ -1836,6 +1838,10 @@ const NOT_HERE: Record<string, string> = {
   "POST /api/v1/me/account/deletion":
     "needs a recent login; the preview's statements and one insert (privacy tests)",
   "DELETE /api/v1/me/account/deletion": "one update by key, plus an audit row",
+  "GET /api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/pdf":
+    "a signed link to the stored PDF on a tap: the invoice's access check by key (fees tests)",
+  "GET /api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/reminders/{reminderId}/pdf":
+    "as the invoice's",
   "PUT /api/v1/me/push-devices": "needs a push provider; one upsert by token hash",
   "DELETE /api/v1/me/push-devices/{deviceId}": "one delete by primary key",
   "PUT /api/v1/me/notification-settings": "one account row",

@@ -7,7 +7,9 @@ import { AccountingModule, AccountingService } from "../accounting/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { PaymentsModule, PaymentsService } from "../payments/index.ts";
 import { PeopleModule } from "../people/index.ts";
+import { OUTSTANDING_OBLIGATIONS, type OutstandingObligationsProvider } from "../privacy/index.ts";
 import { FeesController } from "./fees.controller.ts";
+import { FEE_OBLIGATIONS } from "./fees.obligations.ts";
 import { FeesService } from "./fees.service.ts";
 
 @Module({
@@ -16,16 +18,25 @@ import { FeesService } from "./fees.service.ts";
   providers: [
     {
       provide: FeesService,
-      inject: [DATABASE, AccountingService, PaymentsService, OBJECT_STORAGE],
+      inject: [
+        DATABASE,
+        AccountingService,
+        PaymentsService,
+        OBJECT_STORAGE,
+        OUTSTANDING_OBLIGATIONS,
+      ],
       useFactory: (
         db: OptionalDatabase,
         accounting: AccountingService,
         payments: PaymentsService,
         storage: OptionalObjectStorage,
+        obligations: OutstandingObligationsProvider[],
       ) => {
         const fees = new FeesService(requireDatabase(db), { accounting, payments, storage });
         // Invoices are paid through payment requests (purpose `invoice`).
         fees.registerWithPayments();
+        // An open invoice is money owed: it blocks leaving and erasure (ADR 0041).
+        if (!obligations.includes(FEE_OBLIGATIONS)) obligations.push(FEE_OBLIGATIONS);
         return fees;
       },
     },
