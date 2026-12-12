@@ -19,7 +19,9 @@
     "./calendar": "./src/calendar.ts",
     "./payments": "./src/payments.ts",
     "./signatures": "./src/signatures.ts",
-    "./virus-scan": "./src/virus-scan.ts"
+    "./virus-scan": "./src/virus-scan.ts",
+    "./safe-fetch": "./src/safe-fetch.ts",
+    "./feeds": "./src/feeds.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -41,6 +43,7 @@
     "@opentelemetry/sdk-node": "catalog:",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@opentelemetry/semantic-conventions": "catalog:",
+    "fast-xml-parser": "catalog:",
     "import-in-the-middle": "catalog:",
     "intl-messageformat": "catalog:",
     "jose": "catalog:",

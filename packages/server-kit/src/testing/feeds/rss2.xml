@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Förbundet &amp; nyheter</title>
+    <link>https://forbund.example/nyheter</link>
+    <atom:link href="https://forbund.example/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Nyheter från förbundet</description>
+    <item>
+      <title>Nya tävlingsregler för ungdom</title>
+      <link>https://forbund.example/nyheter/regler-2027</link>
+      <guid isPermaLink="false">forbund-1234</guid>
+      <pubDate>Tue, 08 Dec 2026 09:30:00 +0100</pubDate>
+      <description><![CDATA[<p>Från <strong>1 januari</strong> gäller nya regler för <a href="/u">ungdomsmatcher</a>.</p><script>alert(1)</script>]]></description>
+      <category>Ungdom</category>
+      <category><![CDATA[Regler & domare]]></category>
+    </item>
+    <item>
+      <title>Bidrag &lt; 5 000 kr söks senast 15 mars</title>
+      <link>/nyheter/bidrag</link>
+      <pubDate>Mon, 7 Dec 2026 14:00:00 CET</pubDate>
+      <description>&lt;p&gt;Ansök om &amp;quot;bidrag&amp;quot; &amp;amp; stöd&lt;/p&gt;</description>
+      <content:encoded><![CDATA[<p>Full text that is not kept when a description exists.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Utan datum</title>
+      <link>https://forbund.example/nyheter/3</link>
+      <pubDate>sometime next week</pubDate>
+    </item>
+    <item>
+      <title>Farlig länk</title>
+      <link>javascript:alert(1)</link>
+    </item>
+    <item>
+      <title>Ingen länk alls</title>
+      <guid isPermaLink="false">no-link</guid>
+    </item>
+  </channel>
+</rss>
