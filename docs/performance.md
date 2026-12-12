@@ -227,6 +227,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The club's automations, one automation, its run log (P3.18) | 3, 3, 4 | budget 30, 30, 50 |
   | Switching an automation on or off (P3.18) | 8 | budget 90 |
   | A message from the club, the operators' review queue (P3.18) | 4, 3 | budget 30, 30 |
+  | Watch sources, a club's watches (P3.19) | 1, 1 | budget 30, 20 |
+  | The watch inbox (one read per followed source, at most 50), unread count (P3.19) | 1, 1 | budget 260, 50 |
+  | Marking read or handled, forwarding as a draft (P3.19) | 2, 2, 9 | budget 40, 40, 220 |
+  | The operators' watch sources (P3.19) | 1 | budget 50 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
 
   History reads go to their own pool (ADR 0042); their pages are mostly one

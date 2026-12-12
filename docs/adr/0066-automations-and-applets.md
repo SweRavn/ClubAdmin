@@ -206,3 +206,15 @@ subject in "Mina uppgifter"; applets are built on the web only.
 - Left for later: the deferred triggers (#33); export and import of
   manifests and the list of automations in the notification settings
   (#34).
+
+## Amendment (P3.19 part A, ADR 0067, 2026-12-12)
+
+- New trigger `watch.item` (category `sources`, subject the club, filters
+  `source` and `keyword`, variables `item.title`, `item.summary`,
+  `item.link`, `source.name`, permission `club.watches.read`), mapped from
+  `watch.item.new`; one of the triggers deferred in #33.
+- New parameter kind `watch_source`, checked against the club's
+  subscriptions.
+- In an `announcement` step, an optional group parameter left empty means
+  the whole club (the official applet `clubadmin.forward-federation-news`
+  lets the club choose a group or none).

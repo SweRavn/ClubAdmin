@@ -284,6 +284,31 @@ later phase. Backup and disaster recovery are in
   start.
 - Logs carry run, installation and applet IDs and reason codes only.
 
+### Outbound fetching and watches (P3.19, ADR 0067)
+- Every fetch of an arbitrary URL goes through
+  `@clubadmin/server-kit/safe-fetch`. It allows HTTPS only, on port 443,
+  with no credentials in the URL. It resolves DNS itself and refuses
+  non-public addresses: loopback, private, link-local including
+  169.254.169.254, CGNAT, multicast, reserved, unique-local, and IPv4
+  embedded in IPv6. It connects to the checked address, so DNS
+  rebinding fails. Each of at most three redirects is checked again, and
+  credentials are dropped across hosts. It stops at ten seconds and
+  1 MiB, also after decompression, and sends no cookies. The only
+  exception is development fixture hosts (`WATCH_FETCH_PRIVATE_HOSTS`),
+  which are refused in production. Tests cover private addresses,
+  redirects to them, mixed DNS answers, sizes, compression bombs and
+  timeouts.
+- Feeds are parsed without DTD entities (documents that declare any are
+  refused). Only plain text is kept: a title, a summary of at most 500
+  characters and an http(s) link. A forwarded item becomes inert text in
+  an announcement draft that a person reviews.
+- Sites without a feed are read by reviewed news-source plugins, limited
+  to their declared hosts, with a neutral context (no club, secrets or
+  state); their output is validated by the host.
+- Sources and items are global and public. Clubs see only what they
+  follow; operators see a source's health and how many clubs follow it,
+  never which. Logs carry source, item and club IDs and error codes only.
+
 ### Data protection
 - TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private
   network; database connections use TLS.

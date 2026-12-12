@@ -878,6 +878,18 @@ managers and registrars get the notice `membership.left`.
   (`automation:<run>` or `bulk:<…>`: automations ignore the first, and take
   the second only where the installer said so). Person IDs are declared in
   `automations.references.ts`.
+- **Watches** (P3.19 part A, ADR 0067; migration 0077): `watch_sources`
+  (global: a feed URL or a news-source plugin's source, the country pack's
+  `catalogue_key` or the club that added it, the status `active | failing
+  | dead | disabled`, failures and backoff, ETag/Last-Modified, the next
+  fetch, `followers` kept by a trigger; no record history) and
+  `watch_items` (global: one per source and guid, title, link, published
+  and fetched time, `sort_at`, a plain summary of at most 500 characters,
+  categories; deleted a year after fetching; no record history), read
+  through `app.*` helpers. Per club: `club_watch_subscriptions` (the
+  source and up to ten keywords) and `club_watch_item_states` (read,
+  handled, the announcement draft it was forwarded as). Person IDs are
+  declared in `watches.references.ts`.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →
@@ -1534,6 +1546,9 @@ each role the permissions listed here.
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
 | `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
+| `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
+| `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
+| `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
 | `ops.applets.review` | platform | platform operators, with MFA: the review queue of applets clubs offered to the catalogue, approving, rejecting, asking for changes, blocking (P3.18, ADR 0066) |
 | `club.automations.manage` | club | club managers, not on behalf of someone: installing, changing and building automations, the run log, previews and test sends; each run also checks the trigger's and the actions' own permissions for the installer (P3.18) |
 | `club.access_state.update` | club | platform operators, with MFA (read-only and suspended clubs, also with billing off) |

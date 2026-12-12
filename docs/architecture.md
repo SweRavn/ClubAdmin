@@ -621,6 +621,8 @@ shutdown with the API through `@clubadmin/server-kit`.
 | `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `clubadmin_retention`, then revokes sessions and deletes the Zitadel user) |
 | `automations:timed` | every 15 minutes | Date triggers ("N days before or after" an invoice's due date or a check's expiry) and weekly or monthly schedules, club by club in its time zone from the date column's index; inserts one run per installation and occurrence (P3.18, ADR 0066) |
 | `automations:run` | per inserted run, and every minute for runs whose wait has passed | **Run by the API process**: carries out a run through the owning modules' services as the installer, after checking the entitlement and the installer's permissions (else pauses the installation) |
+| `watches:fetch` | every 15 minutes (API crontab) | **Run by the API process** (the plugin registry): fetches the sources a club follows whose next fetch has passed, each hourly, each in its own transaction; feeds through the hardened fetcher (`@clubadmin/server-kit/safe-fetch`) with a conditional GET, plugin sources through `PluginsService.fetchNews`; stores new items and raises `watch.item.new` per matching club; backs off and marks failing and dead sources (P3.19, ADR 0067) |
+| `watches:retention` | daily 05:59 UTC | Deletes watch items a year after they were fetched and club-added feeds nobody has followed for 30 days |
 | `automations:retention` | daily 05:47 UTC | Deletes automations' runs and their messages 90 days after the run started; runs still waiting for a later step stay until they finish |
 | `privacy:expire_exports` | hourly at :07 | Deletes "download my data" files seven days after they are ready (the row stays, `expired`); fails exports still queued after two hours |
 
@@ -629,6 +631,9 @@ connection); without it the worker logs a warning at start and the jobs
 log an error and do nothing. The API's job runner opens its own retention
 connection for `privacy:erase` and the export's record history (P1.8b);
 without it erasures wait with `error_code = erasure_unavailable`.
+
+The API loads the official applets (`applets/`) and the country packs'
+watch catalogue (for installed news-source plugins) when it starts.
 
 Outbox handlers besides the authorization cache: `automations` (domain
 events → the trigger catalogue → one run per enabled installation of that
