@@ -32,8 +32,8 @@ const flat = (catalogue: Catalogue): Map<string, string> => {
   return out;
 };
 
-/** Argument names used by an ICU message (placeholders, plural and select arguments). */
-function argumentsOf(message: string): string[] {
+/** Argument names used by a parsed ICU message (placeholders, plural and select arguments). */
+function argumentsOf(parsed: IntlMessageFormat): string[] {
   const names = new Set<string>();
   const walk = (elements: unknown[]) => {
     for (const element of elements as {
@@ -46,7 +46,7 @@ function argumentsOf(message: string): string[] {
       for (const option of Object.values(element.options ?? {})) walk(option.value);
     }
   };
-  walk(new IntlMessageFormat(message, "en").getAst());
+  walk(parsed.getAst());
   return [...names].sort();
 }
 
@@ -67,11 +67,32 @@ describe("catalogues", () => {
     expect(keysOf(withFallback("nb")).sort()).toEqual([...english.keys()].sort());
   });
 
+  // Each message is parsed once and the English arguments once per key: the
+  // catalogues hold thousands of messages, and the check stays well inside
+  // the test timeout as they grow.
+  const englishArguments = new Map(
+    [...english].map(([key, message]) => [
+      key,
+      argumentsOf(new IntlMessageFormat(message, "en")).join(","),
+    ]),
+  );
+
   it.each(SUPPORTED_LOCALES)("%s: valid ICU with the placeholders of en", (locale) => {
+    const problems: string[] = [];
     for (const [key, message] of flat(catalogues[locale])) {
-      expect(() => new IntlMessageFormat(message, locale), `${locale} ${key}`).not.toThrow();
-      expect(argumentsOf(message), `${locale} ${key}`).toEqual(argumentsOf(english.get(key)!));
+      let parsed: IntlMessageFormat;
+      try {
+        parsed = new IntlMessageFormat(message, locale);
+      } catch (error) {
+        problems.push(`${key}: ${String(error)}`);
+        continue;
+      }
+      const names = argumentsOf(parsed).join(",");
+      if (names !== englishArguments.get(key)) {
+        problems.push(`${key}: {${names}} instead of {${englishArguments.get(key)}}`);
+      }
     }
+    expect(problems).toEqual([]);
   });
 });
 
