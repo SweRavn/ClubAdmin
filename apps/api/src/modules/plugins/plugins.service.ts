@@ -5,16 +5,22 @@
 // a logger that refuses personal data, an HTTP client limited to the
 // declared hosts and the plugin's state. Calls run outside any transaction
 // (a plugin may wait on a remote service); a failed call is audited and
-// contained.
+// contained. News sources (plugin API 1.2.0, P3.19) are global: the host
+// fetches them for all clubs with a neutral context (no club, no state, no
+// secrets) and keeps only the items that pass the contract's checks.
 
 import { request as httpsRequest } from "node:https";
 
 import { audit, type Database, type TenantContext, type Tx } from "@clubadmin/db";
 import {
+  acceptNewsItems,
   callPlugin,
   type CheckType,
   CheckTypeSchema,
   type JsonValue,
+  NewsFetchOutputSchema,
+  type NewsItem,
+  type NewsSourceInfo,
   type Plugin,
   PLUGIN_API_VERSION,
   type PluginCallResult,
@@ -124,6 +130,23 @@ const textsIn = (plugin: Plugin, locale: string) =>
 export const enabledByDefault = (plugin: Plugin): boolean =>
   plugin.manifest.capabilities.includes("background-checks");
 
+/**
+ * Whether clubs turn a plugin on and configure it. A plugin that only reads
+ * news sources (P3.19) is not: its sources are global, and a club follows
+ * them through its watches instead.
+ */
+export const clubScoped = (plugin: Plugin): boolean =>
+  plugin.manifest.capabilities.some((c) => c !== "news-source");
+
+/** A news source of an installed plugin (P3.19): the plugin's ID and the source's declaration. */
+export interface InstalledNewsSource {
+  pluginKey: string;
+  source: NewsSourceInfo;
+}
+
+/** The club ID of the neutral context: news sources belong to no club. */
+const NO_CLUB = "00000000-0000-0000-0000-000000000000";
+
 export function installedPlugin(plugin: Plugin): InstalledPlugin {
   const m = plugin.manifest;
   return {
@@ -186,6 +209,7 @@ export class PluginsService {
       const rows = new Map((await repo.clubPlugins(tx)).map((r) => [r.pluginId, r.enabled]));
       return this.registry
         .forCountry(club.country)
+        .filter(clubScoped)
         .filter((p) => rows.get(p.manifest.id) ?? enabledByDefault(p))
         .map((p) => p.manifest.id);
     });
@@ -214,28 +238,31 @@ export class PluginsService {
       const club = await this.clubs.getClubInTx(tx, context.clubId);
       const rows = new Map((await repo.clubPlugins(tx)).map((r) => [r.pluginId, r]));
       const set = await repo.secretNames(tx);
-      return this.registry.forCountry(club.country).map((plugin) => {
-        const row = rows.get(plugin.manifest.id);
-        const names = new Set(
-          set.filter((s) => s.pluginId === plugin.manifest.id).map((s) => s.name),
-        );
-        return {
-          ...installedPlugin(plugin),
-          enabled: row?.enabled ?? enabledByDefault(plugin),
-          config: row?.config ?? {},
-          configFields: plugin.manifest.config.map((f) => ({
-            key: f.key,
-            type: f.type,
-            label: f.label,
-            required: f.required,
-            ...(f.options ? { options: f.options } : {}),
-            ...(f.pattern ? { pattern: f.pattern } : {}),
-            ...(f.maxLength ? { maxLength: f.maxLength } : {}),
-          })),
-          secrets: plugin.manifest.secrets.map((name) => ({ name, set: names.has(name) })),
-          texts: textsIn(plugin, locale),
-        };
-      });
+      return this.registry
+        .forCountry(club.country)
+        .filter(clubScoped)
+        .map((plugin) => {
+          const row = rows.get(plugin.manifest.id);
+          const names = new Set(
+            set.filter((s) => s.pluginId === plugin.manifest.id).map((s) => s.name),
+          );
+          return {
+            ...installedPlugin(plugin),
+            enabled: row?.enabled ?? enabledByDefault(plugin),
+            config: row?.config ?? {},
+            configFields: plugin.manifest.config.map((f) => ({
+              key: f.key,
+              type: f.type,
+              label: f.label,
+              required: f.required,
+              ...(f.options ? { options: f.options } : {}),
+              ...(f.pattern ? { pattern: f.pattern } : {}),
+              ...(f.maxLength ? { maxLength: f.maxLength } : {}),
+            })),
+            secrets: plugin.manifest.secrets.map((name) => ({ name, set: names.has(name) })),
+            texts: textsIn(plugin, locale),
+          };
+        });
     });
   }
 
@@ -247,7 +274,7 @@ export class PluginsService {
   ): Promise<void> {
     const data = parseInput(PutClubPluginSchema, input);
     const plugin = this.registry.get(pluginId);
-    if (!plugin) throw new DomainError("plugin_not_installed");
+    if (!plugin || !clubScoped(plugin)) throw new DomainError("plugin_not_installed");
     const declared = new Set(plugin.manifest.secrets);
     if (Object.keys(data.secrets).some((name) => !declared.has(name))) {
       throw new DomainError("plugin_secret_unknown");
@@ -453,5 +480,82 @@ export class PluginsService {
       );
     }
     return out;
+  }
+
+  // --- News sources (plugin API 1.2.0, P3.19 part A) -----------------------------
+
+  /** Every news source of the installed plugins (static declarations; no call). */
+  newsSources(): InstalledNewsSource[] {
+    return this.registry.all().flatMap((plugin) =>
+      (plugin.newsSources?.sources ?? []).map((source) => ({
+        pluginKey: plugin.manifest.id,
+        source: { ...source, name: { ...source.name } },
+      })),
+    );
+  }
+
+  /**
+   * The current items of one news source, newest first. Sources are global,
+   * so the plugin is called with a neutral context: no club, no
+   * configuration, no secrets, no state, and an HTTP client limited to the
+   * manifest's hosts. Items that break the contract (a link off the declared
+   * hosts, an empty or long title, a long or marked-up summary, a repeated
+   * guid, more than 50) are dropped and the rest kept; only the plugin key,
+   * the source key and counts are logged. A call that fails, times out or
+   * answers outside the contract throws `plugin_unavailable`.
+   */
+  async fetchNews(pluginKey: string, sourceKey: string): Promise<NewsItem[]> {
+    const plugin = this.registry.get(pluginKey);
+    const news = plugin?.newsSources;
+    if (!plugin || !news) throw new DomainError("plugin_not_installed");
+    const source = news.sources.find((s) => s.key === sourceKey);
+    if (!source) throw new DomainError("not_found");
+    const fields = { pluginId: pluginKey, source: sourceKey };
+    const refused: string[] = [];
+    const ctx: PluginContext = {
+      club: { id: NO_CLUB, country: source.country, timeZone: "UTC", locale: "en" },
+      config: {},
+      secrets: {},
+      now: this.now,
+      log: safeLogger((level, event, logged) =>
+        this.logger?.[level]({ ...fields, event, ...logged }, "plugin log"),
+      ),
+      http: restrictedHttp(
+        plugin.manifest.network,
+        (url, init) => {
+          // No club, so no client certificate: a news source reads public pages.
+          const { clientCertificate: _none, ...rest } = init;
+          return this.send(url, rest);
+        },
+        (host) => refused.push(host),
+      ),
+      state: {
+        get: () => Promise.resolve(null),
+        set: () => Promise.reject(new Error("a news source keeps no state")),
+        delete: () => Promise.resolve(),
+      },
+    };
+    const result = await callPlugin(
+      () => news.fetch(ctx, { source: sourceKey }),
+      NewsFetchOutputSchema,
+      this.timeoutMs,
+    );
+    if (!result.ok || refused.length) {
+      this.logger?.warn(
+        {
+          ...fields,
+          error: result.ok ? "plugin_network_refused" : result.error,
+          detail: result.ok ? refused.join(",") : result.detail,
+          ms: result.ms,
+        },
+        "news source fetch failed",
+      );
+    }
+    if (!result.ok) throw new DomainError("plugin_unavailable");
+    const { items, dropped } = acceptNewsItems(result.value.items, plugin.manifest.network);
+    const counts = { ...fields, items: items.length, dropped, ms: result.ms };
+    if (dropped) this.logger?.warn(counts, "news source fetched, items dropped");
+    else this.logger?.info(counts, "news source fetched");
+    return items;
   }
 }

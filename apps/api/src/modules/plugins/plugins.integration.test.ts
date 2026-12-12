@@ -363,14 +363,17 @@ describe("the endpoints", () => {
     expect(res.statusCode).toBe(200);
     // The bundled plugins: LOK (Sweden), samordnet rapportering (Norway),
     // the two countries' background checks (P2.8), Swish (P3.6) and, outside
-    // production, the fake payment provider (P3.6).
+    // production, the fake payment provider (P3.6); the news sources of RF
+    // and NIF (P3.19).
     const installed = res.json<InstalledPluginList>();
-    expect(installed.pluginApi).toBe("1.1.0");
+    expect(installed.pluginApi).toBe("1.2.0");
     expect(installed.items.map((p) => [p.id, p.regions])).toEqual([
       ["dev.clubadmin.fake-payments", ["SE", "NO"]],
+      ["no.nif.news", ["NO"]],
       ["no.nif.politiattest", ["NO"]],
       ["no.nif.samordnet", ["NO"]],
       ["se.rf.lok", ["SE"]],
+      ["se.rf.news", ["SE"]],
       ["se.rf.registerutdrag", ["SE"]],
       ["se.swish.handel", ["SE"]],
     ]);

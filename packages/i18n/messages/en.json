@@ -5473,7 +5473,8 @@
     "capabilities": {
       "grant-reporting": "Grant reporting",
       "background-checks": "Background checks",
-      "payments": "Payments"
+      "payments": "Payments",
+      "news-source": "News source"
     },
     "secretFile": "or choose a file"
   },

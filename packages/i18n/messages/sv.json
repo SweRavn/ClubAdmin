@@ -5473,7 +5473,8 @@
     "capabilities": {
       "grant-reporting": "Bidragsrapportering",
       "background-checks": "Utdrag ur belastningsregistret",
-      "payments": "Betalningar"
+      "payments": "Betalningar",
+      "news-source": "Nyhetskälla"
     },
     "secretFile": "eller välj en fil"
   },

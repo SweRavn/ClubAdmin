@@ -5473,7 +5473,8 @@
     "capabilities": {
       "grant-reporting": "Tilskuddsrapportering",
       "background-checks": "Politiattest",
-      "payments": "Betalinger"
+      "payments": "Betalinger",
+      "news-source": "Nyhetskilde"
     },
     "secretFile": "eller velg en fil"
   },

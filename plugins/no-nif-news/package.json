@@ -1,0 +1,26 @@
+{
+  "name": "@clubadmin/plugin-no-nif-news",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Norges idrettsforbund's news (www.idrettsforbundet.no) as a news source plugin (P3.19, ADR 0051)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clubadmin/plugin-api": "workspace:*"
+  },
+  "devDependencies": {
+    "@clubadmin/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

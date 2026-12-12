@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The conformance suite every plugin runs (P2.7 tests, item 1; payments in
-// 1.1.0, P3.6): the manifest
+// 1.1.0, P3.6; news sources in 1.2.0, P3.19): the manifest
 // is valid and its texts complete in sv, en and nb for every label and every
 // reason code the plugin returns; outputs are valid; the same input gives the
 // same output; the plugin reads only the data it declares and calls only the
@@ -47,6 +47,7 @@ import {
   SnapshotSchema,
 } from "../grants.ts";
 import { callPlugin, pluginProblems } from "../host.ts";
+import { NewsFetchOutputSchema, newsItemsProblems } from "../news.ts";
 import { PaymentStateSchema, RefundStateSchema, type StartPaymentInput } from "../payments.ts";
 import type { Plugin } from "../plugin.ts";
 
@@ -65,6 +66,12 @@ export interface ConformanceSamples {
   };
   /** Payments to start; a paid one is then refunded in part and in full (state changes: called once each). */
   payments?: { start: StartPaymentInput[] };
+  /**
+   * News sources to fetch (default: every declared one) from `http` (the
+   * plugin's recorded pages). Each must give at least one item unless
+   * `allowEmpty`; every item must pass the host's checks (`newsItemsProblems`).
+   */
+  news?: { sources?: string[]; allowEmpty?: boolean };
   /** A call slower than this is a problem (default 2 s). */
   timeoutMs?: number;
 }
@@ -394,6 +401,27 @@ export async function checkConformance(
       const tooMuch = await refund(`${input.paymentId.slice(0, -1)}b`, input.amountMinor);
       if (tooMuch && tooMuch.status === "refunded") {
         problems.push(`refund[${i}]: refunded more than was paid`);
+      }
+    }
+  }
+
+  const news = plugin.newsSources;
+  if (news) {
+    const keys = samples.news?.sources ?? news.sources.map((s) => s.key);
+    for (const key of keys) {
+      if (!news.sources.some((s) => s.key === key)) {
+        problems.push(`news.${key}: not a declared source`);
+        continue;
+      }
+      const out = await call(
+        `news.${key}`,
+        () => news.fetch(ctx, { source: key }),
+        NewsFetchOutputSchema,
+      );
+      if (!out) continue;
+      if (!out.items.length && !samples.news?.allowEmpty) problems.push(`news.${key}: no items`);
+      for (const p of newsItemsProblems(out.items, manifest.network)) {
+        problems.push(`news.${key}${p}`);
       }
     }
   }

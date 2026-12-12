@@ -285,3 +285,36 @@ The contract grows without breaking 1.0 plugins (ADR 0064):
 A plugin whose `pluginApi` range needs 1.1.0 runs only on a host of 1.1.0 or later;
 the bundled plugins are `se-swish` and, outside production,
 `dev.clubadmin.fake-payments`.
+
+## Amendment (P3.19, plugin API 1.2.0)
+
+Decided 2026-12-12: sites without an RSS or Atom feed are supported through
+a **reviewed plugin per site**; feeds remain the normal way and nothing else
+is scraped. The contract grows without breaking 1.0 and 1.1 plugins:
+- A **`news-source` capability** (`packages/plugin-api/src/news.ts`): the
+  plugin declares its `sources` statically (key, country, name in sv, en
+  and nb, the https page on a declared host) and `fetch(ctx, { source })`
+  returns the source's current items, newest first: `guid`, `title`
+  (plain text, at most 300 characters), `link` (https on a declared host),
+  `publishedAt` (ISO date-time with offset; midnight in the source's time
+  zone when only a date is known; or null), `summary` (plain text, at most
+  500, or null) and `categories`; at most 50, guids unique. A plugin whose
+  sources are not https on its declared hosts is refused at start.
+- **Global sources, a neutral context.** News sources belong to no club
+  and are not enabled per club: the host fetches each once for all clubs
+  (`PluginsService.newsSources()`, `fetchNews(pluginKey, sourceKey)`) with
+  a neutral context, as it reads static declarations: no club (a zero ID
+  and the source's country), no settings, secrets or state, and an HTTPS
+  client limited to the manifest's hosts. The output is checked against the
+  contract (`acceptNewsItems`): invalid items are dropped, the rest kept;
+  only the plugin key, the source key and counts are logged. A failure or
+  timeout is contained as `plugin_unavailable` for the caller (the watches
+  module) to record.
+- The conformance suite fetches every declared source from the plugin's
+  recorded pages and checks the same rules; tests never fetch from the
+  sites. Helpers for plugins: `plainText`, `clip`, `zonedDateTime`,
+  `NewsSourceError` (a changed page or an error answer).
+The first two are `plugins/se-rf-news` (`se.rf.news`, Riksidrottsförbundet's
+news archive, read from the JSON state the page embeds) and
+`plugins/no-nif-news` (`no.nif.news`, Norges idrettsforbund's news listing,
+read from its server-rendered markup), bundled with the API.

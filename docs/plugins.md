@@ -63,6 +63,28 @@ under **Tillägg** has no background-check requirements at all.
 | Sweden | Begränsat registerutdrag (arbete med barn), shown to the club | [`se.rf.registerutdrag`](../plugins/se-background-check/README.md) | Lag (2013:852); RF's statutes 5 § 8; at most six months old when shown |
 | Norway | Politiattest, the club confirms the purpose | [`no.nif.politiattest`](../plugins/no-background-check/README.md) | Politiregisterloven §§ 37, 39; politiregisterforskriften § 34-1; Idrettsstyret 2017 (sak 185) |
 
+## News sources
+
+Federation news is normally read from RSS or Atom feeds (P3.19). A site
+without a feed is read by a **reviewed plugin per site** with the capability
+`news-source` (plugin API 1.2.0, decided 2026-12-12): it parses the site's
+news listing and is fixed when the site changes. News sources are global, not
+turned on per club (they are not on the club's **Tillägg** page); the host
+fetches each source once for all clubs, and clubs follow it through their
+watches.
+
+| Country | Source | Plugin | Host |
+|---|---|---|---|
+| Sweden | Riksidrottsförbundet: news and press releases ([nyhetsarkiv](https://www.rf.se/nyhetsarkiv)) | [`se.rf.news`](../plugins/se-rf-news/README.md) | `www.rf.se` |
+| Norway | Norges idrettsforbund: news ([nyheter](https://www.idrettsforbundet.no/nyheter/)) | [`no.nif.news`](../plugins/no-nif-news/README.md) | `www.idrettsforbundet.no` |
+
+The host (`PluginsService.newsSources()` and `fetchNews(pluginKey,
+sourceKey)`) calls the plugin with a neutral context (no club, settings,
+secrets or state) and an HTTPS client limited to the manifest's hosts, and
+keeps only items whose link is https on those hosts, with a title (at most
+300 characters), a plain-text summary (at most 500) and a unique guid, at
+most 50 per fetch; the others are dropped and counted in the log.
+
 ## Grant schemes and their rules
 
 The bundled plugins implement these rules. When an organisation publishes new
@@ -103,10 +125,14 @@ logged.
 Start from one of the bundled plugins (`plugins/se-lok`, `plugins/no-lam`,
 `plugins/se-background-check`, `plugins/no-background-check`).
 A plugin is a TypeScript package under `plugins/` that exports
-`definePlugin({ manifest, grantReporting?, backgroundChecks? })`, keeps its
+`definePlugin({ manifest, grantReporting?, backgroundChecks?, payments?, newsSources? })`, keeps its
 texts in Swedish, English and Norwegian in the manifest, and passes the
 conformance suite (`checkConformance` from `@clubadmin/plugin-api/testing`)
 in its tests. Results name people and sessions by ID with reason codes; the
 host turns those into texts and names. A background-check plugin's
 `checkTypes` and `requirements` are static: the host reads them once per
-process, not per club.
+process, not per club. A news-source plugin (start from `plugins/se-rf-news`
+or `plugins/no-nif-news`) declares its `sources` statically, fetches with
+`ctx.http` only, uses the helpers `plainText`, `clip` and `zonedDateTime` of
+the contract, and tests against a page recorded once under `src/recorded/`
+(never fetched from tests).

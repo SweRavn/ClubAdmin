@@ -8,10 +8,18 @@
 import { z } from "@clubadmin/shared";
 
 /** The version of this contract; a plugin states the range it needs (`pluginApi`). */
-export const PLUGIN_API_VERSION = "1.1.0";
+export const PLUGIN_API_VERSION = "1.2.0";
 
-/** 1.1.0 (P3.6): `payments`, the `payerPhone` data field and client certificates. */
-export const CAPABILITIES = ["grant-reporting", "background-checks", "payments"] as const;
+/**
+ * 1.1.0 (P3.6): `payments`, the `payerPhone` data field and client certificates.
+ * 1.2.0 (P3.19): `news-source`, a site's news read by a reviewed plugin.
+ */
+export const CAPABILITIES = [
+  "grant-reporting",
+  "background-checks",
+  "payments",
+  "news-source",
+] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
 /**

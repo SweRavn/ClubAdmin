@@ -1,0 +1,26 @@
+{
+  "name": "@clubadmin/plugin-se-rf-news",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Riksidrottsförbundet's news archive (news and press releases, www.rf.se) as a news source plugin (P3.19, ADR 0051)",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clubadmin/plugin-api": "workspace:*"
+  },
+  "devDependencies": {
+    "@clubadmin/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
