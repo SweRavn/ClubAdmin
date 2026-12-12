@@ -27795,7 +27795,9 @@
                       "club.fees.manage",
                       "group.fees.read",
                       "invoice.read",
-                      "person.fee_payer.manage"
+                      "person.fee_payer.manage",
+                      "club.automations.manage",
+                      "ops.applets.review"
                     ]
                   }
                 }
@@ -29309,7 +29311,8 @@
                     "documents",
                     "announcements",
                     "carpool",
-                    "duties"
+                    "duties",
+                    "club"
                   ]
                 },
                 "email": {
@@ -29400,7 +29403,8 @@
                     "documents",
                     "announcements",
                     "carpool",
-                    "duties"
+                    "duties",
+                    "club"
                   ]
                 },
                 "email": {
@@ -31369,7 +31373,8 @@
               "documents",
               "announcements",
               "carpool",
-              "duties"
+              "duties",
+              "club"
             ]
           }
         },
@@ -86583,7 +86588,8 @@
                 "documents",
                 "announcements",
                 "carpool",
-                "duties"
+                "duties",
+                "club"
               ]
             },
             "required": false,

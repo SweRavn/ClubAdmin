@@ -136,7 +136,16 @@ beforeAll(async () => {
   await subscribeToFeatures(
     t,
     [m.clubA.id, m.clubB.id],
-    ["accounting", "calendar_feeds", "chat", "documents", "finance", "payments", "member_fees"],
+    [
+      "accounting",
+      "calendar_feeds",
+      "chat",
+      "documents",
+      "finance",
+      "payments",
+      "member_fees",
+      "automations",
+    ],
   );
   await dispatchPending();
 });

@@ -22,6 +22,8 @@ export const ENTITLEMENT_FEATURES = [
   "payments",
   // Member fees and invoicing (P3.7, ADR 0065); requires payments.
   "member_fees",
+  // Automations and applets (P3.18, ADR 0066).
+  "automations",
 ] as const;
 export type EntitlementFeature = (typeof ENTITLEMENT_FEATURES)[number];
 
@@ -74,6 +76,7 @@ export const BILLING_OFF_DEFAULTS: {
     accounting: true,
     payments: true,
     member_fees: true,
+    automations: true,
   },
   limits: { members_max: null, storage_gb: null, streaming_hours: null },
 };

@@ -347,6 +347,12 @@ export class MembershipsService {
         changedFields: ["function", ...(options.queueBypassReason ? ["queue_bypass_reason"] : [])],
       });
       await outbox.publish(tx, "membership.changed", { clubId: context.clubId, personId });
+      await outbox.publish(tx, "group.member.added", {
+        clubId: context.clubId,
+        groupId,
+        personId,
+        membershipId: row.id,
+      });
       return row;
     }
   }
@@ -769,6 +775,11 @@ export class MembershipsService {
       changedFields: ["status", "membership_type"],
     });
     await outbox.publish(tx, "membership.changed", { clubId: context.clubId, personId });
+    await outbox.publish(tx, "member.joined", {
+      clubId: context.clubId,
+      personId,
+      membershipId: membership.id,
+    });
     return membership;
   }
 }

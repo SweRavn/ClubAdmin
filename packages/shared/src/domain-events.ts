@@ -10,6 +10,20 @@ const id = z.uuid();
 export const DOMAIN_EVENTS = {
   /** A person's relationships in a club changed (cache invalidation, P0.7). */
   "membership.changed": z.object({ clubId: id, personId: id }),
+  /** A person became a member of the club (P3.18: welcome letters; not on a re-activation). */
+  "member.joined": z.object({ clubId: id, personId: id, membershipId: id }),
+  /** A person was added to a group (P3.18). */
+  "group.member.added": z.object({ clubId: id, groupId: id, personId: id, membershipId: id }),
+  /** A club role was assigned to a person (P3.18). */
+  "role.assigned": z.object({ clubId: id, personId: id, roleId: id, assignmentId: id }),
+  /** Automations (P3.18, ADR 0066): messages to send as notices (the worker finds the recipients). */
+  "automation.messages.created": z.object({ clubId: id, messageIds: z.array(id).min(1).max(1000) }),
+  /** An installation was paused by the system: its managers are told why. */
+  "automation.paused": z.object({ clubId: id, installationId: id }),
+  /** A club offered an applet to the catalogue: operators review it. */
+  "applet.submitted": z.object({ appletId: id, versionId: id }),
+  /** An operator decided on an offered applet: the club's managers are told. */
+  "applet.reviewed": z.object({ appletId: id, versionId: id, clubId: id }),
   /** A club was created (billing: start the trial when hosted). */
   "club.created": z.object({ clubId: id }),
   /** A club's plan, subscription status or access state changed (entitlements cache). */

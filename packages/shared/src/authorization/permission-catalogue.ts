@@ -271,9 +271,12 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.fees.read": role("group", "members", true),
   "invoice.read": builtIn,
   "person.fee_payer.manage": builtIn,
+  // Automations (P3.18): messages, tasks and announcements in the club's name.
+  "club.automations.manage": role("club", "club", true),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
+  "ops.applets.review": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */
@@ -417,6 +420,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.duties.manage",
       "club.duty_types.manage",
       "club.plugins.manage",
+      "club.automations.manage",
       "club.grants.read",
       "club.background_checks.manage",
       "club.programmes.manage",

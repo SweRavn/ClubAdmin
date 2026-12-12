@@ -15,6 +15,7 @@ export * from "./domain/activities.ts";
 export * from "./domain/administrators.ts";
 export * from "./domain/announcements.ts";
 export * from "./domain/attendance.ts";
+export * from "./domain/automations.ts";
 export * from "./domain/avatar.ts";
 export * from "./domain/background-checks.ts";
 export * from "./domain/billing.ts";

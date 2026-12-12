@@ -1076,6 +1076,9 @@ export const POLICIES: readonly Policy[] = [
   // grant reports are read by those who report them too; background checks
   // by those who follow them up.
   definePolicy("ops.plugins.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  // Automations (P3.18, ADR 0066): offered applets are reviewed, and harmful
+  // ones blocked, by operators; they see the manifest, never a club's data.
+  definePolicy("ops.applets.review", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
   definePolicy(
     "club.plugins.manage",
     "club",
@@ -1198,6 +1201,14 @@ export const POLICIES: readonly Policy[] = [
       ) ||
       actor.holds("club.fees.read", resource.clubId) ||
       actor.holds("club.fees.manage", resource.clubId),
+  ),
+  // Automations act in the club's name (P3.18): the installer's permission,
+  // checked again at every run.
+  definePolicy(
+    "club.automations.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.automations.manage", resource.clubId),
   ),
   definePolicy(
     "club.background_checks.manage",

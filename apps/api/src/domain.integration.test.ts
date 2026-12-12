@@ -389,6 +389,23 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
+      // Automations (P3.18): an installed applet, a run and its message.
+      // The version's policy reads the applet: a statement of its own.
+      await tx.execute(sql`
+        INSERT INTO applets (key, publisher_club_id, status, trigger_key)
+        VALUES ('club.fixture.welcome', ${a.id}, 'private', 'member.joined')`);
+      await tx.execute(sql`
+        WITH av AS (INSERT INTO applet_versions (applet_id, version, manifest, checksum)
+               SELECT id, '1.0.0', '{}', repeat('a', 64) FROM applets
+               WHERE key = 'club.fixture.welcome' RETURNING id),
+        ins AS (INSERT INTO automation_installations (club_id, applet_version_id, trigger_key, name,
+                 run_as_person_id)
+               SELECT ${a.id}, id, 'member.joined', 'Fixture', ${member.id} FROM av RETURNING id),
+        ru AS (INSERT INTO automation_runs (club_id, installation_id, occurrence_key, subject_type,
+                 subject_person_id, status)
+               SELECT ${a.id}, id, 'fixture', 'person', ${member.id}, 'done' FROM ins RETURNING id)
+        INSERT INTO automation_messages (club_id, run_id, step, kind, title, body)
+        SELECT ${a.id}, id, 0, 'subject', '{"sv":"Hej"}', '{"sv":"Hej"}' FROM ru`);
     });
 
     const { rows: tables } = await c.t.query<{ table_name: string }>(

@@ -201,6 +201,11 @@ export const PERMISSIONS = [
   // Who pays a child's fees: their guardians who act for them, or the
   // treasurer (P3.7 decision 1).
   "person.fee_payer.manage",
+  // Automations and applets (P3.18, ADR 0066): installing, building and
+  // offering applets (club managers); reviewing offered applets and
+  // blocking harmful ones (operators).
+  "club.automations.manage",
+  "ops.applets.review",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

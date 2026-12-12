@@ -2540,6 +2540,24 @@
         "title": "Invoice due soon",
         "body": "An invoice from {club} is due soon. See Fees and payments."
       }
+    },
+    "automation": {
+      "message": {
+        "title": "{title}",
+        "body": "A message from {club}. Open it to read it."
+      },
+      "welcome": {
+        "title": "{title}",
+        "body": "A welcome letter from {club}. Open it to read it."
+      },
+      "notice": {
+        "title": "{title}",
+        "body": "An automatic reminder from {club}. Open it to read it."
+      },
+      "paused": {
+        "title": "An automation was paused",
+        "body": "An automation in {club} was paused. See Automations for the reason."
+      }
     }
   },
   "notifyCategories": {
@@ -2556,7 +2574,8 @@
     "documents": "Documents",
     "announcements": "Announcements",
     "carpool": "Car pooling",
-    "duties": "Duties"
+    "duties": "Duties",
+    "club": "From the club"
   },
   "notifications": {
     "title": "Notifications",
@@ -4451,6 +4470,11 @@
         "name": "View paid training fees",
         "description": "Can see whether the group's players have paid their training fee, without amounts.",
         "example": "For example, can see who in the team has not paid yet."
+      },
+      "club_automations_manage": {
+        "name": "Manage automations",
+        "description": "Can install, change and build automations that send messages, tasks and announcements in the club's name, and offer the club's own applets to the catalogue.",
+        "example": "For example, can turn on the welcome letter to new members and change its text."
       }
     }
   },

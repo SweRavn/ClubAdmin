@@ -2540,6 +2540,24 @@
         "title": "Faktura förfaller snart",
         "body": "En faktura från {club} förfaller snart. Se Avgifter och betalningar."
       }
+    },
+    "automation": {
+      "message": {
+        "title": "{title}",
+        "body": "Ett meddelande från {club}. Öppna det för att läsa."
+      },
+      "welcome": {
+        "title": "{title}",
+        "body": "Ett välkomstbrev från {club}. Öppna det för att läsa."
+      },
+      "notice": {
+        "title": "{title}",
+        "body": "En automatisk påminnelse från {club}. Öppna den för att läsa."
+      },
+      "paused": {
+        "title": "En automatisering har pausats",
+        "body": "En automatisering i {club} har pausats. Se Automatiseringar för orsaken."
+      }
     }
   },
   "notifyCategories": {
@@ -2556,7 +2574,8 @@
     "documents": "Dokument",
     "announcements": "Anslag",
     "carpool": "Samåkning",
-    "duties": "Arbetspass"
+    "duties": "Arbetspass",
+    "club": "Från föreningen"
   },
   "notifications": {
     "title": "Notiser",
@@ -4451,6 +4470,11 @@
         "name": "Se betalda träningsavgifter",
         "description": "Kan se om gruppens spelare har betalat träningsavgiften, utan belopp.",
         "example": "Kan till exempel se vilka i laget som inte har betalat än."
+      },
+      "club_automations_manage": {
+        "name": "Hantera automatiseringar",
+        "description": "Kan installera, ändra och bygga automatiseringar som skickar meddelanden, uppgifter och utskick i föreningens namn, och erbjuda egna applets till katalogen.",
+        "example": "Till exempel kan slå på välkomstbrevet till nya medlemmar och ändra texten."
       }
     }
   },

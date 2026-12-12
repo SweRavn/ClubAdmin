@@ -545,6 +545,12 @@ export class ClubRolesService {
       changedFields: ["role_id"],
     });
     await outbox.publish(tx, "role.changed", { clubId: context.clubId, personId });
+    await outbox.publish(tx, "role.assigned", {
+      clubId: context.clubId,
+      personId,
+      roleId,
+      assignmentId: assignment.id,
+    });
     if (personId === actorPersonId(context) && !options.invited) {
       await outbox.publish(tx, "role.self_assigned", {
         clubId: context.clubId,

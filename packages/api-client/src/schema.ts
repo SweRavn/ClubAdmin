@@ -16430,6 +16430,8 @@ export interface components {
           | "group.fees.read"
           | "invoice.read"
           | "person.fee_payer.manage"
+          | "club.automations.manage"
+          | "ops.applets.review"
         )[];
       }[];
     };
@@ -16852,7 +16854,8 @@ export interface components {
           | "documents"
           | "announcements"
           | "carpool"
-          | "duties";
+          | "duties"
+          | "club";
         /** @enum {string} */
         email: "always" | "no_app" | "never";
         push: boolean;
@@ -16882,7 +16885,8 @@ export interface components {
           | "documents"
           | "announcements"
           | "carpool"
-          | "duties";
+          | "duties"
+          | "club";
         /** @enum {string} */
         email: "always" | "no_app" | "never";
         push: boolean;
@@ -17451,7 +17455,8 @@ export interface components {
         | "documents"
         | "announcements"
         | "carpool"
-        | "duties";
+        | "duties"
+        | "club";
     };
     Unsubscribe: {
       token?: string;
@@ -55744,7 +55749,8 @@ export interface operations {
           | "documents"
           | "announcements"
           | "carpool"
-          | "duties";
+          | "duties"
+          | "club";
       };
       header?: never;
       path?: never;

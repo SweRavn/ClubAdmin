@@ -28,6 +28,8 @@ export const NOTIFICATION_CATEGORIES = [
   "carpool",
   // Volunteer duties (P2.6, ADR 0050): reminders, assignments, swaps.
   "duties",
+  // "Från föreningen" (P3.18, ADR 0066): messages a club's automations send.
+  "club",
 ] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
@@ -59,6 +61,7 @@ export const CATEGORY_DEFAULTS: Record<NotificationCategory, CategoryDefaults> =
   announcements: { email: "no_app", push: true },
   carpool: { email: "no_app", push: true },
   duties: { email: "no_app", push: true },
+  club: { email: "always", push: true },
 };
 
 export interface NotificationTypeInfo {
@@ -195,6 +198,13 @@ export const NOTIFICATION_TYPES = {
   // follow-up (counts, never names) to those who follow up.
   "background_check.expiring": { category: "account", mandatoryEmail: true },
   "background_check.follow_up": { category: "club_admin" },
+  // Automations (P3.18, ADR 0066): a club's message (the text is on its
+  // page, never in the notice); a welcome, one per membership, is always
+  // emailed (maintainer decision 3); an installation paused, to its managers.
+  "automation.message": { category: "club" },
+  "automation.welcome": { category: "club", mandatoryEmail: true, immediate: true },
+  "automation.notice": { category: "club_admin" },
+  "automation.paused": { category: "club_admin", immediate: true },
   "duty.assigned": { category: "duties" },
   "duty.swap": { category: "duties", immediate: true },
   // Announcements (P2.3, ADR 0053): emailed at once; important ones to

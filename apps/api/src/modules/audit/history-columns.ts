@@ -1035,6 +1035,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.fee_invoice_reminders":
     "reminders of an invoice and a charged reminder fee: shown with the invoice (invoice.reminded)",
   "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",
+  // Automations (P3.18): the catalogue and a club's installations, every
+  // change in the audit log (applet.*, automation.*).
+  "public.applets":
+    "the applet catalogue (no personal data): on the catalogue and review pages (applet.*)",
+  "public.applet_versions":
+    "applet versions (a manifest, never changed; review fields): on the applet's page (applet.*)",
+  "public.automation_installations":
+    "a club's installed automations: on the automations page (automation.installed, automation.changed)",
 };
 
 const byTable = new Map(HISTORY_POLICY.map((p) => [p.table, p]));

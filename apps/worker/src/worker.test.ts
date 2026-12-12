@@ -36,6 +36,7 @@ describe("worker", () => {
       "notifications:duty_reminders",
       "notifications:push_receipts",
       "notifications:retention",
+      "automations:retention",
       "clubs:apply_decisions",
       "privacy:retention",
       "privacy:expire_exports",

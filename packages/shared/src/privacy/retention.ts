@@ -100,6 +100,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Automations (P3.18, ADR 0066): the run log and the messages' texts.
+    key: "automation_runs",
+    period: { value: 90, unit: "days" },
+    task: "automations:retention",
+    status: "implemented",
+  },
+  {
     key: "notifications",
     period: { value: 90, unit: "days" },
     task: "notifications:retention",
