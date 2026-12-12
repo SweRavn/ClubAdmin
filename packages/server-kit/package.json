@@ -15,6 +15,7 @@
     "./invitations": "./src/invitations.ts",
     "./object-storage": "./src/object-storage.ts",
     "./notifications": "./src/notifications.ts",
+    "./automations": "./src/automations.ts",
     "./calendar": "./src/calendar.ts",
     "./payments": "./src/payments.ts",
     "./signatures": "./src/signatures.ts",

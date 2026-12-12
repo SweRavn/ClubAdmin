@@ -414,6 +414,97 @@ describe("permission matrix", () => {
     // need club.plugins.manage with a second factor (403 for the club's
     // people, as no matrix token has one); background-check types are for
     // the club's managers and registrars.
+    // Automations (P3.18): the catalogue is for everyone logged in; a club's
+    // applets and automations for its managers (insiders without the
+    // permission 403, others 404); offered applets are reviewed by
+    // operators with a second factor (none here). IDs nobody has are 404.
+    "GET /api/v1/automations/triggers": {
+      url: () => "/api/v1/automations/triggers",
+      expected: ALL_OK,
+    },
+    "GET /api/v1/applets": { url: () => "/api/v1/applets", expected: ALL_OK },
+    "GET /api/v1/clubs/:clubId/applets": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/applets/:appletId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/applets": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { manifest: { schemaVersion: 1 } },
+    },
+    "POST /api/v1/clubs/:clubId/applets/:appletId/versions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/${SOME_ID}/versions`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { manifest: { schemaVersion: 1 } },
+    },
+    "POST /api/v1/clubs/:clubId/applets/:appletId/submit": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/${SOME_ID}/submit`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/applets/:appletId/withdraw": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/applets/${SOME_ID}/withdraw`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/automations": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/automations/:automationId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/automations": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { appletVersionId: SOME_ID },
+    },
+    "PATCH /api/v1/clubs/:clubId/automations/:automationId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { enabled: false },
+    },
+    "DELETE /api/v1/clubs/:clubId/automations/:automationId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/automations/:automationId/preview": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}/preview`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/automations/:automationId/test": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}/test`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/automations/:automationId/runs": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}/runs`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/automations/:automationId/runs/:runId/confirm": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/automations/${SOME_ID}/runs/${SOME_ID}/confirm`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "GET /api/v1/ops/applet-reviews": {
+      url: () => "/api/v1/ops/applet-reviews",
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/applet-reviews/:appletId": {
+      url: () => `/api/v1/ops/applet-reviews/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/applet-reviews/:appletId/decision": {
+      url: () => `/api/v1/ops/applet-reviews/${SOME_ID}/decision`,
+      expected: ALL_FORBIDDEN,
+      body: { decision: "approve" },
+    },
     "GET /api/v1/ops/plugins": {
       url: () => "/api/v1/ops/plugins",
       expected: ALL_FORBIDDEN,

@@ -650,6 +650,25 @@ export const DOMAIN_ERRORS = {
   credit_too_large: "validation",
   /** A line is not on the invoice. */
   invoice_line_unknown: "validation",
+  // Automations and applets (P3.18, ADR 0066)
+  /** A manifest that fails the checks beyond its schema (the reason is the code's suffix in logs only). */
+  applet_invalid: "validation",
+  /** Another applet has the key. */
+  applet_key_taken: "conflict",
+  /** The version exists already, or is not newer than the latest. */
+  applet_version_exists: "conflict",
+  /** The applet is not the club's, or cannot be submitted, withdrawn or reviewed in its state. */
+  applet_state: "conflict",
+  /** A blocked applet cannot be installed or turned on. */
+  applet_blocked: "conflict",
+  /** The version is not of the installation's applet. */
+  automation_version_mismatch: "validation",
+  /** The installer may not use the trigger or one of the actions. */
+  automation_permission: "forbidden",
+  /** Installations per club (AUTOMATION_INSTALLATIONS_MAX). */
+  automation_limit: "conflict",
+  /** The run does not wait for a confirmation. */
+  automation_run_state: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

@@ -7,6 +7,7 @@ import { and, eq, schema, sql, type Tx } from "@clubadmin/db";
 import type {
   ChatMemberReason,
   ChatMemberStatus,
+  ChatMessageKind,
   ChatPushSetting,
   ChatSystemEvent,
 } from "@clubadmin/shared";
@@ -109,7 +110,7 @@ type MessageRowSql = {
   club_id: string;
   chat_id: string;
   sender_person_id: string | null;
-  kind: "text" | "system";
+  kind: ChatMessageKind;
   body: string;
   event: { type: ChatSystemEvent; personIds: string[] } | null;
   reply_to_message_id: string | null;
@@ -193,6 +194,32 @@ export async function chatListRows(
     .from(chats)
     .where(sql`${chats.id} = ANY(${uuidArray(chatIds)}::uuid[])`);
   return listColumns(tx, rows, personId);
+}
+
+/**
+ * A group's own channel (the one created with it), with whether it has
+ * children and only that group (automations, P3.18).
+ */
+export async function groupChannel(
+  tx: Tx,
+  groupId: string,
+): Promise<{ id: string; hasChildren: boolean; onlyGroup: boolean; archived: boolean } | null> {
+  const { rows } = await tx.execute<{
+    id: string;
+    has_children: boolean;
+    only_group: boolean;
+    archived: boolean;
+  }>(sql`
+    SELECT c.id, c.has_children, c.archived_at IS NOT NULL AS archived,
+      NOT EXISTS (SELECT 1 FROM public.chat_groups g
+                  WHERE g.chat_id = c.id AND g.group_id <> ${groupId}::uuid) AS only_group
+    FROM public.chats c
+    WHERE c.default_for_group_id = ${groupId}::uuid AND c.kind = 'channel'
+    ORDER BY c.id LIMIT 1`);
+  const r = rows[0];
+  return r
+    ? { id: r.id, hasChildren: r.has_children, onlyGroup: r.only_group, archived: r.archived }
+    : null;
 }
 
 /** A group's chats (chat_groups_group_idx), for the reader to filter by policy. */
@@ -574,7 +601,7 @@ export async function insertMessage(
     clubId: string;
     chatId: string;
     senderPersonId: string | null;
-    kind: "text" | "system";
+    kind: ChatMessageKind;
     body: string;
     event?: { type: ChatSystemEvent; personIds: string[] } | null;
     replyToMessageId?: string | null;

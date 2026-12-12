@@ -30,7 +30,7 @@ export interface Database {
   /** Runs `fn` as a background job (actor kind system_job), optionally in a club. */
   withSystem<T>(
     jobName: string,
-    options: { clubId?: string; seedTime?: Date },
+    options: { clubId?: string; seedTime?: Date; causedBy?: string },
     fn: (tx: Tx) => Promise<T>,
   ): Promise<T>;
   /** Checks connectivity (health checks). */
@@ -121,10 +121,15 @@ export function createDatabase(options: DatabaseOptions): Database {
       );
     },
     withActor: async (context, fn) => run(settingsFor(context), fn),
-    withSystem: async (jobName, { clubId, seedTime }, fn) =>
+    withSystem: async (jobName, { clubId, seedTime, causedBy }, fn) =>
       run(
         settingsFor(
-          { actorKind: "system_job", requestId: `job:${jobName}`, seedTime: seedTime ?? null },
+          {
+            actorKind: "system_job",
+            requestId: `job:${jobName}`,
+            seedTime: seedTime ?? null,
+            causedBy: causedBy ?? null,
+          },
           clubId,
         ),
         fn,

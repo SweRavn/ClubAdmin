@@ -3408,7 +3408,16 @@
       "invoice_payment_registered": "{actor} registrerte en betaling av en faktura",
       "invoice_credited": "{actor} krediterte en faktura",
       "invoice_refunded": "En betaling av en faktura ble tilbakebetalt",
-      "invoice_reminded": "{actor} sendte en påminnelse om en faktura"
+      "invoice_reminded": "{actor} sendte en påminnelse om en faktura",
+      "applet_version_created": "{actor} la til en versjon av en applet",
+      "applet_reviewed": "{actor} vurderte en applet",
+      "applet_blocked": "{actor} sperret en applet",
+      "applet_unblocked": "{actor} opphevet sperren av en applet",
+      "automation_installed": "{actor} la til en automatisering",
+      "automation_run": "En automatisering kjørte på vegne av {actor}",
+      "automation_run_confirmed": "{actor} bekreftet en utsendelse fra en automatisering",
+      "automation_tested": "{actor} testet en automatisering",
+      "chat_message_club_posted": "En automatisering på vegne av {actor} skrev i en chat for klubben"
     }
   },
   "groupAdmin": {

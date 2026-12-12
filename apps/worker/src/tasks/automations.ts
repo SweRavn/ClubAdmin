@@ -1,13 +1,517 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Automations (P3.18, ADR 0066), the worker's part: the run log and the
-// messages' texts are kept 90 days (maintainer decision 5). Runs still
-// waiting for a later step are kept until they finish.
+// Automations (P3.18, ADR 0066), the worker's part: occurrences become runs.
+// - The outbox handler maps domain events to the catalogue's triggers, finds
+//   the club's enabled installations of that trigger with one indexed lookup
+//   (club, trigger), applies their filters and inserts one run per
+//   installation and occurrence (a unique key: a retried event never acts
+//   twice). Events written by an automation's run never trigger automations
+//   (depth 1), and bulk changes (imports) only where the installer said so.
+// - `automations:timed` (every 15 minutes): date triggers ("N days before or
+//   after") and schedules, per club in its time zone, from the date
+//   column's index.
+// - The runs are carried out by `automations:run` in the API process, which
+//   acts through the domain services; the worker wakes it.
+// - The run log and the messages' texts are kept 90 days.
 
-import { type Database, sql } from "@clubadmin/db";
-import { AUTOMATION_RUN_RETENTION_DAYS } from "@clubadmin/shared";
+import { type Database, type OutboxEvent, type OutboxHandler, sql, type Tx } from "@clubadmin/db";
+import {
+  AppletManifestSchema,
+  AUTOMATION_DAILY_RUNS,
+  AUTOMATION_RUN_RETENTION_DAYS,
+  AUTOMATION_TIMED_TRIGGERS,
+  type AutomationParameterValues,
+  automationValue,
+  DOMAIN_EVENTS,
+  type DomainEventType,
+  localDate,
+  zonedTime,
+} from "@clubadmin/shared";
 import type { Task } from "graphile-worker";
 
+import { useClub } from "../notifications/recipients.ts";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+export const RUN_JOB = "automations:run";
+
+/** What happened, about whom, with the IDs and values the variables come from. */
+export interface Occurrence {
+  clubId: string;
+  trigger: string;
+  key: string;
+  subjectType: string;
+  subjectId: string | null;
+  subjectPersonId: string | null;
+  context: Record<string, string | number>;
+  /** When the first step is due (schedules: the chosen time). */
+  at?: Date;
+}
+
+type InstallationRow = {
+  id: string;
+  parameters: AutomationParameterValues;
+  manifest: unknown;
+};
+
+/** Wakes the API's runner (one pending job at a time). */
+export async function wakeRunner(tx: Tx): Promise<void> {
+  await tx.execute(sql`
+    SELECT graphile_worker.add_job(${RUN_JOB}, '{}'::json, job_key := ${RUN_JOB},
+      job_key_mode := 'preserve_run_at', max_attempts := 5)`);
+}
+
+async function ageOn(tx: Tx, personId: string, today: string): Promise<number | null> {
+  const { rows } = await tx.execute<{ age: number }>(sql`
+    SELECT extract(year FROM age(${today}::date, birth_date))::int AS age
+    FROM public.people WHERE id = ${personId}`);
+  return rows[0]?.age ?? null;
+}
+
+/**
+ * Inserts the occurrence's runs for the club's enabled installations of its
+ * trigger whose filters it meets; returns the runs added.
+ */
+export async function addRuns(tx: Tx, occurrence: Occurrence, now: Date): Promise<number> {
+  await useClub(tx, occurrence.clubId);
+  const { rows: installations } = await tx.execute<InstallationRow>(sql`
+    SELECT i.id, i.parameters, v.manifest
+    FROM public.automation_installations i
+    JOIN public.applet_versions v ON v.id = i.applet_version_id
+    WHERE i.club_id = ${occurrence.clubId} AND i.trigger_key = ${occurrence.trigger} AND i.enabled`);
+  if (installations.length === 0) return 0;
+  const { rows: facts } = await tx.execute<{ time_zone: string; today_runs: number }>(sql`
+    SELECT c.time_zone,
+      (SELECT count(*)::int FROM public.automation_runs r
+       WHERE r.club_id = c.id AND r.created_at > ${new Date(now.getTime() - DAY_MS).toISOString()}::timestamptz)
+        AS today_runs
+    FROM public.clubs c WHERE c.id = ${occurrence.clubId}`);
+  const fact = facts[0];
+  if (!fact) return 0;
+  const today = localDate(now, fact.time_zone);
+  let added = 0;
+  for (const installation of installations) {
+    const parsed = AppletManifestSchema.safeParse(installation.manifest);
+    if (!parsed.success) continue;
+    const manifest = parsed.data;
+    const value = <T>(v: T | { param: string } | undefined) =>
+      automationValue(v, manifest, installation.parameters);
+    const filters = manifest.trigger;
+    const group = value(filters.group);
+    if (group && occurrence.context.groupId !== group) continue;
+    const role = value(filters.role);
+    if (role && occurrence.context.roleId !== role) continue;
+    const offset = value(filters.offsetDays);
+    if (offset !== undefined && occurrence.context.offsetDays !== offset) continue;
+    if (
+      (filters.ageMin !== undefined || filters.ageMax !== undefined) &&
+      occurrence.subjectPersonId
+    ) {
+      const age = await ageOn(tx, occurrence.subjectPersonId, today);
+      if (age === null) continue;
+      if (filters.ageMin !== undefined && age < filters.ageMin) continue;
+      if (filters.ageMax !== undefined && age > filters.ageMax) continue;
+    }
+    const overLimit = fact.today_runs + added >= AUTOMATION_DAILY_RUNS;
+    const { rowCount } = await tx.execute(sql`
+      INSERT INTO public.automation_runs (club_id, installation_id, occurrence_key, subject_type,
+        subject_id, subject_person_id, context, status, reason_code, next_step_at)
+      VALUES (${occurrence.clubId}, ${installation.id}, ${occurrence.key}, ${occurrence.subjectType},
+        ${occurrence.subjectId}, ${occurrence.subjectPersonId}, ${JSON.stringify(occurrence.context)}::jsonb,
+        ${overLimit ? "skipped" : "scheduled"}, ${overLimit ? "daily_limit" : null},
+        ${overLimit ? null : (occurrence.at ?? now).toISOString()}::timestamptz)
+      ON CONFLICT (installation_id, occurrence_key) DO NOTHING`);
+    added += rowCount ?? 0;
+  }
+  if (added > 0) await wakeRunner(tx);
+  return added;
+}
+
+/** Installations of this trigger in the club that take bulk changes too. */
+async function takesBulk(tx: Tx, clubId: string, trigger: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ manifest: unknown }>(sql`
+    SELECT v.manifest FROM public.automation_installations i
+    JOIN public.applet_versions v ON v.id = i.applet_version_id
+    WHERE i.club_id = ${clubId} AND i.trigger_key = ${trigger} AND i.enabled`);
+  return rows.some((r) => AppletManifestSchema.safeParse(r.manifest).data?.trigger.includeBulk);
+}
+
+/** The occurrences an event stands for (none when it is not one of the catalogue's). */
+export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurrence[]> {
+  const person = (
+    clubId: string,
+    trigger: string,
+    key: string,
+    personId: string,
+    context = {},
+  ) => ({
+    clubId,
+    trigger,
+    key,
+    subjectType: "person",
+    subjectId: personId,
+    subjectPersonId: personId,
+    context,
+  });
+  switch (event.type) {
+    case "member.joined": {
+      const p = DOMAIN_EVENTS["member.joined"].parse(event.payload);
+      return [person(p.clubId, "member.joined", `membership:${p.membershipId}`, p.personId)];
+    }
+    case "membership.left": {
+      const p = DOMAIN_EVENTS["membership.left"].parse(event.payload);
+      return [person(p.clubId, "member.left", `left:${event.id}`, p.personId)];
+    }
+    case "group.member.added": {
+      const p = DOMAIN_EVENTS["group.member.added"].parse(event.payload);
+      return [
+        person(p.clubId, "group.member.added", `group_membership:${p.membershipId}`, p.personId, {
+          groupId: p.groupId,
+        }),
+      ];
+    }
+    case "role.assigned": {
+      const p = DOMAIN_EVENTS["role.assigned"].parse(event.payload);
+      return [
+        person(p.clubId, "role.assigned", `role_assignment:${p.assignmentId}`, p.personId, {
+          roleId: p.roleId,
+        }),
+      ];
+    }
+    case "join_request.decided": {
+      const p = DOMAIN_EVENTS["join_request.decided"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ person_id: string }>(sql`
+        SELECT person_id FROM public.join_requests
+        WHERE id = ${p.joinRequestId} AND status = 'approved'`);
+      return rows.map((r) =>
+        person(p.clubId, "join_request.approved", `join_request:${p.joinRequestId}`, r.person_id),
+      );
+    }
+    case "guardianship.ward.adult": {
+      const p = DOMAIN_EVENTS["guardianship.ward.adult"].parse(event.payload);
+      // Once per person and club (a ward with two guardians raises it twice).
+      const { rows } = await tx.execute<{ club_id: string }>(sql`
+        SELECT club_id FROM public.club_memberships
+        WHERE person_id = ${p.wardPersonId} AND valid_to IS NULL AND status = 'active'`);
+      return rows.map((r) =>
+        person(r.club_id, "person.turned_adult", `adult:${p.wardPersonId}`, p.wardPersonId),
+      );
+    }
+    case "waitlist.offer.sent":
+    case "waitlist.admitted": {
+      const p = DOMAIN_EVENTS["waitlist.admitted"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ person_id: string; group_id: string }>(sql`
+        SELECT person_id, group_id FROM public.group_waitlist_entries WHERE id = ${p.entryId}`);
+      const trigger =
+        event.type === "waitlist.admitted" ? "waitlist.admitted" : "waitlist.offer_sent";
+      return rows.map((r) =>
+        person(p.clubId, trigger, `${trigger}:${p.entryId}:${event.id}`, r.person_id, {
+          groupId: r.group_id,
+        }),
+      );
+    }
+    case "payment.paid": {
+      const p = DOMAIN_EVENTS["payment.paid"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{
+        payer: string | null;
+        amount: number;
+        currency: string;
+      }>(sql`
+        SELECT r.payer_person_id AS payer, p.amount_minor AS amount, p.currency
+        FROM public.payments p JOIN public.payment_requests r ON r.id = p.request_id
+        WHERE p.id = ${p.paymentId}`);
+      return rows.map((r) => ({
+        clubId: p.clubId,
+        trigger: "payment.received",
+        key: `payment:${p.paymentId}`,
+        subjectType: "payment",
+        subjectId: p.paymentId,
+        subjectPersonId: r.payer,
+        context: { amountMinor: r.amount, currency: r.currency },
+      }));
+    }
+    case "expense_claim.submitted": {
+      const p = DOMAIN_EVENTS["expense_claim.submitted"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ person: string; amount: number; currency: string }>(sql`
+        SELECT claimant_person_id AS person, amount_minor::int AS amount, currency
+        FROM public.expense_claims WHERE id = ${p.claimId}`);
+      return rows.map((r) => ({
+        clubId: p.clubId,
+        trigger: "expense_claim.submitted",
+        key: `claim:${p.claimId}:${event.id}`,
+        subjectType: "claim",
+        subjectId: p.claimId,
+        subjectPersonId: r.person,
+        context: { amountMinor: r.amount, currency: r.currency },
+      }));
+    }
+    case "event.registration.changed": {
+      const p = DOMAIN_EVENTS["event.registration.changed"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ status: string }>(sql`
+        SELECT status FROM public.event_registrations WHERE id = ${p.registrationId}`);
+      if (rows[0]?.status !== "confirmed") return [];
+      return [
+        {
+          clubId: p.clubId,
+          trigger: "event.registration",
+          key: `registration:${p.registrationId}`,
+          subjectType: "event",
+          subjectId: p.eventId,
+          subjectPersonId: p.personId,
+          context: { eventId: p.eventId },
+        },
+      ];
+    }
+    case "activity.changed": {
+      const p = DOMAIN_EVENTS["activity.changed"].parse(event.payload);
+      if (p.change !== "cancelled") return [];
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ group_id: string | null; starts_at: string }>(sql`
+        SELECT (SELECT ag.group_id FROM public.activity_groups ag
+                WHERE ag.activity_id = a.id ORDER BY ag.group_id LIMIT 1) AS group_id,
+          a.starts_at::text AS starts_at
+        FROM public.activities a WHERE a.id = ${p.activityId}`);
+      return rows.map((r) => ({
+        clubId: p.clubId,
+        trigger: "activity.cancelled",
+        key: `activity_cancelled:${p.activityId}:${event.id}`,
+        subjectType: "activity",
+        subjectId: p.activityId,
+        subjectPersonId: null,
+        context: {
+          activityId: p.activityId,
+          ...(r.group_id ? { groupId: r.group_id } : {}),
+          startsAt: r.starts_at,
+        },
+      }));
+    }
+    case "document.published": {
+      const p = DOMAIN_EVENTS["document.published"].parse(event.payload);
+      return [
+        {
+          clubId: p.clubId,
+          trigger: "document.published",
+          key: `document:${p.versionId}`,
+          subjectType: "document",
+          subjectId: p.documentId,
+          subjectPersonId: null,
+          context: { documentId: p.documentId },
+        },
+      ];
+    }
+    case "document.signature_requested": {
+      const p = DOMAIN_EVENTS["document.signature_requested"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ id: string; person: string; document: string }>(sql`
+        SELECT s.id, s.signer_person_id AS person, v.document_id AS document
+        FROM public.document_signatures s
+        JOIN public.document_versions v ON v.id = s.version_id
+        WHERE s.id = ANY (${`{${p.signatureIds.join(",")}}`}::uuid[])`);
+      return rows.map((r) => ({
+        clubId: p.clubId,
+        trigger: "document.signature_requested",
+        key: `signature:${r.id}`,
+        subjectType: "document",
+        subjectId: r.document,
+        subjectPersonId: r.person,
+        context: { documentId: r.document },
+      }));
+    }
+    default:
+      return [];
+  }
+}
+
+const TYPES = [
+  "member.joined",
+  "membership.left",
+  "group.member.added",
+  "role.assigned",
+  "join_request.decided",
+  "guardianship.ward.adult",
+  "waitlist.offer.sent",
+  "waitlist.admitted",
+  "payment.paid",
+  "expense_claim.submitted",
+  "event.registration.changed",
+  "activity.changed",
+  "document.published",
+  "document.signature_requested",
+] as const satisfies readonly DomainEventType[];
+
+export function automationsHandler(now: () => Date = () => new Date()): OutboxHandler {
+  return {
+    name: "automations",
+    types: TYPES,
+    async handle(event, tx) {
+      // Depth 1: what an automation did never triggers automations.
+      if (event.causedBy?.startsWith("automation:")) return;
+      const bulk = event.causedBy?.startsWith("bulk:") ?? false;
+      for (const occurrence of await occurrencesOf(tx, event)) {
+        if (bulk && !(await takesBulk(tx, occurrence.clubId, occurrence.trigger))) continue;
+        await addRuns(tx, occurrence, now());
+      }
+      await tx.execute(sql`SELECT set_config('app.club_id', '', true)`);
+    },
+  };
+}
+
+// --- Dates and schedules -----------------------------------------------------
+
+type TimedInstallation = {
+  club_id: string;
+  trigger_key: string;
+  parameters: AutomationParameterValues;
+  manifest: unknown;
+};
+
+const isoWeekday = (date: string) => {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return day === 0 ? 7 : day;
+};
+
+const addDays = (date: string, days: number) =>
+  new Date(new Date(`${date}T12:00:00Z`).getTime() + days * DAY_MS).toISOString().slice(0, 10);
+
+/** The occurrences of the date triggers and schedules due in a club today. */
+async function timedOccurrences(
+  tx: Tx,
+  clubId: string,
+  timeZone: string,
+  installations: readonly TimedInstallation[],
+  now: Date,
+): Promise<Occurrence[]> {
+  const today = localDate(now, timeZone);
+  const out: Occurrence[] = [];
+  const offsets = new Map<string, Set<number>>();
+  for (const installation of installations) {
+    const manifest = AppletManifestSchema.safeParse(installation.manifest).data;
+    if (!manifest) continue;
+    const value = <T>(v: T | { param: string } | undefined) =>
+      automationValue(v, manifest, installation.parameters);
+    if (
+      installation.trigger_key === "schedule.weekly" ||
+      installation.trigger_key === "schedule.monthly"
+    ) {
+      const weekly = installation.trigger_key === "schedule.weekly";
+      const due = weekly
+        ? value(manifest.trigger.weekday) === isoWeekday(today)
+        : value(manifest.trigger.dayOfMonth) === Number(today.slice(8, 10));
+      if (!due) continue;
+      const at = zonedTime(today, value(manifest.trigger.time) ?? "08:00", timeZone) ?? now;
+      out.push({
+        clubId,
+        trigger: installation.trigger_key,
+        key: `${installation.trigger_key}:${today}`,
+        subjectType: "club",
+        subjectId: clubId,
+        subjectPersonId: null,
+        context: { date: today },
+        at,
+      });
+      continue;
+    }
+    const offset = value(manifest.trigger.offsetDays) ?? 1;
+    const set = offsets.get(installation.trigger_key) ?? new Set<number>();
+    set.add(offset);
+    offsets.set(installation.trigger_key, set);
+  }
+  for (const offset of offsets.get("invoice.overdue") ?? []) {
+    // N days after the due date (the club's own reminders stay as they are).
+    const { rows } = await tx.execute<{
+      id: string;
+      payer: string;
+      balance: number;
+      currency: string;
+      due: string;
+    }>(sql`
+      SELECT id, payer_person_id AS payer, (total_minor - paid_minor - credited_minor)::int AS balance,
+        currency, due_date::text AS due
+      FROM public.fee_invoices
+      WHERE club_id = ${clubId} AND due_date = ${addDays(today, -offset)}::date
+        AND kind = 'invoice' AND status IN ('open', 'partly_paid')`);
+    for (const r of rows) {
+      out.push({
+        clubId,
+        trigger: "invoice.overdue",
+        key: `invoice:${r.id}:${offset}`,
+        subjectType: "invoice",
+        subjectId: r.id,
+        subjectPersonId: r.payer,
+        context: { offsetDays: offset, amountMinor: r.balance, currency: r.currency, date: r.due },
+      });
+    }
+  }
+  for (const offset of offsets.get("background_check.expires") ?? []) {
+    // The expiry date and the person only, never a result (decision 8).
+    const { rows } = await tx.execute<{ id: string; person: string; until: string }>(sql`
+      SELECT id, person_id AS person, valid_until::text AS until
+      FROM public.background_checks
+      WHERE club_id = ${clubId} AND valid_until = ${addDays(today, offset)}::date
+        AND superseded_by_id IS NULL AND closed_at IS NULL`);
+    for (const r of rows) {
+      out.push({
+        clubId,
+        trigger: "background_check.expires",
+        key: `background_check:${r.id}:${offset}`,
+        subjectType: "person",
+        subjectId: r.person,
+        subjectPersonId: r.person,
+        context: { offsetDays: offset, date: r.until },
+      });
+    }
+  }
+  return out;
+}
+
+/** One pass of the timed triggers: each club with timed installations, in its time zone. */
+export async function runTimedTriggers(db: Database, now: Date): Promise<number> {
+  const clubs = await db.withSystem("automations:timed", {}, async (tx) => {
+    const { rows } = await tx.execute<{ club_id: string }>(sql`
+      SELECT DISTINCT club_id FROM public.automation_installations
+      WHERE enabled AND (trigger_key LIKE 'schedule.%'
+        OR trigger_key IN ('invoice.overdue', 'background_check.expires'))`);
+    return rows.map((r) => r.club_id);
+  });
+  let added = 0;
+  for (const clubId of clubs) {
+    added += await db.withSystem("automations:timed", { clubId }, async (tx) => {
+      const { rows: installations } = await tx.execute<TimedInstallation>(sql`
+        SELECT i.club_id, i.trigger_key, i.parameters, v.manifest
+        FROM public.automation_installations i
+        JOIN public.applet_versions v ON v.id = i.applet_version_id
+        WHERE i.club_id = ${clubId} AND i.enabled
+          AND i.trigger_key = ANY (${`{${AUTOMATION_TIMED_TRIGGERS.join(",")}}`}::text[])`);
+      const { rows: clubs } = await tx.execute<{ time_zone: string }>(sql`
+        SELECT time_zone FROM public.clubs WHERE id = ${clubId}`);
+      if (!clubs[0]) return 0;
+      let count = 0;
+      for (const occurrence of await timedOccurrences(
+        tx,
+        clubId,
+        clubs[0].time_zone,
+        installations,
+        now,
+      )) {
+        count += await addRuns(tx, occurrence, now);
+      }
+      return count;
+    });
+  }
+  return added;
+}
+
+export function automationsTimedTask(db: Database, now?: () => Date): Task {
+  return async (_payload, helpers) => {
+    const added = await runTimedTriggers(db, now?.() ?? new Date());
+    if (added > 0) helpers.logger.info("automation runs from dates and schedules", { added });
+  };
+}
+
+// --- Retention ---------------------------------------------------------------
 
 /** Deletes finished runs older than the retention period (their messages go with them). */
 export async function deleteOldAutomationRuns(db: Database, now: Date): Promise<number> {

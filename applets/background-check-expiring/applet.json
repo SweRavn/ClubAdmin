@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.background-check-expiring",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Utdrag går snart ut",
+    "en": "A background check ends soon",
+    "nb": "Politiattest går snart ut"
+  },
+  "description": {
+    "sv": "En uppgift till den som följer upp utdrag och ett meddelande till ledaren, i god tid innan utdraget slutar gälla. Föreningens inbyggda påminnelser finns kvar.",
+    "en": "A task for whoever follows up checks and a message to the leader, well before the check ends. The club's built-in reminders stay.",
+    "nb": "En oppgave til den som følger opp politiattester og en melding til lederen, i god tid før attesten slutter å gjelde. Klubbens innebygde påminnelser består."
+  },
+  "trigger": {
+    "key": "background_check.expires",
+    "offsetDays": {
+      "param": "days"
+    }
+  },
+  "parameters": [
+    {
+      "key": "days",
+      "kind": "offset",
+      "default": 30,
+      "label": {
+        "sv": "Dagar innan",
+        "en": "Days before",
+        "nb": "Dager før"
+      }
+    },
+    {
+      "key": "registrar",
+      "kind": "role",
+      "label": {
+        "sv": "Vem följer upp",
+        "en": "Who follows up",
+        "nb": "Hvem følger opp"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "task",
+      "to": {
+        "role": {
+          "param": "registrar"
+        }
+      },
+      "dueInDays": 14,
+      "title": {
+        "sv": "Följ upp ett utdrag som går ut",
+        "en": "Follow up a background check that ends",
+        "nb": "Følg opp en politiattest som går ut"
+      },
+      "description": {
+        "sv": "Ett utdrag slutar gälla {date}. Påminn ledaren om att beställa ett nytt.",
+        "en": "A background check ends on {date}. Remind the leader to order a new one.",
+        "nb": "En politiattest slutter å gjelde {date}. Minn lederen på å bestille en ny."
+      }
+    },
+    {
+      "action": "message",
+      "to": "subject",
+      "title": {
+        "sv": "Ditt utdrag går snart ut",
+        "en": "Your background check ends soon",
+        "nb": "Politiattesten din går snart ut"
+      },
+      "body": {
+        "sv": "Hej {person_givenName}!\n\nUtdraget som föreningen har registrerat för dig gäller till {date}. Beställ ett nytt i god tid och visa det för föreningen.",
+        "en": "Hi {person_givenName}!\n\nThe background check the club has registered for you is valid until {date}. Order a new one in good time and show it to the club.",
+        "nb": "Hei {person_givenName}!\n\nPolitiattesten klubben har registrert for deg gjelder til {date}. Bestill en ny i god tid og vis den til klubben."
+      }
+    }
+  ]
+}

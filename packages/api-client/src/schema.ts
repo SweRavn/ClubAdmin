@@ -567,6 +567,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/applets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The applet catalogue: official and approved applets */
+    get: operations["Automations_catalogue"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/automations/triggers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The trigger catalogue: categories, subjects, variables and filters */
+    get: operations["Automations_triggers"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/billing/invoices": {
     parameters: {
       query?: never;
@@ -1960,6 +1994,110 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/applets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's own applets
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_clubApplets"];
+    put?: never;
+    /**
+     * Create an applet for the club's own use (private until offered)
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_createApplet"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/applets/{appletId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * An applet the club may install or edit, with its versions and latest manifest
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_applet"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/applets/{appletId}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Offer the club's applet to the catalogue (operators review it)
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_submit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/applets/{appletId}/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * A new version of the club's applet (one offered to the catalogue is reviewed again)
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_newVersion"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/applets/{appletId}/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Take the club's applet out of the catalogue (installations keep working)
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_withdraw"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/audit-events": {
     parameters: {
       query?: never;
@@ -1974,6 +2112,138 @@ export interface paths {
     get: operations["Audit_auditEvents"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/automations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's automations
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_list"];
+    put?: never;
+    /**
+     * Install an applet's version with its parameters; it acts as the caller
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_install"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/automations/{automationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One automation
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_one"];
+    put?: never;
+    post?: never;
+    /**
+     * Remove an automation (its run log goes with it)
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["Automations_remove"];
+    options?: never;
+    head?: never;
+    /**
+     * Change an automation: name, parameters, on or off, another version
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["Automations_update"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/automations/{automationId}/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The steps as a chosen person would get them, nothing sent
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_preview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/automations/{automationId}/runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The run log, newest first (kept 90 days)
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_runs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/automations/{automationId}/runs/{runId}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Let a run that reaches many people go ahead
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_confirm"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/automations/{automationId}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send the automation's messages to the caller only
+     * @description Requires permission `club.automations.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_test"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7419,6 +7689,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/automation-messages/{clubId}/{messageId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A message from the club, as the reader got it (their name filled in for them) */
+    get: operations["Automations_message"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/background-checks": {
     parameters: {
       query?: never;
@@ -8627,6 +8914,66 @@ export interface paths {
     put?: never;
     /** Turn off email for a category from an email's unsubscribe link (one-click, RFC 8058) */
     post: operations["Unsubscribe_unsubscribe"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/applet-reviews": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Applets offered to the catalogue, oldest first (operators)
+     * @description Requires permission `ops.applets.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_reviews"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/applet-reviews/{appletId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * An applet under review with its versions (operators: manifests and texts only)
+     * @description Requires permission `ops.applets.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Automations_review"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ops/applet-reviews/{appletId}/decision": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve, reject, ask for changes, block or unblock an applet (operators)
+     * @description Requires permission `ops.applets.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Automations_decide"];
     delete?: never;
     options?: never;
     head?: never;
@@ -10308,6 +10655,63 @@ export interface components {
       /** Format: uuid */
       activityId: string;
     };
+    AppletPage: {
+      items: components["schemas"]["AppletSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    AppletSummary: {
+      /** Format: uuid */
+      id: string;
+      key: string;
+      publisher: {
+        /** Format: uuid */
+        clubId: string;
+        name: string;
+      } | null;
+      /** @enum {string} */
+      status: "private" | "submitted" | "approved" | "rejected" | "withdrawn" | "blocked";
+      latestVersion: string;
+      name: {
+        sv?: string;
+        en?: string;
+        nb?: string;
+      };
+      description: {
+        sv?: string;
+        en?: string;
+        nb?: string;
+      };
+      trigger: string;
+    };
+    AutomationTriggerList: {
+      items: components["schemas"]["AutomationTrigger"][];
+    };
+    AutomationTrigger: {
+      key: string;
+      /** @enum {string} */
+      category: "members" | "waitlists" | "money" | "activities" | "safety" | "documents" | "time";
+      /** @enum {string} */
+      kind: "event" | "date" | "schedule";
+      /** @enum {string} */
+      subject:
+        "person" | "payment" | "invoice" | "claim" | "event" | "activity" | "document" | "club";
+      personSubject: boolean;
+      variables: (
+        | "person.givenName"
+        | "club.name"
+        | "group.name"
+        | "role.name"
+        | "event.title"
+        | "activity.title"
+        | "document.title"
+        | "date"
+        | "amount"
+        | "link"
+      )[];
+      filters: ("group" | "role" | "age" | "offset" | "weekday" | "day_of_month")[];
+      repeats: boolean;
+    };
     InvoicePage: {
       items: components["schemas"]["InvoiceSummary"][];
       /** Format: uuid */
@@ -11603,6 +12007,327 @@ export interface components {
     AnnouncementPreviewInput: {
       audience: components["schemas"]["AnnouncementAudience"];
     };
+    AppletList: {
+      items: components["schemas"]["AppletSummary"][];
+    };
+    Applet: components["schemas"]["AppletSummary"] & {
+      versions: {
+        /** Format: uuid */
+        id: string;
+        version: string;
+        /** Format: date-time */
+        createdAt: string;
+      }[];
+      manifest: components["schemas"]["AppletManifest"];
+      reviewNote: string | null;
+    };
+    AppletManifest: {
+      /** @enum {number} */
+      schemaVersion: 1;
+      key: string;
+      version: string;
+      name: {
+        sv?: string;
+        en?: string;
+        nb?: string;
+      };
+      description: {
+        sv?: string;
+        en?: string;
+        nb?: string;
+      };
+      trigger: {
+        /** @enum {string} */
+        key:
+          | "member.joined"
+          | "member.left"
+          | "group.member.added"
+          | "role.assigned"
+          | "join_request.approved"
+          | "person.turned_adult"
+          | "waitlist.offer_sent"
+          | "waitlist.admitted"
+          | "payment.received"
+          | "invoice.overdue"
+          | "expense_claim.submitted"
+          | "event.registration"
+          | "activity.cancelled"
+          | "background_check.expires"
+          | "document.published"
+          | "document.signature_requested"
+          | "schedule.weekly"
+          | "schedule.monthly";
+        group?:
+          | string
+          | {
+              param: string;
+            };
+        role?:
+          | string
+          | {
+              param: string;
+            };
+        ageMin?: number;
+        ageMax?: number;
+        offsetDays?:
+          | number
+          | {
+              param: string;
+            };
+        weekday?:
+          | number
+          | {
+              param: string;
+            };
+        dayOfMonth?:
+          | number
+          | {
+              param: string;
+            };
+        time?:
+          | string
+          | {
+              param: string;
+            };
+        includeBulk?: boolean;
+      };
+      /** @default [] */
+      parameters: {
+        key: string;
+        /** @enum {string} */
+        kind:
+          | "text"
+          | "markdown"
+          | "boolean"
+          | "group"
+          | "role"
+          | "documents"
+          | "offset"
+          | "weekday"
+          | "day_of_month"
+          | "time";
+        label: {
+          sv?: string;
+          en?: string;
+          nb?: string;
+        };
+        help?: {
+          sv?: string;
+          en?: string;
+          nb?: string;
+        };
+        default?: unknown;
+        optional?: boolean;
+      }[];
+      /** @default [] */
+      conditions: (
+        | {
+            /** @enum {string} */
+            kind: "in_group";
+            group:
+              | string
+              | {
+                  param: string;
+                };
+          }
+        | {
+            /** @enum {string} */
+            kind: "not_in_group";
+            group:
+              | string
+              | {
+                  param: string;
+                };
+          }
+        | {
+            /** @enum {string} */
+            kind: "age";
+            min?: number;
+            max?: number;
+          }
+        | {
+            /** @enum {string} */
+            kind: "has_role";
+            role:
+              | string
+              | {
+                  param: string;
+                };
+          }
+      )[];
+      steps: (
+        | {
+            /** @enum {string} */
+            action: "message";
+            /** @enum {string} */
+            to: "subject";
+            welcome?: boolean;
+            title:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            body:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            documents?:
+              | string[]
+              | {
+                  param: string;
+                };
+            when?: string;
+          }
+        | {
+            /** @enum {string} */
+            action: "notify";
+            to:
+              | {
+                  role:
+                    | string
+                    | {
+                        param: string;
+                      };
+                }
+              | {
+                  groupOwners:
+                    | string
+                    | "trigger"
+                    | {
+                        param: string;
+                      };
+                };
+            title:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            body:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            when?: string;
+          }
+        | {
+            /** @enum {string} */
+            action: "announcement";
+            audience:
+              | "club"
+              | {
+                  group:
+                    | string
+                    | "trigger"
+                    | {
+                        param: string;
+                      };
+                };
+            title:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            body:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            send?:
+              | boolean
+              | {
+                  param: string;
+                };
+            when?: string;
+          }
+        | {
+            /** @enum {string} */
+            action: "chat_post";
+            group:
+              | string
+              | "trigger"
+              | {
+                  param: string;
+                };
+            body:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            when?: string;
+          }
+        | {
+            /** @enum {string} */
+            action: "task";
+            to: {
+              role:
+                | string
+                | {
+                    param: string;
+                  };
+            };
+            title:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            description?:
+              | {
+                  sv?: string;
+                  en?: string;
+                  nb?: string;
+                }
+              | {
+                  param: string;
+                };
+            dueInDays?: number;
+            when?: string;
+          }
+        | {
+            /** @enum {string} */
+            action: "wait";
+            days?: number;
+            hours?: number;
+            at?: string;
+            when?: string;
+          }
+      )[];
+    };
+    CreateApplet: {
+      manifest: components["schemas"]["AppletManifest"];
+    };
     AuditPage: {
       items: components["schemas"]["AuditItem"][];
       nextCursor: string | null;
@@ -11643,6 +12368,189 @@ export interface components {
         name: string;
         labelKey: string | null;
       }[];
+    };
+    AutomationInstallationList: {
+      items: components["schemas"]["AutomationInstallation"][];
+    };
+    AutomationInstallation: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      enabled: boolean;
+      /** @enum {string|null} */
+      pausedReason:
+        | "condition_not_met"
+        | "filter_not_met"
+        | "skipped_protected"
+        | "skipped_child_channel"
+        | "no_recipients"
+        | "bulk"
+        | "daily_limit"
+        | "permission_lapsed"
+        | "failures"
+        | "blocked"
+        | "not_entitled"
+        | "declined"
+        | "error"
+        | "test"
+        | "no_channel"
+        | null;
+      applet: {
+        /** Format: uuid */
+        id: string;
+        key: string;
+        /** Format: uuid */
+        versionId: string;
+        version: string;
+        /** @enum {string} */
+        status: "private" | "submitted" | "approved" | "rejected" | "withdrawn" | "blocked";
+        official: boolean;
+      };
+      trigger: string;
+      updateAvailable: string | null;
+      parameters: {
+        [key: string]:
+          | string
+          | number
+          | boolean
+          | string[]
+          | {
+              sv?: string;
+              en?: string;
+              nb?: string;
+            };
+      };
+      runAs: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      lastRunAt: string | null;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    InstallAutomation: {
+      /** Format: uuid */
+      appletVersionId: string;
+      name?: string;
+      /** @default {} */
+      parameters: {
+        [key: string]:
+          | string
+          | number
+          | boolean
+          | string[]
+          | {
+              sv?: string;
+              en?: string;
+              nb?: string;
+            };
+      };
+      /** @default true */
+      enabled: boolean;
+    };
+    UpdateAutomation: {
+      name?: string;
+      parameters?: {
+        [key: string]:
+          | string
+          | number
+          | boolean
+          | string[]
+          | {
+              sv?: string;
+              en?: string;
+              nb?: string;
+            };
+      };
+      enabled?: boolean;
+      /** Format: uuid */
+      appletVersionId?: string;
+    };
+    AutomationPreview: {
+      steps: {
+        index: number;
+        /** @enum {string} */
+        action: "message" | "notify" | "announcement" | "chat_post" | "task" | "wait";
+        enabled: boolean;
+        title: string | null;
+        body: string | null;
+        recipients: number | null;
+        /** @enum {string|null} */
+        skipped:
+          | "condition_not_met"
+          | "filter_not_met"
+          | "skipped_protected"
+          | "skipped_child_channel"
+          | "no_recipients"
+          | "bulk"
+          | "daily_limit"
+          | "permission_lapsed"
+          | "failures"
+          | "blocked"
+          | "not_entitled"
+          | "declined"
+          | "error"
+          | "test"
+          | "no_channel"
+          | null;
+      }[];
+    };
+    AutomationPreviewRequest: {
+      /** Format: uuid */
+      personId?: string;
+      /** @enum {string} */
+      locale?: "sv" | "en" | "nb";
+      parameters?: {
+        [key: string]:
+          | string
+          | number
+          | boolean
+          | string[]
+          | {
+              sv?: string;
+              en?: string;
+              nb?: string;
+            };
+      };
+    };
+    AutomationRunPage: {
+      items: components["schemas"]["AutomationRun"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    AutomationRun: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      status: "scheduled" | "waiting_confirmation" | "done" | "skipped" | "failed";
+      /** @enum {string|null} */
+      reason:
+        | "condition_not_met"
+        | "filter_not_met"
+        | "skipped_protected"
+        | "skipped_child_channel"
+        | "no_recipients"
+        | "bulk"
+        | "daily_limit"
+        | "permission_lapsed"
+        | "failures"
+        | "blocked"
+        | "not_entitled"
+        | "declined"
+        | "error"
+        | "test"
+        | "no_channel"
+        | null;
+      subject: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      step: number;
+      recipients: number | null;
+      /** Format: date-time */
+      nextStepAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    AutomationTestResult: {
+      sent: number;
     };
     BackgroundCheckOverview: {
       active: boolean;
@@ -12016,7 +12924,7 @@ export interface components {
         id: string;
         sender: components["schemas"]["ChatPerson"];
         /** @enum {string} */
-        kind: "text" | "system";
+        kind: "text" | "system" | "club";
         excerpt: string;
         /** Format: date-time */
         createdAt: string;
@@ -12107,7 +13015,7 @@ export interface components {
       /** Format: uuid */
       chatId: string;
       /** @enum {string} */
-      kind: "text" | "system";
+      kind: "text" | "system" | "club";
       sender: components["schemas"]["ChatPerson"];
       /** Format: uuid */
       senderId: string | null;
@@ -16178,6 +17086,25 @@ export interface components {
         decision: "kept" | "ended" | null;
       }[];
     };
+    AutomationMessage: {
+      /** Format: uuid */
+      id: string;
+      club: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      };
+      title: string;
+      body: string;
+      about: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      documents: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+      }[];
+      /** Format: date-time */
+      createdAt: string;
+    };
     MyBackgroundChecks: {
       /** Format: uuid */
       clubId: string;
@@ -17238,7 +18165,7 @@ export interface components {
       groupId: string | null;
       groupName: string | null;
       /** @enum {string} */
-      kind: "action_item" | "duty_shift";
+      kind: "action_item" | "duty_shift" | "automation";
       title: string;
       description: string | null;
       /** Format: date */
@@ -17462,6 +18389,11 @@ export interface components {
       token?: string;
       /** @enum {string} */
       "List-Unsubscribe"?: "One-Click";
+    };
+    AppletReviewDecision: {
+      /** @enum {string} */
+      decision: "approve" | "reject" | "request_changes" | "block" | "unblock";
+      note?: string;
     };
     BackupStatus: {
       backupsEnabled: boolean;
@@ -20608,6 +21540,130 @@ export interface operations {
       };
       /** @description Not found, or not visible to the caller */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_catalogue: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AppletPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_triggers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationTriggerList"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -27144,6 +28200,470 @@ export interface operations {
       };
     };
   };
+  Automations_clubApplets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AppletList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_createApplet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateApplet"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Applet"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_applet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Applet"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_newVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateApplet"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Applet"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_withdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Audit_auditEvents: {
     parameters: {
       query?: {
@@ -27183,6 +28703,709 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallationList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_install: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InstallAutomation"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_one: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateAutomation"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationInstallation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AutomationPreviewRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationPreview"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_runs: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationRunPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_confirm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+        runId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_test: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        automationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationTestResult"];
         };
       };
       /** @description Invalid request */
@@ -53064,6 +55287,76 @@ export interface operations {
       };
     };
   };
+  Automations_message: {
+    parameters: {
+      query?: {
+        locale?: "sv" | "en" | "nb";
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        messageId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutomationMessage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   BackgroundChecks_mine: {
     parameters: {
       query: {
@@ -58579,6 +60872,225 @@ export interface operations {
       };
       /** @description Invalid request */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_reviews: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AppletList"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_review: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Applet"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Automations_decide: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        appletId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AppletReviewDecision"];
+      };
+    };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
         headers: {
           [name: string]: unknown;
         };

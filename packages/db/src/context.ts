@@ -22,6 +22,13 @@ export interface ActorContext {
    * development only; ADR 0026).
    */
   seedTime?: Date | null;
+  /**
+   * What makes these changes when not a person's own action (P3.18): an
+   * automation's run (`automation:<run id>`) or a bulk change
+   * (`bulk:<kind>`). Events written in the transaction carry it, and
+   * automations do not react to them (depth 1, ADR 0066).
+   */
+  causedBy?: string | null;
 }
 
 export interface TenantContext extends ActorContext {
@@ -42,11 +49,20 @@ export interface Settings {
   "app.ip_hash": string;
   "app.viewer_privileged": "on" | "";
   "app.seed_time": string;
+  "app.caused_by": string;
 }
 
 function requireUuid(name: string, value: string | null | undefined): string {
   if (value === null || value === undefined) return "";
   if (!isUuid(value)) throw new Error(`${name} must be a UUID`);
+  return value;
+}
+
+const CAUSED_BY = /^(automation:[0-9a-f-]{36}|bulk:[a-z_]{1,30})$/;
+
+function causedBy(value: string | null | undefined): string {
+  if (!value) return "";
+  if (!CAUSED_BY.test(value)) throw new Error("causedBy must be automation:<uuid> or bulk:<kind>");
   return value;
 }
 
@@ -69,5 +85,6 @@ export function settingsFor(
     "app.ip_hash": actor.ipHash ?? "",
     "app.viewer_privileged": options.viewerPrivileged ? "on" : "",
     "app.seed_time": actor.seedTime ? actor.seedTime.toISOString() : "",
+    "app.caused_by": causedBy(actor.causedBy),
   };
 }

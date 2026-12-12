@@ -64,6 +64,8 @@ export const outboxEvents = outboxSchema.table("events", {
   clubId: uuid("club_id"),
   payload: jsonb().$type<Record<string, unknown>>().notNull(),
   idempotencyKey: text("idempotency_key").notNull(),
+  /** `automation:<run>` or `bulk:<kind>` from app.caused_by (P3.18): automations skip these. */
+  causedBy: text("caused_by"),
   status: text().$type<"pending" | "done" | "failed">().notNull(),
   attempts: integer().notNull(),
   dispatchedAt: timestamp("dispatched_at", tz),

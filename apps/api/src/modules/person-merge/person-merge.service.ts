@@ -19,6 +19,7 @@ import { ACCOUNTING_PERSON_REFERENCES } from "../accounting/index.ts";
 import { ACTIVITY_PERSON_REFERENCES } from "../activities/index.ts";
 import { ADMINISTRATOR_PERSON_REFERENCES } from "../administrators/index.ts";
 import { ANNOUNCEMENT_PERSON_REFERENCES } from "../announcements/index.ts";
+import { AUTOMATION_PERSON_REFERENCES } from "../automations/index.ts";
 import { CALENDAR_PERSON_REFERENCES } from "../calendar/index.ts";
 import { CARPOOL_PERSON_REFERENCES } from "../carpools/index.ts";
 import { CHAT_PERSON_REFERENCES } from "../chat/index.ts";
@@ -64,6 +65,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...CHAT_PERSON_REFERENCES,
   ...DOCUMENT_PERSON_REFERENCES,
   ...ANNOUNCEMENT_PERSON_REFERENCES,
+  ...AUTOMATION_PERSON_REFERENCES,
   ...MEETING_PERSON_REFERENCES,
   ...CARPOOL_PERSON_REFERENCES,
   ...EXPENSE_PERSON_REFERENCES,

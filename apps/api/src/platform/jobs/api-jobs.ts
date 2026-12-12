@@ -18,6 +18,7 @@ import {
 } from "graphile-worker";
 
 import type { ActivitiesService } from "../../modules/activities/index.ts";
+import type { AutomationsRunner } from "../../modules/automations/index.ts";
 import type { BackgroundChecksService } from "../../modules/background-checks/index.ts";
 import type { EventsService } from "../../modules/events/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
@@ -101,6 +102,15 @@ export function paymentTasks(payments: PaymentsService): TaskList {
   };
 }
 
+export function automationTasks(runner: AutomationsRunner): TaskList {
+  return {
+    // Automations (P3.18): the runs the worker added, and those whose wait has passed.
+    "automations:run": async () => {
+      await runner.runDue();
+    },
+  };
+}
+
 const ExportPayload = z.object({ exportId: z.uuid() });
 
 export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps): TaskList {
@@ -117,7 +127,8 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
 
 /**
  * Every minute: an offer is answered by its time to the minute; pending
- * payments and refunds are asked about (P3.6). Every ten
+ * payments and refunds are asked about (P3.6); automations' runs whose
+ * wait has passed (P3.18; the worker wakes it for new runs). Every ten
  * minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
  * reminders (P2.8).
@@ -125,6 +136,7 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
 export const API_CRONTAB = [
   "* * * * * events:expire_offers ?max=1",
   "* * * * * payments:refresh ?max=1",
+  "* * * * * automations:run ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
   "23 2 * * * activities:extend_series ?max=1",
   "41 6 * * * grants:deadline_reminders ?max=1",
@@ -151,6 +163,7 @@ export function startApiJobs(options: {
   grants: GrantsService;
   checks: BackgroundChecksService;
   payments: PaymentsService;
+  automations: AutomationsRunner;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
   logger: Logger;
@@ -167,6 +180,7 @@ export function startApiJobs(options: {
       ...grantTasks(options.grants),
       ...backgroundCheckTasks(options.checks),
       ...paymentTasks(options.payments),
+      ...automationTasks(options.automations),
       ...privacyTasks(options.exports, options.erasure),
     },
     crontab: API_CRONTAB,

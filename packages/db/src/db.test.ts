@@ -79,6 +79,7 @@ describe("settingsFor", () => {
       "app.ip_hash": "h",
       "app.viewer_privileged": "",
       "app.seed_time": "",
+      "app.caused_by": "",
     });
     expect(
       settingsFor({ actorKind: "person", personId }, clubId, { viewerPrivileged: true })[

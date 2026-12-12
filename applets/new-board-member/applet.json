@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.new-board-member",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Ny styrelseledamot",
+    "en": "New board member",
+    "nb": "Nytt styremedlem"
+  },
+  "description": {
+    "sv": "När någon läggs till i styrelsen: en uppgift att uppdatera firmatecknare och bankbehörigheter, och ett välkomstbrev med styrdokumenten.",
+    "en": "When someone is added to the board: a task to update signatories and bank access, and a welcome letter with the governing documents.",
+    "nb": "Når noen legges til i styret: en oppgave om å oppdatere signaturrett og bankfullmakter, og et velkomstbrev med styringsdokumentene."
+  },
+  "trigger": {
+    "key": "group.member.added",
+    "group": {
+      "param": "board"
+    }
+  },
+  "parameters": [
+    {
+      "key": "board",
+      "kind": "group",
+      "label": {
+        "sv": "Styrelsens grupp",
+        "en": "The board's group",
+        "nb": "Styrets gruppe"
+      }
+    },
+    {
+      "key": "registrar",
+      "kind": "role",
+      "label": {
+        "sv": "Vem gör uppgiften",
+        "en": "Who does the task",
+        "nb": "Hvem gjør oppgaven"
+      }
+    },
+    {
+      "key": "documents",
+      "kind": "documents",
+      "optional": true,
+      "label": {
+        "sv": "Styrdokument att bifoga",
+        "en": "Governing documents to attach",
+        "nb": "Styringsdokumenter som legges ved"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "task",
+      "to": {
+        "role": {
+          "param": "registrar"
+        }
+      },
+      "dueInDays": 14,
+      "title": {
+        "sv": "Uppdatera firmatecknare och bankbehörigheter",
+        "en": "Update signatories and bank access",
+        "nb": "Oppdater signaturrett og bankfullmakter"
+      },
+      "description": {
+        "sv": "En ny ledamot har lagts till i {group_name}. Se över firmatecknare, behörigheter i banken och registreringar hos myndigheter.",
+        "en": "A new member has been added to {group_name}. Review signatories, bank access and registrations with the authorities.",
+        "nb": "Et nytt medlem er lagt til i {group_name}. Gå gjennom signaturrett, fullmakter i banken og registreringer hos myndighetene."
+      }
+    },
+    {
+      "action": "message",
+      "to": "subject",
+      "title": {
+        "sv": "Välkommen till {group_name}",
+        "en": "Welcome to {group_name}",
+        "nb": "Velkommen til {group_name}"
+      },
+      "body": {
+        "sv": "Välkommen till styrelsen, {person_givenName}!\n\nHär är föreningens styrdokument. Firmatecknare och bankbehörigheter ordnas av den som har uppgiften.",
+        "en": "Welcome to the board, {person_givenName}!\n\nHere are the club's governing documents. Signatories and bank access are arranged by whoever has the task.",
+        "nb": "Velkommen til styret, {person_givenName}!\n\nHer er klubbens styringsdokumenter. Signaturrett og bankfullmakter ordnes av den som har oppgaven."
+      },
+      "documents": {
+        "param": "documents"
+      }
+    }
+  ]
+}

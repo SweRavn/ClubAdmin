@@ -609,6 +609,10 @@ export const AUTOMATION_REASONS = [
   "not_entitled",
   "declined",
   "error",
+  /** A test send to the editor ("Testa"). */
+  "test",
+  /** The group has no open channel of its own. */
+  "no_channel",
 ] as const;
 export type AutomationReason = (typeof AUTOMATION_REASONS)[number];
 
@@ -763,3 +767,92 @@ export const AutomationMessageSchema = z
     createdAt: time,
   })
   .openapi("AutomationMessage");
+
+// --- Parameter values --------------------------------------------------------
+
+type ParamRefValue = { param: string };
+const isParamRef = (value: unknown): value is ParamRefValue =>
+  typeof value === "object" &&
+  value !== null &&
+  "param" in value &&
+  Object.keys(value).length === 1;
+
+/**
+ * A value written in the manifest, or the installation's value of the
+ * parameter it names (the parameter's default when the installer left it).
+ */
+export function automationValue<T>(
+  value: T | ParamRefValue | undefined,
+  manifest: Pick<AppletManifest, "parameters">,
+  params: AutomationParameterValues,
+): T | undefined {
+  if (!isParamRef(value)) return value;
+  if (value.param in params) return params[value.param] as T;
+  return manifest.parameters.find((p) => p.key === value.param)?.default as T | undefined;
+}
+
+/** Whether a step runs: its `when` names a boolean parameter that must be on. */
+export function automationStepOn(
+  step: { when?: string | undefined },
+  manifest: Pick<AppletManifest, "parameters">,
+  params: AutomationParameterValues,
+): boolean {
+  if (!step.when) return true;
+  return automationValue<unknown>({ param: step.when }, manifest, params) === true;
+}
+
+/** The trigger keys raised by the timed job (dates and schedules). */
+export const AUTOMATION_TIMED_TRIGGERS: readonly string[] = AUTOMATION_TRIGGERS.filter(
+  (t) => t.kind !== "event",
+).map((t) => t.key);
+
+// --- Routes ------------------------------------------------------------------
+
+export const AppletParamsSchema = z.object({ appletId: z.uuid() });
+export const ClubAppletParamsSchema = z.object({ clubId: z.uuid(), appletId: z.uuid() });
+export const AutomationParamsSchema = z.object({ clubId: z.uuid(), automationId: z.uuid() });
+export const AutomationRunParamsSchema = z.object({
+  clubId: z.uuid(),
+  automationId: z.uuid(),
+  runId: z.uuid(),
+});
+export const AutomationMessageParamsSchema = z.object({ clubId: z.uuid(), messageId: z.uuid() });
+
+export const AutomationTriggerListSchema = z
+  .object({ items: z.array(AutomationTriggerInfoSchema) })
+  .openapi("AutomationTriggerList");
+export type AutomationTriggerList = z.infer<typeof AutomationTriggerListSchema>;
+
+export const AppletPageSchema = z
+  .object({ items: z.array(AppletSummarySchema), nextCursor: z.uuid().nullable() })
+  .openapi("AppletPage");
+export type AppletPage = z.infer<typeof AppletPageSchema>;
+
+export const AppletListSchema = z
+  .object({ items: z.array(AppletSummarySchema) })
+  .openapi("AppletList");
+export type AppletList = z.infer<typeof AppletListSchema>;
+export type Applet = z.infer<typeof AppletSchema>;
+export type CreateAppletInput = z.infer<typeof CreateAppletSchema>;
+
+export const AutomationInstallationListSchema = z
+  .object({ items: z.array(AutomationInstallationSchema) })
+  .openapi("AutomationInstallationList");
+export type AutomationInstallationList = z.infer<typeof AutomationInstallationListSchema>;
+export type InstallAutomationInput = z.infer<typeof InstallAutomationSchema>;
+export type UpdateAutomationInput = z.infer<typeof UpdateAutomationSchema>;
+export type AutomationPreviewRequest = z.infer<typeof AutomationPreviewRequestSchema>;
+export type AutomationPreview = z.infer<typeof AutomationPreviewSchema>;
+
+export const AutomationRunPageSchema = z
+  .object({ items: z.array(AutomationRunSchema), nextCursor: z.uuid().nullable() })
+  .openapi("AutomationRunPage");
+export type AutomationRun = z.infer<typeof AutomationRunSchema>;
+export type AutomationRunPage = z.infer<typeof AutomationRunPageSchema>;
+export type AppletReviewDecision = z.infer<typeof AppletReviewDecisionSchema>;
+export type AutomationMessage = z.infer<typeof AutomationMessageSchema>;
+
+export const AutomationTestResultSchema = z
+  .object({ sent: z.number().int() })
+  .openapi("AutomationTestResult");
+export type AutomationTestResult = z.infer<typeof AutomationTestResultSchema>;

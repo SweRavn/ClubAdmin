@@ -3408,7 +3408,16 @@
       "invoice_payment_registered": "{actor} registered a payment of an invoice",
       "invoice_credited": "{actor} credited an invoice",
       "invoice_refunded": "A payment of an invoice was refunded",
-      "invoice_reminded": "{actor} sent a reminder of an invoice"
+      "invoice_reminded": "{actor} sent a reminder of an invoice",
+      "applet_version_created": "{actor} added a version of an applet",
+      "applet_reviewed": "{actor} reviewed an applet",
+      "applet_blocked": "{actor} blocked an applet",
+      "applet_unblocked": "{actor} unblocked an applet",
+      "automation_installed": "{actor} added an automation",
+      "automation_run": "An automation ran on behalf of {actor}",
+      "automation_run_confirmed": "{actor} confirmed a send by an automation",
+      "automation_tested": "{actor} tested an automation",
+      "chat_message_club_posted": "An automation on behalf of {actor} posted in a chat for the club"
     }
   },
   "groupAdmin": {

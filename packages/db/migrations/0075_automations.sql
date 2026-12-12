@@ -50,6 +50,8 @@ CREATE TABLE public.applets (
   key text NOT NULL CONSTRAINT applets_key CHECK (key ~ '^[a-z0-9]+(\.[a-z0-9-]+){1,4}$' AND char_length(key) <= 100),
   -- Null for official applets (the repository's applets/ folder).
   publisher_club_id uuid REFERENCES public.clubs (id),
+  -- The publishing club's name when listed (other clubs cannot read the club).
+  publisher_name text CONSTRAINT applets_publisher_name CHECK (char_length(publisher_name) <= 200),
   status text NOT NULL DEFAULT 'private' CONSTRAINT applets_status
     CHECK (status IN ('private', 'submitted', 'approved', 'rejected', 'withdrawn', 'blocked')),
   trigger_key text NOT NULL CONSTRAINT applets_trigger_key CHECK (char_length(trigger_key) <= 60),
@@ -99,10 +101,29 @@ CREATE FUNCTION app.can_read_applet(p_publisher uuid, p_listed_at timestamptz) R
 $$;
 --> statement-breakpoint
 
+-- Keys are unique across clubs, but a club cannot read another's private
+-- applets: whether a key is taken, without saying whose. applets is forced
+-- under RLS, also for its owner, so the function opens a narrow read path
+-- while it runs (app.lookup, as in 0007_joining.sql).
+CREATE FUNCTION app.applet_key_taken(p_key text) RETURNS boolean
+  LANGUAGE plpgsql VOLATILE SET search_path = pg_catalog, pg_temp AS $$
+DECLARE
+  v_taken boolean;
+BEGIN
+  PERFORM set_config('app.lookup', 'applet_key', true);
+  SELECT EXISTS (SELECT 1 FROM public.applets WHERE key = p_key) INTO v_taken;
+  PERFORM set_config('app.lookup', '', true);
+  RETURN v_taken;
+END
+$$;
+--> statement-breakpoint
+
 ALTER TABLE public.applets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.applets FORCE ROW LEVEL SECURITY;
 CREATE POLICY applets_read ON public.applets FOR SELECT
   USING (app.can_read_applet(publisher_club_id, listed_at));
+CREATE POLICY lookup_read ON public.applets FOR SELECT
+  USING (app.setting('app.lookup') = 'applet_key');
 CREATE POLICY applets_insert ON public.applets FOR INSERT
   WITH CHECK (app.is_system() OR (publisher_club_id IS NOT NULL AND publisher_club_id = app.current_club_id()));
 CREATE POLICY applets_update ON public.applets FOR UPDATE
@@ -206,6 +227,9 @@ CREATE TABLE public.automation_messages (
   -- The club's texts per language, variables not filled in (no personal data).
   title jsonb NOT NULL,
   body jsonb NOT NULL,
+  -- The variables' values other than people's names (club, group, role,
+  -- event and document names, a date, an amount, a link), filled at the run.
+  "values" jsonb NOT NULL DEFAULT '{}',
   document_ids uuid[] NOT NULL DEFAULT '{}' CONSTRAINT automation_messages_documents CHECK (cardinality(document_ids) <= 10),
   -- Who receives a notice: the holders of a role, or the owners of a group.
   role_id uuid,
@@ -226,6 +250,11 @@ SELECT app.enable_tenant_rls('public.automation_installations'),
   history.enable_history('public.automation_installations');
 SELECT app.enable_tenant_rls('public.automation_runs'), app.enable_updated_at('public.automation_runs');
 SELECT app.enable_tenant_rls('public.automation_messages'), app.enable_updated_at('public.automation_messages');
+-- System jobs across clubs (the runner's due runs, timed triggers, pausing a
+-- blocked applet's installations) find the clubs with work, then act club
+-- by club.
+CREATE POLICY system_read ON public.automation_installations FOR SELECT USING (app.is_system());
+CREATE POLICY system_read ON public.automation_runs FOR SELECT USING (app.is_system());
 --> statement-breakpoint
 
 CREATE OR REPLACE FUNCTION app.builtin_role_template()

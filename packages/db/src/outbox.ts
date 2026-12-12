@@ -22,6 +22,12 @@ export interface OutboxEvent<T extends DomainEventType = DomainEventType> {
   clubId: string | null;
   payload: DomainEventPayload<T>;
   idempotencyKey: string;
+  /**
+   * What wrote the event, when not a person's own action (P3.18): an
+   * automation's run (`automation:<id>`) or a bulk change (`bulk:<kind>`),
+   * from the transaction's `app.caused_by`.
+   */
+  causedBy?: string | null;
 }
 
 export interface OutboxHandler {
@@ -93,6 +99,7 @@ async function dispatch(
       clubId: event.clubId,
       payload: event.payload,
       idempotencyKey: event.idempotencyKey,
+      causedBy: event.causedBy,
     } as OutboxEvent;
     for (const handler of handlers) {
       if (!handler.types.includes(outboxEvent.type) || delivered.has(handler.name)) continue;

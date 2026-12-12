@@ -314,6 +314,7 @@ export const AUDIT_ACTIONS = [
   "meeting.agenda.updated",
   "meeting.minutes.assembled",
   "meeting.templates.updated",
+  "task.created",
   "task.assignment.completed",
   "task.assignment.updated",
   // Car pooling (P2.5, ADR 0048): offers, bookings, a guardian's
@@ -375,6 +376,22 @@ export const AUDIT_ACTIONS = [
   "programme.created",
   "programme.applied",
   "programme.deleted",
+  // Automations (P3.18): applets, installations, runs, reviews; the club's posts in chats.
+  "applet.created",
+  "applet.version_created",
+  "applet.submitted",
+  "applet.withdrawn",
+  "applet.reviewed",
+  "applet.blocked",
+  "applet.unblocked",
+  "automation.installed",
+  "automation.updated",
+  "automation.removed",
+  "automation.paused",
+  "automation.run",
+  "automation.run_confirmed",
+  "automation.tested",
+  "chat.message.club_posted",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

@@ -753,6 +753,48 @@ export class ChatService {
     return result.message;
   }
 
+  /**
+   * The club speaks in a group's own channel (automations, P3.18): a message
+   * of kind `club` without a sender, in the run's transaction. Null when the
+   * group has no open channel, or (`adultsOnly`) when it has children or
+   * people from other groups (a greeting about a child, ADR 0047).
+   * `announce` is called after the transaction commits.
+   */
+  async postAsClubInTx(
+    tx: Tx,
+    context: TenantContext,
+    input: { groupId: string; body: string; childSubject: boolean },
+  ): Promise<
+    { chatId: string; messageId: string } | { skipped: "no_channel" | "skipped_child_channel" }
+  > {
+    const channel = await repo.groupChannel(tx, input.groupId);
+    if (!channel || channel.archived) return { skipped: "no_channel" };
+    if (input.childSubject && !channel.onlyGroup) return { skipped: "skipped_child_channel" };
+    const { message } = await repo.insertMessage(tx, {
+      clubId: context.clubId,
+      chatId: channel.id,
+      senderPersonId: null,
+      kind: "club",
+      body: input.body,
+    });
+    await audit.record(tx, {
+      action: "chat.message.club_posted",
+      resourceType: "chat_message",
+      resourceId: message.id,
+    });
+    await outbox.publish(tx, "chat.message.created", {
+      clubId: context.clubId,
+      chatId: channel.id,
+      messageId: message.id,
+    });
+    return { chatId: channel.id, messageId: message.id };
+  }
+
+  /** Tells the chat's open clients about a message written in another transaction. */
+  async announce(clubId: string, chatId: string, messageId: string): Promise<void> {
+    await this.publisher.toChat(chatId, { type: "message.created", clubId, chatId, messageId });
+  }
+
   /** Edits one's own message; the earlier text is kept (ADR 0047). */
   async edit(
     context: TenantContext,

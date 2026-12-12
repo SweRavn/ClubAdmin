@@ -283,6 +283,27 @@ export async function deleteTasksExcept(tx: Tx, itemId: string, keep: readonly s
       AND NOT (id = ANY (${`{${keep.join(",")}}`}::uuid[]))`);
 }
 
+/** A task an automation creates (P3.18, kind `automation`), about a person if any. */
+export async function insertAutomationTask(
+  tx: Tx,
+  input: {
+    clubId: string;
+    title: string;
+    description: string | null;
+    dueDate: string | null;
+    aboutPersonId: string | null;
+    by: string;
+  },
+): Promise<string> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    INSERT INTO public.tasks (club_id, kind, title, description, due_date, about_person_id,
+      created_by_person_id)
+    VALUES (${input.clubId}, 'automation', ${input.title}, ${input.description},
+      ${input.dueDate}::date, ${input.aboutPersonId}, ${input.by})
+    RETURNING id`);
+  return rows[0]!.id;
+}
+
 /** Sets a task's assignees: kept ones keep their status unless given, new ones are planned. */
 export async function replaceAssignees(
   tx: Tx,

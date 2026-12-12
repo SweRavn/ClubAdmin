@@ -6,6 +6,12 @@ import { createApp } from "./app.ts";
 import { loadApiConfig } from "./config.ts";
 import { ActivitiesService } from "./modules/activities/index.ts";
 import { AuthorizationService, PersonPresenter } from "./modules/authorization/index.ts";
+import {
+  appletsDir,
+  AutomationsRunner,
+  loadOfficialApplets,
+  readOfficialApplets,
+} from "./modules/automations/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { EventsService } from "./modules/events/index.ts";
@@ -42,6 +48,16 @@ const retentionDb =
   config.MEMBER_IMPORT_JOBS && config.DATABASE_RETENTION_URL
     ? createDatabase({ url: config.DATABASE_RETENTION_URL, max: 1 })
     : null;
+// The official applets (P3.18): the repository's applets/ into the catalogue.
+const officialApplets = appletsDir();
+if (officialApplets && app.get(DATABASE)) {
+  const added = await loadOfficialApplets(
+    requireDatabase(app.get(DATABASE)),
+    readOfficialApplets(officialApplets),
+  );
+  if (added > 0) logger.info({ added }, "official applet versions loaded");
+}
+
 const importJobs =
   config.MEMBER_IMPORT_JOBS && config.DATABASE_URL
     ? await startApiJobs({
@@ -53,6 +69,7 @@ const importJobs =
         grants: app.get(GrantsService),
         checks: app.get(BackgroundChecksService),
         payments: app.get(PaymentsService),
+        automations: app.get(AutomationsRunner),
         ...privacyJobDeps(),
         logger,
       })

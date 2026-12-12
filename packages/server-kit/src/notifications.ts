@@ -264,6 +264,11 @@ export function noticeLink(input: NoticeInput): string {
     // Member fees (P3.7): the invoice in "Avgifter och betalningar".
     case "fee_invoice":
       return input.clubId && id ? `/me/fees/${input.clubId}/${id}` : "/me/fees";
+    // Automations (P3.18): the message's page; the club's automations.
+    case "automation_message":
+      return input.clubId && id ? `/me/messages/${input.clubId}/${id}` : "/";
+    case "club_automations":
+      return input.clubId ? `/clubs/${input.clubId}/automations${id ? `/${id}` : ""}` : "/";
     default:
       return "/";
   }
@@ -278,7 +283,8 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
   const p = input.params;
   const values: Record<string, string> = {
     club: input.clubName ?? "ClubAdmin",
-    title: str(p.title),
+    /** Automations (P3.18): the club's own title per language, filled in, never a name. */
+    title: localizedTitle(p.titles, locale) ?? str(p.title),
     group: str(p.group),
     when: formatWhen(locale, p.startsAt, p.timeZone),
     previousWhen: formatWhen(locale, p.previousStartsAt, p.timeZone),
@@ -326,6 +332,14 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     message(locale, "notify.unknown.title", values);
   const body = message(locale, `notify.${key}.body`, values);
   return { title, body, link: noticeLink(input) };
+}
+
+/** A title per language (automations): the locale's, else the first written. */
+function localizedTitle(titles: unknown, locale: Locale): string | null {
+  if (typeof titles !== "object" || titles === null) return null;
+  const t = titles as Record<string, unknown>;
+  for (const l of [locale, "sv", "en", "nb"]) if (typeof t[l] === "string" && t[l]) return t[l];
+  return null;
 }
 
 /** The generic text when lock-screen details are off. */

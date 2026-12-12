@@ -36,7 +36,7 @@ import { expireReopeningsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
 import { attendanceRetentionTask } from "./attendance.ts";
-import { automationsRetentionTask } from "./automations.ts";
+import { automationsRetentionTask, automationsTimedTask } from "./automations.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncPersonTask } from "./chat.ts";
@@ -261,6 +261,7 @@ function notificationTasks(deps: TaskDependencies): TaskList {
     "notifications:size_checks": sizeChecksTask({ db: deps.db, channels }),
     "notifications:retention": notificationsRetentionTask(deps.db),
     "automations:retention": automationsRetentionTask(deps.db),
+    "automations:timed": automationsTimedTask(deps.db),
     // At least two administrators (P1.15 A3).
     "administrators:daily": administratorsTask(deps.db, channels),
   };
@@ -312,6 +313,7 @@ export const crontab = [
   "*/15 * * * * notifications:push_receipts ?max=1",
   "37 5 * * * notifications:retention ?fill=2d",
   "47 5 * * * automations:retention ?fill=2d",
+  "*/15 * * * * automations:timed ?max=1",
   "17 0 * * * clubs:apply_decisions ?fill=2d",
   "31 5 * * * privacy:retention ?fill=2d",
   "7 * * * * privacy:expire_exports ?max=1",

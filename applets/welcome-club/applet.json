@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.welcome-club",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Välkommen till föreningen",
+    "en": "Welcome to the club",
+    "nb": "Velkommen til klubben"
+  },
+  "description": {
+    "sv": "Ett välkomstbrev till varje ny medlem (till vårdnadshavarna för barn), med dokument från arkivet om ni vill.",
+    "en": "A welcome letter to every new member (to the guardians of children), with documents from the archive if you like.",
+    "nb": "Et velkomstbrev til hvert nytt medlem (til foresatte for barn), med dokumenter fra arkivet om dere vil."
+  },
+  "trigger": {
+    "key": "member.joined"
+  },
+  "parameters": [
+    {
+      "key": "text",
+      "kind": "markdown",
+      "label": {
+        "sv": "Brevets text",
+        "en": "The letter's text",
+        "nb": "Brevets tekst"
+      },
+      "help": {
+        "sv": "Skrivs för både vuxna medlemmar och föräldrar till barn.",
+        "en": "Written for adult members and parents of children alike.",
+        "nb": "Skrives for både voksne medlemmer og foreldre til barn."
+      },
+      "default": {
+        "sv": "Välkommen till {club_name}, {person_givenName}!\n\nVi är glada att ha dig med oss. I appen hittar du schemat, anmälningar och meddelanden från föreningen. Är du förälder ser du ditt barns aktiviteter under Familj.\n\nHar du frågor är du välkommen att höra av dig till oss.",
+        "en": "Welcome to {club_name}, {person_givenName}!\n\nWe are glad to have you with us. In the app you will find the schedule, sign-ups and messages from the club. If you are a parent, you will see your child's activities under Family.\n\nIf you have any questions, just get in touch.",
+        "nb": "Velkommen til {club_name}, {person_givenName}!\n\nVi er glade for å ha deg med oss. I appen finner du timeplanen, påmeldinger og meldinger fra klubben. Er du forelder, ser du barnets aktiviteter under Familie.\n\nHar du spørsmål, er det bare å ta kontakt."
+      }
+    },
+    {
+      "key": "documents",
+      "kind": "documents",
+      "optional": true,
+      "label": {
+        "sv": "Bifogade dokument",
+        "en": "Attached documents",
+        "nb": "Vedlagte dokumenter"
+      }
+    },
+    {
+      "key": "nextDay",
+      "kind": "boolean",
+      "default": false,
+      "label": {
+        "sv": "Skicka dagen efter kl. 18",
+        "en": "Send the next day at 18:00",
+        "nb": "Send dagen etter kl. 18"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "days": 1,
+      "at": "18:00",
+      "when": "nextDay"
+    },
+    {
+      "action": "message",
+      "to": "subject",
+      "welcome": true,
+      "title": {
+        "sv": "Välkommen till {club_name}",
+        "en": "Welcome to {club_name}",
+        "nb": "Velkommen til {club_name}"
+      },
+      "body": {
+        "param": "text"
+      },
+      "documents": {
+        "param": "documents"
+      }
+    }
+  ]
+}

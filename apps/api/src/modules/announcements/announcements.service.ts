@@ -64,36 +64,44 @@ export class AnnouncementsService {
     scope: { groupId: string | null },
     input: CreateAnnouncementInput,
   ): Promise<string> {
+    return this.db.withTenant(context, (tx) => this.createInTx(tx, context, scope, input));
+  }
+
+  /** `create` in the caller's transaction (automations, P3.18: one run, one transaction). */
+  async createInTx(
+    tx: Tx,
+    context: TenantContext,
+    scope: { groupId: string | null },
+    input: CreateAnnouncementInput,
+  ): Promise<string> {
     const personId = actorPersonId(context);
-    return this.db.withTenant(context, async (tx) => {
-      const entries = this.audienceFor(scope.groupId, input.audience);
-      checkDates(input.expiresAt ?? null, input.send ? (input.scheduledAt ?? null) : null);
-      if (input.send && input.channels.includes("email")) {
-        await this.checkEmailLimit(tx, context.clubId, entries);
-      }
-      const audienceId = await audiences.createAudience(tx, context.clubId, entries);
-      const id = await repo.insertAnnouncement(tx, {
-        clubId: context.clubId,
-        groupId: scope.groupId,
-        audienceId,
-        title: input.title,
-        body: input.body,
-        channels: input.channels,
-        important: input.important,
-        pinnedUntil: input.pinnedUntil ?? null,
-        expiresAt: input.expiresAt ?? null,
-        // A draft has no time: it is scheduled only when sent with one.
-        scheduledAt: input.send ? (input.scheduledAt ?? null) : null,
-        createdBy: personId,
-      });
-      await audit.record(tx, {
-        action: "announcement.created",
-        resourceType: "announcement",
-        resourceId: id,
-      });
-      if (input.send && !input.scheduledAt) await this.sendNow(tx, context.clubId, id);
-      return id;
+    const entries = this.audienceFor(scope.groupId, input.audience);
+    checkDates(input.expiresAt ?? null, input.send ? (input.scheduledAt ?? null) : null);
+    if (input.send && input.channels.includes("email")) {
+      await this.checkEmailLimit(tx, context.clubId, entries);
+    }
+    const audienceId = await audiences.createAudience(tx, context.clubId, entries);
+    const id = await repo.insertAnnouncement(tx, {
+      clubId: context.clubId,
+      groupId: scope.groupId,
+      audienceId,
+      title: input.title,
+      body: input.body,
+      channels: input.channels,
+      important: input.important,
+      pinnedUntil: input.pinnedUntil ?? null,
+      expiresAt: input.expiresAt ?? null,
+      // A draft has no time: it is scheduled only when sent with one.
+      scheduledAt: input.send ? (input.scheduledAt ?? null) : null,
+      createdBy: personId,
     });
+    await audit.record(tx, {
+      action: "announcement.created",
+      resourceType: "announcement",
+      resourceId: id,
+    });
+    if (input.send && !input.scheduledAt) await this.sendNow(tx, context.clubId, id);
+    return id;
   }
 
   /** One announcement as the caller sees it. */

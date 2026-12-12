@@ -7,6 +7,8 @@ export const MEETING_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.meeting_agenda_items", column: "presenter_person_id", clubScoped: true },
   { table: "public.meeting_minutes", column: "assembled_by_person_id", clubScoped: true },
   { table: "public.tasks", column: "created_by_person_id", clubScoped: true },
+  // An automation's task about a person (P3.18).
+  { table: "public.tasks", column: "about_person_id", clubScoped: true },
   {
     table: "public.task_assignments",
     column: "person_id",

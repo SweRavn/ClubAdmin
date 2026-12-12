@@ -493,6 +493,8 @@ export class MemberImportsService {
       actorKind: "person",
       personId: imp.confirmedByPersonId,
       clubId,
+      // Automations do not act per person on an import unless told to (P3.18).
+      causedBy: "bulk:import",
     };
     const options = MemberImportOptionsSchema.parse(imp.options);
     const started = Date.now();

@@ -256,6 +256,16 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "invoice.credited",
   "invoice.refunded",
   "invoice.reminded",
+  // Automations (P3.18): "run: automation" reads wrongly.
+  "applet.version_created",
+  "applet.reviewed",
+  "applet.blocked",
+  "applet.unblocked",
+  "automation.installed",
+  "automation.run",
+  "automation.run_confirmed",
+  "automation.tested",
+  "chat.message.club_posted",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

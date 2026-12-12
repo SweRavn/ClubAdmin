@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.welcome-group",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Välkommen till gruppen",
+    "en": "Welcome to the group",
+    "nb": "Velkommen til gruppen"
+  },
+  "description": {
+    "sv": "Ett välkomstbrev när någon läggs till i en grupp, och om ni vill en kort hälsning i gruppens chatt.",
+    "en": "A welcome letter when someone is added to a group and, if you like, a short greeting in the group's chat.",
+    "nb": "Et velkomstbrev når noen legges til i en gruppe, og om dere vil en kort hilsen i gruppens chat."
+  },
+  "trigger": {
+    "key": "group.member.added",
+    "group": {
+      "param": "group"
+    }
+  },
+  "parameters": [
+    {
+      "key": "group",
+      "kind": "group",
+      "optional": true,
+      "label": {
+        "sv": "Grupp (tomt: alla grupper)",
+        "en": "Group (empty: every group)",
+        "nb": "Gruppe (tom: alle grupper)"
+      }
+    },
+    {
+      "key": "text",
+      "kind": "markdown",
+      "label": {
+        "sv": "Brevets text",
+        "en": "The letter's text",
+        "nb": "Brevets tekst"
+      },
+      "default": {
+        "sv": "Välkommen till {group_name}, {person_givenName}!\n\nI appen ser du gruppens schema och kan svara på kallelser. Ledarna når du i gruppens chatt.",
+        "en": "Welcome to {group_name}, {person_givenName}!\n\nIn the app you can see the group's schedule and answer call-ups. You can reach the leaders in the group's chat.",
+        "nb": "Velkommen til {group_name}, {person_givenName}!\n\nI appen ser du gruppens timeplan og kan svare på innkallinger. Lederne når du i gruppens chat."
+      }
+    },
+    {
+      "key": "chatGreeting",
+      "kind": "boolean",
+      "default": false,
+      "label": {
+        "sv": "Hälsa också i gruppens chatt",
+        "en": "Also greet in the group's chat",
+        "nb": "Hils også i gruppens chat"
+      },
+      "help": {
+        "sv": "Hälsningen nämner ingen vid namn.",
+        "en": "The greeting names nobody.",
+        "nb": "Hilsenen nevner ingen ved navn."
+      }
+    },
+    {
+      "key": "greeting",
+      "kind": "text",
+      "label": {
+        "sv": "Hälsning i chatten",
+        "en": "Greeting in the chat",
+        "nb": "Hilsen i chatten"
+      },
+      "default": {
+        "sv": "Vi har fått en ny medlem i {group_name}. Varmt välkommen!",
+        "en": "We have a new member in {group_name}. A warm welcome!",
+        "nb": "Vi har fått et nytt medlem i {group_name}. Hjertelig velkommen!"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "message",
+      "to": "subject",
+      "title": {
+        "sv": "Välkommen till {group_name}",
+        "en": "Welcome to {group_name}",
+        "nb": "Velkommen til {group_name}"
+      },
+      "body": {
+        "param": "text"
+      }
+    },
+    {
+      "action": "chat_post",
+      "group": "trigger",
+      "body": {
+        "param": "greeting"
+      },
+      "when": "chatGreeting"
+    }
+  ]
+}

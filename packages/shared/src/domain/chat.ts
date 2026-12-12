@@ -35,7 +35,8 @@ export type ChatMemberReason = (typeof CHAT_MEMBER_REASONS)[number];
 export const CHAT_PUSH_SETTINGS = ["all", "mentions", "off"] as const;
 export type ChatPushSetting = (typeof CHAT_PUSH_SETTINGS)[number];
 
-export const CHAT_MESSAGE_KINDS = ["text", "system"] as const;
+/** `club`: the club speaking in a group's channel (an automation, P3.18), no sender. */
+export const CHAT_MESSAGE_KINDS = ["text", "system", "club"] as const;
 export type ChatMessageKind = (typeof CHAT_MESSAGE_KINDS)[number];
 
 /** What a system message records (IDs only; the client words it). */

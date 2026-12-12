@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.weekly-letter",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Veckobrev",
+    "en": "Weekly letter",
+    "nb": "Ukebrev"
+  },
+  "description": {
+    "sv": "Varje vecka ett utkast till anslag till en grupp, med en länk till veckans aktiviteter, för någon att se över och skicka.",
+    "en": "Every week a draft announcement to a group with a link to the week's activities, for someone to review and send.",
+    "nb": "Hver uke et utkast til oppslag til en gruppe med lenke til ukens aktiviteter, for noen å se over og sende."
+  },
+  "trigger": {
+    "key": "schedule.weekly",
+    "weekday": {
+      "param": "weekday"
+    },
+    "time": {
+      "param": "time"
+    }
+  },
+  "parameters": [
+    {
+      "key": "group",
+      "kind": "group",
+      "label": {
+        "sv": "Grupp",
+        "en": "Group",
+        "nb": "Gruppe"
+      }
+    },
+    {
+      "key": "weekday",
+      "kind": "weekday",
+      "default": 1,
+      "label": {
+        "sv": "Veckodag",
+        "en": "Weekday",
+        "nb": "Ukedag"
+      }
+    },
+    {
+      "key": "time",
+      "kind": "time",
+      "default": "08:00",
+      "label": {
+        "sv": "Klockan",
+        "en": "Time",
+        "nb": "Klokken"
+      }
+    },
+    {
+      "key": "text",
+      "kind": "markdown",
+      "label": {
+        "sv": "Brevets text",
+        "en": "The letter's text",
+        "nb": "Brevets tekst"
+      },
+      "default": {
+        "sv": "Hej alla!\n\nHär är veckans brev från {club_name}. Veckans aktiviteter finns i schemat: {link}",
+        "en": "Hi everyone!\n\nHere is this week's letter from {club_name}. The week's activities are in the schedule: {link}",
+        "nb": "Hei alle sammen!\n\nHer er ukens brev fra {club_name}. Ukens aktiviteter finner du i timeplanen: {link}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "announcement",
+      "audience": {
+        "group": {
+          "param": "group"
+        }
+      },
+      "title": {
+        "sv": "Veckobrev",
+        "en": "Weekly letter",
+        "nb": "Ukebrev"
+      },
+      "body": {
+        "param": "text"
+      }
+    }
+  ]
+}

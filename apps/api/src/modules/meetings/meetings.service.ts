@@ -94,6 +94,41 @@ export class MeetingsService {
     return repo.decisionMeeting(tx, decisionId);
   }
 
+  /**
+   * A task an automation creates for the holders of a role (P3.18, ADR
+   * 0066), in the run's transaction; about a person shown through the
+   * presenter.
+   */
+  async createAutomationTaskInTx(
+    tx: Tx,
+    context: TenantContext,
+    input: {
+      title: string;
+      description: string | null;
+      dueDate: string | null;
+      aboutPersonId: string | null;
+      assignees: readonly string[];
+    },
+  ): Promise<string> {
+    const by = actorPersonId(context);
+    const id = await repo.insertAutomationTask(tx, {
+      clubId: context.clubId,
+      title: input.title,
+      description: input.description,
+      dueDate: input.dueDate,
+      aboutPersonId: input.aboutPersonId,
+      by,
+    });
+    await repo.replaceAssignees(tx, {
+      clubId: context.clubId,
+      taskId: id,
+      assignees: input.assignees.map((personId) => ({ personId })),
+      by,
+    });
+    await audit.record(tx, { action: "task.created", resourceType: "task", resourceId: id });
+    return id;
+  }
+
   // --- Templates ----------------------------------------------------------------
 
   /** The club's templates by name, then its country pack's defaults. */

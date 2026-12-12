@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.overdue-fee-reminder",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Påminn om förfallen avgift",
+    "en": "Remind about an overdue fee",
+    "nb": "Påminn om forfalt kontingent"
+  },
+  "description": {
+    "sv": "Ett vänligt meddelande några dagar efter förfallodagen, utöver föreningens formella påminnelser.",
+    "en": "A friendly message a few days after the due date, in addition to the club's formal reminders.",
+    "nb": "En vennlig melding noen dager etter forfallsdato, i tillegg til klubbens formelle purringer."
+  },
+  "trigger": {
+    "key": "invoice.overdue",
+    "offsetDays": {
+      "param": "days"
+    }
+  },
+  "parameters": [
+    {
+      "key": "days",
+      "kind": "offset",
+      "default": 7,
+      "label": {
+        "sv": "Dagar efter förfallodagen",
+        "en": "Days after the due date",
+        "nb": "Dager etter forfallsdato"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "message",
+      "to": "subject",
+      "title": {
+        "sv": "En påminnelse från {club_name}",
+        "en": "A reminder from {club_name}",
+        "nb": "En påminnelse fra {club_name}"
+      },
+      "body": {
+        "sv": "Hej {person_givenName}!\n\nAvgiften på {amount} som förföll {date} verkar inte vara betald än. Det händer lätt – fakturan och betalningen hittar du här: {link}\n\nHar du redan betalat kan du bortse från det här.",
+        "en": "Hi {person_givenName}!\n\nThe fee of {amount} that was due on {date} does not seem to have been paid yet. It happens – you will find the invoice and how to pay here: {link}\n\nIf you have already paid, please ignore this.",
+        "nb": "Hei {person_givenName}!\n\nKontingenten på {amount} som forfalt {date} ser ikke ut til å være betalt ennå. Det skjer lett – fakturaen og betalingen finner du her: {link}\n\nHar du allerede betalt, kan du se bort fra dette."
+      }
+    }
+  ]
+}

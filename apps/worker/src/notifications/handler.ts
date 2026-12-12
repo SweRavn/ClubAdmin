@@ -236,6 +236,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "billing.invoice.overdue",
       "billing.subscription.changed",
       "billing.card.failed",
+      // Automations (P3.18): a club's messages and notices, a paused installation.
+      "automation.messages.created",
+      "automation.paused",
       ...MOVED_EVENTS,
     ],
     async handle(event, tx) {
@@ -1750,6 +1753,37 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           await notify(tx, notices);
           return;
         }
+        case "automation.messages.created": {
+          const { clubId, messageIds } = DOMAIN_EVENTS["automation.messages.created"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(tx, await automationNotices(tx, clubId, messageIds));
+          return;
+        }
+        case "automation.paused": {
+          const { clubId, installationId } = DOMAIN_EVENTS["automation.paused"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.automations.manage"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "automation.paused" as const,
+              subjectType: "club_automations",
+              subjectId: installationId,
+              about: [],
+              params: {},
+              dedupeKey: `automation.paused:${event.id}`,
+            })),
+          );
+          return;
+        }
         default:
           if ((MOVED_EVENTS as readonly string[]).includes(event.type)) {
             await movedEvent(tx, event as OutboxEvent<MovedEvent>);
@@ -1783,6 +1817,70 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       })),
     );
   }
+}
+
+/**
+ * The notices of an automation's messages: to the subject and their
+ * guardians who receive messages (ADR 0039/0047), or to a role's holders
+ * or a group's owners.
+ */
+async function automationNotices(
+  tx: Tx,
+  clubId: string,
+  messageIds: readonly string[],
+): Promise<Notice[]> {
+  const { rows } = await tx.execute<{
+    id: string;
+    kind: "subject" | "notice";
+    welcome: boolean;
+    titles: Record<string, string>;
+    role_id: string | null;
+    group_id: string | null;
+    about_person_id: string | null;
+  }>(sql`
+    SELECT m.id, m.kind, m.welcome, m."values" -> 'titles' AS titles, m.role_id, m.group_id,
+      m.about_person_id
+    FROM public.automation_messages m
+    WHERE m.id = ANY (${`{${messageIds.join(",")}}`}::uuid[]) AND m.club_id = ${clubId}::uuid`);
+  const notices: Notice[] = [];
+  for (const m of rows) {
+    const base = {
+      clubId,
+      subjectType: "automation_message",
+      subjectId: m.id,
+      params: { titles: m.titles ?? {} },
+      dedupeKey: `automation.message:${m.id}`,
+    };
+    if (m.kind === "subject") {
+      if (!m.about_person_id) continue;
+      const recipients = await withGuardians(tx, [m.about_person_id], RIGHTS.messages);
+      for (const [recipient, wards] of recipients) {
+        notices.push({
+          ...base,
+          recipientPersonId: recipient,
+          type: m.welcome ? ("automation.welcome" as const) : ("automation.message" as const),
+          about: wards,
+        });
+      }
+      continue;
+    }
+    const { rows: holders } = await tx.execute<{ person_id: string }>(
+      m.role_id
+        ? sql`SELECT DISTINCT person_id FROM public.club_role_assignments
+            WHERE club_id = ${clubId}::uuid AND role_id = ${m.role_id}::uuid AND valid_to IS NULL`
+        : sql`SELECT DISTINCT person_id FROM public.group_owners
+            WHERE group_id = ${m.group_id}::uuid AND valid_to IS NULL`,
+    );
+    for (const h of holders) {
+      notices.push({
+        ...base,
+        recipientPersonId: h.person_id,
+        type: "automation.notice" as const,
+        about: m.about_person_id && m.about_person_id !== h.person_id ? [m.about_person_id] : [],
+      });
+    }
+  }
+  return notices;
 }
 
 interface MovedShape {
