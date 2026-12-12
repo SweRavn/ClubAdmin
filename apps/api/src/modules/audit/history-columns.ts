@@ -1043,6 +1043,12 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "applet versions (a manifest, never changed; review fields): on the applet's page (applet.*)",
   "public.automation_installations":
     "a club's installed automations: on the automations page (automation.installed, automation.changed)",
+  // Watches (P3.19): what a club follows and its marks on news items, every
+  // change of a subscription and every forwarding in the audit log (watch.*).
+  "public.club_watch_subscriptions":
+    "the sources a club follows and their keywords: on the sources page (watch.subscribed, watch.changed, watch.unsubscribed)",
+  "public.club_watch_item_states":
+    "read and handled marks on news items (no personal data beyond who marked): shown in the inbox (watch.item.forwarded)",
 };
 
 const byTable = new Map(HISTORY_POLICY.map((p) => [p.table, p]));
