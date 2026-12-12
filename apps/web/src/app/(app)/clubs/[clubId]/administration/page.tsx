@@ -204,6 +204,13 @@ export default async function AdministrationPage({ params }: Props) {
           show: has("club.fees.read", "club.fees.manage"),
         },
         {
+          key: "cash-desks",
+          kind: has("club.cash_desks.manage") ? "manage" : "view",
+          href: `${base}/cash-desks`,
+          label: t("administration.cashDesks"),
+          show: has("club.cash_desks.read", "club.cash_desks.manage"),
+        },
+        {
           key: "billing",
           kind: "manage",
           href: `${base}/billing`,

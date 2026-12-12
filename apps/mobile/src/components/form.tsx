@@ -129,7 +129,7 @@ export function TextField({
   hint?: string | undefined;
   multiline?: boolean;
   maxLength?: number;
-  keyboardType?: "default" | "number-pad";
+  keyboardType?: "default" | "number-pad" | "decimal-pad";
   placeholder?: string;
 }) {
   const theme = useTheme();

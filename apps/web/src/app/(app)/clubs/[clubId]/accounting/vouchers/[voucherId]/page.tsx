@@ -217,6 +217,18 @@ export default async function VoucherPage({ params, searchParams }: Props) {
           </>
         ) : null}
         {voucher.source ? ` · ${t("accounting.voucher.source", { source: voucher.source })}` : null}
+        {voucher.source?.startsWith("cash_desk") ? (
+          <>
+            {" · "}
+            <a
+              href={`/clubs/${clubId}/cash-desks`}
+              className="underline"
+              data-testid="voucher-cash-desk"
+            >
+              {t("cashDesks.fromCashDesk")}
+            </a>
+          </>
+        ) : null}
       </p>
 
       <Receipts

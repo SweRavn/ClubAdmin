@@ -17,7 +17,7 @@ import { useFormatter, useTranslations } from "use-intl";
 import { type PaymentRequest, usePayment, usePaymentRequest } from "../../../../api/queries.ts";
 import { useOnline } from "../../../../components/banners.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
-import { useMoney, usePaymentStateText } from "../../../../components/payments.ts";
+import { useMoney, usePaymentStateText, usePaymentTitle } from "../../../../components/payments.ts";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
@@ -39,6 +39,7 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
   const format = useFormatter();
   const money = useMoney();
   const stateText = usePaymentStateText();
+  const titleOf = usePaymentTitle();
   const online = useOnline();
   const request = usePaymentRequest(clubId, requestId);
   const pay = usePayment(clubId, requestId);
@@ -114,7 +115,7 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
     >
       <Stack.Screen options={{ title: t("payments.title") }} />
       <View style={{ gap: theme.space(1) }}>
-        <Body style={{ fontWeight: "700", fontSize: theme.type.title }}>{r.description}</Body>
+        <Body style={{ fontWeight: "700", fontSize: theme.type.title }}>{titleOf(r)}</Body>
         <PersonName person={r.person} />
         <Muted>{r.clubName}</Muted>
         <Body testID="payment-amount">{money(r.amountMinor, r.currency)}</Body>

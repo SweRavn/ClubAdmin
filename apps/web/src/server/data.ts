@@ -45,6 +45,14 @@ import {
   CarpoolStatsSchema,
   CarpoolSummariesSchema,
   type CarpoolSummary,
+  CashDeskCategoryListSchema,
+  CashDeskContributionPageSchema,
+  CashDeskContributionPreviewSchema,
+  CashDeskContributionSchema,
+  CashDeskEntryPageSchema,
+  CashDeskFamilySummarySchema,
+  CashDeskOverviewSchema,
+  CashDeskReconciliationPageSchema,
   ChatDetailSchema,
   ChatListSchema,
   ChatMessagePageSchema,
@@ -105,6 +113,7 @@ import {
   GroupAttendanceSchema,
   GroupCalendarSchema,
   GroupCandidateListSchema,
+  GroupCashDeskSchema,
   GroupConsentsSchema,
   GroupDetailSchema,
   GroupDutySettingsSchema,
@@ -1787,4 +1796,89 @@ export async function previewProgramme(
   return parsed.success
     ? { preview: parsed.data, error: null }
     : { preview: null, error: "failed" };
+}
+
+// Team cash desks (P3.8): the treasurer's overview and categories, a
+// group's desk with its entries, contributions and reconciliations, the
+// families' summary. Without the finance feature (402) or a desk (404 on a
+// group's desk) the pages say so.
+export const getCashDeskOverview = cache(
+  (clubId: string, from: string | null, to: string | null, cursor: string | null) => {
+    const query = new URLSearchParams({ limit: "50" });
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    if (cursor) query.set("cursor", cursor);
+    return apiGet(
+      `/api/v1/clubs/${requireId(clubId)}/cash-desks?${query}`,
+      CashDeskOverviewSchema,
+      {
+        nullOn: [402],
+      },
+    );
+  },
+);
+export const getCashDeskCategories = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/cash-desk-categories`, CashDeskCategoryListSchema, {
+    nullOn: [402],
+  }),
+);
+export const getGroupCashDesk = cache(
+  (clubId: string, groupId: string, from: string | null, to: string | null) => {
+    const query = new URLSearchParams();
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    const q = query.toString();
+    return apiGet(
+      `/api/v1/clubs/${requireId(clubId)}/groups/${requireId(groupId)}/cash-desk${q ? `?${q}` : ""}`,
+      GroupCashDeskSchema,
+      { nullOn: [402, 404] },
+    );
+  },
+);
+/** The families' view when the desk shares it; null otherwise (never an error page). */
+export const getCashDeskSummary = cache((clubId: string, groupId: string) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/groups/${requireId(groupId)}/cash-desk/summary`,
+    CashDeskFamilySummarySchema,
+    { nullOn: [402, 403, 404] },
+  ),
+);
+export const getCashDeskEntries = cache((clubId: string, deskId: string, query: string) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/cash-desks/${requireId(deskId)}/entries?${query}`,
+    CashDeskEntryPageSchema,
+  ),
+);
+export const getCashDeskContributions = cache(
+  (clubId: string, deskId: string, cursor: string | null) =>
+    apiGet(
+      `/api/v1/clubs/${requireId(clubId)}/cash-desks/${requireId(deskId)}/contributions?limit=20${cursor ? `&cursor=${cursor}` : ""}`,
+      CashDeskContributionPageSchema,
+    ),
+);
+export const getCashDeskContribution = cache(
+  (clubId: string, deskId: string, contributionId: string) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/cash-desks/${requireId(deskId)}/contributions/${requireId(contributionId)}`,
+      CashDeskContributionSchema,
+    ),
+);
+export const getCashDeskReconciliations = cache((clubId: string, deskId: string) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/cash-desks/${requireId(deskId)}/reconciliations?limit=20`,
+    CashDeskReconciliationPageSchema,
+    { nullOn: [403] },
+  ),
+);
+/** A contribution's preview (nothing written): who gets a request, who has nobody to pay. */
+export function previewCashDeskContribution(
+  clubId: string,
+  deskId: string,
+  body: Record<string, unknown>,
+) {
+  return previewPost(
+    `/api/v1/clubs/${requireId(clubId)}/cash-desks/${requireId(deskId)}/contributions`,
+    { ...body, confirm: false },
+    CashDeskContributionPreviewSchema,
+  );
 }

@@ -1,0 +1,112 @@
+# Team cash desk in the app (P3.8): Sara keeps SVK F2017's cash desk. She
+# opens F2017 → Lagkassa, taps "Ny utgift", types the amount, chooses
+# Material, writes the text and picks the receipt from the phone's photos
+# (media/receipt.jpg, the demo's cup fee receipt: no real data), and saves.
+# The entry goes through the outbox at once; the receipt is uploaded
+# afterwards and the entry then shows "Kvitto finns".
+appId: ${APP_ID}
+name: Record a cost with a receipt photo
+---
+- addMedia:
+    - media/receipt.jpg
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000007
+- openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000001
+- scrollUntilVisible:
+    element:
+      id: "group-cash-desk"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "group-cash-desk"
+- extendedWaitUntil:
+    visible:
+      id: "cash-desk-balance"
+    timeout: 20000
+- tapOn:
+    id: "cash-desk-new-cost"
+- extendedWaitUntil:
+    visible:
+      id: "cash-entry-screen"
+    timeout: 20000
+- tapOn:
+    id: "field-entry-amount"
+- inputText: "120"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Material"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    text: "Material"
+- scrollUntilVisible:
+    element:
+      id: "field-entry-text"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "field-entry-text"
+- inputText: "Koner"
+- hideKeyboard
+# "Fota kvitto" is the first choice; the test takes the photo from the library.
+- scrollUntilVisible:
+    element:
+      id: "entry-library"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "entry-library"
+# The system photo picker: the newest photo is the one just added.
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 20000
+- tapOn:
+    text: "Photo taken on .*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "entry-receipts"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "entry-save"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "entry-save"
+# Back on the desk: the cost is there (waiting, then recorded), and once the
+# receipt is uploaded and attached it says so.
+- extendedWaitUntil:
+    visible:
+      id: "cash-desk-balance"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "cash-entry-cost"
+      text: "Koner"
+    direction: DOWN
+    timeout: 60000
+    visibilityPercentage: 100
+    centerElement: true
+- scrollUntilVisible:
+    element:
+      id: "cash-entry-receipt-attached"
+    direction: DOWN
+    timeout: 60000
+    visibilityPercentage: 100
+    centerElement: true
+- assertNotVisible:
+    id: "outbox-failed"

@@ -94,6 +94,10 @@ flows automations maestro/30-automations.yaml
 # Watches (P3.19): Mats reads the federations' news and marks an item read.
 flows watches maestro/31-watches.yaml
 
+# Team cash desks (P3.8): Sara records a cost with a receipt from the
+# photos; Erik pays Maja's share of a contribution.
+flows cash-desks maestro/32-cash-desk.yaml maestro/33-cash-desk-contribution.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

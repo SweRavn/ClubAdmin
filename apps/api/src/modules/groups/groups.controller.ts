@@ -154,6 +154,17 @@ export class GroupsController {
       canReadSizes: permits(authz.actor, "group.sizes.read", resource),
       canReadDietary: permits(authz.actor, "group.dietary.read", resource),
       canReadFees: permits(authz.actor, "group.fees.read", resource),
+      // The team cash desk (P3.8): whether the group has one, its page says.
+      canReadCashDesk:
+        !authz.actor.onBehalfOf &&
+        (authz.actor.holds("group.cash_desk.read", resource) ||
+          authz.actor.holds("group.cash_desk.manage", resource) ||
+          authz.actor.holds("club.cash_desks.read", resource.clubId) ||
+          authz.actor.holds("club.cash_desks.manage", resource.clubId)),
+      canManageCashDesk:
+        !authz.actor.onBehalfOf &&
+        (authz.actor.holds("group.cash_desk.manage", resource) ||
+          authz.actor.holds("club.cash_desks.manage", resource.clubId)),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
       waitingCount,
       ...(canManage && capacity

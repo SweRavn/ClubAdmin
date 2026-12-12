@@ -20,6 +20,7 @@ import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
 import { callUpsDemoStep } from "./steps/callups.ts";
 import { carpoolsDemoStep } from "./steps/carpools.ts";
+import { cashDesksDemoStep } from "./steps/cash-desks.ts";
 import { chatDemoStep } from "./steps/chat.ts";
 import { type DemoResult, seedCore } from "./steps/core.ts";
 import { dietaryDemoStep } from "./steps/dietary.ts";
@@ -66,6 +67,10 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   paymentsDemoStep,
   // Member fees (P3.7) after the payments, so Anna pays with the fake provider.
   feesDemoStep,
+  // Team cash desks (P3.8): after the fees (fee payers) and payments (the
+  // fake provider); before the later steps, so SVK's newest audit events
+  // stay mixed.
+  cashDesksDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,

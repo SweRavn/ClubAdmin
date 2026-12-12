@@ -7,12 +7,15 @@
 // it was made: the API's writes are idempotent by content, marks are
 // ordered by that time (a newer mark wins), answers by when they arrive. A
 // write the API refuses (a closed deadline, a locked list) is kept as a
-// failure with its reason until the user dismisses it.
+// failure with its reason until the user dismisses it. A team cash desk's
+// deposit or cost (P3.8) is recorded first and its receipt photos, kept on
+// the phone until then, are uploaded and attached afterwards.
 
 import { type ApiClient, ApiError } from "@clubadmin/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 
+import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 
 export const OUTBOX_KEY = ["outbox"] as const;
@@ -51,7 +54,8 @@ export type OutboxWrite =
       correctedReason?: string;
       key: string;
       madeAt: string;
-    };
+    }
+  | (CashDeskEntryWrite & { key: string; madeAt: string });
 
 export interface OutboxFailure {
   key: string;
@@ -66,11 +70,13 @@ export interface OutboxFailure {
 export type NewOutboxWrite =
   | Omit<Extract<OutboxWrite, { kind: "response" }>, "key" | "madeAt">
   | Omit<Extract<OutboxWrite, { kind: "chatMessage" }>, "key" | "madeAt">
-  | Omit<Extract<OutboxWrite, { kind: "attendance" }>, "key" | "madeAt">;
+  | Omit<Extract<OutboxWrite, { kind: "attendance" }>, "key" | "madeAt">
+  | CashDeskEntryWrite;
 
 /** Sends one write (also when the outbox replays it after a restart). */
 export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unknown> {
   const headers = { "idempotency-key": write.key };
+  if (write.kind === "cashDeskEntry") return sendCashDeskEntry(api, write);
   if (write.kind === "chatMessage") {
     const result = await api.POST("/api/v1/clubs/{clubId}/chats/{chatId}/messages", {
       params: { path: { clubId: write.clubId, chatId: write.chatId } },
@@ -132,7 +138,9 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
         {
           key: write.key,
           kind: write.kind,
-          ...(write.kind === "chatMessage" ? {} : { activityId: write.activityId }),
+          ...(write.kind === "response" || write.kind === "attendance"
+            ? { activityId: write.activityId }
+            : {}),
           code,
         },
       ]);
@@ -141,6 +149,10 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
       if (write.kind === "chatMessage") {
         void client.invalidateQueries({ queryKey: ["chat"] });
         void client.invalidateQueries({ queryKey: ["chats"] });
+        return;
+      }
+      if (write.kind === "cashDeskEntry") {
+        void client.invalidateQueries({ queryKey: ["cashDesk"] });
         return;
       }
       void client.invalidateQueries({ queryKey: ["schedule"] });

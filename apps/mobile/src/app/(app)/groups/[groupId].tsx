@@ -12,6 +12,7 @@ import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
+import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import {
   type RosterEntry,
   useCarpoolSummaries,
@@ -76,6 +77,8 @@ function Group({ groupId }: { groupId: string }) {
   const carpools = useCarpoolSummaries(
     group.data ? coming.slice(0, 20).map((a) => ({ activityId: a.id, clubId: a.clubId })) : [],
   );
+  // P3.8: "Lagkassa" opens at once (cache first).
+  usePrefetchCashDesk(group.data?.clubId, groupId, group.data?.canReadCashDesk === true);
   const entries: RosterEntry[] = roster.data?.pages.flatMap((page) => page.items) ?? [];
   const showsProtected =
     entries.some((e) => e.person.protected) || (group.data?.owners ?? []).some((p) => p.protected);
@@ -150,6 +153,14 @@ function Group({ groupId }: { groupId: string }) {
           label: t("sizes.link"),
           href: `/sizes/${groupId}`,
           testID: "group-sizes",
+        }
+      : null,
+    // P3.8: the team's cash desk, for its keepers and readers.
+    group.data?.canReadCashDesk
+      ? {
+          label: t("cashDesks.groupTitle"),
+          href: `/cash-desk/${groupId}`,
+          testID: "group-cash-desk",
         }
       : null,
     // P3.7: paid or not per participant, when the club shows it to leaders.

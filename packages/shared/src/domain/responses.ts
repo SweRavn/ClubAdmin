@@ -210,6 +210,13 @@ export const GroupDetailSchema = GroupSchema.extend({
    * (group.fees.read, P3.7); the club decides whether leaders see it.
    */
   canReadFees: z.boolean().optional(),
+  /**
+   * The viewer reads the group's team cash desk (group.cash_desk.read or
+   * the club's, P3.8), and keeps it (group.cash_desk.manage or the
+   * treasurer's); whether the group has a desk, its page says.
+   */
+  canReadCashDesk: z.boolean().optional(),
+  canManageCashDesk: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
 }).openapi("GroupDetail");

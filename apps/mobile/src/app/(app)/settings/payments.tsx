@@ -16,7 +16,7 @@ import {
 } from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { payable, useInvoiceStateText } from "../../../components/fees.ts";
-import { useMoney, usePaymentStateText } from "../../../components/payments.ts";
+import { useMoney, usePaymentStateText, usePaymentTitle } from "../../../components/payments.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { Body, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 
@@ -101,6 +101,7 @@ function Requests({ title, items }: { title: string; items: readonly MyPayment[]
   const router = useRouter();
   const money = useMoney();
   const stateText = usePaymentStateText();
+  const titleOf = usePaymentTitle();
   if (items.length === 0) return null;
   return (
     <Section title={title}>
@@ -109,10 +110,10 @@ function Requests({ title, items }: { title: string; items: readonly MyPayment[]
           key={r.id}
           last={i === items.length - 1}
           onPress={() => router.push(`/payments/${r.clubId}/${r.id}`)}
-          accessibilityLabel={r.description}
+          accessibilityLabel={titleOf(r)}
           testID={`payment-request-${r.id}`}
         >
-          <Body style={{ fontWeight: "600" }}>{r.description}</Body>
+          <Body style={{ fontWeight: "600" }}>{titleOf(r)}</Body>
           <PersonName person={r.person} />
           <Muted testID="payment-request-state">
             {`${money(r.amountMinor, r.currency)} · ${stateText(r)}`}

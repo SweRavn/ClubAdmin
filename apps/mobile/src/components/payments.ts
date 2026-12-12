@@ -14,6 +14,18 @@ export function useMoney() {
     format.number(minor / 100, { style: "currency", currency });
 }
 
+/**
+ * A request's title: a team cash desk's contribution (P3.8) says so
+ * ("Lagkassa F2017: Cup i Göteborg"); others are their description.
+ */
+export function usePaymentTitle() {
+  const t = useTranslations();
+  return (r: Pick<PaymentRequest, "purpose" | "description">): string =>
+    r.purpose === "cash_desk_contribution"
+      ? t("cashDesks.contributionRequest", { description: r.description })
+      : r.description;
+}
+
 /** What a request's latest attempt says, or the request's own status. */
 export function usePaymentStateText() {
   const t = useTranslations();

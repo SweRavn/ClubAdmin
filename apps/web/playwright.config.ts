@@ -128,7 +128,11 @@ export default defineConfig({
         // Watches (P3.19): Anna forwards SVK's federation news to Herr senior as a draft,
         // Sara adds a feed, the operator's sources.
         { name: "watches", testMatch: /watches\.spec\.ts/, dependencies: ["automations"] },
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["watches"] },
+        // Team cash desks (P3.8): Sara creates Herr senior's desk, reconciles it and
+        // moves money to it; records F2017's cost with a receipt and asks for a
+        // contribution, which Anna pays.
+        { name: "cash-desks", testMatch: /cash-desks\.spec\.ts/, dependencies: ["watches"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["cash-desks"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

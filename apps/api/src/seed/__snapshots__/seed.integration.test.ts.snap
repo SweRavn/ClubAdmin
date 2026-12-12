@@ -337,6 +337,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "kind": "team",
       "named": [
         "ahmed (head_coach)",
+        "ahmed (other_leader)",
         "goran (assistant_coach)",
         "liam",
         "oskar",
@@ -377,6 +378,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "elsa",
         "erik (head_coach)",
         "johan (assistant_coach)",
+        "johan (other_leader)",
         "maja",
         "sara (team_manager)",
       ],
@@ -439,6 +441,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "clubProtected": [],
       "groups": [
         "ikn-p2012: head_coach",
+        "ikn-p2012: other_leader",
       ],
       "guardians": [],
       "hasBirthDate": true,
@@ -691,6 +694,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "clubProtected": [],
       "groups": [
         "svk-f2017: assistant_coach",
+        "svk-f2017: other_leader",
         "svk-herr: member",
         "generated: head_coach (ended)",
       ],

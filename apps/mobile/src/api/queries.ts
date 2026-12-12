@@ -332,7 +332,7 @@ export function useSchedule() {
   });
 }
 
-type Scope = readonly [string | null, string];
+export type Scope = readonly [string | null, string];
 
 /** Query options shared by the screens and the prefetch (state/prefetch.ts): one cache entry each. */
 export const activityQuery = (api: ApiClient, scope: Scope, activityId: string) => ({

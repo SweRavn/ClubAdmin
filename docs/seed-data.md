@@ -582,6 +582,25 @@ schedule (Ola left two years ago).
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
+- **Team cash desks** (P3.8, `apps/api/src/seed/steps/cash-desks.ts`, after
+  the fees and payments): SVK F2017's desk is kept by Sara on its own bank
+  account (1931), opening balance 4 200 kr at the season's start, then the
+  prize money of a cup (1 500 kr), the cup's fee (2 400 kr, with the receipt
+  `docs/demodata/receipts/cup-fee.jpg`), a team dinner without receipt
+  (1 100 kr, explained) and kiosk takings (1 850 kr). Erik and Johan read it
+  (Johan through the group role "Läser lagkassan"); the families see a
+  summary. The contribution "Cup i Göteborg" (300 kr): Anna paid Elsa's
+  share and Sara Alva's with the fake provider, Maja's share (payer Erik)
+  is open and overdue, a generated player's share was cancelled ("Följer
+  inte med på cupen"); the 600 kr paid sit in the club's account as held
+  money. The entries are vouchers in series K with F2017's cost centre (the
+  contributions' payments in series B). IKN P2012's desk is in the club's
+  account, kept by Ahmed (club role "Kassaansvarig"): two deposits (kiosk,
+  a sponsor) and referees' fees last month, reconciled by Peter through the
+  end of last month. FIL J2014's desk is cash in NOK, kept by Kari, with one
+  deposit. Try `/groups/<f2017>/cash-desk` as Sara (keeper), Erik (reader)
+  or Maja (the families' summary on the group page) and
+  `/clubs/<svk>/cash-desks` as Sara (treasurer).
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

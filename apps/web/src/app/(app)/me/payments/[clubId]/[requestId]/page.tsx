@@ -18,7 +18,11 @@ import {
 import { money } from "../../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PaymentWaiter } from "../../../../../../components/payment-waiter.tsx";
-import { PaymentReceipt, requestStateText } from "../../../../../../components/payments.tsx";
+import {
+  PaymentReceipt,
+  requestStateText,
+  requestTitle,
+} from "../../../../../../components/payments.tsx";
 import { getPaymentRequest, requireSession } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -28,7 +32,8 @@ type Props = {
 
 export async function generateMetadata({ params }: Props) {
   const { clubId, requestId } = await params;
-  return { title: (await getPaymentRequest(clubId, requestId)).description };
+  const [t, r] = await Promise.all([getTranslations(), getPaymentRequest(clubId, requestId)]);
+  return { title: requestTitle(t, r) };
 }
 
 export default async function PaymentRequestPage({ params, searchParams }: Props) {
@@ -54,7 +59,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
         <a href="/me/payments" className="text-sm underline">
           {t("payments.backToList")}
         </a>
-        <h1 className="text-2xl font-semibold">{r.description}</h1>
+        <h1 className="text-2xl font-semibold">{requestTitle(t, r)}</h1>
         <p className="text-muted">
           {t("payments.forPerson", { person: "" })}
           <PersonName person={r.person} protectedLabel={protectedLabel} /> · {r.clubName}

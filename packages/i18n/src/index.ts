@@ -224,7 +224,12 @@ export type EnumNamespace =
   | "governing.decisionBodies"
   | "meetings.statuses"
   | "tasks.statuses"
-  | "dietary.choices";
+  | "dietary.choices"
+  | "cashDesks.kinds"
+  | "cashDesks.receiptStates"
+  | "cashDesks.holdings"
+  | "cashDesks.shareStates"
+  | "cashDesks.contributionStatuses";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

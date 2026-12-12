@@ -29102,6 +29102,12 @@
               "canReadFees": {
                 "type": "boolean"
               },
+              "canReadCashDesk": {
+                "type": "boolean"
+              },
+              "canManageCashDesk": {
+                "type": "boolean"
+              },
               "canSetJerseyNumbers": {
                 "type": "boolean"
               }

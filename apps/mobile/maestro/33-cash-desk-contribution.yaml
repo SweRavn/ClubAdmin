@@ -1,0 +1,54 @@
+# A team cash desk's contribution paid in the app (P3.8): SVK F2017 asked
+# the families for "Cup i Göteborg" (300 kr); Maja's share, paid by Erik, is
+# open and overdue. Erik opens Settings → My payments, where it is titled
+# "Lagkassa F2017: Cup i Göteborg", and pays it with the fake provider (no
+# real money). The screen shows the receipt.
+appId: ${APP_ID}
+name: Pay a cash desk contribution
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "open-payments"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "open-payments"
+- extendedWaitUntil:
+    visible:
+      id: "my-payments-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Lagkassa F2017: Cup i Göteborg"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    text: "Lagkassa F2017: Cup i Göteborg"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "payment-request-screen"
+    timeout: 20000
+- assertVisible: "Lagkassa F2017: Cup i Göteborg"
+- scrollUntilVisible:
+    element:
+      id: "pay-fake"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "pay-fake"
+- scrollUntilVisible:
+    element:
+      id: "payment-receipt"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    text: ".*300,00.*"

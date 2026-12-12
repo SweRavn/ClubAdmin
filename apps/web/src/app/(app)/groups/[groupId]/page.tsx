@@ -11,6 +11,7 @@ import { Suspense } from "react";
 import { secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { Agenda, agendaItemOf, weekOffset, weekRange } from "../../../../components/agenda.tsx";
 import { CarpoolQuick } from "../../../../components/carpool-quick.tsx";
+import { CashDeskSummary } from "../../../../components/cash-desk-summary.tsx";
 import { ChatRow } from "../../../../components/chat-parts.tsx";
 import { EventList } from "../../../../components/event-list.tsx";
 import { Notice } from "../../../../components/form-error.tsx";
@@ -178,6 +179,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
           >
             {t("documents.title")}
           </a>
+          {group.canReadCashDesk ? (
+            <>
+              {" · "}
+              <a
+                href={`/groups/${group.id}/cash-desk`}
+                className="underline"
+                data-testid="group-cash-desk-link"
+              >
+                {t("cashDesks.groupTitle")}
+              </a>
+            </>
+          ) : null}
         </p>
         {query.saved ? <Notice>{t("groupForm.saved")}</Notice> : null}
         {query.updated ? <Notice>{t("groupForm.updated")}</Notice> : null}
@@ -289,6 +302,12 @@ export default async function GroupPage({ params, searchParams }: Params) {
           ) : null}
         </dl>
       </div>
+      {/* The team cash desk's summary for the families when shared (P3.8), streamed. */}
+      {group.canReadCashDesk ? null : (
+        <Suspense fallback={null}>
+          <CashDeskSummary clubId={group.clubId} groupId={group.id} />
+        </Suspense>
+      )}
       {/* Chat (P2.1): streamed, so the page does not wait for the channels. */}
       <Suspense fallback={null}>
         <GroupChannels clubId={group.clubId} groupId={group.id} archived={group.archived} />

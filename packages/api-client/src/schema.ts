@@ -17611,6 +17611,8 @@ export interface components {
       canReadSizes?: boolean;
       canReadDietary?: boolean;
       canReadFees?: boolean;
+      canReadCashDesk?: boolean;
+      canManageCashDesk?: boolean;
       canSetJerseyNumbers?: boolean;
     };
     GroupCalendar: components["schemas"]["ActivityPage"] & {

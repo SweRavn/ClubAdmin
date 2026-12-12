@@ -56,6 +56,7 @@ import {
 
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
 import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
+import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -4030,6 +4031,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
+  ...CASH_DESK_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

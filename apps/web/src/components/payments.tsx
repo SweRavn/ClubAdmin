@@ -18,6 +18,19 @@ export async function requestStateText(r: PaymentRequest): Promise<string> {
   return t(enumKey("payments.status", r.status));
 }
 
+/**
+ * A request's title: its description, which a team's contribution (P3.8)
+ * prefixes with "Lagkassa" ("Lagkassa F2017: Cup i Göteborg").
+ */
+export function requestTitle(
+  t: (key: "cashDesks.contributionRequest", values: { description: string }) => string,
+  r: Pick<PaymentRequest, "purpose" | "description">,
+): string {
+  return r.purpose === "cash_desk_contribution"
+    ? t("cashDesks.contributionRequest", { description: r.description })
+    : r.description;
+}
+
 export async function PaymentReceipt({ receipt }: { receipt: Receipt }) {
   const [t, locale, timeZone] = await Promise.all([getTranslations(), getLocale(), getTimeZone()]);
   const protectedLabel = t("protected.tooltip");

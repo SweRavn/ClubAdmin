@@ -191,8 +191,10 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/accounting/vouchers?fiscalYearId=${ids.year}`,
     // a page of 50 with their totals by the year's index: 2 statements, 70→70 pages.
+    // P3.8: the demo's cash desk vouchers (series K, lines with cost centres)
+    // and contribution payments (series B) are on the page: 172→132 pages.
     statements: 2,
-    pages: 120,
+    pages: 180,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/accounting/vouchers/{voucherId}",
@@ -778,8 +780,10 @@ const CASES: Case[] = [
     // larger data; P2.7's template permissions about 155).
     // P2.11: one more template role (Klädansvarig) and three permissions.
     // P3.5: four bookkeeping permissions on seven template roles.
+    // P3.8: the cash desk permissions and SVK's group role "Läser lagkassan"
+    // (125→213 pages).
     statements: 3,
-    pages: 210,
+    pages: 230,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/administrators",
@@ -2544,9 +2548,9 @@ async function resetSpareDesk(): Promise<void> {
 }
 
 /**
- * IKN P2012's desk through the API (books kept from this year): an opening balance, kiosk takings, a
+ * IKN P2012's desk from the demo (books kept from this year): kiosk takings, a
  * cup fee with a receipt (made readable here: no scanner in the test), a
- * contribution for the team.
+ * contribution for the team, added through the API.
  */
 async function addCashDesk(): Promise<void> {
   const ikn = `/api/v1/clubs/${key("ikn")}`;
@@ -2566,19 +2570,17 @@ async function addCashDesk(): Promise<void> {
     },
     true,
   );
-  const desk = await asPersona<{ id: string }>(
-    "peter",
-    "POST",
-    `${ikn}/cash-desks`,
-    {
-      groupId: key("ikn-p2012"),
-      holding: "own_account",
-      openingBalanceMinor: 420_000,
-      sharesSummary: true,
-    },
-    true,
+  // The demo's desk (Ahmed keeps it in the club's account; Peter reconciled
+  // it through the end of last month). That reconciliation is taken away,
+  // so the case's (through yesterday) is after it also on a month's first day.
+  const { rows: desks } = await t.query<{ id: string }>(
+    "admin",
+    `WITH d AS (UPDATE cash_desks SET reconciled_through = NULL WHERE group_id = $1 RETURNING id),
+     r AS (DELETE FROM cash_desk_reconciliations WHERE desk_id IN (SELECT id FROM d))
+     SELECT id FROM d`,
+    [key("ikn-p2012")],
   );
-  cashDesk.id = desk.id;
+  cashDesk.id = desks[0]!.id;
   const { items } = await asPersona<{ items: { id: string; packKey: string | null }[] }>(
     "peter",
     "GET",
@@ -2779,9 +2781,11 @@ beforeAll(async () => {
        (SELECT v.id FROM accounting_vouchers v JOIN accounting_fiscal_years y ON y.id = v.fiscal_year_id
         WHERE v.club_id = $3 AND y.status = 'open' AND v.status = 'posted'
         ORDER BY v.number DESC LIMIT 1) AS voucher,
-       (SELECT id FROM payment_requests WHERE person_id = $4 AND status = 'open') AS "majaRequest",
+       (SELECT id FROM payment_requests WHERE person_id = $4 AND status = 'open'
+          AND purpose <> 'cash_desk_contribution') AS "majaRequest",
        (SELECT p.id FROM payments p JOIN payment_requests r ON r.id = p.request_id
-        WHERE r.person_id = $5 AND p.status = 'paid') AS "alvaPayment",
+        WHERE r.person_id = $5 AND p.status = 'paid'
+          AND r.purpose <> 'cash_desk_contribution') AS "alvaPayment",
        (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice",
        (SELECT i.id FROM automation_installations i
         JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id

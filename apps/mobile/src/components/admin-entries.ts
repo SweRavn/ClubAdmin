@@ -67,6 +67,13 @@ export function useAdminEntries(clubId: string) {
       href: `/clubs/${clubId}/automations`,
       show: holds(my.data, "club.automations.manage"),
     },
+    // Team cash desks (P3.8): the treasurer's overview, read only in the app.
+    {
+      key: "cash-desks",
+      label: t("cashDesks.title"),
+      href: `/clubs/${clubId}/cash-desks`,
+      show: holds(my.data, "club.cash_desks.read") || holds(my.data, "club.cash_desks.manage"),
+    },
     // Watches (P3.19): the federations' news.
     {
       key: "watches",

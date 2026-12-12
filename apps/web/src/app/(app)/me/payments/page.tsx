@@ -13,7 +13,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { buttonClass, secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { money } from "../../../../components/billing.tsx";
 import { date, invoiceStateText, payable } from "../../../../components/fees.tsx";
-import { requestStateText } from "../../../../components/payments.tsx";
+import { requestStateText, requestTitle } from "../../../../components/payments.tsx";
 import { getMyFees, getMyPayments } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -96,7 +96,7 @@ async function RequestList({
             >
               <div className="space-y-0.5">
                 <a href={href} className="font-medium underline">
-                  {r.description}
+                  {requestTitle(t, r)}
                 </a>
                 <p className="text-sm text-muted">
                   {t("payments.forPerson", { person: "" })}

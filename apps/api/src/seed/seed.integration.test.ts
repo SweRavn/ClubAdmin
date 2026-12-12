@@ -489,6 +489,66 @@ describe("with the API", () => {
     expect(rows[0]!.due).toBe(true);
   });
 
+  // P3.8: SVK F2017's, IKN P2012's and FIL J2014's cash desks.
+  it("has cash desks: F2017 with a receipt, an explanation and a contribution; IKN reconciled; FIL in NOK", async () => {
+    type Desk = {
+      desk: { id: string; balanceMinor: number; heldMinor: number; currency: string };
+      openContributions: { id: string; paid: number; open: number; cancelled: number }[];
+      canManage: boolean;
+      lastReconciliation: { throughDate: string; differenceMinor: number } | null;
+    };
+    const desk = async (viewer: string, club: string, group: string) =>
+      get(viewer, `/api/v1/clubs/${id(club)}/groups/${id(group)}/cash-desk`);
+    const svk = (await desk("sara", "svk", "svk-f2017")).json<Desk>();
+    expect(svk.desk).toMatchObject({ balanceMinor: 465_000, heldMinor: 60_000, currency: "SEK" });
+    expect(svk.canManage).toBe(true);
+    expect(svk.openContributions).toHaveLength(1);
+    expect(svk.openContributions[0]).toMatchObject({ paid: 2, open: 1, cancelled: 1 });
+    for (const reader of ["erik", "johan"]) {
+      const read = await desk(reader, "svk", "svk-f2017");
+      expect(read.statusCode, reader).toBe(200);
+      expect(read.json<Desk>().canManage, reader).toBe(false);
+    }
+    // A player's view: the families' summary only.
+    expect((await desk("maja", "svk", "svk-f2017")).statusCode).toBe(404);
+    const summary = await get(
+      "maja",
+      `/api/v1/clubs/${id("svk")}/groups/${id("svk-f2017")}/cash-desk/summary`,
+    );
+    expect(summary.statusCode).toBe(200);
+    const entries = (
+      await get("erik", `/api/v1/clubs/${id("svk")}/cash-desks/${svk.desk.id}/entries`)
+    ).json<{ items: { kind: string; receiptStatus: string; voucherId: string | null }[] }>().items;
+    expect(entries.map((e) => e.kind).sort()).toEqual(
+      ["contribution", "contribution", "cost", "cost", "deposit", "deposit", "opening"].sort(),
+    );
+    expect(
+      entries
+        .filter((e) => e.kind === "cost")
+        .map((e) => e.receiptStatus)
+        .sort(),
+    ).toEqual(["attached", "explained"]);
+    const { rows } = await first.query<{ series: string; centres: number }>(
+      "admin",
+      `SELECT s.code AS series, count(l.cost_centre_id)::int AS centres
+       FROM cash_desk_entries e
+       JOIN accounting_vouchers v ON v.id = e.voucher_id
+       JOIN accounting_series s ON s.id = v.series_id
+       JOIN accounting_voucher_lines l ON l.voucher_id = v.id
+       WHERE e.desk_id = $1 GROUP BY s.code ORDER BY s.code`,
+      [svk.desk.id],
+    );
+    expect(rows.map((r) => r.series)).toEqual(["B", "K"]);
+    expect(rows.every((r) => r.centres > 0)).toBe(true);
+
+    const ikn = (await desk("ahmed", "ikn", "ikn-p2012")).json<Desk>();
+    expect(ikn.desk.balanceMinor).toBe(450_000);
+    expect(ikn.canManage).toBe(true);
+    expect(ikn.lastReconciliation?.differenceMinor).toBe(0);
+    const fil = (await desk("kari", "fil", "fil-j2014")).json<Desk>();
+    expect(fil.desk).toMatchObject({ balanceMinor: 120_000, currency: "NOK" });
+  });
+
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {
     const guardians = async (viewer: string) =>
       (await get(viewer, `/api/v1/people/${id("nadia")}?clubId=${id("ikn")}`)).json<{
