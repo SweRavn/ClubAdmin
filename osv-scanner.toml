@@ -64,3 +64,21 @@ reason = "glob 13.0.6 and 7.2.3 (fixed only in glob 14, a new major): used by @e
 id = "GHSA-fc5q-39xc-vjpf"
 ignoreUntil = 2027-01-31
 reason = "picomatch 2.3.2 and 4.0.7 (no fixed version): used by Vite, Vitest, Jest, Metro, fdir/tinyglobby and dependency-cruiser on the repository's own glob patterns at build and test time; not in the app bundle, the web app's server or the API."
+
+# css-what 6.2.2 (P3.18, December 2026): reached only through css-select in
+# react-native-svg, which parses CSS in SVG markup given to SvgCss/SvgXml.
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-01-31
+reason = "css-what 6.2.2 through css-select in react-native-svg: parses selectors only in SVG markup passed to SvgCss/SvgXml, which the app does not use (it draws its own icon as components); no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-01-31
+reason = "css-what 6.2.2 through css-select in react-native-svg: parses selectors only in SVG markup passed to SvgCss/SvgXml, which the app does not use (it draws its own icon as components); no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-01-31
+reason = "css-what 6.2.2 through css-select in react-native-svg: parses selectors only in SVG markup passed to SvgCss/SvgXml, which the app does not use (it draws its own icon as components); no user or remote SVG is rendered. Revisit with the next react-native-svg."
