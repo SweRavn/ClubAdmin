@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { cashDeskCategories } from "../cash-desks.ts";
 import { addDays, type CountryPack, easterSunday, isoDate, personalIdFormat } from "../types.ts";
 import { NO_ACCOUNTING } from "./accounting.ts";
 import { parseFodselsnummer } from "./fodselsnummer.ts";
@@ -7,6 +8,10 @@ import { normalizeOrganisasjonsnummer } from "./organisasjonsnummer.ts";
 export const NO: CountryPack = {
   code: "NO",
   accounting: NO_ACCOUNTING,
+  cashDesks: {
+    categories: cashDeskCategories({ cups: "7440", material: "6550", referees: "7430" }),
+    exemptVatCode: "no.exempt",
+  },
   invoicing: {
     reference: { kind: "kid", modulus: 10 },
     accountKinds: ["no_account", "iban"],

@@ -131,12 +131,19 @@ export class AuthGuard implements CanActivate {
     const controller = context.getClass();
     // The club's access state (read-only, suspended) and the endpoint's entitlement (P0.12).
     const resource = request.authz.resource;
-    await this.entitlements.enforce({
-      clubId: resource && "clubId" in resource ? resource.clubId : null,
-      method: request.method,
-      feature: this.reflector.get<EntitlementFeature | undefined>(REQUIRES_ENTITLEMENT, handler),
-      clubAccess: endpoint.clubAccess ?? "default",
-    });
+    const features =
+      this.reflector.get<readonly EntitlementFeature[] | undefined>(
+        REQUIRES_ENTITLEMENT,
+        handler,
+      ) ?? [];
+    for (const feature of features.length > 0 ? features : [undefined]) {
+      await this.entitlements.enforce({
+        clubId: resource && "clubId" in resource ? resource.clubId : null,
+        method: request.method,
+        feature,
+        clubAccess: endpoint.clubAccess ?? "default",
+      });
+    }
     const needsMfa = this.reflector.getAllAndOverride<boolean | undefined>(REQUIRE_MFA, [
       handler,
       controller,

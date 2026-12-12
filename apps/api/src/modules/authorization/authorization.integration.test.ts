@@ -50,6 +50,8 @@ import {
 const PhoneBody = z.object({ phone: z.string() });
 /** Club A's treasurer role (P1.15 A2 rows). */
 let treasurerRoleA = "";
+/** Team T's cash desk (P3.8), sharing its summary with the families. */
+let cashDeskId = "";
 /** A date `offset` days from today, as the matrix scenario's series uses (P1.14 rows). */
 const matrixDay = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -132,6 +134,13 @@ beforeAll(async () => {
     [m.clubA.id],
   );
   treasurerRoleA = roleRows.find((r) => r.template_key === "treasurer")!.id;
+  const { rows: deskRows } = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO public.cash_desks (club_id, group_id, name, holding, currency, shares_summary)
+     VALUES ($1, $2, 'F2016', 'club_account', 'SEK', true) RETURNING id`,
+    [m.clubA.id, m.team.id],
+  );
+  cashDeskId = deskRows[0]!.id;
   // Calendar feeds need the entitlement when CI runs with billing on (P1.11).
   await subscribeToFeatures(
     t,
@@ -1974,6 +1983,139 @@ describe("permission matrix", () => {
       expected: ADMINS(200),
     },
     "GET /api/v1/me/fees": { url: () => "/api/v1/me/fees", expected: ALL_OK },
+    // Team cash desks (P3.8): team T's desk is read by its head coach (the
+    // coach); the matrix has no team manager or treasurer, so keeping it is
+    // forbidden to the coach and the desk does not exist for anyone else.
+    // It shares its summary: the team's member and the child's parent read
+    // it (not the relative). The club's pages are the treasurer's: 403 for
+    // insiders. Contributions and receipts the desk does not have are 404.
+    "GET /api/v1/clubs/:clubId/cash-desks": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks`,
+      expected: CLUB_FORBIDDEN,
+      body: () => ({ groupId: m.otherTeam.id, holding: "club_account" }),
+    },
+    "PATCH /api/v1/clubs/:clubId/cash-desks/:deskId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}`,
+      expected: CLUB_FORBIDDEN,
+      body: { sharesSummary: true },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desk-transfers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desk-transfers`,
+      expected: CLUB_FORBIDDEN,
+      body: () => ({
+        fromDeskId: null,
+        toDeskId: cashDeskId,
+        amountMinor: 100,
+        date: "2026-01-15",
+        text: "Matrix",
+      }),
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/reconciliations": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/reconciliations`,
+      expected: CLUB_FORBIDDEN,
+      body: { throughDate: "2026-01-31", statementMinor: 0 },
+    },
+    "GET /api/v1/clubs/:clubId/cash-desks/:deskId/reconciliations": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/reconciliations`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/cash-desks/export": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/export?from=2026-01-01&to=2026-01-31`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/cash-desk-categories": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desk-categories`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/cash-desk-categories": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desk-categories`,
+      expected: CLUB_FORBIDDEN,
+      body: { kind: "cost", names: { sv: "Matris", en: "Matrix", nb: "Matrise" } },
+    },
+    "PATCH /api/v1/clubs/:clubId/cash-desk-categories/:categoryId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desk-categories/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { active: false },
+    },
+    "GET /api/v1/clubs/:clubId/groups/:groupId/cash-desk": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/cash-desk`,
+      expected: { ...ALL_NOT_FOUND, coach: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/groups/:groupId/cash-desk/summary": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/cash-desk/summary`,
+      expected: { ...ALL_NOT_FOUND, coach: 200, member: 200, parent: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/cash-desks/:deskId/entries": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/entries`,
+      expected: { ...ALL_NOT_FOUND, coach: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/entries": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/entries`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: {
+        kind: "cost",
+        date: "2026-01-15",
+        amountMinor: 100,
+        categoryId: SOME_ID,
+        text: "Matrix",
+      },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/entries/:entryId/reversal": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/entries/${SOME_ID}/reversal`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: { reason: "Matrix" },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/entries/:entryId/receipts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/entries/${SOME_ID}/receipts`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: { explanation: "Matrix" },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/receipt-uploads": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/receipt-uploads`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: { fileName: "kvitto.jpg", size: 1000 },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/receipts/:documentId/versions/:versionId/uploaded":
+      {
+        url: () =>
+          `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/receipts/${SOME_ID}/versions/${SOME_ID}/uploaded`,
+        expected: { ...ALL_NOT_FOUND, coach: 403 },
+        body: {},
+      },
+    "GET /api/v1/clubs/:clubId/cash-desks/:deskId/receipts/:documentId/download": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/receipts/${SOME_ID}/download`,
+      expected: ALL_NOT_FOUND,
+    },
+    "GET /api/v1/clubs/:clubId/cash-desks/:deskId/contributions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/contributions`,
+      expected: { ...ALL_NOT_FOUND, coach: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/contributions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/contributions`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: { title: "Matrix", amountMinor: 100, dueDate: "2026-02-01" },
+    },
+    "GET /api/v1/clubs/:clubId/cash-desks/:deskId/contributions/:contributionId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/contributions/${SOME_ID}`,
+      expected: ALL_NOT_FOUND,
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/contributions/:contributionId/reminders": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/contributions/${SOME_ID}/reminders`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/cash-desks/:deskId/contributions/:contributionId/cancellations": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}/contributions/${SOME_ID}/cancellations`,
+      expected: { ...ALL_NOT_FOUND, coach: 403 },
+      body: {},
+    },
     // Volunteer duties (P2.6 part A): the catalogue and settings for those
     // who plan shifts anywhere (the club's manager, the team's coach, the
     // section's owner), kept by the club manager; a group's shifts and quotas

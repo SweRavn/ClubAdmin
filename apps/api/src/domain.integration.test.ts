@@ -399,6 +399,37 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
+      // Team cash desks (P3.8): a category, the group's desk, a contribution
+      // with a share, a transfer, an entry with a receipt, a reconciliation.
+      await tx.execute(sql`
+        WITH ca AS (INSERT INTO cash_desk_categories (club_id, kind, names, posting_role, vat_code)
+               VALUES (${a.id}, 'cost', '{"sv":"F","en":"F","nb":"F"}', 'cash_desk_costs',
+                 'se.exempt') RETURNING id),
+        dk AS (INSERT INTO cash_desks (club_id, group_id, name, holding, currency)
+               VALUES (${a.id}, ${group.id}, 'Fixture', 'club_account', 'SEK') RETURNING id),
+        co AS (INSERT INTO cash_desk_contributions (club_id, desk_id, title, amount_minor, currency,
+                 due_date)
+               SELECT ${a.id}, id, 'Fixture', 300, 'SEK', '2030-03-01' FROM dk RETURNING id),
+        rq AS (INSERT INTO payment_requests (club_id, purpose, resource_id, person_id,
+                 amount_minor, currency, description)
+               VALUES (${a.id}, 'cash_desk_contribution', uuidv7(), ${member.id}, 300, 'SEK',
+                 'Fixture') RETURNING id),
+        sh AS (INSERT INTO cash_desk_contribution_shares (club_id, contribution_id, desk_id,
+                 person_id, payment_request_id)
+               SELECT ${a.id}, co.id, dk.id, ${member.id}, rq.id FROM co, dk, rq),
+        tr AS (INSERT INTO cash_desk_transfers (club_id, to_desk_id, amount_minor, currency,
+                 transfer_date, text)
+               SELECT ${a.id}, id, 100, 'SEK', '2030-03-01', 'Fixture' FROM dk),
+        en AS (INSERT INTO cash_desk_entries (club_id, desk_id, number, entry_date, kind,
+                 amount_minor, currency, category_id, text, receipt_status)
+               SELECT ${a.id}, dk.id, 1, '2030-03-01', 'cost', -100, 'SEK', ca.id, 'Fixture',
+                 'attached' FROM dk, ca RETURNING id),
+        er AS (INSERT INTO cash_desk_entry_receipts (club_id, entry_id, document_id)
+               SELECT ${a.id}, en.id, (SELECT id FROM documents WHERE club_id = ${a.id} LIMIT 1)
+               FROM en)
+        INSERT INTO cash_desk_reconciliations (club_id, desk_id, through_date, statement_minor,
+          desk_balance_minor, difference_minor)
+        SELECT ${a.id}, id, '2030-03-31', -100, -100, 0 FROM dk`);
       await tx.execute(sql`
         INSERT INTO club_watch_subscriptions (club_id, source_id)
         VALUES (${a.id}, ${watched[0]!.source})`);

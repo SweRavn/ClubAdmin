@@ -16,6 +16,7 @@ import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
   canManageAnnouncement,
+  canReadCashDesk,
   canReadChat,
   canReadDocuments,
   canReadEvent,
@@ -27,6 +28,7 @@ import {
 import {
   loadActivityScope,
   loadAnnouncementScope,
+  loadCashDeskScope,
   loadChatScope,
   loadDocumentScope,
   loadEventScope,
@@ -48,6 +50,7 @@ import type { AuthorizationCache } from "./authorization-cache.ts";
 import type {
   ActivityResource,
   AnnouncementResource,
+  CashDeskResource,
   ChatResource,
   ClubCreationMode,
   ClubResource,
@@ -239,6 +242,10 @@ export class AuthorizationService {
         ? "forbidden"
         : "not-found";
     }
+    // A desk one may not read does not exist, except for the club's readers (P3.8).
+    if (resource.kind === "cash_desk") {
+      return canReadCashDesk(actor, resource) ? "forbidden" : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -286,6 +293,8 @@ export class AuthorizationService {
         return this.paymentResource(request);
       case "invoice":
         return this.invoiceResource(request);
+      case "cash_desk":
+        return this.cashDeskResource(request);
     }
   }
 
@@ -322,6 +331,20 @@ export class AuthorizationService {
       const scope = await loadInvoiceScope(tx, clubId, invoiceId);
       if (!scope) throw new ProblemError("not-found");
       return { kind: "invoice" as const, clubId, invoiceId, ...scope };
+    });
+  }
+
+  /** A team cash desk (P3.8): :deskId within :clubId, or the desk of :groupId. */
+  private cashDeskResource(request: FastifyRequest): Promise<CashDeskResource> {
+    const { clubId } = this.clubResource(request);
+    const deskId = param(request, "deskId");
+    const groupId = param(request, "groupId");
+    const by = deskId !== undefined ? { deskId } : groupId !== undefined ? { groupId } : null;
+    if (!by || !isUuid(deskId ?? groupId ?? "")) throw new ProblemError("not-found");
+    return this.db.withSystem("authz:cash-desks", { clubId }, async (tx) => {
+      const scope = await loadCashDeskScope(tx, clubId, by);
+      if (!scope) throw new ProblemError("not-found");
+      return { kind: "cash_desk" as const, clubId, ...scope };
     });
   }
 

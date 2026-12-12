@@ -615,6 +615,35 @@ export async function insertObject(tx: Tx, row: Omit<ObjectRow, "active">): Prom
       ${row.groupId}::uuid, ${row.eventId}::uuid)`);
 }
 
+export async function objectOfGroup(tx: Tx, groupId: string): Promise<ObjectRow | null> {
+  const { rows } = await tx.execute<ObjectRow>(sql`
+    SELECT ${objectColumns} FROM public.accounting_objects
+    WHERE group_id = ${groupId}::uuid AND club_id = app.current_club_id()`);
+  return rows[0] ?? null;
+}
+
+/**
+ * A group's cost centre, named after the group, with a code from the
+ * group's id (G and its last 12 hex digits, unique in practice); a clash
+ * with another object's code leaves the group without one (null).
+ */
+export async function insertGroupCostCentre(
+  tx: Tx,
+  id: string,
+  groupId: string,
+): Promise<string | null> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id)
+    SELECT ${id}::uuid, g.club_id, 'cost_centre',
+      'G' || right(replace(g.id::text, '-', ''), 12), left(g.name, 100), g.id
+    FROM public.groups g
+    WHERE g.id = ${groupId}::uuid AND g.club_id = app.current_club_id()
+    ON CONFLICT DO NOTHING
+    RETURNING id`);
+  if (rows[0]) return rows[0].id;
+  return (await objectOfGroup(tx, groupId))?.id ?? null;
+}
+
 export async function updateObject(
   tx: Tx,
   id: string,
@@ -1051,7 +1080,7 @@ export async function attach(
   tx: Tx,
   voucherId: string,
   documentId: string,
-  by: string,
+  by: string | null,
 ): Promise<boolean> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     INSERT INTO public.accounting_voucher_attachments (club_id, voucher_id, document_id, added_by_person_id)

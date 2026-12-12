@@ -13,6 +13,7 @@ import { BackgroundChecksModule } from "./modules/background-checks/index.ts";
 import { BackupsModule } from "./modules/backups/index.ts";
 import { CalendarModule } from "./modules/calendar/index.ts";
 import { CarpoolsModule } from "./modules/carpools/index.ts";
+import { CashDesksModule } from "./modules/cash-desks/index.ts";
 import { ChatModule } from "./modules/chat/index.ts";
 import { ClubProfilesModule } from "./modules/club-profiles/index.ts";
 import { ClubTypesModule } from "./modules/club-types/index.ts";
@@ -87,6 +88,7 @@ const MODULES = [
   AccountingModule,
   PaymentsModule,
   FeesModule,
+  CashDesksModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

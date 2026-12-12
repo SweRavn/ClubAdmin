@@ -57,6 +57,8 @@ const ACCOUNTS: readonly ChartTemplateAccount[] = [
   a("3020", "income", "Träningsavgifter", "Training fees"),
   a("3030", "income", "Avgifter för cuper och läger", "Cup and camp fees"),
   a("3040", "income", "Entré och biljetter", "Admission and tickets"),
+  a("3050", "income", "Lagkassornas intäkter", "Team cash desks' income"),
+  a("3055", "income", "Lagbidrag", "Team contributions"),
   a(
     "3110",
     "income",
@@ -86,6 +88,7 @@ const ACCOUNTS: readonly ChartTemplateAccount[] = [
   a("4150", "expense", "Resor till träning och tävling", "Travel to training and competitions"),
   a("4160", "expense", "Mat och logi vid tävling", "Meals and lodging at competitions"),
   a("4170", "expense", "Priser och utmärkelser", "Prizes and awards"),
+  a("4180", "expense", "Lagkassornas kostnader", "Team cash desks' costs"),
   // 5 Lokaler, material, resor
   a("5010", "expense", "Hyra av hall och plan", "Hall and pitch rent"),
   a("5020", "expense", "El, värme och vatten", "Electricity, heating and water"),
@@ -296,6 +299,9 @@ export const SE_ACCOUNTING: AccountingRules = {
         bank_charges: "6570",
         mileage: "7331",
         other_costs: "6990",
+        cash_desk_income: "3050",
+        cash_desk_contributions: "3055",
+        cash_desk_costs: "4180",
       },
     },
   ],

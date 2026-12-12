@@ -1035,6 +1035,26 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.fee_invoice_reminders":
     "reminders of an invoice and a charged reminder fee: shown with the invoice (invoice.reminded)",
   "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",
+  // Team cash desks (P3.8): the desk's pages and the treasurer's overview,
+  // every change in the audit log (cash_desk.*, cash_desk_entry.*,
+  // cash_desk_contribution.*); entries are never edited; the record history
+  // stays for the auditor (like the books).
+  "public.cash_desk_categories":
+    "the club's cash desk categories (no personal data): on the categories page (cash_desk_category.*)",
+  "public.cash_desks":
+    "a group's cash desk and its balance: on the desk's page and the overview (cash_desk.*)",
+  "public.cash_desk_entries":
+    "a desk's entries, never edited (a mistake is reversed): in the desk's ledger (cash_desk_entry.*)",
+  "public.cash_desk_entry_receipts":
+    "receipts attached to an entry: shown with the entry (cash_desk_entry.receipt_attached)",
+  "public.cash_desk_contributions":
+    "contributions asked for: on the desk's page (cash_desk_contribution.requested, .cancelled)",
+  "public.cash_desk_contribution_shares":
+    "who was asked and who has paid (a cancellation's reason can be sensitive): for the keepers (cash_desk_contribution.*)",
+  "public.cash_desk_transfers":
+    "transfers between desks and the club: in the desks' ledgers (cash_desk.transferred)",
+  "public.cash_desk_reconciliations":
+    "reconciliations of a desk: on the desk's page (cash_desk.reconciled)",
   // Automations (P3.18): the catalogue and a club's installations, every
   // change in the audit log (applet.*, automation.*).
   "public.applets":

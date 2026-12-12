@@ -225,6 +225,15 @@ export class FeesService {
     });
   }
 
+  /**
+   * Who pays for these people, in the caller's transaction (team cash
+   * desks' contributions, P3.8): the payer the family chose, the guardians
+   * who act for them, and their birth dates.
+   */
+  payerFactsInTx(tx: Tx, personIds: readonly string[]): Promise<repo.PayerFacts> {
+    return repo.payerFacts(tx, personIds);
+  }
+
   // --- Settings -------------------------------------------------------------------------
 
   settings(context: TenantContext): Promise<SettingsView> {
@@ -648,7 +657,14 @@ export class FeesService {
           seriesCode: SERIES,
           date: issueDate,
           text: data.name,
-          lines: this.incomeLines(club.country, lines, plans, total, 1),
+          lines: this.incomeLines(
+            club.country,
+            lines,
+            plans,
+            total,
+            1,
+            await this.centresOf(tx, lines),
+          ),
         });
         if (voucherId) for (const i of invoices) await repo.setInvoiceVoucher(tx, i.id, voucherId);
       }
@@ -1089,6 +1105,7 @@ export class FeesService {
             plans,
             total,
             -1,
+            await this.centresOf(tx, noteLines),
           ),
         });
         if (voucherId) await repo.setInvoiceVoucher(tx, noteId, voucherId);
@@ -1344,10 +1361,14 @@ export class FeesService {
    */
   private incomeLines(
     country: string,
-    lines: readonly Pick<repo.NewLine, "planId" | "amountMinor" | "vatCode" | "vatMinor">[],
+    lines: readonly Pick<
+      repo.NewLine,
+      "planId" | "amountMinor" | "vatCode" | "vatMinor" | "groupId"
+    >[],
     plans: ReadonlyMap<string, repo.PlanRow>,
     totalMinor: number,
     sign: 1 | -1,
+    centres: ReadonlyMap<string, string | null>,
   ): PostingInput["lines"] {
     const credit = new Map<string, PostingInput["lines"][number]>();
     const add = (key: string, base: PostingInput["lines"][number], amount: number) => {
@@ -1359,9 +1380,11 @@ export class FeesService {
       const income = plan?.accountNumber
         ? { accountNumber: plan.accountNumber }
         : { role: INCOME_ROLE[plan?.kind ?? "other"] };
+      // The group's cost centre (ADR 0065 decision 10).
+      const costCentreId = (l.groupId && centres.get(l.groupId)) || null;
       add(
-        `${JSON.stringify(income)}|${l.vatCode}`,
-        { ...income, amountMinor: 0, vatCode: l.vatCode },
+        `${JSON.stringify(income)}|${l.vatCode}|${costCentreId ?? ""}`,
+        { ...income, amountMinor: 0, vatCode: l.vatCode, costCentreId },
         l.amountMinor - l.vatMinor,
       );
       const vatRole = this.vatRoleOf(country, l.vatCode);
@@ -1424,7 +1447,20 @@ export class FeesService {
         vatMinor: Math.round((l.vatMinor * part) / (l.amountMinor || 1)),
       };
     });
-    return this.incomeLines(country, parts, plans, amountMinor, 1).slice(1);
+    const centres = await this.centresOf(tx, parts);
+    return this.incomeLines(country, parts, plans, amountMinor, 1, centres).slice(1);
+  }
+
+  /** The cost centres of the lines' groups (created on first use). */
+  private async centresOf(
+    tx: Tx,
+    lines: readonly { groupId: string | null }[],
+  ): Promise<Map<string, string | null>> {
+    const centres = new Map<string, string | null>();
+    for (const groupId of new Set(lines.flatMap((l) => l.groupId ?? []))) {
+      centres.set(groupId, await this.deps.accounting.costCentreForGroupInTx(tx, groupId));
+    }
+    return centres;
   }
 
   private async bookMethod(

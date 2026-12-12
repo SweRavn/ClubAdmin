@@ -36,6 +36,26 @@ import type { Actor, GroupRef } from "./relationship-set.ts";
  */
 export type ProfileAccess = "self" | "admin" | "leader" | "member";
 
+/** Reads a team cash desk (P3.8): its group's readers and keepers, the club's readers. */
+export function canReadCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
+  return (
+    !actor.onBehalfOf &&
+    (actor.holds("group.cash_desk.read", desk.group) ||
+      actor.holds("group.cash_desk.manage", desk.group) ||
+      actor.holds("club.cash_desks.read", desk.clubId) ||
+      actor.holds("club.cash_desks.manage", desk.clubId))
+  );
+}
+
+/** Keeps a team cash desk (P3.8): its group's keepers and the treasurer. */
+export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
+  return (
+    !actor.onBehalfOf &&
+    (actor.holds("group.cash_desk.manage", desk.group) ||
+      actor.holds("club.cash_desks.manage", desk.clubId))
+  );
+}
+
 /** The payer, the person, or a guardian of the person who may act for them (P3.6). */
 export function paysFor(
   actor: Actor,
@@ -1226,6 +1246,38 @@ export const POLICIES: readonly Policy[] = [
       !actor.onBehalfOf && actor.holds("club.watches.manage", resource.clubId),
   ),
   definePolicy("ops.sources.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  // Team cash desks (P3.8): the group's keepers and readers, every desk for
+  // the club's readers and the treasurer; the families' summary when the
+  // desk shares it. Owners of a group derive nothing (a club gives it).
+  definePolicy("group.cash_desk.read", "cash_desk", ({ actor, resource }) =>
+    canReadCashDesk(actor, resource),
+  ),
+  definePolicy("group.cash_desk.manage", "cash_desk", ({ actor, resource }) =>
+    canManageCashDesk(actor, resource),
+  ),
+  definePolicy(
+    "club.cash_desks.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.cash_desks.read", resource.clubId) ||
+        actor.holds("club.cash_desks.manage", resource.clubId)),
+  ),
+  definePolicy(
+    "club.cash_desks.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.cash_desks.manage", resource.clubId),
+  ),
+  definePolicy(
+    "cash_desk.summary.read",
+    "cash_desk",
+    ({ actor, resource }) =>
+      (resource.sharesSummary &&
+        (actor.holds("group.participate", resource.group) ||
+          actor.isGuardianOfGroupMember(resource.group.groupId, "act_on_behalf"))) ||
+      canReadCashDesk(actor, resource),
+  ),
   definePolicy(
     "club.background_checks.manage",
     "club",

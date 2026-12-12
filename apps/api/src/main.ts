@@ -13,6 +13,7 @@ import {
   readOfficialApplets,
 } from "./modules/automations/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
+import { CashDesksService } from "./modules/cash-desks/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { EventsService } from "./modules/events/index.ts";
 import { GrantsService } from "./modules/grants/index.ts";
@@ -81,6 +82,7 @@ const importJobs =
         grants: app.get(GrantsService),
         checks: app.get(BackgroundChecksService),
         payments: app.get(PaymentsService),
+        cashDesks: app.get(CashDesksService),
         automations: app.get(AutomationsRunner),
         watches: app.get(WatchesFetcher),
         ...privacyJobDeps(),

@@ -114,6 +114,11 @@ export async function addRuns(tx: Tx, occurrence: Occurrence, now: Date): Promis
     const offset = value(filters.offsetDays);
     if (offset !== undefined && occurrence.context.offsetDays !== offset) continue;
     if (
+      occurrence.context.offsetBefore !== undefined &&
+      occurrence.context.offsetBefore !== (value(filters.offsetBefore) === true ? 1 : 0)
+    )
+      continue;
+    if (
       (filters.ageMin !== undefined || filters.ageMax !== undefined) &&
       occurrence.subjectPersonId
     ) {
@@ -241,6 +246,27 @@ export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurre
         subjectId: p.paymentId,
         subjectPersonId: r.payer,
         context: { amountMinor: r.amount, currency: r.currency },
+      }));
+    }
+    case "cash_desk.contribution_paid": {
+      // A team's contribution was paid (P3.8): about the payer when one is
+      // chosen, else the person it was for; the group for the filter.
+      const p = DOMAIN_EVENTS["cash_desk.contribution_paid"].parse(event.payload);
+      await useClub(tx, p.clubId);
+      const { rows } = await tx.execute<{ person: string; group_id: string }>(sql`
+        SELECT coalesce(r.payer_person_id, s.person_id) AS person, d.group_id
+        FROM public.cash_desk_contribution_shares s
+        JOIN public.payment_requests r ON r.id = s.payment_request_id
+        JOIN public.cash_desks d ON d.id = s.desk_id
+        WHERE s.id = ${p.shareId}`);
+      return rows.map((r) => ({
+        clubId: p.clubId,
+        trigger: "cash_desk.contribution_paid",
+        key: `cash_desk_share:${p.shareId}:paid`,
+        subjectType: "cash_desk_contribution",
+        subjectId: p.contributionId,
+        subjectPersonId: r.person,
+        context: { groupId: r.group_id, contributionId: p.contributionId },
       }));
     }
     case "expense_claim.submitted": {
@@ -374,6 +400,7 @@ const TYPES = [
   "waitlist.admitted",
   "payment.paid",
   "expense_claim.submitted",
+  "cash_desk.contribution_paid",
   "event.registration.changed",
   "activity.changed",
   "document.published",
@@ -453,7 +480,9 @@ async function timedOccurrences(
       });
       continue;
     }
-    const offset = value(manifest.trigger.offsetDays) ?? 1;
+    const days = value(manifest.trigger.offsetDays) ?? 1;
+    // Days before the date count as negative (cash_desk.contribution_due).
+    const offset = value(manifest.trigger.offsetBefore) === true ? -days : days;
     const set = offsets.get(installation.trigger_key) ?? new Set<number>();
     set.add(offset);
     offsets.set(installation.trigger_key, set);
@@ -503,6 +532,42 @@ async function timedOccurrences(
       });
     }
   }
+  for (const offset of offsets.get("cash_desk.contribution_due") ?? []) {
+    // A team's contribution (P3.8): its unpaid shares, N days before or
+    // after the due date (from the open contributions' due date index).
+    const { rows } = await tx.execute<{
+      id: string;
+      contribution: string;
+      person: string;
+      group_id: string;
+      due: string;
+    }>(sql`
+      SELECT s.id, c.id AS contribution, coalesce(r.payer_person_id, s.person_id) AS person,
+        d.group_id, c.due_date::text AS due
+      FROM public.cash_desk_contributions c
+      JOIN public.cash_desks d ON d.id = c.desk_id
+      JOIN public.cash_desk_contribution_shares s ON s.contribution_id = c.id AND s.status = 'open'
+      JOIN public.payment_requests r ON r.id = s.payment_request_id
+      WHERE c.club_id = ${clubId} AND c.status = 'open'
+        AND c.due_date = ${addDays(today, -offset)}::date`);
+    for (const r of rows) {
+      out.push({
+        clubId,
+        trigger: "cash_desk.contribution_due",
+        key: `cash_desk_share:${r.id}:${offset}`,
+        subjectType: "cash_desk_contribution",
+        subjectId: r.contribution,
+        subjectPersonId: r.person,
+        context: {
+          offsetDays: Math.abs(offset),
+          offsetBefore: offset < 0 ? 1 : 0,
+          groupId: r.group_id,
+          contributionId: r.contribution,
+          date: r.due,
+        },
+      });
+    }
+  }
   return out;
 }
 
@@ -512,7 +577,8 @@ export async function runTimedTriggers(db: Database, now: Date): Promise<number>
     const { rows } = await tx.execute<{ club_id: string }>(sql`
       SELECT DISTINCT club_id FROM public.automation_installations
       WHERE enabled AND (trigger_key LIKE 'schedule.%'
-        OR trigger_key IN ('invoice.overdue', 'background_check.expires'))`);
+        OR trigger_key IN ('invoice.overdue', 'background_check.expires',
+          'cash_desk.contribution_due'))`);
     return rows.map((r) => r.club_id);
   });
   let added = 0;

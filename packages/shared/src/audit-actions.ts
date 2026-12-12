@@ -400,6 +400,23 @@ export const AUDIT_ACTIONS = [
   "watch_source.added",
   "watch_source.disabled",
   "watch_source.enabled",
+  // Team cash desks (P3.8).
+  "cash_desk.created",
+  "cash_desk.changed",
+  "cash_desk.closed",
+  "cash_desk.transferred",
+  "cash_desk.reconciled",
+  "cash_desk_category.created",
+  "cash_desk_category.changed",
+  "cash_desk_entry.recorded",
+  "cash_desk_entry.reversed",
+  "cash_desk_entry.receipt_attached",
+  "cash_desk_contribution.requested",
+  "cash_desk_contribution.cancelled",
+  "cash_desk_contribution.share_cancelled",
+  "cash_desk_contribution.reminded",
+  "cash_desk_contribution.paid",
+  "cash_desk_contribution.refunded",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

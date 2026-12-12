@@ -199,6 +199,21 @@ export interface InvoiceResource {
   personIds: readonly string[];
 }
 
+/**
+ * A team cash desk (:deskId within :clubId, or the desk of :groupId; P3.8)
+ * with its group and ancestors, whether it shares its summary with the
+ * families, its receipt folder and status.
+ */
+export interface CashDeskResource {
+  kind: "cash_desk";
+  clubId: string;
+  deskId: string;
+  group: GroupRef;
+  sharesSummary: boolean;
+  receiptFolderId: string | null;
+  status: "active" | "closed";
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -217,6 +232,7 @@ export interface Resources {
   payment_request: PaymentRequestResource;
   payment: PaymentResource;
   invoice: InvoiceResource;
+  cash_desk: CashDeskResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

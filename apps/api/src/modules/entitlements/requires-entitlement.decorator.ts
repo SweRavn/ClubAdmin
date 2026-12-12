@@ -8,7 +8,11 @@ export const REQUIRES_ENTITLEMENT = "clubadmin:requires-entitlement";
  * The endpoint needs the club's entitlement to the feature (the club comes
  * from the endpoint's club, group or person resource): 402
  * entitlement-required when the plan does not include it, 404 when the
- * feature is switched off for the installation (FEATURE_*=false).
+ * feature is switched off for the installation (FEATURE_*=false). Several
+ * features: every one is needed (contributions of team cash desks need
+ * `finance` and `payments`, P3.8).
  */
-export const RequiresEntitlement = (feature: EntitlementFeature) =>
-  SetMetadata(REQUIRES_ENTITLEMENT, feature);
+export const RequiresEntitlement = (
+  feature: EntitlementFeature,
+  ...more: readonly EntitlementFeature[]
+) => SetMetadata(REQUIRES_ENTITLEMENT, [feature, ...more]);

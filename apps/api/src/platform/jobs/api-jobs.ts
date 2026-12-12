@@ -20,6 +20,7 @@ import {
 import type { ActivitiesService } from "../../modules/activities/index.ts";
 import type { AutomationsRunner } from "../../modules/automations/index.ts";
 import type { BackgroundChecksService } from "../../modules/background-checks/index.ts";
+import type { CashDesksService } from "../../modules/cash-desks/index.ts";
 import type { EventsService } from "../../modules/events/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
@@ -103,6 +104,19 @@ export function paymentTasks(payments: PaymentsService): TaskList {
   };
 }
 
+const LeftPayload = z.object({ clubId: z.uuid(), personId: z.uuid() });
+
+export function cashDeskTasks(desks: CashDesksService): TaskList {
+  return {
+    // Team cash desks (P3.8): a participant who left before paying has the
+    // open shares cancelled (the worker enqueues it on membership changes).
+    "cash_desks:left": async (payload) => {
+      const { clubId, personId } = LeftPayload.parse(payload);
+      await desks.participantLeft(clubId, personId);
+    },
+  };
+}
+
 export function automationTasks(runner: AutomationsRunner): TaskList {
   return {
     // Automations (P3.18): the runs the worker added, and those whose wait has passed.
@@ -176,6 +190,7 @@ export function startApiJobs(options: {
   grants: GrantsService;
   checks: BackgroundChecksService;
   payments: PaymentsService;
+  cashDesks: CashDesksService;
   automations: AutomationsRunner;
   watches: WatchesFetcher;
   exports: DataExportJobDeps;
@@ -194,6 +209,7 @@ export function startApiJobs(options: {
       ...grantTasks(options.grants),
       ...backgroundCheckTasks(options.checks),
       ...paymentTasks(options.payments),
+      ...cashDeskTasks(options.cashDesks),
       ...automationTasks(options.automations),
       ...watchTasks(options.watches, options.logger),
       ...privacyTasks(options.exports, options.erasure),

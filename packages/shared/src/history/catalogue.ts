@@ -268,6 +268,23 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "chat.message.club_posted",
   // Watches (P3.19): "forwarded: watch item" says too little.
   "watch.item.forwarded",
+  // Team cash desks (P3.8): "transferred: cash desk" reads wrongly.
+  "cash_desk.created",
+  "cash_desk.changed",
+  "cash_desk.closed",
+  "cash_desk.transferred",
+  "cash_desk.reconciled",
+  "cash_desk_category.created",
+  "cash_desk_category.changed",
+  "cash_desk_entry.recorded",
+  "cash_desk_entry.reversed",
+  "cash_desk_entry.receipt_attached",
+  "cash_desk_contribution.requested",
+  "cash_desk_contribution.cancelled",
+  "cash_desk_contribution.share_cancelled",
+  "cash_desk_contribution.reminded",
+  "cash_desk_contribution.paid",
+  "cash_desk_contribution.refunded",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

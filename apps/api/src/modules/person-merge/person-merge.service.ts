@@ -22,6 +22,7 @@ import { ANNOUNCEMENT_PERSON_REFERENCES } from "../announcements/index.ts";
 import { AUTOMATION_PERSON_REFERENCES } from "../automations/index.ts";
 import { CALENDAR_PERSON_REFERENCES } from "../calendar/index.ts";
 import { CARPOOL_PERSON_REFERENCES } from "../carpools/index.ts";
+import { CASH_DESK_PERSON_REFERENCES } from "../cash-desks/index.ts";
 import { CHAT_PERSON_REFERENCES } from "../chat/index.ts";
 import {
   CLUB_PROFILE_PERSON_REFERENCES,
@@ -81,6 +82,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...ACCOUNTING_PERSON_REFERENCES,
   ...PAYMENT_PERSON_REFERENCES,
   ...FEES_PERSON_REFERENCES,
+  ...CASH_DESK_PERSON_REFERENCES,
 ];
 
 export type PersonMerge = repo.MergeRow;

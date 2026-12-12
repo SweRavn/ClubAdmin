@@ -1159,7 +1159,25 @@
     "watch_url_invalid": "Ange en webbadress som börjar med https:// till ett RSS- eller Atom-flöde.",
     "watch_exists": "Föreningen bevakar redan den källan.",
     "watch_limit": "Föreningen bevakar redan så många källor som går. Ta bort en först.",
-    "watch_source_unavailable": "Källan går inte att bevaka just nu."
+    "watch_source_unavailable": "Källan går inte att bevaka just nu.",
+    "folder_receipts": "En lagkassas kvitton hör till lagkassan och kan inte ändras här.",
+    "document_receipt": "Filen är ett kvitto i en lagkassa och sparas som räkenskapsinformation.",
+    "cash_desk_exists": "Gruppen har redan en lagkassa.",
+    "cash_desk_closed": "Lagkassan är stängd och kan bara läsas.",
+    "cash_desk_not_empty": "En lagkassa kan bara stängas när saldot är noll, inga pengar hålls för den och inga lagbidrag är öppna.",
+    "cash_desk_category_invalid": "Välj en aktiv kategori av rätt slag.",
+    "cash_desk_account_unknown": "Kontot finns inte i föreningens kontoplan.",
+    "cash_desk_receipt_invalid": "Kvittot laddades inte upp till den här lagkassan.",
+    "cash_desk_receipt_done": "Posten har redan ett kvitto eller en förklaring.",
+    "cash_desk_reconciled": "Lagkassan är avstämd till och med det datumet. Välj ett senare datum.",
+    "cash_desk_reversal_not_allowed": "Du kan makulera dina egna poster samma dag som du förde in dem. Be kassören om annat.",
+    "cash_desk_entry_not_reversible": "Den här posten kan inte makuleras.",
+    "cash_desk_reconciler_recorded": "Du har fört in poster under perioden, så någon annan måste stämma av den.",
+    "cash_desk_contribution_closed": "Lagbidraget är avslutat.",
+    "cash_desk_contribution_empty": "Ingen skulle bli ombedd att betala.",
+    "cash_desk_reminded_today": "En påminnelse har redan skickats i dag.",
+    "cash_desk_share_paid": "Andelen är betald eller en betalning pågår.",
+    "cash_desk_transfer_invalid": "Överföringen går inte att göra mellan de här lagkassorna."
   },
   "memberExport": {
     "columns": {
@@ -2575,6 +2593,16 @@
         "title": "En automatisering har pausats",
         "body": "En automatisering i {club} har pausats. Se Automatiseringar för orsaken."
       }
+    },
+    "cash_desk": {
+      "contribution": {
+        "title": "Nytt lagbidrag",
+        "body": "Ett lag i {club} ber om ett lagbidrag. Se Avgifter och betalningar."
+      },
+      "contribution_reminder": {
+        "title": "Påminnelse om lagbidrag",
+        "body": "Ett lagbidrag till ett lag i {club} är inte betalt. Se Avgifter och betalningar."
+      }
     }
   },
   "notifyCategories": {
@@ -2950,7 +2978,9 @@
       "feeInvoiceReminders": "Påminnelser om fakturor",
       "feePayers": "Betalare av avgifter",
       "feeExemptions": "Befrielser från avgifter",
-      "dietaryNeeds": "Kost och allergier"
+      "dietaryNeeds": "Kost och allergier",
+      "cashDeskContributions": "Lagbidrag",
+      "cashDeskEntries": "Lagkassans poster om betalningar"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3436,7 +3466,23 @@
       "automation_run_confirmed": "{actor} bekräftade ett utskick från en automatisering",
       "automation_tested": "{actor} testade en automatisering",
       "chat_message_club_posted": "En automatisering i namn av {actor} skrev i en chatt för föreningen",
-      "watch_item_forwarded": "{actor} skickade vidare en bevakad nyhet som utkast till anslag"
+      "watch_item_forwarded": "{actor} skickade vidare en bevakad nyhet som utkast till anslag",
+      "cash_desk_created": "{actor} skapade en lagkassa",
+      "cash_desk_changed": "{actor} ändrade en lagkassa",
+      "cash_desk_closed": "{actor} stängde en lagkassa",
+      "cash_desk_transferred": "{actor} förde över pengar till eller från en lagkassa",
+      "cash_desk_reconciled": "{actor} stämde av en lagkassa",
+      "cash_desk_category_created": "{actor} lade till en kategori för lagkassor",
+      "cash_desk_category_changed": "{actor} ändrade en kategori för lagkassor",
+      "cash_desk_entry_recorded": "{actor} förde in en post i en lagkassa",
+      "cash_desk_entry_reversed": "{actor} makulerade en post i en lagkassa",
+      "cash_desk_entry_receipt_attached": "{actor} lade till ett kvitto eller en förklaring till en post i en lagkassa",
+      "cash_desk_contribution_requested": "{actor} bad om ett lagbidrag",
+      "cash_desk_contribution_cancelled": "{actor} drog tillbaka ett lagbidrag",
+      "cash_desk_contribution_share_cancelled": "{actor} strök en persons lagbidrag",
+      "cash_desk_contribution_reminded": "{actor} påminde om ett lagbidrag",
+      "cash_desk_contribution_paid": "Ett lagbidrag blev betalt",
+      "cash_desk_contribution_refunded": "Ett betalt lagbidrag återbetalades"
     }
   },
   "groupAdmin": {
@@ -4513,6 +4559,26 @@
         "name": "Hantera bevakningar",
         "description": "Kan välja vilka källor föreningen bevakar, med nyckelord, markera nyheter som hanterade och skicka dem vidare som föreningens utskick.",
         "example": "Till exempel kan bevaka Riksidrottsförbundets nyheter och skicka en nyhet vidare till medlemmarna."
+      },
+      "group_cash_desk_manage": {
+        "name": "Sköta lagkassan",
+        "description": "Kan föra in insättningar och utgifter med kvitton i gruppens lagkassa, be om lagbidrag, påminna och se vem som har betalat.",
+        "example": "Till exempel kan lagledaren föra in kioskintäkter och fota kvittot för cupavgiften."
+      },
+      "group_cash_desk_read": {
+        "name": "Se lagkassan",
+        "description": "Kan se gruppens lagkassa: saldo, insättningar, utgifter med kvitton och vem som har betalat lagbidragen.",
+        "example": "Till exempel kan tränaren se saldot innan avslutningen bokas."
+      },
+      "club_cash_desks_read": {
+        "name": "Se lagkassor",
+        "description": "Kan se alla lagkassor i föreningen: saldon, poster, kvitton, lagbidrag och avstämningar.",
+        "example": "Till exempel kan revisorn granska varje lags kassa."
+      },
+      "club_cash_desks_manage": {
+        "name": "Hantera lagkassor",
+        "description": "Kan skapa och stänga lagkassor, ändra kategorier, föra över pengar mellan lagkassor och föreningen, stämma av och makulera poster.",
+        "example": "Till exempel kan kassören stämma av ett lags kassa mot kontoutdraget."
       }
     }
   },
@@ -6950,7 +7016,9 @@
       "document_signature_requested": "Någon ska signera ett dokument",
       "schedule_weekly": "Varje vecka",
       "schedule_monthly": "Varje månad",
-      "watch_item": "En bevakad källa har en ny nyhet"
+      "watch_item": "En bevakad källa har en ny nyhet",
+      "cash_desk_contribution_paid": "Ett lagbidrag har betalats",
+      "cash_desk_contribution_due": "Dagar före eller efter ett lagbidrags förfallodag"
     },
     "sentenceTriggers": {
       "member_joined": "en ny medlem går med",
@@ -6971,7 +7039,9 @@
       "document_signature_requested": "någon ska signera ett dokument",
       "schedule_weekly": "det är dags varje vecka",
       "schedule_monthly": "det är dags varje månad",
-      "watch_item": "en bevakad källa har en ny nyhet"
+      "watch_item": "en bevakad källa har en ny nyhet",
+      "cash_desk_contribution_paid": "ett lagbidrag har betalats",
+      "cash_desk_contribution_due": "ett lagbidrag inte är betalt vid förfallodagen"
     },
     "noWatches": "Föreningen bevakar inga källor ännu."
   },

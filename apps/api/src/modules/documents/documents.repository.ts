@@ -279,7 +279,7 @@ export async function rootFolders(
     FROM public.document_folders f
     WHERE f.club_id = ${input.clubId}::uuid
       AND f.group_id IS NOT DISTINCT FROM ${input.groupId}::uuid
-      AND f.parent_id IS NULL AND f.deleted_at IS NULL
+      AND f.parent_id IS NULL AND f.deleted_at IS NULL AND f.purpose <> 'receipts'
       AND (${input.cursor}::uuid IS NULL OR (f.name, f.id) > (
         SELECT c.name, c.id FROM public.document_folders c WHERE c.id = ${input.cursor}::uuid))
       AND (${input.all} OR app.audience_includes(f.audience_id, ${input.personId}::uuid))
@@ -892,6 +892,33 @@ export async function noticeReaders(
     FROM public.events e WHERE e.id = ${notice.eventId}::uuid`);
   const row = rows[0];
   return { club: row?.audience === "club", groups: row?.groups ?? [], calledUp: null };
+}
+
+/** A team cash desk's receipt folder (P3.8): the club's, hidden from the archive's lists. */
+export async function insertReceiptsFolder(
+  tx: Tx,
+  input: { clubId: string; name: string; audienceId: string; by: string | null },
+): Promise<string> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    INSERT INTO public.document_folders (club_id, name, audience_id, purpose, created_by_person_id)
+    VALUES (${input.clubId}, ${input.name}, ${input.audienceId}, 'receipts', ${input.by})
+    RETURNING id`);
+  return rows[0]!.id;
+}
+
+/** The files of a folder among these IDs, with whether their current version is clean. */
+export async function documentsInFolder(
+  tx: Tx,
+  folderId: string,
+  documentIds: readonly string[],
+): Promise<{ id: string; name: string; ready: boolean }[]> {
+  if (documentIds.length === 0) return [];
+  const { rows } = await tx.execute<{ id: string; name: string; ready: boolean }>(sql`
+    SELECT d.id, d.name, d.current_version_id IS NOT NULL AS ready
+    FROM public.documents d
+    WHERE d.id = ANY (${`{${documentIds.join(",")}}`}::uuid[]) AND d.folder_id = ${folderId}::uuid
+      AND d.deleted_at IS NULL`);
+  return rows;
 }
 
 /** The notices folder of the club (groupId null) or a group, if it exists. */

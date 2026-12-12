@@ -678,6 +678,44 @@ export const DOMAIN_ERRORS = {
   watch_limit: "conflict",
   /** An operator disabled the source. */
   watch_source_unavailable: "conflict",
+  // Documents of team cash desks (P3.8)
+  /** A cash desk's receipt folder is reached through the desk only. */
+  folder_receipts: "conflict",
+  /** A cash desk's receipt is an accounting record: kept, never moved. */
+  document_receipt: "conflict",
+  // Team cash desks (P3.8)
+  /** The group has a cash desk already. */
+  cash_desk_exists: "conflict",
+  /** The desk is closed: read only. */
+  cash_desk_closed: "conflict",
+  /** Closing needs a zero balance, nothing held and no open contributions. */
+  cash_desk_not_empty: "conflict",
+  /** The category is inactive or of the other kind. */
+  cash_desk_category_invalid: "validation",
+  /** The account is not in the club's chart. */
+  cash_desk_account_unknown: "validation",
+  /** A receipt that is not a file of the desk's receipt folder. */
+  cash_desk_receipt_invalid: "validation",
+  /** The entry already has a receipt or an explanation. */
+  cash_desk_receipt_done: "conflict",
+  /** The date is on or before the desk's reconciliation: a later date. */
+  cash_desk_reconciled: "conflict",
+  /** Only one's own entry on the day it was recorded; anything else is the treasurer's. */
+  cash_desk_reversal_not_allowed: "forbidden",
+  /** The entry is reversed already, or is a reversal, a transfer or a contribution. */
+  cash_desk_entry_not_reversible: "conflict",
+  /** Nobody reconciles a period in which they recorded entries. */
+  cash_desk_reconciler_recorded: "conflict",
+  /** The contribution is closed or cancelled. */
+  cash_desk_contribution_closed: "conflict",
+  /** Nobody to ask: every participant was left out or has nobody to pay. */
+  cash_desk_contribution_empty: "validation",
+  /** One reminder a day. */
+  cash_desk_reminded_today: "conflict",
+  /** The share is paid or a payment of it is under way. */
+  cash_desk_share_paid: "conflict",
+  /** Desks in another currency, a closed desk or held money a desk does not have. */
+  cash_desk_transfer_invalid: "validation",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

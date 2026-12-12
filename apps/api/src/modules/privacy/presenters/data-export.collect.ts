@@ -91,6 +91,8 @@ const HISTORY_SCRUB = new Set([
   "leader_notes",
   "sensitive_answers",
   "email",
+  // A cash desk share's cancellation reason (P3.8): only for the keepers.
+  "cancellation_reason",
 ]);
 
 function scrub(values: unknown): unknown {
@@ -508,6 +510,27 @@ async function clubPart(
         rows: await of(sql`
           SELECT id, plan_id, period_start, reason, created_at
           FROM public.fee_exemptions
+          WHERE club_id = ${clubId} AND person_id = ${subjectId}
+          ORDER BY created_at`),
+      },
+      // Team cash desks (P3.8): the contributions asked of them and the
+      // desk's entries of their payments (never a cancellation's reason).
+      {
+        key: "cashDeskContributions",
+        rows: await of(sql`
+          SELECT s.id, s.contribution_id, c.title, c.amount_minor::float8, c.currency, c.due_date,
+            s.status, s.paid_at, s.cancelled_at, s.created_at
+          FROM public.cash_desk_contribution_shares s
+          JOIN public.cash_desk_contributions c ON c.id = s.contribution_id
+          WHERE s.club_id = ${clubId} AND s.person_id = ${subjectId}
+          ORDER BY s.created_at`),
+      },
+      {
+        key: "cashDeskEntries",
+        rows: await of(sql`
+          SELECT id, desk_id, number, entry_date, kind, amount_minor::float8, currency, text,
+            contribution_id, created_at
+          FROM public.cash_desk_entries
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
       },

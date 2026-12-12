@@ -92,6 +92,8 @@ export interface PostingInput {
   seriesCode: string;
   text: string;
   counterpartPersonId?: string | null;
+  /** Documents (receipts) attached to the voucher (ADR 0049), added by the system. */
+  attachmentDocumentIds?: readonly string[];
   lines: readonly {
     /** A posting role (mapped by the club's rules) or an account number of the chart. */
     role?: PostingRole;
@@ -1271,8 +1273,44 @@ export class AccountingService {
       by: null,
     });
     await repo.replaceLines(tx, id, lines);
+    for (const documentId of input.attachmentDocumentIds ?? []) {
+      await repo.attach(tx, id, documentId, null);
+    }
     await this.postInTxById(tx, settings, id, null);
     return id;
+  }
+
+  /** Adds documents (receipts) to a voucher, posted or not, in the caller's transaction. */
+  async attachInTx(tx: Tx, voucherId: string, documentIds: readonly string[]): Promise<void> {
+    for (const documentId of documentIds) await repo.attach(tx, voucherId, documentId, null);
+  }
+
+  /** Whether the chart has the account; without books any number is a label (P3.8). */
+  async accountKnownInTx(tx: Tx, accountNumber: string): Promise<boolean> {
+    if (!(await repo.settings(tx))) return true;
+    return (await repo.accountsByNumbers(tx, [accountNumber])).has(accountNumber);
+  }
+
+  /**
+   * The group's cost centre (dimension `cost_centre`), created on first use
+   * with the group's name and a code from its id; null without books.
+   * Postings of fees and team cash desks carry it (ADR 0065 decision 10, P3.8).
+   */
+  async costCentreForGroupInTx(tx: Tx, groupId: string): Promise<string | null> {
+    if (!(await repo.settings(tx))) return null;
+    const existing = await repo.objectOfGroup(tx, groupId);
+    if (existing) return existing.id;
+    const id = uuidv7();
+    const created = await repo.insertGroupCostCentre(tx, id, groupId);
+    if (created === id) {
+      await audit.record(tx, {
+        action: "accounting.object.created",
+        resourceType: "accounting_object",
+        resourceId: id,
+        changedFields: ["dimension", "code", "name"],
+      });
+    }
+    return created;
   }
 
   // --- Internals -----------------------------------------------------------------------

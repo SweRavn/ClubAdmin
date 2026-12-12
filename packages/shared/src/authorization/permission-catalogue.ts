@@ -277,6 +277,14 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   // one creates an announcement draft (club.announcements.send as well).
   "club.watches.read": role("club", "communication"),
   "club.watches.manage": role("club", "communication"),
+  // Team cash desks (P3.8): a group's money and who paid its contributions.
+  // Owners of a group do not derive keeping its desk (a club gives it on
+  // purpose); the families' summary follows taking part in the group.
+  "group.cash_desk.manage": role("group", "finance", true),
+  "group.cash_desk.read": role("group", "finance", true),
+  "club.cash_desks.read": role("club", "finance", true),
+  "club.cash_desks.manage": role("club", "finance", true),
+  "cash_desk.summary.read": builtIn,
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -467,11 +475,12 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.sign_reopening",
       "club.watches.read",
       "club.watches.manage",
+      "club.cash_desks.read",
     ],
   },
   vice_chair: {
     scope: "club",
-    permissions: [...BOARD, "club.accounting.read", "club.watches.read"],
+    permissions: [...BOARD, "club.accounting.read", "club.watches.read", "club.cash_desks.read"],
   },
   treasurer: {
     scope: "club",
@@ -493,6 +502,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.fees.read",
       "club.fees.manage",
       "club.watches.read",
+      "club.cash_desks.read",
+      "club.cash_desks.manage",
     ],
   },
   secretary: {
@@ -520,6 +531,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.read",
       "club.accounting.sign_reopening",
       "club.accounting.audit",
+      "club.cash_desks.read",
     ],
   },
   nomination_committee: { scope: "club", permissions: [] },
@@ -550,6 +562,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.jersey_numbers.manage",
       "group.people.pictures.remove",
       "group.fees.read",
+      "group.cash_desk.read",
     ],
   },
   assistant_coach: {
@@ -579,6 +592,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.jersey_numbers.manage",
       "group.people.pictures.remove",
       "group.fees.read",
+      "group.cash_desk.read",
+      "group.cash_desk.manage",
     ],
   },
   physio: { scope: "group", permissions: LEADER },

@@ -2,6 +2,7 @@
 // Country pack interfaces (ADR 0015). The core never branches on country
 // codes; it asks the club's pack. Packs are pure functions and data.
 import type { AccountingRules } from "./accounting.ts";
+import type { CashDeskRules } from "./cash-desks.ts";
 import type { InvoicingRules } from "./invoicing.ts";
 
 export interface AgeRules {
@@ -145,6 +146,8 @@ export interface CountryPack {
    * cannot invoice.
    */
   invoicing?: InvoicingRules;
+  /** Team cash desks (P3.8): the default categories. None: the club adds its own. */
+  cashDesks?: CashDeskRules;
 }
 
 export interface DutyRules {

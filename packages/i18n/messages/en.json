@@ -1159,7 +1159,25 @@
     "watch_url_invalid": "Enter a web address starting with https:// of an RSS or Atom feed.",
     "watch_exists": "The club already watches that source.",
     "watch_limit": "The club already watches as many sources as it can. Remove one first.",
-    "watch_source_unavailable": "The source cannot be watched right now."
+    "watch_source_unavailable": "The source cannot be watched right now.",
+    "folder_receipts": "A team cash desk's receipts are kept with the desk and cannot be changed here.",
+    "document_receipt": "This file is a receipt of a team cash desk and is kept as an accounting record.",
+    "cash_desk_exists": "The group already has a cash desk.",
+    "cash_desk_closed": "The cash desk is closed and can only be read.",
+    "cash_desk_not_empty": "A cash desk can be closed only when its balance is zero, nothing is held for it and no contribution is open.",
+    "cash_desk_category_invalid": "Choose an active category of the right kind.",
+    "cash_desk_account_unknown": "The account is not in the club's chart of accounts.",
+    "cash_desk_receipt_invalid": "The receipt was not uploaded to this cash desk.",
+    "cash_desk_receipt_done": "The entry already has a receipt or an explanation.",
+    "cash_desk_reconciled": "The cash desk is reconciled through this date. Choose a later date.",
+    "cash_desk_reversal_not_allowed": "You can reverse your own entries on the day you recorded them. Ask the treasurer for anything else.",
+    "cash_desk_entry_not_reversible": "This entry cannot be reversed.",
+    "cash_desk_reconciler_recorded": "You recorded entries in this period, so someone else must reconcile it.",
+    "cash_desk_contribution_closed": "The contribution is closed.",
+    "cash_desk_contribution_empty": "Nobody would be asked to pay.",
+    "cash_desk_reminded_today": "A reminder was already sent today.",
+    "cash_desk_share_paid": "The share is paid or a payment is under way.",
+    "cash_desk_transfer_invalid": "The transfer is not possible between these cash desks."
   },
   "memberExport": {
     "columns": {
@@ -2575,6 +2593,16 @@
         "title": "An automation was paused",
         "body": "An automation in {club} was paused. See Automations for the reason."
       }
+    },
+    "cash_desk": {
+      "contribution": {
+        "title": "New team contribution",
+        "body": "A team in {club} asks for a contribution. See Fees and payments."
+      },
+      "contribution_reminder": {
+        "title": "Team contribution reminder",
+        "body": "A contribution to a team in {club} has not been paid. See Fees and payments."
+      }
     }
   },
   "notifyCategories": {
@@ -2950,7 +2978,9 @@
       "feeInvoiceReminders": "Invoice reminders",
       "feePayers": "Fee payers",
       "feeExemptions": "Fee exemptions",
-      "dietaryNeeds": "Dietary needs and allergies"
+      "dietaryNeeds": "Dietary needs and allergies",
+      "cashDeskContributions": "Team contributions",
+      "cashDeskEntries": "Cash desk entries of payments"
     },
     "fields": {
       "givenName": "Given name",
@@ -3436,7 +3466,23 @@
       "automation_run_confirmed": "{actor} confirmed a send by an automation",
       "automation_tested": "{actor} tested an automation",
       "chat_message_club_posted": "An automation on behalf of {actor} posted in a chat for the club",
-      "watch_item_forwarded": "{actor} forwarded a watched news item as a draft announcement"
+      "watch_item_forwarded": "{actor} forwarded a watched news item as a draft announcement",
+      "cash_desk_created": "{actor} created a team cash desk",
+      "cash_desk_changed": "{actor} changed a team cash desk",
+      "cash_desk_closed": "{actor} closed a team cash desk",
+      "cash_desk_transferred": "{actor} transferred money to or from a team cash desk",
+      "cash_desk_reconciled": "{actor} reconciled a team cash desk",
+      "cash_desk_category_created": "{actor} added a cash desk category",
+      "cash_desk_category_changed": "{actor} changed a cash desk category",
+      "cash_desk_entry_recorded": "{actor} recorded an entry in a team cash desk",
+      "cash_desk_entry_reversed": "{actor} reversed an entry in a team cash desk",
+      "cash_desk_entry_receipt_attached": "{actor} added a receipt or an explanation to a cash desk entry",
+      "cash_desk_contribution_requested": "{actor} asked for a team contribution",
+      "cash_desk_contribution_cancelled": "{actor} cancelled a team contribution",
+      "cash_desk_contribution_share_cancelled": "{actor} cancelled a person's team contribution",
+      "cash_desk_contribution_reminded": "{actor} sent a reminder about a team contribution",
+      "cash_desk_contribution_paid": "A team contribution was paid",
+      "cash_desk_contribution_refunded": "A paid team contribution was refunded"
     }
   },
   "groupAdmin": {
@@ -4513,6 +4559,26 @@
         "name": "Manage watches",
         "description": "Can choose which sources the club watches, with keywords, mark news handled and forward it as the club's announcement.",
         "example": "For example, can watch the Swedish Sports Confederation's news and forward an item to the members."
+      },
+      "group_cash_desk_manage": {
+        "name": "Keep the team cash desk",
+        "description": "Can record deposits and costs with receipts in the group's cash desk, ask for contributions, send reminders and see who has paid.",
+        "example": "For example, the team manager can record kiosk takings and photograph the receipt for a cup fee."
+      },
+      "group_cash_desk_read": {
+        "name": "View the team cash desk",
+        "description": "Can see the group's cash desk: the balance, deposits, costs with receipts and who has paid the contributions.",
+        "example": "For example, the coach can check the balance before booking the end-of-season dinner."
+      },
+      "club_cash_desks_read": {
+        "name": "View team cash desks",
+        "description": "Can see every cash desk of the club: balances, entries, receipts, contributions and reconciliations.",
+        "example": "For example, the auditor can review every team's cash desk."
+      },
+      "club_cash_desks_manage": {
+        "name": "Manage team cash desks",
+        "description": "Can create and close cash desks, change categories, transfer money between desks and the club, reconcile desks and reverse entries.",
+        "example": "For example, the treasurer can reconcile a team's desk against the bank statement."
       }
     }
   },
@@ -6950,7 +7016,9 @@
       "document_signature_requested": "Someone is asked to sign a document",
       "schedule_weekly": "Every week",
       "schedule_monthly": "Every month",
-      "watch_item": "A watched source has a new item"
+      "watch_item": "A watched source has a new item",
+      "cash_desk_contribution_paid": "A team contribution is paid",
+      "cash_desk_contribution_due": "Days before or after a team contribution's due date"
     },
     "sentenceTriggers": {
       "member_joined": "a new member joins",
@@ -6971,7 +7039,9 @@
       "document_signature_requested": "someone is asked to sign a document",
       "schedule_weekly": "it is time each week",
       "schedule_monthly": "it is time each month",
-      "watch_item": "a watched source has a new item"
+      "watch_item": "a watched source has a new item",
+      "cash_desk_contribution_paid": "a team contribution is paid",
+      "cash_desk_contribution_due": "a team contribution is unpaid around its due date"
     },
     "noWatches": "The club does not watch any sources yet."
   },

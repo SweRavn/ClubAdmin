@@ -753,8 +753,9 @@ const CASES: Case[] = [
     // checks) are more role_permissions rows for each club's roles.
     // P2.11: one more template role (Klädansvarig) and three permissions.
     // P3.5: four bookkeeping permissions on seven template roles.
+    // P3.8: the cash desk permissions on the template roles.
     statements: 1,
-    pages: 220,
+    pages: 240,
   },
   {
     route: "GET /api/v1/club-types",
@@ -912,8 +913,9 @@ const CASES: Case[] = [
     // permissions add a few pages.
     // P2.11: one more template role (Klädansvarig) and three permissions.
     // P3.5: four bookkeeping permissions on seven template roles.
+    // P3.8: the cash desk permissions on the template roles.
     statements: 5,
-    pages: 320,
+    pages: 350,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/permissions/{permission}/holders",
@@ -1802,6 +1804,258 @@ const CASES: Case[] = [
     statements: 4,
     pages: 60,
   },
+  // Team cash desks (P3.8): IKN P2012's desk, kept by Peter (its team
+  // manager and IKN's treasurer, books kept for the budgets) and read by
+  // Ahmed (head coach, also through the families' summary). In IKN, so the
+  // desks' writes do not fill SVK's history, audit log and vouchers. Each starts from the desk (by ID or its group's
+  // unique index), its entries' (desk, date) and its contributions' indexes;
+  // the overview from the club's desks. Writes lock the desk's row.
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks`,
+    statements: 7,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks",
+    persona: "peter",
+    method: "POST",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks`,
+    body: () => ({ groupId: cashDesk.spareGroup, holding: "cash" }),
+    reset: () => resetSpareDesk(),
+    statements: 17,
+    pages: 450,
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/cash-desks/{deskId}",
+    persona: "peter",
+    method: "PATCH",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}`,
+    body: () => ({ sharesSummary: true }),
+    statements: 4,
+    pages: 50,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desk-transfers",
+    persona: "peter",
+    method: "POST",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desk-transfers`,
+    body: () => ({
+      fromDeskId: cashDesk.id,
+      toDeskId: null,
+      amountMinor: 100,
+      date: budgetDay(0),
+      text: "Till föreningen",
+    }),
+    statements: 32,
+    pages: 500,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/reconciliations",
+    persona: "peter",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/reconciliations`,
+    body: () => ({ throughDate: budgetDay(-1), statementMinor: 0 }),
+    statements: 8,
+    pages: 120,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}/reconciliations",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/reconciliations`,
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/export",
+    persona: "peter",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/export?deskId=${cashDesk.id}&from=${budgetDay(-30)}&to=${budgetDay(-1)}`,
+    statements: 2,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desk-categories",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desk-categories`,
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desk-categories",
+    persona: "peter",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desk-categories`,
+    body: () => ({ kind: "income", names: { sv: "Lotter", en: "Raffle", nb: "Lodd" } }),
+    statements: 5,
+    pages: 100,
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/cash-desk-categories/{categoryId}",
+    persona: "peter",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desk-categories/${cashDesk.kiosk}`,
+    body: () => ({ sortOrder: 5 }),
+    statements: 5,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/cash-desk",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/cash-desk`,
+    statements: 8,
+    pages: 50,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/cash-desk/summary",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/cash-desk/summary`,
+    statements: 6,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/entries`,
+    statements: 7,
+    pages: 70,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries",
+    persona: "peter",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/entries`,
+    body: () => ({
+      kind: "cost",
+      date: budgetDay(0),
+      amountMinor: 2_400,
+      categoryId: cashDesk.cups,
+      text: "Cupavgift",
+      payee: "Vårcupen",
+    }),
+    statements: 36,
+    pages: 480,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries/{entryId}/reversal",
+    persona: "peter",
+    method: "POST",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/entries/${cashDesk.fresh}/reversal`,
+    body: () => ({ reason: "Fel belopp" }),
+    reset: () => freshCashDeskEntry(),
+    statements: 40,
+    pages: 520,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries/{entryId}/receipts",
+    persona: "peter",
+    method: "POST",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/entries/${cashDesk.fresh}/receipts`,
+    body: () => ({ explanation: "Kvittot kom bort" }),
+    reset: () => freshCashDeskEntry(),
+    statements: 10,
+    pages: 90,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/receipt-uploads",
+    persona: "peter",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/receipt-uploads`,
+    body: () => ({ fileName: "kvitto.jpg", size: 250_000 }),
+    statements: 8,
+    pages: 120,
+  },
+  {
+    route:
+      "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/receipts/{documentId}/versions/{versionId}/uploaded",
+    persona: "peter",
+    method: "POST",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/receipts/${cashDesk.upload.documentId}/versions/${cashDesk.upload.versionId}/uploaded`,
+    body: () => ({}),
+    reset: () => freshReceiptUpload(),
+    statements: 6,
+    pages: 95,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}/receipts/{documentId}/download",
+    persona: "ahmed",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/receipts/${cashDesk.receipt}/download`,
+    statements: 5,
+    pages: 45,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}/contributions",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/contributions`,
+    statements: 3,
+    pages: 55,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/contributions",
+    persona: "peter",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/contributions`,
+    body: () => ({ title: "Cup i Göteborg", amountMinor: 30_000, dueDate: budgetDay(30) }),
+    statements: 8,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}/contributions/{contributionId}",
+    persona: "ahmed",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/contributions/${cashDesk.contribution}`,
+    statements: 4,
+    pages: 35,
+  },
+  {
+    route:
+      "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/contributions/{contributionId}/reminders",
+    persona: "peter",
+    method: "POST",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/contributions/${cashDesk.contribution}/reminders`,
+    body: () => ({}),
+    reset: () =>
+      t
+        .query(
+          "admin",
+          "UPDATE cash_desk_contributions SET last_reminded_on = NULL WHERE id = $1",
+          [cashDesk.contribution],
+        )
+        .then(() => undefined),
+    statements: 9,
+    pages: 100,
+  },
+  {
+    route:
+      "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/contributions/{contributionId}/cancellations",
+    persona: "peter",
+    method: "POST",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/contributions/${cashDesk.fresh}/cancellations`,
+    body: () => ({}),
+    reset: () => freshContribution(),
+    statements: 25,
+    pages: 360,
+  },
   {
     route: "PATCH /api/v1/me/preferences",
     persona: "anna",
@@ -2206,6 +2460,229 @@ async function addWatchData(stage: number, perSource: number, noise: number): Pr
   );
 }
 
+// --- Team cash desks (P3.8) ---------------------------------------------------
+
+/** IKN P2012's desk and what its cases need (made through the API in beforeAll). */
+const cashDesk = {
+  id: "",
+  kiosk: "",
+  cups: "",
+  contribution: "",
+  receipt: "",
+  spareGroup: "",
+  /** The entry or contribution a write case acts on, made again before each request. */
+  fresh: "",
+  upload: { documentId: "", versionId: "" },
+};
+
+/** A date `offset` days from today (UTC, as the cases' dates). */
+const budgetDay = (offset: number) =>
+  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+/** A request as a persona, not measured. */
+async function asPersona<T>(
+  persona: string,
+  method: "GET" | "POST" | "PATCH",
+  url: string,
+  body?: Record<string, unknown>,
+  mfa = false,
+): Promise<T> {
+  const token = await devToken(key(persona), { sid: `setup-${persona}`, ...(mfa ? { mfa } : {}) });
+  const res = await app.app
+    .getHttpAdapter()
+    .getInstance()
+    .inject({
+      method,
+      url,
+      headers: { authorization: `Bearer ${token}` },
+      ...(body ? { payload: body } : {}),
+    } satisfies InjectOptions);
+  if (res.statusCode >= 300) throw new Error(`${method} ${url}: ${res.body.slice(0, 300)}`);
+  return (res.body ? res.json() : null) as T;
+}
+
+const deskUrl = () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}`;
+
+async function freshCashDeskEntry(): Promise<void> {
+  const entry = await asPersona<{ id: string }>("peter", "POST", `${deskUrl()}/entries`, {
+    kind: "cost",
+    date: budgetDay(0),
+    amountMinor: 1_100,
+    categoryId: cashDesk.cups,
+    text: "Avslutning",
+  });
+  cashDesk.fresh = entry.id;
+}
+
+async function freshContribution(): Promise<void> {
+  const made = await asPersona<{ contributionId: string }>(
+    "peter",
+    "POST",
+    `${deskUrl()}/contributions`,
+    { title: "Avslutning", amountMinor: 10_000, dueDate: budgetDay(20), confirm: true },
+  );
+  cashDesk.fresh = made.contributionId;
+}
+
+async function freshReceiptUpload(): Promise<void> {
+  cashDesk.upload = await asPersona<{ documentId: string; versionId: string }>(
+    "peter",
+    "POST",
+    `${deskUrl()}/receipt-uploads`,
+    { fileName: "kvitto.jpg", size: 250_000 },
+  );
+}
+
+/** Takes away the desk the "create" case made (and its receipt folder). */
+async function resetSpareDesk(): Promise<void> {
+  await t.query(
+    "admin",
+    `WITH d AS (DELETE FROM cash_desks WHERE group_id = $1 RETURNING receipt_folder_id)
+     DELETE FROM document_folders WHERE id IN (SELECT receipt_folder_id FROM d)`,
+    [cashDesk.spareGroup],
+  );
+}
+
+/**
+ * IKN P2012's desk through the API (books kept from this year): an opening balance, kiosk takings, a
+ * cup fee with a receipt (made readable here: no scanner in the test), a
+ * contribution for the team.
+ */
+async function addCashDesk(): Promise<void> {
+  const ikn = `/api/v1/clubs/${key("ikn")}`;
+  const year = new Date().getUTCFullYear();
+  await asPersona(
+    "peter",
+    "POST",
+    `${ikn}/accounting/enable`,
+    {
+      template: "se.sports_club",
+      fiscalYear: {
+        startsOn: `${year}-01-01`,
+        endsOn: `${year}-12-31`,
+        currency: "SEK",
+        method: "cash",
+      },
+    },
+    true,
+  );
+  const desk = await asPersona<{ id: string }>(
+    "peter",
+    "POST",
+    `${ikn}/cash-desks`,
+    {
+      groupId: key("ikn-p2012"),
+      holding: "own_account",
+      openingBalanceMinor: 420_000,
+      sharesSummary: true,
+    },
+    true,
+  );
+  cashDesk.id = desk.id;
+  const { items } = await asPersona<{ items: { id: string; packKey: string | null }[] }>(
+    "peter",
+    "GET",
+    `${ikn}/cash-desk-categories`,
+  );
+  cashDesk.kiosk = items.find((c) => c.packKey === "income.sales")!.id;
+  cashDesk.cups = items.find((c) => c.packKey === "cost.cups")!.id;
+  await freshReceiptUpload();
+  await t.query(
+    "admin",
+    `WITH v AS (UPDATE document_versions SET status = 'clean' WHERE id = $1 RETURNING id, document_id)
+     UPDATE documents d SET current_version_id = v.id FROM v WHERE d.id = v.document_id`,
+    [cashDesk.upload.versionId],
+  );
+  cashDesk.receipt = cashDesk.upload.documentId;
+  await asPersona("peter", "POST", `${deskUrl()}/entries`, {
+    kind: "deposit",
+    date: budgetDay(0),
+    amountMinor: 185_000,
+    categoryId: cashDesk.kiosk,
+    text: "Kiosken",
+  });
+  await asPersona("peter", "POST", `${deskUrl()}/entries`, {
+    kind: "cost",
+    date: budgetDay(0),
+    amountMinor: 240_000,
+    categoryId: cashDesk.cups,
+    text: "Vårcupen",
+    receiptDocumentIds: [cashDesk.receipt],
+  });
+  const made = await asPersona<{ contributionId: string }>(
+    "peter",
+    "POST",
+    `${deskUrl()}/contributions`,
+    {
+      title: "Cup i Göteborg",
+      amountMinor: 30_000,
+      dueDate: budgetDay(14),
+      confirm: true,
+    },
+  );
+  cashDesk.contribution = made.contributionId;
+  // The export's period (the last month up to yesterday): 20 entries that
+  // the cases' own entries (dated today) do not add to.
+  await t.query(
+    "admin",
+    `WITH d AS (UPDATE cash_desks SET next_entry_number = next_entry_number + 20,
+                  balance_minor = balance_minor + 2000
+                WHERE id = $1 RETURNING id, club_id, next_entry_number - 20 AS first)
+     INSERT INTO cash_desk_entries (club_id, desk_id, number, entry_date, kind, amount_minor,
+       currency, text, receipt_status)
+     SELECT d.club_id, d.id, d.first + n - 1, current_date - n, 'deposit', 100, 'SEK', 'Kiosk',
+       'not_needed'
+     FROM d CROSS JOIN generate_series(1, 20) n`,
+    [cashDesk.id],
+  );
+  const { rows } = await t.query<{ id: string }>(
+    "admin",
+    `SELECT g.id FROM groups g WHERE g.club_id = $1 AND g.archived_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM cash_desks d WHERE d.group_id = g.id)
+     ORDER BY g.id LIMIT 1`,
+    [key("ikn")],
+  );
+  cashDesk.spareGroup = rows[0]!.id;
+}
+
+/**
+ * More desks and entries: `desks` desks of other clubs' groups with
+ * `perDesk` entries each over the last year, and `old` entries of IKN
+ * P2012 from two years ago (outside the period).
+ */
+async function addCashDeskData(desks: number, perDesk: number, old: number): Promise<void> {
+  await t.query(
+    "admin",
+    `WITH g AS (
+       SELECT gr.id, gr.club_id FROM groups gr
+       WHERE gr.club_id <> $1 AND gr.archived_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM cash_desks d WHERE d.group_id = gr.id)
+       ORDER BY gr.id LIMIT $2),
+     d AS (INSERT INTO cash_desks (club_id, group_id, name, holding, currency, balance_minor,
+             next_entry_number)
+           SELECT club_id, id, 'Lagkassa', 'club_account', 'SEK', $3::int * 100, $3::int + 1 FROM g
+           RETURNING id, club_id)
+     INSERT INTO cash_desk_entries (club_id, desk_id, number, entry_date, kind, amount_minor,
+       currency, text, receipt_status)
+     SELECT d.club_id, d.id, n, current_date - (n % 360), 'deposit', 100, 'SEK', 'Kiosk',
+       'not_needed'
+     FROM d CROSS JOIN generate_series(1, $3::int) n`,
+    [key("ikn"), desks, perDesk],
+  );
+  await t.query(
+    "admin",
+    `WITH d AS (UPDATE cash_desks SET next_entry_number = next_entry_number + $2::int,
+                  balance_minor = balance_minor + $2::int * 100
+                WHERE id = $1 RETURNING id, club_id, next_entry_number - $2::int AS first)
+     INSERT INTO cash_desk_entries (club_id, desk_id, number, entry_date, kind, amount_minor,
+       currency, text, receipt_status)
+     SELECT d.club_id, d.id, d.first + n - 1, current_date - 730 - (n % 300), 'deposit', 100,
+       'SEK', 'Kiosk', 'not_needed'
+     FROM d CROSS JOIN generate_series(1, $2::int) n`,
+    [cashDesk.id, old],
+  );
+}
+
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
@@ -2380,11 +2857,14 @@ beforeAll(async () => {
     ...NO_RATE_LIMITS,
   });
   await addWatchData(1, 150, 60);
+  await addCashDesk();
+  await addCashDeskData(20, 20, 20);
   await t.query("admin", "ANALYZE");
   for (const c of CASES) before.set(c.route, await measure(c));
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
+  await addCashDeskData(600, 30, 600);
   await t.query("admin", "ANALYZE");
   for (const c of CASES) after.set(c.route, await measure(c));
 }, 900_000);

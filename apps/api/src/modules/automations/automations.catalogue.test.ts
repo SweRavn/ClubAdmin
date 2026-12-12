@@ -14,6 +14,7 @@ describe("the official applets", () => {
     expect(dir).not.toBeNull();
     expect(applets.map((a) => a.key)).toEqual([
       "clubadmin.background-check-expiring",
+      "clubadmin.cash-desk-contribution-reminder",
       "clubadmin.forward-federation-news",
       "clubadmin.new-board-member",
       "clubadmin.overdue-fee-reminder",

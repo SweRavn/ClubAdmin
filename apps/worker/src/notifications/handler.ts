@@ -216,6 +216,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "invoice.issued",
       "invoice.reminded",
       "invoice.due_soon",
+      // Team cash desks (P3.8): a contribution asked for, a keeper's reminder.
+      "cash_desk.contribution_requested",
+      "cash_desk.contribution_reminded",
       // Background checks (P2.8): a check ends soon; the club's weekly follow-up.
       "background_check.expiring",
       "background_check.follow_up",
@@ -1048,6 +1051,64 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               params: {},
               dedupeKey: `fee.reminder:${r.id}`,
             })),
+          );
+          return;
+        }
+        // Team cash desks (P3.8): to the chosen payer, else the guardians who
+        // act for the person, else the (adult) person; never to a child, no
+        // amounts and no names (the request's page has them).
+        case "cash_desk.contribution_requested":
+        case "cash_desk.contribution_reminded": {
+          const payload = DOMAIN_EVENTS[event.type].parse(event.payload);
+          const shareIds =
+            event.type === "cash_desk.contribution_reminded"
+              ? DOMAIN_EVENTS["cash_desk.contribution_reminded"].parse(event.payload).shareIds
+              : null;
+          await useClub(tx, payload.clubId);
+          const { rows } = await tx.execute<{
+            id: string;
+            person_id: string;
+            request_id: string;
+            payer_person_id: string | null;
+          }>(sql`
+            SELECT s.id, s.person_id, s.payment_request_id AS request_id, r.payer_person_id
+            FROM public.cash_desk_contribution_shares s
+            JOIN public.payment_requests r ON r.id = s.payment_request_id
+            WHERE s.contribution_id = ${payload.contributionId}::uuid AND s.status = 'open'
+              AND (${shareIds === null} OR s.id = ANY (${`{${(shareIds ?? []).join(",")}}`}::uuid[]))`);
+          const family = await withGuardians(
+            tx,
+            rows.filter((r) => !r.payer_person_id).map((r) => r.person_id),
+            ["act_on_behalf"],
+          );
+          const guardiansOf = new Map<string, string[]>();
+          for (const [recipient, wards] of family) {
+            for (const ward of wards) {
+              guardiansOf.set(ward, [...(guardiansOf.get(ward) ?? []), recipient]);
+            }
+          }
+          const reminder = event.type === "cash_desk.contribution_reminded";
+          const type = reminder
+            ? ("cash_desk.contribution_reminder" as const)
+            : ("cash_desk.contribution" as const);
+          const day = at.toISOString().slice(0, 10);
+          await notify(
+            tx,
+            rows.flatMap((r) => {
+              const to = r.payer_person_id
+                ? [r.payer_person_id]
+                : (guardiansOf.get(r.person_id) ?? [r.person_id]);
+              return to.map((recipient) => ({
+                recipientPersonId: recipient,
+                clubId: payload.clubId,
+                type,
+                subjectType: "payment_request",
+                subjectId: r.request_id,
+                about: [],
+                params: {},
+                dedupeKey: reminder ? `${type}:${r.id}:${day}` : `${type}:${r.id}`,
+              }));
+            }),
           );
           return;
         }

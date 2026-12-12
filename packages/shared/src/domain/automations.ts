@@ -65,6 +65,8 @@ export const AUTOMATION_SUBJECTS = [
   "person",
   "payment",
   "invoice",
+  /** A person's share of a team contribution (P3.8). */
+  "cash_desk_contribution",
   "claim",
   "event",
   "activity",
@@ -227,6 +229,30 @@ export const AUTOMATION_TRIGGERS = [
     variables: ["person.givenName", "club.name", "amount", "date", "link"],
     filters: ["offset"],
     permission: "club.fees.read",
+    repeats: true,
+  }),
+  // Team cash desks (P3.8): a share was paid; N days before or after a
+  // contribution's due date, unpaid shares only. Group's desk keepers.
+  t({
+    key: "cash_desk.contribution_paid",
+    category: "money",
+    kind: "event",
+    subject: "cash_desk_contribution",
+    personSubject: true,
+    variables: ["person.givenName", "club.name", "group.name", "link"],
+    filters: ["group"],
+    permission: "group.cash_desk.manage",
+    repeats: true,
+  }),
+  t({
+    key: "cash_desk.contribution_due",
+    category: "money",
+    kind: "date",
+    subject: "cash_desk_contribution",
+    personSubject: true,
+    variables: ["person.givenName", "club.name", "group.name", "date", "link"],
+    filters: ["group", "offset"],
+    permission: "group.cash_desk.manage",
     repeats: true,
   }),
   t({
@@ -542,6 +568,8 @@ export const AutomationTriggerConfigSchema = z
     ageMin: z.number().int().min(0).max(120).optional(),
     ageMax: z.number().int().min(0).max(120).optional(),
     offsetDays: orParam(z.number().int().min(0).max(365)).optional(),
+    /** The days are before the date, not after it (cash_desk.contribution_due). */
+    offsetBefore: orParam(z.boolean()).optional(),
     weekday: orParam(z.number().int().min(1).max(7)).optional(),
     dayOfMonth: orParam(z.number().int().min(1).max(28)).optional(),
     time: orParam(TimeOfDay).optional(),

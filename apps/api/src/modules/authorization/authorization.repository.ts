@@ -600,6 +600,52 @@ export async function loadInvoiceScope(
   return row ? { payerPersonId: row.payer_person_id, personIds: row.person_ids ?? [] } : null;
 }
 
+/** A team cash desk by ID or by its group (P3.8), with the group's ancestors. */
+export async function loadCashDeskScope(
+  tx: Tx,
+  clubId: string,
+  by: { deskId: string } | { groupId: string },
+): Promise<{
+  deskId: string;
+  group: { clubId: string; groupId: string; ancestorIds: string[] };
+  sharesSummary: boolean;
+  receiptFolderId: string | null;
+  status: "active" | "closed";
+} | null> {
+  const { rows } = await tx.execute<{
+    id: string;
+    group_id: string;
+    shares_summary: boolean;
+    receipt_folder_id: string | null;
+    status: "active" | "closed";
+    ancestor_ids: string[];
+  }>(sql`
+    WITH RECURSIVE desk AS (
+      SELECT d.id, d.group_id, d.shares_summary, d.receipt_folder_id, d.status
+      FROM public.cash_desks d
+      WHERE d.club_id = ${clubId}::uuid
+        AND ${"deskId" in by ? sql`d.id = ${by.deskId}::uuid` : sql`d.group_id = ${by.groupId}::uuid`}),
+    up AS (
+      SELECT g.id, g.parent_group_id, 0 AS depth FROM public.groups g
+      WHERE g.id = (SELECT group_id FROM desk)
+      UNION ALL
+      SELECT p.id, p.parent_group_id, up.depth + 1
+      FROM up JOIN public.groups p ON p.id = up.parent_group_id WHERE up.depth < 20)
+    SELECT d.id, d.group_id, d.shares_summary, d.receipt_folder_id, d.status,
+      coalesce((SELECT array_agg(a.id::text ORDER BY a.depth) FROM up a WHERE a.depth > 0),
+        '{}'::text[]) AS ancestor_ids
+    FROM desk d`);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    deskId: row.id,
+    group: { clubId, groupId: row.group_id, ancestorIds: row.ancestor_ids },
+    sharesSummary: row.shares_summary,
+    receiptFolderId: row.receipt_folder_id,
+    status: row.status,
+  };
+}
+
 /** A payment's request and people (P3.6), or null when it is not in the club. */
 export async function loadPaymentScope(
   tx: Tx,

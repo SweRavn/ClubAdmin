@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.cash-desk-contribution-reminder",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Påminnelse om lagbidrag",
+    "en": "Team contribution reminder",
+    "nb": "Påminnelse om lagsbidrag"
+  },
+  "description": {
+    "sv": "Ett vänligt meddelande till dem som inte har betalat ett lagbidrag, några dagar före eller efter förfallodagen.",
+    "en": "A friendly message to those who have not paid a team contribution, a few days before or after the due date.",
+    "nb": "En vennlig melding til dem som ikke har betalt et lagsbidrag, noen dager før eller etter forfallsdato."
+  },
+  "trigger": {
+    "key": "cash_desk.contribution_due",
+    "group": {
+      "param": "group"
+    },
+    "offsetDays": {
+      "param": "days"
+    },
+    "offsetBefore": {
+      "param": "before"
+    }
+  },
+  "parameters": [
+    {
+      "key": "group",
+      "kind": "group",
+      "optional": true,
+      "label": {
+        "sv": "Lag (tomt: alla lag med lagkassa)",
+        "en": "Team (empty: every team with a cash desk)",
+        "nb": "Lag (tom: alle lag med lagkasse)"
+      }
+    },
+    {
+      "key": "days",
+      "kind": "offset",
+      "default": 3,
+      "label": {
+        "sv": "Antal dagar",
+        "en": "Number of days",
+        "nb": "Antall dager"
+      }
+    },
+    {
+      "key": "before",
+      "kind": "boolean",
+      "default": true,
+      "label": {
+        "sv": "Före förfallodagen (annars efter)",
+        "en": "Before the due date (otherwise after)",
+        "nb": "Før forfallsdato (ellers etter)"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "message",
+      "to": "subject",
+      "title": {
+        "sv": "Lagbidrag till {group_name}",
+        "en": "Team contribution for {group_name}",
+        "nb": "Lagsbidrag til {group_name}"
+      },
+      "body": {
+        "sv": "Hej {person_givenName}!\n\nLagbidraget till {group_name} förfaller {date} och verkar inte vara betalt än. Du betalar det här: {link}\n\nHar du redan betalat kan du bortse från det här.",
+        "en": "Hi {person_givenName}!\n\nThe team contribution for {group_name} is due on {date} and does not seem to have been paid yet. You can pay it here: {link}\n\nIf you have already paid, please ignore this.",
+        "nb": "Hei {person_givenName}!\n\nLagsbidraget til {group_name} forfaller {date} og ser ikke ut til å være betalt ennå. Du betaler det her: {link}\n\nHar du allerede betalt, kan du se bort fra dette."
+      }
+    }
+  ]
+}

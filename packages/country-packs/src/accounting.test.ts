@@ -19,6 +19,25 @@ describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
       expect(rules.retention.years).toBeGreaterThanOrEqual(5);
     });
 
+    it("gives team cash desks categories whose accounts and roles are in every chart (P3.8)", () => {
+      const desks = pack.cashDesks;
+      expect(desks).toBeDefined();
+      if (!desks) return;
+      expect(rules.vatCodes.some((v) => v.code === desks.exemptVatCode)).toBe(true);
+      expect(new Set(desks.categories.map((c) => c.key)).size).toBe(desks.categories.length);
+      for (const kind of ["income", "cost"] as const) {
+        expect(desks.categories.filter((c) => c.kind === kind).length).toBe(5);
+      }
+      for (const chart of rules.charts) {
+        const numbers = new Set(chart.accounts.map((a) => a.number));
+        for (const c of desks.categories) {
+          expect(chart.postingRoles[c.role], c.key).toBeTruthy();
+          if (c.accountNumber) expect(numbers.has(c.accountNumber), c.key).toBe(true);
+          expect(c.names.sv && c.names.en && c.names.nb, c.key).toBeTruthy();
+        }
+      }
+    });
+
     it("reports every VAT code in a box of the VAT return", () => {
       for (const vat of rules.vatCodes) {
         // VAT goes to a box when there is VAT; sales and exempt sales report their base.

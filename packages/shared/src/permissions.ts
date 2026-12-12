@@ -212,6 +212,15 @@ export const PERMISSIONS = [
   "club.watches.read",
   "club.watches.manage",
   "ops.sources.manage",
+  // Team cash desks (P3.8): keeping a group's desk (team managers) and
+  // reading it (head coaches); every desk of the club (treasurer manages;
+  // chair, vice chair and auditors read); the families' summary of a desk
+  // that shares it (the group's participants and their guardians).
+  "group.cash_desk.manage",
+  "group.cash_desk.read",
+  "club.cash_desks.read",
+  "club.cash_desks.manage",
+  "cash_desk.summary.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

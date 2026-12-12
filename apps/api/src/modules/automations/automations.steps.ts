@@ -227,6 +227,8 @@ export function occurrenceLink(
     case "invoice":
       return subjectId ? `/me/fees/${clubId}/${subjectId}` : "/me/fees";
     case "payment":
+    case "cash_desk_contribution":
+      // A team's contribution (P3.8) is paid on the family's payments page.
       return "/me/payments";
     case "club":
       // A watched source's item (P3.19): the club's watches inbox.

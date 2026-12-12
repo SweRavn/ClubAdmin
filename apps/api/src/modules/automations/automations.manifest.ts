@@ -38,6 +38,7 @@ export function manifestProblem(manifest: AppletManifest): string | null {
     [t.group, "group", ["group"]],
     [t.role, "role", ["role"]],
     [t.offsetDays, "offset", ["offset"]],
+    [t.offsetBefore, "offset", ["boolean"]],
     [t.weekday, "weekday", ["weekday"]],
     [t.dayOfMonth, "day_of_month", ["day_of_month"]],
     [t.source, "source", ["watch_source"]],

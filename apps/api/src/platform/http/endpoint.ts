@@ -35,7 +35,8 @@ export type EndpointResource =
   | "programme_template"
   | "payment_request"
   | "payment"
-  | "invoice";
+  | "invoice"
+  | "cash_desk";
 
 /**
  * Who may call the endpoint: `public` needs no login, `authenticated` any

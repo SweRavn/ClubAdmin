@@ -323,6 +323,21 @@ const clubAnnouncementR = (inAudience = true): Resource => ({
 });
 const communications = as({ ...member(), roles: [{ clubId: club, role: "communications" }] });
 
+// Team cash desks (P3.8): the team's desk; the team manager keeps it.
+const teamManager = as({
+  ...member(),
+  groups: [{ clubId: club, groupId: team, function: "team_manager" }],
+});
+const deskR = (sharesSummary = false): Resource => ({
+  kind: "cash_desk",
+  clubId: club,
+  deskId: uuidv7(),
+  group: teamR,
+  sharesSummary,
+  receiptFolderId: null,
+  status: "active",
+});
+
 const CASES: Record<Permission, Case[]> = {
   "club.read": [
     { name: "member", actor: plainMember, resource: clubR, allowed: true },
@@ -2132,6 +2147,54 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
     { name: "player", actor: teammate, resource: groupTemplateR, allowed: false },
+  ],
+  "group.cash_desk.read": [
+    { name: "head coach", actor: coach, resource: deskR(), allowed: true },
+    { name: "team manager", actor: teamManager, resource: deskR(), allowed: true },
+    { name: "chair (the club's readers)", actor: chair, resource: deskR(), allowed: true },
+    { name: "treasurer", actor: treasurer, resource: deskR(), allowed: true },
+    { name: "teammate", actor: teammate, resource: deskR(), allowed: false },
+    { name: "parent", actor: parent, resource: deskR(true), allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: deskR(), allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: deskR(), allowed: false },
+  ],
+  "group.cash_desk.manage": [
+    { name: "team manager", actor: teamManager, resource: deskR(), allowed: true },
+    { name: "treasurer", actor: treasurer, resource: deskR(), allowed: true },
+    { name: "head coach", actor: coach, resource: deskR(), allowed: false },
+    { name: "chair", actor: chair, resource: deskR(), allowed: false },
+    { name: "owner of the parent group", actor: sectionOwner, resource: deskR(), allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: deskR(), allowed: false },
+  ],
+  "club.cash_desks.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "team manager", actor: teamManager, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.cash_desks.manage": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: false },
+    { name: "chair", actor: chair, resource: clubR, allowed: false },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "cash_desk.summary.read": [
+    { name: "teammate, shared", actor: teammate, resource: deskR(true), allowed: true },
+    { name: "parent, shared", actor: parent, resource: deskR(true), allowed: true },
+    { name: "head coach, not shared", actor: coach, resource: deskR(), allowed: true },
+    { name: "teammate, not shared", actor: teammate, resource: deskR(), allowed: false },
+    { name: "parent, not shared", actor: parent, resource: deskR(), allowed: false },
+    { name: "relative, shared", actor: relative, resource: deskR(true), allowed: false },
+    { name: "member, shared", actor: plainMember, resource: deskR(true), allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: deskR(true),
+      allowed: false,
+    },
   ],
   "programme_template.use": [
     { name: "head coach, the club's", actor: coach, resource: clubTemplateR, allowed: true },

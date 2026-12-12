@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { cashDeskCategories } from "../cash-desks.ts";
 import {
   addDays,
   type CountryPack,
@@ -14,6 +15,10 @@ import { parsePersonnummer } from "./personnummer.ts";
 export const SE: CountryPack = {
   code: "SE",
   accounting: SE_ACCOUNTING,
+  cashDesks: {
+    categories: cashDeskCategories({ cups: "4140", material: "5420", referees: "4120" }),
+    exemptVatCode: "se.exempt",
+  },
   invoicing: {
     reference: { kind: "ocr" },
     accountKinds: ["bankgiro", "plusgiro", "iban"],

@@ -1159,7 +1159,25 @@
     "watch_url_invalid": "Skriv en nettadresse som begynner med https:// til en RSS- eller Atom-strøm.",
     "watch_exists": "Klubben overvåker allerede den kilden.",
     "watch_limit": "Klubben overvåker allerede så mange kilder som mulig. Fjern en først.",
-    "watch_source_unavailable": "Kilden kan ikke overvåkes akkurat nå."
+    "watch_source_unavailable": "Kilden kan ikke overvåkes akkurat nå.",
+    "folder_receipts": "En lagkasses kvitteringer hører til lagkassen og kan ikke endres her.",
+    "document_receipt": "Filen er en kvittering i en lagkasse og oppbevares som regnskapsmateriale.",
+    "cash_desk_exists": "Gruppen har allerede en lagkasse.",
+    "cash_desk_closed": "Lagkassen er avsluttet og kan bare leses.",
+    "cash_desk_not_empty": "En lagkasse kan bare avsluttes når saldoen er null, ingen penger holdes for den og ingen lagsbidrag er åpne.",
+    "cash_desk_category_invalid": "Velg en aktiv kategori av riktig type.",
+    "cash_desk_account_unknown": "Kontoen finnes ikke i klubbens kontoplan.",
+    "cash_desk_receipt_invalid": "Kvitteringen ble ikke lastet opp til denne lagkassen.",
+    "cash_desk_receipt_done": "Posteringen har allerede en kvittering eller en forklaring.",
+    "cash_desk_reconciled": "Lagkassen er avstemt til og med denne datoen. Velg en senere dato.",
+    "cash_desk_reversal_not_allowed": "Du kan reversere dine egne posteringer samme dag som du førte dem. Spør kassereren om annet.",
+    "cash_desk_entry_not_reversible": "Denne posteringen kan ikke reverseres.",
+    "cash_desk_reconciler_recorded": "Du har ført posteringer i perioden, så noen andre må avstemme den.",
+    "cash_desk_contribution_closed": "Lagsbidraget er avsluttet.",
+    "cash_desk_contribution_empty": "Ingen ville bli bedt om å betale.",
+    "cash_desk_reminded_today": "En påminnelse er allerede sendt i dag.",
+    "cash_desk_share_paid": "Andelen er betalt eller en betaling pågår.",
+    "cash_desk_transfer_invalid": "Overføringen kan ikke gjøres mellom disse lagkassene."
   },
   "memberExport": {
     "columns": {
@@ -2575,6 +2593,16 @@
         "title": "En automatisering er satt på pause",
         "body": "En automatisering i {club} er satt på pause. Se Automatiseringer for årsaken."
       }
+    },
+    "cash_desk": {
+      "contribution": {
+        "title": "Nytt lagsbidrag",
+        "body": "Et lag i {club} ber om et lagsbidrag. Se Kontingenter og betalinger."
+      },
+      "contribution_reminder": {
+        "title": "Påminnelse om lagsbidrag",
+        "body": "Et lagsbidrag til et lag i {club} er ikke betalt. Se Kontingenter og betalinger."
+      }
     }
   },
   "notifyCategories": {
@@ -2950,7 +2978,9 @@
       "feeInvoiceReminders": "Purringer på fakturaer",
       "feePayers": "Betalere av kontingent",
       "feeExemptions": "Fritak fra kontingent",
-      "dietaryNeeds": "Kosthold og allergier"
+      "dietaryNeeds": "Kosthold og allergier",
+      "cashDeskContributions": "Lagsbidrag",
+      "cashDeskEntries": "Lagkasseposter om betalinger"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3436,7 +3466,23 @@
       "automation_run_confirmed": "{actor} bekreftet en utsendelse fra en automatisering",
       "automation_tested": "{actor} testet en automatisering",
       "chat_message_club_posted": "En automatisering på vegne av {actor} skrev i en chat for klubben",
-      "watch_item_forwarded": "{actor} videresendte en overvåket nyhet som utkast til oppslag"
+      "watch_item_forwarded": "{actor} videresendte en overvåket nyhet som utkast til oppslag",
+      "cash_desk_created": "{actor} opprettet en lagkasse",
+      "cash_desk_changed": "{actor} endret en lagkasse",
+      "cash_desk_closed": "{actor} avsluttet en lagkasse",
+      "cash_desk_transferred": "{actor} overførte penger til eller fra en lagkasse",
+      "cash_desk_reconciled": "{actor} avstemte en lagkasse",
+      "cash_desk_category_created": "{actor} la til en kategori for lagkasser",
+      "cash_desk_category_changed": "{actor} endret en kategori for lagkasser",
+      "cash_desk_entry_recorded": "{actor} førte en postering i en lagkasse",
+      "cash_desk_entry_reversed": "{actor} reverserte en postering i en lagkasse",
+      "cash_desk_entry_receipt_attached": "{actor} la til en kvittering eller en forklaring på en postering i en lagkasse",
+      "cash_desk_contribution_requested": "{actor} ba om et lagsbidrag",
+      "cash_desk_contribution_cancelled": "{actor} trakk tilbake et lagsbidrag",
+      "cash_desk_contribution_share_cancelled": "{actor} strøk en persons lagsbidrag",
+      "cash_desk_contribution_reminded": "{actor} purret på et lagsbidrag",
+      "cash_desk_contribution_paid": "Et lagsbidrag ble betalt",
+      "cash_desk_contribution_refunded": "Et betalt lagsbidrag ble tilbakebetalt"
     }
   },
   "groupAdmin": {
@@ -4513,6 +4559,26 @@
         "name": "Administrere overvåkinger",
         "description": "Kan velge hvilke kilder klubben overvåker, med nøkkelord, merke nyheter som behandlet og videresende dem som klubbens kunngjøring.",
         "example": "For eksempel kan overvåke Norges idrettsforbunds nyheter og videresende en nyhet til medlemmene."
+      },
+      "group_cash_desk_manage": {
+        "name": "Føre lagkassen",
+        "description": "Kan føre innskudd og utgifter med kvitteringer i gruppens lagkasse, be om lagsbidrag, purre og se hvem som har betalt.",
+        "example": "For eksempel kan laglederen føre kioskinntekter og ta bilde av kvitteringen for cupavgiften."
+      },
+      "group_cash_desk_read": {
+        "name": "Se lagkassen",
+        "description": "Kan se gruppens lagkasse: saldo, innskudd, utgifter med kvitteringer og hvem som har betalt lagsbidragene.",
+        "example": "For eksempel kan treneren se saldoen før avslutningen bestilles."
+      },
+      "club_cash_desks_read": {
+        "name": "Se lagkasser",
+        "description": "Kan se alle lagkassene i klubben: saldoer, posteringer, kvitteringer, lagsbidrag og avstemminger.",
+        "example": "For eksempel kan revisor gjennomgå hvert lags kasse."
+      },
+      "club_cash_desks_manage": {
+        "name": "Administrere lagkasser",
+        "description": "Kan opprette og avslutte lagkasser, endre kategorier, overføre penger mellom lagkasser og klubben, avstemme og reversere posteringer.",
+        "example": "For eksempel kan kassereren avstemme et lags kasse mot kontoutskriften."
       }
     }
   },
@@ -6950,7 +7016,9 @@
       "document_signature_requested": "Noen skal signere et dokument",
       "schedule_weekly": "Hver uke",
       "schedule_monthly": "Hver måned",
-      "watch_item": "En overvåket kilde har en ny nyhet"
+      "watch_item": "En overvåket kilde har en ny nyhet",
+      "cash_desk_contribution_paid": "Et lagsbidrag er betalt",
+      "cash_desk_contribution_due": "Dager før eller etter et lagsbidrags forfallsdato"
     },
     "sentenceTriggers": {
       "member_joined": "et nytt medlem melder seg inn",
@@ -6971,7 +7039,9 @@
       "document_signature_requested": "noen skal signere et dokument",
       "schedule_weekly": "det er tid hver uke",
       "schedule_monthly": "det er tid hver måned",
-      "watch_item": "en overvåket kilde har en ny nyhet"
+      "watch_item": "en overvåket kilde har en ny nyhet",
+      "cash_desk_contribution_paid": "et lagsbidrag er betalt",
+      "cash_desk_contribution_due": "et lagsbidrag ikke er betalt ved forfallsdatoen"
     },
     "noWatches": "Klubben overvåker ingen kilder ennå."
   },

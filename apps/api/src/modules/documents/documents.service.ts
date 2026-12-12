@@ -162,6 +162,7 @@ export class DocumentsService {
         const parent = await repo.lockFolder(tx, where.parentId);
         if (!parent) throw new DomainError("not_found");
         if (parent.purpose === "series") throw new DomainError("folder_series");
+        if (parent.purpose === "receipts") throw new DomainError("folder_receipts");
         if ((await repo.folderPath(tx, parent.id)).length >= DOCUMENT_FOLDER_MAX_DEPTH) {
           throw new DomainError("folder_too_deep");
         }
@@ -248,6 +249,7 @@ export class DocumentsService {
     await this.db.withTenant(context, async (tx) => {
       const folder = await repo.lockFolder(tx, folderId);
       if (!folder) throw new DomainError("not_found");
+      if (folder.purpose === "receipts") throw new DomainError("folder_receipts");
       const changed: string[] = [];
       if (input.name !== undefined && input.name !== folder.name) {
         if (!(await repo.renameFolder(tx, folderId, input.name))) {
@@ -286,6 +288,8 @@ export class DocumentsService {
     await this.db.withTenant(context, async (tx) => {
       const folder = await repo.lockFolder(tx, folderId);
       if (!folder) throw new DomainError("not_found");
+      // A cash desk's receipts are accounting records (P3.8): kept.
+      if (folder.purpose === "receipts") throw new DomainError("folder_receipts");
       // A series with an adopted document stays (ADR 0049 decision 1B: archived, never deleted).
       if (folder.purpose === "series" && (await repo.seriesHasAdopted(tx, folderId))) {
         throw new DomainError("document_adopted");
@@ -320,6 +324,7 @@ export class DocumentsService {
       const folder = await repo.lockFolder(tx, folderId);
       if (!folder) throw new DomainError("not_found");
       if (folder.purpose === "series") throw new DomainError("folder_series");
+      if (folder.purpose === "receipts") throw new DomainError("folder_receipts");
       return this.newFile(tx, storage, context.clubId, {
         folderId,
         groupId: folder.groupId,
@@ -384,6 +389,7 @@ export class DocumentsService {
       const document = await repo.lockDocument(tx, documentId);
       if (!document) throw new DomainError("not_found");
       if (document.kind === "governing") throw new DomainError("document_governing");
+      await this.refuseReceipt(tx, document.folderId);
       await this.reserve(tx, context.clubId, document.groupId, input.size, limit);
       return this.newVersion(tx, storage, context.clubId, {
         documentId,
@@ -532,6 +538,7 @@ export class DocumentsService {
       if (!document) throw new DomainError("not_found");
       // A governing document changes through its own endpoints (P2.4).
       if (document.kind === "governing") throw new DomainError("document_governing");
+      await this.refuseReceipt(tx, document.folderId);
       const changed: string[] = [];
       const changes: {
         name?: string;
@@ -559,6 +566,7 @@ export class DocumentsService {
         if (!target) throw new DomainError("not_found");
         if (target.groupId !== document.groupId) throw new DomainError("document_move_scope");
         if (target.purpose === "series") throw new DomainError("folder_series");
+        if (target.purpose === "receipts") throw new DomainError("folder_receipts");
         changes.folderId = target.id;
         changed.push("folder_id");
       }
@@ -592,6 +600,7 @@ export class DocumentsService {
       if (document.governingStatus !== null && document.governingStatus !== "draft") {
         throw new DomainError("document_adopted");
       }
+      await this.refuseReceipt(tx, document.folderId);
       await repo.deleteDocument(tx, documentId, personId);
       await audit.record(tx, {
         action: "document.deleted",
@@ -639,6 +648,103 @@ export class DocumentsService {
         expiresAt: new Date(Date.now() + DOCUMENT_DOWNLOAD_SECONDS * 1000),
       };
     });
+  }
+
+  // --- Receipts of team cash desks (P3.8) ---------------------------------------
+
+  /**
+   * A cash desk's receipt folder, in the caller's transaction: the club's,
+   * hidden from the archive's lists, whose audience is the desk's readers
+   * (never the group). Its files are reached through the desk only.
+   */
+  async createReceiptFolderInTx(
+    tx: Tx,
+    clubId: string,
+    input: { name: string; audience: AudienceInput; by: string | null },
+  ): Promise<string> {
+    const audienceId = await this.newAudience(tx, clubId, input.audience);
+    const id = await repo.insertReceiptsFolder(tx, {
+      clubId,
+      name: input.name,
+      audienceId,
+      by: input.by,
+    });
+    await audit.record(tx, {
+      action: "document.folder.created",
+      resourceType: "document_folder",
+      resourceId: id,
+    });
+    return id;
+  }
+
+  /** A receipt's upload into a desk's receipt folder (JPEG, PNG or PDF). */
+  async startReceiptUpload(
+    context: TenantContext,
+    folderId: string,
+    input: { fileName: string; size: number },
+  ): Promise<UploadStarted> {
+    const personId = actorPersonId(context);
+    const upload = { fileName: input.fileName, size: input.size, name: input.fileName };
+    const { storage, contentType } = this.checkUpload(upload);
+    const limit = await this.clubLimitBytes(context.clubId);
+    return this.db.withTenant(context, async (tx) => {
+      const folder = await repo.lockFolder(tx, folderId);
+      if (!folder || folder.purpose !== "receipts") throw new DomainError("not_found");
+      return this.newFile(tx, storage, context.clubId, {
+        folderId,
+        groupId: null,
+        input: upload,
+        contentType,
+        personId,
+        limit,
+      });
+    });
+  }
+
+  /** The client uploaded a receipt: scanned before it can be read. */
+  async receiptUploaded(
+    context: TenantContext,
+    folderId: string,
+    documentId: string,
+    versionId: string,
+  ): Promise<void> {
+    await this.inReceiptFolder(context, folderId, documentId);
+    await this.uploaded(context, documentId, versionId);
+  }
+
+  /** A receipt's download link (its current, clean version). */
+  async downloadReceipt(
+    context: TenantContext,
+    folderId: string,
+    documentId: string,
+  ): Promise<{ url: string; expiresAt: Date }> {
+    await this.inReceiptFolder(context, folderId, documentId);
+    return this.download(context, documentId, null);
+  }
+
+  /** The files of a receipt folder among these IDs, in the caller's transaction. */
+  receiptsInTx(
+    tx: Tx,
+    folderId: string,
+    documentIds: readonly string[],
+  ): Promise<{ id: string; name: string; ready: boolean }[]> {
+    return repo.documentsInFolder(tx, folderId, documentIds);
+  }
+
+  private async inReceiptFolder(
+    context: TenantContext,
+    folderId: string,
+    documentId: string,
+  ): Promise<void> {
+    const found = await this.db.withTenant(context, (tx) =>
+      repo.documentsInFolder(tx, folderId, [documentId]),
+    );
+    if (found.length === 0) throw new DomainError("not_found");
+  }
+
+  private async refuseReceipt(tx: Tx, folderId: string): Promise<void> {
+    const folder = await repo.findFolder(tx, folderId);
+    if (folder?.purpose === "receipts") throw new DomainError("document_receipt");
   }
 
   // --- Storage limits (P2.2 part B) --------------------------------------------

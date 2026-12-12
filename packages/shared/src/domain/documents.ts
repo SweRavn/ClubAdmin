@@ -130,7 +130,8 @@ export const DOCUMENT_KINDS = ["file", "governing"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 /** `series`: a series of governing documents (P2.4, ADR 0049 decision 1B). */
-export const FOLDER_PURPOSES = ["files", "notices", "series"] as const;
+/** `receipts`: a team cash desk's receipts (P3.8), reached only through the desk. */
+export const FOLDER_PURPOSES = ["files", "notices", "series", "receipts"] as const;
 export type FolderPurpose = (typeof FOLDER_PURPOSES)[number];
 
 /** The kinds of series of governing documents (P2.4). */

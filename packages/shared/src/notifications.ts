@@ -194,6 +194,15 @@ export const NOTIFICATION_TYPES = {
   // A friendly notice before the due date: membership, not account, so that
   // one can turn it off ("account" stays e-mail only, every type mandatory).
   "fee.due_soon": { category: "membership" },
+  // Team cash desks (P3.8): a contribution asked for and a keeper's
+  // reminder, to the payer or the guardians (never a child); fixed texts
+  // with a link, never an amount or a name.
+  "cash_desk.contribution": { category: "account", mandatoryEmail: true, immediate: true },
+  "cash_desk.contribution_reminder": {
+    category: "account",
+    mandatoryEmail: true,
+    immediate: true,
+  },
   // Background checks (P2.8): one's own check ends soon; the club's
   // follow-up (counts, never names) to those who follow up.
   "background_check.expiring": { category: "account", mandatoryEmail: true },

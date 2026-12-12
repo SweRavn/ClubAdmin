@@ -132,6 +132,18 @@ export const DOMAIN_EVENTS = {
   // one by one) and an invoice was paid in full.
   "invoice.issued": z.object({ clubId: id, invoiceIds: z.array(id).min(1).max(1000) }),
   "invoice.paid": z.object({ clubId: id, invoiceId: id }),
+  // Team cash desks (P3.8): an entry was recorded (by a keeper, a payment
+  // or a transfer); contribution requests were opened (to their payers or
+  // the people's guardians); a share was paid; a keeper reminded the
+  // unpaid shares.
+  "cash_desk.entry_recorded": z.object({ clubId: id, deskId: id, entryId: id }),
+  "cash_desk.contribution_requested": z.object({ clubId: id, contributionId: id }),
+  "cash_desk.contribution_paid": z.object({ clubId: id, contributionId: id, shareId: id }),
+  "cash_desk.contribution_reminded": z.object({
+    clubId: id,
+    contributionId: id,
+    shareIds: z.array(id).min(1).max(1000),
+  }),
   /** Reminders sent (the worker renders their PDFs and tells the payers). */
   "invoice.reminded": z.object({ clubId: id, reminderIds: z.array(id).min(1).max(1000) }),
   /** Invoices due in a few days and unpaid: a friendly notice, once each (the daily job). */

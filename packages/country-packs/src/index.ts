@@ -15,6 +15,7 @@ export type {
   VatCode,
 } from "./accounting.ts";
 export { kindOfNumber, localName, sectionOf } from "./accounting.ts";
+export type { CashDeskCategoryDefault, CashDeskRules } from "./cash-desks.ts";
 export type { BankAccountKind, InvoicingRules, ReminderStep } from "./invoicing.ts";
 export {
   isValidPaymentReference,

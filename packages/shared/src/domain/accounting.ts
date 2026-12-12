@@ -69,6 +69,10 @@ export const POSTING_ROLES = [
   "bank_charges",
   "mileage",
   "other_costs",
+  /** Team cash desks (P3.8): money in, contributions (lagbidrag) and costs. */
+  "cash_desk_income",
+  "cash_desk_contributions",
+  "cash_desk_costs",
 ] as const;
 export type PostingRole = (typeof POSTING_ROLES)[number];
 export const isPostingRole = (value: string): value is PostingRole =>
