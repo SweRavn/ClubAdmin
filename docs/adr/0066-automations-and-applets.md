@@ -1,0 +1,208 @@
+# 0066 — Automations and applets: declarations without code, a curated trigger catalogue, closed actions, run as the installer
+
+**Status:** Accepted (2026-12-12, P3.18; maintainer's decisions of
+2026-12-08). Amends ADR 0039 (the category "Från föreningen") and ADR 0052
+(the task kind `automation`).
+
+**Context.** Clubs repeat the same small chores by hand: a welcome letter
+to every new member, a task for the registrar when someone joins the
+board, a friendly word a week after an invoice falls due. Before P3.18
+nothing in ClubAdmin said "when this happens, do that", and there was no
+welcome message at all. The system already had what such reactions need:
+about ninety domain events written through the outbox in the same
+transaction as the change (payloads with IDs only), time-based jobs in the
+worker, notifications (ADR 0039), announcements (ADR 0053), group chats,
+assigned tasks (ADR 0052) and documents with audiences (ADR 0049). Plugins
+(ADR 0051) are trusted code installed by the operator; untrusted code waits
+for the out-of-process transport (#23). The scope is
+`docs/prompts/P3.18-automations-and-applets.md`.
+
+**Decision.**
+1. **Applets are declarations, not code.** An applet is a versioned JSON
+   manifest (`AppletManifestSchema`, `packages/shared/src/domain/automations.ts`):
+   a trigger from the catalogue with its filters, conditions from a closed
+   list (`in_group`, `not_in_group`, `age`, `has_role`), up to ten steps
+   from a closed list of actions, texts in sv, en and nb, and up to twenty
+   parameters the installer fills in (text, Markdown, yes/no, a group, a
+   role, documents, an offset in days, a weekday, a day of the month, a
+   time). Templates are ICU messages with the trigger's variables only
+   (and `plural`/`select`) and Markdown bodies. No scripts, no expressions,
+   no outbound HTTP, no email to outside addresses, no actions that change
+   data. A manifest that uses anything outside the catalogues, a variable
+   the trigger does not offer or a parameter it does not declare is
+   refused (`manifestProblem`). Code is plugins (ADR 0051, #23).
+2. **The package model** (migration 0075):
+   - `applets` (global, RLS through `app.can_read_applet`, ADR 0023): a
+     key, the publishing club (null for official ones), the status
+     (`private`, `submitted`, `approved`, `rejected`, `withdrawn`,
+     `blocked`) and the trigger key. Official and approved applets are read
+     by everyone, a club's own only by that club.
+   - `applet_versions` (global): the manifest as `jsonb` with its SHA-256,
+     semver, immutable once written; the review note and reviewer.
+   - **Official applets** live in the repository under
+     `applets/<name>/applet.json` with keys `clubadmin.<name>`, reviewed in
+     pull requests like code. The API checks and loads them when it starts
+     (`loadOfficialApplets`); a broken one fails the start. A changed
+     manifest needs a higher version, added beside the old ones, so a
+     self-hosted installation gets them with its next deploy.
+   - **A club's own applets** are built in the editor and stay private.
+     Offering one to the catalogue is a choice: it becomes a review case
+     for operators, who approve it (listed for all clubs with the
+     publishing club named), reject it or ask for changes with a note, and
+     can **block** an applet later, which pauses every installation of it.
+     A rejected or withdrawn applet stays installed where it was.
+   - **Installations** (`automation_installations`, club-owned): a pinned
+     version, the parameter values (texts and IDs of groups, roles and
+     documents only), on or off, a name, the person it runs as, and why it
+     is paused (`permission_lapsed`, `failures`, `blocked`,
+     `not_entitled`). A newer version is offered as an update with what
+     changed; nothing updates by itself.
+   - Export and import of a manifest as a file is left for later (#34).
+3. **Triggers are a curated catalogue, not raw events**
+   (`AUTOMATION_TRIGGERS`): each has a key, a category, its subject (a
+   person, payment, invoice, claim, event, activity, document or the
+   club), the variables it offers, its filters, the permission an
+   installer needs to use it and whether it repeats. Labels and help texts
+   come from the `automations` namespace in sv, en and nb. Three kinds:
+   - **Event triggers**, mapped from domain events by the outbox handler
+     `automations` in the worker: a new member, a member leaving, someone
+     added to a group (new event `group.member.added`), a role given, a
+     join request approved, a person turning 18, a waiting-list offer or
+     admission, a payment received, an expense claim, an event
+     registration, a cancelled activity, a document published or waiting
+     for a signature.
+   - **Date triggers**, "N days before or after" a date the system knows
+     (an invoice's due date, a background check's expiry), N from 1, 7, 14
+     or 30 days.
+   - **Schedules**: every week on a weekday or every month on a day, at a
+     time in the club's time zone.
+   Both kinds of timed triggers are raised by `automations:timed` every 15
+   minutes, club by club, from the date column's index. Triggers left from
+   the first catalogue (P3.19's watched sources, a leader lacking a
+   required check, grant deadlines) are #33; "Ledare utan giltigt utdrag"
+   is therefore built on the expiry date for now.
+4. **Actions are a closed list**, each done through the owning module's
+   exported service: `message` (to the subject, or a child's guardians as
+   notifications do), `notify` (the holders of a role or the owners of a
+   group), `announcement` (a draft by default, or sent), `chat_post` (the
+   club speaking in a group's own channel: chat messages of kind `club`,
+   no sender), `task` (ADR 0052, kind `automation`, about the subject, for a
+   person or a role's holders, due relative to the trigger) and `wait` (the
+   next step after hours or days, or the next day at a time). A message
+   may attach up to ten documents from the archive; their audience is
+   checked for the recipient.
+5. **Messages.** A message step writes `automation_messages` (club-owned):
+   the club's texts with the variables unfilled, the run, whom it is about
+   and the documents. The notice links to `/me/messages/{clubId}/{id}`
+   (web and app), which renders the text for the reader
+   (`GET /me/automation-messages/{clubId}/{messageId}`): variables are
+   filled when read, names through `PersonVisibility` for the reader, in
+   their language when the applet has it, else the club's. Names are never
+   stored in a manifest, an installation, a run or a message.
+6. **"Från föreningen"** is a new notification category `club`. Messages
+   follow the person's settings (`automation.message`), except the welcome
+   (`automation.welcome`, one per membership), which is emailed whatever
+   the settings (maintainer decision 3). A `notify` step's notice to role
+   holders or group owners (`automation.notice`) and the notice that an
+   installation was paused (`automation.paused`) are in `club_admin`.
+7. **Who an automation acts as.** An installation runs as the person who
+   installed or last changed it. Every run checks first that the club is
+   entitled, the installation is on, and that person still holds
+   `club.automations.manage`, the trigger's permission and each action's
+   own permission (for example `club.announcements.send`). If not, the
+   installation is paused with the reason and the club's managers are
+   told. A run happens in one tenant transaction as that person, audited
+   as `automation.run` on their behalf. Runs are carried out by the job
+   `automations:run` **in the API process** (as member imports and
+   exports, ADR 0033), because the actions go through the API's module
+   services; the worker inserts the runs and wakes it.
+8. **Safety rails.**
+   - **Idempotency:** one run per installation and occurrence
+     (`automation_runs.occurrence_key`, unique per installation), so a
+     retried event or job never acts twice.
+   - **No chains:** everything a run writes carries
+     `outbox.events.caused_by = automation:<run id>` (from the setting
+     `app.caused_by`), and the handler ignores such events (depth 1).
+     Bulk changes (imports, roll-overs) mark their events `bulk:…` and
+     reach only installations whose installer turned that on.
+   - **Limits:** a run that would reach more than 50 people waits for a
+     manager's confirmation; at most 500 runs per club and day (beyond it
+     `daily_limit`); three failures in a row pause the installation.
+   - **Preview and test:** the editor renders a message as a chosen person
+     would get it without sending; "Testa" sends it, with its documents,
+     to the editor only (reason `test`).
+   - **The run log** (`automation_runs`): when, the subject by ID (shown
+     through the presenter), the status (`scheduled`,
+     `waiting_confirmation`, `done`, `skipped`, `failed`) and a reason
+     code. Runs and messages are logs without record history (listed in
+     `history-exclusions.ts`) and deleted 90 days after the run started by
+     `automations:retention` (maintainer decision 5).
+9. **Protected people and children.** A message to a protected person
+   themselves is sent; a step that would show them to others (a chat
+   greeting, an announcement naming them, a task about them for someone
+   who cannot see them) is skipped as `skipped_protected`. A chat greeting
+   naming a child is posted only in the child's own group's channel
+   (`skipped_child_channel` otherwise). Health, dietary needs,
+   background-check details, personal identity numbers and contact details
+   are never variables; the background-check trigger offers the expiry
+   date and the person, never a result (ADR 0051 decision 6).
+10. **Built-in reminders stay built in.** Reminders that rules or the law
+    require (background checks, grant deadlines, invoice reminders) belong
+    to their features and cannot be switched off by an automation, which
+    can only add to them.
+11. **The first official applets:** "Välkommen till föreningen"
+    (`clubadmin.welcome-club`), "Välkommen till gruppen"
+    (`clubadmin.welcome-group`, with an optional chat greeting, off by
+    default), "Ny styrelseledamot" (`clubadmin.new-board-member`: a task
+    for the registrar, a welcome with the governing documents), "Påminn om
+    förfallen avgift" (`clubadmin.overdue-fee-reminder`), "Utdrag går snart
+    ut" (`clubadmin.background-check-expiring`) and "Veckobrev"
+    (`clubadmin.weekly-letter`, an announcement draft every Monday). Each is
+    rendered in sv, en and nb by a test.
+12. **Permissions and entitlement.** `club.automations.manage` (in the
+    club manager template) installs, changes and builds applets and reads
+    the run log. Operators review with **`ops.applets.review`**: the prompt
+    named it `platform.applets.review`, but operator permissions are
+    `ops.*` (`ops.plugins.manage`, `ops.backup.read`), and the review pages
+    are under `/ops/applet-reviews` beside the other operator pages.
+    Operators see manifests and texts, never a club's data. Automations
+    are the feature `automations` of the plans that include it when
+    billing is on, checked through the `entitlements` service at every
+    run; with `BILLING_ENABLED=false` they are always available.
+
+**API** (`/api/v1`): `GET /automations/triggers`; `GET /applets` (the
+catalogue, keyset); `GET|POST /clubs/:clubId/applets[/:appletId]`,
+`POST …/versions`, `…/submit`, `…/withdraw`;
+`GET|POST|PATCH|DELETE /clubs/:clubId/automations[/:automationId]`,
+`POST …/preview`, `POST …/test`, `GET …/runs`,
+`POST …/runs/:runId/confirm`; `GET /ops/applet-reviews[/:appletId]` and
+`POST /ops/applet-reviews/:appletId/decision`;
+`GET /me/automation-messages/:clubId/:messageId`. "Mina uppgifter"
+(`GET /me/tasks`) returns whom an automation's task is about (`about`,
+through the presenter; migration 0076 adds `about_person_id` to
+`app.my_tasks`).
+
+**UI.** Web: Administration → Automatiseringar (each installation as a
+sentence, "När en ny medlem går med → Välkommen till föreningen", on or
+off with one tap, ADR 0055), an automation's page (settings with a preview
+in each language, "Testa", the run log, updating to a new version,
+removing), the catalogue with categories and search, the editor in three
+steps När, Om and Gör, the operators' review queue with a diff against the
+previous version, and a member's message page. App: the list with on or
+off and the run log for managers, the message page, and the task's
+subject in "Mina uppgifter"; applets are built on the web only.
+
+**Consequences.**
+- No request gets slower: an event finds its installations in the worker
+  with one lookup on (`club_id`, `trigger_key`) among the enabled ones,
+  and timed triggers start from the club and the date column's index.
+- Club-written applets are safe to run in a multi-tenant service with
+  children's data because they can only do what the closed lists allow,
+  with the permissions of a named person, audited.
+- A new trigger needs its occurrence in the worker
+  (`apps/worker/src/tasks/automations.ts`), its entry in the catalogue,
+  its labels in three languages and tests; a new action needs the owning
+  module's service, its permission and a review of what it may reveal.
+- Left for later: the deferred triggers (#33); export and import of
+  manifests and the list of automations in the notification settings
+  (#34).

@@ -857,6 +857,27 @@ managers and registrars get the notice `membership.left`.
   (`app.open_fee_invoice_count`, ADR 0041); erasure keeps the records;
   `fees:retention` deletes them seven years after the calendar year they
   ended in.
+- **Automations and applets** (P3.18, ADR 0066; migrations 0075–0076):
+  `applets` (global: the key, the publishing club or none for official
+  ones, `private | submitted | approved | rejected | withdrawn | blocked`,
+  the trigger key; read by everyone once listed, a club's own only by that
+  club) and `applet_versions` (global: semver, the manifest as `jsonb` with
+  its SHA-256, never changed; the review note); official applets come from
+  the repository's `applets/` when the API starts.
+  `automation_installations` (per club: the pinned version, parameter
+  values with IDs of groups, roles and documents only, on or off, the
+  person it runs as, why it is paused), `automation_runs` (one per
+  installation and occurrence, the subject by ID, the step reached, the
+  status and reason code, when the next step is due) and
+  `automation_messages` (a message step's texts with variables unfilled,
+  whom it is about, the attached documents). Runs and messages have no
+  record history and are deleted after 90 days (`automations:retention`).
+  Also `notifications.category` `club` ("Från föreningen"),
+  `tasks.kind` `automation` with `about_person_id`, `chat_messages.kind`
+  `club` (the club speaking, no sender) and `outbox.events.caused_by`
+  (`automation:<run>` or `bulk:<…>`: automations ignore the first, and take
+  the second only where the installer said so). Person IDs are declared in
+  `automations.references.ts`.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →
@@ -1202,7 +1223,8 @@ Club-owned tables (tenant RLS, record history; migration 0046):
   `agenda_item_documents` (papers, read like a notice's documents).
 - `meeting_minutes`: the governing document a meeting's minutes were
   assembled into (one per meeting).
-- `tasks` (`kind` `action_item`, `group_id`, `title`, `description`,
+- `tasks` (`kind` `action_item`; `duty_shift` since P2.6 and `automation`
+  since P3.18 with `about_person_id`, ADR 0066; `group_id`, `title`, `description`,
   `due_date` or `starts_at`/`ends_at`, `needed`, the source: an agenda
   item, an activity or an event) and `task_assignments` (`person_id`,
   `counts_for_person_id`, `source`, `status` `planned` | `done` |
@@ -1512,6 +1534,8 @@ each role the permissions listed here.
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
 | `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
+| `ops.applets.review` | platform | platform operators, with MFA: the review queue of applets clubs offered to the catalogue, approving, rejecting, asking for changes, blocking (P3.18, ADR 0066) |
+| `club.automations.manage` | club | club managers, not on behalf of someone: installing, changing and building automations, the run log, previews and test sends; each run also checks the trigger's and the actions' own permissions for the installer (P3.18) |
 | `club.access_state.update` | club | platform operators, with MFA (read-only and suspended clubs, also with billing off) |
 | `billing.plans.read` | platform | platform operators, with MFA (billing on only) |
 | `billing.subscription.read` | club | club managers and treasurers; platform operators with MFA (billing on only) |

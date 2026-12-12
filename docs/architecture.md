@@ -212,7 +212,10 @@ context through `app.current_club_id()`, `app.current_person_id()`,
   dispatched. Handlers (`apps/worker/src/outbox-handlers.ts`) run at most once
   per event: their database work and the delivery record commit together.
   Failures retry with backoff (10 attempts), then the event is marked `failed`
-  and an error is logged.
+  and an error is logged. `outbox.events.caused_by` (from the transaction
+  setting `app.caused_by`) marks events written by an automation's run
+  (`automation:<run>`, never trigger automations again) or by a bulk change
+  (`bulk:<…>`) (P3.18, ADR 0066).
 - **Deletion ledger:** `privacy.deletion_ledger` (erased person IDs), re-applied
   after restores with `privacy.replay_deletion_ledger`, which runs the erasure
   core `privacy.erase_person` for every entry (ADR 0030).
@@ -616,6 +619,9 @@ shutdown with the API through `@clubadmin/server-kit`.
 | `audit:retention` | daily 05:43 UTC | As `clubadmin_retention`: deletes audit events older than `AUDIT_RETENTION_MONTHS` in batches of 10,000 |
 | `privacy:export` | per request (insert trigger on `data_exports`) | **Run by the API process** (ADR 0033): writes a "download my data" ZIP (`data.json`, `index.html`) to `data-exports/<id>.zip` in parts, then the notice `privacy.export.ready` (P1.8b, ADR 0041) |
 | `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `clubadmin_retention`, then revokes sessions and deletes the Zitadel user) |
+| `automations:timed` | every 15 minutes | Date triggers ("N days before or after" an invoice's due date or a check's expiry) and weekly or monthly schedules, club by club in its time zone from the date column's index; inserts one run per installation and occurrence (P3.18, ADR 0066) |
+| `automations:run` | per inserted run, and every minute for runs whose wait has passed | **Run by the API process**: carries out a run through the owning modules' services as the installer, after checking the entitlement and the installer's permissions (else pauses the installation) |
+| `automations:retention` | daily 05:47 UTC | Deletes automations' runs and their messages 90 days after the run started; runs still waiting for a later step stay until they finish |
 | `privacy:expire_exports` | hourly at :07 | Deletes "download my data" files seven days after they are ready (the row stays, `expired`); fails exports still queued after two hours |
 
 The privacy jobs need `DATABASE_RETENTION_URL` (`clubadmin_retention`, one
@@ -624,7 +630,10 @@ log an error and do nothing. The API's job runner opens its own retention
 connection for `privacy:erase` and the export's record history (P1.8b);
 without it erasures wait with `error_code = erasure_unavailable`.
 
-Outbox handlers besides the authorization cache: `entitlements-cache`
+Outbox handlers besides the authorization cache: `automations` (domain
+events → the trigger catalogue → one run per enabled installation of that
+trigger in the club, found with one lookup on (`club_id`, `trigger_key`);
+P3.18, ADR 0066), `entitlements-cache`
 (`club.entitlements.changed` → Valkey channel `entitlements:invalidate`) and,
 with billing on in the hosted service, `billing-trial` (`club.created` → a
 trial on the default plan). See docs/hosting-and-billing.md and ADR 0031.

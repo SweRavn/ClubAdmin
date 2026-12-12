@@ -42,3 +42,13 @@ duty automation (Phase 4) and quotas work on the same rows. ADR 0050's
 own task with `POST /me/task-assignments/:id/status`. Duty shifts (P2.6)
 add their kind and fields to the same tables.
 
+## Amendment (P3.18, ADR 0066, 2026-12-12)
+
+A third kind, `automation`: a task an automation's `task` step gives a
+person or the holders of a role, with a due date relative to the trigger.
+`tasks.about_person_id` (migration 0075) names whom it is about, for
+example the new board member whose bank access the registrar updates;
+"Mina uppgifter" shows that person through the presenter (`about` in
+`GET /me/tasks`, from `app.my_tasks`, migration 0076), and the step is
+skipped when the assignee may not see them. Every kind but duty shifts is
+marked done or not by its assignee on the web and in the app.

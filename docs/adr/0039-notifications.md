@@ -115,3 +115,16 @@ must hold at the moment something is shown, not at the moment it was sent.
 - Push for an announcement never carries its text, only whom it is from;
   reading the announcement marks its notice read (and the reverse counts on
   the board).
+
+## Amendment (P3.18, ADR 0066, 2026-12-12)
+
+- New category `club`, "Från föreningen": messages a club's automations
+  send (`automation.message`, by the person's settings) and the welcome,
+  one per membership (`automation.welcome`, immediate and emailed whatever
+  the settings: maintainer decision 3). The notice carries the title only;
+  the text is read on `/me/messages/{clubId}/{id}`, rendered for the
+  reader with names through the presenter.
+- An automation's `notify` step to the holders of a role or the owners of
+  a group (`automation.notice`) and the notice to a club's managers that
+  an installation was paused (`automation.paused`, immediate) are in
+  `club_admin`.

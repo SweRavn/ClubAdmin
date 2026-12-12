@@ -261,6 +261,29 @@ later phase. Backup and disaster recovery are in
   caller, their wards or inside the club's own context, and returns a
   count.
 
+### Automations (P3.18, ADR 0066)
+- Applets are declarations, never code: a manifest is checked against the
+  shared schema and the trigger, condition and action catalogues, and one
+  that uses anything else, a variable its trigger lacks or an undeclared
+  parameter is refused. There is no outbound HTTP, no email to outside
+  addresses and no action that changes data.
+- A run acts as the installer, in a tenant transaction, after checking the
+  club's entitlement and that the installer still holds
+  `club.automations.manage`, the trigger's and every action's permission;
+  if not, the installation is paused and the managers are told. Runs are
+  audited as `automation.run` on the installer's behalf.
+- Runs are idempotent per installation and occurrence; what a run writes
+  is marked `caused_by` and never triggers automations (depth 1); bulk
+  changes reach only installations that ask for them; more than 50
+  recipients waits for a manager, at most 500 runs per club and day, three
+  failures in a row pause.
+- Club applets offered to the catalogue are reviewed by operators
+  (`ops.applets.review`, MFA), who see the manifest and texts only and can
+  block an applet, pausing every installation of it. Official applets are
+  reviewed in pull requests and loaded at start; a broken one stops the
+  start.
+- Logs carry run, installation and applet IDs and reason codes only.
+
 ### Data protection
 - TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private
   network; database connections use TLS.

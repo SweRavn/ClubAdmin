@@ -223,6 +223,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The club's invoices, a group's fees for its leaders (P3.7) | 4, 6 | 29 → 44, 52 → 90 |
   | Reminder preview (P3.7) | 6 | 25 → 33 |
   | The register's search with the membership fee column (P3.7, one statement more by person index) | 3 | budget 260 |
+  | The applet catalogue, the club's own applets (P3.18) | 2, 2 | budget 30, 15 |
+  | The club's automations, one automation, its run log (P3.18) | 3, 3, 4 | budget 30, 30, 50 |
+  | Switching an automation on or off (P3.18) | 8 | budget 90 |
+  | A message from the club, the operators' review queue (P3.18) | 4, 3 | budget 30, 30 |
+  | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
 
   History reads go to their own pool (ADR 0042); their pages are mostly one
   index probe per record and monthly partition, bounded by the panel's scope
