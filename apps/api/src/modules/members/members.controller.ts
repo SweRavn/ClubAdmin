@@ -37,6 +37,7 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { FeesService } from "../fees/index.ts";
 import { MembershipsService } from "../memberships/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { MemberIntakeService } from "./member-intake.service.ts";
@@ -87,6 +88,7 @@ export class MembersController {
   private readonly people: PeopleService;
   private readonly presenter: RegisterPresenter;
   private readonly intake: MemberIntakeService;
+  private readonly fees: FeesService;
 
   constructor(
     members: MembersService,
@@ -94,7 +96,9 @@ export class MembersController {
     people: PeopleService,
     presenter: RegisterPresenter,
     intake: MemberIntakeService,
+    fees: FeesService,
   ) {
+    this.fees = fees;
     this.members = members;
     this.memberships = memberships;
     this.people = people;
@@ -185,9 +189,18 @@ export class MembersController {
       const rows = await this.people.summaries(context, ids);
       people = new Map(rows.map((p) => [p.id, p]));
     }
+    const items = await this.presenter.present(authz, clubId, access, page.items, people);
+    // The "Betald" column (P3.7) for those who may read the club's fees.
+    if (
+      authz.actor.holds("club.fees.read", clubId) ||
+      authz.actor.holds("club.fees.manage", clubId)
+    ) {
+      const fees = await this.fees.membershipFeeStates(context, ids);
+      for (const item of items) item.membershipFee = fees.get(item.person.id) ?? "none";
+    }
     return {
       access,
-      items: await this.presenter.present(authz, clubId, access, page.items, people),
+      items,
       nextCursor: page.nextCursor,
       totalCount: page.totalCount,
     };

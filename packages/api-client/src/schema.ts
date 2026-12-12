@@ -14116,6 +14116,8 @@ export interface components {
         | "contacts_group"
         | "contacts_club"
       )[];
+      /** @enum {string} */
+      membershipFee?: "paid" | "open" | "overdue" | "none";
       protection?: {
         /** @enum {string} */
         source: "global" | "club" | "both";

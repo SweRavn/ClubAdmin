@@ -19236,6 +19236,15 @@
               ]
             }
           },
+          "membershipFee": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "open",
+              "overdue",
+              "none"
+            ]
+          },
           "protection": {
             "type": "object",
             "properties": {

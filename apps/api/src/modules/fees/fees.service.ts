@@ -1279,6 +1279,20 @@ export class FeesService {
     });
   }
 
+  /**
+   * The membership fee's state today for the register's "Betald" column
+   * (decision 10: shown, not acted on). People without a membership
+   * invoice for today are left out.
+   */
+  membershipFeeStates(
+    context: TenantContext,
+    personIds: readonly string[],
+  ): Promise<Map<string, "paid" | "open" | "overdue">> {
+    if (personIds.length === 0)
+      return Promise.resolve(new Map<string, "paid" | "open" | "overdue">());
+    return this.db.withTenant(context, (tx) => repo.membershipFeeStates(tx, personIds, this.now()));
+  }
+
   summary(
     context: TenantContext,
     query: FeeSummaryQuery,

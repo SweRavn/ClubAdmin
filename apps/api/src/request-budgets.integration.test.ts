@@ -804,7 +804,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/members?q=an&limit=10`,
     // The register's search (P1.9): measured 2 statements, 86→185 pages.
-    statements: 2,
+    // Sara may read fees: one more for the page's membership fees (P3.7,
+    // by person index).
+    statements: 3,
     pages: 260,
   },
   {

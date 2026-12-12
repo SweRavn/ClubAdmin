@@ -9,6 +9,7 @@ import { AccountsModule, AccountsService } from "../accounts/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubProfilesModule, ClubProfilesService } from "../club-profiles/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
+import { FeesModule } from "../fees/index.ts";
 import { GroupsModule, GroupsService } from "../groups/index.ts";
 import { GuardianshipsModule, GuardianshipsService } from "../guardianships/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
@@ -23,6 +24,7 @@ import { MembersService } from "./members.service.ts";
 @Module({
   imports: [
     AuthorizationModule,
+    FeesModule,
     MembershipsModule,
     PeopleModule,
     GroupsModule,

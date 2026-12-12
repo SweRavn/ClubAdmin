@@ -131,3 +131,15 @@ test("the head coach sees who has paid, without amounts", async ({ page }) => {
   ).toHaveAttribute("data-state", "open");
   await expect(page.getByTestId("group-fees-page")).not.toContainText("kr");
 });
+
+test("the member register shows who has paid this year's membership fee", async ({ page }) => {
+  await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/members` });
+  const fee = async (person: { id: string; name: string }) => {
+    await page.goto(`/clubs/${CLUBS.svk}/members?q=${encodeURIComponent(person.name)}`);
+    return page.locator(`[data-person="${person.id}"]`).getByTestId("register-fee");
+  };
+  const anna = await fee(PERSONAS.anna);
+  await expect(anna).toHaveAttribute("data-state", "paid");
+  await expect(anna).toContainText("Betald");
+  await expect(await fee(PERSONAS.erik)).toHaveAttribute("data-state", "overdue");
+});

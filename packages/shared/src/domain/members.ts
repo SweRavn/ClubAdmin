@@ -133,6 +133,11 @@ export const RegisterMemberSchema = z
       )
       .optional(),
     missingConsents: z.array(z.enum(CONSENT_PURPOSES)).optional(),
+    /**
+     * The membership fee for today (P3.7): only for viewers who may read
+     * the club's fees; `none` when no membership invoice covers today.
+     */
+    membershipFee: z.enum(["paid", "open", "overdue", "none"]).optional(),
     /** With `protected=only` (P1.12): where the protection comes from, and when the club set it. */
     protection: z
       .object({

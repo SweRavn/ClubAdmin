@@ -17,6 +17,8 @@ export interface RegisterTexts {
   types: Record<string, string>;
   statuses: Record<string, string>;
   consents: Record<string, string>;
+  /** The membership fee's state (P3.7): "Betald", "Ej betald", ... */
+  fees: Record<string, string>;
   other: string;
 }
 
@@ -52,6 +54,14 @@ export function RegisterEntry({
       <RoleBadge label={texts.types[member.membershipType] ?? texts.other} />
       {status && status !== "active" ? (
         <RoleBadge tone="accent" label={texts.statuses[status] ?? texts.other} />
+      ) : null}
+      {member.membershipFee && member.membershipFee !== "none" ? (
+        <span data-testid="register-fee" data-state={member.membershipFee}>
+          <RoleBadge
+            tone={member.membershipFee === "paid" ? "neutral" : "accent"}
+            label={texts.fees[member.membershipFee] ?? texts.other}
+          />
+        </span>
       ) : null}
       {member.birthDate ? (
         <span className="text-sm text-muted">{fill(texts.born, "date", member.birthDate)}</span>

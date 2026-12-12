@@ -274,7 +274,12 @@
     "add": "Add member",
     "import": "Import members",
     "added": "The member was added.",
-    "sortFamilyName": "Family name"
+    "sortFamilyName": "Family name",
+    "fee": {
+      "paid": "Paid",
+      "open": "Not paid",
+      "overdue": "Not paid, overdue"
+    }
   },
   "time": {
     "viewerZone": "{time} for you ({zone})"

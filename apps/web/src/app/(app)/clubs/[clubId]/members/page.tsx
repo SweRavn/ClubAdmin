@@ -76,6 +76,11 @@ export default async function MembersPage({ params, searchParams }: Props) {
     consents: Object.fromEntries(
       CONSENT_PURPOSES.map((v) => [v, t(enumKey("consentPurposes", v))]),
     ),
+    fees: {
+      paid: t("members.fee.paid"),
+      open: t("members.fee.open"),
+      overdue: t("members.fee.overdue"),
+    },
     other: t("common.other"),
   };
   const count = (list: { value: string; count: number }[] | undefined, value: string) =>

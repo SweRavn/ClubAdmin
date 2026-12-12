@@ -274,7 +274,12 @@
     "add": "Legg til medlem",
     "import": "Importer medlemmer",
     "added": "Medlemmen ble lagt til.",
-    "sortFamilyName": "Etternavn"
+    "sortFamilyName": "Etternavn",
+    "fee": {
+      "paid": "Betalt",
+      "open": "Ikke betalt",
+      "overdue": "Ikke betalt, forfalt"
+    }
   },
   "time": {
     "viewerZone": "{time} hos deg ({zone})"

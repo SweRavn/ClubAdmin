@@ -74,6 +74,7 @@ interface Member {
   groups: { groupId: string; name: string }[];
   birthDate?: string | null;
   membership?: { status: string };
+  membershipFee?: string;
   phone?: string | null;
   gender?: string | null;
   guardians?: { person: { id: string }; phone: string | null }[];
@@ -192,7 +193,15 @@ describe("member register", () => {
     // The count includes protected members, without identity.
     expect(page.totalCount).toBe(page.items.length + 1);
     const e = page.items.find((i) => i.person.id === elsa.id)!;
-    expect(Object.keys(e).sort()).toEqual(["groups", "memberNumber", "membershipType", "person"]);
+    // The treasurer may read fees (P3.7): the membership fee's state, nothing more.
+    expect(Object.keys(e).sort()).toEqual([
+      "groups",
+      "memberNumber",
+      "membershipFee",
+      "membershipType",
+      "person",
+    ]);
+    expect(e.membershipFee).toBe("none");
 
     for (const query of ["&bornFrom=2010", "&missingConsent=photo_publication", "&sort=joined"]) {
       const res = await api(treasurer.id, "GET", `/clubs/${club.id}/members?${query}`);

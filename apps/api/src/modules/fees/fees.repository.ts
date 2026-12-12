@@ -1046,6 +1046,37 @@ export async function groupFeeStates(
   return new Map(rows.map((r) => [r.person_id, r.state]));
 }
 
+/**
+ * The membership fee's state today for the given people (the register's
+ * "Betald" column): their membership lines whose period covers today, one
+ * index lookup per person (`fee_invoice_lines_person_idx`).
+ */
+export async function membershipFeeStates(
+  tx: Tx,
+  personIds: readonly string[],
+  now: Date,
+): Promise<Map<string, "paid" | "open" | "overdue">> {
+  if (personIds.length === 0) return new Map();
+  // Today in the club's time zone, in the same statement.
+  const { rows } = await tx.execute<{ person_id: string; state: "paid" | "open" | "overdue" }>(sql`
+    WITH club AS (
+      SELECT (${now.toISOString()}::timestamptz AT TIME ZONE time_zone)::date AS today
+      FROM public.clubs WHERE id = app.current_club_id()
+    )
+    SELECT DISTINCT ON (l.person_id) l.person_id,
+      CASE WHEN i.status IN ('paid', 'credited') THEN 'paid'
+        WHEN i.due_date < club.today THEN 'overdue' ELSE 'open' END AS state
+    FROM club, public.fee_invoice_lines l
+    JOIN public.fee_plans p ON p.club_id = l.club_id AND p.id = l.plan_id
+    JOIN public.fee_invoices i ON i.club_id = l.club_id AND i.id = l.invoice_id
+    WHERE l.person_id = ANY(${uuids(personIds)}::uuid[]) AND l.club_id = app.current_club_id()
+      AND p.kind = 'membership' AND l.credits_line_id IS NULL AND l.credited_minor < l.amount_minor
+      AND (l.period_start IS NULL OR l.period_start <= club.today)
+      AND (l.period_end IS NULL OR l.period_end >= club.today)
+    ORDER BY l.person_id, l.period_start DESC NULLS LAST, l.id DESC`);
+  return new Map(rows.map((r) => [r.person_id, r.state]));
+}
+
 /** The participants (not guests) of a group today. */
 export async function groupParticipants(tx: Tx, groupId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ person_id: string }>(sql`

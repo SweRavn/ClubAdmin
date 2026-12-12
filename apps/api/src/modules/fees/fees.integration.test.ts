@@ -24,6 +24,7 @@ import type {
   FeeSummary,
   GroupFees,
   PaymentRequest,
+  RegisterPage,
 } from "@clubadmin/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -681,6 +682,54 @@ describe("the leaders' view", () => {
     expect(JSON.stringify(view)).not.toContain("Minor");
     // A member of the team does not see it.
     expect((await api(x.parent.id, "GET", url)).statusCode).toBe(403);
+  });
+});
+
+describe("the member register", () => {
+  it("shows this year's membership fee as paid or not to those who may read fees", async () => {
+    const x = await club();
+    const now = await api(x.treasurer.id, "POST", `/clubs/${x.club.id}/fee-plans`, {
+      body: {
+        name: "Medlemsavgift i år",
+        kind: "membership",
+        targets: { membershipTypes: ["active"] },
+        amountMinor: 30_000,
+        period: { kind: "dates", startsOn: `${YEAR}-01-01`, endsOn: `${YEAR}-12-31` },
+      },
+    });
+    expect(now.statusCode, now.body).toBe(201);
+    const today = new Date().toISOString().slice(0, 10);
+    const res = await api(x.treasurer.id, "POST", `/clubs/${x.club.id}/invoice-runs`, {
+      body: {
+        name: "Medlemsavgift",
+        planIds: [now.json<FeePlan>().id],
+        onDate: today,
+        grouping: "per_person",
+        confirm: true,
+      },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const paid = (await invoices(x)).items.find((i) => i.people.some((p) => p.id === x.member.id))!;
+    await register(x, paid.id, paid.totalMinor);
+
+    const secretary = await buildPerson(s);
+    await s.memberships.addMember(x.club.ctx, secretary.id, { membershipType: "supporting" });
+    await s.roles.assignRole(x.club.ctx, secretary.id, "secretary");
+    const register_ = async (personId: string) => {
+      const page = await api(personId, "GET", `/clubs/${x.club.id}/members?limit=50`);
+      expect(page.statusCode, page.body).toBe(200);
+      return new Map(
+        page.json<RegisterPage>().items.map((m) => [m.person.id, m.membershipFee] as const),
+      );
+    };
+    const seen = await register_(x.treasurer.id);
+    expect(seen.get(x.member.id)).toBe("paid");
+    expect(seen.get(x.child.id)).toBe("open");
+    // A supporting member has no active membership fee.
+    expect(seen.get(secretary.id)).toBe("none");
+    // The board sees the register, not the fees.
+    const board = await register_(secretary.id);
+    expect(board.get(x.member.id)).toBeUndefined();
   });
 });
 
