@@ -89,6 +89,8 @@ export default function SignedInLayout() {
           options={{ title: t("mobile.admin.groupRoles") }}
         />
         <Stack.Screen name="groups/[groupId]" options={{ title: t("nav.groups") }} />
+        <Stack.Screen name="group-fees/[groupId]" options={{ title: t("fees.groupTitle") }} />
+        <Stack.Screen name="fees/[clubId]/[invoiceId]" options={{ title: t("payments.title") }} />
         <Stack.Screen name="chats/new" options={{ title: t("chat.newChannel") }} />
         <Stack.Screen name="chats/[clubId]/[chatId]" options={{ title: t("chat.nav") }} />
         <Stack.Screen name="chats/ward/[personId]" options={{ title: t("chat.wardChats") }} />

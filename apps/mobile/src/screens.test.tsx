@@ -36,6 +36,7 @@ const NADIA = "0199a000-0000-7000-8000-000000000024";
 const SVK = "0199a000-0000-7000-8001-000000000001";
 const F2017 = "0199a000-0000-7000-8002-000000000001";
 const CHANNEL = "0199a000-0000-7000-8003-000000000001";
+const INVOICE = "0199a000-0000-7000-8009-000000000001";
 
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => {
@@ -47,6 +48,7 @@ jest.mock("expo-router", () => {
     Redirect: () => null,
     Stack,
     router: { push: jest.fn(), replace: jest.fn() },
+    useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
     useLocalSearchParams: () => mockParams,
     useFocusEffect: () => undefined,
   };
@@ -449,6 +451,71 @@ function seededClient() {
     ],
     pageParams: [null],
   });
+  // P3.7: Anna's open training fee for Elsa and the invoice (cached).
+  const invoice = {
+    id: INVOICE,
+    clubId: SVK,
+    clubName: "Strandvikens Volleybollklubb",
+    kind: "invoice",
+    number: 11,
+    status: "open",
+    payer: summary(ANNA, "Anna Lindqvist"),
+    people: [summary(ELSA, "Elsa Lindqvist")],
+    issueDate: "2026-12-02",
+    dueDate: "2027-01-01",
+    reference: "1108",
+    currency: "SEK",
+    totalMinor: 96_000,
+    paidMinor: 0,
+    creditedMinor: 0,
+    reminderFeeMinor: 0,
+    balanceMinor: 96_000,
+    overdue: false,
+    paymentRequestId: "0199a000-0000-7000-8009-000000000002",
+    createdAt: "2026-12-02T09:00:00Z",
+  };
+  client.setQueryData(["payments", "mine", ANNA, "self"], {
+    items: [
+      {
+        id: "0199a000-0000-7000-8009-000000000002",
+        purpose: "invoice",
+        status: "open",
+        description: "Faktura 11",
+      },
+    ],
+    nextCursor: null,
+  });
+  client.setQueryData(["fees", "mine", ANNA, "self"], { items: [invoice], nextCursor: null });
+  client.setQueryData(["fees", "invoice", INVOICE, ANNA, "self"], {
+    ...invoice,
+    lines: [
+      {
+        id: "0199a000-0000-7000-8009-000000000003",
+        person: summary(ELSA, "Elsa Lindqvist"),
+        planId: null,
+        description: "Träningsavgift F2017",
+        periodStart: "2026-07-01",
+        periodEnd: "2026-12-31",
+        baseMinor: 120_000,
+        discountMinor: 24_000,
+        amountMinor: 96_000,
+        discounts: ["sibling"],
+        vatCode: "se.exempt",
+        vatMinor: 0,
+        creditedMinor: 0,
+      },
+    ],
+    payments: [],
+    credits: null,
+    creditNotes: [],
+    reason: null,
+    bankAccount: { kind: "bankgiro", display: "5050-1055" },
+    organisationNumber: null,
+    runId: null,
+    voucherId: null,
+    reminders: [],
+    pdfAvailable: true,
+  });
   return client;
 }
 
@@ -720,6 +787,28 @@ describe("screens", () => {
     expect(screen.getByText("1 of 2")).toBeTruthy();
     expect(screen.getByText("Someone")).toBeTruthy();
     expect(screen.getByText("Sign up (counts for Elsa Lindqvist)")).toBeTruthy();
+  });
+
+  it("Avgifter och betalningar shows an invoice once, and the invoice how to pay it", () => {
+    type Module = { default: () => ReactNode };
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- after the mocks
+    const Payments = (require("./app/(app)/settings/payments.tsx") as Module).default;
+    const view = renderScreen(<Payments />);
+    // The invoice's own payment request is shown as the invoice, not twice.
+    expect(screen.getByTestId(`fee-invoice-${INVOICE}`)).toBeTruthy();
+    expect(screen.queryByText("Faktura 11")).toBeNull();
+    expect(screen.getByText("Invoices to pay")).toBeTruthy();
+    view.unmount();
+
+    mockParams = { clubId: SVK, invoiceId: INVOICE };
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- after the mocks
+    const Invoice = (require("./app/(app)/fees/[clubId]/[invoiceId].tsx") as Module).default;
+    renderScreen(<Invoice />);
+    expect(screen.getByTestId("fee-reference").props.children).toBe("1108");
+    expect(screen.getByTestId("fee-bank-account").props.children).toBe("5050-1055");
+    expect(screen.getByTestId("fee-pay")).toBeTruthy();
+    expect(screen.getByTestId("fee-line-discount")).toBeTruthy();
+    mockParams = {};
   });
 
   it("an invalid ID in a deep link shows not found", () => {

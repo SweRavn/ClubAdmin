@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Settings → "Mina betalningar" (P3.6, ADR 0064): my and my children's
-// payment requests across my clubs, open ones first; each opens the request
-// with "Betala med Swish" or its receipt. Shown from the cache at once.
+// Settings → "Avgifter och betalningar" (P3.6, P3.7; ADR 0064, 0065): my and
+// my children's invoices and payment requests across my clubs, what is left
+// to pay first; an invoice opens with "Betala" and the reference for the
+// bank, a request with "Betala med Swish" or its receipt. An invoice's own
+// request is shown as the invoice. Shown from the cache at once.
 
 import { Stack, useRouter } from "expo-router";
 import { useTranslations } from "use-intl";
 
-import { type MyPayment, useMyPayments } from "../../../api/queries.ts";
+import {
+  type FeeInvoiceSummary,
+  type MyPayment,
+  useMyFees,
+  useMyPayments,
+} from "../../../api/queries.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { payable, useInvoiceStateText } from "../../../components/fees.ts";
 import { useMoney, usePaymentStateText } from "../../../components/payments.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { Body, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
@@ -15,32 +23,77 @@ import { Body, Loading, Muted, Row, Screen, Section } from "../../../components/
 export default function MyPaymentsScreen() {
   const t = useTranslations();
   const payments = useMyPayments();
-  if (!payments.data) {
-    if (payments.isError)
+  const fees = useMyFees();
+  if (!payments.data || !fees.data) {
+    const failed = payments.isError ? payments : fees.isError ? fees : null;
+    if (failed)
       return (
         <Screen>
-          <ErrorView error={payments.error} onRetry={() => void payments.refetch()} />
+          <ErrorView error={failed.error} onRetry={() => void failed.refetch()} />
         </Screen>
       );
     return <Loading label={t("common.loading")} />;
   }
-  const items = payments.data.items;
+  const items = payments.data.items.filter((r) => r.purpose !== "invoice");
+  const invoices = fees.data.items;
   const open = items.filter((r) => r.status === "open");
   const paid = items.filter((r) => r.status === "paid");
   const other = items.filter((r) => r.status !== "open" && r.status !== "paid");
+  const refresh = () => {
+    void payments.refetch();
+    void fees.refetch();
+  };
   return (
     <Screen
       testID="my-payments-screen"
-      refreshing={payments.isRefetching}
-      onRefresh={() => void payments.refetch()}
+      refreshing={payments.isRefetching || fees.isRefetching}
+      onRefresh={refresh}
     >
       <Stack.Screen options={{ title: t("payments.title") }} />
       <Muted>{t("payments.intro")}</Muted>
-      {items.length === 0 ? <Muted testID="payments-empty">{t("payments.empty")}</Muted> : null}
+      {items.length === 0 && invoices.length === 0 ? (
+        <Muted testID="payments-empty">{t("payments.empty")}</Muted>
+      ) : null}
+      <Invoices title={t("fees.toPaySection")} items={invoices.filter(payable)} />
       <Requests title={t("payments.openSection")} items={open} />
       <Requests title={t("payments.doneSection")} items={paid} />
       <Requests title={t("payments.otherSection")} items={other} />
+      <Invoices title={t("fees.settledSection")} items={invoices.filter((i) => !payable(i))} />
     </Screen>
+  );
+}
+
+function Invoices({ title, items }: { title: string; items: readonly FeeInvoiceSummary[] }) {
+  const t = useTranslations();
+  const router = useRouter();
+  const money = useMoney();
+  const stateText = useInvoiceStateText();
+  if (items.length === 0) return null;
+  return (
+    <Section title={title}>
+      {items.map((i, n) => {
+        const name = t(i.kind === "invoice" ? "fees.invoiceTitle" : "fees.creditNoteTitle", {
+          number: i.number,
+        });
+        return (
+          <Row
+            key={i.id}
+            last={n === items.length - 1}
+            onPress={() => router.push(`/fees/${i.clubId}/${i.id}`)}
+            accessibilityLabel={name}
+            testID={`fee-invoice-${i.id}`}
+          >
+            <Body style={{ fontWeight: "600" }}>{`${name} · ${i.clubName}`}</Body>
+            {i.people.map((p) => (
+              <PersonName key={p.id} person={p} />
+            ))}
+            <Muted testID="fee-invoice-state">
+              {`${money(payable(i) ? i.balanceMinor : i.totalMinor, i.currency)} · ${stateText(i)}`}
+            </Muted>
+          </Row>
+        );
+      })}
+    </Section>
   );
 }
 

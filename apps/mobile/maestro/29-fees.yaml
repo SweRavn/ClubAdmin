@@ -1,0 +1,60 @@
+# Member fees (P3.7): Anna opens Settings → Fees and payments, opens the
+# training fee for Elsa (SVK's invoice with the bank giro and OCR reference
+# to copy) and pays it with the fake provider (no real money). Back on the
+# invoice, nothing is left to pay.
+appId: ${APP_ID}
+name: Pay a member fee
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000001
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "open-payments"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "open-payments"
+- extendedWaitUntil:
+    visible:
+      id: "my-payments-screen"
+    timeout: 20000
+- tapOn:
+    text: "Elsa Lindqvist"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "fee-invoice-screen"
+    timeout: 20000
+- assertVisible:
+    id: "fee-reference"
+- tapOn:
+    id: "fee-pay"
+- extendedWaitUntil:
+    visible:
+      id: "payment-request-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "pay-fake"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "pay-fake"
+- scrollUntilVisible:
+    element:
+      id: "payment-receipt"
+    direction: DOWN
+    timeout: 30000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "fee-invoice-screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      text: ".*Betald.*|.*Paid.*"
+    timeout: 20000

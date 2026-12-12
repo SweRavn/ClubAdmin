@@ -4,7 +4,7 @@
 // are used as the generated types describe them, never parsed strictly:
 // unknown fields and enum values from a newer server are tolerated (ADR 0029).
 
-import type { ApiClient, components } from "@clubadmin/api-client";
+import { type ApiClient, ApiError, type components } from "@clubadmin/api-client";
 import { DEFAULT_ATTENDANCE_LOCK_DAYS } from "@clubadmin/shared";
 import {
   useInfiniteQuery,
@@ -2036,8 +2036,104 @@ export function usePayment(clubId: string, requestId: string) {
       });
       if (request.payment?.status !== "pending") {
         void queryClient.invalidateQueries({ queryKey: ["payments"] });
+        // An invoice's request (P3.7): the invoice is paid with it.
+        if (request.purpose === "invoice")
+          void queryClient.invalidateQueries({ queryKey: ["fees"] });
         if (request.eventId)
           void queryClient.invalidateQueries({ queryKey: ["event", request.eventId] });
+      }
+    },
+  });
+}
+
+// --- Member fees (P3.7, ADR 0065) ------------------------------------------------------------
+// My and my wards' invoices in "Avgifter och betalningar" (cached; the open
+// ones are prefetched, so opening one never waits), one invoice, its PDF
+// link (needs a connection) and a group's paid-or-not list for leaders.
+
+export type FeeInvoiceSummary = Schemas["FeeInvoiceSummary"];
+export type FeeInvoice = Schemas["FeeInvoice"];
+
+const feeInvoiceKey = (scope: Scope, invoiceId: string) =>
+  ["fees", "invoice", invoiceId, ...scope] as const;
+
+async function fetchFeeInvoice(api: ApiClient, clubId: string, invoiceId: string) {
+  return data(
+    await api.GET("/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}", {
+      params: { path: { clubId, invoiceId } },
+    }),
+  );
+}
+
+export function useMyFees() {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["fees", "mine", ...scope],
+    queryFn: async () => {
+      const page = data(await api.GET("/api/v1/me/fees", { params: { query: { limit: 50 } } }));
+      for (const i of page.items) {
+        if (i.kind === "invoice" && i.status !== "credited" && i.balanceMinor > 0) {
+          void queryClient.prefetchQuery({
+            queryKey: feeInvoiceKey(scope, i.id),
+            queryFn: () => fetchFeeInvoice(api, i.clubId, i.id),
+          });
+        }
+      }
+      return page;
+    },
+  });
+}
+
+export function useFeeInvoice(clubId: string, invoiceId: string) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: feeInvoiceKey(scope, invoiceId),
+    queryFn: () => fetchFeeInvoice(api, clubId, invoiceId),
+  });
+}
+
+/** A short-lived link to the invoice's PDF (or a reminder's), opened at once. */
+export function useFeeInvoicePdf(clubId: string, invoiceId: string) {
+  const { api } = useSession();
+  return useMutation({
+    mutationFn: async (reminderId: string | null) =>
+      reminderId
+        ? data(
+            await api.GET(
+              "/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/reminders/{reminderId}/pdf",
+              {
+                params: { path: { clubId, invoiceId, reminderId } },
+              },
+            ),
+          )
+        : data(
+            await api.GET("/api/v1/clubs/{clubId}/fee-invoices/{invoiceId}/pdf", {
+              params: { path: { clubId, invoiceId } },
+            }),
+          ),
+  });
+}
+
+export function useGroupFees(clubId: string, groupId: string) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["fees", "group", groupId, ...scope],
+    // null: the club has not turned the leaders' view on.
+    queryFn: async () => {
+      try {
+        return data(
+          await api.GET("/api/v1/clubs/{clubId}/groups/{groupId}/fees", {
+            params: { path: { clubId, groupId } },
+          }),
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.problem?.detail === "fees_leader_view_off")
+          return null;
+        throw error;
       }
     },
   });

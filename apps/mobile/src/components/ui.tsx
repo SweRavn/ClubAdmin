@@ -101,14 +101,21 @@ export function Body({
   children,
   style,
   testID,
+  selectable,
 }: {
   children: ReactNode;
   style?: TextStyle;
   testID?: string;
+  /** A long press selects the text to copy (an account number, a reference). */
+  selectable?: boolean;
 }) {
   const theme = useTheme();
   return (
-    <Text style={[{ color: theme.colors.fg, fontSize: theme.type.body }, style]} testID={testID}>
+    <Text
+      style={[{ color: theme.colors.fg, fontSize: theme.type.body }, style]}
+      testID={testID}
+      selectable={selectable}
+    >
       {children}
     </Text>
   );

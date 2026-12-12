@@ -152,6 +152,14 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-sizes",
         }
       : null,
+    // P3.7: paid or not per participant, when the club shows it to leaders.
+    group.data?.canReadFees
+      ? {
+          label: t("fees.groupLink"),
+          href: `/group-fees/${groupId}`,
+          testID: "group-fees",
+        }
+      : null,
     group.data?.canReadDietary
       ? {
           label: t("dietary.link"),
