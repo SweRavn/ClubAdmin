@@ -10,6 +10,7 @@ const TIMED = [
   "src/modules/members/register-plans.integration.test.ts",
   "src/modules/members/member-imports.performance.integration.test.ts",
   "src/modules/activities/schedule-plans.integration.test.ts",
+  "src/seed/seed-time.integration.test.ts",
 ];
 
 export default defineConfig(({ mode }) => ({
