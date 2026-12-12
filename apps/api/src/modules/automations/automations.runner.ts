@@ -50,7 +50,7 @@ const RUNS_PER_PASS = 200;
 
 export interface RunnerDeps {
   authorization: AuthorizationService;
-  entitlements: EntitlementsService;
+  entitlements: Pick<EntitlementsService, "has">;
   announcements: AnnouncementsService;
   chat: ChatService;
   meetings: MeetingsService;

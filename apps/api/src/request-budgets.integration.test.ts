@@ -67,6 +67,9 @@ let ids: {
   alvaPayment: string;
   /** Erik's overdue membership invoice with one reminder (P3.7). */
   erikInvoice: string;
+  /** SVK's welcome letter and Peter's welcome to IKN's board (P3.18). */
+  welcomeAutomation: string;
+  peterMessage: string;
 };
 
 interface Case {
@@ -1575,6 +1578,77 @@ const CASES: Case[] = [
     statements: 7,
     pages: 180,
   },
+  // Automations (P3.18): the catalogue, the club's applets and its
+  // installed automations with one's runs (the run log), switching one on
+  // with one tap, a member's message from an automation and the operator's
+  // review queue. Each starts from the club, the installation, the
+  // message or the review status (partial indexes).
+  {
+    route: "GET /api/v1/applets",
+    persona: "sara",
+    method: "GET",
+    url: () => "/api/v1/applets?limit=50",
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/applets",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/applets`,
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/automations",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/automations`,
+    statements: 3,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/automations/{automationId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/automations/${ids.welcomeAutomation}`,
+    statements: 3,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/automations/{automationId}/runs",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/automations/${ids.welcomeAutomation}/runs`,
+    statements: 4,
+    pages: 50,
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/automations/{automationId}",
+    persona: "sara",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/automations/${ids.welcomeAutomation}`,
+    body: () => ({ enabled: true }),
+    statements: 8,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/me/automation-messages/{clubId}/{messageId}",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/me/automation-messages/${key("ikn")}/${ids.peterMessage}?locale=sv`,
+    statements: 4,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/applet-reviews",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/applet-reviews",
+    mfa: true,
+    statements: 3,
+    pages: 30,
+  },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
   // The family's age rules are read in one go (not per person).
@@ -2047,6 +2121,8 @@ beforeAll(async () => {
     majaRequest: string;
     alvaPayment: string;
     erikInvoice: string;
+    welcomeAutomation: string;
+    peterMessage: string;
   }>(
     "admin",
     `SELECT
@@ -2083,8 +2159,35 @@ beforeAll(async () => {
        (SELECT id FROM payment_requests WHERE person_id = $4 AND status = 'open') AS "majaRequest",
        (SELECT p.id FROM payments p JOIN payment_requests r ON r.id = p.request_id
         WHERE r.person_id = $5 AND p.status = 'paid') AS "alvaPayment",
-       (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice"`,
-    [key("svk-f2017"), key("ikn-f2015"), key("svk"), key("maja"), key("alva"), key("erik")],
+       (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice",
+       (SELECT i.id FROM automation_installations i
+        JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id
+        WHERE i.club_id = $3 AND a.key = 'clubadmin.welcome-club') AS "welcomeAutomation",
+       (SELECT id FROM automation_messages WHERE about_person_id = $7 AND kind = 'subject'
+        LIMIT 1) AS "peterMessage"`,
+    [
+      key("svk-f2017"),
+      key("ikn-f2015"),
+      key("svk"),
+      key("maja"),
+      key("alva"),
+      key("erik"),
+      key("peter"),
+    ],
+  );
+  // Peter's notice of his welcome (the worker makes it; the seed runs no worker).
+  await t.query(
+    "admin",
+    `INSERT INTO notifications (recipient_person_id, club_id, category, type, subject_type,
+       subject_id, about_person_ids, params, dedupe_key)
+     VALUES ($1, $2, 'club', 'automation.message', 'automation_message', $3, $4, '{}', $5)`,
+    [
+      key("peter"),
+      key("ikn"),
+      rows[0]!.peterMessage,
+      [key("peter")],
+      `automation.message:${rows[0]!.peterMessage}`,
+    ],
   );
   // Elsa's picture, uploaded by Anna (P3.3): the "uploaded" call's case.
   const picture = await t.query<{ id: string }>(

@@ -14,6 +14,7 @@ import { accountingDemoStep } from "./steps/accounting.ts";
 import { activitiesDemoStep } from "./steps/activities.ts";
 import { announcementsDemoStep } from "./steps/announcements.ts";
 import { attendanceDemoStep } from "./steps/attendance.ts";
+import { automationsDemoStep } from "./steps/automations.ts";
 import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
 import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
@@ -75,6 +76,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   programmesDemoStep,
   // Profile pictures (P3.3): a few adults.
   picturesDemoStep,
+  // Automations (P3.18) last: the earlier events are history to them.
+  automationsDemoStep,
   // Bookkeeping (P3.5): SVK and FIL keep their books.
 ];
 

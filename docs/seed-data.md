@@ -582,6 +582,21 @@ schedule (Ola left two years ago).
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
+- **Automations** (P3.18, ADR 0066, `apps/api/src/seed/steps/automations.ts`,
+  the last step): the official applets from `applets/` are loaded. Sara
+  installed "Välkommen till föreningen" in SVK with a short text of the
+  club's own and the folder "Välkommen" (the statutes and a leaflet for
+  parents) attached; the run log shows the letter sent to the three
+  latest joiners. Göran installed "Ny styrelseledamot" in IKN for
+  Styrelsen with the registrar's role doing the task: Peter's addition to
+  the board left Karin the task "Uppdatera firmatecknare och
+  bankbehörigheter" and Peter a welcome with the code of conduct. SVK's
+  own applet "Påminnelse om medlemsavgift" is offered to the catalogue
+  and waits in the operator's review queue. The seed's earlier events are
+  marked as handled by the automations handler, so starting the worker
+  does not welcome every seeded member; the messages' events still reach
+  the worker, which makes their notices. With billing on, IKN's free plan
+  has no automations, as it has no documents: the demo shows them anyway.
 
 ## Club-defined roles (P1.15)
 

@@ -13,7 +13,7 @@
 
 import { sql, type TenantContext } from "@clubadmin/db";
 
-import type { DemoStep } from "../environment.ts";
+import type { DemoStep, SeedEnvironment } from "../environment.ts";
 
 /** A small valid PDF with one line of text (no personal data). */
 function pdf(text: string): Buffer {
@@ -38,6 +38,49 @@ function pdf(text: string): Buffer {
   return Buffer.from(body, "latin1");
 }
 
+/**
+ * A file (its versions oldest first) as scanned and clean, stored when there
+ * is storage; written as the context's person.
+ */
+export async function demoFile(
+  env: SeedEnvironment,
+  ctx: TenantContext,
+  folderId: string,
+  groupId: string | null,
+  name: string,
+  versions: string[],
+): Promise<string> {
+  const clubId = ctx.clubId;
+  const personId = ctx.actorKind === "person" ? ctx.personId : null;
+  return env.db.withTenant(ctx, async (tx) => {
+    const { rows } = await tx.execute<{ id: string }>(sql`
+      INSERT INTO public.documents (club_id, folder_id, group_id, name, created_by_person_id)
+      VALUES (${clubId}, ${folderId}, ${groupId}, ${name}, ${personId}) RETURNING id`);
+    const documentId = rows[0]!.id;
+    let number = 0;
+    for (const text of versions) {
+      number++;
+      const data = pdf(text);
+      const { rows: version } = await tx.execute<{ id: string }>(sql`
+        INSERT INTO public.document_versions (club_id, document_id, group_id, number, object_key,
+          file_name, size, content_type, status, uploaded_by_person_id, uploaded_at, scanned_at)
+        VALUES (${clubId}, ${documentId}, ${groupId}, ${number},
+          'pending/' || ${documentId}::text || '/' || ${number}::text, ${name}, ${data.length},
+          'application/pdf', 'clean', ${personId}, now(), now())
+        RETURNING id`);
+      const versionId = version[0]!.id;
+      const key = `documents/${clubId}/${documentId}/${versionId}`;
+      await tx.execute(sql`
+        UPDATE public.document_versions SET object_key = ${key} WHERE id = ${versionId}::uuid`);
+      await tx.execute(sql`
+        UPDATE public.documents SET current_version_id = ${versionId}, published_at = now()
+        WHERE id = ${documentId}::uuid`);
+      if (env.storage) await env.storage.putObject(key, data, "application/pdf");
+    }
+    return documentId;
+  });
+}
+
 export const documentsDemoStep: DemoStep = {
   name: "documents",
   async run(env, _data, core) {
@@ -55,43 +98,13 @@ export const documentsDemoStep: DemoStep = {
       requestId: "seed:documents",
     });
 
-    /** A file (its versions oldest first) as scanned and clean, stored when there is storage. */
-    const file = async (
+    const file = (
       persona: string,
       folderId: string,
       groupId: string | null,
       name: string,
       versions: string[],
-    ): Promise<string> => {
-      const documentId = await env.db.withTenant(as(persona), async (tx) => {
-        const { rows } = await tx.execute<{ id: string }>(sql`
-          INSERT INTO public.documents (club_id, folder_id, group_id, name, created_by_person_id)
-          VALUES (${clubId}, ${folderId}, ${groupId}, ${name}, ${id(persona)}) RETURNING id`);
-        const documentId = rows[0]!.id;
-        let number = 0;
-        for (const text of versions) {
-          number++;
-          const data = pdf(text);
-          const { rows: version } = await tx.execute<{ id: string }>(sql`
-            INSERT INTO public.document_versions (club_id, document_id, group_id, number, object_key,
-              file_name, size, content_type, status, uploaded_by_person_id, uploaded_at, scanned_at)
-            VALUES (${clubId}, ${documentId}, ${groupId}, ${number},
-              'pending/' || ${documentId}::text || '/' || ${number}::text, ${name}, ${data.length},
-              'application/pdf', 'clean', ${id(persona)}, now(), now())
-            RETURNING id`);
-          const versionId = version[0]!.id;
-          const key = `documents/${clubId}/${documentId}/${versionId}`;
-          await tx.execute(sql`
-            UPDATE public.document_versions SET object_key = ${key} WHERE id = ${versionId}::uuid`);
-          await tx.execute(sql`
-            UPDATE public.documents SET current_version_id = ${versionId}, published_at = now()
-            WHERE id = ${documentId}::uuid`);
-          if (env.storage) await env.storage.putObject(key, data, "application/pdf");
-        }
-        return documentId;
-      });
-      return documentId;
-    };
+    ) => demoFile(env, as(persona), folderId, groupId, name, versions);
 
     // The club's policies (Göran, the club manager): one public.
     const policies = await s.documents.createFolder(
