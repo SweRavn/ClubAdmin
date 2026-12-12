@@ -707,6 +707,16 @@ export class AutomationsService {
         const title = resolver.text(step.title);
         const body = resolver.text(step.body);
         if (!title || !body) continue;
+        // The letter's documents as the member would get them (those still in the archive).
+        const chosen = step.action === "message" ? (resolver.value(step.documents) ?? []) : [];
+        const documentIds = Array.isArray(chosen)
+          ? (
+              await repo.documents(
+                tx,
+                chosen.filter((d) => typeof d === "string"),
+              )
+            ).map((d) => d.id)
+          : [];
         messageIds.push(
           await repo.insertMessage(tx, {
             clubId: context.clubId,
@@ -717,7 +727,7 @@ export class AutomationsService {
             title,
             body,
             values: messageValues(title, vars, club.timeZone),
-            documentIds: [],
+            documentIds,
             roleId: null,
             groupId: null,
             aboutPersonId: by,

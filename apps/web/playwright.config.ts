@@ -123,7 +123,9 @@ export default defineConfig({
         // invoices and the reminders due, registers a payment, credits; Erik's paid view.
         { name: "fees", testMatch: /fees\.spec\.ts/, dependencies: ["payments"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["fees"] },
+        // Automations (P3.18): SVK's welcome letter, a new member, an own applet reviewed.
+        { name: "automations", testMatch: /automations\.spec\.ts/, dependencies: ["fees"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["automations"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

@@ -219,6 +219,23 @@ describe("an official applet installed by a club", () => {
   it("tests by sending to the caller only, and previews without writing", async () => {
     const { club } = await automationsClub();
     const installation = await install(club, await officialApplet(club, "clubadmin.welcome-club"));
+    // The letter's document goes with the test letter too.
+    const document = uuidv7();
+    await t.query(
+      "admin",
+      `WITH au AS (INSERT INTO audiences (club_id) VALUES ($1) RETURNING id),
+       f AS (INSERT INTO document_folders (club_id, name, audience_id)
+             SELECT $1, 'Välkommen', id FROM au RETURNING id)
+       INSERT INTO documents (id, club_id, folder_id, name) SELECT $2, $1, id, 'Stadgar.pdf' FROM f`,
+      [club.id, document],
+    );
+    const chosen = await api(
+      club.manager.id,
+      "PATCH",
+      `/clubs/${club.id}/automations/${installation.id}`,
+      { body: { parameters: { ...installation.parameters, documents: [document] } } },
+    );
+    expect(chosen.statusCode, chosen.body).toBe(200);
     const preview = await api(
       club.manager.id,
       "POST",
@@ -236,13 +253,13 @@ describe("an official applet installed by a club", () => {
     );
     expect(test.statusCode, test.body).toBe(200);
     expect(test.json<{ sent: number }>().sent).toBe(1);
-    const { rows } = await t.query<{ about_person_id: string }>(
+    const { rows } = await t.query<{ about_person_id: string; document_ids: string[] }>(
       "admin",
-      `SELECT m.about_person_id FROM automation_messages m
+      `SELECT m.about_person_id, m.document_ids FROM automation_messages m
        JOIN automation_runs r ON r.id = m.run_id WHERE r.installation_id = $1`,
       [installation.id],
     );
-    expect(rows).toEqual([{ about_person_id: club.manager.id }]);
+    expect(rows).toEqual([{ about_person_id: club.manager.id, document_ids: [document] }]);
   });
 
   it("skips runs while turned off, and pauses when the installer loses the permission", async () => {

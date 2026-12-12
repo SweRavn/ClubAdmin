@@ -9735,6 +9735,19 @@
               "manifest": {
                 "$ref": "#/components/schemas/AppletManifest"
               },
+              "previousManifest": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AppletManifest"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              },
               "reviewNote": {
                 "type": [
                   "string",
@@ -9745,6 +9758,7 @@
             "required": [
               "versions",
               "manifest",
+              "previousManifest",
               "reviewNote"
             ]
           }

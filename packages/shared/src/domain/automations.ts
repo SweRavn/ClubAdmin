@@ -653,6 +653,8 @@ export type AppletSummary = z.infer<typeof AppletSummarySchema>;
 export const AppletSchema = AppletSummarySchema.extend({
   versions: z.array(z.object({ id: z.uuid(), version: z.string(), createdAt: time })),
   manifest: AppletManifestSchema,
+  /** The version before the latest (the reviewers' diff), if any. */
+  previousManifest: AppletManifestSchema.nullable(),
   reviewNote: z.string().nullable(),
 }).openapi("Applet");
 

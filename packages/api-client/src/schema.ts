@@ -12019,6 +12019,7 @@ export interface components {
         createdAt: string;
       }[];
       manifest: components["schemas"]["AppletManifest"];
+      previousManifest: components["schemas"]["AppletManifest"] & (Record<string, never> | null);
       reviewNote: string | null;
     };
     AppletManifest: {

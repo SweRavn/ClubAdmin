@@ -626,6 +626,8 @@ export class AutomationsController {
         createdAt: iso(v.createdAt),
       })),
       manifest: parsedManifest(found.applet.manifest),
+      // Versions newest first: the one before the latest.
+      previousManifest: found.versions[1] ? parsedManifest(found.versions[1].manifest) : null,
       reviewNote: found.applet.reviewNote,
     };
   }

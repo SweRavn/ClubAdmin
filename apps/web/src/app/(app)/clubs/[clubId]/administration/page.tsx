@@ -144,6 +144,14 @@ export default async function AdministrationPage({ params }: Props) {
           label: t("administration.plugins"),
           show: has("club.plugins.manage"),
         },
+        // Automations (P3.18): installed automations, the catalogue, the club's own.
+        {
+          key: "automations",
+          kind: "manage",
+          href: `${base}/automations`,
+          label: t("administration.automations"),
+          show: has("club.automations.manage"),
+        },
         {
           key: "grants",
           kind: "manage",

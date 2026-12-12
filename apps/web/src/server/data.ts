@@ -21,10 +21,19 @@ import {
   type AnnouncementPreview,
   AnnouncementPreviewSchema,
   AnnouncementRecipientsSchema,
+  AppletListSchema,
+  AppletPageSchema,
+  AppletSchema,
   AssignableRolesSchema,
   AssignmentsSchema,
   AttendanceSchema,
   AuditPageSchema,
+  AutomationInstallationListSchema,
+  AutomationInstallationSchema,
+  AutomationMessageSchema,
+  AutomationPreviewSchema,
+  AutomationRunPageSchema,
+  AutomationTriggerListSchema,
   BackgroundCheckOverviewSchema,
   BackgroundCheckRequirementsSchema,
   BalanceSheetSchema,
@@ -1442,6 +1451,66 @@ async function previewPost<S extends z.ZodType>(
       ? problem.detail
       : "invalid_input";
   return { ok: false, code };
+}
+// Automations (P3.18, ADR 0066): the catalogue and its triggers, the club's
+// applets and installed automations with their runs, a preview with
+// unsaved values, a member's message and the operators' review queue.
+export const getAutomationTriggers = cache(() =>
+  required("/api/v1/automations/triggers", AutomationTriggerListSchema),
+);
+export const getAppletCatalogue = cache((cursor: string | null) =>
+  required(
+    `/api/v1/applets?limit=100${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    AppletPageSchema,
+  ),
+);
+export const getClubApplets = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/applets`, AppletListSchema),
+);
+export const getClubApplet = cache((clubId: string, appletId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/applets/${requireId(appletId)}`, AppletSchema),
+);
+export const getAutomations = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/automations`, AutomationInstallationListSchema),
+);
+export const getAutomation = cache((clubId: string, automationId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/automations/${requireId(automationId)}`,
+    AutomationInstallationSchema,
+  ),
+);
+export const getAutomationRuns = cache(
+  (clubId: string, automationId: string, cursor: string | null) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/automations/${requireId(automationId)}/runs?limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      AutomationRunPageSchema,
+    ),
+);
+export const getAutomationMessage = cache((clubId: string, messageId: string, locale: string) =>
+  required(
+    `/api/v1/me/automation-messages/${requireId(clubId)}/${requireId(messageId)}?locale=${encodeURIComponent(locale)}`,
+    AutomationMessageSchema,
+  ),
+);
+export const getAppletReviews = cache(() =>
+  apiGet("/api/v1/ops/applet-reviews", AppletListSchema, { nullOn: [403, 404] }),
+);
+export const getAppletReview = cache((appletId: string) =>
+  required(`/api/v1/ops/applet-reviews/${requireId(appletId)}`, AppletSchema),
+);
+/** The automation's steps rendered for a person in a language (nothing is sent). */
+export function getAutomationPreview(
+  clubId: string,
+  automationId: string,
+  input: { locale: string; parameters?: Record<string, unknown> },
+) {
+  return previewPost(
+    `/api/v1/clubs/${requireId(clubId)}/automations/${requireId(automationId)}/preview`,
+    input,
+    AutomationPreviewSchema,
+  );
 }
 /** What a run would invoice (nothing is written). */
 export function getFeeRunPreview(

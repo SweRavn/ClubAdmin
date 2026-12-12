@@ -26,6 +26,9 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         <a href="/ops/plugins" className="font-medium underline">
           {t("plugins.opsTitle")}
         </a>
+        <a href="/ops/applet-reviews" className="font-medium underline">
+          {t("automations.review.title")}
+        </a>
         {billing ? (
           <a href="/ops/billing" className="font-medium underline">
             {t("billing.ops.title")}
