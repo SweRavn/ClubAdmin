@@ -52,9 +52,10 @@ name: Compact app
     visible:
       id: "activity-screen"
     timeout: 20000
+# Scroll until the open section's body is on screen (the toggle alone can sit at the bottom edge).
 - scrollUntilVisible:
     element:
-      id: "activity-leaders-toggle"
+      id: "activity-leaders-body"
     direction: DOWN
     timeout: 20000
 - assertVisible:

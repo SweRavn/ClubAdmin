@@ -533,8 +533,9 @@ const CASES: Case[] = [
     persona: "erik",
     method: "GET",
     url: () => "/api/v1/me/documents",
-    statements: 2,
-    pages: 220,
+    // One uploader lookup per club with files (Erik: SVK's welcome folder too, P3.18).
+    statements: 3,
+    pages: 280,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/folders",
