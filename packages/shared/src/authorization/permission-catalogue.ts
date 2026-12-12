@@ -641,6 +641,9 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.dietary.read",
   // P3.7: owners see whether the group's players have paid (once the club turns it on).
   "group.fees.read",
+  // P3.8: owners appoint head coaches who read the team cash desk; keeping it
+  // (group.cash_desk.manage) is never theirs to give.
+  "group.cash_desk.read",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating
