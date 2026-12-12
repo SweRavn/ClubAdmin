@@ -49,6 +49,20 @@ export const NO: CountryPack = {
   // Allowed until the Norwegian rule is confirmed (ADR 0050 amendment); a
   // club may forbid it itself.
   dutyRules: { aloneWithChildren: "allowed" },
+  // The watch catalogue (P3.19): Norges idrettsforbund publishes no feed;
+  // its news page is read by the reviewed plugin no.nif.news.
+  watchSources: [
+    {
+      key: "no.nif",
+      kind: "plugin",
+      name: {
+        sv: "Norges idrottsförbund (Norge)",
+        en: "Norwegian Confederation of Sports (NIF)",
+        nb: "Norges idrettsforbund",
+      },
+      plugin: { key: "no.nif.news", source: "nyheter" },
+    },
+  ],
   agendaTemplates: [
     {
       // Norges idrettsforbunds lovnorm for idrettslag (årsmøte).

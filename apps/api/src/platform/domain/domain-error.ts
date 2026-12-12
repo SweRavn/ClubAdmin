@@ -669,6 +669,15 @@ export const DOMAIN_ERRORS = {
   automation_limit: "conflict",
   /** The run does not wait for a confirmation. */
   automation_run_state: "conflict",
+  // Watches (P3.19 part A)
+  /** A feed URL that is not https, has a user name or password, or a port other than 443. */
+  watch_url_invalid: "validation",
+  /** The club follows the source already. */
+  watch_exists: "conflict",
+  /** Sources per club (WATCH_LIMITS.subscriptions). */
+  watch_limit: "conflict",
+  /** An operator disabled the source. */
+  watch_source_unavailable: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

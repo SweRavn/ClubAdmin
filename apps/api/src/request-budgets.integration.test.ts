@@ -1650,6 +1650,80 @@ const CASES: Case[] = [
     statements: 3,
     pages: 30,
   },
+  // Watches (P3.19): the club's sources and watches, the inbox (keyset)
+  // with its unread count, marking an item read or handled, forwarding it
+  // as a draft, and the operators' source list. Each starts from the club's
+  // subscriptions and each source's items by (source, time) (indexes),
+  // never from all items; the unread count stops at 100.
+  {
+    route: "GET /api/v1/clubs/{clubId}/watch-sources",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/watch-sources`,
+    statements: 1,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/watches",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/watches`,
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/watches/items",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/watches/items?limit=30`,
+    statements: 1,
+    // A page per followed source from its item index (the next 31 of
+    // each, about one heap page per item as items of many sources arrive
+    // together), merged: the cost follows the subscriptions and the page.
+    pages: 260,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/watches/items/unread-count",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/watches/items/unread-count`,
+    statements: 1,
+    pages: 50,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/watches/items/{itemId}/read",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/watches/items/${watch.item}/read`,
+    statements: 2,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/watches/items/{itemId}/handled",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/watches/items/${watch.item}/handled`,
+    statements: 2,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/watches/items/{itemId}/forward",
+    persona: "sara",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/watches/items/${watch.item}/forward`,
+    body: () => ({}),
+    statements: 9,
+    pages: 220,
+  },
+  {
+    route: "GET /api/v1/ops/watch-sources",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/watch-sources?limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 50,
+  },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
   // The family's age rules are read in one go (not per person).
@@ -2061,6 +2135,93 @@ function mobileRoutes(): string[] {
   return [...routes].sort();
 }
 
+/** Watches (P3.19): the demo has none; SVK follows RF and a feed (keywords), other clubs too. */
+const watch = { rf: "", feed: "", item: "" };
+
+/**
+ * Sources and items for the watches' cases: `perSource` more items for
+ * each of SVK's two sources and `noise` sources of another country with
+ * up to 300 items, followed (with read marks) by up to 20 other clubs.
+ */
+async function addWatchData(stage: number, perSource: number, noise: number): Promise<void> {
+  if (!watch.rf) {
+    const { rows } = await t.query<{ rf: string; feed: string }>(
+      "admin",
+      `WITH rf AS (
+         INSERT INTO watch_sources (kind, url, plugin_key, plugin_source, catalogue_key, country,
+           catalogue, name)
+         VALUES ('plugin', 'https://www.rf.se/nyheter', 'se.rf.news', 'nyhetsarkiv', 'se.rf', 'SE',
+           true, '{"sv":"Riksidrottsförbundet","en":"RF","nb":"RF"}') RETURNING id),
+       feed AS (
+         INSERT INTO watch_sources (kind, url, added_by_club_id, title)
+         VALUES ('feed', 'https://news.example.org/feed.xml', $1, 'Exempelnytt') RETURNING id)
+       SELECT (SELECT id FROM rf) AS rf, (SELECT id FROM feed) AS feed`,
+      [key("svk")],
+    );
+    watch.rf = rows[0]!.rf;
+    watch.feed = rows[0]!.feed;
+    await t.query(
+      "admin",
+      `INSERT INTO club_watch_subscriptions (club_id, source_id, keywords) VALUES
+         ($1, $2, '{}'), ($1, $3, '{bidrag}')`,
+      [key("svk"), watch.rf, watch.feed],
+    );
+  }
+  const { rows: noiseSources } = await t.query<{ id: string }>(
+    "admin",
+    `INSERT INTO watch_sources (kind, url, catalogue, catalogue_key, country, name)
+     SELECT 'feed', 'https://noise.example.org/' || $1 || '/' || n, true,
+       'dk.noise' || $1 || '-' || n, 'DK', '{"sv":"Brus","en":"Noise","nb":"Støy"}'
+     FROM generate_series(1, $2::int) n RETURNING id`,
+    [stage, noise],
+  );
+  // Every other item mentions the feed's keyword: a page fills from the newest.
+  const counts = [
+    ...[watch.rf, watch.feed].map((id) => [id, perSource] as const),
+    ...noiseSources.map((r) => [r.id, Math.min(perSource, 300)] as const),
+  ];
+  for (const [source, count] of counts) {
+    await t.query(
+      "admin",
+      `INSERT INTO watch_items (source_id, guid, title, link, published_at, sort_at, summary,
+         categories, fetched_at)
+       SELECT $1, $2 || '-' || n,
+         CASE WHEN n % 2 = 0 THEN 'Bidrag ' || n ELSE 'Nyhet ' || n END,
+         'https://www.rf.se/nyheter/' || $2 || '-' || n,
+         now() - (n + $3::int) * interval '20 minutes', now() - (n + $3::int) * interval '20 minutes',
+         'En kort sammanfattning av nyheten.', '{Idrott}', now()
+       FROM generate_series(1, $4::int) n`,
+      [source, `s${stage}`, (stage - 1) * 10_000, count],
+    );
+  }
+  // Other clubs follow RF and the noise sources and read some items.
+  await t.query(
+    "admin",
+    `INSERT INTO club_watch_subscriptions (club_id, source_id)
+     SELECT c.id, s.id FROM (SELECT id FROM clubs WHERE id <> $1 ORDER BY id LIMIT 20) c
+     CROSS JOIN (SELECT unnest($2::uuid[]) AS id) s
+     ON CONFLICT DO NOTHING`,
+    [key("svk"), [watch.rf, ...noiseSources.map((r) => r.id)]],
+  );
+  await t.query(
+    "admin",
+    `INSERT INTO club_watch_item_states (club_id, item_id, read_at)
+     SELECT s.club_id, i.id, now() FROM club_watch_subscriptions s
+     JOIN watch_items i ON i.source_id = s.source_id AND i.guid LIKE $2 || '-%'
+     WHERE s.club_id <> $1 AND i.guid ~ '[05]$'
+     ON CONFLICT DO NOTHING`,
+    [key("svk"), `s${stage}`],
+  );
+  if (!watch.item) {
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM watch_items WHERE source_id = $1 ORDER BY sort_at DESC LIMIT 1",
+      [watch.rf],
+    );
+    watch.item = rows[0]!.id;
+  }
+}
+
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
@@ -2234,9 +2395,12 @@ beforeAll(async () => {
     S3_SECRET_ACCESS_KEY: "test-secret",
     ...NO_RATE_LIMITS,
   });
+  await addWatchData(1, 150, 60);
+  await t.query("admin", "ANALYZE");
   for (const c of CASES) before.set(c.route, await measure(c));
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
+  await addWatchData(2, 3000, 60);
   await t.query("admin", "ANALYZE");
   for (const c of CASES) after.set(c.route, await measure(c));
 }, 900_000);

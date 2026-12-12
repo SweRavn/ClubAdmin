@@ -30,6 +30,11 @@ export const AUTOMATION_VARIABLES = [
   "date",
   "amount",
   "link",
+  // A watched source's item (P3.19): public news, never personal data.
+  "item.title",
+  "item.summary",
+  "item.link",
+  "source.name",
 ] as const;
 export type AutomationVariable = (typeof AUTOMATION_VARIABLES)[number];
 
@@ -50,6 +55,8 @@ export const AUTOMATION_TRIGGER_CATEGORIES = [
   "safety",
   "documents",
   "time",
+  /** News from watched sources (P3.19). */
+  "sources",
 ] as const;
 export type AutomationTriggerCategory = (typeof AUTOMATION_TRIGGER_CATEGORIES)[number];
 
@@ -78,6 +85,10 @@ export const AUTOMATION_FILTERS = [
   "offset",
   "weekday",
   "day_of_month",
+  /** A watched source (P3.19), by ID. */
+  "source",
+  /** A word the item's title, summary or categories contain (P3.19). */
+  "keyword",
 ] as const;
 export type AutomationFilter = (typeof AUTOMATION_FILTERS)[number];
 
@@ -103,8 +114,9 @@ export interface AutomationTriggerDefinition {
 const t = (definition: AutomationTriggerDefinition) => definition;
 
 /**
- * The first catalogue (P3.18 decision 3). Later work adds to it (P3.19's
- * watched sources, a leader lacking a check, grant deadlines: #33).
+ * The first catalogue (P3.18 decision 3), and P3.19's news from a watched
+ * source. Later work adds to it (a leader lacking a check, grant
+ * deadlines: #33).
  */
 export const AUTOMATION_TRIGGERS = [
   t({
@@ -306,6 +318,19 @@ export const AUTOMATION_TRIGGERS = [
     permission: "club.automations.manage",
     repeats: true,
   }),
+  // P3.19: a new item of a source the club follows that matches the
+  // watch's keywords ("Ny nyhet från en bevakad källa").
+  t({
+    key: "watch.item",
+    category: "sources",
+    kind: "event",
+    subject: "club",
+    personSubject: false,
+    variables: ["club.name", "item.title", "item.summary", "item.link", "source.name", "link"],
+    filters: ["source", "keyword"],
+    permission: "club.watches.read",
+    repeats: true,
+  }),
 ] as const satisfies readonly AutomationTriggerDefinition[];
 
 export type AutomationTriggerKey = (typeof AUTOMATION_TRIGGERS)[number]["key"];
@@ -348,6 +373,8 @@ export const AUTOMATION_PARAMETER_KINDS = [
   "weekday",
   "day_of_month",
   "time",
+  /** A source the club follows (P3.19). */
+  "watch_source",
 ] as const;
 export type AutomationParameterKind = (typeof AUTOMATION_PARAMETER_KINDS)[number];
 
@@ -518,6 +545,10 @@ export const AutomationTriggerConfigSchema = z
     weekday: orParam(z.number().int().min(1).max(7)).optional(),
     dayOfMonth: orParam(z.number().int().min(1).max(28)).optional(),
     time: orParam(TimeOfDay).optional(),
+    /** Only this watched source's items (P3.19). */
+    source: orParam(z.uuid()).optional(),
+    /** Only items whose title, summary or categories contain the word (P3.19). */
+    keyword: orParam(z.string().trim().min(1).max(40)).optional(),
     /** Imports and bulk changes trigger per-person actions only when on. */
     includeBulk: z.boolean().optional(),
   })

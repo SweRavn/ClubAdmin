@@ -2019,6 +2019,25 @@ const CASES: Record<Permission, Case[]> = {
     { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  "club.watches.read": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.watches.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "treasurer (reads only)", actor: treasurer, resource: clubR, allowed: false },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "ops.sources.manage": [
+    { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
+    { name: "club manager", actor: manager, resource: platformR, allowed: false },
+    { name: "outsider", actor: outsider, resource: platformR, allowed: false },
+  ],
   "ops.plugins.manage": [
     { name: "platform operator", actor: operatorWithoutGrant, resource: platformR, allowed: true },
     { name: "club manager", actor: manager, resource: platformR, allowed: false },

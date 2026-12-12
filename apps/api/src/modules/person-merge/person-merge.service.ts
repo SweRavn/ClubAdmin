@@ -46,6 +46,7 @@ import { PRIVACY_PERSON_REFERENCES } from "../privacy/index.ts";
 import { PROGRAMME_PERSON_REFERENCES } from "../programmes/index.ts";
 import { ROLE_PERSON_REFERENCES } from "../roles/index.ts";
 import { SIZES_PERSON_REFERENCES } from "../sizes/index.ts";
+import { WATCH_PERSON_REFERENCES } from "../watches/index.ts";
 import * as repo from "./person-merge.repository.ts";
 
 export const MERGE_UNDO_DAYS = 30;
@@ -66,6 +67,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...DOCUMENT_PERSON_REFERENCES,
   ...ANNOUNCEMENT_PERSON_REFERENCES,
   ...AUTOMATION_PERSON_REFERENCES,
+  ...WATCH_PERSON_REFERENCES,
   ...MEETING_PERSON_REFERENCES,
   ...CARPOOL_PERSON_REFERENCES,
   ...EXPENSE_PERSON_REFERENCES,

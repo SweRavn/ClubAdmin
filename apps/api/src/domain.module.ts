@@ -46,6 +46,7 @@ import { ProgrammesModule } from "./modules/programmes/index.ts";
 import { ProtectionModule } from "./modules/protection/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
+import { WatchesModule } from "./modules/watches/index.ts";
 
 const MODULES = [
   PeopleModule,
@@ -72,6 +73,7 @@ const MODULES = [
   DocumentsModule,
   AnnouncementsModule,
   AutomationsModule,
+  WatchesModule,
   MeetingsModule,
   CarpoolsModule,
   ExpensesModule,

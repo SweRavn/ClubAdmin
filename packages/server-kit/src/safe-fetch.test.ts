@@ -457,6 +457,15 @@ describe("safeFetch", () => {
     );
   });
 
+  it("allows only the default port when asked, on every hop (fixture hosts exempt)", async () => {
+    const port8443 = "https://example.org:8443/feed";
+    expect(await codeOf(safeFetch(port8443, { lookup, defaultPortOnly: true }))).toBe("port");
+    const redirect = at("feeds.test", `/redirect?to=${encodeURIComponent(port8443)}`);
+    expect(await codeOf(safeFetch(redirect, { ...opts(), defaultPortOnly: true }))).toBe("port");
+    const res = await safeFetch(at("feeds.test", "/feed"), { ...opts(), defaultPortOnly: true });
+    expect(res.status).toBe(200);
+  });
+
   it("stops after too many redirects", async () => {
     expect(await codeOf(safeFetch(at("feeds.test", "/loop"), opts()))).toBe("too_many_redirects");
     expect(

@@ -206,6 +206,12 @@ export const PERMISSIONS = [
   // blocking harmful ones (operators).
   "club.automations.manage",
   "ops.applets.review",
+  // Watches (P3.19 part A): reading the club's news from followed sources
+  // (the board, communications); choosing sources and forwarding items as
+  // announcement drafts; curating the source catalogue (operators).
+  "club.watches.read",
+  "club.watches.manage",
+  "ops.sources.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

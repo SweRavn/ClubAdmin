@@ -1155,7 +1155,11 @@
     "automation_name_required": "Gi automatiseringen et navn.",
     "automation_trigger_required": "Velg en hendelse under Når.",
     "automation_step_incomplete": "Et steg mangler mottaker eller tekst.",
-    "automation_steps_required": "Legg til minst ett steg under Gjør."
+    "automation_steps_required": "Legg til minst ett steg under Gjør.",
+    "watch_url_invalid": "Skriv en nettadresse som begynner med https:// til en RSS- eller Atom-strøm.",
+    "watch_exists": "Klubben overvåker allerede den kilden.",
+    "watch_limit": "Klubben overvåker allerede så mange kilder som mulig. Fjern en først.",
+    "watch_source_unavailable": "Kilden kan ikke overvåkes akkurat nå."
   },
   "memberExport": {
     "columns": {
@@ -3365,7 +3369,8 @@
       "unlocked": "låste opp",
       "reopened": "gjenåpnet",
       "imported": "importerte",
-      "refused": "sa nei til"
+      "refused": "sa nei til",
+      "subscribed": "begynte å overvåke"
     },
     "actions": {
       "members_exported": "{actor} eksporterte medlemsregisteret",
@@ -3430,7 +3435,8 @@
       "automation_run": "En automatisering kjørte på vegne av {actor}",
       "automation_run_confirmed": "{actor} bekreftet en utsendelse fra en automatisering",
       "automation_tested": "{actor} testet en automatisering",
-      "chat_message_club_posted": "En automatisering på vegne av {actor} skrev i en chat for klubben"
+      "chat_message_club_posted": "En automatisering på vegne av {actor} skrev i en chat for klubben",
+      "watch_item_forwarded": "{actor} videresendte en overvåket nyhet som utkast til oppslag"
     }
   },
   "groupAdmin": {
@@ -4497,6 +4503,16 @@
         "name": "Administrere automatiseringer",
         "description": "Kan installere, endre og bygge automatiseringer som sender meldinger, oppgaver og kunngjøringer i klubbens navn, og tilby klubbens egne appleter til katalogen.",
         "example": "For eksempel kan slå på velkomstbrevet til nye medlemmer og endre teksten."
+      },
+      "club_watches_read": {
+        "name": "Lese overvåkinger",
+        "description": "Kan lese nyheter fra kildene klubben overvåker, for eksempel forbundenes nyhetsstrømmer, og merke dem som lest.",
+        "example": "For eksempel ser styret forbundets nye nyheter i klubbens innboks for overvåkinger."
+      },
+      "club_watches_manage": {
+        "name": "Administrere overvåkinger",
+        "description": "Kan velge hvilke kilder klubben overvåker, med nøkkelord, merke nyheter som behandlet og videresende dem som klubbens kunngjøring.",
+        "example": "For eksempel kan overvåke Norges idrettsforbunds nyheter og videresende en nyhet til medlemmene."
       }
     }
   },
@@ -6709,7 +6725,8 @@
       "activities": "Aktiviteter",
       "safety": "Trygghet",
       "documents": "Dokumenter",
-      "time": "Tid"
+      "time": "Tid",
+      "sources": "Overvåkinger"
     },
     "appletStatus": {
       "private": "Privat",
@@ -6736,7 +6753,8 @@
       "offset": "antall dager",
       "weekday": "ukedag",
       "day_of_month": "dag i måneden",
-      "time": "klokkeslett"
+      "time": "klokkeslett",
+      "watch_source": "kilde"
     },
     "languages": {
       "sv": "Svensk",
@@ -6753,7 +6771,11 @@
       "document_title": "Dokumentets navn",
       "date": "Dato",
       "amount": "Beløp",
-      "link": "Lenke"
+      "link": "Lenke",
+      "item_title": "Nyhetens tittel",
+      "item_summary": "Nyhetens sammendrag",
+      "item_link": "Lenke til nyheten",
+      "source_name": "Kildens navn"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -6765,7 +6787,11 @@
       "document_title": "Vedtekter",
       "date": "1. juni",
       "amount": "300 kr",
-      "link": "https://…"
+      "link": "https://…",
+      "item_title": "Nye regler for tilskudd",
+      "item_summary": "Fra neste år endres reglene for aktivitetstilskudd.",
+      "item_link": "https://www.example.org/nyheter/1",
+      "source_name": "Norges idrettsforbund"
     },
     "catalogue": {
       "title": "Katalog",
@@ -6915,7 +6941,8 @@
       "document_published": "Et dokument publiseres",
       "document_signature_requested": "Noen skal signere et dokument",
       "schedule_weekly": "Hver uke",
-      "schedule_monthly": "Hver måned"
+      "schedule_monthly": "Hver måned",
+      "watch_item": "En overvåket kilde har en ny nyhet"
     },
     "sentenceTriggers": {
       "member_joined": "et nytt medlem melder seg inn",
@@ -6935,7 +6962,13 @@
       "document_published": "et dokument publiseres",
       "document_signature_requested": "noen skal signere et dokument",
       "schedule_weekly": "det er tid hver uke",
-      "schedule_monthly": "det er tid hver måned"
+      "schedule_monthly": "det er tid hver måned",
+      "watch_item": "en overvåket kilde har en ny nyhet"
+    }
+  },
+  "watches": {
+    "forward": {
+      "readMore": "Les mer hos {source}"
     }
   }
 }

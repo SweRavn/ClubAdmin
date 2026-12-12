@@ -505,6 +505,73 @@ describe("permission matrix", () => {
       expected: ALL_FORBIDDEN,
       body: { decision: "approve" },
     },
+    // Watches (P3.19): the club's sources, watches and inbox for its board
+    // and communications roles (the manager here; insiders without the
+    // permission 403, others 404); the operators' source list needs a
+    // second factor (none here). IDs nobody has are 404.
+    "GET /api/v1/clubs/:clubId/watch-sources": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watch-sources`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/watches": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/watches": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { sourceId: SOME_ID },
+    },
+    "PATCH /api/v1/clubs/:clubId/watches/:watchId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { keywords: [] },
+    },
+    "DELETE /api/v1/clubs/:clubId/watches/:watchId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/clubs/:clubId/watches/items": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/items`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/watches/items/unread-count": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/items/unread-count`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/watches/items/:itemId/read": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/items/${SOME_ID}/read`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/watches/items/:itemId/handled": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/items/${SOME_ID}/handled`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/watches/items/:itemId/forward": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/watches/items/${SOME_ID}/forward`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: {},
+    },
+    "GET /api/v1/ops/watch-sources": {
+      url: () => "/api/v1/ops/watch-sources",
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/watch-sources": {
+      url: () => "/api/v1/ops/watch-sources",
+      expected: ALL_FORBIDDEN,
+      body: {
+        url: "https://news.example.org/feed",
+        country: "SE",
+        name: { sv: "a", en: "a", nb: "a" },
+      },
+    },
+    "PATCH /api/v1/ops/watch-sources/:sourceId": {
+      url: () => `/api/v1/ops/watch-sources/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+      body: { enabled: false },
+    },
     "GET /api/v1/ops/plugins": {
       url: () => "/api/v1/ops/plugins",
       expected: ALL_FORBIDDEN,

@@ -78,6 +78,19 @@ export interface AgendaTemplateDefault {
   items: readonly { title: string; durationMinutes?: number }[];
 }
 
+/**
+ * A source of the country's watch catalogue (P3.19): a federation's or
+ * umbrella body's news, as a feed (RSS or Atom) or through a reviewed
+ * news-source plugin for a site without a feed (ADR 0051). Loaded into
+ * the catalogue when the API starts; a plugin source only when its plugin
+ * is installed. Only URLs checked when the entry was written.
+ */
+export type WatchSourceEntry = {
+  /** Stable key, e.g. "se.rf". */
+  key: string;
+  name: { sv: string; en: string; nb: string };
+} & ({ kind: "feed"; url: string } | { kind: "plugin"; plugin: { key: string; source: string } });
+
 export interface CountryPack {
   /** ISO 3166-1 alpha-2. */
   code: string;
@@ -108,6 +121,8 @@ export interface CountryPack {
    * creator chooses none; without it, the built-in type.
    */
   defaultClubType?: string;
+  /** The watch catalogue (P3.19): federations' and umbrella bodies' news. */
+  watchSources?: readonly WatchSourceEntry[];
   /** Default agendas for the club's meetings (P2.4); none: the club writes its own. */
   agendaTemplates?: readonly AgendaTemplateDefault[];
   /**

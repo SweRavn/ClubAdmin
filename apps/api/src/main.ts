@@ -21,11 +21,13 @@ import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
 import { MemberImportsService } from "./modules/members/index.ts";
 import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
+import { PluginsService } from "./modules/plugins/index.ts";
 import {
   LeavingService,
   OUTSTANDING_OBLIGATIONS,
   type OutstandingObligationsProvider,
 } from "./modules/privacy/index.ts";
+import { loadWatchCatalogue, packCatalogue, WatchesFetcher } from "./modules/watches/index.ts";
 import { DATABASE, requireDatabase } from "./platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "./platform/infra/object-storage.ts";
 import { startApiJobs } from "./platform/jobs/api-jobs.ts";
@@ -58,6 +60,16 @@ if (officialApplets && app.get(DATABASE)) {
   if (added > 0) logger.info({ added }, "official applet versions loaded");
 }
 
+// The watch catalogue (P3.19): the country packs' sources whose plugin is installed.
+if (app.get(DATABASE)) {
+  const changed = await loadWatchCatalogue(
+    requireDatabase(app.get(DATABASE)),
+    packCatalogue(),
+    app.get(PluginsService).newsSources(),
+  );
+  if (changed > 0) logger.info({ changed }, "watch catalogue loaded");
+}
+
 const importJobs =
   config.MEMBER_IMPORT_JOBS && config.DATABASE_URL
     ? await startApiJobs({
@@ -70,6 +82,7 @@ const importJobs =
         checks: app.get(BackgroundChecksService),
         payments: app.get(PaymentsService),
         automations: app.get(AutomationsRunner),
+        watches: app.get(WatchesFetcher),
         ...privacyJobDeps(),
         logger,
       })

@@ -63,6 +63,20 @@ export const SE: CountryPack = {
   // No adult alone with a child (ADR 0047; RF's "Trygg idrott"): no duty
   // may mean being alone with children.
   dutyRules: { aloneWithChildren: "forbidden" },
+  // The watch catalogue (P3.19): Riksidrottsförbundet publishes no feed;
+  // its news archive is read by the reviewed plugin se.rf.news.
+  watchSources: [
+    {
+      key: "se.rf",
+      kind: "plugin",
+      name: {
+        sv: "Riksidrottsförbundet",
+        en: "Swedish Sports Confederation (RF)",
+        nb: "Riksidrottsförbundet (Sverige)",
+      },
+      plugin: { key: "se.rf.news", source: "nyhetsarkiv" },
+    },
+  ],
   agendaTemplates: [
     {
       // Riksidrottsförbundets normalstadgar för idrottsföreningar (årsmöte).

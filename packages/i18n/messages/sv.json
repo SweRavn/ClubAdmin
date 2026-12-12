@@ -1155,7 +1155,11 @@
     "automation_name_required": "Ge automatiseringen ett namn.",
     "automation_trigger_required": "Välj en händelse under När.",
     "automation_step_incomplete": "Ett steg saknar mottagare eller text.",
-    "automation_steps_required": "Lägg till minst ett steg under Gör."
+    "automation_steps_required": "Lägg till minst ett steg under Gör.",
+    "watch_url_invalid": "Ange en webbadress som börjar med https:// till ett RSS- eller Atom-flöde.",
+    "watch_exists": "Föreningen bevakar redan den källan.",
+    "watch_limit": "Föreningen bevakar redan så många källor som går. Ta bort en först.",
+    "watch_source_unavailable": "Källan går inte att bevaka just nu."
   },
   "memberExport": {
     "columns": {
@@ -3365,7 +3369,8 @@
       "unlocked": "låste upp",
       "reopened": "öppnade igen",
       "imported": "importerade",
-      "refused": "sa nej till"
+      "refused": "sa nej till",
+      "subscribed": "började bevaka"
     },
     "actions": {
       "members_exported": "{actor} exporterade medlemsregistret",
@@ -3430,7 +3435,8 @@
       "automation_run": "En automatisering kördes i namn av {actor}",
       "automation_run_confirmed": "{actor} bekräftade ett utskick från en automatisering",
       "automation_tested": "{actor} testade en automatisering",
-      "chat_message_club_posted": "En automatisering i namn av {actor} skrev i en chatt för föreningen"
+      "chat_message_club_posted": "En automatisering i namn av {actor} skrev i en chatt för föreningen",
+      "watch_item_forwarded": "{actor} skickade vidare en bevakad nyhet som utkast till anslag"
     }
   },
   "groupAdmin": {
@@ -4497,6 +4503,16 @@
         "name": "Hantera automatiseringar",
         "description": "Kan installera, ändra och bygga automatiseringar som skickar meddelanden, uppgifter och utskick i föreningens namn, och erbjuda egna applets till katalogen.",
         "example": "Till exempel kan slå på välkomstbrevet till nya medlemmar och ändra texten."
+      },
+      "club_watches_read": {
+        "name": "Läsa bevakningar",
+        "description": "Kan läsa nyheter från de källor föreningen bevakar, till exempel förbundens nyhetsflöden, och markera dem som lästa.",
+        "example": "Till exempel ser styrelsen förbundets nya nyheter i föreningens inkorg för bevakningar."
+      },
+      "club_watches_manage": {
+        "name": "Hantera bevakningar",
+        "description": "Kan välja vilka källor föreningen bevakar, med nyckelord, markera nyheter som hanterade och skicka dem vidare som föreningens utskick.",
+        "example": "Till exempel kan bevaka Riksidrottsförbundets nyheter och skicka en nyhet vidare till medlemmarna."
       }
     }
   },
@@ -6709,7 +6725,8 @@
       "activities": "Aktiviteter",
       "safety": "Trygghet",
       "documents": "Dokument",
-      "time": "Tid"
+      "time": "Tid",
+      "sources": "Bevakningar"
     },
     "appletStatus": {
       "private": "Privat",
@@ -6736,7 +6753,8 @@
       "offset": "antal dagar",
       "weekday": "veckodag",
       "day_of_month": "dag i månaden",
-      "time": "klockslag"
+      "time": "klockslag",
+      "watch_source": "källa"
     },
     "languages": {
       "sv": "Svenska",
@@ -6753,7 +6771,11 @@
       "document_title": "Dokumentets namn",
       "date": "Datum",
       "amount": "Belopp",
-      "link": "Länk"
+      "link": "Länk",
+      "item_title": "Nyhetens rubrik",
+      "item_summary": "Nyhetens sammanfattning",
+      "item_link": "Länk till nyheten",
+      "source_name": "Källans namn"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -6765,7 +6787,11 @@
       "document_title": "Stadgar",
       "date": "1 juni",
       "amount": "300 kr",
-      "link": "https://…"
+      "link": "https://…",
+      "item_title": "Nya regler för bidrag",
+      "item_summary": "Från och med nästa år ändras reglerna för LOK-stöd.",
+      "item_link": "https://www.example.org/nyheter/1",
+      "source_name": "Riksidrottsförbundet"
     },
     "catalogue": {
       "title": "Katalog",
@@ -6915,7 +6941,8 @@
       "document_published": "Ett dokument publiceras",
       "document_signature_requested": "Någon ska signera ett dokument",
       "schedule_weekly": "Varje vecka",
-      "schedule_monthly": "Varje månad"
+      "schedule_monthly": "Varje månad",
+      "watch_item": "En bevakad källa har en ny nyhet"
     },
     "sentenceTriggers": {
       "member_joined": "en ny medlem går med",
@@ -6935,7 +6962,13 @@
       "document_published": "ett dokument publiceras",
       "document_signature_requested": "någon ska signera ett dokument",
       "schedule_weekly": "det är dags varje vecka",
-      "schedule_monthly": "det är dags varje månad"
+      "schedule_monthly": "det är dags varje månad",
+      "watch_item": "en bevakad källa har en ny nyhet"
+    }
+  },
+  "watches": {
+    "forward": {
+      "readMore": "Läs mer hos {source}"
     }
   }
 }

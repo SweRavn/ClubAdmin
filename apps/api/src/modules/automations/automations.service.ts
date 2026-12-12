@@ -24,7 +24,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@clubadmin/db";
-import { localeOf } from "@clubadmin/i18n";
+import { format, localeOf } from "@clubadmin/i18n";
 import { pickText, renderTemplate, variableValues } from "@clubadmin/server-kit/automations";
 import {
   type AppletManifest,
@@ -584,8 +584,18 @@ export class AutomationsService {
           ...(typeof manifest.trigger.role === "string" ? { roleId: manifest.trigger.role } : {}),
         },
       });
+      // A watched item's texts are examples (P3.19).
+      const sample = (l: AutomationLocale) =>
+        manifest.trigger.key === "watch.item"
+          ? {
+              itemTitle: format(l, "automations.examples.item_title"),
+              itemSummary: format(l, "automations.examples.item_summary"),
+              itemLink: format(l, "automations.examples.item_link"),
+              source: format(l, "automations.examples.source_name"),
+            }
+          : {};
       const values = (l: AutomationLocale, person: boolean) => ({
-        ...variableValues(vars, l, club.timeZone),
+        ...variableValues({ ...vars, ...sample(l) }, l, club.timeZone),
         ...(person ? input.personValues : {}),
       });
       const render = (text: ReturnType<Resolver["text"]>, person: boolean) => {

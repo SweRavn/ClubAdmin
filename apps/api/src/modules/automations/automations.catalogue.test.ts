@@ -14,6 +14,7 @@ describe("the official applets", () => {
     expect(dir).not.toBeNull();
     expect(applets.map((a) => a.key)).toEqual([
       "clubadmin.background-check-expiring",
+      "clubadmin.forward-federation-news",
       "clubadmin.new-board-member",
       "clubadmin.overdue-fee-reminder",
       "clubadmin.weekly-letter",
@@ -39,6 +40,10 @@ describe("the official applets", () => {
           amountMinor: 50000,
           currency: "SEK",
           link: "/x",
+          itemTitle: "Nyhet",
+          itemSummary: "Sammanfattning",
+          itemLink: "https://www.example.org/1",
+          source: "RF",
         },
         "sv",
       );

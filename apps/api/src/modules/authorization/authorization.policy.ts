@@ -1210,6 +1210,22 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.automations.manage", resource.clubId),
   ),
+  // Watches (P3.19): reading the inbox, or following sources and forwarding.
+  definePolicy(
+    "club.watches.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.watches.read", resource.clubId) ||
+        actor.holds("club.watches.manage", resource.clubId)),
+  ),
+  definePolicy(
+    "club.watches.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.watches.manage", resource.clubId),
+  ),
+  definePolicy("ops.sources.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
   definePolicy(
     "club.background_checks.manage",
     "club",

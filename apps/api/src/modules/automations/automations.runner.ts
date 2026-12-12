@@ -319,7 +319,11 @@ export class AutomationsRunner {
         case "announcement": {
           const groupId =
             step.audience === "club" ? null : resolver.group(step.audience.group, run.context);
-          if (step.audience !== "club" && !groupId) {
+          if (
+            step.audience !== "club" &&
+            !groupId &&
+            !resolver.clubWhenEmpty(step.audience.group)
+          ) {
             reason = "no_recipients";
             break;
           }

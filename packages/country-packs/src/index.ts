@@ -34,6 +34,7 @@ export type {
   MileageRate,
   ParsedPersonalId,
   PersonalIdFormat,
+  WatchSourceEntry,
 } from "./types.ts";
 export { mileageRatePerKm } from "./types.ts";
 export { NO, SE };

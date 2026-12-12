@@ -20,6 +20,11 @@ export const DOMAIN_EVENTS = {
   "automation.messages.created": z.object({ clubId: id, messageIds: z.array(id).min(1).max(1000) }),
   /** An installation was paused by the system: its managers are told why. */
   "automation.paused": z.object({ clubId: id, installationId: id }),
+  /**
+   * Watches (P3.19): a new item of a source the club follows, matching its
+   * keywords (automations' trigger `watch.item`).
+   */
+  "watch.item.new": z.object({ clubId: id, itemId: id, sourceId: id }),
   /** A club offered an applet to the catalogue: operators review it. */
   "applet.submitted": z.object({ appletId: id, versionId: id }),
   /** An operator decided on an offered applet: the club's managers are told. */

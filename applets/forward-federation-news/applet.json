@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "key": "clubadmin.forward-federation-news",
+  "version": "1.0.0",
+  "name": {
+    "sv": "Vidarebefordra förbundsnyheter",
+    "en": "Forward federation news",
+    "nb": "Videresend forbundsnyheter"
+  },
+  "description": {
+    "sv": "När en källa föreningen bevakar har en ny nyhet blir den ett utkast till anslag med rubrik, sammanfattning och länk, för någon att se över och skicka.",
+    "en": "When a source the club watches has a new item, it becomes a draft announcement with its title, summary and link, for someone to review and send.",
+    "nb": "Når en kilde klubben overvåker har en ny nyhet, blir den et utkast til oppslag med tittel, sammendrag og lenke, for noen å se over og sende."
+  },
+  "trigger": {
+    "key": "watch.item",
+    "source": {
+      "param": "source"
+    },
+    "keyword": {
+      "param": "keyword"
+    }
+  },
+  "parameters": [
+    {
+      "key": "source",
+      "kind": "watch_source",
+      "optional": true,
+      "label": {
+        "sv": "Källa (tomt: alla bevakade källor)",
+        "en": "Source (empty: every watched source)",
+        "nb": "Kilde (tom: alle overvåkede kilder)"
+      }
+    },
+    {
+      "key": "keyword",
+      "kind": "text",
+      "optional": true,
+      "label": {
+        "sv": "Nyckelord (tomt: alla nyheter)",
+        "en": "Keyword (empty: every item)",
+        "nb": "Nøkkelord (tom: alle nyheter)"
+      }
+    },
+    {
+      "key": "group",
+      "kind": "group",
+      "optional": true,
+      "label": {
+        "sv": "Grupp (tomt: hela föreningen)",
+        "en": "Group (empty: the whole club)",
+        "nb": "Gruppe (tom: hele klubben)"
+      }
+    },
+    {
+      "key": "send",
+      "kind": "boolean",
+      "default": false,
+      "label": {
+        "sv": "Skicka direkt i stället för ett utkast",
+        "en": "Send at once instead of a draft",
+        "nb": "Send med en gang i stedet for et utkast"
+      }
+    },
+    {
+      "key": "text",
+      "kind": "markdown",
+      "label": {
+        "sv": "Anslagets text",
+        "en": "The announcement's text",
+        "nb": "Oppslagets tekst"
+      },
+      "default": {
+        "sv": "{item_summary}\n\nLäs mer hos {source_name}: {item_link}",
+        "en": "{item_summary}\n\nRead more at {source_name}: {item_link}",
+        "nb": "{item_summary}\n\nLes mer hos {source_name}: {item_link}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "action": "announcement",
+      "audience": {
+        "group": {
+          "param": "group"
+        }
+      },
+      "title": {
+        "sv": "{item_title}",
+        "en": "{item_title}",
+        "nb": "{item_title}"
+      },
+      "body": {
+        "param": "text"
+      },
+      "send": {
+        "param": "send"
+      }
+    }
+  ]
+}

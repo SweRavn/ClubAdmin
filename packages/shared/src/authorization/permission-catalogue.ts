@@ -273,10 +273,15 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "person.fee_payer.manage": builtIn,
   // Automations (P3.18): messages, tasks and announcements in the club's name.
   "club.automations.manage": role("club", "club", true),
+  // Watches (P3.19): public news of federations and foundations; forwarding
+  // one creates an announcement draft (club.announcements.send as well).
+  "club.watches.read": role("club", "communication"),
+  "club.watches.manage": role("club", "communication"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
   "ops.applets.review": builtIn,
+  "ops.sources.manage": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */
@@ -421,6 +426,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.duty_types.manage",
       "club.plugins.manage",
       "club.automations.manage",
+      "club.watches.read",
+      "club.watches.manage",
       "club.grants.read",
       "club.background_checks.manage",
       "club.programmes.manage",
@@ -458,9 +465,14 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.governing_documents.adopt",
       "club.accounting.read",
       "club.accounting.sign_reopening",
+      "club.watches.read",
+      "club.watches.manage",
     ],
   },
-  vice_chair: { scope: "club", permissions: [...BOARD, "club.accounting.read"] },
+  vice_chair: {
+    scope: "club",
+    permissions: [...BOARD, "club.accounting.read", "club.watches.read"],
+  },
   treasurer: {
     scope: "club",
     permissions: [
@@ -480,6 +492,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.payments.manage",
       "club.fees.read",
       "club.fees.manage",
+      "club.watches.read",
     ],
   },
   secretary: {
@@ -490,10 +503,15 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.announcements.send",
       "club.governing_documents.manage",
       "club.governing_documents.adopt",
+      "club.watches.read",
+      "club.watches.manage",
     ],
   },
-  board_member: { scope: "club", permissions: [...BOARD, "club.accounting.read"] },
-  deputy_board_member: { scope: "club", permissions: BOARD },
+  board_member: {
+    scope: "club",
+    permissions: [...BOARD, "club.accounting.read", "club.watches.read"],
+  },
+  deputy_board_member: { scope: "club", permissions: [...BOARD, "club.watches.read"] },
   // P3.5: the auditor reads the books and signs reopenings of adopted years
   // (as the auditor the club's reopening rule asks for).
   auditor: {
@@ -510,7 +528,10 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: ["club.safeguarding.handle", "club.background_checks.verify"],
   },
-  communications: { scope: "club", permissions: ["club.announcements.send"] },
+  communications: {
+    scope: "club",
+    permissions: ["club.announcements.send", "club.watches.read", "club.watches.manage"],
+  },
   staff: { scope: "club", permissions: [] },
   // Children create channels too (P2.1, ADR 0047: visible to their guardians and leaders).
   member: { scope: "group", permissions: ["group.participate", "group.channels.create"] },

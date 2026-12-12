@@ -210,6 +210,103 @@ describe("events", () => {
   });
 });
 
+describe("watched items (P3.19)", () => {
+  it("add a run per item, meeting the installation's source and keyword filters", async () => {
+    const x = await club();
+    const [sourceA, sourceB, filtered, all] = [uuidv7(), uuidv7(), uuidv7(), uuidv7()];
+    const items = { bidrag: uuidv7(), cup: uuidv7(), other: uuidv7() };
+    const s = await t.connect("admin");
+    try {
+      await s.query(
+        `INSERT INTO watch_sources (id, kind, url, added_by_club_id) VALUES
+          ($1, 'feed', $3, $5), ($2, 'feed', $4, $5)`,
+        [
+          sourceA,
+          sourceB,
+          `https://a.example.org/${sourceA}.xml`,
+          `https://b.example.org/${sourceB}.xml`,
+          x.club,
+        ],
+      );
+      await s.query(
+        `INSERT INTO watch_items (id, source_id, guid, title, sort_at, categories) VALUES
+          ($1, $4, 'g1', 'Nya regler för BIDRAG', now(), '{}'),
+          ($2, $4, 'g2', 'Cupresultat', now(), '{}'),
+          ($3, $5, 'g3', 'Bidrag till alla', now(), '{}')`,
+        [items.bidrag, items.cup, items.other, sourceA, sourceB],
+      );
+      for (const [installationId, trigger] of [
+        [filtered, { key: "watch.item", source: sourceA, keyword: "bidrag" }],
+        [all, { key: "watch.item" }],
+      ] as const) {
+        const applet = uuidv7();
+        const version = uuidv7();
+        const key = `clubadmin.test-watch-${installationId.slice(-8)}`;
+        await s.query(
+          `INSERT INTO applets (id, key, status, trigger_key, listed_at) VALUES ($1, $2, 'approved', 'watch.item', now())`,
+          [applet, key],
+        );
+        await s.query(
+          `INSERT INTO applet_versions (id, applet_id, version, manifest, checksum)
+           VALUES ($1, $2, '1.0.0', $3, repeat('0', 64))`,
+          [
+            version,
+            applet,
+            JSON.stringify({
+              schemaVersion: 1,
+              key,
+              version: "1.0.0",
+              name: { sv: "Nyheter" },
+              description: { sv: "Nyheter" },
+              trigger,
+              steps: [
+                {
+                  action: "announcement",
+                  audience: "club",
+                  title: { sv: "{item_title}" },
+                  body: { sv: "{item_summary} {item_link}" },
+                },
+              ],
+            }),
+          ],
+        );
+        await s.query(
+          `INSERT INTO automation_installations (id, club_id, applet_version_id, trigger_key, name, run_as_person_id)
+           VALUES ($1, $2, $3, 'watch.item', 'Nyheter', $4)`,
+          [installationId, x.club, version, x.manager],
+        );
+      }
+    } finally {
+      await s.end();
+    }
+    const events = [
+      [items.bidrag, sourceA],
+      [items.cup, sourceA],
+      [items.other, sourceB],
+      // Redelivered: the same occurrence.
+      [items.bidrag, sourceA],
+    ];
+    for (const [itemId, sourceId] of events) {
+      const event = await publish(x.club, "watch.item.new", { clubId: x.club, itemId, sourceId });
+      await outbox.dispatch(t.db, event, [automationsHandler()]);
+    }
+    expect((await runsOf(filtered)).map((r) => r.occurrence_key)).toEqual([
+      `watch_item:${items.bidrag}`,
+    ]);
+    expect((await runsOf(all)).map((r) => r.occurrence_key).sort()).toEqual(
+      [items.bidrag, items.cup, items.other].map((id) => `watch_item:${id}`).sort(),
+    );
+    const { rows } = await t.query<{ subject_type: string; context: object }>(
+      "admin",
+      "SELECT subject_type, context FROM automation_runs WHERE installation_id = $1",
+      [filtered],
+    );
+    expect(rows).toEqual([
+      { subject_type: "club", context: { itemId: items.bidrag, sourceId: sourceA } },
+    ]);
+  });
+});
+
 describe("notices", () => {
   const handler = () =>
     notificationsHandler({

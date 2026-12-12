@@ -66,6 +66,7 @@ import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
+import { watchesRetentionTask } from "./watches.ts";
 
 export interface TaskDependencies {
   db: Database;
@@ -262,6 +263,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
     "notifications:retention": notificationsRetentionTask(deps.db),
     "automations:retention": automationsRetentionTask(deps.db),
     "automations:timed": automationsTimedTask(deps.db),
+    // Watches (P3.19): old items and unfollowed club feeds.
+    "watches:retention": watchesRetentionTask(deps.db),
     // At least two administrators (P1.15 A3).
     "administrators:daily": administratorsTask(deps.db, channels),
   };
@@ -294,7 +297,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * every club a year ago daily at 05:41 UTC; payments past seven years
  * (P3.6) daily at 05:53 UTC; member fees (P3.7): notices before the due
  * date and the overdue mark daily at 06:13 UTC, settled invoices past seven
- * years daily at 05:49 UTC.
+ * years daily at 05:49 UTC; watched items past a year and club feeds
+ * nobody followed for 30 days (P3.19) daily at 05:59 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -314,6 +318,7 @@ export const crontab = [
   "37 5 * * * notifications:retention ?fill=2d",
   "47 5 * * * automations:retention ?fill=2d",
   "*/15 * * * * automations:timed ?max=1",
+  "59 5 * * * watches:retention ?fill=2d",
   "17 0 * * * clubs:apply_decisions ?fill=2d",
   "31 5 * * * privacy:retention ?fill=2d",
   "7 * * * * privacy:expire_exports ?max=1",

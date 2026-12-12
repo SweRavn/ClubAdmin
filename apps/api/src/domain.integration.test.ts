@@ -138,6 +138,16 @@ describe("tenant isolation of club-owned tables", () => {
       registrationClosesAt: "2026-11-01T20:00:00Z",
       publish: true,
     });
+    // Watches (P3.19): a feed club A added and one of its items (global
+    // rows, written by the system), followed and read in the club below.
+    const { rows: watched } = await c.t.query<{ item: string; source: string }>(
+      "admin",
+      `WITH src AS (INSERT INTO watch_sources (kind, url, added_by_club_id)
+         VALUES ('feed', 'https://fixture.example.org/feed.xml', $1) RETURNING id)
+       INSERT INTO watch_items (source_id, guid, title, sort_at)
+       SELECT id, 'fixture', 'Fixture', now() FROM src RETURNING id AS item, source_id AS source`,
+      [a.id],
+    );
     await c.t.db.withTenant(a.ctx, async (tx) => {
       await tx.execute(sql`
         INSERT INTO event_activities (club_id, event_id, activity_id)
@@ -389,6 +399,12 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
+      await tx.execute(sql`
+        INSERT INTO club_watch_subscriptions (club_id, source_id)
+        VALUES (${a.id}, ${watched[0]!.source})`);
+      await tx.execute(sql`
+        INSERT INTO club_watch_item_states (club_id, item_id, read_at)
+        VALUES (${a.id}, ${watched[0]!.item}, now())`);
       // Automations (P3.18): an installed applet, a run and its message.
       // The version's policy reads the applet: a statement of its own.
       await tx.execute(sql`

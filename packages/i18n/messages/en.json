@@ -1155,7 +1155,11 @@
     "automation_name_required": "Give the automation a name.",
     "automation_trigger_required": "Choose an event under When.",
     "automation_step_incomplete": "A step lacks a recipient or text.",
-    "automation_steps_required": "Add at least one step under Do."
+    "automation_steps_required": "Add at least one step under Do.",
+    "watch_url_invalid": "Enter a web address starting with https:// of an RSS or Atom feed.",
+    "watch_exists": "The club already watches that source.",
+    "watch_limit": "The club already watches as many sources as it can. Remove one first.",
+    "watch_source_unavailable": "The source cannot be watched right now."
   },
   "memberExport": {
     "columns": {
@@ -3365,7 +3369,8 @@
       "unlocked": "unlocked",
       "reopened": "reopened",
       "imported": "imported",
-      "refused": "refused"
+      "refused": "refused",
+      "subscribed": "started watching"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",
@@ -3430,7 +3435,8 @@
       "automation_run": "An automation ran on behalf of {actor}",
       "automation_run_confirmed": "{actor} confirmed a send by an automation",
       "automation_tested": "{actor} tested an automation",
-      "chat_message_club_posted": "An automation on behalf of {actor} posted in a chat for the club"
+      "chat_message_club_posted": "An automation on behalf of {actor} posted in a chat for the club",
+      "watch_item_forwarded": "{actor} forwarded a watched news item as a draft announcement"
     }
   },
   "groupAdmin": {
@@ -4497,6 +4503,16 @@
         "name": "Manage automations",
         "description": "Can install, change and build automations that send messages, tasks and announcements in the club's name, and offer the club's own applets to the catalogue.",
         "example": "For example, can turn on the welcome letter to new members and change its text."
+      },
+      "club_watches_read": {
+        "name": "Read watches",
+        "description": "Can read news from the sources the club watches, such as the federations' news feeds, and mark it read.",
+        "example": "For example, the board sees the federation's new news in the club's watches inbox."
+      },
+      "club_watches_manage": {
+        "name": "Manage watches",
+        "description": "Can choose which sources the club watches, with keywords, mark news handled and forward it as the club's announcement.",
+        "example": "For example, can watch the Swedish Sports Confederation's news and forward an item to the members."
       }
     }
   },
@@ -6709,7 +6725,8 @@
       "activities": "Activities",
       "safety": "Safety",
       "documents": "Documents",
-      "time": "Time"
+      "time": "Time",
+      "sources": "Watches"
     },
     "appletStatus": {
       "private": "Private",
@@ -6736,7 +6753,8 @@
       "offset": "number of days",
       "weekday": "weekday",
       "day_of_month": "day of the month",
-      "time": "time of day"
+      "time": "time of day",
+      "watch_source": "source"
     },
     "languages": {
       "sv": "Swedish",
@@ -6753,7 +6771,11 @@
       "document_title": "The document's title",
       "date": "Date",
       "amount": "Amount",
-      "link": "Link"
+      "link": "Link",
+      "item_title": "The news item's title",
+      "item_summary": "The news item's summary",
+      "item_link": "Link to the news item",
+      "source_name": "The source's name"
     },
     "examples": {
       "person_givenName": "Alva",
@@ -6765,7 +6787,11 @@
       "document_title": "Statutes",
       "date": "1 June",
       "amount": "SEK 300",
-      "link": "https://…"
+      "link": "https://…",
+      "item_title": "New grant rules",
+      "item_summary": "From next year, the rules for activity grants change.",
+      "item_link": "https://www.example.org/news/1",
+      "source_name": "Swedish Sports Confederation (RF)"
     },
     "catalogue": {
       "title": "Catalogue",
@@ -6915,7 +6941,8 @@
       "document_published": "A document is published",
       "document_signature_requested": "Someone is asked to sign a document",
       "schedule_weekly": "Every week",
-      "schedule_monthly": "Every month"
+      "schedule_monthly": "Every month",
+      "watch_item": "A watched source has a new item"
     },
     "sentenceTriggers": {
       "member_joined": "a new member joins",
@@ -6935,7 +6962,13 @@
       "document_published": "a document is published",
       "document_signature_requested": "someone is asked to sign a document",
       "schedule_weekly": "it is time each week",
-      "schedule_monthly": "it is time each month"
+      "schedule_monthly": "it is time each month",
+      "watch_item": "a watched source has a new item"
+    }
+  },
+  "watches": {
+    "forward": {
+      "readMore": "Read more at {source}"
     }
   }
 }

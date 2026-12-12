@@ -24,6 +24,7 @@ import {
   DOMAIN_EVENTS,
   type DomainEventType,
   localDate,
+  watchItemMatches,
   zonedTime,
 } from "@clubadmin/shared";
 import type { Task } from "graphile-worker";
@@ -44,6 +45,8 @@ export interface Occurrence {
   context: Record<string, string | number>;
   /** When the first step is due (schedules: the chosen time). */
   at?: Date;
+  /** A watched item's texts, for the keyword filter (never stored with the run). */
+  item?: { title: string; summary: string | null; categories: string[] };
 }
 
 type InstallationRow = {
@@ -99,6 +102,15 @@ export async function addRuns(tx: Tx, occurrence: Occurrence, now: Date): Promis
     if (group && occurrence.context.groupId !== group) continue;
     const role = value(filters.role);
     if (role && occurrence.context.roleId !== role) continue;
+    const source = value(filters.source);
+    if (source && occurrence.context.sourceId !== source) continue;
+    const keyword: unknown = value(filters.keyword);
+    if (
+      typeof keyword === "string" &&
+      keyword.trim() !== "" &&
+      !(occurrence.item && watchItemMatches(occurrence.item, [keyword.trim()]))
+    )
+      continue;
     const offset = value(filters.offsetDays);
     if (offset !== undefined && occurrence.context.offsetDays !== offset) continue;
     if (
@@ -320,6 +332,32 @@ export async function occurrencesOf(tx: Tx, event: OutboxEvent): Promise<Occurre
         context: { documentId: r.document },
       }));
     }
+    case "watch.item.new": {
+      // A watched source's new item matching the club's keywords (P3.19):
+      // about the club, once per item and installation.
+      const p = DOMAIN_EVENTS["watch.item.new"].parse(event.payload);
+      const { rows } = await tx.execute<{
+        title: string;
+        summary: string | null;
+        categories: string[];
+      }>(sql`
+        SELECT title, summary, categories FROM public.watch_items
+        WHERE id = ${p.itemId} AND source_id = ${p.sourceId}`);
+      const item = rows[0];
+      if (!item) return [];
+      return [
+        {
+          clubId: p.clubId,
+          trigger: "watch.item",
+          key: `watch_item:${p.itemId}`,
+          subjectType: "club",
+          subjectId: null,
+          subjectPersonId: null,
+          context: { itemId: p.itemId, sourceId: p.sourceId },
+          item,
+        },
+      ];
+    }
     default:
       return [];
   }
@@ -340,6 +378,7 @@ const TYPES = [
   "activity.changed",
   "document.published",
   "document.signature_requested",
+  "watch.item.new",
 ] as const satisfies readonly DomainEventType[];
 
 export function automationsHandler(now: () => Date = () => new Date()): OutboxHandler {

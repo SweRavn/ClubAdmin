@@ -128,8 +128,8 @@ export function renderTexts(
 /**
  * The values a run's variables are filled from, stored with its messages:
  * names of the club, a group, a role (in the club's language), an event,
- * an activity or a document, a date, an amount and a link. Never a
- * person's name.
+ * an activity or a document, a date, an amount, a link and a watched
+ * source's item. Never a person's name.
  */
 export interface AutomationVars {
   club?: string;
@@ -144,6 +144,11 @@ export interface AutomationVars {
   currency?: string;
   /** A path in the web app. */
   link?: string;
+  /** A watched source's item (P3.19): its title, summary, link and the source's name. */
+  itemTitle?: string;
+  itemSummary?: string;
+  itemLink?: string;
+  source?: string;
 }
 
 /** The variables' text in a locale (dates and amounts formatted for it). */
@@ -162,5 +167,9 @@ export function variableValues(
     date: vars.date ? formatDay(locale, `${vars.date}T12:00:00Z`, timeZone) : "",
     amount: formatAmount(locale, vars.amountMinor, vars.currency),
     link: vars.link ?? "",
+    "item.title": vars.itemTitle ?? "",
+    "item.summary": vars.itemSummary ?? "",
+    "item.link": vars.itemLink ?? "",
+    "source.name": vars.source ?? "",
   };
 }

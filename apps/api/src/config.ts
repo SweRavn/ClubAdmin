@@ -164,6 +164,12 @@ export const apiConfigSchema = z
      * unknown or incompatible stops the start.
      */
     PLUGINS: envList(),
+    /**
+     * Watched feeds (P3.19): hosts the fetcher may reach even though they
+     * resolve to a private address, comma-separated (a local fixture feed in
+     * development and tests; never set in production).
+     */
+    WATCH_FETCH_PRIVATE_HOSTS: envList(),
     /** Serve /api/v1/openapi.json. Defaults to on in development only. */
     OPENAPI_ENABLED: envBoolean(false).optional(),
   })

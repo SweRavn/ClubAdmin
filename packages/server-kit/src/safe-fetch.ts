@@ -30,6 +30,7 @@ import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 export type SafeFetchErrorCode =
   | "invalid_url"
   | "not_https"
+  | "port"
   | "credentials_in_url"
   | "private_address"
   | "dns"
@@ -63,6 +64,11 @@ export interface SafeFetchOptions {
   maxRedirects?: number;
   /** Default "ClubAdmin feed fetcher (+https://github.com/SweRavn/ClubAdmin)". */
   userAgent?: string;
+  /**
+   * Only the default port (443), on every hop: for URLs clubs enter
+   * (P3.19). Hosts in `privateHosts` (development fixtures) are exempt.
+   */
+  defaultPortOnly?: boolean;
   /** Hostnames allowed to resolve to private addresses: development fixtures only; refused when NODE_ENV=production. */
   privateHosts?: readonly string[];
   /** Tests: a DNS lookup to use instead of node:dns. */
@@ -215,6 +221,7 @@ async function resolveTarget(
   raw: string | URL,
   privateHosts: ReadonlySet<string>,
   lookup: NonNullable<SafeFetchOptions["lookup"]>,
+  defaultPortOnly: boolean,
 ): Promise<Target> {
   let url: URL;
   try {
@@ -229,6 +236,9 @@ async function resolveTarget(
   const hostname = url.hostname.replace(/^\[(.*)\]$/, "$1");
   if (!hostname) throw new SafeFetchError("invalid_url", "no host");
   const allowPrivate = privateHosts.has(normaliseHost(hostname));
+  if (defaultPortOnly && !allowPrivate && url.port !== "" && url.port !== "443") {
+    throw new SafeFetchError("port", "only the default port is allowed");
+  }
 
   const literal = isIP(hostname);
   if (literal) {
@@ -424,7 +434,12 @@ export async function safeFetch(
     let current: string | URL = url;
     let previousHost: string | null = null;
     for (let hop = 0; ; hop += 1) {
-      const target = await resolveTarget(current, privateHosts, lookup);
+      const target = await resolveTarget(
+        current,
+        privateHosts,
+        lookup,
+        options.defaultPortOnly ?? false,
+      );
       if (signal.aborted) throw new SafeFetchError("timeout", "the request took too long");
       if (previousHost !== null && normaliseHost(target.hostname) !== previousHost) {
         for (const name of CREDENTIAL_HEADERS) delete headers[name];

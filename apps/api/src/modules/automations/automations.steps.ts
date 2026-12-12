@@ -20,6 +20,7 @@ import {
   z,
 } from "@clubadmin/shared";
 
+import { watchItemVars } from "../watches/index.ts";
 import * as repo from "./automations.repository.ts";
 
 type Ref<T> = T | { param: string } | undefined;
@@ -55,6 +56,7 @@ export function parametersProblem(
           return typeof value === "boolean";
         case "group":
         case "role":
+        case "watch_source":
           return isUuid(value);
         case "documents":
           return Array.isArray(value) && value.every(isUuid);
@@ -80,22 +82,34 @@ export async function parametersInClub(
   manifest: AppletManifest,
   values: AutomationParameterValues,
 ): Promise<boolean> {
-  const ids = { group: [] as string[], role: [] as string[], documents: [] as string[] };
+  const ids = {
+    group: [] as string[],
+    role: [] as string[],
+    documents: [] as string[],
+    sources: [] as string[],
+  };
   for (const param of manifest.parameters) {
     const value = values[param.key] ?? param.default;
     if (param.kind === "group" && isUuid(value)) ids.group.push(value);
     if (param.kind === "role" && isUuid(value)) ids.role.push(value);
+    if (param.kind === "watch_source" && isUuid(value)) ids.sources.push(value);
     if (param.kind === "documents" && Array.isArray(value))
       ids.documents.push(...value.filter(isUuid));
   }
   // IDs written in the manifest itself (a club's own applet) are the club's too.
   const json = JSON.stringify(manifest.steps) + JSON.stringify(manifest.trigger);
-  for (const m of json.matchAll(/"(group|groupOwners|role)":"([0-9a-f-]{36})"/g)) {
+  for (const m of json.matchAll(/"(group|groupOwners|role|source)":"([0-9a-f-]{36})"/g)) {
     if (m[1] === "role") ids.role.push(m[2]!);
+    else if (m[1] === "source") ids.sources.push(m[2]!);
     else ids.group.push(m[2]!);
   }
   const arr = (list: string[]) => `{${[...new Set(list)].join(",")}}`;
-  const { rows } = await tx.execute<{ groups: number; roles: number; documents: number }>(sql`
+  const { rows } = await tx.execute<{
+    groups: number;
+    roles: number;
+    documents: number;
+    sources: number;
+  }>(sql`
     SELECT
       (SELECT count(*)::int FROM public.groups
        WHERE club_id = ${clubId}::uuid AND id = ANY (${arr(ids.group)}::uuid[])) AS groups,
@@ -104,13 +118,16 @@ export async function parametersInClub(
          AND archived_at IS NULL) AS roles,
       (SELECT count(*)::int FROM public.documents
        WHERE club_id = ${clubId}::uuid AND id = ANY (${arr(ids.documents)}::uuid[])
-         AND deleted_at IS NULL) AS documents`);
+         AND deleted_at IS NULL) AS documents,
+      (SELECT count(*)::int FROM public.club_watch_subscriptions
+       WHERE club_id = ${clubId}::uuid AND source_id = ANY (${arr(ids.sources)}::uuid[])) AS sources`);
   const r = rows[0];
   return (
     r !== undefined &&
     r.groups === new Set(ids.group).size &&
     r.roles === new Set(ids.role).size &&
-    r.documents === new Set(ids.documents).size
+    r.documents === new Set(ids.documents).size &&
+    r.sources === new Set(ids.sources).size
   );
 }
 
@@ -162,6 +179,17 @@ export class Resolver {
     return typeof value === "string" ? value : null;
   }
 
+  /**
+   * An audience's group from an optional parameter left empty: the whole
+   * club (P3.19, "Vidarebefordra förbundsnyheter": the club unless a group
+   * is chosen).
+   */
+  clubWhenEmpty(v: Ref<string>): boolean {
+    if (typeof v !== "object" || v === null || !("param" in v)) return false;
+    const param = this.manifest.parameters.find((p) => p.key === v.param);
+    return param?.optional === true && this.value(v) === undefined;
+  }
+
   on(step: AutomationStep): boolean {
     if (!step.when) return true;
     return this.value<unknown>({ param: step.when }) === true;
@@ -201,7 +229,8 @@ export function occurrenceLink(
     case "payment":
       return "/me/payments";
     case "club":
-      return "/schedule";
+      // A watched source's item (P3.19): the club's watches inbox.
+      return typeof context.itemId === "string" ? `/clubs/${clubId}/watches` : "/schedule";
     default:
       return typeof context.groupId === "string"
         ? `/groups/${context.groupId}`
@@ -237,9 +266,12 @@ export async function occurrenceVars(
     ...(typeof c.documentId === "string" ? { documentId: c.documentId } : {}),
   });
   const role = typeof roleId === "string" ? await repo.role(tx, roleId) : null;
+  const item =
+    typeof c.itemId === "string" ? await watchItemVars(tx, input.clubId, c.itemId) : null;
   return {
     club: input.club.name,
     ...names,
+    ...(item ?? {}),
     ...(role ? { role: roleName(role, input.club.locale) } : {}),
     ...(typeof c.date === "string" ? { date: c.date } : {}),
     ...(typeof c.amountMinor === "number" ? { amountMinor: c.amountMinor } : {}),

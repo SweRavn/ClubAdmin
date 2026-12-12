@@ -18,6 +18,10 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "run log of automations (P3.18): IDs and reason codes, deleted after 90 days (maintainer decision 5)",
   "public.automation_messages":
     "an automation's sent texts with its run (P3.18): deleted with the run after 90 days",
+  "public.watch_sources":
+    "watched sources (P3.19): public feed URLs and their fetch state, rewritten by every hourly fetch; an operator's additions and disabling are audited",
+  "public.watch_items":
+    "items read from public news feeds (P3.19), written only by the fetch job and deleted after 365 days; no club or personal data",
   "public.notification_deliveries":
     "delivery log of notifications (status, attempts, provider IDs; no personal values), high volume, deleted after 30 days (P1.7)",
   "billing.invoice_number_series":

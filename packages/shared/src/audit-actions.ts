@@ -392,6 +392,14 @@ export const AUDIT_ACTIONS = [
   "automation.run_confirmed",
   "automation.tested",
   "chat.message.club_posted",
+  // Watches (P3.19): following sources, forwarding items; the operators' catalogue.
+  "watch.subscribed",
+  "watch.changed",
+  "watch.unsubscribed",
+  "watch.item.forwarded",
+  "watch_source.added",
+  "watch_source.disabled",
+  "watch_source.enabled",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

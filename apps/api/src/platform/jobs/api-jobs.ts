@@ -30,6 +30,7 @@ import {
   runDataExport,
   runDueErasures,
 } from "../../modules/privacy/index.ts";
+import type { WatchesFetcher } from "../../modules/watches/index.ts";
 
 const ImportPayload = z.object({ importId: z.uuid(), clubId: z.uuid() });
 
@@ -111,6 +112,17 @@ export function automationTasks(runner: AutomationsRunner): TaskList {
   };
 }
 
+export function watchTasks(fetcher: WatchesFetcher, logger: Logger): TaskList {
+  return {
+    // Watches (P3.19): the sources due (each hourly, failing ones backed
+    // off), each stored in its own transaction. Counts only in the log.
+    "watches:fetch": async () => {
+      const pass = await fetcher.fetchDue();
+      if (pass.sources > 0) logger.info(pass, "watched sources fetched");
+    },
+  };
+}
+
 const ExportPayload = z.object({ exportId: z.uuid() });
 
 export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps): TaskList {
@@ -128,8 +140,8 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
 /**
  * Every minute: an offer is answered by its time to the minute; pending
  * payments and refunds are asked about (P3.6); automations' runs whose
- * wait has passed (P3.18; the worker wakes it for new runs). Every ten
- * minutes: erasures whose grace period has passed. Daily: series extended
+ * wait has passed (P3.18; the worker wakes it for new runs). Every 15
+ * minutes: watched sources that are due (P3.19). Every ten minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
  * reminders (P2.8).
  */
@@ -138,6 +150,7 @@ export const API_CRONTAB = [
   "* * * * * payments:refresh ?max=1",
   "* * * * * automations:run ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
+  "*/15 * * * * watches:fetch ?max=1",
   "23 2 * * * activities:extend_series ?max=1",
   "41 6 * * * grants:deadline_reminders ?max=1",
   "53 6 * * * background_checks:reminders ?max=1",
@@ -164,6 +177,7 @@ export function startApiJobs(options: {
   checks: BackgroundChecksService;
   payments: PaymentsService;
   automations: AutomationsRunner;
+  watches: WatchesFetcher;
   exports: DataExportJobDeps;
   erasure: ErasureJobDeps;
   logger: Logger;
@@ -181,6 +195,7 @@ export function startApiJobs(options: {
       ...backgroundCheckTasks(options.checks),
       ...paymentTasks(options.payments),
       ...automationTasks(options.automations),
+      ...watchTasks(options.watches, options.logger),
       ...privacyTasks(options.exports, options.erasure),
     },
     crontab: API_CRONTAB,

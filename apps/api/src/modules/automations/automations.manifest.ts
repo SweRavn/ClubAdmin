@@ -40,6 +40,8 @@ export function manifestProblem(manifest: AppletManifest): string | null {
     [t.offsetDays, "offset", ["offset"]],
     [t.weekday, "weekday", ["weekday"]],
     [t.dayOfMonth, "day_of_month", ["day_of_month"]],
+    [t.source, "source", ["watch_source"]],
+    [t.keyword, "keyword", ["text"]],
   ];
   for (const [value, filter, kinds] of filters) {
     if (value === undefined) continue;

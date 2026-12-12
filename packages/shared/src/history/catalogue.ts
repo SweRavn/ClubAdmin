@@ -266,6 +266,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "automation.run_confirmed",
   "automation.tested",
   "chat.message.club_posted",
+  // Watches (P3.19): "forwarded: watch item" says too little.
+  "watch.item.forwarded",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */
