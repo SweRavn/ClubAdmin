@@ -86,6 +86,12 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "OPENAPI_ENABLED", value: "true" },
       { key: "WORKER_CONCURRENCY", value: "5" },
       {
+        key: "WATCH_FETCH_PRIVATE_HOSTS",
+        value: "feeds.${APP_DOMAIN}",
+        comment:
+          "The demo's fixture feeds (P3.19), served by Caddy on a private address; never in production",
+      },
+      {
         key: "OTEL_EXPORTER_OTLP_ENDPOINT",
         value: "",
         comment:

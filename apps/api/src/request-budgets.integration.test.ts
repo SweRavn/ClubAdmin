@@ -2135,37 +2135,29 @@ function mobileRoutes(): string[] {
   return [...routes].sort();
 }
 
-/** Watches (P3.19): the demo has none; SVK follows RF and a feed (keywords), other clubs too. */
+/** Watches (P3.19): the demo's (SVK follows RF and the volleyball feed with keywords), and more. */
 const watch = { rf: "", feed: "", item: "" };
 
 /**
- * Sources and items for the watches' cases: `perSource` more items for
- * each of SVK's two sources and `noise` sources of another country with
- * up to 300 items, followed (with read marks) by up to 20 other clubs.
+ * Sources and items for the watches' cases, on the demo's: `perSource`
+ * more items for each of SVK's two sources and `noise` sources of another
+ * country with up to 300 items, followed (with read marks) by up to 20
+ * other clubs. The item read, handled and forwarded is one of the demo's.
  */
 async function addWatchData(stage: number, perSource: number, noise: number): Promise<void> {
   if (!watch.rf) {
-    const { rows } = await t.query<{ rf: string; feed: string }>(
+    const { rows } = await t.query<{ rf: string; feed: string; item: string }>(
       "admin",
-      `WITH rf AS (
-         INSERT INTO watch_sources (kind, url, plugin_key, plugin_source, catalogue_key, country,
-           catalogue, name)
-         VALUES ('plugin', 'https://www.rf.se/nyheter', 'se.rf.news', 'nyhetsarkiv', 'se.rf', 'SE',
-           true, '{"sv":"Riksidrottsförbundet","en":"RF","nb":"RF"}') RETURNING id),
-       feed AS (
-         INSERT INTO watch_sources (kind, url, added_by_club_id, title)
-         VALUES ('feed', 'https://news.example.org/feed.xml', $1, 'Exempelnytt') RETURNING id)
-       SELECT (SELECT id FROM rf) AS rf, (SELECT id FROM feed) AS feed`,
+      `SELECT (SELECT id FROM watch_sources WHERE catalogue_key = 'se.rf') AS rf,
+         (SELECT id FROM watch_sources WHERE added_by_club_id = $1 AND kind = 'feed'
+          ORDER BY id LIMIT 1) AS feed,
+         (SELECT id FROM watch_items WHERE guid = 'rf-2026-lok-stod-regler') AS item`,
       [key("svk")],
     );
     watch.rf = rows[0]!.rf;
     watch.feed = rows[0]!.feed;
-    await t.query(
-      "admin",
-      `INSERT INTO club_watch_subscriptions (club_id, source_id, keywords) VALUES
-         ($1, $2, '{}'), ($1, $3, '{bidrag}')`,
-      [key("svk"), watch.rf, watch.feed],
-    );
+    watch.item = rows[0]!.item;
+    if (!watch.rf || !watch.feed || !watch.item) throw new Error("the demo's watches are missing");
   }
   const { rows: noiseSources } = await t.query<{ id: string }>(
     "admin",
@@ -2175,7 +2167,7 @@ async function addWatchData(stage: number, perSource: number, noise: number): Pr
      FROM generate_series(1, $2::int) n RETURNING id`,
     [stage, noise],
   );
-  // Every other item mentions the feed's keyword: a page fills from the newest.
+  // Every other item mentions one of the feed's keywords: a page fills from the newest.
   const counts = [
     ...[watch.rf, watch.feed].map((id) => [id, perSource] as const),
     ...noiseSources.map((r) => [r.id, Math.min(perSource, 300)] as const),
@@ -2186,7 +2178,7 @@ async function addWatchData(stage: number, perSource: number, noise: number): Pr
       `INSERT INTO watch_items (source_id, guid, title, link, published_at, sort_at, summary,
          categories, fetched_at)
        SELECT $1, $2 || '-' || n,
-         CASE WHEN n % 2 = 0 THEN 'Bidrag ' || n ELSE 'Nyhet ' || n END,
+         CASE WHEN n % 2 = 0 THEN 'Ungdomsläger ' || n ELSE 'Nyhet ' || n END,
          'https://www.rf.se/nyheter/' || $2 || '-' || n,
          now() - (n + $3::int) * interval '20 minutes', now() - (n + $3::int) * interval '20 minutes',
          'En kort sammanfattning av nyheten.', '{Idrott}', now()
@@ -2212,14 +2204,6 @@ async function addWatchData(stage: number, perSource: number, noise: number): Pr
      ON CONFLICT DO NOTHING`,
     [key("svk"), `s${stage}`],
   );
-  if (!watch.item) {
-    const { rows } = await t.query<{ id: string }>(
-      "admin",
-      "SELECT id FROM watch_items WHERE source_id = $1 ORDER BY sort_at DESC LIMIT 1",
-      [watch.rf],
-    );
-    watch.item = rows[0]!.id;
-  }
 }
 
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };

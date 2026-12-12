@@ -582,6 +582,30 @@ schedule (Ola left two years ago).
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
+- **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
+  `docs/demodata/feeds`): the watch catalogue is loaded from the country
+  packs (the RF and NIF news plugins). Sara made SVK follow
+  Riksidrottsförbundet (no keywords) and the fixture feed "Svenska
+  Volleybollförbundet" by its URL
+  (`https://feeds.clubadmin.localhost/svenska-volleybollforbundet.xml`,
+  served by Caddy in development) with the keywords "ungdom", "domare" and
+  "tävling": SVK's inbox has eight items over the last three weeks (three
+  of RF's, five of the feed's six; the item about the federation's annual
+  meeting matches no keyword and is not shown). Sara and Mats have read
+  three, four are unread, and Anna forwarded "Anmälan öppen till
+  domarutbildning steg 1" to the club yesterday: it is handled, linked to
+  its announcement draft. Göran made IKN follow RF with "bidrag" and "LOK"
+  (two items, one handled); Kari made FIL follow Norges idrettsforbund
+  (three items, Lars has read one). The items are stored as a fetch would
+  store them (no fetch while seeding) and the sources count as fetched just
+  now: the API's job fetches them again after an hour and raises no
+  `watch.item.new` for the seeded items (the fixture feed holds the same
+  ones; RF and NIF are then read by their plugins from their real sites,
+  when the network allows). `volleyboll-region-syd.xml` is a district's
+  feed no club follows: add it under Bevakningar → Källor to see a feed
+  fetched within a quarter of an hour (`WATCH_FETCH_PRIVATE_HOSTS`). Try
+  `/clubs/<svk>/watches` as Anna (forward an item) or Sara (Källor) and
+  `/ops/watch-sources` as the operator.
 - **Automations** (P3.18, ADR 0066, `apps/api/src/seed/steps/automations.ts`,
   the last step): the official applets from `applets/` are loaded. Sara
   installed "Välkommen till föreningen" in SVK with a short text of the

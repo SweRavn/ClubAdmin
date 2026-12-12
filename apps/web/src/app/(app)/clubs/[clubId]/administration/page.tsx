@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ADMINISTRATION_PERMISSIONS } from "../../../../../components/administration.ts";
-import { getEntitlements, getMyClubs } from "../../../../../server/data.ts";
+import { getEntitlements, getMyClubs, getWatchUnreadCount } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
 
@@ -26,9 +26,18 @@ export default async function AdministrationPage({ params }: Props) {
   const permissions: readonly string[] = club?.permissions ?? [];
   if (!club || !permissions.some((p) => ADMINISTRATION_PERMISSIONS.has(p))) notFound();
   const has = (...any: string[]) => any.some((p) => permissions.includes(p));
+  // Bevakningar (P3.19): the unread news as a badge on its entry.
+  const unreadWatches = has("club.watches.read") ? await getWatchUnreadCount(clubId) : null;
   const base = `/clubs/${clubId}`;
   /** "manage": a page where something is changed; "view": an overview that is only read (P2.7c). */
-  type Link = { key: string; kind: "manage" | "view"; href: string; label: string; show: boolean };
+  type Link = {
+    key: string;
+    kind: "manage" | "view";
+    href: string;
+    label: string;
+    show: boolean;
+    badge?: string | null;
+  };
   const sections: { key: string; title: string; links: Link[] }[] = [
     {
       key: "members",
@@ -151,6 +160,20 @@ export default async function AdministrationPage({ params }: Props) {
           href: `${base}/automations`,
           label: t("administration.automations"),
           show: has("club.automations.manage"),
+        },
+        // Watches (P3.19): the federations' news, with the unread count.
+        {
+          key: "watches",
+          kind: has("club.watches.manage") ? "manage" : "view",
+          href: `${base}/watches`,
+          label: t("administration.watches"),
+          show: has("club.watches.read"),
+          badge:
+            unreadWatches && unreadWatches > 0
+              ? unreadWatches >= 100
+                ? t("watches.manyUnread")
+                : String(unreadWatches)
+              : null,
         },
         {
           key: "grants",
@@ -296,6 +319,15 @@ export default async function AdministrationPage({ params }: Props) {
                     >
                       {l.label}
                     </a>
+                    {l.badge ? (
+                      <span
+                        className="rounded-full bg-accent px-1.5 text-xs text-accent-fg"
+                        aria-label={t("watches.unreadCount", { count: unreadWatches ?? 0 })}
+                        data-testid={`administration-badge-${l.key}`}
+                      >
+                        {l.badge}
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>

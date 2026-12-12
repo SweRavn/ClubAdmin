@@ -436,6 +436,59 @@ describe("with the API", () => {
     expect(peter.items.every((i) => i.birthDate === undefined && i.phone === undefined)).toBe(true);
   });
 
+  // P3.19: the federations' news, as the inbox shows it.
+  it("has watches: SVK's inbox with RF and the volleyball feed, one forwarded; IKN, FIL", async () => {
+    type Page = {
+      items: {
+        title: string;
+        source: { name: { sv?: string } };
+        readAt: string | null;
+        handledAt: string | null;
+        forwardedAnnouncementId: string | null;
+        publishedAt: string | null;
+      }[];
+    };
+    const inbox = async (viewer: string, club: string, state = "all") =>
+      (
+        await get(viewer, `/api/v1/clubs/${id(club)}/watches/items?limit=50&state=${state}`)
+      ).json<Page>().items;
+    const svk = await inbox("sara", "svk");
+    // Three of RF's, five of the feed's six (one matches none of its keywords).
+    expect(svk).toHaveLength(8);
+    expect(new Set(svk.map((i) => i.source.name.sv))).toEqual(
+      new Set(["Riksidrottsförbundet", "Svenska Volleybollförbundet"]),
+    );
+    expect(svk.map((i) => i.title)).not.toContain(
+      "Förbundsmötet 2027: motioner senast den 31 januari",
+    );
+    const times = svk.map((i) => Date.parse(i.publishedAt ?? ""));
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+    expect(svk.filter((i) => i.readAt === null)).toHaveLength(4);
+    const forwarded = svk.filter((i) => i.forwardedAnnouncementId !== null);
+    expect(forwarded.map((i) => i.title)).toEqual(["Anmälan öppen till domarutbildning steg 1"]);
+    expect(forwarded[0]!.handledAt).not.toBeNull();
+    const draft = await get(
+      "anna",
+      `/api/v1/clubs/${id("svk")}/announcements/${forwarded[0]!.forwardedAnnouncementId}`,
+    );
+    expect(draft.json<{ announcement: { status: string } }>().announcement.status).toBe("draft");
+    const unread = await get("sara", `/api/v1/clubs/${id("svk")}/watches/items/unread-count`);
+    expect(unread.json<{ count: number }>().count).toBe(4);
+
+    expect((await inbox("goran", "ikn")).map((i) => i.title)).toEqual([
+      "Ändrade regler för LOK-stöd från den 1 juli",
+      "Idrottslyftet 2027: nu kan föreningar söka",
+    ]);
+    expect(await inbox("kari", "fil")).toHaveLength(3);
+    // Due in an hour: the API's job does not fetch the seeded sources at once.
+    const { rows } = await first.query<{ due: boolean }>(
+      "admin",
+      `SELECT bool_and(next_fetch_at > now() + interval '50 minutes' AND last_success_at IS NOT NULL)
+         AS due FROM watch_sources WHERE followers > 0`,
+    );
+    expect(rows[0]!.due).toBe(true);
+  });
+
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {
     const guardians = async (viewer: string) =>
       (await get(viewer, `/api/v1/people/${id("nadia")}?clubId=${id("ikn")}`)).json<{

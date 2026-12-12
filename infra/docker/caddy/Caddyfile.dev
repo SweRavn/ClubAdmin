@@ -48,6 +48,16 @@ api.{$APP_DOMAIN} {
 	reverse_proxy h2c://zitadel:8080
 }
 
+# The demo's fixture feeds (P3.19, docs/demodata/feeds): watched sources
+# the API fetches in development (WATCH_FETCH_PRIVATE_HOSTS lets it reach
+# this host on a private address). Every item link opens a placeholder page.
+feeds.{$APP_DOMAIN} {
+	encode zstd gzip
+	root * /srv/feeds
+	try_files {path} /article.html
+	file_server
+}
+
 mail.{$APP_DOMAIN} {
 	reverse_proxy mailpit:8025
 }

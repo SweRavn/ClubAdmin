@@ -31,6 +31,7 @@ jest.mock("expo-router", () => {
     useFocusEffect: () => undefined,
   };
 });
+jest.mock("../api/watches.ts", () => ({ useWatchUnreadCount: () => ({ data: undefined }) }));
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
 jest.mock("../state/session.tsx", () => ({
   useSession: () => ({ status: "signedIn", personId: "p", stepUp: jest.fn() }),

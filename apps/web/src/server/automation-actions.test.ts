@@ -24,7 +24,7 @@ describe("parameterValues", () => {
       parameterValues(
         form({
           paramKeys:
-            "text:markdown,board:group,registrar:role,documents:documents,nextDay:boolean,at:time,days:offset",
+            "text:markdown,board:group,registrar:role,documents:documents,nextDay:boolean,at:time,days:offset,source:watch_source",
           "param.text.sv": "Välkommen!",
           "param.text.en": "",
           "param.board": GROUP,
@@ -33,6 +33,7 @@ describe("parameterValues", () => {
           "param.nextDay": "on",
           "param.at": "18:00",
           "param.days": "7",
+          "param.source": DOC,
         }),
       ),
     ).toEqual({
@@ -43,6 +44,7 @@ describe("parameterValues", () => {
       nextDay: true,
       at: "18:00",
       days: 7,
+      source: DOC,
     });
   });
 
@@ -113,6 +115,47 @@ describe("manifestFromForm", () => {
     expect(manifest.steps[0]).toMatchObject({ to: { role: ROLE }, dueInDays: 3 });
     expect(manifest.steps[1]).toMatchObject({ to: "subject", welcome: true });
     expect(manifest.steps[2]).toMatchObject({ to: { role: { param: "role1" } } });
+  });
+
+  it("reads the watched source and keyword filters (P3.19), the source left to the installer", () => {
+    const manifest = manifestFromForm(
+      editor({
+        trigger: "watch.item",
+        "label.source.sv": "Källa",
+        "label.source.en": "Source",
+        "filter.source": "param",
+        "filter.keyword": "ungdom",
+        // Filters the trigger does not offer are left out.
+        "filter.group": GROUP,
+        "step.0.action": "announcement",
+        "step.0.target": "club:",
+        "step.0.title.sv": "{item_title}",
+        "step.0.body.sv": "{item_summary} {item_link}",
+      }),
+    );
+    if ("invalid" in manifest) throw new Error(manifest.invalid);
+    expect(AppletManifestSchema.safeParse(manifest).success).toBe(true);
+    expect(manifest.trigger).toEqual({
+      key: "watch.item",
+      source: { param: "source" },
+      keyword: "ungdom",
+    });
+    expect(manifest.parameters).toEqual([
+      { key: "source", kind: "watch_source", label: { sv: "Källa", en: "Source" } },
+    ]);
+    const fixed = manifestFromForm(
+      editor({
+        trigger: "watch.item",
+        "filter.source": GROUP,
+        "step.0.action": "announcement",
+        "step.0.target": "club:",
+        "step.0.title.sv": "{item_title}",
+        "step.0.body.sv": "{item_link}",
+      }),
+    );
+    if ("invalid" in fixed) throw new Error(fixed.invalid);
+    expect(fixed.trigger).toEqual({ key: "watch.item", source: GROUP });
+    expect(fixed.parameters).toEqual([]);
   });
 
   it("refuses an editor without a name, a trigger or steps", () => {

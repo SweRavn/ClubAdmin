@@ -21,10 +21,10 @@ import {
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EDITOR_CONDITIONS, EDITOR_STEPS } from "../server/automation-actions.ts";
-import { getClubGroups, getClubRoles } from "../server/data.ts";
+import { getClubGroups, getClubRoles, getWatchesIfAllowed } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";
 import { templateTexts } from "./automation-fields.tsx";
-import { triggerName } from "./automations.tsx";
+import { localized, triggerName } from "./automations.tsx";
 import { roleName } from "./roles.ts";
 import { TemplateField } from "./template-field.tsx";
 
@@ -78,11 +78,12 @@ export async function AppletEditor({
   manifest?: AppletManifest;
   defaultKey: string;
 }) {
-  const [t, locale, groups, roles] = await Promise.all([
+  const [t, locale, groups, roles, watches] = await Promise.all([
     getTranslations(),
     getLocale(),
     getClubGroups(clubId),
     getClubRoles(clubId),
+    getWatchesIfAllowed(clubId),
   ]);
   const triggerKey = manifest?.trigger.key ?? "member.joined";
   const variables = await templateTexts(triggerKey, clubName);
@@ -103,7 +104,12 @@ export async function AppletEditor({
   const paramLabels = await Promise.all(
     AUTOMATION_LOCALES.map(async (l) => {
       const tl = await getTranslations({ locale: l });
-      return [l, tl("automations.editor.paramGroup"), tl("automations.editor.paramRole")] as const;
+      return [
+        l,
+        tl("automations.editor.paramGroup"),
+        tl("automations.editor.paramRole"),
+        tl("automations.editor.paramSource"),
+      ] as const;
     }),
   );
   const groupSelect = (name: string, value: string, opts: { trigger?: boolean; any?: boolean }) => (
@@ -136,10 +142,11 @@ export async function AppletEditor({
     <ActionForm action="save-applet" className="space-y-8" testId="applet-editor" guard>
       <input type="hidden" name="clubId" value={clubId} />
       {appletId ? <input type="hidden" name="appletId" value={appletId} /> : null}
-      {paramLabels.map(([l, group, role]) => (
+      {paramLabels.map(([l, group, role, source]) => (
         <span key={l} hidden>
           <input type="hidden" name={`label.group.${l}`} value={group} />
           <input type="hidden" name={`label.role.${l}`} value={role} />
+          <input type="hidden" name={`label.source.${l}`} value={source} />
         </span>
       ))}
 
@@ -276,6 +283,34 @@ export async function AppletEditor({
                 max={28}
                 defaultValue={num(trigger?.dayOfMonth)}
                 className={inputClass}
+              />
+            </label>
+            {/* News from a watched source (P3.19): which source, and a word it mentions. */}
+            <label className="space-y-1">
+              <span className="block text-sm">{t("automations.editor.filterSource")}</span>
+              <select
+                name="filter.source"
+                defaultValue={refText(trigger?.source)}
+                className={inputClass}
+                data-testid="editor-filter-source"
+              >
+                <option value="">{t("automations.editor.anySource")}</option>
+                <option value="param">{t("automations.view.chosenOnInstall")}</option>
+                {watches.map((w) => (
+                  <option key={w.source.id} value={w.source.id}>
+                    {localized(w.source.name, locale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="block text-sm">{t("automations.editor.filterKeyword")}</span>
+              <input
+                name="filter.keyword"
+                maxLength={40}
+                defaultValue={typeof trigger?.keyword === "string" ? trigger.keyword : ""}
+                className={inputClass}
+                data-testid="editor-filter-keyword"
               />
             </label>
             <label className="space-y-1">

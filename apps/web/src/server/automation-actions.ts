@@ -78,7 +78,8 @@ export function parameterValues(form: FormData): AutomationParameterValues {
         values[key] = form.get(name) === "on";
         break;
       case "group":
-      case "role": {
+      case "role":
+      case "watch_source": {
         const value = id(form, name);
         if (value) values[key] = value;
         break;
@@ -162,6 +163,24 @@ export function manifestFromForm(form: FormData): AppletManifest | { invalid: st
   if (offers.has("offset")) config.offsetDays = int(form, "filter.offsetDays", 0, 365);
   if (offers.has("weekday")) config.weekday = int(form, "filter.weekday", 1, 7);
   if (offers.has("day_of_month")) config.dayOfMonth = int(form, "filter.dayOfMonth", 1, 28);
+  // A watched source (P3.19): any, one of the club's, or chosen when installing.
+  if (offers.has("source")) {
+    const value = text(form, "filter.source");
+    if (value === "param") {
+      parameters.push({
+        key: "source",
+        kind: "watch_source",
+        label: localizedField(form, "label.source", AUTOMATION_LIMITS.title) ?? { en: "source" },
+      });
+      config.source = { param: "source" };
+    } else if (isUuid(value)) {
+      config.source = value;
+    }
+  }
+  if (offers.has("keyword")) {
+    const keyword = text(form, "filter.keyword").slice(0, 40);
+    if (keyword) config.keyword = keyword;
+  }
   if (trigger.kind === "schedule") {
     const time = text(form, "filter.time");
     if (/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) config.time = time;

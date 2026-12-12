@@ -60,6 +60,7 @@ import { FEE_ACTIONS } from "./fee-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
+import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
 import type { FormAction, InvalidForm } from "./form-action.ts";
@@ -4028,6 +4029,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...PAYMENT_ACTIONS,
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
+  ...WATCH_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

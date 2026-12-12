@@ -17,7 +17,13 @@ import {
 } from "@clubadmin/shared";
 import { getLocale } from "next-intl/server";
 
-import { getClubFolders, getClubGroups, getClubRoles, getFolder } from "../server/data.ts";
+import {
+  getClubFolders,
+  getClubGroups,
+  getClubRoles,
+  getFolder,
+  getWatchesIfAllowed,
+} from "../server/data.ts";
 import { inputClass } from "./action-form.tsx";
 import { localized, runtimeTranslations } from "./automations.tsx";
 import type { Tr } from "./history-list.tsx";
@@ -73,10 +79,11 @@ export async function ParameterFields({
 }) {
   const [t, locale] = await Promise.all([runtimeTranslations(), getLocale()]);
   const kinds = new Set(manifest.parameters.map((p) => p.kind));
-  const [groups, roles, documents] = await Promise.all([
+  const [groups, roles, documents, watches] = await Promise.all([
     kinds.has("group") ? getClubGroups(clubId) : Promise.resolve([]),
     kinds.has("role") ? getClubRoles(clubId).then((r) => r.items) : Promise.resolve([]),
     kinds.has("documents") ? clubDocuments(clubId) : Promise.resolve([]),
+    kinds.has("watch_source") ? getWatchesIfAllowed(clubId) : Promise.resolve([]),
   ]);
   const texts = await templateTexts(manifest.trigger.key, clubName);
   if (manifest.parameters.length === 0) {
@@ -99,6 +106,10 @@ export async function ParameterFields({
           groups={groups.map((g) => ({ id: g.id, name: g.name }))}
           roles={roles.map((r) => ({ id: r.id, name: roleName(t, locale, r) }))}
           documents={documents}
+          sources={watches.map((w) => ({
+            id: w.source.id,
+            name: localized(w.source.name, locale),
+          }))}
           texts={texts}
         />
       ))}
@@ -125,6 +136,7 @@ function Field({
   groups,
   roles,
   documents,
+  sources,
   texts,
 }: {
   t: Translate;
@@ -134,6 +146,8 @@ function Field({
   groups: { id: string; name: string }[];
   roles: { id: string; name: string }[];
   documents: { id: string; name: string }[];
+  /** The sources the club follows (P3.19). */
+  sources: { id: string; name: string }[];
   texts: TemplateFieldTexts;
 }) {
   const name = `param.${p.key}`;
@@ -185,6 +199,14 @@ function Field({
       break;
     case "role":
       field = select(roles);
+      break;
+    case "watch_source":
+      field =
+        sources.length === 0 && !p.optional ? (
+          <p className="text-sm text-muted">{t("automations.noWatches")}</p>
+        ) : (
+          select(sources)
+        );
       break;
     case "documents": {
       const chosen = new Set(Array.isArray(current) ? (current as string[]) : []);

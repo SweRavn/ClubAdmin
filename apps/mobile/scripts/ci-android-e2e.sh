@@ -91,6 +91,9 @@ flows payments maestro/28-payments.yaml maestro/29-fees.yaml
 # Automations (P3.18): Sara turns the welcome letter off and on, its run log.
 flows automations maestro/30-automations.yaml
 
+# Watches (P3.19): Mats reads the federations' news and marks an item read.
+flows watches maestro/31-watches.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

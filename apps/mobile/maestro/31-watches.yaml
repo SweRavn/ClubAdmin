@@ -1,0 +1,50 @@
+# Watches in the app (P3.19): Mats, a club manager on SVK's board, opens
+# Administration → Bevakningar and sees the federations' news (the demo's
+# Riksidrottsförbundet and Svenska Volleybollförbundet), newest first. He
+# marks Riksidrottsförbundet's item about LOK-stöd read with one tap: it is
+# shown as read at once.
+appId: ${APP_ID}
+name: Bevakningar, an item marked read
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000035
+- openLink: ${APP_SCHEME}://clubs/0199a000-0000-7000-8001-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "club-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "admin-watches"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "admin-watches"
+- extendedWaitUntil:
+    visible:
+      id: "watches-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Ändrade regler för LOK-stöd.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*Riksidrottsförbundet.*"
+- assertVisible:
+    id: "watch-row-unread"
+    containsDescendants:
+      - text: ".*Ändrade regler för LOK-stöd.*"
+# Read with one tap, shown at once.
+- tapOn:
+    id: "watch-mark-read"
+    childOf:
+      id: "watch-row-unread"
+      containsDescendants:
+        - text: ".*Ändrade regler för LOK-stöd.*"
+- extendedWaitUntil:
+    visible:
+      id: "watch-row-read"
+      containsDescendants:
+        - text: ".*Ändrade regler för LOK-stöd.*"
+    timeout: 20000

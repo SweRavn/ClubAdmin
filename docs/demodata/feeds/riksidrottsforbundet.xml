@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Demo data (ADR 0026, P3.19): items in the style of Riksidrottsförbundet's
+     news, which in a real installation the plugin se.rf.news reads from
+     rf.se. The seed (apps/api/src/seed/steps/watches.ts) stores them as the
+     catalogue source's items, the newest two days old. Made-up news. -->
+<rss version="2.0">
+  <channel>
+    <title>Riksidrottsförbundet</title>
+    <link>https://feeds.clubadmin.localhost/riksidrottsforbundet/</link>
+    <description>Nyheter från Riksidrottsförbundet (demodata)</description>
+    <language>sv</language>
+    <item>
+      <title>Ändrade regler för LOK-stöd från den 1 juli</title>
+      <link>https://feeds.clubadmin.localhost/riksidrottsforbundet/lok-stod-1-juli</link>
+      <guid isPermaLink="false">rf-2026-lok-stod-regler</guid>
+      <pubDate>Fri, 11 Dec 2026 08:30:00 +0100</pubDate>
+      <description>Riksidrottsstyrelsen har beslutat om ändrade regler för LOK-stödet. Bland annat ändras hur sammankomster med deltagare från flera föreningar räknas.</description>
+      <category>LOK-stöd</category>
+    </item>
+    <item>
+      <title>Trygg idrott: nytt utbildningsmaterial för ledare</title>
+      <link>https://feeds.clubadmin.localhost/riksidrottsforbundet/trygg-idrott-ledare</link>
+      <guid isPermaLink="false">rf-2026-trygg-idrott-ledare</guid>
+      <pubDate>Fri, 04 Dec 2026 13:00:00 +0100</pubDate>
+      <description>Ett nytt utbildningsmaterial hjälper föreningarnas ledare att skapa en trygg miljö för barn och unga. Materialet är gratis och tar ungefär en timme.</description>
+      <category>Trygg idrott</category>
+    </item>
+    <item>
+      <title>Idrottslyftet 2027: nu kan föreningar söka</title>
+      <link>https://feeds.clubadmin.localhost/riksidrottsforbundet/idrottslyftet-2027</link>
+      <guid isPermaLink="false">rf-2026-idrottslyftet-2027</guid>
+      <pubDate>Fri, 27 Nov 2026 09:00:00 +0100</pubDate>
+      <description>Idrottslyftet 2027 öppnar för ansökningar. Föreningar söker hos sitt specialidrottsförbund för projekt som får fler barn och unga att idrotta längre.</description>
+      <category>Bidrag</category>
+    </item>
+  </channel>
+</rss>

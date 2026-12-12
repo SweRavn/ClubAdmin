@@ -6,6 +6,7 @@
 import { useTranslations } from "use-intl";
 
 import { useMyClubs, useMyPermissions } from "../api/queries.ts";
+import { useWatchUnreadCount } from "../api/watches.ts";
 import { holds } from "./roles.ts";
 
 /** The club's administration entries I may use. */
@@ -14,6 +15,9 @@ export function useAdminEntries(clubId: string) {
   const my = useMyPermissions(clubId);
   const clubs = useMyClubs();
   const derived = clubs.data?.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
+  // Bevakningar (P3.19) says how many items are unread.
+  const watches = holds(my.data, "club.watches.read");
+  const unread = useWatchUnreadCount(clubId, watches).data?.count ?? 0;
   const entries = [
     {
       key: "members",
@@ -62,6 +66,16 @@ export function useAdminEntries(clubId: string) {
       label: t("administration.automations"),
       href: `/clubs/${clubId}/automations`,
       show: holds(my.data, "club.automations.manage"),
+    },
+    // Watches (P3.19): the federations' news.
+    {
+      key: "watches",
+      label:
+        unread > 0
+          ? `${t("watches.title")} · ${unread >= 100 ? t("watches.manyUnread") : t("watches.unreadCount", { count: unread })}`
+          : t("watches.title"),
+      href: `/clubs/${clubId}/watches`,
+      show: watches,
     },
   ].filter((e) => e.show);
   return { entries, loading: my.data === undefined && !my.isError };

@@ -125,7 +125,10 @@ export default defineConfig({
         // The chat (P2.1, P2.7b): SVK F2017's channel.
         // Automations (P3.18): SVK's welcome letter, a new member, an own applet reviewed.
         { name: "automations", testMatch: /automations\.spec\.ts/, dependencies: ["fees"] },
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["automations"] },
+        // Watches (P3.19): Anna forwards SVK's federation news to Herr senior as a draft,
+        // Sara adds a feed, the operator's sources.
+        { name: "watches", testMatch: /watches\.spec\.ts/, dependencies: ["automations"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["watches"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

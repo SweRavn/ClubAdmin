@@ -281,6 +281,13 @@ export async function ManifestView({
   if (trigger.time !== undefined) {
     filters.push(t("automations.view.time", { time: valueText(t, trigger.time, names) }));
   }
+  // P3.19: a watched source (its ID, unless the names know it) and a keyword.
+  if (trigger.source !== undefined) {
+    filters.push(t("automations.view.source", { source: valueText(t, trigger.source, names) }));
+  }
+  if (trigger.keyword !== undefined) {
+    filters.push(t("automations.view.keyword", { keyword: valueText(t, trigger.keyword, names) }));
+  }
   if (trigger.includeBulk) filters.push(t("automations.view.includeBulk"));
   return (
     <div className="space-y-4 text-sm" data-testid="manifest-view">

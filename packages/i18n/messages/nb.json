@@ -5552,7 +5552,8 @@
     "invalid_number": "Oppgi et heltall større enn null.",
     "event_period_invalid": "Slutten må være etter starten.",
     "questions_invalid": "Hvert spørsmål trenger en tekst, og valg trenger minst to alternativer.",
-    "summary": "Skjemaet må rettes: {count, plural, one {# felt er} other {# felt er}} markert nedenfor."
+    "summary": "Skjemaet må rettes: {count, plural, one {# felt er} other {# felt er}} markert nedenfor.",
+    "watch_keywords": "Høyst ti nøkkelord, skilt med komma."
   },
   "administration": {
     "nav": "Administrasjon",
@@ -5592,7 +5593,8 @@
     "accounting": "Regnskap",
     "payments": "Betalinger",
     "fees": "Kontingenter",
-    "automations": "Automatiseringer"
+    "automations": "Automatiseringer",
+    "watches": "Overvåking"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -6878,7 +6880,11 @@
       "paramRole": "Rolle",
       "saveHelp": "Appleten lagres som privat. Overskrifter kan ikke inneholde fornavn; teksten kan det.",
       "save": "Lagre appleten",
-      "saveVersion": "Lagre som ny versjon"
+      "saveVersion": "Lagre som ny versjon",
+      "filterSource": "Kilde",
+      "anySource": "Alle overvåkede kilder",
+      "filterKeyword": "Nøkkelord",
+      "paramSource": "Kilde"
     },
     "view": {
       "chosenOnInstall": "velges ved installasjon",
@@ -6900,7 +6906,9 @@
       "toGroup": "til {group}",
       "wait": "{days} dager {hours} timer {at}",
       "when": "Bare hvis «{setting}» er på",
-      "parameters": "Velges ved installasjon"
+      "parameters": "Velges ved installasjon",
+      "source": "Kilde: {source}",
+      "keyword": "Nøkkelord: {keyword}"
     },
     "review": {
       "title": "Gjennomgå appleter",
@@ -6964,11 +6972,99 @@
       "schedule_weekly": "det er tid hver uke",
       "schedule_monthly": "det er tid hver måned",
       "watch_item": "en overvåket kilde har en ny nyhet"
-    }
+    },
+    "noWatches": "Klubben overvåker ingen kilder ennå."
   },
   "watches": {
     "forward": {
       "readMore": "Les mer hos {source}"
+    },
+    "forwardAction": "Send videre",
+    "title": "Overvåking",
+    "intro": "Nyheter fra forbundene og andre kilder klubben overvåker. Send videre det medlemmene trenger å vite.",
+    "inbox": "Innboks",
+    "sources": "Kilder",
+    "states": {
+      "all": "Alle",
+      "unread": "Uleste",
+      "handled": "Behandlet"
+    },
+    "filterSource": "Kilde",
+    "filterState": "Vis",
+    "allSources": "Alle kilder",
+    "empty": "Ingen nyheter her akkurat nå.",
+    "noWatches": "Klubben overvåker ingen kilder ennå.",
+    "chooseSources": "Velg kilder",
+    "unread": "Ulest",
+    "handled": "Behandlet",
+    "forwarded": "Sendt videre",
+    "openDraft": "Åpne oppslaget",
+    "newTab": "(åpnes i en ny fane)",
+    "markRead": "Merk som lest",
+    "markHandled": "Merk som behandlet",
+    "forwardTo": "Til",
+    "wholeClub": "Hele klubben",
+    "forwardHelp": "Blir et utkast til oppslag med tittel, sammendrag og lenke til kilden. Du ser over det før det sendes.",
+    "forwardedConfirm": "Utkastet til oppslag er laget. Se over det og send det på nettet.",
+    "openLink": "Åpne nyheten",
+    "showMore": "Vis flere",
+    "unreadCount": "{count, plural, one {# ulest} other {# uleste}}",
+    "manyUnread": "99+",
+    "webOnly": "Kilder og nøkkelord velges på nettet.",
+    "status": {
+      "pending": "Ikke hentet ennå",
+      "active": "OK",
+      "failing": "Feiler",
+      "dead": "Svarer ikke",
+      "disabled": "Slått av"
+    },
+    "kinds": {
+      "feed": "Feed",
+      "plugin": "Tillegg"
+    },
+    "lastFetched": "Sist hentet {when}",
+    "catalogue": "Forbundenes kilder",
+    "own": "Klubbens egne kilder",
+    "following": "Overvåkes",
+    "notFollowing": "Overvåkes ikke",
+    "follow": "Overvåk {name}",
+    "unfollow": "Slutt å overvåke {name}",
+    "keywords": "Nøkkelord",
+    "keywordsHelp": "Skill ordene med komma. Uten nøkkelord vises alle nyheter fra kilden.",
+    "saveKeywords": "Lagre nøkkelord",
+    "noKeywords": "Alle nyheter",
+    "addFeed": "Legg til en feed",
+    "addFeedHelp": "Nettadressen til en RSS- eller Atom-feed, for eksempel en stiftelses eller kommunens nyheter.",
+    "url": "Feedens nettadresse",
+    "add": "Legg til",
+    "added": "Kilden er lagt til. Den hentes innen et kvarter.",
+    "saved": "Nøkkelordene er lagret.",
+    "readOnly": "De som håndterer overvåking velger kilder og nøkkelord.",
+    "noSources": "Det finnes ingen kilder for klubbens land ennå.",
+    "ops": {
+      "title": "Overvåkede kilder",
+      "intro": "Alle kilder klubber overvåker, med helse og hvor mange klubber som følger dem. Hvilke klubber vises aldri.",
+      "followers": "{count, plural, one {# klubb} other {# klubber}}",
+      "failures": "{count, plural, one {# feil på rad} other {# feil på rad}}",
+      "lastError": "Siste feil: {code}",
+      "lastSuccess": "Sist hentet uten feil {when}",
+      "never": "Aldri hentet uten feil",
+      "catalogue": "Katalog",
+      "club": "Lagt til av en klubb",
+      "enable": "Slå på {name}",
+      "disable": "Slå av {name}",
+      "on": "På",
+      "off": "Av",
+      "add": "Legg til en feed i katalogen",
+      "addHelp": "Feeden tilbys klubbene i landet. En klubbs kilde med samme adresse blir en del av katalogen.",
+      "country": "Land",
+      "anyCountry": "Alle land",
+      "nameSv": "Navn på svensk",
+      "nameEn": "Navn på engelsk",
+      "nameNb": "Navn på norsk",
+      "added": "Feeden er nå i katalogen.",
+      "empty": "Ingen kilder ennå.",
+      "more": "Vis flere"
     }
   }
 }

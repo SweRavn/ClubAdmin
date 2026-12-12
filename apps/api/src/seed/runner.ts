@@ -37,6 +37,7 @@ import { privacyDemoStep } from "./steps/privacy.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
+import { watchesDemoStep } from "./steps/watches.ts";
 import { SeedClock } from "./time.ts";
 
 export const SCENARIOS = ["demo", "minimal", "load"] as const;
@@ -76,6 +77,9 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   programmesDemoStep,
   // Profile pictures (P3.3): a few adults.
   picturesDemoStep,
+  // Watches (P3.19): the clubs follow their federations' news; before the
+  // automations, so the forwarded item's draft is history to them.
+  watchesDemoStep,
   // Automations (P3.18) last: the earlier events are history to them.
   automationsDemoStep,
   // Bookkeeping (P3.5): SVK and FIL keep their books.

@@ -5552,7 +5552,8 @@
     "invalid_number": "Enter a whole number greater than zero.",
     "event_period_invalid": "The end must be after the start.",
     "questions_invalid": "Each question needs a text, and choices need at least two options.",
-    "summary": "The form needs fixing: {count, plural, one {# field is} other {# fields are}} marked below."
+    "summary": "The form needs fixing: {count, plural, one {# field is} other {# fields are}} marked below.",
+    "watch_keywords": "At most ten keywords, separated by commas."
   },
   "administration": {
     "nav": "Administration",
@@ -5592,7 +5593,8 @@
     "accounting": "Bookkeeping",
     "payments": "Payments",
     "fees": "Fees",
-    "automations": "Automations"
+    "automations": "Automations",
+    "watches": "Watches"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6878,7 +6880,11 @@
       "paramRole": "Role",
       "saveHelp": "The applet is saved as private. Titles may not contain a given name; the text may.",
       "save": "Save the applet",
-      "saveVersion": "Save as a new version"
+      "saveVersion": "Save as a new version",
+      "filterSource": "Source",
+      "anySource": "Every watched source",
+      "filterKeyword": "Keyword",
+      "paramSource": "Source"
     },
     "view": {
       "chosenOnInstall": "chosen when installing",
@@ -6900,7 +6906,9 @@
       "toGroup": "to {group}",
       "wait": "{days} days {hours} hours {at}",
       "when": "Only if \"{setting}\" is on",
-      "parameters": "Chosen when installing"
+      "parameters": "Chosen when installing",
+      "source": "Source: {source}",
+      "keyword": "Keyword: {keyword}"
     },
     "review": {
       "title": "Review applets",
@@ -6964,11 +6972,99 @@
       "schedule_weekly": "it is time each week",
       "schedule_monthly": "it is time each month",
       "watch_item": "a watched source has a new item"
-    }
+    },
+    "noWatches": "The club does not watch any sources yet."
   },
   "watches": {
     "forward": {
       "readMore": "Read more at {source}"
+    },
+    "forwardAction": "Forward",
+    "title": "Watches",
+    "intro": "News from the federations and other sources the club watches. Forward what the members need to know.",
+    "inbox": "Inbox",
+    "sources": "Sources",
+    "states": {
+      "all": "All",
+      "unread": "Unread",
+      "handled": "Handled"
+    },
+    "filterSource": "Source",
+    "filterState": "Show",
+    "allSources": "All sources",
+    "empty": "No news here right now.",
+    "noWatches": "The club does not watch any sources yet.",
+    "chooseSources": "Choose sources",
+    "unread": "Unread",
+    "handled": "Handled",
+    "forwarded": "Forwarded",
+    "openDraft": "Open the announcement",
+    "newTab": "(opens in a new tab)",
+    "markRead": "Mark as read",
+    "markHandled": "Mark as handled",
+    "forwardTo": "To",
+    "wholeClub": "The whole club",
+    "forwardHelp": "Becomes a draft announcement with the title, the summary and a link to the source. You review it before it is sent.",
+    "forwardedConfirm": "The draft announcement has been created. Review and send it on the web.",
+    "openLink": "Open the item",
+    "showMore": "Show more",
+    "unreadCount": "{count, plural, one {# unread} other {# unread}}",
+    "manyUnread": "99+",
+    "webOnly": "Sources and keywords are chosen on the web.",
+    "status": {
+      "pending": "Not fetched yet",
+      "active": "OK",
+      "failing": "Failing",
+      "dead": "Not responding",
+      "disabled": "Switched off"
+    },
+    "kinds": {
+      "feed": "Feed",
+      "plugin": "Plugin"
+    },
+    "lastFetched": "Last fetched {when}",
+    "catalogue": "The federations' sources",
+    "own": "The club's own sources",
+    "following": "Watched",
+    "notFollowing": "Not watched",
+    "follow": "Watch {name}",
+    "unfollow": "Stop watching {name}",
+    "keywords": "Keywords",
+    "keywordsHelp": "Separate the words with commas. Without keywords every item from the source is shown.",
+    "saveKeywords": "Save keywords",
+    "noKeywords": "Every item",
+    "addFeed": "Add a feed",
+    "addFeedHelp": "The web address of an RSS or Atom feed, for example a foundation's or the municipality's news.",
+    "url": "The feed's web address",
+    "add": "Add",
+    "added": "The source has been added. It is fetched within a quarter of an hour.",
+    "saved": "The keywords have been saved.",
+    "readOnly": "Those who manage watches choose the sources and keywords.",
+    "noSources": "There are no sources for the club's country yet.",
+    "ops": {
+      "title": "Watched sources",
+      "intro": "Every source clubs watch, with its health and how many clubs follow it. Which clubs is never shown.",
+      "followers": "{count, plural, one {# club} other {# clubs}}",
+      "failures": "{count, plural, one {# failure in a row} other {# failures in a row}}",
+      "lastError": "Last error: {code}",
+      "lastSuccess": "Last fetched without error {when}",
+      "never": "Never fetched without error",
+      "catalogue": "Catalogue",
+      "club": "Added by a club",
+      "enable": "Switch on {name}",
+      "disable": "Switch off {name}",
+      "on": "On",
+      "off": "Off",
+      "add": "Add a feed to the catalogue",
+      "addHelp": "The feed is offered to the clubs of the country. A club's source with the same address becomes part of the catalogue.",
+      "country": "Country",
+      "anyCountry": "All countries",
+      "nameSv": "Name in Swedish",
+      "nameEn": "Name in English",
+      "nameNb": "Name in Norwegian",
+      "added": "The feed is now in the catalogue.",
+      "empty": "No sources yet.",
+      "more": "Show more"
     }
   }
 }

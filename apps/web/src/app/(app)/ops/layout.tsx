@@ -2,7 +2,8 @@
 // The operator console (P1.13; club types P1.15 B): only for platform
 // operators acting as operators with a second factor; everyone else gets the
 // forbidden page. Club name and country only, never member data. Billing
-// shows only with BILLING_ENABLED; the installed plugins (P2.7).
+// shows only with BILLING_ENABLED; the installed plugins (P2.7); the
+// watched sources (P3.19).
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -28,6 +29,9 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         </a>
         <a href="/ops/applet-reviews" className="font-medium underline">
           {t("automations.review.title")}
+        </a>
+        <a href="/ops/watch-sources" className="font-medium underline">
+          {t("watches.ops.title")}
         </a>
         {billing ? (
           <a href="/ops/billing" className="font-medium underline">

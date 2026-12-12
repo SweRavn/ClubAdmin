@@ -167,6 +167,7 @@ import {
   NotificationSettingsResponseSchema,
   OpenGroupsSchema,
   OperatorSubscriptionPageSchema,
+  OpsWatchSourcePageSchema,
   PaymentPageSchema,
   PaymentRequestSchema,
   PermissionCatalogueSchema,
@@ -219,6 +220,10 @@ import {
   WaitlistSummarySchema,
   WardErasurePreviewSchema,
   WardGuardiansSchema,
+  WatchItemPageSchema,
+  WatchListSchema,
+  WatchSourceListSchema,
+  WatchUnreadCountSchema,
   type z,
 } from "@clubadmin/shared";
 import { cookies, headers } from "next/headers";
@@ -1499,6 +1504,53 @@ export const getAppletReviews = cache(() =>
 );
 export const getAppletReview = cache((appletId: string) =>
   required(`/api/v1/ops/applet-reviews/${requireId(appletId)}`, AppletSchema),
+);
+
+// Watches (P3.19): the club's sources and watches, the inbox (keyset) and its
+// unread count; the operators' source list (null for everyone else).
+export const getWatchSources = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/watch-sources`, WatchSourceListSchema),
+);
+export const getWatches = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/watches`, WatchListSchema),
+);
+/** The club's watches for the automation editor and fields: none when the caller may not read them. */
+export const getWatchesIfAllowed = cache(async (clubId: string) => {
+  const list = await apiGet(`/api/v1/clubs/${requireId(clubId)}/watches`, WatchListSchema, {
+    nullOn: [403],
+  });
+  return list?.items ?? [];
+});
+export const getWatchItems = cache(
+  (clubId: string, state: string, source: string | null, cursor: string | null) => {
+    const params = new URLSearchParams({ limit: "30", state });
+    if (source && isUuid(source)) params.set("source", source);
+    if (cursor && isUuid(cursor)) params.set("cursor", cursor);
+    return required(
+      `/api/v1/clubs/${requireId(clubId)}/watches/items?${params.toString()}`,
+      WatchItemPageSchema,
+    );
+  },
+);
+/** The badge on the administration's entry: null when the caller may not read or the API cannot say. */
+export const getWatchUnreadCount = cache(async (clubId: string): Promise<number | null> => {
+  try {
+    const result = await apiGet(
+      `/api/v1/clubs/${requireId(clubId)}/watches/items/unread-count`,
+      WatchUnreadCountSchema,
+      { nullOn: [403, 404] },
+    );
+    return result?.count ?? null;
+  } catch {
+    return null;
+  }
+});
+export const getOpsWatchSources = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/watch-sources?limit=50${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    OpsWatchSourcePageSchema,
+    { nullOn: [403, 404] },
+  ),
 );
 /** The automation's steps rendered for a person in a language (nothing is sent). */
 export function getAutomationPreview(

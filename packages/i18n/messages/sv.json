@@ -5552,7 +5552,8 @@
     "invalid_number": "Ange ett heltal större än noll.",
     "event_period_invalid": "Slutet måste vara efter starten.",
     "questions_invalid": "Varje fråga behöver en text, och val behöver minst två alternativ.",
-    "summary": "Formuläret behöver rättas: {count, plural, one {# fält} other {# fält}} är markerade nedan."
+    "summary": "Formuläret behöver rättas: {count, plural, one {# fält} other {# fält}} är markerade nedan.",
+    "watch_keywords": "Högst tio nyckelord, skilda med komma."
   },
   "administration": {
     "nav": "Administration",
@@ -5592,7 +5593,8 @@
     "accounting": "Bokföring",
     "payments": "Betalningar",
     "fees": "Avgifter",
-    "automations": "Automatiseringar"
+    "automations": "Automatiseringar",
+    "watches": "Bevakningar"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -6878,7 +6880,11 @@
       "paramRole": "Roll",
       "saveHelp": "Appleten sparas som privat. Rubriker får inte innehålla förnamn; texten får det.",
       "save": "Spara appleten",
-      "saveVersion": "Spara som ny version"
+      "saveVersion": "Spara som ny version",
+      "filterSource": "Källa",
+      "anySource": "Alla bevakade källor",
+      "filterKeyword": "Nyckelord",
+      "paramSource": "Källa"
     },
     "view": {
       "chosenOnInstall": "väljs vid installation",
@@ -6900,7 +6906,9 @@
       "toGroup": "till {group}",
       "wait": "{days} dagar {hours} timmar {at}",
       "when": "Bara om \"{setting}\" är på",
-      "parameters": "Väljs vid installation"
+      "parameters": "Väljs vid installation",
+      "source": "Källa: {source}",
+      "keyword": "Nyckelord: {keyword}"
     },
     "review": {
       "title": "Granska applets",
@@ -6964,11 +6972,99 @@
       "schedule_weekly": "det är dags varje vecka",
       "schedule_monthly": "det är dags varje månad",
       "watch_item": "en bevakad källa har en ny nyhet"
-    }
+    },
+    "noWatches": "Föreningen bevakar inga källor ännu."
   },
   "watches": {
     "forward": {
       "readMore": "Läs mer hos {source}"
+    },
+    "forwardAction": "Skicka vidare",
+    "title": "Bevakningar",
+    "intro": "Nyheter från förbunden och andra källor som föreningen bevakar. Skicka vidare det som medlemmarna behöver veta.",
+    "inbox": "Inkorg",
+    "sources": "Källor",
+    "states": {
+      "all": "Alla",
+      "unread": "Olästa",
+      "handled": "Hanterade"
+    },
+    "filterSource": "Källa",
+    "filterState": "Visa",
+    "allSources": "Alla källor",
+    "empty": "Inga nyheter här just nu.",
+    "noWatches": "Föreningen bevakar inga källor ännu.",
+    "chooseSources": "Välj källor",
+    "unread": "Oläst",
+    "handled": "Hanterad",
+    "forwarded": "Skickad vidare",
+    "openDraft": "Öppna anslaget",
+    "newTab": "(öppnas i en ny flik)",
+    "markRead": "Markera som läst",
+    "markHandled": "Markera som hanterad",
+    "forwardTo": "Till",
+    "wholeClub": "Hela föreningen",
+    "forwardHelp": "Blir ett utkast till anslag med rubrik, sammanfattning och länk till källan. Du ser över det innan det skickas.",
+    "forwardedConfirm": "Utkastet till anslag är skapat. Se över det och skicka det på webben.",
+    "openLink": "Öppna nyheten",
+    "showMore": "Visa fler",
+    "unreadCount": "{count, plural, one {# oläst} other {# olästa}}",
+    "manyUnread": "99+",
+    "webOnly": "Källor och nyckelord väljs på webben.",
+    "status": {
+      "pending": "Inte hämtad ännu",
+      "active": "OK",
+      "failing": "Misslyckas",
+      "dead": "Svarar inte",
+      "disabled": "Avstängd"
+    },
+    "kinds": {
+      "feed": "Flöde",
+      "plugin": "Tillägg"
+    },
+    "lastFetched": "Senast hämtad {when}",
+    "catalogue": "Förbundens källor",
+    "own": "Föreningens egna källor",
+    "following": "Bevakas",
+    "notFollowing": "Bevakas inte",
+    "follow": "Bevaka {name}",
+    "unfollow": "Sluta bevaka {name}",
+    "keywords": "Nyckelord",
+    "keywordsHelp": "Skilj orden med komma. Utan nyckelord visas alla nyheter från källan.",
+    "saveKeywords": "Spara nyckelord",
+    "noKeywords": "Alla nyheter",
+    "addFeed": "Lägg till ett flöde",
+    "addFeedHelp": "Webbadressen till ett RSS- eller Atom-flöde, till exempel en stiftelses eller kommunens nyheter.",
+    "url": "Flödets webbadress",
+    "add": "Lägg till",
+    "added": "Källan är tillagd. Den hämtas inom en kvart.",
+    "saved": "Nyckelorden är sparade.",
+    "readOnly": "Den som hanterar bevakningar väljer källor och nyckelord.",
+    "noSources": "Det finns inga källor för föreningens land ännu.",
+    "ops": {
+      "title": "Bevakade källor",
+      "intro": "Alla källor som föreningar bevakar, med hälsa och antal föreningar som följer dem. Vilka föreningar visas aldrig.",
+      "followers": "{count, plural, one {# förening} other {# föreningar}}",
+      "failures": "{count, plural, one {# misslyckande i rad} other {# misslyckanden i rad}}",
+      "lastError": "Senaste fel: {code}",
+      "lastSuccess": "Senast hämtad utan fel {when}",
+      "never": "Aldrig hämtad utan fel",
+      "catalogue": "Katalog",
+      "club": "Tillagd av en förening",
+      "enable": "Slå på {name}",
+      "disable": "Stäng av {name}",
+      "on": "På",
+      "off": "Av",
+      "add": "Lägg till ett flöde i katalogen",
+      "addHelp": "Flödet visas för föreningarna i landet. En förenings källa med samma adress blir en del av katalogen.",
+      "country": "Land",
+      "anyCountry": "Alla länder",
+      "nameSv": "Namn på svenska",
+      "nameEn": "Namn på engelska",
+      "nameNb": "Namn på norska",
+      "added": "Flödet finns nu i katalogen.",
+      "empty": "Inga källor ännu.",
+      "more": "Visa fler"
     }
   }
 }
