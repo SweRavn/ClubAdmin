@@ -822,7 +822,8 @@ managers and registrars get the notice `membership.left`.
   declared in `accounting.references.ts`; erasure keeps the books.
 - **Payments** (P3.6, ADR 0064; migration 0071): the club charges with its
   own provider agreement through a payment plugin. `payment_requests`
-  (what is owed: `purpose` `event_registration`, the resource and event,
+  (what is owed: `purpose` `event_registration`, `invoice` (P3.7) or
+  `cash_desk_contribution` (P3.8), the resource and event,
   the person it is for and the payer, the description snapshotted,
   amount and currency, `open | paid | cancelled | refunded`, the voucher
   of an accrual posting; one open request per purpose and resource),
@@ -890,6 +891,35 @@ managers and registrars get the notice `membership.left`.
   source and up to ten keywords) and `club_watch_item_states` (read,
   handled, the announcement draft it was forwarded as). Person IDs are
   declared in `watches.references.ts`.
+- **Team cash desks** (P3.8, ADR 0068; migration 0078): `cash_desks` (one
+  per group: the name, `active | closed`, `holding` `club_account |
+  own_account | cash`, the asset account number, the club's currency, the
+  running `balance_minor` and the contributions held in the club's account
+  `held_minor` (both changed only under the desk's row lock, never summed),
+  `next_entry_number`, the receipt folder, `shares_summary`,
+  `reconciled_through`), `cash_desk_categories` (the club's income and cost
+  categories, names in sv, en and nb, an account number or a posting role,
+  a VAT code, active, the pack's key), `cash_desk_entries` (the ledger:
+  `L-<number>` per desk, date, kind `deposit | cost | contribution |
+  transfer_in | transfer_out | opening | reversal`, a signed amount, the
+  category, text, an outside payee, the person of a contribution, the
+  share, payment, refund, transfer or reversed entry it comes from,
+  `receipt_status` `attached | explained | not_needed | missing` with the
+  explanation, the voucher, an idempotency key, who recorded it; a trigger
+  refuses edits and deletes), `cash_desk_entry_receipts` (an entry's
+  documents in the desk's folder of purpose `receipts`),
+  `cash_desk_contributions` (title, description, amount per person, due
+  date, `open | closed | cancelled`, last reminded) and
+  `cash_desk_contribution_shares` (one per person with its P3.6 payment
+  request, `open | paid | cancelled | refunded`, the cancellation reason
+  for keepers only), `cash_desk_transfers` (between two desks or a desk and
+  the club, or held money moved to a desk; its entries and voucher) and
+  `cash_desk_reconciliations` (through a date: the statement's or counted
+  balance, the desk's, the difference, a note, by whom). Entries post
+  through `accounting.post` in series K (contributions in series B) with
+  the group's cost centre. Person IDs are declared in
+  `cash-desks.references.ts`; erasure keeps the records; their retention
+  job is not built yet ([#37](https://github.com/SweRavn/ClubAdmin/issues/37)).
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →
@@ -1163,7 +1193,9 @@ Club-owned tables (tenant RLS, record history; migration 0042):
 - `document_folders`: the club's (`group_id` null) or a group's, with
   `parent_id` (at most five levels), `name` (unique among siblings),
   `audience_id` (null in a subfolder: its parent's), `purpose` (`files` |
-  `notices`), created and deleted by.
+  `notices` | `series` (P2.4) | `receipts`: a team cash desk's receipts,
+  P3.8, hidden from the archive's lists and reached only through the desk),
+  created and deleted by.
 - `documents`: `folder_id`, `group_id` (the folder's), `kind` (`file` |
   `governing`, P2.4), `name`, `audience_id` (null: the folder's),
   `current_version_id` (the newest clean version), created and deleted by.
@@ -1549,6 +1581,11 @@ each role the permissions listed here.
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
+| `group.cash_desk.manage` | cash desk (`:deskId`, or the desk of `:groupId`) | the team cash desk's keepers (P3.8, ADR 0068): team managers in the template and holders of `club.cash_desks.manage`, not on behalf of someone; recording deposits and costs with receipts, own reversals on the day, contributions, reminders and cancellations. Owners of a group neither derive it nor may give it |
+| `group.cash_desk.read` | cash desk | head coaches and team managers in the template, keepers and holders of `club.cash_desks.*`, not on behalf of someone: the desk, its entries and receipts, contributions and who has paid (a cancellation's reason only for keepers); owners may give roles with it |
+| `club.cash_desks.read` | club | treasurer, chair, vice chair and auditor in the template (and `club.cash_desks.manage`), not on behalf of someone: every desk read only, the overview, reconciliations, categories and the CSV export |
+| `club.cash_desks.manage` | club | treasurers, not on behalf of someone: creating, changing and closing desks, transfers and reversals of others' entries (with MFA), categories, reconciliation (never of a period in which they recorded entries) |
+| `cash_desk.summary.read` | cash desk | the families' summary (balance and totals per category, no names): participants of the desk's group and guardians with `act_on_behalf` of one, only when the desk shares it; also every reader of the desk. Given by no role |
 | `ops.applets.review` | platform | platform operators, with MFA: the review queue of applets clubs offered to the catalogue, approving, rejecting, asking for changes, blocking (P3.18, ADR 0066) |
 | `club.automations.manage` | club | club managers, not on behalf of someone: installing, changing and building automations, the run log, previews and test sends; each run also checks the trigger's and the actions' own permissions for the installer (P3.18) |
 | `club.access_state.update` | club | platform operators, with MFA (read-only and suspended clubs, also with billing off) |

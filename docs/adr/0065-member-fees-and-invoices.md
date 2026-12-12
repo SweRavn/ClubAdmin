@@ -154,3 +154,14 @@ choice**: the system has to fit different ways of working. The scope is
   control over when invoices go out; a re-run does the same on demand.
 - *Adding event fees to invoices*: decided against (2026-12-11); they stay
   their own payment requests, shown on the same page.
+
+## Amendment (P3.8, ADR 0068, 2026-12-12)
+
+- Decision 10 is now built: invoices, credit notes and payments under the
+  cash method post each income line with the cost centre of the line's
+  group, created on first use by `AccountingService.costCentreForGroupInTx`
+  (ADR 0063 amendment); until P3.8 `fees.service.ts` set none
+  ([#35](https://github.com/SweRavn/ClubAdmin/issues/35), closed).
+- `FeesService.payerFactsInTx` gives the team cash desks' contributions
+  who pays for a person (the chosen payer, the guardians who act for them,
+  the birth date), so a contribution goes to the same payer as the fees.

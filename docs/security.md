@@ -261,6 +261,39 @@ later phase. Backup and disaster recovery are in
   caller, their wards or inside the club's own context, and returns a
   count.
 
+### Team cash desks (P3.8, ADR 0068)
+- Receipts are documents in the desk's own receipt folder (purpose
+  `receipts`), hidden from the archive's lists and reached only through
+  the desk's routes, which check `group.cash_desk.*` or
+  `club.cash_desks.*`. The folder's audience is the roles holding a cash
+  desk permission, never the whole group. Receipts and the folder cannot
+  be renamed, replaced, moved or deleted (accounting records).
+- Uploads take JPEG, PNG or PDF up to 15 MB through pre-signed URLs into
+  the folder; ClamAV scans each before it can be downloaded (ADR 0049).
+  The app re-draws a photo as a JPEG of at most 2048 px on the phone, so
+  EXIF and location never leave it; files uploaded on the web are kept as
+  they are (the receipt is the record).
+- Entries are never edited or deleted: a trigger refuses it, and only the
+  retention role may delete. A keeper may reverse only their own deposit
+  or cost, on the day they recorded it; every other reversal, creating,
+  changing and closing a desk and transfers need `club.cash_desks.manage`
+  and MFA. Nothing on cash desks is done on behalf of someone.
+- The balance and held money change only under the desk's row lock in the
+  entry's transaction; transfers lock desks in ID order. Idempotency keys
+  make a repeated entry or contribution from the app return the first; a
+  provider's payment and each refund are recorded once (unique indexes),
+  and a share whose payment is pending cannot be cancelled.
+- Reconciliation is separated from recording: nobody reconciles a period
+  in which they recorded entries, a reconciliation never goes back, and
+  entries dated on or before it are refused. Attestation of entries waits
+  for #27.
+- No names in notices or exports: a contribution's notice and reminder
+  are fixed texts with a link, without amounts or names, sent to the payer
+  or the guardians, never a child; the CSV export has no names or person
+  IDs and cells are never read as formulas; the families' summary has
+  totals only. A cancelled share's reason is shown only to those who keep
+  the desk. Logs and audit events carry IDs and amounts only.
+
 ### Automations (P3.18, ADR 0066)
 - Applets are declarations, never code: a manifest is checked against the
   shared schema and the trigger, condition and action catalogues, and one

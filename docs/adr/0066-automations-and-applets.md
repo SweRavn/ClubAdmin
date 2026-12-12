@@ -218,3 +218,32 @@ subject in "Mina uppgifter"; applets are built on the web only.
 - In an `announcement` step, an optional group parameter left empty means
   the whole club (the official applet `clubadmin.forward-federation-news`
   lets the club choose a group or none).
+
+## Amendment (P3.8, ADR 0068, 2026-12-12)
+
+- New event trigger `cash_desk.contribution_paid` (category `money`,
+  subject a share of a contribution, the new subject type
+  `cash_desk_contribution`, about the payer when one is chosen, else the
+  person; filter `group`; variables `person.givenName`, `club.name`,
+  `group.name`, `link`), mapped from the domain event of the same name.
+- New date trigger `cash_desk.contribution_due`: the unpaid shares of an
+  open contribution N days before or after its due date (filters `group`
+  and `offset`, variables as above plus `date`). The trigger config gains
+  **`offsetBefore`** (a boolean or a `boolean` parameter): the days are
+  before the date, not after it; occurrences carry it so an installation
+  only matches its own side. `automations:timed` reads the shares from the
+  open contributions' due date index (`cash_desk_contributions_due_idx`).
+- Both need **`group.cash_desk.manage`** to install and on every run,
+  besides `club.automations.manage`. Decision 7 checks permissions in the
+  club, so the installer must hold it through a club-scoped role (which
+  then keeps every desk of the club); a team manager's group role is not
+  enough, and no template club role holds it, so a club that wants the
+  applet adds the permission to a club role on purpose (open question,
+  #39). The link of a
+  contribution's occurrence leads to "Avgifter och betalningar".
+- The official applet `clubadmin.cash-desk-contribution-reminder`
+  ("Påminnelse om lagbidrag"): a message to the payer (a child's
+  guardians, as notifications do) a chosen number of days (default 3)
+  before or after the due date, for one team or every team with a cash
+  desk. It adds to the keepers' own reminder (once a day), which stays
+  built in.

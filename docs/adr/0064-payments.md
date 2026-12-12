@@ -93,3 +93,27 @@ them; the platform never holds the money. One provider agreement per club
 is more set-up for each club (a Swish Handel agreement and a certificate
 from the bank). Payments in another currency than the books are not
 posted until currency conversion of payments is built.
+
+## Amendment (P3.8, ADR 0068, 2026-12-12)
+
+- **New purpose `cash_desk_contribution`** (`PAYMENT_PURPOSES`, the
+  check constraint widened by migration 0078; clients ignore unknown
+  purposes, ADR 0029): a person's share of a team cash desk's
+  contribution. The cash desks module opens the requests with
+  `openRequestsInTx` (one statement for every share), the description
+  being the desk's name and the contribution's title, due at the end of
+  the due date in the club's time zone, with the payer the family chose in
+  `fee_payers` or none (any guardian who acts for the person, or the adult
+  person, pays). Cancelling a share settles its request to zero with
+  `settleRequestInTx`, refused while a payment is pending.
+- **Its `PaymentPurposeHandler`** (`CashDesksService.registerWithPayments`)
+  runs in the payment's transaction: `paid` writes the desk's
+  `contribution` entry (once per payment), moves the balance, adds the
+  amount to the money held for a desk kept outside the club's account,
+  marks the share paid and posts bank against `cash_desk_contributions`
+  in series B with the group's cost centre; `refunded` writes a reversal
+  (once per refund) and posts the reverse. Refunds stay the treasurer's
+  (`club.payments.manage`, MFA).
+- The requests show on "Avgifter och betalningar" (web and app) as event
+  fees do, titled after the desk, and are paid with `payment.pay`. They are
+  not outstanding obligations: they never block leaving or erasure.

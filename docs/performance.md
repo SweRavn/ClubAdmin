@@ -141,6 +141,20 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   follows the person's clubs and groups, not the club's files. Request
   budgets cover "Mina dokument", the club's and a group's folders, a
   folder, a file, a download link, a notice's documents and marking seen.
+- Team cash desks (P3.8, ADR 0068): a desk's balance and the money held
+  for it are columns on `cash_desks`, changed under the desk's row lock in
+  each entry's transaction, never a sum over the entries (a test compares
+  the column with the sum). A desk is found by ID or by its group's unique
+  index; its ledger and a period's totals per category come from
+  `cash_desk_entries_desk_idx` (`club_id`, `desk_id`, `entry_date`), the
+  missing receipts from a partial index, the contributions and shares from
+  their own indexes. The treasurer's overview reads a keyset page of desks
+  and then those desks' figures, so its cost follows the page of desks,
+  not the club's entries. A contribution opens its payment requests and shares in one
+  statement each (`openRequestsInTx`), not one per person; reminders are
+  published in batches of 1,000. The app shows the desk from its cache
+  (prefetched from the group's page) and records an entry through the
+  outbox without waiting for the receipt's upload.
 - "Download my data" (P1.8b): the export is read one part at a time (the
   platform's, then each club's, all by the person's indexes) and deflated
   into a multipart upload, so memory stays bounded by one club's rows. The
@@ -231,6 +245,14 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The watch inbox (one read per followed source, at most 50), unread count (P3.19) | 1, 1 | budget 260, 50 |
   | Marking read or handled, forwarding as a draft (P3.19) | 2, 2, 9 | budget 40, 40, 220 |
   | The operators' watch sources (P3.19) | 1 | budget 50 |
+  | The treasurer's cash desk overview, a desk's reconciliations, the categories (P3.8) | 7, 2, 1 | budget 40, 15, 10 |
+  | A group's cash desk, the families' summary, a desk's entries (P3.8) | 8, 6, 7 | budget 50, 40, 70 |
+  | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 36, 40, 10 | budget 480, 520, 90 |
+  | A receipt's upload, its uploaded mark, its download link (P3.8) | 8, 6, 5 | budget 120, 95, 45 |
+  | A desk's contributions, one contribution's shares, a contribution's preview (P3.8) | 3, 4, 8 | budget 55, 35, 130 |
+  | Reminding the unpaid shares, cancelling a whole contribution (P3.8) | 9, 25 | budget 100, 360 |
+  | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 32, 8 | budget 450, 50, 500, 120 |
+  | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
 
   History reads go to their own pool (ADR 0042); their pages are mostly one

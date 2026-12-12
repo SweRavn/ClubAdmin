@@ -150,3 +150,29 @@ follow the prompt's, which the code cites as "ADR 0063 decision N".
   people only through the presenter.
 - Norway's SAF-T, PDF reports, filing VAT through the authorities, bank
   feeds and keeping the books in the app are later packages.
+
+## Amendment (P3.8, ADR 0068, 2026-12-12)
+
+- **New posting roles** `cash_desk_income`, `cash_desk_contributions` and
+  `cash_desk_costs` (`POSTING_ROLES`), with new accounts in the packs'
+  charts: SE 3050 "Lagkassornas intäkter", 3055 "Lagbidrag", 4180
+  "Lagkassornas kostnader"; NO 3150, 3160 and 7450.
+- **Attachments on postings.** `PostingInput.attachmentDocumentIds`
+  attaches documents (a team cash desk's receipts) to the voucher it
+  posts, added by the system; `AccountingService.attachInTx` adds one
+  later (a receipt photographed after the cup). The documents stay in
+  their own folder with its audience and retention (decision 6).
+- **Cost centres for groups are created on first use.**
+  `AccountingService.costCentreForGroupInTx(tx, groupId)` returns the
+  group's object of the dimension `cost_centre` (migration 0068's
+  `group_id`), creating it with the group's name and a code from its ID
+  (`G` and the last 12 hex digits; audited as
+  `accounting.object.created`) when the club keeps books, and null
+  without books or when the code clashes with another object's.
+- **Series K "Kassa / Cash desk"** of the SE and NO packs is now used: a
+  team cash desk's deposits, costs, reversals and transfers post there;
+  contributions paid through P3.6 post in series B as other payments do.
+- **Fee invoices post with the group's cost centre** (ADR 0065 decision
+  10, [#35](https://github.com/SweRavn/ClubAdmin/issues/35), closed): each
+  income line of a run, a credit note or a payment under the cash method
+  carries the cost centre of its line's group.

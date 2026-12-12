@@ -331,7 +331,6 @@ schedule (Ola left two years ago).
 - SVK training plan "Volleyboll 9 år — hösttermin" shared publicly; IKN copies it.
 - Club documents: statutes (stadgar), last annual meeting minutes, a board
   meeting with agenda.
-- Team cash desk for SVK F2017 with a cup income and two expenses.
 - Two sponsor banners for SVK.
 - **Notifications** (P1.7, ADR 0039, `apps/api/src/seed/steps/notifications.ts`):
   the seed has no worker, so it writes the inboxes directly (system
@@ -595,7 +594,7 @@ schedule (Ola left two years ago).
   inte med på cupen"); the 600 kr paid sit in the club's account as held
   money. The entries are vouchers in series K with F2017's cost centre (the
   contributions' payments in series B). IKN P2012's desk is in the club's
-  account, kept by Ahmed (club role "Kassaansvarig"): two deposits (kiosk,
+  account, kept by Ahmed (the group role "Kassaansvarig" IKN defined): two deposits (kiosk,
   a sponsor) and referees' fees last month, reconciled by Peter through the
   end of last month. FIL J2014's desk is cash in NOK, kept by Kari, with one
   deposit. Try `/groups/<f2017>/cash-desk` as Sara (keeper), Erik (reader)

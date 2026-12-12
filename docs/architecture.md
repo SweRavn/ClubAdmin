@@ -623,6 +623,7 @@ shutdown with the API through `@clubadmin/server-kit`.
 | `automations:run` | per inserted run, and every minute for runs whose wait has passed | **Run by the API process**: carries out a run through the owning modules' services as the installer, after checking the entitlement and the installer's permissions (else pauses the installation) |
 | `watches:fetch` | every 15 minutes (API crontab) | **Run by the API process** (the plugin registry): fetches the sources a club follows whose next fetch has passed, each hourly, each in its own transaction; feeds through the hardened fetcher (`@clubadmin/server-kit/safe-fetch`) with a conditional GET, plugin sources through `PluginsService.fetchNews`; stores new items and raises `watch.item.new` per matching club; backs off and marks failing and dead sources (P3.19, ADR 0067) |
 | `watches:retention` | daily 05:59 UTC | Deletes watch items a year after they were fetched and club-added feeds nobody has followed for 30 days |
+| `cash_desks:left` | per person who left a group or the club with an open contribution share (outbox handler `cash-desks`, one job per club and person) | **Run by the API process**: cancels the person's open team cash desk shares outside the groups they still take part in, through the payments service (a share whose payment is under way stays), and closes contributions with nothing left open (P3.8, ADR 0068) |
 | `automations:retention` | daily 05:47 UTC | Deletes automations' runs and their messages 90 days after the run started; runs still waiting for a later step stay until they finish |
 | `privacy:expire_exports` | hourly at :07 | Deletes "download my data" files seven days after they are ready (the row stays, `expired`); fails exports still queued after two hours |
 
@@ -638,7 +639,10 @@ watch catalogue (for installed news-source plugins) when it starts.
 Outbox handlers besides the authorization cache: `automations` (domain
 events → the trigger catalogue → one run per enabled installation of that
 trigger in the club, found with one lookup on (`club_id`, `trigger_key`);
-P3.18, ADR 0066), `entitlements-cache`
+P3.18, ADR 0066), `cash-desks` (`membership.changed` and
+`membership.left` → `cash_desks:left` for the API process, only when the
+person has an open contribution share, by the shares' person index; P3.8),
+`entitlements-cache`
 (`club.entitlements.changed` → Valkey channel `entitlements:invalidate`) and,
 with billing on in the hosted service, `billing-trial` (`club.created` → a
 trial on the default plan). See docs/hosting-and-billing.md and ADR 0031.
@@ -650,7 +654,13 @@ the invitation emails to addresses without an account stay in `mail`; the
 `notifications` handler turns domain events into notices in the
 recipients' inboxes (ADR 0039) and their deliveries by push and email, by
 each person's settings: the existing account-bound emails keep their text
-and gain an unsubscribe footer.
+and gain an unsubscribe footer. A team cash desk's contribution and a
+keeper's reminder (`cash_desk.contribution_requested`,
+`cash_desk.contribution_reminded`) become the notices
+`cash_desk.contribution` and `cash_desk.contribution_reminder` to each
+share's payer, else the guardians who act for the person (P3.8); the
+automations handler maps `cash_desk.contribution_paid` to its trigger, and
+`automations:timed` raises `cash_desk.contribution_due`.
 
 ## Country packs
 
@@ -671,6 +681,10 @@ currency from their pack. P1.4 added `publicHolidays(year)` (SE: the
 statutory holidays plus Midsummer Eve, Christmas Eve and New Year's Eve, the
 days clubs do not train; NO: the statutory holidays), which activity series
 can skip.
+P3.5, P3.7 and P3.8 added the accounting rules (chart, VAT codes, posting
+rules, voucher series), invoicing rules and the team cash desks' default
+categories (`cashDesks`: each with an account or a posting role and the
+pack's exempt VAT code).
 
 ## Locale
 
