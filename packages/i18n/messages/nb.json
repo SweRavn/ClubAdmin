@@ -5201,7 +5201,8 @@
       "planned": "Å gjøre",
       "done": "Ferdig",
       "missed": "Ikke gjort"
-    }
+    },
+    "about": "Gjelder {person}"
   },
   "carpool": {
     "title": "Samkjøring",
@@ -6641,6 +6642,7 @@
     "olderRuns": "Eldre kjøringer",
     "remove": "Fjern automatiseringen",
     "removeHelp": "Den slutter å kjøre. Det som allerede er sendt, blir værende.",
+    "webOnly": "Innstillinger, katalogen og egne automatiseringer finnes på nettet.",
     "tabs": {
       "installed": "Installerte",
       "catalogue": "Katalog",

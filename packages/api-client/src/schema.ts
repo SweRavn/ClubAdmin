@@ -18181,6 +18181,7 @@ export interface components {
       /** Format: date-time */
       markedAt: string | null;
       meeting: components["schemas"]["MeetingRef"] & (Record<string, never> | null);
+      about: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
     };
     TrustedPeople: {
       canLink: boolean;

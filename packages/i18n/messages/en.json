@@ -5201,7 +5201,8 @@
       "planned": "To do",
       "done": "Done",
       "missed": "Not done"
-    }
+    },
+    "about": "About {person}"
   },
   "carpool": {
     "title": "Car pool",
@@ -6641,6 +6642,7 @@
     "olderRuns": "Older runs",
     "remove": "Remove the automation",
     "removeHelp": "It stops running. What was already sent stays.",
+    "webOnly": "Settings, the catalogue and your own automations are on the web.",
     "tabs": {
       "installed": "Installed",
       "catalogue": "Catalogue",

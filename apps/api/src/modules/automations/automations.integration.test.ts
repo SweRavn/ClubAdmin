@@ -17,6 +17,7 @@ import type {
   AutomationInstallation,
   AutomationMessage,
   AutomationRunPage,
+  MyTaskPage,
 } from "@clubadmin/shared";
 import { uuidv7 } from "@clubadmin/shared";
 import type { InjectOptions } from "fastify";
@@ -260,6 +261,47 @@ describe("an official applet installed by a club", () => {
       [installation.id],
     );
     expect(rows).toEqual([{ about_person_id: club.manager.id, document_ids: [document] }]);
+  });
+
+  it("gives the registrar a task about the new board member in Mina uppgifter", async () => {
+    const { club, member } = await automationsClub();
+    const board = await s.groups.createGroup(club.ctx, { name: "Styrelsen", kind: "board" });
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM roles WHERE club_id = $1 AND template_key = 'registrar'",
+      [club.id],
+    );
+    const applet = await officialApplet(club, "clubadmin.new-board-member");
+    const res = await api(club.manager.id, "POST", `/clubs/${club.id}/automations`, {
+      body: {
+        appletVersionId: applet.versions.at(-1)!.id,
+        parameters: { board: board.id, registrar: rows[0]!.id },
+      },
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    await s.memberships.addToGroup(club.ctx, board.id, member.id, "member");
+    const runId = uuidv7();
+    await t.query(
+      "admin",
+      `INSERT INTO automation_runs (id, club_id, installation_id, occurrence_key, subject_type,
+         subject_id, subject_person_id, context, next_step_at)
+       VALUES ($1, $2, $3, $4, 'person', $5, $5, $6, now())`,
+      [
+        runId,
+        club.id,
+        res.json<AutomationInstallation>().id,
+        `group.member.added:${uuidv7()}`,
+        member.id,
+        JSON.stringify({ groupId: board.id }),
+      ],
+    );
+    await app.app.get(AutomationsRunner).runOne(club.id, runId);
+    expect((await runStatus(runId))?.status).toBe("done");
+
+    const tasks = (await api(club.manager.id, "GET", "/me/tasks")).json<MyTaskPage>().items;
+    const task = tasks.find((x) => x.title === "Uppdatera firmatecknare och bankbehörigheter");
+    expect(task?.about?.id).toBe(member.id);
+    expect(task?.person?.id).toBe(club.manager.id);
   });
 
   it("skips runs while turned off, and pauses when the installer loses the permission", async () => {

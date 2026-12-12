@@ -1,0 +1,54 @@
+# Automations in the app (P3.18, ADR 0066): Sara, SVK's club manager,
+# opens Administration → Automations, sees the welcome letter as a
+# sentence, turns it off and on again with one tap each, and opens its run
+# log, where the demo's latest joiners got their letter.
+appId: ${APP_ID}
+name: Automations on and off, the run log
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000007
+- openLink: ${APP_SCHEME}://clubs/0199a000-0000-7000-8001-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "club-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "admin-automations"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "admin-automations"
+- extendedWaitUntil:
+    visible:
+      id: "automations-screen"
+    timeout: 20000
+- assertVisible: ".*Välkommen till föreningen.*"
+# Off and on again: each with one tap, shown at once.
+- tapOn:
+    id: "automation-toggle-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*Av ·.*"
+    timeout: 20000
+- tapOn:
+    id: "automation-toggle-.*"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*På ·.*"
+    timeout: 20000
+# The run log.
+- tapOn:
+    id: "automation-sentence"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "automation-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "automation-run-done"
+    direction: DOWN
+    timeout: 20000

@@ -88,6 +88,9 @@ flows privacy maestro/11-consents.yaml maestro/12-account-deletion.yaml
 # fees (P3.7): Anna pays Elsa's training fee from its invoice.
 flows payments maestro/28-payments.yaml maestro/29-fees.yaml
 
+# Automations (P3.18): Sara turns the welcome letter off and on, its run log.
+flows automations maestro/30-automations.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

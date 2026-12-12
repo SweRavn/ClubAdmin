@@ -5201,7 +5201,8 @@
       "planned": "Att göra",
       "done": "Klar",
       "missed": "Inte gjord"
-    }
+    },
+    "about": "Gäller {person}"
   },
   "carpool": {
     "title": "Samåkning",
@@ -6641,6 +6642,7 @@
     "olderRuns": "Äldre körningar",
     "remove": "Ta bort automatiseringen",
     "removeHelp": "Den slutar köras. Det som redan skickats finns kvar.",
+    "webOnly": "Inställningar, katalogen och egna automatiseringar finns på webben.",
     "tabs": {
       "installed": "Installerade",
       "catalogue": "Katalog",

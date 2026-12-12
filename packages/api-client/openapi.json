@@ -32885,6 +32885,19 @@
                 ]
               }
             ]
+          },
+          "about": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -32903,7 +32916,8 @@
           "person",
           "status",
           "markedAt",
-          "meeting"
+          "meeting",
+          "about"
         ]
       },
       "TrustedPeople": {

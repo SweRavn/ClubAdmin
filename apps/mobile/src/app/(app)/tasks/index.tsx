@@ -4,6 +4,7 @@
 // shifts (P2.6) can be offered to another family, and below the list are the
 // family's duties in a club: quotas, swaps and shifts that need more people.
 // Cache first: the cached lists show at once.
+import { personLabel } from "@clubadmin/shared";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
@@ -87,6 +88,12 @@ export default function MyTasks() {
               testID="task"
             >
               <Text style={{ color: theme.colors.fg, fontWeight: "600" }}>{task.title}</Text>
+              {/* An automation's task says whom it is about (P3.18). */}
+              {task.about ? (
+                <Muted testID="task-about">
+                  {t("tasks.about", { person: personLabel(task.about) })}
+                </Muted>
+              ) : null}
               <Muted>
                 {[
                   task.groupName ?? task.clubName,
@@ -101,8 +108,8 @@ export default function MyTasks() {
                   .filter(Boolean)
                   .join(" · ")}
               </Muted>
-              {/* Shifts (P2.6) are marked by their planners. */}
-              {task.kind === "action_item" ? (
+              {/* Shifts (P2.6) are marked by their planners; other tasks by whoever does them. */}
+              {task.kind !== "duty_shift" ? (
                 <Button
                   label={task.status === "planned" ? t("tasks.markDone") : t("tasks.markPlanned")}
                   kind="secondary"

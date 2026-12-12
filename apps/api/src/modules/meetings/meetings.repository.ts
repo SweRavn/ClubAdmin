@@ -402,6 +402,7 @@ export interface MyTaskRow {
   eventId: string | null;
   meetingTitle: string | null;
   sortDay: string;
+  aboutPersonId: string | null;
 }
 
 export async function myTasks(
@@ -428,10 +429,12 @@ export async function myTasks(
     source_event_id: string | null;
     meeting_title: string | null;
     sort_day: string;
+    about_person_id: string | null;
   }>(sql`
     SELECT assignment_id, task_id, club_id, club_name, group_id, group_name, kind, title,
       description, due_date::text, starts_at::text, ends_at::text, person_id, status,
-      marked_at::text, source_activity_id, source_event_id, meeting_title, sort_day::text
+      marked_at::text, source_activity_id, source_event_id, meeting_title, sort_day::text,
+      about_person_id
     FROM app.my_tasks(${input.cursor}::uuid, ${input.limit}, ${input.open})`);
   return rows.map((r) => ({
     assignmentId: r.assignment_id,
@@ -453,6 +456,7 @@ export async function myTasks(
     eventId: r.source_event_id,
     meetingTitle: r.meeting_title,
     sortDay: r.sort_day,
+    aboutPersonId: r.about_person_id,
   }));
 }
 

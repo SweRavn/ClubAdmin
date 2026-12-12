@@ -89,6 +89,8 @@ export default async function MyTasksPage({ searchParams }: Props) {
                 {task.person && task.person.id !== me.person.id
                   ? ` · ${t("tasks.for", { person: personLabel(task.person) })}`
                   : ""}
+                {/* An automation's task says whom it is about (P3.18). */}
+                {task.about ? ` · ${t("tasks.about", { person: personLabel(task.about) })}` : ""}
                 {` · ${t(enumKey("tasks.statuses", task.status))}`}
               </p>
               {task.kind === "duty_shift" && task.status === "planned" ? (
@@ -102,8 +104,8 @@ export default async function MyTasksPage({ searchParams }: Props) {
                   </button>
                 </ActionForm>
               ) : null}
-              {/* Shifts (P2.6) are marked by their planners. */}
-              {task.kind === "action_item" ? (
+              {/* Shifts (P2.6) are marked by their planners; other tasks by whoever does them. */}
+              {task.kind !== "duty_shift" ? (
                 <ActionForm action="tasks-status">
                   <input type="hidden" name="assignmentId" value={task.assignmentId} />
                   <input

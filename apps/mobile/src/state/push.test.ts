@@ -14,5 +14,10 @@ describe("appRoute", () => {
     expect(appRoute(`/clubs/${id}/governing/${id}`)).toBe(`/governing/${id}/${id}`);
     expect(appRoute(`/clubs/${id}/members/exports`)).toBe("/notifications");
     expect(appRoute(`/activities/${id}/../../admin`)).toBe("/notifications");
+    // Automations (P3.18): a message from the club and the club's automations.
+    expect(appRoute(`/me/messages/${id}/${id}`)).toBe(`/messages/${id}/${id}`);
+    expect(appRoute(`/clubs/${id}/automations/${id}`)).toBe(`/clubs/${id}/automations/${id}`);
+    expect(appRoute(`/clubs/${id}/automations`)).toBe(`/clubs/${id}/automations`);
+    expect(appRoute(`/clubs/${id}/automations/x`)).toBe("/notifications");
   });
 });

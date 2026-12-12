@@ -297,7 +297,10 @@ export class MeetingsController {
   ): Promise<MyTaskPage> {
     const page = await this.meetings.myTasks(authz.context, query);
     const byClub = new Map<string, string[]>();
-    for (const r of page.rows) byClub.set(r.clubId, [...(byClub.get(r.clubId) ?? []), r.personId]);
+    for (const r of page.rows) {
+      const ids = [r.personId, ...(r.aboutPersonId ? [r.aboutPersonId] : [])];
+      byClub.set(r.clubId, [...(byClub.get(r.clubId) ?? []), ...ids]);
+    }
     const persons = new Map<string, PersonSummary>();
     for (const [clubId, ids] of byClub) {
       for (const [id, p] of await this.persons(authz, clubId, ids))
@@ -328,6 +331,7 @@ export class MeetingsController {
                 title: r.meetingTitle,
               }
             : null,
+        about: r.aboutPersonId ? (persons.get(`${r.clubId}:${r.aboutPersonId}`) ?? null) : null,
       })),
       nextCursor: page.nextCursor,
     };

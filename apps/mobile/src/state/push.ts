@@ -45,6 +45,10 @@ export function appRoute(link: string): string {
   // A file (P2.2): "Mina dokument", which opens it.
   if (path === "/me/documents" || /^\/clubs\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}$/.test(path))
     return "/documents";
+  // Automations (P3.18): a message from the club, and a club's automations.
+  const message = /^\/me\/messages\/([0-9a-f-]{36})\/([0-9a-f-]{36})$/.exec(path);
+  if (message) return `/messages/${message[1]}/${message[2]}`;
+  if (/^\/clubs\/[0-9a-f-]{36}\/automations(\/[0-9a-f-]{36})?$/.test(path)) return path;
   return "/notifications";
 }
 

@@ -57,6 +57,12 @@ export function useAdminEntries(clubId: string) {
       href: `/clubs/${clubId}/duties`,
       show: holds(my.data, "club.duties.manage"),
     },
+    {
+      key: "automations",
+      label: t("administration.automations"),
+      href: `/clubs/${clubId}/automations`,
+      show: holds(my.data, "club.automations.manage"),
+    },
   ].filter((e) => e.show);
   return { entries, loading: my.data === undefined && !my.isError };
 }

@@ -228,6 +228,8 @@ export const MyTaskSchema = z
     markedAt: z.iso.datetime().nullable(),
     /** The meeting it was decided at. */
     meeting: MeetingRefSchema.nullable(),
+    /** Whom an automation's task is about ("Ring Alva, ny medlem"; none: hidden or not one). */
+    about: PersonSummarySchema.nullable(),
   })
   .openapi("MyTask");
 export type MyTask = z.infer<typeof MyTaskSchema>;
