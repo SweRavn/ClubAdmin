@@ -65,7 +65,7 @@ describe("watches in the app", () => {
     const handlers = row({});
     expect(screen.getByTestId("watch-row-unread")).toBeTruthy();
     expect(screen.getByText(/^Riksidrottsförbundet · .+ · Oläst$/)).toBeTruthy();
-    expect(screen.getByTestId("watch-item-title").props.style).toEqual(
+    expect(screen.getByTestId("watch-item-title-unread").props.style).toEqual(
       expect.arrayContaining([{ fontWeight: "700" }]),
     );
     fireEvent.press(screen.getByTestId("watch-item-open"));
@@ -89,6 +89,7 @@ describe("watches in the app", () => {
       forwardedAnnouncementId: "0192f7a0-0000-7000-8000-000000000003",
     });
     expect(screen.getByTestId("watch-row-read")).toBeTruthy();
+    expect(screen.getByTestId("watch-item-title-read")).toBeTruthy();
     expect(screen.getByText(/Skickad vidare$/)).toBeTruthy();
     expect(screen.queryByTestId("watch-item-forward")).toBeNull();
     expect(

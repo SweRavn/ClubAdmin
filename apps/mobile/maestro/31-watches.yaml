@@ -35,20 +35,20 @@ name: Bevakningar, an item marked read
     visibilityPercentage: 100
     centerElement: true
 - assertVisible: ".*Riksidrottsförbundet.*"
+# The title says whether the item is read (its id), so the check needs no
+# row hierarchy, which Android's accessibility tree does not always keep.
 - assertVisible:
-    id: "watch-row-unread"
-    containsDescendants:
-      - text: ".*Ändrade regler för LOK-stöd.*"
-# Read with one tap, shown at once.
+    id: "watch-item-title-unread"
+    text: ".*Ändrade regler för LOK-stöd.*"
+# Read with one tap (the item's own button, the nearest below its title),
+# shown at once.
 - tapOn:
     id: "watch-mark-read"
-    childOf:
-      id: "watch-row-unread"
-      containsDescendants:
-        - text: ".*Ändrade regler för LOK-stöd.*"
+    below:
+      id: "watch-item-title-unread"
+      text: ".*Ändrade regler för LOK-stöd.*"
 - extendedWaitUntil:
     visible:
-      id: "watch-row-read"
-      containsDescendants:
-        - text: ".*Ändrade regler för LOK-stöd.*"
+      id: "watch-item-title-read"
+      text: ".*Ändrade regler för LOK-stöd.*"
     timeout: 20000

@@ -60,7 +60,10 @@ export function WatchItemRow({
           .filter(Boolean)
           .join(" · ")}
       </Muted>
-      <Body style={{ fontWeight: unread ? "700" : "400" }} testID="watch-item-title">
+      <Body
+        style={{ fontWeight: unread ? "700" : "400" }}
+        testID={`watch-item-title-${unread ? "unread" : "read"}`}
+      >
         {item.title}
       </Body>
       {item.summary ? <Muted>{item.summary}</Muted> : null}
