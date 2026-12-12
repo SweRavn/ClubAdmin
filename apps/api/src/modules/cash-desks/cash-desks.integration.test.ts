@@ -28,6 +28,7 @@ import type {
   GroupCashDesk,
   PaymentRequest,
 } from "@clubadmin/shared";
+import { localDate } from "@clubadmin/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -91,7 +92,9 @@ async function api(
 const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().detail;
 
 const YEAR = new Date().getUTCFullYear();
-const today = () => new Date().toISOString().slice(0, 10);
+// The clubs' (Swedish) date, as the service dates entries: around midnight UTC
+// is another day there.
+const today = () => localDate(new Date(), "Europe/Stockholm");
 
 interface Club {
   club: BuiltClub;
