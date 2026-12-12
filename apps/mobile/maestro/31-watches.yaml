@@ -26,10 +26,14 @@ name: Bevakningar, an item marked read
     visible:
       id: "watches-screen"
     timeout: 20000
+# The row's title, centred, so the whole row (its buttons too) is on the
+# small emulator's screen, not cut off at the bottom.
 - scrollUntilVisible:
     element: ".*Ändrade regler för LOK-stöd.*"
     direction: DOWN
     timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
 - assertVisible: ".*Riksidrottsförbundet.*"
 - assertVisible:
     id: "watch-row-unread"
