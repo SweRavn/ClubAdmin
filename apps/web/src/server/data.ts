@@ -74,6 +74,16 @@ import {
   EventPaymentsSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
+  FeeExemptionListSchema,
+  FeeInvoicePageSchema,
+  FeeInvoiceRunListSchema,
+  FeeInvoiceRunPreviewSchema,
+  FeeInvoiceSchema,
+  FeePayerSchema,
+  FeePlanListSchema,
+  FeeReminderRunSchema,
+  FeeSettingsSchema,
+  FeeSummarySchema,
   FiscalYearAdoptionListSchema,
   FiscalYearListSchema,
   FolderContentSchema,
@@ -89,6 +99,7 @@ import {
   GroupConsentsSchema,
   GroupDetailSchema,
   GroupDutySettingsSchema,
+  GroupFeesSchema,
   type GroupList,
   GroupListSchema,
   GroupMemberListSchema,
@@ -1366,6 +1377,95 @@ export const getEventPayments = cache((clubId: string, eventId: string) =>
     EventPaymentsSchema,
     { nullOn: [402, 403] },
   ),
+);
+// Member fees (P3.7): mine and my wards' invoices, one invoice, a child's
+// payer; the treasurer's settings, plans, exemptions, runs, invoices and
+// summary; a leader's paid-or-not list (null when the club has it off).
+export const getMyFees = cache((cursor: string | null) =>
+  required(
+    `/api/v1/me/fees?limit=50${cursor ? `&cursor=${requireId(cursor)}` : ""}`,
+    FeeInvoicePageSchema,
+  ),
+);
+export const getFeeInvoice = cache((clubId: string, invoiceId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/fee-invoices/${requireId(invoiceId)}`,
+    FeeInvoiceSchema,
+  ),
+);
+/** Who pays a child's fees in a club; null when the club does not invoice or one may not see it. */
+export const getFeePayer = cache((personId: string, clubId: string) =>
+  apiGet(
+    `/api/v1/people/${requireId(personId)}/fee-payer?clubId=${requireId(clubId)}`,
+    FeePayerSchema,
+    { nullOn: [402, 403, 404] },
+  ),
+);
+export const getFeeSettings = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/fee-settings`, FeeSettingsSchema),
+);
+export const getFeePlans = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/fee-plans`, FeePlanListSchema),
+);
+export const getFeeExemptions = cache((clubId: string, query: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/fee-exemptions?${query}`, FeeExemptionListSchema),
+);
+export const getFeeRuns = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/invoice-runs?limit=50`, FeeInvoiceRunListSchema),
+);
+export const getClubFeeInvoices = cache((clubId: string, query: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/fee-invoices?${query}`, FeeInvoicePageSchema),
+);
+export const getFeeSummary = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/fees/summary`, FeeSummarySchema),
+);
+/** A POST that writes nothing (a preview): the parsed answer, or the API's error code. */
+async function previewPost<S extends z.ZodType>(
+  path: string,
+  body: unknown,
+  schema: S,
+): Promise<{ ok: true; value: z.infer<S> } | { ok: false; code: string }> {
+  const session = await requireSession();
+  const res = await apiFetch(path, session.record, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    onBehalfOf: session.record.viewingAs ?? null,
+  });
+  if (res.ok) return { ok: true, value: schema.parse(await res.json()) };
+  if (res.status === 401) redirect(`/login?returnTo=${encodeURIComponent(await currentPath())}`);
+  if (res.status === 404) notFound();
+  if (res.status === 403) forbidden();
+  const problem = (await res.json().catch(() => null)) as { detail?: unknown } | null;
+  const code =
+    typeof problem?.detail === "string" && /^[a-z_]+$/.test(problem.detail)
+      ? problem.detail
+      : "invalid_input";
+  return { ok: false, code };
+}
+/** What a run would invoice (nothing is written). */
+export function getFeeRunPreview(
+  clubId: string,
+  input: { name: string; planIds: string[]; onDate: string; grouping: string },
+) {
+  return previewPost(
+    `/api/v1/clubs/${requireId(clubId)}/invoice-runs`,
+    { ...input, confirm: false },
+    FeeInvoiceRunPreviewSchema,
+  );
+}
+/** Which overdue invoices are due a reminder now (nothing is sent). */
+export function getReminderPreview(clubId: string) {
+  return previewPost(
+    `/api/v1/clubs/${requireId(clubId)}/invoice-reminders`,
+    { send: false },
+    FeeReminderRunSchema,
+  );
+}
+export const getGroupFees = cache((clubId: string, groupId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/groups/${requireId(groupId)}/fees`, GroupFeesSchema, {
+    nullOn: [402, 403, 404],
+  }),
 );
 export const getGroupDietary = cache((groupId: string) =>
   apiGet(`/api/v1/groups/${requireId(groupId)}/dietary?limit=500`, DietaryListSchema, {

@@ -90,6 +90,17 @@ export function withFallback(locale: Locale): Catalogue {
 /** Namespaces whose keys are the values of an API enum (roles, group kinds, ...). */
 export type EnumNamespace =
   | "accounting.tabs"
+  | "fees.tabs"
+  | "fees.status"
+  | "fees.invoiceKinds"
+  | "fees.kinds"
+  | "fees.periods"
+  | "fees.groupings"
+  | "fees.discounts"
+  | "fees.sources"
+  | "fees.groupStates"
+  | "fees.referenceKinds"
+  | "fees.pdf.accountKinds"
   | "payments.status"
   | "payments.attempt"
   | "payments.methods"

@@ -25004,6 +25004,9 @@
               "canReadDietary": {
                 "type": "boolean"
               },
+              "canReadFees": {
+                "type": "boolean"
+              },
               "canSetJerseyNumbers": {
                 "type": "boolean"
               }

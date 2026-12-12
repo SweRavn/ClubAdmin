@@ -15572,6 +15572,7 @@ export interface components {
       canManageWaitlist?: boolean;
       canReadSizes?: boolean;
       canReadDietary?: boolean;
+      canReadFees?: boolean;
       canSetJerseyNumbers?: boolean;
     };
     GroupCalendar: components["schemas"]["ActivityPage"] & {

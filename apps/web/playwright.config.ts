@@ -119,8 +119,11 @@ export default defineConfig({
         { name: "accounting", testMatch: /accounting\.spec\.ts/, dependencies: ["dietary"] },
         // Payments (P3.6): Erik pays Maja's cup fee, Sara refunds part of it (booked).
         { name: "payments", testMatch: /payments\.spec\.ts/, dependencies: ["accounting"] },
+        // Member fees (P3.7): Anna pays Elsa's training fee; Sara adds a fee, sends its
+        // invoices and the reminders due, registers a payment, credits; Erik's paid view.
+        { name: "fees", testMatch: /fees\.spec\.ts/, dependencies: ["payments"] },
         // The chat (P2.1, P2.7b): SVK F2017's channel.
-        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["payments"] },
+        { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["fees"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],

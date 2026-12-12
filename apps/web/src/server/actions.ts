@@ -55,6 +55,7 @@ import {
 } from "@clubadmin/shared";
 
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
+import { FEE_ACTIONS } from "./fee-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
@@ -4024,6 +4025,7 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 export const FORM_ACTIONS: Record<string, FormAction> = {
   ...ACCOUNTING_ACTIONS,
   ...PAYMENT_ACTIONS,
+  ...FEE_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

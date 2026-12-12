@@ -24,6 +24,7 @@ import {
   getClubGroups,
   getClubGuardians,
   getClubManagers,
+  getFeePayer,
   getMe,
   getMyClubs,
   getPerson,
@@ -104,6 +105,11 @@ export default async function PersonPage({ params, searchParams }: Props) {
   const groupNames = profile.club?.groups?.length
     ? new Map((await getClubGroups(profile.club.clubId)).map((g) => [g.id, g.name]))
     : new Map<string, string>();
+  // Who pays a child's fees (P3.7, decision 1): shown to whom the API shows it.
+  const feePayer =
+    profile.club && personId !== me.personId
+      ? await getFeePayer(personId, profile.club.clubId)
+      : null;
   const protectedLabel = t("protected.tooltip");
   const rows: { key: string; label: string; value: string }[] = [];
   if (profile.birthDate)
@@ -559,6 +565,50 @@ export default async function PersonPage({ params, searchParams }: Props) {
           <a href={`/people/${personId}/access-log`} className="text-sm underline">
             {t("protection.accessLogOf")}
           </a>
+        </section>
+      ) : null}
+      {profile.club && feePayer && feePayer.candidates.length > 0 ? (
+        <section className="space-y-2" aria-labelledby="fee-payer" data-testid="fee-payer">
+          <h2 id="fee-payer" className="text-lg font-semibold">
+            {t("fees.payerTitle")}
+          </h2>
+          <p className="text-sm">
+            {feePayer.payer ? (
+              <>
+                {t("fees.payerIs")}{" "}
+                <PersonName person={feePayer.payer} protectedLabel={protectedLabel} />
+              </>
+            ) : (
+              t("fees.payerNone")
+            )}
+          </p>
+          {feePayer.candidates.length > 1 ? (
+            <ActionForm action="set-fee-payer" className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="clubId" value={profile.club.clubId} />
+              <input type="hidden" name="personId" value={personId} />
+              <input
+                type="hidden"
+                name="back"
+                value={`/people/${personId}?clubId=${profile.club.clubId}`}
+              />
+              <select
+                name="payerPersonId"
+                defaultValue={feePayer.payer?.id}
+                className={inputClass}
+                aria-label={t("fees.payerTitle")}
+                data-testid="fee-payer-select"
+              >
+                {feePayer.candidates.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {personLabel(c)}
+                  </option>
+                ))}
+              </select>
+              <button type="submit" className={secondaryButtonClass}>
+                {t("fees.payerChoose")}
+              </button>
+            </ActionForm>
+          ) : null}
         </section>
       ) : null}
       {profile.club && profile.protection?.canChangeClub ? (

@@ -153,6 +153,7 @@ export class GroupsController {
       canManageWaitlist: permits(authz.actor, "group.waitlist.manage", resource),
       canReadSizes: permits(authz.actor, "group.sizes.read", resource),
       canReadDietary: permits(authz.actor, "group.dietary.read", resource),
+      canReadFees: permits(authz.actor, "group.fees.read", resource),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
       waitingCount,
       ...(canManage && capacity

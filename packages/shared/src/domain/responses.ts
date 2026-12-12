@@ -205,6 +205,11 @@ export const GroupDetailSchema = GroupSchema.extend({
   canReadSizes: z.boolean().optional(),
   /** The viewer sees the group's dietary needs (group.dietary.read, P3.4). */
   canReadDietary: z.boolean().optional(),
+  /**
+   * The viewer may see whether the players' training fees are paid
+   * (group.fees.read, P3.7); the club decides whether leaders see it.
+   */
+  canReadFees: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
 }).openapi("GroupDetail");
