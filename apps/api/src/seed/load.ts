@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The `load` scenario: volume for the performance tests (docs/performance.md).
 // The documented exception to "write through the services" (P0.8): one
-// set-based transaction as superuser, recorded in history as a system job.
+// set-based transaction as superuser, as a system job. The bulk rows write
+// no record history (app.seed_skip_history, honoured only in seed mode):
+// history triggers were a third of the time (#36), and history on volume
+// has its own step (pnpm db:seed --history-volume, ADR 0042).
 // Per club: 200 people (120 children with a parent each, 40 adult members,
 // 40 parents who are not members), 8 teams with two leaders each, and a
 // club manager, and 32 trainings per team (P1.4) with attendance for the
@@ -42,13 +45,25 @@ const FAMILY = [
   "Sandberg",
 ];
 
+/**
+ * The load transactions' settings: a system job, no record history (seed
+ * mode only), and generic plans for the queries inside triggers: the role
+ * trigger's app.role_facts was planned afresh for every inserted membership,
+ * 1.4 ms a row, most of the scenario's time (#36).
+ */
+const SYSTEM_JOB = `SELECT set_config('app.actor_kind', 'system_job', true),
+      set_config('app.request_id', 'job:seed:load', true),
+      set_config('app.seed_skip_history', 'on', true),
+      set_config('plan_cache_mode', 'force_generic_plan', true);`;
+
 const list = (values: readonly string[]) => `ARRAY[${values.map((v) => `'${v}'`).join(", ")}]`;
 
 export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<void> {
   if (!Number.isInteger(clubs) || clubs < 1) throw new Error("--size must be a positive integer");
-  await env.admin(`
+  await timed(env, "clubs", () =>
+    env.admin(`
     BEGIN;
-    SELECT set_config('app.actor_kind', 'system_job', true), set_config('app.request_id', 'job:seed:load', true);
+    ${SYSTEM_JOB}
     CREATE TEMP TABLE lc ON COMMIT DROP AS
       SELECT i, uuidv7() AS id FROM generate_series(1, ${clubs}) AS i;
     -- A grace period for a second administrator (P1.15 A3): the load clubs' managers have no login.
@@ -230,9 +245,17 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
       SELECT bc.id, bp.id, 'photo_publication', 'default:1', bp.id FROM bp CROSS JOIN bc WHERE n % 2 = 0;
     COMMIT;
     ANALYZE;
-  `);
-  if (env.billingEnabled) await seedLoadBilling(env);
-  await seedLoadChat(env);
+  `),
+  );
+  if (env.billingEnabled) await timed(env, "billing", () => seedLoadBilling(env));
+  await timed(env, "chat", () => seedLoadChat(env));
+}
+
+/** Logs how long a part of the load scenario took (the nightly budget, #36). */
+async function timed(env: SeedEnvironment, name: string, run: () => Promise<void>) {
+  const started = performance.now();
+  await run();
+  env.log?.(`load ${name}: ${((performance.now() - started) / 1000).toFixed(1)} s`);
 }
 
 /**
@@ -242,7 +265,7 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
 async function seedLoadChat(env: SeedEnvironment): Promise<void> {
   await env.admin(`
     BEGIN;
-    SELECT set_config('app.actor_kind', 'system_job', true), set_config('app.request_id', 'job:seed:load', true);
+    ${SYSTEM_JOB}
     CREATE TEMP TABLE lcg ON COMMIT DROP AS
       SELECT g.id AS group_id, g.club_id, g.name, uuidv7() AS chat_id
       FROM groups g JOIN clubs c ON c.id = g.club_id
@@ -281,7 +304,7 @@ async function seedLoadChat(env: SeedEnvironment): Promise<void> {
 async function seedLoadBilling(env: SeedEnvironment): Promise<void> {
   await env.admin(`
     BEGIN;
-    SELECT set_config('app.actor_kind', 'system_job', true), set_config('app.request_id', 'job:seed:load', true);
+    ${SYSTEM_JOB}
     INSERT INTO billing.subscriptions (club_id, plan_id, status, current_period_start, current_period_end)
       SELECT c.id, p.id, 'active', date_trunc('month', now()), date_trunc('month', now()) + interval '1 month'
       FROM clubs c CROSS JOIN billing.plans p
