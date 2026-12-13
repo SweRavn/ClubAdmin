@@ -104,8 +104,20 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.4 Dietary choices](P3.4-dietary-choices.md) | P2.11 |
 | [P3.5 Bookkeeping](P3.5-bookkeeping.md) | P3.4 |
 | [P3.6 Payments](P3.6-payments.md) | P3.5 |
+| [P3.7 Member fees and invoicing](P3.7-member-fees.md) | P3.6 |
+| [P3.18 Automations and applets](P3.18-automations-and-applets.md) | P3.7 |
+| [P3.19 Watching federations and foundations](P3.19-watches-and-foundations.md) | P3.18 |
+| [P3.8 Team cash desk](P3.8-team-cash-desk.md) | P3.6, P3.2 |
+| [P3.16 Production deployment, updates and load tests](P3.16-production-and-load.md) | P3.1–P3.15 |
+| [P3.17 Over-the-air app updates](P3.17-app-updates.md) | P3.16 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
 are entries in the catalogue (ADR 0046); each prompt names the template
 roles that get a new permission, and every club can change its roles.
+
+## Fas S — Security before launch
+
+| Prompt | Depends on |
+|---|---|
+| [S.1 Security before launch](S.1-security-before-launch.md) | P0.6, P0.11, P1.1 |
