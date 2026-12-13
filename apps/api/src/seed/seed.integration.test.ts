@@ -323,6 +323,9 @@ describe("with the API", () => {
       {
         NODE_ENV: "development",
         DATABASE_URL: first.url("app"),
+        // The first database was seeded without billing data: with billing on
+        // (the CI's second run) every club would lack its entitlements.
+        BILLING_ENABLED: "false",
         DEV_AUTH: "true",
         DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
         ...NO_RATE_LIMITS,
