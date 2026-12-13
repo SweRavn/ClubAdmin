@@ -75,6 +75,15 @@ with two entries:
 | `attendance` | Attendance marks |
 | `callUps` | Call-ups |
 | `eventRegistrations` | Sign-ups with answers; `sensitiveAnswers` decrypted (only in this file) |
+| `paymentRequests` | Payment requests (P3.6) for the subject or paid by them: purpose, event, payer, description, amount, due, status, paid or cancelled |
+| `payments` | Payment attempts on those requests, or started by the subject: method, status, amount, receipt number, reference, paid, error code, the amount refunded (never the provider's callback token or the payer's phone number) |
+| `feeInvoices` | Member fee invoices and credit notes (P3.7) the subject pays or is on: number, payer, dates, reference (OCR/KID), totals, paid, credited, reminder fee, status, a credit note's reason |
+| `feeInvoiceLines` | The subject's lines on those invoices: plan, description, period, base, discounts, amount, VAT code, credited |
+| `feeInvoiceReminders` | Reminders on invoices the subject pays: step, sent, new due date, balance, fee |
+| `feePayers` | Who pays the subject's fees, or whose fees the subject pays, and who chose |
+| `feeExemptions` | The subject's exemptions from fee plans: plan and period (never the reason, which only `club.fees.manage` sees; also removed from `history`) |
+| `cashDeskContributions` | Team cash desk contributions (P3.8) asked of the subject: title, amount, due, the share's status, paid or cancelled (never a cancellation's reason; also removed from `history`) |
+| `cashDeskEntries` | The cash desk's entries that refer to the subject (their payments of a contribution): desk, number, date, kind, amount, text |
 | `invitationsSent` | Club invitations the subject sent (without addresses) |
 | `history` | Record history of the rows above (the club's notes, addresses and secrets removed) |
 
@@ -82,5 +91,14 @@ with two entries:
 
 The clubs' internal notes on people (a club answers a full access request
 itself), other people's contact details, the audit log's IP hashes, and
-backups (they expire; ADR 0030). Chat, documents, accounting records and
-background-check metadata join the file when their modules exist.
+backups (they expire; ADR 0030), the club's books (vouchers are the
+club's accounting records; the subject's payments, invoices and cash desk
+entries are in the file above), and the reasons the club writes down for
+an exemption from a fee or a cancelled cash desk share.
+
+Not yet in the file, though their modules exist: chat messages, documents
+the subject uploaded, clothing sizes and jersey numbers, profile pictures,
+car pools, duty shifts, expense claims, background-check metadata, the
+messages and tasks from automations
+([#41](https://github.com/SweRavn/ClubAdmin/issues/41)). Until then a club
+answers an access request for those itself.

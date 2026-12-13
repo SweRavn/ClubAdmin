@@ -123,6 +123,21 @@ describe("download my data", () => {
       { textVersion: "default:1" },
     );
 
+    // An exemption from a fee (P3.7): in the file, never its reason.
+    const { rows: plans } = await t.query<{ id: string }>(
+      "admin",
+      `INSERT INTO fee_plans (club_id, name, kind, membership_types, period_kind, amount_minor,
+         currency, vat_code, due_days)
+       VALUES ($1, 'Medlemsavgift', 'membership', '{active}', 'calendar_year', 30000, 'SEK',
+         'se.exempt', 30) RETURNING id`,
+      [club.id],
+    );
+    await t.query(
+      "admin",
+      "INSERT INTO fee_exemptions (club_id, person_id, plan_id, reason) VALUES ($1, $2, $3, $4)",
+      [club.id, family.child.id, plans[0]!.id, "Ekonomiskt stöd från socialtjänsten"],
+    );
+
     const own = await s.dataExports.request(parent, family.guardian.id, "sv");
     const child = await s.dataExports.request(parent, family.child.id, "sv");
     expect(own.status).toBe("queued");
@@ -156,6 +171,9 @@ describe("download my data", () => {
     expect(clubPart.clubName).toBe(club.name);
     expect(clubPart.sections.consents).toHaveLength(1);
     expect(clubPart.sections.memberships).toHaveLength(1);
+    expect(clubPart.sections.feeExemptions).toHaveLength(1);
+    expect(files["data.json"]).not.toContain("socialtjänsten");
+    expect(files["index.html"]).not.toContain("socialtjänsten");
     // The parent who gave the consent is named; IDs elsewhere.
     expect(data.people[family.guardian.id]?.name).toContain(family.guardian.givenName);
     expect(files["index.html"]).toContain("<!doctype html>");

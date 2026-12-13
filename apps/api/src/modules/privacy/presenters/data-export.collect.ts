@@ -95,11 +95,24 @@ const HISTORY_SCRUB = new Set([
   "cancellation_reason",
 ]);
 
-function scrub(values: unknown): unknown {
+/**
+ * Keys removed from one table's history only, where the same name is
+ * harmless elsewhere: an exemption's reason (P3.7) can reveal financial
+ * hardship and is only for `club.fees.manage`.
+ */
+const TABLE_SCRUB: Readonly<Record<string, ReadonlySet<string>>> = {
+  "public.fee_exemptions": new Set(["reason"]),
+};
+
+function hidden(table: unknown, key: string): boolean {
+  return HISTORY_SCRUB.has(key) || (typeof table === "string" && !!TABLE_SCRUB[table]?.has(key));
+}
+
+function scrub(table: unknown, values: unknown): unknown {
   if (!values || typeof values !== "object") return values;
   return Object.fromEntries(
     Object.entries(values as Record<string, unknown>)
-      .filter(([key]) => !HISTORY_SCRUB.has(key))
+      .filter(([key]) => !hidden(table, key))
       .map(([key, value]) => [camel(key), value]),
   );
 }
@@ -111,10 +124,10 @@ const historyColumns = sql`
 function historyRows(list: ExportRow[]): ExportRow[] {
   return list.map((r) => ({
     ...r,
-    oldValues: scrub(r.oldValues),
-    newValues: scrub(r.newValues),
+    oldValues: scrub(r.tableName, r.oldValues),
+    newValues: scrub(r.tableName, r.newValues),
     changedColumns: Array.isArray(r.changedColumns)
-      ? (r.changedColumns as string[]).filter((c) => !HISTORY_SCRUB.has(c)).map(camel)
+      ? (r.changedColumns as string[]).filter((c) => !hidden(r.tableName, c)).map(camel)
       : r.changedColumns,
   }));
 }
@@ -462,7 +475,8 @@ async function clubPart(
           ORDER BY p.created_at`),
       },
       // Member fees (P3.7): invoices they pay or are on, their lines, who
-      // pays their fees and the exemptions they have.
+      // pays their fees and the exemptions they have (never an exemption's
+      // reason: only for club.fees.manage, also scrubbed from the history).
       {
         key: "feeInvoices",
         rows: await of(sql`
@@ -508,7 +522,7 @@ async function clubPart(
       {
         key: "feeExemptions",
         rows: await of(sql`
-          SELECT id, plan_id, period_start, reason, created_at
+          SELECT id, plan_id, period_start, created_at
           FROM public.fee_exemptions
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
