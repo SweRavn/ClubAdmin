@@ -96,7 +96,10 @@ flows watches maestro/31-watches.yaml
 
 # Team cash desks (P3.8): Sara records a cost with a receipt from the
 # photos; Erik pays Maja's share of a contribution.
-flows cash-desks maestro/32-cash-desk.yaml maestro/33-cash-desk-contribution.yaml
+# One flow per run: with several files Maestro looks for a flow's addMedia
+# file outside its folder ("receipt.jpg not found in workspace").
+flows cash-desk maestro/32-cash-desk.yaml
+flows cash-desk-contribution maestro/33-cash-desk-contribution.yaml
 
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
