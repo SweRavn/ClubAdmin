@@ -15,8 +15,11 @@ test.describe.configure({ mode: "serial" });
 test("a parent pays the cup's fee and gets a receipt", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: "/me/payments" });
   const open = page.getByTestId("payments-open");
-  const maja = open.getByTestId("payment-request").filter({ hasText: PERSONAS.maja.name });
-  await expect(maja).toContainText("Höstcupen i Strandviken");
+  // Maja also has an open share of F2017's cash desk contribution (P3.8).
+  const maja = open
+    .getByTestId("payment-request")
+    .filter({ hasText: PERSONAS.maja.name })
+    .filter({ hasText: "Höstcupen i Strandviken" });
   await expect(maja).toContainText("150,00");
   await maja.getByTestId("payment-request-pay").click();
 
@@ -40,9 +43,11 @@ test("a parent pays the cup's fee and gets a receipt", async ({ page }) => {
 
   await page.goto("/me/payments");
   await expect(
-    page.getByTestId("payments-paid").getByTestId("payment-request").filter({
-      hasText: PERSONAS.maja.name,
-    }),
+    page
+      .getByTestId("payments-paid")
+      .getByTestId("payment-request")
+      .filter({ hasText: PERSONAS.maja.name })
+      .filter({ hasText: "Höstcupen i Strandviken" }),
   ).toContainText("Betald");
 });
 
