@@ -537,7 +537,9 @@ const CASES: Case[] = [
     url: () => "/api/v1/me/documents",
     // One uploader lookup per club with files (Erik: SVK's welcome folder too, P3.18).
     statements: 3,
-    pages: 280,
+    // P3.8: Erik reads F2017's cash desk, so its receipt folder is his too.
+    // Measured 287 on a CI runner (2026-12-13), above the earlier 280.
+    pages: 320,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/folders",
