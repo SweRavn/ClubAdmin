@@ -2865,13 +2865,15 @@ beforeAll(async () => {
   await addWatchData(1, 150, 60);
   await addCashDesk();
   await addCashDeskData(20, 20, 20);
-  await t.query("admin", "ANALYZE");
+  await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of CASES) before.set(c.route, await measure(c));
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
   await addCashDeskData(600, 30, 600);
-  await t.query("admin", "ANALYZE");
+  // VACUUM as well: a measurement must not depend on whether autovacuum has
+  // set the visibility map yet (index-only scans read the heap until then).
+  await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of CASES) after.set(c.route, await measure(c));
 }, 900_000);
 afterAll(async () => {
