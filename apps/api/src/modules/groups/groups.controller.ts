@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   ClubParamsSchema,
+  type CollectionResponse,
+  type CollectionRule,
+  CollectionSchema,
   type CreateGroupInput,
   CreateGroupSchema,
   type CreateSeasonInput,
@@ -18,8 +21,14 @@ import {
   GroupSeasonParamsSchema,
   type GroupSeasonResponse,
   GroupSeasonSchema,
+  type GroupTree,
+  GroupTreeSchema,
+  type MoveGroupInput,
+  MoveGroupSchema,
   type PageQuery,
   PageQuerySchema,
+  type PutCollectionInput,
+  PutCollectionSchema,
   type PutGroupSeasonInput,
   PutGroupSeasonSchema,
   type SeasonList,
@@ -36,6 +45,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   AuthorizationService,
+  canPlaceGroupUnder,
   CurrentAuthorization,
   permits,
   PersonPresenter,
@@ -45,7 +55,7 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { type Group, GroupsService, type Season } from "./groups.service.ts";
+import { type CollectionView, type Group, GroupsService, type Season } from "./groups.service.ts";
 
 function toSeasonResponse(season: Season): SeasonResponse {
   return {
@@ -74,6 +84,21 @@ export function toGroupResponse(group: Group): GroupResponse {
     adapted: group.adapted,
     guestsInChannel: group.guestsInChannel,
   };
+}
+
+function toCollectionResponse(view: CollectionView): CollectionResponse {
+  const r = view.rule;
+  const rule: CollectionRule | null = r
+    ? {
+        ...(r.kinds ? { kinds: r.kinds.filter((k) => k !== "collection") } : {}),
+        ...(r.sport !== null ? { sport: r.sport } : {}),
+        ...(r.genderCategory !== null ? { genderCategory: r.genderCategory } : {}),
+        ...(r.birthYearFrom !== null ? { birthYearFrom: r.birthYearFrom } : {}),
+        ...(r.birthYearTo !== null ? { birthYearTo: r.birthYearTo } : {}),
+        ...(r.level !== null ? { level: r.level } : {}),
+      }
+    : null;
+  return { groupIds: view.groupIds, rule, groups: view.groups, saved: view.saved };
 }
 
 @Controller()
@@ -166,6 +191,14 @@ export class GroupsController {
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
+      // Sections and collections (P3.20).
+      canMove: group.kind !== "collection" && permits(authz.actor, "group.move", resource),
+      canReadReachedMembers:
+        (group.kind === "section" || group.kind === "collection") &&
+        permits(authz.actor, "group.reached_members.read", resource),
+      canReadMoneySummary:
+        (group.kind === "section" || group.kind === "collection") &&
+        permits(authz.actor, "group.money_summary.read", resource),
       waitingCount,
       ...(canManage && capacity
         ? {
@@ -216,6 +249,11 @@ export class GroupsController {
     const resource = resourceOf(authz, "group");
     if (body.parentGroupId !== undefined) {
       await this.requireParentOwned(authz, resource.clubId, body.parentGroupId);
+      // A new parent is a move (P3.20): also allowed from where it is now.
+      const currentParent = resource.ancestorIds[0] ?? null;
+      if (body.parentGroupId !== currentParent && !permits(authz.actor, "group.move", resource)) {
+        throw new DomainError("group_not_managed");
+      }
     }
     return toGroupResponse(
       await this.groups.updateGroup(tenantContext(authz, resource.clubId), resource.groupId, body),
@@ -255,6 +293,101 @@ export class GroupsController {
     const resource = resourceOf(authz, "group");
     await this.groups.deleteGroup(tenantContext(authz, resource.clubId), resource.groupId);
     return null;
+  }
+
+  // --- Sections and collections (P3.20, ADR 0069) -----------------------------------------
+
+  @Endpoint({
+    method: "POST",
+    path: "groups/:groupId/move",
+    summary:
+      "Move a group with everything below it under another group or to the top (at most five levels)",
+    tags: ["groups"],
+    access: { permission: "group.move", resource: "group" },
+    request: { params: GroupParamsSchema, body: MoveGroupSchema },
+    response: GroupSchema,
+    status: 200,
+  })
+  async moveGroup(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: MoveGroupInput,
+  ): Promise<GroupResponse> {
+    const resource = resourceOf(authz, "group");
+    // Allowed where it is now (the policy) and where it goes.
+    let parent = null;
+    if (body.parentGroupId !== null) {
+      [parent] = await this.authorization.groupRefs(authz, resource.clubId, [body.parentGroupId]);
+      if (!parent) throw new DomainError("group_parent_invalid");
+    }
+    if (!canPlaceGroupUnder(authz.actor, resource.clubId, parent ?? null)) {
+      throw new DomainError("group_not_managed");
+    }
+    return toGroupResponse(
+      await this.groups.moveGroup(tenantContext(authz, resource.clubId), resource.groupId, body),
+    );
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/tree",
+    summary:
+      "The groups below a group (a collection: its groups and those below them), by level and name",
+    tags: ["groups"],
+    access: { permission: "group.read", resource: "group" },
+    request: { params: GroupParamsSchema, query: PageQuerySchema },
+    response: GroupTreeSchema,
+  })
+  async groupTree(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: PageQuery,
+  ): Promise<GroupTree> {
+    const resource = resourceOf(authz, "group");
+    return this.groups.groupTree(tenantContext(authz, resource.clubId), resource.groupId, {
+      cursor: query.cursor,
+      limit: query.limit,
+    });
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/collection",
+    summary: "A collection's picks or rule and the groups they give (409 for other kinds)",
+    tags: ["groups"],
+    access: { permission: "group.read", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: CollectionSchema,
+  })
+  async getCollection(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<CollectionResponse> {
+    const resource = resourceOf(authz, "group");
+    return toCollectionResponse(
+      await this.groups.collection(tenantContext(authz, resource.clubId), resource.groupId),
+    );
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "groups/:groupId/collection",
+    summary:
+      "Set a collection's picked groups or rule (never both); with preview nothing is stored",
+    tags: ["groups"],
+    access: { permission: "group.update", resource: "group" },
+    request: { params: GroupParamsSchema, body: PutCollectionSchema },
+    response: CollectionSchema,
+  })
+  async putCollection(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: PutCollectionInput,
+  ): Promise<CollectionResponse> {
+    const resource = resourceOf(authz, "group");
+    return toCollectionResponse(
+      await this.groups.putCollection(
+        tenantContext(authz, resource.clubId),
+        resource.groupId,
+        body,
+      ),
+    );
   }
 
   // --- Owners and seasons (P1.10a) -----------------------------------------------------

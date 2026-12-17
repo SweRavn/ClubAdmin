@@ -453,6 +453,16 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 'fixture', 'person', ${member.id}, 'done' FROM ins RETURNING id)
         INSERT INTO automation_messages (club_id, run_id, step, kind, title, body)
         SELECT ${a.id}, id, 0, 'subject', '{"sv":"Hej"}', '{"sv":"Hej"}' FROM ru`);
+      // Collections (P3.20): one of picked groups, one by a rule.
+      await tx.execute(sql`
+        WITH pk AS (INSERT INTO groups (club_id, name, kind)
+               VALUES (${a.id}, 'Fixture picks', 'collection') RETURNING id),
+        ru AS (INSERT INTO groups (club_id, name, kind)
+               VALUES (${a.id}, 'Fixture rule', 'collection') RETURNING id),
+        rl AS (INSERT INTO group_collection_rules (club_id, collection_id, kinds)
+               SELECT ${a.id}, id, ARRAY['team'] FROM ru)
+        INSERT INTO group_collection_members (club_id, collection_id, group_id)
+        SELECT ${a.id}, id, ${group.id} FROM pk`);
     });
 
     const { rows: tables } = await c.t.query<{ table_name: string }>(

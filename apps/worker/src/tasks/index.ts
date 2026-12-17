@@ -39,7 +39,7 @@ import { attendanceRetentionTask } from "./attendance.ts";
 import { automationsRetentionTask, automationsTimedTask } from "./automations.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
 import { calendarRetentionTask } from "./calendar.ts";
-import { chatMaintenanceTask, syncFamilyTask, syncPersonTask } from "./chat.ts";
+import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import { cleanupTask, deleteObjectsTask, deletionDatesTask, scanTask } from "./documents.ts";
 import { feesDailyTask, feesRetentionTask, renderFeePdfTask } from "./fees.ts";
@@ -171,6 +171,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "calendar:retention": calendarRetentionTask(deps.db),
     "chat:sync_person": syncPersonTask(deps.db, deps.valkey),
     "chat:sync_family": syncFamilyTask(deps.db, deps.valkey),
+    "chat:sync_groups": syncGroupsTask(deps.db, deps.valkey),
     "chat:maintenance": chatMaintenanceTask(deps.db, deps.valkey),
     "privacy:anonymize_profile_views": anonymizeProfileViewsTask(deps.db),
     "privacy:profile_views": profileViewsRetentionTask(deps.db),

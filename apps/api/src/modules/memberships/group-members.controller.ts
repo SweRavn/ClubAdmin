@@ -4,6 +4,7 @@ import {
   AddGroupMemberSchema,
   type AddGroupOwnerInput,
   AddGroupOwnerSchema,
+  GROUP_KINDS_WITH_REACH,
   type GroupArchivePreview,
   GroupArchivePreviewSchema,
   type GroupArchiveResult,
@@ -22,6 +23,8 @@ import {
   JerseyNumberSchema,
   type PageQuery,
   PageQuerySchema,
+  type ReachedMemberList,
+  ReachedMemberListSchema,
   type SetJerseyNumberInput,
   SetJerseyNumberSchema,
   z,
@@ -116,6 +119,55 @@ export class GroupMembersController {
       }),
       nextCursor: page.nextCursor,
       totalCount: page.totalCount,
+    };
+  }
+
+  /**
+   * The people a section or collection reaches (P3.20, ADR 0069 decision 4):
+   * for its leaders and owners and those who read every group's members;
+   * the reached themselves never see the list. Three queries: the scope,
+   * the page and the names.
+   */
+  @Endpoint({
+    method: "GET",
+    path: ":groupId/reached-members",
+    summary: "The people a section or collection reaches, by group and name (409 for other kinds)",
+    tags: ["groups"],
+    access: { permission: "group.reached_members.read", resource: "group" },
+    request: { params: GroupParamsSchema, query: PageQuerySchema },
+    response: ReachedMemberListSchema,
+    bulkRead: true,
+  })
+  async listReachedMembers(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: PageQuery,
+  ): Promise<ReachedMemberList> {
+    const group = resourceOf(authz, "group");
+    if (!group.groupKind || !GROUP_KINDS_WITH_REACH.includes(group.groupKind)) {
+      throw new DomainError("not_for_group_kind");
+    }
+    const viewerPrivileged = this.visibility.privilegedForGroup(authz.actor, group);
+    const context = tenantContext(authz, group.clubId, { viewerPrivileged });
+    const page = await this.memberships.reachedMembersPage(context, group.groupId, query);
+    const rows = await this.people.summaries(context, [
+      ...new Set(page.items.map((m) => m.personId)),
+    ]);
+    const shown = new Map(
+      (await this.presenter.present(authz, group.clubId, rows, { group })).map((p) => [p.id, p]),
+    );
+    return {
+      items: page.items.flatMap((m) => {
+        const person = shown.get(m.personId);
+        if (!person) return [];
+        return [
+          {
+            person,
+            group: { id: m.groupId, name: m.groupName, kind: m.groupKind },
+            functions: m.functions,
+          },
+        ];
+      }),
+      nextCursor: page.nextCursor,
     };
   }
 

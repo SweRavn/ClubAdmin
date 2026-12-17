@@ -1293,13 +1293,18 @@ export class AccountingService {
 
   /**
    * The group's cost centre (dimension `cost_centre`), created on first use
-   * with the group's name and a code from its id; null without books.
+   * with the group's name and a code from its id (and the parent group's
+   * cost centre as its parent, created too); null without books.
    * Postings of fees and team cash desks carry it (ADR 0065 decision 10, P3.8).
    */
   async costCentreForGroupInTx(tx: Tx, groupId: string): Promise<string | null> {
     if (!(await repo.settings(tx))) return null;
     const existing = await repo.objectOfGroup(tx, groupId);
     if (existing) return existing.id;
+    // The parent group's cost centre first, so the new one hangs under it
+    // (at most five levels; ADR 0069 decision 7).
+    const parentGroupId = await repo.parentGroupOf(tx, groupId);
+    if (parentGroupId) await this.costCentreForGroupInTx(tx, parentGroupId);
     const id = uuidv7();
     const created = await repo.insertGroupCostCentre(tx, id, groupId);
     if (created === id) {
@@ -1311,6 +1316,28 @@ export class AccountingService {
       });
     }
     return created;
+  }
+
+  /**
+   * The groups' own cost centres with the income and costs of the books'
+   * year that covers the date (P3.20: a section's or collection's money
+   * summary; each line once). Null without books or without that year.
+   */
+  async groupCentreSumsInTx(
+    tx: Tx,
+    groupIds: readonly string[],
+    on: string,
+  ): Promise<{
+    year: { id: string; startsOn: string; endsOn: string; currency: string };
+    sums: repo.GroupCentreSums[];
+  } | null> {
+    if (!(await repo.settings(tx))) return null;
+    const year = await repo.yearOn(tx, on);
+    if (!year) return null;
+    return {
+      year: { id: year.id, startsOn: year.startsOn, endsOn: year.endsOn, currency: year.currency },
+      sums: await repo.groupCentreSums(tx, year.id, groupIds),
+    };
   }
 
   // --- Internals -----------------------------------------------------------------------

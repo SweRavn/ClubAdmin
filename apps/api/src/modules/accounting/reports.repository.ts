@@ -20,7 +20,16 @@ export interface Period {
 const dimensions = (p: { costCentreId?: string | undefined; projectId?: string | undefined }) =>
   sql.join(
     [
-      p.costCentreId ? sql`AND l.cost_centre_id = ${p.costCentreId}::uuid` : sql``,
+      // A cost centre totals its own lines and those of the cost centres
+      // below it (the group tree, ADR 0069 decision 7; by accounting_objects_parent_idx).
+      p.costCentreId
+        ? sql`AND l.cost_centre_id IN (
+            WITH RECURSIVE tree AS (
+              SELECT ${p.costCentreId}::uuid AS id
+              UNION
+              SELECT c.id FROM public.accounting_objects c JOIN tree ON c.parent_id = tree.id)
+            SELECT id FROM tree)`
+        : sql``,
       p.projectId ? sql`AND l.project_id = ${p.projectId}::uuid` : sql``,
     ],
     sql` `,

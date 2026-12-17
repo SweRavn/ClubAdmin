@@ -1929,6 +1929,69 @@ const CASES: Case[] = [
     statements: 6,
     pages: 40,
   },
+  // Sections and collections (P3.20): IK Norrbacka's football section (P2012
+  // below it, Karin owns it and keeps the register) and a collection of its
+  // two youth groups (made in the setup).
+  {
+    route: "POST /api/v1/groups/{groupId}/move",
+    persona: "goran",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/move`,
+    body: () => ({ parentGroupId: key("ikn-innebandy") }),
+    // The scope and the new parent's (authorization); in the transaction the
+    // lock, the parent, the reach it changes, the update (its closure and
+    // cost centre by triggers), the audit and two events, and the group.
+    statements: 10,
+    pages: 350,
+    reset: async () => {
+      await t.query("admin", "UPDATE groups SET parent_group_id = $1 WHERE id = $2", [
+        key("ikn-fotboll"),
+        key("ikn-p2012"),
+      ]);
+    },
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/tree",
+    persona: "karin",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-fotboll")}/tree?limit=50`,
+    statements: 3,
+    pages: 80,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/collection",
+    persona: "goran",
+    method: "GET",
+    url: () => `/api/v1/groups/${sections.collection}/collection`,
+    statements: 5,
+    pages: 90,
+  },
+  {
+    route: "PUT /api/v1/groups/{groupId}/collection",
+    persona: "goran",
+    method: "PUT",
+    url: () => `/api/v1/groups/${sections.collection}/collection`,
+    // A preview of a rule: written and read back in a savepoint, rolled back.
+    body: () => ({ rule: { kinds: ["team", "training_group"] }, preview: true }),
+    statements: 8,
+    pages: 160,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/reached-members",
+    persona: "karin",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-fotboll")}/reached-members?limit=50`,
+    statements: 3,
+    pages: 300,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/money-summary",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-fotboll")}/money-summary`,
+    statements: 5,
+    pages: 200,
+  },
   {
     route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries",
     persona: "ahmed",
@@ -2481,6 +2544,23 @@ const cashDesk = {
   upload: { documentId: "", versionId: "" },
 };
 
+/** IK Norrbacka's collection of its youth groups (P3.20), made in the setup. */
+const sections = { collection: "" };
+
+/** The collection: Göran (club manager) makes it and picks P2012 and F2015. */
+async function addCollection(): Promise<void> {
+  const made = await asPersona<{ id: string }>(
+    "goran",
+    "POST",
+    `/api/v1/clubs/${key("ikn")}/groups`,
+    { name: "Ungdom", kind: "collection" },
+  );
+  sections.collection = made.id;
+  await asPersona("goran", "PUT", `/api/v1/groups/${made.id}/collection`, {
+    groupIds: [key("ikn-p2012"), key("ikn-f2015")],
+  });
+}
+
 /** A date `offset` days from today (UTC, as the cases' dates). */
 const budgetDay = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -2488,7 +2568,7 @@ const budgetDay = (offset: number) =>
 /** A request as a persona, not measured. */
 async function asPersona<T>(
   persona: string,
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "PUT",
   url: string,
   body?: Record<string, unknown>,
   mfa = false,
@@ -2865,6 +2945,7 @@ beforeAll(async () => {
   await addWatchData(1, 150, 60);
   await addCashDesk();
   await addCashDeskData(20, 20, 20);
+  await addCollection();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of CASES) before.set(c.route, await measure(c));
   // About 30 times the people, activities, answers and notices.

@@ -109,6 +109,23 @@ const targetAdminActor = as(
   { mfa: true },
 );
 const teamR = groupResource(club, team, { ancestorIds: [section] });
+// Sections and collections (P3.20): the team below a section of kind
+// `section` (its leaders lead the team), the section, and a collection.
+const collection = uuidv7();
+const teamInSectionR = groupResource(club, team, {
+  ancestorIds: [section],
+  leadingAncestorIds: [section],
+});
+const sectionR = groupResource(club, section, { groupKind: "section" });
+const collectionR = groupResource(club, collection, { groupKind: "collection" });
+const sectionLeader = as({
+  ...member(),
+  groups: [{ clubId: club, groupId: section, function: "head_coach" }],
+});
+const collectionLeader = as({
+  ...member(),
+  groups: [{ clubId: club, groupId: collection, function: "head_coach" }],
+});
 const archivedTeamR = groupResource(club, team, { ancestorIds: [section], archived: true });
 const coOwnersTeamR = groupResource(club, team, {
   ancestorIds: [section],
@@ -692,6 +709,54 @@ const CASES: Record<Permission, Case[]> = {
     { name: "head coach (not owner)", actor: coach, resource: teamR, allowed: false },
     { name: "registrar", actor: registrar, resource: teamR, allowed: false },
   ],
+  "group.move": [
+    { name: "manager", actor: manager, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    {
+      name: "owner, to move the top-level group",
+      actor: sectionOwner,
+      resource: sectionR,
+      allowed: false,
+    },
+    { name: "head coach (not owner)", actor: coach, resource: teamR, allowed: false },
+    { name: "manager acting for nobody else", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: teamR, allowed: false },
+  ],
+  "group.reached_members.read": [
+    { name: "manager", actor: manager, resource: sectionR, allowed: true },
+    { name: "section owner", actor: sectionOwner, resource: sectionR, allowed: true },
+    { name: "section leader", actor: sectionLeader, resource: sectionR, allowed: true },
+    { name: "collection leader", actor: collectionLeader, resource: collectionR, allowed: true },
+    { name: "reached member (a team below)", actor: teammate, resource: sectionR, allowed: false },
+    { name: "coach of a team below", actor: coach, resource: sectionR, allowed: false },
+    { name: "parent of a reached member", actor: parent, resource: sectionR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: sectionR,
+      allowed: false,
+    },
+  ],
+  "group.money_summary.read": [
+    { name: "treasurer", actor: treasurer, resource: sectionR, allowed: true },
+    { name: "treasurer, a collection", actor: treasurer, resource: collectionR, allowed: true },
+    { name: "chair (the club's desk readers)", actor: chair, resource: sectionR, allowed: true },
+    { name: "section leader", actor: sectionLeader, resource: sectionR, allowed: true },
+    {
+      name: "collection leader (no insight through a collection)",
+      actor: collectionLeader,
+      resource: collectionR,
+      allowed: false,
+    },
+    { name: "coach of a team below", actor: coach, resource: sectionR, allowed: false },
+    { name: "reached member", actor: teammate, resource: sectionR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: sectionR,
+      allowed: false,
+    },
+  ],
   "group.owners.manage": [
     { name: "manager", actor: manager, resource: teamR, allowed: true },
     {
@@ -705,6 +770,18 @@ const CASES: Record<Permission, Case[]> = {
   ],
   "group.members.read": [
     { name: "manager", actor: manager, resource: teamR, allowed: true },
+    {
+      name: "leader of the section above (P3.20)",
+      actor: sectionLeader,
+      resource: teamInSectionR,
+      allowed: true,
+    },
+    {
+      name: "leader of a parent group that is not a section",
+      actor: sectionLeader,
+      resource: teamR,
+      allowed: false,
+    },
     { name: "registrar", actor: registrar, resource: teamR, allowed: true },
     { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
     { name: "coach", actor: coach, resource: teamR, allowed: true },

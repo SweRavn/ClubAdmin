@@ -29,6 +29,10 @@ export const CHAT_MEMBER_REASONS = [
   "guardian_joined",
   /** A leader of the group who joined a children's chat. */
   "leader_joined",
+  /** A section's default channel: in a group below the section (P3.20, ADR 0069). */
+  "group_tree",
+  /** A collection's default channel: in a group in (or below one in) the collection (P3.20). */
+  "collection",
 ] as const;
 export type ChatMemberReason = (typeof CHAT_MEMBER_REASONS)[number];
 
@@ -161,6 +165,12 @@ export const ChatDetailSchema = z
     members: z.array(ChatMemberSchema),
     /** Members the viewer may not see (protected identity), counted. */
     hiddenMembers: z.number().int(),
+    /**
+     * A section's or collection's channel (P3.20): the people it reaches
+     * through the groups below or in it whom the viewer may not see listed
+     * (only its leaders do), counted; absent when none are left out.
+     */
+    reachedMembers: z.number().int().optional(),
     can: z.object({
       post: z.boolean(),
       join: z.boolean(),

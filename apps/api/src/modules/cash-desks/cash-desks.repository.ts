@@ -12,6 +12,7 @@ import type {
   CashDeskReceiptStatus,
   CashDeskShareStatus,
   CashDeskStatus,
+  GroupKind,
 } from "@clubadmin/shared";
 
 const uuids = (ids: readonly string[]) => `{${ids.join(",")}}`;
@@ -1011,3 +1012,49 @@ export async function reconciliationsPage(
 }
 
 export { day };
+
+// --- P3.20: a section's or collection's money ------------------------------------------------
+
+export interface ReachedDeskRow {
+  groupId: string;
+  groupName: string;
+  groupKind: GroupKind;
+  desk: { id: string; status: CashDeskStatus; currency: string; balanceMinor: number } | null;
+}
+
+/**
+ * The groups a section or collection reaches (app.reached_groups), active
+ * ones by name, with their desks (cash_desks_group_unique). One statement.
+ */
+export async function reachedDesks(tx: Tx, groupId: string): Promise<ReachedDeskRow[]> {
+  const { rows } = await tx.execute<{
+    group_id: string;
+    group_name: string;
+    group_kind: GroupKind;
+    desk_id: string | null;
+    status: CashDeskStatus | null;
+    currency: string | null;
+    balance_minor: number | null;
+  }>(sql`
+    SELECT g.id AS group_id, g.name AS group_name, g.kind AS group_kind, d.id AS desk_id,
+      d.status, d.currency, d.balance_minor::float8 AS balance_minor
+    FROM app.reached_groups(${groupId}::uuid) r
+    JOIN public.groups g ON g.id = r.group_id
+    LEFT JOIN public.cash_desks d ON d.group_id = g.id
+    WHERE g.club_id = app.current_club_id() AND g.archived_at IS NULL
+    ORDER BY g.name, g.id`);
+  return rows.map((r) => ({
+    groupId: r.group_id,
+    groupName: r.group_name,
+    groupKind: r.group_kind,
+    desk:
+      r.desk_id && r.status && r.currency
+        ? {
+            id: r.desk_id,
+            status: r.status,
+            currency: r.currency,
+            balanceMinor: Number(r.balance_minor),
+          }
+        : null,
+  }));
+}

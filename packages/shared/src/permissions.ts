@@ -21,6 +21,12 @@ export const PERMISSIONS = [
   "group.owners.manage",
   "group.members.read",
   "group.members.manage",
+  // Sections and collections (P3.20, ADR 0069): moving a group with its
+  // subtree, a section's or collection's reached members (its leaders) and
+  // its read-only money summary.
+  "group.move",
+  "group.reached_members.read",
+  "group.money_summary.read",
   // Waiting lists (P1.10b): the group's list; the club-wide view.
   "group.waitlist.manage",
   "club.waitlists.read",

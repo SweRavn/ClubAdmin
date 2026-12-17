@@ -16,8 +16,14 @@ import {
   type Tx,
 } from "@clubadmin/db";
 import {
+  type CollectionRule,
   type CreateGroupInput,
   CreateGroupSchema,
+  GROUP_KINDS_WITHOUT_ACTIVITIES,
+  type MoveGroupInput,
+  MoveGroupSchema,
+  type PutCollectionInput,
+  PutCollectionSchema,
   type UpdateGroupInput,
   UpdateGroupSchema,
   uuidv7,
@@ -45,6 +51,16 @@ export type OwnerChangeAllowedBy = "club_manager" | "group_owner";
 
 function translateWriteError(error: unknown): never {
   if (isCheckViolation(error, "groups_no_cycle")) throw new DomainError("group_cycle");
+  // Sections and collections (P3.20, ADR 0069): at most five levels, and
+  // collections stay outside the tree.
+  if (isCheckViolation(error, "groups_too_deep")) throw new DomainError("group_too_deep");
+  if (
+    isCheckViolation(error, "groups_collection_nested") ||
+    isCheckViolation(error, "groups_collection_kind") ||
+    isCheckViolation(error, "group_collection_kind")
+  ) {
+    throw new DomainError("not_for_group_kind");
+  }
   if (
     isForeignKeyViolation(error, "groups_parent_same_club_fk") ||
     isCheckViolation(error, "groups_not_own_parent")
@@ -52,6 +68,28 @@ function translateWriteError(error: unknown): never {
     throw new DomainError("group_parent_invalid");
   }
   throw error;
+}
+
+/** A collection's picks or rule and the groups they give (`saved`: false for a preview). */
+export interface CollectionView {
+  groupIds: string[] | null;
+  rule: repo.CollectionRuleRow | null;
+  groups: { id: string; name: string; kind: Group["kind"] }[];
+  saved: boolean;
+}
+
+/** Ends a preview's savepoint (rolled back). */
+class PreviewDone extends Error {}
+
+function toRuleRow(rule: CollectionRule): repo.CollectionRuleRow {
+  return {
+    kinds: rule.kinds ?? null,
+    sport: rule.sport ?? null,
+    genderCategory: rule.genderCategory ?? null,
+    birthYearFrom: rule.birthYearFrom ?? null,
+    birthYearTo: rule.birthYearTo ?? null,
+    level: rule.level ?? null,
+  };
 }
 
 const SeasonSchema = z.object({
@@ -254,6 +292,9 @@ export class GroupsService {
         (k) => data[k] !== current[k],
       );
       if (changed.length === 0) return current;
+      // A new parent is a move (P3.20): the same checks, audit and reach events.
+      const moved = changed.includes("parentGroupId");
+      const reach = moved ? await this.checkMoveInTx(tx, current, data.parentGroupId ?? null) : [];
       await repo.updateGroup(tx, groupId, data).catch(translateWriteError);
       await audit.record(tx, {
         action: "group.updated",
@@ -261,12 +302,119 @@ export class GroupsService {
         resourceId: groupId,
         changedFields: changed,
       });
-      if (changed.includes("parentGroupId")) {
-        await outbox.publish(tx, "group.parent.changed", { clubId: context.clubId, groupId });
+      if (moved) await this.afterMoveInTx(tx, context, groupId, reach);
+      // A section's channel and audience reach the groups below it: a kind
+      // change to or from a section changes who it reaches.
+      if (changed.includes("kind") && (current.kind === "section" || data.kind === "section")) {
+        await outbox.publish(tx, "group.reach.changed", {
+          clubId: context.clubId,
+          groupIds: [groupId],
+        });
       }
       // Guests join or leave the default channel at once (P2.10).
       if (changed.includes("guestsInChannel")) await repo.syncDefaultChannel(tx, groupId);
       return this.getGroupInTx(tx, groupId);
+    });
+  }
+
+  /**
+   * Moves a group with everything below it under another group, or to the
+   * top of the club (P3.20, ADR 0069): at most five levels, no cycles, never
+   * a collection or under one. The tree, its leadership, its cost centre and
+   * who sections and collections reach follow in the same transaction; the
+   * channels are re-synced by the worker (`group.reach.changed`).
+   */
+  moveGroup(context: TenantContext, groupId: string, input: MoveGroupInput): Promise<Group> {
+    return this.db.withTenant(context, async (tx) => {
+      const { parentGroupId } = parseInput(MoveGroupSchema, input);
+      const current = await repo.lockGroup(tx, groupId);
+      if (!current) throw new DomainError("not_found");
+      if (current.archivedAt) throw new DomainError("group_archived");
+      if (current.parentGroupId === parentGroupId) return current;
+      const reach = await this.checkMoveInTx(tx, current, parentGroupId);
+      await repo.updateGroup(tx, groupId, { parentGroupId }).catch(translateWriteError);
+      await this.afterMoveInTx(tx, context, groupId, reach);
+      return this.getGroupInTx(tx, groupId);
+    });
+  }
+
+  /**
+   * The groups below a group, or a collection's groups and those below them
+   * (P3.20), a page by level and name, with each group's member count.
+   */
+  groupTree(
+    context: TenantContext,
+    groupId: string,
+    page: { cursor?: string | undefined; limit: number },
+  ): Promise<{ items: repo.TreeRow[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      const group = await this.getGroupInTx(tx, groupId);
+      const { rows, cursorFound } = await repo.treePage(tx, group, {
+        cursor: page.cursor ?? null,
+        limit: page.limit + 1,
+      });
+      if (!cursorFound) throw new DomainError("invalid_cursor");
+      const items = rows.slice(0, page.limit);
+      return { items, nextCursor: rows.length > page.limit ? items.at(-1)!.id : null };
+    });
+  }
+
+  /** A collection's picks or rule and the groups they give today (P3.20). */
+  collection(context: TenantContext, groupId: string): Promise<CollectionView> {
+    return this.db.withTenant(context, async (tx) => {
+      const group = await this.getGroupInTx(tx, groupId);
+      if (group.kind !== "collection") throw new DomainError("not_for_group_kind");
+      return this.collectionViewInTx(tx, groupId, true);
+    });
+  }
+
+  /**
+   * Sets a collection's picks or rule (P3.20, ADR 0069 decision 3). With
+   * `preview` the change is made inside a savepoint, read back and rolled
+   * back: the answer shows the groups it would give, nothing is stored.
+   */
+  putCollection(
+    context: TenantContext,
+    groupId: string,
+    input: PutCollectionInput,
+  ): Promise<CollectionView> {
+    return this.db.withTenant(context, async (tx) => {
+      const data = parseInput(PutCollectionSchema, input);
+      const group = await repo.lockGroup(tx, groupId);
+      if (!group) throw new DomainError("not_found");
+      if (group.kind !== "collection") throw new DomainError("not_for_group_kind");
+      if (group.archivedAt) throw new DomainError("group_archived");
+      const picks = data.groupIds ? [...new Set(data.groupIds)] : null;
+      if (picks && (await repo.countPickableGroups(tx, picks)) !== picks.length) {
+        throw new DomainError("collection_group_invalid");
+      }
+      const parts = picks ? { groupIds: picks } : { rule: toRuleRow(data.rule!) };
+      const write = () =>
+        repo.replaceCollectionParts(tx, context.clubId, groupId, parts).catch(translateWriteError);
+      if (data.preview) {
+        let view: CollectionView | undefined;
+        await savepoint(tx, async () => {
+          await write();
+          view = await this.collectionViewInTx(tx, groupId, false);
+          throw new PreviewDone();
+        }).catch((error: unknown) => {
+          if (!(error instanceof PreviewDone)) throw error;
+        });
+        return view!;
+      }
+      if (await write()) {
+        await audit.record(tx, {
+          action: "group.collection.updated",
+          resourceType: "group",
+          resourceId: groupId,
+          changedFields: picks ? ["group_ids"] : ["rule"],
+        });
+        await outbox.publish(tx, "group.reach.changed", {
+          clubId: context.clubId,
+          groupIds: [groupId],
+        });
+      }
+      return this.collectionViewInTx(tx, groupId, true);
     });
   }
 
@@ -529,6 +677,10 @@ export class GroupsService {
     return this.db.withTenant(context, async (tx) => {
       const group = await this.requireVisibleGroup(tx, groupId);
       if (group.archivedAt) throw new DomainError("group_archived");
+      // Places are per team; sections and collections have none (P3.20).
+      if (GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind) && settings.capacity != null) {
+        throw new DomainError("not_for_group_kind");
+      }
       // Seasons of other clubs are invisible (RLS).
       if (!(await repo.findSeason(tx, seasonId))) throw new DomainError("not_found");
       const id = await repo.upsertGroupSeason(tx, {
@@ -545,6 +697,61 @@ export class GroupsService {
       });
       return id;
     });
+  }
+
+  /**
+   * Checks a move before it is written (a collection is never moved or a
+   * parent; the parent is a visible, active group) and returns the groups
+   * whose reach it changes (read before the move).
+   */
+  private async checkMoveInTx(
+    tx: Tx,
+    current: Group,
+    parentGroupId: string | null,
+  ): Promise<string[]> {
+    if (current.kind === "collection") throw new DomainError("not_for_group_kind");
+    if (parentGroupId) {
+      const parent = await this.requireVisibleGroup(tx, parentGroupId);
+      if (parent.kind === "collection") throw new DomainError("not_for_group_kind");
+      if (parent.archivedAt) throw new DomainError("group_parent_invalid");
+    }
+    return repo.reachAffectedByMove(tx, current.id, parentGroupId);
+  }
+
+  /** The audit event and the events of a move (the tree and cost centre followed in SQL). */
+  private async afterMoveInTx(
+    tx: Tx,
+    context: TenantContext,
+    groupId: string,
+    reach: readonly string[],
+  ): Promise<void> {
+    await audit.record(tx, {
+      action: "group.moved",
+      resourceType: "group",
+      resourceId: groupId,
+      changedFields: ["parent_group_id"],
+    });
+    await outbox.publish(tx, "group.parent.changed", { clubId: context.clubId, groupId });
+    if (reach.length > 0) {
+      await outbox.publish(tx, "group.reach.changed", {
+        clubId: context.clubId,
+        groupIds: reach.slice(0, 200),
+      });
+    }
+  }
+
+  private async collectionViewInTx(
+    tx: Tx,
+    collectionId: string,
+    saved: boolean,
+  ): Promise<CollectionView> {
+    const parts = await repo.collectionParts(tx, collectionId);
+    return {
+      groupIds: parts.rule ? null : parts.groupIds,
+      rule: parts.rule,
+      groups: await repo.collectionGroupLabels(tx, collectionId),
+      saved,
+    };
   }
 
   private async requireVisibleGroup(tx: Tx, groupId: string): Promise<Group> {

@@ -616,6 +616,30 @@ export class MembershipsService {
     });
   }
 
+  /**
+   * A page of the people a section or collection reaches (P3.20), one item
+   * per person and group below or in it; `cursor` is the last item's
+   * membership ID.
+   */
+  reachedMembersPage(
+    context: TenantContext,
+    groupId: string,
+    page: { cursor?: string | undefined; limit: number },
+  ): Promise<{ items: repo.ReachedMemberRow[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      const result = await repo.reachedMembersPage(tx, context.clubId, groupId, {
+        cursor: page.cursor ?? null,
+        limit: page.limit + 1,
+      });
+      if (!result.cursorFound) throw new DomainError("invalid_cursor");
+      const items = result.items.slice(0, page.limit);
+      return {
+        items,
+        nextCursor: result.items.length > page.limit ? items.at(-1)!.membershipId : null,
+      };
+    });
+  }
+
   /** The person's (or ward's) clubs and groups across clubs, through the own-relationships policies. */
   myClubsAndGroups(context: ActorContext, personId: string): Promise<MyClubsAndGroups> {
     return this.db.withActor(context, async (tx) => {

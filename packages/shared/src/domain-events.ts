@@ -236,6 +236,13 @@ export const DOMAIN_EVENTS = {
   /** The system revoked a calendar feed (P1.11: unused, access lost): tell its owner. */
   "calendar.feed.revoked": z.object({ feedId: id, personId: id }),
   "group.parent.changed": z.object({ clubId: id, groupId: id }),
+  /**
+   * Who a section's or collection's default channel reaches may have
+   * changed (P3.20, ADR 0069: a group moved, a collection's picks or rule
+   * changed, a group's fields changed under a rule): the worker brings
+   * those groups' default channels up to date.
+   */
+  "group.reach.changed": z.object({ clubId: id, groupIds: z.array(id).max(200) }),
   "guardianship.changed": z.object({ guardianPersonId: id, wardPersonId: id }),
   /** P1.12: `enabled`, `scope` and who changed it (optional: older events lack them). */
   "person.protection.changed": z.object({

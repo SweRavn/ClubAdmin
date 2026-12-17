@@ -17,6 +17,7 @@ import {
 import {
   type AdmitWaitlistEntryInput,
   type ApplyWaitlistInput,
+  GROUP_KINDS_WITHOUT_ACTIVITIES,
   type GroupWaitlistQuery,
   type OfferWaitlistEntryInput,
   type UpdateWaitlistEntryInput,
@@ -129,6 +130,10 @@ export class WaitlistsService {
       const club = await this.requireActiveClub(tx, context.clubId);
       const group = await this.groups.lockGroupInTx(tx, groupId);
       if (group.archivedAt) throw new DomainError("group_archived");
+      // Sections and collections have no places or queue of their own (P3.20).
+      if (GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind)) {
+        throw new DomainError("not_for_group_kind");
+      }
       const membership = await this.memberships.openMembershipInTx(
         tx,
         context.clubId,

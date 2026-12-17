@@ -315,11 +315,22 @@ export async function updateChat(
   return row!;
 }
 
-/** Members (not left) with what everyone in the chat sees about them. */
+/**
+ * Members (not left) with what everyone in the chat sees about them. With
+ * `reachedShownOnly` (a section's or collection's channel for someone who
+ * may not see whom it reaches, P3.20), the reached members (reasons
+ * `group_tree` and `collection`) are left out except those listed (the
+ * viewer and their wards), and so are parents added only for children left
+ * out; `reachedHidden` counts them.
+ */
 export async function members(
   tx: Tx,
   chatId: string,
-): Promise<(ChatMemberRow & { child: boolean; leader: boolean; guardianOf: string[] })[]> {
+  reachedShownOnly: readonly string[] | null = null,
+): Promise<{
+  rows: (ChatMemberRow & { child: boolean; leader: boolean; guardianOf: string[] })[];
+  reachedHidden: number;
+}> {
   const rows = await tx
     .select()
     .from(chatMembers)
@@ -332,7 +343,7 @@ export async function members(
     guardian_of: string[];
   }>(sql`SELECT person_id, child, leader, guardian_of FROM app.chat_member_facts(${chatId}::uuid)`);
   const byPerson = new Map(facts.map((f) => [f.person_id, f]));
-  return rows.map((r) => {
+  const all = rows.map((r) => {
     const f = byPerson.get(r.personId);
     return {
       ...r,
@@ -341,6 +352,23 @@ export async function members(
       guardianOf: f?.guardian_of ?? [],
     };
   });
+  if (!reachedShownOnly) return { rows: all, reachedHidden: 0 };
+  const shown = new Set(reachedShownOnly);
+  const reached = (r: ChatMemberRow) => r.reason === "group_tree" || r.reason === "collection";
+  const hidden = new Set(
+    all.filter((r) => reached(r) && !shown.has(r.personId)).map((r) => r.personId),
+  );
+  const kept = all.filter(
+    (r) =>
+      !hidden.has(r.personId) &&
+      !(
+        r.reason === "guardian_auto" &&
+        !shown.has(r.personId) &&
+        r.guardianOf.length > 0 &&
+        r.guardianOf.every((w) => hidden.has(w))
+      ),
+  );
+  return { rows: kept, reachedHidden: all.length - kept.length };
 }
 
 export async function findMember(

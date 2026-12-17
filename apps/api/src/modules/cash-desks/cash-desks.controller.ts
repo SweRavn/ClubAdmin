@@ -67,8 +67,12 @@ import {
   CreateCashDeskSchema,
   type CreateCashDeskTransferInput,
   CreateCashDeskTransferSchema,
+  GROUP_KINDS_WITH_REACH,
   type GroupCashDesk,
   GroupCashDeskSchema,
+  GroupParamsSchema,
+  type MoneySummary,
+  MoneySummarySchema,
   type PageQuery,
   PageQuerySchema,
   type PersonSummary,
@@ -611,6 +615,65 @@ export class CashDesksController {
       balanceMinor: view.desk.balanceMinor,
       period: view.period,
       totals: view.totals,
+    };
+  }
+
+  // --- A section's or collection's money (P3.20) ----------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/money-summary",
+    summary:
+      "A section's or collection's money, read only: its groups' desks and cost centres (409 for other kinds)",
+    tags: TAGS,
+    access: { permission: "group.money_summary.read", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: MoneySummarySchema,
+  })
+  @RequiresEntitlement("finance")
+  async moneySummary(@CurrentAuthorization() authz: RequestAuthorization): Promise<MoneySummary> {
+    const group = resourceOf(authz, "group");
+    if (!group.groupKind || !GROUP_KINDS_WITH_REACH.includes(group.groupKind)) {
+      throw new DomainError("not_for_group_kind");
+    }
+    // The books' figures for those who read the books (the treasurer, the chair, ...).
+    const books =
+      authz.actor.holds("club.accounting.read", group.clubId) ||
+      authz.actor.holds("club.accounting.manage", group.clubId) ||
+      authz.actor.holds("club.accounting.close", group.clubId);
+    const view = await this.desks.moneySummary(tenantContext(authz, group.clubId), group.groupId, {
+      books,
+    });
+    return {
+      groups: view.groups.map((g) => ({
+        group: { id: g.groupId, name: g.groupName, kind: g.groupKind },
+        cashDesk: g.desk,
+        books: g.books
+          ? {
+              costCentreId: g.books.costCentreId,
+              code: g.books.code,
+              incomeMinor: g.books.incomeMinor,
+              costMinor: g.books.costMinor,
+            }
+          : null,
+      })),
+      totals: {
+        cashDesks: view.deskTotals,
+        books: view.books
+          ? {
+              currency: view.books.year.currency,
+              incomeMinor: view.books.incomeMinor,
+              costMinor: view.books.costMinor,
+            }
+          : null,
+      },
+      fiscalYear: view.books
+        ? {
+            id: view.books.year.id,
+            startsOn: view.books.year.startsOn,
+            endsOn: view.books.year.endsOn,
+          }
+        : null,
     };
   }
 

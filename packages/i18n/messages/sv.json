@@ -396,7 +396,8 @@
     "committee": "Kommitté",
     "board": "Styrelse",
     "volunteers": "Volontärer",
-    "other": "Grupp"
+    "other": "Grupp",
+    "collection": "Samling"
   },
   "membershipStatus": {
     "applied": "Ansökt",
@@ -1178,7 +1179,10 @@
     "cash_desk_reminded_today": "En påminnelse har redan skickats i dag.",
     "cash_desk_share_paid": "Andelen är betald eller en betalning pågår.",
     "cash_desk_transfer_invalid": "Överföringen går inte att göra mellan de här lagkassorna.",
-    "cash_desk_receipt_needed": "En utgift behöver ett kvitto eller en förklaring."
+    "cash_desk_receipt_needed": "En utgift behöver ett kvitto eller en förklaring.",
+    "group_too_deep": "Grupper kan ligga högst fem nivåer under föreningen.",
+    "not_for_group_kind": "Det här gäller inte för den här sortens grupp.",
+    "collection_group_invalid": "En samling kan bara innehålla aktiva grupper i föreningen som inte är samlingar."
   },
   "memberExport": {
     "columns": {
@@ -3218,6 +3222,8 @@
       "guardianship": "Vårdnad",
       "group": "Grupp",
       "group_owner": "Gruppägare",
+      "group_collection_member": "Samlingens grupp",
+      "group_collection_rule": "Samlingens regel",
       "group_season": "Gruppsäsong",
       "season": "Säsong",
       "activity": "Aktivitet",
@@ -3489,7 +3495,8 @@
       "cash_desk_contribution_paid": "Ett lagbidrag blev betalt",
       "cash_desk_contribution_refunded": "Ett betalt lagbidrag återbetalades",
       "accounting_fiscal_year_purged": "Ett räkenskapsår togs bort när lagens tid för att spara bokföringen hade gått ut",
-      "cash_desk_purged": "Lagkassans poster äldre än lagens tid för att spara bokföringen togs bort"
+      "cash_desk_purged": "Lagkassans poster äldre än lagens tid för att spara bokföringen togs bort",
+      "group_moved": "{actor} flyttade en grupp i föreningens träd"
     }
   },
   "groupAdmin": {
@@ -4811,7 +4818,9 @@
       "group": "med i gruppen",
       "guardian_auto": "förälder, tillagd automatiskt",
       "guardian_joined": "förälder, gick med",
-      "leader_joined": "ledare, gick med"
+      "leader_joined": "ledare, gick med",
+      "group_tree": "i en grupp i sektionen",
+      "collection": "i en grupp i samlingen"
     },
     "offeredStatus": "erbjuden, har inte svarat",
     "child": "barn",

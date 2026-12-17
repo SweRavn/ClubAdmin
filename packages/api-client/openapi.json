@@ -2506,6 +2506,8 @@
               "guardianship",
               "group",
               "group_owner",
+              "group_collection_member",
+              "group_collection_rule",
               "group_season",
               "season",
               "activity",
@@ -9488,6 +9490,46 @@
               "roleId"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "group_tree"
+                ]
+              },
+              "groupId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "kind",
+              "groupId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "collection"
+                ]
+              },
+              "groupId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "kind",
+              "groupId"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -9519,7 +9561,9 @@
               "group",
               "group_roles",
               "club_role",
-              "public"
+              "public",
+              "group_tree",
+              "collection"
             ]
           },
           "groupId": {
@@ -14939,6 +14983,9 @@
           "hiddenMembers": {
             "type": "integer"
           },
+          "reachedMembers": {
+            "type": "integer"
+          },
           "can": {
             "type": "object",
             "properties": {
@@ -15000,7 +15047,9 @@
               "group",
               "guardian_auto",
               "guardian_joined",
-              "leader_joined"
+              "leader_joined",
+              "group_tree",
+              "collection"
             ]
           },
           "role": {
@@ -19951,7 +20000,8 @@
               "committee",
               "board",
               "volunteers",
-              "other"
+              "other",
+              "collection"
             ]
           },
           "name": {
@@ -20535,7 +20585,8 @@
                     "committee",
                     "board",
                     "volunteers",
-                    "other"
+                    "other",
+                    "collection"
                   ]
                 },
                 "own": {
@@ -23560,7 +23611,8 @@
                     "committee",
                     "board",
                     "volunteers",
-                    "other"
+                    "other",
+                    "collection"
                   ]
                 },
                 "parentName": {
@@ -29110,6 +29162,15 @@
               },
               "canSetJerseyNumbers": {
                 "type": "boolean"
+              },
+              "canMove": {
+                "type": "boolean"
+              },
+              "canReadReachedMembers": {
+                "type": "boolean"
+              },
+              "canReadMoneySummary": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -29876,6 +29937,144 @@
           "nextCursor"
         ]
       },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "groupIds": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "rule": {
+            "$ref": "#/components/schemas/CollectionRule"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "section",
+                    "team",
+                    "training_group",
+                    "age_group",
+                    "committee",
+                    "board",
+                    "volunteers",
+                    "other",
+                    "collection"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind"
+              ]
+            }
+          },
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "groupIds",
+          "rule",
+          "groups",
+          "saved"
+        ]
+      },
+      "CollectionRule": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "section",
+                "team",
+                "training_group",
+                "age_group",
+                "committee",
+                "board",
+                "volunteers",
+                "other"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "sport": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "genderCategory": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male",
+              "mixed",
+              "open"
+            ]
+          },
+          "birthYearFrom": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "birthYearTo": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "PutCollection": {
+        "type": "object",
+        "properties": {
+          "groupIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 200
+          },
+          "rule": {
+            "$ref": "#/components/schemas/CollectionRule"
+          },
+          "preview": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
       "GroupConsents": {
         "type": "object",
         "properties": {
@@ -30179,6 +30378,211 @@
         ],
         "additionalProperties": false
       },
+      "MoneySummary": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MoneySummaryGroup"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "cashDesks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "balanceMinor": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "balanceMinor"
+                  ]
+                }
+              },
+              "books": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "currency": {
+                    "type": "string"
+                  },
+                  "incomeMinor": {
+                    "type": "integer"
+                  },
+                  "costMinor": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "currency",
+                  "incomeMinor",
+                  "costMinor"
+                ]
+              }
+            },
+            "required": [
+              "cashDesks",
+              "books"
+            ]
+          },
+          "fiscalYear": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "startsOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "endsOn": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "id",
+              "startsOn",
+              "endsOn"
+            ]
+          }
+        },
+        "required": [
+          "groups",
+          "totals",
+          "fiscalYear"
+        ]
+      },
+      "MoneySummaryGroup": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "section",
+                  "team",
+                  "training_group",
+                  "age_group",
+                  "committee",
+                  "board",
+                  "volunteers",
+                  "other",
+                  "collection"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind"
+            ]
+          },
+          "cashDesk": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "closed"
+                ]
+              },
+              "currency": {
+                "type": "string"
+              },
+              "balanceMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "currency",
+              "balanceMinor"
+            ]
+          },
+          "books": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "costCentreId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "code": {
+                "type": "string"
+              },
+              "incomeMinor": {
+                "type": "integer"
+              },
+              "costMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "costCentreId",
+              "code",
+              "incomeMinor",
+              "costMinor"
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "cashDesk",
+          "books"
+        ]
+      },
+      "MoveGroup": {
+        "type": "object",
+        "properties": {
+          "parentGroupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "parentGroupId"
+        ],
+        "additionalProperties": false
+      },
       "AddGroupOwner": {
         "type": "object",
         "properties": {
@@ -30189,6 +30593,86 @@
         },
         "required": [
           "personId"
+        ]
+      },
+      "ReachedMemberList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReachedMember"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ReachedMember": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "group": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "section",
+                  "team",
+                  "training_group",
+                  "age_group",
+                  "committee",
+                  "board",
+                  "volunteers",
+                  "other",
+                  "collection"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind"
+            ]
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "member",
+                "head_coach",
+                "assistant_coach",
+                "team_manager",
+                "physio",
+                "other_leader"
+              ]
+            }
+          }
+        },
+        "required": [
+          "person",
+          "group",
+          "functions"
         ]
       },
       "GroupSeasonList": {
@@ -30252,6 +30736,75 @@
         },
         "required": [
           "capacity"
+        ]
+      },
+      "GroupTree": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupTreeItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "GroupTreeItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentGroupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "section",
+              "team",
+              "training_group",
+              "age_group",
+              "committee",
+              "board",
+              "volunteers",
+              "other",
+              "collection"
+            ]
+          },
+          "depth": {
+            "type": "integer"
+          },
+          "memberCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "parentGroupId",
+          "name",
+          "kind",
+          "depth",
+          "memberCount"
         ]
       },
       "GroupWaitlist": {
@@ -31836,6 +32389,9 @@
                       "group.owners.manage",
                       "group.members.read",
                       "group.members.manage",
+                      "group.move",
+                      "group.reached_members.read",
+                      "group.money_summary.read",
                       "group.waitlist.manage",
                       "club.waitlists.read",
                       "group.activities.read",
@@ -67461,7 +68017,8 @@
                       "committee",
                       "board",
                       "volunteers",
-                      "other"
+                      "other",
+                      "collection"
                     ]
                   },
                   "parentGroupId": {
@@ -70853,6 +71410,8 @@
                 "group_waitlist_entry",
                 "group",
                 "group_owner",
+                "group_collection_member",
+                "group_collection_rule",
                 "group_season",
                 "season",
                 "activity",
@@ -87440,7 +87999,8 @@
                       "committee",
                       "board",
                       "volunteers",
-                      "other"
+                      "other",
+                      "collection"
                     ]
                   },
                   "parentGroupId": {
@@ -88747,6 +89307,210 @@
         }
       }
     },
+    "/api/v1/groups/{groupId}/collection": {
+      "get": {
+        "operationId": "Groups_getCollection",
+        "summary": "A collection's picks or rule and the groups they give (409 for other kinds)",
+        "tags": [
+          "groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "Groups_putCollection",
+        "summary": "Set a collection's picked groups or rule (never both); with preview nothing is stored",
+        "tags": [
+          "groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.update` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutCollection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/groups/{groupId}/consents": {
       "get": {
         "operationId": "Consents_groupConsents",
@@ -89901,6 +90665,212 @@
         }
       }
     },
+    "/api/v1/groups/{groupId}/money-summary": {
+      "get": {
+        "operationId": "CashDesks_moneySummary",
+        "summary": "A section's or collection's money, read only: its groups' desks and cost centres (409 for other kinds)",
+        "tags": [
+          "cash-desks"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.money_summary.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneySummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{groupId}/move": {
+      "post": {
+        "operationId": "Groups_moveGroup",
+        "summary": "Move a group with everything below it under another group or to the top (at most five levels)",
+        "tags": [
+          "groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.move` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveGroup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/groups/{groupId}/owners": {
       "post": {
         "operationId": "GroupMembers_addOwner",
@@ -90162,6 +91132,124 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProgrammeList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{groupId}/reached-members": {
+      "get": {
+        "operationId": "GroupMembers_listReachedMembers",
+        "summary": "The people a section or collection reaches, by group and name (409 for other kinds)",
+        "tags": [
+          "groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.reached_members.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReachedMemberList"
                 }
               }
             }
@@ -90700,6 +91788,124 @@
               "text/csv": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{groupId}/tree": {
+      "get": {
+        "operationId": "Groups_groupTree",
+        "summary": "The groups below a group (a collection: its groups and those below them), by level and name",
+        "tags": [
+          "groups"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupTree"
                 }
               }
             }

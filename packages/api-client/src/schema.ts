@@ -7496,6 +7496,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/groups/{groupId}/collection": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A collection's picks or rule and the groups they give (409 for other kinds)
+     * @description Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Groups_getCollection"];
+    /**
+     * Set a collection's picked groups or rule (never both); with preview nothing is stored
+     * @description Requires permission `group.update` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Groups_putCollection"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/groups/{groupId}/consents": {
     parameters: {
       query?: never;
@@ -7664,6 +7688,46 @@ export interface paths {
     patch: operations["GroupMembers_setJerseyNumber"];
     trace?: never;
   };
+  "/api/v1/groups/{groupId}/money-summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A section's or collection's money, read only: its groups' desks and cost centres (409 for other kinds)
+     * @description Requires permission `group.money_summary.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["CashDesks_moneySummary"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/move": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move a group with everything below it under another group or to the top (at most five levels)
+     * @description Requires permission `group.move` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Groups_moveGroup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/groups/{groupId}/owners": {
     parameters: {
       query?: never;
@@ -7716,6 +7780,26 @@ export interface paths {
      * @description Requires permission `group.activities.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Programmes_listGroupProgrammes"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/reached-members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The people a section or collection reaches, by group and name (409 for other kinds)
+     * @description Requires permission `group.reached_members.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["GroupMembers_listReachedMembers"];
     put?: never;
     post?: never;
     delete?: never;
@@ -7816,6 +7900,26 @@ export interface paths {
      * @description Requires permission `group.sizes.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Sizes_exportGroup"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/tree": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The groups below a group (a collection: its groups and those below them), by level and name
+     * @description Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Groups_groupTree"];
     put?: never;
     post?: never;
     delete?: never;
@@ -10840,6 +10944,8 @@ export interface components {
         | "guardianship"
         | "group"
         | "group_owner"
+        | "group_collection_member"
+        | "group_collection_rule"
         | "group_season"
         | "season"
         | "activity"
@@ -12593,6 +12699,18 @@ export interface components {
           kind: "club_role";
           /** Format: uuid */
           roleId: string;
+        }
+      | {
+          /** @enum {string} */
+          kind: "group_tree";
+          /** Format: uuid */
+          groupId: string;
+        }
+      | {
+          /** @enum {string} */
+          kind: "collection";
+          /** Format: uuid */
+          groupId: string;
         };
     AnnouncementDetail: {
       announcement: components["schemas"]["Announcement"];
@@ -12600,7 +12718,7 @@ export interface components {
     };
     AudienceEntry: {
       /** @enum {string} */
-      kind: "club" | "group" | "group_roles" | "club_role" | "public";
+      kind: "club" | "group" | "group_roles" | "club_role" | "public" | "group_tree" | "collection";
       /** Format: uuid */
       groupId: string | null;
       groupName: string | null;
@@ -13965,6 +14083,7 @@ export interface components {
       chat: components["schemas"]["ChatSummary"];
       members: components["schemas"]["ChatMember"][];
       hiddenMembers: number;
+      reachedMembers?: number;
       can: {
         post: boolean;
         join: boolean;
@@ -13986,7 +14105,9 @@ export interface components {
         | "group"
         | "guardian_auto"
         | "guardian_joined"
-        | "leader_joined";
+        | "leader_joined"
+        | "group_tree"
+        | "collection";
       /** @enum {string} */
       role: "owner" | "member";
       child: boolean;
@@ -15202,7 +15323,8 @@ export interface components {
         | "committee"
         | "board"
         | "volunteers"
-        | "other";
+        | "other"
+        | "collection";
       name: string;
       sport: string | null;
       birthYearFrom: number | null;
@@ -15338,7 +15460,8 @@ export interface components {
           | "committee"
           | "board"
           | "volunteers"
-          | "other";
+          | "other"
+          | "collection";
         own: boolean;
         roleIds: string[];
       }[];
@@ -16225,7 +16348,8 @@ export interface components {
           | "committee"
           | "board"
           | "volunteers"
-          | "other";
+          | "other"
+          | "collection";
         parentName: string | null;
         sport: string | null;
         birthYearFrom: number | null;
@@ -17614,6 +17738,9 @@ export interface components {
       canReadCashDesk?: boolean;
       canManageCashDesk?: boolean;
       canSetJerseyNumbers?: boolean;
+      canMove?: boolean;
+      canReadReachedMembers?: boolean;
+      canReadMoneySummary?: boolean;
     };
     GroupCalendar: components["schemas"]["ActivityPage"] & {
       canManage: boolean;
@@ -17788,6 +17915,51 @@ export interface components {
       /** Format: uuid */
       nextCursor: string | null;
     };
+    Collection: {
+      groupIds: string[] | null;
+      rule: components["schemas"]["CollectionRule"];
+      groups: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind:
+          | "section"
+          | "team"
+          | "training_group"
+          | "age_group"
+          | "committee"
+          | "board"
+          | "volunteers"
+          | "other"
+          | "collection";
+      }[];
+      saved: boolean;
+    };
+    CollectionRule: {
+      kinds?: (
+        | "section"
+        | "team"
+        | "training_group"
+        | "age_group"
+        | "committee"
+        | "board"
+        | "volunteers"
+        | "other"
+      )[];
+      sport?: string;
+      /** @enum {string} */
+      genderCategory?: "female" | "male" | "mixed" | "open";
+      birthYearFrom?: number;
+      birthYearTo?: number;
+      level?: string;
+    } | null;
+    PutCollection: {
+      groupIds?: string[];
+      rule?: components["schemas"]["CollectionRule"];
+      /** @default false */
+      preview: boolean;
+    };
     GroupConsents: {
       purposes: (
         | "photo_publication"
@@ -17890,9 +18062,95 @@ export interface components {
     SetJerseyNumberRequest: {
       jerseyNumber: number | null;
     };
+    MoneySummary: {
+      groups: components["schemas"]["MoneySummaryGroup"][];
+      totals: {
+        cashDesks: {
+          currency: string;
+          balanceMinor: number;
+        }[];
+        books: {
+          currency: string;
+          incomeMinor: number;
+          costMinor: number;
+        } | null;
+      };
+      fiscalYear: {
+        /** Format: uuid */
+        id: string;
+        /** Format: date */
+        startsOn: string;
+        /** Format: date */
+        endsOn: string;
+      } | null;
+    };
+    MoneySummaryGroup: {
+      group: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind:
+          | "section"
+          | "team"
+          | "training_group"
+          | "age_group"
+          | "committee"
+          | "board"
+          | "volunteers"
+          | "other"
+          | "collection";
+      };
+      cashDesk: {
+        /** Format: uuid */
+        id: string;
+        /** @enum {string} */
+        status: "active" | "closed";
+        currency: string;
+        balanceMinor: number;
+      } | null;
+      books: {
+        /** Format: uuid */
+        costCentreId: string;
+        code: string;
+        incomeMinor: number;
+        costMinor: number;
+      } | null;
+    };
+    MoveGroup: {
+      /** Format: uuid */
+      parentGroupId: string | null;
+    };
     AddGroupOwner: {
       /** Format: uuid */
       personId: string;
+    };
+    ReachedMemberList: {
+      items: components["schemas"]["ReachedMember"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    ReachedMember: {
+      person: components["schemas"]["PersonSummary"];
+      group: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind:
+          | "section"
+          | "team"
+          | "training_group"
+          | "age_group"
+          | "committee"
+          | "board"
+          | "volunteers"
+          | "other"
+          | "collection";
+      };
+      functions: (
+        "member" | "head_coach" | "assistant_coach" | "team_manager" | "physio" | "other_leader"
+      )[];
     };
     GroupSeasonList: {
       items: components["schemas"]["GroupSeason"][];
@@ -17906,6 +18164,31 @@ export interface components {
     PutGroupSeason: {
       capacity: number | null;
       notes?: string | null;
+    };
+    GroupTree: {
+      items: components["schemas"]["GroupTreeItem"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    GroupTreeItem: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      parentGroupId: string | null;
+      name: string;
+      /** @enum {string} */
+      kind:
+        | "section"
+        | "team"
+        | "training_group"
+        | "age_group"
+        | "committee"
+        | "board"
+        | "volunteers"
+        | "other"
+        | "collection";
+      depth: number;
+      memberCount: number;
     };
     GroupWaitlist: {
       items: {
@@ -18359,6 +18642,9 @@ export interface components {
           | "group.owners.manage"
           | "group.members.read"
           | "group.members.manage"
+          | "group.move"
+          | "group.reached_members.read"
+          | "group.money_summary.read"
           | "group.waitlist.manage"
           | "club.waitlists.read"
           | "group.activities.read"
@@ -41197,7 +41483,8 @@ export interface operations {
             | "committee"
             | "board"
             | "volunteers"
-            | "other";
+            | "other"
+            | "collection";
           /** Format: uuid */
           parentGroupId?: string | null;
           sport?: string | null;
@@ -43447,6 +43734,8 @@ export interface operations {
           | "group_waitlist_entry"
           | "group"
           | "group_owner"
+          | "group_collection_member"
+          | "group_collection_rule"
           | "group_season"
           | "season"
           | "activity"
@@ -55050,7 +55339,8 @@ export interface operations {
             | "committee"
             | "board"
             | "volunteers"
-            | "other";
+            | "other"
+            | "collection";
           /** Format: uuid */
           parentGroupId?: string | null;
           sport?: string | null;
@@ -55928,6 +56218,162 @@ export interface operations {
       };
     };
   };
+  Groups_getCollection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Collection"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Groups_putCollection: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutCollection"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Collection"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Consents_groupConsents: {
     parameters: {
       query?: {
@@ -56724,6 +57170,162 @@ export interface operations {
       };
     };
   };
+  CashDesks_moneySummary: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MoneySummary"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Groups_moveGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MoveGroup"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Group"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   GroupMembers_addOwner: {
     parameters: {
       query?: never;
@@ -56899,6 +57501,85 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProgrammeList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GroupMembers_listReachedMembers: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReachedMemberList"];
         };
       };
       /** @description Invalid request */
@@ -57288,6 +57969,85 @@ export interface operations {
         };
         content: {
           "text/csv": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Groups_groupTree: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupTree"];
         };
       };
       /** @description Invalid request */

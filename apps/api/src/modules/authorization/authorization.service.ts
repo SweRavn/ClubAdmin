@@ -9,7 +9,7 @@
 // person's existence is itself information); 403 otherwise.
 
 import type { ActorContext, Database } from "@clubadmin/db";
-import { isUuid, ON_BEHALF_OF_HEADER, type Permission } from "@clubadmin/shared";
+import { type GroupKind, isUuid, ON_BEHALF_OF_HEADER, type Permission } from "@clubadmin/shared";
 import type { FastifyRequest } from "fastify";
 
 import type { Principal } from "../../platform/http/principal.ts";
@@ -26,6 +26,7 @@ import {
   seesCalledUp,
 } from "./authorization.policy.ts";
 import {
+  type GroupScopeRow,
   loadActivityScope,
   loadAnnouncementScope,
   loadCashDeskScope,
@@ -71,6 +72,12 @@ import type {
 } from "./policy.ts";
 import { Actor, type GroupRef, type RelationshipSet } from "./relationship-set.ts";
 import { type RequestAuthorization, tenantContext } from "./request-authorization.ts";
+
+/** A group's ancestors from its scope (none when the actor cannot see it). */
+const leadingRef = (scope: GroupScopeRow | null) => ({
+  ancestorIds: scope?.ancestorIds ?? [],
+  leadingAncestorIds: scope?.leadingAncestorIds ?? [],
+});
 
 const header = (request: FastifyRequest, name: string): string | undefined => {
   const value = request.headers[name];
@@ -170,13 +177,22 @@ export class AuthorizationService {
     authorization: RequestAuthorization,
     clubId: string,
     groupIds: readonly string[],
-  ): Promise<(GroupRef & { archived: boolean })[]> {
+  ): Promise<(GroupRef & { archived: boolean; groupKind: GroupKind })[]> {
     return this.db.withActor(authorization.context, async (tx) => {
       const refs = await Promise.all(
         [...new Set(groupIds)].map(async (groupId) => {
           const scope = await loadGroupScope(tx, groupId);
           return scope?.clubId === clubId
-            ? [{ clubId, groupId, ancestorIds: scope.ancestorIds, archived: scope.archived }]
+            ? [
+                {
+                  clubId,
+                  groupId,
+                  ancestorIds: scope.ancestorIds,
+                  leadingAncestorIds: scope.leadingAncestorIds,
+                  groupKind: scope.groupKind,
+                  archived: scope.archived,
+                },
+              ]
             : [];
         }),
       );
@@ -365,6 +381,7 @@ export class AuthorizationService {
           clubId,
           groupId,
           ancestorIds: ancestors.get(groupId)?.ancestorIds ?? [],
+          leadingAncestorIds: ancestors.get(groupId)?.leadingAncestorIds ?? [],
         })),
       };
     });
@@ -387,6 +404,7 @@ export class AuthorizationService {
           clubId,
           groupId: scope.groupId,
           ancestorIds: ancestors.get(scope.groupId)?.ancestorIds ?? [],
+          leadingAncestorIds: ancestors.get(scope.groupId)?.leadingAncestorIds ?? [],
         };
       }
       return { kind: "programme_template" as const, clubId, templateId, group };
@@ -412,6 +430,7 @@ export class AuthorizationService {
           clubId,
           groupId: scope.groupId,
           ancestorIds: ancestors.get(scope.groupId)?.ancestorIds ?? [],
+          leadingAncestorIds: ancestors.get(scope.groupId)?.leadingAncestorIds ?? [],
         };
       }
       return {
@@ -494,6 +513,7 @@ export class AuthorizationService {
           clubId,
           groupId: scope.groupId,
           ancestorIds: ancestors.get(scope.groupId)?.ancestorIds ?? [],
+          leadingAncestorIds: ancestors.get(scope.groupId)?.leadingAncestorIds ?? [],
         },
         inAudience: scope.inAudience,
       };
@@ -540,6 +560,7 @@ export class AuthorizationService {
           clubId,
           groupId,
           ancestorIds: ancestors.get(groupId)?.ancestorIds ?? [],
+          leadingAncestorIds: ancestors.get(groupId)?.leadingAncestorIds ?? [],
         })),
         membership: own ? own.status : null,
         wardMembers: scope.members
@@ -586,7 +607,7 @@ export class AuthorizationService {
         scope.groupIds.map(async (groupId) => ({
           clubId: scope.clubId,
           groupId,
-          ancestorIds: (await loadGroupScope(tx, groupId))?.ancestorIds ?? [],
+          ...leadingRef(await loadGroupScope(tx, groupId)),
         })),
       );
       return { kind: "activity" as const, clubId: scope.clubId, groups, calledUp: scope.calledUp };
@@ -607,7 +628,7 @@ export class AuthorizationService {
         scope.groupIds.map(async (groupId) => ({
           clubId: scope.clubId,
           groupId,
-          ancestorIds: (await loadGroupScope(tx, groupId))?.ancestorIds ?? [],
+          ...leadingRef(await loadGroupScope(tx, groupId)),
         })),
       );
       return {

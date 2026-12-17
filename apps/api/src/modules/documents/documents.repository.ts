@@ -38,18 +38,24 @@ export async function audienceEntriesValid(
   entries: readonly AudienceEntryInput[],
 ): Promise<boolean> {
   const groupIds = entries.flatMap((e) =>
-    e.kind === "group" || e.kind === "group_roles" ? [e.groupId] : [],
+    e.kind === "group" || e.kind === "group_roles" || e.kind === "group_tree" ? [e.groupId] : [],
   );
+  // A collection entry names a group of kind collection (P3.20).
+  const collectionIds = entries.flatMap((e) => (e.kind === "collection" ? [e.groupId] : []));
   const groupRoleIds = entries.flatMap((e) => (e.kind === "group_roles" ? e.roleIds : []));
   const clubRoleIds = entries.flatMap((e) => (e.kind === "club_role" ? [e.roleId] : []));
   const { rows } = await tx.execute<{
     groups: number;
+    collections: number;
     group_roles: number;
     club_roles: number;
   }>(sql`
     SELECT
       (SELECT count(*)::int FROM public.groups g
        WHERE g.id = ANY(${uuidArray([...new Set(groupIds)])}::uuid[]) AND g.club_id = ${clubId}::uuid) AS groups,
+      (SELECT count(*)::int FROM public.groups g
+       WHERE g.id = ANY(${uuidArray([...new Set(collectionIds)])}::uuid[]) AND g.club_id = ${clubId}::uuid
+         AND g.kind = 'collection') AS collections,
       (SELECT count(*)::int FROM public.roles r
        WHERE r.id = ANY(${uuidArray([...new Set(groupRoleIds)])}::uuid[]) AND r.club_id = ${clubId}::uuid
          AND r.scope = 'group' AND r.archived_at IS NULL) AS group_roles,
@@ -59,6 +65,7 @@ export async function audienceEntriesValid(
   const row = rows[0]!;
   return (
     row.groups === new Set(groupIds).size &&
+    row.collections === new Set(collectionIds).size &&
     row.group_roles === new Set(groupRoleIds).size &&
     row.club_roles === new Set(clubRoleIds).size
   );
@@ -74,7 +81,14 @@ async function insertEntries(
     await tx.execute(sql`
       INSERT INTO public.audience_entries (club_id, audience_id, kind, group_id, role_ids, role_id)
       VALUES (${clubId}, ${audienceId}, ${e.kind},
-        ${e.kind === "group" || e.kind === "group_roles" ? e.groupId : null},
+        ${
+          e.kind === "group" ||
+          e.kind === "group_roles" ||
+          e.kind === "group_tree" ||
+          e.kind === "collection"
+            ? e.groupId
+            : null
+        },
         ${e.kind === "group_roles" ? uuidArray(e.roleIds) : null}::uuid[],
         ${e.kind === "club_role" ? e.roleId : null})`);
   }
@@ -85,8 +99,8 @@ function distinctEntries(entries: readonly AudienceEntryInput[]): AudienceEntryI
   const seen = new Set<string>();
   return entries.filter((e) => {
     const key =
-      e.kind === "group"
-        ? `group:${e.groupId}`
+      e.kind === "group" || e.kind === "group_tree" || e.kind === "collection"
+        ? `${e.kind}:${e.groupId}`
         : e.kind === "group_roles"
           ? `group_roles:${e.groupId}:${[...e.roleIds].sort().join(",")}`
           : e.kind === "club_role"

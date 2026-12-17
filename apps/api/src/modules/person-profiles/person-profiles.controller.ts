@@ -234,7 +234,12 @@ function pictureRemovalOf(
   if (!resource.clubId || actor.onBehalfOf || actor.isSelf(resource.personId)) return undefined;
   if (actor.holds("club.people.pictures.remove", resource.clubId)) return { via: "club" };
   for (const g of resource.groups) {
-    const group = { clubId: resource.clubId, groupId: g.groupId, ancestorIds: g.ancestorIds };
+    const group = {
+      clubId: resource.clubId,
+      groupId: g.groupId,
+      ancestorIds: g.ancestorIds,
+      leadingAncestorIds: g.leadingAncestorIds,
+    };
     if (actor.holds("group.people.pictures.remove", group) || actor.ownsGroup(group)) {
       return { via: "group", groupId: g.groupId };
     }

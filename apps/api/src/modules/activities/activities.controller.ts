@@ -23,6 +23,7 @@ import {
   type CreateSeriesInput,
   CreateSeriesSchema,
   formatRRule,
+  GROUP_KINDS_WITHOUT_ACTIVITIES,
   type GroupCalendar,
   GroupCalendarSchema,
   GroupParamsSchema,
@@ -774,10 +775,19 @@ export class ActivitiesController {
     clubId: string,
     groupIds: readonly string[],
   ): Promise<void> {
+    // Sections and collections have no activities of their own (P3.20):
+    // their groups do.
+    const { groupKind } = resourceOf(authz, "group");
+    if (groupKind && GROUP_KINDS_WITHOUT_ACTIVITIES.includes(groupKind)) {
+      throw new DomainError("not_for_group_kind");
+    }
     if (groupIds.length === 0) return;
     const refs = await this.authorization.groupRefs(authz, clubId, groupIds);
     if (refs.length !== new Set(groupIds).size) throw new DomainError("not_found");
     if (refs.some((r) => r.archived)) throw new DomainError("group_archived");
+    if (refs.some((r) => GROUP_KINDS_WITHOUT_ACTIVITIES.includes(r.groupKind))) {
+      throw new DomainError("not_for_group_kind");
+    }
     if (!refs.every((r) => canManageGroupActivities(authz.actor, r))) {
       throw new DomainError("group_not_managed");
     }

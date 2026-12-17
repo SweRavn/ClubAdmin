@@ -3,7 +3,7 @@
 // actor's relationships and the resource scope its loader read. Every policy
 // has allow and deny tests (authorization.policy.test.ts).
 
-import type { Permission } from "@clubadmin/shared";
+import type { GroupKind, Permission } from "@clubadmin/shared";
 
 import type { PersonGroupRow, PersonInClubRow } from "./authorization.repository.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";
@@ -17,6 +17,8 @@ export interface GroupResource extends GroupRef {
   kind: "group";
   archived: boolean;
   ownersCanAppointCoOwners: boolean;
+  /** The group's kind (P3.20: what a section or collection has); optional for resources built elsewhere. */
+  groupKind?: GroupKind;
 }
 
 export interface PersonResource {

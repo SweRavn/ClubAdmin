@@ -396,7 +396,8 @@
     "committee": "Committee",
     "board": "Board",
     "volunteers": "Volunteers",
-    "other": "Group"
+    "other": "Group",
+    "collection": "Collection"
   },
   "membershipStatus": {
     "applied": "Applied",
@@ -1178,7 +1179,10 @@
     "cash_desk_reminded_today": "A reminder was already sent today.",
     "cash_desk_share_paid": "The share is paid or a payment is under way.",
     "cash_desk_transfer_invalid": "The transfer is not possible between these cash desks.",
-    "cash_desk_receipt_needed": "A cost needs a receipt or an explanation."
+    "cash_desk_receipt_needed": "A cost needs a receipt or an explanation.",
+    "group_too_deep": "Groups can be at most five levels below the club.",
+    "not_for_group_kind": "This does not apply to this kind of group.",
+    "collection_group_invalid": "A collection can only contain active groups of the club that are not collections."
   },
   "memberExport": {
     "columns": {
@@ -3218,6 +3222,8 @@
       "guardianship": "Guardianship",
       "group": "Group",
       "group_owner": "Group owner",
+      "group_collection_member": "Collection group",
+      "group_collection_rule": "Collection rule",
       "group_season": "Group season",
       "season": "Season",
       "activity": "Activity",
@@ -3489,7 +3495,8 @@
       "cash_desk_contribution_paid": "A team contribution was paid",
       "cash_desk_contribution_refunded": "A paid team contribution was refunded",
       "accounting_fiscal_year_purged": "A fiscal year was deleted once the legal period for keeping the books had passed",
-      "cash_desk_purged": "A team cash desk's records older than the legal period for keeping the books were deleted"
+      "cash_desk_purged": "A team cash desk's records older than the legal period for keeping the books were deleted",
+      "group_moved": "{actor} moved a group in the club’s tree"
     }
   },
   "groupAdmin": {
@@ -4811,7 +4818,9 @@
       "group": "in the group",
       "guardian_auto": "parent, added automatically",
       "guardian_joined": "parent, joined",
-      "leader_joined": "leader, joined"
+      "leader_joined": "leader, joined",
+      "group_tree": "in a group in the section",
+      "collection": "in a group in the collection"
     },
     "offeredStatus": "offered, has not answered",
     "child": "child",

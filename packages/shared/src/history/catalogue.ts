@@ -25,6 +25,8 @@ export const HISTORY_RESOURCES = [
   "guardianship",
   "group",
   "group_owner",
+  "group_collection_member",
+  "group_collection_rule",
   "group_season",
   "season",
   "activity",
@@ -83,6 +85,8 @@ export const CLUB_HISTORY_RESOURCES = [
   "group_waitlist_entry",
   "group",
   "group_owner",
+  "group_collection_member",
+  "group_collection_rule",
   "group_season",
   "season",
   "activity",
@@ -288,6 +292,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   // Retention (#28, #37): "purged: fiscal year" says too little.
   "accounting.fiscal_year.purged",
   "cash_desk.purged",
+  // Sections and collections (P3.20): "moved: group" alone would add a verb.
+  "group.moved",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

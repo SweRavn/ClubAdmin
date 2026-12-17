@@ -93,6 +93,19 @@ export interface CashDesksDeps {
 
 export type Period = { from: string; to: string };
 
+/** A section's or collection's money (P3.20). */
+export interface MoneySummaryView {
+  groups: (repo.ReachedDeskRow & {
+    books: { costCentreId: string; code: string; incomeMinor: number; costMinor: number } | null;
+  })[];
+  deskTotals: { currency: string; balanceMinor: number }[];
+  books: {
+    year: { id: string; startsOn: string; endsOn: string; currency: string };
+    incomeMinor: number;
+    costMinor: number;
+  } | null;
+}
+
 export interface OverviewView {
   period: Period;
   rows: {
@@ -317,6 +330,51 @@ export class CashDesksService {
         openContributions: await repo.contributionsPage(tx, desk.id, null, 20, true),
         categories: categories.filter((c) => c.active),
         lastReconciliation: (await repo.lastReconciliations(tx, [desk.id])).get(desk.id) ?? null,
+      };
+    });
+  }
+
+  /**
+   * A section's or collection's money (P3.20, ADR 0069 decision 7), read
+   * only: the groups it reaches with their desks and, for those who read
+   * the books (`books`), their own cost centres' income and costs in the
+   * year that covers today. Totals are the groups' sums (each amount once:
+   * a desk and a cost centre belong to one group).
+   */
+  moneySummary(
+    context: TenantContext,
+    groupId: string,
+    options: { books: boolean },
+  ): Promise<MoneySummaryView> {
+    return this.db.withTenant(context, async (tx) => {
+      const groups = await repo.reachedDesks(tx, groupId);
+      const books = options.books
+        ? await this.deps.accounting.groupCentreSumsInTx(
+            tx,
+            groups.map((g) => g.groupId),
+            this.now().toISOString().slice(0, 10),
+          )
+        : null;
+      const sums = new Map((books?.sums ?? []).map((s) => [s.groupId, s]));
+      const deskTotals = new Map<string, number>();
+      for (const g of groups) {
+        if (g.desk) {
+          deskTotals.set(
+            g.desk.currency,
+            (deskTotals.get(g.desk.currency) ?? 0) + g.desk.balanceMinor,
+          );
+        }
+      }
+      return {
+        groups: groups.map((g) => ({ ...g, books: sums.get(g.groupId) ?? null })),
+        deskTotals: [...deskTotals].map(([currency, balanceMinor]) => ({ currency, balanceMinor })),
+        books: books
+          ? {
+              year: books.year,
+              incomeMinor: books.sums.reduce((n, s) => n + s.incomeMinor, 0),
+              costMinor: books.sums.reduce((n, s) => n + s.costMinor, 0),
+            }
+          : null,
       };
     });
   }

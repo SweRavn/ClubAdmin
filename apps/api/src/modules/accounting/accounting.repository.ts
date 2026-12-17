@@ -632,16 +632,38 @@ export async function insertGroupCostCentre(
   id: string,
   groupId: string,
 ): Promise<string | null> {
+  // The parent is the parent group's cost centre (ADR 0069 decision 7; the
+  // caller created it first). Cost centres of child groups made before this
+  // one (or before 0081) get it as their parent.
   const { rows } = await tx.execute<{ id: string }>(sql`
-    INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id)
-    SELECT ${id}::uuid, g.club_id, 'cost_centre',
-      'G' || right(replace(g.id::text, '-', ''), 12), left(g.name, 100), g.id
-    FROM public.groups g
-    WHERE g.id = ${groupId}::uuid AND g.club_id = app.current_club_id()
-    ON CONFLICT DO NOTHING
-    RETURNING id`);
-  if (rows[0]) return rows[0].id;
+    WITH created AS (
+      INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id, parent_id)
+      SELECT ${id}::uuid, g.club_id, 'cost_centre',
+        'G' || right(replace(g.id::text, '-', ''), 12), left(g.name, 100), g.id,
+        (SELECT p.id FROM public.accounting_objects p
+         WHERE p.group_id = g.parent_group_id AND p.dimension = 'cost_centre')
+      FROM public.groups g
+      WHERE g.id = ${groupId}::uuid AND g.club_id = app.current_club_id()
+      ON CONFLICT DO NOTHING
+      RETURNING id)
+    SELECT id FROM created`);
+  if (rows[0]) {
+    await tx.execute(sql`
+      UPDATE public.accounting_objects c SET parent_id = ${id}::uuid
+      FROM public.groups g
+      WHERE g.parent_group_id = ${groupId}::uuid AND g.club_id = app.current_club_id()
+        AND c.group_id = g.id AND c.dimension = 'cost_centre' AND c.parent_id IS NULL`);
+    return rows[0].id;
+  }
   return (await objectOfGroup(tx, groupId))?.id ?? null;
+}
+
+/** The group's parent group, if any (cost centres follow the tree). */
+export async function parentGroupOf(tx: Tx, groupId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ parentGroupId: string | null }>(sql`
+    SELECT parent_group_id AS "parentGroupId" FROM public.groups
+    WHERE id = ${groupId}::uuid AND club_id = app.current_club_id()`);
+  return rows[0]?.parentGroupId ?? null;
 }
 
 export async function updateObject(
@@ -1113,4 +1135,55 @@ export async function supersedeAdoption(tx: Tx, yearId: string): Promise<void> {
     UPDATE public.accounting_year_adoptions SET superseded_at = now()
     WHERE fiscal_year_id = ${yearId}::uuid AND club_id = app.current_club_id()
       AND superseded_at IS NULL`);
+}
+
+// --- P3.20: money of a section or collection ----------------------------------------------
+
+export interface GroupCentreSums {
+  groupId: string;
+  costCentreId: string;
+  code: string;
+  incomeMinor: number;
+  costMinor: number;
+}
+
+/**
+ * The groups' own cost centres with the year's posted income (credit
+ * balance of income accounts) and costs (debit balance of expense
+ * accounts), each line once. From the groups' centres
+ * (accounting_objects_group_unique) to their lines
+ * (accounting_voucher_lines_cost_centre_idx), never the whole books.
+ */
+export async function groupCentreSums(
+  tx: Tx,
+  yearId: string,
+  groupIds: readonly string[],
+): Promise<GroupCentreSums[]> {
+  if (groupIds.length === 0) return [];
+  const { rows } = await tx.execute<{
+    group_id: string;
+    id: string;
+    code: string;
+    income: string;
+    cost: string;
+  }>(sql`
+    SELECT o.group_id, o.id, o.code,
+      coalesce(sum(-l.amount_minor) FILTER (WHERE a.kind = 'income'), 0)::text AS income,
+      coalesce(sum(l.amount_minor) FILTER (WHERE a.kind = 'expense'), 0)::text AS cost
+    FROM public.accounting_objects o
+    LEFT JOIN public.accounting_voucher_lines l ON l.cost_centre_id = o.id
+      AND EXISTS (SELECT 1 FROM public.accounting_vouchers v
+                  WHERE v.id = l.voucher_id AND v.fiscal_year_id = ${yearId}::uuid
+                    AND v.status = 'posted')
+    LEFT JOIN public.accounting_accounts a ON a.id = l.account_id
+    WHERE o.group_id = ANY (${`{${groupIds.join(",")}}`}::uuid[])
+      AND o.club_id = app.current_club_id() AND o.dimension = 'cost_centre'
+    GROUP BY o.group_id, o.id, o.code`);
+  return rows.map((r) => ({
+    groupId: r.group_id,
+    costCentreId: r.id,
+    code: r.code,
+    incomeMinor: Number(r.income),
+    costMinor: Number(r.cost),
+  }));
 }

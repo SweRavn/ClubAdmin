@@ -5,7 +5,7 @@
 // (app.audience_includes, app.announcement_readable), never row by row.
 
 import { sql, type Tx } from "@clubadmin/db";
-import type { AnnouncementChannel, AnnouncementStatus } from "@clubadmin/shared";
+import type { AnnouncementChannel, AnnouncementStatus, GroupKind } from "@clubadmin/shared";
 
 export interface AnnouncementRow {
   id: string;
@@ -271,6 +271,13 @@ export async function markRead(
 }
 
 /** People an audience (given as entries) reaches, with an address and with the app. */
+/** The group's kind (a section's and a collection's default audience, P3.20); null if not in the club. */
+export async function groupKind(tx: Tx, groupId: string): Promise<GroupKind | null> {
+  const { rows } = await tx.execute<{ kind: GroupKind }>(sql`
+    SELECT g.kind FROM public.groups g WHERE g.id = ${groupId}::uuid`);
+  return rows[0]?.kind ?? null;
+}
+
 export async function reach(
   tx: Tx,
   clubId: string,

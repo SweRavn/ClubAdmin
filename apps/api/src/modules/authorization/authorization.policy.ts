@@ -47,6 +47,48 @@ export function canReadCashDesk(actor: Actor, desk: Resources["cash_desk"]): boo
   );
 }
 
+/**
+ * The group a group sits under, as a reference (its own ancestors), or null
+ * at the top of the club (P3.20).
+ */
+export function parentRefOf(group: GroupRef): GroupRef | null {
+  const [parentId, ...above] = group.ancestorIds;
+  if (!parentId) return null;
+  return {
+    clubId: group.clubId,
+    groupId: parentId,
+    ancestorIds: above,
+    leadingAncestorIds: (group.leadingAncestorIds ?? []).filter((id) => id !== parentId),
+  };
+}
+
+/**
+ * Who may place groups under a parent, or at the top of the club (null):
+ * club-wide `group.update` (club managers) anywhere; owners and holders of
+ * `group.update` of the parent (or a section above it) under it (P3.20,
+ * ADR 0069: moving needs this for the old and the new parent).
+ */
+export function canPlaceGroupUnder(actor: Actor, clubId: string, parent: GroupRef | null): boolean {
+  if (actor.onBehalfOf) return false;
+  if (actor.holds("group.update", clubId)) return true;
+  return parent !== null && (actor.holds("group.update", parent) || actor.ownsGroup(parent));
+}
+
+/**
+ * Who sees whom a section or collection reaches (P3.20, ADR 0069 decision 4:
+ * reach is not insight): its leaders and owners (a section's also lead
+ * everything below it) and those who read every group's members, never the
+ * reached themselves. Also decides who sees them in its default channel.
+ */
+export function canReadReachedMembers(actor: Actor, group: GroupRef): boolean {
+  return (
+    !actor.onBehalfOf &&
+    (actor.holds("group.members.read", group.clubId) ||
+      actor.ownsGroup(group) ||
+      actor.holds("group.lead", group))
+  );
+}
+
 /** Keeps a team cash desk (P3.8): its group's keepers and the treasurer. */
 export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
   return (
@@ -75,7 +117,12 @@ export function profileAccess(actor: Actor, resource: PersonResource): ProfileAc
   if (actor.holds("club.people.details", clubId)) return "admin";
   if (
     groups.some((g) => {
-      const group = { clubId, groupId: g.groupId, ancestorIds: g.ancestorIds };
+      const group = {
+        clubId,
+        groupId: g.groupId,
+        ancestorIds: g.ancestorIds,
+        leadingAncestorIds: g.leadingAncestorIds,
+      };
       return actor.ownsGroup(group) || actor.holds("group.people.details", group);
     })
   ) {
@@ -198,6 +245,8 @@ export function canReadGroupMembers(actor: Actor, group: GroupRef, archived = fa
   if (archived) return false;
   return (
     actor.isGroupMember(group.groupId) ||
+    // Leaders of a section above lead the group too (P3.20, ADR 0069).
+    actor.holds("group.lead", group) ||
     actor.isGuardianOfGroupMember(group.groupId, "act_on_behalf") ||
     actor.hasSupportAccess(group.clubId)
   );
@@ -578,6 +627,33 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       actor.holds("group.members.manage", resource) || actor.ownsGroup(resource),
   ),
+  // Sections and collections (P3.20, ADR 0069). Moving a group needs the
+  // right to place groups where it is now (the new parent is checked by the
+  // endpoint with canPlaceGroupUnder); a collection is never moved (409).
+  definePolicy("group.move", "group", ({ actor, resource }) =>
+    canPlaceGroupUnder(actor, resource.clubId, parentRefOf(resource)),
+  ),
+  // Reach is not insight (decision 4): the reached members are listed to the
+  // group's leaders and owners (a section's also lead everything below it)
+  // and to those who read every group's members, never to the reached.
+  definePolicy("group.reached_members.read", "group", ({ actor, resource }) =>
+    canReadReachedMembers(actor, resource),
+  ),
+  // A section's or collection's read-only money summary: those who read the
+  // desks of every group in it. For a section, its desk readers (who read
+  // every desk below it); for a collection only the club's desk readers
+  // (decision 7: a collection gives nobody insight into its groups).
+  definePolicy(
+    "group.money_summary.read",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.cash_desks.read", resource.clubId) ||
+        actor.holds("club.cash_desks.manage", resource.clubId) ||
+        (resource.groupKind !== "collection" &&
+          (actor.holds("group.cash_desk.read", resource) ||
+            actor.holds("group.cash_desk.manage", resource)))),
+  ),
   // Waiting lists (P1.10b, ADR 0043): holders of `group.waitlist.manage`
   // (club managers), and owners of the group or a parent group while it is
   // not archived. Not leaders who do not own it, registrars or members.
@@ -691,7 +767,12 @@ export const POLICIES: readonly Policy[] = [
     return (
       actor.holds("person.consents.read", clubId) ||
       groups.some((g) => {
-        const group = { clubId, groupId: g.groupId, ancestorIds: g.ancestorIds };
+        const group = {
+          clubId,
+          groupId: g.groupId,
+          ancestorIds: g.ancestorIds,
+          leadingAncestorIds: g.leadingAncestorIds,
+        };
         return actor.ownsGroup(group) || actor.holds("person.consents.read", group);
       })
     );

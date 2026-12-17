@@ -16,6 +16,10 @@ export const AUDIENCE_ENTRY_KINDS = [
   "group_roles",
   "club_role",
   "public",
+  /** A group with every group below it (a section's reached members, P3.20, ADR 0069). */
+  "group_tree",
+  /** A collection's groups (and the groups below them, P3.20, ADR 0069). */
+  "collection",
 ] as const;
 export type AudienceEntryKind = (typeof AUDIENCE_ENTRY_KINDS)[number];
 
@@ -27,7 +31,9 @@ export const AUDIENCE_MAX_GROUP_ROLES = 20;
  * One entry of an audience: the whole club (its members and their
  * guardians, its leaders and role holders), a group (its members and their
  * guardians), some roles of a group (e.g. its leaders), a club role, or
- * everyone (public).
+ * everyone (public). Since P3.20 (ADR 0069) also a group with every group
+ * below it (`group_tree`: a section's reached members) and a collection
+ * (`collection`: the members of its groups and the groups below them).
  */
 export const AudienceEntryInputSchema = z
   .discriminatedUnion("kind", [
@@ -42,6 +48,8 @@ export const AudienceEntryInputSchema = z
       })
       .strict(),
     z.object({ kind: z.literal("club_role"), roleId: z.uuid() }).strict(),
+    z.object({ kind: z.literal("group_tree"), groupId: z.uuid() }).strict(),
+    z.object({ kind: z.literal("collection"), groupId: z.uuid() }).strict(),
   ])
   .openapi("AudienceEntryInput");
 export type AudienceEntryInput = z.infer<typeof AudienceEntryInputSchema>;

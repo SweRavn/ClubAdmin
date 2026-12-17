@@ -137,7 +137,12 @@ export class PersonVisibility {
         loadGroupsOfPeople(tx, clubId, undecided),
       );
       for (const g of groups) {
-        const group = { clubId, groupId: g.groupId, ancestorIds: g.ancestorIds };
+        const group = {
+          clubId,
+          groupId: g.groupId,
+          ancestorIds: g.ancestorIds,
+          leadingAncestorIds: g.leadingAncestorIds,
+        };
         if (viewer.ownsGroup(group) || viewer.holds("group.people.details", group)) {
           visible.add(g.personId);
         }
@@ -224,7 +229,12 @@ export class PersonVisibility {
         loadGroupsOfPeople(tx, clubId, children),
       );
       for (const g of groups) {
-        const group = { clubId, groupId: g.groupId, ancestorIds: g.ancestorIds };
+        const group = {
+          clubId,
+          groupId: g.groupId,
+          ancestorIds: g.ancestorIds,
+          leadingAncestorIds: g.leadingAncestorIds,
+        };
         if (viewer.ownsGroup(group) || viewer.holds("group.people.details", group)) {
           visible.add(g.personId);
         }

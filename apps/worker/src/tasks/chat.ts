@@ -6,6 +6,9 @@
 //   to the club leaves its chats (app.chat_sync_person).
 // - chat:sync_family (outbox: a guardianship changed): the same for the
 //   ward, in every club the ward or the guardian has chats in.
+// - chat:sync_groups (outbox `group.reach.changed`: a group moved, a
+//   collection's groups or a section's kind changed, P3.20): the default
+//   channels of those sections and collections follow who they reach.
 // - chat:maintenance (daily): the coming months' message partitions, the
 //   default channels of groups that have none yet, and the guardian rule
 //   again in chats with children (a birthday can change who is a child).
@@ -70,6 +73,39 @@ export function syncPersonTask(db: Database, valkey?: Redis): Task {
     const changed = await syncPerson(db, clubId, personId);
     await publishChanged(db, valkey, clubId, changed);
     helpers.logger.debug("chat memberships synced", { clubId, changed: changed.length });
+  };
+}
+
+const GroupsPayload = DOMAIN_EVENTS["group.reach.changed"];
+
+/**
+ * Re-syncs the default channels of the groups (sections and collections
+ * whose reach changed), one transaction per group: app.chat_sync_group.
+ */
+export async function syncGroups(
+  db: Database,
+  clubId: string,
+  groupIds: readonly string[],
+): Promise<string[]> {
+  const changed: string[] = [];
+  for (const groupId of groupIds) {
+    const { rows } = await db.withSystem("chat:sync_groups", { clubId }, (tx) =>
+      tx.execute<{ chat_id: string | null }>(sql`
+        SELECT app.chat_sync_group(g.id) AS chat_id FROM public.groups g
+        WHERE g.id = ${groupId}::uuid AND g.club_id = ${clubId}::uuid
+          AND EXISTS (SELECT 1 FROM public.chats c WHERE c.default_for_group_id = g.id)`),
+    );
+    for (const r of rows) if (r.chat_id) changed.push(r.chat_id);
+  }
+  return changed;
+}
+
+export function syncGroupsTask(db: Database, valkey?: Redis): Task {
+  return async (payload, helpers) => {
+    const { clubId, groupIds } = GroupsPayload.parse(payload);
+    const changed = await syncGroups(db, clubId, groupIds);
+    await publishChanged(db, valkey, clubId, changed);
+    helpers.logger.debug("group channels synced", { clubId, changed: changed.length });
   };
 }
 
@@ -186,7 +222,8 @@ export function chatMaintenanceTask(db: Database, valkey?: Redis): Task {
 
 /**
  * The outbox handler of the chat jobs: group, role and club relationship
- * changes sync the person's chats; guardianship changes the family's.
+ * changes sync the person's chats; guardianship changes the family's; a
+ * changed reach the channels of those sections and collections.
  */
 export function chatHandler(): OutboxHandler {
   return {
@@ -197,8 +234,16 @@ export function chatHandler(): OutboxHandler {
       "role.changed",
       "assignment.ended",
       "guardianship.changed",
+      "group.reach.changed",
     ],
     async handle(event, tx) {
+      if (event.type === "group.reach.changed") {
+        const payload = GroupsPayload.parse(event.payload);
+        await tx.execute(sql`
+          SELECT graphile_worker.add_job('chat:sync_groups', ${JSON.stringify(payload)}::json,
+            max_attempts := 10)`);
+        return;
+      }
       if (event.type === "guardianship.changed") {
         const payload = DOMAIN_EVENTS["guardianship.changed"].parse(event.payload);
         await tx.execute(sql`

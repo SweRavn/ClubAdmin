@@ -62,6 +62,7 @@ import {
   canManageChat,
   canPostInChat,
   canReadChat,
+  canReadReachedMembers,
   type ChatResource,
   CurrentAuthorization,
   permits,
@@ -187,7 +188,12 @@ export class ChatController {
       tenantContext(authz, params.clubId),
       params.groupId,
     );
-    const ref = { clubId: group.clubId, groupId: group.groupId, ancestorIds: group.ancestorIds };
+    const ref = {
+      clubId: group.clubId,
+      groupId: group.groupId,
+      ancestorIds: group.ancestorIds,
+      leadingAncestorIds: group.leadingAncestorIds ?? [],
+    };
     const visible = rows.filter((r) => {
       const chat = resourceOfRow(r, authz.actor, [ref]);
       return canReadChat(authz.actor, chat);
@@ -285,13 +291,38 @@ export class ChatController {
     return (await this.loadDetail(authz, params.clubId, chatId)).chat;
   }
 
+  /**
+   * Null when the caller may see everyone in the chat; otherwise the reached
+   * members they may see (themselves and their wards). Only a default
+   * channel has reached members; without the checked chat (with its
+   * groups) they are hidden.
+   */
+  private reachedShownOnly(
+    authz: RequestAuthorization,
+    chat: ChatResource | undefined,
+  ): string[] | null {
+    if (chat && chat.defaultForGroupId === null) return null;
+    const group = chat?.groups.find((g) => g.groupId === chat.defaultForGroupId);
+    if (group && canReadReachedMembers(authz.actor, group)) return null;
+    return [authz.actor.personId, ...authz.actor.relationships.wards.map((w) => w.personId)];
+  }
+
   private async loadDetail(
     authz: RequestAuthorization,
     clubId: string,
     chatId: string,
     chat?: ChatResource,
   ): Promise<ChatDetail> {
-    const { row, members, names } = await this.chats.detail(tenantContext(authz, clubId), chatId);
+    // A section's or collection's channel (P3.20): whom it reaches only for
+    // those who may read its reached members; others see themselves and
+    // their wards among them, and a count.
+    const checked = chat ?? (authz.resource?.kind === "chat" ? authz.resource : undefined);
+    const shownOnly = this.reachedShownOnly(authz, checked);
+    const { row, members, names, reachedHidden } = await this.chats.detail(
+      tenantContext(authz, clubId),
+      chatId,
+      shownOnly,
+    );
     const ids = new Set<string>(members.map((m) => m.personId));
     for (const m of members) for (const w of m.guardianOf) ids.add(w);
     for (const id of peopleOfList([row]).get(clubId) ?? []) ids.add(id);
@@ -304,6 +335,7 @@ export class ChatController {
       chat: toChatSummary(row, names, people),
       members: shown.members,
       hiddenMembers: shown.hidden,
+      ...(reachedHidden > 0 ? { reachedMembers: reachedHidden } : {}),
       can: {
         post: canPostInChat(authz.actor, resource),
         join: canJoinChat(authz.actor, resource),

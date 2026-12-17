@@ -35,7 +35,10 @@ export type ClubRole = (typeof CLUB_ROLES)[number];
 export const HANDOVER_STATUSES = ["proposed", "accepted", "declined", "cancelled"] as const;
 export type HandoverStatus = (typeof HANDOVER_STATUSES)[number];
 
-/** ADR 0019. */
+/**
+ * ADR 0019. A `collection` (ADR 0069) gathers groups across the tree
+ * without being their parent: it reaches their members, never leads them.
+ */
 export const GROUP_KINDS = [
   "section",
   "team",
@@ -45,6 +48,7 @@ export const GROUP_KINDS = [
   "board",
   "volunteers",
   "other",
+  "collection",
 ] as const;
 export type GroupKind = (typeof GROUP_KINDS)[number];
 

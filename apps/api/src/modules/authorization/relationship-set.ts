@@ -71,14 +71,29 @@ export interface RelationshipSet {
 
 /** Where a permission is asked for: a club (its ID) or a group of it. */
 export type PermissionTarget =
-  string | { clubId: string; groupId: string; ancestorIds?: readonly string[] };
+  | string
+  | {
+      clubId: string;
+      groupId: string;
+      ancestorIds?: readonly string[];
+      leadingAncestorIds?: readonly string[] | undefined;
+    };
 
 /** A group with its ancestors (nearest first), as loaded with the group. */
 export interface GroupRef {
   clubId: string;
   groupId: string;
   ancestorIds: readonly string[];
+  /**
+   * The ancestors that are sections (P3.20, ADR 0069 decision 5): the group
+   * roles held there count here too (leaders of a section lead everything
+   * below it). Left out by references that do not need it: no inheritance.
+   */
+  leadingAncestorIds?: readonly string[] | undefined;
 }
+
+/** Group permissions a section's roles never pass down (taking part is the group's own). */
+const NOT_LED_DOWN: ReadonlySet<RolePermission> = new Set<RolePermission>(["group.participate"]);
 
 const MEMBER_STATUSES: readonly MembershipStatus[] = ["active", "paused"];
 
@@ -204,7 +219,9 @@ export class Actor {
   /**
    * Whether the actor holds a permission through a role (P1.15): in a club
    * (club roles), or in a group (club roles of its club, roles held in the
-   * group, and in a parent group for permissions that are inherited).
+   * group, in a parent group for permissions that are inherited, and in a
+   * section above it for every group permission but taking part: P3.20,
+   * ADR 0069 decision 5).
    */
   holds(permission: RolePermission, target: PermissionTarget): boolean {
     if (typeof target === "string") {
@@ -213,10 +230,17 @@ export class Actor {
     if (this.clubPermissions.get(target.clubId)?.has(permission)) return true;
     if (this.groupPermissions.get(target.groupId)?.has(permission)) return true;
     const entry = PERMISSION_CATALOGUE[permission];
-    return (
-      entry.kind === "role" &&
+    if (entry.kind !== "role") return false;
+    if (
       entry.inherits === true &&
       (target.ancestorIds ?? []).some((id) => this.groupPermissions.get(id)?.has(permission))
+    ) {
+      return true;
+    }
+    return (
+      entry.scope === "group" &&
+      !NOT_LED_DOWN.has(permission) &&
+      (target.leadingAncestorIds ?? []).some((id) => this.groupPermissions.get(id)?.has(permission))
     );
   }
 

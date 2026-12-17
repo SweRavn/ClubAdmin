@@ -407,6 +407,41 @@ describe("permission matrix", () => {
       url: () => `/api/v1/groups/${m.team.id}/members`,
       expected: ROSTER,
     },
+    // Sections and collections (P3.20): S is a section. Moving T under S
+    // again (a no-op) needs the right to place it there and where it is;
+    // the tree is for those who see the group; the collection endpoints
+    // answer 409 for a section once allowed; the reached members are for
+    // the section's owner and those who read every group's members (not
+    // the coach of a team below, nor the reached); its money for the
+    // club's desk readers (none of these personas).
+    "POST /api/v1/groups/:groupId/move": {
+      url: () => `/api/v1/groups/${m.team.id}/move`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, owner: 200 },
+      body: () => ({ parentGroupId: m.section.id }),
+    },
+    "GET /api/v1/groups/:groupId/tree": {
+      url: () => `/api/v1/groups/${m.section.id}/tree`,
+      expected: INSIDERS,
+    },
+    "GET /api/v1/groups/:groupId/collection": {
+      url: () => `/api/v1/groups/${m.section.id}/collection`,
+      expected: Object.fromEntries(
+        Object.entries(INSIDERS).map(([p, status]) => [p, status === 200 ? 409 : status]),
+      ) as Record<MatrixPersona, number>,
+    },
+    "PUT /api/v1/groups/:groupId/collection": {
+      url: () => `/api/v1/groups/${m.section.id}/collection`,
+      expected: { ...CLUB_FORBIDDEN, manager: 409, owner: 409 },
+      body: () => ({ groupIds: [m.team.id] }),
+    },
+    "GET /api/v1/groups/:groupId/reached-members": {
+      url: () => `/api/v1/groups/${m.section.id}/reached-members`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, registrar: 200, owner: 200 },
+    },
+    "GET /api/v1/groups/:groupId/money-summary": {
+      url: () => `/api/v1/groups/${m.section.id}/money-summary`,
+      expected: CLUB_FORBIDDEN,
+    },
     "GET /api/v1/people/:personId": {
       url: () => `/api/v1/people/${m.child.id}?clubId=${m.clubA.id}`,
       expected: PROFILE,

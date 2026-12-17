@@ -568,6 +568,13 @@
       "when": 1796414400000,
       "tag": "0080_accounting_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796418000000,
+      "tag": "0081_sections_and_collections",
+      "breakpoints": true
     }
   ]
 }

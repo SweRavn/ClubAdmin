@@ -138,6 +138,11 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.groups.create": role("club", "groups"),
   "group.owners.manage": role("group", "groups"),
   "group.members.read": role("group", "groups"),
+  // P3.20 (ADR 0069): moving follows managing both parents; the reached
+  // members follow leading the group; the money summary reading its desks.
+  "group.move": derived("group.update"),
+  "group.reached_members.read": derived("group.lead"),
+  "group.money_summary.read": derived("group.cash_desk.read"),
   "group.members.manage": role("group", "groups"),
   "group.waitlist.manage": role("group", "groups"),
   "group.people.details": role("group", "members", true),

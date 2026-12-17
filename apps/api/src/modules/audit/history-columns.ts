@@ -294,6 +294,35 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       archived_at: datetime("archived_at"),
     },
   },
+  // Collections (P3.20, ADR 0069): the groups picked, or the rule.
+  {
+    table: "public.group_collection_members",
+    resource: "group_collection_member",
+    link: { kind: "group", column: "collection_id" },
+    about: [
+      { column: "collection_id", kind: "group" },
+      { column: "group_id", kind: "group" },
+    ],
+    columns: {
+      collection_id: "hidden",
+      group_id: ref("group_id", "group"),
+    },
+  },
+  {
+    table: "public.group_collection_rules",
+    resource: "group_collection_rule",
+    link: { kind: "group", column: "collection_id" },
+    about: [{ column: "collection_id", kind: "group" }],
+    columns: {
+      collection_id: "hidden",
+      kinds: value({ list: { enum: "kinds" } }, c("kind")),
+      sport: "name_only",
+      gender_category: value({ enum: "groupForm.genderCategories" }, "groupForm.genderCategory"),
+      birth_year_from: num("birth_year_from", "groupForm.birthYearFrom"),
+      birth_year_to: num("birth_year_to", "groupForm.birthYearTo"),
+      level: text("level", "groupForm.level"),
+    },
+  },
   {
     table: "public.group_owners",
     resource: "group_owner",

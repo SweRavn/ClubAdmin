@@ -5,7 +5,7 @@
 // (ADR 0023). Resource loaders read the minimal scope a policy needs.
 
 import { sql, type Tx } from "@clubadmin/db";
-import type { GroupFunction, MembershipStatus, MembershipType } from "@clubadmin/shared";
+import type { GroupFunction, GroupKind, MembershipStatus, MembershipType } from "@clubadmin/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
 
@@ -94,6 +94,9 @@ export interface GroupScopeRow {
   clubId: string;
   /** Ancestors, nearest first. */
   ancestorIds: string[];
+  /** The ancestors that are sections: their leaders lead this group (P3.20, ADR 0069). */
+  leadingAncestorIds: string[];
+  groupKind: GroupKind;
   archived: boolean;
   ownersCanAppointCoOwners: boolean;
 }
@@ -105,18 +108,22 @@ export interface GroupScopeRow {
 export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScopeRow | null> {
   const { rows } = await tx.execute<{
     club_id: string;
+    kind: GroupKind;
     ancestor_ids: string[];
+    leading_ids: string[];
     archived: boolean;
     owners_can_appoint: boolean | null;
   }>(sql`
     WITH RECURSIVE up AS (
-      SELECT g.id, g.club_id, g.parent_group_id, g.archived_at, 0 AS depth FROM public.groups g WHERE g.id = ${groupId}
+      SELECT g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth FROM public.groups g WHERE g.id = ${groupId}
       UNION ALL
-      SELECT p.id, p.club_id, p.parent_group_id, p.archived_at, up.depth + 1
+      SELECT p.id, p.club_id, p.parent_group_id, p.archived_at, p.kind, up.depth + 1
       FROM up JOIN public.groups p ON p.id = up.parent_group_id
     )
-    SELECT s.club_id, s.archived_at IS NOT NULL AS archived,
+    SELECT s.club_id, s.kind, s.archived_at IS NOT NULL AS archived,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a WHERE a.depth > 0), '{}') AS ancestor_ids,
+      coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
+                WHERE a.depth > 0 AND a.kind = 'section'), '{}') AS leading_ids,
       (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint
     FROM up s WHERE s.depth = 0`);
   const row = rows[0];
@@ -124,6 +131,8 @@ export async function loadGroupScope(tx: Tx, groupId: string): Promise<GroupScop
   return {
     clubId: row.club_id,
     ancestorIds: row.ancestor_ids,
+    leadingAncestorIds: row.leading_ids,
+    groupKind: row.kind,
     archived: row.archived,
     ownersCanAppointCoOwners: row.owners_can_appoint === true,
   };
@@ -141,20 +150,24 @@ export async function loadGroupScopes(
   const { rows } = await tx.execute<{
     group_id: string;
     club_id: string;
+    kind: GroupKind;
     ancestor_ids: string[];
+    leading_ids: string[];
     archived: boolean;
     owners_can_appoint: boolean | null;
   }>(sql`
     WITH RECURSIVE up AS (
-      SELECT g.id AS start_id, g.id, g.club_id, g.parent_group_id, g.archived_at, 0 AS depth
+      SELECT g.id AS start_id, g.id, g.club_id, g.parent_group_id, g.archived_at, g.kind, 0 AS depth
       FROM public.groups g WHERE g.id = ANY(${uuidArray(groupIds)})
       UNION ALL
-      SELECT up.start_id, p.id, p.club_id, p.parent_group_id, p.archived_at, up.depth + 1
+      SELECT up.start_id, p.id, p.club_id, p.parent_group_id, p.archived_at, p.kind, up.depth + 1
       FROM up JOIN public.groups p ON p.id = up.parent_group_id
     )
-    SELECT s.id AS group_id, s.club_id, s.archived_at IS NOT NULL AS archived,
+    SELECT s.id AS group_id, s.club_id, s.kind, s.archived_at IS NOT NULL AS archived,
       coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
                 WHERE a.start_id = s.start_id AND a.depth > 0), '{}') AS ancestor_ids,
+      coalesce((SELECT array_agg(a.id ORDER BY a.depth) FROM up a
+                WHERE a.start_id = s.start_id AND a.depth > 0 AND a.kind = 'section'), '{}') AS leading_ids,
       (SELECT c.owners_can_appoint_co_owners FROM public.clubs c WHERE c.id = s.club_id) AS owners_can_appoint
     FROM up s WHERE s.depth = 0`);
   return new Map(
@@ -163,6 +176,8 @@ export async function loadGroupScopes(
       {
         clubId: row.club_id,
         ancestorIds: row.ancestor_ids,
+        leadingAncestorIds: row.leading_ids,
+        groupKind: row.kind,
         archived: row.archived,
         ownersCanAppointCoOwners: row.owners_can_appoint === true,
       },
@@ -175,6 +190,8 @@ export interface PersonGroupRow {
   groupId: string;
   function: GroupFunction;
   ancestorIds: string[];
+  /** The ancestors that are sections (P3.20). */
+  leadingAncestorIds?: string[];
 }
 
 /** Open group memberships of the people in the transaction's club, with each group's ancestors. */
@@ -189,24 +206,29 @@ export async function loadGroupsOfPeople(
     group_id: string;
     function: GroupFunction;
     ancestor_ids: string[];
+    leading_ids: string[];
   }>(sql`
     WITH RECURSIVE m AS (
       SELECT gm.person_id, gm.group_id, gm.function FROM public.group_memberships gm
       WHERE gm.club_id = ${clubId} AND gm.valid_to IS NULL AND gm.person_id = ANY (${uuidArray(personIds)})
     ), up AS (
-      SELECT g.id AS start_id, g.parent_group_id AS next_id FROM public.groups g
+      SELECT g.id AS start_id, g.parent_group_id AS next_id, NULL::uuid AS id, NULL::text AS kind
+      FROM public.groups g
       WHERE g.id IN (SELECT group_id FROM m)
       UNION
-      SELECT up.start_id, p.parent_group_id FROM up JOIN public.groups p ON p.id = up.next_id
+      SELECT up.start_id, p.parent_group_id, p.id, p.kind FROM up JOIN public.groups p ON p.id = up.next_id
     )
     SELECT m.person_id, m.group_id, m.function,
-      coalesce((SELECT array_agg(up.next_id) FROM up WHERE up.start_id = m.group_id AND up.next_id IS NOT NULL), '{}') AS ancestor_ids
+      coalesce((SELECT array_agg(up.id) FROM up WHERE up.start_id = m.group_id AND up.id IS NOT NULL), '{}') AS ancestor_ids,
+      coalesce((SELECT array_agg(up.id) FROM up
+                WHERE up.start_id = m.group_id AND up.kind = 'section'), '{}') AS leading_ids
     FROM m`);
   return rows.map((r) => ({
     personId: r.person_id,
     groupId: r.group_id,
     function: r.function,
     ancestorIds: r.ancestor_ids,
+    leadingAncestorIds: r.leading_ids,
   }));
 }
 
@@ -607,7 +629,7 @@ export async function loadCashDeskScope(
   by: { deskId: string } | { groupId: string },
 ): Promise<{
   deskId: string;
-  group: { clubId: string; groupId: string; ancestorIds: string[] };
+  group: { clubId: string; groupId: string; ancestorIds: string[]; leadingAncestorIds: string[] };
   sharesSummary: boolean;
   receiptFolderId: string | null;
   status: "active" | "closed";
@@ -619,6 +641,7 @@ export async function loadCashDeskScope(
     receipt_folder_id: string | null;
     status: "active" | "closed";
     ancestor_ids: string[];
+    leading_ids: string[];
   }>(sql`
     WITH RECURSIVE desk AS (
       SELECT d.id, d.group_id, d.shares_summary, d.receipt_folder_id, d.status
@@ -626,20 +649,27 @@ export async function loadCashDeskScope(
       WHERE d.club_id = ${clubId}::uuid
         AND ${"deskId" in by ? sql`d.id = ${by.deskId}::uuid` : sql`d.group_id = ${by.groupId}::uuid`}),
     up AS (
-      SELECT g.id, g.parent_group_id, 0 AS depth FROM public.groups g
+      SELECT g.id, g.parent_group_id, g.kind, 0 AS depth FROM public.groups g
       WHERE g.id = (SELECT group_id FROM desk)
       UNION ALL
-      SELECT p.id, p.parent_group_id, up.depth + 1
+      SELECT p.id, p.parent_group_id, p.kind, up.depth + 1
       FROM up JOIN public.groups p ON p.id = up.parent_group_id WHERE up.depth < 20)
     SELECT d.id, d.group_id, d.shares_summary, d.receipt_folder_id, d.status,
       coalesce((SELECT array_agg(a.id::text ORDER BY a.depth) FROM up a WHERE a.depth > 0),
-        '{}'::text[]) AS ancestor_ids
+        '{}'::text[]) AS ancestor_ids,
+      coalesce((SELECT array_agg(a.id::text ORDER BY a.depth) FROM up a
+                WHERE a.depth > 0 AND a.kind = 'section'), '{}'::text[]) AS leading_ids
     FROM desk d`);
   const row = rows[0];
   if (!row) return null;
   return {
     deskId: row.id,
-    group: { clubId, groupId: row.group_id, ancestorIds: row.ancestor_ids },
+    group: {
+      clubId,
+      groupId: row.group_id,
+      ancestorIds: row.ancestor_ids,
+      leadingAncestorIds: row.leading_ids,
+    },
     sharesSummary: row.shares_summary,
     receiptFolderId: row.receipt_folder_id,
     status: row.status,

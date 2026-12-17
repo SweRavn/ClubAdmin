@@ -75,7 +75,7 @@ export class AnnouncementsService {
     input: CreateAnnouncementInput,
   ): Promise<string> {
     const personId = actorPersonId(context);
-    const entries = this.audienceFor(scope.groupId, input.audience);
+    const entries = await this.audienceFor(tx, scope.groupId, input.audience);
     checkDates(input.expiresAt ?? null, input.send ? (input.scheduledAt ?? null) : null);
     if (input.send && input.channels.includes("email")) {
       await this.checkEmailLimit(tx, context.clubId, entries);
@@ -156,7 +156,7 @@ export class AnnouncementsService {
       if (input.important !== undefined) changes.important = input.important;
       let entries: AnnouncementAudienceInput | null = null;
       if (input.audience !== undefined && row.audienceId) {
-        entries = this.audienceFor(row.groupId, input.audience);
+        entries = await this.audienceFor(tx, row.groupId, input.audience);
         await audiences.replaceAudience(tx, context.clubId, row.audienceId, entries);
       }
       // Sending uses the given time (or the one it had); `send: false` makes
@@ -330,27 +330,43 @@ export class AnnouncementsService {
     context: TenantContext,
     input: { groupId: string | null; audience: AnnouncementAudienceInput },
   ): Promise<{ recipients: number; withEmail: number; withApp: number }> {
-    return this.db.withTenant(context, (tx) =>
-      repo.reach(tx, context.clubId, this.audienceFor(input.groupId, input.audience)),
+    return this.db.withTenant(context, async (tx) =>
+      repo.reach(tx, context.clubId, await this.audienceFor(tx, input.groupId, input.audience)),
     );
   }
 
   // --- Helpers ----------------------------------------------------------------
 
-  /** The audience to store: the given one within the group's, or the default. */
-  private audienceFor(
+  /**
+   * The audience to store: the given one within the group's, or the default.
+   * A section's default is the section with everything below it, a
+   * collection's the collection (P3.20, ADR 0069); either may also be
+   * narrowed to the group itself or some of its roles.
+   */
+  private async audienceFor(
+    tx: Tx,
     groupId: string | null,
     entries: AnnouncementAudienceInput | undefined,
-  ): AnnouncementAudienceInput {
-    if (!entries) return groupId ? [{ kind: "group", groupId }] : [{ kind: "club" }];
-    if (
-      groupId &&
-      !entries.every(
-        (e) => (e.kind === "group" || e.kind === "group_roles") && e.groupId === groupId,
-      )
-    ) {
-      throw new DomainError("audience_outside_group");
+  ): Promise<AnnouncementAudienceInput> {
+    if (!groupId) return entries ?? [{ kind: "club" }];
+    // The kind decides the default and whether a collection entry fits; a
+    // given audience of the group's own entries needs no lookup.
+    const kind =
+      !entries || entries.some((e) => e.kind === "collection")
+        ? await repo.groupKind(tx, groupId)
+        : null;
+    if (!entries) {
+      return kind === "section"
+        ? [{ kind: "group_tree", groupId }]
+        : kind === "collection"
+          ? [{ kind: "collection", groupId }]
+          : [{ kind: "group", groupId }];
     }
+    const within = (e: AnnouncementAudienceInput[number]) =>
+      ((e.kind === "group" || e.kind === "group_roles" || e.kind === "group_tree") &&
+        e.groupId === groupId) ||
+      (e.kind === "collection" && e.groupId === groupId && kind === "collection");
+    if (!entries.every(within)) throw new DomainError("audience_outside_group");
     return entries;
   }
 
@@ -361,8 +377,8 @@ export class AnnouncementsService {
     if (!audienceId) return [{ kind: "club" }];
     const rows = (await audiences.audienceEntries(tx, [audienceId])).get(audienceId) ?? [];
     return rows.map((e) =>
-      e.kind === "group"
-        ? { kind: "group", groupId: e.groupId! }
+      e.kind === "group" || e.kind === "group_tree" || e.kind === "collection"
+        ? { kind: e.kind, groupId: e.groupId! }
         : e.kind === "group_roles"
           ? { kind: "group_roles", groupId: e.groupId!, roleIds: e.roleIds }
           : e.kind === "club_role"

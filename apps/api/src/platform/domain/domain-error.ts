@@ -57,6 +57,13 @@ export const DOMAIN_ERRORS = {
   group_archived: "conflict",
   group_has_children: "conflict",
   group_in_use: "conflict",
+  // Sections and collections (P3.20, ADR 0069)
+  /** Groups nest at most five levels below the club (GROUP_MAX_LEVELS). */
+  group_too_deep: "conflict",
+  /** The endpoint does not apply to the group's kind (activities on a section, a collection's parent). */
+  not_for_group_kind: "conflict",
+  /** A collection's picks must be groups of the club that are not collections. */
+  collection_group_invalid: "validation",
   already_group_owner: "conflict",
   // Calendar subscriptions (P1.11, ADR 0044)
   too_many_feeds: "conflict",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { and, eq, inArray, isNull, registerConditions, schema, sql, type Tx } from "@clubadmin/db";
-import type { GroupFunction } from "@clubadmin/shared";
+import type { GroupFunction, GroupKind } from "@clubadmin/shared";
 
 const { clubMemberships, groupMemberships } = schema;
 
@@ -522,4 +522,64 @@ export async function setJerseyNumber(
       AND gm.participates
     RETURNING gm.id, old.previous`);
   return rows[0] ?? null;
+}
+
+// --- P3.20: reached members ------------------------------------------------------------
+
+export interface ReachedMemberRow {
+  /** One of the person's memberships in the group (the cursor). */
+  membershipId: string;
+  personId: string;
+  groupId: string;
+  groupName: string;
+  groupKind: GroupKind;
+  functions: GroupFunction[];
+}
+
+/**
+ * A page of the people a section or collection reaches (app.reached_groups:
+ * the group and everything below it, or a collection's groups and
+ * everything below them), one item per person and group, by group name and
+ * then person, from app.visible_group_members (protected people are left
+ * out unless the transaction is viewerPrivileged, ADR 0022). One statement;
+ * the reached groups by group_ancestors, their members by
+ * group_memberships_group_idx. Bounded by the section's size, not the
+ * club's. IDs only.
+ */
+export async function reachedMembersPage(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+  page: { cursor: string | null; limit: number },
+): Promise<{ cursorFound: boolean; items: ReachedMemberRow[] }> {
+  const { rows } = await tx.execute<{ cursor_found: boolean; items: ReachedMemberRow[] }>(sql`
+    WITH reached AS MATERIALIZED (
+      SELECT g.id, g.name, g.kind FROM app.reached_groups(${groupId}::uuid) r
+      JOIN public.groups g ON g.id = r.group_id
+      WHERE g.club_id = ${clubId}::uuid AND g.archived_at IS NULL),
+    anchor AS (
+      SELECT g.name, g.id AS group_id, v.sort_given_name, v.person_id
+      FROM app.visible_group_members v JOIN reached g ON g.id = v.group_id
+      WHERE v.club_id = ${clubId}::uuid AND v.id = ${page.cursor}::uuid
+      LIMIT 1),
+    page AS (
+      SELECT min(v.id::text)::uuid AS membership_id, v.person_id, g.id AS group_id,
+        g.name AS group_name, g.kind AS group_kind,
+        array_agg(DISTINCT v.function) AS functions,
+        row_number() OVER (ORDER BY g.name, g.id, v.sort_given_name, v.person_id) AS ord
+      FROM reached g
+      JOIN app.visible_group_members v ON v.club_id = ${clubId}::uuid AND v.group_id = g.id
+      WHERE ${page.cursor}::uuid IS NULL
+        OR (g.name, g.id, v.sort_given_name, v.person_id)
+          > (SELECT a.name, a.group_id, a.sort_given_name, a.person_id FROM anchor a)
+      GROUP BY g.name, g.id, g.kind, v.sort_given_name, v.person_id
+      ORDER BY g.name, g.id, v.sort_given_name, v.person_id
+      LIMIT ${page.limit})
+    SELECT (${page.cursor}::uuid IS NULL OR EXISTS (SELECT 1 FROM anchor)) AS cursor_found,
+      coalesce((SELECT jsonb_agg(jsonb_build_object(
+        'membershipId', p.membership_id, 'personId', p.person_id, 'groupId', p.group_id,
+        'groupName', p.group_name, 'groupKind', p.group_kind, 'functions', p.functions)
+        ORDER BY p.ord) FROM page p), '[]') AS items`);
+  const row = rows[0]!;
+  return { cursorFound: row.cursor_found, items: row.items };
 }

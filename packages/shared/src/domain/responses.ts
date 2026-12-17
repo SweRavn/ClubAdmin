@@ -219,6 +219,12 @@ export const GroupDetailSchema = GroupSchema.extend({
   canManageCashDesk: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
+  /** The viewer may move the group (group.move; the new parent is checked too, P3.20). */
+  canMove: z.boolean().optional(),
+  /** The viewer sees a section's or collection's reached members (P3.20). */
+  canReadReachedMembers: z.boolean().optional(),
+  /** The viewer sees a section's or collection's money summary (P3.20). */
+  canReadMoneySummary: z.boolean().optional(),
 }).openapi("GroupDetail");
 export type GroupDetail = z.infer<typeof GroupDetailSchema>;
 

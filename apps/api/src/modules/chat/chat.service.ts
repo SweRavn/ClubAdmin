@@ -35,7 +35,7 @@ import * as repo from "./chat.repository.ts";
 import { activeMute } from "./safeguarding.repository.ts";
 
 export type ChatListRow = repo.ChatListRow;
-export type ChatMemberView = Awaited<ReturnType<typeof repo.members>>[number];
+export type ChatMemberView = Awaited<ReturnType<typeof repo.members>>["rows"][number];
 export type MessageRow = repo.MessageRow;
 
 /** Names of the clubs and groups of listed chats (not personal data). */
@@ -218,18 +218,30 @@ export class ChatService {
     });
   }
 
-  /** A chat with its members (not those who left). */
+  /**
+   * A chat with its members (not those who left). `reachedShownOnly`: in a
+   * section's or collection's channel, only these of the reached members
+   * are listed (P3.20; null lists everyone).
+   */
   detail(
     context: TenantContext,
     chatId: string,
-  ): Promise<{ row: ChatListRow; members: ChatMemberView[]; names: ChatNames }> {
+    reachedShownOnly: readonly string[] | null = null,
+  ): Promise<{
+    row: ChatListRow;
+    members: ChatMemberView[];
+    reachedHidden: number;
+    names: ChatNames;
+  }> {
     const personId = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
       const row = await repo.chatListRow(tx, chatId, personId);
       if (!row) throw new DomainError("not_found");
+      const { rows, reachedHidden } = await repo.members(tx, chatId, reachedShownOnly);
       return {
         row,
-        members: await repo.members(tx, chatId),
+        members: rows,
+        reachedHidden,
         names: await this.namesInTx(tx, [row]),
       };
     });

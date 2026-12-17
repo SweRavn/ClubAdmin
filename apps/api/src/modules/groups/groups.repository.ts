@@ -399,3 +399,225 @@ export async function syncDefaultChannel(tx: Tx, groupId: string): Promise<void>
     WHERE g.id = ${groupId}::uuid
       AND EXISTS (SELECT 1 FROM public.chats c WHERE c.default_for_group_id = g.id)`);
 }
+
+// --- Sections and collections (P3.20, ADR 0069) --------------------------------------
+
+/** A Postgres array literal of UUIDs (validated IDs only). */
+const uuids = (ids: readonly string[]): string => `{${ids.join(",")}}`;
+
+/**
+ * The groups whose reach a move of the group under the new parent changes:
+ * the groups above it now and above the new parent (and the parent itself),
+ * and the collections that include one of them. Read before the move.
+ */
+export async function reachAffectedByMove(
+  tx: Tx,
+  groupId: string,
+  newParentId: string | null,
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    WITH above AS MATERIALIZED (
+      SELECT a.ancestor_id AS id FROM public.group_ancestors a
+      WHERE a.group_id = ${groupId}::uuid AND a.depth > 0
+      UNION
+      SELECT a.ancestor_id FROM public.group_ancestors a
+      WHERE a.group_id = ${newParentId}::uuid)
+    SELECT id FROM above
+    UNION
+    SELECT m.collection_id FROM public.group_collection_members m
+    WHERE m.group_id IN (SELECT id FROM above)
+    UNION
+    SELECT r.collection_id FROM public.group_collection_rules r
+    JOIN public.groups g ON g.id IN (SELECT id FROM above)
+    WHERE r.club_id = app.current_club_id() AND app.collection_rule_matches(r, g)`);
+  return rows.map((r) => r.id);
+}
+
+/** The collections that include the group (picked or by their rule). */
+export async function collectionsIncluding(tx: Tx, groupId: string): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT m.collection_id AS id FROM public.group_collection_members m
+    WHERE m.group_id = ${groupId}::uuid
+    UNION
+    SELECT r.collection_id FROM public.group_collection_rules r
+    JOIN public.groups g ON g.id = ${groupId}::uuid
+    WHERE r.club_id = app.current_club_id() AND app.collection_rule_matches(r, g)`);
+  return rows.map((r) => r.id);
+}
+
+export interface TreeRow {
+  id: string;
+  parentGroupId: string | null;
+  name: string;
+  kind: GroupRow["kind"];
+  depth: number;
+  memberCount: number;
+}
+
+/**
+ * A page of the groups below a group (by group_ancestors from the group), or
+ * of a collection's groups and the groups below them (depth 1 for its
+ * groups), active ones only, by depth, name and id; the member counts for
+ * the page only. `cursorFound` is false when the cursor is not in the tree.
+ */
+export async function treePage(
+  tx: Tx,
+  group: { id: string; kind: GroupRow["kind"] },
+  page: { cursor: string | null; limit: number },
+): Promise<{ rows: TreeRow[]; cursorFound: boolean }> {
+  const below =
+    group.kind === "collection"
+      ? sql`
+        SELECT a.group_id AS id, min(a.depth) + 1 AS depth
+        FROM app.collection_groups(${group.id}::uuid) c
+        JOIN public.group_ancestors a
+          ON a.club_id = app.current_club_id() AND a.ancestor_id = c.group_id
+        GROUP BY a.group_id`
+      : sql`
+        SELECT a.group_id AS id, a.depth FROM public.group_ancestors a
+        WHERE a.club_id = app.current_club_id() AND a.ancestor_id = ${group.id}::uuid
+          AND a.depth > 0`;
+  const { rows } = await tx.execute<{
+    id: string;
+    parent_group_id: string | null;
+    name: string;
+    kind: GroupRow["kind"];
+    depth: number;
+    member_count: number;
+    cursor_found: boolean;
+  }>(sql`
+    WITH tree AS MATERIALIZED (
+      SELECT g.id, g.parent_group_id, g.name, g.kind, b.depth::int AS depth
+      FROM (${below}) b JOIN public.groups g ON g.id = b.id
+      WHERE g.archived_at IS NULL),
+    anchor AS (SELECT depth, name, id FROM tree WHERE id = ${page.cursor}::uuid),
+    items AS (
+      SELECT t.* FROM tree t
+      WHERE ${page.cursor}::uuid IS NULL
+        OR (t.depth, t.name, t.id) > (SELECT depth, name, id FROM anchor)
+      ORDER BY t.depth, t.name, t.id
+      LIMIT ${page.limit})
+    SELECT i.id, i.parent_group_id, i.name, i.kind, i.depth,
+      (SELECT count(DISTINCT gm.person_id)::int FROM public.group_memberships gm
+       WHERE gm.group_id = i.id AND gm.valid_to IS NULL) AS member_count,
+      (${page.cursor}::uuid IS NULL OR EXISTS (SELECT 1 FROM anchor)) AS cursor_found
+    FROM items i
+    UNION ALL
+    SELECT NULL, NULL, NULL, NULL, NULL, NULL,
+      (${page.cursor}::uuid IS NULL OR EXISTS (SELECT 1 FROM anchor))
+    WHERE NOT EXISTS (SELECT 1 FROM items)
+    ORDER BY 5, 3, 1`);
+  const cursorFound = rows[0]?.cursor_found ?? true;
+  return {
+    cursorFound,
+    rows: rows
+      .filter((r) => r.id !== null)
+      .map((r) => ({
+        id: r.id,
+        parentGroupId: r.parent_group_id,
+        name: r.name,
+        kind: r.kind,
+        depth: r.depth,
+        memberCount: r.member_count,
+      })),
+  };
+}
+
+export type CollectionRuleRow = {
+  kinds: GroupRow["kind"][] | null;
+  sport: string | null;
+  genderCategory: GroupRow["genderCategory"];
+  birthYearFrom: number | null;
+  birthYearTo: number | null;
+  level: string | null;
+};
+
+/** A collection's picks (by group id) and rule. */
+export async function collectionParts(
+  tx: Tx,
+  collectionId: string,
+): Promise<{ groupIds: string[]; rule: CollectionRuleRow | null }> {
+  const { rows: picks } = await tx.execute<{ groupId: string }>(sql`
+    SELECT group_id AS "groupId" FROM public.group_collection_members
+    WHERE collection_id = ${collectionId}::uuid ORDER BY group_id`);
+  const { rows: rules } = await tx.execute<CollectionRuleRow>(sql`
+    SELECT kinds, sport, gender_category AS "genderCategory",
+      birth_year_from AS "birthYearFrom", birth_year_to AS "birthYearTo", level
+    FROM public.group_collection_rules WHERE collection_id = ${collectionId}::uuid`);
+  return { groupIds: picks.map((p) => p.groupId), rule: rules[0] ?? null };
+}
+
+/** The groups a collection gives today (picks or rule), by name. */
+export async function collectionGroupLabels(
+  tx: Tx,
+  collectionId: string,
+): Promise<{ id: string; name: string; kind: GroupRow["kind"] }[]> {
+  const { rows } = await tx.execute<{ id: string; name: string; kind: GroupRow["kind"] }>(sql`
+    SELECT g.id, g.name, g.kind FROM app.collection_groups(${collectionId}::uuid) c
+    JOIN public.groups g ON g.id = c.group_id
+    ORDER BY g.name, g.id`);
+  return rows;
+}
+
+/** How many of the ids are active groups of the club that are not collections. */
+export async function countPickableGroups(tx: Tx, ids: readonly string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM public.groups
+    WHERE id = ANY (${uuids(ids)}::uuid[]) AND club_id = app.current_club_id()
+      AND kind <> 'collection' AND archived_at IS NULL`);
+  return rows[0]?.n ?? 0;
+}
+
+/**
+ * Replaces a collection's picks or rule (picks: the others removed, new ones
+ * added; a rule: upserted). Picks and rule are exclusive, so the other part
+ * goes first. True if anything changed.
+ */
+export async function replaceCollectionParts(
+  tx: Tx,
+  clubId: string,
+  collectionId: string,
+  parts: { groupIds: readonly string[] } | { rule: CollectionRuleRow },
+): Promise<boolean> {
+  if ("groupIds" in parts) {
+    const dropped = await tx.execute(sql`
+      WITH d1 AS (
+        DELETE FROM public.group_collection_rules WHERE collection_id = ${collectionId}::uuid
+        RETURNING 1),
+      d2 AS (
+        DELETE FROM public.group_collection_members
+        WHERE collection_id = ${collectionId}::uuid
+          AND NOT (group_id = ANY (${uuids(parts.groupIds)}::uuid[]))
+        RETURNING 1)
+      SELECT (SELECT count(*) FROM d1) + (SELECT count(*) FROM d2) AS n`);
+    const added = await tx.execute(sql`
+      INSERT INTO public.group_collection_members (id, club_id, collection_id, group_id)
+      SELECT uuidv7(), ${clubId}::uuid, ${collectionId}::uuid, x
+      FROM unnest(${uuids(parts.groupIds)}::uuid[]) AS x
+      ON CONFLICT (collection_id, group_id) DO NOTHING
+      RETURNING 1`);
+    return Number((dropped.rows[0] as { n: string | number }).n) > 0 || added.rows.length > 0;
+  }
+  const r = parts.rule;
+  const { rows: dropped } = await tx.execute(sql`
+    DELETE FROM public.group_collection_members WHERE collection_id = ${collectionId}::uuid
+    RETURNING 1`);
+  const { rows } = await tx.execute(sql`
+    INSERT INTO public.group_collection_rules
+      (id, club_id, collection_id, kinds, sport, gender_category, birth_year_from, birth_year_to, level)
+    VALUES (uuidv7(), ${clubId}::uuid, ${collectionId}::uuid,
+      ${r.kinds ? `{${r.kinds.join(",")}}` : null}::text[], ${r.sport}, ${r.genderCategory},
+      ${r.birthYearFrom}::int, ${r.birthYearTo}::int, ${r.level})
+    ON CONFLICT (collection_id) DO UPDATE SET
+      kinds = EXCLUDED.kinds, sport = EXCLUDED.sport, gender_category = EXCLUDED.gender_category,
+      birth_year_from = EXCLUDED.birth_year_from, birth_year_to = EXCLUDED.birth_year_to,
+      level = EXCLUDED.level
+    WHERE (group_collection_rules.kinds, group_collection_rules.sport,
+           group_collection_rules.gender_category, group_collection_rules.birth_year_from,
+           group_collection_rules.birth_year_to, group_collection_rules.level)
+      IS DISTINCT FROM (EXCLUDED.kinds, EXCLUDED.sport, EXCLUDED.gender_category,
+           EXCLUDED.birth_year_from, EXCLUDED.birth_year_to, EXCLUDED.level)
+    RETURNING 1`);
+  return dropped.length > 0 || rows.length > 0;
+}

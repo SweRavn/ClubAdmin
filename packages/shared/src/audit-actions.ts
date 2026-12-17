@@ -126,6 +126,9 @@ export const AUDIT_ACTIONS = [
   "group.deleted",
   "group.owner.added",
   "group.owner.removed",
+  // Sections and collections (P3.20, ADR 0069).
+  "group.moved",
+  "group.collection.updated",
   "membership.created",
   "membership.approved",
   "membership.ended",
