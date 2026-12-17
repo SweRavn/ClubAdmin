@@ -554,6 +554,13 @@
       "when": 1796407200000,
       "tag": "0078_cash_desks",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796410800000,
+      "tag": "0079_treasurer_automations",
+      "breakpoints": true
     }
   ]
 }

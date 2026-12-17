@@ -232,7 +232,9 @@ export const AUTOMATION_TRIGGERS = [
     repeats: true,
   }),
   // Team cash desks (P3.8): a share was paid; N days before or after a
-  // contribution's due date, unpaid shares only. Group's desk keepers.
+  // contribution's due date, unpaid shares only. The treasurer installs
+  // them (club level, issue #39); keepers installing for their own desk is
+  // planned with group-scoped automations (P3.10).
   t({
     key: "cash_desk.contribution_paid",
     category: "money",
@@ -241,7 +243,7 @@ export const AUTOMATION_TRIGGERS = [
     personSubject: true,
     variables: ["person.givenName", "club.name", "group.name", "link"],
     filters: ["group"],
-    permission: "group.cash_desk.manage",
+    permission: "club.cash_desks.manage",
     repeats: true,
   }),
   t({
@@ -252,7 +254,7 @@ export const AUTOMATION_TRIGGERS = [
     personSubject: true,
     variables: ["person.givenName", "club.name", "group.name", "date", "link"],
     filters: ["group", "offset"],
-    permission: "group.cash_desk.manage",
+    permission: "club.cash_desks.manage",
     repeats: true,
   }),
   t({

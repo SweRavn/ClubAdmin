@@ -7,7 +7,7 @@
 // turned off and paused when the installer loses the permission; a club's
 // own applet refuses a person's name in a title, is offered and, once an
 // operator approves it, listed for every club; another club's manager gets
-// 404.
+// 404; the treasurer installs the cash desk reminder (issue #39).
 
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
 import type {
@@ -355,6 +355,29 @@ describe("an official applet installed by a club", () => {
     expect((await api(other.manager.id, "GET", `/clubs/${club.id}/automations`)).statusCode).toBe(
       404,
     );
+  });
+});
+
+describe("the cash desk reminder (issue #39)", () => {
+  it("is installed by the treasurer; the club manager and a team's keeper may not", async () => {
+    const { club } = await automationsClub();
+    const applet = await officialApplet(club, "clubadmin.cash-desk-contribution-reminder");
+    const treasurer = await buildPerson(s);
+    const keeper = await buildPerson(s);
+    const team = await s.groups.createGroup(club.ctx, { name: "P2015", kind: "team" });
+    for (const p of [treasurer, keeper]) await s.memberships.addMember(club.ctx, p.id);
+    await s.roles.assignRole(club.ctx, treasurer.id, "treasurer");
+    await s.memberships.addGroupMember(club.ctx, team.id, keeper.id, "team_manager");
+    const body = { appletVersionId: applet.versions.at(-1)!.id };
+    // The club manager does not keep the desks (club.cash_desks.manage).
+    const byManager = await api(club.manager.id, "POST", `/clubs/${club.id}/automations`, { body });
+    expect(byManager.statusCode, byManager.body).toBe(403);
+    // A keeper through a group role holds neither club permission.
+    const byKeeper = await api(keeper.id, "POST", `/clubs/${club.id}/automations`, { body });
+    expect(byKeeper.statusCode, byKeeper.body).toBe(403);
+    const res = await api(treasurer.id, "POST", `/clubs/${club.id}/automations`, { body });
+    expect(res.statusCode, res.body).toBe(201);
+    expect(res.json<AutomationInstallation>().runAs?.id).toBe(treasurer.id);
   });
 });
 

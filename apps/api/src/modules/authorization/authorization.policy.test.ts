@@ -2031,7 +2031,8 @@ const CASES: Record<Permission, Case[]> = {
   "club.automations.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },
     { name: "registrar", actor: registrar, resource: clubR, allowed: false },
-    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    // Installs the cash desk reminders (issue #39), within their own area.
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "club.watches.read": [

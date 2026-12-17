@@ -504,6 +504,9 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.watches.read",
       "club.cash_desks.read",
       "club.cash_desks.manage",
+      // Installs automations within their own area (issue #39): installing
+      // needs every permission the applet's triggers and actions need.
+      "club.automations.manage",
     ],
   },
   secretary: {

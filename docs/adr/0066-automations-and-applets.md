@@ -233,13 +233,16 @@ subject in "Mina uppgifter"; applets are built on the web only.
   before the date, not after it; occurrences carry it so an installation
   only matches its own side. `automations:timed` reads the shares from the
   open contributions' due date index (`cash_desk_contributions_due_idx`).
-- Both need **`group.cash_desk.manage`** to install and on every run,
-  besides `club.automations.manage`. Decision 7 checks permissions in the
-  club, so the installer must hold it through a club-scoped role (which
-  then keeps every desk of the club); a team manager's group role is not
-  enough, and no template club role holds it, so a club that wants the
-  applet adds the permission to a club role on purpose (open question,
-  #39). The link of a
+- Both need **`club.cash_desks.manage`** to install and on every run,
+  besides `club.automations.manage` (maintainer's decision of 2026-12-13,
+  #39). Decision 7 checks permissions in the club: the treasurer, who
+  reaches every cash desk, installs them, and the built-in Treasurer
+  template gains `club.automations.manage` (migration 0079 adds it to
+  existing clubs' built-in treasurer roles). Installing still needs every
+  permission the applet needs, so the treasurer installs only automations
+  within their own area. A team's keepers keep their desk through group
+  roles (`group.cash_desk.manage`); a keeper installing an automation for
+  their own desk only waits for group-scoped automations (P3.10). The link of a
   contribution's occurrence leads to "Avgifter och betalningar".
 - The official applet `clubadmin.cash-desk-contribution-reminder`
   ("Påminnelse om lagbidrag"): a message to the payer (a child's
