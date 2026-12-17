@@ -180,6 +180,9 @@ export const NOTIFICATION_TYPES = {
   // ended (to its signers and the treasurers). Fixed texts.
   "accounting.reopening_requested": { category: "club_admin", immediate: true },
   "accounting.reopening_decided": { category: "club_admin" },
+  // Retention (#28): a fiscal year is deleted on a date 90 days away; those
+  // who read the books may export it (SIE) first. Fixed text, no amounts.
+  "accounting.fiscal_year_purge_soon": { category: "club_admin" },
   // Payments (P3.6): a receipt and a refund, to the payer, always by e-mail
   // too (proof of payment). Fixed texts with a link, never an amount or a
   // name in push.

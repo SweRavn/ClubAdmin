@@ -24,6 +24,7 @@ import {
 
 import { clubHolders } from "../holders.ts";
 import { mailHandler, type MailHandlerOptions, memoryMailProvider } from "../mail.ts";
+import { fiscalYearPurgeDate } from "../tasks/accounting.ts";
 import { type Channels, createNotices, debounce, type Notice } from "./fanout.ts";
 import {
   type ActivityFacts,
@@ -209,6 +210,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // Bookkeeping (P3.5): a reopening requested or ended.
       "accounting.reopening.requested",
       "accounting.reopening.decided",
+      // Retention (#28): a fiscal year is deleted in 90 days.
+      "accounting.fiscal_year.purge_soon",
       // Payments (P3.6): the receipt, a refund.
       "payment.paid",
       "payment.refunded",
@@ -960,6 +963,42 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { status: r.status },
               dedupeKey: `accounting.reopening_decided:${reopeningId}`,
+            })),
+          );
+          return;
+        }
+        // A fiscal year is deleted in 90 days (#28): those who read the books
+        // (the treasurer, the club manager) may export it first.
+        case "accounting.fiscal_year.purge_soon": {
+          const { clubId, fiscalYearId } = DOMAIN_EVENTS["accounting.fiscal_year.purge_soon"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows: years } = await tx.execute<{
+            starts_on: string;
+            ends_on: string;
+            country: string;
+          }>(sql`
+            SELECT y.starts_on::text, y.ends_on::text, c.country
+            FROM public.accounting_fiscal_years y JOIN public.clubs c ON c.id = y.club_id
+            WHERE y.id = ${fiscalYearId}::uuid`);
+          const year = years[0];
+          const purgeOn = year ? fiscalYearPurgeDate(year.country, year.ends_on) : null;
+          if (!year || !purgeOn) return;
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.accounting.read"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "accounting.fiscal_year_purge_soon" as const,
+              subjectType: "accounting_fiscal_year",
+              subjectId: fiscalYearId,
+              about: [],
+              params: { date: purgeOn, startsOn: year.starts_on, endsOn: year.ends_on },
+              dedupeKey: `accounting.fiscal_year_purge_soon:${fiscalYearId}`,
             })),
           );
           return;

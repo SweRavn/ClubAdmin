@@ -91,9 +91,8 @@ follow the prompt's, which the code cites as "ADR 0063 decision N".
     the fiscal year). Erasing a person keeps the books (GDPR art.
     17(3)(b)): the module declares its person columns in
     `accounting.references.ts`, so merges cover them. The deleting job
-    (`accounting:retention`) is not built yet: the first SVK year to reach
-    its end is 2032
-    ([#28](https://github.com/SweRavn/ClubAdmin/issues/28)).
+    `accounting:retention` notifies, then deletes the whole year (amendment
+    of 2026-12-13, [#28](https://github.com/SweRavn/ClubAdmin/issues/28)).
 13. **Entitlement** `accounting` with billing on; always on with billing
     off.
 14. **Web only** for keeping the books.
@@ -176,3 +175,50 @@ follow the prompt's, which the code cites as "ADR 0063 decision N".
   10, [#35](https://github.com/SweRavn/ClubAdmin/issues/35), closed): each
   income line of a run, a credit note or a payment under the cash method
   carries the cost centre of its line's group.
+
+## Amendment (retention, #28 and #37, 2026-12-13)
+
+Maintainer's decision: **notify, then delete**.
+
+- **The period** comes from the club's country pack
+  (`retentionPurgeDate` in `packages/country-packs/src/accounting.ts`):
+  Sweden keeps a year through the end of the seventh calendar year after
+  the one it ended in (a year ending 2025-06-30 is deleted from
+  2033-01-01), Norway five years after the year's end (2025-12-31 is
+  deleted from 2031-01-01).
+- **The notice.** The worker's daily `accounting:retention` (03:37 UTC, as
+  `clubadmin_retention`) tells those who hold `club.accounting.read` (the
+  treasurer and the club manager in the template, also the chair, the
+  auditor and the board) once, 90 days before the date, in-app (category
+  `club_admin`, type `accounting.fiscal_year_purge_soon`, sv/en/nb): the
+  year's dates, the date it is deleted, that they may export it as SIE
+  first, linking to the year's page. No amounts; the domain event
+  (`accounting.fiscal_year.purge_soon`) carries IDs only. They cannot stop
+  it. `accounting_fiscal_years.purge_notice_sent_at` marks it sent.
+- **The deletion** is the whole year in one transaction, never a single
+  voucher: `app.purge_fiscal_year(year)` deletes the vouchers with their
+  lines and attachments' links, the series, opening balances, adoptions
+  and reopenings with their signatures, then the year. It is the only
+  path past the immutability triggers: only the retention role may run it
+  (the API never connects as that role), it refuses a year that ended
+  less than five years ago whatever the caller computed, and it sets
+  `app.purge_fiscal_year` for its transaction; the triggers let the
+  retention role delete a posted voucher, its lines, attachments and
+  signed reopening signatures only while their year is being purged.
+  Rows outside the year that refer to its vouchers lose the reference: a
+  later year's reversal (the triggers allow clearing it only to the
+  retention role), payment requests, payments, refunds, fee invoices,
+  their payments and reminders, cash desk entries and transfers.
+- **Documents** (ADR 0049): a document attached to a deleted voucher is
+  deleted as files are (marked deleted, audited `document.deleted`, its
+  stored versions removed by `documents:delete_objects`) when nothing
+  else links it: another voucher, a cash desk entry, a notice, minutes or
+  a meeting's agenda. Governing documents and an adoption's minutes and
+  audit report are never deleted by it.
+- **Audit and history.** `accounting.fiscal_year.purged` in the same
+  transaction (the year's ID, the kinds of rows deleted as changed fields;
+  the counts go to the job's log, IDs only). The record history keeps the
+  deleted rows for its own period (two years, ADR 0017), as for the other
+  retention jobs; an erased person's values in it are scrubbed as before.
+- Team cash desks follow the same period (ADR 0068 amendment); they are
+  purged first in the same run, so their cutoff still sees the years.

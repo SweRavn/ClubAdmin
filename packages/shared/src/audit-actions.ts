@@ -190,6 +190,7 @@ export const AUDIT_ACTIONS = [
   "accounting.reopening.refused",
   "accounting.reopening.withdrawn",
   "accounting.reopening.expired",
+  "accounting.fiscal_year.purged",
   "accounting.sie.exported",
   "accounting.sie.imported",
   "accounting.object.created",
@@ -417,6 +418,7 @@ export const AUDIT_ACTIONS = [
   "cash_desk_contribution.reminded",
   "cash_desk_contribution.paid",
   "cash_desk_contribution.refunded",
+  "cash_desk.purged",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

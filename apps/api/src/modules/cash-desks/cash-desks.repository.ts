@@ -631,11 +631,17 @@ export async function insertReceipts(
     ON CONFLICT (entry_id, document_id) DO NOTHING`);
 }
 
-/** The desk's balance from its entries through a date (a reconciliation's figure). */
+/**
+ * The desk's balance from its entries through a date (a reconciliation's
+ * figure), with the sum of the entries retention deleted (#37).
+ */
 export async function balanceThrough(tx: Tx, deskId: string, date: string): Promise<number> {
   const { rows } = await tx.execute<{ total: number }>(sql`
-    SELECT coalesce(sum(amount_minor), 0)::float8 AS total FROM public.cash_desk_entries
-    WHERE desk_id = ${deskId}::uuid AND entry_date <= ${date}::date`);
+    SELECT (coalesce(sum(e.amount_minor), 0) + d.purged_minor)::float8 AS total
+    FROM public.cash_desks d
+    LEFT JOIN public.cash_desk_entries e ON e.desk_id = d.id AND e.entry_date <= ${date}::date
+    WHERE d.id = ${deskId}::uuid
+    GROUP BY d.purged_minor`);
   return Number(rows[0]?.total ?? 0);
 }
 

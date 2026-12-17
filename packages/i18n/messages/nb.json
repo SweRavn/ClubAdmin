@@ -2547,6 +2547,10 @@
       "reopening_decided": {
         "title": "{status, select, reopened {Et regnskapsår er gjenåpnet} refused {En gjenåpning ble avslått} withdrawn {En gjenåpning ble trukket tilbake} expired {En gjenåpning gikk ut} other {En gjenåpning er avgjort}}",
         "body": "Åpne Regnskap i {club} for å se forespørselen."
+      },
+      "fiscal_year_purge_soon": {
+        "title": "Et regnskapsår slettes {date}",
+        "body": "Regnskapet for regnskapsåret {startsOn}–{endsOn} i {club} er oppbevart så lenge loven krever og slettes automatisk {date}, med bilag og kvitteringer. Eksporter det som SIE før den tid hvis foreningen vil beholde en kopi."
       }
     },
     "payment": {
@@ -3483,7 +3487,9 @@
       "cash_desk_contribution_share_cancelled": "{actor} strøk en persons lagsbidrag",
       "cash_desk_contribution_reminded": "{actor} purret på et lagsbidrag",
       "cash_desk_contribution_paid": "Et lagsbidrag ble betalt",
-      "cash_desk_contribution_refunded": "Et betalt lagsbidrag ble tilbakebetalt"
+      "cash_desk_contribution_refunded": "Et betalt lagsbidrag ble tilbakebetalt",
+      "accounting_fiscal_year_purged": "Et regnskapsår ble slettet da lovens tid for å oppbevare regnskapet var ute",
+      "cash_desk_purged": "Lagskassens poster eldre enn lovens tid for å oppbevare regnskapet ble slettet"
     }
   },
   "groupAdmin": {

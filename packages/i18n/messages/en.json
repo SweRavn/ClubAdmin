@@ -2547,6 +2547,10 @@
       "reopening_decided": {
         "title": "{status, select, reopened {A fiscal year has been reopened} refused {A reopening was refused} withdrawn {A reopening was withdrawn} expired {A reopening expired} other {A reopening was decided}}",
         "body": "Open Bookkeeping in {club} to see the request."
+      },
+      "fiscal_year_purge_soon": {
+        "title": "A fiscal year will be deleted on {date}",
+        "body": "The books of the fiscal year {startsOn}–{endsOn} in {club} have been kept for as long as the law requires and are deleted automatically on {date}, with their vouchers and receipts. Export them as SIE before then if the club wants to keep a copy."
       }
     },
     "payment": {
@@ -3483,7 +3487,9 @@
       "cash_desk_contribution_share_cancelled": "{actor} cancelled a person's team contribution",
       "cash_desk_contribution_reminded": "{actor} sent a reminder about a team contribution",
       "cash_desk_contribution_paid": "A team contribution was paid",
-      "cash_desk_contribution_refunded": "A paid team contribution was refunded"
+      "cash_desk_contribution_refunded": "A paid team contribution was refunded",
+      "accounting_fiscal_year_purged": "A fiscal year was deleted once the legal period for keeping the books had passed",
+      "cash_desk_purged": "A team cash desk's records older than the legal period for keeping the books were deleted"
     }
   },
   "groupAdmin": {

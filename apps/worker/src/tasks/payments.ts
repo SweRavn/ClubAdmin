@@ -4,7 +4,9 @@
 // (Bokföringslagen 7 kap. 2 §; the receipts are accounting records), then
 // deleted daily through the retention role. Open requests are never
 // deleted; nor is a request with an attempt or refund inside the period,
-// nor one a fee invoice still refers to (fees:retention deletes it first).
+// nor one a fee invoice still refers to (fees:retention deletes it first),
+// nor one a team cash desk's share still refers to (accounting:retention
+// deletes the share, its entries first).
 
 import { type Database, sql } from "@clubadmin/db";
 import type { Task } from "graphile-worker";
@@ -29,6 +31,9 @@ export async function runPaymentsRetention(
           SELECT 1 FROM public.payments p JOIN public.payment_refunds f ON f.payment_id = p.id
           WHERE p.request_id = r.id AND f.updated_at >= ${cutoff}::date)
         AND NOT EXISTS (SELECT 1 FROM public.fee_invoices i WHERE i.payment_request_id = r.id)
+        -- A team cash desk's share refers to it until accounting:retention deletes the share.
+        AND NOT EXISTS (
+          SELECT 1 FROM public.cash_desk_contribution_shares s WHERE s.payment_request_id = r.id)
       LIMIT 5000`);
     if (rows.length === 0) return { requests: 0 };
     const list = `{${rows.map((r) => r.id).join(",")}}`;

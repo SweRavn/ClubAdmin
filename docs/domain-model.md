@@ -918,8 +918,10 @@ managers and registrars get the notice `membership.left`.
   balance, the desk's, the difference, a note, by whom). Entries post
   through `accounting.post` in series K (contributions in series B) with
   the group's cost centre. Person IDs are declared in
-  `cash-desks.references.ts`; erasure keeps the records; their retention
-  job is not built yet ([#37](https://github.com/SweRavn/ClubAdmin/issues/37)).
+  `cash-desks.references.ts`; erasure keeps the records; `accounting:retention`
+  deletes them after the country pack's period (#37), keeping the deleted
+  entries' sum in `cash_desks.purged_minor` so that a balance through a date
+  stays right, and deletes a closed desk once nothing of it is left.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →

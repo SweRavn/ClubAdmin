@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { kindOfNumber, localName, sectionOf } from "./accounting.ts";
+import {
+  kindOfNumber,
+  localName,
+  retentionCutoff,
+  retentionPurgeDate,
+  sectionOf,
+} from "./accounting.ts";
 import { COUNTRY_PACKS } from "./index.ts";
 
 describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
@@ -127,5 +133,45 @@ describe("kindOfNumber and localName", () => {
   it("falls back to the first name", () => {
     expect(localName({ sv: "Kassa", en: "Cash" }, "en")).toBe("Cash");
     expect(localName({ sv: "Kassa", en: "Cash" }, "nb")).toBe("Kassa");
+  });
+});
+
+describe("retention (#28, #37)", () => {
+  const se = COUNTRY_PACKS.SE!.accounting.retention;
+  const no = COUNTRY_PACKS.NO!.accounting.retention;
+
+  it("keeps Swedish books seven years after the calendar year the fiscal year ended in", () => {
+    expect(retentionPurgeDate(se, "2025-12-31")).toBe("2033-01-01");
+    expect(retentionPurgeDate(se, "2025-06-30")).toBe("2033-01-01");
+    expect(retentionPurgeDate(se, "2026-04-30")).toBe("2034-01-01");
+  });
+
+  it("keeps Norwegian books five years after the fiscal year", () => {
+    expect(retentionPurgeDate(no, "2025-12-31")).toBe("2031-01-01");
+    expect(retentionPurgeDate(no, "2025-06-30")).toBe("2030-07-01");
+    // 29 February: five years later is 28 February, deleted from 1 March.
+    expect(retentionPurgeDate(no, "2024-02-29")).toBe("2029-03-01");
+  });
+
+  it("cuts dated records at the last calendar or fiscal year past retention", () => {
+    // No books: the calendar year.
+    expect(retentionCutoff(se, "2026-12-13", [])).toBe("2018-12-31");
+    expect(retentionCutoff(se, "2027-01-01", [])).toBe("2019-12-31");
+    expect(retentionCutoff(no, "2026-12-13", [])).toBe("2020-12-31");
+    // A broken year still kept holds back the days of its calendar year.
+    expect(
+      retentionCutoff(se, "2026-12-13", [
+        { startsOn: "2018-07-01", endsOn: "2019-06-30" },
+        { startsOn: "2019-07-01", endsOn: "2020-06-30" },
+      ]),
+    ).toBe("2018-06-30");
+    // A Norwegian broken year past retention reaches beyond the calendar year.
+    expect(
+      retentionCutoff(no, "2026-12-13", [
+        { startsOn: "2020-07-01", endsOn: "2021-06-30" },
+        { startsOn: "2021-07-01", endsOn: "2022-06-30" },
+      ]),
+    ).toBe("2021-06-30");
+    expect(retentionCutoff(se, "1901-06-01", [])).toBeNull();
   });
 });

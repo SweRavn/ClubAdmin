@@ -133,3 +133,69 @@ export function kindOfNumber(country: "SE" | "NO", number: string): AccountKind 
       return null;
   }
 }
+
+// --- Retention (ADR 0063 decision 12, issues #28 and #37) ---------------------------
+
+type Retention = AccountingRules["retention"];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+const dayTime = (date: string) => Date.parse(`${date}T00:00:00Z`);
+
+/** A calendar date some years later; 29 February becomes 28 February in a common year. */
+function addYears(date: string, years: number): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const last = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  return isoDay(Date.UTC(y + years, m - 1, Math.min(d, last)));
+}
+
+/** A date plus (or minus) some days. */
+export function addDays(date: string, days: number): string {
+  return isoDay(dayTime(date) + days * DAY_MS);
+}
+
+/**
+ * The first day a period ending on `endsOn` (a fiscal year's last day) is
+ * no longer kept: the day after the retention period counted from the end
+ * of the fiscal year or of the calendar year it ended in. Sweden
+ * (Bokföringslagen 7 kap. 2 §): a year ending 2025-06-30 is kept through
+ * 2032-12-31 and deleted from 2033-01-01. Norway (bokføringsloven § 13): a
+ * year ending 2025-12-31 is kept through 2030-12-31.
+ */
+export function retentionPurgeDate(retention: Retention, endsOn: string): string {
+  const from = retention.from === "calendar_year_end" ? `${endsOn.slice(0, 4)}-12-31` : endsOn;
+  return addDays(addYears(from, retention.years), 1);
+}
+
+/**
+ * The last day whose records are past retention on `today` (null: none),
+ * for records kept by date such as a team cash desk's entries: a day in one
+ * of the club's fiscal years follows that year, a day outside them its
+ * calendar year. It never reaches into a year that is still kept.
+ */
+export function retentionCutoff(
+  retention: Retention,
+  today: string,
+  years: readonly { startsOn: string; endsOn: string }[],
+): string | null {
+  let cutoff: string | null = null;
+  // The latest calendar year that is past retention.
+  for (let y = Number(today.slice(0, 4)); y > 1900; y--) {
+    if (retentionPurgeDate(retention, `${y}-12-31`) <= today) {
+      cutoff = `${y}-12-31`;
+      break;
+    }
+  }
+  let keptFrom: string | null = null;
+  for (const year of years) {
+    if (retentionPurgeDate(retention, year.endsOn) <= today) {
+      if (cutoff === null || year.endsOn > cutoff) cutoff = year.endsOn;
+    } else if (keptFrom === null || year.startsOn < keptFrom) {
+      keptFrom = year.startsOn;
+    }
+  }
+  if (cutoff !== null && keptFrom !== null && cutoff >= keptFrom) {
+    cutoff = addDays(keptFrom, -1);
+  }
+  return cutoff;
+}

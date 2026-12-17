@@ -2547,6 +2547,10 @@
       "reopening_decided": {
         "title": "{status, select, reopened {Ett räkenskapsår har återöppnats} refused {En återöppning avslogs} withdrawn {En återöppning drogs tillbaka} expired {En återöppning gick ut} other {En återöppning har avgjorts}}",
         "body": "Öppna Bokföring i {club} för att se begäran."
+      },
+      "fiscal_year_purge_soon": {
+        "title": "Ett räkenskapsår tas bort {date}",
+        "body": "Bokföringen för räkenskapsåret {startsOn}–{endsOn} i {club} har sparats så länge lagen kräver och tas bort automatiskt {date}, med verifikationer och underlag. Exportera den som SIE före dess om föreningen vill spara en kopia."
       }
     },
     "payment": {
@@ -3483,7 +3487,9 @@
       "cash_desk_contribution_share_cancelled": "{actor} strök en persons lagbidrag",
       "cash_desk_contribution_reminded": "{actor} påminde om ett lagbidrag",
       "cash_desk_contribution_paid": "Ett lagbidrag blev betalt",
-      "cash_desk_contribution_refunded": "Ett betalt lagbidrag återbetalades"
+      "cash_desk_contribution_refunded": "Ett betalt lagbidrag återbetalades",
+      "accounting_fiscal_year_purged": "Ett räkenskapsår togs bort när lagens tid för att spara bokföringen hade gått ut",
+      "cash_desk_purged": "Lagkassans poster äldre än lagens tid för att spara bokföringen togs bort"
     }
   },
   "groupAdmin": {

@@ -32,7 +32,7 @@ import {
   responseRequestsTask,
   sizeChecksTask,
 } from "../notifications/tasks.ts";
-import { expireReopeningsTask } from "./accounting.ts";
+import { accountingRetentionTask, expireReopeningsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
 import { attendanceRetentionTask } from "./attendance.ts";
@@ -160,6 +160,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "joining:retention": joiningRetentionTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
+    // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
+    "accounting:retention": accountingRetentionTask(deps.privacy?.retentionDb ?? null),
     // Payments (P3.6): seven years after the calendar year, through the retention role.
     "payments:retention": paymentsRetentionTask(deps.privacy?.retentionDb ?? null),
     // Member fees (P3.7): the documents' PDFs; notices and the overdue mark.
@@ -298,7 +300,10 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * (P3.6) daily at 05:53 UTC; member fees (P3.7): notices before the due
  * date and the overdue mark daily at 06:13 UTC, settled invoices past seven
  * years daily at 05:49 UTC; watched items past a year and club feeds
- * nobody followed for 30 days (P3.19) daily at 05:59 UTC.
+ * nobody followed for 30 days (P3.19) daily at 05:59 UTC; the club's books
+ * and team cash desks past the country pack's period, with the notice 90
+ * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
+ * payments:retention, which waits for the cash desks' shares).
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -325,6 +330,7 @@ export const crontab = [
   "43 5 * * * audit:retention ?fill=2d",
   "*/5 * * * * waitlists:offers ?max=1",
   "41 * * * * accounting:expire_reopenings ?max=1",
+  "37 3 * * * accounting:retention ?fill=2d",
   "53 5 * * * payments:retention ?fill=2d",
   "13 5 * * * calendar:retention ?fill=2d",
   "19 5 * * * privacy:profile_views ?fill=2d",

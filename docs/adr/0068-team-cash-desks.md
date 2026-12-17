@@ -172,9 +172,17 @@ maintainer accepted all eleven proposals on 2026-12-12.
 16. **Automations** (ADR 0066 amendment): the event trigger
     `cash_desk.contribution_paid` and the date trigger
     `cash_desk.contribution_due` (unpaid shares, N days before or after the
-    due date), both needing `group.cash_desk.manage`, and the official
-    applet `clubadmin.cash-desk-contribution-reminder` ("Påminnelse om
-    lagbidrag"). Domain events carry IDs only:
+    due date), both needing `club.cash_desks.manage` (checked in the club,
+    as ADR 0066 decision 7 does; issue #39, maintainer's decision of
+    2026-12-13), and the official applet
+    `clubadmin.cash-desk-contribution-reminder` ("Påminnelse om
+    lagbidrag"). The treasurer installs them: the built-in Treasurer
+    template holds `club.automations.manage`, and installing still needs
+    every permission the applet needs. Clubs give a team's members (a
+    parent or, by the club's rules, an older player) the right to keep
+    their team's desk through group roles; a keeper installing an
+    automation for their own desk only (group-scoped automations) is
+    planned for P3.10. Domain events carry IDs only:
     `cash_desk.entry_recorded`, `cash_desk.contribution_requested`,
     `cash_desk.contribution_paid`, `cash_desk.contribution_reminded`.
 17. **Entitlement:** the existing `finance` feature for every endpoint;
@@ -233,9 +241,7 @@ families' summary is on the web only so far.
 - Because the receipt folder's audience is set when the desk is created, a
   role that gains a cash desk permission later reads receipts through the
   desk's routes, which check the permission, not through the archive.
-- Left for later: the retention job that deletes cash desk rows after the
-  country pack's accounting period, and closed desks with them
-  ([#37](https://github.com/SweRavn/ClubAdmin/issues/37)); a desk by ID, so
+- Left for later: a desk by ID, so
   a voucher can link to its entry, the documents left unused when an app
   upload is retried, cancelling shares in the app, and the first run of
   Maestro flows 32 and 33 in CI
@@ -252,3 +258,27 @@ families' summary is on the web only so far.
 - *A Swish agreement per team*: each would need its own agreement and
   certificate from the bank; money held for a desk until the treasurer
   moves it keeps one agreement per club (ADR 0064).
+
+## Amendment (retention, #37, 2026-12-13)
+
+- **`accounting:retention`** (ADR 0063 amendment of the same date) deletes
+  a desk's rows after the country pack's accounting period, before the
+  fiscal years in the same run. The cutoff (`retentionCutoff`) is the last
+  day past retention: a day in one of the club's fiscal years follows that
+  year, a day outside them (or a club without books) its calendar year,
+  and the cutoff never reaches into a year still kept.
+- **One transaction per desk** (`app.purge_cash_desk(desk, through)`, the
+  retention role only, refused for a date less than five years back):
+  entries dated through the cutoff with their receipt links; transfers
+  with both their entries (also the other desk's); reconciliations
+  through it; closed or cancelled contributions due by then, last changed
+  by then and with no entry left, with their shares. An entry a later
+  entry reverses stays with that entry, a transfer while one of its
+  entries stays; open contributions stay. A closed desk with nothing left
+  is deleted (its receipt folder stays, empty of the deleted receipts).
+- **The balance stays right.** `cash_desks.purged_minor` keeps the sum of
+  the deleted entries; a reconciliation's balance through a date adds it.
+  The running balance is not changed.
+- Receipts linked nowhere else are deleted as files (ADR 0049); audited as
+  `cash_desk.purged` (the desk's ID, the kinds deleted); `payments:retention`
+  now waits until a share no longer refers to its payment request.

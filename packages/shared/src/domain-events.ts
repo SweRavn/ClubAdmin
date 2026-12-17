@@ -125,6 +125,9 @@ export const DOMAIN_EVENTS = {
   // withdrawn or expired: to its signers and the club's treasurers).
   "accounting.reopening.requested": z.object({ clubId: id, reopeningId: id }),
   "accounting.reopening.decided": z.object({ clubId: id, reopeningId: id }),
+  // Retention (#28): a fiscal year is deleted in 90 days (accounting:retention),
+  // once per year, to those who read the books.
+  "accounting.fiscal_year.purge_soon": z.object({ clubId: id, fiscalYearId: id }),
   // Payments (P3.6): a payment was paid (the receipt) or refunded (to the payer).
   "payment.paid": z.object({ clubId: id, paymentId: id }),
   "payment.refunded": z.object({ clubId: id, paymentId: id, refundId: id }),

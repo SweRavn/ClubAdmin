@@ -285,6 +285,9 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "cash_desk_contribution.reminded",
   "cash_desk_contribution.paid",
   "cash_desk_contribution.refunded",
+  // Retention (#28, #37): "purged: fiscal year" says too little.
+  "accounting.fiscal_year.purged",
+  "cash_desk.purged",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */
