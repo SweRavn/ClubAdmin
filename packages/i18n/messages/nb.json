@@ -2954,7 +2954,8 @@
       "controllers": "Hver klubb er ansvarlig for sin del; ClubAdmin er ansvarlig for innlogging, innstillinger, familiekoblinger og varsler.",
       "notIncluded": "Ikke med: klubbenes interne notater, andres kontaktopplysninger, tekniske sikkerhetslogger og sikkerhetskopier.",
       "askClub": "Vil du se en klubbs interne notater eller be den rette eller slette noe, kontakt klubben: kontaktopplysningene står i personvernerklæringen.",
-      "formats": "Datoer vises i din tidssone. Personer du ikke kan se i ClubAdmin, navngis ikke."
+      "formats": "Datoer vises i din tidssone. Personer du ikke kan se i ClubAdmin, navngis ikke.",
+      "files": "Filer du har gitt ClubAdmin (dokumenter du har lastet opp, profilbilder) ligger i mappen files; tabellene viser hvor hver fil ligger."
     },
     "sections": {
       "person": "Person",
@@ -2989,7 +2990,24 @@
       "feeExemptions": "Fritak fra kontingent",
       "dietaryNeeds": "Kosthold og allergier",
       "cashDeskContributions": "Lagsbidrag",
-      "cashDeskEntries": "Lagkasseposter om betalinger"
+      "cashDeskEntries": "Lagkasseposter om betalinger",
+      "clothingSizes": "Klesstørrelser",
+      "pictures": "Profilbilder",
+      "chatMessages": "Chattemeldinger du har skrevet",
+      "documents": "Dokumenter du har lastet opp",
+      "documentSignatures": "Signaturer",
+      "carpoolOffers": "Samkjøring: biler du har tilbudt",
+      "carpoolBookings": "Samkjøring: bookede plasser",
+      "dutyShifts": "Dugnadsvakter",
+      "dutyQuotas": "Dugnadsvakter per sesong (kvote)",
+      "dutySwaps": "Bytte av dugnadsvakter",
+      "dutyUnavailability": "Dager du ikke kan ta vakt",
+      "expenseClaims": "Utlegg",
+      "expenseClaimLines": "Linjer i utlegg",
+      "backgroundChecks": "Politiattester",
+      "backgroundCheckRequests": "Forespurte politiattester",
+      "clubMessages": "Fra klubben: meldinger",
+      "tasks": "Oppgaver"
     },
     "fields": {
       "givenName": "Fornavn",

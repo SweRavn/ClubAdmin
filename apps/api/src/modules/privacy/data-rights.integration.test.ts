@@ -2,7 +2,7 @@
 // "Download my data", account deletion and ward erasure (P1.8b), through the
 // services and the jobs against the database and the local object storage.
 
-import { createDatabase, type Database } from "@clubadmin/db";
+import { createDatabase, type Database, sql } from "@clubadmin/db";
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
 import { loadEnvFiles } from "@clubadmin/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@clubadmin/server-kit/object-storage";
@@ -195,6 +195,260 @@ describe("download my data", () => {
     await expect(s.dataExports.download(parent, own.id)).rejects.toSatisfy(
       isError("export_expired"),
     );
+  });
+
+  it("has the later modules' sections and the files the person gave, never the club's notes (#41)", async () => {
+    const club = await buildClub(s);
+    const vera = await buildPerson(s, { givenName: "Vera" });
+    const other = await buildPerson(s);
+    for (const id of [vera.id, other.id]) await s.memberships.addMember(club.ctx, id);
+    const group = await s.groups.createGroup(club.ctx, { name: "P2014", kind: "team" });
+    await s.memberships.addToGroup(club.ctx, group.id, vera.id);
+    const match = await s.activities.createActivity(club.ctx, group.id, {
+      kind: "match",
+      title: "Bortamatch",
+      startsAt: "2030-05-02T10:00:00Z",
+      endsAt: "2030-05-02T11:30:00Z",
+    });
+    const manager = club.manager.id;
+
+    // Global rows: clothing sizes and the common picture (ready, stored).
+    await t.query(
+      "admin",
+      "INSERT INTO person_clothing_sizes (person_id, top, bottom, shoe, confirmed_at) VALUES ($1, 'M', 'L', '40', now())",
+      [vera.id],
+    );
+    const { rows: pics } = await t.query<{ id: string }>(
+      "admin",
+      `INSERT INTO person_pictures (person_id, club_id, status, content_type, size, uploaded_by_person_id)
+       VALUES ($1, NULL, 'ready', 'image/webp', 4, $1), ($1, $2, 'processing', 'image/jpeg', 4, $1)
+       RETURNING id`,
+      [vera.id, club.id],
+    );
+    const [common, clubPicture] = [pics[0]!.id, pics[1]!.id];
+    await t.query("admin", "UPDATE people SET picture_id = $1 WHERE id = $2", [common, vera.id]);
+    const pictureBytes = Buffer.from("RIFFwebp-vera");
+    await storage.putObject(`pictures/${common}/512.webp`, pictureBytes, "image/webp");
+    const documentBytes = Buffer.from("%PDF-1.7 Veras protokoll");
+
+    const ids = await t.db.withTenant(club.ctx, async (tx) => {
+      const one = async <T>(query: ReturnType<typeof sql>) =>
+        (await tx.execute<T & Record<string, unknown>>(query)).rows[0]!;
+      await tx.execute(sql`
+        UPDATE group_memberships SET jersey_number = 7
+        WHERE club_id = ${club.id} AND person_id = ${vera.id}`);
+      // Chat: Vera's message (edited once) and another member's; a report
+      // with the safeguarding officer's note, never in the file.
+      const chat = await one<{ id: string }>(sql`
+        INSERT INTO chats (club_id, kind, name, visibility)
+        VALUES (${club.id}, 'channel', 'Laget', 'open') RETURNING id`);
+      const message = await one<{ id: string }>(sql`
+        INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body, edited_at)
+        VALUES (${club.id}, ${chat.id}, ${vera.id}, 'Hej alla', now()) RETURNING id`);
+      await tx.execute(sql`
+        INSERT INTO chat_message_versions (club_id, message_id, body, written_at)
+        VALUES (${club.id}, ${message.id}, 'Hej', now())`);
+      await tx.execute(sql`
+        INSERT INTO chat_messages (club_id, chat_id, sender_person_id, body)
+        VALUES (${club.id}, ${chat.id}, ${other.id}, 'Någon annans meddelande')`);
+      await tx.execute(sql`
+        INSERT INTO chat_reports (club_id, chat_id, message_id, reporter_person_id,
+          reported_person_id, reason, note)
+        VALUES (${club.id}, ${chat.id}, ${message.id}, ${other.id}, ${vera.id}, 'other',
+          'Rapportanteckning om Vera')`);
+      // Documents: Vera's clean version (stored) and the manager's next one; a signature.
+      const doc = await one<{ id: string }>(sql`
+        WITH au AS (INSERT INTO audiences (club_id) VALUES (${club.id}) RETURNING id),
+        e AS (INSERT INTO audience_entries (club_id, audience_id, kind, group_id)
+              SELECT ${club.id}, id, 'group', ${group.id} FROM au),
+        f AS (INSERT INTO document_folders (club_id, group_id, name, audience_id)
+              SELECT ${club.id}, ${group.id}, 'Protokoll', id FROM au RETURNING id)
+        INSERT INTO documents (club_id, folder_id, group_id, name)
+        SELECT ${club.id}, id, ${group.id}, 'Årsmöte' FROM f RETURNING id`);
+      const version = await one<{ id: string; object_key: string }>(sql`
+        INSERT INTO document_versions (club_id, document_id, group_id, number, object_key,
+          file_name, size, content_type, status, uploaded_by_person_id, uploaded_at)
+        VALUES (${club.id}, ${doc.id}, ${group.id}, 1, 'documents/export-test/' || ${doc.id} || '/1',
+          'Årsmöte/2030.pdf', ${documentBytes.length}, 'application/pdf', 'clean', ${vera.id}, now())
+        RETURNING id, object_key`);
+      await tx.execute(sql`
+        INSERT INTO document_versions (club_id, document_id, group_id, number, object_key,
+          file_name, size, content_type, status, uploaded_by_person_id)
+        VALUES (${club.id}, ${doc.id}, ${group.id}, 2, 'documents/export-test/' || ${doc.id} || '/2',
+          'Annan.pdf', 1, 'application/pdf', 'clean', ${manager})`);
+      await tx.execute(sql`
+        INSERT INTO document_signatures (club_id, version_id, signer_person_id, role)
+        VALUES (${club.id}, ${version.id}, ${vera.id}, 'adjuster')`);
+      // Car pools: Vera drives (the manager has a seat) and has a seat in the manager's car.
+      const offer = await one<{ id: string }>(sql`
+        INSERT INTO carpool_offers (club_id, activity_id, driver_person_id, direction, seats, note)
+        VALUES (${club.id}, ${match.activity.id}, ${vera.id}, 'out', 3, 'Plats för en väska') RETURNING id`);
+      await tx.execute(sql`
+        INSERT INTO carpool_bookings (club_id, offer_id, passenger_person_id, booked_by_person_id)
+        VALUES (${club.id}, ${offer.id}, ${manager}, ${manager})`);
+      await tx.execute(sql`
+        WITH o AS (INSERT INTO carpool_offers (club_id, activity_id, driver_person_id, direction, seats)
+                   VALUES (${club.id}, ${match.activity.id}, ${manager}, 'back', 2) RETURNING id)
+        INSERT INTO carpool_bookings (club_id, offer_id, passenger_person_id, booked_by_person_id)
+        SELECT ${club.id}, id, ${vera.id}, ${vera.id} FROM o`);
+      // Duties: a shift of the group with a quota, a swap, days away.
+      await tx.execute(sql`
+        WITH dt AS (INSERT INTO duty_types (club_id, name) VALUES (${club.id}, 'Kiosk') RETURNING id),
+        se AS (INSERT INTO seasons (club_id, name, starts_on, ends_on)
+               VALUES (${club.id}, '2030', '2030-01-01', '2030-12-31') RETURNING id),
+        q AS (INSERT INTO duty_quotas (club_id, group_id, season_id, shifts_per_player)
+              SELECT ${club.id}, ${group.id}, id, 2 FROM se),
+        sh AS (INSERT INTO tasks (club_id, group_id, kind, title, starts_at, ends_at, duty_type_id)
+               SELECT ${club.id}, ${group.id}, 'duty_shift', 'Kiosken', '2030-05-01T10:00Z',
+                 '2030-05-01T12:00Z', id FROM dt RETURNING id),
+        asg AS (INSERT INTO task_assignments (club_id, task_id, person_id, counts_for_person_id)
+                SELECT ${club.id}, id, ${vera.id}, ${vera.id} FROM sh RETURNING id)
+        INSERT INTO task_swaps (club_id, assignment_id, kind, created_by_person_id)
+        SELECT ${club.id}, id, 'offer', ${vera.id} FROM asg`);
+      await tx.execute(sql`
+        INSERT INTO duty_unavailability (club_id, person_id, from_date, to_date)
+        VALUES (${club.id}, ${vera.id}, '2030-07-01', '2030-07-31')`);
+      // An expense claim with a line.
+      await tx.execute(sql`
+        WITH c AS (INSERT INTO expense_claims (club_id, kind, claimant_person_id, group_id,
+                     amount_minor, currency)
+                   VALUES (${club.id}, 'mileage', ${vera.id}, ${group.id}, 1000, 'SEK') RETURNING id)
+        INSERT INTO expense_claim_lines (club_id, claim_id, description, quantity,
+          unit_amount_minor, amount_minor)
+        SELECT ${club.id}, id, 'Bortamatch', 4, 250, 1000 FROM c`);
+      // A background check and a request (the plugin's reference never in the file).
+      await tx.execute(sql`
+        INSERT INTO background_checks (club_id, person_id, plugin_id, check_type, issuing_country,
+          issued_on, verified_on, verified_by_person_id, method)
+        VALUES (${club.id}, ${vera.id}, 'se.rf.registerutdrag', 'extract', 'SE', '2030-01-01',
+          '2030-01-02', ${manager}, 'viewed')`);
+      await tx.execute(sql`
+        INSERT INTO background_check_requests (club_id, person_id, plugin_id, check_type, status,
+          plugin_reference)
+        VALUES (${club.id}, ${vera.id}, 'se.rf.registerutdrag', 'extract', 'requested',
+          'plugin-ref-4711')`);
+      await tx.execute(sql`
+        UPDATE background_check_requests SET status = 'submitted'
+        WHERE club_id = ${club.id} AND person_id = ${vera.id}`);
+      // An action item assigned to Vera; an automation's message and task about her.
+      await tx.execute(sql`
+        WITH tk AS (INSERT INTO tasks (club_id, kind, title) VALUES (${club.id}, 'action_item',
+          'Boka buss') RETURNING id)
+        INSERT INTO task_assignments (club_id, task_id, person_id) SELECT ${club.id}, id, ${vera.id} FROM tk`);
+      await tx.execute(sql`
+        WITH tk AS (INSERT INTO tasks (club_id, kind, title, about_person_id)
+                    VALUES (${club.id}, 'automation', 'Välkomstsamtal', ${vera.id}) RETURNING id)
+        INSERT INTO task_assignments (club_id, task_id, person_id) SELECT ${club.id}, id, ${manager} FROM tk`);
+      await tx.execute(sql`
+        INSERT INTO applets (key, publisher_club_id, status, trigger_key)
+        VALUES ('club.export.welcome', ${club.id}, 'private', 'member.joined')`);
+      await tx.execute(sql`
+        WITH av AS (INSERT INTO applet_versions (applet_id, version, manifest, checksum)
+               SELECT id, '1.0.0', '{}', repeat('a', 64) FROM applets
+               WHERE key = 'club.export.welcome' RETURNING id),
+        ins AS (INSERT INTO automation_installations (club_id, applet_version_id, trigger_key, name,
+                 run_as_person_id)
+               SELECT ${club.id}, id, 'member.joined', 'Välkomst', ${manager} FROM av RETURNING id),
+        ru AS (INSERT INTO automation_runs (club_id, installation_id, occurrence_key, subject_type,
+                 subject_person_id, status)
+               SELECT ${club.id}, id, 'export', 'person', ${vera.id}, 'done' FROM ins RETURNING id)
+        INSERT INTO automation_messages (club_id, run_id, step, kind, title, body, "values",
+          about_person_id)
+        SELECT ${club.id}, id, 0, 'subject', '{"sv":"Välkommen till {club_name}"}',
+          '{"sv":"Hej {person_givenName}, välkommen till {club_name}!"}',
+          ${JSON.stringify({ vars: { club: club.name } })}::jsonb, ${vera.id} FROM ru`);
+      return { message: message.id, version: version.id, objectKey: version.object_key };
+    });
+    await storage.putObject(ids.objectKey, documentBytes, "application/pdf");
+
+    const request = await s.dataExports.request(actor(vera.id), vera.id, "sv");
+    expect(await runDataExport(exportDeps, request.id)).toBe("ready");
+    const [listed] = await s.dataExports.list(actor(vera.id), { after: null, limit: 10 });
+    const file = await storage.getObject(listed!.objectKey!, { maxBytes: 20 * 1024 * 1024 });
+    const entries = unzipSync(new Uint8Array(file!));
+    const text = (name: string) => new TextDecoder().decode(entries[name]);
+    const json = text("data.json");
+    type ExportRow = Record<string, unknown>;
+    const data = JSON.parse(json) as {
+      parts: { controller: string; clubId?: string; sections: Record<string, ExportRow[]> }[];
+    };
+    const platform = data.parts.find((p) => p.controller === "platform")!.sections;
+    const own = data.parts.find((p) => p.clubId === club.id)!.sections;
+
+    expect(platform.clothingSizes).toEqual([
+      expect.objectContaining({ top: "M", bottom: "L", shoe: "40" }),
+    ]);
+    const picturePath = `files/pictures/${common}.webp`;
+    expect(platform.pictures).toEqual([
+      expect.objectContaining({ id: common, current: true, file: picturePath }),
+    ]);
+    expect(Buffer.from(entries[picturePath]!)).toEqual(pictureBytes);
+    expect(own.pictures).toEqual([
+      expect.objectContaining({ id: clubPicture, status: "processing", file: null }),
+    ]);
+    expect(own.groupMemberships).toEqual([expect.objectContaining({ jerseyNumber: 7 })]);
+
+    expect(own.chatMessages).toEqual([
+      expect.objectContaining({
+        id: ids.message,
+        chatName: "Laget",
+        body: "Hej alla",
+        earlierVersions: [expect.objectContaining({ body: "Hej" })],
+      }),
+    ]);
+    const documentPath = `files/${club.id}/documents/${ids.version}/Årsmöte_2030.pdf`;
+    expect(own.documents).toEqual([
+      expect.objectContaining({ documentName: "Årsmöte", number: 1, file: documentPath }),
+    ]);
+    expect(Buffer.from(entries[documentPath]!)).toEqual(documentBytes);
+    expect(Object.keys(entries).sort()).toEqual(
+      ["data.json", "index.html", picturePath, documentPath].sort(),
+    );
+    expect(own.documentSignatures).toEqual([expect.objectContaining({ role: "adjuster" })]);
+
+    expect(own.carpoolOffers).toEqual([
+      expect.objectContaining({ seats: 3, seatsBooked: 1, note: "Plats för en väska" }),
+    ]);
+    expect(own.carpoolBookings).toEqual([
+      expect.objectContaining({ driverPersonId: manager, passengerPersonId: vera.id }),
+    ]);
+    expect(own.dutyShifts).toEqual([
+      expect.objectContaining({ dutyType: "Kiosk", title: "Kiosken", status: "planned" }),
+    ]);
+    expect(own.dutyQuotas).toEqual([
+      expect.objectContaining({ seasonName: "2030", shiftsPerPlayer: 2, done: 0, planned: 1 }),
+    ]);
+    expect(own.dutySwaps).toHaveLength(1);
+    expect(own.dutyUnavailability).toEqual([
+      expect.objectContaining({ fromDate: "2030-07-01", toDate: "2030-07-31" }),
+    ]);
+    expect(own.expenseClaims).toEqual([
+      expect.objectContaining({ kind: "mileage", amountMinor: 1000, groupName: "P2014" }),
+    ]);
+    expect(own.expenseClaimLines).toEqual([expect.objectContaining({ quantity: 4 })]);
+    expect(own.backgroundChecks).toEqual([
+      expect.objectContaining({ checkType: "extract", verifiedOn: "2030-01-02", method: "viewed" }),
+    ]);
+    expect(own.backgroundCheckRequests).toEqual([expect.objectContaining({ status: "submitted" })]);
+    expect(own.clubMessages).toEqual([
+      expect.objectContaining({
+        title: `Välkommen till ${club.name}`,
+        body: `Hej Vera, välkommen till ${club.name}!`,
+        aboutPersonId: vera.id,
+      }),
+    ]);
+    expect(own.tasks!.map((task) => task.title).sort()).toEqual(["Boka buss", "Välkomstsamtal"]);
+
+    // The club's notes, others' messages and the plugin's reference: nowhere,
+    // history included.
+    for (const content of [json, text("index.html")]) {
+      expect(content).not.toContain("Rapportanteckning");
+      expect(content).not.toContain("Någon annans meddelande");
+      expect(content).not.toContain("plugin-ref-4711");
+      expect(content).not.toContain("Annan.pdf");
+    }
+    expect(own.history!.some((h) => h.tableName === "public.background_check_requests")).toBe(true);
+    expect(text("index.html")).not.toMatch(/<script|https?:\/\//);
   });
 
   it("allows three requests a day", async () => {

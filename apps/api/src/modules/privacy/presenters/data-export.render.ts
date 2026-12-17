@@ -40,7 +40,8 @@ const escape = (value: string) =>
   );
 
 /** Columns only for machines (IDs of things that have a title shown next to them). */
-const HIDDEN_IN_HTML = /^(id|clubId|groupId|activityId|eventId|subjectId|preferredGroupIds)$/;
+const HIDDEN_IN_HTML =
+  /^(id|clubId|groupId|activityId|eventId|subjectId|preferredGroupIds|chatId|replyToMessageId|documentId|folderId|versionId|offerId|taskId|assignmentId|claimId|checkId|supersededById|pictureId|hiddenPictureId|documentIds)$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 export interface HtmlContext {
@@ -116,7 +117,7 @@ th{background:#f3f3f3}.scroll{overflow-x:auto}.empty{color:#666}pre{margin:0;whi
 
 export function htmlOpen(locale: Locale, header: ExportHeader, subjectName: string): string {
   const title = escape(t(locale, "dataExport.title", { name: subjectName }));
-  const readme = ["intro", "controllers", "notIncluded", "askClub", "formats"]
+  const readme = ["intro", "controllers", "notIncluded", "askClub", "formats", "files"]
     .map((key) => `<p>${escape(t(locale, `dataExport.readme.${key}`))}</p>`)
     .join("");
   const generated = escape(

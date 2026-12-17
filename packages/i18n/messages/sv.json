@@ -2954,7 +2954,8 @@
       "controllers": "Varje klubb ansvarar för sin del; ClubAdmin ansvarar för inloggning, inställningar, familjekopplingar och aviseringar.",
       "notIncluded": "Ingår inte: klubbarnas interna anteckningar, andras kontaktuppgifter, tekniska säkerhetsloggar och säkerhetskopior.",
       "askClub": "Vill du se en klubbs interna anteckningar eller be den rätta eller radera något, kontakta klubben: kontaktuppgifterna finns i dess integritetspolicy.",
-      "formats": "Datum visas i din tidszon. Personer som du inte kan se i ClubAdmin namnges inte."
+      "formats": "Datum visas i din tidszon. Personer som du inte kan se i ClubAdmin namnges inte.",
+      "files": "Filer du har gett ClubAdmin (dokument du laddat upp, profilbilder) ligger i mappen files; tabellerna anger var varje fil ligger."
     },
     "sections": {
       "person": "Person",
@@ -2989,7 +2990,24 @@
       "feeExemptions": "Befrielser från avgifter",
       "dietaryNeeds": "Kost och allergier",
       "cashDeskContributions": "Lagbidrag",
-      "cashDeskEntries": "Lagkassans poster om betalningar"
+      "cashDeskEntries": "Lagkassans poster om betalningar",
+      "clothingSizes": "Klädstorlekar",
+      "pictures": "Profilbilder",
+      "chatMessages": "Chattmeddelanden du skrivit",
+      "documents": "Dokument du laddat upp",
+      "documentSignatures": "Underskrifter",
+      "carpoolOffers": "Samåkning: bilar du erbjudit",
+      "carpoolBookings": "Samåkning: bokade platser",
+      "dutyShifts": "Arbetspass",
+      "dutyQuotas": "Arbetspass per säsong (kvot)",
+      "dutySwaps": "Byten av arbetspass",
+      "dutyUnavailability": "Dagar du inte kan ta pass",
+      "expenseClaims": "Utlägg",
+      "expenseClaimLines": "Rader i utlägg",
+      "backgroundChecks": "Registerutdrag",
+      "backgroundCheckRequests": "Begärda registerutdrag",
+      "clubMessages": "Från föreningen: meddelanden",
+      "tasks": "Uppgifter"
     },
     "fields": {
       "givenName": "Förnamn",

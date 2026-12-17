@@ -6,11 +6,21 @@
 // requester may see them (ADR 0022). Left out: club notes, other people's
 // contact details, invitation addresses, token hashes, the identity
 // provider's subject, IP hashes. Sealed event answers are decrypted only
-// into this file.
+// into this file. Files the person gave (the document versions they
+// uploaded, their profile pictures) are named in their rows (`file`, a path
+// in the ZIP) and listed in the part's `files`; the job copies them in.
 
 import { type Database, type SQL, sql, type Tx } from "@clubadmin/db";
 import type { Locale } from "@clubadmin/i18n";
-import { type ConsentPurpose, DATA_EXPORT_SCHEMA_VERSION } from "@clubadmin/shared";
+import { pickText, renderTemplate, variableValues } from "@clubadmin/server-kit/automations";
+import {
+  type ConsentPurpose,
+  DATA_EXPORT_SCHEMA_VERSION,
+  DOCUMENT_MAX_BYTES,
+  type PersonSummary,
+  PICTURE_MAX_BYTES,
+  pictureObjectKey,
+} from "@clubadmin/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
 import type { DietaryService } from "../../dietary/index.ts";
@@ -31,9 +41,17 @@ export interface ExportSection {
   rows: ExportRow[];
 }
 
+/** A stored file copied into the ZIP at `path` (named in a row's `file`). */
+export interface ExportFile {
+  path: string;
+  objectKey: string;
+  maxBytes: number;
+}
+
 export interface PlatformPart {
   kind: "platform";
   sections: ExportSection[];
+  files: ExportFile[];
 }
 
 export interface ClubPart {
@@ -41,6 +59,13 @@ export interface ClubPart {
   clubId: string;
   clubName: string;
   sections: ExportSection[];
+  files: ExportFile[];
+}
+
+/** What rendering a club's messages needs (not written to the file). */
+interface ClubFacts {
+  locale: string;
+  timeZone: string;
 }
 
 export interface ExportHeader {
@@ -102,6 +127,9 @@ const HISTORY_SCRUB = new Set([
  */
 const TABLE_SCRUB: Readonly<Record<string, ReadonlySet<string>>> = {
   "public.fee_exemptions": new Set(["reason"]),
+  // The plugin's reference at the check service (P2.8): the club's handle
+  // for asking again, not the person's data.
+  "public.background_check_requests": new Set(["plugin_reference"]),
 };
 
 function hidden(table: unknown, key: string): boolean {
@@ -148,6 +176,31 @@ export function personIdsIn(sections: readonly ExportSection[]): string[] {
     }
   }
   return [...ids];
+}
+
+/** A file name safe in a ZIP on every system (no folders, no control characters). */
+export function zipFileName(name: string): string {
+  const safe = name
+    .normalize("NFC")
+    .replace(/[\p{Cc}/\\:*?"<>|]/gu, "_")
+    .replace(/^\.+/, "_")
+    .trim()
+    .slice(-120);
+  return safe || "file";
+}
+
+/**
+ * Profile pictures (P3.3): each ready picture's largest image goes in the
+ * ZIP under `folder`; the row names it in `file`.
+ */
+function withPictureFiles(list: ExportRow[], folder: string, files: ExportFile[]): ExportRow[] {
+  return list.map((row) => {
+    const id = row.id as string;
+    if (row.status !== "ready") return { ...row, file: null };
+    const path = `${folder}/pictures/${id}.webp`;
+    files.push({ path, objectKey: pictureObjectKey(id, "large"), maxBytes: PICTURE_MAX_BYTES });
+    return { ...row, file: path };
+  });
 }
 
 /** The clubs the subject has or had a relationship with. */
@@ -200,9 +253,23 @@ async function platformPart(
       tx,
       sql`
         SELECT id, email, email_verified_at, locale, time_zone, theme, notification_settings,
-          created_at FROM public.accounts WHERE person_id = ${subjectId}`,
+          carpool_settings, created_at FROM public.accounts WHERE person_id = ${subjectId}`,
     );
     const accountId = (account[0]?.id as string | undefined) ?? null;
+    const files: ExportFile[] = [];
+    // The common profile picture (P3.3) and the earlier ones still stored.
+    const pictures = withPictureFiles(
+      await rows(
+        tx,
+        sql`
+          SELECT p.id, p.status, p.content_type, p.size, p.uploaded_by_person_id, p.processed_at,
+            p.created_at, (p.id = pe.picture_id) AS current
+          FROM public.person_pictures p JOIN public.people pe ON pe.id = p.person_id
+          WHERE p.person_id = ${subjectId} AND p.club_id IS NULL ORDER BY p.created_at`,
+      ),
+      "files",
+      files,
+    );
     const sections: ExportSection[] = [
       { key: "person", rows: person },
       { key: "account", rows: account },
@@ -231,6 +298,18 @@ async function platformPart(
       },
       // Dietary needs (P3.4): decrypted for the file, as the person chose them.
       { key: "dietaryNeeds", rows: await dietaryRows(deps, tx, subjectId) },
+      // Clothing sizes (P2.11): one row, shared by the person's clubs.
+      {
+        key: "clothingSizes",
+        rows: await rows(
+          tx,
+          sql`
+            SELECT id, top, bottom, shoe, confirmed_at, confirmed_by_person_id, created_at,
+              updated_at
+            FROM public.person_clothing_sizes WHERE person_id = ${subjectId}`,
+        ),
+      },
+      { key: "pictures", rows: pictures },
       {
         key: "guardianships",
         rows: await rows(
@@ -292,17 +371,22 @@ async function platformPart(
         ),
       },
     ];
-    return { part: { kind: "platform", sections }, accountId };
+    return { part: { kind: "platform", sections, files }, accountId };
   });
 }
 
 /** The record history of the person row and the account (the retention role reads it). */
 async function platformHistory(
   deps: CollectDeps,
+  part: PlatformPart,
   subjectId: string,
   accountId: string | null,
 ): Promise<ExportSection> {
   if (!deps.retentionDb) return { key: "history", rows: [] };
+  // The person's own global rows: sizes and common pictures.
+  const own = part.sections
+    .filter((s) => s.key === "clothingSizes" || s.key === "pictures")
+    .flatMap((s) => s.rows.map((r) => r.id).filter((id): id is string => typeof id === "string"));
   const list = await deps.retentionDb.withSystem(JOB, {}, (tx) =>
     rows(
       tx,
@@ -310,6 +394,8 @@ async function platformHistory(
         SELECT ${historyColumns} FROM history.record_changes
         WHERE (table_name = 'public.people' AND record_id = ${subjectId})
            OR (table_name = 'public.accounts' AND record_id = ${accountId}::uuid)
+           OR (table_name IN ('public.person_clothing_sizes', 'public.person_pictures')
+             AND record_id = ANY (${uuidArray(own)}::uuid[]))
         ORDER BY changed_at`,
     ),
   );
@@ -338,12 +424,19 @@ async function clubPart(
   locale: Locale,
   clubId: string,
   subjectId: string,
-): Promise<ClubPart> {
+): Promise<{ part: ClubPart; facts: ClubFacts }> {
   return deps.db.withSystem(JOB, { clubId }, async (tx) => {
-    const { rows: club } = await tx.execute<{ name: string; default_locale: string }>(
-      sql`SELECT name, default_locale FROM public.clubs WHERE id = ${clubId}`,
-    );
+    const { rows: club } = await tx.execute<{
+      name: string;
+      default_locale: string;
+      time_zone: string;
+    }>(sql`SELECT name, default_locale, time_zone FROM public.clubs WHERE id = ${clubId}`);
     const clubName = club[0]?.name ?? "";
+    const facts: ClubFacts = {
+      locale: club[0]?.default_locale ?? "sv",
+      timeZone: club[0]?.time_zone ?? "Europe/Stockholm",
+    };
+    const files: ExportFile[] = [];
     const of = (query: SQL) => rows(tx, query);
     const consents = await of(sql`
       SELECT c.id, c.purpose, c.text_version, c.source, c.given_by_person_id, c.given_at,
@@ -373,7 +466,7 @@ async function clubPart(
         key: "clubProfile",
         rows: await of(sql`
           SELECT id, member_number, shared_fields, emergency_contacts, protected_identity_club,
-            created_at FROM public.club_profiles
+            picture_id, hidden_picture_id, created_at FROM public.club_profiles
           WHERE club_id = ${clubId} AND person_id = ${subjectId}`),
       },
       {
@@ -385,8 +478,8 @@ async function clubPart(
       {
         key: "groupMemberships",
         rows: await of(sql`
-          SELECT gm.id, gm.group_id, g.name AS group_name, gm.function, gm.valid_from,
-            gm.valid_to
+          SELECT gm.id, gm.group_id, g.name AS group_name, gm.function, gm.jersey_number,
+            gm.valid_from, gm.valid_to
           FROM public.group_memberships gm JOIN public.groups g ON g.id = gm.group_id
           WHERE gm.club_id = ${clubId} AND gm.person_id = ${subjectId} ORDER BY gm.valid_from`),
       },
@@ -548,6 +641,239 @@ async function clubPart(
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
       },
+      // Profile pictures the club has of the person (P3.3): the club's own;
+      // the common one is in the platform's part.
+      {
+        key: "pictures",
+        rows: withPictureFiles(
+          await of(sql`
+            SELECT p.id, p.status, p.content_type, p.size, p.uploaded_by_person_id,
+              p.processed_at, p.created_at, EXISTS (
+                SELECT 1 FROM public.club_profiles cp
+                WHERE cp.club_id = p.club_id AND cp.person_id = p.person_id
+                  AND cp.picture_id = p.id) AS current
+            FROM public.person_pictures p
+            WHERE p.club_id = ${clubId} AND p.person_id = ${subjectId} ORDER BY p.created_at`),
+          `files/${clubId}`,
+          files,
+        ),
+      },
+      // Chat (P2.1): the messages the person wrote, hidden ones too, with
+      // their earlier texts (never a moderator's identity or a report).
+      {
+        key: "chatMessages",
+        rows: await of(sql`
+          SELECT m.id, m.chat_id, c.kind AS chat_kind, c.name AS chat_name, m.body,
+            m.reply_to_message_id, m.edited_at, m.hidden_at, m.hidden_reason, m.created_at,
+            (SELECT coalesce(jsonb_agg(jsonb_build_object('body', v.body,
+                'writtenAt', v.written_at) ORDER BY v.written_at), '[]'::jsonb)
+              FROM public.chat_message_versions v WHERE v.message_id = m.id) AS earlier_versions
+          FROM public.chat_messages m JOIN public.chats c ON c.id = m.chat_id
+          WHERE m.club_id = ${clubId} AND m.sender_person_id = ${subjectId}
+          ORDER BY m.id`),
+      },
+      // Documents (P2.2, P2.4): the versions the person uploaded (the file
+      // itself while the document is kept and the scan passed) and their
+      // signatures.
+      {
+        key: "documents",
+        rows: (
+          await of(sql`
+            SELECT v.id, v.document_id, d.name AS document_name, d.folder_id,
+              f.name AS folder_name, v.number, v.file_name, v.size::float8 AS size_bytes,
+              v.content_type, v.status, v.uploaded_at, d.deleted_at AS document_deleted_at,
+              v.object_deleted_at, v.created_at,
+              CASE WHEN v.status = 'clean' AND v.object_deleted_at IS NULL
+                AND d.deleted_at IS NULL THEN v.object_key END AS object_key
+            FROM public.document_versions v
+            JOIN public.documents d ON d.id = v.document_id
+            JOIN public.document_folders f ON f.id = d.folder_id
+            WHERE v.club_id = ${clubId} AND v.uploaded_by_person_id = ${subjectId}
+            ORDER BY v.created_at`)
+        ).map(({ objectKey, ...row }) => {
+          if (typeof objectKey !== "string") return { ...row, file: null };
+          const path = `files/${clubId}/documents/${row.id as string}/${zipFileName(String(row.fileName))}`;
+          files.push({ path, objectKey, maxBytes: DOCUMENT_MAX_BYTES });
+          return { ...row, file: path };
+        }),
+      },
+      {
+        key: "documentSignatures",
+        rows: await of(sql`
+          SELECT s.id, s.version_id, v.document_id, d.name AS document_name,
+            v.number AS version_number, s.role, s.requested_by_person_id, s.level, s.provider,
+            s.sha256, s.signed_at, s.created_at
+          FROM public.document_signatures s
+          JOIN public.document_versions v ON v.id = s.version_id
+          JOIN public.documents d ON d.id = v.document_id
+          WHERE s.club_id = ${clubId} AND s.signer_person_id = ${subjectId}
+          ORDER BY s.created_at`),
+      },
+      // Car pools (P2.7c): the cars the person offered, with the seats
+      // booked, and the seats booked for or by them.
+      {
+        key: "carpoolOffers",
+        rows: await of(sql`
+          SELECT o.id, o.activity_id, a.title AS activity_title,
+            a.starts_at AS activity_starts_at, o.direction, o.willing_only, o.seats,
+            (SELECT count(*)::int FROM public.carpool_bookings b
+              WHERE b.offer_id = o.id AND b.status <> 'cancelled') AS seats_booked,
+            o.departure_place, o.departure_at, o.distance_km::float8, o.note, o.created_at
+          FROM public.carpool_offers o JOIN public.activities a ON a.id = o.activity_id
+          WHERE o.club_id = ${clubId} AND o.driver_person_id = ${subjectId}
+          ORDER BY a.starts_at`),
+      },
+      {
+        key: "carpoolBookings",
+        rows: await of(sql`
+          SELECT b.id, b.offer_id, o.driver_person_id, o.direction, o.activity_id,
+            a.title AS activity_title, a.starts_at AS activity_starts_at,
+            b.passenger_person_id, b.booked_by_person_id, b.status, b.confirmed_by_person_id,
+            b.confirmed_at, b.cancelled_at, b.created_at
+          FROM public.carpool_bookings b
+          JOIN public.carpool_offers o ON o.id = b.offer_id
+          JOIN public.activities a ON a.id = o.activity_id
+          WHERE b.club_id = ${clubId}
+            AND (b.passenger_person_id = ${subjectId} OR b.booked_by_person_id = ${subjectId})
+          ORDER BY a.starts_at`),
+      },
+      // Duties (P2.6): the shifts the person works or that count for them,
+      // the quotas of their groups with their share, swaps, days away.
+      {
+        key: "dutyShifts",
+        rows: await of(sql`
+          SELECT a.id, a.task_id, dt.name AS duty_type, t.title, t.group_id,
+            g.name AS group_name, t.starts_at, t.ends_at, a.person_id, a.counts_for_person_id,
+            a.source, a.status, a.bought_out, a.marked_at, a.created_at
+          FROM public.task_assignments a
+          JOIN public.tasks t ON t.id = a.task_id
+          LEFT JOIN public.duty_types dt ON dt.id = t.duty_type_id
+          LEFT JOIN public.groups g ON g.id = t.group_id
+          WHERE a.club_id = ${clubId} AND t.kind = 'duty_shift'
+            AND a.id IN (
+              SELECT x.id FROM public.task_assignments x WHERE x.person_id = ${subjectId}
+              UNION SELECT x.id FROM public.task_assignments x
+              WHERE x.counts_for_person_id = ${subjectId})
+          ORDER BY t.starts_at`),
+      },
+      {
+        key: "dutyQuotas",
+        rows: await of(sql`
+          SELECT q.group_id, g.name AS group_name, s.name AS season_name,
+            s.starts_on::text AS season_starts_on, s.ends_on::text AS season_ends_on,
+            q.shifts_per_player, n.done, n.planned
+          FROM public.duty_quotas q
+          JOIN public.groups g ON g.id = q.group_id
+          JOIN public.seasons s ON s.id = q.season_id
+          JOIN public.clubs c ON c.id = q.club_id
+          CROSS JOIN LATERAL (
+            SELECT count(*) FILTER (WHERE a.status = 'done')::int AS done,
+              count(*) FILTER (WHERE a.status = 'planned')::int AS planned
+            FROM public.task_assignments a JOIN public.tasks t ON t.id = a.task_id
+            WHERE a.counts_for_person_id = ${subjectId} AND t.kind = 'duty_shift'
+              AND (t.group_id = q.group_id OR (t.group_id IS NULL AND t.club_id = q.club_id))
+              AND t.starts_at >= s.starts_on::timestamp AT TIME ZONE c.time_zone
+              AND t.starts_at < (s.ends_on + 1)::timestamp AT TIME ZONE c.time_zone) n
+          WHERE q.club_id = ${clubId} AND q.group_id IN (
+            SELECT gm.group_id FROM public.group_memberships gm
+            WHERE gm.club_id = ${clubId} AND gm.person_id = ${subjectId})
+          ORDER BY s.starts_on, g.name`),
+      },
+      {
+        key: "dutySwaps",
+        rows: await of(sql`
+          SELECT w.id, w.assignment_id, t.title, t.starts_at, w.kind, w.created_by_person_id,
+            w.taker_person_id, w.taker_counts_for_person_id, w.status, w.decided_at,
+            w.created_at
+          FROM public.task_swaps w
+          JOIN public.task_assignments a ON a.id = w.assignment_id
+          JOIN public.tasks t ON t.id = a.task_id
+          WHERE w.club_id = ${clubId} AND w.id IN (
+            SELECT x.id FROM public.task_swaps x WHERE x.created_by_person_id = ${subjectId}
+            UNION SELECT x.id FROM public.task_swaps x WHERE x.taker_person_id = ${subjectId})
+          ORDER BY w.created_at`),
+      },
+      {
+        key: "dutyUnavailability",
+        rows: await of(sql`
+          SELECT id, from_date::text, to_date::text, created_at
+          FROM public.duty_unavailability
+          WHERE club_id = ${clubId} AND person_id = ${subjectId} ORDER BY from_date`),
+      },
+      // Expense claims (P2.5): mileage claims with their lines and the
+      // decision. A mileage claim has no receipt, and no payout details are
+      // stored with a claim.
+      {
+        key: "expenseClaims",
+        rows: await of(sql`
+          SELECT c.id, c.kind, c.group_id, g.name AS group_name, c.activity_id,
+            a.title AS activity_title, c.amount_minor::float8, c.currency, c.status,
+            c.routed_to_person_id, c.decided_by_person_id, c.decided_at, c.reason,
+            c.exported_at, c.created_at
+          FROM public.expense_claims c
+          JOIN public.groups g ON g.id = c.group_id
+          LEFT JOIN public.activities a ON a.id = c.activity_id
+          WHERE c.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
+          ORDER BY c.created_at`),
+      },
+      {
+        key: "expenseClaimLines",
+        rows: await of(sql`
+          SELECT l.id, l.claim_id, l.offer_id, l.description, l.quantity::float8,
+            l.unit_amount_minor, l.amount_minor::float8, l.created_at
+          FROM public.expense_claim_lines l JOIN public.expense_claims c ON c.id = l.claim_id
+          WHERE l.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
+          ORDER BY l.created_at`),
+      },
+      // Background checks (P2.8): verification metadata only (the club never
+      // stores a certificate), and the checks the club asked for.
+      {
+        key: "backgroundChecks",
+        rows: await of(sql`
+          SELECT id, plugin_id, check_type, issuing_country, issued_on::text,
+            verified_on::text, verified_by_person_id, method, valid_until::text,
+            superseded_by_id, closed_reason_code, closed_at, created_at
+          FROM public.background_checks
+          WHERE club_id = ${clubId} AND person_id = ${subjectId} ORDER BY verified_on`),
+      },
+      {
+        key: "backgroundCheckRequests",
+        rows: await of(sql`
+          SELECT id, plugin_id, check_type, status, requested_by_person_id, check_id,
+            created_at, updated_at
+          FROM public.background_check_requests
+          WHERE club_id = ${clubId} AND person_id = ${subjectId} ORDER BY created_at`),
+      },
+      // "Från föreningen" (P3.18): the automations' messages about the person
+      // or sent to them (rendered in collectExport), and tasks: those
+      // assigned to them and the automations' tasks about them.
+      {
+        key: "clubMessages",
+        rows: await of(sql`
+          SELECT m.id, m.kind, m.welcome, m.title, m.body, m."values", m.document_ids,
+            m.about_person_id, m.created_at
+          FROM public.automation_messages m
+          WHERE m.club_id = ${clubId} AND m.id IN (
+            SELECT x.id FROM public.automation_messages x WHERE x.about_person_id = ${subjectId}
+            UNION SELECT n.subject_id FROM public.notifications n
+            WHERE n.recipient_person_id = ${subjectId} AND n.club_id = ${clubId}
+              AND n.subject_type = 'automation_message')
+          ORDER BY m.created_at`),
+      },
+      {
+        key: "tasks",
+        rows: await of(sql`
+          SELECT t.id, t.kind, t.title, t.description, t.due_date::text, t.starts_at, t.ends_at,
+            t.group_id, g.name AS group_name, t.about_person_id, a.status AS assignment_status,
+            a.marked_at, t.created_at
+          FROM public.tasks t
+          LEFT JOIN public.groups g ON g.id = t.group_id
+          LEFT JOIN public.task_assignments a ON a.task_id = t.id AND a.person_id = ${subjectId}
+          WHERE t.club_id = ${clubId} AND t.kind <> 'duty_shift' AND t.id IN (
+            SELECT x.task_id FROM public.task_assignments x WHERE x.person_id = ${subjectId}
+            UNION SELECT x.id FROM public.tasks x WHERE x.about_person_id = ${subjectId})
+          ORDER BY t.created_at`),
+      },
       {
         key: "invitationsSent",
         rows: await of(sql`
@@ -569,9 +895,24 @@ async function clubPart(
             WHERE club_id = ${clubId} AND record_id = ANY (${uuidArray(ids)}::uuid[])
             ORDER BY changed_at`);
     sections.push({ key: "history", rows: historyRows(history) });
-    return { kind: "club", clubId, clubName, sections };
+    return { part: { kind: "club", clubId, clubName, sections, files }, facts };
   });
 }
+
+/** The people mentioned, as the requester may see them (hidden people left out). */
+async function presented(
+  deps: CollectDeps,
+  authz: RequestAuthorization,
+  clubId: string | null,
+  ids: readonly string[],
+): Promise<PersonSummary[]> {
+  if (ids.length === 0) return [];
+  const summaries = await deps.people.summaries(authz.context, ids);
+  return deps.presenter.present(authz, clubId, summaries);
+}
+
+const namesFrom = (shown: readonly PersonSummary[]) =>
+  Object.fromEntries(shown.map((s) => [s.id, { name: s.displayName, protected: s.protected }]));
 
 /** Names of the people mentioned, as the requester may see them (hidden people left out). */
 export async function namesOf(
@@ -580,12 +921,43 @@ export async function namesOf(
   clubId: string | null,
   ids: readonly string[],
 ): Promise<Record<string, { name: string; protected: boolean }>> {
-  if (ids.length === 0) return {};
-  const summaries = await deps.people.summaries(authz.context, ids);
-  const shown = await deps.presenter.present(authz, clubId, summaries);
-  return Object.fromEntries(
-    shown.map((s) => [s.id, { name: s.displayName, protected: s.protected }]),
-  );
+  return namesFrom(await presented(deps, authz, clubId, ids));
+}
+
+type AutomationText = Parameters<typeof pickText>[0];
+type AutomationVars = Parameters<typeof variableValues>[0];
+
+/**
+ * The automations' messages (P3.18) as their readers got them: the club's
+ * text in the file's language with the variables filled in; the person's
+ * given name only as the requester may see them (the presenter).
+ */
+function renderClubMessages(
+  section: ExportSection | undefined,
+  locale: Locale,
+  facts: ClubFacts,
+  subjectId: string,
+  shown: readonly PersonSummary[],
+): void {
+  if (!section) return;
+  const people = new Map(shown.map((p) => [p.id, p]));
+  section.rows = section.rows.map(({ title, body, values, ...row }) => {
+    const stored = (values ?? {}) as { vars?: AutomationVars; titles?: AutomationText };
+    const about = people.get((row.aboutPersonId as string | null) ?? subjectId);
+    const fill = (text: unknown, person: boolean) => {
+      const picked = pickText(text as AutomationText, locale, facts.locale);
+      if (!picked) return "";
+      return renderTemplate(picked.text, picked.locale, {
+        ...variableValues(stored.vars ?? {}, picked.locale, facts.timeZone),
+        ...(person ? { "person.givenName": about?.givenName ?? "" } : {}),
+      });
+    };
+    return {
+      ...row,
+      title: pickText(stored.titles ?? {}, locale, facts.locale)?.text ?? fill(title, false),
+      body: fill(body, true),
+    };
+  });
 }
 
 export function exportHeader(
@@ -618,10 +990,20 @@ export async function* collectExport(
   names: Record<string, { name: string; protected: boolean }>;
 }> {
   const { part, accountId } = await platformPart(deps, subjectId);
-  part.sections.push(await platformHistory(deps, subjectId, accountId));
+  part.sections.push(await platformHistory(deps, part, subjectId, accountId));
   yield { part, names: await namesOf(deps, authz, null, personIdsIn(part.sections)) };
   for (const clubId of await clubsOf(deps, authz, subjectId)) {
-    const club = await clubPart(deps, locale, clubId, subjectId);
-    yield { part: club, names: await namesOf(deps, authz, clubId, personIdsIn(club.sections)) };
+    const { part: club, facts } = await clubPart(deps, locale, clubId, subjectId);
+    const shown = await presented(deps, authz, clubId, [
+      ...new Set([subjectId, ...personIdsIn(club.sections)]),
+    ]);
+    renderClubMessages(
+      club.sections.find((s) => s.key === "clubMessages"),
+      locale,
+      facts,
+      subjectId,
+      shown,
+    );
+    yield { part: club, names: namesFrom(shown) };
   }
 }

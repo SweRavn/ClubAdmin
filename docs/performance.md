@@ -178,7 +178,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   [#43](https://github.com/SweRavn/ClubAdmin/issues/43).
 - "Download my data" (P1.8b): the export is read one part at a time (the
   platform's, then each club's, all by the person's indexes) and deflated
-  into a multipart upload, so memory stays bounded by one club's rows. The
+  into a multipart upload, so memory stays bounded by one club's rows; the
+  files the person gave (pictures, document versions they uploaded) follow
+  one at a time, as stored (issue #41; the automations' tasks about a
+  person by `tasks_about_person_idx`, migration 0082). The
   cross-club facts of the deletion preview (`app.erasure_assignments`,
   `app.ward_logins`) look names and logins up by key: a join let the
   planner scan `people` and `accounts` under their policies, which grew

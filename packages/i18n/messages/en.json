@@ -2954,7 +2954,8 @@
       "controllers": "Each club is responsible for its own part; ClubAdmin is responsible for the login, settings, family links and notifications.",
       "notIncluded": "Not included: the clubs' internal notes, other people's contact details, technical security logs and backups.",
       "askClub": "To see a club's internal notes or ask it to correct or delete something, contact the club: its contact details are in its privacy policy.",
-      "formats": "Dates are shown in your time zone. People you cannot see in ClubAdmin are not named."
+      "formats": "Dates are shown in your time zone. People you cannot see in ClubAdmin are not named.",
+      "files": "Files you gave ClubAdmin (documents you uploaded, profile pictures) are in the files folder; the tables say where each file is."
     },
     "sections": {
       "person": "Person",
@@ -2989,7 +2990,24 @@
       "feeExemptions": "Fee exemptions",
       "dietaryNeeds": "Dietary needs and allergies",
       "cashDeskContributions": "Team contributions",
-      "cashDeskEntries": "Cash desk entries of payments"
+      "cashDeskEntries": "Cash desk entries of payments",
+      "clothingSizes": "Clothing sizes",
+      "pictures": "Profile pictures",
+      "chatMessages": "Chat messages you wrote",
+      "documents": "Documents you uploaded",
+      "documentSignatures": "Signatures",
+      "carpoolOffers": "Car pools: cars you offered",
+      "carpoolBookings": "Car pools: seats booked",
+      "dutyShifts": "Duty shifts",
+      "dutyQuotas": "Duty shifts per season (quota)",
+      "dutySwaps": "Duty shift swaps",
+      "dutyUnavailability": "Days you cannot take a shift",
+      "expenseClaims": "Expense claims",
+      "expenseClaimLines": "Expense claim lines",
+      "backgroundChecks": "Background checks",
+      "backgroundCheckRequests": "Background checks requested",
+      "clubMessages": "From the club: messages",
+      "tasks": "Tasks"
     },
     "fields": {
       "givenName": "Given name",

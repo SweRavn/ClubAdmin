@@ -12,6 +12,13 @@ with two entries:
   how to ask a club for more). Self-contained: no scripts, no external
   resources.
 - `data.json`: the data for machines, described here.
+- `files/`: the files the subject gave (issue #41): the profile pictures
+  (`files/pictures/<pictureId>.webp`, a club's own under
+  `files/<clubId>/pictures/`, the largest size) and the document versions
+  they uploaded (`files/<clubId>/documents/<versionId>/<file name>`), as
+  stored. A row's `file` names its path; `null` when there is none (a
+  picture not ready, a document deleted or refused by the virus scan). A
+  file the storage no longer has is left out.
 
 ## data.json
 
@@ -48,24 +55,26 @@ with two entries:
 | Section | Rows |
 |---|---|
 | `person` | The person: name, birth date, gender, protected identity, phone, address; `personalIdentityNumber` (`country`, `value`) when stored |
-| `account` | Login email, language, time zone, theme, notification settings (never the identity provider's subject or session handles) |
+| `account` | Login email, language, time zone, theme, notification settings, car-pool defaults (never the identity provider's subject or session handles) |
 | `pushDevices` | Phones with notifications: service, platform, app variant, last used, turned off (never the token) |
 | `calendarFeeds` | Calendar subscriptions (P1.11): scope, club and group, the chosen people, label, last fetched, revoked and why (never the secret or its hash) |
 | `dietaryNeeds` | Dietary choices and allergies (P3.4): the choices, the allergies marked severe, the note, when the consent was given (decrypted for this file only) |
+| `clothingSizes` | Clothing sizes (P2.11): top, bottom, shoe, when and by whom confirmed |
+| `pictures` | Common profile pictures (P3.3): status, type, size, who uploaded, `current` (the one shown), `file` |
 | `guardianships` | Family links where the subject is the guardian or the child: kind, rights, status, period, the decision at the adult age |
 | `guardianInvitations` | Family invitations the subject sent (without the invited address) |
 | `notifications` | The inbox of the last 90 days: type, category, what it is about, read |
 | `dataExports` | Requests for the subject's data (also this one) |
 | `erasureRequests` | Account deletion and erasure requests concerning the subject |
-| `history` | Record history of the person row and the account (secrets, hashes and email addresses removed) |
+| `history` | Record history of the person row, the account, the clothing sizes and the common pictures (secrets, hashes and email addresses removed) |
 
 ### A club's part
 
 | Section | Rows |
 |---|---|
-| `clubProfile` | Member number, fields shared with the club, emergency contacts, protected in the club (never the club's notes) |
+| `clubProfile` | Member number, fields shared with the club, emergency contacts, protected in the club, the club's picture and a common picture taken away in the club (never the club's notes) |
 | `memberships` | Status, type, period |
-| `groupMemberships` | Group, function, period |
+| `groupMemberships` | Group, function, jersey number (P2.11), period |
 | `roles` | Club roles and who gave them |
 | `employments` | Employment in the club |
 | `consents` | Purpose, text version, how and by whom given, withdrawn; `text`: the text agreed to, in the file's language |
@@ -84,6 +93,22 @@ with two entries:
 | `feeExemptions` | The subject's exemptions from fee plans: plan and period (never the reason, which only `club.fees.manage` sees; also removed from `history`) |
 | `cashDeskContributions` | Team cash desk contributions (P3.8) asked of the subject: title, amount, due, the share's status, paid or cancelled (never a cancellation's reason; also removed from `history`) |
 | `cashDeskEntries` | The cash desk's entries that refer to the subject (their payments of a contribution): desk, number, date, kind, amount, text |
+| `pictures` | The club's own profile pictures of the subject (P3.3): status, type, size, who uploaded, `current`, `file` |
+| `chatMessages` | Chat messages the subject wrote (P2.1), hidden ones too: chat, text, reply to, edited, hidden and by whom (`sender` or `moderator`, never the moderator), `earlierVersions` (the texts before each edit) |
+| `documents` | Document versions the subject uploaded (P2.2): document, folder, version, file name, size, type, scan status, uploaded, deleted, `file` |
+| `documentSignatures` | Signatures asked of the subject (P2.4): document, version, role, who asked, level, provider, the signed SHA-256, signed |
+| `carpoolOffers` | Cars the subject offered (P2.7c): activity, direction, seats, `seatsBooked`, departure place and time, distance, the driver's note |
+| `carpoolBookings` | Seats booked for or by the subject: the car (driver, direction, activity), passenger, booked by, status, confirmed (by a guardian), cancelled |
+| `dutyShifts` | Duty shifts (P2.6) the subject works or that count for them: type, title, group, time, source, status, bought out, marked |
+| `dutyQuotas` | The quotas of the subject's groups per season and the subject's share: shifts per player, done, planned |
+| `dutySwaps` | Shift swaps the subject offered, asked for or took |
+| `dutyUnavailability` | The days the subject cannot take a shift |
+| `expenseClaims` | Expense claims (P2.5) the subject made: kind (mileage), group, activity, amount, status, who it went to, the decision and its reason, exported. Mileage claims have no receipts, and no payout details are stored with a claim |
+| `expenseClaimLines` | Their lines: description, quantity, unit amount, amount, the car pool offer |
+| `backgroundChecks` | Background-check verification metadata (P2.8): check type, issuing country, issued, verified, by whom and how, valid until, superseded or closed and why (the club never stores the certificate) |
+| `backgroundCheckRequests` | Checks the club asked for: type, status, who asked, the check that came of it (never the plugin's reference; also removed from `history`) |
+| `clubMessages` | "Från föreningen" (P3.18): the automations' messages about the subject or sent to them, as the reader got them (title and text in the file's language, the given name as the requester may see it), the documents attached |
+| `tasks` | Tasks assigned to the subject (meetings' action items, automations' tasks), with their status, and the automations' tasks about the subject |
 | `invitationsSent` | Club invitations the subject sent (without addresses) |
 | `history` | Record history of the rows above (the club's notes, addresses and secrets removed) |
 
@@ -96,9 +121,17 @@ club's accounting records; the subject's payments, invoices and cash desk
 entries are in the file above), and the reasons the club writes down for
 an exemption from a fee or a cancelled cash desk share.
 
-Not yet in the file, though their modules exist: chat messages, documents
-the subject uploaded, clothing sizes and jersey numbers, profile pictures,
-car pools, duty shifts, expense claims, background-check metadata, the
-messages and tasks from automations
-([#41](https://github.com/SweRavn/ClubAdmin/issues/41)). Until then a club
-answers an access request for those itself.
+Also left out: chat reports and safeguarding cases (the club's
+safeguarding record), who hid a message, the background-check service's
+reference, other passengers on the subject's car, document versions others
+uploaded, and records of the club's work that only name the subject as
+the one who did it: watched news read or handled (P3.19), folders,
+announcements, meetings and programmes created. Sections and collections
+of groups (P3.20) hold no personal data beyond the group memberships
+above.
+
+Not yet in the file ([#45](https://github.com/SweRavn/ClubAdmin/issues/45)):
+which announcements the subject read and which documents they viewed,
+their chat memberships, reactions and muted chats, and the events they
+were invited to. Until then a club answers an access request for these
+itself.

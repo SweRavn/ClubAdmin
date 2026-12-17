@@ -4,17 +4,24 @@
 // (ADR 0033: it reads through the domain services and the presenter). The
 // ZIP (data.json and index.html) is deflated as it is written and uploaded
 // in parts, one part of the export at a time, so neither the file nor the
-// person's data is held in memory. Then the requester gets the notice
-// privacy.export.ready, which links to the page, never to the file.
+// person's data is held in memory. The files the person gave (documents
+// they uploaded, profile pictures) follow under files/, stored as they are,
+// one at a time. Then the requester gets the notice privacy.export.ready,
+// which links to the page, never to the file.
 
 import { type Database, outbox, sql } from "@clubadmin/db";
 import { DEFAULT_LOCALE, type Locale, localeOf } from "@clubadmin/i18n";
 import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
 import { DATA_EXPORT_DAYS, DATA_EXPORT_PREFIX } from "@clubadmin/shared";
-import { Zip, ZipDeflate } from "fflate";
+import { Zip, ZipDeflate, ZipPassThrough } from "fflate";
 
 import type { AuthorizationService } from "../authorization/index.ts";
-import { type CollectDeps, collectExport, exportHeader } from "./presenters/data-export.collect.ts";
+import {
+  type CollectDeps,
+  collectExport,
+  type ExportFile,
+  exportHeader,
+} from "./presenters/data-export.collect.ts";
 import {
   htmlClose,
   htmlOpen,
@@ -126,17 +133,31 @@ export async function runDataExport(
     await flush(false);
   };
 
+  // The stored files the parts name (paths and keys only), copied in last.
+  const files: ExportFile[] = [];
   async function* json(): AsyncGenerator<string> {
     yield jsonOpen(header);
     const names: Names = {};
     let first = true;
     for await (const { part, names: mentioned } of collectExport(deps, authz, locale, subjectId)) {
       Object.assign(names, mentioned);
+      files.push(...part.files);
       yield jsonPart(part, first);
       first = false;
     }
     yield jsonClose(names);
   }
+  /** One stored file as it is (pictures and documents are compressed already). */
+  const stored = async (file: ExportFile) => {
+    const body = await storage.getObject(file.objectKey, { maxBytes: file.maxBytes });
+    // Gone from the storage since (deleted, or the bucket's rule): left out.
+    if (!body) return;
+    const entry = new ZipPassThrough(file.path);
+    entry.mtime = now;
+    zip.add(entry);
+    entry.push(new Uint8Array(body), true);
+    await flush(false);
+  };
 
   async function* html(): AsyncGenerator<string> {
     let opened = false;
@@ -153,6 +174,7 @@ export async function runDataExport(
   try {
     await entry("data.json", json());
     await entry("index.html", html());
+    for (const file of files) await stored(file);
     zip.end();
     await flush(true);
     if (parts.length === 0) {
