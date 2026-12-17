@@ -110,6 +110,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.8 Team cash desk](P3.8-team-cash-desk.md) | P3.6, P3.2 |
 | [P3.16 Production deployment, updates and load tests](P3.16-production-and-load.md) | P3.1–P3.15 |
 | [P3.17 Over-the-air app updates](P3.17-app-updates.md) | P3.16 |
+| [P3.20 Sections and collections](P3.20-sections.md) | P3.8 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
