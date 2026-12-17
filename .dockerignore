@@ -1,0 +1,54 @@
+# Build context of the root Dockerfile (images api, worker, web, tools).
+# Only what the images build from: sources, manifests, the lockfile.
+
+# Dependencies and build output (installed and built inside the image)
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+.pnpm-store
+
+# Secrets and local files: never in an image
+.env
+.env.*
+!.env.example
+.local
+deployments.log
+**/*.jks
+**/*.p8
+**/*.p12
+**/*.key
+**/*.mobileprovision
+
+# Repository metadata and tooling that the images do not need
+.git
+.github
+Dockerfile
+.dockerignore
+scripts
+.vscode
+.idea
+**/*.log
+**/.DS_Store
+
+# The mobile app is built elsewhere (docs/operations/production.md); its
+# manifest stays so that pnpm sees the whole workspace and the lockfile.
+apps/mobile/*
+!apps/mobile/package.json
+
+# Test reports
+apps/web/playwright-report
+apps/web/test-results
+apps/web/.lighthouseci
+
+# Documentation, except the demo data the tools image seeds from (ADR 0026)
+docs/*
+!docs/demodata
+
+# Infrastructure, except what the tools image reads (Zitadel's configuration)
+infra/*
+!infra/zitadel
+!infra/docker/tools.sh
+!infra/docker/healthcheck.mjs

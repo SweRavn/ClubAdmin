@@ -1,0 +1,5 @@
+# CADDY_TLS=internal: certificates from Caddy's own CA, for test
+# installations whose names are not public (phones do not trust it).
+# scripts/install.sh copies the CA to .local/caddy-root.crt for the apps.
+local_certs
+skip_install_trust

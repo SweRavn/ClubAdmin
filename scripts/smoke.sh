@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# Smoke test of an installation through its public hosts (P3.16): the web
+# app, the API's readiness and version, Zitadel's issuer, the object
+# storage's host, and the apps' container health. Run after install.sh or
+# deploy.sh; CI's compatibility job runs it on the production stack
+# (`pnpm dev:smoke` is the same check for the development services).
+#   scripts/smoke.sh [expected version]
+set -euo pipefail
+
+# shellcheck source=lib/common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+[ -f "$ENV_FILE" ] || die "$ENV_FILE does not exist"
+
+expected="${1:-$(env_get CLUBADMIN_VERSION)}"
+failures=0
+check() {
+  local name="$1"
+  shift
+  if detail="$("$@" 2>&1)"; then
+    printf '  ok    %s%s\n' "$name" "${detail:+: $detail}"
+  else
+    printf '  FAIL  %s: %s\n' "$name" "$detail"
+    failures=$((failures + 1))
+  fi
+}
+
+web_login() { grep -q '<html' <<<"$(public_get "$(env_get APP_DOMAIN)" /login)" && echo "HTTP 200"; }
+api_ready() { public_get "$(env_get API_DOMAIN)" /health/ready >/dev/null && echo "HTTP 200"; }
+api_version() {
+  local body
+  body="$(public_get "$(env_get API_DOMAIN)" /api/v1/meta/version)"
+  grep -q "\"version\":\"$expected\"" <<<"$body" || {
+    echo "expected $expected, got $body"
+    return 1
+  }
+  echo "$body"
+}
+issuer() {
+  local body
+  body="$(public_get "$(env_get AUTH_DOMAIN)" /.well-known/openid-configuration)"
+  grep -q "\"issuer\":\"$(env_get AUTH_ISSUER)\"" <<<"$body" || {
+    echo "the issuer is not $(env_get AUTH_ISSUER)"
+    return 1
+  }
+  env_get AUTH_ISSUER
+}
+# Garage answers anonymous requests with an S3 error (403), which shows
+# that Caddy reaches it.
+object_storage() {
+  local status
+  status="$(public_curl "$(env_get S3_DOMAIN)" / -o /dev/null -w '%{http_code}' || true)"
+  [ "${status:0:1}" = 4 ] || {
+    echo "HTTP ${status:-none}"
+    return 1
+  }
+  echo "HTTP $status from Garage"
+}
+containers() {
+  local service state bad=""
+  for service in "${APPS[@]}"; do
+    state="$(docker inspect --format '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}' \
+      "$(compose ps --quiet "$service")" 2>/dev/null || echo missing)"
+    case "$state" in running/healthy | running/) ;; *) bad+=" $service=$state" ;; esac
+  done
+  [ -z "$bad" ] || {
+    echo "$bad"
+    return 1
+  }
+  echo "api, worker and web healthy"
+}
+
+echo "Smoke test of $(env_get PUBLIC_WEB_URL) ($expected)"
+check "web app: /login" web_login
+check "API: /health/ready" api_ready
+check "API: running version" api_version
+check "Zitadel: OpenID configuration" issuer
+check "object storage host" object_storage
+check "containers" containers
+[ "$failures" -eq 0 ] || die "$failures check(s) failed"

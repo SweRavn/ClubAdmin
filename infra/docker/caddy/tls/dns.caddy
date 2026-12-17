@@ -1,0 +1,6 @@
+# CADDY_TLS=dns: the DNS-01 challenge, for machines behind NAT without an
+# inbound port 80. Needs a Caddy image built with the provider's module
+# (CADDY_IMAGE, docs/operations/production.md); the token comes from
+# ACME_DNS_API_TOKEN.
+email {$ACME_EMAIL}
+acme_dns {$ACME_DNS_PROVIDER} {env.ACME_DNS_API_TOKEN}

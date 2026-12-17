@@ -1,0 +1,108 @@
+name: Production install and update
+
+# Decision 5 of P3.16 (docs/operations/production.md): install the previous
+# version with scripts/install.sh, seed the demo, update to this commit with
+# scripts/deploy.sh, smoke-test the production stack, and start the previous
+# version's apps on the new schema (the expand/contract rule as a test: a
+# migration that breaks the previous version fails here).
+#
+# The previous version is the newest release tag before this change, or,
+# while there is none, the commit before the change: the merge base with the
+# target branch for a pull request, the parent commit on main. A previous
+# version without scripts/install.sh (before P3.16) cannot be installed:
+# then this commit is installed and deployed over itself, and the
+# compatibility step is skipped (it says so in the job summary).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-and-update:
+    name: Install the previous version, deploy this one
+    runs-on: ubuntu-24.04
+    # Two versions' images are built on the runner (no registry needed).
+    timeout-minutes: 60
+    env:
+      PROD_DIR: ${{ runner.temp }}/clubadmin
+      CLUBADMIN_ROOT: ${{ runner.temp }}/clubadmin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: The previous version
+        id: previous
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            base="$(git merge-base HEAD "origin/$BASE_REF")"
+          else
+            base="$(git rev-parse HEAD~1)"
+          fi
+          tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$base" 2>/dev/null || true)"
+          previous="$(git rev-parse "${tag:-$base}^{commit}")"
+          if git cat-file -e "$previous:scripts/install.sh" 2>/dev/null; then
+            echo "commit=$previous" >> "$GITHUB_OUTPUT"
+            echo "compatible=true" >> "$GITHUB_OUTPUT"
+            echo "Previous version: ${tag:-$previous}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            echo "compatible=false" >> "$GITHUB_OUTPUT"
+            echo "The previous version (${tag:-$previous}) has no scripts/install.sh: this commit is installed and deployed over itself; the compatibility step is skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # A test installation: Caddy's own CA (no public names), no ClamAV, the
+      # demo scenario with its personas as Zitadel users.
+      - name: Install the previous version (scripts/install.sh --demo)
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.commit }}
+        run: |
+          git worktree add --detach "$PROD_DIR" "$PREVIOUS"
+          cd "$PROD_DIR"
+          bash scripts/install.sh --domain ci.clubadmin.test --email operator@ci.clubadmin.test \
+            --tls internal --no-clamav --demo --build
+
+      - name: Deploy this commit (scripts/deploy.sh main --commit)
+        run: |
+          # This commit's deploy.sh, on the installation of the previous one.
+          bash scripts/deploy.sh main --commit "$GITHUB_SHA" --no-backup --build
+          cat "$PROD_DIR/deployments.log" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test of the production stack
+        run: bash scripts/smoke.sh
+
+      - name: The previous version's apps on the new schema
+        if: steps.previous.outputs.compatible == 'true'
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.commit }}
+        run: |
+          set -euo pipefail
+          . scripts/lib/common.sh
+          new="$(env_get CLUBADMIN_VERSION)"
+          old="$(git -C "$PROD_DIR" tag --points-at "$PREVIOUS" --list 'v[0-9]*' | sort -V | tail -n 1)"
+          old="${old:-sha-${PREVIOUS::12}}"
+          CLUBADMIN_VERSION="$old" compose up --detach --no-deps --wait --wait-timeout 180 api worker web
+          wait_public_ready 120
+          bash scripts/smoke.sh "$old"
+          CLUBADMIN_VERSION="$new" compose up --detach --no-deps --wait --wait-timeout 180 api worker web
+          wait_public_ready 120
+
+      - name: Service and app logs
+        if: failure()
+        run: |
+          . scripts/lib/common.sh
+          compose ps --all || true
+          compose logs --no-color --tail 200 || true
+          cat "$PROD_DIR/deployments.log" || true

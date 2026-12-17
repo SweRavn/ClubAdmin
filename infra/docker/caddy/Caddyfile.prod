@@ -1,0 +1,73 @@
+# Production reverse proxy (P3.16, infra/docker/compose.prod.yml): HTTPS for
+# the four public hosts in .env. Certificates come from Let's Encrypt
+# (CADDY_TLS=acme, HTTP-01 or TLS-ALPN on ports 80/443), through the DNS-01
+# challenge (CADDY_TLS=dns, a Caddy image with the DNS provider's module) or,
+# on test installations without public names, from Caddy's own CA
+# (CADDY_TLS=internal). See docs/operations/production.md.
+{
+	admin 127.0.0.1:2019
+	# The same ports inside and outside (compose.prod.yml publishes them as is).
+	http_port {$CADDY_HTTP_PORT}
+	https_port {$CADDY_HTTPS_PORT}
+	import /etc/caddy/tls/{$CADDY_TLS}.caddy
+}
+
+# While an app restarts (scripts/deploy.sh), requests wait for it instead of
+# failing at once.
+(upstream) {
+	lb_try_duration 30s
+	lb_try_interval 250ms
+}
+
+(common) {
+	encode zstd gzip
+	header -Server
+}
+
+# The web app; also the backend-for-frontend for browser calls to /api/*.
+{$APP_DOMAIN} {
+	import common
+
+	# Calendar subscriptions (P1.11) go to the API directly. No access log.
+	handle /cal/* {
+		reverse_proxy api:4000 {
+			import upstream
+		}
+	}
+
+	# The real-time connection (P2.1, P2.7b) on the page's own host.
+	handle /api/v1/realtime {
+		reverse_proxy api:4000 {
+			import upstream
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			import upstream
+		}
+	}
+}
+
+# The API for clients that hold their own tokens (mobile app, integrations).
+{$API_DOMAIN} {
+	import common
+	reverse_proxy api:4000 {
+		import upstream
+	}
+}
+
+# Zitadel: login, MFA, passkeys.
+{$AUTH_DOMAIN} {
+	import common
+	reverse_proxy h2c://zitadel:8080 {
+		import upstream
+	}
+}
+
+# Garage's S3 API: the pre-signed links browsers download files and
+# pictures from (S3_PUBLIC_ENDPOINT).
+{$S3_DOMAIN} {
+	header -Server
+	reverse_proxy garage:3900
+}

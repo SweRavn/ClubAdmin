@@ -25,6 +25,16 @@ describe("idp-sync", () => {
     expect(
       idpSyncRefusal(env({ NODE_ENV: "development", AUTH_ISSUER: "https://auth.example.org" })),
     ).toMatch(/AUTH_ISSUER/);
+    // A test installation made with scripts/install.sh --demo.
+    expect(
+      idpSyncRefusal(
+        env({
+          NODE_ENV: "production",
+          DEMO_INSTALL: "true",
+          AUTH_ISSUER: "https://auth.example.org",
+        }),
+      ),
+    ).toBeNull();
   });
 
   it("creates missing users, resets the password of existing ones and links the accounts", async () => {

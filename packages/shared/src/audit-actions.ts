@@ -261,6 +261,8 @@ export const AUDIT_ACTIONS = [
   "guardianship.invitation.accepted",
   "guardianship.adult.decided",
   "backup.restore.verified",
+  // The first operator of an installation (scripts/install.sh, P3.16).
+  "platform.operator.added",
   // Chat (P2.1, ADR 0047): membership changes made by others, joins by
   // guardians and leaders, hidden messages, archiving. Message texts never.
   "chat.created",

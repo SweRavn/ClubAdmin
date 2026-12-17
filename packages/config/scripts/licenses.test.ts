@@ -9,6 +9,7 @@ import {
   type LicensePolicy,
   type PackageLicense,
   parsePnpmLicenses,
+  parseSpdxPackages,
 } from "./licenses.ts";
 
 const policy = JSON.parse(
@@ -97,5 +98,54 @@ describe("parsePnpmLicenses", () => {
       { name: "react", versions: ["19.0.0"], license: "MIT" },
       { name: "typescript", versions: ["6.0.2"], license: "Apache-2.0" },
     ]);
+  });
+});
+
+describe("parseSpdxPackages", () => {
+  const ref = (locator: string) => [{ referenceType: "purl", referenceLocator: locator }];
+
+  it("takes npm packages with their declared licence and counts the others", () => {
+    const sbom = {
+      spdxVersion: "SPDX-2.3",
+      packages: [
+        {
+          name: "fastify",
+          versionInfo: "5.12.7",
+          licenseDeclared: "MIT",
+          externalRefs: ref("pkg:npm/fastify@5.12.7"),
+        },
+        {
+          name: "fastify",
+          versionInfo: "5.12.6",
+          licenseDeclared: "MIT",
+          externalRefs: ref("pkg:npm/fastify@5.12.6"),
+        },
+        {
+          name: "odd",
+          versionInfo: "1.0.0",
+          licenseConcluded: "NOASSERTION",
+          licenseDeclared: "NOASSERTION",
+          externalRefs: ref("pkg:npm/odd@1.0.0"),
+        },
+        {
+          name: "bash",
+          versionInfo: "5.2",
+          licenseDeclared: "GPL-3.0-or-later",
+          externalRefs: ref("pkg:deb/debian/bash@5.2"),
+        },
+        { name: "the image itself" },
+      ],
+    };
+    const { npm, other } = parseSpdxPackages(sbom);
+    expect(other).toBe(1);
+    expect(npm).toEqual([
+      { name: "fastify", versions: ["5.12.7", "5.12.6"], license: "MIT" },
+      { name: "odd", versions: ["1.0.0"], license: "" },
+    ]);
+    expect(findViolations(npm.slice(0, 1), policy, "default")).toEqual([]);
+  });
+
+  it("rejects what is not an SPDX document", () => {
+    expect(() => parseSpdxPackages({})).toThrow(/SPDX/);
   });
 });

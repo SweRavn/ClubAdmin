@@ -177,3 +177,53 @@ export function formatViolations(violations: readonly Violation[]): string {
   const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i] ?? 0)).join("  ");
   return [line(header), line(widths.map((w) => "-".repeat(w))), ...rows.map(line)].join("\n");
 }
+
+/** Packages of an image's SBOM (SPDX 2.x JSON, as BuildKit's scanner writes it), by ecosystem. */
+export interface SbomPackages {
+  /** npm packages with the licence the SBOM declares ("" when it has none). */
+  npm: PackageLicense[];
+  /** Operating-system and other packages: counted, not judged (separate programs, docs/licensing.md). */
+  other: number;
+}
+
+interface SpdxPackage {
+  name?: unknown;
+  versionInfo?: unknown;
+  licenseConcluded?: unknown;
+  licenseDeclared?: unknown;
+  externalRefs?: { referenceType?: unknown; referenceLocator?: unknown }[];
+}
+
+const spdxLicense = (value: unknown): string =>
+  typeof value === "string" && !/^(NOASSERTION|NONE)$/.test(value) ? value : "";
+
+/** Reads an SPDX document's packages; npm packages are those with a pkg:npm purl. */
+export function parseSpdxPackages(json: unknown): SbomPackages {
+  const packages = (json as { packages?: unknown } | null)?.packages;
+  if (!Array.isArray(packages)) throw new Error("Not an SPDX document (no packages)");
+  const npm = new Map<string, PackageLicense>();
+  let other = 0;
+  for (const entry of packages as SpdxPackage[]) {
+    const purl = (entry.externalRefs ?? [])
+      .map((ref) => ref.referenceLocator)
+      .find(
+        (locator): locator is string => typeof locator === "string" && locator.startsWith("pkg:"),
+      );
+    if (!purl) continue;
+    if (!purl.startsWith("pkg:npm/")) {
+      other++;
+      continue;
+    }
+    const name = typeof entry.name === "string" ? entry.name : "(unknown package)";
+    const version = typeof entry.versionInfo === "string" ? entry.versionInfo : "";
+    const license = spdxLicense(entry.licenseDeclared) || spdxLicense(entry.licenseConcluded);
+    const key = `${name}\0${license}`;
+    const known = npm.get(key);
+    if (known) {
+      if (version && !known.versions.includes(version)) known.versions.push(version);
+    } else {
+      npm.set(key, { name, versions: version ? [version] : [], license });
+    }
+  }
+  return { npm: [...npm.values()], other };
+}

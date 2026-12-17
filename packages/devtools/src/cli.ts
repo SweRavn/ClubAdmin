@@ -21,6 +21,7 @@ import { ensureEnvLocal, loadEnv, requireEnv, setEnvValues } from "./env.ts";
 import { setupGarage } from "./garage.ts";
 import { fetchWithCa, isCertificateError, servedChain } from "./https.ts";
 import { idpPersonas, idpSyncRefusal, syncPersonas } from "./idp-sync.ts";
+import { ensureOperatorLogin, grantOperator } from "./operator.ts";
 import { caddyRootCertFile } from "./paths.ts";
 import { run } from "./process.ts";
 import { smoke } from "./smoke.ts";
@@ -41,7 +42,13 @@ const USAGE = `Usage: pnpm dev[:command]
                  --ios: booted iOS simulators, --android: the running Android emulator
   smoke          check that every service works end to end
   auth-configure apply infra/zitadel/ to Zitadel (also run by services); --print only prints the results
-  idp-sync       create the demo personas as Zitadel users (password demo-password-123; development only)`;
+  idp-sync       create the demo personas as Zitadel users (password demo-password-123; development
+                 and demo installations only)
+
+Installations (scripts/install.sh runs these in the tools image, with ZITADEL_URL and ZITADEL_PAT):
+  garage-setup   Garage's layout, the application's access key and the files bucket (GARAGE_ADMIN_URL)
+  operator       the first operator: a Zitadel user for OPERATOR_EMAIL (prints a one-time password
+                 when it creates one), and the operator role once that person has logged in`;
 
 /** Caddy's CA from the running container, or the copy exported earlier. */
 function localCa(): string {
@@ -63,7 +70,9 @@ async function authConfigure(print: boolean): Promise<boolean> {
   for (const [key, value] of Object.entries(process.env)) if (value) env.set(key, value);
   const baseUrl = env.get("ZITADEL_URL") ?? requireEnv(env, "AUTH_ISSUER");
   const token = env.get("ZITADEL_PAT") ?? readZitadelAdminPat();
-  const local = new URL(baseUrl).hostname.endsWith(".localhost");
+  // Development: Caddy's local CA on 127.0.0.1. Installations pass ZITADEL_URL
+  // and reach Zitadel by name (NODE_EXTRA_CA_CERTS for a local CA).
+  const local = !env.get("ZITADEL_URL") && new URL(baseUrl).hostname.endsWith(".localhost");
   const { changes, outputs } = await configureZitadel({
     baseUrl,
     token,
@@ -100,19 +109,64 @@ async function idpSync(): Promise<boolean> {
     console.error(`idp-sync is for development only: ${refusal}.`);
     return false;
   }
-  const baseUrl = requireEnv(env, "AUTH_ISSUER");
+  const installation = env.get("ZITADEL_URL");
+  const baseUrl = installation ?? requireEnv(env, "AUTH_ISSUER");
   const result = await withAdminConnection(requireEnv(env, "DATABASE_ADMIN_URL"), (query) =>
     syncPersonas({
       baseUrl,
       token: env.get("ZITADEL_PAT") ?? readZitadelAdminPat(),
       personas: idpPersonas(),
       query,
-      fetch: fetchWithCa(localCa()),
+      ...(installation ? {} : { fetch: fetchWithCa(localCa()) }),
     }),
   );
   console.log(
     `Zitadel: ${result.created} personas created, ${result.updated} updated, ${result.linked} accounts linked (password demo-password-123)`,
   );
+  return true;
+}
+
+/** Settings from .env, .env.local and the process environment (which wins). */
+function installationEnv(): Map<string, string> {
+  const env = loadEnv();
+  for (const [key, value] of Object.entries(process.env)) if (value) env.set(key, value);
+  return env;
+}
+
+/** Garage for an installation (scripts/install.sh): layout, the application's key, the files bucket. */
+async function garageSetup(): Promise<boolean> {
+  const env = installationEnv();
+  const changes = await setupGarage({
+    adminUrl: env.get("GARAGE_ADMIN_URL") ?? "http://garage:3903",
+    adminToken: requireEnv(env, "GARAGE_ADMIN_TOKEN"),
+    accessKeyId: requireEnv(env, "S3_ACCESS_KEY_ID"),
+    secretAccessKey: requireEnv(env, "S3_SECRET_ACCESS_KEY"),
+    buckets: [requireEnv(env, "S3_BUCKET_FILES")],
+  });
+  console.log(
+    changes.length === 0 ? "Garage: up to date" : changes.map((c) => `Garage: ${c}`).join("\n"),
+  );
+  return true;
+}
+
+/**
+ * The first operator (scripts/install.sh): the Zitadel user, then the role
+ * once the person has logged in. Prints OPERATOR_PASSWORD=… only when the
+ * user was created now (install.sh shows it once).
+ */
+async function operator(): Promise<boolean> {
+  const env = installationEnv();
+  const email = requireEnv(env, "OPERATOR_EMAIL");
+  const login = await ensureOperatorLogin({
+    baseUrl: env.get("ZITADEL_URL") ?? requireEnv(env, "AUTH_ISSUER"),
+    token: env.get("ZITADEL_PAT") ?? readZitadelAdminPat(),
+    email,
+  });
+  if (login.initialPassword) console.log(`OPERATOR_PASSWORD=${login.initialPassword}`);
+  const result = await withAdminConnection(requireEnv(env, "DATABASE_ADMIN_URL"), (query) =>
+    grantOperator(query, login.userId),
+  );
+  console.log(`OPERATOR_ROLE=${result}`);
   return true;
 }
 
@@ -373,6 +427,10 @@ async function main(argv: string[]): Promise<number> {
       return (await authConfigure(flag("--print"))) ? 0 : 1;
     case "idp-sync":
       return (await idpSync()) ? 0 : 1;
+    case "garage-setup":
+      return (await garageSetup()) ? 0 : 1;
+    case "operator":
+      return (await operator()) ? 0 : 1;
     case "help":
     case "--help":
       console.log(USAGE);

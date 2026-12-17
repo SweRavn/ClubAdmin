@@ -5,7 +5,9 @@
 // the others. Idempotent: existing users get the password again. The
 // persona's account is linked to the Zitadel user (accounts.idp_subject),
 // since the API finds accounts by subject, never by email. Development
-// only: refuses unless NODE_ENV=development and the issuer is local.
+// only: refuses unless NODE_ENV=development and the issuer is local, or the
+// installation was made for testing with `scripts/install.sh --demo`
+// (DEMO_INSTALL=true, P3.16), which never holds real members.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -44,8 +46,9 @@ export function idpPersonas(
   );
 }
 
-/** Development only: the local issuer and NODE_ENV=development. */
+/** Development only: the local issuer and NODE_ENV=development, or a demo installation. */
 export function idpSyncRefusal(env: ReadonlyMap<string, string>): string | null {
+  if (env.get("DEMO_INSTALL") === "true") return null;
   if (env.get("NODE_ENV") !== "development") return "NODE_ENV must be development";
   const issuer = env.get("AUTH_ISSUER");
   if (!issuer || !new URL(issuer).hostname.endsWith(".localhost")) {

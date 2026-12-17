@@ -1,0 +1,11 @@
+# Required stops (P3.16): releases that an installation must run before it
+# moves past them, because a later release removes what this one migrates
+# away from (the contract step of expand/contract, docs/architecture.md,
+# "Migrations"). scripts/deploy.sh reads this file from the version it
+# deploys and refuses to skip a version listed here.
+#
+# Format: one release tag per line (vX.Y.Z), optionally followed by a comment
+# that says why; blank lines and lines starting with # are ignored. The
+# release notes of a listed version say "Required stop" and why.
+#
+#   v1.4.0  # moves member fees to the new tables; v1.5.0 drops the old ones

@@ -1,0 +1,210 @@
+# Production overrides (P3.16, docs/operations/production.md): the app
+# containers (api, worker, web; tools for one-off commands), no published
+# ports but Caddy's, restart policies, resource limits, log rotation and
+# Caddy with automatic certificates for the app., api., auth. and s3. hosts.
+#
+# Used on top of compose.yml, never with compose.dev.yml (no Mailpit: real
+# SMTP from .env). scripts/install.sh and scripts/deploy.sh call it as
+#   docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file .env \
+#     -f infra/docker/compose.yml -f infra/docker/compose.prod.yml ...
+# The images are ${CLUBADMIN_IMAGE_PREFIX}-<target>:${CLUBADMIN_VERSION},
+# pulled from GHCR (signed in CI) or built on the machine (deploy.sh --build).
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+# The app containers read the installation's .env, minus the secrets only
+# the database, Zitadel, Garage, the backups and the tools need.
+x-app: &app
+  restart: unless-stopped
+  env_file:
+    - path: ${CLUBADMIN_ENV_FILE:-../../.env}
+      required: true
+  <<: *logging
+  networks: [backend]
+  volumes:
+    # Caddy's local CA for test installations with CADDY_TLS=internal
+    # (install.sh copies it here); /dev/null otherwise.
+    - ${CLUBADMIN_CA_FILE:-/dev/null}:/etc/clubadmin/ca.crt:ro
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  NODE_EXTRA_CA_CERTS: ${CLUBADMIN_NODE_EXTRA_CA_CERTS:-}
+  APP_VERSION: ${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION (scripts/deploy.sh does)}
+  POSTGRES_PASSWORD: ""
+  DATABASE_ADMIN_URL: ""
+  DATABASE_OWNER_URL: ""
+  DB_OWNER_PASSWORD: ""
+  DB_APP_PASSWORD: ""
+  DB_OPERATOR_PASSWORD: ""
+  DB_RETENTION_PASSWORD: ""
+  ZITADEL_DB_PASSWORD: ""
+  ZITADEL_MASTERKEY: ""
+  ZITADEL_ADMIN_PASSWORD: ""
+  GARAGE_RPC_SECRET: ""
+  GARAGE_ADMIN_TOKEN: ""
+  BACKUP_CIPHER_PASS: ""
+  BACKUP_S3_SECRET_ACCESS_KEY: ""
+  FILES_SOURCE_S3_SECRET_ACCESS_KEY: ""
+  FILES_REPLICA_S3_SECRET_ACCESS_KEY: ""
+  ACME_DNS_API_TOKEN: ""
+
+services:
+  postgres:
+    <<: *logging
+    shm_size: 256mb
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 2g }
+
+  backup:
+    <<: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
+
+  valkey:
+    <<: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
+  zitadel:
+    <<: *logging
+    environment:
+      ZITADEL_LOG_LEVEL: info
+      # Real email (verification, password reset): the SMTP server in .env.
+      ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_HOST: ${SMTP_HOST_INTERNAL:-smtp.invalid}:${SMTP_PORT_INTERNAL:-587}
+      ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_TLS: ${SMTP_TLS:-true}
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
+
+  garage:
+    <<: *logging
+    volumes:
+      - ./garage/garage.prod.toml:/etc/garage.toml:ro
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
+
+  clamav:
+    <<: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 2g }
+
+  caddy:
+    <<: *logging
+    image: ${CADDY_IMAGE:-caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f}
+    # The same port inside and outside, so the public URLs (with a port on a
+    # test installation) also work inside the Docker network.
+    ports:
+      - ${CADDY_BIND_ADDRESS:-0.0.0.0}:${CADDY_HTTP_PORT:-80}:${CADDY_HTTP_PORT:-80}
+      - ${CADDY_BIND_ADDRESS:-0.0.0.0}:${CADDY_HTTPS_PORT:-443}:${CADDY_HTTPS_PORT:-443}
+      - ${CADDY_BIND_ADDRESS:-0.0.0.0}:${CADDY_HTTPS_PORT:-443}:${CADDY_HTTPS_PORT:-443}/udp
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set in .env}
+      API_DOMAIN: ${API_DOMAIN:?set in .env}
+      AUTH_DOMAIN: ${AUTH_DOMAIN:?set in .env}
+      S3_DOMAIN: ${S3_DOMAIN:?set in .env}
+      CADDY_HTTP_PORT: ${CADDY_HTTP_PORT:-80}
+      CADDY_HTTPS_PORT: ${CADDY_HTTPS_PORT:-443}
+      # acme (Let's Encrypt, HTTP-01/TLS-ALPN), dns (DNS-01: needs a Caddy
+      # image with the provider's module, CADDY_IMAGE) or internal (Caddy's
+      # own CA: test installations without public names).
+      CADDY_TLS: ${CADDY_TLS:-acme}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      ACME_DNS_PROVIDER: ${ACME_DNS_PROVIDER:-}
+      ACME_DNS_API_TOKEN: ${ACME_DNS_API_TOKEN:-}
+    volumes:
+      - ./caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - ./caddy/tls:/etc/caddy/tls:ro
+    networks:
+      backend:
+        # The apps and the tools reach the public names through Caddy.
+        aliases:
+          - ${APP_DOMAIN}
+          - ${API_DOMAIN}
+          - ${AUTH_DOMAIN}
+          - ${S3_DOMAIN}
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
+  api:
+    <<: *app
+    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-api:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    environment:
+      <<: *app-environment
+      API_HOST: 0.0.0.0
+      API_PORT: "4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "/usr/local/lib/clubadmin/healthcheck.mjs",
+          "http://127.0.0.1:4000/health/ready",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 1536m }
+
+  worker:
+    <<: *app
+    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-worker:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    environment:
+      <<: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
+
+  web:
+    <<: *app
+    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-web:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    environment:
+      <<: *app-environment
+      WEB_PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      valkey:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
+
+  # One-off commands (infra/docker/tools.sh): never started by `up`.
+  #   docker compose ... run --rm tools db:migrate
+  tools:
+    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-tools:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    profiles: [tools]
+    env_file:
+      - path: ${CLUBADMIN_ENV_FILE:-../../.env}
+        required: true
+    environment:
+      NODE_ENV: production
+      NODE_EXTRA_CA_CERTS: ${CLUBADMIN_NODE_EXTRA_CA_CERTS:-}
+      GARAGE_ADMIN_URL: http://garage:3903
+    volumes:
+      - ${CLUBADMIN_CA_FILE:-/dev/null}:/etc/clubadmin/ca.crt:ro
+    <<: *logging
+    networks: [backend]

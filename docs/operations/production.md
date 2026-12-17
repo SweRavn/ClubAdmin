@@ -4,15 +4,15 @@ How ClubAdmin runs in production: on one virtual machine first, updated
 from git with its database migrated safely, tested from a real phone, and
 grown to several machines when the load calls for it.
 
-> **Status (2026-12-05).** The processes below are the target. The parts
-> marked *(P3.16)* do not exist yet: the app images, `compose.prod.yml`,
-> `scripts/install.sh`, `scripts/deploy.sh`,
-> `apps/mobile/scripts/build-for-server.sh` and the load tests are built by
-> [P3.16](../prompts/P3.16-production-and-load.md); the update server and
-> publishing of app updates, marked *(P3.17)*, by
-> [P3.17](../prompts/P3.17-app-updates.md). They close Phase 3. Until then
-> the manual steps in each section work with what the repository has;
-> update this document when they land.
+> **Status (2026-12-17).** Built (P3.16 part A): the images (`Dockerfile`),
+> `infra/docker/compose.prod.yml`, `scripts/install.sh`,
+> `scripts/deploy.sh`, `scripts/smoke.sh` and the CI workflows that build,
+> sign and push the images (`images.yml`) and test an update from the
+> previous version (`production.yml`). Still marked *(P3.16)*:
+> `apps/mobile/scripts/build-for-server.sh`, several machines in CI and the
+> load tests ([P3.16](../prompts/P3.16-production-and-load.md), later
+> parts); marked *(P3.17)*: the update server and publishing of app updates
+> ([P3.17](../prompts/P3.17-app-updates.md)).
 
 ## Contents
 1. [What runs where](#what-runs-where)
@@ -29,7 +29,7 @@ grown to several machines when the load calls for it.
 
 | Service | What it does | State |
 |---|---|---|
-| `caddy` | HTTPS for `app.`, `api.` and `auth.` hosts (certificates from Let's Encrypt), WebSocket upgrade for `/api/v1/realtime` | certificates |
+| `caddy` | HTTPS for the `app.`, `api.`, `auth.` and `s3.` hosts (certificates from Let's Encrypt), WebSocket upgrade for `/api/v1/realtime` | certificates |
 | `web` | Next.js: members' and administrators' web app, proxies `/api` to the API | none |
 | `api` | NestJS on Fastify: REST, WebSocket, authorization | none |
 | `worker` | Graphile Worker: outbox, notifications, email, PDFs, cron tasks | none |
@@ -38,6 +38,25 @@ grown to several machines when the load calls for it.
 | `zitadel` | Identity provider: login, MFA, passkeys | in PostgreSQL |
 | `garage` | S3 object storage: documents, pictures, exports | **files** |
 | `backup` | Scheduled backups to another provider's bucket, deletion ledger | — |
+| `clamav` | Virus scanning of uploads (the worker requires it in production) | signatures |
+| `tools` | One-off commands: migrations, Zitadel configuration, first operator, demo seed (never running) | — |
+
+**Images.** `api`, `worker`, `web` and `tools` are targets of the root
+`Dockerfile`: Node from `.nvmrc` on Debian slim, non-root (`node`), only
+the production dependencies of each app's tree, labelled with the version
+and commit (OCI labels; the API reports them at `/api/v1/meta/version`).
+The workspace packages stay TypeScript source in the workspace layout
+(Node does not strip types under `node_modules`, so `pnpm deploy` is not
+used). CI (`.github/workflows/images.yml`) builds them on `main` and on
+release tags, pushes them to GHCR as
+`ghcr.io/sweravn/clubadmin-<target>:<vX.Y.Z | sha-<12 hex> | main>`, signs
+them with cosign (keyless) and attaches an SBOM and provenance; the npm
+packages in each SBOM go through the licence policy
+(`packages/config/scripts/check-image-licenses.ts`; the Debian packages of
+the base image are counted, not judged, and the npm, Corepack and Yarn that
+the Node image bundles are removed from the runtime images). An installation pulls
+them by default (and verifies the signature when `cosign` is installed) or
+builds them itself (`--build`, no registry needed).
 
 `api`, `web` and `worker` keep no state of their own: everything they
 share is in PostgreSQL, Valkey and the object storage. That is what lets
@@ -48,89 +67,133 @@ them run as several copies later (see [scaling](#how-clubadmin-scales)).
 ### 1. The machine
 - **Size**: 4 vCPU, 8 GB RAM, 80 GB SSD serves about 5,000 members
   (`docs/hosting-and-billing.md`); 2 vCPU / 4 GB is enough for a test
-  installation. Ubuntu 24.04 LTS or Debian 12. An EU provider (GDPR,
+  installation. Ubuntu 24.04 LTS or Debian 12/13. An EU provider (GDPR,
   `docs/gdpr.md`).
-- **Domain**: three DNS records pointing at the machine, for example
-  `app.example.se`, `api.example.se` and `auth.example.se`. A phone trusts
-  only publicly issued certificates, so the hosts must be real names.
+- **Domain**: four DNS records pointing at the machine, for example
+  `app.example.se`, `api.example.se`, `auth.example.se` and `s3.example.se`
+  (the last serves the pre-signed links browsers download files and
+  profile pictures from). A phone trusts only publicly issued
+  certificates, so the hosts must be real names.
 - **Firewall**: open 22 (SSH, keys only), 80 and 443. PostgreSQL, Valkey,
-  Garage and Zitadel are reached only on the Docker network.
-- **Behind NAT** (a VM at home): forward 80 and 443, or let Caddy use the
-  DNS-01 challenge with your DNS provider's API token (no inbound port 80
-  needed).
-- Install Docker Engine with the compose plugin, git, and Node 24 with
-  Corepack (only needed until the `tools` image exists).
+  Garage and Zitadel are reached only on the Docker network: only Caddy
+  publishes ports.
+- **Behind NAT** (a VM at home): forward 80 and 443, or use the DNS-01
+  challenge (`CADDY_TLS=dns`): build a Caddy image with your DNS provider's
+  module (`xcaddy build --with github.com/caddy-dns/<provider>`), set
+  `CADDY_IMAGE`, `ACME_DNS_PROVIDER` and `ACME_DNS_API_TOKEN` in `.env`
+  (no inbound port 80 needed).
+- Install Docker Engine with the compose plugin (2.24 or later), git and
+  curl. Node is not needed on the machine: the `tools` image runs the
+  database CLI and the configuration steps.
 
-### 2. Configuration
+### 2. Install
 ```sh
 sudo mkdir -p /opt/clubadmin && sudo chown "$USER" /opt/clubadmin
 git clone https://github.com/SweRavn/ClubAdmin.git /opt/clubadmin
 cd /opt/clubadmin
-cp .env.example .env
+git checkout v0.9.0          # the release to install
+scripts/install.sh --domain example.se --email you@example.se \
+  --smtp-url smtp://user:password@smtp.example.se:587
 ```
-Edit `.env` (every variable is described in `.env.example`):
-- `NODE_ENV=production`, `DEV_AUTH=false`.
-- Public URLs: `PUBLIC_WEB_URL=https://app.example.se`, the API's and
-  Zitadel's hosts, `CORS_ORIGINS` if other origins call the API.
-- **Generate every secret** (`openssl rand -base64 32` or the command given
-  next to the variable): database passwords (`DB_OWNER_PASSWORD`, the app
-  role's), `ENCRYPTION_MASTER_KEYS`, `BLIND_INDEX_KEY`,
-  `CALENDAR_TOKEN_KEY`, `NOTIFICATION_TOKEN_KEY`, `ZITADEL_MASTERKEY`,
-  Garage's keys, the backup encryption key. The API refuses to start
-  without the required ones.
-- SMTP for real email, ClamAV (`--full` profile) for scanning uploads.
-- `BACKUP_ENABLED=true` with a bucket at **another provider** in another
-  EU country (`infra/backup/README.md`).
+`scripts/install.sh` (idempotent: run it again to finish or repair an
+installation):
+1. checks the machine: Docker and compose, the ports, the DNS of the four
+   hosts, free disk;
+2. writes `.env` from `.env.example` with generated secrets (database
+   passwords, `ENCRYPTION_MASTER_KEYS`, `BLIND_INDEX_KEY`,
+   `ZITADEL_MASTERKEY`, Garage's keys, the backup encryption key, the
+   token keys) and the production settings (`NODE_ENV=production`,
+   `DEV_AUTH=false`, the public URLs, the connections on the Docker
+   network). An existing `.env` is kept: only missing values are added;
+3. pulls the images of the checked-out version from GHCR (or builds them:
+   `--build`);
+4. starts PostgreSQL, Valkey and Garage; runs `db:bootstrap` and
+   `db:migrate` and sets up Garage's key and bucket in the `tools` image;
+5. starts Zitadel and Caddy, applies `infra/zitadel` (project, apps,
+   policies; the client IDs and secrets go into `.env`) and creates the
+   first operator: a Zitadel user for `--email` with a one-time password
+   (printed once, to change at the first login). The operator role in
+   ClubAdmin needs the person's account, which the API creates at the first
+   login: **log in once, then run `scripts/install.sh` again**;
+6. starts the apps and waits until `https://api.…/health/ready` answers;
+7. records the installation in `deployments.log` and prints which settings
+   to copy off the machine.
+
+Options: `--tls acme|dns|internal`, `--http-port`/`--https-port`/`--bind`
+(test installations next to others), `--project` (compose project name),
+`--version`, `--build`, `--no-clamav`, `--demo` (below). Every variable is
+described in `.env.example`; edit `.env` and run `scripts/install.sh`
+again (or `docker compose … up -d`) to apply a change.
 
 **Copy `.env` off the machine** (a password manager). The encryption keys
 and Zitadel's master key cannot be recovered: without them the encrypted
 fields and the login data are lost, even with a backup.
 
-### 3. First start
-*(P3.16: `scripts/install.sh` does all of this.)*
+**Backups**: set `BACKUP_ENABLED=true` with a bucket at **another
+provider** in another EU country (`infra/backup/README.md`), add `backup`
+to `COMPOSE_PROFILES` and run `scripts/install.sh` again.
+
+**Email**: `SMTP_URL` for the apps; Zitadel reads `SMTP_HOST_INTERNAL`,
+`SMTP_PORT_INTERNAL`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_TLS` (set them
+before the first start: Zitadel takes them when it creates its instance).
+
+**Docker compose by hand**: the scripts call
 ```sh
-# The backing services
 docker compose --project-name clubadmin --env-file .env \
-  -f infra/docker/compose.yml -f infra/docker/compose.prod.yml \
-  up -d postgres valkey garage zitadel
-
-# Roles and grants (idempotent), then the schema
-pnpm install --frozen-lockfile
-pnpm db:bootstrap
-pnpm db:migrate
-pnpm db:status            # nothing pending
-
-# Zitadel: the project, the web and mobile apps, redirect URIs
-pnpm auth:configure
-
-# The apps and Caddy
-docker compose ... up -d api worker web caddy backup
-curl -fsS https://api.example.se/health/ready
+  -f infra/docker/compose.yml -f infra/docker/compose.prod.yml <command>
+# one-off commands in the tools image (infra/docker/tools.sh):
+docker compose ... run --rm tools db:status
 ```
-Then create the first operator account in Zitadel and give it the
-operator role (`docs/roles-and-permissions.md`).
 
-**Test data.** `pnpm db:seed` loads the demo scenario (`docs/seed-data.md`).
-With `DEV_AUTH=false` the persona picker is gone: create Zitadel users
-with the personas' emails to log in as them. Never seed a machine that
-holds real members.
+### 3. A test installation
+Without public names (a VM, a laptop, CI), Caddy can issue certificates
+from its own CA, and the installation can sit next to another one:
+```sh
+scripts/install.sh --domain test.example --email you@example.se \
+  --tls internal --http-port 18080 --https-port 18443 --bind 127.0.0.1 \
+  --project clubadmin-test --no-clamav --demo --build
+```
+The CA is copied to `.local/caddy-root.crt` (the apps trust it; browsers
+need it imported, phones do not accept it). The hosts must resolve to the
+machine where browsers run (hosts file); the containers reach them through
+Caddy on the Docker network. Caddy listens on the same port inside and
+outside, so URLs with a port work in both places. `--demo` loads the demo
+scenario (`docs/seed-data.md`) and creates its personas as Zitadel users
+with the password `demo-password-123` (`DEMO_INSTALL=true`). **Never use
+`--demo` on a machine that holds real members.** `--no-clamav` leaves out
+ClamAV (it downloads its signatures from the internet): uploads then fail
+their scan.
+
+`scripts/smoke.sh` checks an installation through its public hosts: the
+web app, the API's readiness and running version, Zitadel's issuer, the
+object storage's host and the containers' health.
 
 ## Updating: fetch, back up, migrate, switch
 
-*(P3.16: `scripts/deploy.sh <tag>` runs these steps.)*
+```sh
+cd /opt/clubadmin
+scripts/deploy.sh v0.9.1        # production: release tags only
+scripts/deploy.sh main          # a test machine following main
+```
+`scripts/deploy.sh` runs these steps. The order matters: the database is
+migrated **before** the new code runs, **after** a backup, and the new
+version takes over only once it is ready.
 
-The order matters. The database is migrated **before** the new code runs,
-**after** a backup, and the new version takes over only once it is ready.
-
-1. **Fetch the version.** `git fetch --tags` and `git checkout <tag>`
-   (production deploys tags; a test machine may follow `main`). Refuse to
-   continue if the working tree has local changes.
-2. **Build or pull the images** for the new version while the old one
-   keeps serving.
-3. **Back up.** `pnpm ops:backup diff`: a restore point just before the
-   migration (`docs/operations/backup-restore.md`).
-4. **Migrate.** `pnpm db:migrate` with the new version's migrations, once,
-   as `clubadmin_owner`:
+1. **Fetch the version.** Refuses if the checkout has local changes.
+   `git fetch --tags` and a detached checkout of the tag (production
+   deploys tags; `main`, optionally `--commit <sha>`, only on a test
+   machine). Refuses to skip a **required stop** (below).
+2. **Pull or build the images** of the new version while the old one
+   keeps serving: present already, pulled from GHCR (signature verified
+   with `cosign` when it is installed; `CLUBADMIN_VERIFY=true` requires it),
+   or built on the machine (`--build`; also the fallback when the pull
+   fails, unless `--pull`).
+3. **Back up**: a differential backup in the backup sidecar (what
+   `pnpm ops:backup diff` runs): a restore point just before the migration
+   (`docs/operations/backup-restore.md`). An installation without backups
+   must pass `--no-backup` explicitly.
+4. **Migrate**: `db:migrate` of the new version's `tools` image, once, as
+   `clubadmin_owner`, then `db:status`:
    - each file runs in its own transaction: a failing file is rolled back
      and the run stops; the files before it stay applied;
    - a changed, already applied file stops the run (checksums);
@@ -139,31 +202,49 @@ The order matters. The database is migrated **before** the new code runs,
      built concurrently), and removals come in a later release once no
      running code uses them. So the **old version still runs on the new
      schema** while the new one starts.
-5. **Switch.** Start the new `api`, `worker` and `web`, wait for
-   `/health/ready` (200 only when PostgreSQL and Valkey answer and every
-   migration of this version is applied unchanged), then stop the old
-   ones. With one machine the switch is a restart of a few seconds, in
-   which requests may fail (the apps retry; P3.16 makes Caddy wait for
-   the new instance instead).
-6. **If it fails.** Start the previous images again: they run on the new
-   schema (step 4). The database is not rolled back. Only for a damaging
-   migration: restore to the time before step 3,
-   `pnpm ops:restore --time <ISO>` (it replays the deletion ledger, so
-   erased people stay erased).
-7. **Record** the version, time and result (`deployments.log`).
+   A failed migration leaves the old version running and stops here.
+5. **Switch.** Start the new `api`, `worker` and `web` and wait until
+   their health checks pass (the API's is `/health/ready`: 200 only when
+   PostgreSQL and Valkey answer and every migration of this version is
+   applied unchanged), then check `/health/ready` through Caddy. With one
+   machine the switch is a restart of a few seconds; Caddy holds requests
+   for up to 30 seconds while an app restarts (`lb_try_duration`) instead
+   of failing them.
+6. **If it fails**, the previous images start again (they run on the new
+   schema, step 4) and the checkout returns to the previous version. The
+   database is not rolled back. Only for a damaging migration: restore to
+   the time before step 3, `pnpm ops:restore --time <ISO>` (it replays the
+   deletion ledger, so erased people stay erased).
+7. **Record**: `CLUBADMIN_VERSION` in `.env` names the running version,
+   and `deployments.log` gets a line per run.
 
-Manual equivalent today:
-```sh
-cd /opt/clubadmin
-git diff --quiet || { echo "local changes"; exit 1; }
-git fetch --tags && git checkout v0.9.0
-pnpm install --frozen-lockfile
-pnpm ops:backup diff
-pnpm db:migrate && pnpm db:status
-pnpm build
-docker compose ... up -d --build api worker web
-until curl -fsS https://api.example.se/health/ready; do sleep 2; done
-```
+`deployments.log` (in the checkout, git-ignored) has one tab-separated
+line per installation or deployment:
+`time  action  from  to  commit  result  detail`, where action is
+`install` or `deploy` and result `ok`, `failed` (nothing changed, or
+neither version started) or `rolled_back` (the new version was not ready;
+the previous one runs again on the migrated database).
+
+**Required stops.** A release that a later one depends on (it migrates
+data away from something the later release removes) is a required stop:
+it is listed in `docs/releases/required-stops.txt`, one tag per line
+(`v1.4.0  # why`), and its release notes say "Required stop". `deploy.sh`
+reads the list from the version it deploys and refuses to jump over a
+listed version: deploy that one first. Test machines on `main` are not
+checked.
+
+The old images stay on the machine for a fallback; remove old ones now and
+then (`docker image prune -a` removes every image no container uses).
+
+**Compatibility in CI** (`.github/workflows/production.yml`): every pull
+request and push to `main` installs the previous version (the newest
+release tag before the change, or while there is none, the merge base or
+parent commit) with `scripts/install.sh --demo`, deploys the commit with
+`scripts/deploy.sh main --commit`, runs `scripts/smoke.sh`, and starts the
+previous version's apps on the new schema: a migration that breaks the
+previous version fails CI. While the previous version predates
+`scripts/install.sh`, the job installs and deploys the commit itself and
+skips the compatibility step.
 
 Rules for those who write migrations (`docs/architecture.md`,
 "Migrations"): never edit a merged migration; mark unavoidable unsafe

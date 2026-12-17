@@ -1,0 +1,100 @@
+name: Images
+
+# The production images (P3.16, Dockerfile: api, worker, web, tools), built
+# on main and on release tags, pushed to GHCR, signed with cosign (keyless,
+# GitHub's OIDC token) and given an SBOM and provenance attestation. The
+# npm packages in each SBOM go through the licence policy.
+#   tags: vX.Y.Z and sha-<12 hex> for a tag; sha-<12 hex> and main for main
+# Installations pull them with scripts/deploy.sh (docs/operations/production.md).
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Build, sign and push the images
+    runs-on: ubuntu-24.04
+    # The four targets share the build stage: one job builds them in turn.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+      # cosign's keyless signature (Sigstore) uses the job's OIDC token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Build and push (SBOM and provenance attached)
+        run: |
+          set -euo pipefail
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/clubadmin"
+          sha="sha-${GITHUB_SHA::12}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"; extra="$sha"; else version="$sha"; extra="main"; fi
+          mkdir -p "$RUNNER_TEMP/images"
+          for target in api worker web tools; do
+            docker buildx build --target "$target" \
+              --build-arg "APP_VERSION=$version" --build-arg "GIT_COMMIT=$GITHUB_SHA" \
+              --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              --build-arg "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --tag "$prefix-$target:$version" --tag "$prefix-$target:$extra" \
+              --sbom=true --provenance=mode=max \
+              --cache-from type=gha,scope=clubadmin-images \
+              --cache-to type=gha,scope=clubadmin-images,mode=max \
+              --metadata-file "$RUNNER_TEMP/images/$target.json" \
+              --push .
+            digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/images/$target.json")"
+            echo "$prefix-$target@$digest" >> "$RUNNER_TEMP/images/refs.txt"
+            echo "- \`$prefix-$target:$version\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Sign the images (cosign, keyless)
+        run: |
+          while read -r ref; do
+            cosign sign --yes "$ref"
+          done < "$RUNNER_TEMP/images/refs.txt"
+
+      # The npm packages in each image against packages/config/licenses.json
+      # (the operating system's packages are separate programs, only counted).
+      - name: Licence check of the images' contents (SBOM)
+        run: |
+          set -euo pipefail
+          while read -r ref; do
+            file="$RUNNER_TEMP/images/$(basename "${ref%@*}").spdx.json"
+            # One platform: {"SPDX": ...}; several: keyed by platform.
+            docker buildx imagetools inspect "$ref" --format '{{ json .SBOM }}' |
+              jq 'if has("SPDX") then .SPDX else .["linux/amd64"].SPDX end' > "$file"
+          done < "$RUNNER_TEMP/images/refs.txt"
+          node packages/config/scripts/check-image-licenses.ts "$RUNNER_TEMP"/images/*.spdx.json
+
+      - name: Keep the SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sboms
+          path: ${{ runner.temp }}/images/*.spdx.json
+          retention-days: 90

@@ -35,7 +35,9 @@ them. Even so, we prefer open-source ones so that self-hosting needs no
 proprietary software.
 
 CI runs a licence check on the full dependency tree (`pnpm licenses:check`) and
-fails on anything outside the allow list. Exceptions need an ADR.
+fails on anything outside the allow list. Exceptions need an ADR. The
+container images get the same check on the npm packages in their SBOM
+(`.github/workflows/images.yml`, `packages/config/scripts/check-image-licenses.ts`).
 
 ## Review of the proposed stack
 

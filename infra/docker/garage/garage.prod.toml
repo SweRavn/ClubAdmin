@@ -1,0 +1,27 @@
+# Garage single-node configuration for production (P3.16, compose.prod.yml).
+# Secrets come from the environment (GARAGE_RPC_SECRET, GARAGE_ADMIN_TOKEN).
+# The admin API is reached only on the Docker network (scripts/install.sh).
+# Several nodes: docs/operations/production.md ("Growing to several machines").
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+# Durability over speed: metadata is synced to disk on every write, and a
+# consistent snapshot of it is taken regularly (restores of the metadata).
+metadata_fsync = true
+data_fsync = false
+metadata_auto_snapshot_interval = "6h"
+
+replication_factor = 1
+
+rpc_bind_addr = "0.0.0.0:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "0.0.0.0:3900"
+# The application uses path-style URLs (S3_PUBLIC_ENDPOINT); virtual-hosted
+# names are not served.
+root_domain = ".s3.invalid"
+
+[admin]
+api_bind_addr = "0.0.0.0:3903"

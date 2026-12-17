@@ -39,6 +39,8 @@ Thumbs.db
 
 # Local generated files (exported dev CA certificate, ...)
 .local/
+# The installation's record of deployments (scripts/deploy.sh)
+deployments.log
 next-env.d.ts
 apps/web/playwright-report/
 apps/web/test-results/

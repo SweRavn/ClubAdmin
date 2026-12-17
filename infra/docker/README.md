@@ -4,6 +4,12 @@
 settings. Use the `pnpm dev:*` scripts (see [`docs/development.md`](../../docs/development.md));
 they pass the project name (`clubadmin`) and the `.env`/`.env.local` files.
 
+`compose.prod.yml` adds production settings and the app containers on top of
+`compose.yml` (never together with `compose.dev.yml`); `scripts/install.sh`
+and `scripts/deploy.sh` use it (see
+[`docs/operations/production.md`](../../docs/operations/production.md) and
+[Production](#production) below).
+
 | Service | Image | Purpose | Dev port (127.0.0.1) |
 |---|---|---|---|
 | `postgres` | PostgreSQL 18 with pgBackRest (`infra/backup/Dockerfile`, built by `pnpm dev:services`) | Databases `clubadmin` (app) and `zitadel`; `pg_stat_statements` enabled; WAL archiving (kept only with `BACKUP_ENABLED=true`). Application roles are created in P0.4. | 5432 |
@@ -25,10 +31,28 @@ they pass the project name (`clubadmin`) and the `.env`/`.env.local` files.
   the data on first start. Keep `.env.local` and the volumes together.
 - **Garage** binds to IPv4 (`0.0.0.0`), because IPv6 is not available in every
   Docker setup.
-- **Self-hosting:** `compose.yml` is the starting point for the self-hosted
-  deployment. Backups: profile `backup` and the settings in
-  `infra/backup/README.md`. Production settings (real certificates, app
-  containers, no published database ports) come with P3.16; the processes
-  are described in `docs/operations/production.md`.
+- **Self-hosting:** `compose.yml` with `compose.prod.yml` (below). Backups:
+  profile `backup` and the settings in `infra/backup/README.md`.
 - **Caddy** also serves Garage's S3 API as `s3.clubadmin.localhost` inside the
   Docker network (network alias), because pgBackRest only speaks HTTPS.
+
+## Production
+
+`compose.prod.yml` (P3.16), with `scripts/install.sh` (first installation),
+`scripts/deploy.sh` (updates) and `scripts/smoke.sh` (checks):
+
+| Service | Production settings |
+|---|---|
+| `api`, `worker`, `web` | Images `${CLUBADMIN_IMAGE_PREFIX}-<target>:${CLUBADMIN_VERSION}` from the root `Dockerfile` (GHCR, signed in CI, or built on the machine). Settings from the installation's `.env` (`env_file`), without the secrets only the database, Zitadel, Garage and the backups need. Health checks: the API's `/health/ready`, the web app's `/login`, the worker's database connection. No published ports. |
+| `tools` | Profile `tools`, never started by `up`: `docker compose … run --rm tools <command>` (`db:bootstrap`, `db:migrate`, `db:status`, `auth:configure`, `garage:setup`, `operator`, `seed`, `idp-sync`; `infra/docker/tools.sh`). |
+| `caddy` | `caddy/Caddyfile.prod`: the `APP_DOMAIN`, `API_DOMAIN`, `AUTH_DOMAIN` and `S3_DOMAIN` hosts; certificates by `CADDY_TLS` (`caddy/tls/acme.caddy`: Let's Encrypt; `dns.caddy`: DNS-01 with a Caddy image that has the provider's module, `CADDY_IMAGE`; `internal.caddy`: Caddy's own CA for test installations). The only published ports: `CADDY_HTTP_PORT` and `CADDY_HTTPS_PORT` (default 80 and 443, the same inside and outside, on `CADDY_BIND_ADDRESS`). Network aliases give the four hosts to the other containers. Requests wait up to 30 s for an app that restarts. |
+| `zitadel` | Email through the SMTP server in `.env` (`SMTP_HOST_INTERNAL`, `SMTP_PORT_INTERNAL`, `SMTP_TLS`, `SMTP_USER`, `SMTP_PASSWORD`). |
+| `garage` | `garage/garage.prod.toml`: metadata synced to disk and snapshotted every 6 hours; the admin API only on the Docker network. |
+| `postgres`, `valkey`, `clamav`, `backup` | As in `compose.yml`, without published ports. ClamAV runs with `COMPOSE_PROFILES=full` (the worker requires a scanner in production), the sidecar with `backup`. |
+
+Every service restarts unless stopped, has CPU and memory limits (sized for
+the 4 vCPU / 8 GB reference machine; edit `compose.prod.yml` or add your own
+override file for other sizes) and rotates its logs (Docker's `json-file`
+driver, 5 × 10 MB). Mailpit is not part of production: email goes to the SMTP
+server in `.env`.
+
