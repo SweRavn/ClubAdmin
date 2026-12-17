@@ -1,7 +1,7 @@
 # 0069 — Sections and collections: one tree of groups for leading and money, collections for reach
 
 **Status:** Accepted (2026-12-17, the maintainer's decisions of
-2026-12-17); to be built in P3.20. Amends ADR 0019 (the group hierarchy),
+2026-12-17); built in P3.20, 2026-12-17. Amends ADR 0019 (the group hierarchy),
 ADR 0025 (membership through the hierarchy), ADR 0049 (audiences), ADR 0063
 (cost centres in a tree) and ADR 0068 (a section's cash desk).
 
@@ -139,3 +139,104 @@ cost centre does its cash desk roll up to?
 - *Saved filters outside the groups.* A collection as a filter only
   would lack a chat, an announcement sender and a calendar of its own;
   collections are groups so they get those.
+
+## As implemented (P3.20, 2026-12-17)
+
+- **Migration 0081.** `groups.kind` gains `collection`. The trigger
+  `check_group_shape` (after `check_group_cycle`, under its per-club lock)
+  refuses a group more than five levels below the club, counting the whole
+  moved subtree (`groups_too_deep`, answered `409 group_too_deep`), a
+  collection with a parent or children (`groups_collection_nested`) and a
+  group that becomes or stops being a collection (`groups_collection_kind`);
+  both answer `409 not_for_group_kind`. `group_ancestors` (`club_id`,
+  `group_id`, `ancestor_id`, `depth`; primary key `(group_id,
+  ancestor_id)`, index `(club_id, ancestor_id, depth)`) is the closure of
+  the tree, the group itself at depth 0, kept by the trigger
+  `groups_maintain_ancestors` in the same transaction (an insert adds the
+  group's rows, a move rewrites the moved subtree's) and backfilled for
+  every club. It has tenant RLS and `updated_at` but no record history:
+  it is derived from `groups.parent_group_id`, which has history
+  (`history-exclusions.ts`).
+- **Collections.** `group_collection_members` (picked groups, at most 200,
+  unique per collection and group, indexed by group) and
+  `group_collection_rules` (one per collection: `kinds`, `sport`,
+  `gender_category`, `birth_year_from`, `birth_year_to`, `level`; every
+  field given must match, at least one is given), both with tenant RLS,
+  history and `updated_at`. The trigger `check_collection_parts` keeps a
+  collection to picks or a rule, never both, and refuses collections
+  inside collections (`group_collection_kind`). A rule is evaluated when
+  read (`app.collection_rule_matches`): archived groups and collections
+  never match, the birth years compare with the group's range.
+  `app.collection_groups`, `app.collection_includes_group` and
+  `app.reached_groups` (a section: itself and everything below it; a
+  collection: its groups and everything below them) answer who is reached.
+- **Audiences** gain the entries `group_tree` (a group with its
+  descendants) and `collection`; `app.audience_includes`,
+  `app.audience_people` and `app.entries_people` check them through
+  `app.audience_reaches`, starting from the person's memberships and the
+  closure's primary key. The board and "Mina dokument" also take the
+  groups above the person's groups and the collections that include them
+  as candidates (`app.reach_groups_of`), only when an audience of the club
+  names them (`audience_entries_reach_idx`).
+- **Chats.** A section's and a collection's default channel get the
+  reached members with the reasons `group_tree` and `collection`,
+  materialised by the existing sync (`app.chat_sync_group`,
+  `app.chat_sync_person`); a move or a changed collection publishes
+  `group.reach.changed` and the worker re-syncs the affected channels.
+- **Cost centres.** `accounting_objects.parent_id` (cost centres only): a
+  group's cost centre gets its parent group's as parent, created up the
+  tree on first use (`costCentreForGroupInTx`); a move re-parents it in the
+  same transaction (trigger `groups_reparent_cost_centre`), and a report on
+  a cost centre totals its subtree.
+- **Permissions and endpoints.** Three new permissions with one policy
+  each: `group.move` (derived from `group.update`: those who may place
+  groups where it is now; the endpoint checks the new parent the same way,
+  so it needs both parents or a club manager), `group.reached_members.read`
+  (derived from `group.lead`: the group's leaders and owners, a section's
+  also over everything below it, and those who read every group's members;
+  never the reached themselves) and `group.money_summary.read` (derived
+  from `group.cash_desk.read`). Endpoints: `POST groups/:id/move` (audited
+  `group.moved`), `GET groups/:id/tree` (the groups below, by level and
+  name; no people), `GET` and `PUT groups/:id/collection` (picks or a rule;
+  `preview: true` returns the groups it gives without storing; audited
+  `group.collection.updated`), `GET groups/:id/reached-members`
+  (keyset-paginated, through `PersonPresenter`, with the group each is in)
+  and `GET groups/:id/money-summary` (the groups' desks and, for those who
+  read the books, their cost centres' income and costs in the current
+  year). Endpoints that do not apply to the kind (activities, a waiting
+  list, places; the collection endpoints on other kinds; reached members
+  and money summary on a team) answer `409 not_for_group_kind`.
+- **A collection's money summary is only for those who read every desk**:
+  the club-level `club.cash_desks.read` or `club.cash_desks.manage`. A
+  section's is also for those who read or keep its desk (the permission is
+  inherited down the tree, so they read every desk below it). A
+  collection's owners and leaders do not get it: a collection gives nobody
+  insight into its groups (decision 7).
+- **Web and app.** The club's group list is a tree with collapsible
+  sections and the collections listed on their own; "Ny sektion", "Ny
+  samling" with the rule builder and its preview, moving a group, a
+  section's reached members and a section's or collection's money on the
+  web. The app shows sections and collections in the group list with their
+  chat, announcements and cash desk; the tree is administered on the web
+  only.
+
+*Deviations from the decision and the prompt:*
+
+- The UI uses fixed labels for the kinds ("Sektion"/"Section",
+  "Samling"/"Collection"); clubs cannot yet name the kinds themselves
+  (decision 8).
+- The treasurer's reports choose a cost centre from an indented tree, and
+  a cost centre totals its subtree; there is no separate tree-shaped
+  report. The SIE 4 export still writes the cost centres without their
+  parents ([#44](https://github.com/SweRavn/ClubAdmin/issues/44)).
+- A calendar for sections and collections, and calendar feeds for them,
+  are not built
+  ([#42](https://github.com/SweRavn/ClubAdmin/issues/42)).
+- Open performance questions
+  ([#43](https://github.com/SweRavn/ClubAdmin/issues/43)): the chat detail
+  and `app.chat_member_facts` for a large section's channel; the money
+  summary reads more pages as the teams' vouchers grow; reached members are
+  sorted for the whole section before the page is cut; only announcements
+  posted in the section itself are candidates for its tree; authorization
+  walks a group's ancestors, so each level costs a few pages per request,
+  bounded by the five levels.

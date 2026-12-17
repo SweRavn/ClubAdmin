@@ -222,3 +222,20 @@ Maintainer's decision: **notify, then delete**.
   retention jobs; an erased person's values in it are scrubbed as before.
 - Team cash desks follow the same period (ADR 0068 amendment); they are
   purged first in the same run, so their cutoff still sees the years.
+
+## Amendment (P3.20, ADR 0069, 2026-12-17)
+
+- **Cost centres in a tree.** `accounting_objects.parent_id` (cost centres
+  only): a group's cost centre has its parent group's cost centre as its
+  parent. `costCentreForGroupInTx` creates the parents up the tree on
+  first use; moving a group re-parents its cost centre in the same
+  transaction; migration 0081 linked the existing ones.
+- **Reports total along the tree.** A report filtered on a cost centre
+  includes the lines of every cost centre below it, so the books total per
+  team, per section and for the club, each amount once. The reports page
+  lists the cost centres as an indented tree; `AccountingObject` carries
+  `parentId`.
+- A collection has no cost centre; its money summary sums its groups' own
+  cost centres for those who read the books.
+- Not built: the SIE 4 export still writes the cost centres flat, without
+  their parents ([#44](https://github.com/SweRavn/ClubAdmin/issues/44)).

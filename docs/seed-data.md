@@ -127,6 +127,9 @@ synthetic organisation number 802000-0009 and two phone numbers ("Kansli",
 
 | Club | Group (kind) | Owners | Admission | Members |
 |---|---|---|---|---|
+| SVK | Volleybollsektionen (section, P3.20) | Mats | `closed` | Mats (other leader) and Anna, its two officials as direct members; parent of Herr senior and Volleyboll ungdom |
+| SVK | Volleyboll ungdom (section below Volleybollsektionen) | — (Mats owns the section above it) | `closed` | none; parent of F2017 and Minivolley |
+| SVK | Ungdomslag (collection, by rule) | — | `closed` | none; the rule "teams born 18 years ago or later" gives F2017 |
 | SVK | Minivolley (training group, ages 7–8) | Sara | `direct` | 6 generated; Elsa played here until half a year ago |
 | SVK | F2017 (team, girls ~9 yrs), capacity 10 | Erik, Sara | `waitlist`, **full**, shown in the club search: 5 waiting incl. Viktor (#2), one **offer outstanding** (expires in 3 days), one admitted out of order with a reason (sibling, priority reason `sibling`), one offer expired yesterday | Elsa, Maja, Alva, + 7 generated |
 | SVK | Herr senior (team) | Johan | `direct` | Johan, Lars, + 4 generated (one with **club-level protected identity** set by Anna) |
@@ -197,7 +200,7 @@ club has roughly 10 named/central users plus generated players.
 | 32 | **Tilde Yilmaz** | 18 | yes | IKN, own login; just reached the adult age (guardianships flagged) → **adult decision** page for Ahmed and Leyla; IKN P2012 **assistant coach** whose extract is 35 months old → **expiring** (reminder flow, P2.8) |
 | 33 | **Leyla Yilmaz** | 45 | yes | Tilde's mother, invited by Ahmed as second guardian |
 | 34 | **Petra Johansson** | — | no | Recorded by Johan (SVK registrar) as Maja's mother **from a paper application**; ended by Anna (club manager) **with a reason** (history) |
-| 35 | **Mats Berg** | 48 | yes | SVK **club manager**, the third administrator: with three, two can suspend the third without outside help (P1.15 A3) |
+| 35 | **Mats Berg** | 48 | yes | SVK **club manager**, the third administrator: with three, two can suspend the third without outside help (P1.15 A3); owner and leader of **Volleybollsektionen** (P3.20) |
 | 36 | **Linnea Holm** | 33 | yes | Was an SVK club manager; **suspended** last week by Anna and Sara (suspected break-in, demoted to an ordinary member) → a confirmed suspension on the administrators page and in the audit log |
 | 37 | **Göran Lund** | 58 | yes | IKN **club manager** next to Karin (the minimum of two); new IKN P2012 **assistant coach** with **no background check** → refused in the children's chats and on "Sekretariat" shifts (P2.8) |
 | 38 | **Kari Haugen** | 44 | yes | Norwegian (nb). FIL **club manager** next to Lars: FIL has exactly two administrators; new J2014 **team manager**, politiattest **requested** (purpose confirmed, P2.8); FIL's **treasurer** (kasserer, P3.5) |
@@ -600,6 +603,29 @@ schedule (Ola left two years ago).
   deposit. Try `/groups/<f2017>/cash-desk` as Sara (keeper), Erik (reader)
   or Maja (the families' summary on the group page) and
   `/clubs/<svk>/cash-desks` as Sara (treasurer).
+- **Sections and collections** (P3.20, ADR 0069,
+  `apps/api/src/seed/steps/sections.ts`, after the cash desks): Anna
+  creates SVK's **"Volleybollsektionen"** (closed admission, Mats its
+  owner) and Mats its subsection **"Volleyboll ungdom"**; Anna moves Herr
+  senior under the section and F2017 and Minivolley under the subsection,
+  so F2017 is two levels down and the teams' cost centres hang under the
+  sections'. Mats and Anna are the section's two officials, its direct
+  members. The section's channel reaches every member of the teams below
+  it and has three messages (Mats's welcome, Erik's reply, Sara's note on
+  the section's cash desk). Sara opens the section's own cash desk (in
+  the club's account) and transfers 500 kr from F2017's desk to it two
+  days ago ("F2017:s del av sektionens avslutning"), so F2017's desk shows
+  4 150 kr (was 4 650). The collection **"Ungdomslag"** (closed admission)
+  has the rule "teams born 18 years ago or later": F2017 today, and a new
+  youth team the day it is made. The prompt asked for a football section;
+  SVK is a volleyball club, so it got a volleyball section. IKN keeps its
+  two sport sections (Fotboll, Innebandy) without a collection; FIL, Lövsta
+  BTK and Ekudden SK stay flat. Try `/clubs/<svk>/groups` as Anna (the
+  tree, "Ny sektion", "Ny samling"), `/groups/<volleybollsektionen>` as
+  Mats (reached members, an announcement to the whole section), as Sara
+  (the section's cash desk and its money summary) and as Erik (the channel
+  and announcements, but not the roster), and the section in the app's
+  group list.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

@@ -345,3 +345,23 @@ minutes and signing.
   members marked), last week's board meeting with minutes per item, a
   decision and Peter's action item, and its minutes signed by Göran (chair)
   and waiting for Peter (adjuster). Karin is the club's secretary.
+
+## Amendment (P3.20, ADR 0069, 2026-12-17)
+
+- **Audiences gain two entries**: `group_tree` (a group's members and those
+  of every group below it) and `collection` (the members of a collection's
+  groups and of the groups below them), with their guardians as for a
+  `group` entry. A `group` entry is still the group's own members only.
+  `app.audience_includes` checks the new entries in a function of its own
+  (`app.audience_reaches`), from the person's memberships through
+  `group_ancestors` and the collection's picks or rule.
+- **"Mina dokument"** (`app.my_documents`) and the board take the groups
+  above the person's groups and the collections that include them as
+  candidates (`app.reach_groups_of`) when an audience of the club names
+  them, so a section's or collection's files and announcements reach the
+  members below it.
+- A section's announcements reach the whole section by default
+  (`group_tree`), a collection's its groups (`collection`); either may be
+  narrowed to the group itself or some of its roles. A folder's audience
+  may name either entry; folders, signing and meetings are otherwise
+  unchanged.

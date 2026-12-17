@@ -282,3 +282,18 @@ families' summary is on the web only so far.
 - Receipts linked nowhere else are deleted as files (ADR 0049); audited as
   `cash_desk.purged` (the desk's ID, the kinds deleted); `payments:retention`
   now waits until a share no longer refers to its payment request.
+
+## Amendment (P3.20, ADR 0069, 2026-12-17)
+
+- **A section's own desk.** A section has a desk like any group, for its
+  own money; the teams' desks stay theirs, and money between them moves as
+  a transfer. Its entries post with the section's cost centre, which is
+  the parent of its teams' cost centres.
+- **The money summary** (`GET /groups/{groupId}/money-summary`,
+  `group.money_summary.read`): a section's or collection's groups with
+  their desks' balances and, for those who read the books, their cost
+  centres' income and costs in the current year, each amount once;
+  computed on read, nothing posted. A section's is for its desk's readers
+  and keepers (who read every desk below it) and the club's desk readers;
+  a collection's only for the club's (`club.cash_desks.read` or
+  `club.cash_desks.manage`). A collection has no desk.

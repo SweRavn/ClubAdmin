@@ -155,6 +155,27 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   published in batches of 1,000. The app shows the desk from its cache
   (prefetched from the group's page) and records an entry through the
   outbox without waiting for the receipt's upload.
+- Sections and collections (P3.20, ADR 0069): who a section reaches is an
+  index range from the section in the closure table `group_ancestors`
+  (`(club_id, ancestor_id, depth)`), kept by a trigger in the move's
+  transaction, so no query walks the tree recursively and none grows with
+  the club's other groups. The tree is at most five levels deep, which
+  bounds the ancestor chain authorization reads per check and every
+  closure lookup. `app.audience_includes` starts from the person's
+  memberships and probes the closure by its primary key (one indexed
+  lookup per person and group); a collection by rule reads the club's
+  active groups once. The board and "Mina dokument" add the groups above
+  the person's groups as candidates only when an audience of the club
+  names a section or collection (`audience_entries_reach_idx`), so a club
+  without sections pays two index probes. A section's default channel
+  holds its reached members as `chat_members` rows, kept by the worker on
+  `group.reach.changed`, so reading the chat does not compute the reach.
+  Open questions (a large section's chat detail and
+  `app.chat_member_facts`, the money summary's pages growing with the
+  teams' vouchers, reached members sorted for the whole section before the
+  page is cut, only announcements posted in the section itself as
+  candidates for its tree, a few pages per level for the ancestor chain):
+  [#43](https://github.com/SweRavn/ClubAdmin/issues/43).
 - "Download my data" (P1.8b): the export is read one part at a time (the
   platform's, then each club's, all by the person's indexes) and deflated
   into a multipart upload, so memory stays bounded by one club's rows. The
@@ -254,6 +275,25 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 32, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
+  | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
+  | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |
+  | A section's reached members, its money summary (P3.20) | 3, 5 | budget 300, 200 |
+
+  The test runs `VACUUM (ANALYZE)` before both measurements, so neither
+  depends on whether autovacuum has set the visibility map yet (index-only
+  scans read the heap until then).
+
+  P3.20 raised 15 budgets in the demo scenario, with the reason in each
+  case. Fourteen grew by 15 to 25 pages: SVK F2017 now sits two levels
+  below Volleybollsektionen, so authorization reads two more ancestor
+  groups for every request on F2017 or its activities (its members,
+  seasons, sizes, archive preview, assignable roles, SVK's invitation
+  options, an activity and its invitees, a series' invitees, an event, a
+  chat message, a child's consents). The club folder list grew by 5 pages
+  for the section desk's receipt folder. The cost follows the depth, not
+  the data: the growth check (`large ≤ 2.5 × small + 20`) still holds for
+  each, and the depth is at most five levels
+  ([#43](https://github.com/SweRavn/ClubAdmin/issues/43)).
 
   History reads go to their own pool (ADR 0042); their pages are mostly one
   index probe per record and monthly partition, bounded by the panel's scope

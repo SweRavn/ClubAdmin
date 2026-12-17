@@ -43,3 +43,16 @@ offers expiring at the end of the reply day in the club's time zone,
 auto-offers by the `waitlists:offers` job, reasons for anyone skipped,
 admission through the club membership and join requests, and the position
 lookup for applicants.
+
+**Amendment (P3.20, ADR 0069, 2026-12-17).** Groups nest at most five
+levels below the club (`group_too_deep`), and moving a group with its
+subtree is its own endpoint (`POST /groups/{groupId}/move`, permission
+`group.move`, audited `group.moved`) that needs the right to place groups
+under both the old and the new parent (or a club manager). The closure
+table `group_ancestors` mirrors the tree. A section's owners and leaders
+lead everything below it; the members of the groups below are its reached
+members (announcements, chat), not its members, and do not see its roster.
+The new kind `collection` gathers groups across the tree, picked or by a
+rule; it has no parent, no children and no money. The UI shows fixed
+labels for the kinds ("Sektion", "Samling"); naming them per club is not
+built.

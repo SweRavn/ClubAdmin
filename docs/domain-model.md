@@ -35,6 +35,7 @@ erDiagram
   CLUB ||--o{ CLUB_MEMBERSHIP : has
   CLUB ||--o{ GROUP : has
   GROUP ||--o{ GROUP : "parent of"
+  GROUP }o--o{ GROUP : "collection of (group_collection_members)"
   CLUB ||--o{ SEASON : has
   GROUP ||--o{ GROUP_MEMBERSHIP : has
   PERSON ||--o{ GROUP_MEMBERSHIP : has
@@ -282,7 +283,7 @@ second factor; confirming needs a login within 15 minutes; ADR 0033):
 ### `groups` (ADR 0019)
 `id`, `club_id`, `parent_group_id` (optional hierarchy: section → team), `kind`
 (`section`, `team`, `training_group`, `age_group`, `committee`, `board`,
-`volunteers`, `other`), `name`, `sport`, `birth_year_from/to`,
+`volunteers`, `other`, `collection`), `name`, `sport`, `birth_year_from/to`,
 `gender_category`, `level`, `capacity` (optional),
 `admission_mode` (`direct` | `waitlist` | `closed`), `waitlist_visible_publicly`,
 `offer_reply_days` (default 7), `archived_at`.
@@ -315,6 +316,42 @@ record why they closed (`closed_reason`: `declined`, `expired`,
 `group_archived`); leaving a club closes entries with `left_club`.
 Multi-sport sections are groups of kind `section`; the earlier
 `section_admin` role is simply an owner of a section group.
+
+**Sections and collections (P3.20, ADR 0069; migration 0081).** Groups
+nest at most five levels below the club (`GROUP_MAX_LEVELS`; the trigger
+`check_group_shape` refuses deeper inserts and moves with the whole moved
+subtree, `group_too_deep`); moving a group with everything below it is its
+own action (`POST /groups/{groupId}/move`, audited `group.moved`).
+- `group_ancestors` (`club_id`, `group_id`, `ancestor_id`, `depth`; primary
+  key `(group_id, ancestor_id)`, index `(club_id, ancestor_id, depth)`):
+  the closure of the tree, one row per group and each of its ancestors,
+  the group itself at depth 0. Kept by a trigger on `groups` in the same
+  transaction (an insert adds the rows, a move rewrites the moved
+  subtree's). Derived data: tenant RLS and `updated_at`, no record history
+  (`groups.parent_group_id` has it; `history-exclusions.ts`).
+- A **collection** (kind `collection`) gathers groups across the tree. It
+  has no parent and no children, no activities, waiting list, places, cost
+  centre or cash desk, and a group never becomes or stops being one
+  (`not_for_group_kind`). Its groups are either picked
+  (`group_collection_members`: `collection_id`, `group_id`, unique pair,
+  indexed by group; at most 200) or given by one rule
+  (`group_collection_rules`: `kinds`, `sport`, `gender_category`,
+  `birth_year_from`, `birth_year_to`, `level`; every field given must
+  match, at least one is given), never both. A rule is evaluated when read,
+  so a new group that matches is in at once; archived groups never match.
+  Both tables are club-owned with RLS, history and `updated_at`.
+- **Reach, not roles or insight.** The members of every group below a
+  section (and of a collection's groups and the groups below them) are its
+  **reached members**, computed when read (`app.reached_groups`), never
+  stored as memberships: they get its announcements and are in its default
+  channel, but hold none of its roles and do not see its roster. The
+  roster shows the section's own **direct members** (its board, its
+  officials), and the reached members are listed only to its leaders and
+  owners (`group.reached_members.read`). Roles go the other way: the group
+  roles held in a section count on every group below it (except taking
+  part), as ownership does; a collection gives no permission over its
+  groups. Sections have no activities, waiting list or places of their own
+  (`409 not_for_group_kind`).
 
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The
@@ -804,7 +841,8 @@ managers and registrars get the notice `membership.left`.
   `open | closed | adopted`, `locked_through`), `accounting_accounts` (the
   club's chart from its country pack's template or imported),
   `accounting_objects` (cost centres linked to groups, projects linked to
-  events or free), `accounting_series` (per year, gapless numbers),
+  events or free; a cost centre's `parent_id` is its group's parent group's
+  cost centre, P3.20, so reports total along the group tree), `accounting_series` (per year, gapless numbers),
   `accounting_vouchers` (draft or posted, the counterpart a person or a
   name, a unique `source`/`source_id` for automatic postings, the voucher
   it reverses) with `accounting_voucher_lines` (signed minor units of the
@@ -1143,7 +1181,9 @@ their own and their wards' memberships and those chats, for "Mina kanaler"):
 - `chat_members`: one row per chat and person: `status` (`active`;
   `offered`: a protected person who has not accepted, ADR 0022; `left`),
   `reason` (`creator`, `added`, `joined`, `group`, `guardian_auto`,
-  `guardian_joined`, `leader_joined`; everyone in the chat sees it), `role`
+  `guardian_joined`, `leader_joined`; `group_tree` and `collection` for a
+  section's or collection's reached members in its default channel, P3.20;
+  everyone in the chat sees it), `role`
   (`owner` | `member`), `push` (`all` | `mentions` | `off`), the read
   pointer (`last_read_message_id`, no record history).
 - `chat_messages`: partitioned by month on the UUIDv7 `id`; `kind` (`text`
@@ -1190,8 +1230,9 @@ Club-owned tables (tenant RLS, record history; migration 0042):
   announcements (P2.3). An entry is `club` (members, their guardians whose
   link receives messages, the club's leaders and role holders), `group`
   (the group's members and their guardians), `group_roles` (`group_id` and
-  `role_ids`: e.g. the group's leaders), `club_role` (`role_id`) or
-  `public`. `app.audience_includes(audience, person)` decides it in SQL.
+  `role_ids`: e.g. the group's leaders), `club_role` (`role_id`),
+  `group_tree` (a group and every group below it, P3.20), `collection` (a
+  collection's groups and the groups below them, P3.20) or `public`. `app.audience_includes(audience, person)` decides it in SQL.
 - `document_folders`: the club's (`group_id` null) or a group's, with
   `parent_id` (at most five levels), `name` (unique among siblings),
   `audience_id` (null in a subfolder: its parent's), `purpose` (`files` |
@@ -1557,6 +1598,9 @@ each role the permissions listed here.
 | `group.read` | group | insiders; archived groups only managers, registrars and owners |
 | `group.update` | group | club managers, owners |
 | `group.owners.manage` | group | club managers; owners if the club allows co-owners |
+| `group.move` | group | moving a group with its subtree (P3.20): those who may place groups under its current parent (`group.update` there or owning it) and, checked by the endpoint, under the new one; at the top of the club only club managers; not on behalf of someone; never a collection |
+| `group.reached_members.read` | group (a section or collection) | the group's leaders and owners (a section's also those of the sections above it) and those who read every group's members (managers, registrars), not on behalf of someone; never the reached members themselves (P3.20) |
+| `group.money_summary.read` | group (a section or collection) | a section's: its desk's readers and keepers and holders of `club.cash_desks.read`/`.manage`; a collection's: only holders of `club.cash_desks.read`/`.manage`, never its owners or leaders; the books' figures only for those who read the books (P3.20) |
 | `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members, support access |
 | `group.members.manage` | group | club managers, owners |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |

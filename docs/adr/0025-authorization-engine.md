@@ -95,3 +95,17 @@ relationship. The person summary field is `protected` (was
 `protectedIdentity`). A short window remains between a committed change and
 the worker's invalidation; endpoints that change relationships (P1.x) may
 additionally invalidate synchronously ([#8](https://github.com/SweRavn/ClubAdmin/issues/8)).
+
+**Amendment (P3.20, ADR 0069, 2026-12-17).** The ancestor chain read at
+check time now also carries leadership down the tree: the group roles
+held in a section count on every group below it, for every group
+permission but `group.participate` (`leadingAncestorIds`: the ancestors
+that are sections), as ownership did already; leaders of a team hold
+nothing on its section. Still no cache change: moving a group needs
+no invalidation. Each level read costs a few pages per request (about 16
+more for a team two levels down), bounded by the five-level limit
+([#43](https://github.com/SweRavn/ClubAdmin/issues/43)). New policies:
+`group.move`, `group.reached_members.read` (leaders and owners, never the
+reached) and `group.money_summary.read` (for a collection only the club's
+desk readers). A collection's membership gives no permission over its
+groups.
