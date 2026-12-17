@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The `load` scenario: volume for the performance tests (docs/performance.md).
 // The documented exception to "write through the services" (P0.8): one
-// set-based transaction as superuser, as a system job. The bulk rows write
-// no record history (app.seed_skip_history, honoured only in seed mode):
-// history triggers were a third of the time (#36), and history on volume
-// has its own step (pnpm db:seed --history-volume, ADR 0042).
+// set-based transaction as superuser, recorded in history as a system job
+// (the history queries' budgets need the volume).
 // Per club: 200 people (120 children with a parent each, 40 adult members,
 // 40 parents who are not members), 8 teams with two leaders each, and a
 // club manager, and 32 trainings per team (P1.4) with attendance for the
@@ -46,14 +44,13 @@ const FAMILY = [
 ];
 
 /**
- * The load transactions' settings: a system job, no record history (seed
- * mode only), and generic plans for the queries inside triggers: the role
- * trigger's app.role_facts was planned afresh for every inserted membership,
- * 1.4 ms a row, most of the scenario's time (#36).
+ * The load transactions' settings: a system job, and generic plans for the
+ * queries inside triggers: the role trigger's app.role_facts was planned
+ * afresh for every inserted membership, 1.4 ms a row, most of the
+ * scenario's time (#36).
  */
 const SYSTEM_JOB = `SELECT set_config('app.actor_kind', 'system_job', true),
       set_config('app.request_id', 'job:seed:load', true),
-      set_config('app.seed_skip_history', 'on', true),
       set_config('plan_cache_mode', 'force_generic_plan', true);`;
 
 const list = (values: readonly string[]) => `ARRAY[${values.map((v) => `'${v}'`).join(", ")}]`;
