@@ -31,10 +31,13 @@ jobs:
     runs-on: ubuntu-24.04
     # Two versions' images are built on the runner (no registry needed).
     timeout-minutes: 60
-    env:
-      PROD_DIR: ${{ runner.temp }}/clubadmin
-      CLUBADMIN_ROOT: ${{ runner.temp }}/clubadmin
     steps:
+      # The runner context is not available in a job's env: set it here.
+      - name: The installation directory
+        run: |
+          echo "PROD_DIR=$RUNNER_TEMP/clubadmin" >> "$GITHUB_ENV"
+          echo "CLUBADMIN_ROOT=$RUNNER_TEMP/clubadmin" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
