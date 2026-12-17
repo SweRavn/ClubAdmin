@@ -3,7 +3,13 @@
 // API presents them (PersonSummary): hidden people are not in the response,
 // protected people the viewer may see carry the crossed-camera icon.
 import { enumKey } from "@clubadmin/i18n";
-import { GROUP_FUNCTIONS, type GroupFunction } from "@clubadmin/shared";
+import {
+  GROUP_FUNCTIONS,
+  GROUP_KINDS_WITHOUT_ACTIVITIES,
+  type GroupDetail,
+  type GroupFunction,
+  type GroupTree,
+} from "@clubadmin/shared";
 import { EmptyState, personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -29,6 +35,7 @@ import {
   getGroupChatsIfAllowed,
   getGroupEvents,
   getGroupMembers,
+  getGroupTree,
   getMe,
   getMyCarpoolSettings,
   getMyGroups,
@@ -59,11 +66,16 @@ export default async function GroupPage({ params, searchParams }: Params) {
   const limit = pageSize(query.limit);
   const week = weekOffset(query.week);
   const range = weekRange(week, CALENDAR_WEEKS);
-  const [t, group, roster, calendar] = await Promise.all([
+  // The layout read the group already (one read per request).
+  const group = await getGroup(groupId);
+  // Sections and collections have no activities of their own (P3.20): their groups do.
+  const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
+  const hasTree = group.kind === "section" || group.kind === "collection";
+  const [t, roster, calendar, tree] = await Promise.all([
     getTranslations(),
-    getGroup(groupId),
     getGroupMembers(groupId, limit),
-    getGroupCalendarIfAllowed(groupId, range.from, range.to),
+    noActivities ? null : getGroupCalendarIfAllowed(groupId, range.from, range.to),
+    hasTree ? getGroupTree(groupId) : null,
   ]);
   const [club, groups, events, me, myGroups, wards, mySchedule] = await Promise.all([
     getClub(group.clubId),
@@ -195,7 +207,9 @@ export default async function GroupPage({ params, searchParams }: Params) {
         {query.saved ? <Notice>{t("groupForm.saved")}</Notice> : null}
         {query.updated ? <Notice>{t("groupForm.updated")}</Notice> : null}
         {query.archived ? <Notice>{t("groupAdmin.archived")}</Notice> : null}
-        {group.canManageWaitlist || (group.admissionMode !== "closed" && !group.archived) ? (
+        {query.moved ? <Notice>{t("sections.moved")}</Notice> : null}
+        {!noActivities &&
+        (group.canManageWaitlist || (group.admissionMode !== "closed" && !group.archived)) ? (
           <p className="mt-2 flex flex-wrap items-center gap-2">
             {group.canManageWaitlist ? (
               <a
@@ -233,7 +247,10 @@ export default async function GroupPage({ params, searchParams }: Params) {
             ) : null}
           </p>
         ) : null}
-        {group.admissionMode === "closed" && !group.archived && !group.canManageWaitlist ? (
+        {!noActivities &&
+        group.admissionMode === "closed" &&
+        !group.archived &&
+        !group.canManageWaitlist ? (
           <p className="mt-2 text-sm text-muted" data-testid="group-closed-note">
             {t("waitlist.closedGroup")}
           </p>
@@ -265,7 +282,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
             >
               {t("groupAdmin.manageLink")}
             </a>
-            {!group.archived ? (
+            {!group.archived && group.kind !== "collection" ? (
               <a
                 href={`/clubs/${group.clubId}/groups/new?parentGroupId=${group.id}`}
                 className={secondaryButtonClass}
@@ -276,6 +293,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
             ) : null}
           </p>
         ) : null}
+        <SectionLinks group={group} />
         <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
           {group.sport ? (
             <>
@@ -567,7 +585,9 @@ export default async function GroupPage({ params, searchParams }: Params) {
         </>
       )}
 
-      {subgroups.length > 0 ? (
+      {tree ? (
+        <GroupTreeList group={group} tree={tree} />
+      ) : subgroups.length > 0 ? (
         <section aria-labelledby="subgroups">
           <h2 id="subgroups" className="mb-2 text-lg font-semibold">
             {t("group.subgroups", { group: group.name })}
@@ -626,6 +646,93 @@ async function GroupChannels({
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** A section's or collection's links (P3.20): its groups, who it reaches, its money, moving it. */
+async function SectionLinks({ group }: { group: GroupDetail }) {
+  const t = await getTranslations();
+  const links = [
+    group.kind === "collection"
+      ? {
+          href: `/groups/${group.id}/collection`,
+          label: t("sections.collectionGroups"),
+          id: "collection",
+        }
+      : null,
+    group.canReadReachedMembers
+      ? { href: `/groups/${group.id}/reached`, label: t("sections.reachedTitle"), id: "reached" }
+      : null,
+    group.canReadMoneySummary
+      ? { href: `/groups/${group.id}/money`, label: t("sections.moneyTitle"), id: "money" }
+      : null,
+    group.canMove && !group.archived
+      ? { href: `/groups/${group.id}/move`, label: t("sections.moveTitle"), id: "move" }
+      : null,
+  ].filter((l) => l !== null);
+  if (links.length === 0) return null;
+  return (
+    <p className="mt-2 flex flex-wrap gap-2">
+      {links.map((l) => (
+        <a
+          key={l.id}
+          href={l.href}
+          className={secondaryButtonClass}
+          data-testid={`group-${l.id}-link`}
+        >
+          {l.label}
+        </a>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * The groups below a section (indented by level) or in a collection, with
+ * how many are in each: structure and counts, never names of people (P3.20).
+ */
+async function GroupTreeList({ group, tree }: { group: GroupDetail; tree: GroupTree }) {
+  const t = await getTranslations();
+  if (tree.items.length === 0) {
+    return (
+      <section aria-labelledby="subgroups">
+        <h2 id="subgroups" className="mb-2 text-lg font-semibold">
+          {t("sections.treeTitle", { group: group.name })}
+        </h2>
+        <p className="text-muted" data-testid="group-tree-empty">
+          {t(group.kind === "collection" ? "sections.collectionEmpty" : "sections.treeEmpty")}
+        </p>
+      </section>
+    );
+  }
+  const indent = ["", "pl-0", "pl-4", "pl-8", "pl-12", "pl-16"];
+  return (
+    <section aria-labelledby="subgroups">
+      <h2 id="subgroups" className="mb-2 text-lg font-semibold">
+        {t("sections.treeTitle", { group: group.name })}
+      </h2>
+      <ul className="divide-y divide-border" data-testid="group-tree">
+        {tree.items.map((g) => (
+          <li
+            key={g.id}
+            className={`flex flex-wrap items-center gap-2 py-1.5 ${indent[Math.min(g.depth, 5)] ?? ""}`}
+            data-depth={g.depth}
+          >
+            <a
+              href={`/groups/${g.id}`}
+              className="font-medium text-accent underline-offset-2 hover:underline"
+            >
+              {g.name}
+            </a>
+            <RoleBadge label={t(enumKey("kinds", g.kind))} />
+            <span className="text-sm text-muted">
+              {t("group.memberCount", { count: g.memberCount })}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {tree.nextCursor ? <p className="text-sm text-muted">{t("sections.treeMore")}</p> : null}
     </section>
   );
 }

@@ -34,11 +34,17 @@ export async function GroupFields({
   values = {},
   parents,
   draft = null,
+  only,
 }: {
   values?: GroupFieldValues;
   /** The groups that may be the parent (not the group itself). */
   parents: readonly GroupResponse[];
   draft?: FormDraft | null;
+  /**
+   * A new section or collection (P3.20): its kind fixed and only the fields
+   * that apply (a section has no places or queue; a collection no parent).
+   */
+  only?: "section" | "collection" | undefined;
 }) {
   const t = await getTranslations();
   const checked = (name: "waitlistVisiblePublicly" | "waitlistAutoOffer") =>
@@ -93,6 +99,24 @@ export async function GroupFields({
       </select>
     </label>
   );
+  // A collection is never a parent or below one (ADR 0069).
+  const parentOptions = [
+    { value: "", label: t("groupForm.noParent") },
+    ...parents
+      .filter((g) => !g.archived && g.kind !== "collection")
+      .map((g) => ({ value: g.id, label: g.name })),
+  ];
+  if (only) {
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input type="hidden" name="kind" value={only} />
+        <input type="hidden" name="admissionMode" value="closed" />
+        {input("name", t("groupForm.name"), { required: true, maxLength: 100 })}
+        {only === "section" ? select("parentGroupId", t("group.partOf"), parentOptions) : null}
+        {only === "section" ? input("sport", t("group.sport"), { maxLength: 50 }) : null}
+      </div>
+    );
+  }
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {input("name", t("groupForm.name"), { required: true, maxLength: 100 })}
@@ -101,10 +125,7 @@ export async function GroupFields({
         t("group.kind"),
         GROUP_KINDS.map((k) => ({ value: k, label: t(enumKey("kinds", k)) })),
       )}
-      {select("parentGroupId", t("group.partOf"), [
-        { value: "", label: t("groupForm.noParent") },
-        ...parents.filter((g) => !g.archived).map((g) => ({ value: g.id, label: g.name })),
-      ])}
+      {select("parentGroupId", t("group.partOf"), parentOptions)}
       {input("sport", t("group.sport"), { maxLength: 50 })}
       {input("birthYearFrom", t("groupForm.birthYearFrom"), {
         type: "number",

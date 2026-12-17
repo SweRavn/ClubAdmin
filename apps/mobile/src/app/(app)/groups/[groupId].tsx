@@ -5,9 +5,14 @@
 // people on screen, screenshots are blocked (Android) and the app switcher
 // snapshot is blurred (iOS). Since P2.7g the coming activities with "Skapa
 // samåkning", and for leaders "Ny aktivitet", "Närvaro", "Nytt anslag" and
-// "Ny kanal" (each shown only to those who may).
+// "Ny kanal" (each shown only to those who may). Since P3.20 a section
+// lists the groups below it and a collection its groups; neither has
+// activities of its own, and a reached member sees the section's chat and
+// announcements but not its roster.
 
+import { ApiError } from "@clubadmin/api-client";
 import { enumKey } from "@clubadmin/i18n";
+import { GROUP_KINDS_WITHOUT_ACTIVITIES } from "@clubadmin/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
@@ -16,6 +21,8 @@ import { usePrefetchCashDesk } from "../../../api/cash-desks.ts";
 import {
   type RosterEntry,
   useCarpoolSummaries,
+  useClubGroups,
+  useCollection,
   useGroup,
   useGroupAnnouncements,
   useGroupCalendar,
@@ -30,6 +37,7 @@ import { CarpoolQuickButton } from "../../../components/carpool.tsx";
 import { ChatRow } from "../../../components/chat-parts.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
+import { groupTree, subtreeOf } from "../../../components/group-tree.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
@@ -67,8 +75,14 @@ function Group({ groupId }: { groupId: string }) {
   const folders = useGroupFolders(group.data?.clubId, groupId);
   // The group's board (P2.3): pinned and the newest few.
   const board = useGroupAnnouncements(group.data?.clubId, groupId);
+  // Sections and collections (P3.20): no activities of their own; a
+  // section's groups from the club's (cached) list, a collection's from its rule.
+  const kind = group.data?.kind;
+  const noActivities = kind !== undefined && GROUP_KINDS_WITHOUT_ACTIVITIES.includes(kind);
+  const clubGroups = useClubGroups(kind === "section" ? (group.data?.clubId ?? null) : null);
+  const collection = useCollection(groupId, kind === "collection");
   // The coming four weeks (P2.7g): who manages them, "Skapa samåkning".
-  const calendar = useGroupCalendar(groupId);
+  const calendar = useGroupCalendar(groupId, !noActivities);
   const permissions = useMyPermissions(group.data?.clubId ?? "");
   const carpoolDefaults = useMyCarpoolSettings().data?.settings;
   const coming = (calendar.data?.items ?? []).filter(
@@ -94,6 +108,14 @@ function Group({ groupId }: { groupId: string }) {
     return <Loading label={t("common.loading")} />;
   }
   const clubId = group.data.clubId;
+  // A section's subtree, depth first (its own row left out).
+  const below =
+    kind === "section" && clubGroups.data
+      ? groupTree(subtreeOf(clubGroups.data, groupId)).filter((r) => r.group.id !== groupId)
+      : [];
+  const inCollection = collection.data?.groups ?? [];
+  // Reach is not insight: a reached member may not read the section's roster.
+  const rosterHidden = roster.error instanceof ApiError && roster.error.status === 403;
   const leaders = entries.filter((e) => e.functions.some((fn) => fn !== "member"));
   const total = roster.data?.pages[0]?.totalCount ?? entries.length;
   const refresh = () => {
@@ -102,7 +124,9 @@ function Group({ groupId }: { groupId: string }) {
     void chats.refetch();
     void folders.refetch();
     void board.refetch();
-    void calendar.refetch();
+    if (!noActivities) void calendar.refetch();
+    if (kind === "section") void clubGroups.refetch();
+    if (kind === "collection") void collection.refetch();
   };
   const mayPost =
     permissions.data?.permissions.includes("club.announcements.send") === true ||
@@ -276,6 +300,39 @@ function Group({ groupId }: { groupId: string }) {
           ))}
         </Section>
       ) : null}
+      {kind === "section" || kind === "collection" ? (
+        <Section
+          title={t(kind === "section" ? "sections.appSubgroups" : "sections.appCollectionGroups")}
+          testID="group-subgroups"
+        >
+          <Muted style={{ paddingTop: theme.space(2) }}>
+            {t(kind === "section" ? "sections.appReach" : "sections.appCollectionReach")}
+          </Muted>
+          {(kind === "section" ? below : inCollection.map((g) => ({ group: g, depth: 1 }))).map(
+            ({ group: g, depth }, index, list) => (
+              <Row
+                key={g.id}
+                onPress={() => router.push(`/groups/${g.id}`)}
+                last={index === list.length - 1}
+                testID={`group-subgroup-${g.id}`}
+              >
+                <View
+                  style={{
+                    paddingLeft: Math.max(0, depth - 1) * theme.space(4),
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: theme.space(2),
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <Body>{g.name}</Body>
+                  <RoleBadge label={t(enumKey("kinds", g.kind))} />
+                </View>
+              </Row>
+            ),
+          )}
+        </Section>
+      ) : null}
       {chats.data ? (
         <Section title={t("chat.groupChannels")}>
           {chats.data.items.length === 0 ? (
@@ -334,7 +391,13 @@ function Group({ groupId }: { groupId: string }) {
           ))
         )}
       </Section>
-      {roster.isError ? (
+      {rosterHidden ? (
+        <Section title={t("group.members")}>
+          <Muted style={{ paddingVertical: theme.space(2) }} testID="roster-hidden">
+            {t("group.rosterHidden")}
+          </Muted>
+        </Section>
+      ) : roster.isError ? (
         <Section title={t("group.members")}>
           <ErrorView error={roster.error} onRetry={() => void roster.refetch()} />
         </Section>

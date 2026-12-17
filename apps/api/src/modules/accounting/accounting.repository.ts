@@ -589,10 +589,13 @@ export type ObjectRow = {
   name: string;
   groupId: string | null;
   eventId: string | null;
+  /** The cost centre above it (a group's: its parent group's, P3.20). */
+  parentId: string | null;
   active: boolean;
 };
 
-const objectColumns = sql`id, dimension, code, name, group_id AS "groupId", event_id AS "eventId", active`;
+const objectColumns = sql`id, dimension, code, name, group_id AS "groupId", event_id AS "eventId",
+  parent_id AS "parentId", active`;
 
 export async function objects(tx: Tx): Promise<ObjectRow[]> {
   const { rows } = await tx.execute<ObjectRow>(sql`
@@ -608,7 +611,10 @@ export async function object(tx: Tx, id: string): Promise<ObjectRow | null> {
   return rows[0] ?? null;
 }
 
-export async function insertObject(tx: Tx, row: Omit<ObjectRow, "active">): Promise<void> {
+export async function insertObject(
+  tx: Tx,
+  row: Omit<ObjectRow, "active" | "parentId">,
+): Promise<void> {
   await tx.execute(sql`
     INSERT INTO public.accounting_objects (id, club_id, dimension, code, name, group_id, event_id)
     VALUES (${row.id}::uuid, app.current_club_id(), ${row.dimension}, ${row.code}, ${row.name},

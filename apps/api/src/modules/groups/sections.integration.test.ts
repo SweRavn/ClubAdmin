@@ -293,6 +293,12 @@ describe("moving a subtree", () => {
     expect(await parentOf(centres.team)).toBe(a.id);
     await s.groups.moveGroup(club.ctx, team.id, { parentGroupId: b.id });
     expect(await parentOf(centres.team)).toBe(b.id);
+    // The treasurer's list of cost centres carries the tree (the reports show it so).
+    const objects = await api(treasurer.id, "GET", `/clubs/${club.id}/accounting/objects`);
+    expect(objects.statusCode, objects.body).toBe(200);
+    const listed = objects.json<{ items: { id: string; parentId: string | null }[] }>().items;
+    expect(listed.find((o) => o.id === centres.team)?.parentId).toBe(centres.b);
+    expect(listed.find((o) => o.id === centres.b)?.parentId).toBeNull();
   });
 });
 

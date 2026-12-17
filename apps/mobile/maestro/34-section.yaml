@@ -1,0 +1,45 @@
+# Sections in the app (P3.20): Erik, F2017's head coach, finds SVK's
+# Volleybollsektionen in the club's group list (with the collection
+# Ungdomslag on its own), opens it and sees the groups below it and the
+# section's channel; reach is not insight, so its roster stays hidden.
+appId: ${APP_ID}
+name: A section in the group list, its groups and its channel
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- openLink: ${APP_SCHEME}://clubs/0199a000-0000-7000-8001-000000000001/groups
+- extendedWaitUntil:
+    visible:
+      id: "club-group-section-.*"
+    timeout: 20000
+- assertVisible: "Volleybollsektionen"
+- scrollUntilVisible:
+    element:
+      id: "club-collections"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Ungdomslag"
+- scrollUntilVisible:
+    element: "Volleybollsektionen"
+    direction: UP
+    timeout: 20000
+- tapOn: "Volleybollsektionen"
+- extendedWaitUntil:
+    visible:
+      id: "group-screen"
+    timeout: 20000
+- assertVisible:
+    id: "group-subgroups"
+- assertVisible: "Volleyboll ungdom"
+- assertVisible: "Herr senior"
+- scrollUntilVisible:
+    element: ".*egen kassa.*"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "roster-hidden"
+    direction: DOWN
+    timeout: 20000

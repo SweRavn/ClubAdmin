@@ -101,6 +101,10 @@ flows watches maestro/31-watches.yaml
 flows cash-desk maestro/32-cash-desk.yaml
 flows cash-desk-contribution maestro/33-cash-desk-contribution.yaml
 
+# Sections and collections (P3.20): Erik opens SVK's section from the group
+# list, its groups and channel; its roster stays hidden from him.
+flows sections maestro/34-section.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

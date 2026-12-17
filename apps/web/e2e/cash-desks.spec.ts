@@ -27,7 +27,8 @@ const dayFromToday = (days: number) =>
 test("the treasurer creates a desk, reconciles it and moves money to it", async ({ page }) => {
   await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/cash-desks`, mfa: true });
   const f2017 = page.getByTestId("cash-desk-row").filter({ hasText: "F2017" });
-  await expect(f2017.getByTestId("cash-desk-balance")).toContainText("4 650,00");
+  // 500 kr of F2017's money went to Volleybollsektionen's desk (P3.20).
+  await expect(f2017.getByTestId("cash-desk-balance")).toContainText("4 150,00");
   await expect(f2017.getByTestId("cash-desk-held")).toContainText("600,00");
   await expect(page.getByTestId("cash-desks-export")).toBeVisible();
 
@@ -64,7 +65,7 @@ test("the treasurer creates a desk, reconciles it and moves money to it", async 
 
 test("the keeper records a cost with a receipt and asks for a contribution", async ({ page }) => {
   await loginAs(page, PERSONAS.sara, { returnTo: `/groups/${GROUPS.svkF2017}/cash-desk` });
-  await expect(page.getByTestId("cash-desk-balance")).toContainText("4 650,00");
+  await expect(page.getByTestId("cash-desk-balance")).toContainText("4 150,00");
 
   await page.getByTestId("entry-kind-cost").check();
   await page.getByTestId("entry-amount").fill("350");
@@ -78,7 +79,7 @@ test("the keeper records a cost with a receipt and asks for a contribution", asy
   const entry = page.getByTestId("cash-entry").filter({ hasText: "Koner och västar" });
   await expect(entry).toHaveAttribute("data-receipt", "attached");
   await expect(entry.getByTestId("cash-entry-amount")).toContainText("350,00");
-  await expect(page.getByTestId("cash-desk-balance")).toContainText("4 300,00");
+  await expect(page.getByTestId("cash-desk-balance")).toContainText("3 800,00");
 
   // "Be om lagbidrag": preview, then send.
   await page.getByTestId("cash-contribution-new").click();

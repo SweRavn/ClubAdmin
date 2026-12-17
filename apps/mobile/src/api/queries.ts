@@ -169,6 +169,22 @@ export function useGroup(groupId: string) {
   });
 }
 
+/** A collection's groups (P3.20): picked or by its rule, as the API gives them today. */
+export function useCollection(groupId: string, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    enabled,
+    queryKey: ["group", groupId, "collection", ...scope],
+    queryFn: async () =>
+      data(
+        await api.GET("/api/v1/groups/{groupId}/collection", {
+          params: { path: { groupId } },
+        }),
+      ),
+  });
+}
+
 export const ROSTER_PAGE_SIZE = 50;
 
 export function useRoster(groupId: string) {
@@ -1452,8 +1468,12 @@ export type Location = NonNullable<Schemas["Location"]>;
 export type GroupCalendar = Schemas["GroupCalendar"];
 export type PersonalCarpoolSettings = NonNullable<Schemas["PersonalCarpoolSettings"]>;
 
-/** A group's coming activities (four weeks) and whether the viewer manages them. */
-export function useGroupCalendar(groupId: string) {
+/**
+ * A group's coming activities (four weeks) and whether the viewer manages
+ * them. `enabled`: false for sections and collections, which have no
+ * activities of their own (P3.20).
+ */
+export function useGroupCalendar(groupId: string, enabled = true) {
   const { api, personId } = useSession();
   const scope = useScope();
   return useQuery({
@@ -1473,7 +1493,7 @@ export function useGroupCalendar(groupId: string) {
         }),
       );
     },
-    enabled: personId !== null,
+    enabled: personId !== null && enabled,
   });
 }
 
@@ -1849,16 +1869,37 @@ export function useQuickCarpool() {
 export type AnnouncementAudience = Schemas["AnnouncementAudience"];
 
 /** How many an audience reaches, before sending. */
-export function useAnnouncementPreview(clubId: string, groupId: string | null, enabled: boolean) {
+/**
+ * A group's own audience: a section with every group below it, a
+ * collection's groups (P3.20, ADR 0069), else the group.
+ */
+export function groupAudience(
+  groupId: string,
+  kind: string | undefined,
+): [{ kind: "group" | "group_tree" | "collection"; groupId: string }] {
+  return [
+    {
+      kind: kind === "section" ? "group_tree" : kind === "collection" ? "collection" : "group",
+      groupId,
+    },
+  ];
+}
+
+export function useAnnouncementPreview(
+  clubId: string,
+  groupId: string | null,
+  enabled: boolean,
+  groupKind?: string,
+) {
   const { api, personId } = useSession();
   return useQuery({
-    queryKey: ["announcements", personId, "preview", clubId, groupId],
+    queryKey: ["announcements", personId, "preview", clubId, groupId, groupKind ?? null],
     queryFn: async () =>
       groupId
         ? data(
             await api.POST("/api/v1/clubs/{clubId}/groups/{groupId}/announcements/preview", {
               params: { path: { clubId, groupId } },
-              body: { audience: [{ kind: "group", groupId }] },
+              body: { audience: groupAudience(groupId, groupKind) },
             }),
           )
         : data(

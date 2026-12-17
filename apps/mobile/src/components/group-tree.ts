@@ -23,3 +23,27 @@ export function groupTree(groups: Group[]): { group: Group; depth: number }[] {
   walk(null, 0);
   return out;
 }
+
+/**
+ * A section's subtree from the club's list (P3.20): the group as the root
+ * and every active group below it, for `groupTree`.
+ */
+export function subtreeOf(groups: readonly Group[], rootId: string): Group[] {
+  const children = new Map<string, Group[]>();
+  for (const g of groups) {
+    if (g.archived || !g.parentGroupId) continue;
+    children.set(g.parentGroupId, [...(children.get(g.parentGroupId) ?? []), g]);
+  }
+  const root = groups.find((g) => g.id === rootId);
+  if (!root) return [];
+  const out: Group[] = [{ ...root, parentGroupId: null }];
+  const walk = (id: string, depth: number) => {
+    for (const g of children.get(id) ?? []) {
+      out.push(g);
+      // At most five levels below the club (ADR 0069); a cycle cannot loop here.
+      if (depth < 6) walk(g.id, depth + 1);
+    }
+  };
+  walk(rootId, 1);
+  return out;
+}

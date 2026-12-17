@@ -503,7 +503,8 @@ describe("with the API", () => {
     const desk = async (viewer: string, club: string, group: string) =>
       get(viewer, `/api/v1/clubs/${id(club)}/groups/${id(group)}/cash-desk`);
     const svk = (await desk("sara", "svk", "svk-f2017")).json<Desk>();
-    expect(svk.desk).toMatchObject({ balanceMinor: 465_000, heldMinor: 60_000, currency: "SEK" });
+    // 500 kr moved to Volleybollsektionen's own desk (P3.20).
+    expect(svk.desk).toMatchObject({ balanceMinor: 415_000, heldMinor: 60_000, currency: "SEK" });
     expect(svk.canManage).toBe(true);
     expect(svk.openContributions).toHaveLength(1);
     expect(svk.openContributions[0]).toMatchObject({ paid: 2, open: 1, cancelled: 1 });
@@ -523,7 +524,17 @@ describe("with the API", () => {
       await get("erik", `/api/v1/clubs/${id("svk")}/cash-desks/${svk.desk.id}/entries`)
     ).json<{ items: { kind: string; receiptStatus: string; voucherId: string | null }[] }>().items;
     expect(entries.map((e) => e.kind).sort()).toEqual(
-      ["contribution", "contribution", "cost", "cost", "deposit", "deposit", "opening"].sort(),
+      [
+        "contribution",
+        "contribution",
+        "cost",
+        "cost",
+        "deposit",
+        "deposit",
+        "opening",
+        // To Volleybollsektionen's desk (P3.20).
+        "transfer_out",
+      ].sort(),
     );
     expect(
       entries
@@ -550,6 +561,45 @@ describe("with the API", () => {
     expect(ikn.lastReconciliation?.differenceMinor).toBe(0);
     const fil = (await desk("kari", "fil", "fil-j2014")).json<Desk>();
     expect(fil.desk).toMatchObject({ balanceMinor: 120_000, currency: "NOK" });
+  });
+
+  // P3.20: SVK's sections and collection; IKN keeps its sport sections, the other clubs stay flat.
+  it("has sections: Volleybollsektionen with its teams, a channel and a desk; the collection Ungdomslag", async () => {
+    const { rows } = await first.query<{ id: string; name: string }>(
+      "admin",
+      `SELECT id, name FROM groups WHERE club_id = $1 AND kind IN ('section', 'collection')`,
+      [id("svk")],
+    );
+    const named = (name: string) => rows.find((r) => r.name === name)!.id;
+    const section = named("Volleybollsektionen");
+    const tree = (await get("mats", `/api/v1/groups/${section}/tree?limit=50`)).json<{
+      items: { name: string; depth: number }[];
+    }>().items;
+    expect(tree.map((g) => `${g.depth} ${g.name}`).sort()).toEqual(
+      [
+        "1 Herr senior",
+        "1 Volleyboll ungdom",
+        "2 Minivolley",
+        `2 F${new Date().getUTCFullYear() - 9}`,
+      ].sort(),
+    );
+    // Reach is not insight: Erik (F2017) is reached, the leaders see who.
+    const reached = await get("mats", `/api/v1/groups/${section}/reached-members?limit=200`);
+    expect(reached.statusCode).toBe(200);
+    expect((await get("erik", `/api/v1/groups/${section}/reached-members`)).statusCode).toBe(403);
+    const chats = (await get("erik", `/api/v1/clubs/${id("svk")}/groups/${section}/chats`)).json<{
+      items: { id: string }[];
+    }>().items;
+    expect(chats).toHaveLength(1);
+    const desk = (
+      await get("sara", `/api/v1/clubs/${id("svk")}/groups/${section}/cash-desk`)
+    ).json<{ desk: { balanceMinor: number } }>();
+    expect(desk.desk.balanceMinor).toBe(50_000);
+    const collection = (
+      await get("anna", `/api/v1/groups/${named("Ungdomslag")}/collection`)
+    ).json<{ rule: { kinds: string[] } | null; groups: { id: string }[] }>();
+    expect(collection.rule?.kinds).toEqual(["team"]);
+    expect(collection.groups.map((g) => g.id)).toEqual([id("svk-f2017")]);
   });
 
   it("hides Samira (protected guardian) from a coach, not from the club manager", async () => {

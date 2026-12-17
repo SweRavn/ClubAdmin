@@ -54,43 +54,78 @@ export default async function GroupsPage({ params, searchParams }: Params) {
     children.set(parent, [...(children.get(parent) ?? []), group]);
   }
 
+  // Sections are collapsible (native disclosure: works without JavaScript, ADR 0055).
+  const row = (group: GroupResponse) => (
+    <span className="inline-flex flex-wrap items-center gap-2 py-1">
+      <a
+        href={`/groups/${group.id}`}
+        className="font-medium text-accent underline-offset-2 hover:underline"
+      >
+        {group.name}
+      </a>
+      <RoleBadge label={t(enumKey("kinds", group.kind))} />
+      {group.archived ? <RoleBadge label={t("groups.archived")} /> : null}
+    </span>
+  );
   const tree = (parent: string | null, level: number) => {
-    const items = children.get(parent) ?? [];
+    const items = (children.get(parent) ?? []).filter((g) => g.kind !== "collection");
     if (items.length === 0) return null;
     return (
       // Nested lists: screen readers announce the nesting level; links are the only stops.
       <ul className={level === 0 ? "space-y-1" : "mt-1 space-y-1 border-l border-border pl-4"}>
-        {items.map((group) => (
-          <li key={group.id} data-level={level + 1}>
-            <span className="flex flex-wrap items-center gap-2 py-1">
-              <a
-                href={`/groups/${group.id}`}
-                className="font-medium text-accent underline-offset-2 hover:underline"
-              >
-                {group.name}
-              </a>
-              <RoleBadge label={t(enumKey("kinds", group.kind))} />
-              {group.archived ? <RoleBadge label={t("groups.archived")} /> : null}
-            </span>
-            {tree(group.id, level + 1)}
-          </li>
-        ))}
+        {items.map((group) => {
+          const below = tree(group.id, level + 1);
+          return (
+            <li key={group.id} data-level={level + 1} data-kind={group.kind}>
+              {row(group)}
+              {below && group.kind === "section" ? (
+                // The disclosure holds text only (a link inside a summary is nested interaction).
+                <details open data-testid="groups-section" data-section={group.name}>
+                  <summary className="cursor-pointer text-sm text-muted">
+                    {t("sections.groupsBelow", { count: children.get(group.id)?.length ?? 0 })}
+                  </summary>
+                  {below}
+                </details>
+              ) : (
+                below
+              )}
+            </li>
+          );
+        })}
       </ul>
     );
   };
+  // Collections cut across the tree (ADR 0069): listed on their own.
+  const collections = groups.filter((g) => g.kind === "collection" && !own.has(g.id));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{t("groups.title", { club: club.name })}</h1>
         {canCreate ? (
-          <a
-            href={`/clubs/${club.id}/groups/new`}
-            className={secondaryButtonClass}
-            data-testid="groups-new"
-          >
-            {t("groupForm.newTitle")}
-          </a>
+          <span className="flex flex-wrap gap-2">
+            <a
+              href={`/clubs/${club.id}/groups/new`}
+              className={secondaryButtonClass}
+              data-testid="groups-new"
+            >
+              {t("groupForm.newTitle")}
+            </a>
+            <a
+              href={`/clubs/${club.id}/groups/new?kind=section`}
+              className={secondaryButtonClass}
+              data-testid="groups-new-section"
+            >
+              {t("sections.newSection")}
+            </a>
+            <a
+              href={`/clubs/${club.id}/groups/new?kind=collection`}
+              className={secondaryButtonClass}
+              data-testid="groups-new-collection"
+            >
+              {t("sections.newCollection")}
+            </a>
+          </span>
         ) : null}
       </div>
       {query.deleted ? <Notice>{t("groupForm.deleted")}</Notice> : null}
@@ -122,9 +157,24 @@ export default async function GroupsPage({ params, searchParams }: Params) {
         ) : null}
         <div data-testid="groups-tree">
           {tree(null, 0) ??
-            (ownGroups.length > 0 ? null : <EmptyState title={t("groups.empty")} />)}
+            (ownGroups.length > 0 || collections.length > 0 ? null : (
+              <EmptyState title={t("groups.empty")} />
+            ))}
         </div>
       </section>
+      {collections.length > 0 ? (
+        <section aria-labelledby="club-collections" className="space-y-2">
+          <h2 id="club-collections" className="text-lg font-semibold">
+            {t("sections.collections")}
+          </h2>
+          <p className="text-sm text-muted">{t("sections.collectionsHint")}</p>
+          <ul className="space-y-1" data-testid="groups-collections">
+            {collections.map((group) => (
+              <li key={group.id}>{row(group)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

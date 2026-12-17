@@ -274,7 +274,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "queue": [],
       "waitlist": {},
     },
-    "generated": {
+    "group "Damer B"": {
       "admission": "direct",
       "capacity": null,
       "generated": 0,
@@ -282,6 +282,44 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "named": [],
       "owners": [
         "sara",
+      ],
+      "parent": null,
+      "queue": [],
+      "waitlist": {},
+    },
+    "group "Ungdomslag"": {
+      "admission": "closed",
+      "capacity": null,
+      "generated": 0,
+      "kind": "collection",
+      "named": [],
+      "owners": [],
+      "parent": null,
+      "queue": [],
+      "waitlist": {},
+    },
+    "group "Volleyboll ungdom"": {
+      "admission": "closed",
+      "capacity": null,
+      "generated": 0,
+      "kind": "section",
+      "named": [],
+      "owners": [],
+      "parent": "group "Volleybollsektionen"",
+      "queue": [],
+      "waitlist": {},
+    },
+    "group "Volleybollsektionen"": {
+      "admission": "closed",
+      "capacity": null,
+      "generated": 0,
+      "kind": "section",
+      "named": [
+        "anna",
+        "mats (other_leader)",
+      ],
+      "owners": [
+        "mats",
       ],
       "parent": null,
       "queue": [],
@@ -386,7 +424,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "erik",
         "sara",
       ],
-      "parent": null,
+      "parent": "group "Volleyboll ungdom"",
       "queue": [
         "generated",
         "viktor",
@@ -414,7 +452,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "owners": [
         "johan",
       ],
-      "parent": null,
+      "parent": "group "Volleybollsektionen"",
       "queue": [],
       "waitlist": {},
     },
@@ -427,7 +465,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "owners": [
         "sara",
       ],
-      "parent": null,
+      "parent": "group "Volleyboll ungdom"",
       "queue": [],
       "waitlist": {},
     },
@@ -477,7 +515,9 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "locale": null,
       },
       "clubProtected": [],
-      "groups": [],
+      "groups": [
+        "group "Volleybollsektionen": member",
+      ],
       "guardians": [],
       "hasBirthDate": true,
       "memberships": [
@@ -696,7 +736,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "svk-f2017: assistant_coach",
         "svk-f2017: other_leader",
         "svk-herr: member",
-        "generated: head_coach (ended)",
+        "group "Damer B": head_coach (ended)",
       ],
       "guardians": [],
       "hasBirthDate": true,
@@ -874,7 +914,9 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "locale": null,
       },
       "clubProtected": [],
-      "groups": [],
+      "groups": [
+        "group "Volleybollsektionen": other_leader",
+      ],
       "guardians": [],
       "hasBirthDate": true,
       "memberships": [
@@ -1057,7 +1099,7 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "clubProtected": [],
       "groups": [
         "svk-f2017: team_manager",
-        "generated: member (ended)",
+        "group "Damer B": member (ended)",
       ],
       "guardians": [],
       "hasBirthDate": true,

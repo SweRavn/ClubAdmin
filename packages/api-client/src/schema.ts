@@ -12143,6 +12143,8 @@ export interface components {
       groupId: string | null;
       /** Format: uuid */
       eventId: string | null;
+      /** Format: uuid */
+      parentId: string | null;
       active: boolean;
     };
     CreateAccountingObject: {

@@ -547,7 +547,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/folders`,
     statements: 1,
-    pages: 30,
+    // P3.20: Volleybollsektionen's cash desk adds a receipt folder to SVK (was 30).
+    pages: 35,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/folders",
@@ -626,7 +627,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/groups/${key("svk-f2017")}/archive-preview`,
     statements: 4,
-    pages: 60,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 60).
+    pages: 80,
   },
   {
     route: "GET /api/v1/groups/{groupId}/seasons",
@@ -634,7 +637,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/groups/${key("svk-f2017")}/seasons`,
     statements: 2,
-    pages: 50,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 50).
+    pages: 70,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/seasons",
@@ -785,7 +790,9 @@ const CASES: Case[] = [
     // P3.8: the cash desk permissions and SVK's group role "Läser lagkassan"
     // (125→213 pages).
     statements: 3,
-    pages: 230,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 230).
+    pages: 250,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/administrators",
@@ -837,7 +844,9 @@ const CASES: Case[] = [
     // The club's group roles and my permissions (no escalation): measured 2
     // statements, 139→211 pages.
     statements: 2,
-    pages: 280,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 280).
+    pages: 300,
   },
   // Members and joining in the app (P3.2 part B, #17).
   {
@@ -1105,7 +1114,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/groups/${key("svk-f2017")}/members?limit=50`,
     statements: 3,
-    pages: 250,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 250).
+    pages: 265,
   },
   {
     route: "GET /api/v1/people/{personId}",
@@ -1123,7 +1134,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/activities/${ids.activity}`,
     // P2.10: one statement for my and my wards' revoked call-ups.
     statements: 8,
-    pages: 150,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 150).
+    pages: 175,
   },
   {
     route: "GET /api/v1/activities/{activityId}/responses/summary",
@@ -1159,7 +1172,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/events/${ids.event}`,
     // One more with a fee (P3.6): the family's payment requests by registration.
     statements: 15,
-    pages: 170,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 170).
+    pages: 190,
   },
   {
     route: "GET /api/v1/meta/client",
@@ -1247,7 +1262,9 @@ const CASES: Case[] = [
     body: () => ({ body: "Budget" }),
     // The mute check (P2.1 B) and the outbox event for push (P2.1 C) included.
     statements: 10,
-    pages: 140,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 140).
+    pages: 155,
   },
   {
     route: "POST /api/v1/clubs/{clubId}/chats/{chatId}/read",
@@ -1281,7 +1298,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/people/${key("elsa")}/consents?clubId=${key("svk")}`,
     statements: 7,
-    pages: 60,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 60).
+    pages: 80,
   },
   {
     route: "PUT /api/v1/people/{personId}/consents/{purpose}",
@@ -1290,7 +1309,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/people/${key("elsa")}/consents/video_publication?clubId=${key("svk")}`,
     body: () => ({ textVersion: "default:1" }),
     statements: 6,
-    pages: 60,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 60).
+    pages: 80,
   },
   {
     route: "GET /api/v1/groups/{groupId}/consents",
@@ -1388,7 +1409,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/invitees?q=wi`,
     statements: 12,
-    pages: 420,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 420).
+    pages: 440,
   },
   {
     route: "GET /api/v1/activity-series/{seriesId}/invitees",
@@ -1396,7 +1419,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activity-series/${ids.series}/invitees`,
     statements: 10,
-    pages: 220,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 220).
+    pages: 235,
   },
   {
     route: "PUT /api/v1/activities/{activityId}/invitees/{personId}",
@@ -1405,7 +1430,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/activities/${ids.activity}/invitees/${key("elsa")}`,
     body: () => ({ calledUp: true }),
     statements: 19,
-    pages: 360,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 360).
+    pages: 380,
   },
   // Clothing sizes (P2.11): mine and my wards' (the app's settings), the
   // twice-yearly "Stämmer" and the team's list for its leaders.
@@ -1440,7 +1467,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/groups/${key("svk-f2017")}/sizes`,
     statements: 4,
-    pages: 130,
+    // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
+    // chain (authorization) reads two more groups (was 130).
+    pages: 145,
   },
   // Payments (P3.6): Erik's open request for Maja (Höstcupen, 150 kr), his
   // list, starting a payment with the fake provider (the attempt removed

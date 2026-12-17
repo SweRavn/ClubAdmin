@@ -57,6 +57,7 @@ import {
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
 import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
+import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -1382,8 +1383,34 @@ const GROUP_ACTIONS: Record<string, FormAction> = {
     },
     done: (form, result) => {
       const created = resultId(result);
-      return created ? `/groups/${created}?saved=1` : back(form);
+      if (!created) return back(form);
+      // A new collection goes on to its groups (P3.20).
+      return text(form, "kind") === "collection"
+        ? `/groups/${created}/collection?saved=1`
+        : `/groups/${created}?saved=1`;
     },
+  },
+  // Sections and collections (P3.20): move a group, a collection's groups.
+  "move-group": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const raw = text(form, "parentGroupId");
+      const parentGroupId = raw === "" ? null : id(form, "parentGroupId");
+      if (!groupId || (raw !== "" && !parentGroupId)) return null;
+      return { path: `/api/v1/groups/${groupId}/move`, method: "POST", body: { parentGroupId } };
+    },
+    done: (form) => `/groups/${text(form, "groupId")}?moved=1`,
+  },
+  "put-collection": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const input = collectionInputOf((name) =>
+        form.getAll(name).filter((v): v is string => typeof v === "string"),
+      );
+      if (!groupId || !input) return null;
+      return { path: `/api/v1/groups/${groupId}/collection`, method: "PUT", body: input };
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/collection?updated=1`,
   },
   "update-group": {
     call: (form) => {
@@ -2476,6 +2503,14 @@ function audienceFrom(form: FormData): unknown[] | null | undefined {
       return [{ kind: "club" }];
     case "public":
       return [{ kind: "public" }];
+    // A section with the groups below it, a collection's groups (P3.20).
+    case "reach": {
+      const kind = text(form, "reachKind");
+      const groupId = id(form, "reachGroupId");
+      return groupId && (kind === "group_tree" || kind === "collection")
+        ? [{ kind, groupId }]
+        : undefined;
+    }
     case "leaders": {
       const groupId = id(form, "audienceGroupId");
       const roleIds = ids("leaderRole").slice(0, 20);

@@ -131,6 +131,11 @@ export async function AudienceText({
         });
       case "club_role":
         return t("documents.audience.clubRole", { role: e.roleIds.map(roleLabel).join(", ") });
+      // P3.20: a section with the groups below it, a collection's groups.
+      case "group_tree":
+        return t("documents.audience.groupTree", { group: e.groupName ?? "" });
+      case "collection":
+        return t("documents.audience.collection", { group: e.groupName ?? "" });
       default:
         return "";
     }
@@ -154,6 +159,7 @@ export async function AudienceFields({
   groupId,
   allowPublic = true,
   groupOnly = false,
+  reach = null,
 }: {
   /** The entries that apply now (to preselect). */
   current: readonly AudienceEntry[];
@@ -167,20 +173,33 @@ export async function AudienceFields({
   allowPublic?: boolean;
   /** Only within the group (a group's announcement): no club or club roles. */
   groupOnly?: boolean;
+  /**
+   * A section's or collection's own audience (P3.20): everyone in the
+   * groups below it or in it. Also offered when `current` holds it.
+   */
+  reach?: { kind: "group_tree" | "collection"; groupId: string } | null;
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const kinds = new Set(current.map((e) => e.kind));
-  const mode = kinds.has("public")
-    ? "public"
-    : kinds.has("club")
-      ? "club"
-      : kinds.has("group_roles")
-        ? "leaders"
-        : current.length > 0
-          ? "custom"
-          : inherit
-            ? "inherit"
-            : "club";
+  const currentReach = current.find((e) => e.kind === "group_tree" || e.kind === "collection");
+  const reachEntry =
+    currentReach?.groupId &&
+    (currentReach.kind === "group_tree" || currentReach.kind === "collection")
+      ? { kind: currentReach.kind, groupId: currentReach.groupId }
+      : reach;
+  const mode = currentReach
+    ? "reach"
+    : kinds.has("public")
+      ? "public"
+      : kinds.has("club")
+        ? "club"
+        : kinds.has("group_roles")
+          ? "leaders"
+          : current.length > 0
+            ? "custom"
+            : inherit
+              ? "inherit"
+              : "club";
   const chosenGroups = new Set(current.filter((e) => e.kind === "group").map((e) => e.groupId));
   const chosenRoles = new Set(
     current.filter((e) => e.kind === "club_role").flatMap((e) => e.roleIds),
@@ -200,6 +219,20 @@ export async function AudienceFields({
       <legend className="text-sm font-medium">{t("documents.audience.legend")}</legend>
       {inherit ? option("inherit", t("documents.audience.inherit")) : null}
       {groupOnly ? null : option("club", t("documents.audience.club"))}
+      {reachEntry ? (
+        <>
+          {option(
+            "reach",
+            t(
+              reachEntry.kind === "group_tree"
+                ? "documents.audience.reachTree"
+                : "documents.audience.reachCollection",
+            ),
+          )}
+          <input type="hidden" name="reachKind" value={reachEntry.kind} />
+          <input type="hidden" name="reachGroupId" value={reachEntry.groupId} />
+        </>
+      ) : null}
       {groupId && leaderRoles.length > 0 ? (
         <>
           {option("leaders", t("documents.audience.leaders"))}

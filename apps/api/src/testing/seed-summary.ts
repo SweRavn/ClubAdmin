@@ -21,6 +21,10 @@ export async function summariseSeed(t: TestDatabase, data: DemoData): Promise<Se
   const key = (id: string | null) => (id === null ? null : (keyOf.get(id) ?? "generated"));
   const q = async <R extends Record<string, unknown>>(text: string, values: unknown[] = []) =>
     (await t.query<R>("admin", text, values)).rows;
+  // Groups the steps make (Damer B, the sections and the collection, P3.20) by their fixed names.
+  for (const g of await q<{ id: string; name: string }>("SELECT id, name FROM groups")) {
+    if (!keyOf.has(g.id)) keyOf.set(g.id, `group "${g.name}"`);
+  }
 
   const clubs: SeedSummary["clubs"] = {};
   for (const c of await q<{

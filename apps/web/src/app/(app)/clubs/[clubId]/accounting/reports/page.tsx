@@ -5,6 +5,7 @@
 import { enumKey } from "@clubadmin/i18n";
 import {
   ACCOUNTING_REPORTS,
+  type AccountingObject,
   type AccountingReport,
   type BalanceSheet,
   type IncomeStatement,
@@ -95,7 +96,9 @@ export default async function ReportsPage({ params, searchParams }: Props) {
     : null;
   const money = (minor: number) => formatMinor(minor, year?.currency ?? "SEK", locale);
   const [session, path] = await Promise.all([requireSession(), currentPath()]);
-  const centres = objects.items.filter((o) => o.dimension === "cost_centre");
+  // Cost centres as a tree (P3.20): a group's under its parent group's; a
+  // report on a cost centre totals those below it too.
+  const centres = centreTree(objects.items.filter((o) => o.dimension === "cost_centre"));
   const projects = objects.items.filter((o) => o.dimension === "project");
 
   return (
@@ -162,8 +165,9 @@ export default async function ReportsPage({ params, searchParams }: Props) {
                 className={inputClass}
               >
                 <option value="" />
-                {centres.map((o) => (
+                {centres.map(({ object: o, level }) => (
                   <option key={o.id} value={o.id}>
+                    {"\u00a0\u00a0".repeat(level)}
                     {o.code} {o.name}
                   </option>
                 ))}
@@ -471,4 +475,25 @@ async function ReportBody({
       );
     }
   }
+}
+
+/** Cost centres depth first under their parents (a parent missing from the list: at the top). */
+function centreTree(
+  centres: readonly AccountingObject[],
+): { object: AccountingObject; level: number }[] {
+  const ids = new Set(centres.map((c) => c.id));
+  const children = new Map<string | null, AccountingObject[]>();
+  for (const c of centres) {
+    const parent = c.parentId && ids.has(c.parentId) ? c.parentId : null;
+    children.set(parent, [...(children.get(parent) ?? []), c]);
+  }
+  const out: { object: AccountingObject; level: number }[] = [];
+  const walk = (parent: string | null, level: number) => {
+    for (const c of children.get(parent) ?? []) {
+      out.push({ object: c, level });
+      if (level < 10) walk(c.id, level + 1);
+    }
+  };
+  walk(null, 0);
+  return out;
 }

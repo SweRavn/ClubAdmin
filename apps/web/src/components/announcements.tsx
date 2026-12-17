@@ -160,6 +160,7 @@ export async function AnnouncementComposer({
   audience,
   groups,
   roles,
+  reach = null,
 }: {
   clubId: string;
   groupId: string | null;
@@ -168,6 +169,8 @@ export async function AnnouncementComposer({
   audience: readonly AudienceEntry[];
   groups: readonly { id: string; name: string }[];
   roles: readonly Role[] | null;
+  /** A section's or collection's own audience (P3.20). */
+  reach?: { kind: "group_tree" | "collection"; groupId: string } | null;
 }) {
   const t = await getTranslations();
   const channels = new Set(existing?.channels ?? ["board", "push"]);
@@ -215,6 +218,7 @@ export async function AnnouncementComposer({
             groupId={groupId}
             allowPublic={false}
             groupOnly={groupId !== null}
+            reach={reach}
           />
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">{t("announcements.form.channels")}</legend>

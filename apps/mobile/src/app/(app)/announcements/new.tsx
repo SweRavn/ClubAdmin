@@ -12,6 +12,7 @@ import { View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
+  groupAudience,
   useAnnouncement,
   useAnnouncementPreview,
   useClubGroups,
@@ -107,10 +108,13 @@ function Composer({
   const [preview, setPreview] = useState(false);
   const [local, setLocal] = useState<Record<string, string>>({});
   const sent = existing?.status === "sent";
+  // A section's announcement reaches everyone below it, a collection's its groups' members (P3.20).
+  const kindOf = (id: string) => groups.data?.find((g) => g.id === id)?.kind;
   const reach = useAnnouncementPreview(
     clubId,
     target === CLUB ? null : target,
     target !== "" && !sent && online,
+    target === CLUB ? undefined : kindOf(target),
   );
 
   if (!permissions.data || !groups.data) {
@@ -164,7 +168,7 @@ function Composer({
           body,
           channels: ["board", "push"],
           important,
-          audience: toGroup ? [{ kind: "group", groupId: toGroup }] : [{ kind: "club" }],
+          audience: toGroup ? groupAudience(toGroup, kindOf(toGroup)) : [{ kind: "club" }],
           send: true,
         },
       },

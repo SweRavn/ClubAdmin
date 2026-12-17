@@ -75,6 +75,8 @@ import {
   ClubTypeListSchema,
   ClubTypeSchema,
   ClubWaitlistsSchema,
+  type CollectionRule,
+  CollectionSchema,
   ConsentTextVersionsSchema,
   DataExportsPageSchema,
   DecisionsPageSchema,
@@ -122,6 +124,7 @@ import {
   GroupListSchema,
   GroupMemberListSchema,
   GroupSeasonListSchema,
+  GroupTreeSchema,
   GroupWaitlistSchema,
   GuardianInvitationLookupSchema,
   HistoryPageSchema,
@@ -148,6 +151,7 @@ import {
   MemberImportRowPageSchema,
   MemberImportSchema,
   MeResponseSchema,
+  MoneySummarySchema,
   MyBackgroundChecksSchema,
   MyCarpoolListSchema,
   MyCarpoolSettingsSchema,
@@ -195,6 +199,7 @@ import {
   ProgrammeTemplateSchema,
   ProgrammeTimelineSchema,
   PushDeviceListSchema,
+  ReachedMemberListSchema,
   RegisterFacetsSchema,
   RegisterPageSchema,
   RegistrationListSchema,
@@ -449,6 +454,38 @@ export const getGroup = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}`, GroupDetailSchema),
 );
 /** The first page of a roster, or null if the viewer may see the group but not who is in it. */
+// Sections and collections (P3.20, ADR 0069).
+/** The groups below a group (a collection: its groups), up to 200, by level and name. */
+export const getGroupTree = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/tree?limit=200`, GroupTreeSchema),
+);
+/** A collection's picks or rule and the groups they give. */
+export const getCollection = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/collection`, CollectionSchema),
+);
+/** The groups a collection's picks or rule would give (nothing is stored). */
+export function getCollectionPreview(
+  groupId: string,
+  input: { groupIds: string[] } | { rule: CollectionRule },
+) {
+  return previewPost(
+    `/api/v1/groups/${requireId(groupId)}/collection`,
+    { ...input, preview: true },
+    CollectionSchema,
+    "PUT",
+  );
+}
+/** Who a section or collection reaches, a page (for its leaders). */
+export const getReachedMembers = cache((groupId: string, cursor: string | null) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/reached-members?limit=100${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    ReachedMemberListSchema,
+  ),
+);
+/** A section's or collection's money, read only. */
+export const getMoneySummary = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/money-summary`, MoneySummarySchema),
+);
 export const getGroupMembers = cache((groupId: string, limit: number) =>
   apiGet(`/api/v1/groups/${requireId(groupId)}/members?limit=${limit}`, GroupMemberListSchema, {
     nullOn: [403],
@@ -1447,10 +1484,11 @@ async function previewPost<S extends z.ZodType>(
   path: string,
   body: unknown,
   schema: S,
+  method: "POST" | "PUT" = "POST",
 ): Promise<{ ok: true; value: z.infer<S> } | { ok: false; code: string }> {
   const session = await requireSession();
   const res = await apiFetch(path, session.record, {
-    method: "POST",
+    method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
     onBehalfOf: session.record.viewingAs ?? null,

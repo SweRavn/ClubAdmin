@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { IntlProvider, useTranslations } from "use-intl";
 
 import type { Group } from "../api/queries.ts";
-import { groupTree } from "./group-tree.ts";
+import { groupTree, subtreeOf } from "./group-tree.ts";
 import { PersonName } from "./person-name.tsx";
 import { RoleBadge } from "./role-badge.tsx";
 
@@ -79,5 +79,27 @@ describe("values a newer API adds (ADR 0029)", () => {
       "1:P2014",
       "0:Styrelsen",
     ]);
+  });
+
+  it("takes a section's subtree from the club's list, without archived groups (P3.20)", () => {
+    const group = (id: string, parentGroupId: string | null, name: string, archived = false) =>
+      ({ id, clubId: "c", parentGroupId, kind: "team", name, archived }) as unknown as Group;
+    const groups = [
+      group("s", "top", "Volleybollsektionen"),
+      group("top", null, "Föreningen"),
+      group("u", "s", "Volleyboll ungdom"),
+      group("f", "u", "F2017"),
+      group("h", "s", "Herr senior"),
+      group("d", "s", "Damer B", true),
+      group("x", null, "Styrelsen"),
+    ];
+    const tree = groupTree(subtreeOf(groups, "s"));
+    expect(tree.map(({ group: g, depth }) => `${depth}:${g.name}`)).toEqual([
+      "0:Volleybollsektionen",
+      "1:Herr senior",
+      "1:Volleyboll ungdom",
+      "2:F2017",
+    ]);
+    expect(subtreeOf(groups, "missing")).toEqual([]);
   });
 });

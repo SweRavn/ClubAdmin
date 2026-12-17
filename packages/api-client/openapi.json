@@ -7246,6 +7246,13 @@
             ],
             "format": "uuid"
           },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "active": {
             "type": "boolean"
           }
@@ -7257,6 +7264,7 @@
           "name",
           "groupId",
           "eventId",
+          "parentId",
           "active"
         ]
       },

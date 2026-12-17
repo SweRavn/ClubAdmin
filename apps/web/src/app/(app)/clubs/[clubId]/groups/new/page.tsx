@@ -15,8 +15,18 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata() {
-  return { title: (await getTranslations())("groupForm.newTitle") };
+/** "Ny sektion" and "Ny samling" (P3.20): the kind fixed by `?kind=`. */
+const onlyOf = (kind: unknown) => (kind === "section" || kind === "collection" ? kind : undefined);
+const titleKey = (only: "section" | "collection" | undefined) =>
+  only === "section"
+    ? "sections.newSection"
+    : only === "collection"
+      ? "sections.newCollection"
+      : "groupForm.newTitle";
+
+export async function generateMetadata({ searchParams }: Props) {
+  const only = onlyOf((await searchParams).kind);
+  return { title: (await getTranslations())(titleKey(only)) };
 }
 
 export default async function NewGroupPage({ params, searchParams }: Props) {
@@ -30,6 +40,7 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   if (!permissions.includes("club.groups.create")) forbidden();
+  const only = onlyOf(query.kind);
   const parent =
     typeof query.parentGroupId === "string" && isUuid(query.parentGroupId)
       ? query.parentGroupId
@@ -42,7 +53,12 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
           {t("groups.title", { club: club.name })}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("groupForm.newTitle")}</h1>
+      <h1 className="text-2xl font-semibold">{t(titleKey(only))}</h1>
+      {only ? (
+        <p className="text-sm text-muted">
+          {t(only === "section" ? "sections.sectionHint" : "sections.collectionHint")}
+        </p>
+      ) : null}
       <FormError code={query.error} />
       <ActionForm action="create-group" className="space-y-4" testId="new-group-form">
         <input type="hidden" name="clubId" value={club.id} />
@@ -55,6 +71,7 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
             offerReplyDays: 7,
           }}
           draft={draft}
+          only={only}
         />
         <button type="submit" className={buttonClass} data-testid="group-create">
           {t("groupForm.create")}

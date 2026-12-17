@@ -37,6 +37,7 @@ import { pluginsDemoStep } from "./steps/plugins.ts";
 import { privacyDemoStep } from "./steps/privacy.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
+import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
 import { SeedClock } from "./time.ts";
@@ -71,6 +72,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   // fake provider); before the later steps, so SVK's newest audit events
   // stay mixed.
   cashDesksDemoStep,
+  // Sections and collections (P3.20): after the cash desks (F2017's desk).
+  sectionsDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,

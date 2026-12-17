@@ -31,6 +31,14 @@ export default async function NewAnnouncementPage({ params, searchParams }: Prop
     getClubRolesIfAllowed(clubId),
   ]);
   const group = groupId ? await getGroup(groupId) : null;
+  // A section's announcement reaches everyone below it, a collection's its
+  // groups' members (P3.20, ADR 0069); narrowing to the group itself stays possible.
+  const reach =
+    group?.kind === "section"
+      ? ({ kind: "group_tree", groupId: group.id } as const)
+      : group?.kind === "collection"
+        ? ({ kind: "collection", groupId: group.id } as const)
+        : null;
   const groups = group
     ? [{ id: group.id, name: group.name }]
     : (await getClubGroups(club.id)).map((g) => ({ id: g.id, name: g.name }));
@@ -55,9 +63,17 @@ export default async function NewAnnouncementPage({ params, searchParams }: Prop
         existing={null}
         audience={
           group
-            ? [{ kind: "group", groupId: group.id, groupName: group.name, roleIds: [] }]
+            ? [
+                {
+                  kind: reach?.kind ?? "group",
+                  groupId: group.id,
+                  groupName: group.name,
+                  roleIds: [],
+                },
+              ]
             : [{ kind: "club", groupId: null, groupName: null, roleIds: [] }]
         }
+        reach={reach}
         groups={groups}
         roles={roles?.items ?? null}
       />

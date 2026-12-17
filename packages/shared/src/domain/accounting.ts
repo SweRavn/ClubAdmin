@@ -305,6 +305,12 @@ export const AccountingObjectSchema = z
     name: z.string(),
     groupId: z.uuid().nullable(),
     eventId: z.uuid().nullable(),
+    /**
+     * The cost centre above it: a group's cost centre has its parent
+     * group's (P3.20, ADR 0069 decision 7); a report on a cost centre
+     * totals those below it too.
+     */
+    parentId: z.uuid().nullable(),
     active: z.boolean(),
   })
   .openapi("AccountingObject");

@@ -133,7 +133,10 @@ export default defineConfig({
         // contribution, which Anna pays.
         { name: "cash-desks", testMatch: /cash-desks\.spec\.ts/, dependencies: ["watches"] },
         { name: "chat", testMatch: /chat\.spec\.ts/, dependencies: ["cash-desks"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["chat"] },
+        // Sections and collections (P3.20): Anna creates a section and moves a new team
+        // into it, a collection by rule; Mats sends an announcement to Volleybollsektionen.
+        { name: "sections", testMatch: /sections\.spec\.ts/, dependencies: ["chat"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["sections"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });
