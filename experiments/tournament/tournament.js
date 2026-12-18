@@ -184,37 +184,95 @@
   }
 
   /**
-   * Matches for several round robins played side by side: round by round,
-   * as many at once as there are courts. Slots continue from firstSlot.
+   * Matches for several round robins played side by side, as many at once
+   * as there are courts. Each slot (a time when every court plays) is filled
+   * with as many matches as possible in which no team plays twice. Matches
+   * of teams with the most matches left go first, so no team is left with a
+   * tail of matches on its own at the end; then teams that rested longest,
+   * then the round robin's own order. Slots continue from firstSlot.
    */
   function schedule(pools, courts, firstSlot, nextId, setsPerMatch) {
-    const rounds = pools.map((pool) => roundRobin(pool.teamIds));
-    const longest = Math.max(0, ...rounds.map((r) => r.length));
+    const pending = [];
+    pools.forEach((pool) => {
+      roundRobin(pool.teamIds).forEach((pairs, r) => {
+        for (const [home, away] of pairs)
+          pending.push({ pool, home, away, round: r + 1, order: pending.length });
+      });
+    });
+    const left = new Map();
+    const lastSlot = new Map();
+    for (const m of pending) {
+      left.set(m.home, (left.get(m.home) ?? 0) + 1);
+      left.set(m.away, (left.get(m.away) ?? 0) + 1);
+    }
     const matches = [];
     let slot = firstSlot;
-    for (let r = 0; r < longest; r++) {
-      const now = [];
-      pools.forEach((pool, p) => {
-        for (const [home, away] of rounds[p][r] ?? []) now.push({ pool, home, away });
-      });
-      for (let i = 0; i < now.length; i += courts) {
-        now.slice(i, i + courts).forEach((m, c) => {
-          matches.push({
-            id: nextId(),
-            phase: m.pool.phase,
-            poolId: m.pool.id,
-            round: r + 1,
-            slot,
-            court: c + 1,
-            home: m.home,
-            away: m.away,
-            sets: emptySets(setsPerMatch),
-          });
+    while (pending.length) {
+      const rest = (id) => slot - (lastSlot.get(id) ?? -Infinity);
+      const ranked = pending
+        .slice()
+        .sort(
+          (a, b) =>
+            Math.max(left.get(b.home), left.get(b.away)) -
+              Math.max(left.get(a.home), left.get(a.away)) ||
+            left.get(b.home) + left.get(b.away) - (left.get(a.home) + left.get(a.away)) ||
+            Math.min(rest(b.home), rest(b.away)) - Math.min(rest(a.home), rest(a.away)) ||
+            a.order - b.order,
+        );
+      const chosen = pickSlot(ranked, courts);
+      chosen.forEach((m, c) => {
+        pending.splice(pending.indexOf(m), 1);
+        for (const id of [m.home, m.away]) {
+          left.set(id, left.get(id) - 1);
+          lastSlot.set(id, slot);
+        }
+        matches.push({
+          id: nextId(),
+          phase: m.pool.phase,
+          poolId: m.pool.id,
+          round: m.round,
+          slot,
+          court: c + 1,
+          home: m.home,
+          away: m.away,
+          sets: emptySets(setsPerMatch),
         });
-        slot++;
-      }
+      });
+      slot++;
     }
     return matches;
+  }
+
+  /**
+   * The largest set of matches (at most `courts`) without a team twice,
+   * preferring matches early in `ranked`. A bounded search: the first
+   * candidates in priority order, a greedy answer if the search runs long.
+   */
+  function pickSlot(ranked, courts) {
+    let best = [];
+    let steps = 0;
+    const busy = new Set();
+    const take = [];
+    const dfs = (i) => {
+      if (take.length > best.length) best = take.slice();
+      if (best.length === courts || steps++ > 20000) return true;
+      for (let j = i; j < ranked.length; j++) {
+        if (take.length + (ranked.length - j) <= best.length) return false;
+        const m = ranked[j];
+        if (busy.has(m.home) || busy.has(m.away)) continue;
+        busy.add(m.home);
+        busy.add(m.away);
+        take.push(m);
+        const done = dfs(j + 1);
+        take.pop();
+        busy.delete(m.home);
+        busy.delete(m.away);
+        if (done) return true;
+      }
+      return false;
+    };
+    dfs(0);
+    return best;
   }
 
   /** A match is one or more sets; each set is [home, away] (null until played). */

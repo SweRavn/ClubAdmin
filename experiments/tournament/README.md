@@ -4,9 +4,20 @@ A small tournament app for a training session, in plain JavaScript that runs
 in a browser. It is an experiment to try the idea before it becomes part of
 ClubAdmin (a "Tournament" button for the people present at a session).
 
-Open `index.html` in a browser (double-click works; no server, no build, no
-dependencies). Everything lives in the page's memory: reloading the page
-starts over.
+Two versions, the same tournament logic (`tournament.js`):
+
+- `index.html` (`app.js`): one browser tab. Open it in a browser
+  (double-click works; no server, no build, no dependencies). Everything
+  lives in the page's memory: reloading the page starts over.
+- `shared.html` (`shared.js`): one tournament for everyone who opens the
+  page, published as a claude.ai artifact with its shared database (the
+  `db` capability). The setup is one document (`t/state`), each result its
+  own (`scores/<tournament>_<match>`), so several people report at once;
+  the clock is shared (`t/clock`). Knockout rounds after the first are
+  derived from results. Everyone needs a claude.ai account: signed-out
+  visitors get no shared data, and viewers outside the organization only
+  read. Opened as a file it runs in that tab only. Build the single file to
+  publish with `node experiments/tournament/build-shared.mjs <out.html>`.
 
 ## What it does
 
@@ -17,7 +28,10 @@ starts over.
    players between teams while it evens out the teams' mean weight.
    "Blanda om" gives other teams that are just as even. Teams can be named.
 3. **Group stage.** One or more groups (strongest teams spread out), every
-   team meets every other once, as many matches at once as there are courts.
+   team meets every other once. Every slot fills as many courts as it can
+   with matches in which no team plays twice (groups share the courts);
+   teams with the most matches left play first, so nobody is left with a
+   tail of matches on their own.
 4. **After the group stage**, one of:
    - nothing (only the group stage, for few teams);
    - **A and B play-offs**: the better half by group position (then points,

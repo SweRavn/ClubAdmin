@@ -72,6 +72,23 @@ test("schedule: no more matches at once than courts", () => {
   for (const c of perSlot.values()) assert.ok(c <= 3);
 });
 
+test("schedule: every court busy while matches allow it (11 teams, 2 groups, 4 courts)", () => {
+  let i = 0;
+  const teams = Array.from({ length: 11 }, (_, k) => ({ id: "t" + k, strength: 11 - k }));
+  const groups = T.makeGroups(teams, 2).map((g) => ({ ...g, phase: "group" }));
+  const ms = T.schedule(groups, 4, 1, () => "m" + ++i);
+  assert.equal(ms.length, 15 + 10);
+  const perSlot = [];
+  for (const m of ms) perSlot[m.slot - 1] = [...(perSlot[m.slot - 1] ?? []), m];
+  // 25 matches on 4 courts need 7 slots; all but the last are full.
+  assert.equal(perSlot.length, 7);
+  perSlot.slice(0, -1).forEach((s) => assert.equal(s.length, 4));
+  for (const s of perSlot) {
+    const ids = s.flatMap((m) => [m.home, m.away]);
+    assert.equal(new Set(ids).size, ids.length, "no team twice in a slot");
+  }
+});
+
 test("standings: points, then difference, then head to head", () => {
   const teams = new Map(["a", "b", "c"].map((id, i) => [id, { id, strength: 3 - i }]));
   const m = (home, away, scoreHome, scoreAway) => ({ home, away, sets: [[scoreHome, scoreAway]] });
