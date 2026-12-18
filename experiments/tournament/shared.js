@@ -443,7 +443,7 @@
           : mode === "local"
             ? "Delning är inte tillgänglig här: turneringen finns bara i den här fliken."
             : canWrite
-              ? "Delad: alla som öppnar sidan ser samma turnering och kan rapportera resultat."
+              ? "Delad: alla med länken ser samma turnering, och du kan rapportera resultat."
               : "Delad: du kan se turneringen men inte ändra den.";
     const parts = [];
     if (message) parts.push(h("p", { class: "note" }, message));

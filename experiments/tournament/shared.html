@@ -319,6 +319,29 @@
         font-weight: 700;
         font-size: 20px;
       }
+      /* The tournament's links on the standalone server (server/online.js). */
+      .links {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 6px 18px;
+        margin-top: 16px;
+      }
+      .links p {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .links span {
+        flex-basis: 100%;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .links input {
+        flex: 1;
+        min-width: 0;
+      }
       #status {
         font-size: 14px;
         color: var(--muted);

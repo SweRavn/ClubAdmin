@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Volleybollturnering</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#efedea, #141312);
+        --ink: light-dark(#1b1a18, #eeeae5);
+        --accent: light-dark(#c9481a, #ff7a45);
+        --band: light-dark(#0f5c63, #0b3d42);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.5 system-ui,
+          sans-serif;
+      }
+      header,
+      main {
+        padding: 28px max(5vw, 16px);
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      header {
+        background: var(--band);
+        color: #fff;
+        max-width: none;
+      }
+      h1 {
+        margin: 0 auto;
+        max-width: 720px;
+        font-size: clamp(32px, 6vw, 48px);
+        line-height: 1.05;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        min-height: 48px;
+        padding: 10px 20px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      a {
+        color: inherit;
+      }
+      #error {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <header><h1>Volleybollturnering</h1></header>
+    <main>
+      <p>
+        Jämna lag ur en rankinglista, gruppspel och slutspel. Skapa en turnering och dela länken:
+        alla med länken ser resultat och tabeller, och de som får rapportlänken kan skriva in
+        resultat. Ingen inloggning.
+      </p>
+      <p><button id="create" type="button">Skapa ny turnering</button></p>
+      <p id="error" role="alert"></p>
+      <div id="mine-box" hidden>
+        <h2>Turneringar du har skapat i den här webbläsaren</h2>
+        <ul id="mine"></ul>
+      </div>
+      <p>Turneringar som inte ändrats på 30 dagar raderas. Skriv bara förnamn eller smeknamn.</p>
+    </main>
+    <script src="/start.js"></script>
+  </body>
+</html>

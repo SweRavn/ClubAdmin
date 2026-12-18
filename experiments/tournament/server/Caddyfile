@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+{$TOURNAMENT_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	# The edit key is in the URL's #fragment, which browsers never send.
+	log {
+		format json
+	}
+	reverse_proxy tournament:8080 {
+		# Live results (server-sent events) are passed on at once.
+		flush_interval -1
+	}
+}

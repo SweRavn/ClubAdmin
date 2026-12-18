@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# The standalone tournament server on its own machine, with Caddy for HTTPS.
+# In this directory: echo TOURNAMENT_DOMAIN=turnering.example.se > .env
+#                    docker compose up -d --build
+# If Caddy (ClubAdmin's) already holds ports 80/443 on the machine, run only
+# the app (docker compose up -d --build tournament) and see README.md.
+name: tournament
+services:
+  tournament:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: "1"
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+    volumes:
+      - data:/data
+    ports:
+      # Only for a Caddy outside this file; nothing listens publicly.
+      - 127.0.0.1:${TOURNAMENT_PORT:-8090}:8080
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+  caddy:
+    image: caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+    restart: unless-stopped
+    depends_on: [tournament]
+    environment:
+      TOURNAMENT_DOMAIN: ${TOURNAMENT_DOMAIN:?set TOURNAMENT_DOMAIN in .env}
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  data:
+  caddy-data:
+  caddy-config:

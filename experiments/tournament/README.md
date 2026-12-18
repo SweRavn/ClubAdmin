@@ -51,3 +51,58 @@ Two versions, the same tournament logic (`tournament.js`):
 ```
 node --test experiments/tournament/tournament.test.mjs
 ```
+
+## Standalone server (no accounts)
+
+`server/` runs the shared page without claude.ai, for anyone with the link:
+`server.mjs` is plain Node (no dependencies). It serves the page, keeps
+each tournament as a few JSON documents in memory and in one file per
+tournament, and sends every change to all open pages (server-sent events).
+`server/online.js` gives `shared.js` the same small db API it uses in the
+artifact, so the page code is shared.
+
+- **Links.** "Skapa ny turnering" on the start page makes a tournament with
+  two secret links: `/t/<id>` to watch, `/t/<id>#key=<key>` to report. The
+  key is in the #fragment, so it never reaches the server's or Caddy's logs;
+  the browser keeps it, so a reload still reports.
+- **Limits.** Documents only at `t/state`, `t/clock` and `scores/<id>`,
+  256 KiB each, 2000 per tournament; new tournaments and writes are rate
+  limited per address; a strict Content-Security-Policy.
+- **Personal data.** Player names are stored, nothing else about anyone.
+  The logs hold tournament IDs only. A tournament not changed for 30 days
+  (`RETENTION_DAYS`) is deleted. The start page asks for first names or
+  nicknames.
+
+Run it locally: `node experiments/tournament/server/server.mjs` (port 8080,
+data in `./data`), then open http://localhost:8080. Test:
+`node --test experiments/tournament/server/server.test.mjs`.
+
+### On a Hetzner server
+
+1. A DNS A record (and AAAA) for the name, e.g. `turnering.example.se`, to
+   the server's address.
+2. On the server, with Docker:
+
+   ```
+   git clone https://github.com/SweRavn/ClubAdmin.git && cd ClubAdmin/experiments/tournament/server
+   echo TOURNAMENT_DOMAIN=turnering.example.se > .env
+   docker compose up -d --build
+   ```
+
+   Caddy gets the certificate by itself (ports 80 and 443 open in the
+   firewall). Check with `curl https://turnering.example.se/healthz`.
+3. Update: `git pull && docker compose up -d --build`. Data stays in the
+   `tournament_data` volume (back it up with the server if it matters).
+
+If ClubAdmin's Caddy already holds ports 80 and 443 on the same server, start
+only the app (`docker compose up -d --build tournament`), connect it to that
+Caddy's network (`docker network connect <network> tournament-tournament-1`)
+and add a site block to that Caddyfile:
+
+```
+turnering.example.se {
+	reverse_proxy tournament-tournament-1:8080 {
+		flush_interval -1
+	}
+}
+```
