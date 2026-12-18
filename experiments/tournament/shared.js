@@ -4,10 +4,12 @@
 // ranking list; a team (its own link, usually a QR code from the leader)
 // reports its own matches and names itself; a viewer only watches. The
 // ranking list and the players of each team are in their own document
-// (t/private) that only leaders receive; everything else is public:
+// (t/private) that only leaders receive in full; the server gives a team
+// only its own members (alphabetically, no ranks). The rest is public:
 //   t/state     teams (id, name, rank), settings, groups, matches, play-off
 //   t/private   players text and the teams' players (leaders only)
 //   t/clock     the shared clock
+//   t/logo      the tournament's logo (a small image as a data URL)
 //   names/<id>  a team's own name
 //   scores/<tid>~<match>~<home>~<away>   one result per document
 // Knockout rounds after the first are derived from results. On the
@@ -31,8 +33,10 @@
     setKind: "time",
     minutes: 10,
     target: 21,
+    teamsReport: true, // may teams report their own results (else leaders only)
   };
   const blankState = () => ({
+    title: "",
     tid: "",
     teams: [],
     settings: { ...DEFAULT_SETTINGS },
@@ -57,6 +61,11 @@
   let message = "";
   let confirmRestart = false;
   let db = null;
+  let logo = null; // data URL
+  let myMembers = []; // a team page's own players
+  let search = ""; // leaders: a child's name
+  let picked = null; // leaders: the team found by the search
+  let overview = false; // leaders: only the teams and their QR codes, to show the children
   const drafts = new Map(); // "matchId-set" -> [home, away], half typed
 
   const app = document.getElementById("app");
@@ -223,7 +232,19 @@
         P = snap.exists ? { ...blankPrivate(), ...clone(snap.data()) } : blankPrivate();
         scheduleRender();
       });
+    } else if (role === "team") {
+      // The server sends a team only its own members.
+      db.doc("t/private").onSnapshot((snap) => {
+        const v = snap.exists ? snap.data() : null;
+        myMembers = v?.team?.id === myTeam ? [...(v.team.members ?? [])] : [];
+        scheduleRender();
+      });
     }
+    db.doc("t/logo").onSnapshot((snap) => {
+      const v = snap.exists ? snap.data()?.dataUrl : null;
+      logo = typeof v === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(v) ? v : null;
+      scheduleRender();
+    });
     db.collection("names")
       .where("kind", "==", "name")
       .onSnapshot((snap) => {
@@ -425,7 +446,11 @@
 
   function restart() {
     for (const t of S.teams) if (names.has(t.id)) saveName(t.id, "");
+    // A new draw keeps the tournament's title and who may report.
+    const keep = { title: S.title, teamsReport: S.settings.teamsReport };
     S = blankState();
+    S.title = keep.title ?? "";
+    S.settings.teamsReport = keep.teamsReport !== false;
     P = { ...P, teams: [], seed: 0 };
     scores = new Map();
     unsubScores?.();
@@ -434,8 +459,43 @@
     saveState();
   }
 
+  /** Members of a team, alphabetically (never in ranking order outside the leaders' list). */
+  const membersOf = (id) =>
+    (privateTeam(id)?.players ?? []).map((p) => p.name).sort((a, b) => a.localeCompare(b, "sv"));
+
+  function saveLogo(dataUrl) {
+    logo = dataUrl;
+    write("t/logo", { dataUrl });
+    scheduleRender();
+  }
+
+  /** A picked image, made small (at most 256 px) and re-encoded, so any file becomes a plain PNG/WebP. */
+  async function uploadLogo(file) {
+    message = "";
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let url = canvas.toDataURL("image/png");
+      if (url.length > 150000) url = canvas.toDataURL("image/webp", 0.85);
+      if (!url.startsWith("data:image/webp") && url.length > 150000)
+        url = canvas.toDataURL("image/jpeg", 0.85);
+      if (url.length > 190000) throw new Error("för stor");
+      saveLogo(url);
+    } catch {
+      message = "Bilden gick inte att använda. Prova en PNG- eller JPG-bild.";
+      scheduleRender();
+    }
+  }
+
   const mayReport = (m) =>
-    isLeader() || (role === "team" && (m.home === myTeam || m.away === myTeam));
+    isLeader() ||
+    (role === "team" &&
+      S.settings.teamsReport !== false &&
+      (m.home === myTeam || m.away === myTeam));
 
   // --- rendering -------------------------------------------------------------
 
@@ -487,7 +547,9 @@
     if (mode === "local")
       return "Delning är inte tillgänglig här: turneringen finns bara i den här fliken.";
     if (role === "team")
-      return "Lagsida: ni kan rapportera era egna matcher och byta namn på laget.";
+      return S.settings.teamsReport === false
+        ? "Lagsida: ni kan byta namn på laget och följa era matcher."
+        : "Lagsida: ni kan rapportera era egna matcher och byta namn på laget.";
     if (role === "viewer") return "Du tittar på turneringen.";
     return access
       ? "Ledarvy: du ser allt, även rankinglistan, och kan ändra allt."
@@ -512,11 +574,16 @@
     const started = S.stage === "groups" || S.stage === "playoff";
     const editable = canWrite && (mode === "shared" || mode === "local");
     status.textContent = statusText();
+    updateHeader();
+    document.body.classList.toggle("overview", overview && isLeader());
     const parts = [];
     if (message) parts.push(h("p", { class: "note" }, message));
     if (mode === "connecting") {
       parts.push(h("section", {}, h("p", { class: "muted" }, "Hämtar turneringen …")));
+    } else if (isLeader() && overview) {
+      parts.push(overviewSection());
     } else if (isLeader()) {
+      parts.push(tournamentSection(editable));
       parts.push(playersSection(started || !editable));
       if (S.teams.length) parts.push(teamsSection(started || !editable, editable));
       if (S.teams.length && access?.teamLink) parts.push(teamLinksSection());
@@ -540,13 +607,105 @@
     if (keep) {
       const el = document.getElementById(keep.id);
       if (el) {
-        if ("value" in el && el.tagName !== "SELECT") el.value = keep.value;
+        if ("value" in el && el.tagName !== "SELECT" && el.type !== "file") el.value = keep.value;
         el.focus({ preventScroll: true });
         safe(() => el.setSelectionRange(keep.s, keep.e));
       }
     }
     window.scrollTo(0, y);
     tick();
+  }
+
+  const ball = document.querySelector("header svg");
+  const titleEl = document.querySelector("header h1");
+  const introEl = document.querySelector("header p");
+  let logoImg = null;
+  function updateHeader() {
+    const title = S.title || "Volleybollturnering";
+    if (titleEl.textContent !== title) titleEl.textContent = title;
+    document.title = title;
+    if (introEl && !isLeader() && mode !== "connecting") {
+      const intro = "Matcher, resultat och tabeller. Sidan uppdateras av sig själv.";
+      if (introEl.textContent !== intro) introEl.textContent = intro;
+    }
+    if (logo) {
+      if (!logoImg) {
+        logoImg = document.createElement("img");
+        logoImg.className = "logo";
+        logoImg.alt = "";
+        ball?.after(logoImg);
+      }
+      if (logoImg.src !== logo) logoImg.src = logo;
+    }
+    if (logoImg) logoImg.hidden = !logo;
+    if (ball) ball.classList.toggle("gone", !!logo);
+  }
+
+  function tournamentSection(editable) {
+    return h(
+      "section",
+      {},
+      h("h2", {}, "Turnering"),
+      h(
+        "div",
+        { class: "row" },
+        h(
+          "label",
+          { class: "grow" },
+          "Titel",
+          h("input", {
+            id: "title",
+            value: S.title ?? "",
+            maxlength: 60,
+            placeholder: "Volleybollturnering",
+            disabled: !editable,
+            onchange: (e) => {
+              S.title = e.target.value.trim().slice(0, 60);
+              saveState();
+            },
+          }),
+        ),
+        access
+          ? h(
+              "label",
+              {},
+              logo ? "Byt logga" : "Logga (bild)",
+              h("input", {
+                id: "logo",
+                type: "file",
+                accept: "image/png,image/jpeg,image/webp,image/gif",
+                disabled: !editable,
+                onchange: (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) uploadLogo(file);
+                },
+              }),
+            )
+          : null,
+        access && logo
+          ? h("button", { disabled: !editable, onclick: () => saveLogo(null) }, "Ta bort loggan")
+          : null,
+      ),
+      h(
+        "div",
+        { class: "row" },
+        h(
+          "label",
+          { class: "check" },
+          h("input", {
+            id: "teamsReport",
+            type: "checkbox",
+            checked: S.settings.teamsReport !== false,
+            disabled: !editable,
+            onchange: (e) => {
+              S.settings.teamsReport = e.target.checked;
+              saveState();
+            },
+          }),
+          "Lagen får själva rapportera sina resultat (annars bara ledare)",
+        ),
+      ),
+    );
   }
 
   function summary(text) {
@@ -883,17 +1042,85 @@
   }
 
   const teamLinks = new Map(); // team id -> URL, fetched once per team
-  function teamLinksSection() {
+  let linksBusy = false;
+  function loadTeamLinks() {
     const missing = S.teams.filter((t) => !teamLinks.has(t.id)).map((t) => t.id);
-    if (missing.length) {
-      access
-        .teamLinks(missing)
-        .then((links) => {
-          for (const [id, url] of Object.entries(links)) teamLinks.set(id, url);
-          scheduleRender();
-        })
-        .catch(() => {});
-    }
+    if (!missing.length || linksBusy) return;
+    linksBusy = true;
+    access
+      .teamLinks(missing)
+      .then((links) => {
+        for (const [id, url] of Object.entries(links)) teamLinks.set(id, url);
+        scheduleRender();
+      })
+      .catch(() => {})
+      .finally(() => (linksBusy = false));
+  }
+
+  function copyButton(url) {
+    return h(
+      "button",
+      {
+        class: "noprint",
+        onclick: async (e) => {
+          try {
+            await navigator.clipboard.writeText(url);
+            e.target.textContent = "Kopierad";
+          } catch {
+            e.target.textContent = url;
+          }
+        },
+      },
+      "Kopiera länk",
+    );
+  }
+
+  /** A team with its members (alphabetically) and its QR code. */
+  function qrCard(t, big = false) {
+    const url = teamLinks.get(t.id);
+    const members = membersOf(t.id);
+    return h(
+      "div",
+      {
+        class:
+          "qrcard" + (big ? " big" : "") + (t.id === picked && !big && !overview ? " picked" : ""),
+      },
+      h("strong", {}, teamName(t.id)),
+      members.length ? h("p", { class: "members" }, members.join(", ")) : null,
+      url ? qrSvg(url) : h("p", { class: "muted" }, "…"),
+      url && !overview ? copyButton(url) : null,
+    );
+  }
+
+  const fold = (x) =>
+    x
+      .toLocaleLowerCase("sv")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "");
+  function searchHits() {
+    const q = fold(search.trim());
+    if (!q) return [];
+    const hits = [];
+    for (const t of S.teams)
+      for (const name of membersOf(t.id))
+        if (fold(name).includes(q)) hits.push({ name, team: t.id });
+    return hits.sort((a, b) => a.name.localeCompare(b.name, "sv")).slice(0, 12);
+  }
+
+  /** Show one team's QR code and get the search box ready for the next child. */
+  function pick(team) {
+    picked = team;
+    search = "";
+    const input = document.getElementById("search");
+    if (input) input.value = "";
+    render();
+    document.getElementById("search")?.focus();
+  }
+
+  function teamLinksSection() {
+    loadTeamLinks();
+    const hits = searchHits();
+    const chosen = picked && S.teams.find((t) => t.id === picked);
     return h(
       "section",
       { class: "teamlinks" },
@@ -901,42 +1128,89 @@
       h(
         "p",
         { class: "muted" },
-        "Ge varje lag sin QR-kod. På lagsidan ser laget sina matcher och tabellerna, rapporterar sina resultat och kan byta namn, men ser inte rankinglistan eller vilka som är i vilket lag.",
+        "Varje lag har en egen sida med sina spelare, sina matcher och tabellerna. Där kan laget byta namn och, om det är påslaget, rapportera sina resultat. Lagsidan visar inte rankinglistan.",
       ),
       h(
         "div",
         { class: "row noprint" },
+        h(
+          "label",
+          { class: "grow" },
+          "Sök ett barn",
+          h("input", {
+            id: "search",
+            type: "search",
+            autocomplete: "off",
+            value: search,
+            placeholder: "Skriv några bokstäver i namnet",
+            oninput: (e) => {
+              search = e.target.value;
+              render();
+            },
+            onkeydown: (e) => {
+              const first = searchHits()[0];
+              if (e.key === "Enter" && first) {
+                e.preventDefault();
+                pick(first.team);
+              }
+            },
+          }),
+        ),
+        h("button", { onclick: () => ((overview = true), render()) }, "Översikt för barnen"),
         h("button", { onclick: () => window.print() }, "Skriv ut QR-koderna"),
+      ),
+      hits.length
+        ? h(
+            "ul",
+            { class: "hits noprint" },
+            hits.map((x) =>
+              h(
+                "li",
+                {},
+                h(
+                  "button",
+                  { onclick: () => pick(x.team) },
+                  x.name,
+                  h("span", { class: "muted" }, " · " + teamName(x.team)),
+                ),
+              ),
+            ),
+          )
+        : search.trim()
+          ? h("p", { class: "muted noprint" }, "Ingen spelare matchar.")
+          : null,
+      chosen
+        ? h(
+            "div",
+            { class: "chosen noprint" },
+            qrCard(chosen, true),
+            h("button", { onclick: () => ((picked = null), render()) }, "Stäng"),
+          )
+        : null,
+      h(
+        "div",
+        { class: "qrs" },
+        S.teams.map((t) => qrCard(t)),
+      ),
+    );
+  }
+
+  /** Big QR codes with the teams' members, for the children to find their team and scan it. */
+  function overviewSection() {
+    loadTeamLinks();
+    return h(
+      "section",
+      { class: "teamlinks overviewbox" },
+      h(
+        "div",
+        { class: "row noprint" },
+        h("h2", { class: "grow" }, "Hitta ditt lag och skanna koden"),
+        h("button", { onclick: () => ((overview = false), render()) }, "Stäng översikten"),
       ),
       h(
         "div",
         { class: "qrs" },
-        S.teams.map((t) => {
-          const url = teamLinks.get(t.id);
-          return h(
-            "div",
-            { class: "qrcard" },
-            h("strong", {}, teamName(t.id)),
-            url ? qrSvg(url) : h("p", { class: "muted" }, "…"),
-            url
-              ? h(
-                  "button",
-                  {
-                    class: "noprint",
-                    onclick: async (e) => {
-                      try {
-                        await navigator.clipboard.writeText(url);
-                        e.target.textContent = "Kopierad";
-                      } catch {
-                        e.target.textContent = url;
-                      }
-                    },
-                  },
-                  "Kopiera länk",
-                )
-              : null,
-          );
-        }),
+        S.teams.map((t) => qrCard(t)),
       ),
     );
   }
@@ -946,6 +1220,12 @@
       "section",
       { class: "myteam" },
       h("h2", {}, teamName(myTeam)),
+      myMembers.length
+        ? h("p", {}, h("span", { class: "muted" }, "I laget: "), myMembers.join(", "))
+        : null,
+      S.settings.teamsReport === false
+        ? h("p", { class: "muted" }, "Ledarna skriver in resultaten.")
+        : null,
       h(
         "div",
         { class: "row" },

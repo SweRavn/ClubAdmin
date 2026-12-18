@@ -30,7 +30,7 @@ const APP_DIR = env.APP_DIR ?? join(here, "..");
 const ID = /^[A-Za-z0-9_-]{16,32}$/;
 const TEAM = /^t\d{1,3}$/;
 const DOC_PATH =
-  /^(t\/(state|clock|private)|names\/t\d{1,3}|scores\/[A-Za-z0-9_-]{1,40}~[A-Za-z0-9_-]{1,20}~t\d{1,3}~t\d{1,3})$/;
+  /^(t\/(state|clock|private|logo)|names\/t\d{1,3}|scores\/[A-Za-z0-9_-]{1,40}~[A-Za-z0-9_-]{1,20}~t\d{1,3}~t\d{1,3})$/;
 
 /** id -> { keyHash, docs: {path: body}, touched, clients: Set<res>, dirty } */
 const tournaments = new Map();
@@ -195,12 +195,38 @@ function roleOf(t, req) {
   return { role: "viewer" };
 }
 
+const LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_LOGO = 200_000;
+
+/** Bodies the server checks whoever writes them. */
+function validBody(path, body) {
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return false;
+  if (path === "t/logo")
+    return (
+      body.dataUrl === null ||
+      (typeof body.dataUrl === "string" &&
+        body.dataUrl.length <= MAX_LOGO &&
+        LOGO.test(body.dataUrl))
+    );
+  return true;
+}
+
+/** A team's own members, alphabetically: what it may see of the leaders' document. */
+function membersView(body, team) {
+  const own = Array.isArray(body?.teams) ? body.teams.find((x) => x?.id === team) : undefined;
+  const members = (Array.isArray(own?.players) ? own.players : [])
+    .map((p) => p?.name)
+    .filter((n) => typeof n === "string")
+    .sort((a, b) => a.localeCompare(b, "sv"));
+  return { team: { id: team, members } };
+}
+
 const PRIVATE_STATE_FIELDS = ["playersText", "teamSize", "teamCount", "seed"];
 
 /** What someone who is not a leader may see of a document; undefined hides it. */
 function visible(who, path, body) {
   if (who.role === "leader") return body;
-  if (path === "t/private") return undefined;
+  if (path === "t/private") return who.role === "team" ? membersView(body, who.team) : undefined;
   if (path === "t/state" && body) {
     // Never the ranking list, even if a page put it in the public document.
     const copy = { ...body };
@@ -213,7 +239,7 @@ function visible(who, path, body) {
 }
 
 /** May `who` write this document? Teams: their own name and their own matches' results. */
-function mayWrite(who, path, body) {
+function mayWrite(t, who, path, body) {
   if (who.role === "leader") return true;
   if (who.role !== "team") return false;
   if (path.startsWith("names/")) {
@@ -226,6 +252,8 @@ function mayWrite(who, path, body) {
     );
   }
   if (path.startsWith("scores/")) {
+    // Leaders can turn reporting by teams off.
+    if (t.docs["t/state"]?.settings?.teamsReport === false) return false;
     const [, , home, away] = path.slice(7).split("~");
     return (who.team === home || who.team === away) && body.home === home && body.away === away;
   }
@@ -344,7 +372,8 @@ async function handle(req, res) {
     if (who.role === "viewer") return problem(res, 403, "This link can only watch");
     if (!allow("write", ip, WRITES_PER_MINUTE, 60_000)) return problem(res, 429, "Too many writes");
     const body = await readBody(req);
-    if (!mayWrite(who, docPath, body)) return problem(res, 403, "Only your own team");
+    if (!validBody(docPath, body)) return problem(res, 400, "Bad document");
+    if (!mayWrite(t, who, docPath, body)) return problem(res, 403, "Not allowed for this link");
     if (!(docPath in t.docs) && Object.keys(t.docs).length >= MAX_DOCS)
       return problem(res, 507, "Full");
     t.docs[docPath] = body;

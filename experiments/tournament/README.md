@@ -66,19 +66,26 @@ artifact, so the page code is shared.
   #fragment, so they never reach the server's or Caddy's logs, and the
   browser keeps them, so a reload keeps the role.
   - **Leaders** (`/t/<id>#key=<key>`) see and change everything, including
-    the ranking list and who is in which team.
-  - **Teams** (`/t/<id>#team=<team>.<key>`, a QR code per team on the
-    leaders' page, printable) see their own matches and the tables, report
-    their own results and rename their team. A team key is derived from the
+    the ranking list and who is in which team. Under "Turnering" they set
+    the title, upload a logo (made at most 256 px and re-encoded in the
+    browser) and choose whether teams may report their own results.
+  - **Teams** (`/t/<id>#team=<team>.<key>`) see their own members, their
+    own matches and the tables, report their own results (unless leaders
+    turned that off) and rename their team. A team key is derived from the
     leaders' key (HMAC), so nothing more is stored and only leaders can make
-    team links.
+    team links. The leaders' page has a QR code per team with its members
+    (printable), an overview with only the big codes to show the children,
+    and a live search: type a child's name and pick it to get that team's
+    code at once.
   - **Watchers** (`/t/<id>`) see matches and tables.
 
-  The server enforces this, not only the page: teams and watchers never
-  receive `t/private` (the ranking list and the teams' players), a team may
-  write only `names/<its id>` and results whose path and body name it as
-  home or away, and watchers write nothing.
+  The server enforces this, not only the page: watchers never receive
+  `t/private` (the ranking list and the teams' players) and a team receives
+  only its own members from it (alphabetically, no ranks); a team may write
+  only `names/<its id>` and, while reporting is on, results whose path and
+  body name it as home or away; watchers write nothing.
 - **Limits.** Documents only at `t/state`, `t/private`, `t/clock`,
+  `t/logo` (a PNG, JPEG or WebP data URL of at most 200 000 characters),
   `names/<team>` and `scores/<tournament>~<match>~<home>~<away>`,
   256 KiB each, 2000 per tournament; new tournaments and writes are rate
   limited per address; a strict Content-Security-Policy.

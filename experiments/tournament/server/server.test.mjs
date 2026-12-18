@@ -83,14 +83,33 @@ test("a tournament: leaders, teams and watchers", async () => {
     403,
   );
   assert.equal((await put("other/doc", {}, leader)).status, 400);
-  assert.equal((await put("t/private", { playersText: "Anna\nBertil" }, leader)).status, 204);
+  const priv = {
+    playersText: "Anna\nBertil\nCilla",
+    teams: [
+      {
+        id: "t1",
+        strength: 5,
+        players: [
+          { name: "Cilla", rank: 3 },
+          { name: "Anna", rank: 1 },
+        ],
+      },
+      { id: "t2", strength: 2, players: [{ name: "Bertil", rank: 2 }] },
+    ],
+  };
+  assert.equal((await put("t/private", priv, leader)).status, 204);
+  // A team hears only its own members, alphabetically, without ranks.
+  assert.deepEqual(JSON.parse((await next()).replace(/^data: /, "")), {
+    path: "t/private",
+    data: { team: { id: "t1", members: ["Anna", "Cilla"] } },
+  });
   const state = {
     stage: "teams",
     playersText: "Anna",
     teams: [{ id: "t1", name: "Lag 1", rank: 1, players: ["Anna"] }],
   };
   assert.equal((await put("t/state", state, leader)).status, 204);
-  // The team hears the public state, without players, and nothing of t/private.
+  // The team hears the public state, without players.
   assert.deepEqual(JSON.parse((await next()).replace(/^data: /, "")), {
     path: "t/state",
     data: { stage: "teams", teams: [{ id: "t1", name: "Lag 1", rank: 1 }] },
@@ -112,6 +131,32 @@ test("a tournament: leaders, teams and watchers", async () => {
   assert.equal((await put("scores/abc~m1~t1~t3", score("t2", "t3"), t1)).status, 403);
   assert.equal((await put("scores/abc~m2~t2~t3", score("t2", "t3"), t2)).status, 204);
   assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), {})).status, 403);
+
+  // Leaders can let only themselves report.
+  const leadersOnly = { ...state, settings: { teamsReport: false } };
+  assert.equal((await put("t/state", leadersOnly, leader)).status, 204);
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), t1)).status, 403);
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), leader)).status, 204);
+  assert.equal(
+    (await put("names/t1", { kind: "name", team: "t1", name: "Blixtarna" }, t1)).status,
+    204,
+  );
+  assert.equal((await put("t/state", state, leader)).status, 204);
+
+  // The logo: a small image as a data URL, written by leaders only.
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  assert.equal((await put("t/logo", { dataUrl: png }, t1)).status, 403);
+  assert.equal((await put("t/logo", { dataUrl: "javascript:alert(1)" }, leader)).status, 400);
+  assert.equal(
+    (await put("t/logo", { dataUrl: "data:image/svg+xml;base64,PHN2Zz4=" }, leader)).status,
+    400,
+  );
+  assert.equal(
+    (await put("t/logo", { dataUrl: "data:image/png;base64," + "A".repeat(200_000) }, leader))
+      .status,
+    400,
+  );
+  assert.equal((await put("t/logo", { dataUrl: png }, leader)).status, 204);
   ctrl.abort();
 
   await stop();
@@ -126,11 +171,14 @@ test("a tournament: leaders, teams and watchers", async () => {
     return JSON.parse(text.split("data: ")[1]).docs;
   };
   const forLeader = await read(leader);
-  assert.equal(forLeader["t/private"].playersText, "Anna\nBertil");
+  assert.equal(forLeader["t/private"].playersText, "Anna\nBertil\nCilla");
   assert.equal(forLeader["t/state"].playersText, "Anna");
   assert.equal(forLeader["names/t1"].name, "Blixtarna");
   const forViewer = await read({});
   assert.equal(forViewer["t/private"], undefined);
   assert.equal(forViewer["t/state"].playersText, undefined);
   assert.ok(forViewer["scores/abc~m1~t1~t3"]);
+  assert.equal(forViewer["t/logo"].dataUrl, "data:image/png;base64,iVBORw0KGgo=");
+  const forTeam2 = await read(t2);
+  assert.deepEqual(forTeam2["t/private"], { team: { id: "t2", members: ["Bertil"] } });
 });
