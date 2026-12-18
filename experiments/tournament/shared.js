@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The shared page (shared.html, published with build-shared.mjs): the same tournament for everyone who opens it. The setup
-// (teams, groups, matches) is one document, each result its own document, so
-// several people can report at once. Knockout rounds after the first are
-// derived from results, never stored. Without the db capability the page
-// runs in this tab only.
+// The shared page (shared.html): the same tournament for everyone who opens
+// it, with three roles. A leader sees and changes everything, including the
+// ranking list; a team (its own link, usually a QR code from the leader)
+// reports its own matches and names itself; a viewer only watches. The
+// ranking list and the players of each team are in their own document
+// (t/private) that only leaders receive; everything else is public:
+//   t/state     teams (id, name, rank), settings, groups, matches, play-off
+//   t/private   players text and the teams' players (leaders only)
+//   t/clock     the shared clock
+//   names/<id>  a team's own name
+//   scores/<tid>~<match>~<home>~<away>   one result per document
+// Knockout rounds after the first are derived from results. On the
+// standalone server (server/) online.js tells the page its role; as a
+// claude.ai artifact everyone who can write is a leader. Without a shared
+// database the page runs in this tab only.
 {
   const T = globalThis.Tournament;
   const MODES = {
@@ -22,12 +32,8 @@
     minutes: 10,
     target: 21,
   };
-  const blank = () => ({
+  const blankState = () => ({
     tid: "",
-    playersText: "",
-    teamSize: 4,
-    teamCount: "",
-    seed: 0,
     teams: [],
     settings: { ...DEFAULT_SETTINGS },
     stage: "players",
@@ -36,11 +42,17 @@
     playoff: null,
     seq: 0,
   });
+  const blankPrivate = () => ({ playersText: "", teamSize: 4, teamCount: "", seed: 0, teams: [] });
 
-  let S = blank(); // shared setup
-  let scores = new Map(); // match id -> { sets, home, away }
+  let S = blankState(); // public setup
+  let P = blankPrivate(); // leaders only
+  let names = new Map(); // team id -> name the team or a leader gave
+  let scores = new Map(); // "match~home~away" -> sets
   let clockDoc = { running: false, endsAt: 0, left: null, tid: "" };
   let mode = "connecting"; // connecting | shared | local | offline
+  let role = "leader"; // leader | team | viewer
+  let myTeam = null; // the team id on a team page
+  let access = null; // from online.js: { role, team, teamLink(id) }
   let canWrite = true;
   let message = "";
   let confirmRestart = false;
@@ -49,14 +61,14 @@
 
   const app = document.getElementById("app");
   const status = document.getElementById("status");
+  const isLeader = () => role === "leader";
 
   // --- storage --------------------------------------------------------------
 
   const queues = {};
   /** One write at a time per document; the latest value wins a burst. */
   function write(path, body) {
-    if (mode === "local") return;
-    if (!db || !canWrite) return;
+    if (mode === "local" || !db || !canWrite) return;
     const q = (queues[path] ??= { busy: false, next: null });
     q.next = body;
     if (q.busy) return;
@@ -69,8 +81,7 @@
           await db.doc(path).set(b);
         } catch (e) {
           if (e?.code === "invalid_argument") {
-            canWrite = false;
-            message = "Du kan se turneringen men inte ändra den.";
+            message = "Det här kunde inte sparas: " + (e?.message ?? "inte tillåtet");
           } else if (e?.code === "unavailable") {
             q.next ??= b;
             await new Promise((r) => setTimeout(r, 500 + Math.random() * 1000));
@@ -86,28 +97,40 @@
     run();
   }
 
-  const strip = (m) => {
-    const { sets, ...rest } = m;
-    return rest;
-  };
+  const clone = (v) => JSON.parse(JSON.stringify(v));
 
   function saveState() {
-    S.matches = S.matches.map(strip);
-    write("t/state", JSON.parse(JSON.stringify(S)));
+    S.matches = S.matches.map(({ sets: _sets, ...m }) => m);
+    write("t/state", clone(S));
     scheduleRender();
   }
 
-  function saveScore(id, rec) {
-    if (rec) scores.set(id, rec);
-    else scores.delete(id);
+  function savePrivate() {
+    write("t/private", clone(P));
+    scheduleRender();
+  }
+
+  const scoreKey = (mid, home, away) => `${mid}~${home}~${away}`;
+
+  function saveScore(m, sets) {
+    const key = scoreKey(m.id, m.home, m.away);
+    if (sets) scores.set(key, sets);
+    else scores.delete(key);
     if (S.tid)
-      write("scores/" + S.tid + "_" + id, {
+      write(`scores/${S.tid}~${key}`, {
         tid: S.tid,
-        mid: id,
-        sets: rec ? rec.sets : null,
-        home: rec ? rec.home : null,
-        away: rec ? rec.away : null,
+        mid: m.id,
+        home: m.home,
+        away: m.away,
+        sets: sets ?? null,
       });
+    scheduleRender();
+  }
+
+  function saveName(teamId, name) {
+    if (name) names.set(teamId, name);
+    else names.delete(teamId);
+    write("names/" + teamId, { kind: "name", team: teamId, name });
     scheduleRender();
   }
 
@@ -130,7 +153,7 @@
           const next = new Map();
           for (const d of snap.docs) {
             const v = d.data();
-            if (v && v.sets) next.set(v.mid, { sets: v.sets, home: v.home, away: v.away });
+            if (v?.sets) next.set(scoreKey(v.mid, v.home, v.away), v.sets);
           }
           scores = next;
           scheduleRender();
@@ -147,7 +170,7 @@
     try {
       api = await window.claude?.use?.("db");
     } catch {
-      api = null;
+      // No shared database here: this tab only.
     }
     if (!api) {
       mode = "local";
@@ -155,12 +178,19 @@
       return;
     }
     db = api;
-    try {
-      const user = await window.claude.use("user");
-      const can = await user?.can?.("data.write");
-      if (can === false) canWrite = false;
-    } catch {
-      // Not told: a refused write decides.
+    access = (await window.tournamentAccess) ?? null;
+    if (access) {
+      role = access.role;
+      myTeam = access.team ?? null;
+      canWrite = role !== "viewer";
+    } else {
+      try {
+        const user = await window.claude.use("user");
+        if ((await user?.can?.("data.write")) === false) canWrite = false;
+      } catch {
+        // Not told: a refused write decides.
+      }
+      role = canWrite ? "leader" : "viewer";
     }
     const timer = setTimeout(() => {
       if (mode === "connecting") {
@@ -174,9 +204,9 @@
           clearTimeout(timer);
           mode = "shared";
         }
-        const v = snap.exists ? snap.data() : null;
-        const next = v ? JSON.parse(JSON.stringify(v)) : blank();
+        const next = snap.exists ? clone(snap.data()) : blankState();
         next.settings = { ...DEFAULT_SETTINGS, ...(next.settings ?? {}) };
+        next.teams ??= [];
         const tidChanged = next.tid !== S.tid;
         S = next;
         if (tidChanged) watchScores(S.tid);
@@ -188,21 +218,41 @@
         render();
       },
     );
+    if (isLeader()) {
+      db.doc("t/private").onSnapshot((snap) => {
+        P = snap.exists ? { ...blankPrivate(), ...clone(snap.data()) } : blankPrivate();
+        scheduleRender();
+      });
+    }
+    db.collection("names")
+      .where("kind", "==", "name")
+      .onSnapshot((snap) => {
+        const next = new Map();
+        for (const d of snap.docs) {
+          const v = d.data();
+          if (v?.name) next.set(v.team, v.name);
+        }
+        names = next;
+        scheduleRender();
+      });
     db.doc("t/clock").onSnapshot((snap) => {
       if (snap.exists) clockDoc = { ...snap.data() };
       tick();
     });
   }
 
-  // --- derived matches --------------------------------------------------------
+  // --- derived data ------------------------------------------------------------
 
-  const teamsById = () => new Map(S.teams.map((t) => [t.id, t]));
-  const teamName = (id) => teamsById().get(id)?.name ?? "?";
+  /** For standings: ties end on the draw's order (rank 1 strongest), the same for everyone. */
+  const teamsById = () =>
+    new Map(S.teams.map((t) => [t.id, { id: t.id, strength: S.teams.length - t.rank + 1 }]));
+  const teamName = (id) => names.get(id) || S.teams.find((t) => t.id === id)?.name || "?";
+  const privateTeam = (id) => P.teams.find((t) => t.id === id);
 
   function withSets(m) {
-    const r = scores.get(m.id);
-    const ok = r && r.home === m.home && r.away === m.away && r.sets?.length === S.settings.sets;
-    return { ...m, sets: ok ? r.sets.map((s) => s.slice()) : T.emptySets(S.settings.sets) };
+    const sets = scores.get(scoreKey(m.id, m.home, m.away));
+    const ok = sets?.length === S.settings.sets;
+    return { ...m, sets: ok ? sets.map((s) => s.slice()) : T.emptySets(S.settings.sets) };
   }
 
   /** All matches with their results, the later knockout rounds derived. */
@@ -257,29 +307,28 @@
     return { list, rounds, bronze };
   }
 
-  // --- actions ----------------------------------------------------------------
+  // --- actions (leaders, except setScore and renames by a team) ----------------
 
   const newTid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   function createTeams(reshuffle) {
-    const players = T.parsePlayers(S.playersText);
+    const players = T.parsePlayers(P.playersText);
     if (players.length < 2) {
       message = "Skriv in minst två spelare, en per rad, bäst först.";
       render();
       return;
     }
     message = "";
-    const count = Number(S.teamCount) || T.defaultTeamCount(players.length, S.teamSize);
-    if (reshuffle) S.seed++;
-    const old = S.teams;
-    S.teams = T.makeTeams(players, count, reshuffle ? S.seed : undefined);
-    S.teams.forEach((t, i) => {
-      if (old[i] && !/^Lag \d+$/.test(old[i].name)) t.name = old[i].name;
-    });
+    const count = Number(P.teamCount) || T.defaultTeamCount(players.length, P.teamSize);
+    if (reshuffle) P.seed++;
+    const teams = T.makeTeams(players, count, reshuffle ? P.seed : undefined);
+    P.teams = teams.map((t) => ({ id: t.id, players: t.players, strength: t.strength }));
+    S.teams = teams.map((t, i) => ({ id: t.id, name: t.name, rank: i + 1 }));
     S.settings.groups = S.teams.length <= 6 ? 1 : 2;
     if (S.teams.length < 4 && S.settings.mode === "ab") S.settings.mode = "groups";
     S.settings.koTeams = S.teams.length >= 4 ? 4 : 2;
     S.stage = "teams";
+    savePrivate();
     saveState();
   }
 
@@ -292,7 +341,9 @@
     const { groups, courts, sets } = S.settings;
     S.tid = newTid();
     S.seq = 0;
-    S.groups = T.makeGroups(S.teams, groups);
+    // Groups spread the strong teams: the draw's order, without the players.
+    const ranked = S.teams.map((t) => ({ id: t.id, strength: S.teams.length - t.rank + 1 }));
+    S.groups = T.makeGroups(ranked, groups);
     S.matches = T.schedule(
       S.groups.map((g) => ({ ...g, phase: "group" })),
       courts,
@@ -363,24 +414,28 @@
     const sets = m.sets.map((s) => s.slice());
     sets[index] = a === null || b === null ? [null, null] : [a, b];
     const empty = sets.every(([x, y]) => x === null && y === null);
-    saveScore(m.id, empty ? null : { sets, home: m.home, away: m.away });
+    saveScore(m, empty ? null : sets);
   }
 
   function renameTeam(id, name) {
-    const team = S.teams.find((t) => t.id === id);
-    if (!team || !name.trim()) return render();
-    team.name = name.trim();
-    saveState();
+    const clean = name.trim().slice(0, 30);
+    if (!clean) return render();
+    saveName(id, clean);
   }
 
   function restart() {
-    const keep = { playersText: S.playersText, teamSize: S.teamSize, teamCount: S.teamCount };
-    S = { ...blank(), ...keep };
+    for (const t of S.teams) if (names.has(t.id)) saveName(t.id, "");
+    S = blankState();
+    P = { ...P, teams: [], seed: 0 };
     scores = new Map();
     unsubScores?.();
     confirmRestart = false;
+    savePrivate();
     saveState();
   }
+
+  const mayReport = (m) =>
+    isLeader() || (role === "team" && (m.home === myTeam || m.away === myTeam));
 
   // --- rendering -------------------------------------------------------------
 
@@ -418,6 +473,27 @@
     else queueMicrotask(render);
   }
 
+  function safe(f) {
+    try {
+      return f();
+    } catch {
+      return null;
+    }
+  }
+
+  function statusText() {
+    if (mode === "connecting") return "Hämtar turneringen …";
+    if (mode === "offline") return "Turneringen går inte att nå just nu.";
+    if (mode === "local")
+      return "Delning är inte tillgänglig här: turneringen finns bara i den här fliken.";
+    if (role === "team")
+      return "Lagsida: ni kan rapportera era egna matcher och byta namn på laget.";
+    if (role === "viewer") return "Du tittar på turneringen.";
+    return access
+      ? "Ledarvy: du ser allt, även rankinglistan, och kan ändra allt."
+      : "Delad: alla med länken ser samma turnering, och du kan ändra den.";
+  }
+
   function render() {
     pending = false;
     // Keep focus, typed text and caret across the redraw.
@@ -433,30 +509,32 @@
         : null;
     const y = window.scrollY;
     const { list, rounds, bronze } = allMatches();
-    const locked = S.stage === "groups" || S.stage === "playoff";
+    const started = S.stage === "groups" || S.stage === "playoff";
     const editable = canWrite && (mode === "shared" || mode === "local");
-    status.textContent =
-      mode === "connecting"
-        ? "Hämtar turneringen …"
-        : mode === "offline"
-          ? "Den delade turneringen går inte att nå just nu."
-          : mode === "local"
-            ? "Delning är inte tillgänglig här: turneringen finns bara i den här fliken."
-            : canWrite
-              ? "Delad: alla med länken ser samma turnering, och du kan rapportera resultat."
-              : "Delad: du kan se turneringen men inte ändra den.";
+    status.textContent = statusText();
     const parts = [];
     if (message) parts.push(h("p", { class: "note" }, message));
     if (mode === "connecting") {
       parts.push(h("section", {}, h("p", { class: "muted" }, "Hämtar turneringen …")));
-    } else {
-      parts.push(playersSection(locked || !editable));
-      if (S.teams.length) parts.push(teamsSection(locked || !editable, editable));
-      if (locked) {
-        parts.push(matchesSection(list, editable));
+    } else if (isLeader()) {
+      parts.push(playersSection(started || !editable));
+      if (S.teams.length) parts.push(teamsSection(started || !editable, editable));
+      if (S.teams.length && access?.teamLink) parts.push(teamLinksSection());
+      if (started) {
+        parts.push(matchesSection(list, editable, "3. Matcher"));
         parts.push(tablesSection(list, rounds, bronze));
       }
       parts.push(controls(list, editable));
+    } else {
+      if (role === "team") parts.push(myTeamSection(editable));
+      if (!started) parts.push(waitingSection());
+      else {
+        if (role === "team") {
+          const mine = list.filter((m) => m.home === myTeam || m.away === myTeam);
+          parts.push(matchesSection(mine, editable, "Era matcher"));
+        } else parts.push(matchesSection(list, false, "Matcher"));
+        parts.push(tablesSection(list, rounds, bronze));
+      }
     }
     app.replaceChildren(...parts);
     if (keep) {
@@ -471,17 +549,9 @@
     tick();
   }
 
-  function safe(f) {
-    try {
-      return f();
-    } catch {
-      return null;
-    }
-  }
-
   function summary(text) {
     const p = T.parsePlayers(text);
-    const c = Number(S.teamCount) || (p.length >= 2 ? T.defaultTeamCount(p.length, S.teamSize) : 0);
+    const c = Number(P.teamCount) || (p.length >= 2 ? T.defaultTeamCount(p.length, P.teamSize) : 0);
     const s = c ? T.teamSizes(p.length, c) : [];
     return c
       ? `${p.length} spelare → ${c} lag (${[...new Set(s)].sort().reverse().join(" eller ")} spelare per lag)`
@@ -489,7 +559,7 @@
   }
 
   function playersSection(locked) {
-    const info = h("p", { class: "muted" }, summary(S.playersText));
+    const info = h("p", { class: "muted" }, summary(P.playersText));
     return h(
       "section",
       {},
@@ -497,17 +567,17 @@
       h(
         "p",
         { class: "muted" },
-        "En spelare per rad, bäst först. Lagen blir så jämna som möjligt: den bästa av N spelare väger N, den sämsta 1, och lagens medelvärden jämnas ut.",
+        "En spelare per rad, bäst först. Lagen blir så jämna som möjligt: den bästa av N spelare väger N, den sämsta 1, och lagens medelvärden jämnas ut. Bara ledare ser listan och vilka som är i vilket lag.",
       ),
       h("textarea", {
         id: "players",
-        value: S.playersText,
+        value: P.playersText,
         disabled: locked,
         placeholder: "Anna\nBertil\nCecilia\n…",
         oninput: (e) => (info.textContent = summary(e.target.value)),
         onchange: (e) => {
-          S.playersText = e.target.value;
-          saveState();
+          P.playersText = e.target.value;
+          savePrivate();
         },
       }),
       h(
@@ -522,11 +592,11 @@
             type: "number",
             min: 1,
             max: 12,
-            value: S.teamSize,
+            value: P.teamSize,
             disabled: locked,
             onchange: (e) => {
-              S.teamSize = Math.max(1, Number(e.target.value) || 4);
-              saveState();
+              P.teamSize = Math.max(1, Number(e.target.value) || 4);
+              savePrivate();
             },
           }),
         ),
@@ -538,11 +608,11 @@
             id: "teamCount",
             type: "number",
             min: 2,
-            value: S.teamCount,
+            value: P.teamCount,
             disabled: locked,
             onchange: (e) => {
-              S.teamCount = e.target.value;
-              saveState();
+              P.teamCount = e.target.value;
+              savePrivate();
             },
           }),
         ),
@@ -553,7 +623,7 @@
             disabled: locked,
             onclick: () => {
               const ta = document.getElementById("players");
-              if (ta) S.playersText = ta.value;
+              if (ta) P.playersText = ta.value;
               createTeams(false);
             },
           },
@@ -567,10 +637,9 @@
   function teamsSection(locked, editable) {
     const s = S.settings;
     const n = S.teams.length;
-    const set = (k, v, redraw = true) => {
+    const set = (k, v) => {
       s[k] = v;
-      if (redraw) saveState();
-      else saveState();
+      saveState();
     };
     const groupSizes = T.teamSizes(n, Math.min(Math.max(1, s.groups), Math.floor(n / 2) || 1));
     return h(
@@ -585,25 +654,34 @@
       h(
         "div",
         { class: "teams" },
-        S.teams.map((t) =>
-          h(
+        S.teams.map((t) => {
+          const pt = privateTeam(t.id);
+          return h(
             "div",
             { class: "team" },
             h("input", {
               id: "name-" + t.id,
-              value: t.name,
+              value: teamName(t.id),
               "aria-label": "Lagnamn",
               disabled: !editable,
               onchange: (e) => renameTeam(t.id, e.target.value),
             }),
-            h("div", { class: "tag" }, `Styrka ${t.strength} · ${t.players.length} spelare`),
-            h(
-              "ol",
-              {},
-              t.players.map((p) => h("li", { value: p.rank }, p.name)),
-            ),
-          ),
-        ),
+            pt
+              ? [
+                  h(
+                    "div",
+                    { class: "tag" },
+                    `Styrka ${pt.strength} · ${pt.players.length} spelare`,
+                  ),
+                  h(
+                    "ol",
+                    {},
+                    pt.players.map((p) => h("li", { value: p.rank }, p.name)),
+                  ),
+                ]
+              : null,
+          );
+        }),
       ),
       h(
         "div",
@@ -777,6 +855,134 @@
     );
   }
 
+  /** A QR code as SVG, drawn from the module matrix (qrcode.js, server only). */
+  function qrSvg(text) {
+    const make = globalThis.qrcode;
+    if (!make) return null;
+    const qr = make(0, "M");
+    qr.addData(text);
+    qr.make();
+    const n = qr.getModuleCount();
+    let d = "";
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${n + 8} ${n + 8}`);
+    svg.setAttribute("class", "qr");
+    svg.setAttribute("role", "img");
+    const bg = document.createElementNS(ns, "rect");
+    bg.setAttribute("width", n + 8);
+    bg.setAttribute("height", n + 8);
+    bg.setAttribute("fill", "#fff");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "#000");
+    svg.append(bg, path);
+    return svg;
+  }
+
+  const teamLinks = new Map(); // team id -> URL, fetched once per team
+  function teamLinksSection() {
+    const missing = S.teams.filter((t) => !teamLinks.has(t.id)).map((t) => t.id);
+    if (missing.length) {
+      access
+        .teamLinks(missing)
+        .then((links) => {
+          for (const [id, url] of Object.entries(links)) teamLinks.set(id, url);
+          scheduleRender();
+        })
+        .catch(() => {});
+    }
+    return h(
+      "section",
+      { class: "teamlinks" },
+      h("h2", {}, "Lagsidor"),
+      h(
+        "p",
+        { class: "muted" },
+        "Ge varje lag sin QR-kod. På lagsidan ser laget sina matcher och tabellerna, rapporterar sina resultat och kan byta namn, men ser inte rankinglistan eller vilka som är i vilket lag.",
+      ),
+      h(
+        "div",
+        { class: "row noprint" },
+        h("button", { onclick: () => window.print() }, "Skriv ut QR-koderna"),
+      ),
+      h(
+        "div",
+        { class: "qrs" },
+        S.teams.map((t) => {
+          const url = teamLinks.get(t.id);
+          return h(
+            "div",
+            { class: "qrcard" },
+            h("strong", {}, teamName(t.id)),
+            url ? qrSvg(url) : h("p", { class: "muted" }, "…"),
+            url
+              ? h(
+                  "button",
+                  {
+                    class: "noprint",
+                    onclick: async (e) => {
+                      try {
+                        await navigator.clipboard.writeText(url);
+                        e.target.textContent = "Kopierad";
+                      } catch {
+                        e.target.textContent = url;
+                      }
+                    },
+                  },
+                  "Kopiera länk",
+                )
+              : null,
+          );
+        }),
+      ),
+    );
+  }
+
+  function myTeamSection(editable) {
+    return h(
+      "section",
+      { class: "myteam" },
+      h("h2", {}, teamName(myTeam)),
+      h(
+        "div",
+        { class: "row" },
+        h(
+          "label",
+          {},
+          "Lagets namn",
+          h("input", {
+            id: "myname",
+            value: teamName(myTeam),
+            maxlength: 30,
+            disabled: !editable,
+            onchange: (e) => renameTeam(myTeam, e.target.value),
+          }),
+        ),
+      ),
+    );
+  }
+
+  function waitingSection() {
+    return h(
+      "section",
+      {},
+      h("h2", {}, "Turneringen har inte börjat än"),
+      S.teams.length
+        ? [
+            h("p", { class: "muted" }, "Lagen:"),
+            h(
+              "ul",
+              {},
+              S.teams.map((t) => h("li", {}, teamName(t.id))),
+            ),
+          ]
+        : h("p", { class: "muted" }, "Ledarna gör lagen just nu."),
+    );
+  }
+
   const phaseLabel = (m) =>
     m.phase === "group" ? `Grupp ${m.poolId}` : m.phase === "ko" ? m.poolId : `${m.phase}-slutspel`;
   const half = (n) => String(n).replace(".5", "½").replace(/^0½$/, "½");
@@ -787,6 +993,7 @@
     const r = T.result(m);
     const sets = m.sets.map((set, i) => {
       const label = m.sets.length > 1 ? ` set ${i + 1}` : "";
+      const d = drafts.get(m.id + "-" + i) ?? set;
       const mk = (side, v) =>
         h("input", {
           id: `s-${m.id}-${i}-${side}`,
@@ -797,7 +1004,6 @@
           value: v ?? "",
           disabled: !editable,
         });
-      const d = drafts.get(m.id + "-" + i) ?? set;
       const home = mk("h", d[0]);
       const away = mk("a", d[1]);
       const save = () => setScore(m, i, home.value, away.value);
@@ -805,9 +1011,10 @@
       away.addEventListener("change", save);
       return h("span", { class: "set" }, home, h("span", {}, "–"), away);
     });
+    const mine = role === "team" && (m.home === myTeam || m.away === myTeam);
     return h(
       "div",
-      { class: "match" + (done ? " done" : "") },
+      { class: "match" + (done ? " done" : "") + (mine ? " mine" : "") },
       h("span", { class: "tag" }, `${phaseLabel(m)} · plan ${m.court}`),
       h("span", { class: "home" + (w === m.home ? " won" : "") }, teamName(m.home)),
       h(
@@ -832,18 +1039,25 @@
       : `Varje match: ${s.sets} set, ${set} vardera. Vunnet set ger 1 poäng, oavgjort set ½.`;
   }
 
-  function matchesSection(list, editable) {
+  function matchesSection(list, editable, title) {
     const sorted = list.slice().sort((a, b) => a.slot - b.slot || a.court - b.court);
     const done = sorted.filter(T.played).length;
-    const firstOpen = sorted.find((m) => !T.played(m))?.slot;
+    const all = allMatches().list;
+    const firstOpen = all
+      .slice()
+      .sort((a, b) => a.slot - b.slot)
+      .find((m) => !T.played(m))?.slot;
     const children = [
-      h("h2", {}, "3. Matcher"),
+      h("h2", {}, title),
       h("p", {}, formatText()),
-      S.settings.setKind === "time" ? clockRow(editable) : null,
+      S.settings.setKind === "time" ? clockRow(isLeader() && editable) : null,
       h(
         "p",
         { class: "muted" },
-        `${done} av ${sorted.length} spelade. Skriv poängen och gå vidare (Tab eller klick); töm båda rutorna för att ta bort ett resultat.`,
+        `${done} av ${sorted.length} spelade.`,
+        editable
+          ? " Skriv poängen och gå vidare (Tab eller klick); töm båda rutorna för att ta bort ett resultat."
+          : "",
       ),
     ];
     let slot = null;
@@ -859,54 +1073,56 @@
           ),
         );
       }
-      children.push(matchRow(m, editable));
+      children.push(matchRow(m, editable && mayReport(m)));
     }
+    if (!sorted.length) children.push(h("p", { class: "muted" }, "Inga matcher än."));
     return h("section", {}, children);
   }
 
-  function clockRow(editable) {
+  function clockRow(controlsOn) {
     const total = S.settings.minutes * 60;
     const left = () => remaining(total);
     return h(
       "div",
       { class: "row clockrow" },
       h("strong", { class: "clock", "aria-live": "off" }, ""),
-      h(
-        "button",
-        {
-          disabled: !editable,
-          onclick: () => {
-            const l = left();
-            if (clockDoc.running || l === 0) return;
-            armSound();
-            clockDoc = { running: true, endsAt: Date.now() + l * 1000, left: l, tid: S.tid };
-            saveClock();
-          },
-        },
-        "Starta",
-      ),
-      h(
-        "button",
-        {
-          disabled: !editable,
-          onclick: () => {
-            clockDoc = { running: false, endsAt: 0, left: left(), tid: S.tid };
-            saveClock();
-          },
-        },
-        "Pausa",
-      ),
-      h(
-        "button",
-        {
-          disabled: !editable,
-          onclick: () => {
-            clockDoc = { running: false, endsAt: 0, left: total, tid: S.tid };
-            saveClock();
-          },
-        },
-        "Nollställ",
-      ),
+      controlsOn
+        ? [
+            h(
+              "button",
+              {
+                onclick: () => {
+                  const l = left();
+                  if (clockDoc.running || l === 0) return;
+                  armSound();
+                  clockDoc = { running: true, endsAt: Date.now() + l * 1000, left: l, tid: S.tid };
+                  saveClock();
+                },
+              },
+              "Starta",
+            ),
+            h(
+              "button",
+              {
+                onclick: () => {
+                  clockDoc = { running: false, endsAt: 0, left: left(), tid: S.tid };
+                  saveClock();
+                },
+              },
+              "Pausa",
+            ),
+            h(
+              "button",
+              {
+                onclick: () => {
+                  clockDoc = { running: false, endsAt: 0, left: total, tid: S.tid };
+                  saveClock();
+                },
+              },
+              "Nollställ",
+            ),
+          ]
+        : null,
       h("span", { class: "muted" }, "Klockan är gemensam för alla som har sidan öppen."),
     );
   }
@@ -978,7 +1194,7 @@
             rows.map((r) =>
               h(
                 "tr",
-                {},
+                { class: role === "team" && r.teamId === myTeam ? "mine" : "" },
                 h("td", {}, r.position),
                 h("td", {}, teamName(r.teamId)),
                 h("td", {}, r.played),
@@ -1017,7 +1233,7 @@
   function tablesSection(list, rounds, bronze) {
     const byTeam = teamsById();
     const children = [
-      h("h2", {}, "4. Tabeller"),
+      h("h2", {}, "Tabeller"),
       h(
         "p",
         { class: "muted" },
@@ -1135,7 +1351,7 @@
         );
       }
     }
-    return row.length ? h("div", { class: "row controls" }, row) : "";
+    return row.length ? h("div", { class: "row controls noprint" }, row) : "";
   }
 
   window.addEventListener("beforeunload", (e) => {

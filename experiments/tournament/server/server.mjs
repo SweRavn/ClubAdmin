@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A small standalone server for the shared tournament page: no accounts, no
-// dependencies. A tournament has two secret links, one to watch and one to
-// report (the edit key, in the URL's #fragment so it never reaches logs).
-// Each tournament is a few JSON documents ("t/state", "t/clock",
-// "scores/<id>") kept in memory, written to one file per tournament, and
-// sent to every open page over server-sent events. Tournaments untouched
-// for RETENTION_DAYS are deleted.
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+// dependencies. A tournament has secret links (keys in the URL's #fragment,
+// so they never reach logs): the leaders' link sees and changes everything;
+// each team's link (a QR code on the leaders' page) reports that team's
+// matches and renames it; the plain link watches. Teams and watchers never
+// receive the ranking list (t/private). The documents (see shared.js) are
+// kept in memory, written to one file per tournament, and sent to every
+// open page over server-sent events, filtered by who is asking.
+// Tournaments untouched for RETENTION_DAYS are deleted.
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
@@ -26,7 +28,9 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const APP_DIR = env.APP_DIR ?? join(here, "..");
 
 const ID = /^[A-Za-z0-9_-]{16,32}$/;
-const DOC_PATH = /^(t\/(state|clock)|scores\/[A-Za-z0-9_-]{1,80})$/;
+const TEAM = /^t\d{1,3}$/;
+const DOC_PATH =
+  /^(t\/(state|clock|private)|names\/t\d{1,3}|scores\/[A-Za-z0-9_-]{1,40}~[A-Za-z0-9_-]{1,20}~t\d{1,3}~t\d{1,3})$/;
 
 /** id -> { keyHash, docs: {path: body}, touched, clients: Set<res>, dirty } */
 const tournaments = new Map();
@@ -168,9 +172,71 @@ function keyOk(t, key) {
   return timingSafeEqual(hash(key), t.keyHash);
 }
 
+/** A team's key, derived from the leaders' key: nothing to store, and only leaders can make links. */
+const teamKey = (t, team) =>
+  createHmac("sha256", t.keyHash)
+    .update("team:" + team)
+    .digest("base64url")
+    .slice(0, 22);
+
+/**
+ * Who is asking. Leaders send the tournament's key (x-edit-key), a team its
+ * "<team>.<key>" (x-team-key); anyone else watches.
+ */
+function roleOf(t, req) {
+  if (keyOk(t, req.headers["x-edit-key"])) return { role: "leader" };
+  const [team, key] = String(req.headers["x-team-key"] ?? "").split(".");
+  if (TEAM.test(team ?? "") && typeof key === "string" && key.length === 22) {
+    const expected = Buffer.from(teamKey(t, team));
+    const given = Buffer.from(key);
+    if (given.length === expected.length && timingSafeEqual(given, expected))
+      return { role: "team", team };
+  }
+  return { role: "viewer" };
+}
+
+const PRIVATE_STATE_FIELDS = ["playersText", "teamSize", "teamCount", "seed"];
+
+/** What someone who is not a leader may see of a document; undefined hides it. */
+function visible(who, path, body) {
+  if (who.role === "leader") return body;
+  if (path === "t/private") return undefined;
+  if (path === "t/state" && body) {
+    // Never the ranking list, even if a page put it in the public document.
+    const copy = { ...body };
+    for (const f of PRIVATE_STATE_FIELDS) delete copy[f];
+    if (Array.isArray(copy.teams))
+      copy.teams = copy.teams.map((x) => ({ id: x?.id, name: x?.name, rank: x?.rank }));
+    return copy;
+  }
+  return body;
+}
+
+/** May `who` write this document? Teams: their own name and their own matches' results. */
+function mayWrite(who, path, body) {
+  if (who.role === "leader") return true;
+  if (who.role !== "team") return false;
+  if (path.startsWith("names/")) {
+    return (
+      path === "names/" + who.team &&
+      body.kind === "name" &&
+      body.team === who.team &&
+      typeof body.name === "string" &&
+      body.name.length <= 30
+    );
+  }
+  if (path.startsWith("scores/")) {
+    const [, , home, away] = path.slice(7).split("~");
+    return (who.team === home || who.team === away) && body.home === home && body.away === away;
+  }
+  return false;
+}
+
 function broadcast(t, path, body) {
-  const line = `data: ${JSON.stringify({ path, data: body })}\n\n`;
-  for (const res of t.clients) res.write(line);
+  for (const client of t.clients) {
+    const data = visible(client.who, path, body);
+    if (data !== undefined) client.res.write(`data: ${JSON.stringify({ path, data })}\n\n`);
+  }
 }
 
 // The page: shared.html with the adapter for this server in front of the
@@ -180,6 +246,7 @@ const files = {
   "/shared.js": ["shared.js", "text/javascript; charset=utf-8"],
   "/online.js": ["server/online.js", "text/javascript; charset=utf-8"],
   "/start.js": ["server/start.js", "text/javascript; charset=utf-8"],
+  "/qrcode.js": ["vendor/qrcode.js", "text/javascript; charset=utf-8"],
 };
 const assets = Object.fromEntries(
   Object.entries(files).map(([url, [file, type]]) => [
@@ -191,7 +258,7 @@ const pageHtml = readFileSync(join(APP_DIR, "shared.html"), "utf8")
   .replaceAll('src="tournament.js"', 'src="/tournament.js"')
   .replace(
     '<script src="/tournament.js"></script>',
-    '<script src="/online.js"></script><script src="/tournament.js"></script>',
+    '<script src="/qrcode.js"></script><script src="/online.js"></script><script src="/tournament.js"></script>',
   )
   .replace('src="shared.js"', 'src="/shared.js"');
 const startHtml = readFileSync(join(APP_DIR, "server/start.html"), "utf8");
@@ -230,7 +297,7 @@ async function handle(req, res) {
     return send(res, 201, { id, key });
   }
 
-  const m = /^\/api\/tournaments\/([^/]+)(?:\/(events|docs\/(.+)))?$/.exec(path);
+  const m = /^\/api\/tournaments\/([^/]+)(?:\/(events|access|team-links|docs\/(.+)))?$/.exec(path);
   if (!m || !ID.test(m[1])) return problem(res, 404, "Not found");
   const t = tournaments.get(m[1]);
   if (!t) return problem(res, 404, "Not found");
@@ -242,28 +309,42 @@ async function handle(req, res) {
       "x-accel-buffering": "no",
       ...SECURITY_HEADERS,
     });
-    res.write(`event: init\ndata: ${JSON.stringify({ docs: t.docs })}\n\n`);
-    t.clients.add(res);
+    const who = roleOf(t, req);
+    const docs = {};
+    for (const [p, body] of Object.entries(t.docs)) {
+      const v = visible(who, p, body);
+      if (v !== undefined) docs[p] = v;
+    }
+    res.write(`event: init\ndata: ${JSON.stringify({ docs })}\n\n`);
+    const client = { res, who };
+    t.clients.add(client);
     const ping = setInterval(() => res.write(": ping\n\n"), 25_000);
     req.on("close", () => {
       clearInterval(ping);
-      t.clients.delete(res);
+      t.clients.delete(client);
     });
     return;
   }
 
-  if (m[2] === undefined && req.method === "POST") {
-    // POST /api/tournaments/:id with {key}: does this key report?
-    const body = await readBody(req);
-    return send(res, 200, { canWrite: keyOk(t, body.key) });
+  if (req.method === "GET" && m[2] === "access") return send(res, 200, roleOf(t, req));
+
+  if (req.method === "GET" && m[2] === "team-links") {
+    if (roleOf(t, req).role !== "leader") return problem(res, 403, "Leaders only");
+    const teams = (url.searchParams.get("teams") ?? "")
+      .split(",")
+      .filter((x) => TEAM.test(x))
+      .slice(0, 200);
+    return send(res, 200, Object.fromEntries(teams.map((x) => [x, x + "." + teamKey(t, x)])));
   }
 
   if (req.method === "PUT" && m[3]) {
     const docPath = m[3];
     if (!DOC_PATH.test(docPath)) return problem(res, 400, "Bad document path");
-    if (!keyOk(t, req.headers["x-edit-key"])) return problem(res, 403, "This link can only watch");
+    const who = roleOf(t, req);
+    if (who.role === "viewer") return problem(res, 403, "This link can only watch");
     if (!allow("write", ip, WRITES_PER_MINUTE, 60_000)) return problem(res, 429, "Too many writes");
     const body = await readBody(req);
+    if (!mayWrite(who, docPath, body)) return problem(res, 403, "Only your own team");
     if (!(docPath in t.docs) && Object.keys(t.docs).length >= MAX_DOCS)
       return problem(res, 507, "Full");
     t.docs[docPath] = body;
@@ -290,7 +371,7 @@ function shutdown() {
   clearInterval(pruneTimer);
   clearInterval(bucketTimer);
   for (const id of tournaments.keys()) persist(id);
-  for (const t of tournaments.values()) for (const res of t.clients) res.end();
+  for (const t of tournaments.values()) for (const c of t.clients) c.res.end();
   server.close(() => process.exit(0));
   server.closeAllConnections();
   setTimeout(() => process.exit(0), 3000).unref();

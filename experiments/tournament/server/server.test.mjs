@@ -37,60 +37,100 @@ after(async () => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
-test("a tournament: report with the key, watch without it, kept across a restart", async () => {
+test("a tournament: leaders, teams and watchers", async () => {
   let base = await start();
   const page = await fetch(base + "/");
   assert.equal(page.status, 200);
   assert.match(page.headers.get("content-security-policy"), /default-src 'self'/);
+  assert.equal((await fetch(base + "/qrcode.js")).status, 200);
 
   const created = await fetch(base + "/api/tournaments", { method: "POST" });
   assert.equal(created.status, 201);
   const { id, key } = await created.json();
   assert.equal((await fetch(base + "/t/" + id)).status, 200);
   assert.equal((await fetch(base + "/t/unknown123456789")).status, 404);
+  const api = `${base}/api/tournaments/${id}`;
+  const leader = { "x-edit-key": key };
 
-  // Live events: the whole tournament first, then each change.
+  // Team links: leaders only; each team's key works for that team only.
+  assert.equal((await fetch(api + "/team-links?teams=t1,t2")).status, 403);
+  const links = await (await fetch(api + "/team-links?teams=t1,t2", { headers: leader })).json();
+  const t1 = { "x-team-key": links.t1 };
+  const t2 = { "x-team-key": links.t2 };
+  const access = async (headers) => (await fetch(api + "/access", { headers })).json();
+  assert.deepEqual(await access(leader), { role: "leader" });
+  assert.deepEqual(await access(t1), { role: "team", team: "t1" });
+  assert.deepEqual(await access({ "x-team-key": "t1." + links.t2.split(".")[1] }), {
+    role: "viewer",
+  });
+  assert.deepEqual(await access({}), { role: "viewer" });
+
+  // A team's live stream: never the ranking list.
   const ctrl = new AbortController();
-  const events = await fetch(`${base}/api/tournaments/${id}/events`, { signal: ctrl.signal });
+  const events = await fetch(api + "/events", { headers: t1, signal: ctrl.signal });
   const reader = events.body.getReader();
   const next = async () => new TextDecoder().decode((await reader.read()).value);
   assert.match(await next(), /event: init\ndata: \{"docs":\{\}\}/);
 
-  const put = (path, body, k) =>
-    fetch(`${base}/api/tournaments/${id}/docs/${path}`, {
+  const put = (path, body, headers) =>
+    fetch(`${api}/docs/${path}`, {
       method: "PUT",
-      headers: { "content-type": "application/json", "x-edit-key": k },
+      headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
     });
-  assert.equal((await put("t/state", { stage: "teams" }, "wrong-key-wrong-key")).status, 403);
-  assert.equal((await put("other/doc", {}, key)).status, 400);
-  assert.equal((await put("t/state", { stage: "teams" }, key)).status, 204);
+  assert.equal(
+    (await put("t/state", { stage: "teams" }, { "x-edit-key": "wrong-key-wrong-key" })).status,
+    403,
+  );
+  assert.equal((await put("other/doc", {}, leader)).status, 400);
+  assert.equal((await put("t/private", { playersText: "Anna\nBertil" }, leader)).status, 204);
+  const state = {
+    stage: "teams",
+    playersText: "Anna",
+    teams: [{ id: "t1", name: "Lag 1", rank: 1, players: ["Anna"] }],
+  };
+  assert.equal((await put("t/state", state, leader)).status, 204);
+  // The team hears the public state, without players, and nothing of t/private.
   assert.deepEqual(JSON.parse((await next()).replace(/^data: /, "")), {
     path: "t/state",
-    data: { stage: "teams" },
+    data: { stage: "teams", teams: [{ id: "t1", name: "Lag 1", rank: 1 }] },
   });
-  assert.equal((await put("scores/abc_m1", { tid: "abc", sets: [[21, 15]] }, key)).status, 204);
-  ctrl.abort();
 
-  const check = async (k) =>
-    (
-      await (
-        await fetch(`${base}/api/tournaments/${id}`, {
-          method: "POST",
-          body: JSON.stringify({ key: k }),
-        })
-      ).json()
-    ).canWrite;
-  assert.equal(await check(key), true);
-  assert.equal(await check("wrong-key-wrong-key"), false);
+  // Teams: their own name and their own matches, nothing else.
+  assert.equal((await put("t/state", { stage: "x" }, t1)).status, 403);
+  assert.equal(
+    (await put("names/t1", { kind: "name", team: "t1", name: "Blixtarna" }, t1)).status,
+    204,
+  );
+  assert.equal(
+    (await put("names/t2", { kind: "name", team: "t2", name: "Snigeln" }, t1)).status,
+    403,
+  );
+  const score = (home, away) => ({ tid: "abc", mid: "m1", home, away, sets: [[21, 15]] });
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), t1)).status, 204);
+  assert.equal((await put("scores/abc~m2~t2~t3", score("t2", "t3"), t1)).status, 403);
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t2", "t3"), t1)).status, 403);
+  assert.equal((await put("scores/abc~m2~t2~t3", score("t2", "t3"), t2)).status, 204);
+  assert.equal((await put("scores/abc~m1~t1~t3", score("t1", "t3"), {})).status, 403);
+  ctrl.abort();
 
   await stop();
   base = await start();
-  const again = await fetch(`${base}/api/tournaments/${id}/events`, {
-    signal: AbortSignal.timeout(2000),
-  });
-  const text = new TextDecoder().decode((await again.body.getReader().read()).value);
-  assert.match(text, /"t\/state":\{"stage":"teams"\}/);
-  assert.match(text, /"scores\/abc_m1"/);
-  await again.body.cancel().catch(() => {});
+  const read = async (headers) => {
+    const res = await fetch(`${base}/api/tournaments/${id}/events`, {
+      headers,
+      signal: AbortSignal.timeout(2000),
+    });
+    const text = new TextDecoder().decode((await res.body.getReader().read()).value);
+    await res.body.cancel().catch(() => {});
+    return JSON.parse(text.split("data: ")[1]).docs;
+  };
+  const forLeader = await read(leader);
+  assert.equal(forLeader["t/private"].playersText, "Anna\nBertil");
+  assert.equal(forLeader["t/state"].playersText, "Anna");
+  assert.equal(forLeader["names/t1"].name, "Blixtarna");
+  const forViewer = await read({});
+  assert.equal(forViewer["t/private"], undefined);
+  assert.equal(forViewer["t/state"].playersText, undefined);
+  assert.ok(forViewer["scores/abc~m1~t1~t3"]);
 });

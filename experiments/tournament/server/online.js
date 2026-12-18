@@ -2,25 +2,38 @@
 // Runs the shared page (shared.js) against server.mjs instead of a claude.ai
 // artifact: it offers the small part of the artifact db API that shared.js
 // uses (doc().set/onSnapshot, collection().where().onSnapshot) on top of
-// this server's documents and its server-sent events, and shows the two
-// links of the tournament. The edit key comes in the link's #key= and is
-// kept in this browser, so a reload still reports.
+// this server's documents and its live stream, and tells the page its role
+// (window.tournamentAccess). A link's key comes in the #fragment (#key= for
+// leaders, #team= for a team) and is kept in this browser, so a reload keeps
+// the role; the newest link opened wins.
 {
   const id = location.pathname.split("/").pop();
   const api = "/api/tournaments/" + id;
-  const storeKey = "tournament-key:" + id;
-  const fromHash = new URLSearchParams(location.hash.slice(1)).get("key");
-  let key = fromHash;
+  const storeKey = "tournament-access:" + id;
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let creds = {};
   try {
-    if (fromHash) localStorage.setItem(storeKey, fromHash);
-    key ??= localStorage.getItem(storeKey);
-    const mine = JSON.parse(localStorage.getItem("tournament-list") || "[]");
-    if (key && !mine.includes(id))
-      localStorage.setItem("tournament-list", JSON.stringify([id, ...mine].slice(0, 20)));
+    creds = JSON.parse(localStorage.getItem(storeKey) || "{}");
   } catch {
-    // No storage: the key lasts while the page is open.
+    creds = {};
   }
-  if (fromHash) history.replaceState(null, "", location.pathname);
+  if (hash.get("key")) creds = { key: hash.get("key") };
+  else if (hash.get("team")) creds = { team: hash.get("team") };
+  try {
+    localStorage.setItem(storeKey, JSON.stringify(creds));
+    if (creds.key) {
+      const mine = JSON.parse(localStorage.getItem("tournament-list") || "[]");
+      if (!mine.includes(id))
+        localStorage.setItem("tournament-list", JSON.stringify([id, ...mine].slice(0, 20)));
+    }
+  } catch {
+    // No storage: the role lasts while the page is open.
+  }
+  if (location.hash) history.replaceState(null, "", location.pathname);
+
+  const headers = {};
+  if (creds.key) headers["x-edit-key"] = creds.key;
+  else if (creds.team) headers["x-team-key"] = creds.team;
 
   const docs = new Map();
   let loaded = false;
@@ -66,18 +79,17 @@
         try {
           res = await fetch(api + "/docs/" + path, {
             method: "PUT",
-            headers: { "content-type": "application/json", "x-edit-key": key ?? "" },
+            headers: { "content-type": "application/json", ...headers },
             body: JSON.stringify(body),
           });
         } catch {
           throw { code: "unavailable", message: "Ingen anslutning" };
         }
         if (res.status === 403)
-          throw { code: "invalid_argument", message: "Länken kan bara titta" };
+          throw { code: "invalid_argument", message: "inte tillåtet för den här länken" };
         if (res.status === 429 || res.status >= 500)
           throw { code: "unavailable", message: "Servern svarar inte" };
-        if (!res.ok)
-          throw { code: "invalid_argument", message: "Kunde inte spara (" + res.status + ")" };
+        if (!res.ok) throw { code: "invalid_argument", message: "fel " + res.status };
       },
       onSnapshot(fn) {
         const set = docListeners.get(path) ?? new Set();
@@ -99,44 +111,97 @@
     }),
   };
 
-  const canWrite = key
-    ? fetch(api, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ key }),
-      })
-        .then((r) => r.json())
-        .then((v) => v.canWrite === true)
-        .catch(() => null)
-    : Promise.resolve(false);
-  const user = { can: async (name) => (name === "data.write" ? canWrite : null) };
-  window.claude = { use: async (name) => (name === "db" ? db : name === "user" ? user : null) };
+  const base = location.origin + location.pathname;
+  const role = fetch(api + "/access", { headers })
+    .then((r) => r.json())
+    .catch(() => ({ role: "viewer" }));
+  window.tournamentAccess = role.then((who) => ({
+    role: who.role,
+    team: who.team,
+    async teamLinks(teams) {
+      const r = await fetch(api + "/team-links?teams=" + teams.join(","), { headers });
+      if (!r.ok) throw new Error("team links " + r.status);
+      const keys = await r.json();
+      return Object.fromEntries(Object.entries(keys).map(([t, k]) => [t, base + "#team=" + k]));
+    },
+    teamLink: true,
+  }));
+  window.claude = {
+    use: async (name) =>
+      name === "db"
+        ? db
+        : name === "user"
+          ? { can: async () => (await role).role !== "viewer" }
+          : null,
+  };
 
-  // Live documents. EventSource reconnects by itself; every (re)connect
-  // starts with the whole tournament.
+  // The live stream: server-sent events read with fetch, so the key goes in
+  // a header (never in the URL). Every (re)connect starts with the whole
+  // tournament as this role may see it.
+  const box = document.createElement("div");
+  box.className = "links noprint";
+  box.hidden = true;
   const connection = document.createElement("span");
-  const events = new EventSource(api + "/events");
-  events.addEventListener("init", (e) => {
-    docs.clear();
-    for (const [p, v] of Object.entries(JSON.parse(e.data).docs)) docs.set(p, v);
-    loaded = true;
-    connection.textContent = "";
-    fire();
-  });
-  events.onmessage = (e) => {
-    const { path, data } = JSON.parse(e.data);
-    docs.set(path, data);
-    fire(path);
+  connection.className = "muted";
+  box.append(connection);
+  let isLeader = false;
+  const showConnection = (text) => {
+    connection.textContent = text;
+    box.hidden = !isLeader && !text;
   };
-  events.onerror = () => {
-    connection.textContent = " Återansluter …";
-  };
+  function handle(event) {
+    let type = "message";
+    let data = "";
+    for (const line of event.split("\n")) {
+      if (line.startsWith("event: ")) type = line.slice(7);
+      else if (line.startsWith("data: ")) data += line.slice(6);
+    }
+    if (!data) return;
+    const v = JSON.parse(data);
+    if (type === "init") {
+      docs.clear();
+      for (const [p, d] of Object.entries(v.docs)) docs.set(p, d);
+      loaded = true;
+      fire();
+    } else {
+      docs.set(v.path, v.data);
+      fire(v.path);
+    }
+  }
+  async function stream() {
+    for (let wait = 1000; ; wait = Math.min(wait * 2, 15000)) {
+      try {
+        const res = await fetch(api + "/events", { headers, cache: "no-store" });
+        if (!res.ok) throw new Error(String(res.status));
+        showConnection("");
+        wait = 1000;
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          let i;
+          while ((i = buffer.indexOf("\n\n")) >= 0) {
+            handle(buffer.slice(0, i));
+            buffer = buffer.slice(i + 2);
+          }
+        }
+      } catch {
+        // Lost or refused: try again below.
+      }
+      showConnection("Återansluter …");
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+  stream();
 
-  // The tournament's links, above the page.
+  // Leaders get the tournament's links above the page.
   document.addEventListener("DOMContentLoaded", async () => {
-    const main = document.querySelector("main");
-    const box = document.createElement("div");
-    box.className = "links";
+    document.querySelector("main").prepend(box);
+    if ((await role).role !== "leader") return;
+    isLeader = true;
+    box.hidden = false;
     const row = (label, url) => {
       const p = document.createElement("p");
       const input = document.createElement("input");
@@ -160,16 +225,9 @@
       p.append(span, input, button);
       return p;
     };
-    const base = location.origin + location.pathname;
-    box.append(row("Länk för att titta", base));
-    if (await canWrite)
-      box.append(
-        row(
-          "Länk för att rapportera (bara till dem som ska skriva in resultat)",
-          base + "#key=" + key,
-        ),
-      );
-    box.append(connection);
-    main.prepend(box);
+    box.prepend(
+      row("Länk för att titta (resultat och tabeller)", base),
+      row("Ledarlänk: ser allt, även rankinglistan. Bara till ledare.", base + "#key=" + creds.key),
+    );
   });
 }

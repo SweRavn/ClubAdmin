@@ -61,11 +61,25 @@ tournament, and sends every change to all open pages (server-sent events).
 `server/online.js` gives `shared.js` the same small db API it uses in the
 artifact, so the page code is shared.
 
-- **Links.** "Skapa ny turnering" on the start page makes a tournament with
-  two secret links: `/t/<id>` to watch, `/t/<id>#key=<key>` to report. The
-  key is in the #fragment, so it never reaches the server's or Caddy's logs;
-  the browser keeps it, so a reload still reports.
-- **Limits.** Documents only at `t/state`, `t/clock` and `scores/<id>`,
+- **Roles and links.** "Skapa ny turnering" on the start page makes a
+  tournament and opens the leaders' page. Keys travel in the link's
+  #fragment, so they never reach the server's or Caddy's logs, and the
+  browser keeps them, so a reload keeps the role.
+  - **Leaders** (`/t/<id>#key=<key>`) see and change everything, including
+    the ranking list and who is in which team.
+  - **Teams** (`/t/<id>#team=<team>.<key>`, a QR code per team on the
+    leaders' page, printable) see their own matches and the tables, report
+    their own results and rename their team. A team key is derived from the
+    leaders' key (HMAC), so nothing more is stored and only leaders can make
+    team links.
+  - **Watchers** (`/t/<id>`) see matches and tables.
+
+  The server enforces this, not only the page: teams and watchers never
+  receive `t/private` (the ranking list and the teams' players), a team may
+  write only `names/<its id>` and results whose path and body name it as
+  home or away, and watchers write nothing.
+- **Limits.** Documents only at `t/state`, `t/private`, `t/clock`,
+  `names/<team>` and `scores/<tournament>~<match>~<home>~<away>`,
   256 KiB each, 2000 per tournament; new tournaments and writes are rate
   limited per address; a strict Content-Security-Policy.
 - **Personal data.** Player names are stored, nothing else about anyone.

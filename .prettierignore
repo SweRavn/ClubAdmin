@@ -13,3 +13,5 @@ apps/web/next-env.d.ts
 apps/mobile/src/licenses.json
 # Pages recorded from the sites news-source plugins read (kept as served)
 plugins/*/src/recorded/*.html
+# Vendored as published (experiments/tournament/vendor/README.md)
+experiments/tournament/vendor/

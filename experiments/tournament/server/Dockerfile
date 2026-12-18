@@ -6,6 +6,7 @@ FROM ${NODE_IMAGE}
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data APP_DIR=/app
 WORKDIR /app
 COPY tournament.js shared.js shared.html ./
+COPY vendor/qrcode.js ./vendor/
 COPY server/server.mjs server/online.js server/start.js server/start.html ./server/
 RUN mkdir /data && chown node:node /data
 USER node
