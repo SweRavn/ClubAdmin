@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// node --test experiments/tournament/tournament.test.mjs
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import "./tournament.js";
+
+const T = globalThis.Tournament;
+const names = (n) => Array.from({ length: n }, (_, i) => `P${i + 1}`);
+
+test("players: one per line, numbering removed", () => {
+  assert.deepEqual(T.parsePlayers("1. Anna\n\n2) Bo\n  Cia  \n10 - Dan"), [
+    "Anna",
+    "Bo",
+    "Cia",
+    "Dan",
+  ]);
+});
+
+test("16 players make four perfectly even teams of four", () => {
+  const teams = T.makeTeams(names(16), 4);
+  assert.equal(teams.length, 4);
+  for (const t of teams) assert.equal(t.players.length, 4);
+  const sums = teams.map((t) => t.players.reduce((s, p) => s + p.strength, 0));
+  assert.equal(new Set(sums).size, 1, `sums ${sums}`);
+});
+
+test("18 players: two teams of five, team means close", () => {
+  const teams = T.makeTeams(names(18), 4);
+  assert.deepEqual(teams.map((t) => t.players.length).sort(), [4, 4, 5, 5]);
+  const means = teams.map((t) => t.strength);
+  assert.ok(Math.max(...means) - Math.min(...means) <= 0.5, `means ${means}`);
+});
+
+test("a reshuffle gives other teams that are just as even", () => {
+  const a = T.makeTeams(names(16), 4, 1);
+  const b = T.makeTeams(names(16), 4, 2);
+  const spread = (ts) =>
+    Math.max(...ts.map((t) => t.strength)) - Math.min(...ts.map((t) => t.strength));
+  assert.equal(spread(a), 0);
+  assert.equal(spread(b), 0);
+});
+
+test("round robin: everyone meets everyone once", () => {
+  for (const n of [2, 3, 4, 5, 6, 7]) {
+    const ids = names(n);
+    const rounds = T.roundRobin(ids);
+    const seen = new Set();
+    for (const round of rounds) {
+      const inRound = new Set();
+      for (const [a, b] of round) {
+        assert.ok(!inRound.has(a) && !inRound.has(b), "one match per round");
+        inRound.add(a);
+        inRound.add(b);
+        seen.add([a, b].sort().join("-"));
+      }
+    }
+    assert.equal(seen.size, (n * (n - 1)) / 2);
+  }
+});
+
+test("schedule: no more matches at once than courts", () => {
+  let i = 0;
+  const pools = [
+    { id: "A", phase: "group", teamIds: names(4) },
+    { id: "B", phase: "group", teamIds: names(4).map((x) => x + "b") },
+  ];
+  const ms = T.schedule(pools, 3, 1, () => "m" + ++i);
+  assert.equal(ms.length, 12);
+  const perSlot = new Map();
+  for (const m of ms) perSlot.set(m.slot, (perSlot.get(m.slot) ?? 0) + 1);
+  for (const c of perSlot.values()) assert.ok(c <= 3);
+});
+
+test("standings: points, then difference, then head to head", () => {
+  const teams = new Map(["a", "b", "c"].map((id, i) => [id, { id, strength: 3 - i }]));
+  const m = (home, away, scoreHome, scoreAway) => ({ home, away, scoreHome, scoreAway });
+  const rows = T.standings(
+    ["a", "b", "c"],
+    [m("a", "b", 21, 15), m("b", "c", 21, 10), m("c", "a", 21, 19)],
+    teams,
+  );
+  // All on 2 points; differences a +4, b +5, c -9.
+  assert.deepEqual(
+    rows.map((r) => r.teamId),
+    ["b", "a", "c"],
+  );
+});
+
+test("groups get the strongest teams spread out", () => {
+  const teams = T.makeTeams(names(32), T.defaultTeamCount(32, 4));
+  const groups = T.makeGroups(teams, 2);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].teamIds.length, 4);
+  assert.ok(groups[0].teamIds.includes("t1") && groups[1].teamIds.includes("t2"));
+});
+
+test("A/B split and the bracket", () => {
+  assert.deepEqual(T.splitAB(["1", "2", "3", "4", "5"]), { A: ["1", "2", "3"], B: ["4", "5"] });
+  assert.deepEqual(T.bracketPairs(["1", "2", "3", "4"]), [
+    ["1", "4"],
+    ["2", "3"],
+  ]);
+});
