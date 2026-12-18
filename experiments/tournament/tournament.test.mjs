@@ -74,7 +74,7 @@ test("schedule: no more matches at once than courts", () => {
 
 test("standings: points, then difference, then head to head", () => {
   const teams = new Map(["a", "b", "c"].map((id, i) => [id, { id, strength: 3 - i }]));
-  const m = (home, away, scoreHome, scoreAway) => ({ home, away, scoreHome, scoreAway });
+  const m = (home, away, scoreHome, scoreAway) => ({ home, away, sets: [[scoreHome, scoreAway]] });
   const rows = T.standings(
     ["a", "b", "c"],
     [m("a", "b", 21, 15), m("b", "c", 21, 10), m("c", "a", 21, 19)],
@@ -101,4 +101,43 @@ test("A/B split and the bracket", () => {
     ["1", "4"],
     ["2", "3"],
   ]);
+});
+
+test("two sets: a set won 1 point, a level set 1/2, ties broken by points", () => {
+  const teams = new Map(["a", "b"].map((id, i) => [id, { id, strength: 2 - i }]));
+  const m = {
+    home: "a",
+    away: "b",
+    sets: [
+      [21, 15],
+      [18, 21],
+    ],
+  };
+  assert.deepEqual(T.result(m), { home: 1, away: 1, pointsHome: 39, pointsAway: 36 });
+  const rows = T.standings(["a", "b"], [m], teams);
+  assert.equal(rows[0].teamId, "a");
+  assert.equal(rows[0].points, 1);
+  assert.equal(rows[0].drawn, 1);
+  assert.equal(T.winner(m), "a");
+  const level = {
+    home: "a",
+    away: "b",
+    sets: [
+      [10, 10],
+      [12, 12],
+    ],
+  };
+  assert.deepEqual(T.result(level), { home: 1, away: 1, pointsHome: 22, pointsAway: 22 });
+  assert.equal(T.winner(level), null);
+  assert.equal(
+    T.played({
+      home: "a",
+      away: "b",
+      sets: [
+        [1, 2],
+        [null, null],
+      ],
+    }),
+    false,
+  );
 });

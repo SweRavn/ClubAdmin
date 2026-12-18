@@ -187,7 +187,7 @@
    * Matches for several round robins played side by side: round by round,
    * as many at once as there are courts. Slots continue from firstSlot.
    */
-  function schedule(pools, courts, firstSlot, nextId) {
+  function schedule(pools, courts, firstSlot, nextId, setsPerMatch) {
     const rounds = pools.map((pool) => roundRobin(pool.teamIds));
     const longest = Math.max(0, ...rounds.map((r) => r.length));
     const matches = [];
@@ -208,8 +208,7 @@
             court: c + 1,
             home: m.home,
             away: m.away,
-            scoreHome: null,
-            scoreAway: null,
+            sets: emptySets(setsPerMatch),
           });
         });
         slot++;
@@ -218,12 +217,40 @@
     return matches;
   }
 
-  const played = (m) => m.scoreHome !== null && m.scoreAway !== null;
+  /** A match is one or more sets; each set is [home, away] (null until played). */
+  function emptySets(count) {
+    return Array.from({ length: Math.max(1, count ?? 1) }, () => [null, null]);
+  }
+
+  const played = (m) => m.sets.length > 0 && m.sets.every(([a, b]) => a !== null && b !== null);
 
   /**
-   * The table of one pool. Win 2 points, draw 1. Order: points, point
-   * difference, points scored, the match between two tied teams, then the
-   * team's strength from the draw.
+   * A played match's score: set points (a set won 1, a level set ½ each)
+   * and the points (or goals) of all sets together.
+   */
+  function result(m) {
+    let home = 0;
+    let away = 0;
+    let pointsHome = 0;
+    let pointsAway = 0;
+    for (const [a, b] of m.sets) {
+      if (a === null || b === null) continue;
+      pointsHome += a;
+      pointsAway += b;
+      if (a > b) home += 1;
+      else if (a < b) away += 1;
+      else {
+        home += 0.5;
+        away += 0.5;
+      }
+    }
+    return { home, away, pointsHome, pointsAway };
+  }
+
+  /**
+   * The table of one pool. Points are set points: a set won 1, a level set
+   * ½. Order: points, point difference, points scored, the match between
+   * two tied teams, then the team's strength from the draw.
    */
   function standings(teamIds, matches, teamsById) {
     const rows = new Map(
@@ -236,25 +263,24 @@
       if (!played(m) || !rows.has(m.home) || !rows.has(m.away)) continue;
       const h = rows.get(m.home);
       const a = rows.get(m.away);
+      const r = result(m);
       h.played++;
       a.played++;
-      h.for += m.scoreHome;
-      h.against += m.scoreAway;
-      a.for += m.scoreAway;
-      a.against += m.scoreHome;
-      if (m.scoreHome > m.scoreAway) {
+      h.for += r.pointsHome;
+      h.against += r.pointsAway;
+      a.for += r.pointsAway;
+      a.against += r.pointsHome;
+      h.points += r.home;
+      a.points += r.away;
+      if (r.home > r.away) {
         h.won++;
         a.lost++;
-        h.points += 2;
-      } else if (m.scoreHome < m.scoreAway) {
+      } else if (r.home < r.away) {
         a.won++;
         h.lost++;
-        a.points += 2;
       } else {
         h.drawn++;
         a.drawn++;
-        h.points++;
-        a.points++;
       }
     }
     const headToHead = (x, y) => {
@@ -262,9 +288,10 @@
         (k) => played(k) && ((k.home === x && k.away === y) || (k.home === y && k.away === x)),
       );
       if (!m) return 0;
-      const xs = m.home === x ? m.scoreHome : m.scoreAway;
-      const ys = m.home === x ? m.scoreAway : m.scoreHome;
-      return ys - xs;
+      const r = result(m);
+      const [xs, ys] = m.home === x ? [r.home, r.away] : [r.away, r.home];
+      const [xp, yp] = m.home === x ? [r.pointsHome, r.pointsAway] : [r.pointsAway, r.pointsHome];
+      return ys - xs || yp - xp;
     };
     const list = [...rows.values()].map((r) => ({ ...r, diff: r.for - r.against }));
     list.sort(
@@ -323,10 +350,16 @@
     return { 2: "Final", 4: "Semifinal", 8: "Kvartsfinal" }[teamsLeft] ?? "Omgång";
   }
 
-  /** The winner of a played knockout match, or null (not played, or level). */
+  /**
+   * The winner of a played knockout match: more set points, else more
+   * points over the sets; null when not played or still level.
+   */
   function winner(m) {
-    if (!played(m) || m.scoreHome === m.scoreAway) return null;
-    return m.scoreHome > m.scoreAway ? m.home : m.away;
+    if (!played(m)) return null;
+    const r = result(m);
+    const d = r.home - r.away || r.pointsHome - r.pointsAway;
+    if (d === 0) return null;
+    return d > 0 ? m.home : m.away;
   }
 
   function loser(m) {
@@ -347,7 +380,9 @@
     splitAB,
     bracketPairs,
     koRoundName,
+    emptySets,
     played,
+    result,
     winner,
     loser,
   };

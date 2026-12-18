@@ -26,7 +26,9 @@ starts over.
      many matches; the group results do not carry over;
    - **knockout and final**: 2, 4 or 8 teams, seeded across groups (1A v 2B),
      with an optional bronze match.
-5. **Results and tables.** Points per match (one set); win 2, draw 1; ties
+5. **Results and tables.** A match is 1 or 2 sets, each on time (a clock
+   with a beep) or to a number of points; a set won gives 1 point, a level
+   set ½. Ties
    on points are decided by difference, points scored and the match between
    them. A final order when everything is played.
 

@@ -20,7 +20,18 @@
     teamCount: "",
     seed: 0,
     teams: [],
-    settings: { groups: 1, courts: 2, mode: "ab", koTeams: 4, bronze: true },
+    settings: {
+      groups: 1,
+      courts: 2,
+      mode: "ab",
+      koTeams: 4,
+      bronze: true,
+      // A match: 1 or 2 sets, each on time (minutes) or to a number of points.
+      sets: 1,
+      setKind: "time",
+      minutes: 10,
+      target: 21,
+    },
     stage: "players", // players | teams | groups | playoff
     groups: [],
     matches: [],
@@ -85,6 +96,7 @@
       courts,
       1,
       nextId,
+      state.settings.sets,
     );
     state.playoff = null;
     state.stage = "groups";
@@ -104,7 +116,7 @@
         { id: "A", phase: "A", teamIds: A },
         { id: "B", phase: "B", teamIds: B },
       ].filter((p) => p.teamIds.length >= 2);
-      state.matches.push(...T.schedule(pools, courts, nextSlot(), nextId));
+      state.matches.push(...T.schedule(pools, courts, nextSlot(), nextId, state.settings.sets));
       state.playoff = { mode, pools, ranking };
     } else if (mode === "ko") {
       const seeds = ranking.slice(0, state.settings.koTeams);
@@ -128,8 +140,7 @@
         court: (i % state.settings.courts) + 1,
         home,
         away,
-        scoreHome: null,
-        scoreAway: null,
+        sets: T.emptySets(state.settings.sets),
       };
       state.matches.push(m);
       return m.id;
@@ -196,8 +207,7 @@
             court: state.settings.courts >= 2 ? 2 : 1,
             home: losers[0],
             away: losers[1],
-            scoreHome: null,
-            scoreAway: null,
+            sets: T.emptySets(state.settings.sets),
           };
           if (state.settings.courts < 2) m.slot = final.slot + 1;
           state.matches.push(m);
@@ -213,19 +223,13 @@
     return changed;
   }
 
-  function setScore(match, home, away) {
+  function setScore(match, index, home, away) {
     const parse = (v) => (v.trim() === "" ? null : Number(v));
     const a = parse(home);
     const b = parse(away);
     const valid = (n) => n === null || (Number.isInteger(n) && n >= 0);
     if (!valid(a) || !valid(b)) return;
-    if (a === null || b === null) {
-      match.scoreHome = null;
-      match.scoreAway = null;
-    } else {
-      match.scoreHome = a;
-      match.scoreAway = b;
-    }
+    match.sets[index] = a === null || b === null ? [null, null] : [a, b];
     if (advanceKnockout()) renderMatches();
     else {
       updateMatchRow(match);
@@ -498,6 +502,67 @@
               ),
             )
           : null,
+        h(
+          "label",
+          {},
+          "Set per match",
+          h(
+            "select",
+            {
+              disabled: locked,
+              onchange: (e) => {
+                s.sets = Number(e.target.value);
+              },
+            },
+            [1, 2].map((k) => h("option", { value: k, selected: s.sets === k }, String(k))),
+          ),
+        ),
+        h(
+          "label",
+          {},
+          "Set spelas",
+          h(
+            "select",
+            {
+              disabled: locked,
+              onchange: (e) => {
+                s.setKind = e.target.value;
+                render();
+              },
+            },
+            h("option", { value: "time", selected: s.setKind === "time" }, "på tid"),
+            h("option", { value: "points", selected: s.setKind === "points" }, "till poäng"),
+          ),
+        ),
+        s.setKind === "time"
+          ? h(
+              "label",
+              {},
+              "Minuter per set",
+              h("input", {
+                type: "number",
+                min: 1,
+                value: s.minutes,
+                disabled: locked,
+                onchange: (e) => {
+                  s.minutes = Math.max(1, Number(e.target.value) || 10);
+                },
+              }),
+            )
+          : h(
+              "label",
+              {},
+              "Poäng per set",
+              h("input", {
+                type: "number",
+                min: 1,
+                value: s.target,
+                disabled: locked,
+                onchange: (e) => {
+                  s.target = Math.max(1, Number(e.target.value) || 21);
+                },
+              }),
+            ),
         s.mode === "ko" && s.koTeams >= 4
           ? h(
               "label",
@@ -541,42 +606,50 @@
     m.phase === "group" ? `Grupp ${m.poolId}` : m.phase === "ko" ? m.poolId : `${m.phase}-slutspel`;
 
   function matchRow(m) {
-    const home = h("input", {
-      type: "number",
-      min: 0,
-      inputmode: "numeric",
-      "aria-label": "Poäng hemmalag",
-      value: m.scoreHome ?? "",
+    const sets = m.sets.map((set, i) => {
+      const label = m.sets.length > 1 ? `set ${i + 1}` : "";
+      const home = h("input", {
+        type: "number",
+        min: 0,
+        inputmode: "numeric",
+        "aria-label": `Poäng hemmalag ${label}`,
+        value: set[0] ?? "",
+      });
+      const away = h("input", {
+        type: "number",
+        min: 0,
+        inputmode: "numeric",
+        "aria-label": `Poäng bortalag ${label}`,
+        value: set[1] ?? "",
+      });
+      const save = () => setScore(m, i, home.value, away.value);
+      home.addEventListener("change", save);
+      away.addEventListener("change", save);
+      return h("span", { class: "set" }, home, h("span", {}, "–"), away);
     });
-    const away = h("input", {
-      type: "number",
-      min: 0,
-      inputmode: "numeric",
-      "aria-label": "Poäng bortalag",
-      value: m.scoreAway ?? "",
-    });
-    const save = () => setScore(m, home.value, away.value);
-    home.addEventListener("change", save);
-    away.addEventListener("change", save);
     const row = h(
       "div",
       { class: "match", "data-match": m.id },
       h("span", { class: "tag" }, `${phaseLabel(m)} · plan ${m.court}`),
       h("span", { class: "home" }, nameSpan(m.home)),
-      home,
-      h("span", {}, "–"),
-      away,
+      h("span", { class: "sets" }, sets, h("span", { class: "setpoints" })),
       h("span", { class: "away" }, nameSpan(m.away)),
     );
     decorate(row, m);
     return row;
   }
 
+  const half = (n) => String(n).replace(".5", "½").replace(/^0½$/, "½");
+
   function decorate(row, m) {
-    row.classList.toggle("done", T.played(m));
-    const w = T.played(m) && m.scoreHome !== m.scoreAway;
-    row.querySelector(".home").classList.toggle("won", w && m.scoreHome > m.scoreAway);
-    row.querySelector(".away").classList.toggle("won", w && m.scoreAway > m.scoreHome);
+    const done = T.played(m);
+    const r = T.result(m);
+    row.classList.toggle("done", done);
+    const w = done ? T.winner(m) : null;
+    row.querySelector(".home").classList.toggle("won", w === m.home);
+    row.querySelector(".away").classList.toggle("won", w === m.away);
+    row.querySelector(".setpoints").textContent =
+      done && m.sets.length > 1 ? `${half(r.home)}–${half(r.away)}` : "";
   }
 
   function updateMatchRow(m) {
@@ -590,6 +663,8 @@
     const done = sorted.filter(T.played).length;
     const children = [
       h("h2", {}, "3. Matcher"),
+      h("p", {}, formatText()),
+      state.settings.setKind === "time" ? clock() : null,
       h("p", { class: "muted", "data-progress": "" }, progressText(done, sorted.length)),
     ];
     let slot = null;
@@ -620,7 +695,7 @@
             h(
               "tr",
               {},
-              ["#", "Lag", "S", "V", "O", "F", "+", "−", "+/−", "P"].map((c) => h("th", {}, c)),
+              ["#", "Lag", "M", "V", "O", "F", "+", "−", "+/−", "P"].map((c) => h("th", {}, c)),
             ),
           ),
           h(
@@ -656,7 +731,7 @@
       h(
         "p",
         { class: "muted" },
-        "S spelade, V vunna, O oavgjorda, F förlorade, P poäng (vinst 2, oavgjort 1). Lika poäng avgörs av +/−, gjorda poäng och inbördes möte.",
+        "M matcher, V vunna, O oavgjorda, F förlorade (efter setpoäng), P poäng: vunnet set 1, oavgjort set ½. Lika poäng avgörs av +/− (bollpoäng), gjorda poäng och inbördes möte.",
       ),
     ];
     for (const g of state.groups) {
@@ -693,8 +768,8 @@
   }
 
   function koLine(m) {
-    const score = T.played(m) ? ` ${m.scoreHome}–${m.scoreAway}` : "";
-    const level = T.played(m) && m.scoreHome === m.scoreAway;
+    const score = T.played(m) ? " " + m.sets.map(([a, b]) => `${a}–${b}`).join(", ") : "";
+    const level = T.played(m) && T.winner(m) === null;
     return h(
       "li",
       {},
@@ -703,7 +778,13 @@
       " – ",
       nameSpan(m.away),
       score,
-      level ? h("span", { class: "warn" }, " (oavgjort: en vinnare behövs)") : "",
+      level
+        ? h(
+            "span",
+            { class: "warn" },
+            " (lika i set och poäng: ändra resultatet med en avgörande boll)",
+          )
+        : "",
     );
   }
 
@@ -735,6 +816,79 @@
       top.push(T.winner(b), T.loser(b));
     }
     return [...top, ...po.ranking.filter((id) => !top.includes(id))];
+  }
+
+  function formatText() {
+    const s = state.settings;
+    const set = s.setKind === "time" ? `${s.minutes} min` : `till ${s.target} poäng`;
+    return s.sets === 1
+      ? `Varje match: 1 set ${set}.`
+      : `Varje match: ${s.sets} set, ${set} vardera. Vunnet set ger 1 poäng, oavgjort set ½.`;
+  }
+
+  /** A countdown for timed sets, with a short beep at the end. */
+  const timer = { left: null, running: null };
+
+  function clock() {
+    const minutes = state.settings.minutes;
+    if (timer.left === null) timer.left = minutes * 60;
+    const display = h("strong", { class: "clock" }, "");
+    // The section may be drawn again while the clock runs: find the display each tick.
+    const show = () => {
+      const el = app.querySelector(".clock") ?? display;
+      const m = Math.floor(timer.left / 60);
+      const sec = String(timer.left % 60).padStart(2, "0");
+      el.textContent = `${m}:${sec}`;
+      el.classList.toggle("warn", timer.left === 0);
+    };
+    const stop = () => {
+      clearInterval(timer.running);
+      timer.running = null;
+    };
+    const start = () => {
+      if (timer.running || timer.left === 0) return;
+      timer.running = setInterval(() => {
+        timer.left = Math.max(0, timer.left - 1);
+        show();
+        if (timer.left === 0) {
+          stop();
+          beep();
+        }
+      }, 1000);
+    };
+    show();
+    return h(
+      "div",
+      { class: "row" },
+      h("span", {}, "Klocka "),
+      display,
+      h("button", { onclick: start }, "Starta"),
+      h("button", { onclick: stop }, "Pausa"),
+      h(
+        "button",
+        {
+          onclick: () => {
+            stop();
+            timer.left = minutes * 60;
+            show();
+          },
+        },
+        "Nollställ",
+      ),
+    );
+  }
+
+  function beep() {
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      osc.frequency.value = 880;
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1.2);
+    } catch {
+      // No sound available: the clock shows 0:00 in colour.
+    }
   }
 
   const progressText = (done, total) =>

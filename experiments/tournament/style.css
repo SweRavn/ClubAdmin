@@ -145,7 +145,7 @@ td:nth-child(2) {
 }
 .match {
   display: grid;
-  grid-template-columns: 120px 1fr 56px 12px 56px 1fr;
+  grid-template-columns: 120px 1fr auto 1fr;
   gap: 6px;
   align-items: center;
   padding: 4px 0;
@@ -155,8 +155,29 @@ td:nth-child(2) {
   text-align: right;
 }
 .match input {
-  width: 56px;
+  width: 52px;
   text-align: center;
+}
+.sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.set {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.setpoints {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.clock {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
 }
 .match.done .home,
 .match.done .away {
@@ -178,12 +199,23 @@ td:nth-child(2) {
 }
 @media (max-width: 560px) {
   .match {
-    grid-template-columns: 1fr 48px 10px 48px 1fr;
+    grid-template-columns: 1fr auto 1fr;
   }
   .match .tag {
     grid-column: 1 / -1;
   }
   .match input {
-    width: 48px;
+    width: 44px;
   }
+}
+/* Score fields without spinners, so two digits fit on a phone. */
+.match input {
+  padding: 6px 2px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.match input::-webkit-inner-spin-button,
+.match input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
