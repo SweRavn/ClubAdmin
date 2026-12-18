@@ -71,6 +71,16 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 - `pg_stat_statements` + slow-query log; CI integration tests fail on queries
   without index usage on seeded large-volume data (`pnpm db:seed --scenario load`).
 - PgBouncer in transaction mode in front of Postgres for the hosted service.
+- Concurrency (P3.16, decision 9): races are closed in the database, not
+  by retries. Lock order for fees and payments: payment request, then its
+  invoice (provider payments, manual payments, credits and reminders all
+  follow it; reminders skip requests another transaction holds). Number
+  series are locked `FOR NO KEY UPDATE` (a posting's foreign key takes a
+  key share lock on the same row; `FOR UPDATE` would deadlock two postings).
+  `*.concurrency.integration.test.ts` next to the modules run the races on
+  separate connections. Writes that change relationships pay one or two
+  statements more for the cache invalidation (commit hook, batched for the
+  whole transaction); others pay nothing.
 - JIT compilation is off for the application roles (`db:bootstrap`): for
   short OLTP queries it costs more than it saves (about 90 ms on a page of a
   10,000-member register).
@@ -363,8 +373,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   roles page (four statements: roles with permissions and holder counts by
   the role indexes, the template, the people who gave themselves a role)
   and the holders of a permission (two statements, keyset by person). A
-  role's change invalidates its holders through the worker (one bump per
-  holder), not every relationship set.
+  role's change invalidates its holders (one bump per holder), not every
+  relationship set; since P3.16 the API bumps them after the commit (one
+  statement for the holders inside the transaction, #8) and the worker
+  again.
   A3: `app.club_administrators` reads the club's assignments of roles with
   `club.roles.manage` (`role_permissions_club_permission_idx`, the
   assignments' role index) and the holders' people and accounts by key; the

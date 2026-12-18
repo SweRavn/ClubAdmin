@@ -138,6 +138,26 @@ export async function request(tx: Tx, id: string, forUpdate = false): Promise<Re
   return rows[0] ? toRequest(rows[0]) : null;
 }
 
+/**
+ * Locks requests in ID order (P3.16): the lock another module takes before
+ * the rows it keeps for them, as the payment of a request does (request,
+ * then the purpose's rows). With `skipLocked`, those locked by others are
+ * left out. Returns the IDs locked.
+ */
+export async function lockRequests(
+  tx: Tx,
+  ids: readonly string[],
+  skipLocked: boolean,
+): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT r.id FROM public.payment_requests r
+    WHERE r.club_id = app.current_club_id()
+      AND r.id = ANY (ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))::uuid[])
+    ORDER BY r.id FOR UPDATE ${skipLocked ? sql`SKIP LOCKED` : sql``}`);
+  return rows.map((r) => r.id);
+}
+
 /** The open or paid request of a resource (at most one is open), newest first. */
 export async function liveRequestOf(
   tx: Tx,

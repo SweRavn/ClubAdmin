@@ -18,7 +18,7 @@ import {
 } from "@clubadmin/shared";
 import { sql } from "drizzle-orm";
 
-import type { Tx } from "./database.ts";
+import type { CommitHook, PublishedEvent, Tx } from "./database.ts";
 import type { OutboxEvent, OutboxHandler } from "./outbox.ts";
 
 /** Increments version counters (Valkey INCR in the worker). Must be safe to repeat. */
@@ -47,10 +47,12 @@ async function guardiansOf(tx: Tx, personIds: readonly string[]): Promise<string
   return rows.map((r) => r.id);
 }
 
-async function isGloballyProtected(tx: Tx, personId: string): Promise<boolean> {
-  const { rows } = await tx.execute<{ protected: boolean }>(
-    sql`SELECT protected_identity AS protected FROM public.people WHERE id = ${personId}`,
-  );
+async function anyGloballyProtected(tx: Tx, personIds: readonly string[]): Promise<boolean> {
+  if (personIds.length === 0) return false;
+  const { rows } = await tx.execute<{ protected: boolean }>(sql`
+    SELECT EXISTS (SELECT 1 FROM public.people
+      WHERE id = ANY (ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(personIds)}::jsonb))::uuid[])
+        AND protected_identity) AS protected`);
   return rows[0]?.protected === true;
 }
 
@@ -69,76 +71,119 @@ async function holdersOfRole(tx: Tx, clubId: string, roleId: string): Promise<st
   return rows.map((r) => r.id);
 }
 
-/** The version keys an event invalidates. */
-export async function invalidatedKeys(event: OutboxEvent, tx: Tx): Promise<string[]> {
+/** Whether an event changes what the authorization caches hold. */
+export const invalidatesAuthorization = (type: DomainEventType): boolean =>
+  (TYPES as readonly DomainEventType[]).includes(type);
+
+type Payload<T extends DomainEventType> = OutboxEvent<T>["payload"];
+
+/**
+ * The version keys that events invalidate, with a fixed number of queries
+ * whatever their number (a member import publishes thousands): one for the
+ * guardians of everyone affected, one for protected guardians, one per
+ * changed role.
+ */
+export async function invalidatedKeysOf(
+  events: readonly PublishedEvent[],
+  tx: Tx,
+): Promise<string[]> {
   const people = new Set<string>();
+  /** People whose guardians' sets change with theirs. */
+  const withGuardians = new Set<string>();
+  const newGuardians: string[] = [];
   const keys = new Set<string>();
-  switch (event.type) {
-    case "membership.changed": {
-      const { clubId, personId } = event.payload as OutboxEvent<"membership.changed">["payload"];
-      people.add(personId);
-      for (const guardian of await guardiansOf(tx, [personId])) people.add(guardian);
-      // A newly joined member may be protected through the global flag.
-      keys.add(protectedVersionKey(clubId));
-      break;
+  for (const event of events) {
+    switch (event.type) {
+      case "membership.changed": {
+        const { clubId, personId } = event.payload as Payload<"membership.changed">;
+        people.add(personId);
+        withGuardians.add(personId);
+        // A newly joined member may be protected through the global flag.
+        keys.add(protectedVersionKey(clubId));
+        break;
+      }
+      case "role.changed":
+      case "group.owner.changed": {
+        const { personId } = event.payload as Payload<"role.changed">;
+        people.add(personId);
+        break;
+      }
+      case "role.updated": {
+        // A role's permissions changed: every holder's set (and their
+        // guardians', whose sets carry their wards' group roles).
+        const { clubId, roleId } = event.payload as Payload<"role.updated">;
+        for (const personId of await holdersOfRole(tx, clubId, roleId)) {
+          people.add(personId);
+          withGuardians.add(personId);
+        }
+        break;
+      }
+      case "administrator.suspended": {
+        // P1.15 A3: the target's roles ended in the database (not through the
+        // roles service): their set and their guardians' sets.
+        const { personId } = event.payload as Payload<"administrator.suspended">;
+        people.add(personId);
+        withGuardians.add(personId);
+        break;
+      }
+      case "guardianship.changed": {
+        const { guardianPersonId, wardPersonId } = event.payload as Payload<"guardianship.changed">;
+        people.add(guardianPersonId).add(wardPersonId);
+        // Protected sets include protected guardians of members.
+        newGuardians.push(guardianPersonId);
+        break;
+      }
+      case "person.protection.changed": {
+        const { clubId } = event.payload as Payload<"person.protection.changed">;
+        keys.add(clubId ? protectedVersionKey(clubId) : PROTECTED_GLOBAL_VERSION_KEY);
+        break;
+      }
+      case "person.merged": {
+        const { keptPersonId, mergedPersonId } = event.payload as Payload<"person.merged">;
+        people.add(keptPersonId).add(mergedPersonId);
+        withGuardians.add(keptPersonId).add(mergedPersonId);
+        // Memberships moved between people, possibly in several clubs.
+        keys.add(PROTECTED_GLOBAL_VERSION_KEY);
+        break;
+      }
+      case "club.pictures.changed": {
+        // P3.3 (ADR 0061): the club's picture rules (its own pictures, hidden ones, the setting).
+        const { clubId } = event.payload as Payload<"club.pictures.changed">;
+        keys.add(pictureRulesVersionKey(clubId));
+        break;
+      }
+      default:
+        break;
     }
-    case "role.changed":
-    case "group.owner.changed": {
-      const { personId } = event.payload as OutboxEvent<"role.changed">["payload"];
-      people.add(personId);
-      break;
-    }
-    case "role.updated": {
-      // A role's permissions changed: every holder's set (and their
-      // guardians', whose sets carry their wards' group roles).
-      const { clubId, roleId } = event.payload as OutboxEvent<"role.updated">["payload"];
-      const holders = await holdersOfRole(tx, clubId, roleId);
-      for (const personId of holders) people.add(personId);
-      for (const guardian of await guardiansOf(tx, holders)) people.add(guardian);
-      break;
-    }
-    case "administrator.suspended": {
-      // P1.15 A3: the target's roles ended in the database (not through the
-      // roles service): their set and their guardians' sets.
-      const { personId } = event.payload as OutboxEvent<"administrator.suspended">["payload"];
-      people.add(personId);
-      for (const guardian of await guardiansOf(tx, [personId])) people.add(guardian);
-      break;
-    }
-    case "guardianship.changed": {
-      const { guardianPersonId, wardPersonId } =
-        event.payload as OutboxEvent<"guardianship.changed">["payload"];
-      people.add(guardianPersonId).add(wardPersonId);
-      // Protected sets include protected guardians of members.
-      if (await isGloballyProtected(tx, guardianPersonId)) keys.add(PROTECTED_GLOBAL_VERSION_KEY);
-      break;
-    }
-    case "person.protection.changed": {
-      const { clubId } = event.payload as OutboxEvent<"person.protection.changed">["payload"];
-      keys.add(clubId ? protectedVersionKey(clubId) : PROTECTED_GLOBAL_VERSION_KEY);
-      break;
-    }
-    case "person.merged": {
-      const { keptPersonId, mergedPersonId } =
-        event.payload as OutboxEvent<"person.merged">["payload"];
-      people.add(keptPersonId).add(mergedPersonId);
-      for (const guardian of await guardiansOf(tx, [keptPersonId, mergedPersonId]))
-        people.add(guardian);
-      // Memberships moved between people, possibly in several clubs.
-      keys.add(PROTECTED_GLOBAL_VERSION_KEY);
-      break;
-    }
-    case "club.pictures.changed": {
-      // P3.3 (ADR 0061): the club's picture rules (its own pictures, hidden ones, the setting).
-      const { clubId } = event.payload as OutboxEvent<"club.pictures.changed">["payload"];
-      keys.add(pictureRulesVersionKey(clubId));
-      break;
-    }
-    default:
-      break;
   }
+  if (withGuardians.size > 0) {
+    for (const guardian of await guardiansOf(tx, [...withGuardians])) people.add(guardian);
+  }
+  if (await anyGloballyProtected(tx, newGuardians)) keys.add(PROTECTED_GLOBAL_VERSION_KEY);
   for (const personId of people) keys.add(relationshipVersionKey(personId));
   return [...keys];
+}
+
+/** The version keys an event invalidates. */
+export function invalidatedKeys(event: OutboxEvent, tx: Tx): Promise<string[]> {
+  return invalidatedKeysOf([event], tx);
+}
+
+/**
+ * The API's commit hook (#8): bumps the versions a transaction's events
+ * invalidate right after it committed, so the change counts on the next
+ * request, on every API instance (the caches and versions live in Valkey).
+ * The keys are read in the transaction, under its row-level security; the
+ * worker's handler bumps them again from the event, also those of people the
+ * actor cannot see (guardians), and stays the guarantee.
+ */
+export function invalidateOnCommit(versions: CacheVersions): CommitHook {
+  return async (events, tx) => {
+    const relevant = events.filter((e) => invalidatesAuthorization(e.type));
+    if (relevant.length === 0) return undefined;
+    const keys = await invalidatedKeysOf(relevant, tx);
+    return keys.length > 0 ? () => versions.bump(keys) : undefined;
+  };
 }
 
 export function authorizationCacheHandler(versions: CacheVersions): OutboxHandler {

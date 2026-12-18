@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { uuidv7 } from "@clubadmin/shared";
+import { protectedVersionKey, relationshipVersionKey, uuidv7 } from "@clubadmin/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { audit } from "./audit.ts";
+import { invalidatedKeysOf } from "./authorization-cache.ts";
+import { createDatabase } from "./database.ts";
 import { outbox, type OutboxHandler } from "./outbox.ts";
 import {
   asPerson,
@@ -188,5 +190,80 @@ describe("outbox", () => {
       eventId,
     ]);
     expect(rows[0]).toEqual({ status: "failed" });
+  });
+});
+
+describe("the commit hook (#8)", () => {
+  it("sees the transaction's events before COMMIT and runs its follow-up after it, never after a rollback", async () => {
+    const seen: string[][] = [];
+    const after: { committed: boolean }[] = [];
+    const db = createDatabase({
+      url: t.url("app"),
+      max: 2,
+      onCommit: async (events, tx) => {
+        seen.push(events.map((e) => e.type));
+        // Still in the transaction: its own uncommitted event is visible.
+        const { rows } = await tx.execute<{ n: number }>(
+          sql`SELECT count(*)::int AS n FROM outbox.events WHERE payload->>'personId' = ${anna}`,
+        );
+        const inside = rows[0]!.n;
+        return async () => {
+          const { rows: outside } = await t.query<{ n: number }>(
+            "admin",
+            "SELECT count(*)::int AS n FROM outbox.events WHERE payload->>'personId' = $1",
+            [anna],
+          );
+          after.push({ committed: outside[0]!.n === inside });
+        };
+      },
+    });
+    try {
+      await db.withTenant(asPerson(anna, club), async (tx) => {
+        await outbox.publish(tx, "membership.changed", { clubId: club, personId: anna });
+        await outbox.publish(tx, "role.changed", { clubId: club, personId: anna });
+      });
+      expect(seen).toEqual([["membership.changed", "role.changed"]]);
+      expect(after).toEqual([{ committed: true }]);
+      // Nothing published: no call. Rolled back: no follow-up.
+      await db.withTenant(asPerson(anna, club), (tx) => tx.execute(sql`SELECT 1`));
+      await expect(
+        db.withTenant(asPerson(anna, club), async (tx) => {
+          await outbox.publish(tx, "membership.changed", { clubId: club, personId: anna });
+          throw new Error("change failed");
+        }),
+      ).rejects.toThrow("change failed");
+      expect(seen).toHaveLength(1);
+      expect(after).toHaveLength(1);
+    } finally {
+      await db.close();
+    }
+  });
+
+  it("finds the keys of many membership changes with one guardians query", async () => {
+    const people = Array.from({ length: 50 }, () => uuidv7());
+    const keys = await t.db.withSystem("test", {}, async (tx) => {
+      let statements = 0;
+      const counted = new Proxy(tx, {
+        get(target, prop, receiver) {
+          if (prop === "execute") statements += 1;
+          return Reflect.get(target, prop, receiver) as unknown;
+        },
+      });
+      const result = await invalidatedKeysOf(
+        people.map((personId) => ({
+          type: "membership.changed" as const,
+          payload: { clubId: club, personId },
+        })),
+        counted,
+      );
+      return { result, statements };
+    });
+    expect(keys.statements).toBe(1);
+    expect(keys.result).toEqual(
+      expect.arrayContaining([
+        protectedVersionKey(club),
+        ...people.map((p) => relationshipVersionKey(p)),
+      ]),
+    );
   });
 });

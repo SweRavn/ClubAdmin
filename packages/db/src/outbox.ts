@@ -13,7 +13,7 @@ import {
 } from "@clubadmin/shared";
 import { and, eq, sql } from "drizzle-orm";
 
-import type { Database, Tx } from "./database.ts";
+import { type Database, notePublished, type Tx } from "./database.ts";
 import { outboxDeliveries, outboxEvents } from "./infra/tables.ts";
 
 export interface OutboxEvent<T extends DomainEventType = DomainEventType> {
@@ -50,6 +50,7 @@ async function publish<T extends DomainEventType>(
     INSERT INTO outbox.events (id, type, club_id, payload, idempotency_key)
     VALUES (${id}, ${type}, app.current_club_id(), ${JSON.stringify(parsed)}::jsonb, ${options.idempotencyKey ?? id})
     ON CONFLICT (idempotency_key) DO NOTHING`);
+  notePublished(type, parsed);
   return id;
 }
 
@@ -69,6 +70,7 @@ async function publishMany<T extends DomainEventType>(
     SELECT e.id, ${type}, app.current_club_id(), e.payload, e.id::text
     FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS e(id uuid, payload jsonb)
     ON CONFLICT (idempotency_key) DO NOTHING`);
+  for (const row of rows) notePublished(type, row.payload);
 }
 
 export type DispatchResult = "dispatched" | "already-done" | "not-found";

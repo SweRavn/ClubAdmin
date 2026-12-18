@@ -12,9 +12,9 @@ import { createValkeyClient, VALKEY_CLIENT, type ValkeyClient } from "./valkey.t
   providers: [
     {
       provide: DATABASE,
-      inject: [API_CONFIG],
-      useFactory: (config: ApiConfig) =>
-        createApiDatabase(config.DATABASE_URL, config.DATABASE_POOL_MAX),
+      inject: [API_CONFIG, VALKEY_CLIENT],
+      useFactory: (config: ApiConfig, valkey: ValkeyClient) =>
+        createApiDatabase(config.DATABASE_URL, config.DATABASE_POOL_MAX, valkey),
     },
     {
       provide: FIELD_ENCRYPTION,

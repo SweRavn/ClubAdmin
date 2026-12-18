@@ -6,10 +6,20 @@ export {
   authorizationCacheHandler,
   type CacheVersions,
   invalidatedKeys,
+  invalidatedKeysOf,
+  invalidateOnCommit,
+  invalidatesAuthorization,
 } from "./authorization-cache.ts";
 export { inClub } from "./club-context.ts";
 export type { ActorContext, ActorKind, TenantContext } from "./context.ts";
-export { createDatabase, type Database, savepoint, type Tx } from "./database.ts";
+export {
+  type CommitHook,
+  createDatabase,
+  type Database,
+  type PublishedEvent,
+  savepoint,
+  type Tx,
+} from "./database.ts";
 export {
   databaseError,
   type DatabaseErrorInfo,

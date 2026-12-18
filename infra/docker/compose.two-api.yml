@@ -1,0 +1,14 @@
+# Two API instances on a test installation (P3.16 decision 9): used by
+# scripts/two-instances.sh on top of compose.yml and compose.prod.yml with
+# `--scale api=2`. Both containers run the installation's api image behind
+# the same Caddy, database and Valkey; the check logs in with development
+# tokens, which need NODE_ENV=development and DEV_AUTH (a key made for the
+# run). Never for a real installation: anyone who reaches the API could log
+# in as anyone while it runs.
+
+services:
+  api:
+    environment:
+      NODE_ENV: development
+      DEV_AUTH: "true"
+      DEV_AUTH_KEY: ${CLUBADMIN_DEV_AUTH_KEY:?set by scripts/two-instances.sh}

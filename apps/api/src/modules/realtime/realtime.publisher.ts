@@ -23,6 +23,8 @@ export class RealtimeBus {
   /** Channels this process listens to, with how many connections want each. */
   private readonly counts = new Map<string, number>();
   private listener: RealtimeListener | null = null;
+  /** The subscriber's first connection (commands sent before it fail). */
+  private connecting: Promise<void> = Promise.resolve();
 
   constructor(valkey: Redis | undefined) {
     this.valkey = valkey;
@@ -34,11 +36,23 @@ export class RealtimeBus {
     this.listener = listener;
     if (this.valkey && !this.subscriber) {
       // A dedicated connection: a Redis connection in subscriber mode serves nothing else.
-      this.subscriber = this.valkey.duplicate({ connectionName: "clubadmin-api-realtime" });
-      this.subscriber.on("error", () => undefined);
-      this.subscriber.on("message", (channel: string, message: string) => {
+      const subscriber = this.valkey.duplicate({
+        connectionName: "clubadmin-api-realtime",
+        lazyConnect: true,
+      });
+      subscriber.on("error", () => undefined);
+      subscriber.on("message", (channel: string, message: string) => {
         this.deliver(channel, message);
       });
+      // On every (re)connection: the channels wanted now, also those whose
+      // SUBSCRIBE failed while Valkey was unreachable (the client has no
+      // offline queue, so a command sent before the connection is up fails).
+      subscriber.on("ready", () => {
+        const channels = [...this.counts.keys()];
+        if (channels.length > 0) subscriber.subscribe(...channels).catch(() => undefined);
+      });
+      this.subscriber = subscriber;
+      this.connecting = subscriber.connect().catch(() => undefined);
     }
   }
 
@@ -62,6 +76,7 @@ export class RealtimeBus {
     }
     if (fresh.length === 0) return;
     if (this.subscriber) {
+      await this.connecting;
       await this.subscriber.subscribe(...fresh).catch(() => undefined);
     } else {
       for (const channel of fresh) this.local.on(channel, this.onLocal(channel));
@@ -81,6 +96,7 @@ export class RealtimeBus {
     }
     if (gone.length === 0) return;
     if (this.subscriber) {
+      await this.connecting;
       await this.subscriber.unsubscribe(...gone).catch(() => undefined);
     } else {
       for (const channel of gone) this.local.removeAllListeners(channel);

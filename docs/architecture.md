@@ -313,7 +313,9 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   removes the session (a browser is logged out on its next request) and ends
   the Zitadel session (machine user `clubadmin-api`, `ZITADEL_API_TOKEN`), so
   the app's refresh token stops working; its access token may live out its 10
-  minutes.
+  minutes. A revoked app session is refused at once on every API instance: the
+  instance that revokes it announces the handle on the Valkey channel
+  `api:sessions-revoked`, which clears the short per-instance cache.
 - **Rate limits** (`docs/security.md`): per client IP for requests without a
   valid login (`@fastify/rate-limit`), per account in the `AuthGuard` once the
   token is verified (with a much higher per-IP backstop), and per club and
@@ -471,8 +473,13 @@ module. See [ADR 0006](adr/0006-authorization.md).
   `?clubId`), and the policy decides. Denials: 404 without a relationship with
   the resource's club or for people, 403 otherwise (ADR 0025).
 - The relationship set for a person is loaded once per request (one query) and
-  cached in Valkey under a version key; the worker bumps versions on domain
-  events (`authorizationCacheHandler`), so changes apply on the next request.
+  cached in Valkey under a version key. The API bumps the affected versions
+  itself right after the commit of a write that changes relationships (the
+  database's commit hook collects the transaction's outbox events and
+  computes the keys inside the transaction, `invalidateOnCommit`, #8), so a
+  removed role or ended membership applies on the next request on every
+  instance; the worker bumps them again on the same domain events
+  (`authorizationCacheHandler`) as the guarantee for writes made elsewhere.
 - Guardians act **on behalf of** a child with `X-On-Behalf-Of: <personId>`
   (needs `act_on_behalf`); the policy evaluates the child's memberships and
   the services record both the guardian (actor) and the child (on behalf of)
@@ -715,6 +722,16 @@ pack's exempt VAT code).
   Postgres, two availability zones for app nodes, off-site backups with a
   different provider. Orchestrated with Docker Compose/Swarm initially;
   Kubernetes only when scale requires it.
+- **Several API instances:** the API keeps no state of its own that another
+  instance needs. Rate limit counters, sessions, the authorization caches
+  and their versions live in Valkey; realtime events, revoked app sessions
+  and `authz.changed` travel over Valkey pub/sub. The production Caddyfile
+  finds the instances by the DNS name `api` (`dynamic a`, round robin), so
+  `docker compose up --scale api=2` needs no other change. Covered by
+  `apps/api/src/two-instances.integration.test.ts` and, on the production
+  stack in CI, `scripts/two-instances.sh`. Limits that stay per instance:
+  WebSocket connections per person (`REALTIME_MAX_CONNECTIONS_PER_PERSON`
+  applies to each instance) and short in-process caches of read-only data.
 
 ## External integrations (pluggable providers)
 

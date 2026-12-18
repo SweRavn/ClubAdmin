@@ -7,6 +7,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import type { DomainEventType } from "@clubadmin/shared";
 import { DrizzleQueryError, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type pg from "pg";
@@ -62,14 +63,40 @@ export function unwrapQueryError(error: unknown): unknown {
   return error;
 }
 
+/** A domain event written in the current transaction (outbox.publish). */
+export interface PublishedEvent {
+  type: DomainEventType;
+  payload: unknown;
+}
+
+/**
+ * Runs before COMMIT, in the transaction, when it published domain events
+ * (the API invalidates the authorization caches it changed, #8). The
+ * returned function runs after COMMIT; its errors are ignored (the worker's
+ * outbox handlers stay the guarantee).
+ */
+export type CommitHook = (
+  events: readonly PublishedEvent[],
+  tx: Tx,
+) => Promise<(() => Promise<void>) | undefined>;
+
+interface TransactionState {
+  events: PublishedEvent[];
+}
+
 /**
  * The transaction this async call chain is in. Opening another one inside it
  * holds two connections for one request: under load the pool runs dry and
  * requests wait on each other (docs/performance.md, "One connection per
  * request"). Outside production that is an error, so tests find it.
  */
-const inTransaction = new AsyncLocalStorage<true>();
+const inTransaction = new AsyncLocalStorage<TransactionState>();
 const refuseNesting = process.env.NODE_ENV !== "production";
+
+/** Notes an event published in the current transaction (for the commit hook). */
+export function notePublished(type: DomainEventType, payload: unknown): void {
+  inTransaction.getStore()?.events.push({ type, payload });
+}
 
 export interface DatabaseOptions extends PoolOptions {
   /**
@@ -77,6 +104,8 @@ export interface DatabaseOptions extends PoolOptions {
    * streaming replica, and reads must never write).
    */
   readOnly?: boolean;
+  /** Called with the events each transaction published (see CommitHook). */
+  onCommit?: CommitHook;
 }
 
 export function createDatabase(options: DatabaseOptions): Database {
@@ -89,18 +118,21 @@ export function createDatabase(options: DatabaseOptions): Database {
         "a transaction was opened inside another one (two connections for one request); run them one after the other",
       );
     }
-    return inTransaction.run(true, () => transaction(settings, fn));
+    return inTransaction.run({ events: [] }, () => transaction(settings, fn));
   };
 
   const transaction = async <T>(settings: Settings, fn: (tx: Tx) => Promise<T>): Promise<T> => {
     const client = await pool.connect();
     let broken: Error | undefined;
+    let afterCommit: (() => Promise<void>) | undefined;
+    let result: T;
     try {
       await client.query(beginSql(client, settings, options.readOnly ?? false));
       const tx = drizzle({ client, casing: "snake_case" });
-      const result = await fn(tx);
+      result = await fn(tx);
+      const events = inTransaction.getStore()?.events ?? [];
+      if (options.onCommit && events.length > 0) afterCommit = await options.onCommit(events, tx);
       await client.query("COMMIT");
-      return result;
     } catch (error) {
       await client.query("ROLLBACK").catch((rollbackError: unknown) => {
         broken = rollbackError instanceof Error ? rollbackError : new Error("rollback failed");
@@ -110,6 +142,9 @@ export function createDatabase(options: DatabaseOptions): Database {
       // A connection whose rollback failed is discarded rather than reused.
       client.release(broken);
     }
+    // After the connection is back in the pool: never holds it for Valkey.
+    if (afterCommit) await afterCommit().catch(() => undefined);
+    return result;
   };
 
   return {

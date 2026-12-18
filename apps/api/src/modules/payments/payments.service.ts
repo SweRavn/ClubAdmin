@@ -164,6 +164,21 @@ export class PaymentsService {
   }
 
   /**
+   * Locks a purpose's requests before the module locks its own rows of them
+   * (P3.16): a payment being applied holds its request and then calls the
+   * purpose's handler, so taking them in the other order deadlocks. With
+   * `skipLocked`, requests locked by others are left out (a batch picks
+   * them up next time). Returns the IDs locked.
+   */
+  async lockRequestsInTx(
+    tx: Tx,
+    requestIds: readonly string[],
+    options: { skipLocked?: boolean } = {},
+  ): Promise<Set<string>> {
+    return new Set(await repo.lockRequests(tx, requestIds, options.skipLocked ?? false));
+  }
+
+  /**
    * Sets what is left to pay on an open request of a purpose, or cancels it
    * when nothing is left. An attempt under way keeps its amount (the
    * provider has it): false, and the caller records what it pays.

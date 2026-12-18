@@ -720,11 +720,18 @@ export async function seriesOfYear(tx: Tx, fiscalYearId: string): Promise<Series
   return rows.map(toSeries);
 }
 
+/**
+ * A series; `forUpdate` locks it for taking a number. FOR NO KEY UPDATE, not
+ * FOR UPDATE: a transaction that inserted a voucher already holds a KEY
+ * SHARE lock on its series (the foreign key), and two of them upgrading to
+ * FOR UPDATE deadlock (P3.16, concurrent postings). NO KEY UPDATE locks still
+ * exclude each other, so the numbers stay gapless and in posting order.
+ */
 export async function series(tx: Tx, id: string, forUpdate = false): Promise<SeriesRow | null> {
   const { rows } = await tx.execute<RawSeries>(sql`
     SELECT id, fiscal_year_id, code, name, next_number FROM public.accounting_series
     WHERE id = ${id}::uuid AND club_id = app.current_club_id()
-    ${forUpdate ? sql`FOR UPDATE` : sql``}`);
+    ${forUpdate ? sql`FOR NO KEY UPDATE` : sql``}`);
   return rows[0] ? toSeries(rows[0]) : null;
 }
 

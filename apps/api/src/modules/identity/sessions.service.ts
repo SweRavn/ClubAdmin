@@ -107,8 +107,14 @@ const TOUCHED_MAX = 50_000;
 const revokedKey = (handle: string) => `api:revoked-session:${handle}`;
 /** As long as the session's refresh tokens can live (Zitadel: 90 days at most). */
 const REVOKED_TTL_SECONDS = 90 * 86_400;
-/** How long one API instance trusts a "not revoked" answer (revocation reaches other instances within this). */
+/**
+ * How long one API instance trusts a "not revoked" answer. A revocation
+ * reaches the other instances at once through REVOKED_CHANNEL; this bounds
+ * the time when that message is lost (Valkey unreachable for a moment).
+ */
 const NOT_REVOKED_CACHE_MS = 10_000;
+/** Valkey channel: the handles of revoked mobile sessions, to every API instance. */
+const REVOKED_CHANNEL = "api:sessions-revoked";
 
 export { mobileSessionHandle };
 
@@ -146,6 +152,7 @@ export class SessionsService {
   private readonly notRevoked = new Map<string, number>();
 
   private readonly devices: SessionDevices | undefined;
+  private subscriber: NonNullable<ValkeyClient> | undefined;
 
   constructor(
     db: Database,
@@ -157,6 +164,44 @@ export class SessionsService {
     this.valkey = valkey;
     this.zitadel = zitadel;
     this.devices = devices;
+  }
+
+  /** Listens for revocations made on other API instances (forgets their "not revoked"). */
+  async start(): Promise<void> {
+    if (!this.valkey || this.subscriber) return;
+    const subscriber = this.valkey.duplicate({
+      connectionName: "clubadmin-api-sessions",
+      lazyConnect: true,
+    });
+    subscriber.on("error", () => undefined);
+    subscriber.on("message", (_channel: string, handles: string) => {
+      for (const handle of handles.split(",")) this.forget(handle);
+    });
+    this.subscriber = subscriber;
+    try {
+      await subscriber.connect();
+      await subscriber.subscribe(REVOKED_CHANNEL);
+    } catch {
+      // Without pub/sub a revocation reaches other instances within NOT_REVOKED_CACHE_MS.
+    }
+  }
+
+  async stop(): Promise<void> {
+    const subscriber = this.subscriber;
+    this.subscriber = undefined;
+    await subscriber?.quit().catch(() => undefined);
+  }
+
+  private forget(handle: string): void {
+    this.touched.delete(handle);
+    this.notRevoked.delete(handle);
+  }
+
+  /** Tells every instance (this one included) that these mobile sessions were revoked. */
+  private async announceRevoked(handles: readonly string[]): Promise<void> {
+    for (const handle of handles) this.forget(handle);
+    if (handles.length === 0 || !this.valkey) return;
+    await this.valkey.publish(REVOKED_CHANNEL, handles.join(",")).catch(() => 0);
   }
 
   async list(personId: string): Promise<SessionMetadata[]> {
@@ -186,8 +231,7 @@ export class SessionsService {
       tx.set(revokedKey(handle), "1", "EX", REVOKED_TTL_SECONDS);
     }
     await tx.exec();
-    this.touched.delete(handle);
-    this.notRevoked.delete(handle);
+    await this.announceRevoked([handle]);
     if (metadata.success && metadata.data.idpSessionId && !metadata.data.devAuth && this.zitadel) {
       await this.zitadel.end(metadata.data.idpSessionId);
     }
@@ -222,10 +266,9 @@ export class SessionsService {
       if (metadata.data.idpSessionId && !metadata.data.devAuth) {
         idpSessions.push(metadata.data.idpSessionId);
       }
-      this.touched.delete(handle);
-      this.notRevoked.delete(handle);
     }
     await tx.exec();
+    await this.announceRevoked(Object.keys(entries));
     if (this.zitadel) {
       for (const id of idpSessions) await this.zitadel.end(id);
     }

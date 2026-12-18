@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { DEV_AUTH_MOBILE_CLIENT } from "@clubadmin/shared";
-import { type DynamicModule, Module } from "@nestjs/common";
+import {
+  type DynamicModule,
+  Inject,
+  Module,
+  type OnApplicationShutdown,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { APP_GUARD, Reflector } from "@nestjs/core";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
@@ -30,7 +36,21 @@ import { SessionsService, zitadelSessions } from "./sessions.service.ts";
 import { TokenVerifier } from "./token-verifier.ts";
 
 @Module({})
-export class IdentityModule {
+export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
+  private readonly sessions: SessionsService;
+
+  constructor(@Inject(SessionsService) sessions: SessionsService) {
+    this.sessions = sessions;
+  }
+
+  onModuleInit(): Promise<void> {
+    return this.sessions.start();
+  }
+
+  onApplicationShutdown(): Promise<void> {
+    return this.sessions.stop();
+  }
+
   /** The dev controller (persona list) exists only when DEV_AUTH is on. */
   static register(config: Pick<ApiConfig, "DEV_AUTH">): DynamicModule {
     return {

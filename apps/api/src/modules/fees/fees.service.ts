@@ -896,7 +896,7 @@ export class FeesService {
   ): Promise<InvoiceView> {
     const data = parseInput(RegisterFeeInvoicePaymentSchema, input);
     return this.db.withTenant(context, async (tx) => {
-      const invoice = await repo.invoice(tx, invoiceId, true);
+      const invoice = await this.lockInvoice(tx, invoiceId);
       if (!invoice) throw new DomainError("not_found");
       if (invoice.kind !== "invoice") throw new DomainError("invalid_input");
       await this.recordPayment(tx, invoice, {
@@ -915,6 +915,20 @@ export class FeesService {
       });
       return this.invoiceInTx(tx, invoice.id);
     });
+  }
+
+  /**
+   * Locks an invoice whose money changes, after its payment request (P3.16):
+   * a payment through the provider locks the request and then the invoice
+   * (the payments module calls this module's handler), so the other order
+   * deadlocks when the invoice is paid while it is credited or registered.
+   */
+  private async lockInvoice(tx: Tx, invoiceId: string): Promise<repo.InvoiceRow | null> {
+    const seen = await repo.invoice(tx, invoiceId);
+    if (seen?.paymentRequestId) {
+      await this.deps.payments.lockRequestsInTx(tx, [seen.paymentRequestId]);
+    }
+    return seen ? repo.invoice(tx, invoiceId, true) : null;
   }
 
   /**
@@ -1000,7 +1014,7 @@ export class FeesService {
     const data = parseInput(CreateFeeCreditNoteSchema, input);
     return this.db.withTenant(context, async (tx) => {
       await repo.takeNumbers(tx, 0);
-      const invoice = await repo.invoice(tx, invoiceId, true);
+      const invoice = await this.lockInvoice(tx, invoiceId);
       if (!invoice) throw new DomainError("not_found");
       if (invoice.kind !== "invoice") throw new DomainError("invalid_input");
       if (invoice.status === "credited") throw new DomainError("invoice_credited");
@@ -1158,15 +1172,32 @@ export class FeesService {
       const club = await repo.clubFacts(tx);
       const today = localDate(this.now(), club.timeZone);
       const dueDate = addDays(today, FEE_REMINDER_DUE_DAYS);
-      const rows = settings.reminderSteps.length
-        ? await repo.reminderCandidates(tx, {
-            today,
-            steps: settings.reminderSteps,
-            invoiceIds: data.invoiceIds ?? null,
-            limit: FEE_REMINDER_BATCH_MAX + 1,
-            lock: data.send,
-          })
+      const candidates = (invoiceIds: string[] | null, lock: boolean) =>
+        repo.reminderCandidates(tx, {
+          today,
+          steps: settings.reminderSteps,
+          invoiceIds,
+          limit: FEE_REMINDER_BATCH_MAX + 1,
+          lock,
+        });
+      let rows = settings.reminderSteps.length
+        ? await candidates(data.invoiceIds ?? null, false)
         : [];
+      if (data.send && rows.length > 0) {
+        // Sent: the requests first, then the invoices (lockInvoice); those
+        // being paid right now are left for the next run.
+        const locked = await this.deps.payments.lockRequestsInTx(
+          tx,
+          rows.flatMap((i) => i.paymentRequestId ?? []),
+          { skipLocked: true },
+        );
+        rows = await candidates(
+          rows
+            .filter((i) => !i.paymentRequestId || locked.has(i.paymentRequestId))
+            .map((i) => i.id),
+          true,
+        );
+      }
       // Only what is left of the lines is reminded (a fee alone is not).
       const batch = rows
         .slice(0, FEE_REMINDER_BATCH_MAX)

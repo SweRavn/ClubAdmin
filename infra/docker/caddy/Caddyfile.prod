@@ -19,6 +19,20 @@
 	lb_try_interval 250ms
 }
 
+# The API: every api container (`docker compose up --scale api=N`, or a
+# second app node's), found through Docker's DNS and refreshed, in turn.
+# Requests carry no state between instances (P3.16, docs/architecture.md
+# "Several API instances").
+(api) {
+	reverse_proxy {
+		dynamic a api 4000 {
+			refresh 5s
+		}
+		lb_policy round_robin
+		import upstream
+	}
+}
+
 (common) {
 	encode zstd gzip
 	header -Server
@@ -30,16 +44,12 @@
 
 	# Calendar subscriptions (P1.11) go to the API directly. No access log.
 	handle /cal/* {
-		reverse_proxy api:4000 {
-			import upstream
-		}
+		import api
 	}
 
 	# The real-time connection (P2.1, P2.7b) on the page's own host.
 	handle /api/v1/realtime {
-		reverse_proxy api:4000 {
-			import upstream
-		}
+		import api
 	}
 
 	handle {
@@ -52,9 +62,7 @@
 # The API for clients that hold their own tokens (mobile app, integrations).
 {$API_DOMAIN} {
 	import common
-	reverse_proxy api:4000 {
-		import upstream
-	}
+	import api
 }
 
 # Zitadel: login, MFA, passkeys.

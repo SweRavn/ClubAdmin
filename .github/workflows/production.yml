@@ -2,7 +2,8 @@ name: Production install and update
 
 # Decision 5 of P3.16 (docs/operations/production.md): install the previous
 # version with scripts/install.sh, seed the demo, update to this commit with
-# scripts/deploy.sh, smoke-test the production stack, and start the previous
+# scripts/deploy.sh, smoke-test the production stack, check two API
+# instances behind its Caddy (decision 9), and start the previous
 # version's apps on the new schema (the expand/contract rule as a test: a
 # migration that breaks the previous version fails here).
 #
@@ -85,6 +86,12 @@ jobs:
 
       - name: Smoke test of the production stack
         run: bash scripts/smoke.sh
+
+      # Decision 9: a second api container behind the same Caddy; a chat
+      # message, a rate limit, an app session and a permission change seen
+      # across both. Ends with one api container again.
+      - name: Two API instances behind one Caddy (scripts/two-instances.sh)
+        run: bash scripts/two-instances.sh
 
       - name: The previous version's apps on the new schema
         if: steps.previous.outputs.compatible == 'true'
