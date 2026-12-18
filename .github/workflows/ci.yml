@@ -316,7 +316,22 @@ jobs:
           # Android lint of the libraries runs out of Metaspace on the runner and adds
           # nothing for this unpublished build; store builds keep it.
           sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          # Version ranges make Gradle fetch maven-metadata.xml from Maven Central
+          # once its cached copy is a day old, and Maven Central answers runners
+          # with 429 (expo-updates: bcutil 1.81 asks for bcprov [1.81,1.82)). Pin
+          # that range and keep resolved ranges as long as the Gradle cache.
+          cat > "$RUNNER_TEMP/pin-ranges.gradle" <<'EOF'
+          allprojects {
+            configurations.configureEach {
+              resolutionStrategy {
+                force "org.bouncycastle:bcprov-jdk15to18:1.81"
+                cacheDynamicVersionsFor 30, "days"
+              }
+            }
+          }
+          EOF
           ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --console=plain \
+            --init-script "$RUNNER_TEMP/pin-ranges.gradle" \
             -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease
           echo "APK=$PWD/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
 
