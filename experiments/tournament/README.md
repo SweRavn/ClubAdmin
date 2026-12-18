@@ -10,14 +10,11 @@ Two versions, the same tournament logic (`tournament.js`):
   (double-click works; no server, no build, no dependencies). Everything
   lives in the page's memory: reloading the page starts over.
 - `shared.html` (`shared.js`): one tournament for everyone who opens the
-  page, published as a claude.ai artifact with its shared database (the
-  `db` capability). The setup is one document (`t/state`), each result its
-  own (`scores/<tournament>_<match>`), so several people report at once;
-  the clock is shared (`t/clock`). Knockout rounds after the first are
-  derived from results. Everyone needs a claude.ai account: signed-out
-  visitors get no shared data, and viewers outside the organization only
-  read. Opened as a file it runs in that tab only. Build the single file to
-  publish with `node experiments/tournament/build-shared.mjs <out.html>`.
+  page, served by the standalone server below. The setup is one document
+  (`t/state`), each result its own (`scores/<tournament>~<match>~…`), so
+  several people report at once; the clock is shared (`t/clock`). Knockout
+  rounds after the first are derived from results. Opened as a file it runs
+  in that tab only.
 
 ## What it does
 
@@ -54,12 +51,12 @@ node --test experiments/tournament/tournament.test.mjs
 
 ## Standalone server (no accounts)
 
-`server/` runs the shared page without claude.ai, for anyone with the link:
+`server/` runs the shared page for anyone with the link, without accounts:
 `server.mjs` is plain Node (no dependencies). It serves the page, keeps
 each tournament as a few JSON documents in memory and in one file per
 tournament, and sends every change to all open pages (server-sent events).
-`server/online.js` gives `shared.js` the same small db API it uses in the
-artifact, so the page code is shared.
+`server/online.js` gives `shared.js` a small document database API on top
+of it and tells the page its role.
 
 - **Roles and links.** "Skapa ny turnering" on the start page makes a
   tournament and opens the leaders' page. Keys travel in the link's
@@ -75,8 +72,9 @@ artifact, so the page code is shared.
     leaders' key (HMAC), so nothing more is stored and only leaders can make
     team links. The leaders' page has a QR code per team with its members
     (printable), an overview with only the big codes to show the children,
-    and a live search: type a child's name and pick it to get that team's
-    code at once.
+    and a search box: typing part of a child's name keeps only the teams
+    with a matching child (the name marked), so handing out links goes
+    fast; Escape shows all teams again.
   - **Watchers** (`/t/<id>`) see matches and tables.
 
   The server enforces this, not only the page: watchers never receive

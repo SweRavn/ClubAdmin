@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Runs the shared page (shared.js) against server.mjs instead of a claude.ai
-// artifact: it offers the small part of the artifact db API that shared.js
-// uses (doc().set/onSnapshot, collection().where().onSnapshot) on top of
-// this server's documents and its live stream, and tells the page its role
+// Connects the shared page (shared.js) to server.mjs: a small document
+// database (window.tournamentDb: doc().set/onSnapshot,
+// collection().where().onSnapshot) on top of this server's documents and its live stream, and tells the page its role
 // (window.tournamentAccess). A link's key comes in the #fragment (#key= for
 // leaders, #team= for a team) and is kept in this browser, so a reload keeps
 // the role; the newest link opened wins.
@@ -126,14 +125,7 @@
     },
     teamLink: true,
   }));
-  window.claude = {
-    use: async (name) =>
-      name === "db"
-        ? db
-        : name === "user"
-          ? { can: async () => (await role).role !== "viewer" }
-          : null,
-  };
+  window.tournamentDb = db;
 
   // The live stream: server-sent events read with fetch, so the key goes in
   // a header (never in the URL). Every (re)connect starts with the whole

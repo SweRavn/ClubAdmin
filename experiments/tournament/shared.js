@@ -13,9 +13,8 @@
 //   names/<id>  a team's own name
 //   scores/<tid>~<match>~<home>~<away>   one result per document
 // Knockout rounds after the first are derived from results. On the
-// standalone server (server/) online.js tells the page its role; as a
-// claude.ai artifact everyone who can write is a leader. Without a shared
-// database the page runs in this tab only.
+// server (server/) online.js gives the page its database and tells it its
+// role. Without a database the page runs in this tab only.
 {
   const T = globalThis.Tournament;
   const MODES = {
@@ -64,7 +63,6 @@
   let logo = null; // data URL
   let myMembers = []; // a team page's own players
   let search = ""; // leaders: a child's name
-  let picked = null; // leaders: the team found by the search
   let overview = false; // leaders: only the teams and their QR codes, to show the children
   const drafts = new Map(); // "matchId-set" -> [home, away], half typed
 
@@ -175,32 +173,18 @@
   }
 
   async function connect() {
-    let api = null;
-    try {
-      api = await window.claude?.use?.("db");
-    } catch {
-      // No shared database here: this tab only.
-    }
-    if (!api) {
+    // The server's page (online.js) gives the database and the role.
+    db = window.tournamentDb ?? null;
+    access = db ? ((await window.tournamentAccess) ?? null) : null;
+    if (!db || !access) {
+      db = null;
       mode = "local";
       render();
       return;
     }
-    db = api;
-    access = (await window.tournamentAccess) ?? null;
-    if (access) {
-      role = access.role;
-      myTeam = access.team ?? null;
-      canWrite = role !== "viewer";
-    } else {
-      try {
-        const user = await window.claude.use("user");
-        if ((await user?.can?.("data.write")) === false) canWrite = false;
-      } catch {
-        // Not told: a refused write decides.
-      }
-      role = canWrite ? "leader" : "viewer";
-    }
+    role = access.role;
+    myTeam = access.team ?? null;
+    canWrite = role !== "viewer";
     const timer = setTimeout(() => {
       if (mode === "connecting") {
         mode = "offline";
@@ -551,9 +535,7 @@
         ? "Lagsida: ni kan byta namn på laget och följa era matcher."
         : "Lagsida: ni kan rapportera era egna matcher och byta namn på laget.";
     if (role === "viewer") return "Du tittar på turneringen.";
-    return access
-      ? "Ledarvy: du ser allt, även rankinglistan, och kan ändra allt."
-      : "Delad: alla med länken ser samma turnering, och du kan ändra den.";
+    return "Ledarvy: du ser allt, även rankinglistan, och kan ändra allt.";
   }
 
   function render() {
@@ -1075,52 +1057,36 @@
     );
   }
 
-  /** A team with its members (alphabetically) and its QR code. */
-  function qrCard(t, big = false) {
-    const url = teamLinks.get(t.id);
-    const members = membersOf(t.id);
-    return h(
-      "div",
-      {
-        class:
-          "qrcard" + (big ? " big" : "") + (t.id === picked && !big && !overview ? " picked" : ""),
-      },
-      h("strong", {}, teamName(t.id)),
-      members.length ? h("p", { class: "members" }, members.join(", ")) : null,
-      url ? qrSvg(url) : h("p", { class: "muted" }, "…"),
-      url && !overview ? copyButton(url) : null,
-    );
-  }
-
   const fold = (x) =>
     x
       .toLocaleLowerCase("sv")
       .normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "");
-  function searchHits() {
-    const q = fold(search.trim());
-    if (!q) return [];
-    const hits = [];
-    for (const t of S.teams)
-      for (const name of membersOf(t.id))
-        if (fold(name).includes(q)) hits.push({ name, team: t.id });
-    return hits.sort((a, b) => a.name.localeCompare(b.name, "sv")).slice(0, 12);
-  }
 
-  /** Show one team's QR code and get the search box ready for the next child. */
-  function pick(team) {
-    picked = team;
-    search = "";
-    const input = document.getElementById("search");
-    if (input) input.value = "";
-    render();
-    document.getElementById("search")?.focus();
+  /** A team with its members (alphabetically) and its QR code; members matching `q` are marked. */
+  function qrCard(t, q = "") {
+    const url = teamLinks.get(t.id);
+    const members = membersOf(t.id).map((name, i) => [
+      i ? ", " : "",
+      q && fold(name).includes(q) ? h("mark", {}, name) : name,
+    ]);
+    return h(
+      "div",
+      { class: "qrcard" },
+      h("strong", {}, teamName(t.id)),
+      members.length ? h("p", { class: "members" }, members.flat()) : null,
+      url ? qrSvg(url) : h("p", { class: "muted" }, "…"),
+      url && !overview ? copyButton(url) : null,
+    );
   }
 
   function teamLinksSection() {
     loadTeamLinks();
-    const hits = searchHits();
-    const chosen = picked && S.teams.find((t) => t.id === picked);
+    // The search keeps only the teams with a child whose name matches.
+    const q = fold(search.trim());
+    const shown = q
+      ? S.teams.filter((t) => membersOf(t.id).some((name) => fold(name).includes(q)))
+      : S.teams;
     return h(
       "section",
       { class: "teamlinks" },
@@ -1148,10 +1114,11 @@
               render();
             },
             onkeydown: (e) => {
-              const first = searchHits()[0];
-              if (e.key === "Enter" && first) {
+              if (e.key === "Escape" && search) {
                 e.preventDefault();
-                pick(first.team);
+                search = "";
+                e.target.value = "";
+                render();
               }
             },
           }),
@@ -1159,38 +1126,11 @@
         h("button", { onclick: () => ((overview = true), render()) }, "Översikt för barnen"),
         h("button", { onclick: () => window.print() }, "Skriv ut QR-koderna"),
       ),
-      hits.length
-        ? h(
-            "ul",
-            { class: "hits noprint" },
-            hits.map((x) =>
-              h(
-                "li",
-                {},
-                h(
-                  "button",
-                  { onclick: () => pick(x.team) },
-                  x.name,
-                  h("span", { class: "muted" }, " · " + teamName(x.team)),
-                ),
-              ),
-            ),
-          )
-        : search.trim()
-          ? h("p", { class: "muted noprint" }, "Ingen spelare matchar.")
-          : null,
-      chosen
-        ? h(
-            "div",
-            { class: "chosen noprint" },
-            qrCard(chosen, true),
-            h("button", { onclick: () => ((picked = null), render()) }, "Stäng"),
-          )
-        : null,
+      q && !shown.length ? h("p", { class: "muted noprint" }, "Ingen spelare matchar.") : null,
       h(
         "div",
         { class: "qrs" },
-        S.teams.map((t) => qrCard(t)),
+        shown.map((t) => qrCard(t, q)),
       ),
     );
   }

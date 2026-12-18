@@ -4,20 +4,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  </head>
-  <body>
-    <!-- page -->
     <title>Volleybollturnering</title>
-    <meta
-      name="claude:search"
-      content="En delad turneringsapp för 4-mot-4-volleyboll: spelare enligt ranking blir jämna lag, sedan gruppspel och A/B-slutspel eller slutspel med final. Alla som öppnar sidan ser samma turnering, rapporterar resultat och ser tabellerna uppdateras. Liknar ett enkelt cupverktyg eller en resultattavla."
-    />
-    <meta name="claude:viewport-fit-sides" content="cover" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+  </head>
+  <body>
     <style>
       :root {
         color-scheme: light dark;
@@ -387,36 +381,15 @@
       .myteam h2 {
         font-size: 34px;
       }
+      .qrcard mark {
+        background: var(--win);
+        color: inherit;
+        font-weight: 700;
+        border-radius: 3px;
+      }
       .qrcard .members {
         margin: 0;
         font-size: 15px;
-      }
-      .qrcard.picked {
-        outline: 3px solid var(--accent);
-      }
-      .qrcard.big .qr {
-        max-width: 280px;
-      }
-      .qrcard.big strong {
-        font-size: 24px;
-      }
-      .chosen {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        margin: 12px 0 20px;
-      }
-      .chosen .qrcard {
-        width: min(100%, 360px);
-      }
-      .hits {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 12px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
       }
       .grow {
         flex: 1;
@@ -497,6 +470,5 @@
     </main>
     <script src="tournament.js"></script>
     <script src="shared.js"></script>
-    <!-- /page -->
   </body>
 </html>
