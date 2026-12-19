@@ -143,6 +143,7 @@ have settled.
 | [P3.19](prompts/P3.19-watches-and-foundations.md) (part A built) | **Watching federations and foundations** (ADR 0067). Feeds (RSS/Atom) from a catalogue of federations per country and the club's own, fetched once for all clubs by a hardened fetcher, new items in "Bevakningar", forwarded as an announcement with one tap or by an automation; the club's own funders and their calls, its applications with deadlines, reminders and reports, granted amounts booked. Triggers for P3.18. Part A built: the hardened fetcher and feed parsing, news-source plugins for sites without a feed (RF and NIF, plugin API 1.2.0), sources fetched once for all clubs, "Bevakningar" with keywords on web and app, forwarding as an announcement draft, the `watch.item` trigger and the applet "Vidarebefordra förbundsnyheter", operators' source health. Part B (funders, calls, applications) after P3.10. | P3.18; part B P3.10 | ADR 0067 |
 | [P3.16](prompts/P3.16-production-and-load.md) (built; the measured run on the reference machine is still to be made) | **Production deployment, updates and load tests** (ADR 0070). App images (api, worker, web, tools) built and signed in CI, `compose.prod.yml` with real certificates, `install.sh` for a fresh machine and `deploy.sh` that fetches a version from git, backs up, migrates and switches only when the new version is ready (the previous release tested against the new schema in CI); the app built for a given server; two API instances behind one load balancer in CI; k6 load tests (a Sunday evening, a match day, a sign-up rush) nightly and on a production-sized machine, and concurrency tests on shared rows. Processes in `docs/operations/production.md`. | P3.1–P3.15 | ADR 0070 |
 | [P3.17](prompts/P3.17-app-updates.md) | **Over-the-air app updates from our own server** (decided 2026-12-05: no EAS). An update server for the Expo Updates protocol in the production stack, bundles in our object storage, every update signed with our key (the app refuses unsigned ones), `preview` and `production` channels with promotion, rollback in one command, publishing from CI on release tags, critical updates applied on the next foreground; Maestro proves an update reaches an installed build. What may ship as an update and what needs a native build: `docs/operations/production.md`. | P3.16 | ADR 0028 amended |
+| [P3.21](prompts/P3.21-product-name.md) | **Product name: Laganda** (ADR 0071, decided 2026-12-19). Everything people see says Laganda: web, apps, emails, push, calendar feeds, login pages and documentation; the name lives in one place (`PRODUCT_NAME`, which a self-hosted installation may change) and messages use it as `{product}`. The apps get the identifiers they keep in the stores (`eu.laganda.app`, `laganda://`); the hosted service runs on `laganda.eu`. Internal identifiers (`@clubadmin/*`, the database, environment variables, images) stay. Before the apps go to the stores. | P3.16 | ADR 0071, ADR 0028 amended |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
@@ -156,8 +157,9 @@ Alongside, from the open issues: the club's full export (#24),
 synchronous invalidation of authorization caches (#8), and whether the app
 can connect to self-hosted servers (#12, a decision needed before P3.1
 ships to the stores). The product needs a new name before the apps go to
-the stores, since "ClubAdmin" is already used by another product
-(decision-needed; the code's package names can stay).
+the stores, since "ClubAdmin" is already used by another product:
+**decided 2026-12-19, Laganda** (ADR 0071, P3.21; the code's internal
+names stay).
 
 **Decided 2026-11-30:** each club uses its own payment agreements (P3.6),
 while the ledger and provider abstraction keep a platform-level provider
@@ -177,7 +179,7 @@ the same contract); payments are an entitlement (`payments`) when billing is
 on; the first use of payments is an event fee.
 
 **Open decisions for Phase 3** (each settled in its ADR before its
-prompt): the product's new name.
+prompt): none left; the product's new name is Laganda (ADR 0071).
 
 ## Fas S — Security before launch
 
