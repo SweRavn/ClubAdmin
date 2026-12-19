@@ -28,6 +28,8 @@ Usage: scripts/install.sh --domain <domain> --email <operator email> [options]
   --smtp-url URL      outgoing email for the apps (smtp[s]://user:pass@host:port)
   --no-clamav         do not start ClamAV (test installations without internet;
                       uploads cannot be scanned)
+  --observability     metrics, alerts and a dashboard on this machine
+                      (infra/docker/observability/README.md)
   --demo              load the demo scenario and create Zitadel users for its
                       personas (password demo-password-123). Test installations
                       only: never on a machine with real members.
@@ -40,7 +42,7 @@ EOF
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 base="" app="" api="" auth="" s3="" email="" acme_email="" tls="" http_port="" https_port=""
-bind="" project="" version="" mode=auto smtp_url="" clamav=true demo=false checks=true
+bind="" project="" version="" mode=auto smtp_url="" clamav=true demo=false checks=true observability=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --domain) base="$2" && shift ;;
@@ -59,6 +61,7 @@ while [ "$#" -gt 0 ]; do
     --build) mode=build ;;
     --smtp-url) smtp_url="$2" && shift ;;
     --no-clamav) clamav=false ;;
+    --observability) observability=true ;;
     --demo) demo=true ;;
     --skip-checks) checks=false ;;
     -h | --help) usage && exit 0 ;;
@@ -177,6 +180,13 @@ if [ "$clamav" = true ]; then
 else
   env_set COMPOSE_PROFILES ""
   env_default CLAMAV_HOST clamav
+fi
+if [ "$observability" = true ]; then
+  profiles="$(env_get COMPOSE_PROFILES)"
+  [[ ",$profiles," == *,observability,* ]] || env_set COMPOSE_PROFILES "${profiles:+$profiles,}observability"
+  env_default OTEL_EXPORTER_OTLP_ENDPOINT http://otel-collector:4318
+  env_default GRAFANA_ADMIN_PASSWORD "$(rand_alnum 24)"
+  mkdir -p "$ROOT/.local/alertmanager"
 fi
 [ "$demo" = false ] || env_set DEMO_INSTALL true
 env_default CLUBADMIN_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
@@ -305,6 +315,7 @@ say "Starting the apps"
 services=(api worker web caddy)
 [ "$(env_get BACKUP_ENABLED)" != true ] || services+=(backup)
 [ "$clamav" = false ] || [[ ",$(env_get COMPOSE_PROFILES)," != *,full,* ]] || services+=(clamav)
+[[ ",$(env_get COMPOSE_PROFILES)," != *,observability,* ]] || services+=(otel-collector prometheus alertmanager grafana)
 compose up --detach --remove-orphans api worker web
 compose up --detach --wait --wait-timeout 300 api web
 compose up --detach "${services[@]}"

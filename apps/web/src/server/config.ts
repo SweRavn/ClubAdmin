@@ -22,6 +22,8 @@ const schema = z
     /** Zitadel project; requested as audience so the API accepts the access token. */
     AUTH_PROJECT_ID: z.string().optional(),
     DEV_AUTH: envBoolean(false),
+    /** A load-test stack (P3.16): DEV_AUTH in production with URLs that are not public. */
+    LOAD_TEST: envBoolean(false),
     DEV_AUTH_KEY: z.string().min(32).optional(),
     /** Login attempts (/auth/*) per client IP and minute. */
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),

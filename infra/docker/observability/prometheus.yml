@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Prometheus of the `observability` profile: scrapes the collector and
+# evaluates the alerts (alerts.yml here, and the backup alerts from
+# infra/backup/prometheus-alerts.yml), which Alertmanager sends on.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+  - /etc/prometheus/backup-alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [alertmanager:9093]
+
+scrape_configs:
+  - job_name: otel-collector
+    static_configs:
+      - targets: [otel-collector:8889]

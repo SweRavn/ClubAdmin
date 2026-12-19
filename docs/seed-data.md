@@ -706,7 +706,8 @@ period (their managers have no login).
 adult members, 40 parents who are not members, 8 teams with two leaders, a
 club manager), `--size` sets the number of clubs, plus **Storklubben**: one
 club of 10,000 members in 40 teams (half with photo consent, every 50th
-membership paused, a few protected) for the member register's budgets
+membership paused, a few protected; member 1 is its club manager and
+registrar, member 2 its treasurer) for the member register's budgets
 (P1.2). Activities (P1.4): 32 trainings per team, eight weeks back and
 eight ahead (256,000 activities with their calendar entries). Responses and
 attendance (P1.5): marks for each team's six latest past sessions (members
@@ -714,4 +715,4 @@ and leaders, about 0.8 million) and answers from half of the children to the
 next four. More
 years of activities are added by their modules. Chat (P2.1): every load
 group's default channel with its members and 60 messages. Used by
-the performance tests (`performance.md`).
+the performance tests (`performance.md`) and the load tests (`load/`).

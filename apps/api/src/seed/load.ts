@@ -233,6 +233,8 @@ export async function seedLoad(env: SeedEnvironment, clubs: number): Promise<voi
     INSERT INTO club_role_assignments (club_id, person_id, role)
       SELECT bc.id, bp.id, r.role FROM bp CROSS JOIN bc
       CROSS JOIN (VALUES ('club_manager'), ('registrar')) AS r(role) WHERE bp.n = 1;
+    INSERT INTO club_role_assignments (club_id, person_id, role)
+      SELECT bc.id, bp.id, 'treasurer' FROM bp CROSS JOIN bc WHERE bp.n = 2;
     CREATE TEMP TABLE bg ON COMMIT DROP AS SELECT g, uuidv7() AS id FROM generate_series(1, 40) AS g;
     INSERT INTO groups (id, club_id, name, kind, admission_mode)
       SELECT bg.id, bc.id, 'Lag ' || g, 'team', 'direct' FROM bg CROSS JOIN bc;

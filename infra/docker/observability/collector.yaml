@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# OpenTelemetry Collector of the `observability` profile (README.md here):
+# the apps' metrics over OTLP, the machine's disks and the apps' readiness,
+# all as Prometheus metrics for prometheus.yml. Traces are accepted and
+# dropped (send them to a tracing service of your own: README.md).
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+  # The host's file systems (mounted read-only at /hostfs).
+  host_metrics:
+    root_path: /hostfs
+    collection_interval: 60s
+    scrapers:
+      filesystem:
+        exclude_fs_types:
+          fs_types:
+            [
+              autofs,
+              binfmt_misc,
+              cgroup,
+              cgroup2,
+              configfs,
+              debugfs,
+              devpts,
+              devtmpfs,
+              fusectl,
+              hugetlbfs,
+              mqueue,
+              nsfs,
+              overlay,
+              proc,
+              pstore,
+              securityfs,
+              squashfs,
+              sysfs,
+              tmpfs,
+              tracefs,
+            ]
+          match_type: strict
+        metrics:
+          system.filesystem.utilization:
+            enabled: true
+  # Readiness from inside the stack (an outside monitor checks it through Caddy).
+  http_check:
+    collection_interval: 30s
+    targets:
+      - endpoint: http://api:4000/health/ready
+        method: GET
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+  nop: {}
+
+service:
+  telemetry:
+    logs:
+      level: warn
+  pipelines:
+    metrics:
+      receivers: [otlp, host_metrics, http_check]
+      exporters: [prometheus]
+    traces:
+      receivers: [otlp]
+      exporters: [nop]

@@ -7,13 +7,20 @@ import "reflect-metadata";
 import type { IncomingMessage } from "node:http";
 
 import { createLogger, type Logger } from "@clubadmin/server-kit";
-import { AUTHZ_VERSION_HEADER, DEV_AUTH_WARNING, isUuid, uuidv7 } from "@clubadmin/shared";
+import {
+  AUTHZ_VERSION_HEADER,
+  DEV_AUTH_WARNING,
+  isUuid,
+  LOAD_TEST_WARNING,
+  uuidv7,
+} from "@clubadmin/shared";
 import fastifyCors from "@fastify/cors";
 import fastifyHelmet from "@fastify/helmet";
 import fastifyRateLimit from "@fastify/rate-limit";
 import type { DynamicModule, Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { metrics } from "@opentelemetry/api";
 import { type FastifyReply, type FastifyRequest, LogController } from "fastify";
 
 import { AppModule } from "./app.module.ts";
@@ -33,6 +40,23 @@ const REQUEST_ID_HEADER = "x-request-id";
 const hasBearer = (request: FastifyRequest) =>
   /^Bearer\s+\S/i.test(request.headers.authorization ?? "");
 
+/** The header a load test names its simulated client with (LOAD_TEST only). */
+export const LOAD_CLIENT_HEADER = "x-load-client";
+
+/**
+ * Whom the IP rate limits count: the client IP, or under LOAD_TEST the
+ * simulated client the load test names (k6 sends every family's requests
+ * from one address, real families come from many). Never outside LOAD_TEST,
+ * which refuses to start with a public URL.
+ */
+export function rateLimitClient(request: FastifyRequest, loadTest: boolean): string {
+  if (loadTest) {
+    const client = request.headers[LOAD_CLIENT_HEADER];
+    if (typeof client === "string" && /^[\w-]{1,64}$/.test(client)) return `load:${client}`;
+  }
+  return request.ip;
+}
+
 /** Accept the proxy's request ID only if it is a UUID; otherwise make a new one. */
 export function requestIdFrom(header: string | string[] | undefined): string {
   const value = Array.isArray(header) ? header[0] : header;
@@ -47,6 +71,7 @@ export async function createApp(
     options.logger ?? createLogger({ service: "clubadmin-api", level: config.LOG_LEVEL });
 
   if (config.DEV_AUTH) logger.warn(DEV_AUTH_WARNING);
+  if (config.LOAD_TEST) logger.warn(LOAD_TEST_WARNING);
 
   const adapter = new FastifyAdapter({
     loggerInstance: logger,
@@ -88,17 +113,37 @@ export async function createApp(
       void reply.header(AUTHZ_VERSION_HEADER, request.authz.authzVersion);
     }
   });
+  // Server time per route (OpenTelemetry; a no-op without
+  // OTEL_EXPORTER_OTLP_ENDPOINT): the p95 alerts against docs/performance.md
+  // (infra/docker/observability). The HTTP instrumentation knows no routes.
+  const duration = metrics
+    .getMeter("clubadmin-api")
+    .createHistogram("clubadmin.http.server.duration", {
+      unit: "ms",
+      description: "Server time per request, by route template",
+      advice: {
+        explicitBucketBoundaries: [5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 3000, 10_000],
+      },
+    });
   fastify.addHook("onResponse", async (request: FastifyRequest, reply: FastifyReply) => {
+    // The route template (/api/v1/groups/:groupId), never the raw URL with query string.
+    const route = request.routeOptions.url ?? "unmatched";
     request.log.info(
       {
         method: request.method,
-        // The route template (/api/v1/groups/:groupId), never the raw URL with query string.
-        route: request.routeOptions.url ?? "unmatched",
+        route,
         status: reply.statusCode,
         durationMs: Math.round(reply.elapsedTime),
       },
       "request",
     );
+    if (!route.startsWith("/health/")) {
+      duration.record(reply.elapsedTime, {
+        "http.request.method": request.method,
+        "http.route": route,
+        "http.response.status_class": `${Math.floor(reply.statusCode / 100)}xx`,
+      });
+    }
   });
 
   await app.register(fastifyHelmet, {
@@ -124,7 +169,8 @@ export async function createApp(
     // and their own counter: they are limited per account by the AuthGuard,
     // which also counts rejected tokens against the unauthenticated limit.
     max: (request) => (hasBearer(request) ? config.RATE_LIMIT_IP_BACKSTOP : config.RATE_LIMIT_MAX),
-    keyGenerator: (request) => `${hasBearer(request) ? "auth" : "anon"}:${request.ip}`,
+    keyGenerator: (request) =>
+      `${hasBearer(request) ? "auth" : "anon"}:${rateLimitClient(request, config.LOAD_TEST)}`,
     timeWindow: config.RATE_LIMIT_WINDOW_MS,
     // Shared across API instances via Valkey; in-memory when Valkey is not configured.
     ...(valkey ? { redis: valkey, nameSpace: `${config.RATE_LIMIT_NAMESPACE}:rate-limit:` } : {}),

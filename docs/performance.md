@@ -550,6 +550,18 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     (cache)" log line; the median must stay under 2 s (shown in the job
     summary). First measurement (P0.10, CI run 31): median 989 ms (857–1049 ms
     over five runs).
-- k6 load tests against the `load` seed scenario (1,000 clubs, 200,000 people)
-  in nightly CI.
-- OpenTelemetry traces in production; alerts when budgets are exceeded.
+- k6 load tests (`load/README.md`, P3.16): four scenarios at once (Sunday
+  evening, match day with WebSocket listeners, a sign-up rush with payments,
+  the treasurer's run) against the `load` seed scenario on the production
+  stack in `LOAD_TEST` mode, each route's p95 against its budget here.
+  Nightly in CI (`load --size 10`, a quarter of the rates, budgets doubled:
+  regressions, relative numbers); `pnpm load:run` on the reference machine
+  for the absolute numbers. A first local run (development services and one
+  API process on four shared vCPUs, 2026-12-19): at about 47 requests per
+  second every route within budget except the 10,000-member register's
+  50-row page (p95 about 115–125 ms, budget 100 ms; see the member register
+  above); at about 150 per second the one API process is saturated and the
+  p95 of most routes passes 300 ms (p50 stays low: requests queue). Errors
+  0 %.
+- OpenTelemetry metrics and traces in production; alerts when budgets are
+  exceeded (`infra/docker/observability/README.md`).

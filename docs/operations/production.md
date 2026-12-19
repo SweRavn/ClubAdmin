@@ -359,7 +359,13 @@ download in the background and use the update at their next start.
   80 %.
 - **Traces and metrics**: the apps export OpenTelemetry (OTLP) when
   `OTEL_EXPORTER_OTLP_ENDPOINT` is set; send to a collector you run or an
-  EU service. Watch p95 per route against `docs/performance.md`.
+  EU service. Watch p95 per route against `docs/performance.md` (the API's
+  histogram `clubadmin.http.server.duration`, by route template).
+- **On the machine itself** (`install.sh --observability`,
+  `infra/docker/observability/README.md`): an OpenTelemetry Collector,
+  Prometheus, Alertmanager and Grafana (on `127.0.0.1`), with alerts on
+  readiness, p95 over budget, server errors, disks and backups older than
+  a day, sent to a webhook.
 - **Database**: `pg_stat_statements` is on: the slowest statements show
   where to add an index before adding machines.
 - **Logs**: JSON with IDs only (no personal data, CLAUDE.md rule 5);

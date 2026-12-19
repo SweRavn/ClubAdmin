@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Alerts of the `observability` profile (docs/operations/production.md,
+# "Monitoring"): readiness, p95 per route over its budget
+# (docs/performance.md), disks. The backup alerts are
+# infra/backup/prometheus-alerts.yml.
+groups:
+  - name: clubadmin
+    rules:
+      - alert: ClubAdminApiNotReady
+        expr: httpcheck_status{http_url="http://api:4000/health/ready", http_status_class="2xx"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: The API's /health/ready has failed for two minutes
+          runbook: docs/operations/production.md
+
+      - alert: ClubAdminReadinessUnknown
+        expr: absent(httpcheck_status{http_url="http://api:4000/health/ready"})
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: No readiness checks arrive; is the collector running?
+
+      # Reads: p95 over 100 ms for 15 minutes on a route with traffic.
+      # Reports and exports have budgets of seconds and are left out.
+      - alert: ClubAdminReadOverBudget
+        expr: |
+          histogram_quantile(0.95, sum by (le, http_route) (
+            rate(clubadmin_http_server_duration_milliseconds_bucket{http_request_method="GET", http_route!~".*(\\.csv|\\.ics|/sie|/reports/.*|/export.*)"}[10m])
+          )) > 100
+          and on (http_route)
+          sum by (http_route) (rate(clubadmin_http_server_duration_milliseconds_count{http_request_method="GET"}[10m])) > 0.05
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 of GET {{ $labels.http_route }} is {{ $value | humanize }} ms (budget 100 ms)"
+
+      # Writes: p95 over 200 ms for 15 minutes.
+      - alert: ClubAdminWriteOverBudget
+        expr: |
+          histogram_quantile(0.95, sum by (le, http_route) (
+            rate(clubadmin_http_server_duration_milliseconds_bucket{http_request_method!="GET"}[10m])
+          )) > 200
+          and on (http_route)
+          sum by (http_route) (rate(clubadmin_http_server_duration_milliseconds_count{http_request_method!="GET"}[10m])) > 0.05
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 of {{ $labels.http_route }} is {{ $value | humanize }} ms (budget 200 ms)"
+
+      - alert: ClubAdminServerErrors
+        expr: |
+          sum(rate(clubadmin_http_server_duration_milliseconds_count{http_response_status_class="5xx"}[10m]))
+          / sum(rate(clubadmin_http_server_duration_milliseconds_count[10m])) > 0.01
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 1 % of the API's answers are server errors
+
+      - alert: ClubAdminDiskFilling
+        expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
+
+      - alert: ClubAdminDiskFull
+        expr: system_filesystem_utilization_ratio{mode="rw"} > 0.95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"

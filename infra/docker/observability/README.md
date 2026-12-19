@@ -1,0 +1,75 @@
+# Observability profile
+
+Metrics, alerts and a dashboard on the production machine itself (P3.16,
+decision 11), for installations without a monitoring service of their own.
+All parts are optional: the apps run the same without them.
+
+```
+apps (OTLP) ─▶ otel-collector ─▶ prometheus ─▶ alertmanager ─▶ your webhook
+                 │ disks (host)        │
+                 │ readiness (api)     └──▶ grafana (127.0.0.1:3001)
+```
+
+| Service | Image | Licence | What it does |
+|---|---|---|---|
+| `otel-collector` | OpenTelemetry Collector (contrib) | Apache-2.0 | Receives the apps' metrics (`OTEL_EXPORTER_OTLP_ENDPOINT`), checks the API's `/health/ready` every 30 s and reads the host's disks (`/` mounted read-only); traces are accepted and dropped |
+| `prometheus` | Prometheus | Apache-2.0 | Keeps the metrics for 30 days, evaluates `alerts.yml` and `infra/backup/prometheus-alerts.yml` |
+| `alertmanager` | Alertmanager | Apache-2.0 | Groups the alerts and sends them to one webhook |
+| `grafana` | Grafana | AGPL-3.0 | The ClubAdmin dashboard, on `127.0.0.1` only |
+
+## Switching it on
+
+```bash
+bash scripts/install.sh … --observability    # a new installation, or again on an existing one
+```
+
+This adds `observability` to `COMPOSE_PROFILES`, sets
+`OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318` and a random
+`GRAFANA_ADMIN_PASSWORD` in `.env`, and starts the four services. On an
+existing installation without running `install.sh`, set the same three
+values in `.env` yourself, then run `scripts/deploy.sh` (or
+`docker compose … up -d`).
+
+**Where alerts go.** Write the URL of a webhook into
+`.local/alertmanager/webhook-url` (one line, mode 600; it is a secret and
+never in the repository). Alertmanager posts its JSON there, which suits a
+relay or a push service (for example an [ntfy](https://ntfy.sh) topic you
+run or subscribe to). For email, Slack or Matrix write your own
+Alertmanager configuration and point `ALERTMANAGER_CONFIG` in `.env` to it.
+
+**The dashboard.** Grafana listens on `127.0.0.1:3001` (`GRAFANA_PORT`), not
+on the internet. Reach it through an SSH tunnel:
+
+```bash
+ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user admin
+```
+
+## Alerts
+
+| Alert | When | Severity |
+|---|---|---|
+| `ClubAdminApiNotReady` | `/health/ready` failing for 2 minutes | critical |
+| `ClubAdminReadinessUnknown` | no readiness checks for 5 minutes (the collector is down) | warning |
+| `ClubAdminReadOverBudget` | a GET route's p95 above 100 ms for 15 minutes, with traffic (reports and exports left out) | warning |
+| `ClubAdminWriteOverBudget` | another route's p95 above 200 ms for 15 minutes | warning |
+| `ClubAdminServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
+| `ClubAdminDiskFilling` / `ClubAdminDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
+| Backups (`infra/backup/prometheus-alerts.yml`) | no database backup for 24 hours, a failed backup or restore verification, … | critical / warning |
+
+The budgets are those of `docs/performance.md`. The p95 comes from the API's
+own histogram `clubadmin.http.server.duration` (route templates, never
+URLs; in Prometheus `clubadmin_http_server_duration_milliseconds`). The
+readiness check runs inside the stack; an uptime monitor outside the
+machine is still needed for the machine itself
+(`docs/operations/production.md`, "Monitoring and backups").
+
+## An external service instead
+
+Leave the profile off and point `OTEL_EXPORTER_OTLP_ENDPOINT` (and, if the
+service needs them, `OTEL_EXPORTER_OTLP_HEADERS`) at an OTLP endpoint of
+your own collector or of a hosted service in the EU. The metric names
+above stay the same, so `alerts.yml` can be loaded there. Readiness and
+disks then come from that service's own checks.
+
+Personal data never reaches the metrics or traces (CLAUDE.md rule 5): route
+templates and IDs only, query strings removed, no SQL values.

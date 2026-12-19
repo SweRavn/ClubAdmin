@@ -44,9 +44,13 @@ describe("compose.prod.yml", () => {
     }
   });
 
-  it("publishes no ports but Caddy's", () => {
+  it("publishes no ports but Caddy's (others on 127.0.0.1 only)", () => {
     const services = compose.split(/^ {2}(?=[a-z-]+:$)/m);
-    const withPorts = services.filter((s) => /^ {4}ports:/m.test(s)).map((s) => s.split(":")[0]);
+    const published = (s: string) =>
+      (/^ {4}ports:\n((?: {6}- .*\n)+)/m.exec(s)?.[1] ?? "")
+        .split("\n")
+        .filter((line) => line.trim() && !line.includes("- 127.0.0.1:"));
+    const withPorts = services.filter((s) => published(s).length > 0).map((s) => s.split(":")[0]);
     expect(withPorts).toEqual(["caddy"]);
   });
 

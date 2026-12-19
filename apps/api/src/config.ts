@@ -65,6 +65,12 @@ export const apiConfigSchema = z
     RIKSBANK_API_KEY: z.string().min(1).optional(),
     /** Development login (docs/seed-data.md); refused outside development. */
     DEV_AUTH: envBoolean(false),
+    /**
+     * A load-test stack (P3.16, load/README.md): DEV_AUTH with
+     * NODE_ENV=production. Refused with a public PUBLIC_WEB_URL or
+     * PUBLIC_API_URL and with DEPLOYMENT_MODE=hosted.
+     */
+    LOAD_TEST: envBoolean(false),
     /** HS256 key shared with the web app for DEV_AUTH tokens (at least 32 characters). */
     DEV_AUTH_KEY: z.string().min(32).optional(),
     BODY_LIMIT_BYTES: z.coerce.number().int().positive().default(1_048_576),

@@ -45,3 +45,65 @@ jobs:
       - name: History and audit on volume
         timeout-minutes: 10
         run: pnpm --filter @clubadmin/api test:volume
+
+  # P3.16 decision 10: the production stack (scripts/install.sh, as built
+  # from this commit) in load-test mode (LOAD_TEST: development tokens, no
+  # public URLs), seeded with `load --size 10`, and the k6 scenarios
+  # (load/) at a fixed rate. GitHub's runner is not the reference machine:
+  # the numbers are relative (regressions), with the budgets doubled; the
+  # absolute ones come from `pnpm load:run` on the reference machine
+  # (docs/performance.md). Results in the job summary and as an artifact.
+  load-test:
+    name: Load test (k6 against the production stack)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the production stack (scripts/install.sh)
+        run: |
+          bash scripts/install.sh --domain ci.clubadmin.test --email operator@ci.clubadmin.test \
+            --tls internal --no-clamav --build
+
+      - name: Load-test mode and the load scenario
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          . scripts/lib/common.sh
+          env_set LOAD_TEST true
+          env_set DEV_AUTH true
+          env_set DEV_AUTH_KEY "$(openssl rand -hex 32)"
+          tools "$(env_get CLUBADMIN_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 10
+          compose up --detach --no-deps --wait --wait-timeout 180 api worker web
+          wait_public_ready 120
+
+      - name: k6 (load/run.sh)
+        run: |
+          set -euo pipefail
+          . scripts/lib/common.sh
+          bind="$(env_get CADDY_BIND_ADDRESS)"
+          case "$bind" in "" | 0.0.0.0) bind=127.0.0.1 ;; esac
+          bash load/run.sh --target "https://$(env_get API_DOMAIN):$(env_get CADDY_HTTPS_PORT)" \
+            --resolve "$bind" --ca .local/caddy-root.crt --env-file .env --project "$(project_name)" \
+            --clubs 10 --rate 0.25 --duration 3m --factor 2
+
+      - name: Results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: load-test
+          path: |
+            load/.data/summary.md
+            load/.data/summary.json
+            load/.data/resources.tsv
+            load/.data/connections.tsv
+          if-no-files-found: ignore
+
+      - name: Service and app logs
+        if: failure()
+        run: |
+          . scripts/lib/common.sh
+          compose ps --all || true
+          compose logs --no-color --tail 200 api worker caddy || true

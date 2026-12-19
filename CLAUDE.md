@@ -132,6 +132,7 @@ pnpm api:client       # regenerate packages/api-client (openapi.json + types); c
 pnpm api:breaking     # fail on breaking API changes against origin/main (ADR 0029; needs Go)
 pnpm test:integration # integration tests against the local services (needs pnpm dev:services)
 pnpm --filter @clubadmin/api build && pnpm --filter @clubadmin/api bench   # request-pipeline benchmark
+pnpm load:run         # k6 load scenarios against a LOAD_TEST stack (load/README.md)
 ```
 
 Database (see `docs/architecture.md`, "Database"):

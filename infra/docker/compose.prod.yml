@@ -208,3 +208,88 @@ services:
       - ${CLUBADMIN_CA_FILE:-/dev/null}:/etc/clubadmin/ca.crt:ro
     <<: *logging
     networks: [backend]
+
+  # --- Observability (profile `observability`, infra/docker/observability/README.md) ---
+  # The apps send metrics to the collector (OTEL_EXPORTER_OTLP_ENDPOINT=
+  # http://otel-collector:4318); Prometheus keeps them for 30 days and
+  # raises the alerts, Alertmanager sends them on, Grafana shows the
+  # dashboard on 127.0.0.1:${GRAFANA_PORT:-3001} only (an SSH tunnel).
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    profiles: [observability]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/collector.yaml:/etc/otelcol/config.yaml:ro
+      # The host's file systems for the disk alerts.
+      - /:/hostfs:ro
+    <<: *logging
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
+
+  prometheus:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    profiles: [observability]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ../backup/prometheus-alerts.yml:/etc/prometheus/backup-alerts.yml:ro
+      - prometheus-data:/prometheus
+    <<: *logging
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+    profiles: [observability]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ${ALERTMANAGER_CONFIG:-./observability/alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
+      # The webhook's URL (a secret): .local/alertmanager/webhook-url.
+      - ../../.local/alertmanager:/etc/alertmanager/secrets:ro
+      - alertmanager-data:/alertmanager
+    <<: *logging
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 128m }
+
+  grafana:
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    profiles: [observability]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    ports:
+      - 127.0.0.1:${GRAFANA_PORT:-3001}:3000
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    <<: *logging
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:

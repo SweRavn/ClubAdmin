@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { parseFeatureFlags } from "@clubadmin/shared";
 import { Controller, Get, Module } from "@nestjs/common";
-import type { InjectOptions } from "fastify";
+import type { FastifyRequest, InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { rateLimitClient } from "./app.ts";
 import { loadApiConfig } from "./config.ts";
 import { appSupport } from "./platform/meta/meta.controller.ts";
 import { createTestApp, type TestApp } from "./testing/test-app.ts";
@@ -60,6 +61,21 @@ describe("request IDs", () => {
       headers: { "x-request-id": "<script>" },
     });
     expect(res.headers["x-request-id"]).toMatch(UUID);
+  });
+});
+
+describe("rate limit client", () => {
+  const request = (headers: Record<string, string>) =>
+    ({ ip: "203.0.113.7", headers }) as unknown as FastifyRequest;
+
+  it("counts by IP, whatever the load-test header says, outside LOAD_TEST", () => {
+    expect(rateLimitClient(request({ "x-load-client": "family-1" }), false)).toBe("203.0.113.7");
+  });
+
+  it("counts by the simulated client under LOAD_TEST, by IP without a valid one", () => {
+    expect(rateLimitClient(request({ "x-load-client": "family-1" }), true)).toBe("load:family-1");
+    expect(rateLimitClient(request({ "x-load-client": "a b" }), true)).toBe("203.0.113.7");
+    expect(rateLimitClient(request({}), true)).toBe("203.0.113.7");
   });
 });
 

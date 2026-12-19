@@ -72,7 +72,12 @@ later phase. Backup and disaster recovery are in
 - Step-up authentication for sensitive actions (exporting member data, viewing
   personal identity numbers, changing roles, payouts): `@RecentAuth(minutes)`.
 - `DEV_AUTH` (log in as anyone) is refused unless `NODE_ENV=development` on a
-  self-hosted deployment, in both API and web (tests).
+  self-hosted deployment, in both API and web (tests). The one exception is
+  a load-test stack (`LOAD_TEST=true`, P3.16, `load/README.md`): production
+  mode with development tokens, refused on hosted deployments and whenever
+  a public URL is not private (`localhost`, `.test`, `.internal`,
+  `.localhost`, private addresses). Under `LOAD_TEST` the IP rate limits
+  count per simulated client (`x-load-client`) instead of per address.
 
 ### Authorization
 - Deny by default: the API refuses to start (and the test suite fails) if a
@@ -488,6 +493,12 @@ later phase. Backup and disaster recovery are in
   | Person and club, per 24 hours | Member register exports (`MEMBER_EXPORTS_PER_PERSON_DAY`; per club `MEMBER_EXPORTS_PER_CLUB_DAY`, 30) | 10 |
   | Club, per 24 hours | Member imports started (`MEMBER_IMPORTS_PER_CLUB_DAY`) | 20 |
   | Club, per 24 hours | Invitations sent by imports (`MEMBER_IMPORT_INVITATIONS_PER_CLUB_DAY`; the rest are left out and counted) | 2,000 |
+
+  Some routes set their own limit (`@Endpoint({ rateLimit })`: event
+  registrations 60, chat messages 120, starting a payment 20). These are
+  counted per client IP, so people behind one address (a hall's Wi-Fi, a
+  mobile operator's CGNAT) share them; found by the load tests, to be
+  counted per account ([#46](https://github.com/SweRavn/ClubAdmin/issues/46)).
 
   Sizing: a web page view makes about five API calls (`/me`, `/me/clubs`,
   `/me/wards`, the page's own data), a mobile cold start about six (`/me`,
