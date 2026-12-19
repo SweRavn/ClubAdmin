@@ -109,6 +109,9 @@ export function chat() {
  */
 export function listen() {
   if (!busy) return;
+  // Apps open over a while, not in one millisecond: spread the connections
+  // over the first ten seconds.
+  sleep(Math.random() * 10);
   const person = busy.chatMembers[(__VU - 1) % busy.chatMembers.length];
   const res = call(
     person,

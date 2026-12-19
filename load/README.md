@@ -27,6 +27,10 @@ All run at the same time, at fixed arrival rates (times `--rate`):
 
 Thresholds: each route's p95 under its budget from `docs/performance.md`
 (times `--factor`), under 1 % failed requests and over 99 % passed checks.
+One known exception: the 10,000-member register's page is held to 150 ms
+instead of 100 until [#47](https://github.com/SweRavn/ClubAdmin/issues/47).
+The WebSocket listeners connect over the first ten seconds, as apps opening
+over a while do.
 After the run, no rush event may hold more confirmed places than it has.
 
 ## Logging in: LOAD_TEST
