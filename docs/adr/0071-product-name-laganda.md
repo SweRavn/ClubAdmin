@@ -1,7 +1,8 @@
 # 0071 — Product name: Laganda
 
-**Status:** Accepted (2026-12-19, the maintainer's decision); to be built in
-P3.21. Settles the open Phase 3 decision "the product's new name"
+**Status:** Accepted (2026-12-19, the maintainer's decision; revised the
+same day: internal identifiers are renamed too, decision 5); to be built in
+P3.21 parts A and B. Settles the open Phase 3 decision "the product's new name"
 (`docs/roadmap.md`). Amends ADR 0028 (the app's identifiers).
 
 **Context.** "ClubAdmin" is already the name of another product, so the
@@ -45,19 +46,32 @@ decision is as much about what is *not* renamed as what is.
    - Development builds with the old ID are uninstalled once.
    - Zitadel registers the new schemes' redirect URIs. The old ones are
      removed, since no store build ever used them.
-5. **Internal identifiers stay `clubadmin`:**
-   - the package scope `@clubadmin/*`;
-   - the database name, roles and schemas;
-   - the environment variable names;
-   - the Docker images and compose project;
-   - the development hostnames `*.clubadmin.localhost`;
-   - the Zitadel configuration files;
-   - the telemetry names (`clubadmin.http.server.duration`).
-
-   They are not seen by users. Renaming them would mean new migrations of
-   roles and grants, broken installations and broken dashboards for no
-   gain. New code keeps using them, so the code base does not end up with
-   two names.
+5. **Internal identifiers are renamed too, once, before launch** (the
+   maintainer's decision: one name in the product and the code). No
+   installation holds data that must be kept (the maintainer, 2026-12-19),
+   so this is done as a one-time exception to "migrations are
+   forward-only" (`CLAUDE.md` rule 13):
+   - `clubadmin` becomes `laganda` everywhere in the repository:
+     - the package scope (`@laganda/*`);
+     - the database name and roles (`laganda_owner`, `laganda_app`,
+       `laganda_operator`, `laganda_retention`, ...);
+     - the environment variables (`LAGANDA_*`);
+     - the images (`ghcr.io/sweravn/laganda-*`) and the compose project;
+     - the development hostnames (`*.laganda.localhost`);
+     - the Zitadel configuration and the ESLint plugin
+       (`laganda/person-names-in-presenters`);
+     - the telemetry names (`laganda.http.server.duration`) and the
+       dashboards.
+   - The merged migrations are rewritten in the same commit (role names
+     only; nothing else in them changes). Every existing database is
+     recreated (`pnpm db:reset` in development; the CI databases are
+     created fresh anyway). `db:status` reports the changed checksums of
+     an old database, which is the signal to recreate it.
+   - After this, migrations are forward-only again with no exception; a
+     later rename would need role renames in `db:bootstrap` and a new
+     migration.
+   - Git history, accepted ADRs and finished prompts keep the old name
+     (decision 6).
 6. **Accepted ADRs and finished prompts keep their text** (they record what
    was decided then). Living documents use the new name: the README, the
    docs under `docs/` other than ADRs and prompts, the operations guides
@@ -77,5 +91,10 @@ decision is as much about what is *not* renamed as what is.
   again.
 - A self-hosted installation can show its own name, which also keeps
   "Laganda" for the hosted service and versions we ship.
-- Contributors see "Laganda" in the product and `clubadmin` in the code;
-  `CLAUDE.md` and `docs/architecture.md` explain why.
+- One name in the product and the code. Every developer recreates their
+  local services once (`pnpm dev:clean`, `pnpm dev`, `pnpm dev:trust-ca`
+  again for the new hostnames, also in the emulator and simulator).
+- The rename touches about 1,300 files. It is done mechanically (a script
+  in the commit, so the review checks the script and the exceptions, not
+  every line) and verified by the full test suite, the CI backup drill,
+  the production install test and a load run.
