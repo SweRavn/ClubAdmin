@@ -25,6 +25,7 @@ import { type FastifyReply, type FastifyRequest, LogController } from "fastify";
 
 import { AppModule } from "./app.module.ts";
 import type { ApiConfig } from "./config.ts";
+import { hasBearer } from "./platform/http/endpoint.ts";
 import { API_PREFIX, UNPREFIXED_PATHS } from "./platform/http/prefix.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "./platform/infra/valkey.ts";
 import { NestPinoLogger } from "./platform/logging/nest-logger.ts";
@@ -36,9 +37,6 @@ export interface CreateAppOptions {
 }
 
 const REQUEST_ID_HEADER = "x-request-id";
-
-const hasBearer = (request: FastifyRequest) =>
-  /^Bearer\s+\S/i.test(request.headers.authorization ?? "");
 
 /** The header a load test names its simulated client with (LOAD_TEST only). */
 export const LOAD_CLIENT_HEADER = "x-load-client";

@@ -2,7 +2,8 @@
 // The rate limits that need the caller's identity (docs/security.md, "Rate
 // limits"). The per-IP limits live in app.ts (@fastify/rate-limit): requests
 // without a bearer token get RATE_LIMIT_MAX, requests with one a much higher
-// backstop. Here: per account, bulk reads per club and per account, rejected
+// backstop. Here: per account, a route's own limit per account (#46), bulk
+// reads per club and per account, rejected
 // tokens (counted like unauthenticated requests), and first-login
 // provisioning (#7), which fails closed when Valkey is unreachable.
 
@@ -61,6 +62,22 @@ export class RequestLimits {
   /** Every authenticated request; the on-behalf-of ward has no budget of its own. */
   account(principal: Principal): Promise<void> {
     return this.limiter.enforce(this.rules.account, subjectOf(principal));
+  }
+
+  /**
+   * A route's own limit (`@Endpoint({ rateLimit })`), per account: people
+   * behind one address no longer share it (#46). `route` is the method and
+   * route template.
+   */
+  route(
+    principal: Principal,
+    route: string,
+    limit: { max: number; timeWindowMs: number },
+  ): Promise<void> {
+    return this.limiter.enforce(
+      { name: `route:${route}`, max: limit.max, windowMs: limit.timeWindowMs },
+      subjectOf(principal),
+    );
   }
 
   /** Endpoints marked bulkRead, after authorization resolved the club. */

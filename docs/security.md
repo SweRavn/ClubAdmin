@@ -495,10 +495,13 @@ later phase. Backup and disaster recovery are in
   | Club, per 24 hours | Invitations sent by imports (`MEMBER_IMPORT_INVITATIONS_PER_CLUB_DAY`; the rest are left out and counted) | 2,000 |
 
   Some routes set their own limit (`@Endpoint({ rateLimit })`: event
-  registrations 60, chat messages 120, starting a payment 20). These are
-  counted per client IP, so people behind one address (a hall's Wi-Fi, a
-  mobile operator's CGNAT) share them; found by the load tests, to be
-  counted per account ([#46](https://github.com/SweRavn/ClubAdmin/issues/46)).
+  registrations 60, chat messages 120, starting a payment 20, invitation
+  lookups 20). With a login it counts **per account** (the AuthGuard, after
+  the token is verified), so people behind one address (a hall's Wi-Fi, a
+  mobile operator's CGNAT) do not share it, plus a per-IP backstop of 20
+  times the limit; without a login it counts per client IP
+  ([#46](https://github.com/SweRavn/ClubAdmin/issues/46), found by the load
+  tests).
 
   Sizing: a web page view makes about five API calls (`/me`, `/me/clubs`,
   `/me/wards`, the page's own data), a mobile cold start about six (`/me`,

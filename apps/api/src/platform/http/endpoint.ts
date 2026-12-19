@@ -7,6 +7,7 @@ import type { Permission, z } from "@clubadmin/shared";
 import { applyDecorators, HttpCode, RequestMethod, SetMetadata } from "@nestjs/common";
 import { RequestMapping } from "@nestjs/common";
 import { RouteConfig } from "@nestjs/platform-fastify";
+import type { FastifyRequest } from "fastify";
 
 export const ENDPOINT_METADATA = "clubadmin:endpoint";
 
@@ -66,7 +67,13 @@ export interface EndpointOptions {
   /** The response's media type when it is not JSON (a CSV export: the handler sets the header). */
   responseType?: "text/csv" | "text/calendar" | "text/plain";
   status?: number;
-  /** Override the global per-IP rate limit for this route. */
+  /**
+   * A limit of this route's own (docs/security.md, "Rate limits"): per
+   * account for authenticated requests (the AuthGuard, #46), per IP for the
+   * others. Per IP, authenticated requests also meet a backstop of
+   * ROUTE_IP_BACKSTOP_FACTOR times `max`, for many accounts behind one
+   * address (a hall's Wi-Fi, a mobile operator's CGNAT).
+   */
   rateLimit?: { max: number; timeWindowMs: number };
   /**
    * An extra per-account budget (docs/security.md, "Rate limits"): "joining"
@@ -100,6 +107,18 @@ const METHODS: Record<HttpMethod, RequestMethod> = {
   DELETE: RequestMethod.DELETE,
 };
 
+/** A bearer token is present (not yet verified): the per-IP limits' split. */
+export const hasBearer = (request: FastifyRequest) =>
+  /^Bearer\s+\S/i.test(request.headers.authorization ?? "");
+
+/** A route's limit per IP for authenticated requests: this many times its per-account limit. */
+export const ROUTE_IP_BACKSTOP_FACTOR = 20;
+
+/** The per-IP limit of a route with its own `rateLimit` (@fastify/rate-limit). */
+export function routeIpLimit(max: number): (request: FastifyRequest) => number {
+  return (request) => (hasBearer(request) ? max * ROUTE_IP_BACKSTOP_FACTOR : max);
+}
+
 export function Endpoint(options: EndpointOptions): MethodDecorator {
   const decorators: (MethodDecorator | ClassDecorator)[] = [
     RequestMapping({ path: options.path, method: METHODS[options.method] }),
@@ -109,7 +128,10 @@ export function Endpoint(options: EndpointOptions): MethodDecorator {
   if (options.rateLimit) {
     decorators.push(
       RouteConfig({
-        rateLimit: { max: options.rateLimit.max, timeWindow: options.rateLimit.timeWindowMs },
+        rateLimit: {
+          max: routeIpLimit(options.rateLimit.max),
+          timeWindow: options.rateLimit.timeWindowMs,
+        },
       }),
     );
   }

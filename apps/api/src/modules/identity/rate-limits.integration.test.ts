@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Rate limits through the HTTP API (docs/security.md, "Rate limits"):
 // unauthenticated requests per IP, authenticated requests per account with a
-// per-IP backstop, bulk reads per club and per account, and first-login
-// provisioning shared across API instances through Valkey (#7, #11).
+// per-IP backstop, a route's own limit per account (#46), bulk reads per club
+// and per account, and first-login provisioning shared across API instances
+// through Valkey (#7, #11).
 
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { ID_TOKEN_HEADER, uuidv7 } from "@clubadmin/shared";
+import { ID_TOKEN_HEADER, uuidv7, z } from "@clubadmin/shared";
+import { Controller, Module } from "@nestjs/common";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   devToken,
   type FakeIssuer,
@@ -19,6 +22,39 @@ import {
 import { buildMatrixScenario, type MatrixScenario } from "../../testing/scenarios.ts";
 import { createCoreServices } from "../../testing/services.ts";
 import { createTestApp, type TestApp } from "../../testing/test-app.ts";
+
+/** Routes with a limit of their own (`@Endpoint({ rateLimit })`), 2 a minute. */
+@Controller("test-route-limits")
+class RouteLimitController {
+  @Endpoint({
+    method: "POST",
+    path: "signed-in",
+    summary: "An authenticated route with its own limit",
+    access: { authenticated: true },
+    response: z.object({ ok: z.boolean() }),
+    status: 200,
+    rateLimit: { max: 2, timeWindowMs: 60_000 },
+  })
+  signedIn(): { ok: boolean } {
+    return { ok: true };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "public",
+    summary: "A public route with its own limit",
+    access: { public: true },
+    response: z.object({ ok: z.boolean() }),
+    status: 200,
+    rateLimit: { max: 2, timeWindowMs: 60_000 },
+  })
+  open(): { ok: boolean } {
+    return { ok: true };
+  }
+}
+
+@Module({ controllers: [RouteLimitController] })
+class RouteLimitModule {}
 
 const VALKEY_URL = process.env.VALKEY_URL ?? "redis://127.0.0.1:6379";
 
@@ -148,6 +184,58 @@ describe("authenticated requests", () => {
     // 10 allowed from the address in total, although each account has 4 left.
     expect(results.filter((status) => status === 200)).toHaveLength(10);
     expect(results.slice(10)).toEqual([429, 429]);
+  });
+});
+
+describe("a route's own limit (#46)", () => {
+  let routes: TestApp;
+  beforeAll(async () => {
+    routes = await createTestApp(
+      {
+        ...baseEnv(t, VALKEY_URL),
+        RATE_LIMIT_ACCOUNT_MAX: "1000",
+        RATE_LIMIT_IP_BACKSTOP: "1000",
+        // Own counters: the accounts here are the same in every run.
+        RATE_LIMIT_NAMESPACE: `test-${uuidv7()}`,
+      },
+      [RouteLimitModule],
+    );
+  });
+  afterAll(async () => {
+    await routes?.close();
+  });
+
+  const post = async (url: string, ip: string, personId?: string) =>
+    inject(routes, {
+      method: "POST",
+      url,
+      remoteAddress: ip,
+      headers: personId ? { authorization: `Bearer ${await devToken(personId)}` } : {},
+    });
+
+  it("counts per account: people behind one address do not share it", async () => {
+    const ip = freshIp();
+    const url = "/api/v1/test-route-limits/signed-in";
+    expect(await statuses(3, () => post(url, ip, m.member.id))).toEqual([200, 200, 429]);
+    // Others behind the same address (a hall's Wi-Fi) keep their own budget.
+    expect(await statuses(2, () => post(url, ip, m.coach.id))).toEqual([200, 200]);
+    expect(await statuses(2, () => post(url, ip, m.parent.id))).toEqual([200, 200]);
+    // One account from another address shares its budget.
+    expect((await post(url, freshIp(), m.member.id)).statusCode).toBe(429);
+  });
+
+  it("counts per IP without a login", async () => {
+    const ip = freshIp();
+    const url = "/api/v1/test-route-limits/public";
+    expect(await statuses(3, () => post(url, ip))).toEqual([200, 200, 429]);
+    expect((await post(url, freshIp())).statusCode).toBe(200);
+  });
+
+  it("counts signed-in callers of a public route per account too", async () => {
+    const ip = freshIp();
+    const url = "/api/v1/test-route-limits/public";
+    expect(await statuses(3, () => post(url, ip, m.manager.id))).toEqual([200, 200, 429]);
+    expect((await post(url, ip, m.owner.id)).statusCode).toBe(200);
   });
 });
 
