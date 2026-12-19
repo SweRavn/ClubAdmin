@@ -186,9 +186,17 @@ See ADR 0045.
 
 ## Self-hosting: what we provide
 
-- `infra/docker/compose.yml` with all services, including Zitadel, object
-  storage (Garage), Valkey, Caddy with automatic TLS, backup sidecar.
-- `docs/operations/production.md`: requirements (e.g. 4 vCPU / 8 GB RAM for
-  ~5,000 members), install, upgrade, backup/restore, monitoring, scaling;
-  the scripts it describes are built by P3.16.
-- An installer CLI (`clubadmin-setup`) that generates secrets and the `.env`.
+- Signed images on GHCR (or built on the machine) and
+  `infra/docker/compose.yml` with `compose.prod.yml`: all services,
+  including Zitadel, object storage (Garage), Valkey, Caddy with automatic
+  TLS, the backup sidecar and, optionally, metrics and alerts
+  (`--observability`).
+- `scripts/install.sh` (checks the machine, generates the secrets and the
+  `.env`, creates the first operator) and `scripts/deploy.sh <tag>`
+  (backup, migration, switch when ready, the previous version kept on
+  failure), with the update from the previous release tested in CI
+  (ADR 0070).
+- `docs/operations/production.md`: requirements (4 vCPU / 8 GB RAM, the
+  reference machine for the load tests), install, upgrade, backup/restore,
+  monitoring, scaling; `apps/mobile/scripts/build-for-server.sh` builds
+  the Android app for the installation.

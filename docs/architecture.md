@@ -714,10 +714,20 @@ pack's exempt VAT code).
 
 ## Deployment
 
-- All services ship as OCI images built in CI, signed, with SBOMs.
-- **Self-hosting:** `infra/docker/compose.yml` brings up everything
-  (Caddy, web, api, worker, Postgres, Valkey, Zitadel, object storage, backup
-  sidecar). One `.env` file. See `hosting-and-billing.md`.
+- All services ship as OCI images built in CI from one `Dockerfile`
+  (targets `api`, `worker`, `web`, `tools`), signed with cosign, with SBOMs
+  (ADR 0070).
+- **Self-hosting:** `infra/docker/compose.yml` with `compose.prod.yml`
+  brings up everything (Caddy, web, api, worker, Postgres, Valkey, Zitadel,
+  object storage, backup sidecar; optionally an OpenTelemetry Collector,
+  Prometheus, Alertmanager and Grafana). One `.env` file, written by
+  `scripts/install.sh`; updates with `scripts/deploy.sh`, which migrates
+  once and keeps the previous version when the new one is not ready. See
+  `hosting-and-billing.md` and `operations/production.md`.
+- **Load tests:** k6 scenarios in `load/` against a production stack in
+  load-test mode (`LOAD_TEST`: development tokens, refused with a public
+  URL), nightly in CI and by hand on the reference machine
+  (`performance.md`).
 - **Hosted service:** same images, EU-only providers, managed or replicated
   Postgres, two availability zones for app nodes, off-site backups with a
   different provider. Orchestrated with Docker Compose/Swarm initially;

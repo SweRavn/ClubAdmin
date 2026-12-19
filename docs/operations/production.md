@@ -4,14 +4,15 @@ How ClubAdmin runs in production: on one virtual machine first, updated
 from git with its database migrated safely, tested from a real phone, and
 grown to several machines when the load calls for it.
 
-> **Status (2026-12-17).** Built (P3.16 part A): the images (`Dockerfile`),
-> `infra/docker/compose.prod.yml`, `scripts/install.sh`,
-> `scripts/deploy.sh`, `scripts/smoke.sh` and the CI workflows that build,
+> **Status (2026-12-19).** Built (P3.16, ADR 0070): the images
+> (`Dockerfile`), `infra/docker/compose.prod.yml`, `scripts/install.sh`,
+> `scripts/deploy.sh`, `scripts/smoke.sh`, the CI workflows that build,
 > sign and push the images (`images.yml`) and test an update from the
-> previous version (`production.yml`). Still marked *(P3.16)*:
-> `apps/mobile/scripts/build-for-server.sh`, several machines in CI and the
-> load tests ([P3.16](../prompts/P3.16-production-and-load.md), later
-> parts); marked *(P3.17)*: the update server and publishing of app updates
+> previous version with two API instances (`production.yml`),
+> `apps/mobile/scripts/build-for-server.sh`, the load tests (`load/`,
+> nightly) and the optional observability profile. Still to come: the
+> measured run on the reference machine (below); marked *(P3.17)*: the
+> update server and publishing of app updates
 > ([P3.17](../prompts/P3.17-app-updates.md)).
 
 ## Contents
@@ -256,22 +257,19 @@ batches in the worker, not in a migration.
 
 The app is built for **one server**: its URLs are compiled in.
 
-**Android** *(P3.16: `apps/mobile/scripts/build-for-server.sh`)*, on a
-machine with the Android SDK and JDK 17 (as in CI):
+**Android**, on a machine with the Android SDK and JDK 17 (as in CI) and
+a copy of the server's `.env` (only its domains and Zitadel IDs are read,
+never its secrets):
 ```sh
-cd apps/mobile
-export APP_VARIANT=preview \
-  MOBILE_API_URL=https://api.example.se \
-  MOBILE_WEB_URL=https://app.example.se \
-  AUTH_ISSUER=https://auth.example.se \
-  AUTH_MOBILE_CLIENT_ID=<from Zitadel> \
-  AUTH_PROJECT_ID=<from Zitadel>
-pnpm exec expo prebuild --platform android --no-install --clean
-(cd android && ./gradlew assembleRelease)
-adb install android/app/build/outputs/apk/release/app-release.apk
+apps/mobile/scripts/build-for-server.sh --env /path/to/server/.env
+# or: --domain example.se --client-id <AUTH_MOBILE_CLIENT_ID> --project-id <AUTH_PROJECT_ID>
+adb install apps/mobile/build/clubadmin-api.example.se.apk
 ```
-The `preview` variant has its own app ID, so it installs next to a
-development build. Send the APK to testers, or use Firebase App
+It checks that the server answers (readiness and Zitadel's discovery)
+before building, refuses a server with Caddy's internal CA (phones do not
+trust it), and builds for `arm64-v8a` (`--arch x86_64` for an emulator).
+`--dry-run` prints the settings. The `preview` variant has its own app ID,
+so it installs next to a development build. Send the APK to testers, or use Firebase App
 Distribution. `pnpm auth:configure` registers the mobile app's redirect
 URI (`clubadmin-preview://…`) in Zitadel.
 
@@ -461,21 +459,39 @@ its budget: that is cheaper than a machine.
 ## Load testing
 
 The request budgets prove that a request's cost does not grow with the
-data, but not how many people one machine serves at once. P3.16 adds
-*(P3.16)*:
-- **k6 scenarios** in `load/` against the `load` seed scenario: a Sunday
-  evening (many parents open the app and answer), a match day (attendance
-  and a busy chat over WebSocket), a sign-up rush (few places, many
-  takers, payments), a treasurer's reports during all of it. Thresholds
-  from `docs/performance.md` fail the run.
-- **Nightly CI** on a small scale for regressions
-  ([#10](https://github.com/SweRavn/ClubAdmin/issues/10)), and runs by
-  hand against a production-sized test machine for the published numbers.
+data, but not how many people one machine serves at once (ADR 0070):
+- **k6 scenarios** in `load/` (`load/README.md`) against the `load` seed
+  scenario: a Sunday evening (many parents open the app and answer), a
+  match day (attendance, a busy chat with WebSocket listeners), a sign-up
+  rush (few places, a waiting list, payments), a treasurer's reports
+  during all of it. Each route's p95 is held to its budget in
+  `docs/performance.md`; CPU per container and database connections are
+  sampled.
+- **Nightly CI** (`nightly.yml`, `load-test`): the production stack built
+  from the commit, `load --size 10`, a quarter of the rates, budgets
+  doubled; the table is in the job summary.
 - **Two API instances** behind one Caddy in CI: chat fan-out, rate limits,
   sessions and cache invalidation across instances.
 - **Concurrency tests**: parallel requests on the same rows (the last
   place of an event, an offer accepted twice, two payments for one
   request) asserting that nothing is overbooked or counted twice.
 
-Run a load test only against a test installation: never against a machine
-with real members.
+**A measured run** on a test machine of the reference size (4 vCPU / 8 GB,
+for example Hetzner CPX31 or CX32), with a domain under `.test` (or no
+public DNS at all) so that load-test mode is allowed:
+
+```sh
+bash scripts/install.sh --domain load.test --email ops@load.test --tls internal --no-clamav
+. scripts/lib/common.sh
+env_set LOAD_TEST true; env_set DEV_AUTH true; env_set DEV_AUTH_KEY "$(openssl rand -hex 32)"
+tools "$(env_get CLUBADMIN_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 100
+compose up --detach --wait api worker web
+bash load/run.sh --target https://api.load.test --resolve 127.0.0.1 --ca .local/caddy-root.crt \
+  --env-file .env --clubs 100 --rate 1 --duration 5m
+```
+
+Raise `--rate` until a threshold fails: the rate before it, the first
+route over budget and the busiest container (`load/.data/summary.md`) go
+into `docs/performance.md` with the machine's type. Run a load test only
+against a test installation: never against a machine with real members
+(load-test mode refuses public URLs for that reason).

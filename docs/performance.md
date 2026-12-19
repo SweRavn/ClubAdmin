@@ -562,6 +562,13 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   50-row page (p95 about 115–125 ms, budget 100 ms; see the member register
   above); at about 150 per second the one API process is saturated and the
   p95 of most routes passes 300 ms (p50 stays low: requests queue). Errors
-  0 %.
+  0 %. First nightly run (GitHub's runner, production stack, `load --size
+  10`, about 47 requests per second, 2026-12-19): every route within its
+  doubled budget except the register's page (p95 222 ms) and realtime
+  tickets (p95 763 ms, all 100 listeners at the same moment; they are now
+  spread over ten seconds). The register's page under load is
+  [#47](https://github.com/SweRavn/ClubAdmin/issues/47): the load tests
+  hold it to 150 ms until then. The measured run on the reference machine
+  (`docs/operations/production.md`, "Load testing") is still to be made.
 - OpenTelemetry metrics and traces in production; alerts when budgets are
   exceeded (`infra/docker/observability/README.md`).

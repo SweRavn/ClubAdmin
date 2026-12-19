@@ -49,6 +49,12 @@ and `scripts/deploy.sh` use it (see
 | `zitadel` | Email through the SMTP server in `.env` (`SMTP_HOST_INTERNAL`, `SMTP_PORT_INTERNAL`, `SMTP_TLS`, `SMTP_USER`, `SMTP_PASSWORD`). |
 | `garage` | `garage/garage.prod.toml`: metadata synced to disk and snapshotted every 6 hours; the admin API only on the Docker network. |
 | `postgres`, `valkey`, `clamav`, `backup` | As in `compose.yml`, without published ports. ClamAV runs with `COMPOSE_PROFILES=full` (the worker requires a scanner in production), the sidecar with `backup`. |
+| `otel-collector`, `prometheus`, `alertmanager`, `grafana` | Profile `observability` (`install.sh --observability`): metrics, alerts and a dashboard on the machine; Grafana on `127.0.0.1:${GRAFANA_PORT}` only ([`observability/README.md`](observability/README.md)). |
+
+A second API instance for tests: `compose.two-api.yml` with
+`docker compose … up --scale api=2` (`scripts/two-instances.sh`). A stack
+for load tests: `LOAD_TEST=true` with `DEV_AUTH` in `.env`, never with a
+public domain ([`load/README.md`](../../load/README.md)).
 
 Every service restarts unless stopped, has CPU and memory limits (sized for
 the 4 vCPU / 8 GB reference machine; edit `compose.prod.yml` or add your own
