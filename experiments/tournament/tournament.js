@@ -82,10 +82,12 @@
   }
 
   /**
-   * Teams as even as possible from a ranking list (index 0 = best). A
-   * player's strength is the number of players below them plus one, so the
-   * best of 16 has 16 and the last 1. A team's strength is its mean, so a
-   * team of five is compared fairly with a team of four.
+   * Teams from a ranking list (index 0 = best). Without a seed a plain snake
+   * draft: with teams a, b, c the list goes a b c c b a a b c …, and team a
+   * (Lag 1) gets the best player. With a seed (a reshuffle) a random draw
+   * evened out by swaps. A player's strength is the number of players below
+   * them plus one, so the best of 16 has 16 and the last 1; a team's
+   * strength is its mean.
    */
   function makeTeams(players, teamCount, seed) {
     if (players.length < 2) throw new Error("at least two players");
@@ -96,48 +98,53 @@
       strength: players.length - i,
     }));
     const sizes = teamSizes(ranked.length, count);
+    if (seed === undefined) return numbered(snake(ranked, sizes));
     const random = rng(seed ?? 1);
     let best = null;
     let bestCost = Infinity;
-    const attempts = seed === undefined ? 1 : 25;
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      // The first attempt is a snake draft (1-2-3-3-2-1 …); the others shuffle.
-      const order =
-        attempt === 0 && seed === undefined ? ranked.slice() : shuffle(ranked.slice(), random);
-      const teams = sizes.map(() => []);
-      let t = 0;
-      let dir = 1;
-      for (const p of order) {
-        let guard = 0;
-        while (teams[t].length >= sizes[t] && guard++ < count * 2) {
-          t += dir;
-          if (t === count || t < 0) {
-            dir = -dir;
-            t += dir;
-          }
-        }
-        teams[t].push(p);
-        t += dir;
-        if (t === count || t < 0) {
-          dir = -dir;
-          t += dir;
-        }
-      }
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const teams = snake(shuffle(ranked.slice(), random), sizes);
       const c = improve(teams);
       if (c < bestCost - 1e-9 || (Math.abs(c - bestCost) < 1e-9 && random() < 0.5)) {
         best = teams.map((team) => team.slice());
         bestCost = c;
       }
     }
-    return best
-      .map((team) => team.slice().sort((x, y) => x.rank - y.rank))
-      .sort((x, y) => mean(y) - mean(x))
-      .map((team, i) => ({
+    return numbered(best.sort((x, y) => mean(y) - mean(x)));
+  }
+
+  /** Deal `order` out a b c c b a a b c …, skipping teams that are full. */
+  function snake(order, sizes) {
+    const count = sizes.length;
+    const teams = sizes.map(() => []);
+    let t = 0;
+    let dir = 1;
+    const step = () => {
+      t += dir;
+      if (t === count || t < 0) {
+        dir = -dir;
+        t += dir;
+      }
+    };
+    for (const p of order) {
+      let guard = 0;
+      while (teams[t].length >= sizes[t] && guard++ < count * 2) step();
+      teams[t].push(p);
+      step();
+    }
+    return teams;
+  }
+
+  function numbered(teams) {
+    return teams.map((team, i) => {
+      const players = team.slice().sort((x, y) => x.rank - y.rank);
+      return {
         id: "t" + (i + 1),
         name: "Lag " + (i + 1),
-        players: team,
-        strength: Math.round(mean(team) * 10) / 10,
-      }));
+        players,
+        strength: Math.round(mean(players) * 10) / 10,
+      };
+    });
   }
 
   function shuffle(list, random) {

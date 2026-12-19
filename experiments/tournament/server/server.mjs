@@ -217,7 +217,7 @@ function membersView(body, team) {
   const members = (Array.isArray(own?.players) ? own.players : [])
     .map((p) => p?.name)
     .filter((n) => typeof n === "string")
-    .sort((a, b) => a.localeCompare(b, "sv"));
+    .sort((a, b) => a.localeCompare(b, "sv", { numeric: true }));
   return { team: { id: team, members } };
 }
 

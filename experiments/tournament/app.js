@@ -311,7 +311,7 @@
       h(
         "p",
         { class: "muted" },
-        "En spelare per rad, bäst först. Lagen blir så jämna som möjligt: den bästa av N spelare väger N, den sämsta 1, och lagens medelvärden jämnas ut.",
+        "En spelare per rad, bäst först. Lagen delas ut i ormordning (lag 1, 2, 3, 3, 2, 1, 1, 2, 3 …). Den bästa av N spelare väger N, den sämsta 1.",
       ),
       h("textarea", {
         value: state.playersText,
@@ -411,7 +411,7 @@
         h(
           "button",
           { disabled: locked, onclick: () => createTeams(true) },
-          "Blanda om (andra lika jämna lag)",
+          "Blanda om (slumpad indelning, jämnad)",
         ),
       ),
       h("h3", {}, "Upplägg"),

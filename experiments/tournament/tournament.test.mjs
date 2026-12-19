@@ -25,11 +25,26 @@ test("16 players make four perfectly even teams of four", () => {
   assert.equal(new Set(sums).size, 1, `sums ${sums}`);
 });
 
-test("18 players: two teams of five, team means close", () => {
-  const teams = T.makeTeams(names(18), 4);
-  assert.deepEqual(teams.map((t) => t.players.length).sort(), [4, 4, 5, 5]);
-  const means = teams.map((t) => t.strength);
-  assert.ok(Math.max(...means) - Math.min(...means) <= 0.5, `means ${means}`);
+test("the draw is a snake: a b c c b a a b c …", () => {
+  const teams = T.makeTeams(names(9), 3);
+  assert.deepEqual(
+    teams.map((t) => t.players.map((p) => p.rank)),
+    [
+      [1, 6, 7],
+      [2, 5, 8],
+      [3, 4, 9],
+    ],
+  );
+  const odd = T.makeTeams(names(18), 4);
+  assert.deepEqual(
+    odd.map((t) => t.players.map((p) => p.rank)),
+    [
+      [1, 8, 9, 16, 17],
+      [2, 7, 10, 15, 18],
+      [3, 6, 11, 14],
+      [4, 5, 12, 13],
+    ],
+  );
 });
 
 test("a reshuffle gives other teams that are just as even", () => {

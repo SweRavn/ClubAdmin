@@ -20,10 +20,13 @@ Two versions, the same tournament logic (`tournament.js`):
 
 1. **Players by ranking.** One per line, best first. A player's weight is
    their place from the bottom (the best of 16 weighs 16, the last 1).
-2. **Even teams.** 4 per team by default (4-a-side volleyball); with players
-   left over, some teams get one more. A snake draft followed by swapping
-   players between teams while it evens out the teams' mean weight.
-   "Blanda om" gives other teams that are just as even. Teams can be named.
+2. **Teams.** 4 per team by default (4-a-side volleyball); with players
+   left over, some teams get one more. A snake draft down the list: with
+   teams a, b, c the players go a b c c b a a b c … (a full team is
+   skipped). "Blanda om" draws at random and swaps players while that
+   evens out the teams' mean weight. Teams can be named, and on the shared
+   page leaders move a player by tapping the name and picking a team, also
+   once the tournament has started.
 3. **Group stage.** One or more groups (strongest teams spread out), every
    team meets every other once. Every slot fills as many courts as it can
    with matches in which no team plays twice (groups share the courts);

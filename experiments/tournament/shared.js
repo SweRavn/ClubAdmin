@@ -63,6 +63,7 @@
   let logo = null; // data URL
   let myMembers = []; // a team page's own players
   let search = ""; // leaders: a child's name
+  let moving = null; // leaders: { team, rank } of the player whose move menu is open
   let overview = false; // leaders: only the teams and their QR codes, to show the children
   const drafts = new Map(); // "matchId-set" -> [home, away], half typed
 
@@ -337,6 +338,22 @@
     saveState();
   }
 
+  /** Move a player to another team (leaders, also once the tournament runs). */
+  function movePlayer(from, rank, to) {
+    const src = privateTeam(from);
+    const dst = privateTeam(to);
+    const player = src?.players.find((p) => p.rank === rank);
+    moving = null;
+    if (!player || !dst || src === dst || src.players.length <= 1) return render();
+    src.players = src.players.filter((p) => p !== player);
+    dst.players = [...dst.players, player].sort((a, b) => a.rank - b.rank);
+    for (const t of [src, dst])
+      t.strength =
+        Math.round((t.players.reduce((s, p) => s + p.strength, 0) / t.players.length) * 10) / 10;
+    savePrivate();
+    render();
+  }
+
   function nextId() {
     S.seq = (S.seq ?? 0) + 1;
     return "m" + S.seq;
@@ -445,7 +462,9 @@
 
   /** Members of a team, alphabetically (never in ranking order outside the leaders' list). */
   const membersOf = (id) =>
-    (privateTeam(id)?.players ?? []).map((p) => p.name).sort((a, b) => a.localeCompare(b, "sv"));
+    (privateTeam(id)?.players ?? [])
+      .map((p) => p.name)
+      .sort((a, b) => a.localeCompare(b, "sv", { numeric: true }));
 
   function saveLogo(dataUrl) {
     logo = dataUrl;
@@ -708,7 +727,7 @@
       h(
         "p",
         { class: "muted" },
-        "En spelare per rad, bäst först. Lagen blir så jämna som möjligt: den bästa av N spelare väger N, den sämsta 1, och lagens medelvärden jämnas ut. Bara ledare ser listan och vilka som är i vilket lag.",
+        "En spelare per rad, bäst först. Lagen delas ut i ormordning (lag 1, 2, 3, 3, 2, 1, 1, 2, 3 …). Den bästa av N spelare väger N, den sämsta 1. Bara ledare ser listan och vilka som är i vilket lag.",
       ),
       h("textarea", {
         id: "players",
@@ -790,7 +809,7 @@
       h(
         "p",
         { class: "muted" },
-        "Byt namn genom att skriva i namnrutan. Styrka = medelvärdet av spelarnas vikt.",
+        "Byt namn genom att skriva i namnrutan. Tryck på en spelare för att flytta den till ett annat lag, även när turneringen har börjat. Styrka = medelvärdet av spelarnas vikt.",
       ),
       h(
         "div",
@@ -817,7 +836,48 @@
                   h(
                     "ol",
                     {},
-                    pt.players.map((p) => h("li", { value: p.rank }, p.name)),
+                    pt.players.map((p) => {
+                      const open = moving?.team === t.id && moving.rank === p.rank;
+                      if (!editable) return h("li", { value: p.rank }, p.name);
+                      return h(
+                        "li",
+                        { value: p.rank },
+                        h(
+                          "button",
+                          {
+                            class: "pname" + (open ? " open" : ""),
+                            "aria-expanded": open ? "true" : "false",
+                            title: "Flytta till ett annat lag",
+                            onclick: () => {
+                              moving = open ? null : { team: t.id, rank: p.rank };
+                              render();
+                            },
+                          },
+                          p.name,
+                        ),
+                        open
+                          ? h(
+                              "div",
+                              { class: "moveto" },
+                              pt.players.length <= 1
+                                ? h("span", { class: "muted" }, "Sista spelaren i laget.")
+                                : [
+                                    h("span", { class: "muted" }, "Flytta till"),
+                                    ...S.teams
+                                      .filter((o) => o.id !== t.id)
+                                      .map((o) =>
+                                        h(
+                                          "button",
+                                          { onclick: () => movePlayer(t.id, p.rank, o.id) },
+                                          teamName(o.id),
+                                        ),
+                                      ),
+                                  ],
+                              h("button", { onclick: () => ((moving = null), render()) }, "Avbryt"),
+                            )
+                          : null,
+                      );
+                    }),
                   ),
                 ]
               : null,
@@ -830,7 +890,7 @@
         h(
           "button",
           { disabled: locked, onclick: () => createTeams(true) },
-          "Blanda om (andra lika jämna lag)",
+          "Blanda om (slumpad indelning, jämnad)",
         ),
       ),
       h("h3", {}, "Upplägg"),
