@@ -29,3 +29,45 @@ and lockout policies apply; [#1](https://github.com/SweRavn/ClubAdmin/issues/1))
 organisation, because Zitadel v4 cannot change it instance-wide over REST
 ([#2](https://github.com/SweRavn/ClubAdmin/issues/2)). How the API reads MFA and the login time from
 Zitadel's tokens is ADR 0024.
+
+**Amendment (S.1 part A, 2026-12-19): login UI v2 and the breached-password
+check.** Where can our code see a new password before Zitadel stores it?
+Found against Zitadel v4.19.5:
+- The login UI v1 calls Zitadel's internal commands directly
+  (`AddUserHuman`, `ChangePassword`, `SetPasswordWithVerifyCode` in
+  `internal/api/ui/login`), not the API. So Actions v2, which run on API
+  requests, events and a few token functions, never see its passwords.
+- The older JavaScript Actions run in v1 only at registration (flow
+  "Internal Authentication", trigger "Pre Creation", where the submitted
+  form is readable). Password change and reset have no hook at all.
+- The login UI v2 is a separate application that calls the API:
+  - registration through `zitadel.user.v2.UserService/AddHumanUser` or
+    `CreateUser`;
+  - password change and reset through `UserService/SetPassword` (with the
+    current password or the emailed code).
+
+  An Actions v2 execution on these requests, and on the management API's
+  methods that set a password, reaches every path, administrators'
+  included.
+
+Decision (the maintainer, 2026-12-19): move to the **login UI v2** now
+rather than leaving password change and reset unchecked.
+- The `zitadel-login` container joins the stack behind Caddy.
+- `loginVersion` becomes v2 and the instance requires it.
+- Login v2 has no Swedish or Norwegian in its build, and it filters the
+  browser's language against its own list. The instance's default
+  language is not filtered, and hosted login translations
+  (`PUT /v2/settings/hosted_login_translation`) are merged over its texts.
+  So the instance's default language is Swedish with a complete Swedish
+  translation of our own (`infra/zitadel/login-v2-texts/sv.json`), and
+  English keeps its built-in texts with our changes. That is the same pair
+  as v1 had. Norwegian follows when login v2 supports it
+  ([#3](https://github.com/SweRavn/ClubAdmin/issues/3) stays open for
+  that).
+- The check itself is our code, not a script in Zitadel: an Actions v2
+  target (`restCall`, signed payload) on an internal API route.
+  - It sees the request, takes the password, and sends five hex
+    characters of its SHA-1 to the Have I Been Pwned range API.
+  - It refuses with a translated message, or lets the request through.
+  - It fails open, as the maintainer decided on 2026-12-13
+    (`docs/security.md`).
