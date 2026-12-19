@@ -16,6 +16,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "the calendars' read model, derived from activities and activity_groups (which have history) in the same transaction",
   "public.group_ancestors":
     "the closure of the group tree (P3.20, ADR 0069), derived from groups.parent_group_id (which has history) by a trigger in the same transaction",
+  "public.register_sort_keys":
+    "the member register's name orderings per club (#47), derived from people and club_memberships (which have history) by triggers in the same transaction",
   "public.automation_runs":
     "run log of automations (P3.18): IDs and reason codes, deleted after 90 days (maintainer decision 5)",
   "public.automation_messages":

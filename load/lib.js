@@ -29,9 +29,6 @@ export const BUDGETS = {
   write: 200,
   report: 1000,
   export: 3000,
-  // Known over budget (100 ms) under load until #47: the 10,000-member
-  // register's page. Held to this so the run still catches regressions.
-  register: 150,
 };
 
 /** Every route the scenarios call, with its budget: one threshold and one summary row each. */
@@ -52,7 +49,7 @@ export const ROUTES = {
   "PUT /events/{id}/registrations/{personId}": "write",
   "GET /me/payments": "read",
   "POST /clubs/{id}/payment-requests/{id}/payments": "write",
-  "GET /clubs/{id}/members": "register",
+  "GET /clubs/{id}/members": "read",
   "GET /clubs/{id}/members/facets": "read",
   "GET /events/{id}/registrations.csv": "export",
   "GET /clubs/{id}/accounting/reports/trial-balance": "report",

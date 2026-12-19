@@ -3,11 +3,13 @@
 // level (full, limited, none), protected members, search, filters, keyset
 // pages, facets, membership changes and exports.
 
+import { sql } from "@clubadmin/db";
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  actor,
   buildClub,
   buildFamily,
   buildPerson,
@@ -254,7 +256,7 @@ describe("member register", () => {
   });
 
   it("pages with a cursor in every sort order", async () => {
-    for (const sort of ["name", "member_number", "joined"]) {
+    for (const sort of ["name", "family_name", "member_number", "joined"]) {
       for (const order of ["asc", "desc"]) {
         const all = ids(await register(registrar.id, `&sort=${sort}&order=${order}`));
         const seen: string[] = [];
@@ -272,6 +274,49 @@ describe("member register", () => {
         } while (cursor);
         expect(seen, `${sort} ${order}`).toEqual(all);
       }
+    }
+  });
+
+  it("orders by name through the kept sort keys, which follow name changes (#47)", async () => {
+    // The view's own name columns, as the registrar sees them.
+    const expected = (column: "sort_given_name" | "sort_name") =>
+      t.db.withTenant({ ...actor(registrar.id, club.id), viewerPrivileged: true }, async (tx) =>
+        (
+          await tx.execute<{ person_id: string }>(
+            sql`SELECT person_id FROM app.register_entries
+                WHERE club_id = ${club.id} AND status IN ('active', 'paused')
+                ORDER BY ${sql.raw(column)}, person_id`,
+          )
+        ).rows.map((r) => r.person_id),
+      );
+    const check = async () => {
+      expect(ids(await register(registrar.id, "&sort=name"))).toEqual(
+        await expected("sort_given_name"),
+      );
+      expect(ids(await register(registrar.id, "&sort=family_name"))).toEqual(
+        await expected("sort_name"),
+      );
+    };
+    await check();
+    await t.query(
+      "admin",
+      "UPDATE people SET given_name = 'Aaron', family_name = 'Öberg' WHERE id = $1",
+      [elsa.id],
+    );
+    try {
+      await check();
+      expect(ids(await register(registrar.id, "&sort=name"))[0]).toBe(elsa.id);
+      expect(ids(await register(registrar.id, "&sort=family_name")).at(-1)).toBe(elsa.id);
+      // A new member is in the order at once.
+      const newcomer = await join({ givenName: "Aaa", familyName: "Aaa" });
+      expect(ids(await register(registrar.id, "&sort=name"))[0]).toBe(newcomer.id);
+      await check();
+    } finally {
+      await t.query(
+        "admin",
+        "UPDATE people SET given_name = 'Elsa', family_name = 'Registersson' WHERE id = $1",
+        [elsa.id],
+      );
     }
   });
 

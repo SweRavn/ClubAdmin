@@ -122,7 +122,7 @@ const page = (filter: Parameters<typeof registerPageQuery>[1]["filter"], sort = 
   });
 
 describe("member register plans (10,000 members, 100,000 people)", () => {
-  for (const sort of ["name", "member_number", "joined"] as const) {
+  for (const sort of ["name", "family_name", "member_number", "joined"] as const) {
     it(`page sorted by ${sort}`, async () => {
       const nodes = await c.t.db.withTenant(registrar(), (tx) =>
         plan(
@@ -138,6 +138,13 @@ describe("member register plans (10,000 members, 100,000 people)", () => {
         ),
       );
       noSeqScan(nodes, { people: false });
+      // By name: an ordered index scan of the kept sort keys (not a bitmap
+      // scan and a sort of the whole club, #47).
+      if (sort === "name" || sort === "family_name") {
+        const index =
+          sort === "name" ? "register_sort_keys_given_idx" : "register_sort_keys_family_idx";
+        expect(nodes.some((n) => n.endsWith(` register_sort_keys ${index}`))).toBe(true);
+      }
     });
   }
 
@@ -171,8 +178,9 @@ describe("member register plans (10,000 members, 100,000 people)", () => {
   });
 
   // The budget is 100 ms (docs/performance.md); shared CI runners and
-  // development machines get a margin. Locally: page about 90 ms, search
-  // 85 ms, filtered 20 ms, facets 40 ms.
+  // development machines get a margin. Locally: page about 20 ms (by name
+  // through register_sort_keys, #47; 90 ms when it sorted the club), search
+  // 65 ms, filtered 20 ms, facets 30 ms.
   it("answers a page, a search and the facets within the budget", async () => {
     const timings: Record<string, number[]> = { page: [], search: [], filtered: [], facets: [] };
     const queries: Record<string, SQLWrapper> = {

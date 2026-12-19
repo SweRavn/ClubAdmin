@@ -401,14 +401,19 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   template and the archived roles' keys).
 - Member register (P1.2, `register-plans.integration.test.ts`: one club with
   10,000 members among 100,000 people, as the club's registrar with row-level
-  security): p95 of a 50-row page sorted by name about 80–95 ms, search as you
-  type about 70–90 ms, a group with missing consent about 20 ms, facets about
-  35 ms (budget 100 ms; the test allows 150 ms on shared runners). A page
+  security): p95 of a 50-row page sorted by name about 20 ms, search as you
+  type about 65–90 ms, a group with missing consent about 20 ms, facets about
+  30 ms (budget 100 ms; the test allows 150 ms on shared runners). A page
   is one statement (filters, count, groups, roles, consents and guardians of
-  its people) plus the names and the cached protected set. Sorting the whole
-  club by name dominates; the register view reaches people through the
-  club's memberships (no per-row `can_see_person`), and its outer joins let
-  counts skip people. The query plans use indexes for every club table and,
+  its people) plus the names and the cached protected set. Sorted by name,
+  the page walks `register_sort_keys` (the club's two name orderings, kept
+  by triggers on memberships and people) by index and looks up 50 members,
+  instead of sorting the whole club (80–95 ms, and over budget under
+  concurrent load, [#47](https://github.com/SweRavn/ClubAdmin/issues/47));
+  member number and join date follow the memberships' own indexes. The
+  count reads the club's memberships without people. The register view
+  reaches people through the club's memberships (no per-row
+  `can_see_person`), and its outer joins let counts skip people. The query plans use indexes for every club table and,
   for searches and filters, for people. Exports of 10,000 members take about
   a second in the worker (batches of 1,000 into a multipart upload).
 - The tests that measure time against a budget (the register, the schedule
@@ -566,9 +571,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   10`, about 47 requests per second, 2026-12-19): every route within its
   doubled budget except the register's page (p95 222 ms) and realtime
   tickets (p95 763 ms, all 100 listeners at the same moment; they are now
-  spread over ten seconds). The register's page under load is
-  [#47](https://github.com/SweRavn/ClubAdmin/issues/47): the load tests
-  hold it to 150 ms until then. The measured run on the reference machine
+  spread over ten seconds). The register's page now walks an index of the
+  club's name order ([#47](https://github.com/SweRavn/ClubAdmin/issues/47),
+  see the member register above) and is held to the ordinary read budget:
+  locally under the same load its p95 went from about 120 ms to about 60 ms.
+  The measured run on the reference machine
   (`docs/operations/production.md`, "Load testing") is still to be made.
 - OpenTelemetry metrics and traces in production; alerts when budgets are
   exceeded (`infra/docker/observability/README.md`).

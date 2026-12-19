@@ -100,8 +100,9 @@ several; load tests show where one machine breaks first.
   (#46, found by the load tests): people behind one address no longer
   share it.
 - The load tests found the 10,000-member register's page over its budget
-  under concurrent load (#47); until it is fixed the load tests hold that
-  route to 150 ms instead of 100.
+  under concurrent load (#47): it sorted the whole club by name for every
+  page. The club's name orderings are now kept in `register_sort_keys`
+  (migration 0083), so a page is an index range.
 - A single API process is CPU-bound around 150 requests per second on
   shared cores (`docs/performance.md`); the second instance (decision 5)
   is the first step when one machine's API is saturated.

@@ -207,6 +207,15 @@ Lists of people are in given-name order (P1.6b): the register by default
 attendance summaries, an event's confirmed participants and family lists.
 The sort key is computed in the database from rows the viewer may read;
 names never leave it except through the person presenter.
+`register_sort_keys` (club-owned; `club_id`, `person_id`, `given_key`,
+`family_key`, unique per club and person) keeps the register's two name
+orderings for everyone with a membership in the club, so a page sorted by
+name is an index range from the club (#47). Derived data, no record
+history: triggers keep it in the same transaction (a membership adds the
+person's keys in its club, a name change rewrites them in every club,
+deleting the person or the club deletes them). The application roles may
+only read it; the page still reads every member through
+`app.register_entries`, so status, visibility and filters apply as before.
 
 ### `member_exports`
 A CSV export of the register (club-owned): `requested_by_person_id`, `status`

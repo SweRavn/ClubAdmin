@@ -70,6 +70,13 @@ export interface RegisterPageInput {
 /** Filters on the person's own columns: the count then needs people too. */
 const PERSON_FILTERS = ["q", "bornFrom", "bornTo", "gender"] as const;
 
+/** The name orderings kept per club in register_sort_keys (#47). */
+function nameSortKey(sort: RegisterSort): SQL | null {
+  if (sort === "member_number" || sort === "joined") return null;
+  // The two name orderings: by first name, or by family name.
+  return sql.raw(sort === "name" ? "k.given_key" : "k.family_key");
+}
+
 /** The statement of registerPage (query-plans test). */
 export function registerPageQuery(clubId: string, page: RegisterPageInput) {
   const key = registerSortKey(page.sort);
@@ -82,8 +89,11 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
   // database backstop). When the count needs people as well (a search, a
   // person filter, or counting only visible rows), one materialised pass
   // serves both; otherwise the count runs on its own, without people, and
-  // the page can follow an index for member number and join date.
+  // the page can follow an index: member number, join date, or the name
+  // orderings in register_sort_keys.
   const sharedPass = !page.countHidden || PERSON_FILTERS.some((f) => page.filter[f] !== undefined);
+  // The keys hold the same values as e.sort_given_name and e.sort_name.
+  const nameKey = nameSortKey(page.sort);
   const anchor = sql`anchor AS (
       SELECT ${key} AS k, e.person_id FROM app.register_entries e
       WHERE e.club_id = ${clubId} AND e.person_id = ${page.cursor}
@@ -104,7 +114,21 @@ export function registerPageQuery(clubId: string, page: RegisterPageInput) {
       ORDER BY x.k ${direction}, x.person_id ${direction}
       LIMIT ${page.limit}
     )`
-    : sql`${anchor}, page AS (
+    : nameKey
+      ? // By name: walk the club's name order (register_sort_keys, #47)
+        // and look up each member, instead of sorting the whole club.
+        sql`${anchor}, page AS (
+      SELECT e.person_id, e.status, e.membership_type, e.valid_from, e.valid_to, e.member_number,
+        e.birth_date, e.gender, e.shared_fields,
+        row_number() OVER (ORDER BY ${nameKey} ${direction}, k.person_id ${direction}) AS ord
+      FROM public.register_sort_keys k
+      JOIN app.register_entries e ON e.club_id = k.club_id AND e.person_id = k.person_id
+      WHERE k.club_id = ${clubId} AND ${where} AND e.visible
+        AND ${afterCursor(nameKey, sql`k.person_id`)}
+      ORDER BY ${nameKey} ${direction}, k.person_id ${direction}
+      LIMIT ${page.limit}
+    )`
+      : sql`${anchor}, page AS (
       SELECT e.person_id, e.status, e.membership_type, e.valid_from, e.valid_to, e.member_number,
         e.birth_date, e.gender, e.shared_fields,
         row_number() OVER (ORDER BY ${key} ${direction}, e.person_id ${direction}) AS ord

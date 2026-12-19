@@ -13,7 +13,12 @@ import { useCoreDatabase } from "./testing/core.ts";
 const c = useCoreDatabase();
 
 /** Club-owned tables the app role may not update at all. */
-const IMMUTABLE = ["club_privacy_policies", "club_setting_decisions", "consent_texts"];
+const IMMUTABLE = [
+  "club_privacy_policies",
+  "club_setting_decisions",
+  "consent_texts",
+  "register_sort_keys",
+];
 
 describe("tenant isolation of club-owned tables", () => {
   it("covers every table with club_id, plus clubs", async () => {
@@ -497,7 +502,8 @@ describe("tenant isolation of club-owned tables", () => {
         )
         .catch((error: unknown) => error);
       if (IMMUTABLE.includes(table)) {
-        // Published texts, policies and decisions are never updated by the app (P1.8a).
+        // Published texts, policies and decisions are never updated by the app
+        // (P1.8a); the register's sort keys are kept by triggers (#47).
         expect(updated, `update ${table}`).toMatchObject({ code: "42501" });
       } else {
         expect((updated as { rowCount: number }).rowCount, `update ${table}`).toBe(0);
@@ -524,6 +530,7 @@ describe("tenant isolation of club-owned tables", () => {
       "club_memberships",
       "club_profiles",
       "club_role_assignments",
+      "register_sort_keys",
       "role_permissions",
       "roles",
     ]);
