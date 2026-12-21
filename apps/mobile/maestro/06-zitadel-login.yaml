@@ -47,7 +47,8 @@ name: Log in with Zitadel
     timeout: 60000
 - tapOn: "(?i)(e-postadress|email)"
 - inputText: ${EMAIL}
-- tapOn: "(?i)(fortsätt|continue)"
+# Enter submits the form: the on-screen keyboard can cover the button.
+- pressKey: Enter
 # The password page has the heading and the field's label both "Lösenord":
 # the second is the label.
 - extendedWaitUntil:
@@ -57,7 +58,7 @@ name: Log in with Zitadel
     text: "(?i)(lösenord|password)"
     index: 1
 - inputText: ${PASSWORD}
-- tapOn: "(?i)(fortsätt|continue)"
+- pressKey: Enter
 # Zitadel offers 2-factor setup after the password (skippable, see
 # mfaInitSkipLifetime in infra/zitadel). Wait for that page or the app, then
 # scroll to the skip button, which can be below the fold.
