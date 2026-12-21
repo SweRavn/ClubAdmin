@@ -82,3 +82,16 @@ reason = "css-what 6.2.2 through css-select in react-native-svg: parses selector
 id = "GHSA-9j36-46c5-8qff"
 ignoreUntil = 2027-01-31
 reason = "css-what 6.2.2 through css-select in react-native-svg: parses selectors only in SVG markup passed to SvgCss/SvgXml, which the app does not use (it draws its own icon as components); no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+# Advisories found 2026-12-21. Both are in development and build tooling and
+# are fixed only in a new major that their dependants do not accept.
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+ignoreUntil = 2027-01-31
+reason = "parse5 7.3.0 (fixed only in parse5 8): through jsdom 20, the test environment of jest-expo and an optional one of Vitest; it parses the repository's own test markup only, never input from users, and is not in the app bundle or any server. Revisit with the next Expo SDK."
+
+[[IgnoredVulns]]
+id = "GHSA-rwwr-mcmf-whxp"
+ignoreUntil = 2027-01-31
+reason = "plist 3.1.1 (fixed only in plist 5): through simple-plist and xcode in @expo/config-plugins, which write the iOS project's Info.plist from the repository's own app.config.ts at prebuild; not in the app bundle or any server. Revisit with the next Expo SDK."
