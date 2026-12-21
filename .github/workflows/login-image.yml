@@ -1,0 +1,92 @@
+name: Login image
+
+# Zitadel's login UI v2 with our Swedish texts (infra/zitadel/login-image,
+# ADR 0005), pushed to GHCR, signed with cosign (keyless) and given an SBOM
+# and provenance attestation whose npm packages go through the licence
+# policy, as the app images (images.yml).
+#   tag: <Zitadel version>-<12 hex of the login-image directory's git tree>
+# The same source always gives the same tag, so a tag that exists is not
+# built again. compose.yml pins the tag and its digest: after a change to
+# infra/zitadel/login-image, put the new tag and digest (step summary) there.
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/zitadel/login-image/**", ".github/workflows/login-image.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: login-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build, sign and push the login image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Tag
+        id: tag
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^ARG ZITADEL_VERSION=//p' infra/zitadel/login-image/Dockerfile | head -n 1)"
+          tree="$(git rev-parse HEAD:infra/zitadel/login-image)"
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/clubadmin-login:$version-${tree::12}"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools inspect "$ref" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "\`$ref\` exists already: $(docker buildx imagetools inspect "$ref" --format '{{json .Manifest.Digest}}')" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build and push (SBOM and provenance attached)
+        if: steps.tag.outputs.exists != 'true'
+        env:
+          REF: ${{ steps.tag.outputs.ref }}
+        run: |
+          set -euo pipefail
+          docker buildx build infra/zitadel/login-image \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$REF" --sbom=true --provenance=mode=max \
+            --cache-from type=gha,scope=clubadmin-login --cache-to type=gha,scope=clubadmin-login,mode=max \
+            --metadata-file "$RUNNER_TEMP/login.json" --push
+          digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/login.json")"
+          echo "${REF%:*}@$digest" > "$RUNNER_TEMP/ref.txt"
+          echo "- \`$REF@$digest\` (put this in infra/docker/compose.yml)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sign the image (cosign, keyless)
+        if: steps.tag.outputs.exists != 'true'
+        run: cosign sign --yes "$(cat "$RUNNER_TEMP/ref.txt")"
+
+      - name: Licence check of the image's contents (SBOM)
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "$(cat "$RUNNER_TEMP/ref.txt")" --format '{{ json .SBOM }}' |
+            jq 'if has("SPDX") then .SPDX else .["linux/amd64"].SPDX end' > "$RUNNER_TEMP/clubadmin-login.spdx.json"
+          node packages/config/scripts/check-image-licenses.ts "$RUNNER_TEMP/clubadmin-login.spdx.json"

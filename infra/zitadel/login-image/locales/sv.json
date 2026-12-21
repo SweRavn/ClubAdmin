@@ -1,0 +1,477 @@
+{
+  "common": {
+    "back": "Tillbaka",
+    "title": "Logga in på ClubAdmin"
+  },
+  "accounts": {
+    "title": "Konton",
+    "description": "Välj det konto du vill använda.",
+    "addAnother": "Lägg till ett konto till",
+    "noResults": "Inga konton hittades",
+    "verified": "bekräftad",
+    "expired": "utgången"
+  },
+  "logout": {
+    "title": "Logga ut",
+    "description": "Klicka på ett konto för att avsluta sessionen",
+    "noResults": "Inga konton hittades",
+    "clear": "Avsluta sessionen",
+    "verifiedAt": "Senast aktiv: {time}",
+    "success": {
+      "title": "Du är utloggad",
+      "description": "Du har loggats ut."
+    }
+  },
+  "loginname": {
+    "title": "Logga in på ClubAdmin",
+    "description": "Logga in med din e-postadress.",
+    "register": "Skapa konto",
+    "submit": "Fortsätt",
+    "labels": {
+      "loginname": "E-postadress",
+      "username": "E-postadress",
+      "usernameOrPhoneNumber": "E-postadress eller telefonnummer",
+      "usernameOrEmail": "E-postadress"
+    },
+    "required": {
+      "loginName": "Fältet måste fyllas i"
+    },
+    "errors": {
+      "internalError": "Ett internt fel inträffade",
+      "couldNotGetLoginSettings": "Kunde inte hämta inloggningsinställningarna",
+      "couldNotSearchUsers": "Kunde inte söka efter användare",
+      "couldNotGetDomain": "Kunde inte hämta domänen",
+      "couldNotGetHost": "Kunde inte hämta värden",
+      "couldNotStartIDPFlow": "Kunde inte starta inloggningen hos identitetsleverantören",
+      "moreThanOneUserFound": "Fler än en användare hittades. Ange en entydig uppgift.",
+      "userNotFound": "Användaren finns inte",
+      "couldNotCreateSession": "Kunde inte skapa en session för användaren",
+      "initialUserNotSupported": "Den initiala användaren stöds inte",
+      "localAuthenticationNotAllowed": "Inloggning med lösenord är inte tillåten. Kontakta administratören.",
+      "passkeysNotAllowed": "Nycklar (passkeys) är inte tillåtna. Kontakta administratören.",
+      "couldNotFindIdentityProvider": "Kunde inte hitta identitetsleverantören.",
+      "userNotActive": "Användaren är inte aktiv. Kontakta administratören."
+    }
+  },
+  "zitadel": {
+    "errors": {
+      "errorOccured": "Ett fel inträffade",
+      "multipleUsersFound": "Flera användare hittades",
+      "userNotFound": "Användaren finns inte"
+    }
+  },
+  "password": {
+    "verify": {
+      "title": "Lösenord",
+      "description": "Ange ditt lösenord.",
+      "resetPassword": "Glömt lösenordet?",
+      "submit": "Fortsätt",
+      "labels": {
+        "password": "Lösenord"
+      },
+      "required": {
+        "password": "Fältet måste fyllas i"
+      },
+      "errors": {
+        "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet",
+        "couldNotResetPassword": "Kunde inte återställa lösenordet"
+      },
+      "info": {
+        "passwordResetSent": "Vi har skickat ett e-postmeddelande med en kod för att välja ett nytt lösenord."
+      }
+    },
+    "set": {
+      "title": "Välj lösenord",
+      "description": "Välj ett lösenord för ditt konto",
+      "codeSent": "En ny kod har skickats till din e-postadress.",
+      "noCodeReceived": "Har du inte fått någon kod?",
+      "resend": "Skicka koden igen",
+      "submit": "Fortsätt",
+      "labels": {
+        "code": "Kod",
+        "newPassword": "Nytt lösenord",
+        "confirmPassword": "Upprepa lösenordet"
+      },
+      "required": {
+        "code": "Fältet måste fyllas i",
+        "newPassword": "Ange ett lösenord.",
+        "confirmPassword": "Fältet måste fyllas i"
+      },
+      "errors": {
+        "couldNotSetPassword": "Kunde inte spara lösenordet",
+        "couldNotResetPassword": "Kunde inte återställa lösenordet",
+        "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet"
+      }
+    },
+    "change": {
+      "title": "Byt lösenord",
+      "description": "Välj ett nytt lösenord för ditt konto",
+      "submit": "Fortsätt",
+      "labels": {
+        "currentPassword": "Nuvarande lösenord",
+        "newPassword": "Nytt lösenord",
+        "confirmPassword": "Upprepa lösenordet"
+      },
+      "required": {
+        "currentPassword": "Ange ditt nuvarande lösenord.",
+        "newPassword": "Ange ett nytt lösenord.",
+        "confirmPassword": "Fältet måste fyllas i"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Det nuvarande lösenordet är fel.",
+        "couldNotChangePassword": "Kunde inte byta lösenord",
+        "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet",
+        "unknownError": "Okänt fel"
+      }
+    },
+    "complexity": {
+      "length": "Minst {minLength} tecken.",
+      "hasSymbol": "Minst ett specialtecken.",
+      "hasNumber": "Minst en siffra.",
+      "hasUppercase": "Minst en versal.",
+      "hasLowercase": "Minst en gemen.",
+      "equals": "Lösenorden stämmer överens.",
+      "matches": "Stämmer",
+      "doesNotMatch": "Stämmer inte"
+    },
+    "errors": {
+      "noHostFound": "Ingen värd hittades",
+      "couldNotSendResetLink": "Kunde inte skicka länken för att återställa lösenordet",
+      "couldNotCreateSessionForUser": "Kunde inte skapa en session för användaren",
+      "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet",
+      "failedToAuthenticate": "Inloggningen misslyckades. Du har använt {failedAttempts} av {maxPasswordAttempts} försök.{lockoutMessage}",
+      "failedToAuthenticateNoLimit": "Inloggningen misslyckades.",
+      "accountLockedContactAdmin": " Kontakta administratören för att låsa upp kontot.",
+      "userNotFound": "Användaren finns inte",
+      "initialUserNotSupported": "Den initiala användaren stöds inte",
+      "userInitialStateNotSupported": "Användarens ursprungliga läge stöds inte",
+      "codeOrVerificationRequired": "Du behöver ange en kod eller ha bekräftat din identitet",
+      "verificationRequired": "Du behöver bekräfta din identitet",
+      "couldNotLoadSession": "Kunde inte läsa in sessionen",
+      "couldNotLoadAuthMethods": "Kunde inte läsa in inloggningsmetoderna",
+      "failedPrecondition": "Ett villkor är inte uppfyllt",
+      "sessionNotValid": "Sessionen är inte giltig",
+      "passwordVerificationMissing": "Lösenordet har inte kontrollerats.",
+      "passwordVerificationTooOld": "Det är för länge sedan lösenordet kontrollerades. Ange det igen.",
+      "passwordResetNotAllowed": "Det går inte att återställa lösenordet. Kontakta administratören."
+    }
+  },
+  "idp": {
+    "title": "Logga in med SSO",
+    "description": "Välj en av följande tjänster för att logga in",
+    "orSignInWith": "eller logga in med",
+    "signInWithApple": "Logga in med Apple",
+    "signInWithGoogle": "Logga in med Google",
+    "signInWithAzureAD": "Logga in med Microsoft",
+    "signInWithGithub": "Logga in med GitHub",
+    "signInWithGitlab": "Logga in med GitLab",
+    "signInWithZitadel": "Logga in med Zitadel",
+    "loginError": {
+      "title": "Inloggningen misslyckades",
+      "description": "Ett fel inträffade vid inloggningen."
+    },
+    "linkingError": {
+      "title": "Kontona kunde inte kopplas ihop",
+      "description": "Ett fel inträffade när ditt konto skulle kopplas."
+    },
+    "completeRegister": {
+      "title": "Komplettera dina uppgifter",
+      "description": "Ange din e-postadress och ditt namn för att slutföra registreringen."
+    },
+    "accountNotFound": {
+      "title": "Kontot hittades inte",
+      "description": "Vi hittade inget konto som hör till inloggningen hos identitetsleverantören.",
+      "info": "Det finns inget konto ännu. Logga in med ett befintligt konto eller kontakta administratören.",
+      "backToLogin": "Tillbaka till inloggningen"
+    },
+    "registrationFailed": {
+      "title": "Det går inte att registrera sig",
+      "description": "Registreringen kunde inte slutföras.",
+      "info": "Det gick inte att avgöra vilken organisation registreringen hör till. Kontakta administratören.",
+      "backToLogin": "Tillbaka till inloggningen"
+    },
+    "processing": {
+      "message": "Loggar in …",
+      "noRedirect": "Servern svarade utan omdirigering eller fel",
+      "unexpectedError": "Ett oväntat fel inträffade"
+    },
+    "errors": {
+      "missingParameters": "Obligatoriska parametrar saknas",
+      "missingIdpInfo": "Uppgifter om identitetsleverantören saknas",
+      "idpNotFound": "Identitetsleverantören hittades inte",
+      "linkingNotAllowed": "Den här identitetsleverantören får inte kopplas till konton",
+      "linkingFailed": "Kunde inte koppla identitetsleverantören till kontot",
+      "autoLinkingFailed": "Kunde inte koppla kontot automatiskt",
+      "userCreationFailed": "Kunde inte skapa kontot",
+      "orgResolutionFailed": "Kunde inte avgöra vilken organisation registreringen hör till",
+      "sessionCreationFailed": "Kunde inte skapa en session eller avgöra vart du ska skickas",
+      "unknownError": "Ett okänt fel inträffade"
+    }
+  },
+  "ldap": {
+    "title": "LDAP-inloggning",
+    "description": "Ange dina LDAP-uppgifter.",
+    "submit": "Fortsätt",
+    "labels": {
+      "username": "Användarnamn",
+      "password": "Lösenord"
+    },
+    "required": {
+      "username": "Fältet måste fyllas i",
+      "password": "Fältet måste fyllas i"
+    }
+  },
+  "mfa": {
+    "verify": {
+      "title": "Bekräfta din identitet",
+      "description": "Välj ett av följande sätt.",
+      "noResults": "Det finns inga andra faktorer att lägga till."
+    },
+    "set": {
+      "title": "Lägg till tvåstegsverifiering",
+      "description": "Välj en av följande andra faktorer.",
+      "skip": "Hoppa över"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "Tvåstegsverifiering",
+      "totpDescription": "Ange koden från din autentiseringsapp.",
+      "smsDescription": "Ange koden du fick i ett sms.",
+      "emailDescription": "Ange koden du fick med e-post.",
+      "noCodeReceived": "Har du inte fått någon kod?",
+      "resendCode": "Skicka koden igen",
+      "submit": "Fortsätt",
+      "labels": {
+        "code": "Kod"
+      },
+      "required": {
+        "code": "Fältet måste fyllas i"
+      }
+    },
+    "set": {
+      "title": "Lägg till tvåstegsverifiering",
+      "totpDescription": "Skanna QR-koden med din autentiseringsapp.",
+      "smsDescription": "Ange ditt telefonnummer för att få en kod i ett sms.",
+      "emailDescription": "Ange din e-postadress för att få en kod med e-post.",
+      "totpRegisterDescription": "Skanna QR-koden eller öppna adressen manuellt.",
+      "submit": "Fortsätt",
+      "labels": {
+        "code": "Kod"
+      },
+      "required": {
+        "code": "Fältet måste fyllas i"
+      }
+    },
+    "errors": {
+      "couldNotRequestChallenge": "Kunde inte begära en engångskod",
+      "couldNotVerifyCode": "Kunde inte kontrollera koden"
+    }
+  },
+  "passkey": {
+    "verify": {
+      "title": "Logga in med nyckel (passkey)",
+      "description": "Enheten ber om ditt fingeravtryck, ditt ansikte eller din skärmlåskod",
+      "usePassword": "Använd lösenord",
+      "submit": "Fortsätt",
+      "errors": {
+        "couldNotRequestChallenge": "Kunde inte starta inloggningen med nyckel",
+        "couldNotVerifyPasskey": "Kunde inte kontrollera nyckeln",
+        "noResponseReceived": "Inloggningen med nyckel misslyckades – inget svar",
+        "noRedirectProvided": "Nyckeln kontrollerades men ingen omdirigering angavs",
+        "couldNotRetrievePasskey": "Ett fel inträffade när nyckeln skulle hämtas",
+        "verificationCancelled": "Inloggningen med nyckel avbröts",
+        "verificationFailed": "Ett fel inträffade när nyckeln kontrollerades",
+        "couldNotFindSession": "Kunde inte hitta sessionen",
+        "couldNotUpdateSession": "Kunde inte uppdatera sessionen",
+        "userNotFound": "Användaren finns inte",
+        "couldNotDetermineRedirect": "Kunde inte avgöra vart du ska skickas efter inloggningen med nyckel"
+      }
+    },
+    "set": {
+      "title": "Lägg till en nyckel (passkey)",
+      "description": "Enheten ber om ditt fingeravtryck, ditt ansikte eller din skärmlåskod",
+      "info": {
+        "description": "En nyckel (passkey) är ett sätt att logga in med enheten, till exempel med fingeravtryck eller Face ID. ",
+        "link": "Om nycklar"
+      },
+      "skip": "Hoppa över",
+      "submit": "Fortsätt"
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "Tvåstegsverifiering",
+      "description": "Bekräfta ditt konto med din säkerhetsnyckel."
+    },
+    "set": {
+      "title": "Lägg till tvåstegsverifiering",
+      "description": "Lägg till en säkerhetsnyckel som andra faktor.",
+      "submit": "Fortsätt"
+    }
+  },
+  "register": {
+    "methods": {
+      "passkey": "Nyckel (passkey)",
+      "password": "Lösenord"
+    },
+    "disabled": {
+      "title": "Registreringen är stängd",
+      "description": "Det går inte att skapa konton just nu. Kontakta administratören."
+    },
+    "missingdata": {
+      "title": "Uppgifter saknas",
+      "description": "Ange e-postadress, förnamn och efternamn för att skapa ett konto."
+    },
+    "title": "Skapa ditt ClubAdmin-konto",
+    "description": "Ange ditt namn och din e-postadress. Vi skickar en kod för att bekräfta adressen.",
+    "noMethodAvailableWarning": "Det finns inget sätt att logga in. Kontakta administratören.",
+    "selectMethod": "Välj hur du vill logga in",
+    "agreeTo": "För att skapa ett konto behöver du godkänna villkoren",
+    "termsOfService": "Användarvillkor",
+    "privacyPolicy": "Integritetspolicy",
+    "submit": "Fortsätt",
+    "password": {
+      "title": "Välj lösenord",
+      "description": "Välj ett lösenord för ditt konto",
+      "submit": "Fortsätt",
+      "labels": {
+        "password": "Lösenord",
+        "confirmPassword": "Upprepa lösenordet"
+      },
+      "required": {
+        "password": "Ange ett lösenord.",
+        "confirmPassword": "Fältet måste fyllas i"
+      }
+    },
+    "labels": {
+      "firstname": "Förnamn",
+      "lastname": "Efternamn",
+      "email": "E-postadress"
+    },
+    "required": {
+      "firstname": "Fältet måste fyllas i",
+      "lastname": "Fältet måste fyllas i",
+      "email": "Fältet måste fyllas i"
+    },
+    "errors": {
+      "couldNotCreateUser": "Kunde inte skapa kontot",
+      "couldNotCreateSession": "Kunde inte skapa en session",
+      "userNotFound": "Användaren finns inte",
+      "couldNotLinkIDP": "Kunde inte koppla identitetsleverantören till kontot",
+      "couldNotRegisterUser": "Kunde inte skapa kontot"
+    }
+  },
+  "invite": {
+    "title": "Bjud in användare",
+    "description": "Ange e-postadressen och namnet på den du vill bjuda in.",
+    "info": "Personen får ett e-postmeddelande med instruktioner.",
+    "notAllowed": "Dina inställningar tillåter inte att du bjuder in användare.",
+    "submit": "Fortsätt",
+    "success": {
+      "title": "Inbjudan skickad",
+      "description": "E-postmeddelandet har skickats.",
+      "verified": "Personen är inbjuden och har redan bekräftat sin e-postadress.",
+      "notVerifiedYet": "Personen är inbjuden och får ett e-postmeddelande med instruktioner.",
+      "submit": "Bjud in fler"
+    }
+  },
+  "signedin": {
+    "title": "Välkommen {user}!",
+    "description": "Du är inloggad.",
+    "continue": "Fortsätt",
+    "error": {
+      "title": "Fel",
+      "description": "Ett fel inträffade vid inloggningen."
+    }
+  },
+  "verify": {
+    "userIdMissing": "Användar-id saknas.",
+    "successTitle": "E-postadressen är bekräftad",
+    "successDescription": "Din e-postadress har bekräftats.",
+    "successContinue": "Fortsätt",
+    "setupAuthenticator": "Välj inloggningsmetod",
+    "verify": {
+      "title": "Bekräfta e-postadressen",
+      "description": "Ange koden från e-postmeddelandet vi skickade.",
+      "noCodeReceived": "Har du inte fått någon kod?",
+      "resendCode": "Skicka koden igen",
+      "codeSent": "En ny kod har skickats till din e-postadress.",
+      "submit": "Fortsätt",
+      "labels": {
+        "code": "Kod"
+      },
+      "required": {
+        "code": "Fältet måste fyllas i"
+      }
+    },
+    "errors": {
+      "couldNotResendEmail": "Kunde inte skicka e-postmeddelandet igen",
+      "couldNotVerifyUser": "Kunde inte bekräfta användaren",
+      "couldNotVerifyInvite": "Kunde inte bekräfta inbjudan",
+      "couldNotVerifyEmail": "Kunde inte bekräfta e-postadressen",
+      "couldNotVerify": "Kunde inte bekräfta",
+      "couldNotLoadUser": "Kunde inte läsa in användaren",
+      "couldNotLoadAuthenticators": "Kunde inte läsa in inloggningsmetoderna",
+      "couldNotCreateSession": "Kunde inte skapa en session",
+      "noHostFound": "Ingen värd hittades",
+      "userAlreadyVerified": "Användaren är redan bekräftad.",
+      "couldNotResendInvite": "Kunde inte skicka inbjudan igen",
+      "inviteSendFailed": "Kunde inte skicka inbjudan",
+      "emailSendFailed": "Kunde inte skicka bekräftelsemeddelandet",
+      "contextMissing": "Ett fel inträffade. Försök igen."
+    }
+  },
+  "authenticator": {
+    "title": "Välj inloggningsmetod",
+    "description": "Välj hur du vill logga in",
+    "noMethodsAvailable": "Det finns inga inloggningsmetoder",
+    "allSetup": "Du har redan lagt till en inloggningsmetod.",
+    "linkWithIDP": "eller koppla till en identitetsleverantör",
+    "methods": {
+      "totp": "Autentiseringsapp",
+      "u2f": "Säkerhetsnyckel",
+      "otpEmail": "Kod med e-post",
+      "otpSms": "Kod med sms",
+      "passkey": "Nycklar (passkeys)",
+      "password": "Lösenord"
+    }
+  },
+  "device": {
+    "usercode": {
+      "title": "Enhetskod",
+      "description": "Ange koden som visas i appen eller på enheten.",
+      "submit": "Fortsätt",
+      "labels": {
+        "code": "Kod"
+      },
+      "required": {
+        "code": "Fältet måste fyllas i"
+      }
+    },
+    "request": {
+      "title": "{appName} vill ansluta",
+      "description": "{appName} får tillgång till:",
+      "disclaimer": "Genom att klicka på Tillåt låter du {appName} och ClubAdmin använda dina uppgifter enligt deras villkor och integritetspolicyer. Du kan när som helst ta tillbaka tillgången.",
+      "usercode": "Koden som visas på enheten:",
+      "submit": "Tillåt",
+      "deny": "Neka"
+    },
+    "scope": {
+      "openid": "Bekräfta din identitet.",
+      "email": "Se din e-postadress.",
+      "profile": "Se dina profiluppgifter.",
+      "offline_access": "Komma åt ditt konto när du inte är inloggad."
+    }
+  },
+  "error": {
+    "noUserCode": "Ingen kod angavs.",
+    "noDeviceRequest": "Ingen begäran från enheten hittades.",
+    "unknownContext": "Vi vet inte vem du är. Ange din e-postadress först.",
+    "sessionExpired": "Sessionen har gått ut eller kräver att du loggar in igen. Logga in igen.",
+    "failedLoading": "Kunde inte läsa in uppgifterna. Försök igen.",
+    "tryagain": "Försök igen",
+    "couldNotContinueSession": "Kunde inte fortsätta sessionen – användaruppgifter saknas",
+    "couldNotClearSession": "Kunde inte avsluta sessionen. Försök igen."
+  }
+}

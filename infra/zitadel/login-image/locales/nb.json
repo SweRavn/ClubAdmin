@@ -1,0 +1,477 @@
+{
+  "common": {
+    "back": "Tilbake",
+    "title": "Logg inn på ClubAdmin"
+  },
+  "accounts": {
+    "title": "Kontoer",
+    "description": "Velg kontoen du vil bruke.",
+    "addAnother": "Legg til en konto til",
+    "noResults": "Fant ingen kontoer",
+    "verified": "bekreftet",
+    "expired": "utløpt"
+  },
+  "logout": {
+    "title": "Logg ut",
+    "description": "Klikk på en konto for å avslutte økten",
+    "noResults": "Fant ingen kontoer",
+    "clear": "Avslutt økten",
+    "verifiedAt": "Sist aktiv: {time}",
+    "success": {
+      "title": "Du er logget ut",
+      "description": "Du har blitt logget ut."
+    }
+  },
+  "loginname": {
+    "title": "Logg inn på ClubAdmin",
+    "description": "Logg inn med e-postadressen din.",
+    "register": "Opprett konto",
+    "submit": "Fortsett",
+    "labels": {
+      "loginname": "E-postadresse",
+      "username": "E-postadresse",
+      "usernameOrPhoneNumber": "E-postadresse eller telefonnummer",
+      "usernameOrEmail": "E-postadresse"
+    },
+    "required": {
+      "loginName": "Feltet må fylles ut"
+    },
+    "errors": {
+      "internalError": "Det oppstod en intern feil",
+      "couldNotGetLoginSettings": "Kunne ikke hente innloggingsinnstillingene",
+      "couldNotSearchUsers": "Kunne ikke søke etter brukere",
+      "couldNotGetDomain": "Kunne ikke hente domenet",
+      "couldNotGetHost": "Kunne ikke hente verten",
+      "couldNotStartIDPFlow": "Kunne ikke starte innloggingen hos identitetsleverandøren",
+      "moreThanOneUserFound": "Fant mer enn én bruker. Oppgi en entydig opplysning.",
+      "userNotFound": "Brukeren finnes ikke",
+      "couldNotCreateSession": "Kunne ikke opprette en økt for brukeren",
+      "initialUserNotSupported": "Den første brukeren støttes ikke",
+      "localAuthenticationNotAllowed": "Innlogging med passord er ikke tillatt. Kontakt administratoren.",
+      "passkeysNotAllowed": "Tilgangsnøkler (passkeys) er ikke tillatt. Kontakt administratoren.",
+      "couldNotFindIdentityProvider": "Fant ikke identitetsleverandøren.",
+      "userNotActive": "Brukeren er ikke aktiv. Kontakt administratoren."
+    }
+  },
+  "zitadel": {
+    "errors": {
+      "errorOccured": "Det oppstod en feil",
+      "multipleUsersFound": "Fant flere brukere",
+      "userNotFound": "Brukeren finnes ikke"
+    }
+  },
+  "password": {
+    "verify": {
+      "title": "Passord",
+      "description": "Skriv inn passordet ditt.",
+      "resetPassword": "Glemt passordet?",
+      "submit": "Fortsett",
+      "labels": {
+        "password": "Passord"
+      },
+      "required": {
+        "password": "Feltet må fylles ut"
+      },
+      "errors": {
+        "couldNotVerifyPassword": "Kunne ikke kontrollere passordet",
+        "couldNotResetPassword": "Kunne ikke tilbakestille passordet"
+      },
+      "info": {
+        "passwordResetSent": "Vi har sendt deg en e-post med en kode for å velge et nytt passord."
+      }
+    },
+    "set": {
+      "title": "Velg passord",
+      "description": "Velg et passord for kontoen din",
+      "codeSent": "En ny kode er sendt til e-postadressen din.",
+      "noCodeReceived": "Har du ikke fått noen kode?",
+      "resend": "Send koden på nytt",
+      "submit": "Fortsett",
+      "labels": {
+        "code": "Kode",
+        "newPassword": "Nytt passord",
+        "confirmPassword": "Gjenta passordet"
+      },
+      "required": {
+        "code": "Feltet må fylles ut",
+        "newPassword": "Skriv inn et passord.",
+        "confirmPassword": "Feltet må fylles ut"
+      },
+      "errors": {
+        "couldNotSetPassword": "Kunne ikke lagre passordet",
+        "couldNotResetPassword": "Kunne ikke tilbakestille passordet",
+        "couldNotVerifyPassword": "Kunne ikke kontrollere passordet"
+      }
+    },
+    "change": {
+      "title": "Bytt passord",
+      "description": "Velg et nytt passord for kontoen din",
+      "submit": "Fortsett",
+      "labels": {
+        "currentPassword": "Nåværende passord",
+        "newPassword": "Nytt passord",
+        "confirmPassword": "Gjenta passordet"
+      },
+      "required": {
+        "currentPassword": "Skriv inn det nåværende passordet ditt.",
+        "newPassword": "Skriv inn et nytt passord.",
+        "confirmPassword": "Feltet må fylles ut"
+      },
+      "errors": {
+        "currentPasswordInvalid": "Det nåværende passordet er feil.",
+        "couldNotChangePassword": "Kunne ikke bytte passord",
+        "couldNotVerifyPassword": "Kunne ikke kontrollere passordet",
+        "unknownError": "Ukjent feil"
+      }
+    },
+    "complexity": {
+      "length": "Minst {minLength} tegn.",
+      "hasSymbol": "Minst ett spesialtegn.",
+      "hasNumber": "Minst ett tall.",
+      "hasUppercase": "Minst én stor bokstav.",
+      "hasLowercase": "Minst én liten bokstav.",
+      "equals": "Passordene stemmer overens.",
+      "matches": "Stemmer",
+      "doesNotMatch": "Stemmer ikke"
+    },
+    "errors": {
+      "noHostFound": "Fant ingen vert",
+      "couldNotSendResetLink": "Kunne ikke sende lenken for å tilbakestille passordet",
+      "couldNotCreateSessionForUser": "Kunne ikke opprette en økt for brukeren",
+      "couldNotVerifyPassword": "Kunne ikke kontrollere passordet",
+      "failedToAuthenticate": "Innloggingen mislyktes. Du har brukt {failedAttempts} av {maxPasswordAttempts} forsøk.{lockoutMessage}",
+      "failedToAuthenticateNoLimit": "Innloggingen mislyktes.",
+      "accountLockedContactAdmin": " Kontakt administratoren for å låse opp kontoen.",
+      "userNotFound": "Brukeren finnes ikke",
+      "initialUserNotSupported": "Den første brukeren støttes ikke",
+      "userInitialStateNotSupported": "Brukerens opprinnelige tilstand støttes ikke",
+      "codeOrVerificationRequired": "Du må oppgi en kode eller ha bekreftet identiteten din",
+      "verificationRequired": "Du må bekrefte identiteten din",
+      "couldNotLoadSession": "Kunne ikke laste inn økten",
+      "couldNotLoadAuthMethods": "Kunne ikke laste inn innloggingsmetodene",
+      "failedPrecondition": "Et vilkår er ikke oppfylt",
+      "sessionNotValid": "Økten er ikke gyldig",
+      "passwordVerificationMissing": "Passordet er ikke kontrollert.",
+      "passwordVerificationTooOld": "Det er for lenge siden passordet ble kontrollert. Skriv det inn på nytt.",
+      "passwordResetNotAllowed": "Det er ikke mulig å tilbakestille passordet. Kontakt administratoren."
+    }
+  },
+  "idp": {
+    "title": "Logg inn med SSO",
+    "description": "Velg en av følgende tjenester for å logge inn",
+    "orSignInWith": "eller logg inn med",
+    "signInWithApple": "Logg inn med Apple",
+    "signInWithGoogle": "Logg inn med Google",
+    "signInWithAzureAD": "Logg inn med Microsoft",
+    "signInWithGithub": "Logg inn med GitHub",
+    "signInWithGitlab": "Logg inn med GitLab",
+    "signInWithZitadel": "Logg inn med Zitadel",
+    "loginError": {
+      "title": "Innloggingen mislyktes",
+      "description": "Det oppstod en feil under innloggingen."
+    },
+    "linkingError": {
+      "title": "Kontoene kunne ikke kobles sammen",
+      "description": "Det oppstod en feil da kontoen din skulle kobles."
+    },
+    "completeRegister": {
+      "title": "Fullfør opplysningene dine",
+      "description": "Oppgi e-postadressen og navnet ditt for å fullføre registreringen."
+    },
+    "accountNotFound": {
+      "title": "Fant ikke kontoen",
+      "description": "Vi fant ingen konto knyttet til innloggingen hos identitetsleverandøren.",
+      "info": "Det finnes ingen konto ennå. Logg inn med en eksisterende konto eller kontakt administratoren.",
+      "backToLogin": "Tilbake til innloggingen"
+    },
+    "registrationFailed": {
+      "title": "Det er ikke mulig å registrere seg",
+      "description": "Registreringen kunne ikke fullføres.",
+      "info": "Det var ikke mulig å avgjøre hvilken organisasjon registreringen hører til. Kontakt administratoren.",
+      "backToLogin": "Tilbake til innloggingen"
+    },
+    "processing": {
+      "message": "Logger inn …",
+      "noRedirect": "Serveren svarte uten videresending eller feil",
+      "unexpectedError": "Det oppstod en uventet feil"
+    },
+    "errors": {
+      "missingParameters": "Obligatoriske parametere mangler",
+      "missingIdpInfo": "Opplysninger om identitetsleverandøren mangler",
+      "idpNotFound": "Fant ikke identitetsleverandøren",
+      "linkingNotAllowed": "Denne identitetsleverandøren kan ikke kobles til kontoer",
+      "linkingFailed": "Kunne ikke koble identitetsleverandøren til kontoen",
+      "autoLinkingFailed": "Kunne ikke koble kontoen automatisk",
+      "userCreationFailed": "Kunne ikke opprette kontoen",
+      "orgResolutionFailed": "Kunne ikke avgjøre hvilken organisasjon registreringen hører til",
+      "sessionCreationFailed": "Kunne ikke opprette en økt eller avgjøre hvor du skal sendes",
+      "unknownError": "Det oppstod en ukjent feil"
+    }
+  },
+  "ldap": {
+    "title": "LDAP-innlogging",
+    "description": "Oppgi LDAP-opplysningene dine.",
+    "submit": "Fortsett",
+    "labels": {
+      "username": "Brukernavn",
+      "password": "Passord"
+    },
+    "required": {
+      "username": "Feltet må fylles ut",
+      "password": "Feltet må fylles ut"
+    }
+  },
+  "mfa": {
+    "verify": {
+      "title": "Bekreft identiteten din",
+      "description": "Velg en av følgende måter.",
+      "noResults": "Det finnes ingen andre faktorer å legge til."
+    },
+    "set": {
+      "title": "Legg til totrinnsbekreftelse",
+      "description": "Velg en av følgende andre faktorer.",
+      "skip": "Hopp over"
+    }
+  },
+  "otp": {
+    "verify": {
+      "title": "Totrinnsbekreftelse",
+      "totpDescription": "Skriv inn koden fra autentiseringsappen din.",
+      "smsDescription": "Skriv inn koden du fikk på SMS.",
+      "emailDescription": "Skriv inn koden du fikk på e-post.",
+      "noCodeReceived": "Har du ikke fått noen kode?",
+      "resendCode": "Send koden på nytt",
+      "submit": "Fortsett",
+      "labels": {
+        "code": "Kode"
+      },
+      "required": {
+        "code": "Feltet må fylles ut"
+      }
+    },
+    "set": {
+      "title": "Legg til totrinnsbekreftelse",
+      "totpDescription": "Skann QR-koden med autentiseringsappen din.",
+      "smsDescription": "Oppgi telefonnummeret ditt for å få en kode på SMS.",
+      "emailDescription": "Oppgi e-postadressen din for å få en kode på e-post.",
+      "totpRegisterDescription": "Skann QR-koden eller åpne adressen manuelt.",
+      "submit": "Fortsett",
+      "labels": {
+        "code": "Kode"
+      },
+      "required": {
+        "code": "Feltet må fylles ut"
+      }
+    },
+    "errors": {
+      "couldNotRequestChallenge": "Kunne ikke be om en engangskode",
+      "couldNotVerifyCode": "Kunne ikke kontrollere koden"
+    }
+  },
+  "passkey": {
+    "verify": {
+      "title": "Logg inn med tilgangsnøkkel (passkey)",
+      "description": "Enheten ber om fingeravtrykket ditt, ansiktet ditt eller skjermlåskoden din",
+      "usePassword": "Bruk passord",
+      "submit": "Fortsett",
+      "errors": {
+        "couldNotRequestChallenge": "Kunne ikke starte innloggingen med tilgangsnøkkel",
+        "couldNotVerifyPasskey": "Kunne ikke kontrollere tilgangsnøkkelen",
+        "noResponseReceived": "Innloggingen med tilgangsnøkkel mislyktes – ingen svar",
+        "noRedirectProvided": "Tilgangsnøkkelen ble kontrollert, men ingen videresending ble oppgitt",
+        "couldNotRetrievePasskey": "Det oppstod en feil da tilgangsnøkkelen skulle hentes",
+        "verificationCancelled": "Innloggingen med tilgangsnøkkel ble avbrutt",
+        "verificationFailed": "Det oppstod en feil da tilgangsnøkkelen ble kontrollert",
+        "couldNotFindSession": "Fant ikke økten",
+        "couldNotUpdateSession": "Kunne ikke oppdatere økten",
+        "userNotFound": "Brukeren finnes ikke",
+        "couldNotDetermineRedirect": "Kunne ikke avgjøre hvor du skal sendes etter innloggingen med tilgangsnøkkel"
+      }
+    },
+    "set": {
+      "title": "Legg til en tilgangsnøkkel (passkey)",
+      "description": "Enheten ber om fingeravtrykket ditt, ansiktet ditt eller skjermlåskoden din",
+      "info": {
+        "description": "En tilgangsnøkkel (passkey) er en måte å logge inn med enheten på, for eksempel med fingeravtrykk eller Face ID. ",
+        "link": "Om tilgangsnøkler"
+      },
+      "skip": "Hopp over",
+      "submit": "Fortsett"
+    }
+  },
+  "u2f": {
+    "verify": {
+      "title": "Totrinnsbekreftelse",
+      "description": "Bekreft kontoen din med sikkerhetsnøkkelen din."
+    },
+    "set": {
+      "title": "Legg til totrinnsbekreftelse",
+      "description": "Legg til en sikkerhetsnøkkel som andre faktor.",
+      "submit": "Fortsett"
+    }
+  },
+  "register": {
+    "methods": {
+      "passkey": "Tilgangsnøkkel (passkey)",
+      "password": "Passord"
+    },
+    "disabled": {
+      "title": "Registreringen er stengt",
+      "description": "Det er ikke mulig å opprette kontoer nå. Kontakt administratoren."
+    },
+    "missingdata": {
+      "title": "Opplysninger mangler",
+      "description": "Oppgi e-postadresse, fornavn og etternavn for å opprette en konto."
+    },
+    "title": "Opprett din ClubAdmin-konto",
+    "description": "Oppgi navnet og e-postadressen din. Vi sender en kode for å bekrefte adressen.",
+    "noMethodAvailableWarning": "Det finnes ingen måte å logge inn på. Kontakt administratoren.",
+    "selectMethod": "Velg hvordan du vil logge inn",
+    "agreeTo": "For å opprette en konto må du godta vilkårene",
+    "termsOfService": "Brukervilkår",
+    "privacyPolicy": "Personvernerklæring",
+    "submit": "Fortsett",
+    "password": {
+      "title": "Velg passord",
+      "description": "Velg et passord for kontoen din",
+      "submit": "Fortsett",
+      "labels": {
+        "password": "Passord",
+        "confirmPassword": "Gjenta passordet"
+      },
+      "required": {
+        "password": "Skriv inn et passord.",
+        "confirmPassword": "Feltet må fylles ut"
+      }
+    },
+    "labels": {
+      "firstname": "Fornavn",
+      "lastname": "Etternavn",
+      "email": "E-postadresse"
+    },
+    "required": {
+      "firstname": "Feltet må fylles ut",
+      "lastname": "Feltet må fylles ut",
+      "email": "Feltet må fylles ut"
+    },
+    "errors": {
+      "couldNotCreateUser": "Kunne ikke opprette kontoen",
+      "couldNotCreateSession": "Kunne ikke opprette en økt",
+      "userNotFound": "Brukeren finnes ikke",
+      "couldNotLinkIDP": "Kunne ikke koble identitetsleverandøren til kontoen",
+      "couldNotRegisterUser": "Kunne ikke opprette kontoen"
+    }
+  },
+  "invite": {
+    "title": "Inviter bruker",
+    "description": "Oppgi e-postadressen og navnet til den du vil invitere.",
+    "info": "Personen får en e-post med instruksjoner.",
+    "notAllowed": "Innstillingene dine tillater ikke at du inviterer brukere.",
+    "submit": "Fortsett",
+    "success": {
+      "title": "Invitasjonen er sendt",
+      "description": "E-posten er sendt.",
+      "verified": "Personen er invitert og har allerede bekreftet e-postadressen sin.",
+      "notVerifiedYet": "Personen er invitert og får en e-post med instruksjoner.",
+      "submit": "Inviter flere"
+    }
+  },
+  "signedin": {
+    "title": "Velkommen {user}!",
+    "description": "Du er logget inn.",
+    "continue": "Fortsett",
+    "error": {
+      "title": "Feil",
+      "description": "Det oppstod en feil under innloggingen."
+    }
+  },
+  "verify": {
+    "userIdMissing": "Bruker-ID mangler.",
+    "successTitle": "E-postadressen er bekreftet",
+    "successDescription": "E-postadressen din er bekreftet.",
+    "successContinue": "Fortsett",
+    "setupAuthenticator": "Velg innloggingsmetode",
+    "verify": {
+      "title": "Bekreft e-postadressen",
+      "description": "Skriv inn koden fra e-posten vi sendte.",
+      "noCodeReceived": "Har du ikke fått noen kode?",
+      "resendCode": "Send koden på nytt",
+      "codeSent": "En ny kode er sendt til e-postadressen din.",
+      "submit": "Fortsett",
+      "labels": {
+        "code": "Kode"
+      },
+      "required": {
+        "code": "Feltet må fylles ut"
+      }
+    },
+    "errors": {
+      "couldNotResendEmail": "Kunne ikke sende e-posten på nytt",
+      "couldNotVerifyUser": "Kunne ikke bekrefte brukeren",
+      "couldNotVerifyInvite": "Kunne ikke bekrefte invitasjonen",
+      "couldNotVerifyEmail": "Kunne ikke bekrefte e-postadressen",
+      "couldNotVerify": "Kunne ikke bekrefte",
+      "couldNotLoadUser": "Kunne ikke laste inn brukeren",
+      "couldNotLoadAuthenticators": "Kunne ikke laste inn innloggingsmetodene",
+      "couldNotCreateSession": "Kunne ikke opprette en økt",
+      "noHostFound": "Fant ingen vert",
+      "userAlreadyVerified": "Brukeren er allerede bekreftet.",
+      "couldNotResendInvite": "Kunne ikke sende invitasjonen på nytt",
+      "inviteSendFailed": "Kunne ikke sende invitasjonen",
+      "emailSendFailed": "Kunne ikke sende bekreftelses-e-posten",
+      "contextMissing": "Det oppstod en feil. Prøv igjen."
+    }
+  },
+  "authenticator": {
+    "title": "Velg innloggingsmetode",
+    "description": "Velg hvordan du vil logge inn",
+    "noMethodsAvailable": "Det finnes ingen innloggingsmetoder",
+    "allSetup": "Du har allerede lagt til en innloggingsmetode.",
+    "linkWithIDP": "eller koble til en identitetsleverandør",
+    "methods": {
+      "totp": "Autentiseringsapp",
+      "u2f": "Sikkerhetsnøkkel",
+      "otpEmail": "Kode på e-post",
+      "otpSms": "Kode på SMS",
+      "passkey": "Tilgangsnøkler (passkeys)",
+      "password": "Passord"
+    }
+  },
+  "device": {
+    "usercode": {
+      "title": "Enhetskode",
+      "description": "Skriv inn koden som vises i appen eller på enheten.",
+      "submit": "Fortsett",
+      "labels": {
+        "code": "Kode"
+      },
+      "required": {
+        "code": "Feltet må fylles ut"
+      }
+    },
+    "request": {
+      "title": "{appName} vil koble til",
+      "description": "{appName} får tilgang til:",
+      "disclaimer": "Ved å klikke på Tillat lar du {appName} og ClubAdmin bruke opplysningene dine i samsvar med deres vilkår og personvernerklæringer. Du kan når som helst trekke tilbake tilgangen.",
+      "usercode": "Koden som vises på enheten:",
+      "submit": "Tillat",
+      "deny": "Avslå"
+    },
+    "scope": {
+      "openid": "Bekrefte identiteten din.",
+      "email": "Se e-postadressen din.",
+      "profile": "Se profilopplysningene dine.",
+      "offline_access": "Få tilgang til kontoen din når du ikke er logget inn."
+    }
+  },
+  "error": {
+    "noUserCode": "Ingen kode ble oppgitt.",
+    "noDeviceRequest": "Fant ingen forespørsel fra enheten.",
+    "unknownContext": "Vi vet ikke hvem du er. Oppgi e-postadressen din først.",
+    "sessionExpired": "Økten er utløpt eller krever at du logger inn på nytt. Logg inn på nytt.",
+    "failedLoading": "Kunne ikke laste inn opplysningene. Prøv igjen.",
+    "tryagain": "Prøv igjen",
+    "couldNotContinueSession": "Kunne ikke fortsette økten – brukeropplysninger mangler",
+    "couldNotClearSession": "Kunne ikke avslutte økten. Prøv igjen."
+  }
+}
