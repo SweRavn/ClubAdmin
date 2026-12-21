@@ -44,7 +44,11 @@ LABEL org.opencontainers.image.title="clubadmin-login" \
       org.opencontainers.image.description="Zitadel login UI v2 ${ZITADEL_VERSION} with Swedish texts" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /app
-RUN addgroup --system --gid 1001 nodejs \
+# The base image's package managers are not used at runtime (and npm's
+# own dependencies are outside our licence policy): only node remains.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+      /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* \
+  && addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs \
   && mkdir -p /.env-file && touch /.env-file/.env && chown -R nextjs:nodejs /.env-file
 COPY --from=build --chown=nextjs:nodejs /src/apps/login/.next/standalone ./
