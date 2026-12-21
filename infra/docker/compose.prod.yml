@@ -84,6 +84,13 @@ services:
       resources:
         limits: { cpus: "1", memory: 1g }
 
+  # Login UI v2 (ADR 0005): served by Caddy under https://AUTH_DOMAIN/ui/v2/login.
+  zitadel-login:
+    <<: *logging
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512m }
+
   garage:
     <<: *logging
     volumes:

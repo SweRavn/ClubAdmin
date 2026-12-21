@@ -31,11 +31,17 @@ later phase. Backup and disaster recovery are in
   elevated roles (enforced by the API: `@RequireMfa`, from the `amr` claim of
   the ID token bound to the access token, ADR 0024).
 - Login policy (`infra/zitadel/clubadmin.json`): email as login name,
-  verified email before the first login, passkeys and TOTP/security keys,
+  verified email before the first login (the login UI v2 asks for the
+  emailed code, `EMAIL_VERIFICATION`; the API refuses unverified accounts),
+  passkeys and TOTP/security keys,
   passwords of at least 10 characters with a lower-case letter and a digit,
   lockout after 10 failed password or code attempts (organisation level only,
   [#2](https://github.com/SweRavn/ClubAdmin/issues/2)), unknown login names not
-  revealed, self-registration only when `USER_SIGNUP=open`. Zitadel has no
+  revealed (registering with an address that has an account gives a general
+  error), self-registration only when `USER_SIGNUP=open`. The login pages
+  come from our own build of Zitadel's login UI v2 (`infra/zitadel/login-image`:
+  upstream's source at a pinned commit plus our message files; built, signed
+  and licence-checked in CI, pinned by digest). Zitadel has no
   breached-password check (known gap, ADR 0005, [#1](https://github.com/SweRavn/ClubAdmin/issues/1)).
 - Access and ID tokens live 10 minutes; refresh tokens rotate on every use,
   expire after 30 days idle (90 days at most), and a rejected refresh (already

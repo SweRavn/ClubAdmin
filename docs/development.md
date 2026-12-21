@@ -391,11 +391,13 @@ The banner's "Teknisk orsak" names what happened:
   chat gets a new one by itself.
 - `ticket …`: the ticket request failed (not logged in, rate limited).
 
-## Troubleshooting: stuck on "Aktivera ditt användarkonto"
+## Troubleshooting: stuck on "Bekräfta e-postadressen"
 
-You signed up through Zitadel, and every visit to the login now shows
-"Aktivera ditt användarkonto" (activate your account), and its back arrow
-leads back to the same page.
+You signed up through Zitadel, and every visit to the login now asks for
+the code sent to your address ("Bekräfta e-postadressen"). The login pages
+are Zitadel's login UI v2, the `zitadel-login` container under
+https://auth.clubadmin.localhost/ui/v2/login (ADR 0005; our image with
+Swedish texts, `infra/zitadel/login-image`).
 
 - **The code is in Mailpit, not in your inbox.** In development every email
   (Zitadel's verification codes too) goes to Mailpit:
@@ -409,7 +411,7 @@ leads back to the same page.
   https://clubadmin.localhost/login instead.
 - **Leave the remembered account:** on https://clubadmin.localhost/login
   choose "Logga in med ett annat konto" (OIDC `prompt=select_account`),
-  then "Välj ett annat konto"; or delete the cookies of
+  then "Lägg till ett konto till"; or delete the cookies of
   `auth.clubadmin.localhost` in the browser.
 - **Test without Zitadel:** the persona picker on the same page (DEV_AUTH)
   logs in as any demo persona, and `pnpm dev:idp-sync` gives the personas

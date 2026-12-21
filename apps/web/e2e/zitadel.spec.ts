@@ -15,17 +15,26 @@ test.describe.configure({ mode: "serial" });
 async function signUp(page: Page, address: string): Promise<void> {
   await page.goto("/auth/login");
   await page.getByText("Skapa konto").click();
-  await page.getByLabel("Förnamn").fill("Emma");
-  await page.getByLabel("Efternamn").fill("Svensson");
-  await page.getByLabel("E-postadress").fill(address);
-  await page.getByLabel("Lösenord", { exact: true }).fill(PASSWORD);
-  await page.getByLabel("Lösenord igen").fill(PASSWORD);
+  // Zitadel's login UI v2 (infra/zitadel/login-image): name and email, the
+  // method, then the password on its own page. Its fields are reset when the
+  // page hydrates: fill them once the page is idle.
+  await page.waitForURL("**/ui/v2/login/register**");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^Förnamn/).fill("Emma");
+  await page.getByLabel(/^Efternamn/).fill("Svensson");
+  await page.getByLabel(/^E-postadress/).fill(address);
+  await page.getByRole("radio", { name: /Lösenord/ }).click();
+  await page.getByRole("button", { name: "Fortsätt" }).click();
+  await page.waitForURL("**/register/password**");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^Lösenord/).fill(PASSWORD);
+  await page.getByLabel(/^Upprepa lösenordet/).fill(PASSWORD);
   await page.getByRole("button", { name: "Fortsätt" }).click();
 }
 
 /** Zitadel may offer to set up a second factor after login; skip it. */
 async function skipMfaPrompt(page: Page): Promise<void> {
-  const skip = page.getByRole("button", { name: /Använd inte 2-faktor|Hoppa över|Skip/ });
+  const skip = page.getByRole("button", { name: "Hoppa över" });
   if (await skip.isVisible({ timeout: 3_000 }).catch(() => false)) await skip.click();
 }
 
@@ -37,18 +46,26 @@ async function logIn(
 ): Promise<void> {
   await page.goto("/auth/login?returnTo=%2Fme");
   await page.getByTestId("real-login").click();
+  await page.waitForLoadState("networkidle");
   // Zitadel remembers accounts used in this browser and may offer them first.
-  const other = page.getByRole("button", { name: /Välj ett annat konto|Other account/ });
-  const emailField = page.getByLabel("E-postadress");
+  const other = page.getByText("Lägg till ett konto till");
+  const emailField = page.getByLabel(/^E-postadress/);
   await expect(other.or(emailField)).toBeVisible();
-  if (await other.isVisible()) await other.click();
+  if (await other.isVisible()) {
+    await other.click();
+    await page.waitForLoadState("networkidle");
+  }
   await emailField.fill(address);
   await page.getByRole("button", { name: "Fortsätt" }).click();
-  await page.getByLabel("Lösenord").fill(password);
+  await page.waitForURL("**/ui/v2/login/password**");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^Lösenord/).fill(password);
   await page.getByRole("button", { name: "Fortsätt" }).click();
   if (otpSecret) {
-    await page.getByLabel("Kod").fill(totp(otpSecret));
-    await page.getByRole("button", { name: /Kontrollera|Fortsätt|Verifiera/ }).click();
+    await page.waitForURL("**/ui/v2/login/otp/**");
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^Kod/).fill(totp(otpSecret));
+    await page.getByRole("button", { name: "Fortsätt" }).click();
   } else {
     await skipMfaPrompt(page);
   }
@@ -61,11 +78,10 @@ test("sign up, verify the email in Mailpit, log in: the app knows the new person
 }) => {
   const before = (await context.cookies()).find((c) => c.name === "__Host-session")?.value;
   await signUp(page, email);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Aktivera|Verifiera/);
-  await page.getByLabel("Kod").fill(verificationCode(await waitForMail(email)));
-  await page.getByRole("button", { name: "Fortsätt" }).click();
-  // "Account activated": continue to the application.
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Aktiverat/);
+  // EMAIL_VERIFICATION (compose.yml): the code before the login completes.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bekräfta e-postadressen");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^Kod/).fill(verificationCode(await waitForMail(email)));
   await page.getByRole("button", { name: "Fortsätt" }).click();
   await skipMfaPrompt(page);
   // Without a club: the home page with the onboarding placeholder.
@@ -81,7 +97,10 @@ test("sign up, verify the email in Mailpit, log in: the app knows the new person
   expect(session?.value).toBeTruthy();
   expect(session?.value).not.toBe(before);
   expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
-  expect(JSON.stringify(cookies)).not.toMatch(/eyJ[A-Za-z0-9_-]+\./);
+  // Our tokens stay on the server. (The login UI v2 keeps its own encrypted,
+  // httpOnly session cookie on the auth domain.)
+  const ours = cookies.filter((c) => !c.domain.startsWith("auth."));
+  expect(JSON.stringify(ours)).not.toMatch(/eyJ[A-Za-z0-9_-]+\./);
   const storage = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
   expect(storage).not.toMatch(/eyJ/);
 
@@ -97,7 +116,8 @@ test("sign up, verify the email in Mailpit, log in: the app knows the new person
 
 test("signing up with the same email in other letter case is refused", async ({ page }) => {
   await signUp(page, email.toUpperCase());
-  await expect(page.getByText(/finns redan|already|används redan|upptagen/i)).toBeVisible();
+  // The login UI v2 does not say why (it does not reveal that the address exists).
+  await expect(page.getByText("Kunde inte skapa kontot")).toBeVisible();
 });
 
 test("an MFA-gated endpoint answers mfa_required, and works after enrolling TOTP", async ({

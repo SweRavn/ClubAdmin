@@ -105,7 +105,7 @@ if [ ! -f "$ENV_FILE" ]; then
   done
   # Dummies of .env.example that auth:configure must not take for real values.
   for key in AUTH_AUDIENCE AUTH_PROJECT_ID AUTH_WEB_CLIENT_ID AUTH_WEB_CLIENT_SECRET \
-    AUTH_MOBILE_CLIENT_ID ZITADEL_API_TOKEN SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
+    AUTH_MOBILE_CLIENT_ID ZITADEL_API_TOKEN ZITADEL_LOGIN_TOKEN SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
     BACKUP_S3_SECRET_ACCESS_KEY FILES_SOURCE_S3_ACCESS_KEY_ID FILES_SOURCE_S3_SECRET_ACCESS_KEY \
     FILES_REPLICA_S3_ACCESS_KEY_ID FILES_REPLICA_S3_SECRET_ACCESS_KEY; do
     env_set "$key" ""
@@ -274,30 +274,12 @@ if [ "$(env_get CADDY_TLS)" = internal ]; then
   env_set CLUBADMIN_NODE_EXTRA_CA_CERTS /etc/clubadmin/ca.crt
 fi
 
-pat_file="$(mktemp)"
-trap 'rm -f "$pat_file"' EXIT
-compose cp zitadel:/zitadel/bootstrap/admin.pat "$pat_file" >/dev/null ||
-  die "could not read Zitadel's configuration token"
-ZITADEL_PAT="$(cat "$pat_file")"
-ZITADEL_URL="$auth_url"
-export ZITADEL_PAT ZITADEL_URL
+zitadel_token "$auth_url" || die "could not read Zitadel's configuration token"
 zitadel_env=(-e ZITADEL_PAT -e ZITADEL_URL)
 
-say "Zitadel: project, apps and policies (infra/zitadel)"
-for _ in $(seq 1 20); do
-  if output="$(tools "$version" "${zitadel_env[@]}" -- auth:configure)"; then break; fi
-  output=""
-  sleep 5
-done
-[ -n "$output" ] || die "Zitadel could not be configured (docker compose logs zitadel caddy)"
-while IFS='=' read -r key value; do
-  case "$key" in
-    AUTH_PROJECT_ID) env_set AUTH_PROJECT_ID "$value" && env_set AUTH_AUDIENCE "$value" ;;
-    AUTH_WEB_CLIENT_ID | AUTH_WEB_CLIENT_SECRET | AUTH_MOBILE_CLIENT_ID | ZITADEL_API_TOKEN)
-      [ -z "$value" ] || env_set "$key" "$value"
-      ;;
-  esac
-done <<<"$output"
+say "Zitadel: project, apps, policies and the login UI (infra/zitadel)"
+configure_zitadel "$version" ||
+  die "Zitadel could not be configured (docker compose logs zitadel zitadel-login caddy)"
 
 say "The first operator"
 operator_output="$(tools "$version" "${zitadel_env[@]}" -- operator)"

@@ -270,8 +270,10 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `clubadmin`, apps `web` (confidential, code + PKCE), `mobile` (native,
   PKCE) and `api`, login and password policies, lockout, token lifetimes,
   branding, Swedish and English texts — and writes the client IDs to
-  `.env.local` (`--print` for operators). Login pages: Zitadel's built-in
-  login UI (v1) under `https://auth.clubadmin.localhost/ui/login`.
+  `.env.local` (`--print` for operators). Login pages: Zitadel's login UI
+  v2 (the `zitadel-login` container, our image with Swedish texts,
+  `infra/zitadel/login-image`, ADR 0005) under
+  `https://auth.clubadmin.localhost/ui/v2/login`.
 - **API** (`apps/api/src/modules/identity`): a global `AuthGuard` validates
   `Authorization: Bearer` access tokens with `jose` (issuer, audience = the
   Zitadel project, expiry, signature through a cached JWKS that is refetched on

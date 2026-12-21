@@ -82,6 +82,7 @@ async function authConfigure(print: boolean): Promise<boolean> {
       webClientId: env.get("AUTH_WEB_CLIENT_ID"),
       webClientSecret: env.get("AUTH_WEB_CLIENT_SECRET"),
       apiToken: env.get("ZITADEL_API_TOKEN"),
+      loginToken: env.get("ZITADEL_LOGIN_TOKEN"),
     },
     log: (message) => console.log(`Zitadel: ${message}`),
     // Development: Caddy's local CA, connecting to 127.0.0.1 for *.localhost.
@@ -267,10 +268,15 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
     compose(["up", "--detach", "--wait", "--wait-timeout", "300", "--remove-orphans", ...args], {
       full,
     });
-  if ((await up([])) !== 0) {
+  // The login UI v2 starts once auth:configure has written its token (below).
+  const services = [
+    ...DEV_SERVICES.filter((s) => s !== "zitadel-login"),
+    ...(full ? ["clamav"] : []),
+  ];
+  if ((await up(services)) !== 0) {
     // Docker Desktop on WSL loses bind-mount sources when it restarts; such
     // containers only start again once recreated.
-    const stopped = notRunning(serviceStates(), [...DEV_SERVICES, ...(full ? ["clamav"] : [])]);
+    const stopped = notRunning(serviceStates(), services);
     if (stopped.length > 0) {
       console.log(`\nRecreating containers that did not start: ${stopped.join(", ")}…`);
     }
@@ -346,6 +352,14 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
   );
 
   if (!(await authConfigureLocal())) return false;
+  // The login UI v2 with the token auth:configure wrote to .env.local
+  // (recreated only when it changed).
+  if (
+    (await compose(["up", "--detach", "--wait", "--wait-timeout", "180", "zitadel-login"])) !== 0
+  ) {
+    console.error("The login UI v2 did not start. Run `pnpm dev:logs zitadel-login`.");
+    return false;
+  }
 
   // The backup sidecar needs the buckets and the migrated ops schema.
   if (backup) {

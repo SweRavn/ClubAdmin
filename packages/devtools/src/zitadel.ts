@@ -22,10 +22,18 @@ export interface DesiredApp {
   postLogoutRedirectUris?: string[];
 }
 
+interface MachineUser {
+  userName: string;
+  name: string;
+  instanceRoles: string[];
+}
+
 export interface DesiredConfig {
   project: { name: string };
   apps: Record<string, DesiredApp>;
-  serviceUser: { userName: string; name: string; instanceRoles: string[] };
+  serviceUser: MachineUser;
+  /** The login UI v2's own user (IAM_LOGIN_CLIENT only); its token goes to the login container. */
+  loginUser: MachineUser;
   loginPolicy: Json;
   passwordComplexity: Json;
   lockout: Json;
@@ -45,6 +53,8 @@ export interface ConfigureOutputs {
   AUTH_WEB_CLIENT_SECRET?: string;
   AUTH_MOBILE_CLIENT_ID: string;
   ZITADEL_API_TOKEN?: string;
+  /** The login UI v2 container's token (ZITADEL_SERVICE_USER_TOKEN). */
+  ZITADEL_LOGIN_TOKEN?: string;
 }
 
 export interface ConfigureOptions {
@@ -60,6 +70,7 @@ export interface ConfigureOptions {
     webClientId?: string | undefined;
     webClientSecret?: string | undefined;
     apiToken?: string | undefined;
+    loginToken?: string | undefined;
   };
   desired?: DesiredConfig;
   log?: (message: string) => void;
@@ -98,11 +109,18 @@ export function loadDesiredConfig(variables: ReadonlyMap<string, string>): Desir
   return substitute(raw as unknown as DesiredConfig, variables);
 }
 
-/** Custom login texts per language (infra/zitadel/login-texts/<lang>.json), sections of the v1 login texts. */
-export function loadLoginTexts(languages: string[]): Map<string, Json> {
+/**
+ * Custom login texts per language: infra/zitadel/login-texts/<lang>.json
+ * (sections of the v1 login texts) or login-v2-texts/<lang>.json (the login
+ * UI v2's message tree).
+ */
+export function loadLoginTexts(
+  dir: "login-texts" | "login-v2-texts",
+  languages: string[],
+): Map<string, Json> {
   const texts = new Map<string, Json>();
   for (const lang of languages) {
-    const file = join(zitadelConfigDir, "login-texts", `${lang}.json`);
+    const file = join(zitadelConfigDir, dir, `${lang}.json`);
     if (existsSync(file)) texts.set(lang, JSON.parse(readFileSync(file, "utf8")) as Json);
   }
   return texts;
@@ -111,6 +129,14 @@ export function loadLoginTexts(languages: string[]): Map<string, Json> {
 /** Zitadel's JSON returns 64-bit numbers as strings. */
 const normalise = (value: unknown): string =>
   JSON.stringify(value, (_key, v: unknown) => (typeof v === "number" ? String(v) : v));
+
+/** The same JSON whatever the key order (Zitadel returns structs with sorted keys). */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
+      : v,
+  );
 
 /** Every desired field already has this value (is an update needed?). */
 function sameValues(desired: Json, current: Json | undefined): boolean {
@@ -226,6 +252,7 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
       additionalOrigins: [],
       skipNativeAppSuccessPage: true,
       backChannelLogoutUri: "",
+      // An empty base URI: the instance's login UI v2 (set below).
       loginVersion: desired.loginVersion === "v1" ? { loginV1: {} } : { loginV2: { baseUri: "" } },
     };
     if (!current) {
@@ -261,67 +288,64 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     }
   }
 
-  // Machine user for the API (deleting Zitadel sessions when a session is revoked).
-  const users = await api<{ result?: { id: string }[] }>("POST", "/management/v1/users/_search", {
-    queries: [
-      {
-        userNameQuery: {
-          userName: desired.serviceUser.userName,
-          method: "TEXT_QUERY_METHOD_EQUALS",
-        },
-      },
-    ],
-  });
-  let serviceUserId = users.result?.[0]?.id;
-  let apiToken = options.existing?.apiToken;
-  if (!serviceUserId) {
-    ({ userId: serviceUserId } = await api<{ userId: string }>(
-      "POST",
-      "/management/v1/users/machine",
-      {
-        userName: desired.serviceUser.userName,
-        name: desired.serviceUser.name,
+  // Machine users with an access token each: the API's (deleting Zitadel
+  // sessions when a session is revoked) and the login UI v2's.
+  const ensureMachineUser = async (
+    spec: MachineUser,
+    existingToken: string | undefined,
+  ): Promise<string> => {
+    const users = await api<{ result?: { id: string }[] }>("POST", "/management/v1/users/_search", {
+      queries: [{ userNameQuery: { userName: spec.userName, method: "TEXT_QUERY_METHOD_EQUALS" } }],
+    });
+    let userId = users.result?.[0]?.id;
+    let token = existingToken;
+    if (!userId) {
+      ({ userId } = await api<{ userId: string }>("POST", "/management/v1/users/machine", {
+        userName: spec.userName,
+        name: spec.name,
         accessTokenType: "ACCESS_TOKEN_TYPE_BEARER",
-      },
-    ));
-    changed(`machine user ${desired.serviceUser.userName} created`);
-    apiToken = undefined;
-  }
-  const members = await api<{ result?: { userId: string; roles: string[] }[] }>(
-    "POST",
-    "/admin/v1/members/_search",
-    {
-      queries: [{ userIdQuery: { userId: serviceUserId } }],
-    },
-  );
-  const member = members.result?.find((m) => m.userId === serviceUserId);
-  if (!member) {
-    await api("POST", "/admin/v1/members", {
-      userId: serviceUserId,
-      roles: desired.serviceUser.instanceRoles,
-    });
-    changed(
-      `machine user ${desired.serviceUser.userName}: roles ${desired.serviceUser.instanceRoles.join(", ")}`,
-    );
-  } else if (
-    JSON.stringify([...member.roles].sort()) !==
-    JSON.stringify([...desired.serviceUser.instanceRoles].sort())
-  ) {
-    await api("PUT", `/admin/v1/members/${serviceUserId}`, {
-      roles: desired.serviceUser.instanceRoles,
-    });
-    changed(`machine user ${desired.serviceUser.userName}: roles updated`);
-  }
-  if (!apiToken) {
-    ({ token: apiToken } = await api<{ token: string }>(
+      }));
+      changed(`machine user ${spec.userName} created`);
+      token = undefined;
+    }
+    const members = await api<{ result?: { userId: string; roles: string[] }[] }>(
       "POST",
-      `/management/v1/users/${serviceUserId}/pats`,
-      {
+      "/admin/v1/members/_search",
+      { queries: [{ userIdQuery: { userId } }] },
+    );
+    const member = members.result?.find((m) => m.userId === userId);
+    if (!member) {
+      await api("POST", "/admin/v1/members", { userId, roles: spec.instanceRoles });
+      changed(`machine user ${spec.userName}: roles ${spec.instanceRoles.join(", ")}`);
+    } else if (
+      JSON.stringify([...member.roles].sort()) !== JSON.stringify([...spec.instanceRoles].sort())
+    ) {
+      await api("PUT", `/admin/v1/members/${userId}`, { roles: spec.instanceRoles });
+      changed(`machine user ${spec.userName}: roles updated`);
+    }
+    // A token kept from an earlier run may belong to a user deleted since, or
+    // a run may have stopped after Zitadel issued a new one: check it.
+    if (token) {
+      const check = await doFetch(`${base}/auth/v1/users/me`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      });
+      if (check.status === 401) token = undefined;
+      else if (!check.ok)
+        throw new ZitadelError("GET", "/auth/v1/users/me", check.status, await check.text());
+    }
+    if (!token) {
+      ({ token } = await api<{ token: string }>("POST", `/management/v1/users/${userId}/pats`, {
         expirationDate: new Date(Date.now() + 365 * 86_400_000).toISOString(),
-      },
-    ));
-    changed(`machine user ${desired.serviceUser.userName}: new access token`);
-  }
+      }));
+      changed(`machine user ${spec.userName}: new access token`);
+    }
+    return token;
+  };
+  const apiToken = await ensureMachineUser(desired.serviceUser, options.existing?.apiToken);
+  const loginToken =
+    desired.loginVersion === "v2"
+      ? await ensureMachineUser(desired.loginUser, options.existing?.loginToken)
+      : undefined;
 
   // Instance-wide policies.
   const login = await api<{ policy?: Json }>("GET", "/admin/v1/policies/login");
@@ -393,22 +417,56 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     await api("PUT", `/admin/v1/languages/default/${desired.languages.default}`, {});
     changed(`default language: ${desired.languages.default}`);
   }
-  for (const [language, sections] of loadLoginTexts(desired.languages.allowed)) {
-    const current = await api<{ customText?: Json }>("GET", `/admin/v1/text/login/${language}`);
-    const differs = Object.entries(sections).some(
-      ([section, texts]) =>
-        !sameValues(texts as Json, current.customText?.[section] as Json | undefined),
-    );
-    if (!differs) continue;
-    await api("PUT", `/admin/v1/text/login/${language}`, sections);
-    changed(`login texts (${language}) updated`);
+  if (desired.loginVersion === "v1") {
+    for (const [language, sections] of loadLoginTexts("login-texts", desired.languages.allowed)) {
+      const current = await api<{ customText?: Json }>("GET", `/admin/v1/text/login/${language}`);
+      const differs = Object.entries(sections).some(
+        ([section, texts]) =>
+          !sameValues(texts as Json, current.customText?.[section] as Json | undefined),
+      );
+      if (!differs) continue;
+      await api("PUT", `/admin/v1/text/login/${language}`, sections);
+      changed(`login texts (${language}) updated`);
+    }
+  } else {
+    // Login UI v2: our texts as hosted translations, merged over its own
+    // (Swedish is not in its build: the whole Swedish text is ours, ADR 0005).
+    for (const [locale, translations] of loadLoginTexts(
+      "login-v2-texts",
+      desired.languages.allowed,
+    )) {
+      // 404 until the first PUT for that locale.
+      const current = await api<{ translations?: Json }>(
+        "GET",
+        `/v2/settings/hosted_login_translation?instance=true&locale=${locale}&ignoreInheritance=true`,
+      ).catch((error: unknown): { translations?: Json } => {
+        if (error instanceof ZitadelError && error.status === 404) return {};
+        throw error;
+      });
+      if (canonical(translations) === canonical(current.translations ?? {})) continue;
+      await api("PUT", "/v2/settings/hosted_login_translation", {
+        instance: true,
+        locale,
+        translations,
+      });
+      changed(`login texts (${locale}) updated`);
+    }
   }
 
-  // Login UI version for the whole instance (apps choose theirs above).
-  const features = await api<{ loginV2?: { required?: boolean } }>("GET", "/v2/features/instance");
+  // Login UI version for the whole instance (apps choose theirs above). The
+  // login UI v2 runs under Zitadel's public name (Caddy routes /ui/v2/login).
+  const features = await api<{ loginV2?: { required?: boolean; baseUri?: string } }>(
+    "GET",
+    "/v2/features/instance",
+  );
   const requireV2 = desired.loginVersion === "v2";
-  if ((features.loginV2?.required ?? false) !== requireV2) {
-    await api("PUT", "/v2/features/instance", { loginV2: { required: requireV2 } });
+  const issuer = (options.variables.get("AUTH_ISSUER") ?? options.baseUrl).replace(/\/$/, "");
+  const baseUri = requireV2 ? `${issuer}/ui/v2/login/` : (features.loginV2?.baseUri ?? "");
+  if (
+    (features.loginV2?.required ?? false) !== requireV2 ||
+    (requireV2 && features.loginV2?.baseUri !== baseUri)
+  ) {
+    await api("PUT", "/v2/features/instance", { loginV2: { required: requireV2, baseUri } });
     changed(`login UI ${desired.loginVersion} for the instance`);
   }
 
@@ -419,7 +477,8 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
       AUTH_WEB_CLIENT_ID: clientIds.web ?? "",
       ...(webClientSecret ? { AUTH_WEB_CLIENT_SECRET: webClientSecret } : {}),
       AUTH_MOBILE_CLIENT_ID: clientIds.mobile ?? "",
-      ...(apiToken ? { ZITADEL_API_TOKEN: apiToken } : {}),
+      ZITADEL_API_TOKEN: apiToken,
+      ...(loginToken ? { ZITADEL_LOGIN_TOKEN: loginToken } : {}),
     },
   };
 }

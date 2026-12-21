@@ -45,7 +45,13 @@ api.{$APP_DOMAIN} {
 
 {$AUTH_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy h2c://zitadel:8080
+	# The login UI v2 (ADR 0005); everything else is Zitadel itself.
+	handle /ui/v2/login* {
+		reverse_proxy zitadel-login:3000
+	}
+	handle {
+		reverse_proxy h2c://zitadel:8080
+	}
 }
 
 # The demo's fixture feeds (P3.19, docs/demodata/feeds): watched sources

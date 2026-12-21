@@ -149,6 +149,15 @@ tools "$version" -- db:status >/dev/null || {
   fail "migrations are still pending or changed after db:migrate"
 }
 
+# --- 4b. Zitadel's configuration (infra/zitadel, idempotent) -----------------------------
+# A version may change it (the login UI v2, S.1); the apps of both versions
+# work with the result.
+say "Applying Zitadel's configuration (infra/zitadel)"
+if ! zitadel_token "$(env_get AUTH_ISSUER)" || ! configure_zitadel "$version"; then
+  back_to_previous
+  fail "Zitadel could not be configured; $previous_version keeps running (docker compose logs zitadel zitadel-login)"
+fi
+
 # --- 5. Switch ---------------------------------------------------------------------------
 say "Starting $version"
 switched=true

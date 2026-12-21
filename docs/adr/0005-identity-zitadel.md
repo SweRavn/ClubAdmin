@@ -54,16 +54,38 @@ Decision (the maintainer, 2026-12-19): move to the **login UI v2** now
 rather than leaving password change and reset unchecked.
 - The `zitadel-login` container joins the stack behind Caddy.
 - `loginVersion` becomes v2 and the instance requires it.
-- Login v2 has no Swedish or Norwegian in its build, and it filters the
-  browser's language against its own list. The instance's default
-  language is not filtered, and hosted login translations
-  (`PUT /v2/settings/hosted_login_translation`) are merged over its texts.
-  So the instance's default language is Swedish with a complete Swedish
-  translation of our own (`infra/zitadel/login-v2-texts/sv.json`), and
-  English keeps its built-in texts with our changes. That is the same pair
-  as v1 had. Norwegian follows when login v2 supports it
-  ([#3](https://github.com/SweRavn/ClubAdmin/issues/3) stays open for
-  that).
+- Login v2 has no Swedish or Norwegian in its build (v4.19.5 and upstream
+  main as of 2026-12-21), and it filters the browser's language against
+  its own list. Hosted login translations do not help: Zitadel refuses to
+  read one for a language it has no built-in texts for when that language
+  is also the instance's default (`HostedLoginTranslationNotFound`), and
+  the login UI then falls back to English.
+  Decision (the maintainer, 2026-12-21): **our own login image**
+  (`infra/zitadel/login-image`). It builds upstream's `apps/login` from the
+  pinned tag and commit, adds our Swedish and Norwegian message files
+  (`locales/`, complete, in ClubAdmin's wording) and adds sv and nb to its
+  language list (`patch.mjs`, which fails if upstream's files change
+  shape). `.github/workflows/login-image.yml` builds, signs and pushes it
+  to GHCR; `compose.yml` pins it. Everything else is upstream's build. We
+  offer the message files upstream and go back to upstream's image once
+  it ships Swedish.
+  - English keeps upstream's built-in texts with our changes as a hosted
+    translation (`infra/zitadel/login-v2-texts/en.json`, set by
+    `auth:configure`): for a language Zitadel has texts for, it returns
+    them merged, which would otherwise replace ours.
+  - Norwegian is in the image but cannot be chosen yet: Zitadel's server
+    has no Norwegian (its allowed languages come from its own list), so
+    [#3](https://github.com/SweRavn/ClubAdmin/issues/3) stays open.
+  - Swedish is the instance's default language. For it the login UI's
+    request for hosted texts fails (logged as a warning, once per page)
+    and it uses the image's file.
+  - `EMAIL_VERIFICATION=true` on the login container: login v2 otherwise
+    completes a registration or login with an unverified address (v1
+    asked for the code). The API refuses such accounts anyway
+    (`verified_email_required`).
+  - Registering with an address that exists gives a general "could not
+    create the account" (v1 said it existed): it no longer tells whether
+    an address has an account.
 - The check itself is our code, not a script in Zitadel: an Actions v2
   target (`restCall`, signed payload) on an internal API route.
   - It sees the request, takes the password, and sends five hex

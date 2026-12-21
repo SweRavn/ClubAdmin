@@ -148,9 +148,14 @@ services:
       ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME: clubadmin-config
       ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_NAME: ClubAdmin configuration (pnpm auth:configure)
       ZITADEL_FIRSTINSTANCE_ORG_MACHINE_PAT_EXPIRATIONDATE: ${ZITADEL_PAT_EXPIRATION:-2030-01-01T00:00:00Z}
-      # The built-in login UI (v1), which has Swedish texts; login UI v2 does not
-      # yet (ADR 0005). `pnpm auth:configure` also sets this on existing instances.
-      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: "false"
+      # The login UI v2 (zitadel-login below), whose password requests our
+      # breached-password check sees (ADR 0005). `pnpm auth:configure` also
+      # sets the instance feature on existing instances.
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: "true"
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_BASEURI: ${AUTH_ISSUER:-https://auth.clubadmin.localhost}/ui/v2/login/
+      ZITADEL_OIDC_DEFAULTLOGINURLV2: ${AUTH_ISSUER:-https://auth.clubadmin.localhost}/ui/v2/login/login?authRequest=
+      ZITADEL_OIDC_DEFAULTLOGOUTURLV2: ${AUTH_ISSUER:-https://auth.clubadmin.localhost}/ui/v2/login/logout?post_logout_redirect=
+      ZITADEL_SAML_DEFAULTLOGINURLV2: ${AUTH_ISSUER:-https://auth.clubadmin.localhost}/ui/v2/login/login?samlRequest=
       # Outgoing email (verification, password reset).
       ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_HOST: ${SMTP_HOST_INTERNAL:-mailpit}:${SMTP_PORT_INTERNAL:-1025}
       ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_USER: ${SMTP_USER:-}
@@ -166,6 +171,40 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "/app/zitadel", "ready"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    networks: [backend]
+
+  # Zitadel's login UI v2 (ADR 0005, S.1), under Zitadel's public name at
+  # /ui/v2/login (Caddy). Its token comes from `pnpm auth:configure`
+  # (ZITADEL_LOGIN_TOKEN, the machine user clubadmin-login with
+  # IAM_LOGIN_CLIENT only); until then it is up but cannot log anyone in.
+  zitadel-login:
+    # Zitadel's login UI v2 with our Swedish texts: infra/zitadel/login-image
+    # (built by .github/workflows/login-image.yml). ZITADEL_LOGIN_IMAGE
+    # replaces it, e.g. with a local build.
+    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/clubadmin-login:v4.19.5-d2fff64ffbf6@sha256:1ff7e523611509a4d5b52f81668638582dbadfc7af1939e156640d6b47e24173}
+    restart: unless-stopped
+    environment:
+      ZITADEL_API_URL: http://zitadel:8080
+      NEXT_PUBLIC_BASE_PATH: /ui/v2/login
+      # The image listens on "::"; Docker networks without IPv6 refuse that.
+      HOSTNAME: 0.0.0.0
+      # No traces from the login UI; also stops its cloud metadata lookups.
+      OTEL_SDK_DISABLED: "true"
+      # A new or unverified email gets a code before the login completes (the
+      # API refuses accounts without a verified email: verified_email_required).
+      EMAIL_VERIFICATION: "true"
+      ZITADEL_SERVICE_USER_TOKEN: ${ZITADEL_LOGIN_TOKEN:-}
+      ZITADEL_SESSION_COOKIE_SECRET: ${ZITADEL_LOGIN_COOKIE_SECRET:?set in .env.local}
+      CUSTOM_REQUEST_HEADERS: Host:${AUTH_DOMAIN:-auth.clubadmin.localhost},X-Forwarded-Proto:https
+    depends_on:
+      zitadel:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "/app/healthcheck.mjs", "http://127.0.0.1:3000/ui/v2/login/healthy"]
       interval: 5s
       timeout: 10s
       retries: 30

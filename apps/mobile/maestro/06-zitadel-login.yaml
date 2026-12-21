@@ -40,34 +40,40 @@ name: Log in with Zitadel
       visible: "(?i)(no,? thanks|no thanks)"
     commands:
       - tapOn: "(?i)(no,? thanks|no thanks)"
+# Zitadel's login UI v2 (infra/zitadel/login-image): the field's label is
+# exactly "E-postadress" (the description above it also mentions it).
 - extendedWaitUntil:
-    visible: "(?i).*(login ?name|e-?post|användarnamn|e-?mail).*"
+    visible: "(?i)(e-postadress|email)"
     timeout: 60000
-- tapOn: "(?i).*(login ?name|e-?post|användarnamn|e-?mail).*"
+- tapOn: "(?i)(e-postadress|email)"
 - inputText: ${EMAIL}
-- tapOn: "(?i)(fortsätt|next|continue)"
+- tapOn: "(?i)(fortsätt|continue)"
+# The password page has the heading and the field's label both "Lösenord":
+# the second is the label.
 - extendedWaitUntil:
-    visible: "(?i).*(lösenord|password).*"
+    visible: "(?i)(glömt lösenordet\\?|forgot your password\\?)"
     timeout: 30000
-- tapOn: "(?i).*(lösenord|password).*"
+- tapOn:
+    text: "(?i)(lösenord|password)"
+    index: 1
 - inputText: ${PASSWORD}
-- tapOn: "(?i)(fortsätt|next|continue)"
+- tapOn: "(?i)(fortsätt|continue)"
 # Zitadel offers 2-factor setup after the password (skippable, see
 # mfaInitSkipLifetime in infra/zitadel). Wait for that page or the app, then
 # scroll to the skip button, which can be below the fold.
 - extendedWaitUntil:
-    visible: "(?i).*(2-factor|2-faktor|tvåfaktor).*"
+    visible: "(?i).*(tvåstegsverifiering|2-factor).*"
     timeout: 30000
     optional: true
 - runFlow:
     when:
-      visible: "(?i).*(2-factor|2-faktor|tvåfaktor).*"
+      visible: "(?i).*(tvåstegsverifiering|2-factor).*"
     commands:
       - scrollUntilVisible:
-          element: "(?i).*(använd inte 2-faktor|hoppa över|skip).*"
+          element: "(?i)(hoppa över|skip)"
           direction: DOWN
           timeout: 15000
-      - tapOn: "(?i).*(använd inte 2-faktor|hoppa över|skip).*"
+      - tapOn: "(?i)(hoppa över|skip)"
 - extendedWaitUntil:
     visible:
       id: "schedule-screen"

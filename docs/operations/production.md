@@ -37,6 +37,7 @@ grown to several machines when the load calls for it.
 | `postgres` | PostgreSQL 18 with pgBackRest: databases `clubadmin` and `zitadel` | **all data** |
 | `valkey` | Sessions, permission cache, rate limits, WebSocket fan-out (no persistence) | short-lived |
 | `zitadel` | Identity provider: login, MFA, passkeys | in PostgreSQL |
+| `zitadel-login` | Zitadel's login pages (login UI v2, our image with Swedish texts; Caddy serves it at `https://auth.…/ui/v2/login`) | none |
 | `garage` | S3 object storage: documents, pictures, exports | **files** |
 | `backup` | Scheduled backups to another provider's bucket, deletion ledger | — |
 | `clamav` | Virus scanning of uploads (the worker requires it in production) | signatures |
@@ -111,7 +112,8 @@ installation):
 4. starts PostgreSQL, Valkey and Garage; runs `db:bootstrap` and
    `db:migrate` and sets up Garage's key and bucket in the `tools` image;
 5. starts Zitadel and Caddy, applies `infra/zitadel` (project, apps,
-   policies; the client IDs and secrets go into `.env`) and creates the
+   policies; the client IDs, secrets and the login UI's token go into
+   `.env`), starts the login UI (`zitadel-login`) and creates the
    first operator: a Zitadel user for `--email` with a one-time password
    (printed once, to change at the first login). The operator role in
    ClubAdmin needs the person's account, which the API creates at the first

@@ -208,6 +208,45 @@ wait_public_ready() {
   done
 }
 
+# --- Zitadel ------------------------------------------------------------------------
+
+# Reads Zitadel's configuration token (created at its first start) into
+# ZITADEL_PAT and exports it with ZITADEL_URL (the public issuer, $1).
+zitadel_token() {
+  local file
+  file="$(mktemp)"
+  if ! compose cp zitadel:/zitadel/bootstrap/admin.pat "$file" >/dev/null; then
+    rm -f "$file"
+    return 1
+  fi
+  ZITADEL_PAT="$(cat "$file")"
+  rm -f "$file"
+  ZITADEL_URL="$1"
+  export ZITADEL_PAT ZITADEL_URL
+}
+
+# Applies infra/zitadel with version $1's tools (idempotent; needs
+# zitadel_token first), keeps the generated values in .env and starts the
+# login UI v2 with its token.
+configure_zitadel() {
+  local output="" key value
+  for _ in $(seq 1 20); do
+    if output="$(tools "$1" -e ZITADEL_PAT -e ZITADEL_URL -- auth:configure)"; then break; fi
+    output=""
+    sleep 5
+  done
+  [ -n "$output" ] || return 1
+  while IFS='=' read -r key value; do
+    case "$key" in
+      AUTH_PROJECT_ID) env_set AUTH_PROJECT_ID "$value" && env_set AUTH_AUDIENCE "$value" ;;
+      AUTH_WEB_CLIENT_ID | AUTH_WEB_CLIENT_SECRET | AUTH_MOBILE_CLIENT_ID | ZITADEL_API_TOKEN | ZITADEL_LOGIN_TOKEN)
+        [ -z "$value" ] || env_set "$key" "$value"
+        ;;
+    esac
+  done <<<"$output"
+  compose up --detach --wait --wait-timeout 180 zitadel-login
+}
+
 # --- deployments.log ------------------------------------------------------------------
 
 # One line per install or deployment, tab-separated:

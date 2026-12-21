@@ -63,18 +63,20 @@ test("mobile PKCE login, rotation, and a revoked app session cannot refresh", as
     prompt: "login",
   }).toString();
 
-  // The browser cannot open the app's scheme; catch Zitadel's redirect to it.
-  const redirected = page.waitForResponse((res) =>
-    (res.headers().location ?? "").startsWith(REDIRECT),
-  );
+  // The browser cannot open the app's scheme; catch the login UI's navigation to it.
+  const redirected = page.waitForRequest((req) => req.url().startsWith(REDIRECT));
   await page.goto(authorize.toString());
-  await page.getByLabel("E-postadress").fill(email);
+  // Zitadel's login UI v2: fill its fields once the page has hydrated.
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^E-postadress/).fill(email);
   await page.getByRole("button", { name: "Fortsätt" }).click();
-  await page.getByLabel("Lösenord").fill(PASSWORD);
+  await page.waitForURL("**/ui/v2/login/password**");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^Lösenord/).fill(PASSWORD);
   await page.getByRole("button", { name: "Fortsätt" }).click();
-  const skip = page.getByRole("button", { name: /Använd inte 2-faktor|Hoppa över|Skip/ });
+  const skip = page.getByRole("button", { name: "Hoppa över" });
   if (await skip.isVisible({ timeout: 3_000 }).catch(() => false)) await skip.click();
-  const location = new URL((await redirected).headers().location!);
+  const location = new URL((await redirected).url());
   const code = location.searchParams.get("code");
   expect(code).toBeTruthy();
 
