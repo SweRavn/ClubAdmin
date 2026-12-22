@@ -219,16 +219,26 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
       {club.matchSettings ? (
         <section className="space-y-3" data-testid="club-match-settings">
           <h2 className="text-lg font-semibold">{t("matches.admin.settingTitle")}</h2>
-          {(["matchPlayingTime", "matchNotes"] as const).map((name) => (
+          {(
+            [
+              ["matchPlayingTime", "match-playing-time", null, t("matches.admin.settingIntro")],
+              [
+                "matchScore",
+                "match-score",
+                t("matches.score.title"),
+                t("matches.admin.scoreIntro"),
+              ],
+              [
+                "matchNotes",
+                "match-notes",
+                t("matches.admin.notesTitle"),
+                t("matches.admin.notesIntro", { days: MATCH_NOTE_RETENTION_DAYS }),
+              ],
+            ] as const
+          ).map(([name, testId, title, intro]) => (
             <div key={name} className="space-y-2">
-              {name === "matchNotes" ? (
-                <h3 className="font-medium">{t("matches.admin.notesTitle")}</h3>
-              ) : null}
-              <p className="max-w-prose text-sm text-muted">
-                {name === "matchNotes"
-                  ? t("matches.admin.notesIntro", { days: MATCH_NOTE_RETENTION_DAYS })
-                  : t("matches.admin.settingIntro")}
-              </p>
+              {title ? <h3 className="font-medium">{title}</h3> : null}
+              <p className="max-w-prose text-sm text-muted">{intro}</p>
               <ActionForm action="update-club-match-settings" className="flex flex-wrap gap-2">
                 <input type="hidden" name="clubId" value={club.id} />
                 <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
@@ -242,7 +252,7 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
                       value={String(value)}
                       aria-pressed={on}
                       className={on ? buttonClass : secondaryButtonClass}
-                      data-testid={`${name === "matchNotes" ? "match-notes" : "match-playing-time"}-${value ? "on" : "off"}`}
+                      data-testid={`${testId}-${value ? "on" : "off"}`}
                     >
                       {t(value ? "matches.admin.settingOn" : "matches.admin.settingOff")}
                     </button>

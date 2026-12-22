@@ -972,7 +972,7 @@ managers and registrars get the notice `membership.left`.
   entries' sum in `cash_desks.purged_minor` so that a balance through a date
   stays right, and deletes a closed desk once nothing of it is left.
 - **Match documentation** (P3.22, ADR 0072; migrations 0086
-  and 0087): `match_formats`
+  to 0088): `match_formats`
   (a club's own sports: periods in time or sets, their number and length,
   whether the clock stops, players on the pitch, the drawing; archived, not
   deleted) and `match_formations` (of one of these or of a shipped format
@@ -993,7 +993,9 @@ managers and registrars get the notice `membership.left`.
   `match_notes` (a coach's own notes at a match: text, a recording or both,
   when it was made, whether the team's coaches may read it; changed and
   deleted by the author, so not events, and without record history;
-  `clubs.match_notes` turns them off).
+  `clubs.match_notes` turns them off). The score is events of the tool
+  `score`: which team and how many points, never who; `clubs.match_score`
+  turns it off.
   Person IDs are declared in `matches.references.ts`.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
@@ -1664,9 +1666,10 @@ each role the permissions listed here.
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
 | `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `group.match_score.record` | group | head coaches, assistant coaches and team managers in the template, or a role of the club's own, not on behalf of someone: the match clock and the score, without line-ups, players or notes (P3.22 part C). Owners do not derive it but may give roles with it |
 | `activity.match.use` | activity | whoever may use at least one match tool in one of the activity's groups; the answer holds only those tools' events, and players only for who sees playing time. Given by no role |
 | `club.match_formats.manage` | club | club managers: the club's sports and formations |
-| `club.match_formats.read` | club | holders of `club.match_formats.manage` and of `group.playing_time.manage` in any group; a team's own formations only for its coaches and the managers. Given by no role |
+| `club.match_formats.read` | club | holders of `club.match_formats.manage` and of a match tool's permission (`group.playing_time.manage`, `group.match_score.record`) in any group; a team's own formations only for its coaches and the managers. Given by no role |
 | `group.cash_desk.manage` | cash desk (`:deskId`, or the desk of `:groupId`) | the team cash desk's keepers (P3.8, ADR 0068): team managers in the template and holders of `club.cash_desks.manage`, not on behalf of someone; recording deposits and costs with receipts, own reversals on the day, contributions, reminders and cancellations. Owners of a group neither derive it nor may give it |
 | `group.cash_desk.read` | cash desk | head coaches and team managers in the template, keepers and holders of `club.cash_desks.*`, not on behalf of someone: the desk, its entries and receipts, contributions and who has paid (a cancellation's reason only for keepers); owners may give roles with it |
 | `club.cash_desks.read` | club | treasurer, chair, vice chair and auditor in the template (and `club.cash_desks.manage`), not on behalf of someone: every desk read only, the overview, reconciliations, categories and the CSV export |

@@ -865,8 +865,9 @@ const CASES: Case[] = [
     // P2.11: one more template role (Klädansvarig) and three permissions.
     // P3.5: four bookkeeping permissions on seven template roles.
     // P3.8: the cash desk permissions on the template roles.
+    // P3.22: the match permissions on the template roles.
     statements: 1,
-    pages: 240,
+    pages: 260,
   },
   {
     route: "GET /api/v1/club-types",

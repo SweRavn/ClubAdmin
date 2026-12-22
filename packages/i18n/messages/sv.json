@@ -4650,6 +4650,11 @@
         "name": "Hantera sporter och uppställningar",
         "description": "Kan lägga till och ändra de sporter och uppställningar som klubbens lag väljer bland i matcher.",
         "example": "Till exempel kan den som har rollen lägga till en sport som saknas i listan, med perioder och positioner."
+      },
+      "group_match_score_record": {
+        "name": "Föra resultat vid matcher",
+        "description": "Kan sköta matchklockan och registrera mål och poäng, utan att se laguppställning eller speltid.",
+        "example": "Till exempel kan en förälder med den här rollen föra resultatet medan tränaren coachar."
       }
     }
   },
@@ -7602,7 +7607,8 @@
       "squad_removed": "{player} togs bort ur truppen",
       "voided": "En händelse togs tillbaka",
       "playerIn": "In: {player} ({position})",
-      "emptied": "Tom: {position}"
+      "emptied": "Tom: {position}",
+      "scored": "{side, select, own {Vårt lag} other {Motståndarna}}: +{points}"
     },
     "formationEditor": {
       "title": "Ny uppställning",
@@ -7766,7 +7772,8 @@
       "settingOn": "På",
       "settingOff": "Av",
       "notesTitle": "Anteckningar på matcher",
-      "notesIntro": "Tränare kan göra talade och skrivna anteckningar under en match. En anteckning är tränarens egen om den inte delas med lagets andra tränare, och tas bort {days} dagar efter matchen."
+      "notesIntro": "Tränare kan göra talade och skrivna anteckningar under en match. En anteckning är tränarens egen om den inte delas med lagets andra tränare, och tas bort {days} dagar efter matchen.",
+      "scoreIntro": "Tränare och lagledare kan föra resultatet under en match. Ge fler rätt till det med en egen roll i klubben."
     },
     "notes": {
       "title": "Anteckningar",
@@ -7817,14 +7824,14 @@
       "save": "Spara tiden",
       "remove": "Ta bort händelsen",
       "removeAsk": "Ta bort händelsen?",
-      "removeBody": "Speltiden räknas om utan den.",
+      "removeBody": "Speltid och resultat räknas om utan den.",
       "corrected": "Rättad",
-      "help": "Tryck på en händelse för att ändra tiden eller ta bort den. Speltiden räknas om.",
+      "help": "Tryck på en händelse för att ändra tiden eller ta bort den. Speltid och resultat följer med.",
       "inApp": "Matchen är inte slut. Fram till dess görs rättelser i appen.",
       "notStarted": "Matchen har inte dokumenterats.",
       "minuteCount": "{count} min",
       "keep": "Behåll",
-      "webHelp": "Rätta en tid eller ta bort en händelse, så räknas speltiden om.",
+      "webHelp": "Rätta en tid eller ta bort en händelse, så räknas speltid och resultat om.",
       "saved": "Tidslinjen är rättad."
     },
     "season": {
@@ -7847,6 +7854,19 @@
         "started": "Startade",
         "average": "Per match"
       }
+    },
+    "otherClock": "En annan telefon sköter klockan.",
+    "score": {
+      "title": "Resultat",
+      "own": "Vårt lag",
+      "opponent": "Motståndarna",
+      "add": "{team}: lägg till {points, plural, one {# poäng} other {# poäng}}",
+      "result": "{own}–{opponent}",
+      "sets": "Set {own}–{opponent}",
+      "periods": "Per period",
+      "otherKeeper": "En annan telefon för resultatet.",
+      "takeOver": "Ta över",
+      "changeSport": "Byt sport"
     }
   }
 }

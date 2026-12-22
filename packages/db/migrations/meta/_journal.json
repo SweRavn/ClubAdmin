@@ -617,6 +617,13 @@
       "when": 1796688000000,
       "tag": "0087_match_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796774400000,
+      "tag": "0088_match_score",
+      "breakpoints": true
     }
   ]
 }

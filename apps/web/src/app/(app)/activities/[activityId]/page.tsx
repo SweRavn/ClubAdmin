@@ -9,7 +9,7 @@
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
 import { enumKey } from "@laganda/i18n";
-import { localDate, localTime } from "@laganda/shared";
+import { localDate, localTime, MATCH_TOOL_PERMISSIONS } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
@@ -72,7 +72,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
     activity.kind === "match" &&
     (await getMyPermissions(activity.clubId)).groups.some(
       (g) =>
-        g.permissions.includes("group.playing_time.manage") &&
+        MATCH_TOOL_PERMISSIONS.some((p) => g.permissions.includes(p)) &&
         activity.groups.some((a) => a.id === g.groupId),
     );
   const asked = answers.responseMode !== "none";

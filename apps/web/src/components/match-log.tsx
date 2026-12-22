@@ -9,9 +9,12 @@ import {
   localTime,
   type MatchDocumentation,
   type MatchEvent,
+  type MatchFormatCopy,
   type MatchFormationCopy,
   matchMinute,
   type MatchNote,
+  type MatchScore,
+  matchScore,
   matchTimeline,
   parseMatchEventBody,
   playedMs,
@@ -72,6 +75,8 @@ function eventText(
       return t("matches.events.formation_changed", { formation: event.payload.formation.name });
     case "squad_removed":
       return t("matches.events.squad_removed", { player: name(event.payload.personId) });
+    case "scored":
+      return t("matches.events.scored", event.payload);
     case "clock_stopped":
     case "clock_resumed":
     case "period_ended":
@@ -85,6 +90,7 @@ function eventText(
 
 export interface MatchView {
   state: PlayingTime;
+  score: MatchScore | null;
   entries: TimelineEntry[];
   players: Players;
   periodSeconds: number | null;
@@ -92,7 +98,7 @@ export interface MatchView {
 
 /** The match computed from what the API stored; null before a sport is chosen. */
 export function matchView(doc: MatchDocumentation): MatchView | null {
-  if (!doc.record || !doc.tools.includes("playing_time")) return null;
+  if (!doc.record || !doc.tools.includes("clock")) return null;
   const events = doc.events.flatMap((e): MatchEvent[] => {
     const body = parseMatchEventBody(e.tool, e.type, e.payload);
     if (!body) return [];
@@ -105,6 +111,7 @@ export function matchView(doc: MatchDocumentation): MatchView | null {
   const state = playingTime(events, { formation, squad }, Date.parse(doc.serverTime));
   return {
     state,
+    score: doc.tools.includes("score") ? matchScore(events, state.clock) : null,
     entries: matchTimeline(events, state.clock, format.periodSeconds),
     players: new Map(doc.players.map((p) => [p.personId, p])),
     periodSeconds: format.periodSeconds,
@@ -133,6 +140,46 @@ function noteMoment(t: Translator, view: MatchView, at: number): string {
     periodMs: run ? playedMs(clock, at, run.period) : 0,
     minute: matchMinute(clock, view.periodSeconds, at),
   });
+}
+
+/** The result, and each period's; in sets the sets won come first. */
+export async function MatchScoreTable({
+  score,
+  format,
+  opponent,
+}: {
+  score: MatchScore;
+  format: MatchFormatCopy;
+  opponent: string | null;
+}) {
+  const t = await getTranslations("matches");
+  const sets = format.periodKind === "set";
+  const kind = sets ? "set" : format.periodCount === 2 ? "half" : "period";
+  const { own, opponent: other } = sets ? score.sets : score.total;
+  return (
+    <section aria-labelledby="match-score" className="space-y-2">
+      <h2 id="match-score" className="text-lg font-semibold">
+        {t("score.title")}
+      </h2>
+      <p>
+        {t("score.own")}{" "}
+        <strong className="text-2xl tabular-nums" data-testid="match-score">
+          {t("score.result", { own, opponent: other })}
+        </strong>{" "}
+        {opponent ?? t("score.opponent")}
+      </p>
+      {score.periods.length > 1 ? (
+        <ul className="text-sm text-muted">
+          {score.periods.map((p) => (
+            <li key={p.period} className="tabular-nums">
+              {t("period", { kind, period: p.period })}:{" "}
+              {t("score.result", { own: p.own, opponent: p.opponent })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
 }
 
 export async function MatchTimeline({
@@ -217,7 +264,11 @@ async function Correction({
   const { event } = entry;
   const { clock } = view.state;
   const isClock = event.tool === "clock";
-  const keeper = isClock ? clock.keeper : view.state.keeper;
+  const keeper = isClock
+    ? clock.keeper
+    : event.tool === "score"
+      ? (view.score?.keeper ?? null)
+      : view.state.keeper;
   const limits = isClock ? clockLimits(view.entries, event.id) : null;
   const shown = isClock ? timeOfDay(event.at, timeZone) : clockText(entry.periodMs);
   const runs = clock.runs

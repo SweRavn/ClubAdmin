@@ -230,10 +230,11 @@ export const PERMISSIONS = [
   "club.cash_desks.manage",
   "cash_desk.summary.read",
   // Match documentation (P3.22, ADR 0072): line-ups and playing time (head
-  // and assistant coaches only), and the club's sport formats and formations.
+  // and assistant coaches only), the score (team managers too), and the club's sport formats and formations.
   // `activity.match.use` is whoever may use some tool of the match.
   "activity.match.use",
   "group.playing_time.manage",
+  "group.match_score.record",
   "club.match_formats.read",
   "club.match_formats.manage",
 ] as const;

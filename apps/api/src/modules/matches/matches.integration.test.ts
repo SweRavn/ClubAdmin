@@ -3,19 +3,21 @@
 // a format and formation, sends events from a phone that was offline and
 // whose clock is wrong, and gets the minutes to the second; the same batch
 // twice is stored once; two phones have one clock and the other's events are
-// shown as conflicts. The team manager, club managers, guardians and players
-// get nothing. A match keeps its copy when the club changes its formation.
+// shown as conflicts. Club managers, guardians and players get nothing, and
+// who only keeps the score gets no line-up and no person (part C). A match keeps its copy when the club changes its formation.
 // Merging and erasing people follow into the log without changing it. Notes are
 // their author's until shared; a season's minutes have the least played first (part B).
 
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
+  matchClock,
   type MatchDocumentation,
   type MatchFormat,
   type MatchFormation,
   type MatchFormatList,
   type MatchNoteAudio,
   type MatchNoteList,
+  matchScore,
   parseMatchEventBody,
   playingTime,
   type PlayingTimeSummary,
@@ -213,7 +215,7 @@ describe("a match's documentation", () => {
     const empty = await read(x, x.coach);
     expect(empty).toMatchObject({
       record: null,
-      tools: ["clock", "playing_time", "notes"],
+      tools: ["clock", "playing_time", "score", "notes"],
       previous: null,
     });
     expect(empty.players).toHaveLength(5);
@@ -416,11 +418,10 @@ describe("a match's documentation", () => {
 });
 
 describe("who sees it", () => {
-  it("nobody but the coaches, also when a request is made by hand", async () => {
+  it("nobody without a tool of the match, also when a request is made by hand", async () => {
     const x = await team();
     await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
     for (const [who, person] of Object.entries({
-      "team manager": x.teamManager,
       "club manager": x.club.manager,
       guardian: x.parent,
       player: x.anna,
@@ -444,9 +445,11 @@ describe("who sees it", () => {
     const x = await team();
     await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
     await s.clubs.updateSettings(x.club.ctx, { matchPlayingTime: false });
-    expect(await read(x, x.coach)).toMatchObject({ tools: ["notes"], record: null, players: [] });
+    const seen = await read(x, x.coach);
+    expect(seen.tools).toEqual(["clock", "score", "notes"]);
+    expect(seen.players).toEqual([]);
     const p = phone(x, x.coach);
-    const { results } = await p.send([p.event(0, "clock", "match_finished")]);
+    const { results } = await p.send([p.lineup(0, { gk: x.anna.id })]);
     expect(results[0]).toMatchObject({ status: "refused", reason: "not_allowed" });
   });
 });
@@ -675,7 +678,7 @@ describe("notes at a match", () => {
     expect((await api(other.coach.id, "GET", url(x))).statusCode).toBe(404);
     await s.clubs.updateSettings(x.club.ctx, { matchNotes: false });
     expect((await api(x.coach.id, "GET", url(x))).statusCode).toBe(403);
-    expect((await read(x, x.coach)).tools).toEqual(["clock", "playing_time"]);
+    expect((await read(x, x.coach)).tools).toEqual(["clock", "playing_time", "score"]);
   });
 
   it("go when their author is erased", async () => {
@@ -683,6 +686,90 @@ describe("notes at a match", () => {
     await put(x, x.assistant, uuidv7(), { shared: true });
     await t.query("retention", "SELECT privacy.erase_person($1, 'test')", [x.assistant.id]);
     expect(await list(x, x.coach)).toEqual([]);
+  });
+});
+
+describe("the score", () => {
+  it("is kept by the team manager, whose answer has no line-up and no person", async () => {
+    const x = await team();
+    const manager = phone(x, x.teamManager);
+    // Whoever is first at the match chooses the sport.
+    const put = await api(x.teamManager.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    expect(put.statusCode, put.body).toBeLessThan(300);
+    await manager.send([
+      manager.event(0, "clock", "keeper_claimed", { takeover: false }),
+      manager.event(0, "clock", "period_started", { period: 1 }),
+      manager.event(1, "score", "keeper_claimed", { takeover: false }),
+      manager.event(5, "score", "scored", { side: "own", points: 1 }),
+      manager.event(9, "score", "scored", { side: "opponent", points: 1 }),
+    ]);
+    // The coach places the team on another phone; that is another tool.
+    const coach = phone(x, x.coach);
+    const placed = await coach.send([
+      coach.event(0, "playing_time", "keeper_claimed", { takeover: false }),
+      coach.lineup(2, { gk: x.anna.id }),
+    ]);
+    expect(placed.results.map((r) => r.status)).toEqual(["stored", "stored"]);
+
+    const seen = await read(x, x.teamManager);
+    expect(seen.tools).toEqual(["clock", "score"]);
+    expect(seen.players).toEqual([]);
+    expect(new Set(seen.events.map((e) => e.tool))).toEqual(new Set(["clock", "score"]));
+    const answer = JSON.stringify(seen);
+    for (const person of [x.anna, x.bo, x.cia, x.hidden, x.child, x.coach, x.teamManager]) {
+      expect(answer).not.toContain(person.id);
+    }
+
+    const all = await read(x, x.coach);
+    expect(all.tools).toEqual(["clock", "playing_time", "score", "notes"]);
+    const log = all.events.map((e) => ({
+      ...parseMatchEventBody(e.tool, e.type, e.payload)!,
+      id: e.id,
+      deviceId: e.deviceId,
+      replacesEventId: e.replacesEventId,
+      at: Date.parse(e.occurredAt),
+      madeAt: Date.parse(e.madeAt),
+    }));
+    const score = matchScore(log, matchClock(log));
+    expect(score.total).toEqual({ own: 1, opponent: 1 });
+    expect(score.conflicts).toEqual([]);
+    // The clock the manager runs counts the coach's minutes.
+    expect([...(await minutesOf(x.matchId)).keys()]).toEqual([x.anna.id]);
+  });
+
+  it("does not open the playing time, the notes or the season to who keeps it", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const manager = phone(x, x.teamManager);
+    const { results } = await manager.send([
+      manager.lineup(1, { gk: x.anna.id }),
+      manager.event(2, "score", "scored", { side: "own", points: 0 }),
+      manager.event(2, "score", "scored", { side: "own", points: 1, personId: x.anna.id }),
+    ]);
+    expect(results.map((r) => r.reason)).toEqual(["not_allowed", "invalid", "invalid"]);
+    for (const url of [
+      `/activities/${x.matchId}/match/notes`,
+      `/groups/${x.groupId}/playing-time`,
+    ]) {
+      expect((await api(x.teamManager.id, "GET", url)).statusCode, url).toBe(403);
+    }
+    for (const person of [x.anna, x.parent]) {
+      const res = await api(person.id, "GET", `/activities/${x.matchId}/match`);
+      expect(res.statusCode).toBe(403);
+    }
+  });
+
+  it("stops when the club turns it off, and the playing time goes on", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    await s.clubs.updateSettings(x.club.ctx, { matchScore: false });
+    expect((await read(x, x.coach)).tools).toEqual(["clock", "playing_time", "notes"]);
+    expect((await read(x, x.teamManager)).tools).toEqual([]);
+    const manager = phone(x, x.teamManager);
+    const { results } = await manager.send([
+      manager.event(2, "score", "scored", { side: "own", points: 1 }),
+    ]);
+    expect(results[0]).toMatchObject({ status: "refused", reason: "not_allowed" });
   });
 });
 

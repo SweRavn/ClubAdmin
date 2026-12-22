@@ -591,7 +591,7 @@ schedule (Ola left two years ago).
   off; and one an hour after the seeding (Västerskogs IK) with nothing
   documented, where the app offers "Samma som sist". Göran has added the
   sport "Futsal" with the formation 1-2-1. The match against Lindby IF has
-  two of Ahmed's notes, one shared with the team's coaches. Try
+  two of Ahmed's notes, one shared with the team's coaches, and ended 2–1. Try
   "Matchdokumentation" in the app and on the activity's page as Ahmed, the
   season on `/groups/<p2012>/playing-time`, and `/clubs/<ikn>/match-formats` as Göran or Ahmed.
 - **Team cash desks** (P3.8, `apps/api/src/seed/steps/cash-desks.ts`, after

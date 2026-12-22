@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Form actions of match documentation (P3.22, ADR 0072): the club's own
-// sports, the club's and the teams' formations, the switches for playing time
-// and notes, corrections in a finished match's timeline, and written notes. A formation's places are typed as percent of the pitch. The API
-// checks the values.
+// sports, the club's and the teams' formations, the switches for the match
+// tools, corrections in a finished match's timeline, and written notes. A
+// formation's places are typed as percent of the pitch. The API checks the
+// values.
 
 import {
   atTimeOfDay,
@@ -256,7 +257,9 @@ export const MATCH_ACTIONS: Record<string, FormAction> = {
   "update-club-match-settings": {
     call: (form) => {
       const clubId = id(form, "clubId");
-      const name = (["matchPlayingTime", "matchNotes"] as const).find((n) => form.has(n));
+      const name = (["matchPlayingTime", "matchScore", "matchNotes"] as const).find((n) =>
+        form.has(n),
+      );
       const value = name ? text(form, name) : "";
       if (!clubId || !name || (value !== "true" && value !== "false")) return null;
       return {

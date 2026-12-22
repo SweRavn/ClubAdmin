@@ -12296,6 +12296,7 @@ export interface components {
       matchSettings?: {
         matchPlayingTime: boolean;
         matchNotes: boolean;
+        matchScore: boolean;
       };
       sizeCheck?: {
         months: number[] | null;
@@ -19292,6 +19293,7 @@ export interface components {
           | "cash_desk.summary.read"
           | "activity.match.use"
           | "group.playing_time.manage"
+          | "group.match_score.record"
           | "club.match_formats.read"
           | "club.match_formats.manage"
         )[];
@@ -53062,6 +53064,7 @@ export interface operations {
           hideMinorPictures?: boolean;
           matchPlayingTime?: boolean;
           matchNotes?: boolean;
+          matchScore?: boolean;
           attendanceLockDays?: number;
           attendanceRetentionMonths?: number;
           formerMemberRetentionMonths?: number;

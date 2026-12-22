@@ -4650,6 +4650,11 @@
         "name": "Manage sports and formations",
         "description": "Can add and change the sports and formations that the club's teams choose from in matches.",
         "example": "For example, can add a sport that is missing from the list, with its periods and positions."
+      },
+      "group_match_score_record": {
+        "name": "Keep the score at matches",
+        "description": "Can run the match clock and record goals and points, without seeing the line-up or playing time.",
+        "example": "For example, a parent with this role can keep the score while the coach coaches."
       }
     }
   },
@@ -7602,7 +7607,8 @@
       "squad_removed": "{player} was removed from the squad",
       "voided": "An event was taken back",
       "playerIn": "In: {player} ({position})",
-      "emptied": "Empty: {position}"
+      "emptied": "Empty: {position}",
+      "scored": "{side, select, own {Our team} other {Opponents}}: +{points}"
     },
     "formationEditor": {
       "title": "New formation",
@@ -7766,7 +7772,8 @@
       "settingOn": "On",
       "settingOff": "Off",
       "notesTitle": "Notes at matches",
-      "notesIntro": "Coaches can take spoken and written notes during a match. A note is the coach's own unless shared with the team's other coaches, and is deleted {days} days after the match."
+      "notesIntro": "Coaches can take spoken and written notes during a match. A note is the coach's own unless shared with the team's other coaches, and is deleted {days} days after the match.",
+      "scoreIntro": "Coaches and team managers can keep the score during a match. Give others the right with a role of the club's own."
     },
     "notes": {
       "title": "Notes",
@@ -7817,14 +7824,14 @@
       "save": "Save the time",
       "remove": "Remove the event",
       "removeAsk": "Remove the event?",
-      "removeBody": "The playing time is computed again without it.",
+      "removeBody": "Playing time and score are computed again without it.",
       "corrected": "Corrected",
-      "help": "Tap an event to change its time or remove it. The playing time follows.",
+      "help": "Tap an event to change its time or remove it. Playing time and score follow.",
       "inApp": "The match is not finished. Corrections are made in the app until then.",
       "notStarted": "The match has not been documented.",
       "minuteCount": "{count} min",
       "keep": "Keep",
-      "webHelp": "Correct a time or take an event away; the playing time is computed again.",
+      "webHelp": "Correct a time or take an event away; playing time and score are computed again.",
       "saved": "The timeline is corrected."
     },
     "season": {
@@ -7847,6 +7854,19 @@
         "started": "Started",
         "average": "Per match"
       }
+    },
+    "otherClock": "Another phone runs the clock.",
+    "score": {
+      "title": "Score",
+      "own": "Our team",
+      "opponent": "Opponents",
+      "add": "{team}: add {points, plural, one {# point} other {# points}}",
+      "result": "{own}–{opponent}",
+      "sets": "Sets {own}–{opponent}",
+      "periods": "By period",
+      "otherKeeper": "Another phone keeps the score.",
+      "takeOver": "Take over",
+      "changeSport": "Change sport"
     }
   }
 }

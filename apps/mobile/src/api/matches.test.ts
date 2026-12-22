@@ -298,6 +298,7 @@ describe("the match as this phone knows it", () => {
     const may = (permission: string) =>
       ({ groups: [{ groupId: OTHER, permissions: [permission] }] }) as never;
     expect(documentsMatch(may("group.playing_time.manage"), match)).toBe(true);
+    expect(documentsMatch(may("group.match_score.record"), match)).toBe(true);
     expect(documentsMatch(may("group.attendance.manage"), match)).toBe(false);
     expect(documentsMatch(undefined, match)).toBe(false);
     expect(

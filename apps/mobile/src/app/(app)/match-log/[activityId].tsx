@@ -8,6 +8,7 @@ import {
   clockLimits,
   MATCH_NOTE_RETENTION_DAYS,
   matchMinute,
+  matchScore,
   matchTimeline,
   movedMoment,
   playedMs,
@@ -24,7 +25,7 @@ import { type Match, type NewMatchEvent, useMatch } from "../../../api/matches.t
 import { useActivity } from "../../../api/queries.ts";
 import { useRealtime } from "../../../api/realtime.ts";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { clockText, momentText } from "../../../components/match-logic.ts";
+import { clockText, type LogTool, momentText } from "../../../components/match-logic.ts";
 import { NoteRow, NoteSheet } from "../../../components/match-notes.tsx";
 import { eventText, FollowsBanner, Sheet } from "../../../components/match-parts.tsx";
 import { stopPlaying } from "../../../components/match-recorder.ts";
@@ -80,7 +81,8 @@ function MatchLog({ activityId }: { activityId: string }) {
       </>
     );
   }
-  if (!chosen || !doc.tools.includes("playing_time")) {
+  const logs = doc.tools.some((x) => x === "playing_time" || x === "score");
+  if (!chosen || !logs) {
     return (
       <Screen testID="match-log-empty">
         {title}
@@ -113,7 +115,13 @@ function Timeline({ match, activityId }: { match: Match; activityId: string }) {
   const notes = useMatchNotes(activityId, offset, doc?.tools.includes("notes") ?? false);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => stopPlaying, []);
-  const follows = [clock.keeper, state.keeper].some((k) => k !== null && k !== deviceId);
+  const keepers = {
+    clock: clock.keeper,
+    playing_time: state.keeper,
+    score: matchScore(events, clock).keeper,
+  };
+  const follows = (tool: LogTool) => keepers[tool] !== null && keepers[tool] !== deviceId;
+  const followed = (["clock", "playing_time", "score"] as const).filter(follows);
 
   const lines: Line[] = [
     ...entries.map((entry): Line => ({
@@ -136,12 +144,12 @@ function Timeline({ match, activityId }: { match: Match; activityId: string }) {
     });
   };
   const moment = (text: string) => <Muted style={{ minWidth: 52 }}>{text}</Muted>;
-  const openEntry = follows ? undefined : entries.find((e) => e.event.id === open);
+  const openEntry = entries.find((e) => e.event.id === open && !follows(e.event.tool));
   const openNote = notes.notes.find((n) => n.id === open && n.mine);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg }} testID="match-log-screen">
-      {follows ? <FollowsBanner match={match} /> : null}
+      {followed.length > 0 ? <FollowsBanner match={match} tools={followed} /> : null}
       <ScrollView
         contentContainerStyle={{
           padding: theme.layout.screen,
@@ -176,7 +184,7 @@ function Timeline({ match, activityId }: { match: Match; activityId: string }) {
                   key={line.key}
                   last={last}
                   testID={`log-${event.type}`}
-                  {...(follows ? {} : { onPress: () => setOpen(line.key) })}
+                  {...(follows(event.tool) ? {} : { onPress: () => setOpen(line.key) })}
                 >
                   <View style={{ flexDirection: "row", gap: theme.space(3) }}>
                     {moment(momentText(t, line.entry))}

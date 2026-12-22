@@ -76,6 +76,14 @@ const PLAYING_TIME_EVENTS = {
   squad_removed: z.object({ personId: z.uuid() }).strict(),
 } as const;
 
+const SCORE_EVENTS = {
+  ...COMMON_EVENTS,
+  /** A goal, a point or a basket. For which team, never by whom. */
+  scored: z
+    .object({ side: z.enum(["own", "opponent"]), points: z.number().int().min(1).max(9) })
+    .strict(),
+} as const;
+
 export interface MatchTool {
   /** Its event types with the payload each has. */
   events: Readonly<Record<string, z.ZodType>>;
@@ -95,12 +103,20 @@ export const MATCH_TOOLS = {
     keeper: true,
     permission: "group.playing_time.manage",
   },
+  score: { events: SCORE_EVENTS, keeper: true, permission: "group.match_score.record" },
   // Notes are their author's to change and delete, so they are rows of their
   // own (match_notes) and never events.
   notes: { events: {}, keeper: false, permission: "group.playing_time.manage" },
 } as const satisfies Record<string, MatchTool>;
 export type MatchToolKey = keyof typeof MATCH_TOOLS;
 export const MATCH_TOOL_KEYS = Object.keys(MATCH_TOOLS) as [MatchToolKey, ...MatchToolKey[]];
+
+/** What gives someone at least one tool. */
+export const MATCH_TOOL_PERMISSIONS: readonly RolePermission[] = [
+  ...new Set(
+    Object.values(MATCH_TOOLS).flatMap((t) => (t.permission === "any_tool" ? [] : [t.permission])),
+  ),
+];
 
 type EventsOf<K extends MatchToolKey> = (typeof MATCH_TOOLS)[K]["events"];
 /** An event's tool, type and payload, narrowed together. */

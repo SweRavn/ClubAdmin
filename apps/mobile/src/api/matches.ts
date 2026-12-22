@@ -6,6 +6,7 @@
 
 import { type ApiClient } from "@laganda/api-client";
 import {
+  MATCH_TOOL_PERMISSIONS,
   type MatchEventBody,
   type MatchFormatCopy,
   type MatchFormationCopy,
@@ -133,7 +134,7 @@ export function useMatchFormats(clubId: string | undefined) {
   });
 }
 
-/** Coaches of the activity's group document its match; the server decides, this hides the way there. */
+/** Who has a match tool in the activity's group documents its match; the server decides, this hides the way there. */
 export function documentsMatch(
   permissions: Schemas["MyPermissions"] | undefined,
   activity: { kind: string; status: string; groups: readonly { id: string }[] },
@@ -143,7 +144,7 @@ export function documentsMatch(
     activity.status !== "cancelled" &&
     (permissions?.groups ?? []).some(
       (g) =>
-        g.permissions.includes("group.playing_time.manage") &&
+        MATCH_TOOL_PERMISSIONS.some((p) => g.permissions.includes(p)) &&
         activity.groups.some((x) => x.id === g.groupId),
     )
   );

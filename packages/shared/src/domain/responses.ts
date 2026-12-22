@@ -93,7 +93,9 @@ export const ClubDetailSchema = ClubSchema.extend({
   /** Profile pictures (P3.3): children's pictures only to the child, guardians and their leaders. */
   pictureSettings: z.object({ hideMinorPictures: z.boolean() }).optional(),
   /** Match documentation (P3.22): which tools the club uses. */
-  matchSettings: z.object({ matchPlayingTime: z.boolean(), matchNotes: z.boolean() }).optional(),
+  matchSettings: z
+    .object({ matchPlayingTime: z.boolean(), matchNotes: z.boolean(), matchScore: z.boolean() })
+    .optional(),
   /** Clothing sizes (P2.11): the club's months and child age, null where the country's apply. */
   sizeCheck: z
     .object({

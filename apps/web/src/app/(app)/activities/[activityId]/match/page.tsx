@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A match afterwards (P3.22 part B, ADR 0072): how long each player played,
-// the timeline with corrections, and notes. For the team's coaches; the
-// match itself is documented in the app.
+// A match afterwards (P3.22, ADR 0072): the score, how long each player
+// played, the timeline with corrections, and notes, each for those who have
+// the tool. The match itself is documented in the app.
 import { MATCH_NOTE_RETENTION_DAYS, MATCH_NOTE_TEXT_MAX } from "@laganda/shared";
 import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
@@ -13,6 +13,7 @@ import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import {
   clockText,
   matchPlayerName,
+  MatchScoreTable,
   MatchTimeline,
   matchView,
 } from "../../../../../components/match-log.tsx";
@@ -64,8 +65,15 @@ export default async function MatchPage({ params, searchParams }: Props) {
         <p className="text-muted">{t("matches.off")}</p>
       ) : (
         <>
-          {doc.tools.includes("playing_time") && !view ? (
+          {doc.tools.includes("clock") && !view ? (
             <p className="text-muted">{t("matches.timeline.notStarted")}</p>
+          ) : null}
+          {view?.score && doc.record ? (
+            <MatchScoreTable
+              score={view.score}
+              format={doc.record.format}
+              opponent={activity.opponent}
+            />
           ) : null}
           {view && played.length > 0 ? (
             <section aria-labelledby="match-played" className="space-y-2">

@@ -4,29 +4,20 @@
 // the clock. Every tap is recorded on the phone and shown at once
 // (api/matches.ts); the network is never mentioned except by a small mark
 // for what is not sent. One phone runs the match; another follows it and
-// can take over. The screen stays on while the match runs, and screenshots
+// can take over. Whoever only keeps the score gets the clock and the score
+// (components/match-score.tsx). The screen stays on while the match runs, and screenshots
 // are blocked while protected players are shown.
 
-import {
-  type ClockStep,
-  clockSteps,
-  isMatchToolKey,
-  type MatchClock,
-  type MatchFormationCopy,
-  type PlayingTime,
-} from "@laganda/shared";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
+import { type MatchFormationCopy, type PlayingTime } from "@laganda/shared";
 import { router, Stack } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCallback, useState } from "react";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
   type Match,
   type MatchPlayer,
   type NewMatchEvent,
-  useMarkRunning,
   useMatch,
   useMatchFormats,
 } from "../../../api/matches.ts";
@@ -37,21 +28,17 @@ import {
   bench,
   changeFormation,
   claim,
-  clockEvent,
   formatName,
   lineupEvent,
   lineupWith,
   playerName,
   positionTexts,
   prepare,
-  stepText,
   swap,
 } from "../../../components/match-logic.ts";
 import { MatchBar, MatchNotesOnly } from "../../../components/match-notes.tsx";
 import {
   type Choice,
-  ClockText,
-  eventText,
   FollowsBanner,
   FormationList,
   PlayedText,
@@ -60,6 +47,8 @@ import {
   Sheet,
 } from "../../../components/match-parts.tsx";
 import { MatchPitch, PositionButton } from "../../../components/match-pitch.tsx";
+import { ClockBar, Conflicts, UndoBar, useMatchActions } from "../../../components/match-run.tsx";
+import { ScoreBar, ScoreScreen, useMatchScore } from "../../../components/match-score.tsx";
 import { useMatchState, usePlayers } from "../../../components/match-state.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
@@ -78,9 +67,6 @@ import {
 } from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";
-
-/** How long "Ångra" stays. */
-const UNDO_MS = 10_000;
 
 export default function MatchScreen() {
   const activityId = useIdParam("activityId");
@@ -120,7 +106,9 @@ function MatchDocumentation({ activityId }: { activityId: string }) {
       </>
     );
   }
-  if (!doc.tools.includes("playing_time")) {
+  const plays = doc.tools.includes("playing_time");
+  const opponent = activity.data?.opponent ?? null;
+  if (!plays && !doc.tools.includes("score")) {
     return doc.tools.includes("notes") ? (
       <>
         {title}
@@ -141,6 +129,7 @@ function MatchDocumentation({ activityId }: { activityId: string }) {
           <SetupChooser
             formats={formats.data.items}
             previous={doc.previous}
+            sportOnly={!plays}
             onChoose={({ format, formation }: Choice) => {
               match.setUp(
                 {
@@ -160,14 +149,28 @@ function MatchDocumentation({ activityId }: { activityId: string }) {
         ) : (
           <Loading label={t("common.loading")} />
         )}
-        <Muted>{t("matches.onlyCoaches")}</Muted>
+        {plays ? <Muted>{t("matches.onlyCoaches")}</Muted> : null}
       </Screen>
     );
   }
   return (
     <>
       {title}
-      <Running match={match} activityId={activityId} onChangeSetup={() => setChoosing(true)} />
+      {plays ? (
+        <Running
+          match={match}
+          activityId={activityId}
+          opponent={opponent}
+          onChangeSetup={() => setChoosing(true)}
+        />
+      ) : (
+        <ScoreScreen
+          match={match}
+          activityId={activityId}
+          opponent={opponent}
+          onChangeSetup={() => setChoosing(true)}
+        />
+      )}
     </>
   );
 }
@@ -181,66 +184,43 @@ type Picked = { kind: "position"; positionId: string } | { kind: "bench"; person
 function Running({
   match,
   activityId,
+  opponent,
   onChangeSetup,
 }: {
   match: Match;
   activityId: string;
+  opponent: string | null;
   onChangeSetup: () => void;
 }) {
   const t = useTranslations();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const { chosen, offset, deviceId } = match;
+  const { chosen, offset } = match;
   const players = usePlayers(match);
   const format = chosen!.format;
   const { state, computedAt } = useMatchState(match);
   const { clock, formation } = state;
   const sets = format.periodKind === "set";
-  const finished = clock.status === "finished";
   const started = clock.status !== "not_started";
-  const follows = [clock.keeper, state.keeper].some((k) => k !== null && k !== deviceId);
+  const withScore = match.doc?.tools.includes("score") ?? false;
+  const score = useMatchScore(match, clock);
+  const { act, onStep, takeBack, undo, follows, followed } = useMatchActions(
+    match,
+    activityId,
+    {
+      clock: clock.keeper,
+      playing_time: state.keeper,
+      ...(withScore ? { score: score.keeper } : {}),
+    },
+    clock,
+  );
+  // Who only keeps the clock or the score does not stop the coach.
+  const locked = follows("playing_time");
 
   const [open, setOpen] = useState<Open>(null);
   const [picked, setPicked] = useState<Picked>(null);
   const [changes, setChanges] = useState<ReadonlyMap<string, string | null> | null>(null);
-  const [undo, setUndo] = useState<{ ids: string[]; tool: "clock" | "playing_time" } | null>(null);
   const close = useCallback(() => setOpen(null), []);
-
-  useEffect(() => {
-    if (!undo) return undefined;
-    const timer = setTimeout(() => setUndo(null), UNDO_MS);
-    return () => clearTimeout(timer);
-  }, [undo]);
-  useEffect(() => {
-    if (!started || finished) return undefined;
-    const tag = `match-${activityId}`;
-    void activateKeepAwakeAsync(tag).catch(() => undefined);
-    return () => void deactivateKeepAwake(tag).catch(() => undefined);
-  }, [started, finished, activityId]);
-  useMarkRunning(activityId, clock.startedAt, started && !finished);
-
-  /** Records what was done; the first to record keeps the match. */
-  const act = (event: NewMatchEvent | null) => {
-    if (!event) return;
-    const claims: NewMatchEvent[] = [
-      ...(clock.keeper === null ? [claim("clock", false)] : []),
-      ...(state.keeper === null ? [claim("playing_time", false)] : []),
-    ];
-    const ids = match.record([...claims, event]);
-    setUndo({ ids: ids.slice(-1), tool: event.tool });
-  };
-  const takeBack = () => {
-    if (!undo) return;
-    match.record(
-      undo.ids.map((id): NewMatchEvent =>
-        undo.tool === "clock"
-          ? { tool: "clock", type: "voided", payload: {}, replacesEventId: id }
-          : { tool: "playing_time", type: "voided", payload: {}, replacesEventId: id },
-      ),
-    );
-    setUndo(null);
-  };
 
   const lineup = changes ? lineupWith(state.lineup, changes) : state.lineup;
   const numbers = new Map([...players].map(([id, p]) => [id, p.jerseyNumber]));
@@ -310,7 +290,7 @@ function Running({
               empty={personId === null}
               selected={picked?.kind === "position" && picked.positionId === position.id}
               changed={changes?.has(position.id) ?? false}
-              disabled={follows}
+              disabled={locked}
               onPress={() => pressPosition(position.id)}
               {...(personId
                 ? {
@@ -338,7 +318,7 @@ function Running({
             player={players.get(personId)}
             sentOff={state.players.get(personId)?.sentOff ?? false}
             selected={picked?.kind === "bench" && picked.personId === personId}
-            disabled={follows}
+            disabled={locked}
             last={index === onBench.length - 1}
             onPress={() =>
               setPicked(
@@ -355,7 +335,7 @@ function Running({
     </Section>
   );
 
-  const actions = follows ? null : (
+  const actions = locked ? null : (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
       {changes ? (
         <>
@@ -420,22 +400,21 @@ function Running({
         offset={offset}
         format={format}
         unsent={match.unsent}
-        disabled={follows}
-        onStep={(step) => {
-          if (step !== "finish") {
-            act(clockEvent(step, clock.period));
-            return;
-          }
-          Alert.alert(t("matches.finishAsk"), t("matches.finishBody"), [
-            { text: t("matches.cancel"), style: "cancel" },
-            {
-              text: t("matches.steps.finish"),
-              onPress: () => act(clockEvent("finish", clock.period)),
-            },
-          ]);
-        }}
+        disabled={follows("clock")}
+        onStep={onStep}
       />
-      {follows ? <FollowsBanner match={match} /> : null}
+      {withScore ? (
+        <ScoreBar
+          score={score}
+          format={format}
+          period={clock.period}
+          opponent={opponent}
+          disabled={follows("score")}
+          onEvent={act}
+          onTakeOver={() => match.record([claim("score", true)])}
+        />
+      ) : null}
+      {followed.length > 0 ? <FollowsBanner match={match} tools={followed} /> : null}
       {match.refused > 0 ? (
         <Banner
           tone="warning"
@@ -470,7 +449,17 @@ function Running({
             {benchList}
           </View>
         </View>
-        <Conflicts match={match} state={state} players={players} disabled={follows} />
+        <Conflicts
+          match={match}
+          conflicts={[
+            ...clock.conflicts,
+            ...state.conflicts,
+            ...(withScore ? score.conflicts : []),
+          ]}
+          players={players}
+          formation={formation}
+          follows={follows}
+        />
         <Muted>{`${formatName(t, format)}, ${formation.name}. ${t("matches.onlyCoaches")}`}</Muted>
       </ScrollView>
       <MatchBar
@@ -478,29 +467,7 @@ function Running({
         offset={offset}
         notes={match.doc?.tools.includes("notes")}
       />
-      {undo && !open ? (
-        <View
-          accessibilityLiveRegion="polite"
-          style={{
-            position: "absolute",
-            left: theme.space(3),
-            right: theme.space(3),
-            // Above the bar with the notes.
-            bottom: theme.space(6) + theme.touch + insets.bottom,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: theme.space(4),
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: theme.colors.border,
-            backgroundColor: theme.colors.surface,
-          }}
-        >
-          <Body>{t("matches.recorded")}</Body>
-          <LinkButton label={t("matches.undo")} onPress={takeBack} testID="match-undo" />
-        </View>
-      ) : null}
+      {undo && !open ? <UndoBar onUndo={takeBack} /> : null}
       {open?.kind === "position" ? (
         <PositionSheet
           formation={formation}
@@ -542,110 +509,6 @@ function Running({
             setOpen(null);
           }}
         />
-      ) : null}
-    </View>
-  );
-}
-
-/** The clock and its button, always in view; the less likely step beside it. */
-function ClockBar({
-  clock,
-  offset,
-  format,
-  unsent,
-  disabled,
-  onStep,
-}: {
-  clock: MatchClock;
-  offset: number;
-  format: NonNullable<Match["chosen"]>["format"];
-  unsent: number;
-  disabled: boolean;
-  onStep: (step: ClockStep) => void;
-}) {
-  const t = useTranslations();
-  const theme = useTheme();
-  const [main, other] = clockSteps(clock, format);
-  const kind = format.periodKind === "set" ? "set" : format.periodCount === 2 ? "half" : "period";
-  return (
-    <View
-      style={{
-        backgroundColor: theme.colors.surface,
-        borderBottomWidth: 1,
-        borderBottomColor: theme.colors.border,
-        paddingHorizontal: theme.layout.screen,
-        paddingVertical: theme.space(2),
-        gap: theme.space(2),
-      }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(3) }}>
-        <ClockText
-          clock={clock}
-          offset={offset}
-          style={{
-            color: theme.colors.fg,
-            fontSize: theme.type.clock,
-            fontWeight: "700",
-            fontVariant: ["tabular-nums"],
-            minWidth: 88,
-          }}
-        />
-        <View style={{ flex: 1 }}>
-          {clock.period > 0 ? (
-            <Body style={{ fontWeight: "600" }}>
-              {t("matches.period", { kind, period: clock.period })}
-            </Body>
-          ) : null}
-          <Muted testID={`match-status-${clock.status}`}>
-            {t(`matches.status.${clock.status}`)}
-          </Muted>
-        </View>
-        {unsent > 0 ? (
-          <Muted testID="match-unsent">{t("matches.unsent", { count: unsent })}</Muted>
-        ) : null}
-      </View>
-      {main ? (
-        <View style={{ flexDirection: "row", gap: theme.space(2) }}>
-          <Pressable
-            onPress={() => onStep(main)}
-            disabled={disabled}
-            accessibilityRole="button"
-            accessibilityState={{ disabled }}
-            testID="match-clock-main"
-            style={({ pressed }) => ({
-              flex: 2,
-              minHeight: 52,
-              borderRadius: 8,
-              alignItems: "center",
-              justifyContent: "center",
-              paddingHorizontal: theme.space(3),
-              backgroundColor: theme.colors.accent,
-              opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
-            })}
-          >
-            <Text
-              style={{
-                color: theme.colors.accentFg,
-                fontSize: theme.type.h2,
-                fontWeight: "700",
-                textAlign: "center",
-              }}
-            >
-              {stepText(t, main, clock, format)}
-            </Text>
-          </Pressable>
-          {other ? (
-            <View style={{ flex: 1, justifyContent: "center" }}>
-              <Button
-                kind="secondary"
-                label={stepText(t, other, clock, format)}
-                disabled={disabled}
-                onPress={() => onStep(other)}
-                testID="match-clock-other"
-              />
-            </View>
-          ) : null}
-        </View>
       ) : null}
     </View>
   );
@@ -873,59 +736,5 @@ function FormationSheet({
         testID="match-new-formation"
       />
     </Sheet>
-  );
-}
-
-/** What a phone that did not run the match recorded, for the keeper to settle. */
-function Conflicts({
-  match,
-  state,
-  players,
-  disabled,
-}: {
-  match: Match;
-  state: PlayingTime;
-  players: ReadonlyMap<string, MatchPlayer>;
-  disabled: boolean;
-}) {
-  const t = useTranslations();
-  const theme = useTheme();
-  const conflicts = [...state.clock.conflicts, ...state.conflicts].filter((e) =>
-    isMatchToolKey(e.tool),
-  );
-  if (conflicts.length === 0) return null;
-  const settle = (event: (typeof conflicts)[number], type: "accepted" | "dismissed") => {
-    const payload = { eventId: event.id };
-    match.record([
-      event.tool === "clock"
-        ? { tool: "clock", type, payload }
-        : { tool: "playing_time", type, payload },
-    ]);
-  };
-  return (
-    <Section title={t("matches.conflicts")} testID="match-conflicts">
-      <Row>
-        <Muted>{t("matches.conflictsBody")}</Muted>
-      </Row>
-      {conflicts.map((event, index) => (
-        <Row key={event.id} last={index === conflicts.length - 1}>
-          <Body>{eventText(t, event, players, state.formation)}</Body>
-          {disabled ? null : (
-            <View style={{ flexDirection: "row", gap: theme.space(4) }}>
-              <LinkButton
-                label={t("matches.accept")}
-                onPress={() => settle(event, "accepted")}
-                testID={`conflict-accept-${event.id}`}
-              />
-              <LinkButton
-                label={t("matches.dismiss")}
-                onPress={() => settle(event, "dismissed")}
-                testID={`conflict-dismiss-${event.id}`}
-              />
-            </View>
-          )}
-        </Row>
-      ))}
-    </Section>
   );
 }

@@ -6552,11 +6552,15 @@
                   },
                   "matchNotes": {
                     "type": "boolean"
+                  },
+                  "matchScore": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "matchPlayingTime",
-                  "matchNotes"
+                  "matchNotes",
+                  "matchScore"
                 ]
               },
               "sizeCheck": {
@@ -33318,6 +33322,7 @@
                       "cash_desk.summary.read",
                       "activity.match.use",
                       "group.playing_time.manage",
+                      "group.match_score.record",
                       "club.match_formats.read",
                       "club.match_formats.manage"
                     ]
@@ -85141,6 +85146,9 @@
                     "type": "boolean"
                   },
                   "matchNotes": {
+                    "type": "boolean"
+                  },
+                  "matchScore": {
                     "type": "boolean"
                   },
                   "attendanceLockDays": {

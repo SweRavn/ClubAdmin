@@ -33,6 +33,7 @@ import {
   claim,
   clockText,
   formatName,
+  type LogTool,
   msAt,
   periodMs,
   playerName,
@@ -181,20 +182,28 @@ export function Sheet({
 }
 
 /** Another phone runs the match: this one follows, or takes over. */
-export function FollowsBanner({ match }: { match: Pick<Match, "record"> }) {
+export function FollowsBanner({
+  match,
+  tools,
+}: {
+  match: Pick<Match, "record">;
+  /** What the other phone keeps, taken over together. */
+  tools: readonly LogTool[];
+}) {
   const t = useTranslations("matches");
+  const clockOnly = tools.length === 1 && tools[0] === "clock";
   return (
     <Banner
       testID="match-follows"
       action={
         <LinkButton
           label={t("takeOver")}
-          onPress={() => match.record([claim("clock", true), claim("playing_time", true)])}
+          onPress={() => match.record(tools.map((tool) => claim(tool, true)))}
           testID="match-take-over"
         />
       }
     >
-      {t("otherKeeper")}
+      {t(clockOnly ? "otherClock" : "otherKeeper")}
     </Banner>
   );
 }
@@ -224,11 +233,14 @@ export function useFormatFacts() {
 export function SetupChooser({
   formats,
   previous,
+  sportOnly = false,
   onChoose,
   onCancel,
 }: {
   formats: readonly MatchFormatEntry[];
   previous: { format: MatchFormatReference; formation: MatchFormatReference } | null;
+  /** For who does not place players: the team's last formation, or the first. */
+  sportOnly?: boolean;
   onChoose: (choice: Choice) => void;
   onCancel?: () => void;
 }) {
@@ -253,7 +265,7 @@ export function SetupChooser({
     <>
       {lastFormat && lastFormation ? (
         <Button
-          label={`${t("matches.sameAsLast")}: ${formatName(t, lastFormat.format)}, ${lastFormation.name}`}
+          label={`${t("matches.sameAsLast")}: ${[formatName(t, lastFormat.format), ...(sportOnly ? [] : [lastFormation.name])].join(", ")}`}
           onPress={() => onChoose({ format: lastFormat.format, formation: lastFormation })}
           testID="match-same-as-last"
         />
@@ -265,7 +277,11 @@ export function SetupChooser({
             <Row
               key={f.format.id ?? f.format.key}
               last={index === list.length - 1}
-              onPress={() => setFormat(f)}
+              onPress={() => {
+                const usual = (f === lastFormat && lastFormation) || f.formations[0];
+                if (sportOnly && usual) onChoose({ format: f.format, formation: usual });
+                else setFormat(f);
+              }}
               accessibilityLabel={formatName(t, f.format)}
               testID={`match-sport-${f.format.key ?? f.format.id}`}
             >
@@ -344,6 +360,8 @@ export function eventText(
       return t("matches.events.formation_changed", { formation: event.payload.formation.name });
     case "squad_removed":
       return t("matches.events.squad_removed", { player: name(event.payload.personId) });
+    case "scored":
+      return t("matches.events.scored", event.payload);
     case "clock_stopped":
     case "clock_resumed":
     case "period_ended":

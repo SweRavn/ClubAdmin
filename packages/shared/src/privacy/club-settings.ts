@@ -130,6 +130,12 @@ export const CLUB_SETTINGS = {
     default: true,
     decidedBy: "manager",
   },
+  match_score: {
+    field: "matchScore",
+    type: "boolean",
+    default: true,
+    decidedBy: "manager",
+  },
   privacy_contact_email: {
     field: "privacyContactEmail",
     type: "email",

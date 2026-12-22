@@ -47,6 +47,10 @@ name: A match documented without coverage
     id: "match-clock-main"
 - assertVisible:
     id: "match-status-running"
+# The score (part C): one goal, by the same phone.
+- tapOn:
+    id: "score-own-1"
+- assertVisible: "(Vårt lag|Our team), 1"
 - tapOn:
     id: "position-gk"
 - tapOn:

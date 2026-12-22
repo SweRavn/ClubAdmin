@@ -224,11 +224,15 @@ export function stepText(
     : t("matches.steps.endPeriod", { kind, period });
 }
 
-/** Who keeps the clock or the line-up from now on. */
-export const claim = (tool: "clock" | "playing_time", takeover: boolean): NewMatchEvent =>
-  tool === "clock"
-    ? { tool, type: "keeper_claimed", payload: { takeover } }
-    : { tool, type: "keeper_claimed", payload: { takeover } };
+/** The tools that write to the match's log. */
+export type LogTool = NewMatchEvent["tool"];
+
+/** This phone keeps the tool from now on. */
+export const claim = (tool: LogTool, takeover: boolean): NewMatchEvent => ({
+  tool,
+  type: "keeper_claimed",
+  payload: { takeover },
+});
 
 /** "34′", "45+2′"; in sets the time in the set, and words outside the match. */
 export function momentText(

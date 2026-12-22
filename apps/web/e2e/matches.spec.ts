@@ -92,6 +92,10 @@ test("what is removed can be put back, and playing time switched off and on", as
   await expect(page.getByTestId("match-playing-time-off")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("match-playing-time-on").click();
   await expect(page.getByTestId("match-playing-time-on")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("match-score-off").click();
+  await expect(page.getByTestId("match-score-off")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("match-score-on").click();
+  await expect(page.getByTestId("match-score-on")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("match-notes-off").click();
   await expect(page.getByTestId("match-notes-off")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("match-playing-time-on")).toHaveAttribute("aria-pressed", "true");
@@ -137,6 +141,17 @@ test("a coach corrects a finished match, and the playing time follows", async ({
   await expect(page.getByText("Tidslinjen är rättad.")).toBeVisible();
   await expect(line).toContainText("Rättad");
   await expect.poll(() => played.innerText()).not.toBe(before);
+});
+
+test("a coach takes a goal away, and the result follows", async ({ page }) => {
+  await loginAs(page, PERSONAS.ahmed, { returnTo: `${MATCH}/match` });
+  await expect(page.getByTestId("match-score")).toHaveText("2–1");
+  const goals = page.getByTestId("match-log-line").filter({ hasText: "Vårt lag: +1" });
+  await expect(goals).toHaveCount(2);
+  await goals.last().getByTestId("match-correct").click();
+  await goals.last().getByRole("button", { name: "Ta bort händelsen" }).click();
+  await expect(page.getByTestId("match-score")).toHaveText("1–1");
+  await expect(goals).toHaveCount(1);
 });
 
 test("a coach writes, shares and deletes a note", async ({ page }) => {

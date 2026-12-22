@@ -118,7 +118,11 @@ function contactOf(club: Club, phoneNumbers: readonly ClubPhoneNumber[]) {
     organizationNumber: club.organizationNumber,
     address: club.address ?? null,
     phoneNumbers: phoneNumbers.map((p) => ({ id: p.id, label: p.label, number: p.number })),
-    matchSettings: { matchPlayingTime: club.matchPlayingTime, matchNotes: club.matchNotes },
+    matchSettings: {
+      matchPlayingTime: club.matchPlayingTime,
+      matchNotes: club.matchNotes,
+      matchScore: club.matchScore,
+    },
     groupSettings: {
       ownersCanAppointCoOwners: club.ownersCanAppointCoOwners,
       groupOwnersAdmitToClub: club.groupOwnersAdmitToClub,

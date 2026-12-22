@@ -4650,6 +4650,11 @@
         "name": "Administrere idretter og oppstillinger",
         "description": "Kan legge til og endre idrettene og oppstillingene som klubbens lag velger mellom i kamper.",
         "example": "For eksempel kan man legge til en idrett som mangler i listen, med perioder og posisjoner."
+      },
+      "group_match_score_record": {
+        "name": "Føre resultat i kamper",
+        "description": "Kan styre kampklokken og registrere mål og poeng, uten å se lagoppstilling eller spilletid.",
+        "example": "For eksempel kan en forelder med denne rollen føre resultatet mens treneren coacher."
       }
     }
   },
@@ -7602,7 +7607,8 @@
       "squad_removed": "{player} ble fjernet fra troppen",
       "voided": "En hendelse ble trukket tilbake",
       "playerIn": "Inn: {player} ({position})",
-      "emptied": "Tom: {position}"
+      "emptied": "Tom: {position}",
+      "scored": "{side, select, own {Vårt lag} other {Motstanderne}}: +{points}"
     },
     "formationEditor": {
       "title": "Ny oppstilling",
@@ -7766,7 +7772,8 @@
       "settingOn": "På",
       "settingOff": "Av",
       "notesTitle": "Notater på kamper",
-      "notesIntro": "Trenere kan ta talte og skrevne notater under en kamp. Et notat er trenerens eget om det ikke deles med lagets andre trenere, og slettes {days} dager etter kampen."
+      "notesIntro": "Trenere kan ta talte og skrevne notater under en kamp. Et notat er trenerens eget om det ikke deles med lagets andre trenere, og slettes {days} dager etter kampen.",
+      "scoreIntro": "Trenere og lagledere kan føre resultatet under en kamp. Gi flere rett til det med en egen rolle i klubben."
     },
     "notes": {
       "title": "Notater",
@@ -7817,14 +7824,14 @@
       "save": "Lagre tiden",
       "remove": "Fjern hendelsen",
       "removeAsk": "Fjerne hendelsen?",
-      "removeBody": "Spilletiden regnes ut på nytt uten den.",
+      "removeBody": "Spilletid og resultat beregnes på nytt uten den.",
       "corrected": "Rettet",
-      "help": "Trykk på en hendelse for å endre tiden eller fjerne den. Spilletiden regnes ut på nytt.",
+      "help": "Trykk på en hendelse for å endre tiden eller fjerne den. Spilletid og resultat følger med.",
       "inApp": "Kampen er ikke ferdig. Frem til da gjøres rettelser i appen.",
       "notStarted": "Kampen er ikke dokumentert.",
       "minuteCount": "{count} min",
       "keep": "Behold",
-      "webHelp": "Rett et tidspunkt eller fjern en hendelse, så regnes spilletiden på nytt.",
+      "webHelp": "Rett et tidspunkt eller fjern en hendelse, så beregnes spilletid og resultat på nytt.",
       "saved": "Tidslinjen er rettet."
     },
     "season": {
@@ -7847,6 +7854,19 @@
         "started": "Startet",
         "average": "Per kamp"
       }
+    },
+    "otherClock": "En annen telefon styrer klokken.",
+    "score": {
+      "title": "Resultat",
+      "own": "Vårt lag",
+      "opponent": "Motstanderne",
+      "add": "{team}: legg til {points, plural, one {# poeng} other {# poeng}}",
+      "result": "{own}–{opponent}",
+      "sets": "Sett {own}–{opponent}",
+      "periods": "Per periode",
+      "otherKeeper": "En annen telefon fører resultatet.",
+      "takeOver": "Ta over",
+      "changeSport": "Bytt idrett"
     }
   }
 }

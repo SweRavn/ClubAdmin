@@ -162,6 +162,92 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+describe("the score", () => {
+  const manager = () => doc({ tools: ["clock", "score"], players: [] });
+  const shown = (side: string) => screen.getByTestId(`score-${side}`).props.children as string;
+
+  it("is kept with the clock by who does not place players", () => {
+    show(manager());
+    // The sport alone; the line-up is the coach's.
+    press("match-sport-football_5");
+    expect(screen.getByTestId("match-score-screen")).toBeTruthy();
+    expect(screen.queryByTestId("match-pitch")).toBeNull();
+    press("match-clock-main");
+    press("score-own-1");
+    press("score-opponent-1");
+    press("score-own-1");
+    expect([shown("own"), shown("opponent")]).toEqual(["2", "1"]);
+    expect(log()).toEqual([
+      "claim:clock",
+      "period_started",
+      "claim:score",
+      "scored",
+      "scored",
+      "scored",
+    ]);
+    press("match-undo");
+    expect(shown("own")).toBe("1");
+    expect(screen.getByLabelText("Vårt lag, 1")).toBeTruthy();
+  });
+
+  it("gives a basket one, two or three points, and a set its own score", () => {
+    show(manager());
+    press("match-sport-basketball");
+    press("score-own-3");
+    press("score-own-2");
+    expect(shown("own")).toBe("5");
+    screen.unmount();
+    show(manager());
+    press("match-sport-volleyball");
+    press("match-clock-main");
+    press("score-opponent-1");
+    expect(shown("opponent")).toBe("1");
+    expect(screen.getByTestId("score-sets")).toBeTruthy();
+  });
+
+  it("kept by another phone does not stop the coach from substituting", () => {
+    const at = "2026-12-20T12:58:00.000Z";
+    const theirs = (n: number, tool: string, type: string, payload: Record<string, unknown>) => ({
+      id: `0199d2a0-0000-7000-8000-0000000002${String(n).padStart(2, "0")}`,
+      tool,
+      type,
+      payload,
+      occurredAt: at,
+      madeAt: at,
+      deviceId: "0199d2a0-0000-4000-8000-0000000000ee",
+      replacesEventId: null,
+    });
+    const format = formats.items.find((f) => f.format.key === "football_5")!;
+    show(
+      doc({
+        tools: ["clock", "playing_time", "score"],
+        record: {
+          format: format.format,
+          formation: format.formations[0]!,
+          status: "running",
+          startedAt: at,
+          finishedAt: null,
+        },
+        events: [
+          theirs(1, "clock", "keeper_claimed", { takeover: false }),
+          theirs(2, "clock", "period_started", { period: 1 }),
+          theirs(3, "score", "keeper_claimed", { takeover: false }),
+          theirs(4, "score", "scored", { side: "own", points: 1 }),
+        ],
+      }),
+    );
+    expect(shown("own")).toBe("1");
+    expect(screen.queryByTestId("score-own-1")).toBeNull();
+    expect(screen.getByText("En annan telefon sköter klockan.")).toBeTruthy();
+    press("position-gk");
+    press(`place-${id(1)}`);
+    expect(log()).toEqual(["claim:playing_time", "lineup_changed"]);
+    press("score-take-over");
+    press("score-own-1");
+    expect(shown("own")).toBe("2");
+  });
+});
+
 describe("the match screen", () => {
   it("documents a match from start to finish without coverage", () => {
     show();

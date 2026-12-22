@@ -6,12 +6,12 @@
 
 import {
   MATCH_TOOL_KEYS,
+  MATCH_TOOL_PERMISSIONS,
   MATCH_TOOLS,
   type MatchToolKey,
   type Permission,
   PERMISSIONS,
   type RegisterAccess,
-  type RolePermission,
 } from "@laganda/shared";
 
 import {
@@ -105,12 +105,6 @@ export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): b
       actor.holds("club.cash_desks.manage", desk.clubId))
   );
 }
-
-const MATCH_TOOL_PERMISSIONS: readonly RolePermission[] = [
-  ...new Set(
-    Object.values(MATCH_TOOLS).flatMap((t) => (t.permission === "any_tool" ? [] : [t.permission])),
-  ),
-];
 
 /** The match tools the actor may use in a group (P3.22): the clock with any other. */
 export function matchToolsOf(actor: Actor, group: GroupRef): MatchToolKey[] {
@@ -1367,6 +1361,13 @@ export const POLICIES: readonly Policy[] = [
     "group",
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("group.playing_time.manage", resource),
+  ),
+  // Which team scored, never who: team managers too, and whoever the club
+  // gives it to.
+  definePolicy(
+    "group.match_score.record",
+    "group",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("group.match_score.record", resource),
   ),
   // Whoever may use some tool; the service answers with those tools only.
   definePolicy(

@@ -430,6 +430,7 @@ export class MatchesService {
     const off = new Set<MatchToolKey>([
       ...(club.matchPlayingTime ? [] : (["playing_time"] as const)),
       ...(club.matchNotes ? [] : (["notes"] as const)),
+      ...(club.matchScore ? [] : (["score"] as const)),
     ]);
     const own = tools.filter((t) => MATCH_TOOLS[t].permission !== "any_tool" && !off.has(t));
     // The clock is for the tools that write to the log; notes do without it.

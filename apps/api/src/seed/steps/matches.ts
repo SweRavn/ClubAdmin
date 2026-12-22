@@ -79,7 +79,7 @@ export const matchesDemoStep: DemoStep = {
     });
 
     const players = [id("oskar"), id("liam"), ...(core.generated.get("ikn-p2012") ?? [])];
-    const tools = new Map([[teamId, ["clock", "playing_time", "notes"] as const]]);
+    const tools = new Map([[teamId, ["clock", "playing_time", "score", "notes"] as const]]);
     const deviceId = uuidv7(now - 30 * DAY);
     const document = async (
       matchId: string,
@@ -117,6 +117,7 @@ export const matchesDemoStep: DemoStep = {
       const first = players.filter((_, i) => i !== bench);
       add(-10, "clock", "keeper_claimed", { takeover: false });
       add(-10, "playing_time", "keeper_claimed", { takeover: false });
+      add(-10, "score", "keeper_claimed", { takeover: false });
       add(-5, "playing_time", "lineup_changed", {
         changes: positions.map((positionId, i) => ({ positionId, personId: first[i] ?? null })),
       });
@@ -137,6 +138,8 @@ export const matchesDemoStep: DemoStep = {
     const lastWeek = now - 9 * DAY;
     await match(DEMO_MATCH_IDS.lastWeek, "Hemmamatch mot Åbro BK", "Åbro BK", lastWeek);
     await document(DEMO_MATCH_IDS.lastWeek, lastWeek, 1, (add) => {
+      add(12, "score", "scored", { side: "own", points: 1 });
+      add(38, "score", "scored", { side: "opponent", points: 1 });
       add(9, "playing_time", "lineup_changed", {
         changes: [{ positionId: "st", personId: players[1]! }],
       });
@@ -148,6 +151,9 @@ export const matchesDemoStep: DemoStep = {
     const thisWeek = now - 2 * DAY;
     await match(DEMO_MATCH_IDS.thisWeek, "Hemmamatch mot Lindby IF", "Lindby IF", thisWeek);
     await document(DEMO_MATCH_IDS.thisWeek, thisWeek, 7, (add) => {
+      add(8, "score", "scored", { side: "own", points: 1 });
+      add(29, "score", "scored", { side: "opponent", points: 1 });
+      add(58, "score", "scored", { side: "own", points: 1 });
       const change = { changes: [{ positionId: "cm", personId: players[7]! }] };
       const tooLate = add(33, "playing_time", "lineup_changed", change);
       add(30, "playing_time", "lineup_changed", change, { madeAt: 47, replaces: tooLate });

@@ -1,7 +1,7 @@
 # 0072 — Match documentation: one match, one clock, and tools that share them
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-22); parts A and
-B built in P3.22. Builds on ADR 0034 (activities), ADR 0035 (attendance and the
+**Status:** Accepted (the maintainer's decisions of 2026-12-22); built in
+P3.22. Builds on ADR 0034 (activities), ADR 0035 (attendance and the
 offline outbox), ADR 0028 (the mobile app) and ADR 0025 (authorization).
 The Phase 4 match reports and tournaments use it.
 
@@ -168,3 +168,27 @@ substitutions. Sports halls and pitches often have no network.
   `match_playing_times` only.
 - **The web records no sound:** its microphone stays blocked
   (`Permissions-Policy`). Recordings are played there.
+
+## As implemented, part C (P3.22, 2026-12-22)
+
+- **The score** is `score` in `MATCH_TOOLS` with one event of its own,
+  `scored` (which team, and one to nine points; the app offers one, two and
+  three in basketball, else one), and one pure function (`matchScore`). It
+  gives the total, each period's score and the sets won. It never says who
+  scored: that would be a person in the answer of whoever keeps the score.
+- **The frame held.** Neither the clock, the event table nor the playing time
+  tool changed; the migration adds a club setting (`clubs.match_score`) and a
+  permission. What changed is the app's screen: one phone can keep the clock
+  and the score while another places the players, so each tool is followed or
+  taken over by itself. Before, a screen that followed the clock could not
+  substitute.
+- **`group.match_score.record`** is given to head and assistant coaches and
+  team managers. A club gives it to others, such as a parent, with a role of
+  its own in the group. Owners appoint those who have it; owning a group does
+  not give it.
+- **Whoever only keeps the score** gets a screen with the clock and the score.
+  Being first at the match, they choose the sport alone; the match then has
+  the team's last formation, or the sport's first, which the coach changes.
+- **The result stays with the match** and is read by those who have a match
+  tool. Showing it to members, in match reports and in tournaments belongs to
+  the Phase 4 packages.
