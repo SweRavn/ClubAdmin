@@ -978,8 +978,12 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/history`,
     // P2.9: 4 statements, 87→103 pages (SVK's history holds its programme now).
+    // 2026-12-21: 73→104 locally, up to 78→122 in CI. The page of 51 changes is
+    // read through record_changes_club_keyset_idx; with the load clubs writing
+    // at the same time, SVK's newest rows lie on more heap pages, at most one
+    // per row: bounded by the page size, not by the data.
     statements: 4,
-    pages: 120,
+    pages: 140,
     mfa: true,
   },
   {
