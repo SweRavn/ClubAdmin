@@ -47,10 +47,24 @@ name: Log in with Zitadel
     timeout: 60000
 - tapOn: "(?i)(e-postadress|email)"
 - inputText: ${EMAIL}
-# The on-screen keyboard can cover the button. Not Enter: its key event
-# also reaches the next page and opens the account chooser there.
+# The on-screen keyboard can cover the button. One tap only: a repeated tap
+# lands on the next page, where the account link sits at about the same place.
 - hideKeyboard
-- tapOn: "(?i)(fortsätt|continue)"
+- tapOn:
+    text: "(?i)(fortsätt|continue)"
+    retryTapIfNoChange: false
+# If the account chooser opens anyway, continuing with the account leads to
+# the password page.
+- extendedWaitUntil:
+    visible: "(?i)(glömt lösenordet\\?|forgot your password\\?|lägg till ett konto till|add another account)"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "(?i)(lägg till ett konto till|add another account)"
+    commands:
+      - tapOn:
+          text: ".*${EMAIL}.*"
+          retryTapIfNoChange: false
 # The password page has the heading and the field's label both "Lösenord":
 # the second is the label.
 - extendedWaitUntil:
@@ -61,7 +75,9 @@ name: Log in with Zitadel
     index: 1
 - inputText: ${PASSWORD}
 - hideKeyboard
-- tapOn: "(?i)(fortsätt|continue)"
+- tapOn:
+    text: "(?i)(fortsätt|continue)"
+    retryTapIfNoChange: false
 # Zitadel offers 2-factor setup after the password (skippable, see
 # mfaInitSkipLifetime in infra/zitadel). Wait for that page or the app, then
 # scroll to the skip button, which can be below the fold.
