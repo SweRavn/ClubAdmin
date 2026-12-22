@@ -29,7 +29,7 @@ const treasurer = uuidv7();
 const member = uuidv7();
 const settings: LedgerSettings = {
   seller: DEMO_SELLER,
-  invoicePrefix: "CA-",
+  invoicePrefix: "LA-",
   paymentTermsDays: 30,
   defaultPlan: "free",
 };
@@ -146,7 +146,7 @@ describe("billing:daily", () => {
     expect(mail.sent).toHaveLength(1);
     const [message] = mail.sent;
     expect(message!.to).toBe("kassor@worker.invalid");
-    expect(message!.subject).toMatch(/^Faktura CA-\d{6} från /);
+    expect(message!.subject).toMatch(/^Faktura LA-\d{6} från /);
     expect(message!.text).toContain(
       `https://clubadmin.test/clubs/${club}/billing?invoice=${invoiceId}`,
     );
@@ -206,7 +206,7 @@ describe("billing:daily", () => {
     );
     expect(rows.map((r) => r.recipient_person_id).sort()).toEqual([manager, treasurer].sort());
     expect(rows[0]!.type).toBe("billing.invoice.issued");
-    expect(rows[0]!.params.number).toMatch(/^CA-/);
+    expect(rows[0]!.params.number).toMatch(/^LA-/);
   });
 });
 

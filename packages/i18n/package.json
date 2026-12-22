@@ -14,6 +14,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@clubadmin/shared": "workspace:*"
+  },
   "devDependencies": {
     "@clubadmin/config": "workspace:*",
     "@types/node": "catalog:",

@@ -5,8 +5,9 @@
 // refusal (ADR 0005), which upstream replaces with a general error. Fails if
 // upstream's files no longer look as expected, so a new Zitadel version is
 // checked rather than built wrongly.
-//   node patch.mjs <zitadel source directory>
-import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+// ${PRODUCT_NAME} in our texts becomes the product's name (ADR 0071).
+//   PRODUCT_NAME=Laganda node patch.mjs <zitadel source directory>
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,6 +17,8 @@ const src = process.argv[2];
 if (!src) throw new Error("usage: node patch.mjs <zitadel source directory>");
 const here = dirname(fileURLToPath(import.meta.url));
 const login = join(src, "apps/login");
+const product = process.env.PRODUCT_NAME;
+if (!product) throw new Error("PRODUCT_NAME is not set");
 
 const keys = (o, p = "") =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -96,7 +99,11 @@ for (const file of readdirSync(join(here, "locales"))) {
       `${file}: missing ${missing.join(", ") || "-"}; unknown ${extra.join(", ") || "-"}`,
     );
   }
-  copyFileSync(join(here, "locales", file), join(login, "locales", file));
+  const texts = readFileSync(join(here, "locales", file), "utf8");
+  writeFileSync(
+    join(login, "locales", file),
+    texts.replaceAll("${PRODUCT_NAME}", () => product),
+  );
   languages.push(lang);
 }
 

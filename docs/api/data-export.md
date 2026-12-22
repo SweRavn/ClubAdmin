@@ -45,7 +45,7 @@ with two entries:
   database columns; times are ISO 8601 in UTC; dates are `YYYY-MM-DD`.
 - People other than the subject appear as IDs (keys ending in `PersonId`,
   `PersonIds` or `WardIds`); `people` names those the requester may see in
-  ClubAdmin, as the API would show them (ADR 0022). An ID without an entry
+  Laganda, as the API would show them (ADR 0022). An ID without an entry
   in `people` is someone the requester cannot see.
 - Clients ignore unknown keys and sections: later versions add, never
   remove or rename (`schemaVersion` changes only when they must).

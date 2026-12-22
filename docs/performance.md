@@ -1,6 +1,6 @@
 # Performance
 
-Existing club systems are often slow. ClubAdmin aims to feel instant. These
+Existing club systems are often slow. Laganda aims to feel instant. These
 budgets are requirements; CI measures them. Responsiveness for the person
 using it is the main quality goal, and most people use the app, so the app
 comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about

@@ -294,7 +294,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   already belongs to another account (in any letter case) is refused with
   `409 conflict` / `email_taken`: accounts are never merged by email. A
   verified email that changed in Zitadel is taken over on the next login.
-  With a "give own login" invitation (`X-ClubAdmin-Invitation`, ADR 0020) the
+  With a "give own login" invitation (`X-Laganda-Invitation`, ADR 0020) the
   new login is linked to the invited person instead. At most 10 first logins
   per client IP and minute (Valkey, shared by all instances; refused while
   Valkey is unreachable).
@@ -438,7 +438,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
 - **Push** (P1.7, ADR 0039): with a server that lists
   `notifications.push`, the app asks for permission after login, registers
   its Expo push token (`PUT /me/push-devices`) and removes it on logout;
-  tapping a notification opens the activity or event. Deep links (`clubadmin://groups/<id>` and so on) accept UUIDs
+  tapping a notification opens the activity or event. Deep links (`laganda://groups/<id>` and so on) accept UUIDs
   only.
 - **Offline:** the query cache is persisted to MMKV, encrypted per account,
   and shown at once on start; requests pause while offline (NetInfo) and run
@@ -756,7 +756,7 @@ pack's exempt VAT code).
 | Email | `MailProvider` | SMTP (self-host), EU transactional provider (hosted) |
 | Inbound email (calendar replies) | `InboundMailProvider` | Provider webhook (hosted), IMAP/LMTP mailbox (self-host) |
 | Push | `PushProvider` | Expo Push, direct APNs/FCM |
-| Payments | `PaymentProvider` | Billing of the service (P1.13, ADR 0045): `manual` (invoice with bankgiro and OCR, payments recorded by operators) and Stripe (cards, part B: hosted pages, REST API without SDK, webhooks verified and processed by the worker); the invoices themselves are issued by ClubAdmin's ledger (`@clubadmin/db`), not by the provider. Swish for member fees later (Phase 3) |
+| Payments | `PaymentProvider` | Billing of the service (P1.13, ADR 0045): `manual` (invoice with bankgiro and OCR, payments recorded by operators) and Stripe (cards, part B: hosted pages, REST API without SDK, webhooks verified and processed by the worker); the invoices themselves are issued by Laganda's ledger (`@clubadmin/db`), not by the provider. Swish for member fees later (Phase 3) |
 | Video | `StreamingProvider` | api.video / Mux, self-hosted MediaMTX |
 | eID | OIDC via Zitadel | Criipto/Signicat broker for BankID/Freja |
 | Accounting | `AccountingExport` | SIE file export, Fortnox API |

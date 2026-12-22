@@ -1,6 +1,6 @@
 # Plugins
 
-Plugins add country- and organisation-specific behaviour to ClubAdmin without
+Plugins add country- and organisation-specific behaviour to Laganda without
 changing its core: reporting activity and members to grant schemes, and
 checking background-check documents (ADR 0051, P2.7). They are packages
 written against [`@clubadmin/plugin-api`](../packages/plugin-api), installed
@@ -30,7 +30,7 @@ club's country are offered. Once a grant plugin is enabled:
 
 Groups with adapted activities (parasport) are marked as such on the group
 (`adapted`). Grant plugins count their members as "with a disability" where
-the rules say so; ClubAdmin never stores health data about a person.
+the rules say so; Laganda never stores health data about a person.
 
 ## Background checks
 

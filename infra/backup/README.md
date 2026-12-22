@@ -102,9 +102,9 @@ drill's storage.
 
 ## Self-hosting: any S3-compatible target
 
-1. Create a bucket at a provider other than the one running ClubAdmin (any
+1. Create a bucket at a provider other than the one running Laganda (any
    S3-compatible storage, for example Scaleway, OVH, Hetzner, UpCloud, or
-   Garage at another site; ClubAdmin depends on no particular provider,
+   Garage at another site; Laganda depends on no particular provider,
    ADR 0011). Set the provider's region: there is no default. Turn on versioning, and object
    lock if the provider has it (below).
 2. Create credentials that can read and write that bucket only. For the file

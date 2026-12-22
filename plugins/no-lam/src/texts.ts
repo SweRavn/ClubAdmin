@@ -16,7 +16,7 @@ const nb: Texts = {
   "lam.active_counted": "Tellet som aktiv",
   "lam.not_member": "Ikke medlem per 31.12",
   "lam.fee_unpaid": "Kontingenten er ikke betalt: telles ikke",
-  "lam.fee_unknown": "Klubben fører ikke kontingent i ClubAdmin: kontroller betalingen",
+  "lam.fee_unknown": "Klubben fører ikke kontingent i systemet: kontroller betalingen",
   "lam.no_birth_date": "Fødselsdato mangler",
   "lam.pdf.deadline": "Frist i samordnet rapportering",
   "lam.pdf.source":
@@ -36,7 +36,7 @@ const sv: Texts = {
   "lam.active_counted": "Räknad som aktiv",
   "lam.not_member": "Inte medlem per 31.12",
   "lam.fee_unpaid": "Avgiften är inte betald: räknas inte",
-  "lam.fee_unknown": "Föreningen för inte avgifter i ClubAdmin: kontrollera betalningen",
+  "lam.fee_unknown": "Föreningen för inte avgifter i systemet: kontrollera betalningen",
   "lam.no_birth_date": "Födelsedatum saknas",
   "lam.pdf.deadline": "Sista dag i samordnad rapportering",
   "lam.pdf.source":
@@ -56,7 +56,7 @@ const en: Texts = {
   "lam.active_counted": "Counted as active",
   "lam.not_member": "Not a member on 31 December",
   "lam.fee_unpaid": "The fee is not paid: not counted",
-  "lam.fee_unknown": "The club does not keep fees in ClubAdmin: check the payment",
+  "lam.fee_unknown": "The club does not keep fees in the system: check the payment",
   "lam.no_birth_date": "Birth date missing",
   "lam.pdf.deadline": "Deadline in coordinated reporting",
   "lam.pdf.source":

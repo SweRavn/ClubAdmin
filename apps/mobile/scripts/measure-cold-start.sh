@@ -21,7 +21,7 @@ for i in $(seq 1 "$runs"); do
   adb shell am start -n "$app/.MainActivity" > /dev/null
   found=""
   for _ in $(seq 1 60); do
-    if adb logcat -d -v epoch -s ReactNativeJS:I | grep -q "ClubAdmin: home ready (cache)"; then
+    if adb logcat -d -v epoch -s ReactNativeJS:I | grep -q "Laganda: home ready (cache)"; then
       found=1
       break
     fi

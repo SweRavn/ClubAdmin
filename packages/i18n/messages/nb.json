@@ -22,7 +22,7 @@
     "challenge-required": "Vi må kontrollere at det er et menneske som sender"
   },
   "common": {
-    "appName": "ClubAdmin",
+    "appName": "{product}",
     "tagline": "Medlemmer, lag og aktiviteter for klubben din.",
     "skipToContent": "Hopp til hovedinnholdet",
     "loading": "Laster…",
@@ -158,7 +158,7 @@
     "wholeSchedule": "Hele timeplanen"
   },
   "onboarding": {
-    "title": "Velkommen til ClubAdmin",
+    "title": "Velkommen til {product}",
     "text": "Du er ikke med i noen klubb ennå.",
     "findClub": "Finn en klubb",
     "createClub": "Opprett en klubb",
@@ -431,12 +431,12 @@
     },
     "biometricUnlock": "Lås opp med Face ID eller fingeravtrykk",
     "unlock": "Lås opp",
-    "unlockPrompt": "Lås opp ClubAdmin",
+    "unlockPrompt": "Lås opp {product}",
     "cancel": "Avbryt",
     "offline": "Du er frakoblet. Lagrede data vises.",
     "savedAt": "Lagret {time}",
     "loadFailed": "Kunne ikke hente. Sjekk tilkoblingen og prøv igjen.",
-    "updateRequiredTitle": "Oppdater ClubAdmin",
+    "updateRequiredTitle": "Oppdater {product}",
     "updateRequiredBody": "Serveren støtter ikke lenger denne versjonen av appen. Installer den nyeste versjonen for å fortsette.",
     "updateAvailable": "En nyere versjon av appen er tilgjengelig.",
     "openStore": "Åpne butikken",
@@ -551,14 +551,14 @@
     }
   },
   "email": {
-    "footer": "Denne e-posten ble sendt av ClubAdmin på vegne av {club}.",
+    "footer": "Denne e-posten ble sendt av {product} på vegne av {club}.",
     "invitation": {
       "subject": "Invitasjon til {club}",
-      "body": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til å bli med i {club} i ClubAdmin.\n\nGodta invitasjonen:\n{url}\n\nInvitasjonen gjelder til {expires}. Hvis du ikke ventet den, kan du se bort fra denne e-posten."
+      "body": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til å bli med i {club} i {product}.\n\nGodta invitasjonen:\n{url}\n\nInvitasjonen gjelder til {expires}. Hvis du ikke ventet den, kan du se bort fra denne e-posten."
     },
     "joinRequest": {
       "approvedSubject": "{club}: velkommen!",
-      "approvedBody": "{club} har godkjent søknaden om at {person} blir med i klubben.{hasMessage, select, yes {\n\nMelding fra klubben:\n{message}} other {}}\n\nÅpne ClubAdmin:\n{url}",
+      "approvedBody": "{club} har godkjent søknaden om at {person} blir med i klubben.{hasMessage, select, yes {\n\nMelding fra klubben:\n{message}} other {}}\n\nÅpne {product}:\n{url}",
       "rejectedSubject": "{club}: søknaden din om medlemskap",
       "rejectedBody": "{club} har ikke godkjent søknaden om at {person} blir med i klubben.{hasMessage, select, yes {\n\nMelding fra klubben:\n{message}} other {}}"
     },
@@ -576,25 +576,25 @@
       "subject": "{club}: medlemsregisteret er eksportert",
       "body": "{requester} har eksportert medlemsregisteret i {club} ({columns}).{includeProtected, select, yes {\n\nEksporten inneholder medlemmer med skjermede personopplysninger.} other {}}\n\nAlle klubbansvarlige får denne e-posten ved hver eksport. Se eksportene:\n{url}"
     },
-    "footerPlain": "Denne e-posten ble sendt av ClubAdmin.",
+    "footerPlain": "Denne e-posten ble sendt av {product}.",
     "family": {
-      "invitationSubject": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til ClubAdmin",
-      "invitationBody": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til ClubAdmin som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}} for {hasWard, select, yes {{ward}} other {et barn eller en ungdom}}.\n\nTakk ja (logg inn, eller opprett en innlogging med denne e-postadressen):\n{url}\n\nInvitasjonen gjelder til {expires}. Hvis du ikke ventet den, kan du se bort fra e-posten.",
+      "invitationSubject": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til {product}",
+      "invitationBody": "{hasInviter, select, yes {{inviter} inviterer deg} other {Du er invitert}} til {product} som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}} for {hasWard, select, yes {{ward}} other {et barn eller en ungdom}}.\n\nTakk ja (logg inn, eller opprett en innlogging med denne e-postadressen):\n{url}\n\nInvitasjonen gjelder til {expires}. Hvis du ikke ventet den, kan du se bort fra e-posten.",
       "acceptedSubject": "{person} har takket ja til invitasjonen din",
-      "acceptedBody": "{person} har takket ja til invitasjonen din og er nå knyttet til {ward} som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}}.\n\nSe familien din i ClubAdmin:\n{url}",
+      "acceptedBody": "{person} har takket ja til invitasjonen din og er nå knyttet til {ward} som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}}.\n\nSe familien din i {product}:\n{url}",
       "emailChangeSubject": "Bekreft den nye e-postadressen din",
-      "emailChangeBody": "Hei {name},\n\nSkriv inn denne koden i ClubAdmin for å bytte e-postadressen for innlogging til denne adressen:\n\n{code}\n\nKoden gjelder til {expires}. Fortsett på profilen din:\n{url}\n\nHvis du ikke ba om byttet, kan du se bort fra denne e-posten; ingenting endres.",
-      "ownLoginSubject": "Din egen innlogging til ClubAdmin",
-      "ownLoginBody": "Hei {name}!\n\nNå kan du logge inn i ClubAdmin selv. Medlemskapene, gruppene og historikken din er som før.\n\nLogg inn eller opprett innloggingen din med denne e-postadressen:\n{url}\n\nLenken gjelder til {expires}.",
+      "emailChangeBody": "Hei {name},\n\nSkriv inn denne koden i {product} for å bytte e-postadressen for innlogging til denne adressen:\n\n{code}\n\nKoden gjelder til {expires}. Fortsett på profilen din:\n{url}\n\nHvis du ikke ba om byttet, kan du se bort fra denne e-posten; ingenting endres.",
+      "ownLoginSubject": "Din egen innlogging til {product}",
+      "ownLoginBody": "Hei {name}!\n\nNå kan du logge inn i {product} selv. Medlemskapene, gruppene og historikken din er som før.\n\nLogg inn eller opprett innloggingen din med denne e-postadressen:\n{url}\n\nLenken gjelder til {expires}.",
       "ownLoginAgeSubject": "{ward} kan nå få egen innlogging",
-      "ownLoginAgeBody": "{ward} har nådd alderen for egen innlogging til ClubAdmin, med egen e-postadresse. Alt om medlemskap og historikk blir værende.\n\nGi {ward} egen innlogging på familiesiden:\n{url}",
+      "ownLoginAgeBody": "{ward} har nådd alderen for egen innlogging til {product}, med egen e-postadresse. Alt om medlemskap og historikk blir værende.\n\nGi {ward} egen innlogging på familiesiden:\n{url}",
       "adultYoungSubject": "Du bestemmer hvem som beholder tilgangen",
-      "adultYoungBody": "Du har nådd myndighetsalderen. Foresatte har fortsatt tilgang til kontoen og opplysningene dine i ClubAdmin til du bestemmer noe annet.\n\nVelg for hver foresatt om de skal beholde tilgangen:\n{url}",
+      "adultYoungBody": "Du har nådd myndighetsalderen. Foresatte har fortsatt tilgang til kontoen og opplysningene dine i {product} til du bestemmer noe annet.\n\nVelg for hver foresatt om de skal beholde tilgangen:\n{url}",
       "adultGuardianSubject": "{ward} har nådd myndighetsalderen",
-      "adultGuardianBody": "{ward} har nådd myndighetsalderen. Tilgangen din fortsetter til {ward} bestemmer noe annet; for å bestemme trenger {ward} egen innlogging til ClubAdmin.\n\nGi {ward} egen innlogging på familiesiden:\n{url}",
+      "adultGuardianBody": "{ward} har nådd myndighetsalderen. Tilgangen din fortsetter til {ward} bestemmer noe annet; for å bestemme trenger {ward} egen innlogging til {product}.\n\nGi {ward} egen innlogging på familiesiden:\n{url}",
       "adultEndedSubject": "Tilgangen din som foresatt er avsluttet",
-      "adultEndedBody": "{hasWard, select, yes {{ward}} other {Ungdommen}} har nådd myndighetsalderen og bestemt at tilgangen din som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}} avsluttes. Du ser ikke lenger opplysningene deres i ClubAdmin.\n\n{url}",
-      "clubInvitationSubject": "{club} inviterer deg til ClubAdmin",
+      "adultEndedBody": "{hasWard, select, yes {{ward}} other {Ungdommen}} har nådd myndighetsalderen og bestemt at tilgangen din som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}} avsluttes. Du ser ikke lenger opplysningene deres i {product}.\n\n{url}",
+      "clubInvitationSubject": "{club} inviterer deg til {product}",
       "clubInvitationBody": "{club} har registrert {hasWard, select, yes {{ward}} other {et barn eller en ungdom}} som medlem og inviterer deg som {kind, select, parent {forelder} legal_guardian {verge} relative {slektning} step_parent {bonusforelder} foster_parent {fosterforelder} other {kontaktperson}}. Klubben la inn medlemskapet fra en søknad eller fra sitt tidligere medlemsregister.\n\nTakk ja (logg inn, eller opprett en innlogging med denne e-postadressen):\n{url}\n\nHar du allerede en innlogging, knyttes barnet til den først når du takker ja. Invitasjonen gjelder til {expires}. Ventet du den ikke, kan du se bort fra denne e-posten eller kontakte klubben."
     },
     "membersImportFinished": {
@@ -620,7 +620,7 @@
         "subject": "Kreditnota {number} fra {seller}",
         "body": "Her er kreditnota {number} til {club}: {amount}. Den krediterer faktura {credited}.\n\nKreditnotaen er vedlagt som PDF.{hasLink, select, yes {\n\nKlubbens faktureringsside (innlogging kreves):\n{url}} other {}}"
       },
-      "footer": "Denne e-posten ble sendt av {seller} til fakturaadressen til {club} i ClubAdmin."
+      "footer": "Denne e-posten ble sendt av {seller} til fakturaadressen til {club} i {product}."
     }
   },
   "profileForm": {
@@ -753,7 +753,7 @@
     "invalid": "Invitasjonen gjelder ikke lenger. Be klubben om en ny.",
     "login": "Logg inn eller opprett en konto for å takke ja",
     "accept": "Bli med i {club}",
-    "intro": "Du er invitert til å bli med i {club} i ClubAdmin.",
+    "intro": "Du er invitert til å bli med i {club} i {product}.",
     "completeProfile": "Fyll ut profilen din først, så kommer du tilbake hit.",
     "gives": "Hvis du takker ja",
     "groupAs": "blir du med i {group} som {role}",
@@ -1314,7 +1314,7 @@
     },
     "duplicates": {
       "title": "Mulige duplikater",
-      "notice": "{name} kan finnes to ganger i ClubAdmin.",
+      "notice": "{name} kan finnes to ganger i {product}.",
       "noClubs": "Ingen klubber",
       "guardians": "Foresatte: {names}",
       "merge": "Slå sammen",
@@ -1347,7 +1347,7 @@
     },
     "adult": {
       "title": "Dine foresatte",
-      "intro": "Du har nådd myndighetsalderen. Du bestemmer hvilke av de foresatte som skal beholde tilgang til kontoen og opplysningene dine i ClubAdmin.",
+      "intro": "Du har nådd myndighetsalderen. Du bestemmer hvilke av de foresatte som skal beholde tilgang til kontoen og opplysningene dine i {product}.",
       "keepMeans": "Behold tilgang: de ser og kan gjøre det samme som før.",
       "endMeans": "Avslutt tilgang: de ser ikke lenger opplysningene dine. De får vite at tilgangen er avsluttet, men ikke hvorfor.",
       "later": "Du kan også avslutte tilgang senere på familiesiden.",
@@ -2241,7 +2241,7 @@
       "protection": {
         "removed": {
           "title": "Et barns beskyttede identitet ble slått av",
-          "body": "En annen foresatt slo av beskyttet identitet for barnet ditt. Åpne familiesiden i ClubAdmin for å se det."
+          "body": "En annen foresatt slo av beskyttet identitet for barnet ditt. Åpne familiesiden i {product} for å se det."
         }
       }
     },
@@ -2267,15 +2267,15 @@
       "title": "Nytt varsel"
     },
     "generic": {
-      "title": "ClubAdmin",
-      "body": "Nytt varsel fra ClubAdmin"
+      "title": "{product}",
+      "body": "Nytt varsel fra {product}"
     },
     "about": "Gjelder: {names}",
     "protectedMember": "et medlem (beskyttet identitet)",
     "mandatory": "Denne e-posten kan ikke slås av: den gjelder kontoen din eller klubbens administrasjon.",
     "unsubscribe": "Vil du ikke ha slike e-poster? {url}\nEndre hvilke e-poster du får: {settings}",
     "digest": {
-      "subject": "ClubAdmin: {count, plural, one {# nyhet} other {# nyheter}} til deg",
+      "subject": "{product}: {count, plural, one {# nyhet} other {# nyheter}} til deg",
       "intro": "Dette har skjedd siden sist ({count, plural, one {# sak} other {# saker}}):",
       "noClub": "Kontoen og familien din",
       "unsubscribeCategory": "Ingen flere e-poster om {category}: {url}",
@@ -2351,7 +2351,7 @@
       "protection": {
         "changed": {
           "title": "Beskyttet identitet endret i {club}",
-          "body": "Et medlems beskyttede identitet ble slått {change, select, on {på} other {av}}. Åpne ClubAdmin for å se hvem."
+          "body": "Et medlems beskyttede identitet ble slått {change, select, on {på} other {av}}. Åpne {product} for å se hvem."
         }
       }
     },
@@ -2722,7 +2722,7 @@
     "v1": {
       "controller": {
         "title": "Hvem som er ansvarlig",
-        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. ClubAdmin behandler opplysningene på vegne av klubben."
+        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
       },
       "data": {
         "title": "Hva vi lagrer",
@@ -2734,7 +2734,7 @@
       },
       "consents": {
         "title": "Samtykker",
-        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i ClubAdmin. Barn under samtykkealderen representeres av foresatte."
+        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i {product}. Barn under samtykkealderen representeres av foresatte."
       },
       "retention": {
         "title": "Hvor lenge",
@@ -2742,7 +2742,7 @@
       },
       "recipients": {
         "title": "Hvem som mottar opplysninger",
-        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og ClubAdmins leverandører av drift, e-post og push-varsler. Opplysninger selges aldri."
+        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og leverandørene av drift, e-post og push-varsler som {product} bruker. Opplysninger selges aldri."
       },
       "rights": {
         "title": "Dine rettigheter",
@@ -2756,7 +2756,7 @@
     "v2": {
       "controller": {
         "title": "Hvem som er ansvarlig",
-        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. ClubAdmin behandler opplysningene på vegne av klubben."
+        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
       },
       "data": {
         "title": "Hva vi lagrer",
@@ -2768,7 +2768,7 @@
       },
       "consents": {
         "title": "Samtykker",
-        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i ClubAdmin. Barn under samtykkealderen representeres av foresatte."
+        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i {product}. Barn under samtykkealderen representeres av foresatte."
       },
       "retention": {
         "title": "Hvor lenge",
@@ -2776,7 +2776,7 @@
       },
       "recipients": {
         "title": "Hvem som mottar opplysninger",
-        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og ClubAdmins leverandører av drift, e-post og push-varsler. Opplysninger selges aldri."
+        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og leverandørene av drift, e-post og push-varsler som {product} bruker. Opplysninger selges aldri."
       },
       "rights": {
         "title": "Dine rettigheter",
@@ -2862,7 +2862,7 @@
     "decisions": "Registrerte vedtak",
     "effectiveFrom": "gjelder fra {date}",
     "recordDecision": "Registrer et styrevedtak",
-    "recordHint": "Disse innstillingene endres bare ved vedtak i styret eller et møte. ClubAdmin registrerer vedtaket; sjekk at det følger vedtektene.",
+    "recordHint": "Disse innstillingene endres bare ved vedtak i styret eller et møte. {product} registrerer vedtaket; sjekk at det følger vedtektene.",
     "body": "Vedtatt av",
     "decidedOn": "Dato for vedtaket",
     "reference": "Sak i protokollen (f.eks. § 7)",
@@ -2888,7 +2888,7 @@
     "recordPaper": "Registrer papirsamtykke",
     "exports": {
       "title": "Last ned opplysningene mine",
-      "intro": "Få en fil med alt ClubAdmin og klubbene dine har om deg eller barna dine: lesbar i en nettleser og som data. Den er klar i løpet av noen minutter og kan lastes ned i sju dager.",
+      "intro": "Få en fil med alt {product} og klubbene dine har om deg eller barna dine: lesbar i en nettleser og som data. Den er klar i løpet av noen minutter og kan lastes ned i sju dager.",
       "includesHistory": "Den inneholder også historikken for opplysningene dine: hvem som endret hva, og når.",
       "requestSelf": "Be om opplysningene mine",
       "requestFor": "Be om opplysningene til {name}",
@@ -2946,23 +2946,23 @@
   "dataExport": {
     "title": "Opplysninger om {name}",
     "generated": "Laget {date}.",
-    "platform": "ClubAdmin (plattformen)",
+    "platform": "{product} (plattformen)",
     "hiddenPerson": "Noen du ikke kan se",
     "yes": "Ja",
     "no": "Nei",
     "empty": "Ingenting her.",
     "controller": {
-      "platform": "ClubAdmin er ansvarlig for denne delen: innlogging, innstillinger, familiekoblinger og varsler.",
+      "platform": "{product} er ansvarlig for denne delen: innlogging, innstillinger, familiekoblinger og varsler.",
       "club": "{club} er ansvarlig for denne delen (behandlingsansvarlig etter GDPR)."
     },
     "readme": {
       "title": "Om denne filen",
-      "intro": "Filen inneholder det ClubAdmin har om personen, fra plattformen og fra hver klubb. data.json inneholder det samme i maskinlesbar form (beskrevet i ClubAdmins dokumentasjon, docs/api/data-export.md).",
-      "controllers": "Hver klubb er ansvarlig for sin del; ClubAdmin er ansvarlig for innlogging, innstillinger, familiekoblinger og varsler.",
+      "intro": "Filen inneholder det {product} har om personen, fra plattformen og fra hver klubb. data.json inneholder det samme i maskinlesbar form (beskrevet i dokumentasjonen for {product}, docs/api/data-export.md).",
+      "controllers": "Hver klubb er ansvarlig for sin del; {product} er ansvarlig for innlogging, innstillinger, familiekoblinger og varsler.",
       "notIncluded": "Ikke med: klubbenes interne notater, andres kontaktopplysninger, tekniske sikkerhetslogger og sikkerhetskopier.",
       "askClub": "Vil du se en klubbs interne notater eller be den rette eller slette noe, kontakt klubben: kontaktopplysningene står i personvernerklæringen.",
-      "formats": "Datoer vises i din tidssone. Personer du ikke kan se i ClubAdmin, navngis ikke.",
-      "files": "Filer du har gitt ClubAdmin (dokumenter du har lastet opp, profilbilder) ligger i mappen files; tabellene viser hvor hver fil ligger."
+      "formats": "Datoer vises i din tidssone. Personer du ikke kan se i {product}, navngis ikke.",
+      "files": "Filer du har gitt {product} (dokumenter du har lastet opp, profilbilder) ligger i mappen files; tabellene viser hvor hver fil ligger."
     },
     "sections": {
       "person": "Person",
@@ -3702,7 +3702,7 @@
       "linkComing": "{name} kommer: {url}",
       "linkNotComing": "{name} kommer ikke: {url}",
       "answerBy": "Svar innen {deadline}",
-      "footer": "Abonnement via ClubAdmin – administrer på {url}",
+      "footer": "Abonnement via {product} – administrer på {url}",
       "noAccess": "Abonnementet har ikke lenger tilgang.",
       "duty": "Dugnadsvakt: {title}"
     },
@@ -3805,7 +3805,7 @@
     "noClub": "Utenfor en klubb",
     "viewers": {
       "protected": "Noen med beskyttet identitet",
-      "operator": "ClubAdmins brukerstøtte",
+      "operator": "Brukerstøtte for {product}",
       "former_member": "Et tidligere medlem"
     },
     "surfaces": {
@@ -4060,7 +4060,7 @@
     "changeCard": "Bytt kort",
     "useInvoice": "Betal med faktura i stedet",
     "cardOnFile": "Kort: {brand} som slutter på {last4}",
-    "cardHint": "Kortopplysningene fylles ut på betalingsleverandørens side; ClubAdmin ser dem aldri. Fakturaer trekkes fra kortet når de utstedes; forfallsdato og påminnelser er de samme som for faktura.",
+    "cardHint": "Kortopplysningene fylles ut på betalingsleverandørens side; {product} ser dem aldri. Fakturaer trekkes fra kortet når de utstedes; forfallsdato og påminnelser er de samme som for faktura.",
     "cardSaved": "Takk. Kortet lagres så snart betalingsleverandøren bekrefter det (vanligvis innen ett minutt).",
     "paidThanks": "Takk for betalingen. Den vises så snart betalingsleverandøren bekrefter den.",
     "payNow": "Betal nå med kort"
@@ -4391,7 +4391,7 @@
       },
       "billing_invoices_read": {
         "name": "Se fakturaer",
-        "description": "Kan se og laste ned klubbens fakturaer fra ClubAdmin.",
+        "description": "Kan se og laste ned klubbens fakturaer fra {product}.",
         "example": "Kan for eksempel laste ned en faktura til regnskapet."
       },
       "group_channels_create": {
@@ -4701,7 +4701,7 @@
     "inGroups": "i {count, plural, one {en gruppe} other {# grupper}}",
     "groupRole": "Rolle i gruppen",
     "helpTitle": "Slik fungerer roller",
-    "helpIntro": "ClubAdmin bestemmer hvilke tillatelser som finnes. Klubben bestemmer hvilke roller den har og hva hver rolle får gjøre.",
+    "helpIntro": "{product} bestemmer hvilke tillatelser som finnes. Klubben bestemmer hvilke roller den har og hva hver rolle får gjøre.",
     "helpPermission": "Tillatelse",
     "helpPermissionText": "Noe man får gjøre, for eksempel se medlemsregisteret eller planlegge gruppens aktiviteter.",
     "helpRole": "Rolle",
@@ -6752,7 +6752,7 @@
     "pausedHelp": "Automatiseringen er satt på pause ({reason}). Rett årsaken og slå den på igjen.",
     "updateAvailable": "Versjon {version} finnes",
     "updateTo": "Oppdater til {version}",
-    "official": "Fra ClubAdmin",
+    "official": "Fra {product}",
     "publisher": "Fra {club}",
     "version": "Versjon {version}",
     "runAs": "Kjøres på vegne av",
@@ -6909,7 +6909,7 @@
     },
     "catalogue": {
       "title": "Katalog",
-      "intro": "Ferdige automatiseringer fra ClubAdmin og fra andre klubber, gjennomgått før de vises her, og klubbens egne.",
+      "intro": "Ferdige automatiseringer fra {product} og fra andre klubber, gjennomgått før de vises her, og klubbens egne.",
       "search": "Søk i katalogen",
       "searchButton": "Søk",
       "categories": "Kategorier",

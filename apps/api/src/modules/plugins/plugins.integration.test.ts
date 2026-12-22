@@ -31,7 +31,7 @@ const swedish = definePlugin({
   manifest: {
     id: "se.test.host",
     version: "1.0.0",
-    publisher: "ClubAdmin tests",
+    publisher: "Laganda tests",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.0.0",
     capabilities: ["background-checks"],

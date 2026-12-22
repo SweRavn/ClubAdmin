@@ -6,6 +6,7 @@ import "reflect-metadata";
 
 import type { IncomingMessage } from "node:http";
 
+import { setProductName } from "@clubadmin/i18n";
 import { createLogger, type Logger } from "@clubadmin/server-kit";
 import {
   AUTHZ_VERSION_HEADER,
@@ -67,6 +68,8 @@ export async function createApp(
 ): Promise<NestFastifyApplication> {
   const logger =
     options.logger ?? createLogger({ service: "clubadmin-api", level: config.LOG_LEVEL });
+
+  setProductName(config.PRODUCT_NAME);
 
   if (config.DEV_AUTH) logger.warn(DEV_AUTH_WARNING);
   if (config.LOAD_TEST) logger.warn(LOAD_TEST_WARNING);

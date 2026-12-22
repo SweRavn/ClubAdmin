@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Typed configuration from environment variables, validated once at startup.
 
-import { ENTITLEMENT_FEATURES, featureFlagName, z } from "@clubadmin/shared";
+import {
+  ENTITLEMENT_FEATURES,
+  featureFlagName,
+  PRODUCT_NAME,
+  PRODUCT_NAME_PATTERN,
+  z,
+} from "@clubadmin/shared";
 
 export class ConfigError extends Error {
   readonly issues: { variable: string; message: string }[];
@@ -74,7 +80,7 @@ export const baseConfigShape = {
   BILLING_INVOICE_PREFIX: z
     .string()
     .regex(/^[A-Z0-9-]{1,12}$/)
-    .default("CA-"),
+    .default("LA-"),
   /** The seller's VAT rate in basis points (2500 = 25 %). */
   BILLING_VAT_RATE_BP: z.coerce.number().int().min(0).max(10_000).default(2500),
   BILLING_PAYMENT_TERMS_DAYS: z.coerce.number().int().min(1).max(90).default(30),
@@ -102,6 +108,11 @@ export const baseConfigShape = {
   GIT_COMMIT: z.string().default("unknown"),
   SOURCE_URL: z.url().default("https://github.com/SweRavn/ClubAdmin"),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
+  /** The product's name in everything people see (ADR 0071). */
+  PRODUCT_NAME: z
+    .string()
+    .regex(PRODUCT_NAME_PATTERN, "letters, digits, spaces and . & -, at most 40 characters")
+    .default(PRODUCT_NAME),
   /** Record history kept for this many months (ADR 0017). */
   HISTORY_RETENTION_MONTHS: z.coerce.number().int().min(1).default(24),
   /** Audit events kept for this many months (P1.8a, audit:retention; at least 12). */
@@ -185,7 +196,7 @@ export function billingSellerIssues(
 
 /** A fictional seller for development and tests (never a real company or bankgiro). */
 export const DEMO_SELLER: BillingSeller = {
-  name: "Exempelbolaget ClubAdmin AB (fiktivt)",
+  name: "Exempelbolaget Laganda AB (fiktivt)",
   organizationNumber: "559999-9999",
   vatNumber: "SE559999999901",
   address: { street: "Exempelgatan 1", postalCode: "111 11", city: "Stockholm", country: "SE" },

@@ -1,6 +1,6 @@
 # Production: installation, updates and scaling
 
-How ClubAdmin runs in production: on one virtual machine first, updated
+How Laganda runs in production: on one virtual machine first, updated
 from git with its database migrated safely, tested from a real phone, and
 grown to several machines when the load calls for it.
 
@@ -22,7 +22,7 @@ grown to several machines when the load calls for it.
 4. [Testing from a real phone](#testing-from-a-real-phone)
 5. [App updates: JavaScript or native](#app-updates-javascript-or-native)
 6. [Monitoring and backups](#monitoring-and-backups)
-7. [How ClubAdmin scales](#how-clubadmin-scales)
+7. [How Laganda scales](#how-laganda-scales)
 8. [Growing to several machines](#growing-to-several-machines)
 9. [Load testing](#load-testing)
 
@@ -62,7 +62,7 @@ builds them itself (`--build`, no registry needed).
 
 `api`, `web` and `worker` keep no state of their own: everything they
 share is in PostgreSQL, Valkey and the object storage. That is what lets
-them run as several copies later (see [scaling](#how-clubadmin-scales)).
+them run as several copies later (see [scaling](#how-laganda-scales)).
 
 ## Installing on one machine
 
@@ -76,6 +76,10 @@ them run as several copies later (see [scaling](#how-clubadmin-scales)).
   (the last serves the pre-signed links browsers download files and
   profile pictures from). A phone trusts only publicly issued
   certificates, so the hosts must be real names.
+  The web app can also be on the domain itself (`--app-domain example.se`).
+  **More domains** that should lead to the web app (a `www.` name, other
+  spellings) go in `REDIRECT_DOMAINS` in `.env`, comma-separated: Caddy
+  gets a certificate for each and redirects permanently to the same path.
 - **Firewall**: open 22 (SSH, keys only), 80 and 443. PostgreSQL, Valkey,
   Garage and Zitadel are reached only on the Docker network: only Caddy
   publishes ports.
@@ -116,7 +120,7 @@ installation):
    `.env`), starts the login UI (`zitadel-login`) and creates the
    first operator: a Zitadel user for `--email` with a one-time password
    (printed once, to change at the first login). The operator role in
-   ClubAdmin needs the person's account, which the API creates at the first
+   Laganda needs the person's account, which the API creates at the first
    login: **log in once, then run `scripts/install.sh` again**;
 6. starts the apps and waits until `https://api.…/health/ready` answers;
 7. records the installation in `deployments.log` and prints which settings
@@ -143,6 +147,18 @@ real members.
 `SMTP_PORT_INTERNAL`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_TLS` (set them
 before the first start: Zitadel takes them when it creates its instance).
 
+Before the first email is sent, the sending domain (`MAIL_FROM_ADDRESS`)
+needs three DNS records: **SPF** and **DKIM** as the email provider
+describes them, and **DMARC** (`_dmarc.<domain>`, start with
+`v=DMARC1; p=none; rua=mailto:<your address>`, then `p=quarantine` once
+the reports show only your own mail). A subdomain such as
+`mail.example.se` keeps the main domain's reputation apart.
+
+**Your own name** (ADR 0071): `PRODUCT_NAME` in `.env` replaces "Laganda" in
+the web, emails, notifications, calendars and the English login pages. The
+Swedish and Norwegian login pages take it when the login image is built
+(`infra/zitadel/README.md`), the app when it is built (below).
+
 **Docker compose by hand**: the scripts call
 ```sh
 docker compose --project-name clubadmin --env-file .env \
@@ -150,6 +166,17 @@ docker compose --project-name clubadmin --env-file .env \
 # one-off commands in the tools image (infra/docker/tools.sh):
 docker compose ... run --rm tools db:status
 ```
+
+**The hosted service** (ADR 0071) uses these names; nothing in the code
+assumes them:
+
+| Name | Setting |
+|---|---|
+| `laganda.eu` | the web app and the public club pages: `--app-domain`; also `MOBILE_WEB_URL`, which the app's universal and app links use |
+| `api.laganda.eu`, `auth.laganda.eu`, `s3.laganda.eu` | `--api-domain`, `--auth-domain`, `--s3-domain` |
+| `mail.laganda.eu` | `MAIL_FROM_ADDRESS` and Zitadel's sender, with SPF, DKIM and DMARC |
+| `updates.laganda.eu` | app updates *(P3.17)* |
+| `www.laganda.eu` and the other Laganda domains | `REDIRECT_DOMAINS` |
 
 ### 3. A test installation
 Without public names (a VM, a laptop, CI), Caddy can issue certificates
@@ -279,7 +306,10 @@ trust it), and builds for `arm64-v8a` (`--arch x86_64` for an emulator).
 `--dry-run` prints the settings. The `preview` variant has its own app ID,
 so it installs next to a development build. Send the APK to testers, or use Firebase App
 Distribution. `pnpm auth:configure` registers the mobile app's redirect
-URI (`clubadmin-preview://…`) in Zitadel.
+URI (`laganda-preview://…`) in Zitadel. An app of your own in the stores
+needs its own identifiers: set `PRODUCT_NAME`, `APP_ID` and `APP_SCHEME` in
+the server's `.env`, run `scripts/install.sh` again (it registers the
+scheme in Zitadel) and build with `--env`.
 
 **iOS** needs a Mac with Xcode and an Apple Developer account
 (`expo prebuild --platform ios`, then build and install from Xcode, or
@@ -384,7 +414,7 @@ download in the background and use the update at their next start.
 - **Logs**: JSON with IDs only (no personal data, CLAUDE.md rule 5);
   Docker's log rotation keeps them bounded.
 
-## How ClubAdmin scales
+## How Laganda scales
 
 What makes adding machines possible:
 - **Stateless app processes.** `api`, `web` and `worker` keep nothing
@@ -433,7 +463,7 @@ its budget: that is cheaper than a machine.
 4. **Workers on their own nodes** when background work (notifications to
    a large club, PDFs, exports, the books) competes with the API.
 5. **Connection pooling** (PgBouncer in transaction mode) when many app
-   processes open too many connections. ClubAdmin sets the tenant and the
+   processes open too many connections. Laganda sets the tenant and the
    actor per transaction (`set_config(..., true)` inside
    `withTenant`/`withActor`), which works with transaction pooling; verify
    with the integration tests against the pooler before using it.

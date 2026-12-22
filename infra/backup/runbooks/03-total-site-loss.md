@@ -12,7 +12,7 @@ is encrypted with it), and DNS access.
 1. **Provision** new infrastructure in another region or at another
    provider (hosted service: the IaC in the private ops repository; placeholder
    until it exists):
-   - servers with Docker, the same ClubAdmin release (`git checkout <tag>`);
+   - servers with Docker, the same Laganda release (`git checkout <tag>`);
    - a new files bucket for the application;
    - the installation's settings and secrets (`.env`), with the backup
      settings pointing at the **existing** backup bucket.

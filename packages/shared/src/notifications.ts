@@ -285,7 +285,7 @@ export const NotificationSettingsSchema = z
       .optional(),
     /** Push is held during these hours (recipient's time zone); null: off. */
     quietHours: z.object({ from: clock, to: clock }).nullable().optional(),
-    /** Off: push notifications say only "New notification from ClubAdmin". */
+    /** Off: push notifications say only "New notification from Laganda". */
     pushPreview: z.boolean().optional(),
   })
   .openapi("NotificationSettings");

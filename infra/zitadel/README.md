@@ -6,9 +6,9 @@ Zitadel through its API, idempotently. Implementation:
 
 | File | Contents |
 |---|---|
-| `clubadmin.json` | Project `clubadmin`; OIDC apps `web` (confidential, code + PKCE), `mobile` (native, PKCE) and the `api` app; the `clubadmin-api` machine user (ends Zitadel sessions when a session is revoked; deletes the Zitadel user when an account is deleted, P1.8b, with the instance role `IAM_USER_MANAGER`); login, password, lockout and domain policies; token lifetimes; branding; languages; which login UI the apps use; the breached-password check's target and the API methods that call it (`passwordCheck`, ADR 0005). `${PUBLIC_WEB_URL}` and other `${VAR}`s come from the environment. |
+| `clubadmin.json` | Project `clubadmin`; OIDC apps `web` (confidential, code + PKCE), `mobile` (native, PKCE) and the `api` app; the `clubadmin-api` machine user (ends Zitadel sessions when a session is revoked; deletes the Zitadel user when an account is deleted, P1.8b, with the instance role `IAM_USER_MANAGER`); login, password, lockout and domain policies; token lifetimes; branding; languages; which login UI the apps use; the breached-password check's target and the API methods that call it (`passwordCheck`, ADR 0005). `${PUBLIC_WEB_URL}` and other `${VAR}`s come from the environment; `PRODUCT_NAME` and `APP_SCHEME` have defaults (ADR 0071). |
 | `login-image/` | Our build of Zitadel's login UI v2 with Swedish and Norwegian (`locales/`, `patch.mjs`, `Dockerfile`; built by `.github/workflows/login-image.yml`, ADR 0005). |
-| `login-v2-texts/<lang>.json` | Hosted texts merged over the login UI v2's built-in ones, for languages Zitadel has texts for (English: ClubAdmin wording). |
+| `login-v2-texts/<lang>.json` | Hosted texts merged over the login UI v2's built-in ones, for languages Zitadel has texts for (English: Laganda wording). |
 | `login-texts/<lang>.json` | The same for the old login UI v1 (`"loginVersion": "v1"`). |
 
 **Development:** the token of the `clubadmin-config` machine user is read from
@@ -41,6 +41,14 @@ Zitadel ([#3](https://github.com/SweRavn/ClubAdmin/issues/3)).
 ```
 docker build -t clubadmin-login:local infra/zitadel/login-image
 ZITADEL_LOGIN_IMAGE=clubadmin-login:local pnpm dev:services
+```
+
+An installation with its own `PRODUCT_NAME` (ADR 0071) gets it in the English
+texts from `auth:configure`; the Swedish and Norwegian ones are part of the
+image, so build it with the name:
+
+```
+docker build --build-arg PRODUCT_NAME="Our name" -t our-login infra/zitadel/login-image
 ```
 
 To update Zitadel: change `ZITADEL_VERSION` and `ZITADEL_COMMIT` in the

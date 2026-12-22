@@ -1,6 +1,6 @@
 # Android emulator
 
-How to run the ClubAdmin app on an Android emulator against your local
+How to run the Laganda app on an Android emulator against your local
 services, step by step. Written for **Windows with WSL2** (the emulator runs
 in Windows, the repository and the services in WSL), the setup with the most
 steps; the notes say what differs on Linux and macOS. The short version is in
@@ -26,7 +26,7 @@ Sections 1–4 prepare the emulator and are the same for both.
 
 1. Install [Android Studio](https://developer.android.com/studio) in
    Windows. It is only needed for the Android SDK and the emulator: **do not
-   open the ClubAdmin repository in it.** Opening it from WSL makes Android
+   open the Laganda repository in it.** Opening it from WSL makes Android
    Studio hang on "Detecting project structure" (it reads the whole
    repository, `node_modules` included). If you already did, use *File →
    Close Project*; the welcome screen has *More Actions → Virtual Device
@@ -211,7 +211,7 @@ adb install -r /tmp/clubadmin-apk/app-release.apk
 
 If `adb install` fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (an
 earlier build signed differently), remove the old app first:
-`adb uninstall org.clubadmin.app.dev` (this also signs it out).
+`adb uninstall eu.laganda.app.dev` (this also signs it out).
 
 ## 6. Build it yourself (in WSL)
 
@@ -287,7 +287,7 @@ sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=
 ## 7. Test
 
 1. Keep `pnpm dev` running in WSL.
-2. Open **ClubAdmin** in the emulator's app list and pick a persona (who is
+2. Open **Laganda** in the emulator's app list and pick a persona (who is
    who: `seed-data.md`). For example Anna (two children in two clubs),
    Erik (leader: take attendance), Liam (English; not called up to IKN
    P2012's match, so it is not in his schedule).
@@ -312,7 +312,7 @@ pnpm dev:trust-ca --android     # back
 (`curl -Ls "https://get.maestro.mobile.dev" | bash`):
 
 ```bash
-maestro test -e APP_ID=org.clubadmin.app.dev -e APP_SCHEME=clubadmin-dev \
+maestro test -e APP_ID=eu.laganda.app.dev -e APP_SCHEME=laganda-dev \
   apps/mobile/maestro/08-answer.yaml
 ```
 
@@ -330,5 +330,5 @@ maestro test -e APP_ID=org.clubadmin.app.dev -e APP_SCHEME=clubadmin-dev \
 | The app cannot reach the server, the name resolves | Port forwarding lost after the emulator restarted, or the services/API not running | `pnpm dev:trust-ca --android`; `pnpm dev` |
 | Neither the emulator nor a browser in Windows reaches `https://clubadmin.localhost`, other sites work | Another program holds port 443 or 80 (another project's Docker containers, a local web server or proxy), a `netsh` port proxy or a proxy/VPN setting sends the traffic elsewhere, or the services are not running | In WSL: `pnpm dev:doctor`, `docker ps` (stop other projects' containers that publish 80/443), `curl -vk https://api.clubadmin.localhost/health/ready`. In PowerShell: `netstat -ano \| findstr ":443"` and `Get-Process -Id <pid>`, `netsh interface portproxy show all`, `curl.exe -vk https://api.clubadmin.localhost/health/ready`; check the proxy under *Settings → Network & internet → Proxy* and the hosts file `C:\Windows\System32\drivers\etc\hosts`. In the emulator: `adb reverse --list` (another app's forwarding of `tcp:443`: `adb reverse --remove-all`), then `pnpm dev:trust-ca --android` |
 | Certificate error in the emulator's Chrome | Caddy's certificate not in the emulator (or Caddy's data was deleted) | `pnpm dev:trust-ca --android` |
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | A build signed differently is installed | `adb uninstall org.clubadmin.app.dev` |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | A build signed differently is installed | `adb uninstall eu.laganda.app.dev` |
 | The build takes hours | WSL short of memory or cores | Section 6b; no `--clean` on rebuilds |

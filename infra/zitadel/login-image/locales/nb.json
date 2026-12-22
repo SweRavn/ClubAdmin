@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Tilbake",
-    "title": "Logg inn på ClubAdmin"
+    "title": "Logg inn på ${PRODUCT_NAME}"
   },
   "accounts": {
     "title": "Kontoer",
@@ -23,7 +23,7 @@
     }
   },
   "loginname": {
-    "title": "Logg inn på ClubAdmin",
+    "title": "Logg inn på ${PRODUCT_NAME}",
     "description": "Logg inn med e-postadressen din.",
     "register": "Opprett konto",
     "submit": "Fortsett",
@@ -324,7 +324,7 @@
       "title": "Opplysninger mangler",
       "description": "Oppgi e-postadresse, fornavn og etternavn for å opprette en konto."
     },
-    "title": "Opprett din ClubAdmin-konto",
+    "title": "Opprett din ${PRODUCT_NAME}-konto",
     "description": "Oppgi navnet og e-postadressen din. Vi sender en kode for å bekrefte adressen.",
     "noMethodAvailableWarning": "Det finnes ingen måte å logge inn på. Kontakt administratoren.",
     "selectMethod": "Velg hvordan du vil logge inn",
@@ -454,7 +454,7 @@
     "request": {
       "title": "{appName} vil koble til",
       "description": "{appName} får tilgang til:",
-      "disclaimer": "Ved å klikke på Tillat lar du {appName} og ClubAdmin bruke opplysningene dine i samsvar med deres vilkår og personvernerklæringer. Du kan når som helst trekke tilbake tilgangen.",
+      "disclaimer": "Ved å klikke på Tillat lar du {appName} og ${PRODUCT_NAME} bruke opplysningene dine i samsvar med deres vilkår og personvernerklæringer. Du kan når som helst trekke tilbake tilgangen.",
       "usercode": "Koden som vises på enheten:",
       "submit": "Tillat",
       "deny": "Avslå"

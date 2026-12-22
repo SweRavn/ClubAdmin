@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { SUPPORTED_LOCALES } from "@clubadmin/i18n";
-import { NOTIFICATION_TYPE_NAMES } from "@clubadmin/shared";
+import { setProductName, SUPPORTED_LOCALES } from "@clubadmin/i18n";
+import { NOTIFICATION_TYPE_NAMES, PRODUCT_NAME } from "@clubadmin/shared";
 import { describe, expect, it } from "vitest";
 
 import {
   hashPushToken,
+  message,
   openPushToken,
   renderNotice,
   sealPushToken,
@@ -61,6 +62,18 @@ describe("notice texts", () => {
     expect(sv.link).toBe("/activities/0199a000-0000-7000-8020-000000000001");
     expect(renderNotice("en", input).title).toMatch(/^Cancelled: Träning/);
     expect(renderNotice("sv", { ...input, type: "something.new" }).title).toBe("Ny notis");
+  });
+
+  it("name the product as the installation does (PRODUCT_NAME, ADR 0071)", () => {
+    // What push and the lock screen show when no club is named.
+    setProductName("Testklubben");
+    try {
+      expect(message("sv", "notify.generic.title", {})).toBe("Testklubben");
+      expect(message("sv", "notify.generic.body", {})).toBe("Ny notis från Testklubben");
+    } finally {
+      setProductName(PRODUCT_NAME);
+    }
+    expect(message("sv", "notify.generic.title", {})).toBe("Laganda");
   });
 
   it("never contain a person's name: every type renders in every language from params without names", () => {

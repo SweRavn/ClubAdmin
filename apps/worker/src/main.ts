@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createDatabase } from "@clubadmin/db";
+import { setProductName } from "@clubadmin/i18n";
 import { createLogger, loadEnvFiles, onShutdown } from "@clubadmin/server-kit";
 import { auditStreamConfig } from "@clubadmin/server-kit/audit-stream";
 import {
@@ -22,6 +23,7 @@ import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
 
 loadEnvFiles();
 const config = loadWorkerConfig();
+setProductName(config.PRODUCT_NAME);
 const logger = createLogger({ service: "clubadmin-worker", level: config.LOG_LEVEL });
 const db = createDatabase({
   url: config.DATABASE_URL,

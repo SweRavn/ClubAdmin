@@ -1,6 +1,6 @@
 # Licensing
 
-ClubAdmin is licensed under **AGPL-3.0-only** (see `LICENSE`) with an
+Laganda is licensed under **AGPL-3.0-only** (see `LICENSE`) with an
 additional permission for app-store distribution
 (see [`LICENSE-APP-STORE-EXCEPTION.md`](../LICENSE-APP-STORE-EXCEPTION.md)).
 Source files carry the header `SPDX-License-Identifier: AGPL-3.0-only`; the
@@ -8,7 +8,7 @@ exception applies to the whole repository.
 
 ## Why AGPL-3.0
 
-Anyone may use, modify and host ClubAdmin, but whoever offers a modified version
+Anyone may use, modify and host Laganda, but whoever offers a modified version
 as a network service must make their source code available to its users
 (section 13). This prevents closed forks of the hosted service.
 

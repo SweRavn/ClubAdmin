@@ -72,15 +72,15 @@ const token = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd";
 describe("invitation links", () => {
   it("read the token from the web's link and the app's scheme", () => {
     expect(invitationFromUrl(`https://clubadmin.example/join/${token}`)).toEqual({ token });
-    expect(invitationFromUrl(`clubadmin://join/${token}`)).toEqual({ token });
-    expect(invitationFromUrl("clubadmin://join/code?code=abcd-efgh")).toEqual({ code: "ABCDEFGH" });
+    expect(invitationFromUrl(`laganda://join/${token}`)).toEqual({ token });
+    expect(invitationFromUrl("laganda://join/code?code=abcd-efgh")).toEqual({ code: "ABCDEFGH" });
   });
 
   it("refuse anything else", () => {
     expect(invitationFromUrl("https://clubadmin.example/join/short")).toBeNull();
     expect(invitationFromUrl(`https://clubadmin.example/other/${token}`)).toBeNull();
     expect(invitationFromUrl(`https://clubadmin.example/join/${token}/more`)).toBeNull();
-    expect(invitationFromUrl("clubadmin://join/code?code=ABCDEFG0")).toBeNull();
+    expect(invitationFromUrl("laganda://join/code?code=ABCDEFG0")).toBeNull();
     expect(invitationFromUrl("not a url")).toBeNull();
   });
 

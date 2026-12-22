@@ -18,7 +18,7 @@ const today = (ctx: PluginContext) => ctx.now().toISOString().slice(0, 10);
 
 const COMMON = {
   version: "0.1.0",
-  publisher: "ClubAdmin tests",
+  publisher: "Laganda tests",
   licence: "AGPL-3.0-only",
   pluginApi: "^1.0.0",
   capabilities: ["background-checks" as const],

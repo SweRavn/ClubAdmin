@@ -10,7 +10,7 @@ export const nlYouth = definePlugin({
   manifest: {
     id: "nl.test.jeugdsubsidie",
     version: "0.1.0",
-    publisher: "ClubAdmin tests",
+    publisher: "Laganda tests",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.0.0",
     capabilities: ["grant-reporting"],

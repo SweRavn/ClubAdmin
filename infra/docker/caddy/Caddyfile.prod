@@ -59,6 +59,14 @@
 	}
 }
 
+# Other domains of the same service (REDIRECT_DOMAINS in .env: comma-separated,
+# e.g. "www.example.se, example.org"), each with its own certificate, lead
+# permanently to the same path on the web app. Unset: a name that never exists.
+{$REDIRECT_DOMAINS} {
+	header -Server
+	redir {$REDIRECT_TARGET}{uri} permanent
+}
+
 # The API for clients that hold their own tokens (mobile app, integrations).
 {$API_DOMAIN} {
 	import common

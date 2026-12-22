@@ -1,7 +1,8 @@
 # Zitadel's login UI v2 with Swedish (and Norwegian) texts (ADR 0005).
 # Upstream's app (apps/login, MIT) has no sv or nb and refuses languages it
 # does not list, so we build it from the tagged source with our message
-# files added (locales/, written in ClubAdmin's wording) and the languages
+# files added (locales/, in our wording; the product's name is the build argument
+# PRODUCT_NAME, ADR 0071) and the languages
 # added to its list (patch.mjs). Everything else is upstream's build and
 # runtime image (apps/login/Dockerfile). Built and pushed by
 # .github/workflows/login-image.yml; compose.yml pins the result.
@@ -26,7 +27,8 @@ RUN git clone --quiet --filter=blob:none --no-checkout --depth 1 --branch "$ZITA
 
 COPY locales/ /overlay/locales/
 COPY patch.mjs /overlay/
-RUN node /overlay/patch.mjs /src
+ARG PRODUCT_NAME=Laganda
+RUN PRODUCT_NAME="$PRODUCT_NAME" node /overlay/patch.mjs /src
 
 # Upstream's lockfile; install scripts off (nothing the login build needs runs one).
 RUN corepack enable \

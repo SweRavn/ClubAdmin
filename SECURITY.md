@@ -1,6 +1,6 @@
 # Security policy
 
-ClubAdmin stores personal data about children and adults. We take reports
+Laganda stores personal data about children and adults. We take reports
 seriously.
 
 ## Reporting a vulnerability

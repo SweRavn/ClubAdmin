@@ -55,7 +55,7 @@ export const fakePayments = definePlugin({
   manifest: {
     id: "dev.clubadmin.fake-payments",
     version: "1.0.0",
-    publisher: "ClubAdmin",
+    publisher: "Laganda",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.1.0",
     capabilities: ["payments"],

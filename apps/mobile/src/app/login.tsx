@@ -31,7 +31,7 @@ export default function Login() {
       // (error codes and HTTP statuses, never tokens or personal data).
       if (BUILD_VARIANT !== "production") {
         console.warn(
-          `ClubAdmin: login failed: ${cause instanceof Error ? cause.message : String(cause)}`,
+          `Laganda: login failed: ${cause instanceof Error ? cause.message : String(cause)}`,
         );
       }
       setError(t("login.failed"));

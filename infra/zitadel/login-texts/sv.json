@@ -1,6 +1,6 @@
 {
   "loginText": {
-    "title": "Logga in på ClubAdmin",
+    "title": "Logga in på ${PRODUCT_NAME}",
     "description": "Logga in med din e-postadress.",
     "loginNameLabel": "E-postadress",
     "loginNamePlaceholder": "namn@exempel.se",
@@ -8,7 +8,7 @@
     "nextButtonText": "Fortsätt"
   },
   "registrationUserText": {
-    "title": "Skapa ditt ClubAdmin-konto",
+    "title": "Skapa ditt ${PRODUCT_NAME}-konto",
     "description": "Ange ditt namn och din e-postadress. Vi skickar en kod för att bekräfta adressen.",
     "emailLabel": "E-postadress",
     "firstnameLabel": "Förnamn",

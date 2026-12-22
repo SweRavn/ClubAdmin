@@ -86,7 +86,7 @@ describe("VAT", () => {
 
 describe("OCR", () => {
   it("builds references with a length and a Luhn check digit", () => {
-    const ref = ocrReference("CA-000123");
+    const ref = ocrReference("LA-000123");
     // Digits 000123, length digit 8 (six digits + two), then the check digit.
     expect(ref.slice(0, 7)).toBe("0001238");
     expect(isValidLuhn(ref)).toBe(true);

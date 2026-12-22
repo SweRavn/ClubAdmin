@@ -5,7 +5,7 @@ first, then the document relevant to your task under `docs/`.
 
 ## What this is
 
-ClubAdmin: an open-source (AGPL-3.0), multi-tenant management system for sports
+Laganda: an open-source (AGPL-3.0), multi-tenant management system for sports
 clubs. Web (Next.js), iOS/Android (Expo), backend API (NestJS on Fastify),
 PostgreSQL. All TypeScript. See `docs/architecture.md`.
 

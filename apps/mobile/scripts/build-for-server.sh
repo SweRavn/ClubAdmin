@@ -10,7 +10,8 @@
 #
 # --env reads the server's settings from its .env (scripts/install.sh writes
 # them: APP_DOMAIN, API_DOMAIN, AUTH_DOMAIN, AUTH_MOBILE_CLIENT_ID,
-# AUTH_PROJECT_ID); only those keys are read, never its secrets. The server
+# AUTH_PROJECT_ID, and PRODUCT_NAME, APP_ID and APP_SCHEME for an app of its
+# own, ADR 0071); only those keys are read, never its secrets. The server
 # needs a certificate phones trust (a public domain, not --tls internal).
 # Needs Java 17+ and the Android SDK (docs/development.md, "Mobile app").
 # Prints the APK's path; install it with `adb install` or send it to the phone.
@@ -74,6 +75,10 @@ if [ -n "$env_file" ]; then
   client_id="${client_id:-$(from_env AUTH_MOBILE_CLIENT_ID)}"
   project_id="${project_id:-$(from_env AUTH_PROJECT_ID)}"
   port="$(from_env CADDY_HTTPS_PORT)"
+  for key in PRODUCT_NAME APP_ID APP_SCHEME; do
+    value="$(from_env "$key")"
+    [ -z "$value" ] || export "$key=$value"
+  done
   [ "$(from_env CADDY_TLS)" != internal ] ||
     die "the server uses Caddy's internal CA (--tls internal): phones do not trust it"
 fi

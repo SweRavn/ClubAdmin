@@ -2,7 +2,7 @@
 
 Swish payments with the club's own Swish Handel agreement (P3.6,
 [ADR 0064](../../docs/adr/0064-payments.md)). The money goes straight to
-the club's bank account; ClubAdmin never holds it.
+the club's bank account; Laganda never holds it.
 
 ## What the club sets up
 

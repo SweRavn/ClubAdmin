@@ -27,6 +27,8 @@ import { isIP, type LookupFunction } from "node:net";
 import type { Readable } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 
+import { productName } from "@clubadmin/i18n";
+
 export type SafeFetchErrorCode =
   | "invalid_url"
   | "not_https"
@@ -62,7 +64,7 @@ export interface SafeFetchOptions {
   timeoutMs?: number;
   /** Default 3; each hop is checked again (HTTPS, address). */
   maxRedirects?: number;
-  /** Default "ClubAdmin feed fetcher (+https://github.com/SweRavn/ClubAdmin)". */
+  /** Default "Laganda feed fetcher (the product's name, ADR 0071) (+https://github.com/SweRavn/ClubAdmin)". */
   userAgent?: string;
   /**
    * Only the default port (443), on every hop: for URLs clubs enter
@@ -94,7 +96,6 @@ export const SAFE_FETCH_DEFAULTS = {
   maxBytes: 1024 * 1024,
   timeoutMs: 10_000,
   maxRedirects: 3,
-  userAgent: "ClubAdmin feed fetcher (+https://github.com/SweRavn/ClubAdmin)",
 } as const;
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
@@ -417,7 +418,8 @@ export async function safeFetch(
     if (key === "host" || key === "content-length" || key === "connection") continue;
     headers[key] = value;
   }
-  headers["user-agent"] = options.userAgent ?? SAFE_FETCH_DEFAULTS.userAgent;
+  headers["user-agent"] =
+    options.userAgent ?? `${productName()} feed fetcher (+https://github.com/SweRavn/ClubAdmin)`;
   headers["accept-encoding"] = "gzip, deflate, br";
 
   const controller = new AbortController();

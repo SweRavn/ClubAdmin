@@ -110,7 +110,7 @@ export const billingDemoStep: DemoStep = {
 
 const SETTINGS: LedgerSettings = {
   seller: DEMO_SELLER,
-  invoicePrefix: "CA-",
+  invoicePrefix: "LA-",
   paymentTermsDays: 30,
   defaultPlan: "free",
 };

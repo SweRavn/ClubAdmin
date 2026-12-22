@@ -108,7 +108,7 @@ describe("reading a file from another program", () => {
 describe("writing", () => {
   it("writes type 4 that reads back the same", () => {
     const text = writeSie({
-      program: { name: "ClubAdmin", version: "1" },
+      program: { name: "Laganda", version: "1" },
       generatedOn: "2026-01-10",
       companyName: "Exempelföreningen",
       year: { startsOn: "2025-01-01", endsOn: "2025-12-31" },

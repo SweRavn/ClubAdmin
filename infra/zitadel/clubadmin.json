@@ -16,14 +16,14 @@
       "appType": "OIDC_APP_TYPE_NATIVE",
       "authMethodType": "OIDC_AUTH_METHOD_TYPE_NONE",
       "redirectUris": [
-        "clubadmin://auth/callback",
-        "clubadmin-preview://auth/callback",
-        "clubadmin-dev://auth/callback"
+        "${APP_SCHEME}://auth/callback",
+        "${APP_SCHEME}-preview://auth/callback",
+        "${APP_SCHEME}-dev://auth/callback"
       ],
       "postLogoutRedirectUris": [
-        "clubadmin://auth/logout",
-        "clubadmin-preview://auth/logout",
-        "clubadmin-dev://auth/logout"
+        "${APP_SCHEME}://auth/logout",
+        "${APP_SCHEME}-preview://auth/logout",
+        "${APP_SCHEME}-dev://auth/logout"
       ]
     },
     "api": {
@@ -33,12 +33,12 @@
   },
   "serviceUser": {
     "userName": "clubadmin-api",
-    "name": "ClubAdmin API (session revocation, account deletion)",
+    "name": "${PRODUCT_NAME} API (session revocation, account deletion)",
     "instanceRoles": ["IAM_LOGIN_CLIENT", "IAM_USER_MANAGER"]
   },
   "loginUser": {
     "userName": "clubadmin-login",
-    "name": "ClubAdmin login UI v2 (zitadel-login container)",
+    "name": "${PRODUCT_NAME} login UI v2 (zitadel-login container)",
     "instanceRoles": ["IAM_LOGIN_CLIENT"]
   },
   "loginPolicy": {

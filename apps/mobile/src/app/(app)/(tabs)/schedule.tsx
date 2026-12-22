@@ -56,7 +56,7 @@ function useColdStartMarker(dataUpdatedAt: number | undefined) {
     if (BUILD_VARIANT !== "development" && BUILD_VARIANT !== "preview") return;
     logged.current = true;
     const source = dataUpdatedAt < mountedAt.current ? "cache" : "network";
-    console.info(`ClubAdmin: home ready (${source})`);
+    console.info(`Laganda: home ready (${source})`);
   }, [dataUpdatedAt]);
 }
 

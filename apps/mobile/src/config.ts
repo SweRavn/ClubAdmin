@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Build-time settings (app.config.ts → extra) and the app's identity.
 
+import { PRODUCT_NAME } from "@clubadmin/shared/product-name";
 import Constants from "expo-constants";
 
 import type { AppExtra } from "../app.config.ts";
@@ -24,6 +25,7 @@ export const appConfig: AppExtra = {
   authProjectId: extra.authProjectId ?? "",
   devAuth: DEV_AUTH_BUILD && extra.devAuth === true,
   sourceUrl: extra.sourceUrl ?? "https://github.com/SweRavn/ClubAdmin",
+  productName: extra.productName ?? PRODUCT_NAME,
 };
 
 export const APP_VERSION = Constants.expoConfig?.version ?? "0.0.0";

@@ -25,6 +25,7 @@ import {
   type TenantContext,
   type Tx,
 } from "@clubadmin/db";
+import { productName } from "@clubadmin/i18n";
 import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
 import {
   type AudienceInput,
@@ -945,7 +946,7 @@ export class DocumentsService {
       groupId ? [{ kind: "group", groupId }] : [{ kind: "club" }],
     );
     // A folder of the same name the club made itself keeps its name.
-    for (const name of [base, `${base} (ClubAdmin)`]) {
+    for (const name of [base, `${base} (${productName()})`]) {
       const id = await repo.insertNoticesFolder(tx, {
         clubId,
         groupId,

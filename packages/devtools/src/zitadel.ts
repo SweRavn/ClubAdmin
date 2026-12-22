@@ -8,6 +8,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { PRODUCT_NAME } from "@clubadmin/shared/product-name";
+
 import { repoRoot } from "./paths.ts";
 
 export const zitadelConfigDir = join(repoRoot, "infra", "zitadel");
@@ -102,10 +104,16 @@ export class ZitadelError extends Error {
   }
 }
 
+/** Settings an installation may leave out: the product's name and the app's URL scheme (ADR 0071). */
+const DEFAULTS: Readonly<Record<string, string>> = {
+  PRODUCT_NAME,
+  APP_SCHEME: "laganda",
+};
+
 function substitute<T>(value: T, variables: ReadonlyMap<string, string>): T {
   return JSON.parse(
     JSON.stringify(value).replace(/\$\{([A-Z0-9_]+)\}/g, (whole, name: string) => {
-      const v = variables.get(name);
+      const v = variables.get(name) || DEFAULTS[name];
       if (v === undefined) throw new Error(`infra/zitadel: ${name} is not set`);
       return v.replace(/\/$/, "");
     }),
@@ -126,11 +134,14 @@ export function loadDesiredConfig(variables: ReadonlyMap<string, string>): Desir
 export function loadLoginTexts(
   dir: "login-texts" | "login-v2-texts",
   languages: string[],
+  variables: ReadonlyMap<string, string>,
 ): Map<string, Json> {
   const texts = new Map<string, Json>();
   for (const lang of languages) {
     const file = join(zitadelConfigDir, dir, `${lang}.json`);
-    if (existsSync(file)) texts.set(lang, JSON.parse(readFileSync(file, "utf8")) as Json);
+    if (existsSync(file)) {
+      texts.set(lang, substitute(JSON.parse(readFileSync(file, "utf8")) as Json, variables));
+    }
   }
   return texts;
 }
@@ -433,7 +444,11 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     changed(`default language: ${desired.languages.default}`);
   }
   if (desired.loginVersion === "v1") {
-    for (const [language, sections] of loadLoginTexts("login-texts", desired.languages.allowed)) {
+    for (const [language, sections] of loadLoginTexts(
+      "login-texts",
+      desired.languages.allowed,
+      options.variables,
+    )) {
       const current = await api<{ customText?: Json }>("GET", `/admin/v1/text/login/${language}`);
       const differs = Object.entries(sections).some(
         ([section, texts]) =>
@@ -449,6 +464,7 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     for (const [locale, translations] of loadLoginTexts(
       "login-v2-texts",
       desired.languages.allowed,
+      options.variables,
     )) {
       // 404 until the first PUT for that locale.
       const current = await api<{ translations?: Json }>(

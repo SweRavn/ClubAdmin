@@ -15,7 +15,10 @@ import {
   keysOf,
   localeOf,
   negotiateLocale,
+  productName,
+  setProductName,
   SUPPORTED_LOCALES,
+  templates,
   translate,
   withFallback,
 } from "./index.ts";
@@ -51,7 +54,7 @@ function argumentsOf(parsed: IntlMessageFormat): string[] {
 }
 
 describe("catalogues", () => {
-  const english = flat(catalogues.en);
+  const english = flat(templates.en);
 
   it.each(COMPLETE_LOCALES)("%s has exactly the keys of en", (locale) => {
     expect([...flat(catalogues[locale]).keys()].sort()).toEqual([...english.keys()].sort());
@@ -79,7 +82,7 @@ describe("catalogues", () => {
 
   it.each(SUPPORTED_LOCALES)("%s: valid ICU with the placeholders of en", (locale) => {
     const problems: string[] = [];
-    for (const [key, message] of flat(catalogues[locale])) {
+    for (const [key, message] of flat(templates[locale])) {
       let parsed: IntlMessageFormat;
       try {
         parsed = new IntlMessageFormat(message, locale);
@@ -93,6 +96,35 @@ describe("catalogues", () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+});
+
+describe("the product's name", () => {
+  it.each(SUPPORTED_LOCALES)("%s: written as {product}, never as text", (locale) => {
+    const named = [...flat(templates[locale])].filter(([, m]) => /clubadmin|laganda/i.test(m));
+    expect(named.map(([key]) => key)).toEqual([]);
+  });
+
+  // "{product}s" would decline the name (ADR 0071): "Support för {product}" instead.
+  it.each(["sv", "nb"] as const)("%s: never declined", (locale) => {
+    const declined = [...flat(templates[locale])].filter(([, m]) => /\{product\}\p{L}/u.test(m));
+    expect(declined.map(([key]) => key)).toEqual([]);
+  });
+
+  it("is filled in, and an installation may use its own", () => {
+    expect(translate("sv", "common.appName")).toBe("Laganda");
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(JSON.stringify(withFallback(locale))).not.toContain("{product}");
+    }
+    setProductName("Testklubben");
+    try {
+      expect(productName()).toBe("Testklubben");
+      expect(translate("sv", "common.appName")).toBe("Testklubben");
+      expect(JSON.stringify(withFallback("nb"))).not.toContain("Laganda");
+    } finally {
+      setProductName("Laganda");
+    }
+    expect(() => setProductName("{evil}")).toThrow();
   });
 });
 

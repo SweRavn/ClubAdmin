@@ -15,7 +15,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { type Catalogue, catalogues, type Locale } from "@clubadmin/i18n";
+import { type Catalogue, catalogues, type Locale, productName } from "@clubadmin/i18n";
 import {
   isNotificationType,
   NOTIFICATION_CATEGORIES,
@@ -285,7 +285,7 @@ export function noticeLink(input: NoticeInput): string {
 export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
   const p = input.params;
   const values: Record<string, string> = {
-    club: input.clubName ?? "ClubAdmin",
+    club: input.clubName ?? productName(),
     /** Automations (P3.18): the club's own title per language, filled in, never a name. */
     title: localizedTitle(p.titles, locale) ?? str(p.title),
     group: str(p.group),
@@ -330,7 +330,7 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     chatName: str(p.chatName),
     direct: str(p.direct ?? false),
     /** An announcement's sender (P2.3): the group's or the club's name, never its text. */
-    from: str(p.from) || (input.clubName ?? "ClubAdmin"),
+    from: str(p.from) || (input.clubName ?? productName()),
   };
   const key = isNotificationType(input.type) ? input.type : "unknown";
   const title =

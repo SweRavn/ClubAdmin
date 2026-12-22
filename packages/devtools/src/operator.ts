@@ -11,6 +11,7 @@
 import { randomBytes } from "node:crypto";
 
 import type { AdminQuery } from "@clubadmin/db/admin";
+import { PRODUCT_NAME } from "@clubadmin/shared/product-name";
 
 import { ZitadelError } from "./zitadel.ts";
 
@@ -63,11 +64,11 @@ export async function ensureOperatorLogin(options: {
   if (existing) return { userId: existing, initialPassword: null };
 
   const password = (options.password ?? oneTimePassword)();
-  // The profile's names are placeholders the operator changes in ClubAdmin
+  // The profile's names are placeholders the operator changes in the product
   // and Zitadel; the email is the one the installer was given.
   const { userId } = await api<{ userId: string }>("POST", "/v2/users/human", {
     username: options.email,
-    profile: { givenName: "Operator", familyName: "ClubAdmin" },
+    profile: { givenName: "Operator", familyName: PRODUCT_NAME },
     email: { email: options.email, isVerified: true },
     password: { password, changeRequired: true },
   });

@@ -149,7 +149,7 @@ warns before giving it).
 | Permission | Scope | Sensitive | Svenska | English |
 |---|---|---|---|---|
 | `billing.account.manage` | club | yes | **Sköta betalningsuppgifter**: Kan ändra föreningens faktureringsuppgifter och betalkort. | **Handle payment details**: Can change the club's billing details and payment card. |
-| `billing.invoices.read` | club |  | **Se fakturor**: Kan se och ladda ner föreningens fakturor från ClubAdmin. | **See invoices**: Can see and download the club's invoices from ClubAdmin. |
+| `billing.invoices.read` | club |  | **Se fakturor**: Kan se och ladda ner föreningens fakturor från Laganda. | **See invoices**: Can see and download the club's invoices from Laganda. |
 | `billing.subscription.change` | club | yes | **Byta plan**: Kan välja en annan plan för föreningen. | **Change plan**: Can choose another plan for the club. |
 | `billing.subscription.read` | club |  | **Se föreningens abonnemang**: Kan se vilken plan föreningen har och vad den kostar. | **See the club's subscription**: Can see which plan the club has and what it costs. |
 | `club.accounting.audit` | club | yes | **Revidera bokföringen**: Räknas som föreningens revisor: när föreningen kräver det måste en av dem som signerar en återöppning av ett fastställt räkenskapsår ha den här behörigheten. | **Audit the books**: Counts as the club's auditor: when the club requires it, one of those who sign the reopening of an adopted fiscal year must hold this permission. |

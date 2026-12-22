@@ -1,12 +1,12 @@
 # Additional permission under GNU AGPL version 3, section 7: app stores
 
-ClubAdmin is licensed under the GNU Affero General Public License, version 3
+Laganda is licensed under the GNU Affero General Public License, version 3
 only (`AGPL-3.0-only`, see `LICENSE`), with the following additional permission
 granted by its copyright holders under section 7 of that license.
 
 ## Permission
 
-1. **Distribution through application stores.** You may convey ClubAdmin's
+1. **Distribution through application stores.** You may convey Laganda's
    client applications, and works based on them, in object code form through
    an application distribution service (an "app store"), such as Apple's App
    Store or Google Play, even if the terms of that service, of its developer
@@ -38,7 +38,7 @@ granted by its copyright holders under section 7 of that license.
 5. **Everything else unchanged.** All other terms of the AGPL-3.0, including
    section 13 (remote network interaction), continue to apply in full.
 
-6. **Modified versions.** If you modify ClubAdmin, you may extend this
+6. **Modified versions.** If you modify Laganda, you may extend this
    permission to your version, but you are not obliged to. If you do not wish
    to, delete this permission notice from your version.
 

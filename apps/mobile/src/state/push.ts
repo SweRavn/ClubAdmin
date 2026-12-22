@@ -65,7 +65,7 @@ export async function registerForPush(api: ApiClient, personId: string): Promise
   if (!Device.isDevice || Platform.OS === "web") return "unavailable";
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
-      name: "ClubAdmin",
+      name: appConfig.productName,
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

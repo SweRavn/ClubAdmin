@@ -35,6 +35,6 @@ Re-read them when the rules change.
 - Requirements: `regular_contact_with_children`, `alone_with_children` and
   `overnight` are required (RF's statutes); `board` is recommended.
 
-Nothing about the extract's contents reaches ClubAdmin: the verifier ticks
+Nothing about the extract's contents reaches Laganda: the verifier ticks
 off that an extract without entries was seen and enters its issue date. An
 extract with entries closes the case without a reason.

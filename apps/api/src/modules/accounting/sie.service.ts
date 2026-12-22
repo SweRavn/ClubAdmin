@@ -8,6 +8,7 @@
 // error by line) and applied in one transaction or not at all.
 import { getCountryPack, isSupportedCountry, localName } from "@clubadmin/country-packs";
 import { audit, type Database, type TenantContext } from "@clubadmin/db";
+import { productName } from "@clubadmin/i18n";
 import {
   type AccountKind,
   SIE_IMPORT_MAX_BYTES,
@@ -32,7 +33,7 @@ import {
   writeSie,
 } from "./sie.ts";
 
-const PROGRAM = { name: "ClubAdmin", version: "1" };
+const PROGRAM_VERSION = "1";
 /** SIE's dimension numbers: 1 cost centre (kostnadsställe), 6 project. */
 const DIMENSIONS = { cost_centre: 1, project: 6 } as const;
 const DIMENSION_NAMES = {
@@ -143,7 +144,7 @@ export class SieService {
 
       const closingOf = (s: reports.AccountSums) => s.beforeMinor + s.debitMinor - s.creditMinor;
       const file: SieExport = {
-        program: PROGRAM,
+        program: { name: productName(), version: PROGRAM_VERSION },
         generatedOn: this.today(),
         companyName: await sieRepo.clubName(tx),
         year: { startsOn: year.startsOn, endsOn: year.endsOn },

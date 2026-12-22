@@ -7,14 +7,17 @@
 
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
+// The file itself, not the package: Expo reads this configuration without a bundler.
+import { PRODUCT_NAME, PRODUCT_NAME_PATTERN } from "../../packages/shared/src/product-name.ts";
 import pkg from "./package.json" with { type: "json" };
 
 export type AppVariant = "development" | "preview" | "production";
 
-const VARIANTS: Record<AppVariant, { suffix: string; name: string; scheme: string }> = {
-  development: { suffix: ".dev", name: "ClubAdmin Dev", scheme: "clubadmin-dev" },
-  preview: { suffix: ".preview", name: "ClubAdmin Preview", scheme: "clubadmin-preview" },
-  production: { suffix: "", name: "ClubAdmin", scheme: "clubadmin" },
+/** Added to the app ID, the name and the scheme. */
+const VARIANTS: Record<AppVariant, { id: string; name: string; scheme: string }> = {
+  development: { id: ".dev", name: " Dev", scheme: "-dev" },
+  preview: { id: ".preview", name: " Preview", scheme: "-preview" },
+  production: { id: "", name: "", scheme: "" },
 };
 
 /** What the app reads at run time (src/config.ts). */
@@ -28,6 +31,8 @@ export interface AppExtra {
   /** The persona picker; compiled out of preview and production builds. */
   devAuth: boolean;
   sourceUrl: string;
+  /** The product's name (ADR 0071): PRODUCT_NAME when the app is built. */
+  productName: string;
 }
 
 export function variantOf(value: string | undefined): AppVariant {
@@ -37,8 +42,17 @@ export function variantOf(value: string | undefined): AppVariant {
 export default ({ config }: ConfigContext): ExpoConfig => {
   const env = process.env;
   const variant = variantOf(env.APP_VARIANT);
-  const { suffix, name, scheme } = VARIANTS[variant];
-  const appId = `${env.APP_ID ?? "org.clubadmin.app"}${suffix}`;
+  const added = VARIANTS[variant];
+  // The store identifiers never change (ADR 0071). A self-hosted
+  // installation that builds its own app sets its own (production.md); its
+  // Zitadel registers the scheme (APP_SCHEME there too, infra/zitadel).
+  const appId = `${env.APP_ID || "eu.laganda.app"}${added.id}`;
+  const scheme = `${env.APP_SCHEME || "laganda"}${added.scheme}`;
+  const productName = env.PRODUCT_NAME || PRODUCT_NAME;
+  if (!PRODUCT_NAME_PATTERN.test(productName)) {
+    throw new Error("PRODUCT_NAME: letters, digits, spaces and . & -, at most 40 characters");
+  }
+  const name = `${productName}${added.name}`;
   const updatesUrl = env.EXPO_UPDATES_URL;
   const apiUrl = env.MOBILE_API_URL ?? "https://api.clubadmin.localhost";
   // Invitation links (P3.2): the web's /join/<token> opens the app (Android
@@ -55,11 +69,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     authProjectId: env.AUTH_PROJECT_ID ?? env.AUTH_AUDIENCE ?? "",
     devAuth: variant === "development" && env.DEV_AUTH !== "false",
     sourceUrl: env.SOURCE_URL ?? "https://github.com/SweRavn/ClubAdmin",
+    productName,
   };
   return {
     ...config,
     name,
-    slug: "clubadmin",
+    slug: "laganda",
     ...(env.EXPO_OWNER ? { owner: env.EXPO_OWNER } : {}),
     version: pkg.version,
     scheme,
@@ -72,7 +87,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       config: { usesNonExemptEncryption: false },
       ...(iosAppId ? { associatedDomains: [`applinks:${webHost}`] } : {}),
       infoPlist: {
-        NSFaceIDUsageDescription: "Unlock ClubAdmin with Face ID.",
+        NSFaceIDUsageDescription: `Unlock ${productName} with Face ID.`,
       },
     },
     android: {
@@ -104,7 +119,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-secure-store",
       // Push notifications (P1.7): Expo Push; the token is registered after login.
       ["expo-notifications", { defaultChannel: "default" }],
-      ["expo-local-authentication", { faceIDPermission: "Unlock ClubAdmin with Face ID." }],
+      ["expo-local-authentication", { faceIDPermission: `Unlock ${productName} with Face ID.` }],
       // Profile pictures (P3.3): taken with the camera or chosen from the library.
       [
         "expo-image-picker",

@@ -48,7 +48,7 @@ export interface FamilyViewer {
   wardMayLink: boolean;
   minor: boolean;
   /** Club manager or registrar of the club whose view this is. */
-  clubAdmin?: boolean;
+  administrator?: boolean;
 }
 
 /** A guardian's person row with the contact field the presenter may show. */
@@ -75,7 +75,7 @@ export class FamilyPresenter {
     const shown = new Map(
       (await this.people.present(authorization, clubId, persons)).map((p) => [p.id, p]),
     );
-    const contact = viewer.fullGuardian || viewer.ward || viewer.clubAdmin === true;
+    const contact = viewer.fullGuardian || viewer.ward || viewer.administrator === true;
     return rows.flatMap((r): GuardianEntry[] => {
       const person = shown.get(r.guardianPersonId);
       if (!person) return [];

@@ -24,7 +24,7 @@ const prices: Record<keyof typeof plans, number> = {
 
 const settings: LedgerSettings = {
   seller: {
-    name: "Exempelbolaget ClubAdmin AB (fiktivt)",
+    name: "Exempelbolaget Laganda AB (fiktivt)",
     organizationNumber: "559999-9999",
     vatNumber: "SE559999999901",
     address: { street: "Exempelgatan 1", postalCode: "111 11", city: "Stockholm", country: "SE" },
@@ -33,7 +33,7 @@ const settings: LedgerSettings = {
     fTax: true,
     vatRateBp: 2500,
   },
-  invoicePrefix: "CA-",
+  invoicePrefix: "LA-",
   paymentTermsDays: 30,
   defaultPlan: "free",
 };
@@ -251,7 +251,7 @@ describe("trials", () => {
       Number(invoice!.subtotal_minor) + Number(invoice!.vat_minor),
     );
     expect(invoice!.status).toBe("open");
-    expect(invoice!.number).toMatch(/^CA-\d{6}$/);
+    expect(invoice!.number).toMatch(/^LA-\d{6}$/);
     expect(isValidLuhn(invoice!.ocr_reference!)).toBe(true);
     expect(await outboxOf(club, "billing.invoice.issued")).toEqual([
       { clubId: club, invoiceId: invoice!.id },

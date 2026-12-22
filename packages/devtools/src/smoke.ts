@@ -90,7 +90,7 @@ export async function smoke(): Promise<boolean> {
   results.push(
     await check(`Caddy: https://${appDomain} (placeholder or web app)`, async () => {
       const res = await httpsGet(`${httpsBase(appDomain, httpsPort)}/`, { ca });
-      if (!res.body.includes("ClubAdmin"))
+      if (!res.body.includes("Laganda"))
         throw new Error(`HTTP ${res.status} without expected content`);
       return `HTTP ${res.status}, certificate trusted`;
     }),
@@ -151,7 +151,7 @@ export async function smoke(): Promise<boolean> {
 
   results.push(
     await check("Mailpit: SMTP delivery", async () => {
-      const subject = `ClubAdmin smoke test ${randomUUID()}`;
+      const subject = `Laganda smoke test ${randomUUID()}`;
       await sendMail("127.0.0.1", Number(env.get("SMTP_PORT") ?? "1025"), {
         from: requireEnv(env, "MAIL_FROM_ADDRESS"),
         to: "smoke@clubadmin.test",
@@ -186,7 +186,7 @@ export async function smoke(): Promise<boolean> {
         const url = new URL(
           `${requireEnv(env, "S3_ENDPOINT")}/${bucket}/smoke-test/${randomUUID()}.txt`,
         );
-        const body = "ClubAdmin smoke test";
+        const body = "Laganda smoke test";
         const put = await fetch(url, {
           method: "PUT",
           body,

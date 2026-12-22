@@ -4,13 +4,15 @@
 // by next.config.ts).
 
 import { envBoolean, parseConfig } from "@clubadmin/server-kit/config";
-import { devAuthViolation, z } from "@clubadmin/shared";
+import { devAuthViolation, PRODUCT_NAME, PRODUCT_NAME_PATTERN, z } from "@clubadmin/shared";
 
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
     DEPLOYMENT_MODE: z.enum(["self_hosted", "hosted"]).default("self_hosted"),
     PUBLIC_WEB_URL: z.url().default("https://clubadmin.localhost"),
+    /** The product's name in everything people see (ADR 0071). */
+    PRODUCT_NAME: z.string().regex(PRODUCT_NAME_PATTERN).default(PRODUCT_NAME),
     /** The API as the BFF reaches it (server to server). */
     API_INTERNAL_URL: z.url().default("http://127.0.0.1:4000"),
     VALKEY_URL: z.string().default("redis://127.0.0.1:6379"),
@@ -34,7 +36,7 @@ const schema = z
      * its signing certificates' SHA-256 fingerprints (comma-separated), and
      * the iOS app ID ("TEAMID.bundle.id"). Unset: the files are not served.
      */
-    MOBILE_ANDROID_PACKAGE: z.string().default("org.clubadmin.app"),
+    MOBILE_ANDROID_PACKAGE: z.string().default("eu.laganda.app"),
     MOBILE_ANDROID_CERT_SHA256: z.string().optional(),
     MOBILE_IOS_APP_ID: z.string().optional(),
   })

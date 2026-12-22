@@ -68,9 +68,7 @@ export function createQueryClient(): QueryClient {
       onError: (error, query) => {
         noteResult(error);
         if (BUILD_VARIANT === "production") return;
-        console.warn(
-          `ClubAdmin: query ${String(query.queryKey[0])} failed: ${errorSummary(error)}`,
-        );
+        console.warn(`Laganda: query ${String(query.queryKey[0])} failed: ${errorSummary(error)}`);
       },
     }),
     mutationCache: new MutationCache({

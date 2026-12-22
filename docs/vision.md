@@ -36,7 +36,7 @@ A fast, secure, open-source club management system that:
 
 1. **Speed is a feature.** Responsiveness for the person using it comes
    first, and is designed for, measured and kept (see `performance.md`).
-2. **The app first, the cache first.** Most people use ClubAdmin through the
+2. **The app first, the cache first.** Most people use Laganda through the
    mobile app, so the app is where responsiveness matters most. The app keeps
    as much as it can on the phone and shows it at once: everything it has
    shown, and what the person will most likely open next (the coming week),

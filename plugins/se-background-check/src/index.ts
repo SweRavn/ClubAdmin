@@ -54,7 +54,7 @@ export const seBackgroundCheck = definePlugin({
   manifest: {
     id: "se.rf.registerutdrag",
     version: "1.0.0",
-    publisher: "ClubAdmin",
+    publisher: "Laganda",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.0.0",
     capabilities: ["background-checks"],

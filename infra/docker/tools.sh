@@ -25,7 +25,7 @@ case "$command" in
   version) echo "${APP_VERSION:-unknown} ${GIT_COMMIT:-unknown}" ;;
   help | --help)
     cat <<'EOF'
-ClubAdmin tools image. Commands:
+Laganda tools image. Commands:
   db:bootstrap      roles and grants (superuser, DATABASE_ADMIN_URL; idempotent)
   db:migrate        apply migrations as clubadmin_owner (DATABASE_OWNER_URL)
   db:status         pending or changed migrations (exit 1 if any)

@@ -10,6 +10,7 @@
 // that Zitadel session from then on, refreshed or not (ADR 0028).
 
 import { type ActorContext, audit, type Database } from "@clubadmin/db";
+import { productName } from "@clubadmin/i18n";
 import {
   CLIENT_DEVICE_HEADER,
   CLIENT_PLATFORM_HEADER,
@@ -139,7 +140,9 @@ export function mobileDevice(request: FastifyRequest): string {
   const platform = headerText(request, CLIENT_PLATFORM_HEADER, 10);
   const version = headerText(request, CLIENT_VERSION_HEADER, 20);
   const name = device || (platform === "ios" ? "iOS" : platform === "android" ? "Android" : "");
-  return [name || "ClubAdmin app", version ? `app ${version}` : ""].filter(Boolean).join(", ");
+  return [name || `${productName()} app`, version ? `app ${version}` : ""]
+    .filter(Boolean)
+    .join(", ");
 }
 
 export class SessionsService {

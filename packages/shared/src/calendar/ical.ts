@@ -25,7 +25,7 @@ export interface IcalEvent {
 }
 
 export interface IcalCalendar {
-  /** e.g. "-//ClubAdmin//1.2.3//EN". */
+  /** e.g. "-//Laganda//1.2.3//EN". */
   prodId: string;
   name: string;
   description?: string | null;

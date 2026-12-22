@@ -25,7 +25,7 @@ export const deSport = definePlugin({
   manifest: {
     id: "de.test.lsb",
     version: "0.1.0",
-    publisher: "ClubAdmin tests",
+    publisher: "Laganda tests",
     licence: "MIT",
     pluginApi: "^1.0.0",
     capabilities: ["grant-reporting"],

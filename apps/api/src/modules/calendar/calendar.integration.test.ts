@@ -5,6 +5,8 @@
 // answer links), answering from a link, and group feeds.
 
 import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { setProductName } from "@clubadmin/i18n";
+import { PRODUCT_NAME } from "@clubadmin/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -140,9 +142,22 @@ describe("my schedule feeds", () => {
     expect(body).toMatch(/https:\/\/clubadmin\.test\/answer\/[A-Za-z0-9_-]+/);
     expect(body).not.toContain(coach.givenName);
     expect(body).not.toContain(coach.familyName);
+    expect(body).toMatch(/PRODID:-\/\/Laganda\/\/[^/]+\/\/EN/);
     // The same body again answers 304.
     const again = await fetchFeed(secret, { "if-none-match": String(res.headers.etag) });
     expect(again.statusCode).toBe(304);
+  });
+
+  it("names the product as the installation does (PRODUCT_NAME, ADR 0071)", async () => {
+    setProductName("Testklubben");
+    try {
+      const body = unfold((await fetchFeed(secret)).body);
+      expect(body).toContain("PRODID:-//Testklubben//");
+      expect(body).toContain("Subscribed via Testklubben");
+      expect(body).not.toContain("Laganda");
+    } finally {
+      setProductName(PRODUCT_NAME);
+    }
   });
 
   it("answers from a link after a confirmation, as the owner on behalf of the child", async () => {

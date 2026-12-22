@@ -1,6 +1,6 @@
 # 0028 — Mobile app: login, development tokens, encrypted cache, updates and per-account rate limits
 
-**Status:** Accepted (P0.10).
+**Status:** Accepted (P0.10); the app's identifiers amended by ADR 0071 (P3.21).
 
 **Context.** P0.10 builds the Expo app for iOS and Android (ADR 0008). Unlike
 the web app, it has no backend-for-frontend: it holds its own tokens, calls

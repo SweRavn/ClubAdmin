@@ -27,7 +27,7 @@ const WEBHOOK_SECRET = "whsec_matrix_test_secret";
 
 const settings: LedgerSettings = {
   seller: DEMO_SELLER,
-  invoicePrefix: "CA-",
+  invoicePrefix: "LA-",
   paymentTermsDays: 30,
   defaultPlan: "free",
 };

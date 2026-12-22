@@ -1,8 +1,8 @@
-# ClubAdmin
+# Laganda
 
 **Open-source management system for sports clubs and similar associations.**
 
-ClubAdmin helps clubs run their members, teams, activities, communication and
+Laganda helps clubs run their members, teams, activities, communication and
 administration in one place, on the web, Android and iOS. It is inspired by
 SportAdmin, MyClub and laget.se, but free and open source
 (AGPL-3.0). It can be used as a hosted service or self-hosted by organisations
@@ -186,7 +186,7 @@ invoices and the fake card provider
 
 ## Running it yourself
 
-ClubAdmin can be self-hosted: the images and Compose files are in
+Laganda can be self-hosted: the images and Compose files are in
 [`infra/docker`](infra/docker/README.md), configuration and the optional
 billing in [hosting and billing](docs/hosting-and-billing.md), and backups
 and restores in [backup and restore](docs/operations/backup-restore.md).
@@ -225,7 +225,7 @@ services running, `pnpm test:integration`.
 
 ## License
 
-ClubAdmin is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+Laganda is licensed under the [GNU Affero General Public License v3.0](LICENSE)
 with an [additional permission for app-store distribution](LICENSE-APP-STORE-EXCEPTION.md).
 If you run a modified version as a network service, you must offer its source
 code to its users.

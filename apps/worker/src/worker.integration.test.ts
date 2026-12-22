@@ -8,6 +8,7 @@ import {
   createTestDatabase,
   type TestDatabase,
 } from "@clubadmin/db/testing";
+import { setProductName } from "@clubadmin/i18n";
 import { createLogger, loadEnvFiles } from "@clubadmin/server-kit";
 import {
   accountInvitationToken,
@@ -20,7 +21,7 @@ import {
   ObjectStorage,
   objectStorageConfig,
 } from "@clubadmin/server-kit/object-storage";
-import { relationshipVersionKey, uuidv7 } from "@clubadmin/shared";
+import { PRODUCT_NAME, relationshipVersionKey, uuidv7 } from "@clubadmin/shared";
 import { run, runOnce } from "graphile-worker";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -485,6 +486,8 @@ describe("family emails (P1.3)", () => {
 
   it("sends the invitation in the inviter's language with the link, never naming a protected ward; resends get the new link", async () => {
     for (const protectedWard of [false, true]) {
+      // The second round with an installation's own name (PRODUCT_NAME, ADR 0071).
+      const product = protectedWard ? "Testklubben" : PRODUCT_NAME;
       const { anna, child } = await family({ protectedWard });
       const invitationId = uuidv7();
       await t.query(
@@ -497,16 +500,21 @@ describe("family emails (P1.3)", () => {
       const event = await t.db.withSystem("test", {}, (tx) =>
         outbox.publish(tx, "guardianship.invited", { invitationId, wardPersonId: child }),
       );
-      await dispatchMail(event, provider, key);
+      setProductName(product);
+      try {
+        await dispatchMail(event, provider, key);
+      } finally {
+        setProductName(PRODUCT_NAME);
+      }
       const [mail] = provider.sent;
       expect(mail!.to).toBe("gunilla@example.test");
-      expect(mail!.subject).toBe("Anna Lindqvist bjuder in dig till ClubAdmin");
+      expect(mail!.subject).toBe(`Anna Lindqvist bjuder in dig till ${product}`);
       expect(mail!.text).toContain("som släkting till");
       expect(mail!.text).toContain(
         `https://clubadmin.test/guardian-invitations/${guardianInvitationToken(key, invitationId, null)}`,
       );
       expect(mail!.text.includes("Elsa")).toBe(!protectedWard);
-      expect(mail!.text).toContain("Det här mejlet skickades av ClubAdmin.");
+      expect(mail!.text).toContain(`Det här mejlet skickades av ${product}.`);
 
       const resentAt = new Date();
       await t.query("admin", "UPDATE guardian_invitations SET resent_at = $2 WHERE id = $1", [
@@ -561,7 +569,7 @@ describe("family emails (P1.3)", () => {
       );
       await dispatchMail(event, provider, key);
       const [mail] = provider.sent;
-      expect(mail!.subject).toBe("Bonus IK bjuder in dig till ClubAdmin");
+      expect(mail!.subject).toBe("Bonus IK bjuder in dig till Laganda");
       expect(mail!.text).toContain("som bonusförälder");
       expect(mail!.text).toContain(guardianInvitationToken(key, invitationId, null));
       expect(mail!.text.includes("Elsa")).toBe(!protectedInClub);
@@ -607,7 +615,7 @@ describe("family emails (P1.3)", () => {
     const own = provider.sent.at(-1)!;
     expect(own).toMatchObject({
       to: "elsa@example.test",
-      subject: "Din egen inloggning till ClubAdmin",
+      subject: "Din egen inloggning till Laganda",
     });
     expect(own.text).toContain(
       `https://clubadmin.test/login?invitation=${accountInvitationToken(key, accountInvitation)}`,

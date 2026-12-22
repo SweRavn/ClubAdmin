@@ -16,7 +16,7 @@ const PASSWORD = "Testlosen123";
 const API_URL = process.env.MOBILE_API_URL ?? "https://api.clubadmin.localhost";
 const CLIENT_ID = process.env.AUTH_MOBILE_CLIENT_ID ?? "";
 const PROJECT_ID = process.env.AUTH_PROJECT_ID ?? "";
-const REDIRECT = "clubadmin-dev://auth/callback";
+const REDIRECT = "laganda-dev://auth/callback";
 
 const base64url = (buffer: Buffer) => buffer.toString("base64url");
 

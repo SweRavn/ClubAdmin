@@ -1,6 +1,6 @@
 # Hosting and billing
 
-## Two ways to run ClubAdmin
+## Two ways to run Laganda
 
 | | Hosted service | Self-hosted |
 |---|---|---|
@@ -147,7 +147,7 @@ Billing must be easy to ignore. It is built in two layers (ADR 0013, ADR 0031):
 |---|---|
 | `BILLING_SELLER_NAME`, `_ORGANIZATION_NUMBER`, `_STREET`, `_POSTAL_CODE`, `_CITY`, `_BANKGIRO` | Required in production with billing on (the API and worker refuse to start without them) |
 | `BILLING_SELLER_VAT_NUMBER`, `_EMAIL`, `_COUNTRY` (default `SE`), `_F_TAX` | Printed on invoices ("Godkänd för F-skatt") |
-| `BILLING_INVOICE_PREFIX` (default `CA-`), `BILLING_VAT_RATE_BP` (2500), `BILLING_PAYMENT_TERMS_DAYS` (30) | Number series, VAT rate, payment terms |
+| `BILLING_INVOICE_PREFIX` (default `LA-`), `BILLING_VAT_RATE_BP` (2500), `BILLING_PAYMENT_TERMS_DAYS` (30) | Number series, VAT rate, payment terms |
 | `BILLING_TERMS_VERSION`, `BILLING_TERMS_URL` | The terms a club manager accepts when choosing a paid plan |
 | `BILLING_TRIAL_PLAN`, `BILLING_TRIAL_DAYS` | The trial |
 | `BILLING_INVOICE_EMAIL_LINK` (default false) | Invoice emails also link to the billing page |

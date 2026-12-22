@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping! ClubAdmin is in its design phase; the foundation
+Thank you for helping! Laganda is in its design phase; the foundation
 documents in `docs/` describe what we are building.
 
 - Read `CLAUDE.md` (it applies to humans too) and the relevant docs/ADRs.

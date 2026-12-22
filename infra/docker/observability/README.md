@@ -15,7 +15,7 @@ apps (OTLP) ─▶ otel-collector ─▶ prometheus ─▶ alertmanager ─▶ y
 | `otel-collector` | OpenTelemetry Collector (contrib) | Apache-2.0 | Receives the apps' metrics (`OTEL_EXPORTER_OTLP_ENDPOINT`), checks the API's `/health/ready` every 30 s and reads the host's disks (`/` mounted read-only); traces are accepted and dropped |
 | `prometheus` | Prometheus | Apache-2.0 | Keeps the metrics for 30 days, evaluates `alerts.yml` and `infra/backup/prometheus-alerts.yml` |
 | `alertmanager` | Alertmanager | Apache-2.0 | Groups the alerts and sends them to one webhook |
-| `grafana` | Grafana | AGPL-3.0 | The ClubAdmin dashboard, on `127.0.0.1` only |
+| `grafana` | Grafana | AGPL-3.0 | The Laganda dashboard, on `127.0.0.1` only |
 
 ## Switching it on
 

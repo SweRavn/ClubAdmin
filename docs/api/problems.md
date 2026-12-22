@@ -1,6 +1,6 @@
 # API problem types
 
-Every error response of the ClubAdmin API is an
+Every error response of the Laganda API is an
 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem-details document
 with content type `application/problem+json`:
 

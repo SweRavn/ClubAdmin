@@ -10,7 +10,7 @@
 import { createHash, randomBytes } from "node:crypto";
 
 import { audit, type Database, outbox } from "@clubadmin/db";
-import { type Locale, localeOf } from "@clubadmin/i18n";
+import { type Locale, localeOf, productName } from "@clubadmin/i18n";
 import { calendarAnswerToken, parseCalendarAnswerToken } from "@clubadmin/server-kit/calendar";
 import { message } from "@clubadmin/server-kit/notifications";
 import {
@@ -486,7 +486,7 @@ export class CalendarService {
       });
     }
     return writeCalendar({
-      prodId: `-//ClubAdmin//${this.version}//EN`,
+      prodId: `-//${productName()}//${this.version}//EN`,
       name: message(locale, "calendar.feed.mySchedule", {}),
       timeZone: firstClub?.timeZone ?? "Europe/Stockholm",
       events,
@@ -517,8 +517,8 @@ export class CalendarService {
     if (!allowed) {
       await this.accessLost(feed, authz);
       return writeCalendar({
-        prodId: `-//ClubAdmin//${this.version}//EN`,
-        name: club?.name ?? "ClubAdmin",
+        prodId: `-//${productName()}//${this.version}//EN`,
+        name: club?.name ?? productName(),
         description: message(locale, "calendar.feed.noAccess", {}),
         timeZone,
         events: [],
@@ -570,8 +570,8 @@ export class CalendarService {
       });
     });
     return writeCalendar({
-      prodId: `-//ClubAdmin//${this.version}//EN`,
-      name: groupName ? `${club?.name ?? ""} – ${groupName}` : (club?.name ?? "ClubAdmin"),
+      prodId: `-//${productName()}//${this.version}//EN`,
+      name: groupName ? `${club?.name ?? ""} – ${groupName}` : (club?.name ?? productName()),
       timeZone,
       events,
     });

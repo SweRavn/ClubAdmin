@@ -2,7 +2,7 @@
 
 A small tournament app for a training session, in plain JavaScript that runs
 in a browser. It is an experiment to try the idea before it becomes part of
-ClubAdmin (a "Tournament" button for the people present at a session).
+Laganda (a "Tournament" button for the people present at a session).
 
 Two versions, the same tournament logic (`tournament.js`):
 
@@ -116,7 +116,7 @@ data in `./data`), then open http://localhost:8080. Test:
 3. Update: `git pull && docker compose up -d --build`. Data stays in the
    `tournament_data` volume (back it up with the server if it matters).
 
-If ClubAdmin's Caddy already holds ports 80 and 443 on the same server, start
+If Laganda's Caddy already holds ports 80 and 443 on the same server, start
 only the app (`docker compose up -d --build tournament`), connect it to that
 Caddy's network (`docker network connect <network> tournament-tournament-1`)
 and add a site block to that Caddyfile:

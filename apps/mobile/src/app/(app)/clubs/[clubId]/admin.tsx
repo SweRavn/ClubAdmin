@@ -9,13 +9,13 @@ import { useIdParam } from "../../../../components/route-id.ts";
 import { Body, EmptyState, Loading, Row, Screen, Section } from "../../../../components/ui.tsx";
 import NotFound from "../../../+not-found.tsx";
 
-export default function ClubAdminScreen() {
+export default function AdministrationScreen() {
   const clubId = useIdParam("clubId");
   if (!clubId) return <NotFound />;
-  return <ClubAdmin clubId={clubId} />;
+  return <Administration clubId={clubId} />;
 }
 
-function ClubAdmin({ clubId }: { clubId: string }) {
+function Administration({ clubId }: { clubId: string }) {
   const t = useTranslations();
   const { entries, loading } = useAdminEntries(clubId);
   if (loading) return <Loading label={t("common.loading")} />;

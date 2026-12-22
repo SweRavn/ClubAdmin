@@ -1,6 +1,6 @@
 # Security
 
-ClubAdmin holds personal data about children, contact details, health notes,
+Laganda holds personal data about children, contact details, health notes,
 background-check status and money. Security is a primary requirement, not a
 later phase. Backup and disaster recovery are in
 [`operations/backup-restore.md`](operations/backup-restore.md).
@@ -254,7 +254,7 @@ later phase. Backup and disaster recovery are in
 
 ### Payments (P3.6, ADR 0064)
 - Each club uses its own provider agreement: the money never passes
-  ClubAdmin. The Swish certificate and key are the club's plugin secrets
+  Laganda. The Swish certificate and key are the club's plugin secrets
   (encrypted, write-only, uploaded as files); the plugin's requests use
   them for mutual TLS and reach only the manifest's hosts.
 - Callbacks are not trusted: the public endpoint takes a random per-payment

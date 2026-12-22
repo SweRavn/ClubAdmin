@@ -4,6 +4,8 @@
 // problem titles. Swedish and English are complete (CI test); Norwegian
 // (bokmål) falls back to English for missing keys.
 
+import { PRODUCT_NAME, PRODUCT_NAME_PATTERN } from "@clubadmin/shared/product-name";
+
 import en from "../messages/en.json" with { type: "json" };
 import nb from "../messages/nb.json" with { type: "json" };
 import sv from "../messages/sv.json" with { type: "json" };
@@ -19,7 +21,56 @@ export type Messages = typeof en;
 export interface Catalogue {
   [key: string]: string | Catalogue;
 }
-export const catalogues: Record<Locale, Catalogue> = { en, sv, nb };
+/** The catalogues as written, with `{product}` where a message names the product. */
+export const templates: Readonly<Record<Locale, Catalogue>> = { en, sv, nb };
+
+// --- The product's name (ADR 0071) ---------------------------------------------------
+// Messages name the product as {product}. It is filled in here, once per
+// language, so no caller that formats a message has to pass it.
+
+let product: string = PRODUCT_NAME;
+const filled = new Map<Locale, Catalogue>();
+const merged = new Map<Locale, Catalogue>();
+
+/** The name this installation shows: "Laganda", or PRODUCT_NAME from the environment. */
+export const productName = (): string => product;
+
+/** Set at start-up by the API, the worker, the web and the app. */
+export function setProductName(name: string): void {
+  if (name === product) return;
+  if (!PRODUCT_NAME_PATTERN.test(name)) throw new Error("not a valid product name");
+  product = name;
+  filled.clear();
+  merged.clear();
+}
+
+function fillProduct(catalogue: Catalogue): Catalogue {
+  return Object.fromEntries(
+    Object.entries(catalogue).map(([key, value]): [string, string | Catalogue] => [
+      key,
+      typeof value === "string" ? value.replaceAll("{product}", product) : fillProduct(value),
+    ]),
+  );
+}
+
+function catalogueOf(locale: Locale): Catalogue {
+  let catalogue = filled.get(locale);
+  if (!catalogue) filled.set(locale, (catalogue = fillProduct(templates[locale])));
+  return catalogue;
+}
+
+/** The catalogues with the product's name filled in. */
+export const catalogues: Readonly<Record<Locale, Catalogue>> = {
+  get en() {
+    return catalogueOf("en");
+  },
+  get sv() {
+    return catalogueOf("sv");
+  },
+  get nb() {
+    return catalogueOf("nb");
+  },
+};
 
 type Leaves<T, Prefix extends string = ""> = {
   [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : Leaves<T[K], `${Prefix}${K}.`>;
@@ -84,7 +135,11 @@ export function withFallback(locale: Locale): Catalogue {
         return [key, merge(value, typeof own === "object" ? own : {})];
       }),
     );
-  return merge(catalogues[DEFAULT_LOCALE], catalogues[locale]);
+  let catalogue = merged.get(locale);
+  if (!catalogue) {
+    merged.set(locale, (catalogue = merge(catalogues[DEFAULT_LOCALE], catalogues[locale])));
+  }
+  return catalogue;
 }
 
 /** Namespaces whose keys are the values of an API enum (roles, group kinds, ...). */

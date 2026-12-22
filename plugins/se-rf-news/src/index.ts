@@ -180,7 +180,7 @@ export const seRfNews = definePlugin({
   manifest: {
     id: "se.rf.news",
     version: "1.0.0",
-    publisher: "ClubAdmin",
+    publisher: "Laganda",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.2.0",
     capabilities: ["news-source"],

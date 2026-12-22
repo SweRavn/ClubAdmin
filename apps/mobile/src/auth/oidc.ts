@@ -34,7 +34,7 @@ function discover(): Promise<DiscoveryDocument> {
 
 const scheme = () => {
   const value = Constants.expoConfig?.scheme;
-  return (Array.isArray(value) ? value[0] : value) ?? "clubadmin";
+  return (Array.isArray(value) ? value[0] : value) ?? "laganda";
 };
 
 export const redirectUri = () => makeRedirectUri({ scheme: scheme(), path: "auth/callback" });

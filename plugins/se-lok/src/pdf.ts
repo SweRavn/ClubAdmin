@@ -19,8 +19,8 @@ export function tablePdf(doc: TablePdf): Promise<Buffer> {
     margin: 40,
     info: {
       Title: doc.title,
-      Producer: "ClubAdmin",
-      Creator: "ClubAdmin",
+      Producer: "Laganda",
+      Creator: "Laganda",
       CreationDate: doc.createdAt,
     },
   });

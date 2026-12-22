@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ClubAdmin API",
+    "title": "Laganda API",
     "version": "0.0.0",
     "license": {
       "name": "AGPL-3.0-only",
       "identifier": "AGPL-3.0-only"
     },
-    "description": "REST API of ClubAdmin. Errors use RFC 9457 problem details (application/problem+json)."
+    "description": "REST API of Laganda. Errors use RFC 9457 problem details (application/problem+json)."
   },
   "servers": [
     {

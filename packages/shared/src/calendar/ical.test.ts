@@ -49,7 +49,7 @@ describe("iCalendar writer", () => {
 
   it("writes a valid calendar with timed, all-day and cancelled events", () => {
     const text = writeCalendar({
-      prodId: "-//ClubAdmin//test//EN",
+      prodId: "-//Laganda//test//EN",
       name: "Strandvikens VK – F2017",
       timeZone: "Europe/Stockholm",
       events: [

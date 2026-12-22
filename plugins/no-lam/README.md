@@ -24,7 +24,7 @@ youth (13–19), using the clubs' member or activity figures on 31 December.
 ## What the plugin does
 
 - **Members** on 31 December: paying members (unpaid fees are left out;
-  clubs that do not keep fees in ClubAdmin get a note to check), by sex and
+  clubs that do not keep fees in Laganda get a note to check), by sex and
   the age reached in the year: 0–5, 6–12, 13–19, 20–25, 26+; the LAM target
   groups 6–12 and 13–19.
 - **Active members** per sport: members who take part regularly in a group

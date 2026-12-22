@@ -1,6 +1,6 @@
 # Development
 
-How to run ClubAdmin on your own machine. Everything runs locally; nothing is
+How to run Laganda on your own machine. Everything runs locally; nothing is
 sent to external services.
 
 ## Prerequisites
@@ -210,9 +210,13 @@ On WSL, build for Android from WSL with the SDK installed there, or run
 Metro in WSL and the emulator on Windows (`adb` over TCP); iOS needs a Mac.
 
 - **Variants:** `APP_VARIANT=development` (default; bundle ID
-  `org.clubadmin.app.dev`, scheme `clubadmin-dev://`, persona picker, trusts
+  `eu.laganda.app.dev`, scheme `laganda-dev://`, persona picker, trusts
   Caddy's local CA), `preview` and `production` (`APP_VARIANT=production
 pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
+  `PRODUCT_NAME`, `APP_ID` and `APP_SCHEME` give an installation's own build
+  its name and identifiers (ADR 0071). A development build from before the
+  rename has another ID: uninstall it once
+  (`adb uninstall org.clubadmin.app.dev`).
   The build reads `AUTH_MOBILE_CLIENT_ID`, `AUTH_PROJECT_ID`,
   `AUTH_ISSUER` and `MOBILE_API_URL` from the environment (`set -a; .
 ./.env.local; set +a` before building), and `EXPO_UPDATES_URL` for
@@ -254,8 +258,8 @@ pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
   in the system browser.
 - **Tests:** `pnpm --filter @clubadmin/mobile test` (Jest, also part of
   `pnpm test`); end-to-end flows with [Maestro](https://maestro.dev) in
-  `apps/mobile/maestro/` (`maestro test -e APP_ID=org.clubadmin.app.dev -e
-APP_SCHEME=clubadmin-dev apps/mobile/maestro/03-language.yaml`; CI runs
+  `apps/mobile/maestro/` (`maestro test -e APP_ID=eu.laganda.app.dev -e
+APP_SCHEME=laganda-dev apps/mobile/maestro/03-language.yaml`; CI runs
   them all, see `apps/mobile/scripts/ci-android-e2e.sh`). P2.7g's flows: 09
   (attendance from "Närvaro", offline), 16 (a new match with one player not
   called up and a field error, cancelled and restored), 17 (Sara's

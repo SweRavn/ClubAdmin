@@ -94,7 +94,7 @@ export class ClubGuardiansController {
       ward: false,
       wardMayLink: false,
       minor: true,
-      clubAdmin: true,
+      administrator: true,
     });
     const recorded = new Map(rows.map((r) => [r.id, r.recordedByClubId === clubId]));
     return {

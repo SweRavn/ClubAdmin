@@ -157,7 +157,7 @@ export const noNifNews = definePlugin({
   manifest: {
     id: "no.nif.news",
     version: "1.0.0",
-    publisher: "ClubAdmin",
+    publisher: "Laganda",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.2.0",
     capabilities: ["news-source"],

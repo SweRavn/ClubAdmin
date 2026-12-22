@@ -4,9 +4,13 @@
 
 import "./intl-polyfills.ts";
 
-import { type Locale, withFallback } from "@clubadmin/i18n";
+import { type Locale, setProductName, withFallback } from "@clubadmin/i18n";
 import type { ReactNode } from "react";
 import { IntlProvider } from "use-intl";
+
+import { appConfig } from "../config.ts";
+
+setProductName(appConfig.productName);
 
 export function I18nProvider({
   locale,

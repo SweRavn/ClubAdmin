@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-app_id="org.clubadmin.app.dev"
-scheme="clubadmin-dev"
+app_id="eu.laganda.app.dev"
+scheme="laganda-dev"
 out="${MAESTRO_OUT:-/tmp/maestro}"
 mkdir -p "$out"
 # Node's fetch (the e2e user script) trusts Caddy's CA.
@@ -42,7 +42,7 @@ diagnose() {
   echo "::endgroup::"
   echo "::group::logcat (React Native, crashes)"
   adb logcat -d -v time >"$out/logcat.txt" || true
-  grep -E "ReactNativeJS|ReactNative|AndroidRuntime|FATAL|ClubAdmin|Nitro|MMKV|SecureStore" "$out/logcat.txt" | tail -200 || true
+  grep -E "ReactNativeJS|ReactNative|AndroidRuntime|FATAL|Laganda|Nitro|MMKV|SecureStore" "$out/logcat.txt" | tail -200 || true
   echo "::endgroup::"
 }
 

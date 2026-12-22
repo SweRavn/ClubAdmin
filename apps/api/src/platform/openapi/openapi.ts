@@ -6,7 +6,7 @@ import {
   OpenAPIRegistry,
   type RouteConfig,
 } from "@asteasolutions/zod-to-openapi";
-import { PROBLEM_CONTENT_TYPE, ProblemDetailsSchema } from "@clubadmin/shared";
+import { PROBLEM_CONTENT_TYPE, ProblemDetailsSchema, PRODUCT_NAME } from "@clubadmin/shared";
 
 import type { RegisteredEndpoint } from "../http/endpoint-registry.ts";
 
@@ -89,11 +89,10 @@ export function buildOpenApiDocument(
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: "3.1.0",
     info: {
-      title: "ClubAdmin API",
+      title: `${PRODUCT_NAME} API`,
       version,
       license: { name: "AGPL-3.0-only", identifier: "AGPL-3.0-only" },
-      description:
-        "REST API of ClubAdmin. Errors use RFC 9457 problem details (application/problem+json).",
+      description: `REST API of ${PRODUCT_NAME}. Errors use RFC 9457 problem details (application/problem+json).`,
     },
     servers: [{ url: "/" }],
   });

@@ -344,7 +344,7 @@ describe("the daily email", () => {
     await deliverDigests(deps, new Date(Date.now() + 2 * DAY));
     const toMikael = mail.sent.filter((m) => m.to.includes(x.mikael.slice(-12)));
     expect(toMikael).toHaveLength(1);
-    expect(toMikael[0]!.subject).toBe("ClubAdmin: 2 updates for you");
+    expect(toMikael[0]!.subject).toBe("Laganda: 2 updates for you");
     expect(toMikael[0]!.text.match(/Cancelled: Träning/g)).toHaveLength(2);
     // Sent once: the next run has nothing.
     await deliverDigests(deps, new Date(Date.now() + 2 * DAY));

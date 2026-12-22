@@ -51,7 +51,7 @@ export const noBackgroundCheck = definePlugin({
   manifest: {
     id: "no.nif.politiattest",
     version: "1.0.0",
-    publisher: "ClubAdmin",
+    publisher: "Laganda",
     licence: "AGPL-3.0-only",
     pluginApi: "^1.0.0",
     capabilities: ["background-checks"],

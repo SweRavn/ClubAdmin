@@ -1,9 +1,9 @@
 {
   "common": {
-    "title": "Log in to ClubAdmin"
+    "title": "Log in to ${PRODUCT_NAME}"
   },
   "loginname": {
-    "title": "Log in to ClubAdmin",
+    "title": "Log in to ${PRODUCT_NAME}",
     "description": "Log in with your email address.",
     "register": "Create account",
     "labels": {
@@ -22,7 +22,7 @@
     }
   },
   "register": {
-    "title": "Create your ClubAdmin account",
+    "title": "Create your ${PRODUCT_NAME} account",
     "description": "Enter your name and email address. We will send a code to confirm the address.",
     "labels": {
       "email": "Email"
@@ -30,7 +30,7 @@
   },
   "device": {
     "request": {
-      "disclaimer": "By clicking Allow, you allow {appName} and ClubAdmin to use your information in accordance with their respective terms of service and privacy policies. You can revoke this access at any time."
+      "disclaimer": "By clicking Allow, you allow {appName} and ${PRODUCT_NAME} to use your information in accordance with their respective terms of service and privacy policies. You can revoke this access at any time."
     }
   },
   "error": {

@@ -1,7 +1,7 @@
 {
   "common": {
     "back": "Tillbaka",
-    "title": "Logga in på ClubAdmin"
+    "title": "Logga in på ${PRODUCT_NAME}"
   },
   "accounts": {
     "title": "Konton",
@@ -23,7 +23,7 @@
     }
   },
   "loginname": {
-    "title": "Logga in på ClubAdmin",
+    "title": "Logga in på ${PRODUCT_NAME}",
     "description": "Logga in med din e-postadress.",
     "register": "Skapa konto",
     "submit": "Fortsätt",
@@ -324,7 +324,7 @@
       "title": "Uppgifter saknas",
       "description": "Ange e-postadress, förnamn och efternamn för att skapa ett konto."
     },
-    "title": "Skapa ditt ClubAdmin-konto",
+    "title": "Skapa ditt ${PRODUCT_NAME}-konto",
     "description": "Ange ditt namn och din e-postadress. Vi skickar en kod för att bekräfta adressen.",
     "noMethodAvailableWarning": "Det finns inget sätt att logga in. Kontakta administratören.",
     "selectMethod": "Välj hur du vill logga in",
@@ -454,7 +454,7 @@
     "request": {
       "title": "{appName} vill ansluta",
       "description": "{appName} får tillgång till:",
-      "disclaimer": "Genom att klicka på Tillåt låter du {appName} och ClubAdmin använda dina uppgifter enligt deras villkor och integritetspolicyer. Du kan när som helst ta tillbaka tillgången.",
+      "disclaimer": "Genom att klicka på Tillåt låter du {appName} och ${PRODUCT_NAME} använda dina uppgifter enligt deras villkor och integritetspolicyer. Du kan när som helst ta tillbaka tillgången.",
       "usercode": "Koden som visas på enheten:",
       "submit": "Tillåt",
       "deny": "Neka"

@@ -76,4 +76,5 @@ export * from "./privacy/consent-texts.ts";
 export * from "./privacy/data-rights.ts";
 export * from "./privacy/retention.ts";
 export * from "./privacy/schemas.ts";
+export * from "./product-name.ts";
 export { z } from "./zod.ts";
