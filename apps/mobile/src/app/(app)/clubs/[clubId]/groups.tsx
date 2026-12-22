@@ -2,7 +2,7 @@
 // The club's groups as a tree (sections, teams, training groups), with kind
 // labels; collections, which cut across the tree, on their own (P3.20).
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { Link } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";

@@ -7,7 +7,7 @@
 //   at least enabled;
 // - every table has the record-history trigger unless excluded (history-exclusions.ts);
 // - every table with updated_at has the trigger that maintains it;
-// - clubadmin_app cannot bypass RLS, run DDL, own objects or rewrite history/audit.
+// - laganda_app cannot bypass RLS, run DDL, own objects or rewrite history/audit.
 
 import type pg from "pg";
 

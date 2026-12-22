@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Payments (P3.6, ADR 0064): clubs charging with their own agreement through
 // a payment plugin (Swish; the fake provider outside production), so the
-// money never passes ClubAdmin.
+// money never passes Laganda.
 // - A confirmed event place with a fee gets a request in the registration's
 //   transaction (the events module's fee handler); a place that ends
 //   cancels the open request; a changed fee updates open requests without
@@ -28,9 +28,9 @@ import {
   savepoint,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import { type PaymentState, PaymentStateSchema, RefundStateSchema } from "@clubadmin/plugin-api";
-import type { Logger } from "@clubadmin/server-kit";
+} from "@laganda/db";
+import { type PaymentState, PaymentStateSchema, RefundStateSchema } from "@laganda/plugin-api";
+import type { Logger } from "@laganda/server-kit";
 import {
   type ClubPaymentsQuery,
   ClubPaymentsQuerySchema,
@@ -46,7 +46,7 @@ import {
   StartPaymentSchema,
   swishPhone,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

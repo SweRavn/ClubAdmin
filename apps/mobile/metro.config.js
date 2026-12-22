@@ -26,7 +26,7 @@ const config = getDefaultConfig(__dirname);
 
 // Expo's transformer, wrapped to leave the web-only message namespaces out
 // of the bundle (metro-transformer.js). Set before the workers start.
-process.env.CLUBADMIN_UPSTREAM_TRANSFORMER ??= config.transformerPath;
+process.env.LAGANDA_UPSTREAM_TRANSFORMER ??= config.transformerPath;
 config.transformerPath = path.join(__dirname, "metro-transformer.js");
 if (variant !== "development") {
   config.resolver.resolveRequest = (context, moduleName, platform) => {

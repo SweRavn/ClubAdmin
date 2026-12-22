@@ -7,14 +7,14 @@
 
 import { createHmac, hkdfSync, randomBytes } from "node:crypto";
 
-import { type ActorContext, audit, type Database, isUniqueViolation } from "@clubadmin/db";
+import { type ActorContext, audit, type Database, isUniqueViolation } from "@laganda/db";
 import {
   CHALLENGE_SOLUTION_HEADER,
   CHALLENGE_UNAVAILABLE_HEADER,
   type CreateSuspiciousNetworkInput,
   isUuid,
   SUSPICIOUS_NETWORK_LIMITS,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { metrics } from "@opentelemetry/api";
 import type { FastifyRequest } from "fastify";
 
@@ -57,15 +57,13 @@ export class AntiAbuseService {
   private readonly hosted: boolean;
   private inSuspiciousNetwork: (ip: string) => boolean = () => false;
   private timer: NodeJS.Timeout | undefined;
-  private readonly outcomes = metrics
-    .getMeter("clubadmin-api")
-    .createCounter("clubadmin.challenges", {
-      description:
-        "Challenges on suspicious sign-up and joining requests (issued, solved, failed, unchallenged)",
-    });
+  private readonly outcomes = metrics.getMeter("laganda-api").createCounter("laganda.challenges", {
+    description:
+      "Challenges on suspicious sign-up and joining requests (issued, solved, failed, unchallenged)",
+  });
   private readonly domainRefusals = metrics
-    .getMeter("clubadmin-api")
-    .createCounter("clubadmin.club_creation.domain_refusals", {
+    .getMeter("laganda-api")
+    .createCounter("laganda.club_creation.domain_refusals", {
       description: "Club creations refused by the limit per email domain",
     });
 
@@ -82,7 +80,7 @@ export class AntiAbuseService {
     // challenges start afresh with the process.
     const secret = config.BLIND_INDEX_KEY ?? randomBytes(32).toString("base64");
     const derive = (purpose: string) =>
-      Buffer.from(hkdfSync("sha256", secret, "", `clubadmin/anti-abuse/${purpose}`, 32));
+      Buffer.from(hkdfSync("sha256", secret, "", `laganda/anti-abuse/${purpose}`, 32));
     this.domainKey = derive("email-domain");
     this.challenges = new Challenges({
       key: derive("challenge"),

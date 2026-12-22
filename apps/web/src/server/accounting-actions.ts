@@ -4,7 +4,7 @@
 // closing, the adopting body's decision and reopening by signatures. Each
 // turns a posted form into API calls and a redirect, as the other actions.
 
-import { ADOPTION_BODIES, DISCHARGE_DECISIONS, isUuid, YEAR_LOCK_RULES } from "@clubadmin/shared";
+import { ADOPTION_BODIES, DISCHARGE_DECISIONS, isUuid, YEAR_LOCK_RULES } from "@laganda/shared";
 
 import type { FormAction } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";

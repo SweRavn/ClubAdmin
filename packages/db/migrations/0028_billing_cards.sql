@@ -31,4 +31,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION billing.due_card_charges(timestamptz, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION billing.due_card_charges(timestamptz, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION billing.due_card_charges(timestamptz, integer) TO laganda_app;

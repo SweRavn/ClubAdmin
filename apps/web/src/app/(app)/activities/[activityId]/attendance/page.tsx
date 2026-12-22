@@ -5,9 +5,9 @@
 // hints. After the club's lock the list is read-only for leaders; club
 // managers and registrars correct it with a reason. Works without client
 // JavaScript (one form, radio buttons).
-import { enumKey } from "@clubadmin/i18n";
-import { ATTENDANCE_STATUSES, type AttendanceMark } from "@clubadmin/shared";
-import { personLabel, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { ATTENDANCE_STATUSES, type AttendanceMark } from "@laganda/shared";
+import { personLabel, PersonName } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";

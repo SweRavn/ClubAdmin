@@ -5,7 +5,7 @@
 // samordnet rapportering plugin for FIL. Written in the club as the
 // manager, with the audit event the plugins service records.
 
-import { audit, sql } from "@clubadmin/db";
+import { audit, sql } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

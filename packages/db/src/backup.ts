@@ -47,7 +47,7 @@ export interface LedgerEntry {
 export const OBJECT_KEY_COLUMNS: readonly { table: string; column: string }[] = [];
 
 async function withClient<T>(url: string, fn: (client: pg.Client) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: url, application_name: "clubadmin-ops" });
+  const client = new pg.Client({ connectionString: url, application_name: "laganda-ops" });
   await client.connect();
   try {
     return await fn(client);
@@ -411,7 +411,7 @@ async function* databaseEvents(
   url: string,
   period: { from: Date; to: Date },
 ): AsyncGenerator<AuditStreamEvent> {
-  const client = new pg.Client({ connectionString: url, application_name: "clubadmin-ops" });
+  const client = new pg.Client({ connectionString: url, application_name: "laganda-ops" });
   await client.connect();
   try {
     await client.query("BEGIN READ ONLY");

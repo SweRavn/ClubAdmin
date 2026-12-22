@@ -3,7 +3,7 @@
 // from a duplicate to the kept person, and back on undo. Identifiers come from
 // constant declarations, checked by assertSafeReference.
 
-import { and, desc, eq, isNull, schema, sql, type Tx } from "@clubadmin/db";
+import { and, desc, eq, isNull, schema, sql, type Tx } from "@laganda/db";
 
 import {
   assertSafeReference,

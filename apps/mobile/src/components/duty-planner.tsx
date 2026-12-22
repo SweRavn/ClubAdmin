@@ -5,8 +5,8 @@
 // delete it, put people on it and take them off, and mark a past shift's
 // people done or missed. Times are the club's (its time zone). The duty
 // types and the club's settings stay on the web.
-import { enumKey } from "@clubadmin/i18n";
-import { localDate, localTime, personLabel, zonedTime } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { localDate, localTime, personLabel, zonedTime } from "@laganda/shared";
 import { useState } from "react";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

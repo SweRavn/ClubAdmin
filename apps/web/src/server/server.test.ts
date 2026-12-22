@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { generateKeyBase64 } from "@clubadmin/server-kit/crypto";
-import { personSessionsKey, sessionKey } from "@clubadmin/shared";
+import { generateKeyBase64 } from "@laganda/server-kit/crypto";
+import { personSessionsKey, sessionKey } from "@laganda/shared";
 import type { Redis } from "ioredis";
 import { describe, expect, it } from "vitest";
 
@@ -28,8 +28,8 @@ describe("safeReturnTo", () => {
 describe("checkCsrf", () => {
   const base = {
     method: "POST",
-    origin: "https://clubadmin.localhost",
-    expectedOrigin: "https://clubadmin.localhost",
+    origin: "https://laganda.localhost",
+    expectedOrigin: "https://laganda.localhost",
     submitted: "token",
     cookie: "token",
     session: "token",

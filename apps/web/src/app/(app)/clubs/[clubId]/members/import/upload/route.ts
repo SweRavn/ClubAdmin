@@ -6,7 +6,7 @@
 // so the page works without client JavaScript. Failures go back with the
 // problem's detail code.
 
-import { isUuid, MEMBER_IMPORT_MAX_BYTES } from "@clubadmin/shared";
+import { isUuid, MEMBER_IMPORT_MAX_BYTES } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../../server/api.ts";

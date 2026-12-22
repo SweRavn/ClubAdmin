@@ -15,7 +15,7 @@
 //   ESK stay flat (clubs without sections see no change).
 // After the cash desks step (F2017's desk).
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { ChatResource } from "../../modules/authorization/index.ts";
 import { CashDesksService } from "../../modules/cash-desks/index.ts";

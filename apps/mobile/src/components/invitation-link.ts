@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Invitation links and codes (P3.2, #17): what the app reads from a link
 // or a typed code before looking it up. Nothing is accepted from here.
-import { INVITATION_CODE_ALPHABET } from "@clubadmin/shared";
+import { INVITATION_CODE_ALPHABET } from "@laganda/shared";
 
 import type { InvitationSecret } from "../api/joining.ts";
 

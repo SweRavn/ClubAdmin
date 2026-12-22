@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operators' suspicious address ranges (S.1 part B, ADR 0018): sign-up
 // and joining requests from them always meet a challenge.
-import { SUSPICIOUS_NETWORK_LIMITS } from "@clubadmin/shared";
+import { SUSPICIOUS_NETWORK_LIMITS } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 

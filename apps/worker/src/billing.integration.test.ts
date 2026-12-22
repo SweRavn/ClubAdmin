@@ -5,10 +5,10 @@
 // (with the optional link), club managers and treasurers get a notice, and
 // billing:retention removes accounting records past seven years.
 
-import { createDatabase, type Database, type LedgerSettings, outbox } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { DEMO_SELLER } from "@clubadmin/server-kit";
-import { uuidv7 } from "@clubadmin/shared";
+import { createDatabase, type Database, type LedgerSettings, outbox } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { DEMO_SELLER } from "@laganda/server-kit";
+import { uuidv7 } from "@laganda/shared";
 import type { JobHelpers } from "graphile-worker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -140,7 +140,7 @@ describe("billing:daily", () => {
       db: t.db,
       storage: null,
       mail,
-      webUrl: "https://clubadmin.test",
+      webUrl: "https://laganda.test",
       emailLink: true,
     })({ clubId: club, invoiceId, purpose: "issued" }, helpers);
     expect(mail.sent).toHaveLength(1);
@@ -148,7 +148,7 @@ describe("billing:daily", () => {
     expect(message!.to).toBe("kassor@worker.invalid");
     expect(message!.subject).toMatch(/^Faktura LA-\d{6} från /);
     expect(message!.text).toContain(
-      `https://clubadmin.test/clubs/${club}/billing?invoice=${invoiceId}`,
+      `https://laganda.test/clubs/${club}/billing?invoice=${invoiceId}`,
     );
     expect(message!.text).toContain(DEMO_SELLER.bankgiro);
     const [attachment] = message!.attachments ?? [];
@@ -160,10 +160,10 @@ describe("billing:daily", () => {
       db: t.db,
       storage: null,
       mail: plain,
-      webUrl: "https://clubadmin.test",
+      webUrl: "https://laganda.test",
       emailLink: false,
     })({ clubId: club, invoiceId, purpose: "resend" }, helpers);
-    expect(plain.sent[0]!.text).not.toContain("https://clubadmin.test");
+    expect(plain.sent[0]!.text).not.toContain("https://laganda.test");
     // A reminder for a paid invoice is not sent.
     await t.query(
       "admin",
@@ -175,7 +175,7 @@ describe("billing:daily", () => {
       db: t.db,
       storage: null,
       mail: reminder,
-      webUrl: "https://clubadmin.test",
+      webUrl: "https://laganda.test",
       emailLink: false,
     })({ clubId: club, invoiceId, purpose: "reminder", level: 1 }, helpers);
     expect(reminder.sent).toEqual([]);
@@ -187,7 +187,7 @@ describe("billing:daily", () => {
       billingSendHandler(),
       notificationsHandler({
         channels: { email: true, push: false },
-        mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+        mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
       }),
     ]);
     const { rows: jobs } = await t.query<{ task_identifier: string }>(

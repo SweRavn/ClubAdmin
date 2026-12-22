@@ -84,9 +84,9 @@ CREATE POLICY system_write ON public.notifications FOR INSERT WITH CHECK (app.is
 CREATE POLICY system_delete ON public.notifications FOR DELETE USING (app.is_system());
 CREATE POLICY system_update ON public.notifications FOR UPDATE
   USING (app.is_system()) WITH CHECK (app.is_system());
-CREATE POLICY retention_access ON public.notifications TO clubadmin_retention USING (true) WITH CHECK (true);
-REVOKE UPDATE ON public.notifications FROM clubadmin_app, clubadmin_operator;
-GRANT UPDATE (read_at, about_person_ids) ON public.notifications TO clubadmin_app;
+CREATE POLICY retention_access ON public.notifications TO laganda_retention USING (true) WITH CHECK (true);
+REVOKE UPDATE ON public.notifications FROM laganda_app, laganda_operator;
+GRANT UPDATE (read_at, about_person_ids) ON public.notifications TO laganda_app;
 -- Inserts are the bulk of the table: history records changes and deletions only.
 SELECT app.enable_updated_at('public.notifications'),
   history.enable_history('public.notifications', skip_insert => true);
@@ -95,7 +95,7 @@ SELECT app.enable_updated_at('public.notifications'),
 ALTER TABLE public.notification_deliveries ENABLE ROW LEVEL SECURITY;
 CREATE POLICY system_access ON public.notification_deliveries
   USING (app.is_system()) WITH CHECK (app.is_system());
-CREATE POLICY retention_access ON public.notification_deliveries TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.notification_deliveries TO laganda_retention USING (true) WITH CHECK (true);
 SELECT app.enable_updated_at('public.notification_deliveries');
 --> statement-breakpoint
 
@@ -105,14 +105,14 @@ CREATE POLICY own_devices ON public.push_devices
     SELECT a.id FROM public.accounts a WHERE a.person_id = app.current_person_id()))
   WITH CHECK (app.is_system() OR account_id IN (
     SELECT a.id FROM public.accounts a WHERE a.person_id = app.current_person_id()));
-CREATE POLICY retention_access ON public.push_devices TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.push_devices TO laganda_retention USING (true) WITH CHECK (true);
 SELECT app.enable_updated_at('public.push_devices'),
   history.enable_history('public.push_devices', redact => ARRAY['token_sealed', 'token_hash'],
     ignore => ARRAY['last_seen_at']);
 --> statement-breakpoint
 
 GRANT UPDATE, DELETE ON public.notifications, public.notification_deliveries, public.push_devices
-  TO clubadmin_retention;
+  TO laganda_retention;
 --> statement-breakpoint
 
 -- Registering a phone for push (P1.7): the token moves to the caller's
@@ -143,7 +143,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.claim_push_device(text, text, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.claim_push_device(text, text, text, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.claim_push_device(text, text, text, text) TO laganda_app;
 --> statement-breakpoint
 
 -- The address an account had before its last email change (P1.7): the
@@ -161,7 +161,7 @@ CREATE FUNCTION app.previous_account_email(p_account_id uuid) RETURNS text
   LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.previous_account_email(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.previous_account_email(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.previous_account_email(uuid) TO laganda_app;
 --> statement-breakpoint
 
 CREATE OR REPLACE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)

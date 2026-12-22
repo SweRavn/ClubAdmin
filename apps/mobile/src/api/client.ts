@@ -5,7 +5,7 @@
 // platform and version for the session list. A 401 triggers one token
 // refresh and one retry; a second 401 means the session was revoked.
 
-import { type ApiClient, createApiClient, onBehalfApplies } from "@clubadmin/api-client";
+import { type ApiClient, createApiClient, onBehalfApplies } from "@laganda/api-client";
 import {
   AUTHZ_VERSION_HEADER,
   CHALLENGE_SOLUTION_HEADER,
@@ -17,7 +17,7 @@ import {
   ON_BEHALF_OF_HEADER,
   PROBLEM_TYPES,
   solveChallenge,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { CryptoDigestAlgorithm, digest, randomUUID } from "expo-crypto";
 
 import type { TokenSet } from "../auth/tokens.ts";

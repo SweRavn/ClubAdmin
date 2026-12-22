@@ -4,9 +4,9 @@
 // those who manage it the draft editor, the adoption (with MFA), archiving
 // and naming signers; for a named signer the signing (MFA, the hash of the
 // version). Editors, recorders and signers go through the PersonPresenter.
-import { enumKey } from "@clubadmin/i18n";
-import { DECISION_BODIES, type GoverningVersion, SIGNER_ROLES } from "@clubadmin/shared";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { DECISION_BODIES, type GoverningVersion, SIGNER_ROLES } from "@laganda/shared";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

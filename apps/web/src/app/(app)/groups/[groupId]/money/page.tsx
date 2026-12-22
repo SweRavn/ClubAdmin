@@ -4,8 +4,8 @@
 // for those who read the books, their own cost centres' income and costs in
 // the year that covers today; the totals are the groups' sums, each amount
 // once. Nothing is posted here: a section's own money is its own cash desk.
-import { enumKey } from "@clubadmin/i18n";
-import { RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

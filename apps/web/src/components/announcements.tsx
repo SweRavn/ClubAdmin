@@ -3,15 +3,15 @@
 // the board (pinned on top, then the newest), and the composer (title,
 // Markdown body, audience, channels, important, pin, expiry and sending
 // time). The sender's name comes from the PersonPresenter (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   type Announcement,
   type AnnouncementBoard,
   type AudienceEntry,
   markdownToPlain,
   type Role,
-} from "@clubadmin/shared";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";

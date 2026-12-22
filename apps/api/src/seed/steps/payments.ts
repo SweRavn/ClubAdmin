@@ -9,14 +9,14 @@
 // FIL takes no payments. After the bookkeeping step, so the payment is
 // posted.
 
-import { audit, sql, type TenantContext } from "@clubadmin/db";
+import { audit, sql, type TenantContext } from "@laganda/db";
 
 import { PaymentsService } from "../../modules/payments/index.ts";
 import { PluginRegistry, PluginsService } from "../../modules/plugins/index.ts";
 import { bundledPlugins } from "../../plugins.ts";
 import type { DemoStep, SeedEnvironment } from "../environment.ts";
 
-const FAKE = "dev.clubadmin.fake-payments";
+const FAKE = "dev.laganda.fake-payments";
 
 /** The payments service as the API builds it, with the bundled plugins (also for the fees step). */
 export function demoPayments(env: SeedEnvironment): PaymentsService {
@@ -31,7 +31,7 @@ export function demoPayments(env: SeedEnvironment): PaymentsService {
     plugins,
     registry,
     accounting: s.accounting,
-    publicApiUrl: "https://api.clubadmin.localhost",
+    publicApiUrl: "https://api.laganda.localhost",
   });
 }
 

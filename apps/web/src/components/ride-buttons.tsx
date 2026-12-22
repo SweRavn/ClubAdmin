@@ -6,8 +6,8 @@
 // with a free seat, the way home too. A booked seat says whose car it is and
 // can be cancelled. The data is the club's car pool summaries (one request
 // per club and page).
-import type { CarpoolSummary } from "@clubadmin/shared";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import type { CarpoolSummary } from "@laganda/shared";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm } from "./action-form.tsx";

@@ -27,7 +27,7 @@ test("the chair reads the news and forwards an item to a group as a draft", asyn
   await expect(page.getByText("Förbundsmötet 2027", { exact: false })).toHaveCount(0);
   const link = items.filter({ hasText: FORWARDED }).getByTestId("watch-item-link");
   await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("href", /^https:\/\/feeds\.clubadmin\.localhost\//);
+  await expect(link).toHaveAttribute("href", /^https:\/\/feeds\.laganda\.localhost\//);
 
   // Marked read in place (one tap, no reload).
   const read = items.filter({ hasText: READ });
@@ -64,7 +64,7 @@ test("the chair reads the news and forwards an item to a group as a draft", asyn
 
 test("the club manager adds a feed with a keyword and sees it under Källor", async ({ page }) => {
   // A run of its own: the address is new each time (the file ignores the query).
-  const url = `https://feeds.clubadmin.localhost/volleyboll-region-syd.xml?e2e=${Date.now()}`;
+  const url = `https://feeds.laganda.localhost/volleyboll-region-syd.xml?e2e=${Date.now()}`;
   await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/watches/sources` });
   const rf = page.getByTestId("watch-source").filter({ hasText: "Riksidrottsförbundet" });
   await expect(rf).toHaveAttribute("data-followed", "true");

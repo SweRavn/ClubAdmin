@@ -3,7 +3,7 @@
 // file. A form POST (CSRF checked; both are the club's finances, the SIE
 // file needs a second factor) asks the API and passes the file on; failures
 // go back to the page with the problem's code.
-import { ACCOUNTING_REPORTS, isUuid } from "@clubadmin/shared";
+import { ACCOUNTING_REPORTS, isUuid } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../server/api.ts";

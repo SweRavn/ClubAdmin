@@ -3,7 +3,7 @@
 // passengers per person for a period. Leaders and attesters see everyone;
 // members see their own and their children's unless the group's leaders
 // made the statistics public in the group (the setting is here too).
-import { personLabel } from "@clubadmin/ui";
+import { personLabel } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/plugin-fake-payments",
+  "name": "@laganda/plugin-fake-payments",
   "version": "1.0.0",
   "private": true,
   "description": "A payment provider for development, tests and the demo (P3.6): payments succeed without money; never bundled in production",
@@ -14,10 +14,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/plugin-api": "workspace:*"
+    "@laganda/plugin-api": "workspace:*"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

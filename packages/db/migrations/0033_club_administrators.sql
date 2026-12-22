@@ -29,13 +29,13 @@ SELECT history.enable_history('public.club_creation_requests',
   redact => ARRAY['second_administrator_email']);
 --> statement-breakpoint
 
--- The country packs' adult age (@clubadmin/country-packs ageRules.adultAge;
+-- The country packs' adult age (@laganda/country-packs ageRules.adultAge;
 -- a test compares them).
 CREATE FUNCTION app.adult_age(p_country text) RETURNS integer
   LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, pg_temp AS $$
   SELECT CASE p_country WHEN 'SE' THEN 18 WHEN 'NO' THEN 18 ELSE 18 END
 $$;
-GRANT EXECUTE ON FUNCTION app.adult_age(text) TO clubadmin_app, clubadmin_retention;
+GRANT EXECUTE ON FUNCTION app.adult_age(text) TO laganda_app, laganda_retention;
 --> statement-breakpoint
 
 -- The club's holders of club.roles.manage, whether each counts and why not
@@ -79,7 +79,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.club_administrators(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.club_administrators(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.club_administrators(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Whether the club is "needs an administrator": fewer than two counting and
@@ -107,7 +107,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.club_needs_administrators(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.club_needs_administrators(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.club_needs_administrators(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The exception: one row per transaction and club, written only by the
@@ -121,8 +121,8 @@ CREATE TABLE app.administrator_minimum_exceptions (
   PRIMARY KEY (txid, club_id)
 );
 REVOKE ALL ON TABLE app.administrator_minimum_exceptions FROM PUBLIC;
-REVOKE ALL ON TABLE app.administrator_minimum_exceptions FROM clubadmin_app;
-REVOKE ALL ON TABLE app.administrator_minimum_exceptions FROM clubadmin_retention;
+REVOKE ALL ON TABLE app.administrator_minimum_exceptions FROM laganda_app;
+REVOKE ALL ON TABLE app.administrator_minimum_exceptions FROM laganda_retention;
 --> statement-breakpoint
 
 CREATE FUNCTION app.allow_fewer_administrators(p_club uuid, p_reason text) RETURNS void
@@ -162,7 +162,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.allow_fewer_administrators_for_erasure(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.allow_fewer_administrators_for_erasure(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.allow_fewer_administrators_for_erasure(uuid, uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The invariant, checked at commit after locking the club row (as
@@ -262,7 +262,7 @@ END
 $$;
 REVOKE ALL ON FUNCTION app.end_administrators_grace(uuid) FROM PUBLIC;
 -- It only ends a grace period the club no longer needs: the worker may call it.
-GRANT EXECUTE ON FUNCTION app.end_administrators_grace(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.end_administrators_grace(uuid) TO laganda_app;
 
 CREATE FUNCTION app.on_administrator_added() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
@@ -361,7 +361,7 @@ BEGIN
   PERFORM set_config('app.lookup', '', true);
 END
 $$;
-GRANT EXECUTE ON FUNCTION app.administrator_job_clubs() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.administrator_job_clubs() TO laganda_app;
 --> statement-breakpoint
 
 -- Confirms a suspension in the caller's transaction: the two-person rule is
@@ -444,7 +444,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.confirm_administrator_suspension(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.confirm_administrator_suspension(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.confirm_administrator_suspension(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Existing clubs with fewer than two administrators: 30 days' grace; their

@@ -14,7 +14,7 @@ import {
   savepoint,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type CollectionRule,
   type CreateGroupInput,
@@ -29,7 +29,7 @@ import {
   uuidv7,
   type WaitlistClosedReason,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";

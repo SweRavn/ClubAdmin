@@ -4,7 +4,7 @@
 // "viewing as" banners. Data comes from /me, /me/clubs and /me/wards, read in
 // parallel.
 
-import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@clubadmin/ui";
+import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 

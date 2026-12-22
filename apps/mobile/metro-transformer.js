@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Expo's Metro transformer, with the message catalogues of @clubadmin/i18n
+// Expo's Metro transformer, with the message catalogues of @laganda/i18n
 // trimmed: namespaces only the web app, emails or the server use
 // (src/i18n/web-only-namespaces.json) are left out of the app bundle, so
 // they do not count against its size budget (ADR 0028). A test keeps the
@@ -9,8 +9,8 @@ const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
 
-const upstreamPath = process.env.CLUBADMIN_UPSTREAM_TRANSFORMER;
-if (!upstreamPath) throw new Error("metro.config.js sets CLUBADMIN_UPSTREAM_TRANSFORMER");
+const upstreamPath = process.env.LAGANDA_UPSTREAM_TRANSFORMER;
+if (!upstreamPath) throw new Error("metro.config.js sets LAGANDA_UPSTREAM_TRANSFORMER");
 const upstream = require(upstreamPath);
 
 const listFile = path.join(__dirname, "src", "i18n", "web-only-namespaces.json");

@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { AdminQuery } from "@clubadmin/db/admin";
+import type { AdminQuery } from "@laganda/db/admin";
 
 import { repoRoot } from "./paths.ts";
 import { ZitadelError } from "./zitadel.ts";

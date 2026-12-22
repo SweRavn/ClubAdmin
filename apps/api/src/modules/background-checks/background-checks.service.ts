@@ -13,7 +13,7 @@
 // (the contract makes them static), so chat and duties enforce the rules
 // inside their own transaction with one query (`personFacts`).
 
-import { audit, type Database, outbox, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   CheckResultSchema,
   CheckTypeSchema,
@@ -21,7 +21,7 @@ import {
   PresentedOutcomeSchema,
   RequestStateSchema,
   RequirementSchema,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 import {
   type BackgroundCheckCategory,
   type BackgroundCheckClubRequirement,
@@ -33,7 +33,7 @@ import {
   type PutBackgroundCheckRequirementsInput,
   PutBackgroundCheckRequirementsSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
@@ -565,7 +565,7 @@ export class BackgroundChecksService {
 
   /**
    * A record without a plugin call: the demo seed and the tests (the follow-up
-   * a club kept before ClubAdmin). Never offered by the API.
+   * a club kept before Laganda). Never offered by the API.
    */
   recordDirect(
     context: TenantContext,

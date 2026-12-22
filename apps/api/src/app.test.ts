@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { parseFeatureFlags } from "@clubadmin/shared";
+import { parseFeatureFlags } from "@laganda/shared";
 import { Controller, Get, Module } from "@nestjs/common";
 import type { FastifyRequest, InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

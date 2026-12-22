@@ -9,7 +9,7 @@ import { webConfig } from "../../server/config.ts";
 import { safeReturnTo } from "../../server/return-to.ts";
 
 /** The commands that find and fix the cause in development (not translated: shell commands). */
-const DEV_COMMANDS = "pnpm dev:doctor\ndocker restart clubadmin-valkey-1";
+const DEV_COMMANDS = "pnpm dev:doctor\ndocker restart laganda-valkey-1";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

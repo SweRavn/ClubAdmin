@@ -3,8 +3,8 @@
 // move between days, remove; shifts under their activity), its teams
 // (slots) with their default groups, the sign-up laid out with it, the
 // editions laid out from it, and "Lägg ut". No people are ever in it.
-import { enumKey } from "@clubadmin/i18n";
-import type { ProgrammeTemplate } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { ProgrammeTemplate } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import {

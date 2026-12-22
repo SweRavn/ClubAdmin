@@ -7,7 +7,7 @@
 // the cache. A link that fails (an image deleted since the list was loaded)
 // falls back to the avatar. Decorative: the name is always next to it.
 
-import { avatarFor, type Exactly, type PersonSummary } from "@clubadmin/shared";
+import { avatarFor, type Exactly, type PersonSummary } from "@laganda/shared";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Text, View } from "react-native";

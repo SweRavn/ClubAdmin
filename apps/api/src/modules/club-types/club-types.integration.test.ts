@@ -6,7 +6,7 @@
 // page compares with the template, copies from it (restoring a deleted
 // role) and resets to it; creation requests keep the chosen type.
 
-import { BUILT_IN_CLUB_TYPE, type ClubTypeNames } from "@clubadmin/shared";
+import { BUILT_IN_CLUB_TYPE, type ClubTypeNames } from "@laganda/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

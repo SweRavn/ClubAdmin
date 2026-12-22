@@ -5,9 +5,9 @@
 // is shared with me as a relative or contact person, the people who help me,
 // and "Add child".
 
-import { enumKey } from "@clubadmin/i18n";
-import { isFullGuardianshipKind, isLinkedGuardianshipKind } from "@clubadmin/shared";
-import { personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { isFullGuardianshipKind, isLinkedGuardianshipKind } from "@laganda/shared";
+import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";

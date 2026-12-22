@@ -1,27 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Needs the local services: pnpm dev:services, then pnpm test:integration.
-import { type OutboxHandler, sql } from "@clubadmin/db";
-import { outbox } from "@clubadmin/db";
+import { type OutboxHandler, sql } from "@laganda/db";
+import { outbox } from "@laganda/db";
 import {
   asPerson,
   createTestClubs,
   createTestDatabase,
   type TestDatabase,
-} from "@clubadmin/db/testing";
-import { setProductName } from "@clubadmin/i18n";
-import { createLogger, loadEnvFiles } from "@clubadmin/server-kit";
+} from "@laganda/db/testing";
+import { setProductName } from "@laganda/i18n";
+import { createLogger, loadEnvFiles } from "@laganda/server-kit";
 import {
   accountInvitationToken,
   emailChangeCode,
   emailInvitationToken,
   guardianInvitationToken,
-} from "@clubadmin/server-kit/invitations";
+} from "@laganda/server-kit/invitations";
 import {
   FILE_EXPIRY_RULES,
   ObjectStorage,
   objectStorageConfig,
-} from "@clubadmin/server-kit/object-storage";
-import { PRODUCT_NAME, relationshipVersionKey, uuidv7 } from "@clubadmin/shared";
+} from "@laganda/server-kit/object-storage";
+import { PRODUCT_NAME, relationshipVersionKey, uuidv7 } from "@laganda/shared";
 import { run, runOnce } from "graphile-worker";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -68,7 +68,7 @@ async function dispatchMail(
   provider: ReturnType<typeof memoryMailProvider>,
   invitationTokenKey: string | undefined,
 ): Promise<void> {
-  const mail = { webUrl: "https://clubadmin.test", invitationTokenKey };
+  const mail = { webUrl: "https://laganda.test", invitationTokenKey };
   await outbox.dispatch(t.db, eventId, [
     mailHandler({ provider, ...mail }),
     notificationsHandler({ channels: { email: true, push: false }, mail }),
@@ -91,7 +91,7 @@ async function dispatchMail(
   );
 }
 
-describe("worker with PostgreSQL (as clubadmin_app)", () => {
+describe("worker with PostgreSQL (as laganda_app)", () => {
   it("dispatches committed outbox events to handlers once", async () => {
     const [club = ""] = createTestClubs(1);
     const personId = uuidv7();
@@ -263,7 +263,7 @@ describe("guardianships: own-login age", () => {
 });
 
 describe("ops:backup_metrics", () => {
-  it("reads the last success per kind and whether the latest run failed (as clubadmin_app)", async () => {
+  it("reads the last success per kind and whether the latest run failed (as laganda_app)", async () => {
     await t.query(
       "admin",
       `INSERT INTO ops.backup_runs (kind, status, started_at, finished_at) VALUES
@@ -405,7 +405,7 @@ describe("transactional email (P1.1)", () => {
       expect(mail!.to).toBe("nora@example.test");
       expect(mail!.subject).toBe("Inbjudan till Mail IF");
       expect(mail!.text).toContain(
-        `https://clubadmin.test/join/${emailInvitationToken(key, invitationId)}`,
+        `https://laganda.test/join/${emailInvitationToken(key, invitationId)}`,
       );
       expect(mail!.text.includes("Anna Berg")).toBe(!protectedManager);
     }
@@ -511,7 +511,7 @@ describe("family emails (P1.3)", () => {
       expect(mail!.subject).toBe(`Anna Lindqvist bjuder in dig till ${product}`);
       expect(mail!.text).toContain("som släkting till");
       expect(mail!.text).toContain(
-        `https://clubadmin.test/guardian-invitations/${guardianInvitationToken(key, invitationId, null)}`,
+        `https://laganda.test/guardian-invitations/${guardianInvitationToken(key, invitationId, null)}`,
       );
       expect(mail!.text.includes("Elsa")).toBe(!protectedWard);
       expect(mail!.text).toContain(`Det här mejlet skickades av ${product}.`);
@@ -618,7 +618,7 @@ describe("family emails (P1.3)", () => {
       subject: "Din egen inloggning till Laganda",
     });
     expect(own.text).toContain(
-      `https://clubadmin.test/login?invitation=${accountInvitationToken(key, accountInvitation)}`,
+      `https://laganda.test/login?invitation=${accountInvitationToken(key, accountInvitation)}`,
     );
 
     // P2.7d (ADR 0057): the code for a new login email goes to the new address.
@@ -667,7 +667,7 @@ describe("member exports (P1.2)", () => {
   const config = objectStorageConfig({
     S3_ENDPOINT: process.env.S3_ENDPOINT,
     S3_REGION: process.env.S3_REGION ?? "garage",
-    S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "clubadmin-files",
+    S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "laganda-files",
     S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
     S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
   });
@@ -814,7 +814,7 @@ describe("member exports (P1.2)", () => {
     expect(mail!.text).toContain("Maja Chef har exporterat medlemsregistret i Export IF");
     expect(mail!.text).toContain("Namn, Medlemsnummer, Telefon och Inträde");
     expect(mail!.text).toContain("skyddade personuppgifter");
-    expect(mail!.text).toContain(`https://clubadmin.test/clubs/${club}/members/exports`);
+    expect(mail!.text).toContain(`https://laganda.test/clubs/${club}/members/exports`);
   });
 
   const insertImport = (club: string, manager: string, status: string, ago: string) =>
@@ -1272,7 +1272,7 @@ describe("events (P1.6)", () => {
     expect(provider.sent.map((m) => [m.to.startsWith("karin-"), m.subject])).toEqual([
       [true, "Cup IF: en plats på Höstcupen erbjuds Ebbe Lind"],
     ]);
-    expect(provider.sent[0]!.text).toContain(`https://clubadmin.test/events/${event}`);
+    expect(provider.sent[0]!.text).toContain(`https://laganda.test/events/${event}`);
 
     // Answered meanwhile: an offer that is no longer open is not sent.
     await t.query(

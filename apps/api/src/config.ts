@@ -5,20 +5,20 @@ import {
   envBoolean,
   envList,
   parseConfig,
-} from "@clubadmin/server-kit";
-import { notificationsConfigShape } from "@clubadmin/server-kit/notifications";
+} from "@laganda/server-kit";
+import { notificationsConfigShape } from "@laganda/server-kit/notifications";
 import {
   objectStorageConfigIssues,
   objectStorageConfigShape,
-} from "@clubadmin/server-kit/object-storage";
-import { paymentsConfigIssues, paymentsConfigShape } from "@clubadmin/server-kit/payments";
+} from "@laganda/server-kit/object-storage";
+import { paymentsConfigIssues, paymentsConfigShape } from "@laganda/server-kit/payments";
 import {
   AppVersionSchema,
   CHALLENGE_MAX_BITS,
   devAuthViolation,
   ERASURE_GRACE_DAYS,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export const apiConfigSchema = z
   .object({
@@ -28,9 +28,9 @@ export const apiConfigSchema = z
     ...paymentsConfigShape,
     API_HOST: z.string().default("0.0.0.0"),
     API_PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
-    PUBLIC_WEB_URL: z.url().default("https://clubadmin.localhost"),
+    PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),
     /** The API's public URL (P2.1: the real-time WebSocket URL handed to clients). */
-    PUBLIC_API_URL: z.url().default("https://api.clubadmin.localhost"),
+    PUBLIC_API_URL: z.url().default("https://api.laganda.localhost"),
     /** Real-time connections per person and API instance (P2.1). */
     REALTIME_MAX_CONNECTIONS_PER_PERSON: z.coerce.number().int().min(1).max(100).default(10),
     /**
@@ -64,7 +64,7 @@ export const apiConfigSchema = z
     AUTH_JWKS_URL: z.url().optional(),
     /** Zitadel API base URL for session revocation; defaults to AUTH_ISSUER. */
     ZITADEL_API_URL: z.url().optional(),
-    /** Token of the clubadmin-api machine user (pnpm auth:configure), to end Zitadel sessions. */
+    /** Token of the laganda-api machine user (pnpm auth:configure), to end Zitadel sessions. */
     ZITADEL_API_TOKEN: z.string().optional(),
     /** Refuse new passwords from known data breaches (S.1, ADR 0005); off for air-gapped installations. */
     PASSWORD_BREACH_CHECK: z.enum(["on", "off"]).default("on"),
@@ -94,7 +94,7 @@ export const apiConfigSchema = z
     RATE_LIMIT_NAMESPACE: z
       .string()
       .regex(/^[a-z0-9-]+$/)
-      .default("clubadmin"),
+      .default("laganda"),
     /** Requests per account and window. */
     RATE_LIMIT_ACCOUNT_MAX: z.coerce.number().int().positive().default(600),
     /** Requests per client IP and window with a login: a backstop for shared addresses. */
@@ -144,7 +144,7 @@ export const apiConfigSchema = z
     /** Invitations imports send per club in 24 hours (the rest are left out and counted). */
     MEMBER_IMPORT_INVITATIONS_PER_CLUB_DAY: z.coerce.number().int().positive().default(2000),
     /**
-     * The retention role's connection (clubadmin_retention): the erasure job
+     * The retention role's connection (laganda_retention): the erasure job
      * (P1.8b) runs privacy.erase_person with it. Without it, erasures wait
      * with error_code erasure_unavailable.
      */

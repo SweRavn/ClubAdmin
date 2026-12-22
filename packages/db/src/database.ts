@@ -7,7 +7,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import type { DomainEventType } from "@clubadmin/shared";
+import type { DomainEventType } from "@laganda/shared";
 import { DrizzleQueryError, sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import type pg from "pg";
@@ -187,13 +187,13 @@ export function createDatabase(options: DatabaseOptions): Database {
  * caller expects), the transaction rolls back to before `fn` and stays usable.
  */
 export async function savepoint<T>(tx: Tx, fn: () => Promise<T>): Promise<T> {
-  await tx.execute(sql.raw("SAVEPOINT clubadmin_savepoint"));
+  await tx.execute(sql.raw("SAVEPOINT laganda_savepoint"));
   try {
     const result = await fn();
-    await tx.execute(sql.raw("RELEASE SAVEPOINT clubadmin_savepoint"));
+    await tx.execute(sql.raw("RELEASE SAVEPOINT laganda_savepoint"));
     return result;
   } catch (error) {
-    await tx.execute(sql.raw("ROLLBACK TO SAVEPOINT clubadmin_savepoint"));
+    await tx.execute(sql.raw("ROLLBACK TO SAVEPOINT laganda_savepoint"));
     throw error;
   }
 }

@@ -8,10 +8,10 @@
 // endpoints need their permissions (and a second factor) and other clubs see
 // nothing; erasure removes a person's background checks.
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { definePlugin, type Plugin } from "@clubadmin/plugin-api";
-import { type ClubPluginList, type InstalledPluginList, z } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { definePlugin, type Plugin } from "@laganda/plugin-api";
+import { type ClubPluginList, type InstalledPluginList, z } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -368,7 +368,7 @@ describe("the endpoints", () => {
     const installed = res.json<InstalledPluginList>();
     expect(installed.pluginApi).toBe("1.2.0");
     expect(installed.items.map((p) => [p.id, p.regions])).toEqual([
-      ["dev.clubadmin.fake-payments", ["SE", "NO"]],
+      ["dev.laganda.fake-payments", ["SE", "NO"]],
       ["no.nif.news", ["NO"]],
       ["no.nif.politiattest", ["NO"]],
       ["no.nif.samordnet", ["NO"]],
@@ -386,7 +386,7 @@ describe("the endpoints", () => {
     // A Swedish club sees LOK, off until it turns it on, the extract, on by
     // default (P2.8), and outside production the fake payment provider (P3.6).
     expect(res.json<ClubPluginList>().items.map((p) => [p.id, p.enabled])).toEqual([
-      ["dev.clubadmin.fake-payments", false],
+      ["dev.laganda.fake-payments", false],
       ["se.rf.lok", false],
       ["se.rf.registerutdrag", true],
       ["se.swish.handel", false],

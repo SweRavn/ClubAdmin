@@ -6,14 +6,8 @@
 // and their guardians (act_on_behalf or see_medical), a group's leaders for
 // its participants, a food-serving event's organisers for those with a
 // place. Never logged, never in notices; exports are audited.
-import { ageOn } from "@clubadmin/country-packs";
-import {
-  type ActorContext,
-  audit,
-  type Database,
-  type TenantContext,
-  type Tx,
-} from "@clubadmin/db";
+import { ageOn } from "@laganda/country-packs";
+import { type ActorContext, audit, type Database, type TenantContext, type Tx } from "@laganda/db";
 import {
   countDietary,
   type DietaryCount,
@@ -21,7 +15,7 @@ import {
   type SetDietaryNeedsInput,
   SetDietaryNeedsSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";

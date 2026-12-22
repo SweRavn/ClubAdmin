@@ -16,7 +16,7 @@ reviewed before it is merged; work that breaks these rules is sent back.
   branch.
 - Conflicts in generated files are solved by regenerating them, never by
   hand: `packages/api-client` (`pnpm api:client`), the mobile licences
-  (`pnpm --filter @clubadmin/mobile licenses:generate`). In the message
+  (`pnpm --filter @laganda/mobile licenses:generate`). In the message
   catalogues (`packages/i18n/messages/*.json`) keep both sides' keys.
 - **Migrations**: take the next free number on `main` when you start. If
   `main` gets a migration with the same number before your branch is
@@ -52,7 +52,7 @@ weaken a test or a lint rule to make it pass):
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm --filter @clubadmin/mobile test        # when you touched the app
+pnpm --filter @laganda/mobile test        # when you touched the app
 pnpm test:integration                       # when you touched the API or the database (needs pnpm dev:services)
 pnpm commits:check
 ```

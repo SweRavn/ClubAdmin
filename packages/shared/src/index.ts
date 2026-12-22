@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// @clubadmin/shared: Zod schemas, types and constants shared by all apps.
+// @laganda/shared: Zod schemas, types and constants shared by all apps.
 
 export * from "./audit-actions.ts";
 export * from "./auth/dev-auth.ts";

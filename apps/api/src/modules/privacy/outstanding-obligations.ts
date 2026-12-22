@@ -6,8 +6,8 @@
 // Providers report counts and whom to contact (a role), never amounts,
 // invoice texts or names.
 
-import type { Tx } from "@clubadmin/db";
-import type { ClubRole } from "@clubadmin/shared";
+import type { Tx } from "@laganda/db";
+import type { ClubRole } from "@laganda/shared";
 
 export interface OutstandingObligation {
   /** How many invoices are open. */

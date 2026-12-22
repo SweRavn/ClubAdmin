@@ -3,14 +3,14 @@
 // club's privacy policy (P1.8a, ADR 0037, ADR 0041). Settings the board
 // decides (club-settings.ts) change only through a recorded decision: a
 // club manager records the body, the date, the minutes' reference and when
-// it takes effect; ClubAdmin records it and does not judge whether the
+// it takes effect; Laganda records it and does not judge whether the
 // meeting followed the statutes. A decision in effect today is applied at
 // once, a later one by the worker (clubs:apply_decisions). Each applied
 // decision publishes the next version of the policy, and the members are
 // told.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import { audit, type Database, outbox, sql, type TenantContext, type Tx } from "@clubadmin/db";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { audit, type Database, outbox, sql, type TenantContext, type Tx } from "@laganda/db";
 import {
   BOARD_SETTING_KEYS,
   type BoardSettingKey,
@@ -20,7 +20,7 @@ import {
   type RecordDecisionInput,
   RecordDecisionSchema,
   settingValueSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

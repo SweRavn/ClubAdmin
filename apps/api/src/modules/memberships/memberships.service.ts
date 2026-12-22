@@ -3,7 +3,7 @@
 // setting valid_to; they are never deleted (needed for LOK-stöd, annual
 // reports and history).
 
-import { ageOn, getCountryPack } from "@clubadmin/country-packs";
+import { ageOn, getCountryPack } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -12,7 +12,7 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type AuditAction,
   type GroupFunction,
@@ -21,7 +21,7 @@ import {
   MembershipTypeSchema,
   type UpdateMembershipInput,
   UpdateMembershipSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { parseInput } from "../../platform/domain/run.ts";

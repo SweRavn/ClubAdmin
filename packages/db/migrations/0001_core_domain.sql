@@ -527,8 +527,8 @@ DECLARE
   v_request text := nullif(current_setting('app.request_id', true), '');
   v_transaction bigint := pg_current_xact_id()::text::bigint;
 BEGIN
-  IF session_user = 'clubadmin_operator' AND v_actor_kind IS DISTINCT FROM 'operator' THEN
-    RAISE EXCEPTION 'clubadmin_operator must set app.actor_kind = ''operator'' and app.person_id before changing data';
+  IF session_user = 'laganda_operator' AND v_actor_kind IS DISTINCT FROM 'operator' THEN
+    RAISE EXCEPTION 'laganda_operator must set app.actor_kind = ''operator'' and app.person_id before changing data';
   END IF;
 
   IF TG_OP = 'UPDATE' THEN
@@ -596,7 +596,7 @@ $$;
 -- by a master key that is never in the database. club_id NULL: the global key
 -- for global tables (people.personal_identity_number).
 CREATE SCHEMA crypto;
-GRANT USAGE ON SCHEMA crypto TO clubadmin_app, clubadmin_operator;
+GRANT USAGE ON SCHEMA crypto TO laganda_app, laganda_operator;
 CREATE TABLE crypto.data_keys (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
   club_id uuid REFERENCES public.clubs (id),
@@ -612,8 +612,8 @@ ALTER TABLE crypto.data_keys FORCE ROW LEVEL SECURITY;
 CREATE POLICY key_access ON crypto.data_keys
   USING (club_id IS NULL OR club_id = app.current_club_id())
   WITH CHECK (club_id IS NULL OR club_id = app.current_club_id());
-GRANT SELECT, INSERT ON crypto.data_keys TO clubadmin_app, clubadmin_operator;
-GRANT UPDATE (wrapped_key, rewrapped_at, retired_at) ON crypto.data_keys TO clubadmin_app;
+GRANT SELECT, INSERT ON crypto.data_keys TO laganda_app, laganda_operator;
+GRANT UPDATE (wrapped_key, rewrapped_at, retired_at) ON crypto.data_keys TO laganda_app;
 --> statement-breakpoint
 
 -- Access helpers for row-level security on the global tables. SECURITY
@@ -737,13 +737,13 @@ CREATE POLICY person_insert ON public.people FOR INSERT
 CREATE POLICY person_update ON public.people FOR UPDATE
   USING (app.can_see_person(id, created_by_person_id))
   WITH CHECK (app.can_see_person(id, created_by_person_id));
-CREATE POLICY retention_access ON public.people TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.people TO laganda_retention USING (true) WITH CHECK (true);
 --> statement-breakpoint
 ALTER TABLE public.accounts ENABLE ROW LEVEL SECURITY;
 CREATE POLICY own_account ON public.accounts
   USING (app.is_system() OR person_id = app.current_person_id())
   WITH CHECK (app.is_system() OR person_id = app.current_person_id());
-CREATE POLICY retention_access ON public.accounts TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.accounts TO laganda_retention USING (true) WITH CHECK (true);
 --> statement-breakpoint
 ALTER TABLE public.guardianships ENABLE ROW LEVEL SECURITY;
 CREATE POLICY guardianship_access ON public.guardianships
@@ -755,19 +755,19 @@ CREATE POLICY guardianship_access ON public.guardianships
     app.is_system() OR guardian_person_id = app.current_person_id()
     OR app.is_guardian_of(ward_person_id) OR app.is_current_club_member(ward_person_id)
   );
-CREATE POLICY retention_access ON public.guardianships TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.guardianships TO laganda_retention USING (true) WITH CHECK (true);
 --> statement-breakpoint
 ALTER TABLE public.guardian_invitations ENABLE ROW LEVEL SECURITY;
 CREATE POLICY invitation_access ON public.guardian_invitations
   USING (app.is_system() OR invited_by_person_id = app.current_person_id() OR app.is_guardian_of(ward_person_id))
   WITH CHECK (app.is_system() OR invited_by_person_id = app.current_person_id() OR app.is_guardian_of(ward_person_id));
-CREATE POLICY retention_access ON public.guardian_invitations TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.guardian_invitations TO laganda_retention USING (true) WITH CHECK (true);
 --> statement-breakpoint
 ALTER TABLE public.people_merges ENABLE ROW LEVEL SECURITY;
 CREATE POLICY merge_access ON public.people_merges
   USING (app.is_system() OR merged_by_person_id = app.current_person_id() OR app.can_see_person(kept_person_id, NULL))
   WITH CHECK (app.is_system() OR merged_by_person_id = app.current_person_id() OR app.can_see_person(kept_person_id, NULL));
-CREATE POLICY retention_access ON public.people_merges TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.people_merges TO laganda_retention USING (true) WITH CHECK (true);
 --> statement-breakpoint
 
 -- Club-owned tables: tenant isolation, updated_at, history.
@@ -804,7 +804,7 @@ CREATE POLICY member_read ON public.clubs FOR SELECT
     SELECT 1 FROM public.club_memberships m
     WHERE m.club_id = clubs.id AND m.valid_to IS NULL AND app.is_self_or_ward(m.person_id)
   ));
-CREATE POLICY retention_access ON public.clubs TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.clubs TO laganda_retention USING (true) WITH CHECK (true);
 SELECT app.enable_updated_at('public.clubs'),
   history.enable_history('public.clubs', ignore => ARRAY['next_member_number']);
 --> statement-breakpoint
@@ -839,7 +839,7 @@ REVOKE DELETE ON public.people, public.accounts, public.clubs, public.club_profi
   public.club_memberships, public.club_role_assignments, public.club_manager_handovers,
   public.guardianships, public.groups, public.group_memberships, public.group_owners,
   public.people_merges
-  FROM clubadmin_app, clubadmin_operator;
+  FROM laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- Member numbers: taken from clubs.next_member_number under the club row's
@@ -914,7 +914,7 @@ BEGIN
   IF NEW.parent_group_id IS NULL THEN
     RETURN NEW;
   END IF;
-  PERFORM pg_advisory_xact_lock(hashtextextended('clubadmin:groups:' || NEW.club_id::text, 0));
+  PERFORM pg_advisory_xact_lock(hashtextextended('laganda:groups:' || NEW.club_id::text, 0));
   IF EXISTS (
     WITH RECURSIVE ancestors AS (
       SELECT g.id, g.parent_group_id FROM public.groups g WHERE g.id = NEW.parent_group_id
@@ -968,4 +968,4 @@ BEGIN
 END
 $$;
 REVOKE EXECUTE ON FUNCTION app.accept_guardian_invitation(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.accept_guardian_invitation(text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.accept_guardian_invitation(text) TO laganda_app;

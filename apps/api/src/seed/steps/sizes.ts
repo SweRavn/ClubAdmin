@@ -5,7 +5,7 @@
 // and in six months, so Sara is asked about Alva's on "Storlekar"; Johan is
 // the club's "Klädansvarig" and exports the club's sizes.
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

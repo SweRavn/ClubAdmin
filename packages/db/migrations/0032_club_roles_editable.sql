@@ -196,7 +196,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.role_facts(uuid, text, uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.role_facts(uuid, text, uuid, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.role_facts(uuid, text, uuid, text) TO laganda_app;
 
 -- Older writers name the template key; newer ones the role, whose template
 -- key (or a stand-in for a club's own role) fills the old column.

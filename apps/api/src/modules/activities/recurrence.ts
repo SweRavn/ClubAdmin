@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Recurrence of an activity series (P1.4, P1.14, ADR 0034): the sessions of a
-// series' rule (shared, `@clubadmin/shared` recurrence) in a window of local
+// series' rule (shared, `@laganda/shared` recurrence) in a window of local
 // dates, in the club's time zone, without the skipped dates and (optionally)
 // the country's public holidays. Local times stay local across
 // daylight-saving changes; a local time that does not exist on a day (the
@@ -15,7 +15,7 @@ import {
   type SeriesSlot,
   WEEKLY_RULE,
   zonedTime as zonedLocalTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export class RecurrenceError extends Error {
   readonly code: "invalid_recurrence" | "nonexistent_local_time";

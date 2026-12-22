@@ -2,7 +2,7 @@
 // A child's chats for their parent or legal guardian (P2.1 part B, ADR 0047
 // rule 6): which chats the child is in and who is in them, never the
 // messages. Joining a chat (visibly to everyone in it) is on the chat's page.
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ChatRow } from "../../../../../../components/chat-parts.tsx";

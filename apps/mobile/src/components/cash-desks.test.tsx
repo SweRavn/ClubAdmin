@@ -2,7 +2,7 @@
 // Team cash desks in the app (P3.8): amounts as typed, what a new entry
 // still needs (a cost: a receipt or an explanation), an entry with its
 // receipt mark, one waiting in the outbox, and a contribution's share.
-import { withFallback } from "@clubadmin/i18n";
+import { withFallback } from "@laganda/i18n";
 import { render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { IntlProvider } from "use-intl";

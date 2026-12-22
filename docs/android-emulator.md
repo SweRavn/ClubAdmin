@@ -116,7 +116,7 @@ On Linux and macOS use the SDK's own `adb` (`platform-tools` on `PATH`).
 
 ## 4. Prepare the emulator: names, certificate, port
 
-The app calls `https://api.clubadmin.localhost`. Inside the emulator that
+The app calls `https://api.laganda.localhost`. Inside the emulator that
 name must point at the emulator itself (127.0.0.1), the emulator must trust
 Caddy's local certificate, and its port 443 must be forwarded to your
 machine, where Docker Desktop publishes Caddy.
@@ -124,7 +124,7 @@ machine, where Docker Desktop publishes Caddy.
 ### 4a. The names, once
 
 Android looks names up through the host's DNS servers, which do not know
-`*.clubadmin.localhost`. We add them to the emulator's hosts file, which
+`*.laganda.localhost`. We add them to the emulator's hosts file, which
 needs the emulator started with a writable system:
 
 1. Close the emulator (its window, or ■ in Device Manager).
@@ -155,9 +155,9 @@ needs the emulator started with a writable system:
 4. Add the names and check:
 
    ```bash
-   adb shell "echo '127.0.0.1 clubadmin.localhost api.clubadmin.localhost auth.clubadmin.localhost' >> /system/etc/hosts"
+   adb shell "echo '127.0.0.1 laganda.localhost api.laganda.localhost auth.laganda.localhost' >> /system/etc/hosts"
    adb shell cat /system/etc/hosts
-   adb shell ping -c 1 api.clubadmin.localhost     # answers from 127.0.0.1
+   adb shell ping -c 1 api.laganda.localhost     # answers from 127.0.0.1
    ```
 
 From now on, **always start the emulator with the PowerShell command in step
@@ -166,7 +166,7 @@ be gone.
 
 On Linux with systemd-resolved the names resolve without this. Otherwise
 start the emulator with `-dns-server` pointing at a resolver that answers
-them, as CI does (dnsmasq with `--address=/clubadmin.localhost/127.0.0.1`).
+them, as CI does (dnsmasq with `--address=/laganda.localhost/127.0.0.1`).
 
 ### 4b. Certificate and port, after every emulator start
 
@@ -181,18 +181,18 @@ it stays) and forwards the emulator's port 443 to your machine with
 `adb reverse` (lost when the emulator restarts, so run it after each start).
 
 Quick check: open Chrome in the emulator and go to
-`https://api.clubadmin.localhost/health/ready` (needs `pnpm dev` running).
+`https://api.laganda.localhost/health/ready` (needs `pnpm dev` running).
 It answers without a certificate warning.
 
 ## 5. Install the build from CI
 
 Every CI run on `main` keeps the app it tested as the artifact
-**clubadmin-android-development** for 14 days: the development variant
+**laganda-android-development** for 14 days: the development variant
 (persona picker, trusts the local certificate), with its JavaScript bundled
 (no Metro), for x86_64 emulators.
 
 **In the browser:** GitHub → *Actions* → workflow **CI** → the latest green
-run on `main` → *Artifacts* → **clubadmin-android-development** (a zip file;
+run on `main` → *Artifacts* → **laganda-android-development** (a zip file;
 you must be logged in to GitHub). Unzip it to get `app-release.apk`, then in
 WSL:
 
@@ -205,8 +205,8 @@ adb install -r /mnt/c/Users/<you>/Downloads/app-release.apk
 ```bash
 run=$(gh run list --repo SweRavn/ClubAdmin --workflow ci.yml --branch main \
   --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-gh run download "$run" --repo SweRavn/ClubAdmin -n clubadmin-android-development -D /tmp/clubadmin-apk
-adb install -r /tmp/clubadmin-apk/app-release.apk
+gh run download "$run" --repo SweRavn/ClubAdmin -n laganda-android-development -D /tmp/laganda-apk
+adb install -r /tmp/laganda-apk/app-release.apk
 ```
 
 If `adb install` fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (an
@@ -328,7 +328,7 @@ maestro test -e APP_ID=eu.laganda.app.dev -e APP_SCHEME=laganda-dev \
 | The app shows "Nobody has a login yet" and "The login did not work" | The app cannot reach the API: `pnpm dev:trust-ca --android` not run since the emulator started | Section 4b (after every emulator start) |
 | The app cannot reach the server, `ping` does not resolve | Emulator started without `-writable-system`, or the hosts entry is missing | Section 4a |
 | The app cannot reach the server, the name resolves | Port forwarding lost after the emulator restarted, or the services/API not running | `pnpm dev:trust-ca --android`; `pnpm dev` |
-| Neither the emulator nor a browser in Windows reaches `https://clubadmin.localhost`, other sites work | Another program holds port 443 or 80 (another project's Docker containers, a local web server or proxy), a `netsh` port proxy or a proxy/VPN setting sends the traffic elsewhere, or the services are not running | In WSL: `pnpm dev:doctor`, `docker ps` (stop other projects' containers that publish 80/443), `curl -vk https://api.clubadmin.localhost/health/ready`. In PowerShell: `netstat -ano \| findstr ":443"` and `Get-Process -Id <pid>`, `netsh interface portproxy show all`, `curl.exe -vk https://api.clubadmin.localhost/health/ready`; check the proxy under *Settings → Network & internet → Proxy* and the hosts file `C:\Windows\System32\drivers\etc\hosts`. In the emulator: `adb reverse --list` (another app's forwarding of `tcp:443`: `adb reverse --remove-all`), then `pnpm dev:trust-ca --android` |
+| Neither the emulator nor a browser in Windows reaches `https://laganda.localhost`, other sites work | Another program holds port 443 or 80 (another project's Docker containers, a local web server or proxy), a `netsh` port proxy or a proxy/VPN setting sends the traffic elsewhere, or the services are not running | In WSL: `pnpm dev:doctor`, `docker ps` (stop other projects' containers that publish 80/443), `curl -vk https://api.laganda.localhost/health/ready`. In PowerShell: `netstat -ano \| findstr ":443"` and `Get-Process -Id <pid>`, `netsh interface portproxy show all`, `curl.exe -vk https://api.laganda.localhost/health/ready`; check the proxy under *Settings → Network & internet → Proxy* and the hosts file `C:\Windows\System32\drivers\etc\hosts`. In the emulator: `adb reverse --list` (another app's forwarding of `tcp:443`: `adb reverse --remove-all`), then `pnpm dev:trust-ca --android` |
 | Certificate error in the emulator's Chrome | Caddy's certificate not in the emulator (or Caddy's data was deleted) | `pnpm dev:trust-ca --android` |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | A build signed differently is installed | `adb uninstall eu.laganda.app.dev` |
 | The build takes hours | WSL short of memory or cores | Section 6b; no `--clean` on rebuilds |

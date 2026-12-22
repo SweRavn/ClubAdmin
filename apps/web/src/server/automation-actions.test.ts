@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The automation forms (P3.18): an installer's parameter values and a
 // manifest from the editor's När/Om/Gör rows.
-import { AppletManifestSchema } from "@clubadmin/shared";
+import { AppletManifestSchema } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { manifestFromForm, parameterValues } from "./automation-actions.ts";

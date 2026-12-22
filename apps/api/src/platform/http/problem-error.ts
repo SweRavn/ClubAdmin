@@ -4,7 +4,7 @@ import {
   PROBLEM_TYPES,
   type ProblemSlug,
   type ValidationIssue,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 /** Throw this from application code to answer with a specific problem type. */
 export class ProblemError extends Error {

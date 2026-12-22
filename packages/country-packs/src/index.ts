@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// @clubadmin/country-packs: country-specific rules (ADR 0015). The club's
+// @laganda/country-packs: country-specific rules (ADR 0015). The club's
 // `country` selects the pack; the core never branches on country codes.
 
 import { NO } from "./no/index.ts";

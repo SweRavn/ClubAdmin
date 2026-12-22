@@ -2,8 +2,8 @@
 // An installed automation in the app (P3.18, ADR 0066): as a sentence ("När
 // en ny medlem går med → Välkommen till föreningen") with its state, and
 // the run log's rows. People only as the API presented them (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import type { AutomationRun } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { AutomationRun } from "@laganda/shared";
 import { Switch, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 

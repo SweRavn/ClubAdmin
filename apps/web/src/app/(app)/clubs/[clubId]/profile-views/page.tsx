@@ -3,7 +3,7 @@
 // members only, or every profile view) and the log with filters. Club
 // managers with a second factor; members who left appear as "a former
 // member".
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

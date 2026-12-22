@@ -37,15 +37,15 @@ CREATE INDEX "people_protected_idx" ON "people" USING btree ("id") WHERE "people
 -------------------------------------------------------------------------------
 
 -- Platform operators: readable by the operator themselves (relationship set)
--- and by jobs; written only through operator tooling (clubadmin_operator).
+-- and by jobs; written only through operator tooling (laganda_operator).
 ALTER TABLE public.platform_operators ENABLE ROW LEVEL SECURITY;
 CREATE POLICY own_read ON public.platform_operators FOR SELECT
   USING (app.is_system() OR person_id = app.current_person_id());
-CREATE POLICY operator_tooling ON public.platform_operators TO clubadmin_operator
+CREATE POLICY operator_tooling ON public.platform_operators TO laganda_operator
   USING (true) WITH CHECK (true);
-CREATE POLICY retention_access ON public.platform_operators TO clubadmin_retention USING (true) WITH CHECK (true);
-REVOKE INSERT, UPDATE, DELETE ON public.platform_operators FROM clubadmin_app;
-REVOKE DELETE ON public.platform_operators FROM clubadmin_operator;
+CREATE POLICY retention_access ON public.platform_operators TO laganda_retention USING (true) WITH CHECK (true);
+REVOKE INSERT, UPDATE, DELETE ON public.platform_operators FROM laganda_app;
+REVOKE DELETE ON public.platform_operators FROM laganda_operator;
 SELECT app.enable_updated_at('public.platform_operators'), history.enable_history('public.platform_operators');
 --> statement-breakpoint
 
@@ -57,7 +57,7 @@ SELECT app.enable_tenant_rls('public.support_access_grants'),
   history.enable_history('public.support_access_grants');
 CREATE POLICY own_relationships ON public.support_access_grants FOR SELECT
   USING (operator_person_id = app.current_person_id());
-REVOKE DELETE ON public.support_access_grants FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.support_access_grants FROM laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- The acting person and their wards (active guardianships), evaluated once
@@ -231,4 +231,4 @@ WHERE gm.valid_to IS NULL AND (
   OR NOT (p.protected_identity OR coalesce(cp.protected_identity_club, false))
   OR gm.person_id = ANY ((SELECT app.self_and_wards())::uuid[])
 );
-GRANT SELECT ON app.visible_group_members TO clubadmin_app, clubadmin_operator;
+GRANT SELECT ON app.visible_group_members TO laganda_app, laganda_operator;

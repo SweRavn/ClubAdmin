@@ -5,12 +5,12 @@
 // (LOAD_TEST=true, P3.16) whose URLs are not public; the API and the web app
 // refuse to start otherwise.
 
-export const DEV_AUTH_ISSUER = "clubadmin-dev";
-export const DEV_AUTH_AUDIENCE = "clubadmin-api";
+export const DEV_AUTH_ISSUER = "laganda-dev";
+export const DEV_AUTH_AUDIENCE = "laganda-api";
 /** Subject prefix of development tokens: `dev:<personId>`. */
 export const DEV_AUTH_SUBJECT_PREFIX = "dev:";
 /** Client (`azp`) of development tokens minted for the mobile app (POST /dev/tokens). */
-export const DEV_AUTH_MOBILE_CLIENT = "clubadmin-dev-mobile";
+export const DEV_AUTH_MOBILE_CLIENT = "laganda-dev-mobile";
 
 export interface DevAuthSettings {
   DEV_AUTH: boolean;

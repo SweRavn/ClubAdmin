@@ -48,18 +48,18 @@ ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user
 
 | Alert | When | Severity |
 |---|---|---|
-| `ClubAdminApiNotReady` | `/health/ready` failing for 2 minutes | critical |
-| `ClubAdminReadinessUnknown` | no readiness checks for 5 minutes (the collector is down) | warning |
-| `ClubAdminReadOverBudget` | a GET route's p95 above 100 ms for 15 minutes, with traffic (reports and exports left out) | warning |
-| `ClubAdminWriteOverBudget` | another route's p95 above 200 ms for 15 minutes | warning |
-| `ClubAdminServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
-| `ClubAdminPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
-| `ClubAdminDiskFilling` / `ClubAdminDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
+| `LagandaApiNotReady` | `/health/ready` failing for 2 minutes | critical |
+| `LagandaReadinessUnknown` | no readiness checks for 5 minutes (the collector is down) | warning |
+| `LagandaReadOverBudget` | a GET route's p95 above 100 ms for 15 minutes, with traffic (reports and exports left out) | warning |
+| `LagandaWriteOverBudget` | another route's p95 above 200 ms for 15 minutes | warning |
+| `LagandaServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
+| `LagandaPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
+| `LagandaDiskFilling` / `LagandaDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
 | Backups (`infra/backup/prometheus-alerts.yml`) | no database backup for 24 hours, a failed backup or restore verification, … | critical / warning |
 
 The budgets are those of `docs/performance.md`. The p95 comes from the API's
-own histogram `clubadmin.http.server.duration` (route templates, never
-URLs; in Prometheus `clubadmin_http_server_duration_milliseconds`). The
+own histogram `laganda.http.server.duration` (route templates, never
+URLs; in Prometheus `laganda_http_server_duration_milliseconds`). The
 readiness check runs inside the stack; an uptime monitor outside the
 machine is still needed for the machine itself
 (`docs/operations/production.md`, "Monitoring and backups").

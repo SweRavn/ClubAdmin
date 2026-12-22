@@ -5,11 +5,11 @@
 // one that does not decode fail and leave nothing behind; a picture removed
 // while processing keeps no images; deleted pictures' images are removed.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { loadEnvFiles } from "@clubadmin/server-kit";
-import { ObjectStorage, objectStorageConfig } from "@clubadmin/server-kit/object-storage";
-import type { VirusScanner } from "@clubadmin/server-kit/virus-scan";
-import { pictureObjectKey, pictureUploadKey, uuidv7 } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { loadEnvFiles } from "@laganda/server-kit";
+import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
+import type { VirusScanner } from "@laganda/server-kit/virus-scan";
+import { pictureObjectKey, pictureUploadKey, uuidv7 } from "@laganda/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -19,7 +19,7 @@ loadEnvFiles();
 const config = objectStorageConfig({
   S3_ENDPOINT: process.env.S3_ENDPOINT,
   S3_REGION: process.env.S3_REGION ?? "garage",
-  S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "clubadmin-files",
+  S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "laganda-files",
   S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
 });

@@ -7,13 +7,13 @@
 // PersonPresenter. Guardians' emails are never shown, only that they will be
 // invited.
 
-import type { schema } from "@clubadmin/db";
+import type { schema } from "@laganda/db";
 import {
   type GuardianshipKind,
   type MemberImport,
   MemberImportOptionsSchema,
   type MemberImportRow,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { RequestAuthorization } from "../request-authorization.ts";
 import type { PersonPresenter, PresentablePerson } from "./person.presenter.ts";

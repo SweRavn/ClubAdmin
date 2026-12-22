@@ -1,7 +1,7 @@
 {
-  "uid": "clubadmin",
-  "title": "ClubAdmin",
-  "tags": ["clubadmin"],
+  "uid": "laganda",
+  "title": "Laganda",
+  "tags": ["laganda"],
   "timezone": "browser",
   "schemaVersion": 41,
   "version": 1,
@@ -96,7 +96,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(time() - clubadmin_backup_last_success_timestamp_seconds) / 3600",
+          "expr": "(time() - laganda_backup_last_success_timestamp_seconds) / 3600",
           "legendFormat": "{{kind}}"
         }
       ],
@@ -206,7 +206,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(clubadmin_http_server_duration_milliseconds_count{http_response_status_class=\"5xx\"}[10m])) / sum(rate(clubadmin_http_server_duration_milliseconds_count[10m]))",
+          "expr": "sum(rate(laganda_http_server_duration_milliseconds_count{http_response_status_class=\"5xx\"}[10m])) / sum(rate(laganda_http_server_duration_milliseconds_count[10m]))",
           "legendFormat": ""
         }
       ],
@@ -257,7 +257,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(clubadmin_http_server_duration_milliseconds_bucket{http_request_method=\"GET\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(laganda_http_server_duration_milliseconds_bucket{http_request_method=\"GET\"}[5m])))",
           "legendFormat": "{{http_route}}"
         }
       ],
@@ -314,7 +314,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, http_request_method, http_route) (rate(clubadmin_http_server_duration_milliseconds_bucket{http_request_method!=\"GET\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_request_method, http_route) (rate(laganda_http_server_duration_milliseconds_bucket{http_request_method!=\"GET\"}[5m])))",
           "legendFormat": "{{http_request_method}} {{http_route}}"
         }
       ],
@@ -371,7 +371,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (http_response_status_class) (rate(clubadmin_http_server_duration_milliseconds_count[5m]))",
+          "expr": "sum by (http_response_status_class) (rate(laganda_http_server_duration_milliseconds_count[5m]))",
           "legendFormat": "{{http_response_status_class}}"
         }
       ],
@@ -410,7 +410,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(10, sum by (http_request_method, http_route) (rate(clubadmin_http_server_duration_milliseconds_count[5m])))",
+          "expr": "topk(10, sum by (http_request_method, http_route) (rate(laganda_http_server_duration_milliseconds_count[5m])))",
           "legendFormat": "{{http_request_method}} {{http_route}}"
         }
       ],

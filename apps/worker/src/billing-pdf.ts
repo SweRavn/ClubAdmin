@@ -4,7 +4,7 @@
 // so the document never changes when details change later; labels in the
 // account's invoice language. No member's name is ever on it.
 
-import { type Locale } from "@clubadmin/i18n";
+import { type Locale } from "@laganda/i18n";
 import PDFDocument from "pdfkit";
 
 import { render } from "./mail.ts";

@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { withFallback } from "@clubadmin/i18n";
+import { withFallback } from "@laganda/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Alert, Text } from "react-native";

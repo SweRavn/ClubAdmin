@@ -4,8 +4,8 @@
 // modules' tables), in one query, through the own-relationships policies
 // (ADR 0023). Resource loaders read the minimal scope a policy needs.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { GroupFunction, GroupKind, MembershipStatus, MembershipType } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { GroupFunction, GroupKind, MembershipStatus, MembershipType } from "@laganda/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
 

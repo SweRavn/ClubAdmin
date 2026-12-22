@@ -4,7 +4,7 @@
 // preview's query string: how it repeats, when it ends, and when the group
 // is asked to answer. Invalid input gives null; the API validates again.
 
-import type { RequestLead, SeriesRule, SeriesSlot } from "@clubadmin/shared";
+import type { RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
 
 type Get = (name: string) => string;
 

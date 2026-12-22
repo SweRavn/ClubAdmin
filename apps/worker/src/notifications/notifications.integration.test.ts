@@ -4,10 +4,10 @@
 // quiet hours, debounced late declines, reminders, push failures,
 // redelivery and the email to the old address. Needs the local services.
 
-import { outbox, sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { hashPushToken, sealPushToken } from "@clubadmin/server-kit/notifications";
-import { uuidv7 } from "@clubadmin/shared";
+import { outbox, sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { hashPushToken, sealPushToken } from "@laganda/server-kit/notifications";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { memoryMailProvider } from "../mail.ts";
@@ -32,7 +32,7 @@ import {
 
 let t: TestDatabase;
 const KEY = "worker-test-notification-key-0123456789";
-const WEB = "https://clubadmin.test";
+const WEB = "https://laganda.test";
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 

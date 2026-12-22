@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Administrative entry point (@clubadmin/db/admin): bootstrap and migrations,
+// Administrative entry point (@laganda/db/admin): bootstrap and migrations,
 // for the CLI and dev tooling. Not for application code.
 export {
   type AuditStreamComparison,

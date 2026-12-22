@@ -3,7 +3,7 @@
 // crypto.data_keys (one per club, plus a global one), unwrapped keys are
 // cached in memory by key ID.
 
-import { dataKeyStore, type Tx } from "@clubadmin/db";
+import { dataKeyStore, type Tx } from "@laganda/db";
 import {
   createKeyring,
   decryptField,
@@ -11,7 +11,7 @@ import {
   type Keyring,
   parseMasterKeys,
   sealedKeyId,
-} from "@clubadmin/server-kit/crypto";
+} from "@laganda/server-kit/crypto";
 
 import { DomainError } from "../domain/domain-error.ts";
 

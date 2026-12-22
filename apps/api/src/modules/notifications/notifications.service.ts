@@ -5,12 +5,12 @@
 // this module only reads and changes the recipient's own rows. The inbox is
 // always the logged-in person's, also when acting on behalf of a ward.
 
-import { type ActorContext, audit, type Database } from "@clubadmin/db";
+import { type ActorContext, audit, type Database } from "@laganda/db";
 import {
   hashPushToken,
   sealPushToken,
   verifyUnsubscribeToken,
-} from "@clubadmin/server-kit/notifications";
+} from "@laganda/server-kit/notifications";
 import {
   effectiveSettings,
   MANDATORY_EMAIL_CATEGORIES,
@@ -28,7 +28,7 @@ import {
   UNREAD_COUNT_CAP,
   type UpdateNotificationSettingsInput,
   UpdateNotificationSettingsSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

@@ -7,7 +7,7 @@
 // hosts it declares; every call finishes in time. A plugin's own test calls
 // `checkConformance(plugin, samples)` and expects no problems.
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import {
   type CheckResult,

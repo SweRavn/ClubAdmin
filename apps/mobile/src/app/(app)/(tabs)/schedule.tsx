@@ -8,8 +8,8 @@
 // second line and the answer is a small control; a row with one person to
 // answer for answers with a swipe or a long-press.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";

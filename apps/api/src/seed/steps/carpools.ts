@@ -11,7 +11,7 @@
 //   rejected with a reason.
 // Written through the services as the personas.
 
-import { type ActorContext, sql, type TenantContext } from "@clubadmin/db";
+import { type ActorContext, sql, type TenantContext } from "@laganda/db";
 
 import { CarpoolsService } from "../../modules/carpools/index.ts";
 import type { DemoStep } from "../environment.ts";

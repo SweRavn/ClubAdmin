@@ -3,7 +3,7 @@
 // in progress (waiting lists, join requests; P1.6b) and joining another
 // club with a code.
 
-import { personLabel } from "@clubadmin/ui";
+import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 

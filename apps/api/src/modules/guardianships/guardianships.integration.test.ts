@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { sql } from "@clubadmin/db";
+import { sql } from "@laganda/db";
 import { describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

@@ -4,10 +4,10 @@
 // duplicates and merges, own logins, the club's paper forms and the adult
 // decision. Any number of guardians: one test has a child with four.
 
-import { sql } from "@clubadmin/db";
-import { countQueries, createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { guardianInvitationToken } from "@clubadmin/server-kit/invitations";
-import { ON_BEHALF_OF_HEADER } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import { countQueries, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { guardianInvitationToken } from "@laganda/server-kit/invitations";
+import { ON_BEHALF_OF_HEADER } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

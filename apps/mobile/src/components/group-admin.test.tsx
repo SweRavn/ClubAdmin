@@ -3,8 +3,8 @@
 // in the club's time zone, the planner's period, the administration
 // entries the policies derive, the waiting list asking for a reason to go
 // past the queue, and a rejection that needs a reason.
-import { ApiError } from "@clubadmin/api-client";
-import { withFallback } from "@clubadmin/i18n";
+import { ApiError } from "@laganda/api-client";
+import { withFallback } from "@laganda/i18n";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";

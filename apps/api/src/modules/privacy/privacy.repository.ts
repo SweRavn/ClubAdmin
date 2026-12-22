@@ -3,13 +3,13 @@
 // privacy policy versions (P1.8a). Statements start from the club or the
 // person (their indexes), never from a whole table (ADR 0040).
 
-import { schema, sql, type Tx } from "@clubadmin/db";
+import { schema, sql, type Tx } from "@laganda/db";
 import type {
   ConsentPurpose,
   ConsentRevokedReason,
   ConsentSource,
   DecisionBody,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const { consents, clubSettingDecisions } = schema;
 

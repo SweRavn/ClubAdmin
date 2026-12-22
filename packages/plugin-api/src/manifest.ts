@@ -5,7 +5,7 @@
 // nb. Everything is JSON, so the same manifest works in process and, later,
 // out of process.
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 /** The version of this contract; a plugin states the range it needs (`pluginApi`). */
 export const PLUGIN_API_VERSION = "1.2.0";

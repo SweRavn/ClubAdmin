@@ -131,7 +131,7 @@ CREATE POLICY applets_update ON public.applets FOR UPDATE
     OR (publisher_club_id IS NOT NULL AND publisher_club_id = app.current_club_id()))
   WITH CHECK (app.is_system() OR app.is_platform_operator()
     OR (publisher_club_id IS NOT NULL AND publisher_club_id = app.current_club_id()));
-REVOKE DELETE ON public.applets FROM clubadmin_app;
+REVOKE DELETE ON public.applets FROM laganda_app;
 SELECT app.enable_updated_at('public.applets'), history.enable_history('public.applets');
 --> statement-breakpoint
 
@@ -146,7 +146,7 @@ CREATE POLICY applet_versions_insert ON public.applet_versions FOR INSERT
 CREATE POLICY applet_versions_review ON public.applet_versions FOR UPDATE
   USING (app.is_system() OR app.is_platform_operator())
   WITH CHECK (app.is_system() OR app.is_platform_operator());
-REVOKE DELETE ON public.applet_versions FROM clubadmin_app;
+REVOKE DELETE ON public.applet_versions FROM laganda_app;
 SELECT app.enable_updated_at('public.applet_versions'), history.enable_history('public.applet_versions');
 --> statement-breakpoint
 

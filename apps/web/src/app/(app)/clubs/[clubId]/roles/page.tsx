@@ -4,7 +4,7 @@
 // locked or sensitive; who may do what; roles administrators gave
 // themselves; a new role. Read with club.roles.read, changed with
 // club.roles.manage (and a second factor).
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

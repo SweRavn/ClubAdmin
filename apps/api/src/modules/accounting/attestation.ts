@@ -5,7 +5,7 @@
 // and rules here (by amount, account, cost centre or series; never one's
 // own voucher; two attesters over a limit), the `submitted` and `attested`
 // statuses and their queue, without changing the posting code's callers.
-import type { AttestationSettings } from "@clubadmin/shared";
+import type { AttestationSettings } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 

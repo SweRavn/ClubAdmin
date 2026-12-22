@@ -3,9 +3,9 @@
 // lines, how to pay it (the account and the reference to copy), its
 // payments and reminders. People only as the API presented them (ADR
 // 0022); amounts in the invoice's currency, formatted for the locale.
-import { enumKey } from "@clubadmin/i18n";
-import type { FeeInvoice, FeeInvoiceSummary } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { FeeInvoice, FeeInvoiceSummary } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

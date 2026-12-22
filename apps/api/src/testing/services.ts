@@ -2,9 +2,9 @@
 // The core domain services for integration tests, with field encryption
 // using throw-away keys.
 
-import type { Database } from "@clubadmin/db";
-import { createKeyring, generateKeyBase64, parseMasterKeys } from "@clubadmin/server-kit/crypto";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+import type { Database } from "@laganda/db";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 
 import { type CoreServices, createCoreServices as createServices } from "../domain-services.ts";
 import { FieldEncryption } from "../platform/crypto/field-encryption.ts";

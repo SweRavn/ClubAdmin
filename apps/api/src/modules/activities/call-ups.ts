@@ -13,8 +13,8 @@
 // silent. After it, those added are told (`callup.added`) and removing
 // someone is a revocation with a reason (`callup.revoked`).
 
-import { audit, outbox, type TenantContext, type Tx } from "@clubadmin/db";
-import { CALLUP_DEFAULT_LEAD_HOURS, CALLUP_GRACE_MINUTES } from "@clubadmin/shared";
+import { audit, outbox, type TenantContext, type Tx } from "@laganda/db";
+import { CALLUP_DEFAULT_LEAD_HOURS, CALLUP_GRACE_MINUTES } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import * as repo from "./activities.repository.ts";

@@ -14,7 +14,7 @@ import {
   sql,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   ADMINISTRATORS_GRACE_EXTENSION_DAYS,
   type AdministratorsState,
@@ -24,7 +24,7 @@ import {
   SUSPENSION_REVIEW_DAYS,
   type SuspensionReason,
   type SuspensionStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

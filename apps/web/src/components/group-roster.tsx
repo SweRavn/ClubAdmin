@@ -6,9 +6,9 @@
 // server alone, without this component's JavaScript. Texts come translated
 // from the server.
 
-import { createApiClient } from "@clubadmin/api-client";
-import type { GroupMemberList } from "@clubadmin/shared";
-import { DataList, type Page } from "@clubadmin/ui/data-list";
+import { createApiClient } from "@laganda/api-client";
+import type { GroupMemberList } from "@laganda/shared";
+import { DataList, type Page } from "@laganda/ui/data-list";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 

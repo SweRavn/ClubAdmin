@@ -2,7 +2,7 @@
 // The latest backup runs and restore verifications (ops schema, written by
 // the backup tooling; migrations/0005_backup_ops.sql).
 
-import { and, desc, eq, inArray, ne, tables, type Tx } from "@clubadmin/db";
+import { and, desc, eq, inArray, ne, tables, type Tx } from "@laganda/db";
 
 const { backupRuns, restoreVerifications } = tables;
 

@@ -3,7 +3,7 @@
 // CSRF checked, at most SIE_IMPORT_MAX_BYTES); the server sends it to the
 // API as base64, as a dry run unless "apply" is ticked, and goes back with
 // the counts (applied, vouchers, new accounts, errors) or the problem's code.
-import { isUuid, SIE_IMPORT_MAX_BYTES } from "@clubadmin/shared";
+import { isUuid, SIE_IMPORT_MAX_BYTES } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../server/api.ts";

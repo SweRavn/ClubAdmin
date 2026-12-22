@@ -3,8 +3,8 @@
 // zone" first, P1.6b) and theme (saved to the account, so the web app follows), biometric unlock, sessions, about, log out. Language and
 // time zone are only offered by servers that have preferences (ADR 0029).
 
-import { SUPPORTED_LOCALES } from "@clubadmin/i18n";
-import { THEMES } from "@clubadmin/shared";
+import { SUPPORTED_LOCALES } from "@laganda/i18n";
+import { THEMES } from "@laganda/shared";
 import * as LocalAuthentication from "expo-local-authentication";
 import { router } from "expo-router";
 import { useState } from "react";

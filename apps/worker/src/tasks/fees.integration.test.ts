@@ -5,9 +5,9 @@
 // notice before the due date and the overdue mark, each once; settled
 // invoices and their PDFs deleted after seven years, open ones kept.
 
-import { createDatabase, type Database, outbox } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { createDatabase, type Database, outbox } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
@@ -126,7 +126,7 @@ const publish = (type: Parameters<typeof outbox.publish>[1], payload: object) =>
 const handler = () =>
   notificationsHandler({
     channels: { email: true, push: false },
-    mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+    mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
   });
 
 const notices = async (personId: string) =>

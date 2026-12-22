@@ -2,7 +2,7 @@
 // Who is acting, recorded in transaction-local settings for row-level
 // security, record history and audit events.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 
 /** ADR 0017 actor kinds. `anonymous` is for not-logged-in flows such as sign-up. */
 export type ActorKind = "person" | "operator" | "anonymous" | "system_job" | "migration";

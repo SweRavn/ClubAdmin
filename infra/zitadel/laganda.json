@@ -1,7 +1,7 @@
 {
   "$comment": "Desired Zitadel configuration, applied by `pnpm auth:configure` (packages/devtools/src/zitadel.ts). ${VAR} is replaced from the environment. The login UI v2 (the zitadel-login container) is used, so the breached-password check sees every new password (ADR 0005, S.1); login-v2-texts/<lang>.json are its hosted translations (Swedish complete, English our changes). login-texts/ holds the v1 texts, used only with loginVersion v1.",
   "project": {
-    "name": "clubadmin"
+    "name": "laganda"
   },
   "apps": {
     "web": {
@@ -32,12 +32,12 @@
     }
   },
   "serviceUser": {
-    "userName": "clubadmin-api",
+    "userName": "laganda-api",
     "name": "${PRODUCT_NAME} API (session revocation, account deletion)",
     "instanceRoles": ["IAM_LOGIN_CLIENT", "IAM_USER_MANAGER"]
   },
   "loginUser": {
-    "userName": "clubadmin-login",
+    "userName": "laganda-login",
     "name": "${PRODUCT_NAME} login UI v2 (zitadel-login container)",
     "instanceRoles": ["IAM_LOGIN_CLIENT"]
   },
@@ -100,7 +100,7 @@
   },
   "loginVersion": "v2",
   "passwordCheck": {
-    "name": "clubadmin-password-check",
+    "name": "laganda-password-check",
     "endpoint": "http://caddy:8090/internal/zitadel/password-check",
     "timeout": "10s",
     "methods": [

@@ -29,8 +29,8 @@ CREATE POLICY family_or_club ON public.person_dietary_needs
   WITH CHECK (app.is_system() OR app.is_self_or_ward(person_id));
 SELECT app.enable_updated_at('public.person_dietary_needs'),
   history.enable_history('public.person_dietary_needs', redact => ARRAY['sealed']);
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.person_dietary_needs TO clubadmin_app;
-GRANT SELECT, DELETE ON public.person_dietary_needs TO clubadmin_retention;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.person_dietary_needs TO laganda_app;
+GRANT SELECT, DELETE ON public.person_dietary_needs TO laganda_retention;
 --> statement-breakpoint
 
 ALTER TABLE public.events ADD COLUMN serves_food boolean NOT NULL DEFAULT false;

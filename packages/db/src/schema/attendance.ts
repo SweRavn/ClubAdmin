@@ -12,7 +12,7 @@ import {
   type AttendanceStatus,
   RESPONSE_STATUSES,
   type ResponseStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,

@@ -2,7 +2,7 @@
 // Test helpers for integration tests against a real PostgreSQL
 // (`pnpm dev:services`, then `pnpm test:integration`).
 
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import pg from "pg";
 import { expect } from "vitest";
 
@@ -17,7 +17,7 @@ export { countQueries } from "./query-counter.ts";
 
 export interface TestDatabase {
   name: string;
-  /** clubadmin_app, as the API and worker use it. */
+  /** laganda_app, as the API and worker use it. */
   db: Database;
   /** Connection URL for a role, e.g. for the worker or for privilege tests. */
   url(role: keyof typeof ROLES): string;
@@ -50,11 +50,11 @@ export interface TestSession {
 /** A fresh, migrated database for one test file. Call drop() in afterAll. */
 export async function createTestDatabase(): Promise<TestDatabase> {
   const env = testEnv();
-  const name = `clubadmin_test_${uuidv7().replace(/-/g, "").slice(-16)}`;
+  const name = `laganda_test_${uuidv7().replace(/-/g, "").slice(-16)}`;
   await cloneTemplate(name);
   const db = createDatabase({
     url: env.urlFor("app", name),
-    applicationName: "clubadmin-test",
+    applicationName: "laganda-test",
     max: 5,
   });
   const pools: pg.Pool[] = [];
@@ -66,7 +66,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
       const pool = new pg.Pool({
         connectionString: env.urlFor(role, name),
         max: 4,
-        application_name: "clubadmin-test",
+        application_name: "laganda-test",
       });
       // As createPool: no uncaught error when the server ends an idle or closing client.
       pool.on("error", () => undefined);

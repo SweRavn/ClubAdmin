@@ -9,9 +9,9 @@
 // transaction. "Remove my contact details now" queues the former-member
 // purge for this person and club at once.
 
-import { ageOn } from "@clubadmin/country-packs";
-import { type Database, outbox, sql, type TenantContext, type Tx } from "@clubadmin/db";
-import type { Assignment, ClubRole, GroupFunction } from "@clubadmin/shared";
+import { ageOn } from "@laganda/country-packs";
+import { type Database, outbox, sql, type TenantContext, type Tx } from "@laganda/db";
+import type { Assignment, ClubRole, GroupFunction } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { ClubsService } from "../clubs/index.ts";
@@ -107,7 +107,7 @@ export class LeavingService {
     personId: string,
   ): Promise<OutstandingObligation | null> {
     let count = 0;
-    // eslint-disable-next-line clubadmin/no-role-names -- a label ("ask the treasurer"), not a decision
+    // eslint-disable-next-line laganda/no-role-names -- a label ("ask the treasurer"), not a decision
     let contactRole: ClubRole = "treasurer";
     for (const provider of this.deps.obligations) {
       const found = await provider.forPerson(tx, clubId, personId);

@@ -4,8 +4,8 @@
 // an MFA toggle, as on the web. Only loaded when DEV_AUTH_BUILD is true;
 // preview and production bundles do not contain it (CI checks).
 
-import { enumKey } from "@clubadmin/i18n";
-import { type PersonaList, personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { type PersonaList, personLabel } from "@laganda/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Switch, View } from "react-native";

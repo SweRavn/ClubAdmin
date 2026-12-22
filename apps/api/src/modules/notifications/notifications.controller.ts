@@ -5,8 +5,8 @@
 // its type and params, which never hold names; the people it is about go
 // through the PersonPresenter (hidden people are left out).
 
-import { localeOf, negotiateLocale } from "@clubadmin/i18n";
-import { renderNotice } from "@clubadmin/server-kit/notifications";
+import { localeOf, negotiateLocale } from "@laganda/i18n";
+import { renderNotice } from "@laganda/server-kit/notifications";
 import {
   type MarkNotificationsReadInput,
   MarkNotificationsReadSchema,
@@ -31,7 +31,7 @@ import {
   type UpdateNotificationSettingsInput,
   UpdateNotificationSettingsSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

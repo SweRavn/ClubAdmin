@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { catalogues } from "@clubadmin/i18n";
+import { catalogues } from "@laganda/i18n";
 
 import webOnly from "./web-only-namespaces.json";
 

@@ -5,9 +5,9 @@
 // has nobody to pay), then send. A run only adds what is missing, so it
 // can be run again for those who joined. The runs sent so far below. For
 // club.fees.manage. People only as the API presented them (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import { FEE_INVOICE_GROUPINGS, isUuid } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { FEE_INVOICE_GROUPINGS, isUuid } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

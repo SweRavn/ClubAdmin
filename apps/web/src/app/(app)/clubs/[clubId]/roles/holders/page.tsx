@@ -2,8 +2,8 @@
 // Who may do something (P1.15 A2): the people holding a permission in the
 // club, through which roles and in how many groups. Names through the person
 // presenter; keyset-paginated.
-import { isRolePermission } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { isRolePermission } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

@@ -4,8 +4,8 @@
 // are used as the generated types describe them, never parsed strictly:
 // unknown fields and enum values from a newer server are tolerated (ADR 0029).
 
-import { type ApiClient, ApiError, type components } from "@clubadmin/api-client";
-import { DEFAULT_ATTENDANCE_LOCK_DAYS } from "@clubadmin/shared";
+import { type ApiClient, ApiError, type components } from "@laganda/api-client";
+import { DEFAULT_ATTENDANCE_LOCK_DAYS } from "@laganda/shared";
 import {
   useInfiniteQuery,
   useMutation,

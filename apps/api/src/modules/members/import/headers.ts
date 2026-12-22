@@ -6,8 +6,8 @@
 // columns are left unmapped (the preview shows them). Fields are the
 // import's target names (strings), not person data.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import { type MemberImportColumnMap, parseImportTarget } from "@clubadmin/shared";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { type MemberImportColumnMap, parseImportTarget } from "@laganda/shared";
 
 /** Lower case, single spaces, no surrounding punctuation. */
 export const normaliseHeader = (header: string): string =>

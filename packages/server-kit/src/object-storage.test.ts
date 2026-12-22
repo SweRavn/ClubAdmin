@@ -40,7 +40,7 @@ describe("object storage", () => {
       endpoint: "http://garage:3900",
       publicEndpoint: "https://s3.example.test",
       region: "garage",
-      bucket: "clubadmin-files",
+      bucket: "laganda-files",
       accessKeyId: "GKexample",
       secretAccessKey: "secret",
     });
@@ -48,7 +48,7 @@ describe("object storage", () => {
       storage.presignDownload("exports/club/one.csv", { expiresSeconds: 300, filename: 'a"b.csv' }),
     );
     expect(url.origin).toBe("https://s3.example.test");
-    expect(url.pathname).toBe("/clubadmin-files/exports/club/one.csv");
+    expect(url.pathname).toBe("/laganda-files/exports/club/one.csv");
     expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("host");
     expect(url.searchParams.get("response-content-disposition")).toBe(

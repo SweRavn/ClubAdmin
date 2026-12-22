@@ -27,7 +27,7 @@
 // Runs before the notifications step, which marks the seed's events as
 // handled (they are history, not news).
 
-import { sql } from "@clubadmin/db";
+import { sql } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

@@ -149,7 +149,7 @@ SELECT app.enable_tenant_rls('public.locations'),
   app.enable_updated_at('public.locations'),
   history.enable_history('public.locations');
 -- Locations are archived, never deleted (activities keep pointing at them).
-REVOKE DELETE ON public.locations FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.locations FROM laganda_app, laganda_operator;
 SELECT app.enable_tenant_rls('public.activity_series'),
   app.enable_updated_at('public.activity_series'),
   history.enable_history('public.activity_series');

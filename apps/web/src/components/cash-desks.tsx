@@ -3,8 +3,8 @@
 // desks, a category's name in the reader's language, amounts and dates,
 // an entry's kind and receipt state in words, and the treasurer's tabs.
 // Entries never carry names; people only through PersonName (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import type { CashDeskCategory, CashDeskEntry } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { CashDeskCategory, CashDeskEntry } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

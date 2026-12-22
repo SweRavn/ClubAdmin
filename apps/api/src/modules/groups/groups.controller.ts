@@ -38,7 +38,7 @@ import {
   type UpdateGroupInput,
   UpdateGroupSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";

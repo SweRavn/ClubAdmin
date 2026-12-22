@@ -12,9 +12,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { createKeyring, generateKeyBase64, parseMasterKeys } from "@clubadmin/server-kit/crypto";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -2904,7 +2904,7 @@ beforeAll(async () => {
        (SELECT id FROM fee_invoices WHERE payer_person_id = $6 AND reminder_step = 1) AS "erikInvoice",
        (SELECT i.id FROM automation_installations i
         JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id
-        WHERE i.club_id = $3 AND a.key = 'clubadmin.welcome-club') AS "welcomeAutomation",
+        WHERE i.club_id = $3 AND a.key = 'laganda.welcome-club') AS "welcomeAutomation",
        (SELECT id FROM automation_messages WHERE about_person_id = $7 AND kind = 'subject'
         LIMIT 1) AS "peterMessage"`,
     [
@@ -2969,7 +2969,7 @@ beforeAll(async () => {
     CALENDAR_FEED_CACHE_SECONDS: "0",
     // Download links are signed offline (P2.2); nothing is fetched from storage.
     S3_ENDPOINT: "http://127.0.0.1:9",
-    S3_PUBLIC_ENDPOINT: "https://s3.clubadmin.test",
+    S3_PUBLIC_ENDPOINT: "https://s3.laganda.test",
     S3_REGION: "garage",
     S3_ACCESS_KEY_ID: "GKtest",
     S3_SECRET_ACCESS_KEY: "test-secret",

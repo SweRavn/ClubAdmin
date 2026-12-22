@@ -5,8 +5,8 @@
 // details (RFC 9457): each field's code next to the field, as the web
 // does (P2.7c), and the form's own code (`detail`) above the button.
 
-import { ApiError } from "@clubadmin/api-client";
-import { enumKey } from "@clubadmin/i18n";
+import { ApiError } from "@laganda/api-client";
+import { enumKey } from "@laganda/i18n";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { onlineManager } from "@tanstack/react-query";
 import { type ReactNode, useState, useSyncExternalStore } from "react";

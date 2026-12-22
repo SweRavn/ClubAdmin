@@ -5,7 +5,7 @@
 // Ahmed's shift offered to another family, an unstaffed score-table shift
 // and a past shift still to be marked.
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import { DutiesService } from "../../modules/duties/index.ts";
 import type { DemoStep } from "../environment.ts";

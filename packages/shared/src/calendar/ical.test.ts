@@ -54,7 +54,7 @@ describe("iCalendar writer", () => {
       timeZone: "Europe/Stockholm",
       events: [
         {
-          uid: "a@clubadmin.test",
+          uid: "a@laganda.test",
           stamp: new Date("2026-03-01T00:00:00Z"),
           start: new Date("2026-03-14T16:30:00Z"),
           end: new Date("2026-03-14T18:00:00Z"),
@@ -67,11 +67,11 @@ describe("iCalendar writer", () => {
           location: "Strandhallen, Strandvägen 1",
           geo: { latitude: 59.3, longitude: 18.1 },
           description: "Elsa kommer\nSvara: https://x.test/answer/abc;def",
-          url: "https://clubadmin.test/activities/a",
+          url: "https://laganda.test/activities/a",
           categories: "training",
         },
         {
-          uid: "b@clubadmin.test",
+          uid: "b@laganda.test",
           stamp: new Date("2026-03-01T00:00:00Z"),
           start: new Date("2026-03-20T23:00:00Z"),
           end: new Date("2026-03-21T23:00:00Z"),

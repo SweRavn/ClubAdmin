@@ -10,7 +10,7 @@ import {
   type GroupFunction,
   type GuardianshipKind,
   type PersonProfile,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { contactVisible, type ProfileAccess, seesClubContact } from "../authorization.policy.ts";
 import type { PersonResource } from "../policy.ts";

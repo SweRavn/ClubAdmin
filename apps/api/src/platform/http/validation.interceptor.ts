@@ -4,7 +4,7 @@
 // result against the response schema (stripping unknown fields, so nothing
 // the schema does not declare can leak).
 
-import type { ValidationIssue, z } from "@clubadmin/shared";
+import type { ValidationIssue, z } from "@laganda/shared";
 import {
   type CallHandler,
   type ExecutionContext,

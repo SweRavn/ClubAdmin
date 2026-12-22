@@ -2,8 +2,8 @@
 // DEV_AUTH persona login (form on /login). Exists only when DEV_AUTH is
 // on, which the server refuses outside development.
 
-import { DEV_TOKEN_SECONDS, mintDevToken } from "@clubadmin/server-kit/dev-tokens";
-import { isUuid, MeResponseSchema } from "@clubadmin/shared";
+import { DEV_TOKEN_SECONDS, mintDevToken } from "@laganda/server-kit/dev-tokens";
+import { isUuid, MeResponseSchema } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { apiFetch } from "../../../server/api.ts";

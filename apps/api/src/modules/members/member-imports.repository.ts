@@ -3,13 +3,13 @@
 // file's values for the importer's preview; names never leave the database
 // here except through the import presenter.
 
-import { and, asc, desc, eq, gt, schema, sql, type Tx } from "@clubadmin/db";
+import { and, asc, desc, eq, gt, schema, sql, type Tx } from "@laganda/db";
 import type {
   MemberImportCounts,
   MemberImportIssue,
   MemberImportResolution,
   MemberImportRowStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const { memberImports, memberImportRows } = schema;
 

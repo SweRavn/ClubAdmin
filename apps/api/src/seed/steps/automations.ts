@@ -14,8 +14,8 @@
 // seed's earlier events are history, not news, so the handler skips them
 // (their messages' events still reach the worker, which makes the notices).
 
-import { sql, type TenantContext } from "@clubadmin/db";
-import { type AppletManifest, uuidv7 } from "@clubadmin/shared";
+import { sql, type TenantContext } from "@laganda/db";
+import { type AppletManifest, uuidv7 } from "@laganda/shared";
 
 import { AuthorizationCache, AuthorizationService } from "../../modules/authorization/index.ts";
 import {
@@ -165,7 +165,7 @@ export const automationsDemoStep: DemoStep = {
       "Strandvikens Volleybollklubb - till dig som ar foralder",
     ]);
     const welcomeInstallation = await automations.install(sara, await holds(sara), {
-      appletVersionId: await latestVersion(sara, "clubadmin.welcome-club"),
+      appletVersionId: await latestVersion(sara, "laganda.welcome-club"),
       parameters: { text: WELCOME_TEXT, documents: [statutes, leaflet], nextDay: false },
       enabled: true,
     });
@@ -196,7 +196,7 @@ export const automationsDemoStep: DemoStep = {
     const f = facts.rows[0];
     if (!f?.registrar || !f.membership) throw new Error("automations seed: IKN's board facts");
     const boardInstallation = await automations.install(goran, await holds(goran), {
-      appletVersionId: await latestVersion(goran, "clubadmin.new-board-member"),
+      appletVersionId: await latestVersion(goran, "laganda.new-board-member"),
       parameters: {
         board,
         registrar: f.registrar,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type BackupStatusResponse, BackupStatusResponseSchema } from "@clubadmin/shared";
+import { type BackupStatusResponse, BackupStatusResponseSchema } from "@laganda/shared";
 import { Controller } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

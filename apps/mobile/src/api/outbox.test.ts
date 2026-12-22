@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type ApiClient, ApiError } from "@clubadmin/api-client";
+import { type ApiClient, ApiError } from "@laganda/api-client";
 import { QueryClient } from "@tanstack/react-query";
 
 import { OUTBOX_KEY, type OutboxFailure, registerOutbox, sendWrite } from "./outbox.ts";
@@ -98,7 +98,7 @@ describe("outbox", () => {
     const refused = new ApiError(
       409,
       {
-        type: "https://clubadmin.example/problems#conflict",
+        type: "https://laganda.example/problems#conflict",
         title: "Conflict",
         status: 409,
         detail: "response_closed",

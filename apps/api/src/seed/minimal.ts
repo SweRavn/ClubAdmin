@@ -3,7 +3,7 @@
 // manager and an adult member, P1.15 A3) and the member's child (no login) —
 // for fast manual checks.
 
-import type { ActorContext } from "@clubadmin/db";
+import type { ActorContext } from "@laganda/db";
 
 import type { SeedEnvironment } from "./environment.ts";
 

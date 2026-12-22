@@ -12,7 +12,7 @@ import {
   GROUP_KINDS,
   type GroupFunction,
   type GroupKind,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,

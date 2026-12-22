@@ -85,7 +85,7 @@ SELECT app.enable_tenant_rls('public.attendance_records'),
   app.enable_updated_at('public.attendance_records'),
   history.enable_history('public.attendance_records');
 -- Attendance is corrected, never deleted (grant reports refer to it).
-REVOKE DELETE ON public.attendance_records FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.attendance_records FROM laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- "My schedule" shows my and my wards' answers across clubs (the service
@@ -204,4 +204,4 @@ BEGIN
 END
 $$;
 
-GRANT UPDATE ON public.activity_responses TO clubadmin_retention;
+GRANT UPDATE ON public.activity_responses TO laganda_retention;

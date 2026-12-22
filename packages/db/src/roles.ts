@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 export const ROLES = {
-  owner: "clubadmin_owner",
-  app: "clubadmin_app",
-  operator: "clubadmin_operator",
-  retention: "clubadmin_retention",
+  owner: "laganda_owner",
+  app: "laganda_app",
+  operator: "laganda_operator",
+  retention: "laganda_retention",
 } as const;
 
 export type RoleKey = keyof typeof ROLES;

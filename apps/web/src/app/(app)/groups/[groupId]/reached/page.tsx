@@ -4,8 +4,8 @@
 // in, for its leaders only. Reach is not insight: the people reached see
 // none of this. People only as the API presented them (PersonPresenter,
 // ADR 0022): those the viewer may not see are left out.
-import { enumKey } from "@clubadmin/i18n";
-import { PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { PersonName, RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

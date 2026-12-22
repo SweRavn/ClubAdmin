@@ -14,10 +14,10 @@
 
 import { createHash } from "node:crypto";
 
-import { audit, type Database, outbox, type OutboxHandler, sql } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import type { VirusScanner } from "@clubadmin/server-kit/virus-scan";
-import { DOMAIN_EVENTS, z } from "@clubadmin/shared";
+import { audit, type Database, outbox, type OutboxHandler, sql } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import type { VirusScanner } from "@laganda/server-kit/virus-scan";
+import { DOMAIN_EVENTS, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 export function documentsHandler(): OutboxHandler {

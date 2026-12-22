@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { DEV_AUTH_MOBILE_CLIENT } from "@clubadmin/shared";
+import { DEV_AUTH_MOBILE_CLIENT } from "@laganda/shared";
 import {
   type DynamicModule,
   Inject,

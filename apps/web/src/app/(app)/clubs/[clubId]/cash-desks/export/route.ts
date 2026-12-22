@@ -3,7 +3,7 @@
 // period, without names. A link (GET: reading only) whose file the API
 // makes; failures go back to the overview with the problem's code.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../server/api.ts";

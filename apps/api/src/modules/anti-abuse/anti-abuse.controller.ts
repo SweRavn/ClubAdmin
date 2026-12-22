@@ -11,7 +11,7 @@ import {
   SuspiciousNetworkPageSchema,
   SuspiciousNetworkParamsSchema,
   SuspiciousNetworkSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

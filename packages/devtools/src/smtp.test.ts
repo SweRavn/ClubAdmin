@@ -48,8 +48,8 @@ describe("sendMail", () => {
     let received = "";
     const port = await fakeSmtp((data) => (received = data));
     await sendMail("127.0.0.1", port, {
-      from: "a@clubadmin.test",
-      to: "b@clubadmin.test",
+      from: "a@laganda.test",
+      to: "b@laganda.test",
       subject: "Hello",
       text: "line one\n.starts with dot",
     });

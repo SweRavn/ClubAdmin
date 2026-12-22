@@ -45,7 +45,7 @@ describe("missingEnvLines", () => {
     expect(env.get("ZITADEL_ADMIN_PASSWORD")).toMatch(/[0-9]/);
     expect(env.get("ZITADEL_ADMIN_PASSWORD")).toMatch(/[^A-Za-z0-9]/);
     expect(env.get("DATABASE_ADMIN_URL")).toBe(
-      `postgresql://postgres:${env.get("POSTGRES_PASSWORD")}@127.0.0.1:5432/clubadmin`,
+      `postgresql://postgres:${env.get("POSTGRES_PASSWORD")}@127.0.0.1:5432/laganda`,
     );
   });
 
@@ -63,7 +63,7 @@ describe("missingEnvLines", () => {
 
 describe("ensureEnvLocal", () => {
   it("creates the file, then only appends missing keys without changing existing values", () => {
-    const file = join(mkdtempSync(join(tmpdir(), "clubadmin-env-")), ".env.local");
+    const file = join(mkdtempSync(join(tmpdir(), "laganda-env-")), ".env.local");
     expect(ensureEnvLocal(file)).toEqual(ALL_KEYS);
 
     const original = readFileSync(file, "utf8");
@@ -88,15 +88,15 @@ describe("upgradeEnvText", () => {
   it("switches a DATABASE_URL that still points at the superuser to the app role", () => {
     const text = [
       "POSTGRES_PORT=5432",
-      "POSTGRES_DB=clubadmin",
+      "POSTGRES_DB=laganda",
       "DB_APP_PASSWORD=apppw",
-      "DATABASE_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/clubadmin",
-      "DATABASE_URL=postgresql://postgres:pw@127.0.0.1:5432/clubadmin",
+      "DATABASE_ADMIN_URL=postgresql://postgres:pw@127.0.0.1:5432/laganda",
+      "DATABASE_URL=postgresql://postgres:pw@127.0.0.1:5432/laganda",
     ].join("\n");
     const { text: upgraded, upgraded: keys } = upgradeEnvText(text);
     expect(keys).toEqual(["DATABASE_URL"]);
     expect(parseEnv(upgraded).get("DATABASE_URL")).toBe(
-      "postgresql://clubadmin_app:apppw@127.0.0.1:5432/clubadmin",
+      "postgresql://laganda_app:apppw@127.0.0.1:5432/laganda",
     );
     expect(upgradeEnvText(upgraded).upgraded).toEqual([]);
   });

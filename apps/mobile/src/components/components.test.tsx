@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { catalogues, enumKey, withFallback } from "@clubadmin/i18n";
+import { catalogues, enumKey, withFallback } from "@laganda/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { IntlProvider, useTranslations } from "use-intl";

@@ -324,7 +324,7 @@ SELECT app.enable_tenant_rls('public.fee_invoice_payments'), app.enable_updated_
 
 -- Retention: the records, seven years after the calendar year (the books' rule).
 GRANT SELECT, DELETE ON public.fee_invoices, public.fee_invoice_lines, public.fee_invoice_payments,
-  public.fee_invoice_runs TO clubadmin_retention;
+  public.fee_invoice_runs TO laganda_retention;
 --> statement-breakpoint
 
 -- "Avgifter och betalningar": invoices and credit notes the caller or their
@@ -365,7 +365,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_fee_invoices(uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_fee_invoices(uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_fee_invoices(uuid, integer) TO laganda_app;
 --> statement-breakpoint
 
 CREATE OR REPLACE FUNCTION app.builtin_role_template()

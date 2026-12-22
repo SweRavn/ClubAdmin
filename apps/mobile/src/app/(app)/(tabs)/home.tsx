@@ -6,8 +6,8 @@
 // Since P2.7g the "Mer" tab: also "Närvaro" for leaders and the links that
 // have no tab of their own.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { Link, router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";

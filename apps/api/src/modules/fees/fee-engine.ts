@@ -12,7 +12,7 @@ import type {
   FeeInvoiceGrouping,
   FeeKind,
   FeePartYear,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export interface EnginePlan {
   id: string;

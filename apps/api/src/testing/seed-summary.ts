@@ -4,7 +4,7 @@
 // data's keys ("generated" for generated people). Independent of the day
 // the seed ran (no dates, no names that contain a year).
 
-import type { TestDatabase } from "@clubadmin/db/testing";
+import type { TestDatabase } from "@laganda/db/testing";
 
 import type { DemoData } from "../seed/demodata.ts";
 

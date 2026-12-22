@@ -1,4 +1,4 @@
-# Fake payments — `dev.clubadmin.fake-payments`
+# Fake payments — `dev.laganda.fake-payments`
 
 A payment provider without money (P3.6,
 [ADR 0064](../../docs/adr/0064-payments.md)) for development, the tests and

@@ -6,7 +6,7 @@
 
 import { createHash, createHmac } from "node:crypto";
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 const sha256Hex = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 const hmac = (key: string | Buffer, data: string) =>
@@ -174,7 +174,7 @@ export const objectStorageConfigShape = {
    * S3_ENDPOINT (objectStorageConfigIssues).
    */
   S3_REGION: z.string().min(1).optional(),
-  S3_BUCKET_FILES: z.string().default("clubadmin-files"),
+  S3_BUCKET_FILES: z.string().default("laganda-files"),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
 } as const;

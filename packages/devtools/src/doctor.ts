@@ -166,7 +166,7 @@ export async function doctor(): Promise<boolean> {
     }
   }
   if (!results.some((r) => r.name.startsWith("Port "))) {
-    results.push({ name: "Ports", status: "ok", detail: "free or used by ClubAdmin containers" });
+    results.push({ name: "Ports", status: "ok", detail: "free or used by Laganda containers" });
   }
 
   if (states.length === 0) {
@@ -209,7 +209,7 @@ export async function doctor(): Promise<boolean> {
             name: `${probe.service} reachable on 127.0.0.1:${port}`,
             status: "fail",
             detail: answer.startsWith("error") ? answer : "unexpected answer",
-            fix: `the container is healthy but its port does not reach it: \`docker restart clubadmin-${probe.service}-1\` (or \`pnpm dev:services\`)`,
+            fix: `the container is healthy but its port does not reach it: \`docker restart laganda-${probe.service}-1\` (or \`pnpm dev:services\`)`,
           },
     );
   }
@@ -219,9 +219,9 @@ export async function doctor(): Promise<boolean> {
 
   // Names and certificates
   const domains = [
-    env.get("APP_DOMAIN") ?? "clubadmin.localhost",
-    env.get("AUTH_DOMAIN") ?? "auth.clubadmin.localhost",
-    `mail.${env.get("APP_DOMAIN") ?? "clubadmin.localhost"}`,
+    env.get("APP_DOMAIN") ?? "laganda.localhost",
+    env.get("AUTH_DOMAIN") ?? "auth.laganda.localhost",
+    `mail.${env.get("APP_DOMAIN") ?? "laganda.localhost"}`,
   ];
   const unresolved: string[] = [];
   for (const domain of domains) {
@@ -271,7 +271,7 @@ export async function doctor(): Promise<boolean> {
     );
   }
 
-  return printResults("ClubAdmin development environment", results);
+  return printResults("Laganda development environment", results);
 }
 
 async function passwordCheckState(env: ReadonlyMap<string, string>): Promise<CheckResult> {
@@ -279,7 +279,7 @@ async function passwordCheckState(env: ReadonlyMap<string, string>): Promise<Che
   const wanted = env.get("PASSWORD_BREACH_CHECK") === "off" ? "off" : "on";
   try {
     const { methods, signingKey } = await readPasswordCheck({
-      baseUrl: env.get("AUTH_ISSUER") ?? "https://auth.clubadmin.localhost",
+      baseUrl: env.get("AUTH_ISSUER") ?? "https://auth.laganda.localhost",
       token: readZitadelAdminPat(),
       fetch: fetchWithCa(readFileSync(caddyRootCertFile, "utf8")),
     });

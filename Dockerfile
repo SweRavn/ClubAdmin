@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.12
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# ClubAdmin's images (P3.16, docs/operations/production.md): one file, four
+# Laganda's images (P3.16, docs/operations/production.md): one file, four
 # targets.
 #
 #   api     NestJS API          node --import ./dist/instrumentation.js ./dist/main.js
@@ -13,7 +13,7 @@
 #
 #   docker build --target api \
 #     --build-arg APP_VERSION=v0.9.0 --build-arg GIT_COMMIT="$(git rev-parse HEAD)" \
-#     -t ghcr.io/sweravn/clubadmin-api:v0.9.0 .
+#     -t ghcr.io/sweravn/laganda-api:v0.9.0 .
 #
 # Workspace packages are TypeScript source run by Node's type stripping,
 # which Node refuses under node_modules. So the images keep the workspace
@@ -61,11 +61,11 @@ ENV PNPM_INSTALL="pnpm install --frozen-lockfile --offline --store-dir /pnpm/sto
 
 # --- Build: the API and the worker with SWC, the web app with Next.js --------
 FROM source AS build-deps
-RUN $PNPM_INSTALL --filter "@clubadmin/api..." --filter "@clubadmin/worker..." --filter "@clubadmin/web..."
+RUN $PNPM_INSTALL --filter "@laganda/api..." --filter "@laganda/worker..." --filter "@laganda/web..."
 
 FROM build-deps AS build-server
-RUN pnpm --filter @clubadmin/api run build \
- && pnpm --filter @clubadmin/worker run build
+RUN pnpm --filter @laganda/api run build \
+ && pnpm --filter @laganda/worker run build
 
 # The web app reads its settings at run time (src/server/config.ts, the CSP
 # in src/proxy.ts); nothing installation-specific is compiled in.
@@ -75,16 +75,16 @@ RUN cd apps/web && NODE_ENV=production pnpm run build \
 
 # --- Production dependencies of one app's tree ------------------------------
 FROM source AS deps-api
-RUN $PNPM_INSTALL --prod --filter "@clubadmin/api..."
+RUN $PNPM_INSTALL --prod --filter "@laganda/api..."
 
 FROM source AS deps-worker
-RUN $PNPM_INSTALL --prod --filter "@clubadmin/worker..."
+RUN $PNPM_INSTALL --prod --filter "@laganda/worker..."
 
 FROM source AS deps-web
-RUN $PNPM_INSTALL --prod --filter "@clubadmin/web..."
+RUN $PNPM_INSTALL --prod --filter "@laganda/web..."
 
 FROM source AS deps-tools
-RUN $PNPM_INSTALL --prod --filter "@clubadmin/api..." --filter "@clubadmin/ops..."
+RUN $PNPM_INSTALL --prod --filter "@laganda/api..." --filter "@laganda/ops..."
 
 # --- Runtime base: no pnpm, no build tools, not root ------------------------
 FROM ${NODE_IMAGE} AS runtime
@@ -103,17 +103,17 @@ LABEL org.opencontainers.image.source=${SOURCE_URL} \
       org.opencontainers.image.revision=${GIT_COMMIT} \
       org.opencontainers.image.created=${CREATED} \
       org.opencontainers.image.licenses=AGPL-3.0-only \
-      org.opencontainers.image.vendor=ClubAdmin
+      org.opencontainers.image.vendor=Laganda
 # The base image bundles npm, corepack and yarn, which the apps never run
 # (and whose licences are not on our allow list); leave them out.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
       /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 WORKDIR /app
-COPY infra/docker/healthcheck.mjs /usr/local/lib/clubadmin/healthcheck.mjs
+COPY infra/docker/healthcheck.mjs /usr/local/lib/laganda/healthcheck.mjs
 
 # --- api ---------------------------------------------------------------------
 FROM runtime AS api
-LABEL org.opencontainers.image.title="ClubAdmin API" \
+LABEL org.opencontainers.image.title="Laganda API" \
       org.opencontainers.image.description="REST API and WebSocket gateway"
 COPY --from=deps-api /app /app
 COPY --from=build-server /app/apps/api/dist /app/apps/api/dist
@@ -122,12 +122,12 @@ WORKDIR /app/apps/api
 ENV API_HOST=0.0.0.0 API_PORT=4000
 EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "/usr/local/lib/clubadmin/healthcheck.mjs", "http://127.0.0.1:4000/health/ready"]
+  CMD ["node", "/usr/local/lib/laganda/healthcheck.mjs", "http://127.0.0.1:4000/health/ready"]
 CMD ["node", "--enable-source-maps", "--import", "./dist/instrumentation.js", "./dist/main.js"]
 
 # --- worker ------------------------------------------------------------------
 FROM runtime AS worker
-LABEL org.opencontainers.image.title="ClubAdmin worker" \
+LABEL org.opencontainers.image.title="Laganda worker" \
       org.opencontainers.image.description="Background jobs (Graphile Worker)"
 COPY --from=deps-worker /app /app
 COPY --from=build-server /app/apps/worker/dist /app/apps/worker/dist
@@ -135,12 +135,12 @@ USER node
 WORKDIR /app/apps/worker
 # The worker serves no HTTP: healthy while it reaches its database.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "/usr/local/lib/clubadmin/healthcheck.mjs", "--database"]
+  CMD ["node", "/usr/local/lib/laganda/healthcheck.mjs", "--database"]
 CMD ["node", "--enable-source-maps", "--import", "./dist/instrumentation.js", "./dist/main.js"]
 
 # --- web ---------------------------------------------------------------------
 FROM runtime AS web
-LABEL org.opencontainers.image.title="ClubAdmin web" \
+LABEL org.opencontainers.image.title="Laganda web" \
       org.opencontainers.image.description="Web app (Next.js) and backend-for-frontend"
 COPY --from=deps-web /app /app
 COPY --from=build-web /app/apps/web/.next /app/apps/web/.next
@@ -151,17 +151,17 @@ WORKDIR /app/apps/web
 ENV WEB_PORT=3000 HOSTNAME=0.0.0.0
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "/usr/local/lib/clubadmin/healthcheck.mjs", "http://127.0.0.1:3000/login"]
+  CMD ["node", "/usr/local/lib/laganda/healthcheck.mjs", "http://127.0.0.1:3000/login"]
 CMD ["node", "node_modules/next/dist/bin/next", "start", "--port", "3000", "--hostname", "0.0.0.0"]
 
 # --- tools -------------------------------------------------------------------
 FROM runtime AS tools
-LABEL org.opencontainers.image.title="ClubAdmin tools" \
+LABEL org.opencontainers.image.title="Laganda tools" \
       org.opencontainers.image.description="Database CLI, demo seed, Zitadel configuration, first operator"
 COPY --from=deps-tools /app /app
 COPY --from=build-server /app/apps/api/dist /app/apps/api/dist
-COPY infra/docker/tools.sh /usr/local/bin/clubadmin-tools
+COPY infra/docker/tools.sh /usr/local/bin/laganda-tools
 USER node
 WORKDIR /app
-ENTRYPOINT ["/usr/local/bin/clubadmin-tools"]
+ENTRYPOINT ["/usr/local/bin/laganda-tools"]
 CMD ["help"]

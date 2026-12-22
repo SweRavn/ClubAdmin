@@ -115,13 +115,13 @@ CREATE POLICY insider_read ON public.club_privacy_policies FOR SELECT
 -- version or a new decision replaces them. A decision only records when it
 -- was applied. Consents are revoked, never deleted, by the app.
 REVOKE UPDATE, DELETE ON public.consent_texts, public.club_privacy_policies
-  FROM clubadmin_app, clubadmin_operator;
-REVOKE UPDATE, DELETE ON public.club_setting_decisions FROM clubadmin_app, clubadmin_operator;
-GRANT UPDATE (applied_at) ON public.club_setting_decisions TO clubadmin_app;
+  FROM laganda_app, laganda_operator;
+REVOKE UPDATE, DELETE ON public.club_setting_decisions FROM laganda_app, laganda_operator;
+GRANT UPDATE (applied_at) ON public.club_setting_decisions TO laganda_app;
 -- Merging duplicate people moves who published or recorded them (person-merge).
-GRANT UPDATE (published_by_person_id) ON public.consent_texts TO clubadmin_app;
-GRANT UPDATE (recorded_by_person_id) ON public.club_setting_decisions TO clubadmin_app;
-REVOKE DELETE ON public.consents FROM clubadmin_app, clubadmin_operator;
+GRANT UPDATE (published_by_person_id) ON public.consent_texts TO laganda_app;
+GRANT UPDATE (recorded_by_person_id) ON public.club_setting_decisions TO laganda_app;
+REVOKE DELETE ON public.consents FROM laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- The audit log is deleted by age (audit:retention, AUDIT_RETENTION_MONTHS);
@@ -130,7 +130,7 @@ CREATE INDEX events_created_idx ON audit.events (created_at);
 --> statement-breakpoint
 
 -- "Remove my contact details now" when leaving (P1.8a): the purge runs as
--- clubadmin_retention in the worker; the leaving transaction queues it for
+-- laganda_retention in the worker; the leaving transaction queues it for
 -- its own club only.
 CREATE FUNCTION app.request_club_data_purge(p_person_id uuid) RETURNS void
   LANGUAGE plpgsql SECURITY DEFINER
@@ -149,7 +149,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.request_club_data_purge(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.request_club_data_purge(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.request_club_data_purge(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Whether a person has any open relationship to a club: membership, role,
@@ -181,7 +181,7 @@ CREATE FUNCTION privacy.has_open_relationship(p_club_id uuid, p_person_id uuid) 
                    AND r.status IN ('confirmed', 'waitlisted', 'offered') AND ev.ends_at > now())
 $$;
 REVOKE ALL ON FUNCTION privacy.has_open_relationship(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.has_open_relationship(uuid, uuid) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.has_open_relationship(uuid, uuid) TO laganda_retention;
 --> statement-breakpoint
 
 -- The former-member purge (P1.8a, docs/gdpr.md "Retention defaults"): once a
@@ -191,7 +191,7 @@ GRANT EXECUTE ON FUNCTION privacy.has_open_relationship(uuid, uuid) TO clubadmin
 -- type, groups and roles). Contact details shared with the club, emergency
 -- contacts, the club's notes, consents and free-text notes and answers go,
 -- also from the history. Idempotent; a person who rejoined and left again
--- is purged again. Run as clubadmin_retention.
+-- is purged again. Run as laganda_retention.
 CREATE FUNCTION privacy.purge_former_member(p_club_id uuid, p_person_id uuid, p_now boolean DEFAULT false)
   RETURNS boolean
   LANGUAGE plpgsql
@@ -290,7 +290,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION privacy.purge_former_member(uuid, uuid, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.purge_former_member(uuid, uuid, boolean) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.purge_former_member(uuid, uuid, boolean) TO laganda_retention;
 --> statement-breakpoint
 
 -- Orphaned people (P1.8a): a person without a login, not yet erased, with no
@@ -315,7 +315,7 @@ CREATE FUNCTION privacy.is_orphan(p_person_id uuid) RETURNS boolean
                         AND g.valid_to IS NULL))
 $$;
 REVOKE ALL ON FUNCTION privacy.is_orphan(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.is_orphan(uuid) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.is_orphan(uuid) TO laganda_retention;
 
 -- Marks or clears one person's orphaned_since; returns the value now set.
 CREATE FUNCTION privacy.mark_orphan(p_person_id uuid) RETURNS timestamptz
@@ -340,7 +340,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION privacy.mark_orphan(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.mark_orphan(uuid) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.mark_orphan(uuid) TO laganda_retention;
 --> statement-breakpoint
 
 -- Erasure (P0.11, replaced in 0012, 0015, 0017): additionally clears join
@@ -547,8 +547,8 @@ BEGIN
 END
 $$;
 GRANT UPDATE ON public.join_requests, public.group_waitlist_entries, public.guardianships,
-  public.invitations, public.consents TO clubadmin_retention;
-GRANT DELETE ON public.consents TO clubadmin_retention;
+  public.invitations, public.consents TO laganda_retention;
+GRANT DELETE ON public.consents TO laganda_retention;
 --> statement-breakpoint
 
 -- Ledger entries whose person still has personal data (P0.11; now also the
@@ -642,5 +642,5 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.apply_setting_decision(uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.apply_setting_decision(uuid, integer) TO clubadmin_app;
-GRANT EXECUTE ON FUNCTION app.policy_settings(public.clubs) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.apply_setting_decision(uuid, integer) TO laganda_app;
+GRANT EXECUTE ON FUNCTION app.policy_settings(public.clubs) TO laganda_app;

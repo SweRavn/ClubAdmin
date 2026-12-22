@@ -6,7 +6,7 @@
 // (P1.6b): the rest shows its default as a hint. Rows are added in the
 // browser; without JavaScript "Add" brings the form back with one more row
 // and everything typed (form drafts). A failed save shows the values typed.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ACTIVITY_KINDS,
   EVENT_ACTIVITIES_MAX,
@@ -17,7 +17,7 @@ import {
   type Location,
   QUESTION_TYPES,
   WAITLIST_MODES,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import type { FormDraft } from "../server/form-drafts.ts";

@@ -7,7 +7,7 @@ the intrusion, rotate everything. The incident process in docs/security.md
 
 1. **Preserve evidence. Do not restore over it.**
    - Snapshot the affected disks or volumes at the provider (or
-     `docker run --rm -v clubadmin_postgres-data:/d -v "$PWD":/out alpine tar czf /out/pgdata.tgz -C /d .`).
+     `docker run --rm -v laganda_postgres-data:/d -v "$PWD":/out alpine tar czf /out/pgdata.tgz -C /d .`).
    - Copy logs (application, Caddy, Zitadel, provider audit logs) and
      `audit.events` / `history.record_changes` to separate storage.
    - Note times, IP addresses, accounts.

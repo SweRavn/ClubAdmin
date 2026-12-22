@@ -18,7 +18,7 @@ import {
   type ChatPushSetting,
   type ChatSystemEvent,
   type ChatVisibility,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   bigint,

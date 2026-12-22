@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "My schedule" by day for the start screen (P1.4).
 
-import { localDate } from "@clubadmin/shared";
+import { localDate } from "@laganda/shared";
 
 import type { ScheduleEntry } from "../api/queries.ts";
 

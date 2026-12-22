@@ -6,9 +6,9 @@
 // planned. The cached preview shows at once and is refreshed before the
 // confirmation can be pressed.
 
-import { ApiError } from "@clubadmin/api-client";
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { ApiError } from "@laganda/api-client";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { Linking, Switch, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

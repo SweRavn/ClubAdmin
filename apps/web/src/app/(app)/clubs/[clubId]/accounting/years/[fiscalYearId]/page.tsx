@@ -4,7 +4,7 @@
 // which locks the year), and reopening a locked year by a request that
 // several people sign (each with a recent second factor). Signers see the
 // request and sign or refuse it here; "Väntar på min signatur" links here.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ADOPTION_BODIES,
   DISCHARGE_DECISIONS,
@@ -12,8 +12,8 @@ import {
   type FiscalYearAdoption,
   type Reopening,
   type ReopeningSignerList,
-} from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

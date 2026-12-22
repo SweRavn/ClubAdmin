@@ -10,8 +10,8 @@
 // The ages come from the country packs of the ward's clubs (the strictest
 // when several; the deployment's default country without clubs, issue #6).
 
-import { COUNTRY_PACKS, getCountryPack } from "@clubadmin/country-packs";
-import { audit, type Database, outbox, sql } from "@clubadmin/db";
+import { COUNTRY_PACKS, getCountryPack } from "@laganda/country-packs";
+import { audit, type Database, outbox, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 /** The country packs' ages as a SQL VALUES list (country, adult_age, own_age). */

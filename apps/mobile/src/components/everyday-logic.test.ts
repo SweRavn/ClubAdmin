@@ -4,7 +4,7 @@
 // the sessions waiting for attendance, who announcements may go to, and the
 // API's field errors.
 
-import { ApiError } from "@clubadmin/api-client";
+import { ApiError } from "@laganda/api-client";
 
 import {
   activityBody,

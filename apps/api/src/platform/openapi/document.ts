@@ -2,7 +2,7 @@
 // Generates the OpenAPI document of the real application (no test routes),
 // without connecting to any service.
 
-import { createLogger } from "@clubadmin/server-kit";
+import { createLogger } from "@laganda/server-kit";
 
 import { createApp } from "../../app.ts";
 import { loadApiConfig } from "../../config.ts";

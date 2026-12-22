@@ -7,7 +7,7 @@
 // rows (family keys, repeats in the file, member numbers, duplicates in the
 // club) are the import service's.
 
-import type { schema } from "@clubadmin/db";
+import type { schema } from "@laganda/db";
 import {
   EmailSchema,
   type GuardianshipKind,
@@ -19,7 +19,7 @@ import {
   type MemberImportOptions,
   parseImportTarget,
   PhoneSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import {
   parseDate,

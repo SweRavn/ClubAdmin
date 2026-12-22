@@ -10,8 +10,8 @@
 // from my defaults, changing and removing my car, why a seat cannot be
 // booked, and "Skapa samåkning" in one tap.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

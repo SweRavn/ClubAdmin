@@ -2,7 +2,7 @@
 // The Swedish extract: at most six months old when shown, nothing kept but
 // the dates and how it was seen; the plugin through the conformance suite.
 
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import { lastDayToShow, seBackgroundCheck } from "./index.ts";

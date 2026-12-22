@@ -2,8 +2,8 @@
 // What seed steps get: the database, the domain services, the clock, the
 // deterministic generator and the superuser hooks of the seed command.
 
-import type { Database } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+import type { Database } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 
 import type { CoreServices } from "../domain-services.ts";
 import type { DemoData } from "./demodata.ts";

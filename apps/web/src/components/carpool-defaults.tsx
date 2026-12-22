@@ -3,7 +3,7 @@
 // samåkning" offers (seats, departure place, a note to the passengers) and
 // how long after an activity's end I leave for home (empty: the activity's
 // or the club's, else 15 minutes). Saved in place (ADR 0055).
-import type { PersonalCarpoolSettings } from "@clubadmin/shared";
+import type { PersonalCarpoolSettings } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";

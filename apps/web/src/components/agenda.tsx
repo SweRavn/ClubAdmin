@@ -5,9 +5,9 @@
 // the reason. Never lists participants (ADR 0021, 0022). "My schedule" has
 // the answer buttons per person (P1.5); calendars of those who manage an
 // activity show how many have answered.
-import { enumKey } from "@clubadmin/i18n";
-import { type CarpoolSummary, localDate, type PersonSummary } from "@clubadmin/shared";
-import { formatDateTime, personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { type CarpoolSummary, localDate, type PersonSummary } from "@laganda/shared";
+import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 

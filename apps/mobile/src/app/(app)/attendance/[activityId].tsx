@@ -9,8 +9,8 @@
 // Compact (P3.1): one line per person with short labels, the sections'
 // counts next to their titles, a swipe right for "Här" and left for "Borta".
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel, type PersonSummary } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel, type PersonSummary } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";

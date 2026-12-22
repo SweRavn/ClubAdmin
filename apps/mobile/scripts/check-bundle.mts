@@ -4,7 +4,7 @@
 // - development-only code (the DEV_AUTH persona picker, development tokens)
 //   is not in the bundle;
 // - the Hermes bytecode bundle stays within its budget.
-// Usage: pnpm --filter @clubadmin/mobile bundle:check [--platform android|ios]
+// Usage: pnpm --filter @laganda/mobile bundle:check [--platform android|ios]
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -27,7 +27,7 @@ const FORBIDDEN = ["/api/v1/dev/tokens", "/api/v1/dev/personas", "persona-picker
 const appDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const platformIndex = process.argv.indexOf("--platform");
 const platform = platformIndex > 0 ? (process.argv[platformIndex + 1] ?? "android") : "android";
-const outDir = mkdtempSync(join(tmpdir(), "clubadmin-bundle-"));
+const outDir = mkdtempSync(join(tmpdir(), "laganda-bundle-"));
 
 execFileSync(
   "pnpm",

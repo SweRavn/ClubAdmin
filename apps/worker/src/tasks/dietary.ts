@@ -3,7 +3,7 @@
 // deleted a year after their last club membership ended, when they have no
 // open membership anywhere (as clothing sizes). Erasure deletes them at once
 // (privacy.erase_person); withdrawing the consent deletes them too.
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 export const DIETARY_RETENTION_MONTHS = 12;

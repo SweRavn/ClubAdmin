@@ -4,8 +4,8 @@
 // unsubscribe (RFC 8058) posts to the API directly; this page is for people.
 // The token is checked when the button is pressed; the page only shows
 // which category the link is for.
-import { enumKey } from "@clubadmin/i18n";
-import { NOTIFICATION_CATEGORIES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { NOTIFICATION_CATEGORIES } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass } from "../../components/action-form.tsx";

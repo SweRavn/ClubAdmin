@@ -13,7 +13,7 @@ import {
   isUniqueViolation,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type AdmitWaitlistEntryInput,
   type ApplyWaitlistInput,
@@ -23,7 +23,7 @@ import {
   type UpdateWaitlistEntryInput,
   type WaitlistClosedReason,
   type WaitlistRemovalReason,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";

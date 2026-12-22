@@ -2,13 +2,13 @@
 // `pnpm auth:configure`: applies the desired Zitadel configuration in
 // infra/zitadel/ (project, OIDC apps, login and password policies, branding,
 // languages and login texts) through the Zitadel API, idempotently. Uses the
-// personal access token of the `clubadmin-config` machine user (IAM_OWNER),
+// personal access token of the `laganda-config` machine user (IAM_OWNER),
 // created by Zitadel's first-instance setup (infra/docker/compose.yml).
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { PRODUCT_NAME } from "@clubadmin/shared/product-name";
+import { PRODUCT_NAME } from "@laganda/shared/product-name";
 
 import { repoRoot } from "./paths.ts";
 
@@ -67,7 +67,7 @@ export interface ConfigureOutputs {
 }
 
 export interface ConfigureOptions {
-  /** Zitadel's public URL (the issuer), e.g. https://auth.clubadmin.localhost */
+  /** Zitadel's public URL (the issuer), e.g. https://auth.laganda.localhost */
   baseUrl: string;
   token: string;
   /** Replaces ${VAR} in the desired configuration. */
@@ -121,7 +121,7 @@ function substitute<T>(value: T, variables: ReadonlyMap<string, string>): T {
 }
 
 export function loadDesiredConfig(variables: ReadonlyMap<string, string>): DesiredConfig {
-  const raw = JSON.parse(readFileSync(join(zitadelConfigDir, "clubadmin.json"), "utf8")) as Json;
+  const raw = JSON.parse(readFileSync(join(zitadelConfigDir, "laganda.json"), "utf8")) as Json;
   delete raw.$comment;
   return substitute(raw as unknown as DesiredConfig, variables);
 }
@@ -608,7 +608,7 @@ export async function readPasswordCheck(options: {
 }): Promise<{ methods: number; signingKey: string | undefined }> {
   const api = zitadelApi(options.baseUrl.replace(/\/$/, ""), options.token, options.fetch ?? fetch);
   const raw = JSON.parse(
-    readFileSync(join(zitadelConfigDir, "clubadmin.json"), "utf8"),
+    readFileSync(join(zitadelConfigDir, "laganda.json"), "utf8"),
   ) as DesiredConfig;
   const target = await findPasswordCheckTarget(api, raw.passwordCheck.name);
   if (!target) return { methods: 0, signingKey: undefined };

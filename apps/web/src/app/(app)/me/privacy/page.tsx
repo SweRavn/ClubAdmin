@@ -4,9 +4,9 @@
 // policies. P1.8b: "download my data" for me and my children, and deleting
 // my account. Every change is a plain form (works without JavaScript).
 
-import { enumKey } from "@clubadmin/i18n";
-import { isFullGuardianshipKind } from "@clubadmin/shared";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { isFullGuardianshipKind } from "@laganda/shared";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";

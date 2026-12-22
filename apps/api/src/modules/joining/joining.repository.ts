@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, asc, desc, eq, inArray, isNull, schema, sql, type Tx } from "@clubadmin/db";
-import type { JoinPolicy, JoinRequestStatus } from "@clubadmin/shared";
+import { and, asc, desc, eq, inArray, isNull, schema, sql, type Tx } from "@laganda/db";
+import type { JoinPolicy, JoinRequestStatus } from "@laganda/shared";
 
 const { joinRequests, invitations, invitationAcceptances, invitationGroups } = schema;
 

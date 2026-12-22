@@ -2,8 +2,8 @@
 // Billing in the web app (P1.13; only with billing on): amounts, the
 // invoice list and the club's banners (trial ending for club managers, a
 // payment overdue for managers and treasurers, read-only for everyone).
-import { enumKey } from "@clubadmin/i18n";
-import type { EntitlementsResponse, InvoiceSummary } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { EntitlementsResponse, InvoiceSummary } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 const DAY = 86_400_000;

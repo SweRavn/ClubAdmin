@@ -4,8 +4,8 @@
 // own transaction without the events module depending on payments (the
 // payments module depends on events). Without a handler nothing is charged.
 
-import type { Tx } from "@clubadmin/db";
-import type { PaymentRequestStatus } from "@clubadmin/shared";
+import type { Tx } from "@laganda/db";
+import type { PaymentRequestStatus } from "@laganda/shared";
 
 import type { EventRow, RegistrationRow } from "./events.repository.ts";
 

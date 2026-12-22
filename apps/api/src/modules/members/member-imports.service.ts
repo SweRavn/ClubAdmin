@@ -8,7 +8,7 @@
 // member intake (each batch one transaction, each row all or nothing).
 // Logs and audit events carry IDs and counts, never row contents.
 
-import { getCountryPack } from "@clubadmin/country-packs";
+import { getCountryPack } from "@laganda/country-packs";
 import {
   audit,
   type Database,
@@ -17,9 +17,9 @@ import {
   type schema,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import type { Logger } from "@clubadmin/server-kit";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+} from "@laganda/db";
+import type { Logger } from "@laganda/server-kit";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type CreateMemberImportInput,
   CreateMemberImportSchema,
@@ -38,7 +38,7 @@ import {
   type UpdateMemberImportRowInput,
   UpdateMemberImportRowSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";

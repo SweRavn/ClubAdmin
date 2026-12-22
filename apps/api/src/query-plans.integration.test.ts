@@ -7,8 +7,8 @@
 // change in index use shows up in review. P0.8's load scenario reruns this at
 // full size. P1.1 adds the club's join requests and "my join requests".
 
-import type { SQLWrapper } from "@clubadmin/db";
-import { sql, type Tx } from "@clubadmin/db";
+import type { SQLWrapper } from "@laganda/db";
+import { sql, type Tx } from "@laganda/db";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import * as authorizationQueries from "./modules/authorization/authorization.repository.ts";

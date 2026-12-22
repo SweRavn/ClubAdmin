@@ -3,7 +3,7 @@
 // checks), or the whole club (club managers and the board), with sessions
 // created in its groups. Works without client JavaScript; published by
 // default (P1.6b), a failed save keeps what was typed.
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";

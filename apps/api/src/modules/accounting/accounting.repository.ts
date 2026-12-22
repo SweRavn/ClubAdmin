@@ -3,7 +3,7 @@
 // accounts, series, vouchers with their lines and attachments. Every query
 // runs in the club's tenant transaction and starts from the club, the year,
 // the voucher or the account (their indexes).
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   AccountingDimension,
   AccountingMethod,
@@ -14,7 +14,7 @@ import type {
   VatPeriod,
   VoucherStatus,
   YearLockRule,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const iso = (value: Date | string): string =>
   typeof value === "string" ? value.slice(0, 10) : value.toISOString().slice(0, 10);

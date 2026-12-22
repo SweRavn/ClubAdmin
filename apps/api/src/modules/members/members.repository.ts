@@ -13,7 +13,7 @@ import {
   type SQL,
   sql,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import type {
   ClubRole,
   ConsentPurpose,
@@ -24,7 +24,7 @@ import type {
   RegisterSort,
   RegisterStatus,
   RolePermission,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const { memberExports } = schema;
 

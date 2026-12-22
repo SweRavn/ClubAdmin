@@ -3,8 +3,8 @@
 // registrations (P1.6, ADR 0038). IDs only towards people: no query here
 // reads names. The queue is `queued_at` order among waiting registrations.
 
-import { and, asc, eq, inArray, schema, type SQL, sql, type Tx } from "@clubadmin/db";
-import type { RegistrationStatus } from "@clubadmin/shared";
+import { and, asc, eq, inArray, schema, type SQL, sql, type Tx } from "@laganda/db";
+import type { RegistrationStatus } from "@laganda/shared";
 
 import { givenNameSortKey } from "../people/index.ts";
 

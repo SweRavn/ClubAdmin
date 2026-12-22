@@ -2,8 +2,8 @@
 // Entitlements with billing off and on, the club access state, and the
 // billing routes (P0.12, docs/hosting-and-billing.md).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { ClubParamsSchema, type EntitlementsResponse, z } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { ClubParamsSchema, type EntitlementsResponse, z } from "@laganda/shared";
 import { Controller, Module } from "@nestjs/common";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

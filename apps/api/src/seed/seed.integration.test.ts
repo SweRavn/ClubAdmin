@@ -5,7 +5,7 @@
 // persona picker and protected identity with the real demo data. Also the
 // minimal and load scenarios.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { devToken, TEST_DEV_AUTH_KEY } from "../testing/oidc.ts";

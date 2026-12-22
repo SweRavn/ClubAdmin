@@ -2,8 +2,8 @@
 // GET /api/v1/ops/backup-status: platform operators with a second factor see
 // the last backups and restore verification, with warnings when too old.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import type { BackupStatusResponse } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { BackupStatusResponse } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildPerson } from "../../testing/builders.ts";

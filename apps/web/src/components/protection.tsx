@@ -3,9 +3,9 @@
 // and off (with the explanation and a confirmation that works without
 // JavaScript: a <details> with the consequences and the button), the club
 // managers' panel, and the list of profile views.
-import { enumKey } from "@clubadmin/i18n";
-import type { ProfileViewEntry, ProtectionState } from "@clubadmin/shared";
-import { formatDateTime, personLabel, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { ProfileViewEntry, ProtectionState } from "@laganda/shared";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, secondaryButtonClass } from "./action-form.tsx";

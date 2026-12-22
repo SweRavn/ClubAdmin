@@ -3,8 +3,8 @@
 // participant, never amounts, and only when the club has turned the
 // leaders' view on. Cached like the roster.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 

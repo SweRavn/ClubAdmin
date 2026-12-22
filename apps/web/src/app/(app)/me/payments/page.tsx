@@ -6,8 +6,8 @@
 // then cancelled and refunded ones. An invoice's own request is paid from
 // the invoice, so it is not listed twice. People only as the API presented
 // them (ADR 0022).
-import { type FeeInvoiceSummary, isUuid, type PaymentRequest } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { type FeeInvoiceSummary, isUuid, type PaymentRequest } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { buttonClass, secondaryButtonClass } from "../../../../components/action-form.tsx";

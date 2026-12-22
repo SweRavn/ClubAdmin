@@ -3,7 +3,7 @@
 // why (my roles), my checks and when they need renewing, and how to get one
 // (who orders it, how old it may be when shown). Nothing here is kept but
 // what someone in the club ticked off.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { getMyBackgroundChecks, getMyClubs } from "../../../../server/data.ts";

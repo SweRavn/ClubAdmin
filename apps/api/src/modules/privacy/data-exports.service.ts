@@ -5,9 +5,9 @@
 // the ZIP. Only the requester downloads it, through a five-minute link,
 // while the file exists (seven days). At most three requests a day.
 
-import { type ActorContext, audit, type Database } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import { DATA_EXPORTS_PER_DAY } from "@clubadmin/shared";
+import { type ActorContext, audit, type Database } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { DATA_EXPORTS_PER_DAY } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import * as repo from "./data-rights.repository.ts";
@@ -98,7 +98,7 @@ export class DataExportsService {
       return {
         url: this.storage.presignDownload(row.objectKey, {
           expiresSeconds: DOWNLOAD_SECONDS,
-          filename: `clubadmin-data-${date}.zip`,
+          filename: `laganda-data-${date}.zip`,
         }),
         expiresAt: new Date(Date.now() + DOWNLOAD_SECONDS * 1000),
       };

@@ -10,9 +10,9 @@
 // activities of its own, and a reached member sees the section's chat and
 // announcements but not its roster.
 
-import { ApiError } from "@clubadmin/api-client";
-import { enumKey } from "@clubadmin/i18n";
-import { GROUP_KINDS_WITHOUT_ACTIVITIES } from "@clubadmin/shared";
+import { ApiError } from "@laganda/api-client";
+import { enumKey } from "@laganda/i18n";
+import { GROUP_KINDS_WITHOUT_ACTIVITIES } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

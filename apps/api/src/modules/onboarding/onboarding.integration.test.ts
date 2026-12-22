@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { expectTenantIsolation } from "@clubadmin/db/testing";
+import { expectTenantIsolation } from "@laganda/db/testing";
 import { describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

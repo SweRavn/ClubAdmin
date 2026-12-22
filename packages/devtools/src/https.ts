@@ -144,7 +144,7 @@ export function probeUpgrade(
         connection: "Upgrade",
         upgrade: "websocket",
         "sec-websocket-version": "13",
-        "sec-websocket-key": Buffer.from("clubadmin-probe!").toString("base64"),
+        "sec-websocket-key": Buffer.from("laganda-probe!").toString("base64"),
       },
     });
     req.on("upgrade", (_res, socket, head) => {

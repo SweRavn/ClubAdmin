@@ -17,7 +17,7 @@ export function createPool(options: PoolOptions): pg.Pool {
     max: options.max ?? 10,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 30_000,
-    application_name: options.applicationName ?? "clubadmin",
+    application_name: options.applicationName ?? "laganda",
     ...(options.statementTimeoutMs ? { statement_timeout: options.statementTimeoutMs } : {}),
   });
   // Errors on idle clients must not crash the process; the next query reports them.

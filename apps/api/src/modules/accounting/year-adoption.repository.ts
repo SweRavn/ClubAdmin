@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Adoptions of fiscal years and reopening requests with their signatures
 // (P3.5 decisions 15 and 16). Tenant-scoped like the rest of the books.
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   AdoptionBody,
   DischargeDecision,
   ReopeningSignerRole,
   ReopeningStatus,
-} from "@clubadmin/shared";
-import { reopeningSignerRole } from "@clubadmin/shared";
+} from "@laganda/shared";
+import { reopeningSignerRole } from "@laganda/shared";
 
 const iso = (v: Date | string): string =>
   typeof v === "string" ? v.slice(0, 10) : v.toISOString().slice(0, 10);

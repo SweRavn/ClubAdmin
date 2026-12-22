@@ -2,7 +2,7 @@
 // A file (P2.2, ADR 0049): its versions with downloads and scan state; those
 // who manage it upload a new version, rename it, set a deletion date,
 // change to whom it is shown and delete it.
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

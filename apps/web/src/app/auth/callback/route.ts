@@ -4,7 +4,7 @@
 // create) the person, and a new session is created: a fresh session ID on
 // every login, so a planted (fixated) cookie is never reused.
 
-import { ACCOUNT_INVITATION_HEADER, MeResponseSchema } from "@clubadmin/shared";
+import { ACCOUNT_INVITATION_HEADER, MeResponseSchema } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { apiFetch } from "../../../server/api.ts";

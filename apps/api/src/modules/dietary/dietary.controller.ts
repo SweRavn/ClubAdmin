@@ -4,7 +4,7 @@
 // organisers, with the counts and an MFA-gated, audited CSV export. People
 // only through the person presenter (protected people counted, not named);
 // the needs never in logs.
-import { enumKey, negotiateLocale, translate } from "@clubadmin/i18n";
+import { enumKey, negotiateLocale, translate } from "@laganda/i18n";
 import {
   type DietaryList,
   type DietaryListQuery,
@@ -20,7 +20,7 @@ import {
   type SetDietaryNeedsInput,
   SetDietaryNeedsSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 

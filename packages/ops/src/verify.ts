@@ -14,7 +14,7 @@ import {
   readLedger,
   startVerification,
   type VerificationCheck,
-} from "@clubadmin/db/admin";
+} from "@laganda/db/admin";
 
 import { checkAuditStream } from "./audit-stream.ts";
 import { backupFor, parseBackupInfo } from "./backup-info.ts";
@@ -77,7 +77,7 @@ function backupTool(
         ...(network ? ["--network", network] : []),
         ...(options.volume ? ["--volume", `${options.volume}:/var/lib/postgresql`] : []),
         backupImage(env),
-        "clubadmin-backup",
+        "laganda-backup",
         ...args,
       ],
       options.input,
@@ -149,7 +149,7 @@ export async function verifyBackup(
   const log = options.log ?? (() => undefined);
   const started = Date.now();
   const productionUrl = required(env, "DATABASE_ADMIN_URL");
-  const id = `clubadmin-verify-${started.toString(36)}`;
+  const id = `laganda-verify-${started.toString(36)}`;
   const checks: VerificationCheck[] = [];
   let label: string | null = null;
 

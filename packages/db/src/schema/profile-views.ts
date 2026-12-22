@@ -12,7 +12,7 @@ import {
   PROFILE_VIEWER_KINDS,
   type ProfileViewerKind,
   type ProfileViewSurface,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,

@@ -4,8 +4,8 @@
 // position or day), when it ends (a date or until further notice), skipped
 // dates and public holidays, place, notes, answers and the answer request.
 // Works without client JavaScript: every choice is a plain form field.
-import { weekdayName } from "@clubadmin/i18n";
-import type { Location, RequestLead, SeriesRule, SeriesSlot } from "@clubadmin/shared";
+import { weekdayName } from "@laganda/i18n";
+import type { Location, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

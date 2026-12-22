@@ -12,7 +12,7 @@
 // Records are written as the club's registrar or manager would tick them
 // off (no plugin call in the seed).
 
-import type { TenantContext } from "@clubadmin/db";
+import type { TenantContext } from "@laganda/db";
 
 import * as repo from "../../modules/background-checks/background-checks.repository.ts";
 import type { DemoStep } from "../environment.ts";

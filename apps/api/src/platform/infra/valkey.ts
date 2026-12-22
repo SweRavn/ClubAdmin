@@ -16,7 +16,7 @@ export function createValkeyClient(url: string | undefined): ValkeyClient {
     keepAlive: 30_000,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
-    connectionName: "clubadmin-api",
+    connectionName: "laganda-api",
   });
   // Reconnects automatically; connection errors are reported by health checks.
   client.on("error", () => undefined);

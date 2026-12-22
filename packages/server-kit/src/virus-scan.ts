@@ -7,7 +7,7 @@
 
 import { connect } from "node:net";
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 export const virusScanConfigShape = {
   /** clamd's host (the compose service `clamav` with `pnpm dev:services --full`). */

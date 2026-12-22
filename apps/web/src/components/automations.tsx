@@ -6,16 +6,16 @@
 // and the difference between two versions. People only as the API
 // presented them (ADR 0022); applet texts in the reader's language, else
 // the first written one.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import type {
   AppletManifest,
   AutomationCondition,
   AutomationInstallation,
   AutomationRun,
   AutomationStep,
-} from "@clubadmin/shared";
-import { AUTOMATION_LOCALES } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { AUTOMATION_LOCALES } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

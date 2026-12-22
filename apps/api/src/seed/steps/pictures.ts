@@ -10,8 +10,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { sql } from "@clubadmin/db";
-import { PICTURE_SIZES, pictureObjectKey, type PictureSize } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import { PICTURE_SIZES, pictureObjectKey, type PictureSize } from "@laganda/shared";
 
 import { demoDataDir } from "../demodata.ts";
 import type { DemoStep } from "../environment.ts";

@@ -15,13 +15,13 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { type Catalogue, catalogues, type Locale, productName } from "@clubadmin/i18n";
+import { type Catalogue, catalogues, type Locale, productName } from "@laganda/i18n";
 import {
   isNotificationType,
   NOTIFICATION_CATEGORIES,
   type NotificationCategory,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
 
 /** Settings shared by the API and the worker. */
@@ -66,8 +66,7 @@ export const unsubscribeUrl = (webUrl: string, token: string) =>
 
 // --- Push tokens ---------------------------------------------------------------------
 
-const pushKey = (key: string) =>
-  Buffer.from(hkdfSync("sha256", key, "clubadmin", "push-token", 32));
+const pushKey = (key: string) => Buffer.from(hkdfSync("sha256", key, "laganda", "push-token", 32));
 
 /** sha256 of a push token: the lookup key of push_devices. */
 export const hashPushToken = (token: string) =>

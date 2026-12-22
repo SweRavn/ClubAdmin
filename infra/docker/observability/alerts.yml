@@ -4,9 +4,9 @@
 # (docs/performance.md), disks. The backup alerts are
 # infra/backup/prometheus-alerts.yml.
 groups:
-  - name: clubadmin
+  - name: laganda
     rules:
-      - alert: ClubAdminApiNotReady
+      - alert: LagandaApiNotReady
         expr: httpcheck_status{http_url="http://api:4000/health/ready", http_status_class="2xx"} == 0
         for: 2m
         labels:
@@ -15,7 +15,7 @@ groups:
           summary: The API's /health/ready has failed for two minutes
           runbook: docs/operations/production.md
 
-      - alert: ClubAdminReadinessUnknown
+      - alert: LagandaReadinessUnknown
         expr: absent(httpcheck_status{http_url="http://api:4000/health/ready"})
         for: 5m
         labels:
@@ -25,13 +25,13 @@ groups:
 
       # Reads: p95 over 100 ms for 15 minutes on a route with traffic.
       # Reports and exports have budgets of seconds and are left out.
-      - alert: ClubAdminReadOverBudget
+      - alert: LagandaReadOverBudget
         expr: |
           histogram_quantile(0.95, sum by (le, http_route) (
-            rate(clubadmin_http_server_duration_milliseconds_bucket{http_request_method="GET", http_route!~".*(\\.csv|\\.ics|/sie|/reports/.*|/export.*)"}[10m])
+            rate(laganda_http_server_duration_milliseconds_bucket{http_request_method="GET", http_route!~".*(\\.csv|\\.ics|/sie|/reports/.*|/export.*)"}[10m])
           )) > 100
           and on (http_route)
-          sum by (http_route) (rate(clubadmin_http_server_duration_milliseconds_count{http_request_method="GET"}[10m])) > 0.05
+          sum by (http_route) (rate(laganda_http_server_duration_milliseconds_count{http_request_method="GET"}[10m])) > 0.05
         for: 15m
         labels:
           severity: warning
@@ -39,23 +39,23 @@ groups:
           summary: "p95 of GET {{ $labels.http_route }} is {{ $value | humanize }} ms (budget 100 ms)"
 
       # Writes: p95 over 200 ms for 15 minutes.
-      - alert: ClubAdminWriteOverBudget
+      - alert: LagandaWriteOverBudget
         expr: |
           histogram_quantile(0.95, sum by (le, http_route) (
-            rate(clubadmin_http_server_duration_milliseconds_bucket{http_request_method!="GET"}[10m])
+            rate(laganda_http_server_duration_milliseconds_bucket{http_request_method!="GET"}[10m])
           )) > 200
           and on (http_route)
-          sum by (http_route) (rate(clubadmin_http_server_duration_milliseconds_count{http_request_method!="GET"}[10m])) > 0.05
+          sum by (http_route) (rate(laganda_http_server_duration_milliseconds_count{http_request_method!="GET"}[10m])) > 0.05
         for: 15m
         labels:
           severity: warning
         annotations:
           summary: "p95 of {{ $labels.http_route }} is {{ $value | humanize }} ms (budget 200 ms)"
 
-      - alert: ClubAdminServerErrors
+      - alert: LagandaServerErrors
         expr: |
-          sum(rate(clubadmin_http_server_duration_milliseconds_count{http_response_status_class="5xx"}[10m]))
-          / sum(rate(clubadmin_http_server_duration_milliseconds_count[10m])) > 0.01
+          sum(rate(laganda_http_server_duration_milliseconds_count{http_response_status_class="5xx"}[10m]))
+          / sum(rate(laganda_http_server_duration_milliseconds_count[10m])) > 0.01
         for: 10m
         labels:
           severity: warning
@@ -64,12 +64,12 @@ groups:
 
       # The breached-password check lets passwords through while Have I Been
       # Pwned does not answer (ADR 0005): fine for a while, not for hours.
-      - alert: ClubAdminPasswordCheckUnavailable
+      - alert: LagandaPasswordCheckUnavailable
         expr: |
-          sum(increase(clubadmin_password_breach_checks_total{outcome="unavailable"}[1h])) > 3
+          sum(increase(laganda_password_breach_checks_total{outcome="unavailable"}[1h])) > 3
           and
-          sum(increase(clubadmin_password_breach_checks_total{outcome="unavailable"}[1h]))
-          > 0.5 * sum(increase(clubadmin_password_breach_checks_total[1h]))
+          sum(increase(laganda_password_breach_checks_total{outcome="unavailable"}[1h]))
+          > 0.5 * sum(increase(laganda_password_breach_checks_total[1h]))
         for: 30m
         labels:
           severity: warning
@@ -77,7 +77,7 @@ groups:
           summary: New passwords are not checked against known breaches (the API's log names the reason)
           runbook: docs/operations/production.md
 
-      - alert: ClubAdminDiskFilling
+      - alert: LagandaDiskFilling
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
         for: 15m
         labels:
@@ -85,7 +85,7 @@ groups:
         annotations:
           summary: "{{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
 
-      - alert: ClubAdminDiskFull
+      - alert: LagandaDiskFull
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.95
         for: 5m
         labels:

@@ -3,9 +3,9 @@
 // and family name, or the same personal identity number. Club managers merge
 // (with a second factor); registrars see the list.
 
-import { enumKey } from "@clubadmin/i18n";
-import { PersonName } from "@clubadmin/ui";
-import { EmptyState } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { PersonName } from "@laganda/ui";
+import { EmptyState } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

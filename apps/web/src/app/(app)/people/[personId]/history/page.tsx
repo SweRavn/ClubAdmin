@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A member's history in a club (P1.9): club managers and registrars.
-import { isUuid } from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+import { isUuid } from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { notFound } from "next/navigation";
 
 import { cursorOf, HistoryView } from "../../../../../components/history-view.tsx";

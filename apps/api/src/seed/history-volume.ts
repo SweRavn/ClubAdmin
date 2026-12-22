@@ -57,7 +57,7 @@ export function historyVolumeSql(
      SELECT uuidv7(), now() - make_interval(secs => (g::float8 / ${rows}) * ${months} * 30 * 86400),
        t.name, r.ids[1 + g % 20000], c.id, 'UPDATE',
        ARRAY['status'], '{"status": "active"}'::jsonb, '{"status": "paused"}'::jsonb,
-       a.ids[1 + g % array_length(a.ids, 1)], 'person', 'volume', 1000000 + g / 3, 'clubadmin_app'
+       a.ids[1 + g % array_length(a.ids, 1)], 'person', 'volume', 1000000 + g / 3, 'laganda_app'
      FROM generate_series(1, ${rows}) AS g
      CROSS JOIN (SELECT id FROM clubs WHERE slug = 'load-large') AS c
      CROSS JOIN (SELECT array_agg(uuidv7()) AS ids FROM generate_series(1, 20000)) AS r
@@ -72,7 +72,7 @@ export function historyVolumeSql(
        changed_columns, old_values, new_values, actor_person_id, actor_kind, request_id, transaction_id, db_role)
      SELECT uuidv7(), now() - make_interval(days => g * 2), 'public.club_memberships', m.id, m.club_id,
        'UPDATE', ARRAY['membership_type'], '{"membership_type": "active"}'::jsonb,
-       '{"membership_type": "supporting"}'::jsonb, m.person_id, 'person', 'volume', 2000000 + g, 'clubadmin_app'
+       '{"membership_type": "supporting"}'::jsonb, m.person_id, 'person', 'volume', 2000000 + g, 'laganda_app'
      FROM generate_series(1, ${months * 15}) AS g
      CROSS JOIN (SELECT ms.id, ms.club_id, ms.person_id FROM club_memberships ms
        JOIN club_profiles cp ON cp.club_id = ms.club_id AND cp.person_id = ms.person_id

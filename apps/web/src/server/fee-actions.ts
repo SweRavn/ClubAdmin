@@ -6,7 +6,7 @@
 // Each turns a posted form into one API call and a redirect, as the other
 // actions. Amounts are typed in kronor (or kroner) and sent in minor units.
 
-import { FEE_BANK_ACCOUNT_KINDS, FEE_KINDS, isUuid, MEMBERSHIP_TYPES } from "@clubadmin/shared";
+import { FEE_BANK_ACCOUNT_KINDS, FEE_KINDS, isUuid, MEMBERSHIP_TYPES } from "@laganda/shared";
 
 import { parseAmount } from "./accounting-actions.ts";
 import type { FormAction } from "./form-action.ts";

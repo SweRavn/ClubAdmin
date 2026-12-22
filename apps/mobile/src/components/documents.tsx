@@ -3,7 +3,7 @@
 // version through a short-lived link in the browser (the app stores no
 // files). Files not clean yet show their state instead.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { Linking, Text } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 

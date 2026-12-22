@@ -27,7 +27,7 @@ case "$command" in
     cat <<'EOF'
 Laganda tools image. Commands:
   db:bootstrap      roles and grants (superuser, DATABASE_ADMIN_URL; idempotent)
-  db:migrate        apply migrations as clubadmin_owner (DATABASE_OWNER_URL)
+  db:migrate        apply migrations as laganda_owner (DATABASE_OWNER_URL)
   db:status         pending or changed migrations (exit 1 if any)
   seed [options]    the demo scenario (test installations only; NODE_ENV=development)
   auth:configure    apply infra/zitadel to Zitadel (ZITADEL_URL, ZITADEL_PAT); prints KEY=value
@@ -38,7 +38,7 @@ Laganda tools image. Commands:
 EOF
     ;;
   *)
-    echo "clubadmin-tools: unknown command '$command' (try help)" >&2
+    echo "laganda-tools: unknown command '$command' (try help)" >&2
     exit 2
     ;;
 esac

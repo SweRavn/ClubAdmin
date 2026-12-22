@@ -2,9 +2,9 @@
 // Shared parts of the payment pages (P3.6): a request's state in words and
 // its receipt. People only as the API presented them (ADR 0022); amounts in
 // the request's currency, formatted for the locale.
-import { enumKey } from "@clubadmin/i18n";
-import type { PaymentRequest, Receipt } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { PaymentRequest, Receipt } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { money } from "./billing.tsx";

@@ -3,8 +3,8 @@
 // (one membership per role); those who manage the group's members give a
 // role from the ones they may give (no escalation) or end one, and add a
 // club member to the group as a participant or a guest (part C, P2.10).
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";

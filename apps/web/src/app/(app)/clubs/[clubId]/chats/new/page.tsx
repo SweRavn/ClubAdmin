@@ -2,7 +2,7 @@
 // A new channel (P2.1): in a group (?groupId=, its people to choose from) or
 // for the club. Open or closed; the child-safety rules apply whoever is
 // chosen (the API adds the children's guardians where a leader is with them).
-import { personLabel } from "@clubadmin/ui";
+import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";

@@ -2,7 +2,7 @@
 // The club calendar (P1.4): every activity of the club, two weeks at a time,
 // by group or location (administrators and the board). Groups and places,
 // never participants.
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

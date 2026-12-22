@@ -6,9 +6,9 @@
 // buttons are disabled with "Needs a connection". Participants are not
 // listed in the app.
 
-import { ApiError } from "@clubadmin/api-client";
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { ApiError } from "@laganda/api-client";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Switch, Text, TextInput, View } from "react-native";

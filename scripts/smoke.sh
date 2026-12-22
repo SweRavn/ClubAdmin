@@ -12,7 +12,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 [ -f "$ENV_FILE" ] || die "$ENV_FILE does not exist"
 
-expected="${1:-$(env_get CLUBADMIN_VERSION)}"
+expected="${1:-$(env_get LAGANDA_VERSION)}"
 failures=0
 check() {
   local name="$1"

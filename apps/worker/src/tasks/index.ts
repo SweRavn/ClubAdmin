@@ -2,11 +2,11 @@
 // Task handlers. Payloads contain IDs only, never personal data, because job
 // rows are stored in the database and may appear in logs.
 
-import { type Database, type LedgerSettings, outbox, type OutboxHandler, sql } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import type { PaymentProvider } from "@clubadmin/server-kit/payments";
-import type { VirusScanner } from "@clubadmin/server-kit/virus-scan";
-import { z } from "@clubadmin/shared";
+import { type Database, type LedgerSettings, outbox, type OutboxHandler, sql } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import type { PaymentProvider } from "@laganda/server-kit/payments";
+import type { VirusScanner } from "@laganda/server-kit/virus-scan";
+import { z } from "@laganda/shared";
 import type { Task, TaskList } from "graphile-worker";
 import type { Redis } from "ioredis";
 
@@ -251,8 +251,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
     mail: null,
     push: null,
     tokenKey: undefined,
-    webUrl: "https://clubadmin.invalid",
-    mailOptions: { webUrl: "https://clubadmin.invalid", invitationTokenKey: undefined },
+    webUrl: "https://laganda.invalid",
+    mailOptions: { webUrl: "https://laganda.invalid", invitationTokenKey: undefined },
     pushPerHour: 10,
     ...deps.delivery,
   };

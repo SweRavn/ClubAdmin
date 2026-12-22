@@ -81,7 +81,7 @@ function makeCertificates() {
 }
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), "clubadmin-mtls-"));
+  dir = mkdtempSync(join(tmpdir(), "laganda-mtls-"));
   execFileSync("sh", ["-c", "printf 'subjectAltName=DNS:localhost' > san.cnf"], { cwd: dir });
   makeCertificates();
   server = createServer(

@@ -5,12 +5,12 @@
 // a record stops counting, and whether a person's records cover what their
 // roles or a duty need.
 
-import type { CheckType, Requirement } from "@clubadmin/plugin-api";
+import type { CheckType, Requirement } from "@laganda/plugin-api";
 import {
   type BackgroundCheckCategory,
   type BackgroundCheckClubRequirement,
   CATEGORY_STRICTNESS,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 /** A plugin's declarations (read once per process; the contract makes them static). */
 export interface PluginDeclarations {

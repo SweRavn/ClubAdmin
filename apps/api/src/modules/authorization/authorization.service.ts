@@ -8,8 +8,8 @@
 // the resource's club, the resource does not exist, or it is a person (a
 // person's existence is itself information); 403 otherwise.
 
-import type { ActorContext, Database } from "@clubadmin/db";
-import { type GroupKind, isUuid, ON_BEHALF_OF_HEADER, type Permission } from "@clubadmin/shared";
+import type { ActorContext, Database } from "@laganda/db";
+import { type GroupKind, isUuid, ON_BEHALF_OF_HEADER, type Permission } from "@laganda/shared";
 import type { FastifyRequest } from "fastify";
 
 import type { Principal } from "../../platform/http/principal.ts";

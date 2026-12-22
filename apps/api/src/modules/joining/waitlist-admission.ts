@@ -7,7 +7,7 @@
 // request approved, else a membership created); otherwise the entry becomes
 // `accepted` and holds its place until the club decides the join request.
 
-import { audit, outbox, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, outbox, type TenantContext, type Tx } from "@laganda/db";
 
 import type { ClubsService } from "../clubs/index.ts";
 import type { GroupsService, WaitlistEntry } from "../groups/index.ts";

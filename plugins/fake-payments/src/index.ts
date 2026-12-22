@@ -11,7 +11,7 @@ import {
   type PaymentState,
   type PluginContext,
   type RefundState,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 
 import { TEXTS } from "./texts.ts";
 
@@ -53,7 +53,7 @@ const state = (
 
 export const fakePayments = definePlugin({
   manifest: {
-    id: "dev.clubadmin.fake-payments",
+    id: "dev.laganda.fake-payments",
     version: "1.0.0",
     publisher: "Laganda",
     licence: "AGPL-3.0-only",

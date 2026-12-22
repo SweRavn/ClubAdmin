@@ -3,7 +3,7 @@
 // What happens and when, what must be settled first, and a confirmation;
 // while an erasure is planned (by me or another parent), "Cancel".
 
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 

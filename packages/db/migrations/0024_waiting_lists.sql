@@ -66,7 +66,7 @@ CREATE FUNCTION app.group_places(p_group_id uuid)
   FROM public.groups g JOIN public.clubs c ON c.id = g.club_id
   WHERE g.id = p_group_id
 $$;
-GRANT EXECUTE ON FUNCTION app.group_places(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.group_places(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Cross-club reads for applicants (ADR 0032 pattern): the functions below set
@@ -120,7 +120,7 @@ BEGIN
   PERFORM set_config('app.lookup', '', true);
 END
 $$;
-GRANT EXECUTE ON FUNCTION app.waitlist_positions(uuid[]) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.waitlist_positions(uuid[]) TO laganda_app;
 --> statement-breakpoint
 
 -- Groups that take applications from people outside the club (P1.10b): in a
@@ -157,7 +157,7 @@ BEGIN
   PERFORM set_config('app.lookup', '', true);
 END
 $$;
-GRANT EXECUTE ON FUNCTION app.club_open_groups(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.club_open_groups(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The club of a group someone applies for (POST /groups/{id}/waitlist): a
@@ -191,7 +191,7 @@ BEGIN
   RETURN v_club;
 END
 $$;
-GRANT EXECUTE ON FUNCTION app.waitlist_group_club(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.waitlist_group_club(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The clubs where waitlists:offers has work (P1.10b): offers past their
@@ -220,4 +220,4 @@ BEGIN
   PERFORM set_config('app.lookup', '', true);
 END
 $$;
-GRANT EXECUTE ON FUNCTION app.waitlist_offer_clubs() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.waitlist_offer_clubs() TO laganda_app;

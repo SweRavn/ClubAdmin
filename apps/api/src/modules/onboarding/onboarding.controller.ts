@@ -23,7 +23,7 @@ import {
   type RequestEmailChangeInput,
   RequestEmailChangeSchema,
   RequestParamsSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Inject, Param, Query } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig, clubCreationMode } from "../../config.ts";

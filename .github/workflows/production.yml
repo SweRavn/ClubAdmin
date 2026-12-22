@@ -36,8 +36,8 @@ jobs:
       # The runner context is not available in a job's env: set it here.
       - name: The installation directory
         run: |
-          echo "PROD_DIR=$RUNNER_TEMP/clubadmin" >> "$GITHUB_ENV"
-          echo "CLUBADMIN_ROOT=$RUNNER_TEMP/clubadmin" >> "$GITHUB_ENV"
+          echo "PROD_DIR=$RUNNER_TEMP/laganda" >> "$GITHUB_ENV"
+          echo "LAGANDA_ROOT=$RUNNER_TEMP/laganda" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +75,7 @@ jobs:
         run: |
           git worktree add --detach "$PROD_DIR" "$PREVIOUS"
           cd "$PROD_DIR"
-          bash scripts/install.sh --domain ci.clubadmin.test --email operator@ci.clubadmin.test \
+          bash scripts/install.sh --domain ci.laganda.test --email operator@ci.laganda.test \
             --tls internal --no-clamav --demo --build
 
       - name: Deploy this commit (scripts/deploy.sh main --commit)
@@ -100,13 +100,13 @@ jobs:
         run: |
           set -euo pipefail
           . scripts/lib/common.sh
-          new="$(env_get CLUBADMIN_VERSION)"
+          new="$(env_get LAGANDA_VERSION)"
           old="$(git -C "$PROD_DIR" tag --points-at "$PREVIOUS" --list 'v[0-9]*' | sort -V | tail -n 1)"
           old="${old:-sha-${PREVIOUS::12}}"
-          CLUBADMIN_VERSION="$old" compose up --detach --no-deps --wait --wait-timeout 180 api worker web
+          LAGANDA_VERSION="$old" compose up --detach --no-deps --wait --wait-timeout 180 api worker web
           wait_public_ready 120
           bash scripts/smoke.sh "$old"
-          CLUBADMIN_VERSION="$new" compose up --detach --no-deps --wait --wait-timeout 180 api worker web
+          LAGANDA_VERSION="$new" compose up --detach --no-deps --wait --wait-timeout 180 api worker web
           wait_public_ready 120
 
       - name: Service and app logs

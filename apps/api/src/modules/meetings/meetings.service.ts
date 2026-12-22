@@ -18,21 +18,11 @@
 // event (activity.read, event.read), editing activity.manage or
 // event.manage; templates club.governing_documents.manage.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import {
-  type ActorContext,
-  audit,
-  type Database,
-  type TenantContext,
-  type Tx,
-} from "@clubadmin/db";
-import { format, type Locale, localeOf } from "@clubadmin/i18n";
-import type {
-  PutAgendaInput,
-  PutAgendaTemplatesInput,
-  SetTaskStatusInput,
-} from "@clubadmin/shared";
-import { uuidv7 } from "@clubadmin/shared";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { type ActorContext, audit, type Database, type TenantContext, type Tx } from "@laganda/db";
+import { format, type Locale, localeOf } from "@laganda/i18n";
+import type { PutAgendaInput, PutAgendaTemplatesInput, SetTaskStatusInput } from "@laganda/shared";
+import { uuidv7 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";

@@ -4,7 +4,7 @@
 // `announcement.sent` published for the notices), each in its club's
 // transaction; a withdrawn one never is. Logs carry IDs.
 
-import { audit, type Database, outbox, sql } from "@clubadmin/db";
+import { audit, type Database, outbox, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const BATCH = 100;

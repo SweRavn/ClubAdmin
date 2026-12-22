@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The shared Markdown subset (P2.3, ADR 0053) as native text: the tree from
-// @clubadmin/shared, never HTML. Links (https or mailto, checked by the
+// @laganda/shared, never HTML. Links (https or mailto, checked by the
 // parser) open outside the app. Headings and, for governing documents
 // (`settings`), settings markers (P2.4), shown as their marked value.
-import { type MarkdownInline, parseMarkdown } from "@clubadmin/shared";
+import { type MarkdownInline, parseMarkdown } from "@laganda/shared";
 import type { ReactNode } from "react";
 import { Linking, Text, View } from "react-native";
 

@@ -3,8 +3,8 @@
 // registrations, across clubs, with the status per person. Organiser tools
 // stay on the web.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { useFormatter, useTranslations } from "use-intl";
 

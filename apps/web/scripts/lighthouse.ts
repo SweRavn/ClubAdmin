@@ -26,7 +26,7 @@ const GROUP = "0199a000-0000-7000-8002-000000000007";
  */
 const PERSON_IN_PROGRESS = "0199a000-0000-7000-8000-000000000016";
 
-const base = (process.argv[2] ?? "https://clubadmin.localhost").replace(/\/$/, "");
+const base = (process.argv[2] ?? "https://laganda.localhost").replace(/\/$/, "");
 
 async function autorun(personId: string, urls: readonly string[]): Promise<number> {
   const { id, csrf } = await createTestSession(personId);

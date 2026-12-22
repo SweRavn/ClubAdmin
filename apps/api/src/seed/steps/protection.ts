@@ -11,7 +11,7 @@
 // - Anna set and removed club protection on Lars last year (history).
 // Rows are written in the club as the viewer, backdated.
 
-import { audit, type Database, sql } from "@clubadmin/db";
+import { audit, type Database, sql } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

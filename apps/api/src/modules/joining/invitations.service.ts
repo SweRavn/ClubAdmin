@@ -13,21 +13,21 @@ import {
   savepoint,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   emailInvitationToken,
   hashInvitationSecret,
   invitationUrl,
   randomInvitationCode,
   randomInvitationToken,
-} from "@clubadmin/server-kit/invitations";
-import type { INVITATION_STATES } from "@clubadmin/shared";
+} from "@laganda/server-kit/invitations";
+import type { INVITATION_STATES } from "@laganda/shared";
 import {
   type CreateInvitationInput,
   CreateInvitationSchema,
   InvitationCodeSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

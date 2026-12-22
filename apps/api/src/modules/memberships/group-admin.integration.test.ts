@@ -3,7 +3,7 @@
 // own a group, adding and ending members with the capacity check, seasons,
 // the candidate search, and archiving a group with people in it.
 
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // History and audit on volume (P1.9, ADR 0042): not in the CI workflow. The
 // Nightly workflow (and anyone, by hand) seeds the load scenario and the
-// history volume, then runs `pnpm --filter @clubadmin/api test:volume`
+// history volume, then runs `pnpm --filter @laganda/api test:volume`
 // against the local database:
 //   pnpm db:reset --scenario load && pnpm db:seed --history-volume
 // Storklubben then has two years of history (about 5 million rows) and
@@ -22,8 +22,8 @@ import {
   type SQL,
   sql,
   type TenantContext,
-} from "@clubadmin/db";
-import { loadEnvFiles } from "@clubadmin/server-kit";
+} from "@laganda/db";
+import { loadEnvFiles } from "@laganda/server-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 loadEnvFiles();
@@ -81,7 +81,7 @@ async function p95(fn: () => Promise<unknown>): Promise<number> {
 beforeAll(async () => {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL must be set (pnpm dev:services)");
-  db = createDatabase({ url, max: 2, readOnly: true, applicationName: "clubadmin-volume" });
+  db = createDatabase({ url, max: 2, readOnly: true, applicationName: "laganda-volume" });
   const adminUrl = process.env.DATABASE_ADMIN_URL;
   if (!adminUrl) throw new Error("DATABASE_ADMIN_URL must be set (pnpm dev:services)");
   admin = createDatabase({ url: adminUrl, max: 1, readOnly: true });

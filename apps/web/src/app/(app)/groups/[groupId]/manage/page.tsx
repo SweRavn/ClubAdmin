@@ -4,9 +4,9 @@
 // parent group); co-owners only where the club allows it. Searching is a GET
 // form and every change a server action, so the page works without
 // JavaScript.
-import { enumKey } from "@clubadmin/i18n";
-import { GROUP_FUNCTIONS } from "@clubadmin/shared";
-import { personLabel, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { GROUP_FUNCTIONS } from "@laganda/shared";
+import { personLabel, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

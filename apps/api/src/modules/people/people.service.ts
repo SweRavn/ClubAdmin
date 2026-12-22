@@ -3,8 +3,8 @@
 // email. Personal identity numbers are stored encrypted with a blind index for
 // duplicate matching; protected persons never have an address stored.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import { audit, type Database, outbox, type TenantContext, type Tx } from "@clubadmin/db";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   type CreatePersonInput,
   CreatePersonSchema,
@@ -16,7 +16,7 @@ import {
   type UpdatePersonInput,
   UpdatePersonSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";

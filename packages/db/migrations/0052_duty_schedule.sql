@@ -53,4 +53,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_duty_shifts(timestamptz, timestamptz, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_duty_shifts(timestamptz, timestamptz, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_duty_shifts(timestamptz, timestamptz, integer) TO laganda_app;

@@ -2,12 +2,7 @@
 // Builders for unit tests of policies and visibility: relationship sets and
 // resources without a database.
 
-import {
-  BUILT_IN_ROLE_TEMPLATE,
-  type ClubRole,
-  type GroupFunction,
-  uuidv7,
-} from "@clubadmin/shared";
+import { BUILT_IN_ROLE_TEMPLATE, type ClubRole, type GroupFunction, uuidv7 } from "@laganda/shared";
 
 import type { PersonGroupRow } from "../modules/authorization/authorization.repository.ts";
 import type {

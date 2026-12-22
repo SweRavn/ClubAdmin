@@ -34,7 +34,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.claim_push_device(text, text, text, text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.claim_push_device(text, text, text, text, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.claim_push_device(text, text, text, text, text) TO laganda_app;
 --> statement-breakpoint
 
 -- The inbox (P1.7): ANALYZE's sample sees far fewer recipients than there are

@@ -8,7 +8,7 @@
 // public information about organisations; the host keeps only those that
 // pass `newsItemProblems` (invalid ones are dropped, the rest kept).
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import type { PluginContext } from "./context.ts";
 

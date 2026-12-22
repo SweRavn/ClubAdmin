@@ -5,7 +5,7 @@
 // Rates are decimal strings computed with integers, never floats. Fetching
 // happens before the caller's transaction: one request per currency and
 // date, then the cache answers.
-import { type Database, sql, type Tx } from "@clubadmin/db";
+import { type Database, sql, type Tx } from "@laganda/db";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { type RiksbankClient, RiksbankUnavailableError } from "./riksbank.ts";

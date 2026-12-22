@@ -11,7 +11,7 @@
 // deposit or cost (P3.8) is recorded first and its receipt photos, kept on
 // the phone until then, are uploaded and attached afterwards.
 
-import { type ApiClient, ApiError } from "@clubadmin/api-client";
+import { type ApiClient, ApiError } from "@laganda/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 

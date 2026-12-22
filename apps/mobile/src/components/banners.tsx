@@ -3,7 +3,7 @@
 // data), "viewing as" a ward, a planned account deletion (P1.8b) and an
 // available update.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { onlineManager, useIsRestoring } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { useFormatter, useTranslations } from "use-intl";

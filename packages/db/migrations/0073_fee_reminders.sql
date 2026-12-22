@@ -77,4 +77,4 @@ SELECT app.enable_tenant_rls('public.fee_invoice_reminders'),
   history.enable_history('public.fee_invoice_reminders');
 --> statement-breakpoint
 
-GRANT SELECT, DELETE ON public.fee_invoice_reminders TO clubadmin_retention;
+GRANT SELECT, DELETE ON public.fee_invoice_reminders TO laganda_retention;

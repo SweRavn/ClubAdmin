@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => ({
       ? { include: ALONE }
       : { include: ["src/**/*.integration.test.ts"], exclude: ["**/node_modules/**", ...ALONE] }),
     environment: "node",
-    globalSetup: ["@clubadmin/db/testing/global-setup"],
+    globalSetup: ["@laganda/db/testing/global-setup"],
     passWithNoTests: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,

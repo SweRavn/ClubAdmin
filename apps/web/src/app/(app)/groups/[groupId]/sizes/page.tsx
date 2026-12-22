@@ -3,7 +3,7 @@
 // clothing sizes, when they were last confirmed and their jersey numbers,
 // for the team's leaders. A number is changed in place (taken numbers are
 // refused next to the field); the list is exported as CSV for kit orders.
-import { formatDateTime, personLabel, PersonName } from "@clubadmin/ui";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

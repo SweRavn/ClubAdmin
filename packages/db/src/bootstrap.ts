@@ -66,7 +66,7 @@ export async function bootstrapDatabase(client: pg.Client, database: string): Pr
 export async function bootstrap(options: BootstrapOptions): Promise<void> {
   const client = new pg.Client({
     connectionString: options.adminUrl,
-    application_name: "clubadmin-bootstrap",
+    application_name: "laganda-bootstrap",
   });
   // A connection reset (Docker Desktop's port proxy right after a restart) then
   // fails the pending query instead of crashing the process as an unhandled

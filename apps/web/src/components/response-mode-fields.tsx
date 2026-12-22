@@ -3,8 +3,8 @@
 // for a single activity a date and time in the club's time zone (P2.7b;
 // empty: until it starts), for a series hours before each session.
 // Empty mode: the default of the activity's kind.
-import { enumKey } from "@clubadmin/i18n";
-import { type RequestLead, RESPONSE_MODES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { type RequestLead, RESPONSE_MODES } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";

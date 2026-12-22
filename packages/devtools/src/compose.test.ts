@@ -54,7 +54,7 @@ describe("isCertificateError", () => {
 describe("composeBaseArgs", () => {
   it("uses the project name and both compose files, and the full profile on request", () => {
     const args = composeBaseArgs({ full: true });
-    expect(args.slice(0, 3)).toEqual(["compose", "--project-name", "clubadmin"]);
+    expect(args.slice(0, 3)).toEqual(["compose", "--project-name", "laganda"]);
     expect(args.filter((a) => a.endsWith(".yml")).map((a) => a.split("/").pop())).toEqual([
       "compose.yml",
       "compose.dev.yml",

@@ -10,8 +10,8 @@
 
 import { createHash } from "node:crypto";
 
-import { audit, sql } from "@clubadmin/db";
-import { calendarAnswerToken } from "@clubadmin/server-kit/calendar";
+import { audit, sql } from "@laganda/db";
+import { calendarAnswerToken } from "@laganda/server-kit/calendar";
 
 import type { DemoStep } from "../environment.ts";
 

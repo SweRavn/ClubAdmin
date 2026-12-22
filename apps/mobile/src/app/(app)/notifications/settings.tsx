@@ -3,7 +3,7 @@
 // only without the app, never) and push; quiet hours; whether push shows
 // its text on the lock screen. The same settings as on the web.
 
-import { EMAIL_MODES } from "@clubadmin/shared";
+import { EMAIL_MODES } from "@laganda/shared";
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
 import { Linking, Switch, View } from "react-native";

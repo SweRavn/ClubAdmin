@@ -9,8 +9,8 @@
 // with two participants, below the LOK-stöd thresholds), a guest from
 // Minivolley, and Sara's correction of Alva's mark 40 days ago.
 
-import type { TenantContext } from "@clubadmin/db";
-import type { AttendanceStatus } from "@clubadmin/shared";
+import type { TenantContext } from "@laganda/db";
+import type { AttendanceStatus } from "@laganda/shared";
 
 import { AttendanceService } from "../../modules/activities/index.ts";
 import type { DemoStep } from "../environment.ts";

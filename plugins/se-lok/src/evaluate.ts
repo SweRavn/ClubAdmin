@@ -14,7 +14,7 @@ import type {
   PluginSession,
   SessionEvaluation,
   Total,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 
 import { ageInYear, isoWeek, type LokRules, RULE_VERSIONS, rulesFor } from "./rules.ts";
 

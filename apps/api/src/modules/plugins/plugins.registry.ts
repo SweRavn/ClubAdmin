@@ -3,7 +3,7 @@
 // starts (manifest, licence, contract version, capabilities) so that an
 // incompatible plugin stops the start instead of failing later.
 
-import { type Plugin, pluginProblems, servesCountry } from "@clubadmin/plugin-api";
+import { type Plugin, pluginProblems, servesCountry } from "@laganda/plugin-api";
 
 export const PLUGIN_REGISTRY = Symbol("PLUGIN_REGISTRY");
 

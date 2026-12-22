@@ -4,7 +4,7 @@
 // them), and a confirmation that names the date. While a deletion is
 // planned, the page shows the date and "Cancel deletion".
 
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";

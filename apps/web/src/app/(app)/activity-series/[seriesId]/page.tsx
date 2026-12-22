@@ -5,8 +5,8 @@
 // follow, detached ones keep their changes; also switching between an end
 // date and until further notice) and, from a session's page, "this and
 // following" (a new series takes over from that session).
-import { isUuid, localDate } from "@clubadmin/shared";
-import { formatDateTime } from "@clubadmin/ui";
+import { isUuid, localDate } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

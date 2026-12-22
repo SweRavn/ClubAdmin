@@ -9,10 +9,10 @@
 
 import { createHash, randomBytes } from "node:crypto";
 
-import { audit, type Database, outbox } from "@clubadmin/db";
-import { type Locale, localeOf, productName } from "@clubadmin/i18n";
-import { calendarAnswerToken, parseCalendarAnswerToken } from "@clubadmin/server-kit/calendar";
-import { message } from "@clubadmin/server-kit/notifications";
+import { audit, type Database, outbox } from "@laganda/db";
+import { type Locale, localeOf, productName } from "@laganda/i18n";
+import { calendarAnswerToken, parseCalendarAnswerToken } from "@laganda/server-kit/calendar";
+import { message } from "@laganda/server-kit/notifications";
 import {
   CALENDAR_FEEDS_MAX,
   type CalendarFeedScope,
@@ -21,7 +21,7 @@ import {
   type PersonSummary,
   type UpdateCalendarFeedInput,
   writeCalendar,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { RateLimiter } from "../../platform/http/rate-limiter.ts";
@@ -469,7 +469,7 @@ export class CalendarService {
       if (!entitled.get(d.clubId)) continue;
       const who = d.personId !== me ? names.get(d.personId) : undefined;
       events.push({
-        uid: `duty-${d.assignmentId}@clubadmin`,
+        uid: `duty-${d.assignmentId}@laganda`,
         stamp: this.now(),
         start: d.startsAt,
         end: d.endsAt,

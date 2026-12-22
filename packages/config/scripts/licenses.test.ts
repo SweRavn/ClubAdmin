@@ -82,8 +82,8 @@ describe("findViolations", () => {
       ...policy,
       exceptions: { "odd-lib@1.0.0": { reason: "dual licensed, see ADR", adr: "0099" } },
     };
-    const packages = [pkg("@clubadmin/api", "AGPL-3.0-only"), pkg("odd-lib", "SSPL-1.0")];
-    const ignore = (name: string) => name.startsWith("@clubadmin/");
+    const packages = [pkg("@laganda/api", "AGPL-3.0-only"), pkg("odd-lib", "SSPL-1.0")];
+    const ignore = (name: string) => name.startsWith("@laganda/");
     expect(findViolations(packages, withException, "mobile", { ignore })).toEqual([]);
   });
 });

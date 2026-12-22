@@ -8,12 +8,12 @@
 // only as the API presented them (ADR 0022); with protected people in the
 // chat, screenshots are blocked.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   CHAT_MESSAGE_MAX_LENGTH,
   CHAT_REPORT_REASONS,
   type RealtimeServerEvent,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {

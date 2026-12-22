@@ -3,7 +3,7 @@
 // the entry sent first with its idempotency key, then each kept photo
 // uploaded, confirmed and attached, and the local copies removed; a repeat
 // after the photos were attached sends nothing more.
-import type { ApiClient } from "@clubadmin/api-client";
+import type { ApiClient } from "@laganda/api-client";
 
 import { RECEIPT_SIDE, receiptSize, sendCashDeskEntry } from "./cash-desk-receipts.ts";
 

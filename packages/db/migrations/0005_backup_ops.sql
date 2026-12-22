@@ -9,7 +9,7 @@
 --   (privacy.replay_deletion_ledger()). The erasure job of P1.8 builds on it.
 
 CREATE SCHEMA ops;
-GRANT USAGE ON SCHEMA ops TO clubadmin_app;
+GRANT USAGE ON SCHEMA ops TO laganda_app;
 --> statement-breakpoint
 CREATE TABLE ops.backup_runs (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -57,9 +57,9 @@ SELECT app.enable_updated_at('ops.restore_verifications');
 -- No personal data, no club data: readable by the app role for the status endpoint.
 ALTER TABLE ops.backup_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ops.restore_verifications ENABLE ROW LEVEL SECURITY;
-CREATE POLICY app_read ON ops.backup_runs FOR SELECT TO clubadmin_app USING (true);
-CREATE POLICY app_read ON ops.restore_verifications FOR SELECT TO clubadmin_app USING (true);
-GRANT SELECT ON ops.backup_runs, ops.restore_verifications TO clubadmin_app;
+CREATE POLICY app_read ON ops.backup_runs FOR SELECT TO laganda_app USING (true);
+CREATE POLICY app_read ON ops.restore_verifications FOR SELECT TO laganda_app USING (true);
+GRANT SELECT ON ops.backup_runs, ops.restore_verifications TO laganda_app;
 --> statement-breakpoint
 -- Exact row counts of the key tables, compared after a restore. Runs with the
 -- caller's rights: the backup tooling calls it as superuser (row-level
@@ -107,7 +107,7 @@ $$;
 -- replaced, and the personal values scrubbed from the record history.
 -- Facts (memberships, roles, that a change happened) stay.
 -- Idempotent. Records the person in the deletion ledger unless replaying.
--- Run as clubadmin_retention (or a superuser during a restore).
+-- Run as laganda_retention (or a superuser during a restore).
 -- P1.8 extends this function as modules with personal data arrive.
 CREATE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)
   RETURNS boolean
@@ -205,11 +205,11 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION privacy.erase_person(uuid, text, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.erase_person(uuid, text, boolean) TO clubadmin_retention;
-GRANT UPDATE ON public.people, public.accounts, public.club_profiles TO clubadmin_retention;
-GRANT UPDATE ON public.guardian_invitations TO clubadmin_retention;
-GRANT DELETE ON public.account_invitations TO clubadmin_retention;
-GRANT INSERT ON audit.events TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.erase_person(uuid, text, boolean) TO laganda_retention;
+GRANT UPDATE ON public.people, public.accounts, public.club_profiles TO laganda_retention;
+GRANT UPDATE ON public.guardian_invitations TO laganda_retention;
+GRANT DELETE ON public.account_invitations TO laganda_retention;
+GRANT INSERT ON audit.events TO laganda_retention;
 --> statement-breakpoint
 -- Ledger entries whose person still has personal data in this database
 -- (should always be empty; checked by `pnpm ops:verify-backup`).
@@ -228,7 +228,7 @@ CREATE FUNCTION privacy.unerased_people() RETURNS TABLE (person_id uuid)
                 WHERE c.person_id = l.person_id AND (c.emergency_contacts <> '[]' OR c.notes IS NOT NULL))
 $$;
 REVOKE ALL ON FUNCTION privacy.unerased_people() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.unerased_people() TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.unerased_people() TO laganda_retention;
 --> statement-breakpoint
 -- After a restore: merges ledger entries kept outside the backup (p_external:
 -- [{ "person_id": ..., "erased_at": ..., "reason": ... }], from the ledger
@@ -262,4 +262,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION privacy.replay_deletion_ledger(jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.replay_deletion_ledger(jsonb) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.replay_deletion_ledger(jsonb) TO laganda_retention;

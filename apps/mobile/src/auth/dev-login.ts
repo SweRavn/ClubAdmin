@@ -3,7 +3,7 @@
 // come from the API (POST /api/v1/dev/tokens), which exists only when the
 // server runs with DEV_AUTH; the app never holds the signing key.
 
-import { DevTokenResponseSchema, type PersonaList, PersonaListSchema } from "@clubadmin/shared";
+import { DevTokenResponseSchema, type PersonaList, PersonaListSchema } from "@laganda/shared";
 
 import { appConfig } from "../config.ts";
 import type { TokenSet } from "./tokens.ts";

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { SUPPORTED_LOCALES } from "@clubadmin/i18n";
+import { SUPPORTED_LOCALES } from "@laganda/i18n";
 import { describe, expect, it } from "vitest";
 
 import { render } from "./mail.ts";
@@ -12,7 +12,7 @@ const VALUES = {
   change: "appointed",
   hasMessage: "yes",
   message: "Welcome!",
-  url: "https://clubadmin.test/",
+  url: "https://laganda.test/",
   expires: "1 November 2026",
 };
 

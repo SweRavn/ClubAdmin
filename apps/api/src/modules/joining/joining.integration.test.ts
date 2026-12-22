@@ -3,8 +3,8 @@
 // completion, club search, join requests, invitations, club creation in all
 // three CLUB_CREATION modes, and club managers.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { emailInvitationToken } from "@clubadmin/server-kit/invitations";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { emailInvitationToken } from "@laganda/server-kit/invitations";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { AVATAR_COLORS, type PersonSummary } from "@clubadmin/shared";
+import { AVATAR_COLORS, type PersonSummary } from "@laganda/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";

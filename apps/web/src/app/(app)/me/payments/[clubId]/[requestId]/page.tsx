@@ -5,8 +5,8 @@
 // the live status of a pending payment (PaymentWaiter, which refreshes the
 // page in place) and, once paid, the receipt. A declined or failed payment
 // can be tried again. Works without client JavaScript ("Check status").
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

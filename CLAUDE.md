@@ -116,12 +116,12 @@ pnpm dev:doctor       # check tools, ports, certificates, service health
 pnpm dev:trust-ca     # trust Caddy's local HTTPS CA (once)
 pnpm dev:smoke        # end-to-end check of all services
 pnpm auth:configure   # apply infra/zitadel/ to Zitadel (pnpm dev:services runs it)
-pnpm --filter @clubadmin/web test:e2e   # Playwright: real Zitadel login and DEV_AUTH (docs/development.md)
-pnpm --filter @clubadmin/web bundle:check / lighthouse   # web budgets on the production build (ADR 0027)
-pnpm --filter @clubadmin/mobile android / ios / start    # mobile development build (docs/development.md, "Mobile app")
+pnpm --filter @laganda/web test:e2e   # Playwright: real Zitadel login and DEV_AUTH (docs/development.md)
+pnpm --filter @laganda/web bundle:check / lighthouse   # web budgets on the production build (ADR 0027)
+pnpm --filter @laganda/mobile android / ios / start    # mobile development build (docs/development.md, "Mobile app")
                                          # emulator on Windows/WSL and the CI build (artifact): docs/android-emulator.md
-pnpm --filter @clubadmin/mobile bundle:check             # production bundle: no development code, size budget (ADR 0028)
-pnpm --filter @clubadmin/mobile licenses:generate        # after changing mobile dependencies (About screen; CI checks)
+pnpm --filter @laganda/mobile bundle:check             # production bundle: no development code, size budget (ADR 0028)
+pnpm --filter @laganda/mobile licenses:generate        # after changing mobile dependencies (About screen; CI checks)
 pnpm dev:trust-ca --android | --ios                      # prepare the emulator / simulator for the local HTTPS services
 ```
 
@@ -131,7 +131,7 @@ API:
 pnpm api:client       # regenerate packages/api-client (openapi.json + types); commit the result
 pnpm api:breaking     # fail on breaking API changes against origin/main (ADR 0029; needs Go)
 pnpm test:integration # integration tests against the local services (needs pnpm dev:services)
-pnpm --filter @clubadmin/api build && pnpm --filter @clubadmin/api bench   # request-pipeline benchmark
+pnpm --filter @laganda/api build && pnpm --filter @laganda/api bench   # request-pipeline benchmark
 pnpm load:run         # k6 load scenarios against a LOAD_TEST stack (load/README.md)
 ```
 
@@ -139,10 +139,10 @@ Database (see `docs/architecture.md`, "Database"):
 
 ```
 pnpm db:bootstrap     # roles and grants (superuser; idempotent; pnpm dev:services runs it)
-pnpm db:migrate       # apply migrations as clubadmin_owner (pnpm dev:services runs it)
+pnpm db:migrate       # apply migrations as laganda_owner (pnpm dev:services runs it)
 pnpm db:status        # pending or changed migrations
 pnpm db:generate      # write a migration from changes in packages/db/src/schema
-pnpm --filter @clubadmin/db bench   # cost of tenant transactions and history triggers
+pnpm --filter @laganda/db bench   # cost of tenant transactions and history triggers
 pnpm db:seed          # load the demo scenario (docs/seed-data.md, data in docs/demodata)
 pnpm db:reset         # drop, recreate, migrate, seed; development only (--scenario demo|minimal|load)
 ```
@@ -180,9 +180,9 @@ only run if listed in `onlyBuiltDependencies`.
   Throw `ProblemError` for expected failures; never return error objects.
 - People in responses: load rows with `PeopleService.summaries(...)` and map
   them with `PersonPresenter` (hidden people are left out). Name fields and
-  name columns anywhere else fail lint (`clubadmin/person-names-in-presenters`).
+  name columns anywhere else fail lint (`laganda/person-names-in-presenters`).
   Lists are keyset-paginated (`PageQuerySchema`: `cursor` = last item's ID).
-- Import Zod as `import { z } from "@clubadmin/shared"`.
+- Import Zod as `import { z } from "@laganda/shared"`.
 - Only `packages/db` imports `pg`/Drizzle drivers; everything else uses
   `createDatabase(...).withTenant/withActor/withSystem` (dependency-cruiser).
   Outbox payloads and job payloads contain IDs only.

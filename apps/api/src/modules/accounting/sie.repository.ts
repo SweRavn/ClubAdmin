@@ -3,8 +3,8 @@
 // as drafts with their lines, then posted with their numbers, a statement
 // for each step whatever the number of vouchers. The posting triggers check
 // each voucher (open year, balanced) as for any posting.
-import { sql, type Tx } from "@clubadmin/db";
-import type { AccountKind } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { AccountKind } from "@laganda/shared";
 
 const uuids = (ids: readonly string[]) => `{${ids.join(",")}}`;
 const texts = (values: readonly (string | null)[]) =>

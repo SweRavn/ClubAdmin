@@ -3,7 +3,7 @@
 // the session; the BFF then sends X-On-Behalf-Of on the ward's behalf, and
 // the API checks the act_on_behalf right on every request (ADR 0006).
 
-import { MyWardsSchema } from "@clubadmin/shared";
+import { MyWardsSchema } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../server/api.ts";

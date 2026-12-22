@@ -3,9 +3,9 @@
 // in it and why (everyone sees it: openness), the children's banner, and
 // what the viewer may do: join (visibly), accept or decline an offer, leave,
 // push setting, and for managers rename, archive and add or remove members.
-import { enumKey } from "@clubadmin/i18n";
-import { CHAT_PUSH_SETTINGS, CHAT_REPORT_REASONS, type ChatMember } from "@clubadmin/shared";
-import { personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { CHAT_PUSH_SETTINGS, CHAT_REPORT_REASONS, type ChatMember } from "@laganda/shared";
+import { personLabel, RoleBadge } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

@@ -80,9 +80,9 @@ SELECT app.enable_tenant_rls('public.activity_callup_revocations'),
   app.enable_updated_at('public.activity_callup_revocations'),
   history.enable_history('public.activity_callup_revocations');
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.activity_series_invitees,
-  public.activity_invitee_overrides, public.activity_callup_revocations TO clubadmin_app;
+  public.activity_invitee_overrides, public.activity_callup_revocations TO laganda_app;
 GRANT SELECT, DELETE ON public.activity_series_invitees, public.activity_invitee_overrides,
-  public.activity_callup_revocations TO clubadmin_retention;
+  public.activity_callup_revocations TO laganda_retention;
 -- "My schedule" and the activity read a person's own and their wards'
 -- revocations across clubs (as activity_invitees' own_read).
 CREATE POLICY own_read ON public.activity_callup_revocations FOR SELECT
@@ -106,7 +106,7 @@ CREATE FUNCTION app.is_guest_role(p_role uuid) RETURNS boolean
   SELECT coalesce((SELECT r.guest FROM public.roles r WHERE r.id = p_role), false)
 $$;
 REVOKE ALL ON FUNCTION app.is_guest_role(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.is_guest_role(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.is_guest_role(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The role trigger of 0036 also sets `guest`.

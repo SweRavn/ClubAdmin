@@ -3,7 +3,7 @@
 // person's (and their children's) groups and clubs, new ones marked. Cache
 // first: the cached list shows at once and refreshes in the background.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { router } from "expo-router";
 import { useTranslations } from "use-intl";
 

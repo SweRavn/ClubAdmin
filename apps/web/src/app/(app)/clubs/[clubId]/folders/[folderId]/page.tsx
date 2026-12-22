@@ -2,7 +2,7 @@
 // A folder (P2.2, ADR 0049): its path, to whom it is shown, subfolders and
 // files; those who manage it upload, create subfolders, rename, change the
 // audience and delete it.
-import { EmptyState } from "@clubadmin/ui";
+import { EmptyState } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import {

@@ -10,8 +10,8 @@ import {
   DIETARY_NOTE_MAX,
   DIETARY_PREFERENCES,
   type MyDietary,
-} from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

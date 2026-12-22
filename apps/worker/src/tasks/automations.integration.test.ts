@@ -6,9 +6,9 @@
 // reaches the guardians who receive messages, never a relative; a paused
 // installation tells the club's automation managers.
 
-import { outbox } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { outbox } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
@@ -91,10 +91,10 @@ async function club() {
       [ids.anna, ids.gunilla, ids.elsa],
     );
     for (const [installationId, key, trigger] of [
-      [ids.joined, `clubadmin.test-joined-${ids.club.slice(-8)}`, { key: "member.joined" }],
+      [ids.joined, `laganda.test-joined-${ids.club.slice(-8)}`, { key: "member.joined" }],
       [
         ids.team,
-        `clubadmin.test-team-${ids.club.slice(-8)}`,
+        `laganda.test-team-${ids.club.slice(-8)}`,
         { key: "group.member.added", group: ids.group },
       ],
     ] as const) {
@@ -241,7 +241,7 @@ describe("watched items (P3.19)", () => {
       ] as const) {
         const applet = uuidv7();
         const version = uuidv7();
-        const key = `clubadmin.test-watch-${installationId.slice(-8)}`;
+        const key = `laganda.test-watch-${installationId.slice(-8)}`;
         await s.query(
           `INSERT INTO applets (id, key, status, trigger_key, listed_at) VALUES ($1, $2, 'approved', 'watch.item', now())`,
           [applet, key],
@@ -311,7 +311,7 @@ describe("notices", () => {
   const handler = () =>
     notificationsHandler({
       channels: { email: true, push: true },
-      mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+      mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
     });
 
   it("reach the guardians who receive messages about the child, never the relative", async () => {

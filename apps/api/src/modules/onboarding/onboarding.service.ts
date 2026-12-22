@@ -6,7 +6,7 @@
 // people and accounts. Who may call what is decided by the authorization
 // layer; the service enforces the invariants.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -15,7 +15,7 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type ClubCreationRequestStatus,
   type CompleteProfileInput,
@@ -23,7 +23,7 @@ import {
   type CreateClubInput,
   CreateClubSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

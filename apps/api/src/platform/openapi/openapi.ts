@@ -6,7 +6,7 @@ import {
   OpenAPIRegistry,
   type RouteConfig,
 } from "@asteasolutions/zod-to-openapi";
-import { PROBLEM_CONTENT_TYPE, ProblemDetailsSchema, PRODUCT_NAME } from "@clubadmin/shared";
+import { PROBLEM_CONTENT_TYPE, ProblemDetailsSchema, PRODUCT_NAME } from "@laganda/shared";
 
 import type { RegisteredEndpoint } from "../http/endpoint-registry.ts";
 

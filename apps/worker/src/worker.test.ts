@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Writable } from "node:stream";
 
-import type { Database } from "@clubadmin/db";
-import { createLogger } from "@clubadmin/server-kit";
+import type { Database } from "@laganda/db";
+import { createLogger } from "@laganda/server-kit";
 import { parseCrontab } from "graphile-worker";
 import { describe, expect, it } from "vitest";
 

@@ -3,8 +3,8 @@
 // for each, their guardians, relatives and contact persons with their
 // rights. Adding, inviting and changing happen on the web.
 
-import { enumKey } from "@clubadmin/i18n";
-import { isFullGuardianshipKind, isLinkedGuardianshipKind, personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isFullGuardianshipKind, isLinkedGuardianshipKind, personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";

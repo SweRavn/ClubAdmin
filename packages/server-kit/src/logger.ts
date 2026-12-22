@@ -3,7 +3,7 @@
 // shared redaction, so personal data and secrets never reach the logs
 // (CLAUDE.md rule 5). Log IDs, not names.
 
-import { redact } from "@clubadmin/shared";
+import { redact } from "@laganda/shared";
 import { type DestinationStream, type Logger, type LoggerOptions, pino } from "pino";
 
 export type { Logger } from "pino";

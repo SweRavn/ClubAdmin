@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs";
 
-import { MemberImportOptionsSchema } from "@clubadmin/shared";
+import { MemberImportOptionsSchema } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { importBatches, rowStatus } from "../member-imports.service.ts";

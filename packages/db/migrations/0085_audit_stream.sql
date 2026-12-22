@@ -60,7 +60,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION ops.audit_stream_cursor() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION ops.audit_stream_cursor() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION ops.audit_stream_cursor() TO laganda_app;
 --> statement-breakpoint
 -- The next events after a position, oldest transaction first: IDs, the type
 -- and the time, never field names, IP hashes or request IDs.
@@ -87,7 +87,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION ops.audit_stream_batch(text, uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION ops.audit_stream_batch(text, uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION ops.audit_stream_batch(text, uuid, integer) TO laganda_app;
 --> statement-breakpoint
 -- Moves the position on, unless another run already did.
 CREATE FUNCTION ops.audit_stream_advance(
@@ -106,7 +106,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION ops.audit_stream_advance(text, uuid, text, uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION ops.audit_stream_advance(text, uuid, text, uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION ops.audit_stream_advance(text, uuid, text, uuid, integer) TO laganda_app;
 --> statement-breakpoint
 -- Age in seconds of the first event not in the stream yet; 0 when all are.
 CREATE FUNCTION ops.audit_stream_lag() RETURNS double precision
@@ -128,4 +128,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION ops.audit_stream_lag() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION ops.audit_stream_lag() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION ops.audit_stream_lag() TO laganda_app;

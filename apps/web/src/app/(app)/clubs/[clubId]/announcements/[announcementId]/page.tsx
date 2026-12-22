@@ -4,8 +4,8 @@
 // it read. Those who manage it see its state, what happened to it (counts
 // only) or, before sending, how many it will reach and what push says; they
 // edit, send, withdraw and delete it.
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../../components/action-form.tsx";

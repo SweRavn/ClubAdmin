@@ -51,9 +51,9 @@ CREATE POLICY system_access ON public.profile_views
 CREATE POLICY lookup_access ON public.profile_views
   USING (app.setting('app.lookup') = 'profile_view')
   WITH CHECK (app.setting('app.lookup') = 'profile_view');
-CREATE POLICY retention_access ON public.profile_views TO clubadmin_retention USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.profile_views TO clubadmin_app;
-GRANT SELECT, UPDATE, DELETE ON public.profile_views TO clubadmin_retention;
+CREATE POLICY retention_access ON public.profile_views TO laganda_retention USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.profile_views TO laganda_app;
+GRANT SELECT, UPDATE, DELETE ON public.profile_views TO laganda_retention;
 SELECT app.enable_updated_at('public.profile_views');
 --> statement-breakpoint
 
@@ -67,8 +67,8 @@ CREATE TABLE privacy.anonymization_ledger (
   PRIMARY KEY (person_id, club_id, scope)
 );
 CREATE INDEX anonymization_ledger_age_idx ON privacy.anonymization_ledger (anonymized_at);
-GRANT SELECT, INSERT ON privacy.anonymization_ledger TO clubadmin_app, clubadmin_retention;
-GRANT DELETE ON privacy.anonymization_ledger TO clubadmin_app, clubadmin_retention;
+GRANT SELECT, INSERT ON privacy.anonymization_ledger TO laganda_app, laganda_retention;
+GRANT DELETE ON privacy.anonymization_ledger TO laganda_app, laganda_retention;
 --> statement-breakpoint
 
 -- Records one profile view by the current person (one upsert). Views of
@@ -112,7 +112,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.record_profile_view(uuid, uuid, text, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.record_profile_view(uuid, uuid, text, boolean) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.record_profile_view(uuid, uuid, text, boolean) TO laganda_app;
 --> statement-breakpoint
 
 -- One person's log across clubs, newest first (keyset: the last row's ID):
@@ -151,7 +151,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.profile_view_log(uuid, uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.profile_view_log(uuid, uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.profile_view_log(uuid, uuid, integer) TO laganda_app;
 --> statement-breakpoint
 
 -- Does the person still have anything to do with the club: an open
@@ -176,7 +176,7 @@ CREATE FUNCTION privacy.has_club_relationship(p_person uuid, p_club uuid) RETURN
         AND e.starts_on <= current_date AND (e.ends_on IS NULL OR e.ends_on >= current_date))
 $$;
 REVOKE ALL ON FUNCTION privacy.has_club_relationship(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.has_club_relationship(uuid, uuid) TO clubadmin_app, clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.has_club_relationship(uuid, uuid) TO laganda_app, laganda_retention;
 --> statement-breakpoint
 
 -- Whether someone is an active full guardian of a ward (the removal rule's
@@ -191,7 +191,7 @@ CREATE FUNCTION privacy.is_active_full_guardian(p_guardian uuid, p_ward uuid) RE
       AND g.kind IN ('parent', 'legal_guardian') AND g.status = 'active' AND g.valid_to IS NULL)
 $$;
 REVOKE ALL ON FUNCTION privacy.is_active_full_guardian(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.is_active_full_guardian(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION privacy.is_active_full_guardian(uuid, uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The clubs where a person or one of their wards is an active or paused
@@ -215,7 +215,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION privacy.person_club_ids(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.person_club_ids(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION privacy.person_club_ids(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Takes the person out of a club's profile view log (p_club null: every
@@ -255,7 +255,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION privacy.anonymize_profile_views(uuid, uuid, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION privacy.anonymize_profile_views(uuid, uuid, boolean) TO clubadmin_app, clubadmin_retention;
+GRANT EXECUTE ON FUNCTION privacy.anonymize_profile_views(uuid, uuid, boolean) TO laganda_app, laganda_retention;
 --> statement-breakpoint
 
 -- The replay after a restore also applies the anonymisation ledger. The

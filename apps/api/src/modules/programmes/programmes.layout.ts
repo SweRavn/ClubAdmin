@@ -22,7 +22,7 @@ import {
   type TransportMode,
   uuidv7,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { StoredItem } from "./programmes.repository.ts";

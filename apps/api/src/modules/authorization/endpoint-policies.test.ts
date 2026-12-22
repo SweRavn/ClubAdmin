@@ -3,7 +3,7 @@
 // endpoint's permission has no matching policy (routes without @Endpoint:
 // app.test.ts).
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 import { Controller, Module } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 

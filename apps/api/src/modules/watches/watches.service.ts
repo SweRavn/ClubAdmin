@@ -8,14 +8,8 @@
 // (counts of followers only, never which clubs).
 // Controllers pass what the caller may do; the policies decided it.
 
-import {
-  type ActorContext,
-  audit,
-  type Database,
-  type TenantContext,
-  type Tx,
-} from "@clubadmin/db";
-import { format, localeOf } from "@clubadmin/i18n";
+import { type ActorContext, audit, type Database, type TenantContext, type Tx } from "@laganda/db";
+import { format, localeOf } from "@laganda/i18n";
 import {
   type AnnouncementAudienceInput,
   normaliseWatchFeedUrl,
@@ -24,7 +18,7 @@ import {
   watchFeedUrlProblem,
   type WatchItemState,
   type WatchSourceStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";

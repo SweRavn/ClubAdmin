@@ -3,7 +3,7 @@
 // touch targets, "Only the organisers see this" next to sensitive ones.
 // Fields are named answer.<questionId>; type.<questionId> tells the action
 // how to read them.
-import type { EventQuestion } from "@clubadmin/shared";
+import type { EventQuestion } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";

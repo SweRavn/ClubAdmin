@@ -3,8 +3,8 @@
 // starting from the year's vouchers (accounting_vouchers_year_status_idx)
 // and their lines (by voucher), never from the club's whole books. A year
 // holds at most tens of thousands of lines.
-import { type SQL, sql, type Tx } from "@clubadmin/db";
-import type { AccountKind } from "@clubadmin/shared";
+import { type SQL, sql, type Tx } from "@laganda/db";
+import type { AccountKind } from "@laganda/shared";
 
 const iso = (value: Date | string): string =>
   typeof value === "string" ? value.slice(0, 10) : value.toISOString().slice(0, 10);

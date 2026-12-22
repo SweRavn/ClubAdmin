@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, eq, inArray, schema, sql, type Tx } from "@clubadmin/db";
+import { and, eq, inArray, schema, sql, type Tx } from "@laganda/db";
 
 const { clubProfiles } = schema;
 

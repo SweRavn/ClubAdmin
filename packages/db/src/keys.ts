@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Storage of wrapped field-encryption data keys (crypto.data_keys). The keys
 // are wrapped by a master key outside the database; wrapping and unwrapping
-// happen in @clubadmin/server-kit/crypto. One active key per club, plus one
+// happen in @laganda/server-kit/crypto. One active key per club, plus one
 // global key (clubId null) for global tables.
 
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
 import type { Tx } from "./database.ts";

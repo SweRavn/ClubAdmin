@@ -2,7 +2,7 @@
 // The club's managers (P1.1, ADR 0018): remove or step down (never the last
 // one) and the open hand-over proposal. New managers and hand-overs start
 // from a member's profile.
-import { EmptyState, personLabel, PersonName } from "@clubadmin/ui";
+import { EmptyState, personLabel, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";

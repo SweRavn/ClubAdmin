@@ -71,7 +71,7 @@ CREATE POLICY own_relationships ON public.invitation_acceptances FOR SELECT
 SELECT app.enable_tenant_rls('public.club_manager_reassignments'),
   app.enable_updated_at('public.club_manager_reassignments'),
   history.enable_history('public.club_manager_reassignments');
-REVOKE DELETE ON public.club_manager_reassignments FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.club_manager_reassignments FROM laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- Global: the requester and platform operators (who decide).
@@ -82,10 +82,10 @@ ALTER TABLE public.club_creation_requests ENABLE ROW LEVEL SECURITY;
 CREATE POLICY requester_access ON public.club_creation_requests
   USING (app.is_system() OR requested_by_person_id = app.current_person_id() OR app.is_platform_operator())
   WITH CHECK (app.is_system() OR requested_by_person_id = app.current_person_id() OR app.is_platform_operator());
-CREATE POLICY retention_access ON public.club_creation_requests TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.club_creation_requests TO laganda_retention USING (true) WITH CHECK (true);
 SELECT app.enable_updated_at('public.club_creation_requests'),
   history.enable_history('public.club_creation_requests');
-REVOKE DELETE ON public.club_creation_requests FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.club_creation_requests FROM laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- Applicants see the clubs they (or their wards) asked to join, for "my

@@ -8,7 +8,7 @@
 // deleted 12 months after they expired or were revoked. Record history keeps
 // its own retention (ADR 0017).
 
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const JOB = "joining:retention";

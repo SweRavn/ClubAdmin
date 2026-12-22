@@ -5,7 +5,7 @@
 // call-up went out, taking one back asks for the reason first; the grid of
 // a series stays on the web. Changing it needs a connection.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

@@ -4,8 +4,8 @@
 // the adoption of each. The file archive's own rows are in
 // documents.repository.ts.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { GoverningStatus, SignerRole } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { GoverningStatus, SignerRole } from "@laganda/shared";
 
 import type { FolderRow } from "./documents.repository.ts";
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { randomBytes } from "node:crypto";
 
-import { PASSWORD_BREACHED, PASSWORD_CHECK_PATH } from "@clubadmin/shared";
+import { PASSWORD_BREACHED, PASSWORD_CHECK_PATH } from "@laganda/shared";
 import { metrics } from "@opentelemetry/api";
 import {
   AggregationTemporality,
@@ -51,7 +51,7 @@ async function counted(outcome: string, reason?: string): Promise<number> {
   const latest = exporter.getMetrics().at(-1);
   return (latest?.scopeMetrics ?? [])
     .flatMap((scope) => scope.metrics)
-    .filter((m) => m.descriptor.name === "clubadmin.password_breach.checks")
+    .filter((m) => m.descriptor.name === "laganda.password_breach.checks")
     .flatMap((m) => m.dataPoints as { attributes: Record<string, unknown>; value: number }[])
     .filter((p) => p.attributes.outcome === outcome && p.attributes.reason === reason)
     .reduce((sum, p) => sum + p.value, 0);

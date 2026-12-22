@@ -3,7 +3,7 @@
 // selections, periods, invoices with VAT and gapless numbers, credit notes,
 // payments, dunning and the access state, with a fixed clock.
 
-import { isValidLuhn, uuidv7 } from "@clubadmin/shared";
+import { isValidLuhn, uuidv7 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -28,7 +28,7 @@ const settings: LedgerSettings = {
     organizationNumber: "559999-9999",
     vatNumber: "SE559999999901",
     address: { street: "Exempelgatan 1", postalCode: "111 11", city: "Stockholm", country: "SE" },
-    email: "faktura@clubadmin.invalid",
+    email: "faktura@laganda.invalid",
     bankgiro: "000-0000",
     fTax: true,
     vatRateBp: 2500,

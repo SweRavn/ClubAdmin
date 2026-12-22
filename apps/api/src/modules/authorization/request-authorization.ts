@@ -4,7 +4,7 @@
 // and on-behalf-of in history and audit), the resource the endpoint's policy
 // was checked against, and per-request memos.
 
-import type { ActorContext, TenantContext } from "@clubadmin/db";
+import type { ActorContext, TenantContext } from "@laganda/db";
 import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

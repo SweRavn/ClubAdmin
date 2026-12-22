@@ -4,7 +4,7 @@
 // problem titles. Swedish and English are complete (CI test); Norwegian
 // (bokmål) falls back to English for missing keys.
 
-import { PRODUCT_NAME, PRODUCT_NAME_PATTERN } from "@clubadmin/shared/product-name";
+import { PRODUCT_NAME, PRODUCT_NAME_PATTERN } from "@laganda/shared/product-name";
 
 import en from "../messages/en.json" with { type: "json" };
 import nb from "../messages/nb.json" with { type: "json" };

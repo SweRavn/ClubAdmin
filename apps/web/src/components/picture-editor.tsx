@@ -4,8 +4,8 @@
 // image is posted to the upload route (the web server puts it to storage,
 // so the form works without client JavaScript); removal is an action form.
 // While the worker processes an upload the earlier picture still shows.
-import { type PersonSummary, PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "@clubadmin/shared";
-import { PersonAvatar } from "@clubadmin/ui";
+import { type PersonSummary, PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "@laganda/shared";
+import { PersonAvatar } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { currentPath, getPictureState, requireSession } from "../server/data.ts";

@@ -3,14 +3,14 @@
 // set or confirmed by the person or a guardian who acts for them; a group's
 // or the club's list (sizes and jersey numbers) for leaders and the kit
 // manager. Jersey numbers belong to the memberships (memberships module).
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import { type ActorContext, audit, type Database, type TenantContext } from "@clubadmin/db";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { type ActorContext, audit, type Database, type TenantContext } from "@laganda/db";
 import {
   type SetClothingSizesInput,
   SetClothingSizesSchema,
   SIZE_CHECK_UNTIL_AGE,
   sizeCheckDue,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The `clubadmin-config` machine user's token, written by Zitadel's first
+// The `laganda-config` machine user's token, written by Zitadel's first
 // start into the bootstrap volume. The Zitadel image has no shell, so the file
 // is copied out with `docker compose cp`.
 

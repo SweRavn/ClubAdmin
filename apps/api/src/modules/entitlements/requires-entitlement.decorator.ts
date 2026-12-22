@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { EntitlementFeature } from "@clubadmin/shared";
+import type { EntitlementFeature } from "@laganda/shared";
 import { SetMetadata } from "@nestjs/common";
 
-export const REQUIRES_ENTITLEMENT = "clubadmin:requires-entitlement";
+export const REQUIRES_ENTITLEMENT = "laganda:requires-entitlement";
 
 /**
  * The endpoint needs the club's entitlement to the feature (the club comes

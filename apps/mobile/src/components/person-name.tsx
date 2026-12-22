@@ -4,7 +4,7 @@
 // when the API marked the person protected. People the viewer may not see
 // never reach the app.
 
-import { type Exactly, personLabel, type PersonSummary } from "@clubadmin/shared";
+import { type Exactly, personLabel, type PersonSummary } from "@laganda/shared";
 import { type Href, Link } from "expo-router";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";

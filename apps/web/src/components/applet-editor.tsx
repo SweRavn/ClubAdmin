@@ -7,7 +7,7 @@
 // can be left to whoever installs it (a parameter). Works without
 // JavaScript: a fixed number of rows, an empty row is not used. The API
 // checks the manifest (variables, a name only in bodies, the permissions).
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   type AppletManifest,
   AUTOMATION_ACTIONS,
@@ -17,7 +17,7 @@ import {
   AUTOMATION_TRIGGER_CATEGORIES,
   AUTOMATION_TRIGGERS,
   type AutomationStep,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { EDITOR_CONDITIONS, EDITOR_STEPS } from "../server/automation-actions.ts";

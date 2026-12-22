@@ -13,7 +13,7 @@
 // overview, the CSV export without names, the families' summary when
 // shared; closing at zero; another club's treasurer gets 404.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   CashDesk,
   CashDeskCategoryList,
@@ -27,8 +27,8 @@ import type {
   CashDeskTransfer,
   GroupCashDesk,
   PaymentRequest,
-} from "@clubadmin/shared";
-import { localDate } from "@clubadmin/shared";
+} from "@laganda/shared";
+import { localDate } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -57,7 +57,7 @@ beforeAll(async () => {
     DEV_AUTH: "true",
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
     S3_ENDPOINT: "http://127.0.0.1:9",
-    S3_PUBLIC_ENDPOINT: "https://s3.clubadmin.test",
+    S3_PUBLIC_ENDPOINT: "https://s3.laganda.test",
     S3_REGION: "garage",
     S3_ACCESS_KEY_ID: "GKtest",
     S3_SECRET_ACCESS_KEY: "test-secret",
@@ -140,7 +140,7 @@ async function club(books = true): Promise<Club> {
   const plugin = await api(
     club.manager.id,
     "PUT",
-    `/clubs/${club.id}/plugins/dev.clubadmin.fake-payments`,
+    `/clubs/${club.id}/plugins/dev.laganda.fake-payments`,
     { body: { enabled: true }, mfa: true },
   );
   expect(plugin.statusCode, plugin.body).toBe(204);

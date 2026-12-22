@@ -2,7 +2,7 @@
 // Profile pictures' tables (P3.3, ADR 0061): person_pictures and the picture
 // columns of people and club_profiles. IDs only; no names.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 export type PictureStatus = "uploading" | "processing" | "ready" | "failed";
 

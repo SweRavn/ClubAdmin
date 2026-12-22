@@ -8,7 +8,7 @@
 // uploaded first). Amounts are typed in kronor ("1 250,50"); the API checks
 // the values.
 
-import { CASH_DESK_HOLDINGS, CASH_DESK_RECEIPT_EXTENSIONS, isUuid } from "@clubadmin/shared";
+import { CASH_DESK_HOLDINGS, CASH_DESK_RECEIPT_EXTENSIONS, isUuid } from "@laganda/shared";
 
 import { parseAmount } from "./accounting-actions.ts";
 import type { FormAction } from "./form-action.ts";

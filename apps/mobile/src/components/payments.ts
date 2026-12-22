@@ -2,7 +2,7 @@
 // Shared parts of the payment screens (P3.6): amounts formatted for the
 // locale in the request's currency, and a request's state in words.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { PaymentRequest } from "../api/queries.ts";

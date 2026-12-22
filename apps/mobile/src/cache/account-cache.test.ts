@@ -29,7 +29,7 @@ describe("account cache", () => {
     const anna = await openAccountCache("anna", secure);
     anna.setItem("queries", "anna's data");
     expect(anna.getItem("queries")).toBe("anna's data");
-    expect(secure.values.get("clubadmin.cache-key.anna")).toHaveLength(32);
+    expect(secure.values.get("laganda.cache-key.anna")).toHaveLength(32);
 
     const erik = await openAccountCache("erik", secure);
     expect(erik.getItem("queries")).toBeNull();
@@ -40,7 +40,7 @@ describe("account cache", () => {
     const cache = await openAccountCache("liam", secure);
     cache.setItem("queries", "cached roster");
     await wipeAccountCache("liam", secure);
-    expect(secure.values.has("clubadmin.cache-key.liam")).toBe(false);
+    expect(secure.values.has("laganda.cache-key.liam")).toBe(false);
     expect(cache.getItem("queries")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 // groups with a group role and, for club managers, with a club role; share
 // it with the phone's share sheet (only the link or the code, shown once);
 // the open invitations and revoking one.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, Share, View } from "react-native";

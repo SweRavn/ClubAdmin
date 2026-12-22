@@ -15,15 +15,15 @@
 // A failure is recorded in its own transaction; three in a row pause the
 // installation. Logs carry IDs and reason codes only.
 
-import { audit, type Database, outbox, type TenantContext, type Tx } from "@clubadmin/db";
-import { localeOf } from "@clubadmin/i18n";
-import type { AutomationVars } from "@clubadmin/server-kit/automations";
+import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
+import { localeOf } from "@laganda/i18n";
+import type { AutomationVars } from "@laganda/server-kit/automations";
 import {
   pickText,
   renderTemplate,
   renderTexts,
   variableValues,
-} from "@clubadmin/server-kit/automations";
+} from "@laganda/server-kit/automations";
 import {
   type AppletManifest,
   AppletManifestSchema,
@@ -33,7 +33,7 @@ import {
   type AutomationStep,
   localDate,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { AnnouncementsService } from "../announcements/index.ts";
 import type { AuthorizationService } from "../authorization/index.ts";

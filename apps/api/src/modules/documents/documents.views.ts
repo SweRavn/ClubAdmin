@@ -2,7 +2,7 @@
 // The file archive's rows as API output (P2.2). Uploaders go through the
 // PersonPresenter (ADR 0022): hidden people are left out (null).
 
-import type { DocumentSummary, DocumentVersion, PersonSummary } from "@clubadmin/shared";
+import type { DocumentSummary, DocumentVersion, PersonSummary } from "@laganda/shared";
 
 import type { PersonPresenter } from "../authorization/index.ts";
 import { type RequestAuthorization, tenantContext } from "../authorization/index.ts";

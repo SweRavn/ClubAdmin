@@ -2,7 +2,7 @@
 // Automations in the app (P3.18): an installation as a sentence with its
 // state, on/off in one tap, and a run log row (the person through the
 // presenter's summary, never more).
-import { withFallback } from "@clubadmin/i18n";
+import { withFallback } from "@laganda/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Text } from "react-native";

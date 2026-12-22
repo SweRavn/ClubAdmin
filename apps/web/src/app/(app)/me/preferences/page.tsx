@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Language and time zone of the account (null: the club's, then the browser's).
 // The time zone is a list with "The club's time zone" first (P1.6b).
-import { enumKey } from "@clubadmin/i18n";
-import { UI_LOCALES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { UI_LOCALES } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { TimeZoneSelect } from "../../../../components/time-zone-select.tsx";

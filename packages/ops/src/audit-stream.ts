@@ -10,14 +10,14 @@ import {
   type AuditStreamEvent,
   compareAuditStream,
   type VerificationCheck,
-} from "@clubadmin/db/admin";
+} from "@laganda/db/admin";
 import {
   AUDIT_STREAM_PREFIX,
   auditStreamConfig,
   auditStreamStartAfter,
   unpackAuditStream,
-} from "@clubadmin/server-kit/audit-stream";
-import { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+} from "@laganda/server-kit/audit-stream";
+import { ObjectStorage } from "@laganda/server-kit/object-storage";
 
 import type { OpsEnv } from "./env.ts";
 import { auditRetentionMonths } from "./object-lock.ts";

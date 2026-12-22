@@ -67,14 +67,14 @@ jobs:
 
       - name: Mobile licence list is up to date
         run: |
-          pnpm --filter @clubadmin/mobile licenses:generate
+          pnpm --filter @laganda/mobile licenses:generate
           git diff --exit-code -- apps/mobile/src/licenses.json || {
-            echo "::error::apps/mobile/src/licenses.json is out of date. Run 'pnpm --filter @clubadmin/mobile licenses:generate' and commit the result."
+            echo "::error::apps/mobile/src/licenses.json is out of date. Run 'pnpm --filter @laganda/mobile licenses:generate' and commit the result."
             exit 1
           }
 
       - name: Mobile production bundle (no development code, size budget)
-        run: pnpm --filter @clubadmin/mobile bundle:check
+        run: pnpm --filter @laganda/mobile bundle:check
 
       # ADR 0029: within /api/v1 the API only grows. oasdiff runs through Go's
       # module proxy (Go is on the runner image; GOTOOLCHAIN=auto fetches the
@@ -119,7 +119,7 @@ jobs:
       - name: Integration tests with billing on (BILLING_ENABLED=true)
         env:
           BILLING_ENABLED: "true"
-        run: pnpm --filter @clubadmin/api test:integration
+        run: pnpm --filter @laganda/api test:integration
 
       - name: Seed scenarios (load with 10 clubs, then the demo the end-to-end tests run on)
         run: |
@@ -131,10 +131,10 @@ jobs:
           # Served by e2e/password-breach.spec.ts; the real one is never asked.
           PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
         run: |
-          echo "127.0.0.1 clubadmin.localhost auth.clubadmin.localhost api.clubadmin.localhost mail.clubadmin.localhost s3.clubadmin.localhost" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
           set -a; . ./.env.local; set +a
-          pnpm --filter @clubadmin/api build
-          pnpm --filter @clubadmin/worker build
+          pnpm --filter @laganda/api build
+          pnpm --filter @laganda/worker build
           (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
           # Outbox handlers: cache invalidation after membership changes, emails (Mailpit).
           (cd apps/worker && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/worker.log" 2>&1 &)
@@ -144,17 +144,17 @@ jobs:
           done
 
       - name: Install Playwright's Chromium
-        run: pnpm --filter @clubadmin/web exec playwright install --with-deps chromium
+        run: pnpm --filter @laganda/web exec playwright install --with-deps chromium
 
       - name: End-to-end tests (Playwright; real Zitadel login and DEV_AUTH)
         env:
           PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
         run: |
           set -a; . ./.env.local; set +a
-          docker compose --project-name clubadmin cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat"
+          docker compose --project-name laganda cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat"
           # The demo personas as Zitadel users (password demo-password-123, P1.6b).
           ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" pnpm dev:idp-sync
-          ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" pnpm --filter @clubadmin/web test:e2e
+          ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" pnpm --filter @laganda/web test:e2e
 
       # The production build (ADR 0027): strict CSP and Trusted Types, the
       # initial-JavaScript budget and Lighthouse. Signed-in pages are reached
@@ -172,14 +172,14 @@ jobs:
       - name: End-to-end checks of the production build
         run: |
           set -a; . ./.env.local; set +a
-          E2E_PRODUCTION=1 pnpm --filter @clubadmin/web test:e2e
+          E2E_PRODUCTION=1 pnpm --filter @laganda/web test:e2e
 
       - name: Initial JavaScript budget (150 KB compressed)
         working-directory: apps/web
         run: |
           set -a; . ../../.env.local; set +a
           export NODE_EXTRA_CA_CERTS="$PWD/../../.local/caddy-root.crt"
-          pnpm bundle:check https://clubadmin.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" \
+          pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" \
             / /login /me /clubs/0199a000-0000-7000-8001-000000000002 \
             /clubs/0199a000-0000-7000-8001-000000000002/groups /groups/0199a000-0000-7000-8002-000000000007 \
             "/people/0199a000-0000-7000-8000-000000000005?clubId=0199a000-0000-7000-8001-000000000002"
@@ -208,7 +208,7 @@ jobs:
       - name: Service and app logs
         if: failure()
         run: |
-          docker compose --project-name clubadmin logs --no-color --tail 300
+          docker compose --project-name laganda logs --no-color --tail 300
           tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log" "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/web-prod.log" || true
 
   # Backups (P0.11, docs/operations/backup-restore.md): PostgreSQL with
@@ -242,20 +242,20 @@ jobs:
           pnpm db:reset --scenario minimal
 
       - name: Build the worker (writes the audit stream)
-        run: pnpm --filter @clubadmin/worker build
+        run: pnpm --filter @laganda/worker build
 
       - name: Backup drill (object lock, full backup, PITR restore, ledger replay, verification)
         run: bash infra/backup/ci-drill.sh
 
       - name: Backup status as the API reports it
         run: |
-          docker compose --project-name clubadmin exec -T postgres psql -U postgres -d clubadmin \
+          docker compose --project-name laganda exec -T postgres psql -U postgres -d laganda \
             -c "SELECT kind, status, label, size_bytes, finished_at FROM ops.backup_runs ORDER BY started_at" \
             -c "SELECT status, label, duration_ms, initiated_by FROM ops.restore_verifications ORDER BY started_at"
 
       - name: Service logs
         if: failure()
-        run: docker compose --project-name clubadmin --profile backup --profile drill logs --no-color --tail 300 postgres backup garage caddy object-lock
+        run: docker compose --project-name laganda --profile backup --profile drill logs --no-color --tail 300 postgres backup garage caddy object-lock
 
   # The mobile app (P0.10, ADR 0028): a release build of the development
   # variant (JavaScript bundled, persona picker included, Caddy's CA trusted)
@@ -302,10 +302,10 @@ jobs:
       # (ADR 0025), so an accepted invitation or a changed role shows at once.
       - name: Start the API and the worker (DEV_AUTH on, as in development)
         run: |
-          echo "127.0.0.1 clubadmin.localhost auth.clubadmin.localhost api.clubadmin.localhost mail.clubadmin.localhost s3.clubadmin.localhost" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost" | sudo tee -a /etc/hosts
           set -a; . ./.env.local; set +a
-          pnpm --filter @clubadmin/api build
-          pnpm --filter @clubadmin/worker build
+          pnpm --filter @laganda/api build
+          pnpm --filter @laganda/worker build
           (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
           (cd apps/worker && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/worker.log" 2>&1 &)
           timeout 120 sh -c "until curl -sf -o /dev/null http://127.0.0.1:4000/health/ready; do sleep 2; done"
@@ -349,7 +349,7 @@ jobs:
       - name: Keep the development build (APK)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: clubadmin-android-development
+          name: laganda-android-development
           path: ${{ env.APK }}
           if-no-files-found: error
           retention-days: 14
@@ -359,11 +359,11 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | MAESTRO_VERSION=2.11.0 bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Resolve *.clubadmin.localhost for the emulator (to its loopback, forwarded by adb)
+      - name: Resolve *.laganda.localhost for the emulator (to its loopback, forwarded by adb)
         run: |
           sudo apt-get install -y --no-install-recommends dnsmasq-base
           sudo dnsmasq --no-resolv --listen-address=127.0.0.1 --bind-interfaces \
-            --address=/clubadmin.localhost/127.0.0.1 --server=1.1.1.1 --server=8.8.8.8
+            --address=/laganda.localhost/127.0.0.1 --server=1.1.1.1 --server=8.8.8.8
 
       - name: Enable KVM for the emulator
         run: |
@@ -381,7 +381,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 127.0.0.1
-          script: docker compose --project-name clubadmin cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat" && ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" bash apps/mobile/scripts/ci-android-e2e.sh
+          script: docker compose --project-name laganda cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat" && ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" bash apps/mobile/scripts/ci-android-e2e.sh
 
       - name: Cold-start measurement
         if: always()
@@ -399,5 +399,5 @@ jobs:
       - name: Service and API logs
         if: failure()
         run: |
-          docker compose --project-name clubadmin logs --no-color --tail 200
+          docker compose --project-name laganda logs --no-color --tail 200
           tail -n 200 "$RUNNER_TEMP/api.log" "$RUNNER_TEMP/worker.log" || true

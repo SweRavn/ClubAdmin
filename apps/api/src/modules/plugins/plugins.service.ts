@@ -11,7 +11,7 @@
 
 import { request as httpsRequest } from "node:https";
 
-import { audit, type Database, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, type Database, type TenantContext, type Tx } from "@laganda/db";
 import {
   acceptNewsItems,
   callPlugin,
@@ -33,8 +33,8 @@ import {
   safeLogger,
   servesCountry,
   validateConfig,
-} from "@clubadmin/plugin-api";
-import type { Logger } from "@clubadmin/server-kit";
+} from "@laganda/plugin-api";
+import type { Logger } from "@laganda/server-kit";
 import {
   type BackgroundCheckTypes,
   type ClubPlugin,
@@ -42,7 +42,7 @@ import {
   type PutClubPluginInput,
   PutClubPluginSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";

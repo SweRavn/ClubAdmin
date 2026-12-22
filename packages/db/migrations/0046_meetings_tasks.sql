@@ -238,7 +238,7 @@ CREATE FUNCTION app.my_clubs_for(p_people uuid[]) RETURNS uuid[]
     WHERE r.person_id = ANY (p_people) AND r.valid_to IS NULL) x
 $$;
 REVOKE ALL ON FUNCTION app.my_clubs_for(uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_clubs_for(uuid[]) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_clubs_for(uuid[]) TO laganda_app;
 
 -- "Mina uppgifter": the tasks assigned to the caller and their wards,
 -- across their clubs (each club read in turn, tenant RLS as in
@@ -307,7 +307,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_tasks(uuid, integer, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_tasks(uuid, integer, boolean) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_tasks(uuid, integer, boolean) TO laganda_app;
 
 -- The club of one of the caller's (or their wards') assignments, for
 -- marking it from "Mina uppgifter" (null: not theirs). Each of their clubs
@@ -334,4 +334,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_task_assignment_club(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_task_assignment_club(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_task_assignment_club(uuid) TO laganda_app;

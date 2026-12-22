@@ -70,7 +70,7 @@ CREATE POLICY catalogue_delete ON public.club_type_roles FOR DELETE
   USING (app.is_system() OR app.is_platform_operator());
 CREATE POLICY catalogue_delete ON public.club_type_role_permissions FOR DELETE
   USING (app.is_system() OR app.is_platform_operator());
-REVOKE DELETE ON public.club_types FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.club_types FROM laganda_app, laganda_operator;
 SELECT app.enable_updated_at('public.club_types'), history.enable_history('public.club_types');
 SELECT app.enable_updated_at('public.club_type_roles'),
   history.enable_history('public.club_type_roles');

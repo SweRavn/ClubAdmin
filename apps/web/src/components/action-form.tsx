@@ -3,7 +3,7 @@
 // CSRF token and where to come back to. Works without client JavaScript;
 // with it, the change happens in place without reloading the page
 // (EnhancedForm, ADR 0055).
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 

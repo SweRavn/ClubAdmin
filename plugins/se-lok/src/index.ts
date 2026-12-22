@@ -13,7 +13,7 @@ import {
   type ExportFile,
   type GrantReport,
   type PluginContext,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 
 import { evaluatePeriodSessions, evaluateSessionAlone, type LokOptions } from "./evaluate.ts";
 import { csv, tablePdf } from "./pdf.ts";

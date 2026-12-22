@@ -6,14 +6,14 @@
 // minimum age, a full shift, cancelling one's own but not a leader's
 // assignment, quotas per season, and shifts never marked from "Mina uppgifter".
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   DutyQuota,
   DutyShiftList,
   DutyTypeList,
   MyDuties,
   SchedulePage,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

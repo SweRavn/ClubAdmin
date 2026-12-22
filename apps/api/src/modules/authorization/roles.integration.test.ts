@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Club-defined roles, part A1 (P1.15, ADR 0046), in the database: the
-// built-in template in SQL is the one in @clubadmin/shared, every club gets
+// built-in template in SQL is the one in @laganda/shared, every club gets
 // it, assignments point at their roles, group memberships carry whether
 // they take part and lead, and app.holds_permission answers for the caller.
 
-import { sql } from "@clubadmin/db";
-import { expectTenantIsolation } from "@clubadmin/db/testing";
-import { BUILT_IN_ROLE_TEMPLATE } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import { expectTenantIsolation } from "@laganda/db/testing";
+import { BUILT_IN_ROLE_TEMPLATE } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { actor, buildClub, buildPerson } from "../../testing/builders.ts";

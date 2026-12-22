@@ -6,7 +6,7 @@
 // protected people offered, acting on behalf, tenant isolation, erasure,
 // and the real-time connection.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   type ChatDetail,
   type ChatList,
@@ -16,7 +16,7 @@ import {
   ON_BEHALF_OF_HEADER,
   type RealtimeTicket,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { WebSocket } from "ws";

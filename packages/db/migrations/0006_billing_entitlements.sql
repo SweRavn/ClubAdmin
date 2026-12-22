@@ -41,7 +41,7 @@ CREATE FUNCTION app.guard_club_access_state() RETURNS trigger
   AS $$
 BEGIN
   IF NEW.access_state IS DISTINCT FROM OLD.access_state
-     AND NOT (app.is_system() OR app.is_platform_operator() OR session_user <> 'clubadmin_app') THEN
+     AND NOT (app.is_system() OR app.is_platform_operator() OR session_user <> 'laganda_app') THEN
     RAISE EXCEPTION 'only operators change a club''s access state' USING ERRCODE = 'insufficient_privilege';
   END IF;
   RETURN NEW;
@@ -52,7 +52,7 @@ CREATE TRIGGER guard_access_state BEFORE UPDATE OF access_state ON public.clubs
 --> statement-breakpoint
 
 CREATE SCHEMA billing;
-GRANT USAGE ON SCHEMA billing TO clubadmin_app, clubadmin_operator, clubadmin_retention;
+GRANT USAGE ON SCHEMA billing TO laganda_app, laganda_operator, laganda_retention;
 --> statement-breakpoint
 
 -- Plans and add-ons: the catalogue, readable by everyone, changed by operators.
@@ -163,10 +163,10 @@ CREATE POLICY catalogue_write ON billing.plan_entitlements FOR INSERT
   WITH CHECK (app.is_system() OR app.is_platform_operator());
 CREATE POLICY catalogue_update ON billing.plan_entitlements FOR UPDATE
   USING (app.is_system() OR app.is_platform_operator());
-CREATE POLICY retention_access ON billing.plans TO clubadmin_retention USING (true) WITH CHECK (true);
-CREATE POLICY retention_access ON billing.plan_entitlements TO clubadmin_retention USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT, UPDATE ON billing.plans, billing.plan_entitlements TO clubadmin_app;
-GRANT SELECT ON billing.plans, billing.plan_entitlements TO clubadmin_retention;
+CREATE POLICY retention_access ON billing.plans TO laganda_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON billing.plan_entitlements TO laganda_retention USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE ON billing.plans, billing.plan_entitlements TO laganda_app;
+GRANT SELECT ON billing.plans, billing.plan_entitlements TO laganda_retention;
 SELECT app.enable_updated_at('billing.plans'), history.enable_history('billing.plans');
 SELECT app.enable_updated_at('billing.plan_entitlements'), history.enable_history('billing.plan_entitlements');
 --> statement-breakpoint
@@ -185,16 +185,16 @@ BEGIN
     EXECUTE format(
       'CREATE POLICY operator_access ON %s USING (app.is_platform_operator()) WITH CHECK (app.is_platform_operator())', t);
     EXECUTE format(
-      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO clubadmin_app '
+      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO laganda_app '
       'USING (app.is_system() OR app.is_platform_operator() OR app.has_club_role(ARRAY[''club_manager'', ''treasurer'']))', t);
     EXECUTE format(
-      'CREATE POLICY billing_writers ON %s AS RESTRICTIVE FOR INSERT TO clubadmin_app '
+      'CREATE POLICY billing_writers ON %s AS RESTRICTIVE FOR INSERT TO laganda_app '
       'WITH CHECK (app.is_system() OR app.is_platform_operator())', t);
     EXECUTE format(
-      'CREATE POLICY billing_updaters ON %s AS RESTRICTIVE FOR UPDATE TO clubadmin_app '
+      'CREATE POLICY billing_updaters ON %s AS RESTRICTIVE FOR UPDATE TO laganda_app '
       'USING (app.is_system() OR app.is_platform_operator())', t);
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON %s TO clubadmin_app', t);
-    EXECUTE format('REVOKE DELETE ON %s FROM clubadmin_app', t);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON %s TO laganda_app', t);
+    EXECUTE format('REVOKE DELETE ON %s FROM laganda_app', t);
   END LOOP;
 END
 $billing$;

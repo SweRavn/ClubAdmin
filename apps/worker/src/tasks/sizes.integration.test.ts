@@ -2,8 +2,8 @@
 // Clothing sizes' retention (P2.11): deleted a year after the person's last
 // club membership ended; kept while they are a member anywhere.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import type { JobHelpers } from "graphile-worker";
 import { afterAll, beforeAll, expect, it } from "vitest";
 

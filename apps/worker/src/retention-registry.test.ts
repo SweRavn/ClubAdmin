@@ -6,7 +6,7 @@
 
 import { readFileSync } from "node:fs";
 
-import { RETENTION_RULES } from "@clubadmin/shared";
+import { RETENTION_RULES } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { createTaskList } from "./tasks/index.ts";

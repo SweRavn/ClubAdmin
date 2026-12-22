@@ -4,7 +4,7 @@
 // The confirmation carries an idempotency key chosen when the screen opens,
 // so a repeat after a lost answer does not ask twice. Needs coverage.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { randomUUID } from "expo-crypto";
 import { router, Stack } from "expo-router";
 import { useState } from "react";

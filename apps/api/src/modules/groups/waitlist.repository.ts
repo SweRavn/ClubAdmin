@@ -3,14 +3,14 @@
 // (priority DESC, queued_at, id) everywhere (group_waitlist_entries_order_idx);
 // places come from app.group_places (members, offers, accepted entries).
 
-import { and, eq, inArray, schema, type SQL, sql, type Tx } from "@clubadmin/db";
+import { and, eq, inArray, schema, type SQL, sql, type Tx } from "@laganda/db";
 import {
   type AdmissionMode,
   OPEN_WAITLIST_STATUSES,
   type WaitlistClosedReason,
   type WaitlistPriorityReason,
   type WaitlistStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const { groupWaitlistEntries } = schema;
 

@@ -3,7 +3,7 @@
 // API (pages, counts) and the worker (exports) so both select the same
 // people. They apply to a row of app.register_entries aliased `e`; values are always parameters.
 
-import type { RegisterFilter, RegisterSort } from "@clubadmin/shared";
+import type { RegisterFilter, RegisterSort } from "@laganda/shared";
 import { type SQL, sql } from "drizzle-orm";
 
 export const DEFAULT_REGISTER_STATUSES = ["active", "paused"] as const;

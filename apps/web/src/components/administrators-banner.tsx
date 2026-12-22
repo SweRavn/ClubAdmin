@@ -2,7 +2,7 @@
 // The club's administrator state (P1.15 A3, ADR 0046) for its administrators:
 // no new members with fewer than two (or the grace period's end), and the
 // recommendation of a third (hidden for 90 days on this device).
-import type { AdministratorsOverview } from "@clubadmin/shared";
+import type { AdministratorsOverview } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DismissibleHint } from "./dismissible-hint.tsx";

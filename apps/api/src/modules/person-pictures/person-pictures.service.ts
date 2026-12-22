@@ -14,7 +14,7 @@
 //   told why and it is audited.
 // Audit payloads carry IDs only, never the image.
 
-import { ageOn } from "@clubadmin/country-packs";
+import { ageOn } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -22,15 +22,15 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+} from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type PictureRemovalReason,
   pictureUploadKey,
   type StartPictureUploadInput,
   StartPictureUploadSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

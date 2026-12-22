@@ -2,7 +2,7 @@
 // Writes src/licenses.json: every third-party package in the app's
 // production dependency tree with its licence, for the About screen.
 // Generated from the lockfile; CI fails if it is out of date (run
-// `pnpm --filter @clubadmin/mobile licenses:generate` after changing
+// `pnpm --filter @laganda/mobile licenses:generate` after changing
 // dependencies).
 
 import { execFileSync } from "node:child_process";
@@ -20,7 +20,7 @@ interface Entry {
 const appDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = execFileSync(
   "pnpm",
-  ["--filter", "@clubadmin/mobile...", "--prod", "licenses", "list", "--json"],
+  ["--filter", "@laganda/mobile...", "--prod", "licenses", "list", "--json"],
   { cwd: appDir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
 );
 const groups = JSON.parse(output) as Record<string, Entry[]>;
@@ -28,7 +28,7 @@ const groups = JSON.parse(output) as Record<string, Entry[]>;
 const packages: { name: string; version: string; license: string }[] = [];
 for (const [license, entries] of Object.entries(groups)) {
   for (const entry of entries) {
-    if (typeof entry.name !== "string" || entry.name.startsWith("@clubadmin/")) continue;
+    if (typeof entry.name !== "string" || entry.name.startsWith("@laganda/")) continue;
     const versions = Array.isArray(entry.versions)
       ? entry.versions.filter((v): v is string => typeof v === "string")
       : typeof entry.version === "string"

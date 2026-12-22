@@ -15,7 +15,7 @@
 //   membership fee in NOK; Lars's invoice was paid by bank transfer.
 // After the payments step: SVK takes payments with the fake provider.
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import { FeesService } from "../../modules/fees/index.ts";
 import type { DemoStep } from "../environment.ts";

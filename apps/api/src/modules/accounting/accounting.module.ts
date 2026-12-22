@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { inAppSignatureProvider } from "@clubadmin/server-kit/signatures";
+import { inAppSignatureProvider } from "@laganda/server-kit/signatures";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";

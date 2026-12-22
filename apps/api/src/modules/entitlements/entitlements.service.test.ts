@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { Database } from "@clubadmin/db";
+import type { Database } from "@laganda/db";
 import { describe, expect, it } from "vitest";
 
 import { EntitlementsCache } from "../../platform/entitlements/entitlements.cache.ts";

@@ -4,8 +4,8 @@
 // pause, resume or end a membership from the row (swipe, long-press or the
 // screen reader's actions). Kept out of screenshots while protected people
 // are shown (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";

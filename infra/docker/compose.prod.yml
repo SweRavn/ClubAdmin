@@ -7,7 +7,7 @@
 # SMTP from .env). scripts/install.sh and scripts/deploy.sh call it as
 #   docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file .env \
 #     -f infra/docker/compose.yml -f infra/docker/compose.prod.yml ...
-# The images are ${CLUBADMIN_IMAGE_PREFIX}-<target>:${CLUBADMIN_VERSION},
+# The images are ${LAGANDA_IMAGE_PREFIX}-<target>:${LAGANDA_VERSION},
 # pulled from GHCR (signed in CI) or built on the machine (deploy.sh --build).
 
 x-logging: &logging
@@ -22,19 +22,19 @@ x-logging: &logging
 x-app: &app
   restart: unless-stopped
   env_file:
-    - path: ${CLUBADMIN_ENV_FILE:-../../.env}
+    - path: ${LAGANDA_ENV_FILE:-../../.env}
       required: true
   <<: *logging
   networks: [backend]
   volumes:
     # Caddy's local CA for test installations with CADDY_TLS=internal
     # (install.sh copies it here); /dev/null otherwise.
-    - ${CLUBADMIN_CA_FILE:-/dev/null}:/etc/clubadmin/ca.crt:ro
+    - ${LAGANDA_CA_FILE:-/dev/null}:/etc/laganda/ca.crt:ro
 
 x-app-environment: &app-environment
   NODE_ENV: production
-  NODE_EXTRA_CA_CERTS: ${CLUBADMIN_NODE_EXTRA_CA_CERTS:-}
-  APP_VERSION: ${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION (scripts/deploy.sh does)}
+  NODE_EXTRA_CA_CERTS: ${LAGANDA_NODE_EXTRA_CA_CERTS:-}
+  APP_VERSION: ${LAGANDA_VERSION:?set LAGANDA_VERSION (scripts/deploy.sh does)}
   POSTGRES_PASSWORD: ""
   DATABASE_ADMIN_URL: ""
   DATABASE_OWNER_URL: ""
@@ -148,7 +148,7 @@ services:
 
   api:
     <<: *app
-    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-api:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-api:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
       API_HOST: 0.0.0.0
@@ -165,7 +165,7 @@ services:
         [
           "CMD",
           "node",
-          "/usr/local/lib/clubadmin/healthcheck.mjs",
+          "/usr/local/lib/laganda/healthcheck.mjs",
           "http://127.0.0.1:4000/health/ready",
         ]
       interval: 10s
@@ -178,7 +178,7 @@ services:
 
   worker:
     <<: *app
-    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-worker:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-worker:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
     depends_on:
@@ -192,7 +192,7 @@ services:
 
   web:
     <<: *app
-    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-web:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-web:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
       WEB_PORT: "3000"
@@ -209,17 +209,17 @@ services:
   # One-off commands (infra/docker/tools.sh): never started by `up`.
   #   docker compose ... run --rm tools db:migrate
   tools:
-    image: ${CLUBADMIN_IMAGE_PREFIX:-ghcr.io/sweravn/clubadmin}-tools:${CLUBADMIN_VERSION:?set CLUBADMIN_VERSION}
+    image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-tools:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     profiles: [tools]
     env_file:
-      - path: ${CLUBADMIN_ENV_FILE:-../../.env}
+      - path: ${LAGANDA_ENV_FILE:-../../.env}
         required: true
     environment:
       NODE_ENV: production
-      NODE_EXTRA_CA_CERTS: ${CLUBADMIN_NODE_EXTRA_CA_CERTS:-}
+      NODE_EXTRA_CA_CERTS: ${LAGANDA_NODE_EXTRA_CA_CERTS:-}
       GARAGE_ADMIN_URL: http://garage:3903
     volumes:
-      - ${CLUBADMIN_CA_FILE:-/dev/null}:/etc/clubadmin/ca.crt:ro
+      - ${LAGANDA_CA_FILE:-/dev/null}:/etc/laganda/ca.crt:ro
     <<: *logging
     networks: [backend]
 

@@ -4,8 +4,8 @@
 // leave page, where each is ended), the last-manager handover, and invoices
 // to settle with the club.
 
-import { enumKey } from "@clubadmin/i18n";
-import type { ErasureBlocker } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { ErasureBlocker } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 const BLOCKERS = {

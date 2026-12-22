@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Config plugin: development-variant builds trust Caddy's local CA for
-// https://*.clubadmin.localhost (docs/development.md, "Mobile"). It is only
+// https://*.laganda.localhost (docs/development.md, "Mobile"). It is only
 // added for APP_VARIANT=development (app.config.ts): preview and production
 // builds trust the system store only. The development variant has its own
 // app ID and is never published; CI runs its release build (JavaScript
@@ -18,8 +18,8 @@ import {
   withDangerousMod,
 } from "expo/config-plugins";
 
-const CA_RESOURCE = "clubadmin_dev_ca";
-const CONFIG_RESOURCE = "clubadmin_network_security";
+const CA_RESOURCE = "laganda_dev_ca";
+const CONFIG_RESOURCE = "laganda_network_security";
 
 export function networkSecurityConfig(withCaResource: boolean): string {
   const ca = withCaResource ? `\n      <certificates src="@raw/${CA_RESOURCE}" />` : "";

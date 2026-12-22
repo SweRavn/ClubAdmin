@@ -2,7 +2,7 @@
 // The programmes and templates of a club or a group (P2.9): coming and past
 // programmes by first day, templates (the group's and the club's) with what
 // they hold, and a new empty template.
-import type { ProgrammeSummary, ProgrammeTemplateSummary } from "@clubadmin/shared";
+import type { ProgrammeSummary, ProgrammeTemplateSummary } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, inputClass, secondaryButtonClass } from "./action-form.tsx";

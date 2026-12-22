@@ -6,8 +6,8 @@
 // the first page and the count answer within the 50 ms budget as the app
 // role with row-level security.
 
-import { type SQL, sql, type Tx } from "@clubadmin/db";
-import { UNREAD_COUNT_CAP } from "@clubadmin/shared";
+import { type SQL, sql, type Tx } from "@laganda/db";
+import { UNREAD_COUNT_CAP } from "@laganda/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { actor } from "../../testing/builders.ts";

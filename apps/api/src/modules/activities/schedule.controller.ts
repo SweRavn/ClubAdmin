@@ -12,7 +12,7 @@ import {
   SchedulePageSchema,
   type ScheduleQuery,
   ScheduleQuerySchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Controller, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

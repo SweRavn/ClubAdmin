@@ -2,8 +2,8 @@
 // "Mina utlägg" (P2.5 part B, ADR 0048): the viewer's claims across clubs
 // with their decisions, and a new mileage claim from their drives in a club
 // (one group at a time, at the rate the board decided).
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";

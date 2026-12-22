@@ -6,13 +6,13 @@
 // blockers are checked again (a role given during the grace period stops
 // it, error_code `blocked`, and the person is told); each person leaves
 // every club as the system, their guardianships end, their export files go;
-// then privacy.erase_person runs as clubadmin_retention. After the database
+// then privacy.erase_person runs as laganda_retention. After the database
 // part the sessions are revoked and the Zitadel user deleted; a failure
 // there leaves error_code and is retried, the database erasure is never
 // rolled back. No notice afterwards: the address is gone.
 
-import { type Database, outbox, sql } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+import { type Database, outbox, sql } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 
 import type { GuardianshipsService } from "../guardianships/index.ts";
 import { assignmentFactsAsRetention } from "./data-rights.repository.ts";
@@ -26,7 +26,7 @@ const MAX_ATTEMPTS = 10;
 
 export interface ErasureJobDeps {
   db: Database;
-  /** clubadmin_retention: privacy.erase_person (null: requests wait, erasure_unavailable). */
+  /** laganda_retention: privacy.erase_person (null: requests wait, erasure_unavailable). */
   retentionDb: Database | null;
   storage: ObjectStorage | null;
   leaving: LeavingService;
@@ -107,7 +107,7 @@ async function runOne(deps: ErasureJobDeps, request: DueRow): Promise<void> {
     request.kind === "account_deletion"
       ? [request.person_id, ...request.include_ward_ids]
       : [request.person_id];
-  // As clubadmin_retention, which sees every club's rows (the caller filter of
+  // As laganda_retention, which sees every club's rows (the caller filter of
   // app.erasure_assignments does not apply to a job).
   const blockers = await retentionDb.withSystem(JOB, {}, (tx) =>
     erasureBlockersInTx(tx, people, deps.obligations, assignmentFactsAsRetention),

@@ -66,7 +66,7 @@ CREATE FUNCTION app.is_child_in_club(p_person uuid) RETURNS boolean
   WHERE p.id = p_person AND c.id = app.current_club_id()
 $$;
 REVOKE ALL ON FUNCTION app.is_child_in_club(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.is_child_in_club(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.is_child_in_club(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- A new club's roles copy the requirement from the type's template.

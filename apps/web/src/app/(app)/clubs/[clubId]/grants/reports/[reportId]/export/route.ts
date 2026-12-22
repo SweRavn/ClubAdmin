@@ -5,7 +5,7 @@
 // several files for one format returns them one per format today (LOK: one
 // CSV or one PDF). Failures go back to the report with the problem's code.
 
-import { GrantFilesSchema, isUuid } from "@clubadmin/shared";
+import { GrantFilesSchema, isUuid } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../../../server/api.ts";

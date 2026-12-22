@@ -21,8 +21,8 @@ describe("devAuthViolation", () => {
       ...base,
       NODE_ENV: "production",
       LOAD_TEST: true,
-      PUBLIC_WEB_URL: "https://app.ci.clubadmin.test",
-      PUBLIC_API_URL: "https://api.ci.clubadmin.test",
+      PUBLIC_WEB_URL: "https://app.ci.laganda.test",
+      PUBLIC_API_URL: "https://api.ci.laganda.test",
     };
     expect(devAuthViolation(load)).toBeNull();
     expect(devAuthViolation({ ...load, PUBLIC_API_URL: "http://10.0.0.5:4000" })).toBeNull();
@@ -42,9 +42,9 @@ describe("devAuthViolation", () => {
 
 describe("isPrivateUrl", () => {
   it.each([
-    ["https://clubadmin.localhost", true],
+    ["https://laganda.localhost", true],
     ["http://localhost:4000", true],
-    ["https://api.ci.clubadmin.test", true],
+    ["https://api.ci.laganda.test", true],
     ["https://app.lab.internal", true],
     ["http://127.0.0.1:8080", true],
     ["http://192.168.1.20", true],

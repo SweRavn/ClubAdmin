@@ -6,7 +6,7 @@
 // through the club's visibility rules (ADR 0022): a protected person's name
 // is left out, and a protected payer has no address.
 
-import { type Locale } from "@clubadmin/i18n";
+import { type Locale } from "@laganda/i18n";
 import PDFDocument from "pdfkit";
 
 import { formatMoney } from "./billing-pdf.ts";

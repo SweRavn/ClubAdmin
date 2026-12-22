@@ -101,7 +101,7 @@ describe("catalogues", () => {
 
 describe("the product's name", () => {
   it.each(SUPPORTED_LOCALES)("%s: written as {product}, never as text", (locale) => {
-    const named = [...flat(templates[locale])].filter(([, m]) => /clubadmin|laganda/i.test(m));
+    const named = [...flat(templates[locale])].filter(([, m]) => /laganda|laganda/i.test(m));
     expect(named.map(([key]) => key)).toEqual([]);
   });
 

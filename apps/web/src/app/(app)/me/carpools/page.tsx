@@ -2,8 +2,8 @@
 // "Mina samåkningar" (P2.5, ADR 0048): the viewer's drives and their own
 // and their children's seats across clubs, the confirmations they are asked
 // for first (with the driver's name, which a notice never carries).
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";

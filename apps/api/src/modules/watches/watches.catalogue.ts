@@ -7,8 +7,8 @@
 // plugin source only when its plugin is installed (its page URL comes from
 // the plugin). A club's feed with the same URL joins the catalogue.
 
-import { COUNTRY_PACKS, type WatchSourceEntry } from "@clubadmin/country-packs";
-import { type Database, sql } from "@clubadmin/db";
+import { COUNTRY_PACKS, type WatchSourceEntry } from "@laganda/country-packs";
+import { type Database, sql } from "@laganda/db";
 
 import type { InstalledNewsSource } from "../plugins/index.ts";
 import * as repo from "./watches.repository.ts";

@@ -3,8 +3,8 @@
 // each guardian, whether they keep access. Explained in plain words; the
 // decision is theirs alone and cannot be changed here afterwards.
 
-import { enumKey } from "@clubadmin/i18n";
-import { PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import {

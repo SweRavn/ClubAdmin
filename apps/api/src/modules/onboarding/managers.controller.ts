@@ -19,7 +19,7 @@ import {
   ProposeHandoverSchema,
   type ReassignManagerInput,
   ReassignManagerSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";

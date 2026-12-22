@@ -23,9 +23,9 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import type { SignatureProvider } from "@clubadmin/server-kit/signatures";
+} from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import type { SignatureProvider } from "@laganda/server-kit/signatures";
 import {
   type AdoptGoverningDocumentInput,
   type AudienceInput,
@@ -39,7 +39,7 @@ import {
   settingMarkerValue,
   type UpdateGoverningDocumentInput,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";

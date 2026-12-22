@@ -7,8 +7,8 @@
 // up). Needs a connection: offline, the button says so. The API's field
 // errors are shown next to their fields.
 
-import { enumKey } from "@clubadmin/i18n";
-import type { PersonSummary } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { PersonSummary } from "@laganda/shared";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslations } from "use-intl";

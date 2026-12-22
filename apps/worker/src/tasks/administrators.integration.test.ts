@@ -5,9 +5,9 @@
 // once each, a confirmed suspension is told to the target, the other
 // administrators and the chair, not to the one who confirmed it.
 
-import { outbox } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { outbox } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
@@ -92,7 +92,7 @@ async function dispatchAll() {
     await outbox.dispatch(t.db, id, [
       notificationsHandler({
         channels,
-        mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+        mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
       }),
     ]);
   }

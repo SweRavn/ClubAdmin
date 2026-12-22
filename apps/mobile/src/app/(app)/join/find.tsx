@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Find a club (P3.2, #17): the listed clubs by name or town; a club opens
 // its groups and the request to join. Invite-only clubs are not listed.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { useTranslations } from "use-intl";

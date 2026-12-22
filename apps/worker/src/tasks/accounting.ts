@@ -13,8 +13,8 @@ import {
   isSupportedCountry,
   retentionCutoff,
   retentionPurgeDate,
-} from "@clubadmin/country-packs";
-import { audit, type Database, outbox, sql, type Tx } from "@clubadmin/db";
+} from "@laganda/country-packs";
+import { audit, type Database, outbox, sql, type Tx } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const JOB = "accounting:expire_reopenings";

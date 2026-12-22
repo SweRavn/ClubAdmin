@@ -6,15 +6,15 @@
 // composer's counts, what happened to a sent one (counts only), the
 // per-club email limit, the audit log and tenant isolation.
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   AnnouncementArchive,
   AnnouncementBoard,
   AnnouncementDetail,
   AnnouncementPreview,
   AnnouncementRecipients,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

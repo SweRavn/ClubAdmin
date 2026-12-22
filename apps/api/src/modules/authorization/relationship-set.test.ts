@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { actorOf, relationships } from "../../testing/authorization.ts";

@@ -3,12 +3,12 @@
 # Shared by scripts/install.sh and scripts/deploy.sh (sourced, bash).
 # docs/operations/production.md describes the processes.
 
-# The installation's checkout and settings. CLUBADMIN_ROOT and
-# CLUBADMIN_ENV_FILE override them (CI installs into another directory).
-ROOT="${CLUBADMIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-ENV_FILE="${CLUBADMIN_ENV_FILE:-$ROOT/.env}"
-DEPLOY_LOG="${CLUBADMIN_DEPLOY_LOG:-$ROOT/deployments.log}"
-DEFAULT_IMAGE_PREFIX="ghcr.io/sweravn/clubadmin"
+# The installation's checkout and settings. LAGANDA_ROOT and
+# LAGANDA_ENV_FILE override them (CI installs into another directory).
+ROOT="${LAGANDA_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+ENV_FILE="${LAGANDA_ENV_FILE:-$ROOT/.env}"
+DEPLOY_LOG="${LAGANDA_DEPLOY_LOG:-$ROOT/deployments.log}"
+DEFAULT_IMAGE_PREFIX="ghcr.io/sweravn/laganda"
 TARGETS=(api worker web tools)
 # shellcheck disable=SC2034 # used by the scripts that source this file
 APPS=(api worker web)
@@ -68,13 +68,13 @@ env_unset() {
 project_name() {
   local name
   name="$(env_get COMPOSE_PROJECT_NAME)"
-  printf '%s' "${name:-clubadmin}"
+  printf '%s' "${name:-laganda}"
 }
 
-# docker compose for this installation. CLUBADMIN_VERSION in the
+# docker compose for this installation. LAGANDA_VERSION in the
 # environment (deploy.sh) wins over the one in .env.
 compose() {
-  CLUBADMIN_ENV_FILE="$ENV_FILE" COMPOSE_PROFILES="$(env_get COMPOSE_PROFILES)" \
+  LAGANDA_ENV_FILE="$ENV_FILE" COMPOSE_PROFILES="$(env_get COMPOSE_PROFILES)" \
     docker compose --project-name "$(project_name)" --env-file "$ENV_FILE" \
     -f "$ROOT/infra/docker/compose.yml" -f "$ROOT/infra/docker/compose.prod.yml" "$@"
 }
@@ -89,7 +89,7 @@ tools() {
     shift
   done
   [ "$#" -gt 0 ] && shift
-  CLUBADMIN_VERSION="$version" compose run --rm --no-deps -T "${options[@]}" tools "$@"
+  LAGANDA_VERSION="$version" compose run --rm --no-deps -T "${options[@]}" tools "$@"
 }
 
 # --- Versions and images -----------------------------------------------------------
@@ -103,7 +103,7 @@ version_of_commit() {
 
 image_prefix() {
   local prefix
-  prefix="$(env_get CLUBADMIN_IMAGE_PREFIX)"
+  prefix="$(env_get LAGANDA_IMAGE_PREFIX)"
   printf '%s' "${prefix:-$DEFAULT_IMAGE_PREFIX}"
 }
 
@@ -117,15 +117,15 @@ images_present() {
 }
 
 # Verifies a pulled image's signature (keyless, made by CI's images workflow)
-# when cosign is installed. CLUBADMIN_VERIFY=false skips it; =true requires it.
+# when cosign is installed. LAGANDA_VERIFY=false skips it; =true requires it.
 verify_signature() {
   local ref="$1" identity
   if ! command -v cosign >/dev/null 2>&1; then
-    [ "${CLUBADMIN_VERIFY:-auto}" = true ] && die "cosign is not installed (CLUBADMIN_VERIFY=true)"
+    [ "${LAGANDA_VERIFY:-auto}" = true ] && die "cosign is not installed (LAGANDA_VERIFY=true)"
     return 0
   fi
-  [ "${CLUBADMIN_VERIFY:-auto}" = false ] && return 0
-  identity="${CLUBADMIN_SIGNER_IDENTITY:-^https://github\.com/SweRavn/ClubAdmin/\.github/workflows/images\.yml@}"
+  [ "${LAGANDA_VERIFY:-auto}" = false ] && return 0
+  identity="${LAGANDA_SIGNER_IDENTITY:-^https://github\.com/SweRavn/ClubAdmin/\.github/workflows/images\.yml@}"
   cosign verify --certificate-identity-regexp "$identity" \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
 }
@@ -140,15 +140,15 @@ pull_images() {
 }
 
 # Builds the four images from the checkout at ROOT (which must be VERSION's
-# commit). CLUBADMIN_BUILD_ARGS adds docker build options (a proxy's CA:
+# commit). LAGANDA_BUILD_ARGS adds docker build options (a proxy's CA:
 # --secret id=build_ca,src=/path/ca.pem).
 build_images() {
   local version="$1" commit target
   commit="$(git -C "$ROOT" rev-parse HEAD)"
   for target in "${TARGETS[@]}"; do
     say "Building $(image_ref "$target" "$version")"
-    # shellcheck disable=SC2086 # CLUBADMIN_BUILD_ARGS is a list of options
-    docker build ${CLUBADMIN_BUILD_ARGS:-} --target "$target" \
+    # shellcheck disable=SC2086 # LAGANDA_BUILD_ARGS is a list of options
+    docker build ${LAGANDA_BUILD_ARGS:-} --target "$target" \
       --build-arg "APP_VERSION=$version" --build-arg "GIT_COMMIT=$commit" \
       --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
       --tag "$(image_ref "$target" "$version")" "$ROOT" || return 1

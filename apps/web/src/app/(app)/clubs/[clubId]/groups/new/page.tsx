@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A new group (P1.6b): club managers anywhere, owners under the groups they
 // own (?parentGroupId preselects the parent; the API checks).
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

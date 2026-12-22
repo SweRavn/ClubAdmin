@@ -4,7 +4,7 @@
 // rotation, and destroy on logout or when a refresh token is rejected (it may
 // have been stolen and used: refresh-token reuse).
 
-import { DEV_TOKEN_SECONDS, mintDevToken } from "@clubadmin/server-kit/dev-tokens";
+import { DEV_TOKEN_SECONDS, mintDevToken } from "@laganda/server-kit/dev-tokens";
 
 import { webConfig } from "./config.ts";
 import { client, oidcClient } from "./oidc.ts";
@@ -25,9 +25,9 @@ function encryptionKey(): Buffer {
   const configured = webConfig().SESSION_ENCRYPTION_KEY;
   if (configured) return Buffer.from(configured, "base64");
   // Development without a configured key: a per-process key (sessions end on restart).
-  const holder = globalThis as { __clubadminSessionKey?: Buffer };
-  holder.__clubadminSessionKey ??= Buffer.from(newCsrfToken(), "base64url").subarray(0, 32);
-  return holder.__clubadminSessionKey;
+  const holder = globalThis as { __lagandaSessionKey?: Buffer };
+  holder.__lagandaSessionKey ??= Buffer.from(newCsrfToken(), "base64url").subarray(0, 32);
+  return holder.__lagandaSessionKey;
 }
 
 export function sessionStore(): SessionStore {

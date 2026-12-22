@@ -3,8 +3,8 @@
 // registrars: per group the places, waiting, offers out and accepted entries
 // awaiting the club; and every out-of-turn offer or admission and every
 // queue bypass with its reason and who decided, newest first.
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, personLabel, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

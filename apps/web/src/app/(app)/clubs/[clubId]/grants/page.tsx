@@ -4,9 +4,9 @@
 // why (the plugin's texts), the totals, the data to fix first (with a link
 // to the person), locking (club.grants.report) and exporting the locked
 // report's files. People only through the PersonPresenter (PersonName).
-import { enumKey } from "@clubadmin/i18n";
-import type { GrantPeriod, GrantReport, GrantSchemeList } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { GrantPeriod, GrantReport, GrantSchemeList } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

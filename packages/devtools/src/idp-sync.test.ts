@@ -20,12 +20,12 @@ describe("idp-sync", () => {
     const env = (values: Record<string, string>) => new Map(Object.entries(values));
     expect(
       idpSyncRefusal(
-        env({ NODE_ENV: "development", AUTH_ISSUER: "https://auth.clubadmin.localhost" }),
+        env({ NODE_ENV: "development", AUTH_ISSUER: "https://auth.laganda.localhost" }),
       ),
     ).toBeNull();
     expect(
       idpSyncRefusal(
-        env({ NODE_ENV: "production", AUTH_ISSUER: "https://auth.clubadmin.localhost" }),
+        env({ NODE_ENV: "production", AUTH_ISSUER: "https://auth.laganda.localhost" }),
       ),
     ).toMatch(/NODE_ENV/);
     expect(
@@ -61,7 +61,7 @@ describe("idp-sync", () => {
     }) as typeof fetch;
     const updates: unknown[][] = [];
     const result = await syncPersonas({
-      baseUrl: "https://auth.clubadmin.localhost",
+      baseUrl: "https://auth.laganda.localhost",
       token: "t",
       personas: [
         { key: "anna", givenName: "Anna", familyName: "L", email: "anna@example.test" },

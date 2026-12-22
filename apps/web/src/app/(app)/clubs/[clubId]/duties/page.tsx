@@ -4,8 +4,8 @@
 // only where the country pack and the club allow it), archiving and
 // restoring them, and the club's settings (who sees names on shifts,
 // whether groups may choose, the club's own ban on being alone with children).
-import { enumKey } from "@clubadmin/i18n";
-import { DUTY_CHILD_CONTACTS, DUTY_VISIBILITIES, type DutyType } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { DUTY_CHILD_CONTACTS, DUTY_VISIBILITIES, type DutyType } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

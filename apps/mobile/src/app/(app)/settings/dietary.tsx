@@ -13,7 +13,7 @@ import {
   isDietaryAllergy,
   isDietaryChoice,
   personLabel,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

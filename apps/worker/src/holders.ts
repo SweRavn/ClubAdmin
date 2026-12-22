@@ -5,8 +5,8 @@
 // through club_role_assignments_role_idx / group_memberships_role_idx and the
 // roles' (role_id, permission) index.
 
-import { sql } from "@clubadmin/db";
-import type { RolePermission } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import type { RolePermission } from "@laganda/shared";
 
 /** People holding the permission through a club role in the club (each once). */
 export const clubHolders = (clubId: string, permission: RolePermission) => sql`

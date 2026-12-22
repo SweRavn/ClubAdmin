@@ -4,7 +4,7 @@
 // assigned by club.roles.manage, with a second factor), who holds a
 // permission, and the caller's own permissions in a club.
 
-import { catalogues, type Locale, negotiateLocale } from "@clubadmin/i18n";
+import { catalogues, type Locale, negotiateLocale } from "@laganda/i18n";
 import {
   type AssignableRoles,
   AssignableRolesSchema,
@@ -49,7 +49,7 @@ import {
   type UpdateRoleInput,
   UpdateRoleSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

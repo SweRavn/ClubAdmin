@@ -11,7 +11,7 @@
 // stored in the object storage when the seed has one (S3_*), so that
 // downloading works in the demo.
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { DemoStep, SeedEnvironment } from "../environment.ts";
 

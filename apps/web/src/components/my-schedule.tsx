@@ -5,8 +5,8 @@
 // light (ADR 0040: the LCP budget); the rest is a tap away.
 // Chips narrow it to one person; when viewing as a ward, only theirs.
 // "Skapa samåkning" under the activities I may drive to (P2.7f).
-import { isUuid } from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+import { isUuid } from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import {

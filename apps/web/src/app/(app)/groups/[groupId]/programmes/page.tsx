@@ -2,7 +2,7 @@
 // A group's programmes (P2.9) for everyone who sees its activities; for its
 // planners also the templates they may lay out (the group's and the club's),
 // a new template and the group's activities of a range saved as one.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { getTranslations } from "next-intl/server";
 
 import {

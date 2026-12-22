@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A series' rule and answer request in plain language for the web (P1.14),
 // with the shared describeRecurrence and the viewer's catalogue.
-import { describeRecurrence, type RecurrenceSummaryInput } from "@clubadmin/i18n";
-import type { RequestLead } from "@clubadmin/shared";
-import { formatDateTime } from "@clubadmin/ui";
+import { describeRecurrence, type RecurrenceSummaryInput } from "@laganda/i18n";
+import type { RequestLead } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;

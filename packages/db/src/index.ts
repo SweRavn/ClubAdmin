@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// @clubadmin/db: the only way application code reaches PostgreSQL.
+// @laganda/db: the only way application code reaches PostgreSQL.
 
 export { audit, type AuditEvent } from "./audit.ts";
 export { auditStream, type AuditStreamEvent, type AuditStreamPosition } from "./audit-stream.ts";

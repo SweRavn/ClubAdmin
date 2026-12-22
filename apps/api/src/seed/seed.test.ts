@@ -15,8 +15,8 @@ describe("guard", () => {
 
   it("resets only in development against a local or explicitly allowed host", () => {
     const dev = { NODE_ENV: "development" };
-    expect(resetRefusal(dev, "postgresql://u:p@127.0.0.1:5432/clubadmin")).toBeNull();
-    expect(resetRefusal(dev, "postgresql://u:p@localhost/clubadmin")).toBeNull();
+    expect(resetRefusal(dev, "postgresql://u:p@127.0.0.1:5432/laganda")).toBeNull();
+    expect(resetRefusal(dev, "postgresql://u:p@localhost/laganda")).toBeNull();
     expect(resetRefusal({ NODE_ENV: "test" }, "postgresql://u:p@127.0.0.1/x")).toMatch(
       /development/,
     );

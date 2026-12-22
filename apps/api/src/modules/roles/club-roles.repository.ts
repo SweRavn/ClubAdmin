@@ -4,7 +4,7 @@
 // role, assignments by club_role_assignments_role_idx /
 // group_memberships_role_idx), never from a whole table.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 /** A uuid[] parameter (IDs from our own data). */
 const uuidArray = (ids: readonly string[]) => sql`string_to_array(${ids.join(",")}, ',')::uuid[]`;

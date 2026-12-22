@@ -4,15 +4,15 @@
 // (packages/i18n, `consentTexts.*` and `privacyPolicy.v<n>.*`); a club's
 // own text is shown in the reader's language, else the club's, else any.
 
-import { type Locale, localeOf } from "@clubadmin/i18n";
-import { message } from "@clubadmin/server-kit/notifications";
+import { type Locale, localeOf } from "@laganda/i18n";
+import { message } from "@laganda/server-kit/notifications";
 import {
   type ConsentPurpose,
   type ConsentText,
   consentTextKey,
   DEFAULT_CONSENT_TEXT_VERSIONS,
   privacyPolicySections,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { ConsentTextRow } from "./privacy.repository.ts";
 

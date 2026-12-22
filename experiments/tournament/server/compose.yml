@@ -2,7 +2,7 @@
 # The standalone tournament server on its own machine, with Caddy for HTTPS.
 # In this directory: echo TOURNAMENT_DOMAIN=turnering.example.se > .env
 #                    docker compose up -d --build
-# If Caddy (ClubAdmin's) already holds ports 80/443 on the machine, run only
+# If Caddy (Laganda's) already holds ports 80/443 on the machine, run only
 # the app (docker compose up -d --build tournament) and see README.md.
 name: tournament
 services:

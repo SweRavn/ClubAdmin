@@ -2,9 +2,9 @@
 // Administration in the app (P3.2): signing in again on `mfa-required` /
 // `reauthentication-required` (ADR 0060) and retrying once; what the
 // screens offer comes from my permissions; a role's permissions by area.
-import { ApiError } from "@clubadmin/api-client";
-import { withFallback } from "@clubadmin/i18n";
-import { PERMISSION_CATALOGUE } from "@clubadmin/shared";
+import { ApiError } from "@laganda/api-client";
+import { withFallback } from "@laganda/i18n";
+import { PERMISSION_CATALOGUE } from "@laganda/shared";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Text } from "react-native";

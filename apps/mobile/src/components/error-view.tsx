@@ -5,7 +5,7 @@
 // mobile comes later), and the problem's translated title for types this
 // app version does not know (ADR 0029).
 
-import { ApiError } from "@clubadmin/api-client";
+import { ApiError } from "@laganda/api-client";
 import { useTranslations } from "use-intl";
 
 import { errorSummary } from "../api/query-client.ts";

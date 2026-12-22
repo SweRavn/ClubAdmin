@@ -5,7 +5,7 @@
 // messages, mutes, moderation by a chat's managers, and a guardian's view
 // of their child's chats (who is in them, never the messages).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   type ChatList,
   type ChatMessagePage,
@@ -13,7 +13,7 @@ import {
   type ChatReportDetail,
   type ChatReportMessages,
   type ChatReportPage,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

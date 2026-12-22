@@ -11,8 +11,8 @@ RUN apk add --no-cache pgbackrest rclone \
   && install -d -o postgres -g postgres -m 0750 /var/log/pgbackrest /tmp/pgbackrest
 
 COPY bin/ /usr/local/bin/
-RUN chmod 0755 /usr/local/bin/clubadmin-*
+RUN chmod 0755 /usr/local/bin/laganda-*
 
 # Hash of this directory, set by `pnpm dev:services` to rebuild when it changes.
 ARG SOURCE_HASH=unknown
-LABEL org.clubadmin.source-hash=$SOURCE_HASH
+LABEL org.laganda.source-hash=$SOURCE_HASH

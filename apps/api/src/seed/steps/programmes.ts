@@ -10,7 +10,7 @@
 //   and coffee, for every team.
 // Written through the services as the personas would (no people copied).
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 import { DEMO_DUTY_IDS } from "./duties.ts";

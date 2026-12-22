@@ -5,13 +5,13 @@
 // Skipping anyone ahead needs a reason (club managers see it). Closed entries
 // of the last 12 months on their own tab. Every change is a server action,
 // so the page works without JavaScript; times are in the club's time zone.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   type GroupWaitlist,
   WAITLIST_PRIORITY_REASONS,
   WAITLIST_REMOVAL_REASONS,
-} from "@clubadmin/shared";
-import { formatDateTime, personLabel, PersonName } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

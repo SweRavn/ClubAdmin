@@ -10,8 +10,8 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import { type UpdateClubProfileInput, UpdateClubProfileSchema } from "@clubadmin/shared";
+} from "@laganda/db";
+import { type UpdateClubProfileInput, UpdateClubProfileSchema } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { definedOnly, parseInput } from "../../platform/domain/run.ts";

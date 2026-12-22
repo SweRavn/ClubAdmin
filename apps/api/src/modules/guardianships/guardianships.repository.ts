@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, asc, eq, isNotNull, isNull, schema, sql, type Tx } from "@clubadmin/db";
-import type { RolePermission } from "@clubadmin/shared";
+import { and, asc, eq, isNotNull, isNull, schema, sql, type Tx } from "@laganda/db";
+import type { RolePermission } from "@laganda/shared";
 
 import { givenNameSortKey } from "../people/index.ts";
 

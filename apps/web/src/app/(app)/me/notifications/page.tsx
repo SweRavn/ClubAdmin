@@ -4,8 +4,8 @@
 // the newest. Texts come rendered from the API; the people a notice is about
 // come through the API's presenter (hidden people are left out).
 
-import { personLabel } from "@clubadmin/ui";
-import { formatDateTime } from "@clubadmin/ui";
+import { personLabel } from "@laganda/ui";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm } from "../../../../components/action-form.tsx";

@@ -3,8 +3,8 @@
 // in the same list. Validated against the club's groups and roles; run in
 // the caller's tenant transaction.
 
-import type { Tx } from "@clubadmin/db";
-import type { AudienceEntryInput } from "@clubadmin/shared";
+import type { Tx } from "@laganda/db";
+import type { AudienceEntryInput } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import * as repo from "./documents.repository.ts";

@@ -10,7 +10,7 @@
 // club manager for two members of their club (rows in that club only).
 // A person with a login cannot be merged away; merge into them instead.
 
-import { audit, type Database, inClub, outbox, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, type Database, inClub, outbox, type TenantContext, type Tx } from "@laganda/db";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { PersonReference } from "../../platform/domain/person-references.ts";

@@ -5,7 +5,7 @@
 // its output validated and its failures contained, so a broken plugin shows
 // an error and never breaks the request.
 
-import type { z } from "@clubadmin/shared";
+import type { z } from "@laganda/shared";
 
 import { type ConfigField, manifestProblems, ManifestSchema } from "./manifest.ts";
 import { capabilityProblems, type Plugin } from "./plugin.ts";

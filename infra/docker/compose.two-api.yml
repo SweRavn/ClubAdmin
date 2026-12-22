@@ -11,4 +11,4 @@ services:
     environment:
       NODE_ENV: development
       DEV_AUTH: "true"
-      DEV_AUTH_KEY: ${CLUBADMIN_DEV_AUTH_KEY:?set by scripts/two-instances.sh}
+      DEV_AUTH_KEY: ${LAGANDA_DEV_AUTH_KEY:?set by scripts/two-instances.sh}

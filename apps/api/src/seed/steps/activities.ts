@@ -6,7 +6,7 @@
 // moved to another hall (detached) and a series split from a date on.
 // Everything goes through the activities service, as the API would.
 
-import type { CreateSeriesInput } from "@clubadmin/shared";
+import type { CreateSeriesInput } from "@laganda/shared";
 
 import type { ActivitiesService } from "../../modules/activities/index.ts";
 import type { DemoStep } from "../environment.ts";

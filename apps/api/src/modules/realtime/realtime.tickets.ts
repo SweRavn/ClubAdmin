@@ -7,7 +7,7 @@
 
 import { createHash, randomBytes } from "node:crypto";
 
-import { REALTIME_TICKET_TTL_SECONDS } from "@clubadmin/shared";
+import { REALTIME_TICKET_TTL_SECONDS } from "@laganda/shared";
 import type { Redis } from "ioredis";
 
 /** Who the ticket was issued to (the logged-in person, not a ward acted for). */

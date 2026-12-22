@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Creating a club, or asking an operator to (CLUB_CREATION, ADR 0018), of a
 // club type whose roles the club gets (P1.15 B).
-import { enumKey } from "@clubadmin/i18n";
-import { JOIN_POLICIES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { JOIN_POLICIES } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";

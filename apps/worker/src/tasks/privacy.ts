@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Privacy jobs (P1.8a, ADR 0041). They run as clubadmin_retention (the
+// Privacy jobs (P1.8a, ADR 0041). They run as laganda_retention (the
 // worker's retention handle, DATABASE_RETENTION_URL): its policies see every
 // club, and only it may call the privacy.* functions or delete audit events.
 // One transaction per step; payloads and logs carry IDs and counts only.
@@ -14,8 +14,8 @@
 // - privacy:protection_changed: a protected person's photo, video, streaming
 //   and contact consents end (outbox, person.protection.changed).
 
-import { audit, type Database, outbox, type OutboxHandler, type SQL, sql } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+import { audit, type Database, outbox, type OutboxHandler, type SQL, sql } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   CLUB_SETTINGS,
   type ClubSettingKey,
@@ -24,7 +24,7 @@ import {
   PRIVACY_POLICY_TEMPLATE_VERSION,
   PROTECTED_INAPPLICABLE_PURPOSES,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 const BATCH = 500;

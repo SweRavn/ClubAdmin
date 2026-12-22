@@ -4,13 +4,13 @@
 // enforces the club's access state for every club request: read-only clubs
 // refuse changes, suspended clubs everything but exports (ADR 0013).
 
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import type {
   ClubAccessState,
   EntitlementFeature,
   EntitlementLimit,
   EntitlementsResponse,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { EntitlementsCache } from "../../platform/entitlements/entitlements.cache.ts";
 import type {

@@ -24,15 +24,15 @@ the incident). **Time:** about 15 minutes plus the size of the database.
 
    It runs every check (including the deletion-ledger replay, so people
    erased since then stay erased) and prints the container name, for example
-   `clubadmin-verify-mgf3k2a1`.
+   `laganda-verify-mgf3k2a1`.
 
 3. Extract the club's rows as CSV files (one per table, plus its people and
    their guardianships; never login emails):
 
    ```sh
-   C=clubadmin-verify-mgf3k2a1
+   C=laganda-verify-mgf3k2a1
    docker exec $C install -d -o postgres -m 0700 /tmp/club-export
-   docker exec -i $C psql -U postgres -d clubadmin -v club=<club id> -v dir=/tmp/club-export \
+   docker exec -i $C psql -U postgres -d laganda -v club=<club id> -v dir=/tmp/club-export \
      < infra/backup/runbooks/export-club.sql
    docker cp $C:/tmp/club-export ./club-export-<club id>
    ```

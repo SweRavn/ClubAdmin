@@ -4,7 +4,7 @@
 // are named by the host's IDs; the plugin never sees anything it did not ask
 // for, and never a database.
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import type { DataField } from "./manifest.ts";
 

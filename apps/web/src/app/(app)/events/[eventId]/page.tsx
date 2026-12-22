@@ -5,8 +5,8 @@
 // up" and "Remove" with a reason, and the CSV export. Sensitive answers
 // reach only those the API unseals them for. Works without client
 // JavaScript.
-import { enumKey } from "@clubadmin/i18n";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

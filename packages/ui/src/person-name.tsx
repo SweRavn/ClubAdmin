@@ -5,7 +5,7 @@
 // flag that shows the icon. The text comes from personLabel
 // (packages/shared), shared with the mobile app.
 
-import { type Exactly, personLabel, type PersonSummary } from "@clubadmin/shared";
+import { type Exactly, personLabel, type PersonSummary } from "@laganda/shared";
 import type { ReactNode } from "react";
 
 import { PersonAvatar, type PersonAvatarSize } from "./person-avatar.tsx";

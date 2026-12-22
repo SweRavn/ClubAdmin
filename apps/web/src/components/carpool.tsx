@@ -5,9 +5,9 @@
 // would be the only child with one adult (the driver's name is shown here,
 // never in a notice); offering a car; the leaders' list of who has no ride.
 // Passengers are named only to those the API names them to.
-import { enumKey } from "@clubadmin/i18n";
-import { type Carpool, type CarpoolOffer, localDate, localTime } from "@clubadmin/shared";
-import { personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { type Carpool, type CarpoolOffer, localDate, localTime } from "@laganda/shared";
+import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { getMyCarpoolSettings } from "../server/data.ts";

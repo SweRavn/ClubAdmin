@@ -7,7 +7,7 @@
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 
-import { signV4 } from "@clubadmin/devtools/s3";
+import { signV4 } from "@laganda/devtools/s3";
 
 import type { OpsEnv } from "./env.ts";
 import { required } from "./env.ts";

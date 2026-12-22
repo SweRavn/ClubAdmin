@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, eq, isNull, schema, sql, type Tx } from "@clubadmin/db";
-import type { ClubRole } from "@clubadmin/shared";
+import { and, eq, isNull, schema, sql, type Tx } from "@laganda/db";
+import type { ClubRole } from "@laganda/shared";
 
 const {
   clubRoleAssignments: roles,

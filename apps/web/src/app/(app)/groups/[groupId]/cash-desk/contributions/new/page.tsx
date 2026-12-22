@@ -7,7 +7,7 @@
 // The confirmation carries an idempotency key, so posting twice asks once.
 import { randomUUID } from "node:crypto";
 
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 

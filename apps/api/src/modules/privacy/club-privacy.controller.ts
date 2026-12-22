@@ -26,7 +26,7 @@ import {
   type SettingDecision,
   SettingDecisionSchema,
   type z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Inject, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

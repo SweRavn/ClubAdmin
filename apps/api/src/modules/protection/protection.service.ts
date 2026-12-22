@@ -4,8 +4,8 @@
 // to those who may change it, the person's access log across clubs and the
 // club's profile view log for club managers, and the club's logging mode.
 
-import { ageOn } from "@clubadmin/country-packs";
-import { audit, type Database } from "@clubadmin/db";
+import { ageOn } from "@laganda/country-packs";
+import { audit, type Database } from "@laganda/db";
 import type {
   ClubProfileViews,
   ClubProfileViewsQuery,
@@ -15,7 +15,7 @@ import type {
   ProfileViewLoggingMode,
   ProfileViewPage,
   ProtectionState,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import type { AccountsService } from "../accounts/index.ts";

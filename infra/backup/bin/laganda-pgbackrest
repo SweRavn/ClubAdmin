@@ -24,7 +24,7 @@ secret() {
 
 require() {
   if [ -z "$2" ]; then
-    echo "clubadmin-pgbackrest: $1 is not set" >&2
+    echo "laganda-pgbackrest: $1 is not set" >&2
     exit 64
   fi
 }
@@ -40,11 +40,11 @@ require BACKUP_S3_ACCESS_KEY_ID "$key_id"
 require BACKUP_S3_SECRET_ACCESS_KEY "$key_secret"
 require BACKUP_CIPHER_PASS "$cipher_pass"
 
-path=${BACKUP_PATH:-/clubadmin}
+path=${BACKUP_PATH:-/laganda}
 
-export PGBACKREST_STANZA=${BACKUP_STANZA:-clubadmin}
+export PGBACKREST_STANZA=${BACKUP_STANZA:-laganda}
 # Commands pgBackRest writes (restore_command after a restore) use this wrapper.
-export PGBACKREST_CMD=/usr/local/bin/clubadmin-pgbackrest
+export PGBACKREST_CMD=/usr/local/bin/laganda-pgbackrest
 export PGBACKREST_PG1_PATH=${PGDATA:-/var/lib/postgresql/18/docker}
 export PGBACKREST_PG1_SOCKET_PATH=/var/run/postgresql
 export PGBACKREST_PG1_USER=${POSTGRES_USER:-postgres}

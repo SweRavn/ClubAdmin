@@ -3,7 +3,7 @@
 // Maestro login flow (CI), using the admin token. Prints the email.
 // Usage: ZITADEL_PAT=... node scripts/create-e2e-user.mts <password>
 
-const issuer = process.env.AUTH_ISSUER ?? "https://auth.clubadmin.localhost";
+const issuer = process.env.AUTH_ISSUER ?? "https://auth.laganda.localhost";
 const token = process.env.ZITADEL_PAT;
 const password = process.argv[2];
 if (!token || !password) throw new Error("usage: ZITADEL_PAT=... create-e2e-user.mts <password>");

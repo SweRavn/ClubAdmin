@@ -25,7 +25,7 @@ import {
   isSupportedCountry,
   normalizeBankAccount,
   paymentReference,
-} from "@clubadmin/country-packs";
+} from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -34,9 +34,9 @@ import {
   savepoint,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import type { Logger } from "@clubadmin/server-kit";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+} from "@laganda/db";
+import type { Logger } from "@laganda/server-kit";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   addDays,
   type ClubFeeInvoicesQuery,
@@ -67,7 +67,7 @@ import {
   type UpdateFeePlanInput,
   UpdateFeePlanSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

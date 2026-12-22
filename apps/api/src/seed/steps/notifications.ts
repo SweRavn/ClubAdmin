@@ -18,9 +18,9 @@
 // handler, so starting the worker sends no notices, emails or pushes for
 // them.
 
-import { sql, type Tx } from "@clubadmin/db";
-import { hashPushToken, sealPushToken } from "@clubadmin/server-kit/notifications";
-import { type NotificationType, notificationTypeInfo, uuidv7 } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import { hashPushToken, sealPushToken } from "@laganda/server-kit/notifications";
+import { type NotificationType, notificationTypeInfo, uuidv7 } from "@laganda/shared";
 
 import type { DemoStep } from "../environment.ts";
 

@@ -10,15 +10,15 @@ import {
   outbox,
   type OutboxHandler,
   sql,
-} from "@clubadmin/db";
-import { countQueries, createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+} from "@laganda/db";
+import { countQueries, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
   relationshipSetKey,
   uuidv7,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Module } from "@nestjs/common";
 import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
@@ -118,7 +118,7 @@ beforeAll(async () => {
       CALENDAR_TOKEN_KEY: "calendar-token-key-for-tests-0123456789",
       // Upload and download links are signed offline (P2.2); nothing is stored.
       S3_ENDPOINT: "http://127.0.0.1:9",
-      S3_PUBLIC_ENDPOINT: "https://s3.clubadmin.test",
+      S3_PUBLIC_ENDPOINT: "https://s3.laganda.test",
       S3_REGION: "garage",
       S3_ACCESS_KEY_ID: "GKtest",
       S3_SECRET_ACCESS_KEY: "test-secret",

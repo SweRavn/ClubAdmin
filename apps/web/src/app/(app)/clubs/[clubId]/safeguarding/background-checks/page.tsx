@@ -5,8 +5,8 @@
 // uploaded, never one's own); a request the club starts (Norway: the
 // confirmation of purpose); the requirements (the plugin's, the club's
 // stricter additions, duty types' categories). People through the presenter.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

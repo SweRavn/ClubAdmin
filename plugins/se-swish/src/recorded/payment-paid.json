@@ -10,7 +10,7 @@
       "id": "0199A00000007000800000000000A1A1",
       "payeePaymentReference": "0199A00000007000800000000000A1A",
       "paymentReference": "6D6CD7406ECE4542A80152D909EF9F6B",
-      "callbackUrl": "https://clubadmin.localhost/api/v1/payments/callbacks/token",
+      "callbackUrl": "https://laganda.localhost/api/v1/payments/callbacks/token",
       "payerAlias": "46712345678",
       "payeeAlias": "1231181189",
       "amount": 150.0,

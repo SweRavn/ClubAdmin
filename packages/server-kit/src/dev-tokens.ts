@@ -5,7 +5,7 @@
 // the API accepts them only when DEV_AUTH is on, which is refused outside
 // development.
 
-import { DEV_AUTH_AUDIENCE, DEV_AUTH_ISSUER, DEV_AUTH_SUBJECT_PREFIX } from "@clubadmin/shared";
+import { DEV_AUTH_AUDIENCE, DEV_AUTH_ISSUER, DEV_AUTH_SUBJECT_PREFIX } from "@laganda/shared";
 import { SignJWT } from "jose";
 
 export const DEV_TOKEN_SECONDS = 600;

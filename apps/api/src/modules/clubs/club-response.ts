@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ClubResponse } from "@clubadmin/shared";
+import type { ClubResponse } from "@laganda/shared";
 
 import type { Club } from "./clubs.service.ts";
 

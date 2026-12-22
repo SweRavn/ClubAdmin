@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { settingsFor } from "./context.ts";
@@ -110,13 +110,13 @@ describe("history exclusions", () => {
 });
 
 describe("urls", () => {
-  const url = "postgresql://postgres:p%40ss@127.0.0.1:5432/clubadmin";
+  const url = "postgresql://postgres:p%40ss@127.0.0.1:5432/laganda";
   it("switches database and credentials and redacts passwords", () => {
     expect(withDatabase(url, "other")).toBe("postgresql://postgres:p%40ss@127.0.0.1:5432/other");
-    expect(withCredentials(url, "clubadmin_app", "s3cr3t/!")).toBe(
-      "postgresql://clubadmin_app:s3cr3t%2F!@127.0.0.1:5432/clubadmin",
+    expect(withCredentials(url, "laganda_app", "s3cr3t/!")).toBe(
+      "postgresql://laganda_app:s3cr3t%2F!@127.0.0.1:5432/laganda",
     );
-    expect(databaseName(url)).toBe("clubadmin");
-    expect(redactUrl(url)).toBe("postgresql://postgres:***@127.0.0.1:5432/clubadmin");
+    expect(databaseName(url)).toBe("laganda");
+    expect(redactUrl(url)).toBe("postgresql://postgres:***@127.0.0.1:5432/laganda");
   });
 });

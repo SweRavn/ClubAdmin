@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What the crossed-out camera means (P1.12, ADR 0022): a short, translated
 // explanation for leaders and members, linked from the protected notices.
-import { ProtectedBadge } from "@clubadmin/ui";
+import { ProtectedBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata() {

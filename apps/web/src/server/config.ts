@@ -3,14 +3,14 @@
 // from the environment (in development: the repository's .env.local, loaded
 // by next.config.ts).
 
-import { envBoolean, parseConfig } from "@clubadmin/server-kit/config";
-import { devAuthViolation, PRODUCT_NAME, PRODUCT_NAME_PATTERN, z } from "@clubadmin/shared";
+import { envBoolean, parseConfig } from "@laganda/server-kit/config";
+import { devAuthViolation, PRODUCT_NAME, PRODUCT_NAME_PATTERN, z } from "@laganda/shared";
 
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
     DEPLOYMENT_MODE: z.enum(["self_hosted", "hosted"]).default("self_hosted"),
-    PUBLIC_WEB_URL: z.url().default("https://clubadmin.localhost"),
+    PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),
     /** The product's name in everything people see (ADR 0071). */
     PRODUCT_NAME: z.string().regex(PRODUCT_NAME_PATTERN).default(PRODUCT_NAME),
     /** The API as the BFF reaches it (server to server). */

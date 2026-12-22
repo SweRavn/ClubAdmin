@@ -6,8 +6,8 @@
 
 import { readFileSync } from "node:fs";
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { guardianInvitationToken } from "@clubadmin/server-kit/invitations";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { guardianInvitationToken } from "@laganda/server-kit/invitations";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

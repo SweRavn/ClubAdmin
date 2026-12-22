@@ -2,8 +2,8 @@
 // The club's protected members (P1.12): the register filtered to members
 // with protected identity, with the source and when the club set it. Club
 // managers only; linked from the club page and from the managers' notices.
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 

@@ -5,7 +5,7 @@
 // role, a page at a time, plus people added by searching the register; a
 // role filter narrows the rows. Group roles are given in each group's
 // administration (a membership with a role), linked from here.
-import { personLabel } from "@clubadmin/ui";
+import { personLabel } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

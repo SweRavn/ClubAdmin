@@ -10,9 +10,9 @@
 // uploaded, their profile pictures) are named in their rows (`file`, a path
 // in the ZIP) and listed in the part's `files`; the job copies them in.
 
-import { type Database, type SQL, sql, type Tx } from "@clubadmin/db";
-import type { Locale } from "@clubadmin/i18n";
-import { pickText, renderTemplate, variableValues } from "@clubadmin/server-kit/automations";
+import { type Database, type SQL, sql, type Tx } from "@laganda/db";
+import type { Locale } from "@laganda/i18n";
+import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
 import {
   type ConsentPurpose,
   DATA_EXPORT_SCHEMA_VERSION,
@@ -20,7 +20,7 @@ import {
   type PersonSummary,
   PICTURE_MAX_BYTES,
   pictureObjectKey,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
 import type { DietaryService } from "../../dietary/index.ts";

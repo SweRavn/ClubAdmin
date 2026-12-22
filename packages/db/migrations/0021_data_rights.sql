@@ -69,9 +69,9 @@ CREATE POLICY requester_insert ON public.data_exports FOR INSERT
     AND (subject_person_id = app.current_person_id() OR app.is_full_guardian_of(subject_person_id)));
 CREATE POLICY system_access ON public.data_exports
   USING (app.is_system()) WITH CHECK (app.is_system());
-CREATE POLICY retention_access ON public.data_exports TO clubadmin_retention USING (true) WITH CHECK (true);
-REVOKE DELETE ON public.data_exports FROM clubadmin_app, clubadmin_operator;
-GRANT UPDATE, DELETE ON public.data_exports TO clubadmin_retention;
+CREATE POLICY retention_access ON public.data_exports TO laganda_retention USING (true) WITH CHECK (true);
+REVOKE DELETE ON public.data_exports FROM laganda_app, laganda_operator;
+GRANT UPDATE, DELETE ON public.data_exports TO laganda_retention;
 SELECT app.enable_updated_at('public.data_exports'),
   history.enable_history('public.data_exports');
 --> statement-breakpoint
@@ -87,9 +87,9 @@ CREATE POLICY concerned_access ON public.erasure_requests
     AND (person_id = app.current_person_id() OR app.is_full_guardian_of(person_id)));
 CREATE POLICY system_access ON public.erasure_requests
   USING (app.is_system()) WITH CHECK (app.is_system());
-CREATE POLICY retention_access ON public.erasure_requests TO clubadmin_retention USING (true) WITH CHECK (true);
-REVOKE DELETE ON public.erasure_requests FROM clubadmin_app, clubadmin_operator;
-GRANT UPDATE, DELETE ON public.erasure_requests TO clubadmin_retention;
+CREATE POLICY retention_access ON public.erasure_requests TO laganda_retention USING (true) WITH CHECK (true);
+REVOKE DELETE ON public.erasure_requests FROM laganda_app, laganda_operator;
+GRANT UPDATE, DELETE ON public.erasure_requests TO laganda_retention;
 SELECT app.enable_updated_at('public.erasure_requests'),
   history.enable_history('public.erasure_requests');
 --> statement-breakpoint
@@ -394,7 +394,7 @@ CREATE FUNCTION app.erasure_assignments(p_people uuid[])
   FROM facts f
 $$;
 REVOKE ALL ON FUNCTION app.erasure_assignments(uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.erasure_assignments(uuid[]) TO clubadmin_app, clubadmin_retention;
+GRANT EXECUTE ON FUNCTION app.erasure_assignments(uuid[]) TO laganda_app, laganda_retention;
 --> statement-breakpoint
 
 -- The caller's wards (full guardianship) with whether they have a login (an
@@ -436,4 +436,4 @@ CREATE FUNCTION app.ward_logins(p_guardian uuid)
   FROM wards w
 $$;
 REVOKE ALL ON FUNCTION app.ward_logins(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.ward_logins(uuid) TO clubadmin_app, clubadmin_retention;
+GRANT EXECUTE ON FUNCTION app.ward_logins(uuid) TO laganda_app, laganda_retention;

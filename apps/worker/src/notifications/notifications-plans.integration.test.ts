@@ -6,8 +6,8 @@
 // answer-reminder scan and retention use their indexes (no sequential scan
 // of the large tables), as the app role in system context.
 
-import { type SQL, sql, type Tx } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { type SQL, sql, type Tx } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { digestRecipientsQuery, dueQuery, pushBudgetQuery } from "./deliver.ts";

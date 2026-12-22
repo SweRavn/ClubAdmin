@@ -2,8 +2,8 @@
 // Join a club (P3.2, #17): ask to join for myself and the children I act
 // for (open clubs take us at once), and the groups that take applications
 // for their waiting lists. No people of the club are shown.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

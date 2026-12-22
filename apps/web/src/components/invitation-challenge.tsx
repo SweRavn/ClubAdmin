@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The invitation pages' check on suspicious traffic (S.1): solved by the
 // browser, or a plain link without JavaScript (a small budget per hour).
-import type { Challenge } from "@clubadmin/shared";
+import type { Challenge } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ChallengeGate } from "./challenge-gate.tsx";

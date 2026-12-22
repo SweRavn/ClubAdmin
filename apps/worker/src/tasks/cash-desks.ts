@@ -5,8 +5,8 @@
 // cancels the payment requests through the payments service, only when the
 // person has an open share in the club (the shares' person index).
 
-import { type OutboxHandler, sql } from "@clubadmin/db";
-import { DOMAIN_EVENTS } from "@clubadmin/shared";
+import { type OutboxHandler, sql } from "@laganda/db";
+import { DOMAIN_EVENTS } from "@laganda/shared";
 
 import { useClub } from "../notifications/recipients.ts";
 

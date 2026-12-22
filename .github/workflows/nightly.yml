@@ -44,7 +44,7 @@ jobs:
 
       - name: History and audit on volume
         timeout-minutes: 10
-        run: pnpm --filter @clubadmin/api test:volume
+        run: pnpm --filter @laganda/api test:volume
 
   # P3.16 decision 10: the production stack (scripts/install.sh, as built
   # from this commit) in load-test mode (LOAD_TEST: development tokens, no
@@ -64,7 +64,7 @@ jobs:
 
       - name: Install the production stack (scripts/install.sh)
         run: |
-          bash scripts/install.sh --domain ci.clubadmin.test --email operator@ci.clubadmin.test \
+          bash scripts/install.sh --domain ci.laganda.test --email operator@ci.laganda.test \
             --tls internal --no-clamav --build
 
       - name: Load-test mode and the load scenario
@@ -75,7 +75,7 @@ jobs:
           env_set LOAD_TEST true
           env_set DEV_AUTH true
           env_set DEV_AUTH_KEY "$(openssl rand -hex 32)"
-          tools "$(env_get CLUBADMIN_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 10
+          tools "$(env_get LAGANDA_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 10
           compose up --detach --no-deps --wait --wait-timeout 180 api worker web
           wait_public_ready 120
 

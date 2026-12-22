@@ -2,7 +2,7 @@
 // The club's managers (the locked club_manager role, ADR 0018) in the app
 // (P3.2): appoint another, hand over to a successor (they accept), remove
 // one or step down; never the last one (the API says so).
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";

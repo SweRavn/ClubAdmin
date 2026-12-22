@@ -2,7 +2,7 @@
 // Integration-test harness for the domain modules: a fresh database per test
 // file and the services wired to it.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll } from "vitest";
 
 import { type CoreServices, createCoreServices } from "./services.ts";

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Demo data (ADR 0026, P3.19): a district's fixture feed, served in
      development by Caddy at
-     https://feeds.clubadmin.localhost/volleyboll-region-syd.xml. No club
+     https://feeds.laganda.localhost/volleyboll-region-syd.xml. No club
      follows it in the seed: add it under Bevakningar → Källor to see a feed
      fetched by the API's job (WATCH_FETCH_PRIVATE_HOSTS). Made-up news. -->
 <rss version="2.0">
   <channel>
     <title>Volleyboll Region Syd</title>
-    <link>https://feeds.clubadmin.localhost/volleyboll-region-syd/</link>
+    <link>https://feeds.laganda.localhost/volleyboll-region-syd/</link>
     <description>Nyheter från Volleyboll Region Syd (demodata)</description>
     <language>sv</language>
     <item>
       <title>Regionens ungdomsläger i påsk: anmälan öppen</title>
-      <link>https://feeds.clubadmin.localhost/volleyboll-region-syd/ungdomslager-pask</link>
+      <link>https://feeds.laganda.localhost/volleyboll-region-syd/ungdomslager-pask</link>
       <guid isPermaLink="false">syd-2026-ungdomslager-pask</guid>
       <pubDate>Tue, 08 Dec 2026 18:00:00 +0100</pubDate>
       <description>Regionens ungdomsläger för spelare födda 2011–2014 hålls i Lund under påsklovet. Föreningarna anmäler sina spelare senast den 1 mars.</description>
@@ -20,7 +20,7 @@
     </item>
     <item>
       <title>Seriespelet i division 3 startar om den 16 januari</title>
-      <link>https://feeds.clubadmin.localhost/volleyboll-region-syd/division-3-varen</link>
+      <link>https://feeds.laganda.localhost/volleyboll-region-syd/division-3-varen</link>
       <guid isPermaLink="false">syd-2026-division-3-varen</guid>
       <pubDate>Tue, 01 Dec 2026 12:00:00 +0100</pubDate>
       <description>Vårens seriespel i division 3 startar helgen den 16–17 januari. Spelprogrammet finns hos regionen.</description>

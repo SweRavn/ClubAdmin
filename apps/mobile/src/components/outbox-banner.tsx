@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The outbox's state (P1.5): how many changes wait for coverage, and the
 // ones the server refused, with the reason, until dismissed.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 

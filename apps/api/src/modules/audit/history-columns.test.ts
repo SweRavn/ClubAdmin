@@ -3,7 +3,7 @@
 // catalogues (P1.9): every label and enum the policy uses, every resource,
 // verb, own sentence and category, in sv and en (nb falls back to en).
 
-import { catalogues } from "@clubadmin/i18n";
+import { catalogues } from "@laganda/i18n";
 import {
   AUDIT_ACTION_SENTENCES,
   AUDIT_ACTIONS,
@@ -13,7 +13,7 @@ import {
   auditSentenceKey,
   CLUB_HISTORY_RESOURCES,
   HISTORY_RESOURCES,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { HISTORY_POLICY, policyMessageKeys, ruleOf } from "./history-columns.ts";

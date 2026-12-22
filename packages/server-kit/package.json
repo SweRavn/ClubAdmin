@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/server-kit",
+  "name": "@laganda/server-kit",
   "version": "0.0.0",
   "private": true,
   "description": "Shared bootstrap for server processes (API, worker): config, logging with redaction, telemetry, shutdown",
@@ -30,8 +30,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/i18n": "workspace:*",
-    "@clubadmin/shared": "workspace:*",
+    "@laganda/i18n": "workspace:*",
+    "@laganda/shared": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-metrics-otlp-http": "catalog:",
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
@@ -51,7 +51,7 @@
     "pino": "catalog:"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

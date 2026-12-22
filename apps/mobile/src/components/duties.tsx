@@ -7,8 +7,8 @@
 // one's own). Planning shifts happens on the web. Cache first: the cached
 // lists show at once.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 

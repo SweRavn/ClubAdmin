@@ -4,8 +4,8 @@
 // announcement (their indexes); audiences are checked in SQL
 // (app.audience_includes, app.announcement_readable), never row by row.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { AnnouncementChannel, AnnouncementStatus, GroupKind } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { AnnouncementChannel, AnnouncementStatus, GroupKind } from "@laganda/shared";
 
 export interface AnnouncementRow {
   id: string;

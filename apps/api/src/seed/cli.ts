@@ -10,7 +10,7 @@
 
 /* eslint-disable no-console -- a command-line tool; prints no personal data */
 
-import { createDatabase } from "@clubadmin/db";
+import { createDatabase } from "@laganda/db";
 import {
   type AdminQuery,
   bootstrap,
@@ -18,9 +18,9 @@ import {
   passwordsFromEnv,
   recreateDatabase,
   withAdminConnection,
-} from "@clubadmin/db/admin";
-import { loadEnvFiles } from "@clubadmin/server-kit";
-import { ObjectStorage, objectStorageConfig } from "@clubadmin/server-kit/object-storage";
+} from "@laganda/db/admin";
+import { loadEnvFiles } from "@laganda/server-kit";
+import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 
 import { createCoreServices } from "../domain-services.ts";
 import { FieldEncryption } from "../platform/crypto/field-encryption.ts";
@@ -126,14 +126,14 @@ async function main(command: string | undefined, argv: string[]): Promise<number
   const db = createDatabase({
     url: requireEnv("DATABASE_URL"),
     max: 4,
-    applicationName: "clubadmin-seed",
+    applicationName: "laganda-seed",
   });
   // Demo files are stored when S3_* is set (pnpm dev:services); downloads then work.
   const storageConfig = objectStorageConfig({
     S3_ENDPOINT: process.env.S3_ENDPOINT,
     S3_PUBLIC_ENDPOINT: process.env.S3_PUBLIC_ENDPOINT,
     S3_REGION: process.env.S3_REGION ?? "garage",
-    S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "clubadmin-files",
+    S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "laganda-files",
     S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
     S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
   });

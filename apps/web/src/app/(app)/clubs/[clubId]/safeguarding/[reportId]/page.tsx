@@ -5,9 +5,9 @@
 // the chat itself while a confirmed read lasts (every load is a logged
 // read; hidden texts are shown as the record), hiding a message, muting
 // the reported person and closing the case with its outcome.
-import { enumKey } from "@clubadmin/i18n";
-import { CHAT_MUTE_MAX_HOURS, CHAT_REPORT_OUTCOMES } from "@clubadmin/shared";
-import { formatDateTime, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { CHAT_MUTE_MAX_HOURS, CHAT_REPORT_OUTCOMES } from "@laganda/shared";
+import { formatDateTime, RoleBadge } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

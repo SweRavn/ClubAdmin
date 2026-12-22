@@ -4,7 +4,7 @@
 // step, the reminder fee and the new last day to pay; the treasurer picks
 // which to send. Nothing is sent until "Skicka påminnelser". For
 // club.fees.manage. People only as the API presented them (ADR 0022).
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

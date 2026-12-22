@@ -205,7 +205,7 @@ CREATE FUNCTION app.audience_includes(p_audience uuid, p_person uuid) RETURNS bo
         WHERE r.person_id = p_person AND r.role_id = e.role_id AND r.valid_to IS NULL)))
 $$;
 REVOKE ALL ON FUNCTION app.audience_includes(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.audience_includes(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.audience_includes(uuid, uuid) TO laganda_app;
 
 -- The audience that applies to a folder: its own, or the nearest ancestor's.
 CREATE FUNCTION app.folder_audience(p_folder uuid) RETURNS uuid
@@ -219,7 +219,7 @@ CREATE FUNCTION app.folder_audience(p_folder uuid) RETURNS uuid
   SELECT up.audience_id FROM up WHERE up.audience_id IS NOT NULL ORDER BY up.depth LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION app.folder_audience(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.folder_audience(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.folder_audience(uuid) TO laganda_app;
 
 -- A document's audience: its own, or its folder's.
 CREATE FUNCTION app.document_audience(p_document uuid) RETURNS uuid
@@ -228,7 +228,7 @@ CREATE FUNCTION app.document_audience(p_document uuid) RETURNS uuid
   FROM public.documents d WHERE d.id = p_document
 $$;
 REVOKE ALL ON FUNCTION app.document_audience(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.document_audience(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.document_audience(uuid) TO laganda_app;
 
 -- Whether an audience is narrower than the club (downloads are then audited).
 CREATE FUNCTION app.audience_is_narrow(p_audience uuid) RETURNS boolean
@@ -238,7 +238,7 @@ CREATE FUNCTION app.audience_is_narrow(p_audience uuid) RETURNS boolean
     WHERE e.audience_id = p_audience AND e.kind IN ('club', 'public'))
 $$;
 REVOKE ALL ON FUNCTION app.audience_is_narrow(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.audience_is_narrow(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.audience_is_narrow(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The file archive's permissions in the template (the template of 0040 with

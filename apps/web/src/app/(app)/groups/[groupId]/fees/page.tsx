@@ -3,8 +3,8 @@
 // player's fees are paid, open or overdue, never the amounts. Only when
 // the club lets leaders see it (off by default); the counts include the
 // protected players the leader may not see by name (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

@@ -5,7 +5,7 @@
 // contributions. Other leaders and the treasurer read it. Cached first: the
 // group page has prefetched it.
 
-import { ApiError } from "@clubadmin/api-client";
+import { ApiError } from "@laganda/api-client";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";

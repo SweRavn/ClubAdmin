@@ -5,8 +5,8 @@
 // consent notes only for full guardians, the ward and the club's
 // administrators; invitation emails only for full guardians and the inviter.
 
-import type { z } from "@clubadmin/shared";
-import type { PendingGuardianInvitationSchema } from "@clubadmin/shared";
+import type { z } from "@laganda/shared";
+import type { PendingGuardianInvitationSchema } from "@laganda/shared";
 import {
   type GuardianEntry,
   type GuardianshipKind,
@@ -14,7 +14,7 @@ import {
   type GuardianshipStatus,
   isFullGuardianshipKind,
   type PersonSummary,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { RequestAuthorization } from "../request-authorization.ts";
 import type { PersonPresenter, PresentablePerson } from "./person.presenter.ts";

@@ -3,9 +3,9 @@
 // (through the PersonPresenter), its receipts; a draft is changed, posted
 // or deleted, a posted voucher is corrected by a reversal. A receipt is
 // uploaded to a folder of the file archive and attached in one step.
-import { enumKey } from "@clubadmin/i18n";
-import { DOCUMENT_MAX_BYTES } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { DOCUMENT_MAX_BYTES } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

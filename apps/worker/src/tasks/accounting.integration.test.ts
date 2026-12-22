@@ -13,9 +13,9 @@
 // nothing else of the club or another club is touched; the API's role
 // cannot reach the system path. A second run does nothing.
 
-import { createDatabase, type Database, outbox, sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { createDatabase, type Database, outbox, sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
@@ -555,7 +555,7 @@ describe("accounting:retention", () => {
     await outbox.dispatch(t.db, notices[0]!.id, [
       notificationsHandler({
         channels: { email: false, push: false },
-        mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+        mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
       }),
     ]);
     const rows = await admin<{ recipient_person_id: string; params: Record<string, string> }>(

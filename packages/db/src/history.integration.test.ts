@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -71,7 +71,7 @@ describe("record history", () => {
       on_behalf_of_person_id: elsa,
       actor_kind: "person",
       request_id: "req-123",
-      db_role: "clubadmin_app",
+      db_role: "laganda_app",
     });
   });
 
@@ -155,7 +155,7 @@ describe("record history", () => {
   });
 
   it("requires operators to identify themselves", async () => {
-    await t.query("admin", "GRANT clubadmin_operator TO postgres").catch(() => undefined);
+    await t.query("admin", "GRANT laganda_operator TO postgres").catch(() => undefined);
     const id = await insertItem("Operator");
     await expect(
       t.query(
@@ -171,7 +171,7 @@ describe("record history", () => {
     );
     expect((await historyOf(id)).at(-1)).toMatchObject({
       actor_kind: "operator",
-      db_role: "clubadmin_operator",
+      db_role: "laganda_operator",
     });
   });
 });

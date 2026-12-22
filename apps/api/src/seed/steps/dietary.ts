@@ -6,7 +6,7 @@
 // none yet (Anna records hers in the Playwright test). Höstcupen serves food
 // (the events step), so Erik sees the cup's kitchen list and F2017's counts.
 
-import type { ActorContext } from "@clubadmin/db";
+import type { ActorContext } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

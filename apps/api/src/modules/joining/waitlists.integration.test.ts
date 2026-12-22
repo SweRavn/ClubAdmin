@@ -4,7 +4,7 @@
 // answering offers, admission across the club membership and join requests,
 // and the club managers' view.
 
-import { sql } from "@clubadmin/db";
+import { sql } from "@laganda/db";
 import { describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

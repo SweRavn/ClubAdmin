@@ -3,8 +3,8 @@
 // what: club managers and treasurers their club's subscription, operators
 // everything, jobs (the entitlement source) the club they work in.
 
-import { and, asc, desc, eq, inArray, sql, tables, type Tx } from "@clubadmin/db";
-import { uuidv7 } from "@clubadmin/shared";
+import { and, asc, desc, eq, inArray, sql, tables, type Tx } from "@laganda/db";
+import { uuidv7 } from "@laganda/shared";
 
 const { billingPlans, billingPlanEntitlements, billingSubscriptions } = tables;
 

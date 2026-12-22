@@ -18,7 +18,7 @@ import {
   type SeriesRule,
   type SeriesSlot,
   type TransportMode,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,

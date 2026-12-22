@@ -5,8 +5,8 @@
 // an empty field keeps it). Needs club.plugins.manage with a second factor;
 // without one the page says so. What each plugin is given (its declared
 // data) and which hosts it calls are shown before it is turned on.
-import { enumKey } from "@clubadmin/i18n";
-import type { ClubPlugin } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { ClubPlugin } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

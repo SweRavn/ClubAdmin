@@ -32,7 +32,7 @@ type Messages = { groups: { order: number; message: string }[] };
 
 /** The emojibase group of skin tones and hair components: not offered alone. */
 const COMPONENT_GROUP = 2;
-const RECENT_KEY = "clubadmin.emoji.recent";
+const RECENT_KEY = "laganda.emoji.recent";
 const RECENT_MAX = 24;
 /** Emoji per row of the grid (arrow keys move by this much up and down). */
 const COLUMNS = 8;

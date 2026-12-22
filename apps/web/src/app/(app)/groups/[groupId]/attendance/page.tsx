@@ -3,8 +3,8 @@
 // present / absent / excused and rate, and per session the number present
 // with the LOK-stöd hints. For leaders, owners, club managers and
 // registrars. The period defaults to the last 90 days.
-import { enumKey } from "@clubadmin/i18n";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { PersonName } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../components/action-form.tsx";

@@ -7,7 +7,7 @@
 // "Skicka vidare" chooses the audience and goes to the announcement draft
 // it made. For club.watches.read; handling and forwarding for
 // club.watches.manage (forwarding also club.announcements.send).
-import { isUuid, WATCH_ITEM_STATES } from "@clubadmin/shared";
+import { isUuid, WATCH_ITEM_STATES } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 

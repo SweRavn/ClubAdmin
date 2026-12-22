@@ -8,9 +8,9 @@
 // it serves food; the exports need MFA and are audited. The value is sealed
 // at rest and redacted in the history; erasure deletes it.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { createKeyring, generateKeyBase64, parseMasterKeys } from "@clubadmin/server-kit/crypto";
-import type { DietaryList, DietaryNeeds, MyDietary } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
+import type { DietaryList, DietaryNeeds, MyDietary } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

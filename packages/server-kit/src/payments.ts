@@ -10,7 +10,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 /** Settings of the card provider (billing on only; api and worker). */
 export const paymentsConfigShape = {

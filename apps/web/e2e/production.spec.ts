@@ -11,7 +11,7 @@ import { CLUBS, GROUPS, PERSONAS } from "./personas.ts";
 async function signIn(page: Page, personId: string): Promise<void> {
   const { id, csrf } = await createTestSession(personId);
   // __Host- cookies have no Domain attribute: set them by URL.
-  const url = test.info().project.use.baseURL ?? "https://clubadmin.localhost";
+  const url = test.info().project.use.baseURL ?? "https://laganda.localhost";
   await page.context().addCookies([
     { name: "__Host-session", value: id, url, secure: true, httpOnly: true, sameSite: "Lax" },
     { name: "__Host-csrf", value: csrf, url, secure: true, sameSite: "Lax" },

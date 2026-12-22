@@ -4,7 +4,7 @@
 // contract versions, configuration, data minimisation, the logger, the
 // network limit and contained failures.
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {

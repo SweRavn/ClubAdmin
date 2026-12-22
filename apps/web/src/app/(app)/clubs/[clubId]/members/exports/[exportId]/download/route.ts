@@ -3,7 +3,7 @@
 // link (valid 5 minutes, the requester only) and redirects the browser to it.
 // Failures go back to the exports page with the problem's detail code.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../../../server/api.ts";

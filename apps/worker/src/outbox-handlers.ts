@@ -8,12 +8,12 @@ import {
   type CacheVersions,
   type LedgerSettings,
   type OutboxHandler,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   AUTHZ_VERSION_TTL_SECONDS,
   realtimePersonChannel,
   relationshipVersionKey,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Redis } from "ioredis";
 
 import {

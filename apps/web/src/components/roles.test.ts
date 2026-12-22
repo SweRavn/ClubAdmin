@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "Who can …?" lists the permissions by their name in the viewer's language (P2.7b).
-import { type Locale, translate } from "@clubadmin/i18n";
-import { PERMISSION_CATALOGUE } from "@clubadmin/shared";
+import { type Locale, translate } from "@laganda/i18n";
+import { PERMISSION_CATALOGUE } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { byPermissionName, permissionName } from "./roles.ts";

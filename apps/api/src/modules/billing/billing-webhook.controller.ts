@@ -2,7 +2,7 @@
 // Payment provider webhooks (P1.13 part B; BILLING_ENABLED only): public,
 // verified on the raw body by the provider's adapter, recorded by event ID
 // and processed by the worker. Rate-limited per address; never logs the body.
-import { WebhookAckSchema, WebhookParamsSchema, type z } from "@clubadmin/shared";
+import { WebhookAckSchema, WebhookParamsSchema, type z } from "@laganda/shared";
 import type { RawBodyRequest } from "@nestjs/common";
 import { Controller, Param, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";

@@ -3,7 +3,7 @@
 // database whose requests run at the same time, each in its own transaction
 // on its own pooled connection, so the races are the database's real ones.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll } from "vitest";
 

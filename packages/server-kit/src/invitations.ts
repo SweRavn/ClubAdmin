@@ -6,7 +6,7 @@
 
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 
-/** The alphabet of invitation codes (no look-alikes); same as INVITATION_CODE_ALPHABET in @clubadmin/shared. */
+/** The alphabet of invitation codes (no look-alikes); same as INVITATION_CODE_ALPHABET in @laganda/shared. */
 const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
 /** SHA-256 of a token or a normalised code, as stored in invitations.token_hash. */

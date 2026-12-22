@@ -8,7 +8,7 @@
 // Afterwards every cached view may show the person differently: the
 // person queries are refetched.
 
-import type { PictureRemovalReason } from "@clubadmin/shared";
+import type { PictureRemovalReason } from "@laganda/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { File, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";

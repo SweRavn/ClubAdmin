@@ -10,7 +10,7 @@ import {
   type DomainEventPayload,
   type DomainEventType,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { and, eq, sql } from "drizzle-orm";
 
 import { type Database, notePublished, type Tx } from "./database.ts";

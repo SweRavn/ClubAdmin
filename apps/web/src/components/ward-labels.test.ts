@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { PersonSummary } from "@clubadmin/shared";
+import type { PersonSummary } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { wardEntries } from "./ward-labels.ts";

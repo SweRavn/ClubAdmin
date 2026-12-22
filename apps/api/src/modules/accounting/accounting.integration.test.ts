@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   AccountingObject,
   AccountingObjectList,
@@ -31,7 +31,7 @@ import type {
   Voucher,
   VoucherPage,
   VoucherSeriesList,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

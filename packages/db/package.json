@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/db",
+  "name": "@laganda/db",
   "version": "0.0.0",
   "private": true,
   "description": "Database access: Drizzle schema, migrations, roles, tenant-scoped transactions, record history, audit, outbox",
@@ -20,7 +20,7 @@
     "bench": "node src/testing/bench.ts"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",
@@ -29,8 +29,8 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@clubadmin/server-kit": "workspace:*",
-    "@clubadmin/shared": "workspace:*",
+    "@laganda/server-kit": "workspace:*",
+    "@laganda/shared": "workspace:*",
     "drizzle-orm": "catalog:",
     "graphile-worker": "catalog:",
     "pg": "catalog:"

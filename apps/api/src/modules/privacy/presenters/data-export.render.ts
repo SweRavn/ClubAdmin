@@ -5,8 +5,8 @@
 // scripts) with a README: who controls each part, what is left out and how
 // to ask a club for more. Both are written part by part.
 
-import type { Locale } from "@clubadmin/i18n";
-import { message } from "@clubadmin/server-kit/notifications";
+import type { Locale } from "@laganda/i18n";
+import { message } from "@laganda/server-kit/notifications";
 
 import type {
   ClubPart,

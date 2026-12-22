@@ -13,7 +13,7 @@ import {
   hasLeadingZeroBits,
   parseChallengeSolution,
   setChallengeNumber,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { ValkeyClient } from "../../platform/infra/valkey.ts";
 

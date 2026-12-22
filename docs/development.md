@@ -24,7 +24,7 @@ sent to external services.
   reports `spawnSync docker ENOENT`.
 - `pnpm dev:trust-ca` exports the certificate and prints the PowerShell command
   that makes Windows browsers trust it; run that command in Windows.
-- Windows browsers reach `https://clubadmin.localhost` because Docker Desktop
+- Windows browsers reach `https://laganda.localhost` because Docker Desktop
   publishes the ports on Windows as well.
 
 ## First run
@@ -50,21 +50,21 @@ pnpm dev:down          # stop services, keep data
 
 | What                                                              | Where                                                                                                                                             |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Web app (its `/api` proxies to the API with the session's tokens) | https://clubadmin.localhost                                                                                                                       |
-| API directly                                                      | https://api.clubadmin.localhost                                                                                                                   |
-| Login (Zitadel)                                                   | https://auth.clubadmin.localhost (admin user and password in `.env.local`)                                                                        |
-| Emails sent by the system                                         | http://127.0.0.1:8025 or https://mail.clubadmin.localhost                                                                                         |
-| Fixture feeds of the demo's watches (P3.19)                       | https://feeds.clubadmin.localhost/svenska-volleybollforbundet.xml (files in `docs/demodata/feeds`; the API may fetch this host: `WATCH_FETCH_PRIVATE_HOSTS`) |
+| Web app (its `/api` proxies to the API with the session's tokens) | https://laganda.localhost                                                                                                                       |
+| API directly                                                      | https://api.laganda.localhost                                                                                                                   |
+| Login (Zitadel)                                                   | https://auth.laganda.localhost (admin user and password in `.env.local`)                                                                        |
+| Emails sent by the system                                         | http://127.0.0.1:8025 or https://mail.laganda.localhost                                                                                         |
+| Fixture feeds of the demo's watches (P3.19)                       | https://feeds.laganda.localhost/svenska-volleybollforbundet.xml (files in `docs/demodata/feeds`; the API may fetch this host: `WATCH_FETCH_PRIVATE_HOSTS`) |
 | PostgreSQL                                                        | `127.0.0.1:5432`, connection string `DATABASE_ADMIN_URL` in `.env.local`                                                                          |
 | Valkey                                                            | `127.0.0.1:6379`                                                                                                                                  |
-| Object storage (S3 API)                                           | `http://127.0.0.1:3900`, buckets `clubadmin-files`, `clubadmin-backups` and `clubadmin-files-replica` (these two with the separate backup key), `clubadmin-audit-stream` (its own key) |
+| Object storage (S3 API)                                           | `http://127.0.0.1:3900`, buckets `laganda-files`, `laganda-backups` and `laganda-files-replica` (these two with the separate backup key), `laganda-audit-stream` (its own key) |
 
-When the web app is not running, https://clubadmin.localhost shows a
+When the web app is not running, https://laganda.localhost shows a
 placeholder page served by Caddy.
 
 ## Logging in
 
-- **As anyone (DEV_AUTH):** https://clubadmin.localhost/login shows a
+- **As anyone (DEV_AUTH):** https://laganda.localhost/login shows a
   persona picker, grouped by club, with the demo personas (`pnpm dev` seeds them on its first
   start; `pnpm db:reset` starts over, see `seed-data.md`), each with what it
   tests, and everyone else who has a login. Tick "as if logged in with two-factor authentication" to test
@@ -72,7 +72,7 @@ placeholder page served by Caddy.
   development.
 - **For real (Zitadel):** "Log in with email" or "Create an account" on the
   same page. Sign-up sends a verification code to Mailpit
-  (http://127.0.0.1:8025). https://clubadmin.localhost/me shows who you are,
+  (http://127.0.0.1:8025). https://laganda.localhost/me shows who you are,
   `/me/sessions` where you are logged in.
 - **As a demo persona, for real:** `pnpm dev:idp-sync` creates every demo
   persona with a login as a Zitadel user with a verified email and the
@@ -85,16 +85,16 @@ placeholder page served by Caddy.
 - `pnpm dev:services` runs `pnpm auth:configure`, which applies
   `infra/zitadel/` to Zitadel and writes the client IDs to `.env.local`. Run it
   again after changing `infra/zitadel/`. The Zitadel console is at
-  https://auth.clubadmin.localhost/ui/console (admin in `.env.local`).
+  https://auth.laganda.localhost/ui/console (admin in `.env.local`).
 
 ## End-to-end tests
 
 With services, API and web app running (`pnpm dev`):
 
 ```
-pnpm --filter @clubadmin/web exec playwright install chromium   # once
-docker compose --project-name clubadmin cp zitadel:/zitadel/bootstrap/admin.pat .local/admin.pat
-ZITADEL_PAT=$(cat .local/admin.pat) pnpm --filter @clubadmin/web test:e2e
+pnpm --filter @laganda/web exec playwright install chromium   # once
+docker compose --project-name laganda cp zitadel:/zitadel/bootstrap/admin.pat .local/admin.pat
+ZITADEL_PAT=$(cat .local/admin.pat) pnpm --filter @laganda/web test:e2e
 ```
 
 The breached-password tests need a stand-in for Have I Been Pwned, which
@@ -113,9 +113,9 @@ checked separately (as in CI, ADR 0027): stop `pnpm dev`'s web app, then
 set -a; . ./.env.local; set +a
 cd apps/web
 NODE_ENV=production DEV_AUTH=false pnpm build
-NODE_ENV=production DEV_AUTH=false pnpm start &       # behind Caddy on https://clubadmin.localhost
+NODE_ENV=production DEV_AUTH=false pnpm start &       # behind Caddy on https://laganda.localhost
 E2E_PRODUCTION=1 pnpm test:e2e                         # strict CSP, Trusted Types, headers
-pnpm bundle:check https://clubadmin.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" / /groups/0199a000-0000-7000-8002-000000000007
+pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" / /groups/0199a000-0000-7000-8002-000000000007
 CHROME_PATH=/path/to/chrome pnpm lighthouse            # LCP, TBT, CLS, script size, accessibility
 ```
 
@@ -134,17 +134,17 @@ recompile and restart when you save a file.
 
 | What                                                                      | Where                                                                  |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| API through Caddy                                                         | https://api.clubadmin.localhost/api/v1/meta/version                    |
-| A calendar feed (P1.11; Caddy sends `/cal/*` on the main host to the API) | https://clubadmin.localhost/cal/demo-anna-my-schedule.ics              |
+| API through Caddy                                                         | https://api.laganda.localhost/api/v1/meta/version                    |
+| A calendar feed (P1.11; Caddy sends `/cal/*` on the main host to the API) | https://laganda.localhost/cal/demo-anna-my-schedule.ics              |
 | API directly                                                              | http://127.0.0.1:4000 (health: `/health/live`, `/health/ready`)        |
-| OpenAPI document                                                          | https://api.clubadmin.localhost/api/v1/openapi.json (development only) |
+| OpenAPI document                                                          | https://api.laganda.localhost/api/v1/openapi.json (development only) |
 
 ### Notifications (P1.7)
 
 The worker turns domain events into notices (ADR 0039). Locally
 `.env.local` sets `PUSH_PROVIDER=fake` (pushes are recorded in
 `notification_deliveries`, never sent) and `SMTP_URL` points at Mailpit
-(https://mail.clubadmin.localhost). Emails about something within the next
+(https://mail.laganda.localhost). Emails about something within the next
 daily email plus 24 hours, and immediate types, arrive at once; the rest
 wait for the daily email at 17:00 in the recipient's time zone. To see a
 daily email now, release the held deliveries in `pnpm db:psql`
@@ -172,7 +172,7 @@ renamed to `.txt` is then refused. Each club may store 100 MB
 `apps/api/src/request-budgets.integration.test.ts` measures what each request
 of the app costs the database (statements and pages, ADR 0040);
 `BUDGET_DEBUG=1` prints every statement with its pages and `BUDGET_EXPLAIN=1`
-writes the plans to the PostgreSQL log (`docker logs clubadmin-postgres-1`).
+writes the plans to the PostgreSQL log (`docker logs laganda-postgres-1`).
 To look at plans with the demo personas on volume, add load clubs on top of
 the demo data: `pnpm db:seed --scenario load --size 200 --add` (about 1.5
 minutes), then `CREATE EXTENSION IF NOT EXISTS pg_stat_statements` in
@@ -182,7 +182,7 @@ request on a warm connection.
 History and audit on volume (P1.9, ADR 0042) are not part of
 `pnpm test:integration`: `pnpm db:reset --scenario load`, then
 `pnpm db:seed --history-volume` (two years of history for Storklubben, a few
-minutes) and `pnpm --filter @clubadmin/api test:volume`; the Nightly workflow
+minutes) and `pnpm --filter @laganda/api test:volume`; the Nightly workflow
 runs the same. History reads use their own small pool (`HISTORY_POOL_MAX`,
 `HISTORY_STATEMENT_TIMEOUT_MS`) and may point at a replica with
 `HISTORY_DATABASE_URL` (`.env.example`).
@@ -194,14 +194,14 @@ runs the tests that need the local services.
 ## Mobile app
 
 The Expo app (`apps/mobile`, ADR 0028) talks to the same local services over
-HTTPS (`https://api.clubadmin.localhost`, Zitadel at
-`https://auth.clubadmin.localhost`). `pnpm dev` does not start Metro; run the
+HTTPS (`https://api.laganda.localhost`, Zitadel at
+`https://auth.laganda.localhost`). `pnpm dev` does not start Metro; run the
 services and the API (`pnpm dev`), then:
 
 ```sh
-pnpm --filter @clubadmin/mobile android   # build and run a development build on the emulator/device
-pnpm --filter @clubadmin/mobile ios       # macOS: on the iOS simulator
-pnpm --filter @clubadmin/mobile start     # Metro only, for an installed development build
+pnpm --filter @laganda/mobile android   # build and run a development build on the emulator/device
+pnpm --filter @laganda/mobile ios       # macOS: on the iOS simulator
+pnpm --filter @laganda/mobile start     # Metro only, for an installed development build
 ```
 
 You need the Android SDK (Android Studio) with an emulator image
@@ -229,14 +229,14 @@ pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
   Zitadel login) and forwards port 443 on the emulator to this machine
   (`adb reverse`, needs a Google APIs image where `adb root` works; run it
   again after the emulator restarts). The emulator must resolve
-  `*.clubadmin.localhost` to its own loopback: on Linux with
+  `*.laganda.localhost` to its own loopback: on Linux with
   systemd-resolved this works out of the box; otherwise start the emulator
   with `-dns-server` pointing at a resolver that answers them (CI uses
-  dnsmasq with `--address=/clubadmin.localhost/127.0.0.1`).
+  dnsmasq with `--address=/laganda.localhost/127.0.0.1`).
 - **Windows (WSL2), step by step:** `android-emulator.md` (the emulator in
   Windows, `adb` through `packages/devtools/wsl/adb`, the names in the
   emulator's hosts file, building in WSL). It also covers installing the
-  build CI keeps on every push (artifact `clubadmin-android-development`),
+  build CI keeps on every push (artifact `laganda-android-development`),
   which needs no Android build tools.
 - **Rebuilding:** leave out `--clean` on `expo prebuild` unless native
   dependencies or `app.config.ts` changed; it deletes `android/` and with it
@@ -256,7 +256,7 @@ pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
 - **Logging in:** development builds show the persona picker (`DEV_AUTH`,
   tokens from `POST /api/v1/dev/tokens`); "Log in with email" uses Zitadel
   in the system browser.
-- **Tests:** `pnpm --filter @clubadmin/mobile test` (Jest, also part of
+- **Tests:** `pnpm --filter @laganda/mobile test` (Jest, also part of
   `pnpm test`); end-to-end flows with [Maestro](https://maestro.dev) in
   `apps/mobile/maestro/` (`maestro test -e APP_ID=eu.laganda.app.dev -e
 APP_SCHEME=laganda-dev apps/mobile/maestro/03-language.yaml`; CI runs
@@ -265,10 +265,10 @@ APP_SCHEME=laganda-dev apps/mobile/maestro/03-language.yaml`; CI runs
   called up and a field error, cancelled and restored), 17 (Sara's
   announcement to F2017, seen by Anna), 18 (Mikael's car in one tap,
   changed and removed) and 19 (the chats tab and an unread count).
-- **Checks:** `pnpm --filter @clubadmin/mobile bundle:check` (production
+- **Checks:** `pnpm --filter @laganda/mobile bundle:check` (production
   bundle without development code, size budget), `pnpm licenses:check
 --mobile`, and after changing dependencies `pnpm --filter
-@clubadmin/mobile licenses:generate` (the About screen's licence list).
+@laganda/mobile licenses:generate` (the About screen's licence list).
 
 ## Database
 
@@ -290,17 +290,17 @@ Any PostgreSQL client works (DBeaver, pgAdmin, `psql`):
 | -------- | ----------------------------------------------- |
 | Host     | `127.0.0.1`                                     |
 | Port     | `POSTGRES_PORT` (5432)                          |
-| Database | `clubadmin`                                     |
+| Database | `laganda`                                     |
 | User     | `postgres`                                      |
 | Password | the one in `DATABASE_ADMIN_URL` in `.env.local` |
 
 `psql "$DATABASE_ADMIN_URL"` (after `set -a; . ./.env.local; set +a`)
 does the same from a terminal. Connect as `postgres`: the app role
-`clubadmin_app` sees nothing without a club context (row-level security,
+`laganda_app` sees nothing without a club context (row-level security,
 `app.club_id`), so an empty table there usually means "no club set", not
 "no data". Sealed fields (personal identity numbers, sensitive answers) show
 as ciphertext. The data lives in the Docker volume
-`clubadmin_postgres-data`, not in a file in the repository; `pnpm dev:clean`
+`laganda_postgres-data`, not in a file in the repository; `pnpm dev:clean`
 deletes it and `pnpm db:reset` reloads the demo.
 
 PostgreSQL runs from the image in `infra/backup/` (PostgreSQL 18 with
@@ -312,7 +312,7 @@ pgBackRest); `pnpm dev:services` builds it the first time and whenever
 Off by default. `pnpm dev:services --backup` sets `BACKUP_ENABLED=true` in
 `.env.local` (set it to `false` to turn backups off again), archives WAL and
 starts the backup sidecar, which takes a first full backup into Garage's
-`clubadmin-backups` bucket. Then:
+`laganda-backups` bucket. Then:
 
 ```sh
 pnpm ops:backup diff          # a backup now
@@ -364,25 +364,25 @@ local data).
   the browser's own list of certificate authorities if it keeps one), trust
   the new one and restart the browser (README.md, "Troubleshooting on
   Windows").
-- **`clubadmin.localhost` does not resolve:** most systems resolve `*.localhost`
+- **`laganda.localhost` does not resolve:** most systems resolve `*.localhost`
   to 127.0.0.1 automatically. If not, `pnpm dev:doctor` prints the line to add
   to `/etc/hosts`.
 - **Port already in use:** change the port in `.env.local` (e.g.
   `CADDY_HTTPS_PORT=8443`) and restart with `pnpm dev:down && pnpm dev:services`.
-  With a non-standard HTTPS port, URLs include it (`https://clubadmin.localhost:8443`).
+  With a non-standard HTTPS port, URLs include it (`https://laganda.localhost:8443`).
 - **A service is unhealthy:** `pnpm dev:logs <service>`. Zitadel needs Postgres
   and takes up to a minute on first start.
 - **A container does not start after Docker Desktop or WSL restarted**
   (`error mounting ... docker-desktop-bind-mounts ... no such file or directory`):
   Docker Desktop has lost the container's bind-mount source. `pnpm dev:services`
   recreates containers that did not start once by itself; by hand:
-  `docker compose -p clubadmin rm -sf <service>`, then `pnpm dev:services`.
+  `docker compose -p laganda rm -sf <service>`, then `pnpm dev:services`.
 - **`unable to get local issuer certificate` while configuring Zitadel:** the
   certificate Caddy serves does not verify with its own local CA.
   `pnpm dev:services` recreates Caddy once; if that is not enough it prints the
   served chain. If the issuer is not "Caddy Local Authority", another program
   answers on the HTTPS port; otherwise start over with a new CA:
-  `pnpm dev:down && docker volume rm clubadmin_caddy-data && pnpm dev:services && pnpm dev:trust-ca`.
+  `pnpm dev:down && docker volume rm laganda_caddy-data && pnpm dev:services && pnpm dev:trust-ca`.
 - **Docker Hub rate limit (HTTP 429):** log in with `docker login` or wait and retry.
 
 See also [`infra/docker/README.md`](../infra/docker/README.md) for details
@@ -391,7 +391,7 @@ about each service.
 ## Troubleshooting: the chat says "Ej ansluten"
 
 The chat's real-time connection goes from the browser to
-`wss://clubadmin.localhost/api/v1/realtime`, which Caddy forwards to the API.
+`wss://laganda.localhost/api/v1/realtime`, which Caddy forwards to the API.
 The banner's "Teknisk orsak" names what happened:
 
 - `websocket … 1006`: the connection never reached the API. Run
@@ -409,23 +409,23 @@ The banner's "Teknisk orsak" names what happened:
 You signed up through Zitadel, and every visit to the login now asks for
 the code sent to your address ("Bekräfta e-postadressen"). The login pages
 are Zitadel's login UI v2, the `zitadel-login` container under
-https://auth.clubadmin.localhost/ui/v2/login (ADR 0005; our image with
+https://auth.laganda.localhost/ui/v2/login (ADR 0005; our image with
 Swedish texts, `infra/zitadel/login-image`).
 
 - **The code is in Mailpit, not in your inbox.** In development every email
   (Zitadel's verification codes too) goes to Mailpit:
-  http://127.0.0.1:8025 or https://mail.clubadmin.localhost. Open the newest
+  http://127.0.0.1:8025 or https://mail.laganda.localhost. Open the newest
   message to your address, enter the code, and the account is active. The
   same address can be used again for testing: Zitadel accepts any address
   and never sends real mail here.
 - **Start from the app, not from the login service.**
-  https://auth.clubadmin.localhost is Zitadel itself (its root opens
+  https://auth.laganda.localhost is Zitadel itself (its root opens
   Zitadel's console, which reuses the remembered account). Go to
-  https://clubadmin.localhost/login instead.
-- **Leave the remembered account:** on https://clubadmin.localhost/login
+  https://laganda.localhost/login instead.
+- **Leave the remembered account:** on https://laganda.localhost/login
   choose "Logga in med ett annat konto" (OIDC `prompt=select_account`),
   then "Lägg till ett konto till"; or delete the cookies of
-  `auth.clubadmin.localhost` in the browser.
+  `auth.laganda.localhost` in the browser.
 - **Test without Zitadel:** the persona picker on the same page (DEV_AUTH)
   logs in as any demo persona, and `pnpm dev:idp-sync` gives the personas
   real Zitadel logins with verified emails.
@@ -437,7 +437,7 @@ container may look healthy. After the computer slept or WSL2 changed
 network, Docker's port forwarding to a long-running container can break:
 connections are accepted and reset at once. `pnpm dev:doctor` checks the
 port from the host ("valkey reachable on 127.0.0.1:6379"); the fix is
-`docker restart clubadmin-valkey-1` (Valkey holds only sessions and caches:
+`docker restart laganda-valkey-1` (Valkey holds only sessions and caches:
 you are logged out, nothing else is lost), or `pnpm dev:services`.
 Since P1.14 the web app shows this as a page ("The service is not
 responding right now", `/unavailable`, with these commands in development)

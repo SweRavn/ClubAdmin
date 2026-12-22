@@ -13,7 +13,7 @@ import { migrate, readMigrationFiles } from "../migrate.ts";
 import { withDatabase } from "../urls.ts";
 import { testEnv } from "./env.ts";
 
-export const TEMPLATE_DATABASE = "clubadmin_test_template";
+export const TEMPLATE_DATABASE = "laganda_test_template";
 
 function templateChecksum(): string {
   const hash = createHash("sha256");
@@ -31,7 +31,7 @@ function templateChecksum(): string {
 async function withAdmin<T>(database: string, fn: (client: pg.Client) => Promise<T>): Promise<T> {
   const client = new pg.Client({
     connectionString: withDatabase(testEnv().adminUrl, database),
-    application_name: "clubadmin-test",
+    application_name: "laganda-test",
   });
   await client.connect();
   try {
@@ -46,7 +46,7 @@ export async function ensureTemplate(): Promise<void> {
   const env = testEnv();
   const checksum = templateChecksum();
   await withAdmin("postgres", async (admin) => {
-    await admin.query("SELECT pg_advisory_lock(hashtext('clubadmin:test-template'))");
+    await admin.query("SELECT pg_advisory_lock(hashtext('laganda:test-template'))");
     try {
       const { rows } = await admin.query<{ description: string | null }>(
         `SELECT shobj_description(oid, 'pg_database') AS description FROM pg_database WHERE datname = $1`,
@@ -63,7 +63,7 @@ export async function ensureTemplate(): Promise<void> {
         `COMMENT ON DATABASE ${TEMPLATE_DATABASE} IS ${admin.escapeLiteral(checksum)}`,
       );
     } finally {
-      await admin.query("SELECT pg_advisory_unlock(hashtext('clubadmin:test-template'))");
+      await admin.query("SELECT pg_advisory_unlock(hashtext('laganda:test-template'))");
     }
   });
 }
@@ -72,13 +72,13 @@ export async function ensureTemplate(): Promise<void> {
 export async function cloneTemplate(name: string): Promise<void> {
   await withAdmin("postgres", async (admin) => {
     // Concurrent clones of one template can conflict; serialise them (each takes milliseconds).
-    await admin.query("SELECT pg_advisory_lock(hashtext('clubadmin:test-clone'))");
+    await admin.query("SELECT pg_advisory_lock(hashtext('laganda:test-clone'))");
     try {
       await admin.query(
         `CREATE DATABASE ${admin.escapeIdentifier(name)} TEMPLATE ${TEMPLATE_DATABASE}`,
       );
     } finally {
-      await admin.query("SELECT pg_advisory_unlock(hashtext('clubadmin:test-clone'))");
+      await admin.query("SELECT pg_advisory_unlock(hashtext('laganda:test-clone'))");
     }
   });
   await withAdmin(name, (client) => bootstrapDatabase(client, name));

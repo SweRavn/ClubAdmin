@@ -24,9 +24,9 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import { productName } from "@clubadmin/i18n";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+} from "@laganda/db";
+import { productName } from "@laganda/i18n";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type AudienceInput,
   type CreateFolderInput,
@@ -42,7 +42,7 @@ import {
   type UpdateFolderInput,
   type UpdateStorageInput,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";

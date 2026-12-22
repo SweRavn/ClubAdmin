@@ -2,7 +2,7 @@
 // Joining in the app (P3.2, #17): the invitation-link parser, the lookup
 // shown before anything is accepted (signing in first when signed out),
 // and the administration entries from my permissions.
-import { withFallback } from "@clubadmin/i18n";
+import { withFallback } from "@laganda/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Text } from "react-native";
@@ -71,15 +71,15 @@ const token = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd";
 
 describe("invitation links", () => {
   it("read the token from the web's link and the app's scheme", () => {
-    expect(invitationFromUrl(`https://clubadmin.example/join/${token}`)).toEqual({ token });
+    expect(invitationFromUrl(`https://laganda.example/join/${token}`)).toEqual({ token });
     expect(invitationFromUrl(`laganda://join/${token}`)).toEqual({ token });
     expect(invitationFromUrl("laganda://join/code?code=abcd-efgh")).toEqual({ code: "ABCDEFGH" });
   });
 
   it("refuse anything else", () => {
-    expect(invitationFromUrl("https://clubadmin.example/join/short")).toBeNull();
-    expect(invitationFromUrl(`https://clubadmin.example/other/${token}`)).toBeNull();
-    expect(invitationFromUrl(`https://clubadmin.example/join/${token}/more`)).toBeNull();
+    expect(invitationFromUrl("https://laganda.example/join/short")).toBeNull();
+    expect(invitationFromUrl(`https://laganda.example/other/${token}`)).toBeNull();
+    expect(invitationFromUrl(`https://laganda.example/join/${token}/more`)).toBeNull();
     expect(invitationFromUrl("laganda://join/code?code=ABCDEFG0")).toBeNull();
     expect(invitationFromUrl("not a url")).toBeNull();
   });

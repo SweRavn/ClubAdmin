@@ -1,6 +1,6 @@
 -- Retention of the club's books and team cash desks (issues #28 and #37,
 -- ADR 0063 decision 12, ADR 0068): the worker's daily `accounting:retention`
--- (through the retention role, clubadmin_retention) tells those who read
+-- (through the retention role, laganda_retention) tells those who read
 -- the books 90 days before a fiscal year's retention ends, then deletes the
 -- whole year; cash desk rows of the same period go too.
 -- - `accounting_fiscal_years.purge_notice_sent_at`: the notice was sent
@@ -34,7 +34,7 @@ DECLARE
   v_year record;
   v_sum numeric;
   v_lines integer;
-  v_purging boolean := current_user = 'clubadmin_retention'
+  v_purging boolean := current_user = 'laganda_retention'
     AND coalesce(current_setting('app.purge_fiscal_year', true), '') <> '';
 BEGIN
   IF TG_OP = 'DELETE' THEN
@@ -90,7 +90,7 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM public.accounting_vouchers v
     WHERE v.id = coalesce(NEW.voucher_id, OLD.voucher_id) AND v.status = 'posted'
-      AND NOT (TG_OP = 'DELETE' AND current_user = 'clubadmin_retention'
+      AND NOT (TG_OP = 'DELETE' AND current_user = 'laganda_retention'
         AND current_setting('app.purge_fiscal_year', true) = v.fiscal_year_id::text)) THEN
     RAISE EXCEPTION 'the lines of a posted voucher cannot be changed' USING ERRCODE = 'check_violation';
   END IF;
@@ -108,7 +108,7 @@ CREATE OR REPLACE FUNCTION app.accounting_guard_attachments() RETURNS trigger
 BEGIN
   IF EXISTS (
     SELECT 1 FROM public.accounting_vouchers v WHERE v.id = OLD.voucher_id AND v.status = 'posted'
-      AND NOT (TG_OP = 'DELETE' AND current_user = 'clubadmin_retention'
+      AND NOT (TG_OP = 'DELETE' AND current_user = 'laganda_retention'
         AND current_setting('app.purge_fiscal_year', true) = v.fiscal_year_id::text)) THEN
     RAISE EXCEPTION 'the attachments of a posted voucher are kept' USING ERRCODE = 'check_violation';
   END IF;
@@ -121,7 +121,7 @@ CREATE OR REPLACE FUNCTION app.accounting_lock_reopening_signature() RETURNS tri
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF NOT (current_user = 'clubadmin_retention' AND EXISTS (
+    IF NOT (current_user = 'laganda_retention' AND EXISTS (
       SELECT 1 FROM public.accounting_year_reopenings r
       WHERE r.id = OLD.reopening_id
         AND current_setting('app.purge_fiscal_year', true) = r.fiscal_year_id::text)) THEN
@@ -145,7 +145,7 @@ CREATE OR REPLACE FUNCTION app.cash_desk_entries_guard() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF current_user <> 'clubadmin_retention' THEN
+    IF current_user <> 'laganda_retention' THEN
       RAISE EXCEPTION 'cash desk entry % is kept', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     RETURN OLD;
@@ -162,7 +162,7 @@ BEGIN
     OR NEW.reversal_reason IS DISTINCT FROM OLD.reversal_reason
     OR NEW.idempotency_key IS DISTINCT FROM OLD.idempotency_key
     OR (OLD.voucher_id IS NOT NULL AND NEW.voucher_id IS DISTINCT FROM OLD.voucher_id
-      AND NOT (current_user = 'clubadmin_retention' AND NEW.voucher_id IS NULL))
+      AND NOT (current_user = 'laganda_retention' AND NEW.voucher_id IS NULL))
     OR (OLD.explanation IS NOT NULL AND NEW.explanation IS DISTINCT FROM OLD.explanation) THEN
     RAISE EXCEPTION 'cash desk entry % cannot be changed', OLD.id USING ERRCODE = 'check_violation';
   END IF;
@@ -184,7 +184,7 @@ DECLARE
   v_counts jsonb := '{}'::jsonb;
   v_n integer;
 BEGIN
-  IF current_user <> 'clubadmin_retention' THEN
+  IF current_user <> 'laganda_retention' THEN
     RAISE EXCEPTION 'only the retention job purges fiscal years' USING ERRCODE = 'insufficient_privilege';
   END IF;
   SELECT id, club_id, ends_on INTO v_year FROM public.accounting_fiscal_years WHERE id = p_year FOR UPDATE;
@@ -239,7 +239,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.purge_fiscal_year(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.purge_fiscal_year(uuid) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION app.purge_fiscal_year(uuid) TO laganda_retention;
 
 -- Deletes a desk's rows dated through a date: entries (with their receipt
 -- links), transfers with both their entries, reconciliations, and closed
@@ -261,7 +261,7 @@ DECLARE
   v_n integer;
   v_m integer;
 BEGIN
-  IF current_user <> 'clubadmin_retention' THEN
+  IF current_user <> 'laganda_retention' THEN
     RAISE EXCEPTION 'only the retention job purges cash desks' USING ERRCODE = 'insufficient_privilege';
   END IF;
   IF p_through >= (current_date - interval '5 years')::date THEN
@@ -350,18 +350,18 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.purge_cash_desk(uuid, date) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.purge_cash_desk(uuid, date) TO clubadmin_retention;
+GRANT EXECUTE ON FUNCTION app.purge_cash_desk(uuid, date) TO laganda_retention;
 --> statement-breakpoint
 
 -- What the retention role needs beyond 0068 and 0078: clearing references
 -- to purged vouchers, the notice mark, the purged sum and closed desks,
 -- and marking receipts deleted (ADR 0049: rows kept, objects removed).
-GRANT UPDATE (reverses_voucher_id) ON public.accounting_vouchers TO clubadmin_retention;
+GRANT UPDATE (reverses_voucher_id) ON public.accounting_vouchers TO laganda_retention;
 GRANT UPDATE (voucher_id) ON public.payment_requests, public.payments, public.payment_refunds,
   public.fee_invoices, public.fee_invoice_payments, public.fee_invoice_reminders,
-  public.cash_desk_entries, public.cash_desk_transfers TO clubadmin_retention;
-GRANT UPDATE (purge_notice_sent_at) ON public.accounting_fiscal_years TO clubadmin_retention;
-GRANT UPDATE (purged_minor), DELETE ON public.cash_desks TO clubadmin_retention;
-GRANT UPDATE (deleted_at) ON public.documents TO clubadmin_retention;
+  public.cash_desk_entries, public.cash_desk_transfers TO laganda_retention;
+GRANT UPDATE (purge_notice_sent_at) ON public.accounting_fiscal_years TO laganda_retention;
+GRANT UPDATE (purged_minor), DELETE ON public.cash_desks TO laganda_retention;
+GRANT UPDATE (deleted_at) ON public.documents TO laganda_retention;
 -- Publishing (the notice, deleted files) checks the idempotency key on conflict.
-GRANT SELECT (idempotency_key) ON outbox.events TO clubadmin_retention;
+GRANT SELECT (idempotency_key) ON outbox.events TO laganda_retention;

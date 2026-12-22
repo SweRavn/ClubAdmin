@@ -7,8 +7,8 @@
 // (club_role_assignments_role_idx, group_memberships_role_idx), never from
 // a whole table.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { BackgroundCheckCategory, BackgroundCheckClubRequirement } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { BackgroundCheckCategory, BackgroundCheckClubRequirement } from "@laganda/shared";
 
 import type { CheckFact } from "./background-checks.rules.ts";
 

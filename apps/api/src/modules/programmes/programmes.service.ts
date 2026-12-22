@@ -7,7 +7,7 @@
 // kind of item, ADR 0040). Who may use which groups is checked by the
 // controller before (`requirements`), as for events.
 
-import { audit, type Database, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, type Database, type TenantContext, type Tx } from "@laganda/db";
 import {
   type ApplyProgrammeInput,
   ApplyProgrammeSchema,
@@ -25,7 +25,7 @@ import {
   type UpdateProgrammeTemplateInput,
   UpdateProgrammeTemplateSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

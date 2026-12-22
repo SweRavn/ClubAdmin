@@ -6,7 +6,7 @@
 // first, opens the web page. P1.8b: deleting my account (in the app);
 // "download my data" opens the web page.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { Linking, Switch, View } from "react-native";
 import { useTranslations } from "use-intl";

@@ -5,7 +5,7 @@
 // saved and filled when a message is sent or read. People's names are
 // filled only when a recipient reads a message, through the presenter.
 
-import type { Locale } from "@clubadmin/i18n";
+import type { Locale } from "@laganda/i18n";
 import {
   AUTOMATION_LOCALES,
   AUTOMATION_PERSON_VARIABLES,
@@ -13,7 +13,7 @@ import {
   automationArgument,
   type AutomationLocale,
   type AutomationVariable,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
 
 import { formatAmount, formatDay } from "./notifications.ts";

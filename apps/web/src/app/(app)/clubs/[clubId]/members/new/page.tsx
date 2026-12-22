@@ -5,15 +5,15 @@
 // Posts to the add-member action; works without client JavaScript (the
 // "Add guardian" link then reloads the form with one more).
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ADD_MEMBER_FORM_MAX_GUARDIANS,
   GENDERS,
   GUARDIANSHIP_KINDS,
   isLinkedGuardianshipKind,
   MEMBERSHIP_TYPES,
-} from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

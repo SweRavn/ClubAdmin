@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { randomBytes } from "node:crypto";
 
-import { PASSWORD_CHECK_PATH } from "@clubadmin/shared";
+import { PASSWORD_CHECK_PATH } from "@laganda/shared";
 import { expect, it } from "vitest";
 
 import { createTestApp } from "../../testing/test-app.ts";

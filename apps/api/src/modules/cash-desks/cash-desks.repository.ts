@@ -3,7 +3,7 @@
 // system) transaction. Amounts in minor units; the running balances are
 // bigint columns read as numbers (exact far beyond any team's money).
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   CashDeskCategoryKind,
   CashDeskContributionStatus,
@@ -13,7 +13,7 @@ import type {
   CashDeskShareStatus,
   CashDeskStatus,
   GroupKind,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const uuids = (ids: readonly string[]) => `{${ids.join(",")}}`;
 const day = (v: string | Date | null): string | null =>

@@ -12,7 +12,7 @@ import type {
   PaymentRequest,
   Voucher,
   VoucherSeriesList,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { subscribeToFeatures } from "../../testing/billing.ts";
@@ -50,7 +50,7 @@ async function club(n: number): Promise<Club> {
   const plugin = await c.api(
     club.manager.id,
     "PUT",
-    `/clubs/${club.id}/plugins/dev.clubadmin.fake-payments`,
+    `/clubs/${club.id}/plugins/dev.laganda.fake-payments`,
     { body: { enabled: true }, mfa: true },
   );
   expect(plugin.statusCode, plugin.body).toBe(204);

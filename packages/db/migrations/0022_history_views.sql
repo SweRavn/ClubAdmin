@@ -83,4 +83,4 @@ $$;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION history.read_global_changes(text[], uuid[], timestamptz, uuid, integer) FROM PUBLIC;
 --> statement-breakpoint
-GRANT EXECUTE ON FUNCTION history.read_global_changes(text[], uuid[], timestamptz, uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION history.read_global_changes(text[], uuid[], timestamptz, uuid, integer) TO laganda_app;

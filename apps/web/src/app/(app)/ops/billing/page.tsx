@@ -2,8 +2,8 @@
 // Operator console, billing (P1.13): every club's subscription with filters
 // and keyset paging, the latest invoices and payments, the CSV exports for
 // bookkeeping, and the plan catalogue (activate, deactivate).
-import { enumKey } from "@clubadmin/i18n";
-import { isUuid, SUBSCRIPTION_STATUSES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isUuid, SUBSCRIPTION_STATUSES } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

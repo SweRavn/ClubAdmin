@@ -12,8 +12,8 @@
 // account (invitations); the account-bound emails go through notifications
 // (notifications/handler.ts), which runs this code to render them.
 
-import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@clubadmin/db";
-import { type Catalogue, catalogues, DEFAULT_LOCALE, type Locale, localeOf } from "@clubadmin/i18n";
+import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@laganda/db";
+import { type Catalogue, catalogues, DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
 import {
   accountInvitationToken,
   accountInvitationUrl,
@@ -22,8 +22,8 @@ import {
   guardianInvitationToken,
   guardianInvitationUrl,
   invitationUrl,
-} from "@clubadmin/server-kit/invitations";
-import { DOMAIN_EVENTS } from "@clubadmin/shared";
+} from "@laganda/server-kit/invitations";
+import { DOMAIN_EVENTS } from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
 import { createTransport } from "nodemailer";
 
@@ -63,7 +63,7 @@ export interface MailProvider {
 /** SMTP (Mailpit in development; any SMTP relay when self-hosting). */
 export function smtpMailProvider(options: { url: string; from: string }): MailProvider {
   const transport = createTransport(options.url);
-  const domain = options.from.split("@")[1] ?? "clubadmin.invalid";
+  const domain = options.from.split("@")[1] ?? "laganda.invalid";
   return {
     async send(message) {
       checkAttachments(message.attachments);

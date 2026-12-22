@@ -18,16 +18,9 @@
 //   attached to the entry and to its voucher.
 // IDs and amounts only in logs and audit events, never names.
 
-import { ageOn, getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import {
-  audit,
-  type Database,
-  outbox,
-  savepoint,
-  type TenantContext,
-  type Tx,
-} from "@clubadmin/db";
-import type { Logger } from "@clubadmin/server-kit";
+import { ageOn, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { audit, type Database, outbox, savepoint, type TenantContext, type Tx } from "@laganda/db";
+import type { Logger } from "@laganda/server-kit";
 import {
   type AttachCashDeskReceiptsInput,
   AttachCashDeskReceiptsSchema,
@@ -59,7 +52,7 @@ import {
   UpdateCashDeskSchema,
   uuidv7,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

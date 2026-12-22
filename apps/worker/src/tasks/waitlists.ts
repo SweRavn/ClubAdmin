@@ -7,7 +7,7 @@
 // Set-based (one statement each per club) and idempotent; it catches up
 // after downtime because it works from the current state, not the time.
 
-import { audit, type Database, outbox, sql } from "@clubadmin/db";
+import { audit, type Database, outbox, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const JOB = "waitlists:offers";

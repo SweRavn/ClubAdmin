@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { baseConfigShape, billingSellerIssues, parseConfig } from "@clubadmin/server-kit";
-import {
-  auditStreamConfigIssues,
-  auditStreamConfigShape,
-} from "@clubadmin/server-kit/audit-stream";
-import { notificationsConfigShape } from "@clubadmin/server-kit/notifications";
+import { baseConfigShape, billingSellerIssues, parseConfig } from "@laganda/server-kit";
+import { auditStreamConfigIssues, auditStreamConfigShape } from "@laganda/server-kit/audit-stream";
+import { notificationsConfigShape } from "@laganda/server-kit/notifications";
 import {
   objectStorageConfigIssues,
   objectStorageConfigShape,
-} from "@clubadmin/server-kit/object-storage";
-import { paymentsConfigIssues, paymentsConfigShape } from "@clubadmin/server-kit/payments";
-import { virusScanConfigIssues, virusScanConfigShape } from "@clubadmin/server-kit/virus-scan";
-import { z } from "@clubadmin/shared";
+} from "@laganda/server-kit/object-storage";
+import { paymentsConfigIssues, paymentsConfigShape } from "@laganda/server-kit/payments";
+import { virusScanConfigIssues, virusScanConfigShape } from "@laganda/server-kit/virus-scan";
+import { z } from "@laganda/shared";
 
 export const workerConfigSchema = z
   .object({
@@ -21,10 +18,10 @@ export const workerConfigSchema = z
     ...notificationsConfigShape,
     ...paymentsConfigShape,
     ...virusScanConfigShape,
-    /** clubadmin_app connection: jobs and their database work are subject to row-level security. */
+    /** laganda_app connection: jobs and their database work are subject to row-level security. */
     DATABASE_URL: z.string().min(1, "required: the worker stores its jobs in PostgreSQL"),
     /**
-     * clubadmin_retention connection (P1.8a): the privacy jobs (former members,
+     * laganda_retention connection (P1.8a): the privacy jobs (former members,
      * orphaned people, audit log, erasure). Without it they log an error and do nothing.
      */
     DATABASE_RETENTION_URL: z.string().optional(),
@@ -36,9 +33,9 @@ export const workerConfigSchema = z
     HISTORY_PARTITIONS_AHEAD: z.coerce.number().int().min(1).max(24).default(3),
     /** Transactional email (ADR 0032): an SMTP URL (smtp:// or smtps://, with credentials if needed). */
     SMTP_URL: z.string().optional(),
-    MAIL_FROM_ADDRESS: z.email().default("noreply@clubadmin.invalid"),
+    MAIL_FROM_ADDRESS: z.email().default("noreply@laganda.invalid"),
     /** Links in emails point here. */
-    PUBLIC_WEB_URL: z.url().default("https://clubadmin.localhost"),
+    PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),
   })
   .superRefine((config, ctx) => {
     // Unsubscribe links (email) and sealed push tokens need the key (P1.7).

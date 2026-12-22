@@ -5,10 +5,10 @@
 // folder), "Mina dokument" with what is new, the club's own storage limits,
 // deletion dates and public documents.
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { loadEnvFiles } from "@clubadmin/server-kit";
-import { ObjectStorage, objectStorageConfig } from "@clubadmin/server-kit/object-storage";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { loadEnvFiles } from "@laganda/server-kit";
+import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 import type {
   DocumentDetail,
   MyDocumentPage,
@@ -16,7 +16,7 @@ import type {
   PublicDocumentList,
   Storage,
   UploadStarted,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -39,7 +39,7 @@ const S3 = {
   S3_ENDPOINT: process.env.S3_ENDPOINT,
   S3_PUBLIC_ENDPOINT: process.env.S3_ENDPOINT,
   S3_REGION: process.env.S3_REGION ?? "garage",
-  S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "clubadmin-files",
+  S3_BUCKET_FILES: process.env.S3_BUCKET_FILES ?? "laganda-files",
   S3_ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
   S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
 };

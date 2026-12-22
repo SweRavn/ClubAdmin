@@ -19,7 +19,7 @@ import {
   type AutomationStep,
   automationTrigger,
   isUuid,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { FormAction } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";

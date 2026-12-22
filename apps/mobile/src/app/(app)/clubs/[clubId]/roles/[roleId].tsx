@@ -4,7 +4,7 @@
 // and loses what) before it is saved, who holds it (club roles: give and
 // end), copy and archive. Managing roles needs a second factor: the app
 // asks to sign in again on the spot (ADR 0060).
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, Switch, View } from "react-native";

@@ -5,7 +5,7 @@
 // protected people, every view in a club that logs all), the person's access
 // log and the club's log, adding a protected child and the register filter.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

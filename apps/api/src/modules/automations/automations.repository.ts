@@ -4,12 +4,8 @@
 // runs and messages (tenant RLS). Lookups start from the applet, the club,
 // the installation or the run (their indexes), never from a whole table.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type {
-  AppletStatus,
-  AutomationParameterValues,
-  AutomationRunStatus,
-} from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { AppletStatus, AutomationParameterValues, AutomationRunStatus } from "@laganda/shared";
 
 const uuids = (ids: readonly string[]) => `{${ids.join(",")}}`;
 

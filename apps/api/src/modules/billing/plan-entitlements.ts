@@ -5,7 +5,7 @@
 // unlimited). Without a subscription, or a cancelled one, the configured
 // default plan applies. FEATURE_*=false still wins (EntitlementsService).
 
-import type { Database } from "@clubadmin/db";
+import type { Database } from "@laganda/db";
 import {
   ENTITLEMENT_FEATURES,
   ENTITLEMENT_LIMITS,
@@ -14,7 +14,7 @@ import {
   isEntitlementFeature,
   isEntitlementLimit,
   withRequirements,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type {
   ClubEntitlementsBase,

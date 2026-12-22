@@ -5,8 +5,8 @@
 // the annual meeting's agenda on an event, the minutes assembled into a
 // governing document (and again as its draft), and "Mina uppgifter".
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import type { Agenda, AgendaTemplateList, GoverningDocument, MyTaskPage } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { Agenda, AgendaTemplateList, GoverningDocument, MyTaskPage } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

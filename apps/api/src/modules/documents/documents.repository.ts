@@ -5,7 +5,7 @@
 // document (their indexes); audiences are checked in SQL
 // (app.audience_includes), never row by row in code.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   AudienceEntryInput,
   AudienceEntryKind,
@@ -14,7 +14,7 @@ import type {
   FolderPurpose,
   GoverningStatus,
   SeriesKind,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 

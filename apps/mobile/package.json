@@ -1,8 +1,8 @@
 {
-  "name": "@clubadmin/mobile",
+  "name": "@laganda/mobile",
   "version": "0.1.0",
   "private": true,
-  "description": "ClubAdmin for iOS and Android (Expo). Built in P0.10.",
+  "description": "Laganda for iOS and Android (Expo). Built in P0.10.",
   "license": "AGPL-3.0-only",
   "main": "expo-router/entry",
   "scripts": {
@@ -17,9 +17,9 @@
     "bundle:check": "node scripts/check-bundle.mts"
   },
   "dependencies": {
-    "@clubadmin/api-client": "workspace:*",
-    "@clubadmin/i18n": "workspace:*",
-    "@clubadmin/shared": "workspace:*",
+    "@laganda/api-client": "workspace:*",
+    "@laganda/i18n": "workspace:*",
+    "@laganda/shared": "workspace:*",
     "@formatjs/intl-pluralrules": "6.3.15",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-community/netinfo": "12.0.1",
@@ -60,7 +60,7 @@
     "use-intl": "4.14.9"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@react-native/metro-config": "0.86.3",
     "@testing-library/react-native": "13.3.3",
     "@types/jest": "29.5.14",
@@ -84,7 +84,7 @@
       "<rootDir>/jest.setup.ts"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|use-intl|@formatjs/.*|intl-messageformat|icu-minify|@schummar/.*|@tanstack/.*|@clubadmin/.*|standard-navigation|uuid))"
+      "node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|expo-.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|use-intl|@formatjs/.*|intl-messageformat|icu-minify|@schummar/.*|@tanstack/.*|@laganda/.*|standard-navigation|uuid))"
     ]
   }
 }

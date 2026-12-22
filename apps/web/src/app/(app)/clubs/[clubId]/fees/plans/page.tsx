@@ -5,9 +5,9 @@
 // plan with invoices needs a second factor), and a new plan. Exemptions
 // with their reasons, which only those who manage fees see. For
 // club.fees.manage.
-import { enumKey } from "@clubadmin/i18n";
-import { FEE_INSTALMENTS, FEE_KINDS, type FeePlan, MEMBERSHIP_TYPES } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { FEE_INSTALMENTS, FEE_KINDS, type FeePlan, MEMBERSHIP_TYPES } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

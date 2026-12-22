@@ -6,4 +6,4 @@ export { PluginsModule } from "./plugins.module.ts";
 export { PLUGIN_PERSON_REFERENCES } from "./plugins.references.ts";
 export { PLUGIN_REGISTRY, PluginRegistry } from "./plugins.registry.ts";
 export { type InstalledNewsSource, type PluginCaller, PluginsService } from "./plugins.service.ts";
-export type { NewsItem, NewsSourceInfo } from "@clubadmin/plugin-api";
+export type { NewsItem, NewsSourceInfo } from "@laganda/plugin-api";

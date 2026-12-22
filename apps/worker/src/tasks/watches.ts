@@ -4,8 +4,8 @@
 // go with them; a forwarded announcement stays), and a feed a club added is
 // deleted once no club has followed it for 30 days. The catalogue's sources
 // stay. No personal data: items are public news.
-import { type Database, sql } from "@clubadmin/db";
-import { WATCH_ITEM_RETENTION_DAYS, WATCH_UNFOLLOWED_SOURCE_DAYS } from "@clubadmin/shared";
+import { type Database, sql } from "@laganda/db";
+import { WATCH_ITEM_RETENTION_DAYS, WATCH_UNFOLLOWED_SOURCE_DAYS } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 export async function deleteOldWatchData(

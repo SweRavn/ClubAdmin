@@ -8,7 +8,7 @@
 // nor one a team cash desk's share still refers to (accounting:retention
 // deletes the share, its entries first).
 
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const JOB = "payments:retention";

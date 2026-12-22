@@ -5,9 +5,9 @@
 // and ledger entries go; changes of protection are told to the club's
 // managers (never naming the person) and to the other full guardians.
 
-import { outbox } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { outbox } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
@@ -174,7 +174,7 @@ describe("protection notices", () => {
   it("tells the club's managers without naming the person, and the other guardian on removal", async () => {
     const handler = notificationsHandler({
       channels: { email: true, push: false },
-      mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+      mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
     });
     const events = await t.db.withSystem("test", {}, async (tx) => [
       await outbox.publish(tx, "person.protection.changed", {

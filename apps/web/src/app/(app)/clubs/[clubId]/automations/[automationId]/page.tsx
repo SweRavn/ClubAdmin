@@ -5,9 +5,9 @@
 // would read for the caller in each language, "Testa" (sent to the caller
 // only), moving to a newer version, the run log (a large run waits for
 // "Skicka ändå") and removing it. For club.automations.manage.
-import { enumKey } from "@clubadmin/i18n";
-import { AUTOMATION_LOCALES, type AutomationPreview } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { AUTOMATION_LOCALES, type AutomationPreview } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

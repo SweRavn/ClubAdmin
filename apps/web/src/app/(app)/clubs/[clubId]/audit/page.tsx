@@ -3,8 +3,8 @@
 // what, when, as composed sentences ("Sara Ahmed exported the member
 // register"), with field names but never values, filtered by category,
 // person acting and period; "Show older" pages by cursor.
-import { AUDIT_CATEGORIES, type AuditItem, auditSentenceKey, auditVerbOf } from "@clubadmin/shared";
-import { EmptyState } from "@clubadmin/ui";
+import { AUDIT_CATEGORIES, type AuditItem, auditSentenceKey, auditVerbOf } from "@laganda/shared";
+import { EmptyState } from "@laganda/ui";
 import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 

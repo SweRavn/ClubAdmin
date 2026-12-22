@@ -4,7 +4,7 @@
 // to the newest. Texts come rendered from the API; the people a notice is
 // about come through the API's presenter.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { useTranslations } from "use-intl";

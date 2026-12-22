@@ -2,7 +2,7 @@
 // The club's join requests (P3.2): who asks, for whom, the groups they
 // would like and their message; approve or decline with a message to the
 // applicant. Kept out of screenshots while protected people are shown.
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

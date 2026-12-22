@@ -5,8 +5,8 @@
 // cache and the notices); custom group roles take part or lead by their
 // permissions.
 
-import { sql } from "@clubadmin/db";
-import { BUILT_IN_ROLE_TEMPLATE, MANAGER_SPLIT } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import { BUILT_IN_ROLE_TEMPLATE, MANAGER_SPLIT } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

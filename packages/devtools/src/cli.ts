@@ -5,7 +5,7 @@
 import { X509Certificate } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
-import { bootstrap, migrate, passwordsFromEnv, withAdminConnection } from "@clubadmin/db/admin";
+import { bootstrap, migrate, passwordsFromEnv, withAdminConnection } from "@laganda/db/admin";
 
 import { exportCaddyRootCert } from "./caddy.ts";
 import {
@@ -324,7 +324,7 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
         {
           accessKeyId: requireEnv(env, "BACKUP_S3_ACCESS_KEY_ID"),
           secretAccessKey: requireEnv(env, "BACKUP_S3_SECRET_ACCESS_KEY"),
-          name: "clubadmin-dev-backup",
+          name: "laganda-dev-backup",
           grants: [
             { bucket: requireEnv(env, "S3_BUCKET_FILES"), write: false },
             { bucket: requireEnv(env, "BACKUP_S3_BUCKET"), write: true },
@@ -334,7 +334,7 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
         {
           accessKeyId: requireEnv(env, "AUDIT_STREAM_S3_ACCESS_KEY_ID"),
           secretAccessKey: requireEnv(env, "AUDIT_STREAM_S3_SECRET_ACCESS_KEY"),
-          name: "clubadmin-dev-audit-stream",
+          name: "laganda-dev-audit-stream",
           grants: [{ bucket: requireEnv(env, "AUDIT_STREAM_S3_BUCKET"), write: true }],
         },
       ],
@@ -407,7 +407,7 @@ async function main(argv: string[]): Promise<number> {
       if (!(await startServices(flag("--full"), flag("--backup")))) return 1;
       // First start: load the demo scenario into the empty database (docs/seed-data.md).
       if ((await run("pnpm", ["db:seed", "--if-empty"], process.env)) !== 0) return 1;
-      // Settings Node.js reads only at process start (Caddy's CA for https://auth.clubadmin.localhost).
+      // Settings Node.js reads only at process start (Caddy's CA for https://auth.laganda.localhost).
       return run("pnpm", ["exec", "turbo", "run", "dev"], {
         ...process.env,
         NODE_EXTRA_CA_CERTS: loadEnv().get("NODE_EXTRA_CA_CERTS") ?? "",
@@ -422,7 +422,7 @@ async function main(argv: string[]): Promise<number> {
     case "clean":
       if (
         !flag("--yes") &&
-        !(await confirm("Delete all local ClubAdmin service data (databases, files, emails)?"))
+        !(await confirm("Delete all local Laganda service data (databases, files, emails)?"))
       ) {
         return 1;
       }

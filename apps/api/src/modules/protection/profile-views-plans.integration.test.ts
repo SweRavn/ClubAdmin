@@ -5,7 +5,7 @@
 // club log, its filters and a person's log use their indexes (no sequential
 // scan of profile_views), and a page of 50 answers within 100 ms.
 
-import { type SQL, sql, type Tx } from "@clubadmin/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { useCoreDatabase } from "../../testing/core.ts";

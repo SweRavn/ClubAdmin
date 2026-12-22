@@ -6,13 +6,13 @@
 // runs in the caller's tenant transaction and starts from a key, a group or
 // an activity (their indexes).
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   BackgroundCheckCategory,
   DutyChildContact,
   DutyVisibility,
   TaskAssignmentStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 

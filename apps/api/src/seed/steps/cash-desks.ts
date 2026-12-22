@@ -23,7 +23,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import { CashDesksService } from "../../modules/cash-desks/index.ts";
 import { FeesService } from "../../modules/fees/index.ts";

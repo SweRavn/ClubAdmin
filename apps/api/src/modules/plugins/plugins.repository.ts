@@ -3,7 +3,7 @@
 // query runs in the caller's tenant transaction and starts from the club's
 // unique (club, plugin) keys.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 export interface ClubPluginRow {
   pluginId: string;

@@ -4,14 +4,14 @@
 // right kind, templates use only the trigger's variables, and a person's
 // name appears only in the body of a message to the person themselves.
 
-import { templateProblem } from "@clubadmin/server-kit/automations";
+import { templateProblem } from "@laganda/server-kit/automations";
 import {
   type AppletManifest,
   type AutomationParameterKind,
   type AutomationStep,
   automationTrigger,
   type AutomationVariable,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 type Localized = { sv?: string | undefined; en?: string | undefined; nb?: string | undefined };
 type Ref<T> = T | { param: string };

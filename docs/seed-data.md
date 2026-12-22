@@ -441,7 +441,7 @@ schedule (Ola left two years ago).
   (about 5 million rows) and audit events (about 500,000) for Storklubben,
   with monthly partitions as in production, and five years of changes on its
   member number 1 (the person panel's worst case). Used by
-  `pnpm --filter @clubadmin/api test:volume`.
+  `pnpm --filter @laganda/api test:volume`.
 - **Member register** (P1.2): Johan is SVK's registrar, Lars's SVK membership
   is paused and Ola's ended; Elsa and Maja gave photo consent, the others in
   F2017 (Alva among them) did not. Sara exported SVK's register three days
@@ -561,7 +561,7 @@ schedule (Ola left two years ago).
   SIE export, the year page), "Väntar på min signatur" on `/me/documents`
   as Mikael (sign the reopening) and `/clubs/<fil>/accounting` as Kari.
 - **Payments** (P3.6, `apps/api/src/seed/steps/payments.ts`): SVK takes
-  payments with the fake provider (`dev.clubadmin.fake-payments`, no real
+  payments with the fake provider (`dev.laganda.fake-payments`, no real
   money; the Swish plugin stays off without a certificate). "Höstcupen i
   Strandviken" costs 150 kr (exempt from VAT): Sara has paid for Alva (a
   receipt, posted to the books in series B), Erik's request for Maja is
@@ -631,7 +631,7 @@ schedule (Ola left two years ago).
   packs (the RF and NIF news plugins). Sara made SVK follow
   Riksidrottsförbundet (no keywords) and the fixture feed "Svenska
   Volleybollförbundet" by its URL
-  (`https://feeds.clubadmin.localhost/svenska-volleybollforbundet.xml`,
+  (`https://feeds.laganda.localhost/svenska-volleybollforbundet.xml`,
   served by Caddy in development) with the keywords "ungdom", "domare" and
   "tävling": SVK's inbox has eight items over the last three weeks (three
   of RF's, five of the feed's six; the item about the federation's annual

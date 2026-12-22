@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A person's profile as the viewer may see it: the API leaves out fields the
 // relationship does not include (docs/domain-model.md, "Field visibility").
-import { enumKey } from "@clubadmin/i18n";
-import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@clubadmin/shared";
-import { personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@laganda/shared";
+import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

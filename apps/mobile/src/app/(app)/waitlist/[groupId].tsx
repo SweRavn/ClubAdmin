@@ -5,8 +5,8 @@
 // someone earlier in the queue needs a reason (the API asks for it), and a
 // full group can be gone over on purpose. Kept out of screenshots while a
 // protected person is shown.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

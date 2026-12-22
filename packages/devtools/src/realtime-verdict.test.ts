@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { realtimeVerdict } from "./smoke.ts";
 
-const ORIGIN = "https://clubadmin.localhost";
+const ORIGIN = "https://laganda.localhost";
 const UPSTREAM = "host.docker.internal:4000";
 
 describe("realtimeVerdict", () => {

@@ -15,9 +15,9 @@
 // picture is shown to the child, their family, the club's registrars and
 // managers and the leaders of the child's groups (the same query as above).
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import type { Database } from "@clubadmin/db";
-import { yearsOld } from "@clubadmin/shared";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import type { Database } from "@laganda/db";
+import { yearsOld } from "@laganda/shared";
 
 import {
   loadGroupsOfPeople,

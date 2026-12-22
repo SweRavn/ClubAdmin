@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // `pnpm dev:trust-ca`: exports Caddy's local root CA and installs it in the
-// operating system trust store, so https://clubadmin.localhost works without
+// operating system trust store, so https://laganda.localhost works without
 // warnings. With --print, only prints the commands. --ios adds it to booted
 // iOS simulators; --android prepares a running Android emulator (user CA
 // store for the browser, port 443 forwarded to this machine), see
@@ -44,7 +44,7 @@ export function trustSteps(platform: NodeJS.Platform, certFile: string): Step[] 
       return [
         {
           command: "sudo",
-          args: ["cp", certFile, "/usr/local/share/ca-certificates/clubadmin-dev-ca.crt"],
+          args: ["cp", certFile, "/usr/local/share/ca-certificates/laganda-dev-ca.crt"],
         },
         { command: "sudo", args: ["update-ca-certificates"] },
       ];
@@ -53,7 +53,7 @@ export function trustSteps(platform: NodeJS.Platform, certFile: string): Step[] 
       return [
         {
           command: "sudo",
-          args: ["cp", certFile, "/etc/pki/ca-trust/source/anchors/clubadmin-dev-ca.crt"],
+          args: ["cp", certFile, "/etc/pki/ca-trust/source/anchors/laganda-dev-ca.crt"],
         },
         { command: "sudo", args: ["update-ca-trust"] },
       ];
@@ -72,7 +72,7 @@ export function iosSimulatorSteps(certFile: string): Step[] {
  * in the user store (Chrome, used for the Zitadel login, trusts it; the app's
  * development build trusts it through its network security config), and
  * port 443 on the emulator forwarded to Caddy on this machine, so
- * https://*.clubadmin.localhost resolved to 127.0.0.1 reaches it.
+ * https://*.laganda.localhost resolved to 127.0.0.1 reaches it.
  */
 export function androidEmulatorSteps(certFile: string, subjectHash: string): Step[] {
   const target = `/data/misc/user/0/cacerts-added/${subjectHash}.0`;

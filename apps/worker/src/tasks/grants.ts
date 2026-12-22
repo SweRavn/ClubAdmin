@@ -7,8 +7,8 @@
 // - The job, in the club: the session's local date (the club's time zone)
 //   against the club's reports (few: one per scheme and period).
 
-import { type Database, type OutboxHandler, sql } from "@clubadmin/db";
-import { z } from "@clubadmin/shared";
+import { type Database, type OutboxHandler, sql } from "@laganda/db";
+import { z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 const JOB = "grants:attendance_changed";

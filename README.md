@@ -118,9 +118,9 @@ Problems seen on a Windows machine and how they were solved:
 | Explorer says `\\wsl.localhost\Ubuntu` "is not available", and `Import-Certificate` (printed by `pnpm dev:trust-ca`) says "The certificate file could not be found", although WSL works in the terminal | Windows' access to the WSL files had stopped working | `wsl --shutdown` in PowerShell, open the Ubuntu terminal again, run the `Import-Certificate` command again |
 | After that, `pnpm dev:doctor` shows `garage` and `caddy` as **exited** (their logs look normal, the health status stays `starting`) | Docker Desktop did not start those containers again after the WSL restart | `pnpm dev:services` starts them |
 | `pnpm dev:services` then fails with `ECONNRESET` (`Database: ECONNRESET, trying again…`) | Docker Desktop's port forwarding to the containers that kept running (PostgreSQL) was stale after the WSL restart | `pnpm dev:down && pnpm dev:services` (stops and starts all containers; data is kept). If that does not help, restart Docker Desktop |
-| Firefox: **SEC_ERROR_BAD_SIGNATURE** ("Den andra partens certifikat har en ogiltig signatur") on `https://clubadmin.localhost`; Firefox's own list of certificate authorities has no Caddy entry | Caddy's local CA had been created anew (e.g. after `pnpm dev:clean` or removing the `caddy-data` volume), but Windows still trusted the old "Caddy Local Authority" root with the same name. Firefox takes the Windows roots, so it checked the new server certificate against the old root | 1. In WSL, `pnpm dev:trust-ca` (exports the current root to `.local/caddy-root.crt`), then `openssl x509 -in .local/caddy-root.crt -noout -fingerprint -sha1` shows its SHA-1. 2. In PowerShell, `Get-ChildItem Cert:\CurrentUser\Root, Cert:\LocalMachine\Root \| Where-Object Subject -like "*Caddy*" \| Format-List Subject, Thumbprint, NotBefore` lists the Caddy roots Windows trusts (`Thumbprint` is the SHA-1 without colons). 3. Remove each one with another thumbprint: `Remove-Item Cert:\CurrentUser\Root\<thumbprint>` (in `LocalMachine`, from an administrator PowerShell). 4. If the current root is not in the list, run the `Import-Certificate` command that `pnpm dev:trust-ca` printed. 5. Restart Firefox completely. Chrome and Edge use the same Windows roots |
-| The login page opens on `http://localhost:3000`, but every persona answers **403 Forbidden** | Port 3000 is Next.js without Caddy; logging in only accepts forms from the app's own origin (`PUBLIC_WEB_URL`, `https://clubadmin.localhost`), and the session cookies are HTTPS-only | Open **https://clubadmin.localhost/login** instead (Chrome, Edge and Firefox resolve `*.localhost` themselves) |
-| `pnpm dev:doctor` warns that `*.localhost` names do not resolve | Programs inside WSL (the API, the tools) need the names; browsers on Windows do not | Add `127.0.0.1 clubadmin.localhost api.clubadmin.localhost auth.clubadmin.localhost mail.clubadmin.localhost` to `/etc/hosts` in WSL (if it is gone after a WSL restart, to `C:\Windows\System32\drivers\etc\hosts`) |
+| Firefox: **SEC_ERROR_BAD_SIGNATURE** ("Den andra partens certifikat har en ogiltig signatur") on `https://laganda.localhost`; Firefox's own list of certificate authorities has no Caddy entry | Caddy's local CA had been created anew (e.g. after `pnpm dev:clean` or removing the `caddy-data` volume), but Windows still trusted the old "Caddy Local Authority" root with the same name. Firefox takes the Windows roots, so it checked the new server certificate against the old root | 1. In WSL, `pnpm dev:trust-ca` (exports the current root to `.local/caddy-root.crt`), then `openssl x509 -in .local/caddy-root.crt -noout -fingerprint -sha1` shows its SHA-1. 2. In PowerShell, `Get-ChildItem Cert:\CurrentUser\Root, Cert:\LocalMachine\Root \| Where-Object Subject -like "*Caddy*" \| Format-List Subject, Thumbprint, NotBefore` lists the Caddy roots Windows trusts (`Thumbprint` is the SHA-1 without colons). 3. Remove each one with another thumbprint: `Remove-Item Cert:\CurrentUser\Root\<thumbprint>` (in `LocalMachine`, from an administrator PowerShell). 4. If the current root is not in the list, run the `Import-Certificate` command that `pnpm dev:trust-ca` printed. 5. Restart Firefox completely. Chrome and Edge use the same Windows roots |
+| The login page opens on `http://localhost:3000`, but every persona answers **403 Forbidden** | Port 3000 is Next.js without Caddy; logging in only accepts forms from the app's own origin (`PUBLIC_WEB_URL`, `https://laganda.localhost`), and the session cookies are HTTPS-only | Open **https://laganda.localhost/login** instead (Chrome, Edge and Firefox resolve `*.localhost` themselves) |
+| `pnpm dev:doctor` warns that `*.localhost` names do not resolve | Programs inside WSL (the API, the tools) need the names; browsers on Windows do not | Add `127.0.0.1 laganda.localhost api.laganda.localhost auth.laganda.localhost mail.laganda.localhost` to `/etc/hosts` in WSL (if it is gone after a WSL restart, to `C:\Windows\System32\drivers\etc\hosts`) |
 
 ### First run
 
@@ -129,7 +129,7 @@ corepack enable
 pnpm install
 pnpm dev:doctor      # checks Node, Docker, ports, certificates; prints fixes
 pnpm dev:services    # PostgreSQL, Valkey, Zitadel, Garage, Mailpit, Caddy
-pnpm dev:trust-ca    # once, so browsers trust https://clubadmin.localhost
+pnpm dev:trust-ca    # once, so browsers trust https://laganda.localhost
 pnpm dev             # services + apps
 ```
 
@@ -142,14 +142,14 @@ daily use and troubleshooting, and `CLAUDE.md` for all commands and rules.
 
 | What | Where |
 |---|---|
-| The web app | https://clubadmin.localhost |
-| The login service (Zitadel itself, not the app) | https://auth.clubadmin.localhost |
-| The API | https://api.clubadmin.localhost/api/v1 |
+| The web app | https://laganda.localhost |
+| The login service (Zitadel itself, not the app) | https://auth.laganda.localhost |
+| The API | https://api.laganda.localhost/api/v1 |
 | All email the system sends (Mailpit) | http://127.0.0.1:8025 |
 
 ### Logging in
 
-- **As a demo persona:** https://clubadmin.localhost/login lists the
+- **As a demo persona:** https://laganda.localhost/login lists the
   personas (`DEV_AUTH`, development only), grouped by club, each with what it
   tests. Tick "as if logged in with two-factor authentication" for pages that
   need it (club managers' settings, roles).
@@ -172,7 +172,7 @@ Norrbacka lets everyone join at once, Fjordvik IL only by invitation
 
 ### The mobile app
 
-`pnpm --filter @clubadmin/mobile android` / `ios` / `start` builds and runs
+`pnpm --filter @laganda/mobile android` / `ios` / `start` builds and runs
 the development app ([development](docs/development.md), "Mobile app");
 [docs/android-emulator.md](docs/android-emulator.md) covers the emulator on
 Windows/WSL and the ready-made build from CI.

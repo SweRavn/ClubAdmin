@@ -27,7 +27,7 @@ export type GuardMessages = {
 
 export type DraftMessages = { found: string; resume: string; discard: string };
 
-const DRAFT_PREFIX = "clubadmin.draft.";
+const DRAFT_PREFIX = "laganda.draft.";
 /** Fields never kept in a draft (the CSRF token, where to return). */
 const SKIPPED = new Set(["csrf", "back"]);
 

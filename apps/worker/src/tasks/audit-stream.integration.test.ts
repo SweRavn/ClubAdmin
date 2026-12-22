@@ -4,16 +4,16 @@
 // failed upload is repeated; the comparison with a database finds deleted
 // and changed events and explains those lost in a recorded restore.
 
-import { auditStream } from "@clubadmin/db";
+import { auditStream } from "@laganda/db";
 import {
   auditStreamDatabase,
   type AuditStreamEvent,
   compareAuditStream,
   recordRestore,
-} from "@clubadmin/db/admin";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { AUDIT_STREAM_PREFIX, unpackAuditStream } from "@clubadmin/server-kit/audit-stream";
-import { uuidv7 } from "@clubadmin/shared";
+} from "@laganda/db/admin";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { AUDIT_STREAM_PREFIX, unpackAuditStream } from "@laganda/server-kit/audit-stream";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { streamAuditEvents } from "./audit-stream.ts";

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// pnpm --filter @clubadmin/db bench — cost of tenant transactions and of the
+// pnpm --filter @laganda/db bench — cost of tenant transactions and of the
 // record-history trigger, on a throwaway database cloned from the test
 // template (needs pnpm dev:services). Results go in docs/performance.md.
 
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 
 import { asPerson, createTestDatabase, ensureTemplate } from "./index.ts";

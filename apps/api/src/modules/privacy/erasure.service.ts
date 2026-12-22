@@ -9,8 +9,8 @@
 // invoices: the preview names each, with the club. The erasure itself is
 // privacy:erase (erasure.job.ts), which checks again.
 
-import { type ActorContext, audit, type Database, outbox, type Tx } from "@clubadmin/db";
-import type { Assignment, ClubRole, ErasureBlocker, GroupFunction } from "@clubadmin/shared";
+import { type ActorContext, audit, type Database, outbox, type Tx } from "@laganda/db";
+import type { Assignment, ClubRole, ErasureBlocker, GroupFunction } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import * as repo from "./data-rights.repository.ts";
@@ -103,7 +103,7 @@ export async function erasureBlockersInTx(
       blockers.push({ ...where, code: "roles_must_be_removed", assignments: held });
     }
     let count = 0;
-    // eslint-disable-next-line clubadmin/no-role-names -- a label ("ask the treasurer"), not a decision
+    // eslint-disable-next-line laganda/no-role-names -- a label ("ask the treasurer"), not a decision
     let contactRole: ClubRole = "treasurer";
     for (const provider of obligations) {
       const owed = await provider.forPerson(tx, where.clubId, where.personId);

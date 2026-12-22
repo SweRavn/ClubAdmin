@@ -15,7 +15,7 @@ import {
   PersonParamsSchema,
   PersonQuerySchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

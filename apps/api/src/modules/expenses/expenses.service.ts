@@ -23,14 +23,14 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type CreateMileageClaimInput,
   CreateMileageClaimSchema,
   type DecideExpenseClaimInput,
   DecideExpenseClaimSchema,
   EXPENSE_EXPORT_MAX_ROWS,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

@@ -7,13 +7,13 @@
 
 import { randomBytes } from "node:crypto";
 
-import { decryptField, encryptField } from "@clubadmin/server-kit/crypto";
+import { decryptField, encryptField } from "@laganda/server-kit/crypto";
 import {
   personSessionsKey,
   SESSION_TTL_SECONDS,
   sessionKey,
   type StoredSessionMetadata,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Redis } from "ioredis";
 
 export interface SessionRecord {

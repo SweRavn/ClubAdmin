@@ -5,7 +5,7 @@
 // refund (the API asks for a second factor). Each turns a posted form into
 // one API call and a redirect, as the other actions.
 
-import { isUuid, MEMBER_PAYMENT_METHODS, swishPhone } from "@clubadmin/shared";
+import { isUuid, MEMBER_PAYMENT_METHODS, swishPhone } from "@laganda/shared";
 
 import { parseAmount } from "./accounting-actions.ts";
 import type { FormAction } from "./form-action.ts";

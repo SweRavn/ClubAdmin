@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           version="$(sed -n 's/^ARG ZITADEL_VERSION=//p' infra/zitadel/login-image/Dockerfile | head -n 1)"
           tree="$(git rev-parse HEAD:infra/zitadel/login-image)"
-          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/clubadmin-login:$version-${tree::12}"
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/laganda-login:$version-${tree::12}"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           if docker buildx imagetools inspect "$ref" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -73,7 +73,7 @@ jobs:
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$REF" --sbom=true --provenance=mode=max \
-            --cache-from type=gha,scope=clubadmin-login --cache-to type=gha,scope=clubadmin-login,mode=max \
+            --cache-from type=gha,scope=laganda-login --cache-to type=gha,scope=laganda-login,mode=max \
             --metadata-file "$RUNNER_TEMP/login.json" --push
           digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/login.json")"
           echo "${REF%:*}@$digest" > "$RUNNER_TEMP/ref.txt"
@@ -88,5 +88,5 @@ jobs:
         run: |
           set -euo pipefail
           docker buildx imagetools inspect "$(cat "$RUNNER_TEMP/ref.txt")" --format '{{ json .SBOM }}' |
-            jq 'if has("SPDX") then .SPDX else .["linux/amd64"].SPDX end' > "$RUNNER_TEMP/clubadmin-login.spdx.json"
-          node packages/config/scripts/check-image-licenses.ts "$RUNNER_TEMP/clubadmin-login.spdx.json"
+            jq 'if has("SPDX") then .SPDX else .["linux/amd64"].SPDX end' > "$RUNNER_TEMP/laganda-login.spdx.json"
+          node packages/config/scripts/check-image-licenses.ts "$RUNNER_TEMP/laganda-login.spdx.json"

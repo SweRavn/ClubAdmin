@@ -23,7 +23,7 @@ import {
   uuidv7,
   vatFor,
   type VatNote,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 
 import { audit } from "./audit.ts";

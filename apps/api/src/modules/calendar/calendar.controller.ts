@@ -28,7 +28,7 @@ import {
   type UpdateCalendarFeedInput,
   UpdateCalendarFeedSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Headers, Param, Req, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 

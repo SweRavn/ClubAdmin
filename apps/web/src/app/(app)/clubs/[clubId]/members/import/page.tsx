@@ -7,7 +7,7 @@
 // without client JavaScript; while the file is read or the members are
 // added the page reloads itself.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   MEMBER_IMPORT_GUARDIAN_FIELDS,
   MEMBER_IMPORT_MEMBER_FIELDS,
@@ -15,8 +15,8 @@ import {
   type MemberImport,
   MEMBERSHIP_TYPES,
   parseImportTarget,
-} from "@clubadmin/shared";
-import { EmptyState, personLabel, RoleBadge } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { EmptyState, personLabel, RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

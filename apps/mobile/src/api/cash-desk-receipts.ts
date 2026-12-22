@@ -8,7 +8,7 @@
 // uploads the photos to the desk's receipt folder and attaches them; the
 // local copies are removed after that.
 
-import type { ApiClient } from "@clubadmin/api-client";
+import type { ApiClient } from "@laganda/api-client";
 import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";

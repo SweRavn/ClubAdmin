@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, asc, desc, eq, schema, sql, type Tx } from "@clubadmin/db";
-import type { ClubCreationRequestStatus } from "@clubadmin/shared";
+import { and, asc, desc, eq, schema, sql, type Tx } from "@laganda/db";
+import type { ClubCreationRequestStatus } from "@laganda/shared";
 
 const { clubCreationRequests: requests } = schema;
 

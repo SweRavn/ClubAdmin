@@ -3,9 +3,9 @@
 // came from (its filter travels in the URL), and download your own exports
 // while they are valid. Every club manager is told about each export.
 
-import { enumKey } from "@clubadmin/i18n";
-import { MEMBER_EXPORT_COLUMNS } from "@clubadmin/shared";
-import { EmptyState, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { MEMBER_EXPORT_COLUMNS } from "@laganda/shared";
+import { EmptyState, personLabel } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

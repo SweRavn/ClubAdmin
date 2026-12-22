@@ -6,7 +6,7 @@
 // the PDF. Shown from the cache at once (the open ones are prefetched);
 // the PDF link needs a connection.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { Stack, useRouter } from "expo-router";
 import { Linking, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

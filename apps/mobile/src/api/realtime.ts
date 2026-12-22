@@ -7,8 +7,8 @@
 // when no chat screen is open or the app goes to the background, and
 // reconnects with backoff.
 
-import type { ApiClient } from "@clubadmin/api-client";
-import type { RealtimeServerEvent } from "@clubadmin/shared";
+import type { ApiClient } from "@laganda/api-client";
+import type { RealtimeServerEvent } from "@laganda/shared";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";

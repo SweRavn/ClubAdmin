@@ -20,7 +20,7 @@
 // controller's; who may offer, book, cancel and confirm is decided here,
 // from the people's facts read in the same transaction.
 
-import { ageOn, getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
+import { ageOn, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -28,7 +28,7 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type BookCarpoolSeatInput,
   BookCarpoolSeatSchema,
@@ -43,7 +43,7 @@ import {
   PersonalCarpoolSettingsSchema,
   type UpdateCarpoolOfferInput,
   UpdateCarpoolOfferSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

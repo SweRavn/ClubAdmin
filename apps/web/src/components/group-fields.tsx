@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The fields of the group forms (P1.6b): name, kind, parent group and the
 // optional details. A failed save shows the values typed (form drafts).
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ADMISSION_MODES,
   GENDER_CATEGORIES,
   GROUP_KINDS,
   type GroupResponse,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import type { FormDraft } from "../server/form-drafts.ts";

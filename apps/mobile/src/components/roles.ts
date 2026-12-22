@@ -3,8 +3,8 @@
 // there): a role's name in the viewer's language, a permission's texts from
 // the catalogue's messages, the permissions a role may hold grouped by area,
 // and what the viewer may do (from GET /me/permissions, never role keys).
-import { enumKey } from "@clubadmin/i18n";
-import { PERMISSION_AREAS, PERMISSION_CATALOGUE, type RolePermission } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { PERMISSION_AREAS, PERMISSION_CATALOGUE, type RolePermission } from "@laganda/shared";
 import { useLocale, useTranslations } from "use-intl";
 
 export interface NamedRole {

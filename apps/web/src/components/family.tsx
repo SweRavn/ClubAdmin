@@ -5,8 +5,8 @@
 // forms to invite or link someone. Server components; the forms post to the
 // family actions and work without client JavaScript.
 
-import { enumKey } from "@clubadmin/i18n";
-import type { PendingGuardianInvitationSchema } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { PendingGuardianInvitationSchema } from "@laganda/shared";
 import {
   type GuardianEntry,
   GUARDIANSHIP_RIGHTS,
@@ -15,8 +15,8 @@ import {
   LINKED_GUARDIANSHIP_KINDS,
   mayActOnBehalfKind,
   type z,
-} from "@clubadmin/shared";
-import { PersonName, RoleBadge } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";

@@ -3,7 +3,7 @@
 // paid or open, and "Påminn" for the keepers (those who have not paid, at
 // most once a day). Cancelling is on the web.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 

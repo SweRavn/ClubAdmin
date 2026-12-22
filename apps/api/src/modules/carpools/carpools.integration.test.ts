@@ -6,8 +6,8 @@
 // who sees whom, "Mina samåkningar", statistics and their public setting,
 // the club's settings, deleting old car pools and erasure.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import type { Carpool, CarpoolStats, MyCarpoolList } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { Carpool, CarpoolStats, MyCarpoolList } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

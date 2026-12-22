@@ -2,8 +2,8 @@
 // "Mina dokument" (P2.2, ADR 0049 decision 9): the newest files of the
 // viewer's (and their children's) groups and clubs, new ones marked (since
 // they last opened the club's or group's documents).
-import { enumKey } from "@clubadmin/i18n";
-import { EmptyState, formatDateTime } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EmptyState, formatDateTime } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { formatDay, yearLabel } from "../../../../components/accounting.tsx";

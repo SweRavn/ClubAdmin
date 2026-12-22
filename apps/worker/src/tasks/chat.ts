@@ -14,14 +14,14 @@
 //   again in chats with children (a birthday can change who is a child).
 // Changes are published on the real-time bus (IDs only) so open apps refresh.
 
-import { type Database, type OutboxHandler, sql } from "@clubadmin/db";
+import { type Database, type OutboxHandler, sql } from "@laganda/db";
 import {
   DOMAIN_EVENTS,
   realtimeChatChannel,
   realtimePersonChannel,
   type RealtimeServerEvent,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Task } from "graphile-worker";
 import type { Redis } from "ioredis";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/devtools",
+  "name": "@laganda/devtools",
   "version": "0.0.0",
   "private": true,
   "description": "Local development tooling: pnpm dev orchestration, environment setup, doctor, smoke test",
@@ -14,7 +14,7 @@
     "./s3": "./src/s3.ts"
   },
   "bin": {
-    "clubadmin-dev": "./src/cli.ts"
+    "laganda-dev": "./src/cli.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -22,16 +22,16 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@clubadmin/db": "workspace:*",
-    "@clubadmin/i18n": "workspace:*",
-    "@clubadmin/server-kit": "workspace:*",
-    "@clubadmin/shared": "workspace:*"
+    "@laganda/db": "workspace:*",
+    "@laganda/i18n": "workspace:*",
+    "@laganda/server-kit": "workspace:*",
+    "@laganda/shared": "workspace:*"
   }
 }

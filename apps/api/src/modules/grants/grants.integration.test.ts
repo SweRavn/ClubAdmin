@@ -6,8 +6,8 @@
 // report's files, the audit trail and another club seeing nothing; the
 // deadline reminders (P2.7 part C).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import type { GrantFiles, GrantReport, GrantSchemeList } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { GrantFiles, GrantReport, GrantSchemeList } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

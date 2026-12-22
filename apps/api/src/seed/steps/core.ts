@@ -13,15 +13,15 @@
 
 import { randomBytes } from "node:crypto";
 
-import { type ActorContext, sql, type TenantContext, type Tx } from "@clubadmin/db";
-import { emailInvitationToken, hashInvitationSecret } from "@clubadmin/server-kit/invitations";
+import { type ActorContext, sql, type TenantContext, type Tx } from "@laganda/db";
+import { emailInvitationToken, hashInvitationSecret } from "@laganda/server-kit/invitations";
 import {
   type DemoGroup,
   type DemoPersona,
   type GroupFunction,
   type RelativeTime,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { DemoData } from "../demodata.ts";
 import type { DemoResult, SeedEnvironment } from "../environment.ts";

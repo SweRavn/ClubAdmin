@@ -2,7 +2,7 @@
 // The club's documents (P2.2, ADR 0049): its top-level folders the viewer
 // reads; those who manage the club's archive create folders and see the
 // storage. Opening the page marks the club's documents as seen.
-import { EmptyState } from "@clubadmin/ui";
+import { EmptyState } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import {

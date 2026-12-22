@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A list of events (P1.6): open for sign-up first, with "Full", "Waiting
 // list" and "Closes …" badges, then the others by start.
-import type { Event } from "@clubadmin/shared";
-import { EmptyState } from "@clubadmin/ui";
+import type { Event } from "@laganda/shared";
+import { EmptyState } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ClubTime } from "./club-time.tsx";

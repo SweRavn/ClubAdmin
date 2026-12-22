@@ -7,7 +7,7 @@
 // submission. Results name sessions and people by ID with reason codes; the
 // codes are texts of the manifest.
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import type { PluginContext } from "./context.ts";
 import { type PluginPerson, type PluginSession } from "./data.ts";

@@ -26,7 +26,7 @@ import {
   readRecordsHistory,
   type RecordChange,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type ActorReference,
   AUDIT_RANGE_MAX_DAYS,
@@ -47,7 +47,7 @@ import {
   type HistoryScalar,
   type HistoryValue,
   isHistoryResource,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { PersonPresenter } from "../authorization/index.ts";

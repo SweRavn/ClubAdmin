@@ -3,7 +3,7 @@
 // and what must be settled first. Assignments (club roles, leader
 // functions, group ownerships) are stepped down from here, one by one.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";

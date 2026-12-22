@@ -3,9 +3,9 @@
 // API (P1.7, ADR 0039). Notices are created by the worker; here they are
 // inserted directly. Everyone sees only their own notices and devices.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { unsubscribeToken } from "@clubadmin/server-kit/notifications";
-import { uuidv7 } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { unsubscribeToken } from "@laganda/server-kit/notifications";
+import { uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

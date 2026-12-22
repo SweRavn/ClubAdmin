@@ -13,8 +13,8 @@
 //   a dozen vouchers, one in SEK for a cup in Sweden.
 // IKN keeps no books. Rates are given by hand (no network in the seed).
 
-import { sql, type TenantContext } from "@clubadmin/db";
-import type { VoucherLineInput } from "@clubadmin/shared";
+import { sql, type TenantContext } from "@laganda/db";
+import type { VoucherLineInput } from "@laganda/shared";
 
 import type { DemoStep } from "../environment.ts";
 

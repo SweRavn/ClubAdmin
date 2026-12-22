@@ -2,7 +2,7 @@
 // The Norwegian attest: the club's confirmation of purpose as the request,
 // the attest recorded when shown; the plugin through the conformance suite.
 
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import { noBackgroundCheck } from "./index.ts";

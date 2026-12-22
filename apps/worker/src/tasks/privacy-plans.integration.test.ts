@@ -4,10 +4,10 @@
 // last five years, 1 % of all people marked orphaned, and 600,000 audit
 // events over three years. The former-member scan of a club, the orphans
 // due for erasure and a batch of audit retention use their indexes (no
-// sequential scan of the large tables), as clubadmin_retention.
+// sequential scan of the large tables), as laganda_retention.
 
-import { createDatabase, type Database, type SQL, sql, type Tx } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createDatabase, type Database, type SQL, sql, type Tx } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { auditRetentionQuery, formerMembersQuery, orphansQuery } from "./privacy.ts";

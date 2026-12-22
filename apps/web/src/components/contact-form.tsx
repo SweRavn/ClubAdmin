@@ -3,7 +3,7 @@
 // profile (a guardian acting for them) and a member's profile for the club's
 // registrars (scope "club", second factor). Saved in place (ADR 0055); an
 // empty address removes it. A protected person stores no address.
-import type { PersonProfile } from "@clubadmin/shared";
+import type { PersonProfile } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "./action-form.tsx";

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Valkey caches of the authorization module, invalidated by version counters
-// that the worker bumps on domain events (@clubadmin/db authorizationCacheHandler).
+// that the worker bumps on domain events (@laganda/db authorizationCacheHandler).
 // One round trip (MGET of version and value) per read. Without Valkey, or
 // when it is unavailable, every request loads from the database: never stale.
 
@@ -13,7 +13,7 @@ import {
   protectedVersionKey,
   relationshipSetKey,
   relationshipVersionKey,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { ValkeyClient } from "../../platform/infra/valkey.ts";
 import type { RelationshipSet } from "./relationship-set.ts";

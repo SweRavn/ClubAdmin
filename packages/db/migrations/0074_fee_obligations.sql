@@ -34,4 +34,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.open_fee_invoice_count(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.open_fee_invoice_count(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.open_fee_invoice_count(uuid, uuid) TO laganda_app;

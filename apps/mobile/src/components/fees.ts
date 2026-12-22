@@ -2,7 +2,7 @@
 // Shared parts of the fee screens (P3.7, ADR 0065): an invoice's state in
 // words and whether it can still be paid. Amounts through `useMoney`.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { useTranslations } from "use-intl";
 
 import type { FeeInvoiceSummary } from "../api/queries.ts";

@@ -2,8 +2,8 @@
 // Server-rendered parts of the chat pages (P2.1): a chat's title, a chat
 // person's label (only as the API presented them, ADR 0022), the list row of
 // "Mina kanaler" and of a group's channels.
-import type { ChatPerson, ChatSummary } from "@clubadmin/shared";
-import { PersonAvatar, personLabel, RoleBadge } from "@clubadmin/ui";
+import type { ChatPerson, ChatSummary } from "@laganda/shared";
+import { PersonAvatar, personLabel, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 /** The words for people the viewer may not see by name. */

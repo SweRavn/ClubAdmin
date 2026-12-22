@@ -1503,7 +1503,7 @@ to the person and the guardians who see their schedule.
 
 ### Plugins, grant reports and background checks (P2.7 part A, ADR 0051)
 
-Migration 0053. Plugins are packages written against `@clubadmin/plugin-api`
+Migration 0053. Plugins are packages written against `@laganda/plugin-api`
 (manifest, data fields, context, the `grant-reporting` and
 `background-checks` capabilities, a conformance suite); the installation
 bundles them (`apps/api/src/plugins.ts`, installed by `PLUGINS`, checked at

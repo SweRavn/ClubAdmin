@@ -27,21 +27,21 @@ EOF
 
 # The script runs from a copy: checking out another version rewrites this
 # file, and bash reads scripts while it runs them.
-# CLUBADMIN_ROOT may name another checkout (CI installs the previous version
+# LAGANDA_ROOT may name another checkout (CI installs the previous version
 # there and deploys with the current scripts).
-if [ -z "${CLUBADMIN_DEPLOY_COPY:-}" ]; then
+if [ -z "${LAGANDA_DEPLOY_COPY:-}" ]; then
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   copy="$(mktemp -d)"
   mkdir -p "$copy/lib"
   cp "$here/deploy.sh" "$copy/deploy.sh"
   cp "$here/lib/common.sh" "$copy/lib/common.sh"
-  CLUBADMIN_DEPLOY_COPY="$copy" CLUBADMIN_ROOT="${CLUBADMIN_ROOT:-$(dirname "$here")}" \
+  LAGANDA_DEPLOY_COPY="$copy" LAGANDA_ROOT="${LAGANDA_ROOT:-$(dirname "$here")}" \
     exec bash "$copy/deploy.sh" "$@"
 fi
-trap 'rm -rf "$CLUBADMIN_DEPLOY_COPY"' EXIT
+trap 'rm -rf "$LAGANDA_DEPLOY_COPY"' EXIT
 
 # shellcheck source=lib/common.sh
-. "$CLUBADMIN_DEPLOY_COPY/lib/common.sh"
+. "$LAGANDA_DEPLOY_COPY/lib/common.sh"
 
 target="" commit_arg="" backup=true mode=auto remote=origin
 while [ "$#" -gt 0 ]; do
@@ -68,9 +68,9 @@ done
 [ -z "$commit_arg" ] || [ "$target" = main ] || die "--commit goes with main"
 cd "$ROOT"
 
-previous_version="$(env_get CLUBADMIN_VERSION)"
+previous_version="$(env_get LAGANDA_VERSION)"
 previous_commit="$(git rev-parse HEAD)"
-[ -n "$previous_version" ] || die "CLUBADMIN_VERSION is not set in .env: install first"
+[ -n "$previous_version" ] || die "LAGANDA_VERSION is not set in .env: install first"
 
 fail() {
   record deploy "$previous_version" "${version:-$target}" "${commit:--}" failed "$1"
@@ -128,7 +128,7 @@ if [ "$backup" = true ]; then
     fail "backups are not configured (BACKUP_ENABLED): configure them, or deploy with --no-backup"
   }
   say "Backup before the migration (pnpm ops:backup diff)"
-  if ! compose exec -T backup clubadmin-backup backup diff; then
+  if ! compose exec -T backup laganda-backup backup diff; then
     back_to_previous
     fail "the backup failed"
   fi
@@ -177,19 +177,19 @@ fi
 # --- 5. Switch ---------------------------------------------------------------------------
 say "Starting $version"
 switched=true
-CLUBADMIN_VERSION="$version" compose up --detach --no-deps "${APPS[@]}" || switched=false
+LAGANDA_VERSION="$version" compose up --detach --no-deps "${APPS[@]}" || switched=false
 if [ "$switched" = true ]; then
-  CLUBADMIN_VERSION="$version" compose up --detach --no-deps --wait --wait-timeout \
-    "${CLUBADMIN_READY_TIMEOUT:-180}" "${APPS[@]}" || switched=false
+  LAGANDA_VERSION="$version" compose up --detach --no-deps --wait --wait-timeout \
+    "${LAGANDA_READY_TIMEOUT:-180}" "${APPS[@]}" || switched=false
 fi
 [ "$switched" = false ] || wait_public_ready 60 || switched=false
 
 if [ "$switched" = false ]; then
   # --- 6. Fall back: the previous images run on the new schema (expand/contract).
   warn "$version did not become ready; starting $previous_version again"
-  CLUBADMIN_VERSION="$version" compose logs --no-color --tail 50 "${APPS[@]}" >&2 || true
+  LAGANDA_VERSION="$version" compose logs --no-color --tail 50 "${APPS[@]}" >&2 || true
   back_to_previous
-  if CLUBADMIN_VERSION="$previous_version" compose up --detach --no-deps --wait --wait-timeout 180 \
+  if LAGANDA_VERSION="$previous_version" compose up --detach --no-deps --wait --wait-timeout 180 \
     "${APPS[@]}" && wait_public_ready 60; then
     record deploy "$previous_version" "$version" "$commit" rolled_back "not ready; $previous_version runs again"
     die "$version was not ready: $previous_version runs again (the database keeps the new migrations)"
@@ -199,6 +199,6 @@ if [ "$switched" = false ]; then
 fi
 
 # --- 7. Record -----------------------------------------------------------------------------
-env_set CLUBADMIN_VERSION "$version"
+env_set LAGANDA_VERSION "$version"
 record deploy "$previous_version" "$version" "$commit" ok
 say "$version is running (previous: $previous_version; its images are kept for a fallback)"

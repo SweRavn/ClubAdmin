@@ -4,7 +4,7 @@
 // menu, a switch, the club's group, role or documents, days, a weekday, a
 // day of the month, a time). `paramKeys` tells the form action each
 // field's kind; the API checks the values against the manifest.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   type AppletManifest,
   AUTOMATION_LIMITS,
@@ -14,7 +14,7 @@ import {
   type AutomationParameter,
   type AutomationParameterValues,
   automationTrigger,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getLocale } from "next-intl/server";
 
 import {

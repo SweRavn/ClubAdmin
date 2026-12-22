@@ -15,4 +15,4 @@ CREATE INDEX IF NOT EXISTS tasks_location_idx ON public.tasks (club_id, location
 -- A place nobody uses can be deleted (as groups since P1.6b): the foreign
 -- keys to locations refuse the delete otherwise (duty shifts lose the place),
 -- and the history trigger keeps the deleted row. The operator never deletes.
-GRANT DELETE ON public.locations TO clubadmin_app;
+GRANT DELETE ON public.locations TO laganda_app;

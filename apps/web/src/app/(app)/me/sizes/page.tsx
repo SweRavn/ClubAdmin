@@ -3,8 +3,8 @@
 // the club's kit orders. Saving confirms them; twice a year until 20 the
 // club asks whether they are still right ("Ja, stämmer"). The sizes are
 // shown to the team's leaders and the club's kit manager, never to others.
-import { CLOTHING_GARMENTS, GARMENT_SIZES, SHOE_SIZES } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { CLOTHING_GARMENTS, GARMENT_SIZES, SHOE_SIZES } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

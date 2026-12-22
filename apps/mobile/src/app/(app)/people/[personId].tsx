@@ -2,8 +2,8 @@
 // A person's profile with exactly the fields the API returns for this
 // viewer (ADR 0022): nothing is filtered or hidden in the app itself.
 
-import { enumKey } from "@clubadmin/i18n";
-import { isUuid } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isUuid } from "@laganda/shared";
 import { Link, router, Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

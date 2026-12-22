@@ -7,8 +7,8 @@
 // guests; deleting and series changes keep answered sessions; "My schedule"
 // with answers; a group's summary with the LOK-stöd hints; call-ups (#19).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { ON_BEHALF_OF_HEADER } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { ON_BEHALF_OF_HEADER } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

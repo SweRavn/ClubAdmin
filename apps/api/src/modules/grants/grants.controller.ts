@@ -4,7 +4,7 @@
 // the PersonPresenter, hidden ones left out), locking it and exporting its
 // files. Submitting through an integration waits for one (RF: issue #22).
 
-import { negotiateLocale } from "@clubadmin/i18n";
+import { negotiateLocale } from "@laganda/i18n";
 import {
   ClubParamsSchema,
   type GrantExportInput,
@@ -20,7 +20,7 @@ import {
   GrantSchemeListSchema,
   type PersonSummary,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

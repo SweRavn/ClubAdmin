@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/web",
+  "name": "@laganda/web",
   "version": "0.0.0",
   "private": true,
   "description": "Next.js web app: backend-for-frontend login and session (P0.6) and the app shell (P0.9).",
@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
@@ -30,11 +30,11 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@clubadmin/api-client": "workspace:*",
-    "@clubadmin/i18n": "workspace:*",
-    "@clubadmin/server-kit": "workspace:*",
-    "@clubadmin/shared": "workspace:*",
-    "@clubadmin/ui": "workspace:*",
+    "@laganda/api-client": "workspace:*",
+    "@laganda/i18n": "workspace:*",
+    "@laganda/server-kit": "workspace:*",
+    "@laganda/shared": "workspace:*",
+    "@laganda/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "emojibase-data": "18.0.0",
     "ioredis": "catalog:",

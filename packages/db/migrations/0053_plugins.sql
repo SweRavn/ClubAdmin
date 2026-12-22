@@ -356,7 +356,7 @@ $$;
 --> statement-breakpoint
 
 -- Erasure (P1.8b): the function of 0051 with the background-check steps.
-GRANT SELECT, DELETE ON public.background_checks, public.background_check_requests TO clubadmin_retention;
+GRANT SELECT, DELETE ON public.background_checks, public.background_check_requests TO laganda_retention;
 CREATE OR REPLACE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)
   RETURNS boolean
   LANGUAGE plpgsql

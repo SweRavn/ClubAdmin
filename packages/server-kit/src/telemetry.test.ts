@@ -6,7 +6,7 @@ import { scrubSpanAttributes } from "./telemetry-scrub.ts";
 describe("scrubSpanAttributes", () => {
   it("removes query strings and personal-data attributes", () => {
     const attributes: Record<string, unknown> = {
-      "url.full": "https://clubadmin.localhost/api/v1/people?search=Anna",
+      "url.full": "https://laganda.localhost/api/v1/people?search=Anna",
       "http.target": "/api/v1/people?search=Anna",
       "url.query": "search=Anna",
       "http.request.method": "GET",
@@ -15,7 +15,7 @@ describe("scrubSpanAttributes", () => {
     };
     scrubSpanAttributes(attributes);
     expect(attributes).toEqual({
-      "url.full": "https://clubadmin.localhost/api/v1/people",
+      "url.full": "https://laganda.localhost/api/v1/people",
       "http.target": "/api/v1/people",
       "http.request.method": "GET",
       "db.system": "postgresql",
@@ -24,13 +24,13 @@ describe("scrubSpanAttributes", () => {
 
   it("removes the secrets of calendar feeds and answer links from paths", () => {
     const attributes: Record<string, unknown> = {
-      "url.full": "https://clubadmin.localhost/cal/AbCdEf0123456789_-xyz.ics",
+      "url.full": "https://laganda.localhost/cal/AbCdEf0123456789_-xyz.ics",
       "url.path": "/api/v1/calendar-answers/0123456789abcdef?x=1",
       "http.target": "/answer/0123abc",
     };
     scrubSpanAttributes(attributes);
     expect(attributes).toEqual({
-      "url.full": "https://clubadmin.localhost/cal/[redacted]",
+      "url.full": "https://laganda.localhost/cal/[redacted]",
       "url.path": "/api/v1/calendar-answers/[redacted]",
       "http.target": "/answer/[redacted]",
     });

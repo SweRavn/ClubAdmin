@@ -2,8 +2,8 @@
 // The club's settings (P1.6b, club managers; saving needs a second factor):
 // time zone, default language, email, postal address, organisation number
 // and phone numbers (rows; the order field sorts them).
-import { enumKey } from "@clubadmin/i18n";
-import { CLUB_PHONE_NUMBERS_MAX, UI_LOCALES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { CLUB_PHONE_NUMBERS_MAX, UI_LOCALES } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

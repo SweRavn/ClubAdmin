@@ -5,15 +5,10 @@
 // memory; members:expire_exports deletes files after 24 hours and fails
 // exports that never finished. Payloads hold IDs only.
 
-import { type Database, sql, type Tx } from "@clubadmin/db";
-import { type Catalogue, catalogues, DEFAULT_LOCALE, type Locale, localeOf } from "@clubadmin/i18n";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import {
-  CONSENT_PURPOSES,
-  type MemberExportColumn,
-  type RegisterFilter,
-  z,
-} from "@clubadmin/shared";
+import { type Database, sql, type Tx } from "@laganda/db";
+import { type Catalogue, catalogues, DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { CONSENT_PURPOSES, type MemberExportColumn, type RegisterFilter, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { UTF8_BOM } from "../csv.ts";

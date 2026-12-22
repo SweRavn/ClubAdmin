@@ -2,10 +2,10 @@
 // The only place a person's name becomes API output (CLAUDE.md rule 4,
 // ADR 0022). Every response, export, notification and history view that
 // mentions people maps the rows here, after PersonVisibility decided who the
-// viewer may see. The lint rule clubadmin/person-names-in-presenters keeps
+// viewer may see. The lint rule laganda/person-names-in-presenters keeps
 // name fields out of every other file.
 
-import type { ActorReference, PersonPicture, PersonSummary } from "@clubadmin/shared";
+import type { ActorReference, PersonPicture, PersonSummary } from "@laganda/shared";
 
 import { type PersonVisibility, type ResolveOptions } from "../person-visibility.service.ts";
 import type { RequestAuthorization } from "../request-authorization.ts";

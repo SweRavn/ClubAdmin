@@ -4,8 +4,8 @@
 // of the person's groups); registrars and club managers record a paper
 // consent with a note or withdraw on request.
 
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { getClubPrivacy, getPersonConsents } from "../server/data.ts";

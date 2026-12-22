@@ -4,14 +4,14 @@
 // read starts from an indexed column (the request, the resource, the event,
 // the club's keyset or the pending partial indexes).
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   MemberPaymentMethod,
   MemberPaymentStatus,
   PaymentPurpose,
   PaymentRequestStatus,
   RefundStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const iso = (v: Date | string | null): Date | null => (v === null ? null : new Date(v));
 

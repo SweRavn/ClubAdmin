@@ -4,9 +4,9 @@
 // text on the lock screen; the phones that get push. Emails that cannot be
 // turned off (security notices, managers changed, member exports) say so.
 
-import { enumKey } from "@clubadmin/i18n";
-import { EMAIL_MODES } from "@clubadmin/shared";
-import { formatDateTime } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EMAIL_MODES } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";

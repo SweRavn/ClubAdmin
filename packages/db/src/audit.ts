@@ -3,7 +3,7 @@
 // transaction as the change. Club, actor, request and IP hash come from the
 // transaction's context.
 
-import type { AuditAction } from "@clubadmin/shared";
+import type { AuditAction } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 
 import type { Tx } from "./database.ts";

@@ -3,8 +3,8 @@
 // the group's players, all ticked; untick those who are not called up. The
 // form sends who was offered (`callUpCandidate`) and who is ticked
 // (`callUp`); the action sends those left out.
-import type { PersonSummary } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import type { PersonSummary } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 export async function CallUpList({

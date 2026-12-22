@@ -14,7 +14,7 @@ export const PINNED: Readonly<Record<string, string>> = {
   "org.bouncycastle:bcprov-jdk15to18": "1.81",
 };
 
-const MARKER = "// clubadmin: pinned dependencies";
+const MARKER = "// laganda: pinned dependencies";
 
 export function pinnedDependenciesGradle(pins: Readonly<Record<string, string>> = PINNED): string {
   const lines = Object.entries(pins).map(

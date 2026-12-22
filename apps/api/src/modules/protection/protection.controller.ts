@@ -18,7 +18,7 @@ import {
   ProtectionQuerySchema,
   type SetProtectionInput,
   SetProtectionSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

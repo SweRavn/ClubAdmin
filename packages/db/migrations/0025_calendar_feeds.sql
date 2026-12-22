@@ -48,9 +48,9 @@ CREATE POLICY own_feeds ON public.calendar_feeds
   WITH CHECK (app.is_system() OR person_id = app.current_person_id());
 CREATE POLICY lookup_read ON public.calendar_feeds FOR SELECT
   USING (app.setting('app.lookup') = 'calendar_feed');
-CREATE POLICY retention_access ON public.calendar_feeds TO clubadmin_retention USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.calendar_feeds TO clubadmin_app;
-GRANT SELECT, UPDATE, DELETE ON public.calendar_feeds TO clubadmin_retention;
+CREATE POLICY retention_access ON public.calendar_feeds TO laganda_retention USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.calendar_feeds TO laganda_app;
+GRANT SELECT, UPDATE, DELETE ON public.calendar_feeds TO laganda_retention;
 SELECT app.enable_updated_at('public.calendar_feeds'),
   history.enable_history('public.calendar_feeds', redact => ARRAY['token_hash'],
     ignore => ARRAY['last_fetched_at']);
@@ -75,7 +75,7 @@ BEGIN
   PERFORM set_config('app.lookup', '', true);
 END
 $$;
-GRANT EXECUTE ON FUNCTION app.find_calendar_feed(text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.find_calendar_feed(text) TO laganda_app;
 --> statement-breakpoint
 
 -- What feeds show, filled club by club (the read model is forced under RLS).

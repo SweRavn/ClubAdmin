@@ -4,7 +4,7 @@
 // (as the web; the child-safety rules add the children's guardians where a
 // leader is with them). Members, archiving and safeguarding stay on the web.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslations } from "use-intl";

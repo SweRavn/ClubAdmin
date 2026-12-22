@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { setProductName, SUPPORTED_LOCALES } from "@clubadmin/i18n";
-import { NOTIFICATION_TYPE_NAMES, PRODUCT_NAME } from "@clubadmin/shared";
+import { setProductName, SUPPORTED_LOCALES } from "@laganda/i18n";
+import { NOTIFICATION_TYPE_NAMES, PRODUCT_NAME } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {

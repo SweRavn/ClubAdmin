@@ -4,7 +4,7 @@
 // the spot ("Bekräfta med inloggning") and the action is retried once.
 // Someone without a second factor is told how to add one.
 
-import { ApiError } from "@clubadmin/api-client";
+import { ApiError } from "@laganda/api-client";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { View } from "react-native";

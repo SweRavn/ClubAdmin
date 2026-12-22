@@ -19,8 +19,8 @@ import {
   savepoint,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import type { SignatureProvider } from "@clubadmin/server-kit/signatures";
+} from "@laganda/db";
+import type { SignatureProvider } from "@laganda/server-kit/signatures";
 import {
   type AdoptFiscalYearInput,
   AdoptFiscalYearSchema,
@@ -32,7 +32,7 @@ import {
   SignReopeningSchema,
   signsAsAuditor,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

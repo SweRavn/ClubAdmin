@@ -6,9 +6,9 @@
 // paid, the receipt. Shown from the cache at once; paying needs a
 // connection.
 
-import { ApiError } from "@clubadmin/api-client";
-import { enumKey } from "@clubadmin/i18n";
-import { PAYMENT_PENDING_POLL_SECONDS } from "@clubadmin/shared";
+import { ApiError } from "@laganda/api-client";
+import { enumKey } from "@laganda/i18n";
+import { PAYMENT_PENDING_POLL_SECONDS } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";

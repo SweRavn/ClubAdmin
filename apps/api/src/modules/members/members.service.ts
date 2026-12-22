@@ -5,14 +5,14 @@
 // requester for 24 hours. Protected members are left out by the database
 // unless the context is viewerPrivileged (set by the controller).
 
-import { audit, type Database, outbox, type TenantContext } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+import { audit, type Database, outbox, type TenantContext } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type CreateMemberExportInput,
   CreateMemberExportSchema,
   type RegisterFilter,
   type RegisterSort,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

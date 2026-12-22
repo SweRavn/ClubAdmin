@@ -3,8 +3,8 @@
 // reports from its chats, open or closed, and who is muted now. For the
 // safeguarding officers, with a second factor. A case's chat is read on the
 // case page under the two-person rule.
-import { enumKey } from "@clubadmin/i18n";
-import { EmptyState, formatDateTime, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EmptyState, formatDateTime, RoleBadge } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";

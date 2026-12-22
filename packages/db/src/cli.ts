@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // pnpm db:bootstrap | db:migrate | db:status, and lint-migrations (pnpm lint).
-import { loadEnvFiles } from "@clubadmin/server-kit";
+import { loadEnvFiles } from "@laganda/server-kit";
 import pg from "pg";
 
 import { bootstrap, passwordsFromEnv } from "./bootstrap.ts";

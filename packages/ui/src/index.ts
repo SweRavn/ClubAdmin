@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// @clubadmin/ui: shared web UI primitives (P0.9). Design tokens are in
+// @laganda/ui: shared web UI primitives (P0.9). Design tokens are in
 // tokens.css (imported by the app's stylesheet). Components take translated
 // labels as props; they contain no user-facing text of their own. DataList
-// (with TanStack Query) is imported from "@clubadmin/ui/data-list", so pages
+// (with TanStack Query) is imported from "@laganda/ui/data-list", so pages
 // without a list do not load it.
 
 export { ClubSwitcher, type ClubSwitcherProps } from "./club-switcher.tsx";

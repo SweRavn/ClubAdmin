@@ -7,7 +7,7 @@
 // removed. Templates never change clubs (decision 6): a club gets a copy
 // when it is created and copies single roles later.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -15,7 +15,7 @@ import {
   isUniqueViolation,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   BUILT_IN_CLUB_TYPE,
   type CreateClubTypeInput,
@@ -29,7 +29,7 @@ import {
   type UpdateClubTypeRoleInput,
   UpdateClubTypeRoleSchema,
   UpdateClubTypeSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { parseInput } from "../../platform/domain/run.ts";

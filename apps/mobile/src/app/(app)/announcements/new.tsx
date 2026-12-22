@@ -5,7 +5,7 @@
 // With `announcementId`, changing one's own (as on the web). Needs a
 // connection; the announcement opens when it is sent.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

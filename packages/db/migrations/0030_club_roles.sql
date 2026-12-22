@@ -44,8 +44,8 @@ SELECT app.enable_tenant_rls('public.roles'), app.enable_updated_at('public.role
   history.enable_history('public.roles');
 SELECT app.enable_tenant_rls('public.role_permissions'),
   app.enable_updated_at('public.role_permissions'), history.enable_history('public.role_permissions');
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.roles, public.role_permissions TO clubadmin_app;
-GRANT SELECT, UPDATE, DELETE ON public.roles, public.role_permissions TO clubadmin_retention;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.roles, public.role_permissions TO laganda_app;
+GRANT SELECT, UPDATE, DELETE ON public.roles, public.role_permissions TO laganda_retention;
 --> statement-breakpoint
 
 -- Assignments point at their role; group memberships carry whether the role
@@ -79,7 +79,7 @@ CREATE POLICY own_roles ON public.role_permissions FOR SELECT
 
 -- The built-in template (the built-in club type "Idrottsförening"): today's
 -- roles and functions as template keys, with the permissions they had. The
--- same table as BUILT_IN_ROLE_TEMPLATE in @clubadmin/shared (a test compares).
+-- same table as BUILT_IN_ROLE_TEMPLATE in @laganda/shared (a test compares).
 CREATE FUNCTION app.builtin_role_template()
   RETURNS TABLE (template_key text, scope text, permission text)
   LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, pg_temp AS $$
@@ -245,7 +245,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.create_builtin_roles(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.create_builtin_roles(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.create_builtin_roles(uuid) TO laganda_app;
 
 CREATE FUNCTION app.clubs_create_roles() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
@@ -283,7 +283,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.role_of(uuid, text, uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.role_of(uuid, text, uuid, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.role_of(uuid, text, uuid, text) TO laganda_app;
 
 -- Older writers name the role or function; newer ones (A2) the role.
 CREATE FUNCTION app.club_role_assignments_role() RETURNS trigger
@@ -382,7 +382,7 @@ CREATE FUNCTION app.holds_permission(p_club uuid, p_permission text, p_group uui
         AND gm.person_id = app.current_person_id() AND gm.valid_to IS NULL
         AND rp.permission = p_permission)))
 $$;
-GRANT EXECUTE ON FUNCTION app.holds_permission(uuid, text, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.holds_permission(uuid, text, uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Row-level security asks for permissions instead of role names.
@@ -394,22 +394,22 @@ BEGIN
       'billing.accounts', 'billing.payments'] LOOP
     EXECUTE format('DROP POLICY billing_readers ON %s', t);
     EXECUTE format(
-      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO clubadmin_app '
+      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO laganda_app '
       'USING (app.is_system() OR app.is_platform_operator() '
       'OR app.holds_permission(app.current_club_id(), ''billing.invoices.read''))', t);
   END LOOP;
 END
 $billing$;
 DROP POLICY billing_writers ON billing.accounts;
-CREATE POLICY billing_writers ON billing.accounts AS RESTRICTIVE FOR INSERT TO clubadmin_app
+CREATE POLICY billing_writers ON billing.accounts AS RESTRICTIVE FOR INSERT TO laganda_app
   WITH CHECK (app.is_system() OR app.is_platform_operator()
     OR app.holds_permission(app.current_club_id(), 'billing.account.manage'));
 DROP POLICY billing_updaters ON billing.accounts;
-CREATE POLICY billing_updaters ON billing.accounts AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.accounts AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator()
     OR app.holds_permission(app.current_club_id(), 'billing.account.manage'));
 DROP POLICY billing_updaters ON billing.subscriptions;
-CREATE POLICY billing_updaters ON billing.subscriptions AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.subscriptions AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator()
     OR app.holds_permission(app.current_club_id(), 'billing.subscription.change'));
 DROP POLICY invitation_access ON public.guardian_invitations;

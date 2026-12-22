@@ -4,7 +4,7 @@
 // reminders and endings, scheduled changes, invoices for periods that have
 // started, dunning), a club manager's selection applied at once, the invoice
 // PDF and email (billing:send_invoice) and the yearly retention of accounting
-// records (billing:retention). The ledger itself is in @clubadmin/db.
+// records (billing:retention). The ledger itself is in @laganda/db.
 // Entitlements caches of the API instances are invalidated through Valkey.
 
 import { createHash } from "node:crypto";
@@ -22,12 +22,12 @@ import {
   sql,
   tables,
   type Tx,
-} from "@clubadmin/db";
-import { type Locale, localeOf } from "@clubadmin/i18n";
-import { billingSeller } from "@clubadmin/server-kit";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import type { PaymentProvider } from "@clubadmin/server-kit/payments";
-import { DOMAIN_EVENTS, ENTITLEMENTS_INVALIDATE_CHANNEL, z } from "@clubadmin/shared";
+} from "@laganda/db";
+import { type Locale, localeOf } from "@laganda/i18n";
+import { billingSeller } from "@laganda/server-kit";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import type { PaymentProvider } from "@laganda/server-kit/payments";
+import { DOMAIN_EVENTS, ENTITLEMENTS_INVALIDATE_CHANNEL, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 import type { Redis } from "ioredis";
 

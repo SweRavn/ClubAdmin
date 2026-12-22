@@ -13,14 +13,14 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type ClubSearchQuery,
   type CreateJoinRequestInput,
   CreateJoinRequestSchema,
   type JoinRequestStatus,
   type MembershipType,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

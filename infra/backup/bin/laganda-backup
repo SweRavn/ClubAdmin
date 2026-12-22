@@ -21,13 +21,13 @@
 set -eu
 
 PATH=/usr/local/bin:$PATH
-ENV_FILE=/run/clubadmin-backup.env
+ENV_FILE=/run/laganda-backup.env
 SOCKET=/var/run/postgresql
-DATABASE=${POSTGRES_DB:-clubadmin}
+DATABASE=${POSTGRES_DB:-laganda}
 DB_USER=${POSTGRES_USER:-postgres}
 
 log() {
-  printf '%s clubadmin-backup: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2
+  printf '%s laganda-backup: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2
 }
 
 die() {
@@ -100,7 +100,7 @@ rclone_env() {
 }
 
 ledger_object() {
-  printf 'backup:%s%s/deletion-ledger/%s' "${BACKUP_S3_BUCKET:?BACKUP_S3_BUCKET is not set}" "${BACKUP_PATH:-/clubadmin}" "$1"
+  printf 'backup:%s%s/deletion-ledger/%s' "${BACKUP_S3_BUCKET:?BACKUP_S3_BUCKET is not set}" "${BACKUP_PATH:-/laganda}" "$1"
 }
 
 # Starts a row in ops.backup_runs; prints its ID (empty if the table does not exist yet).
@@ -137,15 +137,15 @@ cmd_backup() {
       [ "${BACKUP_MONTHLY:-true}" = "true" ] || die "monthly backups are disabled (BACKUP_MONTHLY=false)"
       args="--repo=2 --type=full" repo=2
       ;;
-    *) die "usage: clubadmin-backup backup full|diff|incr|monthly" ;;
+    *) die "usage: laganda-backup backup full|diff|incr|monthly" ;;
   esac
   id=$(run_start "$kind" yes)
   out=$(mktemp)
   log "starting $kind backup"
   # shellcheck disable=SC2086 # $args is a list of options
-  if clubadmin-pgbackrest backup $args >"$out" 2>&1; then
+  if laganda-pgbackrest backup $args >"$out" 2>&1; then
     cat "$out" >&2
-    info=$(clubadmin-pgbackrest info --output=json --repo="$repo")
+    info=$(laganda-pgbackrest info --output=json --repo="$repo")
     details=$(sql -v info="$info" <<'SQL'
 SELECT b ->> 'label', b -> 'info' -> 'repository' ->> 'delta'
 FROM jsonb_array_elements((:'info')::jsonb -> 0 -> 'backup') AS b
@@ -300,7 +300,7 @@ cmd_restore() {
   # A temporary copy must never push WAL into the production repositories.
   [ -z "$scratch" ] || set -- "$@" --archive-mode=off
   log "restoring into $data ${time:+to $time}"
-  clubadmin-pgbackrest restore "$@"
+  laganda-pgbackrest restore "$@"
   log "restore finished; start PostgreSQL to replay WAL and promote"
 }
 
@@ -315,24 +315,24 @@ cmd_serve() {
 
   log "waiting for PostgreSQL"
   until pg_isready -q -h "$SOCKET"; do sleep 2; done
-  gosu postgres clubadmin-pgbackrest stanza-create
-  if ! gosu postgres clubadmin-pgbackrest check; then
+  gosu postgres laganda-pgbackrest stanza-create
+  if ! gosu postgres laganda-pgbackrest check; then
     log "pgBackRest check failed; WAL archiving may not work yet (is BACKUP_ENABLED=true set for postgres too?)"
   fi
   if [ "${BACKUP_INITIAL_FULL:-true}" = "true" ] \
-    && ! gosu postgres clubadmin-pgbackrest info --repo=1 --output=json | grep -q '"label"'; then
+    && ! gosu postgres laganda-pgbackrest info --repo=1 --output=json | grep -q '"label"'; then
     log "no full backup yet: taking one now"
-    gosu postgres clubadmin-backup backup full || log "first full backup failed"
+    gosu postgres laganda-backup backup full || log "first full backup failed"
   fi
 
   mkdir -p /etc/crontabs
   {
-    echo "${BACKUP_SCHEDULE_FULL:-0 2 * * 0} /usr/local/bin/clubadmin-backup cron backup full"
-    echo "${BACKUP_SCHEDULE_DIFF:-0 2 * * 1-6} /usr/local/bin/clubadmin-backup cron backup diff"
+    echo "${BACKUP_SCHEDULE_FULL:-0 2 * * 0} /usr/local/bin/laganda-backup cron backup full"
+    echo "${BACKUP_SCHEDULE_DIFF:-0 2 * * 1-6} /usr/local/bin/laganda-backup cron backup diff"
     if [ "${BACKUP_MONTHLY:-true}" = "true" ]; then
-      echo "${BACKUP_SCHEDULE_MONTHLY:-30 3 1 * *} /usr/local/bin/clubadmin-backup cron backup monthly"
+      echo "${BACKUP_SCHEDULE_MONTHLY:-30 3 1 * *} /usr/local/bin/laganda-backup cron backup monthly"
     fi
-    echo "${BACKUP_SCHEDULE_FILES:-17 * * * *} /usr/local/bin/clubadmin-backup cron files"
+    echo "${BACKUP_SCHEDULE_FILES:-17 * * * *} /usr/local/bin/laganda-backup cron files"
   } >/etc/crontabs/root
   log "schedules:"
   sed 's/^/  /' /etc/crontabs/root >&2
@@ -346,7 +346,7 @@ cmd_serve() {
 cmd_cron() {
   # shellcheck disable=SC1090
   . "$ENV_FILE"
-  exec gosu postgres /usr/local/bin/clubadmin-backup "$@" >>/proc/1/fd/1 2>>/proc/1/fd/2
+  exec gosu postgres /usr/local/bin/laganda-backup "$@" >>/proc/1/fd/1 2>>/proc/1/fd/2
 }
 
 command=${1:-}
@@ -369,10 +369,10 @@ case "$command" in
       ledger-time) cmd_ledger_time ;;
       files-check) cmd_files_check ;;
       restore) cmd_restore "$@" ;;
-      info) exec clubadmin-pgbackrest info "$@" ;;
-      check) exec clubadmin-pgbackrest check "$@" ;;
-      stanza) exec clubadmin-pgbackrest stanza-create "$@" ;;
-      *) die "unknown command $command (see clubadmin-backup help)" ;;
+      info) exec laganda-pgbackrest info "$@" ;;
+      check) exec laganda-pgbackrest check "$@" ;;
+      stanza) exec laganda-pgbackrest stanza-create "$@" ;;
+      *) die "unknown command $command (see laganda-backup help)" ;;
     esac
     ;;
 esac

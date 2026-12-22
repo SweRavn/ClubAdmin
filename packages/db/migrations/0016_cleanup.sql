@@ -76,4 +76,4 @@ WHERE m.status <> 'applied'
 -- (P1.6b): the foreign keys to groups (none cascades) refuse the delete
 -- otherwise, and the history trigger keeps the deleted row. The operator
 -- still never deletes groups.
-GRANT DELETE ON public.groups TO clubadmin_app;
+GRANT DELETE ON public.groups TO laganda_app;

@@ -9,7 +9,7 @@
 
 import { createHash } from "node:crypto";
 
-import { ageOn } from "@clubadmin/country-packs";
+import { ageOn } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -19,8 +19,8 @@ import {
   sql,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import { guardianInvitationToken } from "@clubadmin/server-kit/invitations";
+} from "@laganda/db";
+import { guardianInvitationToken } from "@laganda/server-kit/invitations";
 import {
   type CreatePersonInput,
   DEFAULT_GUARDIANSHIP_RIGHTS,
@@ -35,7 +35,7 @@ import {
   SignUpPersonSchema,
   uuidv7,
   type z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import {

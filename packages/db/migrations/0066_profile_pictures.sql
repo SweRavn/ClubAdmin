@@ -45,8 +45,8 @@ CREATE POLICY own_or_club ON public.person_pictures
     OR (club_id IS NOT NULL AND club_id = app.current_club_id()));
 SELECT app.enable_updated_at('public.person_pictures'),
   history.enable_history('public.person_pictures');
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.person_pictures TO clubadmin_app;
-GRANT SELECT, DELETE ON public.person_pictures TO clubadmin_retention;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.person_pictures TO laganda_app;
+GRANT SELECT, DELETE ON public.person_pictures TO laganda_retention;
 --> statement-breakpoint
 
 ALTER TABLE public.people
@@ -64,7 +64,7 @@ CREATE INDEX club_profiles_hidden_picture_idx ON public.club_profiles (hidden_pi
   WHERE hidden_picture_id IS NOT NULL;
 ALTER TABLE public.clubs ADD COLUMN hide_minor_pictures boolean NOT NULL DEFAULT false;
 -- Erasure queues the deletion of the stored images (privacy.erase_person).
-GRANT INSERT ON outbox.events TO clubadmin_retention;
+GRANT INSERT ON outbox.events TO laganda_retention;
 --> statement-breakpoint
 
 -- The built-in template (copied from 0063) with the pictures' permissions.

@@ -9,8 +9,8 @@
 //   log still names (catch-up, e.g. after a guardianship ended), rows 24
 //   months after their last view deleted, ledger entries after 13 months.
 
-import { type Database, type OutboxHandler, sql } from "@clubadmin/db";
-import { z } from "@clubadmin/shared";
+import { type Database, type OutboxHandler, sql } from "@laganda/db";
+import { z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 const JOB = "privacy:profile_views";

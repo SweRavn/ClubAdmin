@@ -9,7 +9,7 @@
 // Written through the announcements service as the personas; their events
 // are history (no notices are sent when the worker starts).
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

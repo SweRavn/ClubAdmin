@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { Logger } from "@clubadmin/server-kit";
+import type { Logger } from "@laganda/server-kit";
 import type { LoggerService } from "@nestjs/common";
 
 /** Routes Nest's own log output through the redacting pino logger. */

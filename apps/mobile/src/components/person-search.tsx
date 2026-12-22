@@ -2,7 +2,7 @@
 // Picks a club member by part of the name or the member number (P3.2):
 // the register's search, at most ten matches, people as the presenter shows
 // them.
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
 import { useTranslations } from "use-intl";

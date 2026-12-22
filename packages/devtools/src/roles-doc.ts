@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { type Locale, translate } from "@clubadmin/i18n";
+import { type Locale, translate } from "@laganda/i18n";
 import {
   BUILT_IN_ROLE_TEMPLATE,
   CLUB_ROLES,
@@ -16,7 +16,7 @@ import {
   PERMISSION_AREAS,
   PERMISSION_CATALOGUE,
   type RolePermission,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export const ROLES_DOC_PATH = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -70,7 +70,7 @@ export function rolesDoc(): string {
   out('club\'s creator gets it, the invitation preset "administrator"; ADR 0018,');
   out("ADR 0046 A3) and the locked `chair` (recovering a club without");
   out("administrators). Everywhere else a role key is only a label");
-  out("(`clubadmin/no-role-names`). The club page lists the administrators by");
+  out("(`laganda/no-role-names`). The club page lists the administrators by");
   out("the permission (`club.roles.manage` through any role, each once; issue");
   out("#25, ADR 0046 A3); the managers page, which appoints and hands over the");
   out("locked role, lists its holders.");

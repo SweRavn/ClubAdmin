@@ -102,7 +102,7 @@ export async function setupGarage(setup: GarageSetup, fetchImpl: Fetch = fetch):
     {
       accessKeyId: setup.accessKeyId,
       secretAccessKey: setup.secretAccessKey,
-      name: "clubadmin-dev",
+      name: "laganda-dev",
       grants: setup.buckets.map((bucket) => ({ bucket, write: true })),
     },
     ...(setup.keys ?? []),

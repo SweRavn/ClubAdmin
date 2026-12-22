@@ -7,7 +7,7 @@
 // (calendar_feeds_unused_idx, calendar_feeds_revoked_idx). Record history
 // keeps its own retention (ADR 0017); token_hash is redacted there.
 
-import { audit, type Database, outbox, sql } from "@clubadmin/db";
+import { audit, type Database, outbox, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const JOB = "calendar:retention";

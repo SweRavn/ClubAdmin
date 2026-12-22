@@ -12,8 +12,8 @@
 //   the team channel that Erik reported and Karin (safeguarding officer)
 //   closed (P2.1 part B).
 
-import type { TenantContext } from "@clubadmin/db";
-import { sql } from "@clubadmin/db";
+import type { TenantContext } from "@laganda/db";
+import { sql } from "@laganda/db";
 
 import type { ChatResource } from "../../modules/authorization/index.ts";
 import type { DemoStep } from "../environment.ts";

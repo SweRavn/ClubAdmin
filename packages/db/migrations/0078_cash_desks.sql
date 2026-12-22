@@ -351,7 +351,7 @@ CREATE FUNCTION app.cash_desk_entries_guard() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF current_user <> 'clubadmin_retention' THEN
+    IF current_user <> 'laganda_retention' THEN
       RAISE EXCEPTION 'cash desk entry % is kept', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     RETURN OLD;
@@ -381,7 +381,7 @@ CREATE TRIGGER cash_desk_entries_guard BEFORE UPDATE OR DELETE ON public.cash_de
 -- Retention: the records, by the country pack's accounting rules.
 GRANT SELECT, DELETE ON public.cash_desk_entries, public.cash_desk_entry_receipts,
   public.cash_desk_transfers, public.cash_desk_reconciliations, public.cash_desk_contribution_shares,
-  public.cash_desk_contributions TO clubadmin_retention;
+  public.cash_desk_contributions TO laganda_retention;
 --> statement-breakpoint
 
 -- New purposes: contributions are payment requests; receipts are documents.

@@ -53,8 +53,8 @@ export class PasswordCheckService {
   private readonly config: ApiConfig;
   private readonly valkey: ValkeyClient;
   private readonly checks = metrics
-    .getMeter("clubadmin-api")
-    .createCounter("clubadmin.password_breach.checks", {
+    .getMeter("laganda-api")
+    .createCounter("laganda.password_breach.checks", {
       description: "Breached-password checks by outcome (accepted, breached, unavailable)",
     });
 
@@ -107,7 +107,7 @@ export class PasswordCheckService {
   }
 
   private async range(prefix: string): Promise<Set<string>> {
-    const key = `clubadmin:password-range:${prefix}`;
+    const key = `laganda:password-range:${prefix}`;
     const cached = await this.valkey?.get(key).catch(() => null);
     if (cached) return new Set(cached.split(","));
     const suffixes = breachedSuffixes(await this.fetchRange(prefix));

@@ -8,7 +8,7 @@ import {
   LIMITED_REGISTER_FILTERS,
   type RegisterAccess,
   RegisterQuerySchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export const REGISTER_PARAMS = [
   "q",

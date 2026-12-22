@@ -4,8 +4,8 @@
 // One statement per question, never one per person (no N+1). Reads in the
 // worker's system context; club-owned rows after setting the club.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { GuardianshipRight } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { GuardianshipRight } from "@laganda/shared";
 
 import { activityGroupHolders, clubHolders } from "../holders.ts";
 import { uuidArray } from "./fanout.ts";

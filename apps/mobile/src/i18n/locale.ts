@@ -4,7 +4,7 @@
 // time zone = user preference → club → device. Before login only the device
 // counts.
 
-import { DEFAULT_LOCALE, type Locale, localeOf } from "@clubadmin/i18n";
+import { DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
 
 export interface LocaleInputs {
   /** The user's preference (GET /me), if logged in and set. */

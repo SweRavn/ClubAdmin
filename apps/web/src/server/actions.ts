@@ -52,7 +52,7 @@ import {
   WAITLIST_PRIORITY_REASONS,
   WAITLIST_REMOVAL_REASONS,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
 import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";

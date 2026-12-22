@@ -2,7 +2,7 @@
 // Registered only when DEV_AUTH=true (IdentityModule); the API refuses to
 // start with DEV_AUTH outside development.
 
-import { DEV_TOKEN_SECONDS, mintDevToken } from "@clubadmin/server-kit/dev-tokens";
+import { DEV_TOKEN_SECONDS, mintDevToken } from "@laganda/server-kit/dev-tokens";
 import {
   DEV_AUTH_MOBILE_CLIENT,
   type DevTokenRequest,
@@ -12,7 +12,7 @@ import {
   type PersonaList,
   PersonaListSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Inject } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";

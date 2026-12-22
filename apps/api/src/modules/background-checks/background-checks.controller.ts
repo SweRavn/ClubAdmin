@@ -4,7 +4,7 @@
 // club starts (Norway), and one's own status. People go through the
 // PersonPresenter (ADR 0022): hidden people are left out and counted.
 
-import { negotiateLocale } from "@clubadmin/i18n";
+import { negotiateLocale } from "@laganda/i18n";
 import {
   type BackgroundCheckOverview,
   type BackgroundCheckOverviewQuery,
@@ -28,7 +28,7 @@ import {
   type PutBackgroundCheckRequirementsInput,
   PutBackgroundCheckRequirementsSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

@@ -4,7 +4,7 @@
 // it is about (a ward, for guardians), and the attached documents. Only
 // someone who was sent it can open it (their notice); the link in the
 // notice and email leads here.
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Markdown } from "../../../../../../components/markdown.tsx";

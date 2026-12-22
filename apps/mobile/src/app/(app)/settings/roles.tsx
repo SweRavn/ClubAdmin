@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // My roles (P1.15 A2, read only): in each club, my roles and what they
 // allow, in plain language. Roles are changed on the web.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { useLocale, useTranslations } from "use-intl";
 
 import { useMyClubs, useMyPermissions } from "../../../api/queries.ts";

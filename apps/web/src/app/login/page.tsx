@@ -2,9 +2,9 @@
 // Login page: the real login (Zitadel) and, with DEV_AUTH, the persona
 // picker grouped by club with the personas' descriptions and tags from
 // docs/demodata (GET /api/v1/dev/personas).
-import { enumKey } from "@clubadmin/i18n";
-import { type PersonaList, PersonaListSchema } from "@clubadmin/shared";
-import { personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { type PersonaList, PersonaListSchema } from "@laganda/shared";
+import { personLabel, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { apiFetch } from "../../server/api.ts";

@@ -4,8 +4,8 @@
 // time zone. Locale: user preference → current club's default → the
 // browser's Accept-Language → en. Time zone: user preference → club → browser.
 
-import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@clubadmin/i18n";
-import { isUuid, type MyClubs } from "@clubadmin/shared";
+import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@laganda/i18n";
+import { isUuid, type MyClubs } from "@laganda/shared";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";

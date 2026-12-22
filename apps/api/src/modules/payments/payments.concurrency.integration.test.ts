@@ -4,7 +4,7 @@
 // attempt; checks of one attempt at once (the payer, the provider's
 // callback, the job) settle it once, with one receipt number and one posting.
 
-import type { PaymentRequest } from "@clubadmin/shared";
+import type { PaymentRequest } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { subscribeToFeatures } from "../../testing/billing.ts";
@@ -39,7 +39,7 @@ async function openRequests(n: number) {
   const plugin = await c.api(
     club.manager.id,
     "PUT",
-    `/clubs/${club.id}/plugins/dev.clubadmin.fake-payments`,
+    `/clubs/${club.id}/plugins/dev.laganda.fake-payments`,
     { body: { enabled: true }, mfa: true },
   );
   expect(plugin.statusCode, plugin.body).toBe(204);

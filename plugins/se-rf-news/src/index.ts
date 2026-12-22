@@ -23,7 +23,7 @@ import {
   plainText,
   type PluginContext,
   zonedDateTime,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 
 import { TEXTS } from "./texts.ts";
 

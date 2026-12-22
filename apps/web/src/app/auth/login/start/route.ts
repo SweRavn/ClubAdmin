@@ -3,7 +3,7 @@
 // (verifier, nonce, return path, invitation) waits in Valkey under the state,
 // and a cookie binds it to this browser.
 
-import { negotiateLocale } from "@clubadmin/i18n";
+import { negotiateLocale } from "@laganda/i18n";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { oidcConfigured, webConfig } from "../../../../server/config.ts";

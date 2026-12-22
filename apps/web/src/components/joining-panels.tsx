@@ -3,8 +3,8 @@
 // club, and what is in progress (join requests with their preferred groups,
 // places on waiting lists (P1.6b), club creation requests, manager
 // hand-overs proposed to me). Also on /me.
-import { enumKey } from "@clubadmin/i18n";
-import { EmptyState, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EmptyState, personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import {

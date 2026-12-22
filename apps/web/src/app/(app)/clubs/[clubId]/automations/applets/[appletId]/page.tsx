@@ -3,7 +3,7 @@
 // offered, approved, rejected with the reviewer's note, withdrawn,
 // blocked), offering it to the catalogue or taking it back, installing it
 // and a new version in the editor (one offered is reviewed again).
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

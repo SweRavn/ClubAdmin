@@ -10,8 +10,8 @@ import { personNamesInPresenters } from "./person-names.js";
 import { noRoleNames } from "./role-names.js";
 import { spdxHeader } from "./spdx-header.js";
 
-export const clubadminPlugin = {
-  meta: { name: "eslint-plugin-clubadmin" },
+export const lagandaPlugin = {
+  meta: { name: "eslint-plugin-laganda" },
   rules: {
     "spdx-header": spdxHeader,
     "person-names-in-presenters": personNamesInPresenters,
@@ -83,11 +83,11 @@ export function createConfig({ tsconfigRootDir }) {
         parserOptions: { projectService: true, tsconfigRootDir },
       },
       plugins: {
-        clubadmin: clubadminPlugin,
+        laganda: lagandaPlugin,
         "simple-import-sort": simpleImportSort,
       },
       rules: {
-        "clubadmin/spdx-header": "error",
+        "laganda/spdx-header": "error",
         "simple-import-sort/imports": "error",
         "simple-import-sort/exports": "error",
         "no-restricted-exports": [
@@ -130,7 +130,7 @@ export function createConfig({ tsconfigRootDir }) {
     {
       files: ["apps/api/src/**/*.ts", "apps/worker/src/**/*.ts"],
       ignores: PERSON_NAMES_ALLOWED,
-      rules: { "clubadmin/person-names-in-presenters": "error" },
+      rules: { "laganda/person-names-in-presenters": "error" },
     },
     {
       // Permissions, not role or function names, decide (P1.15, ADR 0046).
@@ -142,7 +142,7 @@ export function createConfig({ tsconfigRootDir }) {
         "apps/api/src/testing/**",
         "**/*.test.ts",
       ],
-      rules: { "clubadmin/no-role-names": "error" },
+      rules: { "laganda/no-role-names": "error" },
     },
     {
       // The apps show names only through PersonName/personLabel (personLabel
@@ -154,7 +154,7 @@ export function createConfig({ tsconfigRootDir }) {
       ],
       ignores: ["**/*.test.{ts,tsx}"],
       rules: {
-        "clubadmin/person-names-in-presenters": [
+        "laganda/person-names-in-presenters": [
           "error",
           { fields: ["displayName", "givenName", "familyName"] },
         ],
@@ -164,7 +164,7 @@ export function createConfig({ tsconfigRootDir }) {
       // User-facing text comes from the message catalogues (CLAUDE.md rule 9).
       files: ["apps/web/src/**/*.tsx", "packages/ui/src/**/*.tsx", "apps/mobile/src/**/*.tsx"],
       ignores: ["**/*.test.tsx"],
-      rules: { "clubadmin/no-jsx-literal-strings": "error" },
+      rules: { "laganda/no-jsx-literal-strings": "error" },
     },
     {
       // Server code logs through the structured logger, never console (docs/security.md).

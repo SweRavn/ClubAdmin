@@ -4,7 +4,7 @@
 // "a member with protected identity" or "a former member"), a chat's title
 // and the row of "Mina kanaler" and of a group's channels.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

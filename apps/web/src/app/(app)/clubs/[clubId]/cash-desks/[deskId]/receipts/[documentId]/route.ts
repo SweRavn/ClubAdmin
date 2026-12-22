@@ -3,7 +3,7 @@
 // the desk and signs a short-lived link on the storage's own domain; the
 // browser is sent there. Receipts are never in the archive's lists.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../../../server/api.ts";

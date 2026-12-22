@@ -36,7 +36,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_reopening_requests(integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_reopening_requests(integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_reopening_requests(integer) TO laganda_app;
 --> statement-breakpoint
 
 -- The expiry task reads which clubs have requests past their time (then

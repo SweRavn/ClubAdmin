@@ -2,7 +2,7 @@
 // Consents, board decisions and the privacy policy, leaving a club and
 // stepping down (P1.8a), through the services against the database.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

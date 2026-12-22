@@ -9,7 +9,7 @@
 // the whole frame is current there too. Without JavaScript the plain form posts and redirects
 // as before; any unexpected answer falls back to the plain post.
 
-import type { Challenge } from "@clubadmin/shared";
+import type { Challenge } from "@laganda/shared";
 import { usePathname, useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 
@@ -23,7 +23,7 @@ import {
 } from "./unsaved-guard.tsx";
 
 /** The header the action route checks (server/http.ts ENHANCED_HEADER). */
-const ENHANCED_HEADER = "x-clubadmin-enhanced";
+const ENHANCED_HEADER = "x-laganda-enhanced";
 
 export function EnhancedForm({
   action,

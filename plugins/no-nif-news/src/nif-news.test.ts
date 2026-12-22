@@ -6,8 +6,8 @@
 
 import { readFileSync } from "node:fs";
 
-import { NewsSourceError, type PluginHttpRequest } from "@clubadmin/plugin-api";
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import { NewsSourceError, type PluginHttpRequest } from "@laganda/plugin-api";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import {

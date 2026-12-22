@@ -6,7 +6,7 @@
 // indexes (activities_club_starts_idx, attendance_records_activity_idx) or
 // from the people's keys.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 

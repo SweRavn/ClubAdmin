@@ -3,7 +3,7 @@
 // signs a short-lived link on the storage's own domain (an attachment); the
 // browser is sent there. `?version=` picks an earlier version.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../../server/api.ts";

@@ -5,8 +5,8 @@
 // "Confirm" answers (a calendar app or link preview opening the link changes
 // nothing). The token is in the path, redacted from logs and traces; the
 // page sends no referrer.
-import { CalendarAnswerSchema, z } from "@clubadmin/shared";
-import { formatDateTime } from "@clubadmin/ui";
+import { CalendarAnswerSchema, z } from "@laganda/shared";
+import { formatDateTime } from "@laganda/ui";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 

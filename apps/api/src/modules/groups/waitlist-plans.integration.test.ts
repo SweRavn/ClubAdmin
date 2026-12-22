@@ -6,7 +6,7 @@
 // (some offers past their expiry, some entries closed long ago). None may
 // scan group_waitlist_entries (or another large table) sequentially.
 
-import { sql, type SQLWrapper, type Tx } from "@clubadmin/db";
+import { sql, type SQLWrapper, type Tx } from "@laganda/db";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { actor } from "../../testing/builders.ts";

@@ -2,8 +2,8 @@
 // Club-defined roles (P1.15 A2) in the web app: a role's name in the
 // viewer's language (the club's own name, or the catalogue's for a template
 // role) and a permission's texts from the message catalogue.
-import { enumKey } from "@clubadmin/i18n";
-import { PERMISSION_AREAS, PERMISSION_CATALOGUE, type RolePermission } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { PERMISSION_AREAS, PERMISSION_CATALOGUE, type RolePermission } from "@laganda/shared";
 
 /** next-intl's typed translator, or any translator (keys are built here). */
 type Translate = (key: never, values?: never) => string;

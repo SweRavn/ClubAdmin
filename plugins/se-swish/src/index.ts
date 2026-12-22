@@ -23,7 +23,7 @@ import {
   type PluginHttpRequest,
   type PluginHttpResponse,
   type RefundState,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 
 import { KNOWN_CODES, TEXTS } from "./texts.ts";
 

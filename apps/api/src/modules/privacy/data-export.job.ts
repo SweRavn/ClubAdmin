@@ -9,10 +9,10 @@
 // one at a time. Then the requester gets the notice privacy.export.ready,
 // which links to the page, never to the file.
 
-import { type Database, outbox, sql } from "@clubadmin/db";
-import { DEFAULT_LOCALE, type Locale, localeOf } from "@clubadmin/i18n";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import { DATA_EXPORT_DAYS, DATA_EXPORT_PREFIX } from "@clubadmin/shared";
+import { type Database, outbox, sql } from "@laganda/db";
+import { DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { DATA_EXPORT_DAYS, DATA_EXPORT_PREFIX } from "@laganda/shared";
 import { Zip, ZipDeflate, ZipPassThrough } from "fflate";
 
 import type { AuthorizationService } from "../authorization/index.ts";

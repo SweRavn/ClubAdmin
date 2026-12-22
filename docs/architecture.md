@@ -132,10 +132,10 @@ Planned modules (see `roadmap.md` for order):
 
 | Role | Used by | Can |
 |---|---|---|
-| `clubadmin_owner` | `pnpm db:migrate` | Owns schemas and tables; runs DDL. Never used by the apps. |
-| `clubadmin_app` | API, worker | DML on application tables, subject to RLS; insert-only on audit; read-only on history; no DDL, no `BYPASSRLS`. |
-| `clubadmin_operator` | operator tooling | Like the app role, but every change must identify an operator (`app.actor_kind = 'operator'`), or it is rejected. |
-| `clubadmin_retention` | retention and erasure jobs (the worker's `DATABASE_RETENTION_URL` handle, P1.8a) | May delete or scrub history and audit rows, across clubs; the only role that may call `privacy.erase_person` and `privacy.purge_former_member`. |
+| `laganda_owner` | `pnpm db:migrate` | Owns schemas and tables; runs DDL. Never used by the apps. |
+| `laganda_app` | API, worker | DML on application tables, subject to RLS; insert-only on audit; read-only on history; no DDL, no `BYPASSRLS`. |
+| `laganda_operator` | operator tooling | Like the app role, but every change must identify an operator (`app.actor_kind = 'operator'`), or it is rejected. |
+| `laganda_retention` | retention and erasure jobs (the worker's `DATABASE_RETENTION_URL` handle, P1.8a) | May delete or scrub history and audit rows, across clubs; the only role that may call `privacy.erase_person` and `privacy.purge_former_member`. |
 
 `pnpm db:bootstrap` (superuser, idempotent) creates them from
 `packages/db/sql/roles.sql` and sets passwords from `DB_*_PASSWORD`;
@@ -256,7 +256,7 @@ keys from `ENCRYPTION_MASTER_KEYS` (never in the database); one key per club
 plus a global key for global tables. `people.personal_identity_number` is
 ciphertext (AES-256-GCM, bound to the row), `personal_identity_number_hash`
 a blind index (HMAC with `BLIND_INDEX_KEY`) for finding duplicates. Helpers:
-`@clubadmin/server-kit/crypto`, used through `FieldEncryption` in the API.
+`@laganda/server-kit/crypto`, used through `FieldEncryption` in the API.
 
 ### Tests
 
@@ -269,14 +269,14 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
 
 - Zitadel is the OIDC provider (ADR 0005); the app never sees passwords. Its
   configuration is code: `pnpm auth:configure` (also run by `pnpm
-  dev:services`) applies `infra/zitadel/clubadmin.json` — project
-  `clubadmin`, apps `web` (confidential, code + PKCE), `mobile` (native,
+  dev:services`) applies `infra/zitadel/laganda.json` — project
+  `laganda`, apps `web` (confidential, code + PKCE), `mobile` (native,
   PKCE) and `api`, login and password policies, lockout, token lifetimes,
   branding, Swedish and English texts — and writes the client IDs to
   `.env.local` (`--print` for operators). Login pages: Zitadel's login UI
   v2 (the `zitadel-login` container, our image with Swedish texts,
   `infra/zitadel/login-image`, ADR 0005) under
-  `https://auth.clubadmin.localhost/ui/v2/login`.
+  `https://auth.laganda.localhost/ui/v2/login`.
 - **API** (`apps/api/src/modules/identity`): a global `AuthGuard` validates
   `Authorization: Bearer` access tokens with `jose` (issuer, audience = the
   Zitadel project, expiry, signature through a cached JWKS that is refetched on
@@ -307,7 +307,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   tokens and refreshes them (rotation; a rejected refresh token ends the
   session). Non-GET requests need `X-CSRF-Token` equal to the CSRF cookie and
   the session's token, from the site's own origin. The login adds exactly one
-  API call (`GET /api/v1/me`). `api.clubadmin.localhost` serves the API
+  API call (`GET /api/v1/me`). `api.laganda.localhost` serves the API
   directly for clients with their own tokens (mobile).
 - **Sessions:** `GET /api/v1/me/sessions` lists the person's sessions from an
   index in Valkey (by a public handle, never the session ID): browser sessions
@@ -316,7 +316,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `AUTH_MOBILE_CLIENT_ID`; device and app version from the `X-Client-*`
   headers, never a device identifier). `DELETE /api/v1/me/sessions/:id`
   removes the session (a browser is logged out on its next request) and ends
-  the Zitadel session (machine user `clubadmin-api`, `ZITADEL_API_TOKEN`), so
+  the Zitadel session (machine user `laganda-api`, `ZITADEL_API_TOKEN`), so
   the app's refresh token stops working; its access token may live out its 10
   minutes. A revoked app session is refused at once on every API instance: the
   instance that revokes it announces the handle on the Valkey channel
@@ -339,8 +339,8 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   personal identity numbers (enforced with the permissions, P0.7).
 - **Development:** with `DEV_AUTH=true` the login page shows a persona picker
   (`GET /api/v1/dev/personas`, only registered then); the BFF signs HS256
-  tokens with `DEV_AUTH_KEY` (`iss = clubadmin-dev`,
-  `@clubadmin/server-kit/dev-tokens`), and the API does the same for the
+  tokens with `DEV_AUTH_KEY` (`iss = laganda-dev`,
+  `@laganda/server-kit/dev-tokens`), and the API does the same for the
   mobile app (`POST /api/v1/dev/tokens`, no refresh token), for the chosen person,
   with or without MFA. API and web refuse to start with `DEV_AUTH=true` unless
   `NODE_ENV=development` and `DEPLOYMENT_MODE=self_hosted`, and log a warning
@@ -353,7 +353,7 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   request, in parallel, validated with the shared Zod schemas; API 401 →
   login, 404 → the not-found page, 403 → the forbidden page). Client
   components only for interaction: the menus, the "Show more" of keyset lists
-  (TanStack Query with the generated `@clubadmin/api-client`, through the
+  (TanStack Query with the generated `@laganda/api-client`, through the
   BFF), the browser's time zone.
 - **Shared UI** (`packages/ui`): design tokens as Tailwind CSS v4 theme
   variables (`tokens.css`, light and dark theme: the browser's preference or
@@ -408,18 +408,18 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   webpack (`next build --webpack`; Turbopack has no Trusted Types policy).
 - **i18n:** next-intl reads the ICU catalogues of `packages/i18n` (`sv`,
   `en` complete, `nb` falls back to `en` per message); see "Locale". The
-  ESLint rule `clubadmin/no-jsx-literal-strings` forbids user-facing text in
-  JSX, and `clubadmin/person-names-in-presenters` forbids name fields in the
+  ESLint rule `laganda/no-jsx-literal-strings` forbids user-facing text in
+  JSX, and `laganda/person-names-in-presenters` forbids name fields in the
   web app outside `PersonName`.
 
 ## Mobile app (`apps/mobile`, P0.10)
 
 - **Stack** (ADR 0028): Expo SDK 57, React Native, Hermes, Expo Router
-  (`src/app`), TanStack Query over the generated `@clubadmin/api-client`,
+  (`src/app`), TanStack Query over the generated `@laganda/api-client`,
   use-intl with the catalogues of `packages/i18n`. No web packages
   (`packages/ui` is web-only; the app has its own `PersonName`,
   `ProtectedBadge`, `RoleBadge`, `DateTime`).
-- **API calls** go directly to the API (`api.clubadmin.localhost` locally)
+- **API calls** go directly to the API (`api.laganda.localhost` locally)
   with `Authorization`, `X-Id-Token`, `X-On-Behalf-Of` where
   `onBehalfApplies` (shared with the web BFF) says so, `Accept-Language` and
   `X-Client-Platform/Version/Device` (session list). A 401 triggers one
@@ -500,7 +500,7 @@ set. Repositories return person IDs; `PersonPresenter.present(viewer, clubId,
 rows)` (in `modules/authorization/presenters/`) is the only code that turns
 person rows into `PersonSummary` (hidden people left out; counts reported
 separately) and `presentActors` masks hidden actors in history views as
-`{ kind: "protected" }`. The lint rule `clubadmin/person-names-in-presenters`
+`{ kind: "protected" }`. The lint rule `laganda/person-names-in-presenters`
 forbids name fields and name columns elsewhere; the view
 `app.visible_group_members` is the database backstop for rosters.
 
@@ -546,13 +546,13 @@ forbids name fields and name columns elsewhere; the view
 | Validation | `ValidationInterceptor` | Params, query and body parsed with the endpoint's schemas before the handler runs; responses parsed with the response schema, which strips undeclared fields. |
 | Errors | `ProblemDetailsFilter`, `ProblemError` | Everything becomes RFC 9457 problem details ([problem types](api/problems.md)); titles translated from `Accept-Language`. Unknown errors → 500 with no internals. |
 | Request IDs | `app.ts` | `X-Request-Id` accepted from the proxy if it is a UUID, otherwise a new UUIDv7; returned on every response and logged. |
-| Logging | `@clubadmin/server-kit` `createLogger` (pino) | One line per request with the route template, status and duration; never bodies or query strings. Every log object passes through the shared redaction (`packages/shared/src/logging/redact.ts`). |
+| Logging | `@laganda/server-kit` `createLogger` (pino) | One line per request with the route template, status and duration; never bodies or query strings. Every log object passes through the shared redaction (`packages/shared/src/logging/redact.ts`). |
 | Security headers, CORS, limits | `app.ts` | Helmet (CSP `default-src 'none'`), CORS limited to `CORS_ORIGINS`, 1 MB body limit, request timeout, rate limit per IP in Valkey (in-memory without Valkey; fails open if Valkey is down); per-account and per-club limits in the `AuthGuard` (Authentication, above). |
 | Health | `/health/live`, `/health/ready` | Outside `/api/v1`, not rate limited. Readiness checks PostgreSQL and Valkey and answers 503 if one fails. |
 | AGPL | `/api/v1/meta/source`, `/api/v1/meta/version` | Source URL of the exact running commit (`SOURCE_URL` + `GIT_COMMIT`). |
 | Apps | `/api/v1/meta/client` | Supported app versions, feature flags and server capabilities (ADR 0029). |
 | OpenAPI | `/api/v1/openapi.json` (development) and `pnpm api:client` | Committed to `packages/api-client/openapi.json`; a test fails when it is out of date. `pnpm api:breaking` (CI) fails on breaking changes against the base commit (ADR 0029). |
-| Telemetry | `@clubadmin/server-kit/telemetry`, loaded with `node --import` | OTLP traces and metrics only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; query strings and personal-data attributes are scrubbed from spans. |
+| Telemetry | `@laganda/server-kit/telemetry`, loaded with `node --import` | OTLP traces and metrics only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; query strings and personal-data attributes are scrubbed from spans. |
 | Module boundaries | `dependency-cruiser.config.mjs` (`pnpm lint`) | Modules import each other only through `index.ts`; packages never import apps; no cycles. |
 
 Folder layout: `src/platform/` holds cross-cutting infrastructure (HTTP,
@@ -568,7 +568,7 @@ health, OpenAPI, database/Valkey clients); business modules go in
   `.ts` import extensions, run directly by Node's type stripping (Node 24) and
   bundled by the web/mobile toolchains. They may only use erasable TypeScript
   syntax (no enums, namespaces or parameter properties; `erasableSyntaxOnly`).
-- Import Zod as `import { z } from "@clubadmin/shared"` (it is extended for
+- Import Zod as `import { z } from "@laganda/shared"` (it is extended for
   OpenAPI metadata).
 
 ### Chat (P2.1, ADR 0016, ADR 0047)
@@ -595,7 +595,7 @@ health, OpenAPI, database/Valkey clients); business modules go in
 Graphile Worker on the same PostgreSQL database. Jobs are picked up through
 LISTEN/NOTIFY; scheduled tasks use its crontab. Job payloads carry IDs only,
 never personal data. Shares configuration, logging, telemetry and graceful
-shutdown with the API through `@clubadmin/server-kit`.
+shutdown with the API through `@laganda/server-kit`.
 
 | Task | Schedule | Does |
 |---|---|---|
@@ -608,7 +608,7 @@ shutdown with the API through `@clubadmin/server-kit`.
 | `billing:send_invoice` | per issued invoice, credit note, reminder or resend (outbox handler `billing-send`) | Renders the PDF once (`pdfkit`, stored with its SHA-256) and emails it as an attachment to the club's invoice address |
 | `billing:charge` | per issued card invoice (outbox handler `billing-send`) and for due retries (`billing:daily`) | Charges the saved card off-session through the `PaymentProvider` (idempotency key per invoice and attempt); a failure is retried on days 1, 3 and 7 (part B) |
 | `billing:provider_event` | per verified webhook (`POST /billing/webhooks/:provider`) | Fetches the event from the provider by ID: a saved card becomes the club's method, a succeeded payment settles its invoice; events are deleted after 90 days by `billing:daily` |
-| `billing:retention` | yearly, 2 January 03:29 UTC (billing on only) | As `clubadmin_retention`: deletes invoices, credit notes, lines, payments and PDFs seven years after the end of their year; clears billing contact fields with nothing left to keep |
+| `billing:retention` | yearly, 2 January 03:29 UTC (billing on only) | As `laganda_retention`: deletes invoices, credit notes, lines, payments and PDFs seven years after the end of their year; clears billing contact fields with nothing left to keep |
 | `joining:retention` | daily 04:53 UTC | Deletes decided join requests and unusable invitations 12 months after their last change, club by club (`docs/gdpr.md`) |
 | `attendance:retention` | daily 05:07 UTC | Deletes answers and attendance of activities that ended more than the club's `attendance_retention_months` ago (at least 12), club by club, through `app.purge_expired_attendance()` (the app roles cannot delete attendance otherwise; #18) |
 | `calendar:retention` | daily 05:13 UTC | Revokes calendar subscriptions no calendar app fetched for 12 months (`unused`, the owner is told through `calendar.feed.revoked`) and deletes revoked ones 30 days later (P1.11, `docs/gdpr.md`) |
@@ -626,22 +626,22 @@ shutdown with the API through `@clubadmin/server-kit`.
 | `notifications:push_receipts` | every 15 minutes | Reads Expo's receipts; disables unregistered devices |
 | `notifications:retention` | daily 05:37 UTC | Deletes notices after 90 days, deliveries after 30, devices 90 days after last use |
 | `clubs:apply_decisions` | daily 00:17 UTC | Applies board decisions whose effective date has come (in the club's time zone) and publishes the club's next privacy policy (P1.8a) |
-| `privacy:retention` | daily 05:31 UTC | As `clubadmin_retention`: purges former members past their club's `former_member_retention_months` (`privacy.purge_former_member`), marks people without a login and without any relationship as orphaned, and erases them after `ORPHAN_RETENTION_MONTHS` (P1.8a, ADR 0041) |
-| `privacy:purge_member` | per request (leaving with "remove now") | The former-member purge at once, as `clubadmin_retention` |
+| `privacy:retention` | daily 05:31 UTC | As `laganda_retention`: purges former members past their club's `former_member_retention_months` (`privacy.purge_former_member`), marks people without a login and without any relationship as orphaned, and erases them after `ORPHAN_RETENTION_MONTHS` (P1.8a, ADR 0041) |
+| `privacy:purge_member` | per request (leaving with "remove now") | The former-member purge at once, as `laganda_retention` |
 | `privacy:protection_changed` | per protection change (outbox handler `privacy`) | Ends a protected person's photo, video, streaming and contact consents |
-| `audit:retention` | daily 05:43 UTC | As `clubadmin_retention`: deletes audit events older than `AUDIT_RETENTION_MONTHS` in batches of 10,000 |
+| `audit:retention` | daily 05:43 UTC | As `laganda_retention`: deletes audit events older than `AUDIT_RETENTION_MONTHS` in batches of 10,000 |
 | `privacy:export` | per request (insert trigger on `data_exports`) | **Run by the API process** (ADR 0033): writes a "download my data" ZIP (`data.json`, `index.html`, the person's own files under `files/`) to `data-exports/<id>.zip` in parts, then the notice `privacy.export.ready` (P1.8b, ADR 0041) |
-| `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `clubadmin_retention`, then revokes sessions and deletes the Zitadel user) |
+| `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `laganda_retention`, then revokes sessions and deletes the Zitadel user) |
 | `automations:timed` | every 15 minutes | Date triggers ("N days before or after" an invoice's due date or a check's expiry) and weekly or monthly schedules, club by club in its time zone from the date column's index; inserts one run per installation and occurrence (P3.18, ADR 0066) |
 | `automations:run` | per inserted run, and every minute for runs whose wait has passed | **Run by the API process**: carries out a run through the owning modules' services as the installer, after checking the entitlement and the installer's permissions (else pauses the installation) |
-| `watches:fetch` | every 15 minutes (API crontab) | **Run by the API process** (the plugin registry): fetches the sources a club follows whose next fetch has passed, each hourly, each in its own transaction; feeds through the hardened fetcher (`@clubadmin/server-kit/safe-fetch`) with a conditional GET, plugin sources through `PluginsService.fetchNews`; stores new items and raises `watch.item.new` per matching club; backs off and marks failing and dead sources (P3.19, ADR 0067) |
+| `watches:fetch` | every 15 minutes (API crontab) | **Run by the API process** (the plugin registry): fetches the sources a club follows whose next fetch has passed, each hourly, each in its own transaction; feeds through the hardened fetcher (`@laganda/server-kit/safe-fetch`) with a conditional GET, plugin sources through `PluginsService.fetchNews`; stores new items and raises `watch.item.new` per matching club; backs off and marks failing and dead sources (P3.19, ADR 0067) |
 | `watches:retention` | daily 05:59 UTC | Deletes watch items a year after they were fetched and club-added feeds nobody has followed for 30 days |
-| `accounting:retention` | daily 03:37 UTC | As `clubadmin_retention` (#28, #37, ADR 0063 decision 12): club by club, each team cash desk's rows dated through the country pack's cutoff go in one transaction per desk (`app.purge_cash_desk`: entries with their receipt links, transfers with both entries, reconciliations, closed or cancelled contributions with their shares; an entry a later entry reverses stays with it; a closed desk with nothing left is deleted; the deleted sum is kept in `purged_minor`); then, by `accounting_fiscal_years_ends_idx`, those who read the books (`club.accounting.read`) are told once 90 days before a fiscal year goes (`accounting.fiscal_year.purge_soon`), and on the date the whole year goes in one transaction (`app.purge_fiscal_year`, the only path past the vouchers' immutability triggers). Receipts linked nowhere else are deleted as files (ADR 0049). Audited as `cash_desk.purged` and `accounting.fiscal_year.purged`; record history keeps the deleted rows for its own period |
+| `accounting:retention` | daily 03:37 UTC | As `laganda_retention` (#28, #37, ADR 0063 decision 12): club by club, each team cash desk's rows dated through the country pack's cutoff go in one transaction per desk (`app.purge_cash_desk`: entries with their receipt links, transfers with both entries, reconciliations, closed or cancelled contributions with their shares; an entry a later entry reverses stays with it; a closed desk with nothing left is deleted; the deleted sum is kept in `purged_minor`); then, by `accounting_fiscal_years_ends_idx`, those who read the books (`club.accounting.read`) are told once 90 days before a fiscal year goes (`accounting.fiscal_year.purge_soon`), and on the date the whole year goes in one transaction (`app.purge_fiscal_year`, the only path past the vouchers' immutability triggers). Receipts linked nowhere else are deleted as files (ADR 0049). Audited as `cash_desk.purged` and `accounting.fiscal_year.purged`; record history keeps the deleted rows for its own period |
 | `cash_desks:left` | per person who left a group or the club with an open contribution share (outbox handler `cash-desks`, one job per club and person) | **Run by the API process**: cancels the person's open team cash desk shares outside the groups they still take part in, through the payments service (a share whose payment is under way stays), and closes contributions with nothing left open (P3.8, ADR 0068) |
 | `automations:retention` | daily 05:47 UTC | Deletes automations' runs and their messages 90 days after the run started; runs still waiting for a later step stay until they finish |
 | `privacy:expire_exports` | hourly at :07 | Deletes "download my data" files seven days after they are ready (the row stays, `expired`); fails exports still queued after two hours |
 
-The privacy jobs need `DATABASE_RETENTION_URL` (`clubadmin_retention`, one
+The privacy jobs need `DATABASE_RETENTION_URL` (`laganda_retention`, one
 connection); without it the worker logs a warning at start and the jobs
 log an error and do nothing. The API's job runner opens its own retention
 connection for `privacy:erase` and the export's record history (P1.8b);
@@ -756,7 +756,7 @@ pack's exempt VAT code).
 | Email | `MailProvider` | SMTP (self-host), EU transactional provider (hosted) |
 | Inbound email (calendar replies) | `InboundMailProvider` | Provider webhook (hosted), IMAP/LMTP mailbox (self-host) |
 | Push | `PushProvider` | Expo Push, direct APNs/FCM |
-| Payments | `PaymentProvider` | Billing of the service (P1.13, ADR 0045): `manual` (invoice with bankgiro and OCR, payments recorded by operators) and Stripe (cards, part B: hosted pages, REST API without SDK, webhooks verified and processed by the worker); the invoices themselves are issued by Laganda's ledger (`@clubadmin/db`), not by the provider. Swish for member fees later (Phase 3) |
+| Payments | `PaymentProvider` | Billing of the service (P1.13, ADR 0045): `manual` (invoice with bankgiro and OCR, payments recorded by operators) and Stripe (cards, part B: hosted pages, REST API without SDK, webhooks verified and processed by the worker); the invoices themselves are issued by Laganda's ledger (`@laganda/db`), not by the provider. Swish for member fees later (Phase 3) |
 | Video | `StreamingProvider` | api.video / Mux, self-hosted MediaMTX |
 | eID | OIDC via Zitadel | Criipto/Signicat broker for BankID/Freja |
 | Accounting | `AccountingExport` | SIE file export, Fortnox API |

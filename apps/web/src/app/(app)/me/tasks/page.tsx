@@ -4,8 +4,8 @@
 // the assignee marks them done (or not done after all). Duty shifts (P2.6)
 // are marked by their planners; their holders offer them to someone else,
 // and the family's quotas, open shifts and swaps in a club are below.
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../components/action-form.tsx";

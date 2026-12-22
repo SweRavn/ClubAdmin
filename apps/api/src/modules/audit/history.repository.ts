@@ -6,8 +6,8 @@
 // places, activities, series, events, clubs and seasons they mention.
 // People are only IDs here; names come from PeopleService and the presenter.
 
-import { type HistoryRecordRef, sql, type Tx } from "@clubadmin/db";
-import { HISTORY_SCOPE_MAX, type HistoryRecordKind } from "@clubadmin/shared";
+import { type HistoryRecordRef, sql, type Tx } from "@laganda/db";
+import { HISTORY_SCOPE_MAX, type HistoryRecordKind } from "@laganda/shared";
 
 import { HISTORY_POLICY, type TablePolicy } from "./history-columns.ts";
 

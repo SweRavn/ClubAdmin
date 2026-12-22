@@ -9,11 +9,11 @@
 // the billing details and read invoices. Operators assign plans, change the
 // status (a restriction they set is never lifted by a payment), extend
 // trials, manage the catalogue, record bank payments and issue credit notes
-// through the ledger (@clubadmin/db). Every change is audited; plan, status
+// through the ledger (@laganda/db). Every change is audited; plan, status
 // and access changes publish club.entitlements.changed and invalidate the
 // entitlements cache.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -25,9 +25,9 @@ import {
   sql,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import type { PaymentProvider } from "@clubadmin/server-kit/payments";
+} from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import type { PaymentProvider } from "@laganda/server-kit/payments";
 import {
   accessStateForSubscription,
   type BillingAccount,
@@ -50,7 +50,7 @@ import {
   type UpdatePlanInput,
   vatFor,
   vatOf,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError, type DomainErrorCode } from "../../platform/domain/domain-error.ts";
 import type { EntitlementsCache } from "../../platform/entitlements/entitlements.cache.ts";
@@ -616,7 +616,7 @@ export class BillingService {
   private billingPage(clubId: string, query: string): string {
     return new URL(
       `/clubs/${clubId}/billing?${query}`,
-      this.settings.webUrl ?? "https://clubadmin.localhost",
+      this.settings.webUrl ?? "https://laganda.localhost",
     ).toString();
   }
 

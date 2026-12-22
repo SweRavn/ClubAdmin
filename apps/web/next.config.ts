@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { loadEnvFiles } from "@clubadmin/server-kit/env";
+import { loadEnvFiles } from "@laganda/server-kit/env";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -16,11 +16,11 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Workspace packages are TypeScript source.
   transpilePackages: [
-    "@clubadmin/shared",
-    "@clubadmin/i18n",
-    "@clubadmin/server-kit",
-    "@clubadmin/ui",
-    "@clubadmin/api-client",
+    "@laganda/shared",
+    "@laganda/i18n",
+    "@laganda/server-kit",
+    "@laganda/ui",
+    "@laganda/api-client",
   ],
   serverExternalPackages: ["ioredis"],
   typedRoutes: false,

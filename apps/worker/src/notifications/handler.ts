@@ -12,15 +12,15 @@
 // code when the delivery is sent, unchanged. Emails to an address without
 // an account (invitations) stay in mail.ts.
 
-import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@clubadmin/db";
-import { catalogues, localeOf } from "@clubadmin/i18n";
+import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@laganda/db";
+import { catalogues, localeOf } from "@laganda/i18n";
 import {
   DOMAIN_EVENTS,
   type DomainEventType,
   NOTICE_HORIZON_DAYS,
   NOTICE_LEAD_HOURS,
   type NotificationType,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { clubHolders } from "../holders.ts";
 import { mailHandler, type MailHandlerOptions, memoryMailProvider } from "../mail.ts";
@@ -517,7 +517,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           const { rows } = await tx.execute<{ person_id: string }>(
             sql`${clubHolders(clubId, "club.roles.manage")}`,
           );
-          // eslint-disable-next-line clubadmin/no-role-names -- names the template role that took the work (a label)
+          // eslint-disable-next-line laganda/no-role-names -- names the template role that took the work (a label)
           const registrar = await roleNameOfKey(tx, clubId, "registrar");
           await notify(
             tx,

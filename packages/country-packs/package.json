@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/country-packs",
+  "name": "@laganda/country-packs",
   "version": "0.0.0",
   "private": true,
   "description": "Country-specific rules (SE, NO, ...), see ADR 0015",
@@ -14,7 +14,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

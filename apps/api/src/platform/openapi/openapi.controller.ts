@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 import { Controller, Inject } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";

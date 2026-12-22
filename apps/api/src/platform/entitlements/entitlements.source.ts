@@ -11,7 +11,7 @@ import {
   featureFlagName,
   type SubscriptionStatus,
   withRequirements,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export interface ClubEntitlementsBase {
   features: Record<EntitlementFeature, boolean>;

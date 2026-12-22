@@ -33,7 +33,7 @@ CREATE POLICY invitation_access ON public.account_invitations
     app.is_system() OR created_by_person_id = app.current_person_id()
     OR person_id = app.current_person_id() OR app.is_full_guardian_of(person_id)
   );
-CREATE POLICY retention_access ON public.account_invitations TO clubadmin_retention USING (true) WITH CHECK (true);
+CREATE POLICY retention_access ON public.account_invitations TO laganda_retention USING (true) WITH CHECK (true);
 SELECT app.enable_updated_at('public.account_invitations'),
   history.enable_history('public.account_invitations', redact => ARRAY['token_hash']);
 --> statement-breakpoint
@@ -50,7 +50,7 @@ CREATE FUNCTION app.find_account_invitation(p_token_hash text)
     AND i.expires_at > now()
 $$;
 REVOKE EXECUTE ON FUNCTION app.find_account_invitation(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.find_account_invitation(text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.find_account_invitation(text) TO laganda_app;
 --> statement-breakpoint
 
 -- Worker jobs and development tooling may list clubs (to work club by club);

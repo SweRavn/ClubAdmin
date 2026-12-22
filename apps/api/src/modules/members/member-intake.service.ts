@@ -6,8 +6,8 @@
 // without login, or email invitations from the club) and the adult's own
 // login invitation. Each service records its own audit events.
 
-import { ageOn, getCountryPack } from "@clubadmin/country-packs";
-import { type Database, savepoint, type TenantContext, type Tx } from "@clubadmin/db";
+import { ageOn, getCountryPack } from "@laganda/country-packs";
+import { type Database, savepoint, type TenantContext, type Tx } from "@laganda/db";
 import {
   type AddMemberInput,
   AddMemberSchema,
@@ -18,7 +18,7 @@ import {
   nameParts,
   newLinkedPerson,
   type ShareablePersonField,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError, isDomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { loadEnvFiles } from "@clubadmin/server-kit";
+import { loadEnvFiles } from "@laganda/server-kit";
 
 import { passwordsFromEnv } from "../bootstrap.ts";
 import { ROLES } from "../roles.ts";

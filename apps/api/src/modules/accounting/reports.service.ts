@@ -11,8 +11,8 @@ import {
   localName,
   type ReportSection,
   sectionOf,
-} from "@clubadmin/country-packs";
-import type { Database, TenantContext, Tx } from "@clubadmin/db";
+} from "@laganda/country-packs";
+import type { Database, TenantContext, Tx } from "@laganda/db";
 import type {
   BalanceSheet,
   BalanceSheetQuery,
@@ -25,7 +25,7 @@ import type {
   TrialBalance,
   VatQuery,
   VatReport,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import * as repo from "./accounting.repository.ts";

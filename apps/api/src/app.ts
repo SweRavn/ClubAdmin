@@ -6,18 +6,18 @@ import "reflect-metadata";
 
 import type { IncomingMessage } from "node:http";
 
-import { setProductName } from "@clubadmin/i18n";
-import { createLogger, type Logger } from "@clubadmin/server-kit";
+import fastifyCors from "@fastify/cors";
+import fastifyHelmet from "@fastify/helmet";
+import fastifyRateLimit from "@fastify/rate-limit";
+import { setProductName } from "@laganda/i18n";
+import { createLogger, type Logger } from "@laganda/server-kit";
 import {
   AUTHZ_VERSION_HEADER,
   DEV_AUTH_WARNING,
   isUuid,
   LOAD_TEST_WARNING,
   uuidv7,
-} from "@clubadmin/shared";
-import fastifyCors from "@fastify/cors";
-import fastifyHelmet from "@fastify/helmet";
-import fastifyRateLimit from "@fastify/rate-limit";
+} from "@laganda/shared";
 import type { DynamicModule, Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
@@ -67,7 +67,7 @@ export async function createApp(
   options: CreateAppOptions = {},
 ): Promise<NestFastifyApplication> {
   const logger =
-    options.logger ?? createLogger({ service: "clubadmin-api", level: config.LOG_LEVEL });
+    options.logger ?? createLogger({ service: "laganda-api", level: config.LOG_LEVEL });
 
   setProductName(config.PRODUCT_NAME);
 
@@ -117,15 +117,13 @@ export async function createApp(
   // Server time per route (OpenTelemetry; a no-op without
   // OTEL_EXPORTER_OTLP_ENDPOINT): the p95 alerts against docs/performance.md
   // (infra/docker/observability). The HTTP instrumentation knows no routes.
-  const duration = metrics
-    .getMeter("clubadmin-api")
-    .createHistogram("clubadmin.http.server.duration", {
-      unit: "ms",
-      description: "Server time per request, by route template",
-      advice: {
-        explicitBucketBoundaries: [5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 3000, 10_000],
-      },
-    });
+  const duration = metrics.getMeter("laganda-api").createHistogram("laganda.http.server.duration", {
+    unit: "ms",
+    description: "Server time per request, by route template",
+    advice: {
+      explicitBucketBoundaries: [5, 10, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 3000, 10_000],
+    },
+  });
   fastify.addHook("onResponse", async (request: FastifyRequest, reply: FastifyReply) => {
     // The route template (/api/v1/groups/:groupId), never the raw URL with query string.
     const route = request.routeOptions.url ?? "unmatched";

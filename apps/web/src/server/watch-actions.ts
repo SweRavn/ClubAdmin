@@ -7,7 +7,7 @@
 // into an API call and a redirect, as the other actions; the API checks
 // the values.
 
-import { isUuid, WATCH_LIMITS } from "@clubadmin/shared";
+import { isUuid, WATCH_LIMITS } from "@laganda/shared";
 
 import type { FormAction } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";

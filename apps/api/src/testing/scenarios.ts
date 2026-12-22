@@ -11,9 +11,9 @@
 // (a location, a match, a meeting, a weekly series). Club B: outsider
 // (its manager). operator: platform operator without support access.
 
-import { sql } from "@clubadmin/db";
-import type { TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { sql } from "@laganda/db";
+import type { TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 
 import type { Group } from "../modules/groups/index.ts";
 import type { Person } from "../modules/people/index.ts";

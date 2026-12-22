@@ -244,7 +244,7 @@ import {
   WatchSourceListSchema,
   WatchUnreadCountSchema,
   type z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { cookies, headers } from "next/headers";
 import { forbidden, notFound, redirect } from "next/navigation";
 import { cache } from "react";
@@ -256,7 +256,7 @@ import { freshSession, loadSession, type Session } from "./sessions.ts";
 import { isValkeyUnavailable, UNAVAILABLE_PATH } from "./valkey.ts";
 
 /** Set by the proxy (src/proxy.ts): the requested path and query, for returnTo and the current club. */
-export const PATH_HEADER = "x-clubadmin-path";
+export const PATH_HEADER = "x-laganda-path";
 
 export const currentPath = cache(
   async (): Promise<string> => (await headers()).get(PATH_HEADER) ?? "/",

@@ -9,12 +9,12 @@
 // - nobody gives a purpose the club does not ask for, or a photo, video,
 //   streaming or contact purpose for a protected person.
 
-import { ageOn, type AgeRules } from "@clubadmin/country-packs";
+import { ageOn, type AgeRules } from "@laganda/country-packs";
 import {
   type ConsentPurpose,
   DEFAULT_CONSENT_TEXT_VERSIONS,
   PROTECTED_INAPPLICABLE_PURPOSES,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export type ConsentCaller = "self" | "guardian" | "admin";
 

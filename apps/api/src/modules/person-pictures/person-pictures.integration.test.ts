@@ -8,7 +8,7 @@
 // The worker's processing is simulated (pictures.integration.test.ts in
 // apps/worker covers it).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -37,7 +37,7 @@ beforeAll(async () => {
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
     // Links are signed offline; nothing is fetched from storage.
     S3_ENDPOINT: "http://127.0.0.1:9",
-    S3_PUBLIC_ENDPOINT: "https://s3.clubadmin.test",
+    S3_PUBLIC_ENDPOINT: "https://s3.laganda.test",
     S3_REGION: "garage",
     S3_ACCESS_KEY_ID: "GKtest",
     S3_SECRET_ACCESS_KEY: "test-secret",

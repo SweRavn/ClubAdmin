@@ -6,16 +6,16 @@
 // members, collections by picks or a rule (with a preview), and the money
 // summary as the sum of its groups.
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   CollectionResponse,
   GroupTree,
   IncomeStatement,
   MoneySummary,
   ReachedMemberList,
-} from "@clubadmin/shared";
-import { localDate } from "@clubadmin/shared";
+} from "@laganda/shared";
+import { localDate } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

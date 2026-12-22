@@ -6,11 +6,11 @@
 // notes, lists and CSV exports. The worker's part (applying the selection,
 // issuing) runs through the ledger directly.
 
-import { ledger, type LedgerSettings } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { DEMO_SELLER } from "@clubadmin/server-kit";
-import { stripeSignature } from "@clubadmin/server-kit/payments";
-import { uuidv7 } from "@clubadmin/shared";
+import { ledger, type LedgerSettings } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { DEMO_SELLER } from "@laganda/server-kit";
+import { stripeSignature } from "@laganda/server-kit/payments";
+import { uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -18,14 +18,14 @@ export const UNAVAILABLE_PATH = "/unavailable";
  * never as unhandled error events.
  */
 export function valkey(): Redis {
-  const holder = globalThis as { __clubadminValkey?: Redis };
-  client ??= holder.__clubadminValkey ??= createValkey(webConfig().VALKEY_URL);
+  const holder = globalThis as { __lagandaValkey?: Redis };
+  client ??= holder.__lagandaValkey ??= createValkey(webConfig().VALKEY_URL);
   return client;
 }
 
 export function createValkey(url: string): Redis {
   const redis = new Redis(url, {
-    connectionName: "clubadmin-web",
+    connectionName: "laganda-web",
     keepAlive: 30_000,
     connectTimeout: 5_000,
     maxRetriesPerRequest: 5,

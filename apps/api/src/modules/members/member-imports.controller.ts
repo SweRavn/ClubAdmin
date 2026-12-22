@@ -4,7 +4,7 @@
 // recent login; jobs parse and import (ADR 0033). Every club manager is
 // emailed when an import finishes.
 
-import type { TenantContext } from "@clubadmin/db";
+import type { TenantContext } from "@laganda/db";
 import {
   ClubParamsSchema,
   type CreateMemberImportInput,
@@ -30,7 +30,7 @@ import {
   UpdateMemberImportMappingSchema,
   type UpdateMemberImportRowInput,
   UpdateMemberImportRowSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";

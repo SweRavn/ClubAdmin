@@ -4,7 +4,7 @@
 // version, and the decision: approve, reject or ask for changes (with a
 // note to the club), block one found harmful (pauses every installation)
 // or lift the block.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";

@@ -6,7 +6,7 @@
 // worker has checked the new one. A leader takes a member's picture away
 // with a reason (TakeAwayPicture, on the person's screen).
 
-import { type PersonSummary, PICTURE_REMOVAL_REASONS } from "@clubadmin/shared";
+import { type PersonSummary, PICTURE_REMOVAL_REASONS } from "@laganda/shared";
 import * as ImagePicker from "expo-image-picker";
 import { Alert, View } from "react-native";
 import { useTranslations } from "use-intl";

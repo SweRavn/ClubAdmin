@@ -143,7 +143,7 @@ CREATE INDEX chat_messages_reply_idx ON public.chat_messages (reply_to_message_i
   WHERE reply_to_message_id IS NOT NULL;
 -- Rows outside every month's partition (should stay empty: the worker keeps months ready).
 CREATE TABLE public.chat_messages_default PARTITION OF public.chat_messages DEFAULT;
-REVOKE ALL ON public.chat_messages_default FROM clubadmin_app, clubadmin_operator, clubadmin_retention;
+REVOKE ALL ON public.chat_messages_default FROM laganda_app, laganda_operator, laganda_retention;
 --> statement-breakpoint
 
 -- Creates the month partitions of chat_messages from last month to p_ahead
@@ -173,7 +173,7 @@ BEGIN
       ELSE
         EXECUTE format('CREATE TABLE public.%I PARTITION OF public.chat_messages FOR VALUES FROM (%L) TO (%L)',
           v_name, v_from, v_to);
-        EXECUTE format('REVOKE ALL ON public.%I FROM clubadmin_app, clubadmin_operator, clubadmin_retention',
+        EXECUTE format('REVOKE ALL ON public.%I FROM laganda_app, laganda_operator, laganda_retention',
           v_name);
         created := created + 1;
       END IF;
@@ -183,7 +183,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.ensure_chat_message_partitions(integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.ensure_chat_message_partitions(integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.ensure_chat_message_partitions(integer) TO laganda_app;
 SELECT * FROM app.ensure_chat_message_partitions(3);
 --> statement-breakpoint
 
@@ -281,7 +281,7 @@ $$;
 --> statement-breakpoint
 
 -- Chat permissions in the built-in template (P1.15 decision 5): the full
--- template, as in @clubadmin/shared BUILT_IN_ROLE_TEMPLATE (a test compares).
+-- template, as in @laganda/shared BUILT_IN_ROLE_TEMPLATE (a test compares).
 CREATE OR REPLACE FUNCTION app.builtin_role_template()
   RETURNS TABLE (template_key text, scope text, permission text)
   LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, pg_temp AS $$
@@ -452,7 +452,7 @@ $$;
 
 -- Erasure (P1.8b, ADR 0047): the person leaves every chat; replayed from the
 -- deletion ledger after a restore like the rest.
-GRANT SELECT, UPDATE ON public.chat_members TO clubadmin_retention;
+GRANT SELECT, UPDATE ON public.chat_members TO laganda_retention;
 CREATE OR REPLACE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)
   RETURNS boolean
   LANGUAGE plpgsql
@@ -805,7 +805,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.chat_enforce_guardians(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_enforce_guardians(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_enforce_guardians(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- A group's default channel (P2.1 rule 1): everyone in the group, created on
@@ -868,7 +868,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.chat_sync_group(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_sync_group(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_sync_group(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- A person's chats in a club after their groups, guardianships or club
@@ -930,7 +930,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.chat_sync_person(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_sync_person(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_sync_person(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- What everyone in a chat sees about its members (ADR 0047: openness): who is
@@ -965,7 +965,7 @@ CREATE FUNCTION app.chat_member_facts(p_chat uuid)
   FROM m CROSS JOIN c
 $$;
 REVOKE ALL ON FUNCTION app.chat_member_facts(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_member_facts(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_member_facts(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Whether p_from may start a direct message with p_to (ADR 0047 rules 3–5),
@@ -1022,7 +1022,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.chat_direct_refusal(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_direct_refusal(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_direct_refusal(uuid, uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- Whom p_by may add to a channel (P2.1 rules 1, 5): people of its groups (in
@@ -1076,7 +1076,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.chat_unaddable(uuid, uuid, uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_unaddable(uuid, uuid, uuid[]) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_unaddable(uuid, uuid, uuid[]) TO laganda_app;
 --> statement-breakpoint
 
 -- People with protected identity (globally or in the club) among p_people:
@@ -1090,4 +1090,4 @@ CREATE FUNCTION app.chat_protected_people(p_club uuid, p_people uuid[])
     AND (p.protected_identity OR coalesce(cp.protected_identity_club, false))
 $$;
 REVOKE ALL ON FUNCTION app.chat_protected_people(uuid, uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_protected_people(uuid, uuid[]) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_protected_people(uuid, uuid[]) TO laganda_app;

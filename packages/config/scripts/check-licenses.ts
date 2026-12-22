@@ -22,8 +22,8 @@ const repoRoot = dirname(dirname(configDir));
 const policy = JSON.parse(readFileSync(join(configDir, "licenses.json"), "utf8")) as LicensePolicy;
 const mode: Mode = process.argv.includes("--mobile") ? "mobile" : "default";
 
-const MOBILE_PACKAGE = "@clubadmin/mobile";
-const isWorkspacePackage = (name: string) => name === "clubadmin" || name.startsWith("@clubadmin/");
+const MOBILE_PACKAGE = "@laganda/mobile";
+const isWorkspacePackage = (name: string) => name === "laganda" || name.startsWith("@laganda/");
 
 function pnpmLicenses(args: string[]): unknown {
   const output = execFileSync("pnpm", [...args, "licenses", "list", "--json"], {

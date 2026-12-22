@@ -5,8 +5,8 @@
 // refresh token or another account logging in wipes tokens, the cache and
 // its key.
 
-import type { ApiClient } from "@clubadmin/api-client";
-import { ID_TOKEN_HEADER } from "@clubadmin/shared";
+import type { ApiClient } from "@laganda/api-client";
+import { ID_TOKEN_HEADER } from "@laganda/shared";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";

@@ -1,5 +1,5 @@
 -- P3.6 (ADR 0064): payments, clubs charging their members with their own
--- agreement (Swish first), so ClubAdmin never holds the money.
+-- agreement (Swish first), so Laganda never holds the money.
 -- - `events.price_minor` and `events.currency`: an event's fee per place.
 -- - `payment_requests`: what someone owes (an event place today), open until
 --   paid, cancelled or refunded; at most one open request per resource.
@@ -173,7 +173,7 @@ CREATE POLICY system_read ON public.payment_refunds FOR SELECT USING (app.is_sys
 
 -- Retention (payments:retention): the records, seven years after the calendar year.
 GRANT SELECT, DELETE ON public.payment_requests, public.payments, public.payment_refunds
-  TO clubadmin_retention;
+  TO laganda_retention;
 --> statement-breakpoint
 
 -- "Mina betalningar": requests for the caller or their wards (guardians
@@ -234,7 +234,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_payment_requests(uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_payment_requests(uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_payment_requests(uuid, integer) TO laganda_app;
 --> statement-breakpoint
 
 CREATE OR REPLACE FUNCTION app.builtin_role_template()

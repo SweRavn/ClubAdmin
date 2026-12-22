@@ -5,7 +5,7 @@
 // appear only through the presenter (ADR 0022); a hidden person's lines
 // stay on an invoice the viewer may read, without their name.
 
-import { normalizeBankAccount } from "@clubadmin/country-packs";
+import { normalizeBankAccount } from "@laganda/country-packs";
 import {
   type ClubFeeInvoicesQuery,
   ClubFeeInvoicesQuerySchema,
@@ -66,7 +66,7 @@ import {
   type UpdateFeePlanInput,
   UpdateFeePlanSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

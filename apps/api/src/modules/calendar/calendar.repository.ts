@@ -3,8 +3,8 @@
 // row-level security; a fetch finds its feed by the secret's hash through
 // app.find_calendar_feed; system jobs and answer links read by ID.
 
-import { and, eq, isNull, schema, sql, type Tx } from "@clubadmin/db";
-import type { CalendarFeedRevokedReason, CalendarFeedScope } from "@clubadmin/shared";
+import { and, eq, isNull, schema, sql, type Tx } from "@laganda/db";
+import type { CalendarFeedRevokedReason, CalendarFeedScope } from "@laganda/shared";
 
 const { calendarFeeds } = schema;
 

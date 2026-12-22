@@ -43,7 +43,7 @@ export class LoginEndedError extends Error {
   }
 }
 
-export const LOGIN_KEY = "clubadmin.login";
+export const LOGIN_KEY = "laganda.login";
 /** Refresh this long before the access token expires. */
 const EARLY_MS = 60_000;
 

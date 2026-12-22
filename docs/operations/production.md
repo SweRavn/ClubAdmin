@@ -34,7 +34,7 @@ grown to several machines when the load calls for it.
 | `web` | Next.js: members' and administrators' web app, proxies `/api` to the API | none |
 | `api` | NestJS on Fastify: REST, WebSocket, authorization | none |
 | `worker` | Graphile Worker: outbox, notifications, email, PDFs, cron tasks | none |
-| `postgres` | PostgreSQL 18 with pgBackRest: databases `clubadmin` and `zitadel` | **all data** |
+| `postgres` | PostgreSQL 18 with pgBackRest: databases `laganda` and `zitadel` | **all data** |
 | `valkey` | Sessions, permission cache, rate limits, WebSocket fan-out (no persistence) | short-lived |
 | `zitadel` | Identity provider: login, MFA, passkeys | in PostgreSQL |
 | `zitadel-login` | Zitadel's login pages (login UI v2, our image with Swedish texts; Caddy serves it at `https://auth.…/ui/v2/login`) | none |
@@ -51,7 +51,7 @@ The workspace packages stay TypeScript source in the workspace layout
 (Node does not strip types under `node_modules`, so `pnpm deploy` is not
 used). CI (`.github/workflows/images.yml`) builds them on `main` and on
 release tags, pushes them to GHCR as
-`ghcr.io/sweravn/clubadmin-<target>:<vX.Y.Z | sha-<12 hex> | main>`, signs
+`ghcr.io/sweravn/laganda-<target>:<vX.Y.Z | sha-<12 hex> | main>`, signs
 them with cosign (keyless) and attaches an SBOM and provenance; the npm
 packages in each SBOM go through the licence policy
 (`packages/config/scripts/check-image-licenses.ts`; the Debian packages of
@@ -94,9 +94,9 @@ them run as several copies later (see [scaling](#how-laganda-scales)).
 
 ### 2. Install
 ```sh
-sudo mkdir -p /opt/clubadmin && sudo chown "$USER" /opt/clubadmin
-git clone https://github.com/SweRavn/ClubAdmin.git /opt/clubadmin
-cd /opt/clubadmin
+sudo mkdir -p /opt/laganda && sudo chown "$USER" /opt/laganda
+git clone https://github.com/SweRavn/ClubAdmin.git /opt/laganda
+cd /opt/laganda
 git checkout v0.9.0          # the release to install
 scripts/install.sh --domain example.se --email you@example.se \
   --smtp-url smtp://user:password@smtp.example.se:587
@@ -161,7 +161,7 @@ Swedish and Norwegian login pages take it when the login image is built
 
 **Docker compose by hand**: the scripts call
 ```sh
-docker compose --project-name clubadmin --env-file .env \
+docker compose --project-name laganda --env-file .env \
   -f infra/docker/compose.yml -f infra/docker/compose.prod.yml <command>
 # one-off commands in the tools image (infra/docker/tools.sh):
 docker compose ... run --rm tools db:status
@@ -184,7 +184,7 @@ from its own CA, and the installation can sit next to another one:
 ```sh
 scripts/install.sh --domain test.example --email you@example.se \
   --tls internal --http-port 18080 --https-port 18443 --bind 127.0.0.1 \
-  --project clubadmin-test --no-clamav --demo --build
+  --project laganda-test --no-clamav --demo --build
 ```
 The CA is copied to `.local/caddy-root.crt` (the apps trust it; browsers
 need it imported, phones do not accept it). The hosts must resolve to the
@@ -204,7 +204,7 @@ object storage's host and the containers' health.
 ## Updating: fetch, back up, migrate, switch
 
 ```sh
-cd /opt/clubadmin
+cd /opt/laganda
 scripts/deploy.sh v0.9.1        # production: release tags only
 scripts/deploy.sh main          # a test machine following main
 ```
@@ -218,7 +218,7 @@ version takes over only once it is ready.
    machine). Refuses to skip a **required stop** (below).
 2. **Pull or build the images** of the new version while the old one
    keeps serving: present already, pulled from GHCR (signature verified
-   with `cosign` when it is installed; `CLUBADMIN_VERIFY=true` requires it),
+   with `cosign` when it is installed; `LAGANDA_VERIFY=true` requires it),
    or built on the machine (`--build`; also the fallback when the pull
    fails, unless `--pull`).
 3. **Back up**: a differential backup in the backup sidecar (what
@@ -226,7 +226,7 @@ version takes over only once it is ready.
    (`docs/operations/backup-restore.md`). An installation without backups
    must pass `--no-backup` explicitly.
 4. **Migrate**: `db:migrate` of the new version's `tools` image, once, as
-   `clubadmin_owner`, then `db:status`:
+   `laganda_owner`, then `db:status`:
    - each file runs in its own transaction: a failing file is rolled back
      and the run stops; the files before it stay applied;
    - a changed, already applied file stops the run (checksums);
@@ -251,7 +251,7 @@ version takes over only once it is ready.
    database is not rolled back. Only for a damaging migration: restore to
    the time before step 3, `pnpm ops:restore --time <ISO>` (it replays the
    deletion ledger, so erased people stay erased).
-7. **Record**: `CLUBADMIN_VERSION` in `.env` names the running version,
+7. **Record**: `LAGANDA_VERSION` in `.env` names the running version,
    and `deployments.log` gets a line per run.
 
 `deployments.log` (in the checkout, git-ignored) has one tab-separated
@@ -298,7 +298,7 @@ never its secrets):
 ```sh
 apps/mobile/scripts/build-for-server.sh --env /path/to/server/.env
 # or: --domain example.se --client-id <AUTH_MOBILE_CLIENT_ID> --project-id <AUTH_PROJECT_ID>
-adb install apps/mobile/build/clubadmin-api.example.se.apk
+adb install apps/mobile/build/laganda-api.example.se.apk
 ```
 It checks that the server answers (readiness and Zitadel's discovery)
 before building, refuses a server with Caddy's internal CA (phones do not
@@ -351,7 +351,7 @@ texts or bundled assets, using native modules the app already has:
 - using new API fields or endpoints (deploy the API first: ADR 0029, the
   API only grows);
 - new images or fonts imported by the JavaScript;
-- changes in shared packages (`@clubadmin/shared`, Zod schemas,
+- changes in shared packages (`@laganda/shared`, Zod schemas,
   `api-client`) bundled into the app.
 
 **A native build (and for production a store release) is needed** when
@@ -393,7 +393,7 @@ download in the background and use the update at their next start.
   than a day.
 - **Breached-password check**: new passwords are let through while Have I
   Been Pwned (`api.pwnedpasswords.com`) does not answer. When
-  `ClubAdminPasswordCheckUnavailable` fires, the API's log line "password
+  `LagandaPasswordCheckUnavailable` fires, the API's log line "password
   breach check unavailable" names the reason: `timeout`, `network` or
   `status` (their side, or a firewall in between), `signature` or
   `not_configured` (run `scripts/deploy.sh` or `auth:configure` again: the
@@ -403,7 +403,7 @@ download in the background and use the update at their next start.
 - **Traces and metrics**: the apps export OpenTelemetry (OTLP) when
   `OTEL_EXPORTER_OTLP_ENDPOINT` is set; send to a collector you run or an
   EU service. Watch p95 per route against `docs/performance.md` (the API's
-  histogram `clubadmin.http.server.duration`, by route template).
+  histogram `laganda.http.server.duration`, by route template).
 - **On the machine itself** (`install.sh --observability`,
   `infra/docker/observability/README.md`): an OpenTelemetry Collector,
   Prometheus, Alertmanager and Grafana (on `127.0.0.1`), with alerts on
@@ -529,7 +529,7 @@ public DNS at all) so that load-test mode is allowed:
 bash scripts/install.sh --domain load.test --email ops@load.test --tls internal --no-clamav
 . scripts/lib/common.sh
 env_set LOAD_TEST true; env_set DEV_AUTH true; env_set DEV_AUTH_KEY "$(openssl rand -hex 32)"
-tools "$(env_get CLUBADMIN_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 100
+tools "$(env_get LAGANDA_VERSION)" -e NODE_ENV=development -- seed --scenario load --size 100
 compose up --detach --wait api worker web
 bash load/run.sh --target https://api.load.test --resolve 127.0.0.1 --ca .local/caddy-root.crt \
   --env-file .env --clubs 100 --rate 1 --duration 5m

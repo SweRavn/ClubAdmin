@@ -8,8 +8,8 @@
 
 import { readFileSync } from "node:fs";
 
-import type { PluginHttpRequest, PluginHttpResponse } from "@clubadmin/plugin-api";
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import type { PluginHttpRequest, PluginHttpResponse } from "@laganda/plugin-api";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -73,7 +73,7 @@ const input = (over: { payerPhone?: string | null; currency?: string; message?: 
   amountMinor: 15_000,
   currency: over.currency ?? "SEK",
   message: over.message ?? "Höstcupen",
-  callbackUrl: "https://clubadmin.localhost/api/v1/payments/callbacks/token",
+  callbackUrl: "https://laganda.localhost/api/v1/payments/callbacks/token",
   payerPhone: over.payerPhone ?? null,
 });
 
@@ -97,7 +97,7 @@ describe("se.swish.handel against recorded answers", () => {
     const body = JSON.parse(put!.init.body!) as Record<string, unknown>;
     expect(body).toEqual({
       payeePaymentReference: "0199A00000007000800000000000A1A1",
-      callbackUrl: "https://clubadmin.localhost/api/v1/payments/callbacks/token",
+      callbackUrl: "https://laganda.localhost/api/v1/payments/callbacks/token",
       payeeAlias: "1231181189",
       amount: "150.00",
       currency: "SEK",
@@ -160,7 +160,7 @@ describe("se.swish.handel against recorded answers", () => {
       amountMinor: 5_000,
       currency: "SEK",
       message: "Återbetalning: skadad",
-      callbackUrl: "https://clubadmin.localhost/api/v1/payments/callbacks/refund",
+      callbackUrl: "https://laganda.localhost/api/v1/payments/callbacks/refund",
     };
     const ok = replay("refund-created", "refund-paid");
     expect(await pay.refund(ok.ctx, refund)).toEqual({

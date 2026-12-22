@@ -16,7 +16,7 @@ import {
   RealtimeClientEventSchema,
   realtimePersonChannel,
   type RealtimeServerEvent,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import {
   Inject,
   Injectable,

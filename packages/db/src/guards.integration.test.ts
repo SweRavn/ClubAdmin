@@ -59,9 +59,9 @@ describe("CI guards", () => {
   });
 
   it("report app-role privileges that would allow rewriting history", async () => {
-    await t.query("admin", "GRANT UPDATE ON audit.events TO clubadmin_app");
-    expect((await violations()).map((v) => v.message)).toContain("clubadmin_app has UPDATE");
-    await t.query("admin", "REVOKE UPDATE ON audit.events FROM clubadmin_app");
+    await t.query("admin", "GRANT UPDATE ON audit.events TO laganda_app");
+    expect((await violations()).map((v) => v.message)).toContain("laganda_app has UPDATE");
+    await t.query("admin", "REVOKE UPDATE ON audit.events FROM laganda_app");
   });
 });
 

@@ -5,9 +5,9 @@
 // person's share with a reason (only keepers and the treasurer see it: it
 // may reveal hardship) or the whole contribution. Readers see the shares
 // read only.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

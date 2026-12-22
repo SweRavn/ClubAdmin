@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { and, eq, inArray, isNull, registerConditions, schema, sql, type Tx } from "@clubadmin/db";
-import type { GroupFunction, GroupKind } from "@clubadmin/shared";
+import { and, eq, inArray, isNull, registerConditions, schema, sql, type Tx } from "@laganda/db";
+import type { GroupFunction, GroupKind } from "@laganda/shared";
 
 const { clubMemberships, groupMemberships } = schema;
 

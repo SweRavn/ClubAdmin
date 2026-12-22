@@ -19,7 +19,7 @@ import {
   type GuardianshipKind,
   type GuardianshipRight,
   type GuardianshipStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -57,7 +57,7 @@ export const people = pgTable(
     /** Unknown for people who signed up themselves until they complete their profile (P1.1). */
     birthDate: date({ mode: "string" }),
     gender: text(),
-    /** Ciphertext (envelope encryption, @clubadmin/server-kit/crypto). */
+    /** Ciphertext (envelope encryption, @laganda/server-kit/crypto). */
     personalIdentityNumber: text(),
     /** Keyed blind index of the normalised number, for finding duplicates. */
     personalIdentityNumberHash: text(),

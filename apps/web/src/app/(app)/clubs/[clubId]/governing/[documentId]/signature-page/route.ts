@@ -3,7 +3,7 @@
 // audience and signs a short-lived link to the PDF; the browser is sent
 // there. `?version=` names the signed version.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../../server/api.ts";

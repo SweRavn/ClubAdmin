@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Clothing sizes (P2.11, ADR 0058): one row per person (global table, RLS:
 // the person, the family and, in a club's transaction, its members).
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 export interface SizesRow {
   personId: string;

@@ -2,7 +2,7 @@
 // Reports of the books (P3.5): the journal, an account's ledger, the trial
 // balance, the income statement (with the year before), the balance sheet
 // and VAT, for a year or a period and a cost centre or project; each as CSV.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ACCOUNTING_REPORTS,
   type AccountingObject,
@@ -14,7 +14,7 @@ import {
   type Ledger,
   type TrialBalance,
   type VatReport,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

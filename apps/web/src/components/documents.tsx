@@ -4,16 +4,16 @@
 // form (posted to the upload route: the web server puts the file to the
 // storage) and a notice's documents. Uploaders come from the API through
 // the PersonPresenter; file and folder names are the club's own text.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import type {
   AudienceEntry,
   DocumentSummary,
   DocumentVersion,
   NoticeAttachmentList,
   Role,
-} from "@clubadmin/shared";
-import { DOCUMENT_FILE_TYPES, DOCUMENT_MAX_BYTES } from "@clubadmin/shared";
-import { formatDateTime, personLabel } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { DOCUMENT_FILE_TYPES, DOCUMENT_MAX_BYTES } from "@laganda/shared";
+import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

@@ -5,7 +5,7 @@
 // amount left and today filled in) and a credit note for the whole invoice
 // or chosen lines (a second factor). Club managers and registrars see it
 // without the forms. People only as the API presented them (ADR 0022).
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

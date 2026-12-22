@@ -8,7 +8,7 @@
 // app.purge_expired_event_data). Record history keeps its own retention
 // (ADR 0017).
 
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 const JOB = "attendance:retention";

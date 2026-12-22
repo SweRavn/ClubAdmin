@@ -3,8 +3,8 @@
 // two-person rule and mutes. Every query runs in the club's context (tenant
 // RLS) and starts from the club, the report or the person (their indexes).
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { ChatReportOutcome, ChatReportReason, ChatReportStatus } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { ChatReportOutcome, ChatReportReason, ChatReportStatus } from "@laganda/shared";
 
 export interface ReportRow {
   id: string;

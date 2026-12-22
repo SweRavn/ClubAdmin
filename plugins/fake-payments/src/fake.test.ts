@@ -2,7 +2,7 @@
 // The fake provider: paid at the first check, declined for a number ending
 // in 13, refunds up to what was paid; the conformance suite.
 
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import { fakePayments, paymentReferenceOf } from "./index.ts";
@@ -13,12 +13,12 @@ const input = (over: { payerPhone?: string; paymentId?: string } = {}) => ({
   amountMinor: 15_000,
   currency: "SEK",
   message: "Höstcupen",
-  callbackUrl: "https://clubadmin.localhost/api/v1/payments/callbacks/x",
+  callbackUrl: "https://laganda.localhost/api/v1/payments/callbacks/x",
   payerPhone: over.payerPhone ?? null,
 });
 const pay = fakePayments.payments!;
 
-describe("dev.clubadmin.fake-payments", () => {
+describe("dev.laganda.fake-payments", () => {
   it("passes the conformance suite", async () => {
     expect(
       await checkConformance(fakePayments, {
@@ -62,7 +62,7 @@ describe("dev.clubadmin.fake-payments", () => {
         amountMinor,
         currency: "SEK",
         message: "Återbetalning",
-        callbackUrl: "https://clubadmin.localhost/x",
+        callbackUrl: "https://laganda.localhost/x",
       });
     expect((await refund("r1", 10_000)).status).toBe("refunded");
     expect(await refund("r2", 10_000)).toMatchObject({

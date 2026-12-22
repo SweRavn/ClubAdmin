@@ -3,7 +3,7 @@
 // the app (numbers are given and the list exported on the web); cached for
 // the kit shop or the cup without coverage.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 

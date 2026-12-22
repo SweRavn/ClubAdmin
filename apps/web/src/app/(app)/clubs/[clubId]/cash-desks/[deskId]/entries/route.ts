@@ -8,7 +8,7 @@
 // browser never talks to the storage, so the page works without client
 // JavaScript. Failures go back with the problem's detail code.
 
-import { CASH_DESK_RECEIPT_MAX_BYTES, CASH_DESK_RECEIPTS_MAX, isUuid } from "@clubadmin/shared";
+import { CASH_DESK_RECEIPT_MAX_BYTES, CASH_DESK_RECEIPTS_MAX, isUuid } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { parseAmount } from "../../../../../../../server/accounting-actions.ts";

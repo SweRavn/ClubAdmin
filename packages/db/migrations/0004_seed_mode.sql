@@ -45,8 +45,8 @@ BEGIN
   IF v_seed AND current_setting('app.seed_skip_history', true) = 'on' THEN
     RETURN NULL;
   END IF;
-  IF session_user = 'clubadmin_operator' AND v_actor_kind IS DISTINCT FROM 'operator' THEN
-    RAISE EXCEPTION 'clubadmin_operator must set app.actor_kind = ''operator'' and app.person_id before changing data';
+  IF session_user = 'laganda_operator' AND v_actor_kind IS DISTINCT FROM 'operator' THEN
+    RAISE EXCEPTION 'laganda_operator must set app.actor_kind = ''operator'' and app.person_id before changing data';
   END IF;
 
   IF TG_OP = 'UPDATE' THEN

@@ -5,7 +5,7 @@
 import { createHmac } from "node:crypto";
 
 export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:8025";
-export const AUTH_URL = process.env.AUTH_ISSUER ?? "https://auth.clubadmin.localhost";
+export const AUTH_URL = process.env.AUTH_ISSUER ?? "https://auth.laganda.localhost";
 
 export const uniqueEmail = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.test`;

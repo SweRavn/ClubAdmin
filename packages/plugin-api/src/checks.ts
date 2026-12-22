@@ -8,7 +8,7 @@
 // reference code or a negative outcome (a negative outcome is `closed`
 // without a reason, GDPR Art. 10).
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import type { PluginContext } from "./context.ts";
 

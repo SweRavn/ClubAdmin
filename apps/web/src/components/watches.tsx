@@ -3,7 +3,7 @@
 // watches, a source's name in the reader's language, its health as a word,
 // and the tabs Inkorg / Källor. Items are public news of organisations,
 // never personal data.
-import type { WatchSource } from "@clubadmin/shared";
+import type { WatchSource } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

@@ -4,7 +4,7 @@
 // globally, so neither module imports the other (dependency-cruiser:
 // no circular modules).
 
-import type { ActorContext } from "@clubadmin/db";
+import type { ActorContext } from "@laganda/db";
 
 export interface PendingDeletionLookup {
   pendingDeletion(context: ActorContext): Promise<{ scheduledFor: Date } | null>;

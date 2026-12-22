@@ -22,7 +22,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 two_api() {
-  CLUBADMIN_DEV_AUTH_KEY="$DEV_AUTH_KEY" compose -f "$ROOT/infra/docker/compose.two-api.yml" "$@"
+  LAGANDA_DEV_AUTH_KEY="$DEV_AUTH_KEY" compose -f "$ROOT/infra/docker/compose.two-api.yml" "$@"
 }
 DEV_AUTH_KEY="$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 
@@ -48,7 +48,7 @@ echo "  ok    https://$(env_get API_DOMAIN)/health/ready (6 requests)"
 # manager of its club, a member there without a club role, and the
 # club's registrar role.
 db="$(env_get POSTGRES_DB)"
-db="${db:-clubadmin}"
+db="${db:-laganda}"
 pg_user="$(env_get POSTGRES_USER)"
 sql() { compose exec -T postgres psql -U "${pg_user:-postgres}" -d "$db" -Atq -F ' ' -c "$1"; }
 read -r club chat sender receiver < <(sql "

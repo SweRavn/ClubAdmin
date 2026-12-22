@@ -17,7 +17,7 @@ import {
   type UpdatePreferencesInput,
   UpdatePreferencesSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Inject, Param, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

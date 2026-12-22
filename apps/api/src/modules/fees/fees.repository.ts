@@ -5,7 +5,7 @@
 // keyset, the payer, the invoice, the plan's people); a run writes its
 // invoices and lines in a few statements, not one per member.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import {
   FEE_DUE_NOTICE_DAYS,
   type FeeDiscountKind,
@@ -18,7 +18,7 @@ import {
   type FeePartYear,
   type FeePeriod,
   type MembershipType,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const date = (v: Date | string | null): string | null =>
   v === null ? null : typeof v === "string" ? v.slice(0, 10) : v.toISOString().slice(0, 10);

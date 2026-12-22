@@ -3,8 +3,8 @@
 // club_id is a reference from a global table): a person of club B cannot read,
 // change or create club A's rows. The table list comes from the database, so
 // a new club-owned table without a fixture row here fails the test.
-import { sql } from "@clubadmin/db";
-import { expectTenantIsolation } from "@clubadmin/db/testing";
+import { sql } from "@laganda/db";
+import { expectTenantIsolation } from "@laganda/db/testing";
 import { describe, expect, it } from "vitest";
 
 import { actor, buildClub, buildFamily, buildPerson } from "./testing/builders.ts";
@@ -370,7 +370,7 @@ describe("tenant isolation of club-owned tables", () => {
         rs AS (INSERT INTO payment_receipt_series (club_id, next_number) VALUES (${a.id}, 2)),
         pm AS (INSERT INTO payments (club_id, request_id, provider, method, status, amount_minor,
                  currency, callback_token_hash, paid_at, receipt_number, started_by_person_id)
-               SELECT ${a.id}, id, 'dev.clubadmin.fake-payments', 'fake', 'paid', 15000, 'SEK',
+               SELECT ${a.id}, id, 'dev.laganda.fake-payments', 'fake', 'paid', 15000, 'SEK',
                  repeat('a', 64), now(), 1, ${member.id} FROM rq RETURNING id)
         INSERT INTO payment_refunds (club_id, payment_id, amount_minor, reason)
         SELECT ${a.id}, id, 5000, 'Fixture' FROM pm`);

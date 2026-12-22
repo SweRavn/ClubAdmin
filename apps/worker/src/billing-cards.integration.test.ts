@@ -5,11 +5,11 @@
 // that of invoices; a saved card and a paid pay link arrive as provider
 // events, fetched by ID and applied once.
 
-import { type Database, ledger, type LedgerSettings } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { DEMO_SELLER } from "@clubadmin/server-kit";
-import { fakePaymentProvider, type ProviderEvent } from "@clubadmin/server-kit/payments";
-import { uuidv7 } from "@clubadmin/shared";
+import { type Database, ledger, type LedgerSettings } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { DEMO_SELLER } from "@laganda/server-kit";
+import { fakePaymentProvider, type ProviderEvent } from "@laganda/server-kit/payments";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { runBillingDaily, runCardCharge, runProviderEvent } from "./billing.ts";

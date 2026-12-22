@@ -11,8 +11,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { type Database, sql } from "@clubadmin/db";
-import { type AppletManifest, AppletManifestSchema } from "@clubadmin/shared";
+import { type Database, sql } from "@laganda/db";
+import { type AppletManifest, AppletManifestSchema } from "@laganda/shared";
 
 import { manifestProblem } from "./automations.manifest.ts";
 import * as repo from "./automations.repository.ts";

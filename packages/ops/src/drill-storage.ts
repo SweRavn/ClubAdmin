@@ -4,7 +4,7 @@
 // service "object-lock" in infra/docker/compose.dev.yml):
 //
 //   setup        buckets with versioning and object lock in compliance mode, and
-//            ClubAdmin's keys with the rights infra/backup/README.md gives them
+//            Laganda's keys with the rights infra/backup/README.md gives them
 //   attack   what someone with the production credentials could try: delete
 //            the versions of a replicated file, a stream object and the ledger
 //            export, and loosen the locks. Fails when anything succeeds.
@@ -12,7 +12,7 @@
 
 import { createHash } from "node:crypto";
 
-import { signV4 } from "@clubadmin/devtools/s3";
+import { signV4 } from "@laganda/devtools/s3";
 
 import { composeCapture } from "./docker.ts";
 import { loadOpsEnv, type OpsEnv, required } from "./env.ts";

@@ -70,8 +70,8 @@ export function devToken(personId, { mfa = false, sid } = {}) {
   const header = b64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payload = b64url(
     JSON.stringify({
-      iss: "clubadmin-dev",
-      aud: "clubadmin-api",
+      iss: "laganda-dev",
+      aud: "laganda-api",
       sub: `dev:${personId}`,
       iat: now,
       exp: now + 600,

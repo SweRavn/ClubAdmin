@@ -3,7 +3,7 @@
 // An invitation page on suspicious traffic (S.1): the browser solves the
 // puzzle and the page loads again with the proof. A second challenge (the
 // proof was used up by a reload) waits for a tap, so it never loops.
-import type { Challenge } from "@clubadmin/shared";
+import type { Challenge } from "@laganda/shared";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 

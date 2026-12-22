@@ -3,9 +3,9 @@
 // kind labels. Group structure is not personal data (everyone related to
 // the club sees it). The viewer's own groups and their wards' come first
 // ("Mina grupper", P2.7b), the rest as the tree ("Andra grupper").
-import { enumKey } from "@clubadmin/i18n";
-import type { GroupResponse } from "@clubadmin/shared";
-import { EmptyState, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { GroupResponse } from "@laganda/shared";
+import { EmptyState, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { secondaryButtonClass } from "../../../../../components/action-form.tsx";

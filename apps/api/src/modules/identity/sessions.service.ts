@@ -9,8 +9,8 @@
 // also puts the session on a deny list: the AuthGuard refuses every token of
 // that Zitadel session from then on, refreshed or not (ADR 0028).
 
-import { type ActorContext, audit, type Database } from "@clubadmin/db";
-import { productName } from "@clubadmin/i18n";
+import { type ActorContext, audit, type Database } from "@laganda/db";
+import { productName } from "@laganda/i18n";
 import {
   CLIENT_DEVICE_HEADER,
   CLIENT_PLATFORM_HEADER,
@@ -21,7 +21,7 @@ import {
   type SessionMetadata,
   type StoredSessionMetadata,
   StoredSessionMetadataSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { FastifyRequest } from "fastify";
 
 import { mobileSessionHandle } from "../../platform/http/session-handle.ts";
@@ -38,7 +38,7 @@ export interface ZitadelSessions {
   endAllOf(userId: string): Promise<number>;
 }
 
-/** Zitadel session API v2 with the clubadmin-api machine user (IAM_LOGIN_CLIENT). */
+/** Zitadel session API v2 with the laganda-api machine user (IAM_LOGIN_CLIENT). */
 export function zitadelSessions(baseUrl: string, token: string): ZitadelSessions {
   return {
     async end(sessionId) {
@@ -85,7 +85,7 @@ export interface ZitadelUsers {
 }
 
 /**
- * Zitadel user API v2 with the clubadmin-api machine user (P1.8b: account
+ * Zitadel user API v2 with the laganda-api machine user (P1.8b: account
  * deletion; `pnpm auth:configure` grants it the user-delete permission).
  */
 export function zitadelUsers(baseUrl: string, token: string): ZitadelUsers {
@@ -173,7 +173,7 @@ export class SessionsService {
   async start(): Promise<void> {
     if (!this.valkey || this.subscriber) return;
     const subscriber = this.valkey.duplicate({
-      connectionName: "clubadmin-api-sessions",
+      connectionName: "laganda-api-sessions",
       lazyConnect: true,
     });
     subscriber.on("error", () => undefined);

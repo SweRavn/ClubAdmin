@@ -2,8 +2,8 @@
 // One row of a group's roster, rendered by the server page and by the
 // client list alike.
 
-import type { GroupFunction, PersonSummary } from "@clubadmin/shared";
-import { PersonName, RoleBadge } from "@clubadmin/ui";
+import type { GroupFunction, PersonSummary } from "@laganda/shared";
+import { PersonName, RoleBadge } from "@laganda/ui";
 
 export interface RosterTexts {
   protectedTooltip: string;

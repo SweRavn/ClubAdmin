@@ -25,8 +25,8 @@ describe("invitation secrets", () => {
 
   it("hashes secrets and builds the accept link", () => {
     expect(hashInvitationSecret("abc")).toBe(hashInvitationSecret("abc"));
-    expect(invitationUrl("https://clubadmin.localhost", "a_b-c")).toBe(
-      "https://clubadmin.localhost/join/a_b-c",
+    expect(invitationUrl("https://laganda.localhost", "a_b-c")).toBe(
+      "https://laganda.localhost/join/a_b-c",
     );
   });
 });

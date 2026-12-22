@@ -3,8 +3,8 @@
 
 import { Writable } from "node:stream";
 
-import { createLogger } from "@clubadmin/server-kit";
-import { z } from "@clubadmin/shared";
+import { createLogger } from "@laganda/server-kit";
+import { z } from "@laganda/shared";
 import { Body, Controller, Module } from "@nestjs/common";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 
@@ -113,7 +113,7 @@ export async function createTestApp(
     ...(process.env.BILLING_ENABLED ? { BILLING_ENABLED: process.env.BILLING_ENABLED } : {}),
     ...env,
   });
-  const logger = createLogger({ service: "clubadmin-api", level: "debug", destination });
+  const logger = createLogger({ service: "laganda-api", level: "debug", destination });
   const app = await createApp(config, { logger, modules });
   await app.getHttpAdapter().getInstance().ready();
   const rawLogs = () => chunks.join("");

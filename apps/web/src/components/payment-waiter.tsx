@@ -4,7 +4,7 @@
 // most two minutes, and refreshes the server-rendered page in place once
 // the payment is no longer pending (paid, declined, ...). Without
 // JavaScript the page has a "Check status" button instead.
-import { PAYMENT_PENDING_POLL_SECONDS } from "@clubadmin/shared";
+import { PAYMENT_PENDING_POLL_SECONDS } from "@laganda/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 

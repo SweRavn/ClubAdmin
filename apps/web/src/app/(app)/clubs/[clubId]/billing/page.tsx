@@ -4,8 +4,8 @@
 // a second factor and the terms), pending changes, cancelling; the billing
 // details and payment method (club managers and treasurers); invoices and
 // credit notes with payment instructions and PDFs.
-import { enumKey } from "@clubadmin/i18n";
-import { isUuid } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isUuid } from "@laganda/shared";
 import { forbidden, notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

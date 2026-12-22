@@ -8,7 +8,7 @@
 //
 //   node apps/web/scripts/test-session.ts <personId>   → prints the cookie header
 
-import { DEV_TOKEN_SECONDS, mintDevToken } from "@clubadmin/server-kit/dev-tokens";
+import { DEV_TOKEN_SECONDS, mintDevToken } from "@laganda/server-kit/dev-tokens";
 import { Redis } from "ioredis";
 
 import { newCsrfToken, newSessionHandle, SessionStore } from "../src/server/session-store.ts";

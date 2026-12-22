@@ -4,8 +4,8 @@
 // refuses fewer than two (and the application cannot set the exception),
 // the two-person rule, and the second administrator invited at creation.
 
-import { isCheckViolation } from "@clubadmin/db";
-import { emailInvitationToken } from "@clubadmin/server-kit/invitations";
+import { isCheckViolation } from "@laganda/db";
+import { emailInvitationToken } from "@laganda/server-kit/invitations";
 import { describe, expect, it } from "vitest";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";

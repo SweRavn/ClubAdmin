@@ -18,7 +18,7 @@ import {
   type RegisterAccess,
   type RegisterMember,
   type RegisterStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { RequestAuthorization } from "../request-authorization.ts";
 import type { PersonPresenter, PresentablePerson } from "./person.presenter.ts";

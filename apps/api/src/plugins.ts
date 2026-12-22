@@ -9,15 +9,15 @@
 // (P3.19; global sources, not enabled per club); the fake payment provider
 // (P3.6) only outside production.
 
-import type { Plugin } from "@clubadmin/plugin-api";
-import { fakePayments } from "@clubadmin/plugin-fake-payments";
-import { noBackgroundCheck } from "@clubadmin/plugin-no-background-check";
-import { noLam } from "@clubadmin/plugin-no-lam";
-import { noNifNews } from "@clubadmin/plugin-no-nif-news";
-import { seBackgroundCheck } from "@clubadmin/plugin-se-background-check";
-import { seLok } from "@clubadmin/plugin-se-lok";
-import { seRfNews } from "@clubadmin/plugin-se-rf-news";
-import { seSwish } from "@clubadmin/plugin-se-swish";
+import type { Plugin } from "@laganda/plugin-api";
+import { fakePayments } from "@laganda/plugin-fake-payments";
+import { noBackgroundCheck } from "@laganda/plugin-no-background-check";
+import { noLam } from "@laganda/plugin-no-lam";
+import { noNifNews } from "@laganda/plugin-no-nif-news";
+import { seBackgroundCheck } from "@laganda/plugin-se-background-check";
+import { seLok } from "@laganda/plugin-se-lok";
+import { seRfNews } from "@laganda/plugin-se-rf-news";
+import { seSwish } from "@laganda/plugin-se-swish";
 
 export const BUNDLED_PLUGINS: readonly Plugin[] = [
   seLok,

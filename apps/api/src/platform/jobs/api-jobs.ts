@@ -7,8 +7,8 @@
 // worker app, which never picks them up (each runner fetches only the tasks
 // it knows). Payloads are IDs only.
 
-import type { Logger } from "@clubadmin/server-kit";
-import { z } from "@clubadmin/shared";
+import type { Logger } from "@laganda/server-kit";
+import { z } from "@laganda/shared";
 import {
   Logger as GraphileLogger,
   type LogLevel,

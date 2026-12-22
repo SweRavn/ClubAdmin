@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createDatabase } from "@clubadmin/db";
-import { setProductName } from "@clubadmin/i18n";
-import { createLogger, loadEnvFiles, onShutdown } from "@clubadmin/server-kit";
-import { auditStreamConfig } from "@clubadmin/server-kit/audit-stream";
+import { createDatabase } from "@laganda/db";
+import { setProductName } from "@laganda/i18n";
+import { createLogger, loadEnvFiles, onShutdown } from "@laganda/server-kit";
+import { auditStreamConfig } from "@laganda/server-kit/audit-stream";
 import {
   FILE_EXPIRY_RULES,
   ObjectStorage,
   objectStorageConfig,
-} from "@clubadmin/server-kit/object-storage";
-import { paymentProvider } from "@clubadmin/server-kit/payments";
-import { virusScanner } from "@clubadmin/server-kit/virus-scan";
+} from "@laganda/server-kit/object-storage";
+import { paymentProvider } from "@laganda/server-kit/payments";
+import { virusScanner } from "@laganda/server-kit/virus-scan";
 import { run } from "graphile-worker";
 import { Redis } from "ioredis";
 
@@ -24,25 +24,25 @@ import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
 loadEnvFiles();
 const config = loadWorkerConfig();
 setProductName(config.PRODUCT_NAME);
-const logger = createLogger({ service: "clubadmin-worker", level: config.LOG_LEVEL });
+const logger = createLogger({ service: "laganda-worker", level: config.LOG_LEVEL });
 const db = createDatabase({
   url: config.DATABASE_URL,
   max: config.WORKER_CONCURRENCY,
-  applicationName: "clubadmin-worker",
+  applicationName: "laganda-worker",
 });
-// The privacy jobs' own handle (clubadmin_retention, P1.8a): one connection, one job at a time.
+// The privacy jobs' own handle (laganda_retention, P1.8a): one connection, one job at a time.
 const retentionDb = config.DATABASE_RETENTION_URL
   ? createDatabase({
       url: config.DATABASE_RETENTION_URL,
       max: 1,
-      applicationName: "clubadmin-worker-retention",
+      applicationName: "laganda-worker-retention",
     })
   : null;
 if (!retentionDb) logger.warn("DATABASE_RETENTION_URL is not set: the privacy jobs do nothing");
 const valkey = config.VALKEY_URL
   ? new Redis(config.VALKEY_URL, {
       maxRetriesPerRequest: 3,
-      connectionName: "clubadmin-worker",
+      connectionName: "laganda-worker",
       keepAlive: 30_000,
     })
   : undefined;

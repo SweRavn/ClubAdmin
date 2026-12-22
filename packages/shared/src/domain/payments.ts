@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Payments (P3.6, ADR 0064): clubs charging their members with the club's
-// own agreement (Swish first), so ClubAdmin never holds the money. A payment
+// own agreement (Swish first), so Laganda never holds the money. A payment
 // request is what someone owes; a payment is one attempt with a provider; a
 // refund gives back all or part of a paid payment. Amounts are integer minor
 // units of the request's currency. People appear only as PersonSummary from

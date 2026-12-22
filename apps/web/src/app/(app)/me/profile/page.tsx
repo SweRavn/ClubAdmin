@@ -4,7 +4,7 @@
 // email. A new email waits for the code sent to it; until then the old one
 // logs in and the page says the change is waiting. Children's contact
 // details are changed on their profiles (a guardian acting for them).
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

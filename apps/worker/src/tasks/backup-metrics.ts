@@ -2,12 +2,12 @@
 // Backup metrics (docs/operations/backup-restore.md, "Monitoring"): the time
 // of the last successful backup of each kind and of the last passed restore
 // verification, and whether the latest run failed, as OpenTelemetry gauges
-// (exported over OTLP; in Prometheus clubadmin_backup_last_success_timestamp_seconds
+// (exported over OTLP; in Prometheus laganda_backup_last_success_timestamp_seconds
 // and so on, see infra/backup/prometheus-alerts.yml). A job every five
 // minutes reads ops.backup_runs and ops.restore_verifications; the gauges
 // report the last values read.
 
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import { metrics } from "@opentelemetry/api";
 import type { Task } from "graphile-worker";
 
@@ -26,24 +26,21 @@ let registered = false;
 function registerGauges(): void {
   if (registered) return;
   registered = true;
-  const meter = metrics.getMeter("clubadmin-worker");
-  const lastSuccess = meter.createObservableGauge("clubadmin.backup.last_success.timestamp", {
+  const meter = metrics.getMeter("laganda-worker");
+  const lastSuccess = meter.createObservableGauge("laganda.backup.last_success.timestamp", {
     description: "Time of the last successful backup run, by kind",
     unit: "s",
   });
-  const lastFailed = meter.createObservableGauge("clubadmin.backup.last_run.failed", {
+  const lastFailed = meter.createObservableGauge("laganda.backup.last_run.failed", {
     description: "1 if the latest backup run of the kind failed",
   });
   const verified = meter.createObservableGauge(
-    "clubadmin.restore_verification.last_success.timestamp",
+    "laganda.restore_verification.last_success.timestamp",
     { description: "Time of the last passed restore verification", unit: "s" },
   );
-  const verifyFailed = meter.createObservableGauge(
-    "clubadmin.restore_verification.last_run.failed",
-    {
-      description: "1 if the latest restore verification failed",
-    },
-  );
+  const verifyFailed = meter.createObservableGauge("laganda.restore_verification.last_run.failed", {
+    description: "1 if the latest restore verification failed",
+  });
   meter.addBatchObservableCallback(
     (result) => {
       if (!snapshot) return;

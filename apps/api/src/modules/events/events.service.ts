@@ -15,7 +15,7 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type Answers,
   answersSchemaFor,
@@ -38,7 +38,7 @@ import {
   uuidv7,
   type WaitlistMode,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";

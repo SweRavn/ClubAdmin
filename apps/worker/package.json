@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/worker",
+  "name": "@laganda/worker",
   "version": "0.0.0",
   "private": true,
   "description": "Background jobs (Graphile Worker). Built in P0.3.",
@@ -19,7 +19,7 @@
     "test:integration:alone": "vitest run --config vitest.integration.config.ts --mode alone"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@swc/cli": "catalog:",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",
@@ -31,11 +31,11 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@clubadmin/country-packs": "workspace:*",
-    "@clubadmin/db": "workspace:*",
-    "@clubadmin/i18n": "workspace:*",
-    "@clubadmin/server-kit": "workspace:*",
-    "@clubadmin/shared": "workspace:*",
+    "@laganda/country-packs": "workspace:*",
+    "@laganda/db": "workspace:*",
+    "@laganda/i18n": "workspace:*",
+    "@laganda/server-kit": "workspace:*",
+    "@laganda/shared": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "graphile-worker": "catalog:",
     "intl-messageformat": "catalog:",

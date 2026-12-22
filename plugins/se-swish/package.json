@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/plugin-se-swish",
+  "name": "@laganda/plugin-se-swish",
   "version": "1.0.0",
   "private": true,
   "description": "Swish Handel (Sweden) as a payment plugin (P3.6): the club's own agreement, its merchant certificate over mutual TLS",
@@ -14,10 +14,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/plugin-api": "workspace:*"
+    "@laganda/plugin-api": "workspace:*"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

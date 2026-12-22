@@ -3,8 +3,8 @@
 // invariants, audit events and history are produced as in real use. The full
 // demo scenario is the seed (P0.8).
 
-import type { ActorContext, TenantContext } from "@clubadmin/db";
-import { type CreateClubInput, type CreatePersonInput, uuidv7 } from "@clubadmin/shared";
+import type { ActorContext, TenantContext } from "@laganda/db";
+import { type CreateClubInput, type CreatePersonInput, uuidv7 } from "@laganda/shared";
 
 import type { Club } from "../modules/clubs/index.ts";
 import type { Guardianship } from "../modules/guardianships/index.ts";

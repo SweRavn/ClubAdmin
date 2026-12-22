@@ -10,4 +10,4 @@ set -eu
 if [ "${BACKUP_ENABLED:-false}" != "true" ]; then
   exit 0
 fi
-exec /usr/local/bin/clubadmin-pgbackrest archive-push "$1"
+exec /usr/local/bin/laganda-pgbackrest archive-push "$1"

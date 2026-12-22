@@ -5,7 +5,7 @@
 // Tapping a notification opens what it is about. Notifications carry only
 // IDs and a path; the text is the lock-screen text the person chose.
 
-import type { ApiClient } from "@clubadmin/api-client";
+import type { ApiClient } from "@laganda/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import * as Device from "expo-device";

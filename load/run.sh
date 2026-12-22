@@ -21,7 +21,7 @@ target="http://127.0.0.1:4000"
 resolve=""
 ca=""
 env_file=""
-project="clubadmin"
+project="laganda"
 clubs=10
 users_file=""
 out="$ROOT/load/.data"
@@ -34,7 +34,7 @@ Usage: pnpm load:run [options]
   --resolve IP        reach the target's host at IP (a stack without public DNS)
   --ca FILE           trust this CA for the target (Caddy's internal CA)
   --env-file FILE     where DEV_AUTH_KEY is (default .env.local, else .env)
-  --project NAME      the compose project whose containers are sampled (default clubadmin)
+  --project NAME      the compose project whose containers are sampled (default laganda)
   --clubs N           load clubs to act in (default 10)
   --users FILE        a users file made elsewhere (psql -At -v clubs=N -f load/users.sql)
   --rate R            arrival rates times R (default 1)
@@ -90,7 +90,7 @@ container() {
     --filter "label=com.docker.compose.service=$1" | head -n 1
 }
 postgres="$(container postgres)"
-psql() { docker exec -i "$postgres" psql -U "${POSTGRES_USER:-postgres}" -d clubadmin -At "$@"; }
+psql() { docker exec -i "$postgres" psql -U "${POSTGRES_USER:-postgres}" -d laganda -At "$@"; }
 
 mkdir -p "$out"
 if [ -z "$users_file" ]; then
@@ -113,7 +113,7 @@ sample() {
       grep "^$project-" | sed -e "s/^/$now\t/" -e 's/%$//' >>"$resources" || true
     if [ -n "$postgres" ]; then
       psql -F $'\t' -c "SELECT '$now', count(*), count(*) FILTER (WHERE state = 'active')
-        FROM pg_stat_activity WHERE datname = 'clubadmin' AND backend_type = 'client backend'" \
+        FROM pg_stat_activity WHERE datname = 'laganda' AND backend_type = 'client backend'" \
         >>"$connections" 2>/dev/null || true
     fi
     sleep 5

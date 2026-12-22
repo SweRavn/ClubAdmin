@@ -2,7 +2,7 @@
 // A group's roster for those who manage its members (P3.2): each membership
 // with its ID and the club's group role, so the app shows and changes roles.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -7,7 +7,7 @@
 // attendance for eight (P1.5): the answers come with the schedule in the
 // same statement, and the response and attendance lists use indexes.
 
-import { type SQL, sql, type Tx } from "@clubadmin/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { actor } from "../../testing/builders.ts";

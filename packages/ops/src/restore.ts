@@ -10,7 +10,7 @@ import {
   recordRestore,
   replayDeletionLedger,
   type ReplayResult,
-} from "@clubadmin/db/admin";
+} from "@laganda/db/admin";
 
 import { compose, composeCapture } from "./docker.ts";
 import { type OpsEnv, required } from "./env.ts";
@@ -80,7 +80,7 @@ export async function restoreInPlace(env: OpsEnv, options: RestoreOptions): Prom
       "--no-deps",
       "-T",
       "backup",
-      "clubadmin-backup",
+      "laganda-backup",
       "restore",
       "--delta",
       ...(options.time ? ["--time", options.time.toISOString()] : []),
@@ -104,7 +104,7 @@ export async function restoreInPlace(env: OpsEnv, options: RestoreOptions): Prom
       "exec",
       "-T",
       "backup",
-      "clubadmin-backup",
+      "laganda-backup",
       "backup",
       "full",
     ]);

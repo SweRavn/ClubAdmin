@@ -17,11 +17,11 @@
 
 import { createHash } from "node:crypto";
 
-import { getCountryPack, isSupportedCountry, normalizeBankAccount } from "@clubadmin/country-packs";
-import { type Database, outbox, type OutboxHandler, sql, type Tx } from "@clubadmin/db";
-import { DEFAULT_LOCALE, localeOf } from "@clubadmin/i18n";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import { DOMAIN_EVENTS, localDate, z } from "@clubadmin/shared";
+import { getCountryPack, isSupportedCountry, normalizeBankAccount } from "@laganda/country-packs";
+import { type Database, outbox, type OutboxHandler, sql, type Tx } from "@laganda/db";
+import { DEFAULT_LOCALE, localeOf } from "@laganda/i18n";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { DOMAIN_EVENTS, localDate, z } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { type FeeDocument, renderFeePdf } from "../fees-pdf.ts";

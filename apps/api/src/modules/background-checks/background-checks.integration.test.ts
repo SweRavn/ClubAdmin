@@ -8,12 +8,12 @@
 // chat and duties enforce the requirement; turning the plugin off lifts
 // everything; other clubs see nothing; records hold metadata only.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   BackgroundCheckOverview,
   BackgroundCheckRequirements,
   MyBackgroundChecks,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

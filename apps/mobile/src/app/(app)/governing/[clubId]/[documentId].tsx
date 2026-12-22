@@ -3,8 +3,8 @@
 // minutes), and for a named signer the draft and who has signed. Signing
 // needs a recent login with a second factor and happens on the web; the
 // app says so. Cache first.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { useLocalSearchParams } from "expo-router";
 import { useFormatter, useTranslations } from "use-intl";
 

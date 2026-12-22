@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 apiVersion: 1
 providers:
-  - name: clubadmin
-    folder: ClubAdmin
+  - name: laganda
+    folder: Laganda
     type: file
     disableDeletion: true
     allowUiUpdates: false

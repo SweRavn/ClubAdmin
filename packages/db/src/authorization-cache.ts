@@ -15,7 +15,7 @@ import {
   PROTECTED_GLOBAL_VERSION_KEY,
   protectedVersionKey,
   relationshipVersionKey,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 
 import type { CommitHook, PublishedEvent, Tx } from "./database.ts";

@@ -173,7 +173,7 @@ END
 $$;
 
 REVOKE ALL ON FUNCTION app.purge_expired_event_data() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.purge_expired_event_data() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.purge_expired_event_data() TO laganda_app;
 --> statement-breakpoint
 
 -- System jobs read registrations across clubs: the API's events:expire_offers
@@ -304,4 +304,4 @@ BEGIN
 END
 $$;
 
-GRANT UPDATE ON public.event_registrations TO clubadmin_retention;
+GRANT UPDATE ON public.event_registrations TO laganda_retention;

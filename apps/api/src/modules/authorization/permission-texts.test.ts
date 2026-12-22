@@ -2,8 +2,8 @@
 // Every permission a role can hold is explained in plain language in every
 // language (P1.15 A1.1): a name, one sentence and an example; every area too.
 
-import { catalogues, SUPPORTED_LOCALES } from "@clubadmin/i18n";
-import { PERMISSION_AREAS, ROLE_PERMISSIONS } from "@clubadmin/shared";
+import { catalogues, SUPPORTED_LOCALES } from "@laganda/i18n";
+import { PERMISSION_AREAS, ROLE_PERMISSIONS } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 /** The message key of a permission (message keys cannot contain dots). */

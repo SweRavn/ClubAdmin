@@ -4,7 +4,7 @@
 // the call-up, the request body from local dates and times in the club's
 // time zone, and the car pool's default return time.
 
-import { localDate, localTime, zonedTime } from "@clubadmin/shared";
+import { localDate, localTime, zonedTime } from "@laganda/shared";
 
 export const KINDS = ["training", "match", "meeting", "other"] as const;
 export type Kind = (typeof KINDS)[number];

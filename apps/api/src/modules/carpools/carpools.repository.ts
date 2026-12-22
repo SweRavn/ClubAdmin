@@ -5,8 +5,8 @@
 // dates and active guardianships, under the caller's tenant RLS. IDs only
 // towards people.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { CarpoolBookingStatus, CarpoolDirection, TransportMode } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { CarpoolBookingStatus, CarpoolDirection, TransportMode } from "@laganda/shared";
 
 import { rosterQuery } from "../activities/index.ts";
 

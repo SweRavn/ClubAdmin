@@ -3,13 +3,13 @@
 // visibility"): the last successful backup of each kind, the last restore
 // verification, and warnings when they are older than the thresholds.
 
-import type { ActorContext, Database } from "@clubadmin/db";
+import type { ActorContext, Database } from "@laganda/db";
 import {
   type BackupKindStatus,
   type BackupStatusResponse,
   type BackupThresholds,
   backupWarnings,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import * as repo from "./backups.repository.ts";
 

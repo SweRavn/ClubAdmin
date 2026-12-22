@@ -3,7 +3,7 @@
 // check, one API call, then a redirect. Failures go back to the form with
 // the problem's detail code (?error=...), which the page translates.
 
-import { CHALLENGE_SOLUTION_HEADER, challengeOf } from "@clubadmin/shared";
+import { CHALLENGE_SOLUTION_HEADER, challengeOf } from "@laganda/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { type ApiCall, FORM_ACTIONS } from "../../../server/actions.ts";

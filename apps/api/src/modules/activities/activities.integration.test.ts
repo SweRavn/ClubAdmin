@@ -4,8 +4,8 @@
 // from a date and "this and following"; joint activities; the group and
 // club calendars; double bookings; "My schedule" for a family across clubs.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { ON_BEHALF_OF_HEADER } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { ON_BEHALF_OF_HEADER } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

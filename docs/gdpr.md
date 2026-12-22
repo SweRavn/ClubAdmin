@@ -112,7 +112,7 @@
   once. Former members are purged after the club's period and people
   without a login and without any relationship are erased after
   `ORPHAN_RETENTION_MONTHS` (worker `privacy:retention`, as
-  `clubadmin_retention`).
+  `laganda_retention`).
   **Account deletion (Art. 17, P1.8b):** on `/me/privacy/delete` and in
   the app, after `ERASURE_GRACE_DAYS` (default 14) in which it can be
   cancelled; refused while the person (or a ward to be erased) holds a club
@@ -121,7 +121,7 @@
   without a login whose only guardian with a login they are whether the
   ward is erased too. Then `privacy:erase` checks again, leaves every club,
   ends the guardianships, deletes export files, runs `privacy.erase_person`
-  as `clubadmin_retention`, deletes the Zitadel user and revokes every
+  as `laganda_retention`, deletes the Zitadel user and revokes every
   session. A full guardian erases a ward without a login the same way; the
   other full guardians are told and may cancel. After a restore the ledger
   replay erases the person again.

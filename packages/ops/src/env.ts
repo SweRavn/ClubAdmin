@@ -7,7 +7,7 @@ import { rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { loadEnv } from "@clubadmin/devtools/env";
+import { loadEnv } from "@laganda/devtools/env";
 
 export type OpsEnv = ReadonlyMap<string, string>;
 
@@ -44,7 +44,7 @@ export function backupEnvFile(
     if (value.includes("\n")) throw new Error(`${key} contains a line break`);
     lines.push(`${key}=${value}`);
   }
-  const path = join(tmpdir(), `clubadmin-ops-${randomUUID()}.env`);
+  const path = join(tmpdir(), `laganda-ops-${randomUUID()}.env`);
   writeFileSync(path, `${lines.join("\n")}\n`, { mode: 0o600 });
   return {
     path,

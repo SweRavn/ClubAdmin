@@ -2,7 +2,7 @@
 // Person names in emails (CLAUDE.md rule 4, ADR 0022): the worker's
 // counterpart of the API's PersonPresenter for the transactional emails.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 /** A person's display name, or null if they are protected in the club (ADR 0022). */
 export async function visibleName(

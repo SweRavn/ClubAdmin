@@ -5,7 +5,7 @@
 // and, through Valkey pub/sub, on every other API instance; the worker does
 // the same for changes it makes. Entries also expire after a minute.
 
-import { ENTITLEMENTS_INVALIDATE_CHANNEL } from "@clubadmin/shared";
+import { ENTITLEMENTS_INVALIDATE_CHANNEL } from "@laganda/shared";
 import type { Redis } from "ioredis";
 
 import type { ValkeyClient } from "../infra/valkey.ts";

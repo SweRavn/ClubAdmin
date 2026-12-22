@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Server-to-server calls from the BFF to the API with the session's tokens.
 
-import { onBehalfApplies } from "@clubadmin/api-client";
+import { onBehalfApplies } from "@laganda/api-client";
 import {
   CHALLENGE_SOLUTION_HEADER,
   CHALLENGE_UNAVAILABLE_HEADER,
   ID_TOKEN_HEADER,
   ON_BEHALF_OF_HEADER,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { webConfig } from "./config.ts";
 

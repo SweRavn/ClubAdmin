@@ -4,7 +4,7 @@
 // the pack, only with terms), the reminder steps (days after the due
 // date; empty: the pack's), the friendly notice before the due date and
 // whether leaders see if their players have paid. For club.fees.manage.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

@@ -7,7 +7,7 @@
 // outbox can resend safely; marks taken offline are ordered by the time on
 // the device (the newer mark wins), answers by when they arrive.
 
-import { audit, type Database, outbox, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   ATTENDANCE_OPENS_BEFORE_MINUTES,
   type AttendanceRole,
@@ -27,7 +27,7 @@ import {
   SetResponseSchema,
   type SetSeriesInviteesInput,
   SetSeriesInviteesSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

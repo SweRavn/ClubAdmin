@@ -7,13 +7,13 @@
 // untouched; club templates for every team's own groups; an event laid out
 // as a draft; other clubs see nothing.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   ProgrammeDetail,
   ProgrammePreview,
   ProgrammeTemplate,
   ProgrammeTimeline,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -1,5 +1,5 @@
 {
-  "extends": "@clubadmin/config/tsconfig.base.json",
+  "extends": "@laganda/config/tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
     "allowImportingTsExtensions": true,

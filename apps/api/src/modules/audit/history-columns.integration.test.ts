@@ -5,7 +5,7 @@
 // new column of a listed table needs no entry: it is name_only until
 // classified.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { HISTORY_POLICY, isNeverShown } from "./history-columns.ts";

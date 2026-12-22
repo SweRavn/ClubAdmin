@@ -14,7 +14,7 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type CopyTemplateRoleInput,
   CopyTemplateRoleSchema,
@@ -27,7 +27,7 @@ import {
   type RolePermission,
   type RoleTexts,
   type UpdateRoleInput,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { parseInput } from "../../platform/domain/run.ts";

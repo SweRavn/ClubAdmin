@@ -7,7 +7,7 @@
 // Minivolley, and Alva's call-up to it was taken back after it went out,
 // with the reason her guardians see (the match was planned a week ago).
 
-import { sql, type TenantContext } from "@clubadmin/db";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 

@@ -3,7 +3,7 @@
 // deleted a year after their last club membership ended, when they have no
 // open membership anywhere (the record history keeps the rows for its own
 // period). Erasure deletes them at once (privacy.erase_person).
-import { type Database, sql } from "@clubadmin/db";
+import { type Database, sql } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
 export const SIZES_RETENTION_MONTHS = 12;

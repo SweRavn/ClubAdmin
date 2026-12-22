@@ -41,4 +41,4 @@ END
 $$;
 
 REVOKE ALL ON FUNCTION app.purge_expired_attendance() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.purge_expired_attendance() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.purge_expired_attendance() TO laganda_app;

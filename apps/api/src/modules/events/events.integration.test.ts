@@ -6,8 +6,8 @@
 // call-up of the event's activities, a club event, the CSV export,
 // "My events", and 100 parallel sign-ups for 20 places.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { createKeyring, generateKeyBase64, parseMasterKeys } from "@clubadmin/server-kit/crypto";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

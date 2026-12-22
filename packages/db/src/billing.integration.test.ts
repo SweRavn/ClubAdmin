@@ -3,7 +3,7 @@
 // only, read by club managers, treasurers and operators, changed by operators
 // and jobs; only operators change a club's access state.
 
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

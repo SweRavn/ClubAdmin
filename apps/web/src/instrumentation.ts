@@ -6,7 +6,7 @@ export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const [{ webConfig }, { DEV_AUTH_WARNING }] = await Promise.all([
     import("./server/config.ts"),
-    import("@clubadmin/shared"),
+    import("@laganda/shared"),
   ]);
   // Throws (and the server does not start) on invalid settings, e.g. DEV_AUTH in production.
   const config = webConfig();

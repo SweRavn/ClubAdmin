@@ -4,8 +4,8 @@
 // and the cross-club facts app.erasure_assignments and app.ward_logins
 // return for the caller and their wards. IDs only.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { DataExportStatus, ErasureKind, ErasureStatus } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { DataExportStatus, ErasureKind, ErasureStatus } from "@laganda/shared";
 
 /** A uuid[] parameter (IDs only, validated where they enter). */
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
@@ -192,7 +192,7 @@ export async function assignmentFacts(
 
 /**
  * The same facts without the caller filter, for the erasure job's check as
- * clubadmin_retention (which sees every row; the function above runs as its
+ * laganda_retention (which sees every row; the function above runs as its
  * owner, which sees only the caller's own relationships).
  */
 export async function assignmentFactsAsRetention(

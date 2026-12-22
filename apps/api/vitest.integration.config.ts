@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     exclude: mode === "timed" ? [] : TIMED,
     fileParallelism: mode !== "timed",
     environment: "node",
-    globalSetup: ["@clubadmin/db/testing/global-setup"],
+    globalSetup: ["@laganda/db/testing/global-setup"],
     passWithNoTests: false,
     testTimeout: 30_000,
     hookTimeout: 60_000,

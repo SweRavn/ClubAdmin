@@ -4,8 +4,8 @@
 // books here), its refunds, and for treasurers (club.payments.manage) a
 // refund of all or part of it through the provider, which asks for a second
 // factor. People only as the API presented them (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";

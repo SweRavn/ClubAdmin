@@ -5,9 +5,9 @@
 // then entries closed in the last 12 months. The offer email links here.
 // Server actions only, so it works without JavaScript; an offer that expired
 // while the page was open shows the server's answer.
-import { enumKey } from "@clubadmin/i18n";
-import type { MyWaitlists } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { MyWaitlists } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

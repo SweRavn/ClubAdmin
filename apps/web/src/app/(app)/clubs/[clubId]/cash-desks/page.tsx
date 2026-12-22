@@ -6,8 +6,8 @@
 // currency, the CSV export of the period, and for club.cash_desks.manage
 // creating a desk and recording a transfer (both with a second factor).
 // Each desk's name opens its ledger (the group's cash desk page).
-import { enumKey } from "@clubadmin/i18n";
-import { isUuid } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isUuid } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

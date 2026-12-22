@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // End-to-end tests against the running stack (pnpm dev:services, the API and
 // the web app): real login through Zitadel and DEV_AUTH. Run with
-// `pnpm --filter @clubadmin/web test:e2e`; BASE_URL defaults to the local site.
+// `pnpm --filter @laganda/web test:e2e`; BASE_URL defaults to the local site.
 
 import { defineConfig, devices } from "@playwright/test";
 
@@ -16,7 +16,7 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: process.env.BASE_URL ?? "https://clubadmin.localhost",
+    baseURL: process.env.BASE_URL ?? "https://laganda.localhost",
     // Caddy's local development CA.
     ignoreHTTPSErrors: true,
     locale: "sv-SE",

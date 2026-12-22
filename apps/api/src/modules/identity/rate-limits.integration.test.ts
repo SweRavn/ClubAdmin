@@ -5,8 +5,8 @@
 // and per account, and first-login provisioning shared across API instances
 // through Valkey (#7, #11).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { ID_TOKEN_HEADER, uuidv7, z } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { ID_TOKEN_HEADER, uuidv7, z } from "@laganda/shared";
 import { Controller, Module } from "@nestjs/common";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

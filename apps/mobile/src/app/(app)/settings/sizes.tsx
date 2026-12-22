@@ -4,7 +4,7 @@
 // (twice a year until 20), "Ja, stämmer" confirms them in one tap. Shown to
 // the team's leaders and the club's kit manager only. Needs a connection.
 
-import { CLOTHING_GARMENTS, GARMENT_SIZES, personLabel, SHOE_SIZES } from "@clubadmin/shared";
+import { CLOTHING_GARMENTS, GARMENT_SIZES, personLabel, SHOE_SIZES } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

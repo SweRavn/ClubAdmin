@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHash } from "node:crypto";
 
-import { solveChallenge, uuidv7 } from "@clubadmin/shared";
+import { solveChallenge, uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { createdAtOf } from "./anti-abuse.service.ts";

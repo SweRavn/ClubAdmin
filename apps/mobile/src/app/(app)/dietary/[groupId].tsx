@@ -3,7 +3,7 @@
 // read-only in the app (the export is on the web): the counts first, then
 // who by name; cached for the cup without coverage.
 
-import { isDietaryChoice, personLabel } from "@clubadmin/shared";
+import { isDietaryChoice, personLabel } from "@laganda/shared";
 import { Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 

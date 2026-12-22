@@ -16,7 +16,7 @@
 // Tables never shown are in NEVER_SHOWN with a reason. Tests guard both
 // against the database catalogue and the Drizzle schema.
 
-import type { HistoryRecordKind, HistoryResource } from "@clubadmin/shared";
+import type { HistoryRecordKind, HistoryResource } from "@laganda/shared";
 
 export type ValueFormat =
   | "text"

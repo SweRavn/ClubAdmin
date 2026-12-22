@@ -57,7 +57,7 @@ test("returnTo cannot send the browser to another site", async ({ page }) => {
       .first()
       .click();
     await page.waitForURL((url) => url.pathname === "/");
-    expect(new URL(page.url()).hostname).toBe("clubadmin.localhost");
+    expect(new URL(page.url()).hostname).toBe("laganda.localhost");
   }
 });
 

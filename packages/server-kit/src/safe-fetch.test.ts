@@ -122,7 +122,7 @@ function openssl(...args: string[]) {
 const ZEROS = Buffer.alloc(10 * 1024 * 1024);
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), "clubadmin-safe-fetch-"));
+  dir = mkdtempSync(join(tmpdir(), "laganda-safe-fetch-"));
   execFileSync(
     "sh",
     ["-c", "printf 'subjectAltName=DNS:feeds.test,DNS:other.test,DNS:internal.test' > san.cnf"],

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Which VAT applies to a subscription invoice (P1.13, ADR 0045; tested per
-// case). The seller is the ClubAdmin service (BILLING_SELLER_*), the buyer a
+// case). The seller is the Laganda service (BILLING_SELLER_*), the buyer a
 // club. Rates come from configuration, not code.
 
 /** EU member states (ISO 3166-1 alpha-2) for reverse charge. */

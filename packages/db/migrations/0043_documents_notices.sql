@@ -138,7 +138,7 @@ CREATE FUNCTION app.notice_reader(p_document uuid, p_person uuid) RETURNS boolea
           WHERE eg.event_id = e.id) END))
 $$;
 REVOKE ALL ON FUNCTION app.notice_reader(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.notice_reader(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.notice_reader(uuid, uuid) TO laganda_app;
 
 -- Whether a person reads a document: its audience, or a notice it is attached to.
 CREATE FUNCTION app.document_readable(p_document uuid, p_person uuid) RETURNS boolean
@@ -147,7 +147,7 @@ CREATE FUNCTION app.document_readable(p_document uuid, p_person uuid) RETURNS bo
     OR app.notice_reader(p_document, p_person)
 $$;
 REVOKE ALL ON FUNCTION app.document_readable(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.document_readable(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.document_readable(uuid, uuid) TO laganda_app;
 
 -- The people an audience includes (push for a new document), with the
 -- guardians whose link receives messages; the public entry adds nobody.
@@ -180,7 +180,7 @@ CREATE FUNCTION app.audience_people(p_audience uuid) RETURNS TABLE (person_id uu
   SELECT person_id FROM roles
 $$;
 REVOKE ALL ON FUNCTION app.audience_people(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.audience_people(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.audience_people(uuid) TO laganda_app;
 
 -- "Mina dokument": the newest visible files of the caller's groups (and
 -- their wards' whose link receives messages) and of their clubs, that they
@@ -278,7 +278,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_documents(uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_documents(uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_documents(uuid, integer) TO laganda_app;
 
 -- Marks the caller's documents of a club (group null) or a group as seen.
 CREATE FUNCTION app.mark_documents_seen(p_club uuid, p_group uuid) RETURNS void
@@ -290,7 +290,7 @@ CREATE FUNCTION app.mark_documents_seen(p_club uuid, p_group uuid) RETURNS void
   DO UPDATE SET last_seen_at = now()
 $$;
 REVOKE ALL ON FUNCTION app.mark_documents_seen(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.mark_documents_seen(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.mark_documents_seen(uuid, uuid) TO laganda_app;
 
 -- The caller's own bookmarks are readable outside a club (Mina dokument).
 CREATE POLICY own_read ON public.document_views FOR SELECT
@@ -317,5 +317,5 @@ CREATE FUNCTION app.public_documents(p_club uuid) RETURNS TABLE (document_id uui
   WHERE coalesce(d.audience_id, tree.effective) IN (SELECT audience_id FROM public_audiences)
 $$;
 REVOKE ALL ON FUNCTION app.public_documents(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.public_documents(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.public_documents(uuid) TO laganda_app;
 CREATE INDEX audience_entries_public_idx ON public.audience_entries (club_id) WHERE kind = 'public';

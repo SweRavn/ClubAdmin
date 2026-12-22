@@ -9,7 +9,7 @@
 // browser never talks to the storage, so the pages work without client
 // JavaScript. Failures go back with the problem's detail code.
 
-import { DOCUMENT_MAX_BYTES, documentContentType, isUuid } from "@clubadmin/shared";
+import { DOCUMENT_MAX_BYTES, documentContentType, isUuid } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../../server/api.ts";

@@ -6,8 +6,8 @@
 // unless the export includes them, and then marked. Shareable fields only if
 // the person shared them with the club.
 
-import { registerConditions, sql, type Tx } from "@clubadmin/db";
-import type { MemberExportColumn, RegisterFilter } from "@clubadmin/shared";
+import { registerConditions, sql, type Tx } from "@laganda/db";
+import type { MemberExportColumn, RegisterFilter } from "@laganda/shared";
 
 import { csvRow } from "../csv.ts";
 

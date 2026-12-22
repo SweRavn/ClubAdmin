@@ -93,7 +93,7 @@ describe("setupGarage", () => {
     const backupKey = {
       accessKeyId: "GK000000000000000000000002",
       secretAccessKey: "backup-secret",
-      name: "clubadmin-dev-backup",
+      name: "laganda-dev-backup",
       grants: [
         { bucket: "files", write: false },
         { bucket: "backups", write: true },

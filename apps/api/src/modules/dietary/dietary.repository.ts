@@ -2,7 +2,7 @@
 // Dietary needs (P3.4, ADR 0062): one row per person (global table, RLS: the
 // person, the family and, in a club's transaction, its members). The content
 // is sealed; this file never sees it in plain text.
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 export interface SealedRow {
   id: string;

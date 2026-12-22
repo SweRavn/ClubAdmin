@@ -3,9 +3,9 @@
 // time, filtered by status, overdue and kind; each opens the invoice with
 // its lines, payments, reminders, "Registrera betalning" and credit.
 // People only as the API presented them (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import { FEE_INVOICE_KINDS, FEE_INVOICE_STATUSES, isUuid } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { FEE_INVOICE_KINDS, FEE_INVOICE_STATUSES, isUuid } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

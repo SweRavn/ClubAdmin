@@ -12,7 +12,7 @@
 //   messages in their chats (the chat service). The person is told; every
 //   act is audited.
 
-import { audit, type Database, outbox, type TenantContext } from "@clubadmin/db";
+import { audit, type Database, outbox, type TenantContext } from "@laganda/db";
 import {
   CHAT_REPORT_READ_HOURS,
   CHAT_REPORT_REQUEST_HOURS,
@@ -20,7 +20,7 @@ import {
   type CloseChatReportInput,
   type MuteChatMemberInput,
   type ReportChatInput,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";

@@ -3,7 +3,7 @@
 // sizes for the club's kit manager (club.sizes.read), one group's with its
 // jersey numbers, exported as CSV; for those who change the club's settings
 // also when the sizes are checked and from which age a child is asked.
-import { formatDateTime, personLabel, PersonName } from "@clubadmin/ui";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

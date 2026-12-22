@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Route parameters from deep links are untrusted: only UUIDs are accepted.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { useLocalSearchParams } from "expo-router";
 
 export function useIdParam(name: string): string | null {

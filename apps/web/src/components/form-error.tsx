@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The translated error of a joining action (?error=<detail code>).
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { getTranslations } from "next-intl/server";
 
 import { webConfig } from "../server/config.ts";

@@ -7,7 +7,7 @@ import {
   PRODUCT_NAME,
   PRODUCT_NAME_PATTERN,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export class ConfigError extends Error {
   readonly issues: { variable: string; message: string }[];
@@ -200,7 +200,7 @@ export const DEMO_SELLER: BillingSeller = {
   organizationNumber: "559999-9999",
   vatNumber: "SE559999999901",
   address: { street: "Exempelgatan 1", postalCode: "111 11", city: "Stockholm", country: "SE" },
-  email: "faktura@clubadmin.invalid",
+  email: "faktura@laganda.invalid",
   bankgiro: "000-0000",
   fTax: true,
   vatRateBp: 2500,

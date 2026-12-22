@@ -2,7 +2,7 @@
 // Clubs and their settings. Creating a club together with its first manager
 // is done by the onboarding module (it needs memberships and roles).
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -12,7 +12,7 @@ import {
   sql,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   BOARD_SETTING_FIELDS,
   type ClubAccessState,
@@ -23,7 +23,7 @@ import {
   type UpdateClubSettingsInput,
   UpdateClubSettingsSchema,
   type z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { definedOnly, parseInput } from "../../platform/domain/run.ts";

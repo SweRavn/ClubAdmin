@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/plugin-api",
+  "name": "@laganda/plugin-api",
   "version": "0.0.0",
   "private": true,
   "description": "The plugin contract for grant reporting, background checks, payments and news sources (ADR 0051): manifest, context, capabilities, host runner and conformance suite.",
@@ -15,10 +15,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/shared": "workspace:*"
+    "@laganda/shared": "workspace:*"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

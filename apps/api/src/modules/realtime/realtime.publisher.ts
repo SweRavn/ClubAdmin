@@ -10,7 +10,7 @@ import {
   realtimeChatChannel,
   realtimePersonChannel,
   type RealtimeServerEvent,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Redis } from "ioredis";
 
 export type RealtimeListener = (channel: string, event: RealtimeServerEvent) => void;
@@ -37,7 +37,7 @@ export class RealtimeBus {
     if (this.valkey && !this.subscriber) {
       // A dedicated connection: a Redis connection in subscriber mode serves nothing else.
       const subscriber = this.valkey.duplicate({
-        connectionName: "clubadmin-api-realtime",
+        connectionName: "laganda-api-realtime",
         lazyConnect: true,
       });
       subscriber.on("error", () => undefined);

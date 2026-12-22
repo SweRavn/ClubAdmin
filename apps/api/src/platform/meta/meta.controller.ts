@@ -16,7 +16,7 @@ import {
   SourceResponseSchema,
   type VersionResponse,
   VersionResponseSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Controller, Header, Inject } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";

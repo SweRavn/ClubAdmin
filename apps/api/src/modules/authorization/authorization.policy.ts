@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The policies (docs/domain-model.md, "Effective permissions"). Exactly one
-// per permission in @clubadmin/shared PERMISSIONS; the API refuses to start
+// per permission in @laganda/shared PERMISSIONS; the API refuses to start
 // otherwise (EndpointRegistry) and the policy tests cover each with allow
 // and deny cases.
 
-import { type Permission, PERMISSIONS, type RegisterAccess } from "@clubadmin/shared";
+import { type Permission, PERMISSIONS, type RegisterAccess } from "@laganda/shared";
 
 import {
   type ActivityResource,

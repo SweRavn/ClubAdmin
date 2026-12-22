@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/plugin-no-nif-news",
+  "name": "@laganda/plugin-no-nif-news",
   "version": "1.0.0",
   "private": true,
   "description": "Norges idrettsforbund's news (www.idrettsforbundet.no) as a news source plugin (P3.19, ADR 0051)",
@@ -14,10 +14,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/plugin-api": "workspace:*"
+    "@laganda/plugin-api": "workspace:*"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

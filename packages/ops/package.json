@@ -1,12 +1,12 @@
 {
-  "name": "@clubadmin/ops",
+  "name": "@laganda/ops",
   "version": "0.0.0",
   "private": true,
   "description": "Operator tooling: backup verification, restores, deletion-ledger replay, object lock check (docs/operations/backup-restore.md)",
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
-    "clubadmin-ops": "./src/cli.ts"
+    "laganda-ops": "./src/cli.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -14,15 +14,15 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@clubadmin/db": "workspace:*",
-    "@clubadmin/devtools": "workspace:*",
-    "@clubadmin/server-kit": "workspace:*"
+    "@laganda/db": "workspace:*",
+    "@laganda/devtools": "workspace:*",
+    "@laganda/server-kit": "workspace:*"
   }
 }

@@ -6,7 +6,7 @@
 // schedules never lag; joining or leaving a group takes effect at once
 // because schedules read the open group memberships.
 
-import { getCountryPack } from "@clubadmin/country-packs";
+import { getCountryPack } from "@laganda/country-packs";
 import {
   type ActorContext,
   audit,
@@ -15,7 +15,7 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
+} from "@laganda/db";
 import {
   type ActivityKind,
   CALENDAR_MAX_DAYS,
@@ -49,7 +49,7 @@ import {
   UpdateSeriesSchema,
   uuidv7,
   WEEKLY_RULE,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";

@@ -4,9 +4,9 @@
 // what a feed contains (only the owner's family by name, cancelled events,
 // answer links), answering from a link, and group feeds.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { setProductName } from "@clubadmin/i18n";
-import { PRODUCT_NAME } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { setProductName } from "@laganda/i18n";
+import { PRODUCT_NAME } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -49,7 +49,7 @@ beforeAll(async () => {
     DEV_AUTH: "true",
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
     CALENDAR_TOKEN_KEY: "calendar-token-key-for-tests-0123456789",
-    PUBLIC_WEB_URL: "https://clubadmin.test",
+    PUBLIC_WEB_URL: "https://laganda.test",
     ...NO_RATE_LIMITS,
   });
   club = await buildClub(s);
@@ -122,8 +122,8 @@ describe("my schedule feeds", () => {
       webcalUrl: string;
       feed: { people: { id: string }[] };
     }>();
-    expect(created.httpsUrl).toMatch(/^https:\/\/clubadmin\.test\/cal\/[A-Za-z0-9_-]+\.ics$/);
-    expect(created.webcalUrl.startsWith("webcal://clubadmin.test/cal/")).toBe(true);
+    expect(created.httpsUrl).toMatch(/^https:\/\/laganda\.test\/cal\/[A-Za-z0-9_-]+\.ics$/);
+    expect(created.webcalUrl.startsWith("webcal://laganda.test/cal/")).toBe(true);
     expect(created.feed.people.map((p) => p.id)).toEqual([family.child.id]);
     secret = secretOf(created.httpsUrl);
     const list = await call(family.guardian.id, "GET", "/me/calendar-feeds");
@@ -136,10 +136,10 @@ describe("my schedule feeds", () => {
     expect(res.headers["content-type"]).toContain("text/calendar");
     const body = unfold(res.body);
     expect(body).toContain("BEGIN:VCALENDAR");
-    expect(body).toContain(`UID:${trainingId}@clubadmin.test`);
+    expect(body).toContain(`UID:${trainingId}@laganda.test`);
     expect(body).toContain(`SUMMARY:${family.child.givenName}: Training F2017`);
     expect(body).toContain("STATUS:CANCELLED");
-    expect(body).toMatch(/https:\/\/clubadmin\.test\/answer\/[A-Za-z0-9_-]+/);
+    expect(body).toMatch(/https:\/\/laganda\.test\/answer\/[A-Za-z0-9_-]+/);
     expect(body).not.toContain(coach.givenName);
     expect(body).not.toContain(coach.familyName);
     expect(body).toMatch(/PRODID:-\/\/Laganda\/\/[^/]+\/\/EN/);

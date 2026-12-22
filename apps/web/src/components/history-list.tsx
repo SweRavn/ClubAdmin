@@ -13,8 +13,8 @@ import type {
   HistoryPage,
   HistoryRef,
   HistoryValue,
-} from "@clubadmin/shared";
-import { EmptyState, PersonName } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { EmptyState, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 /**

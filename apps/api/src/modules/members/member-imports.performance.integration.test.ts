@@ -3,7 +3,7 @@
 // rows under 30 seconds, importing 10,000 members with a guardian each under
 // three minutes, through the same code as the import jobs.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { buildClub, buildPerson } from "../../testing/builders.ts";

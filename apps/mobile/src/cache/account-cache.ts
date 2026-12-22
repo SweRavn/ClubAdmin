@@ -21,7 +21,7 @@ export interface KeyValueStorage {
 }
 
 const instanceId = (personId: string) => `query-cache-${personId}`;
-const keyName = (personId: string) => `clubadmin.cache-key.${personId}`;
+const keyName = (personId: string) => `laganda.cache-key.${personId}`;
 const cacheDir = () => `${Paths.cache.uri.replace(/^file:\/\//, "")}mmkv`;
 
 const toBase64Url = (bytes: Uint8Array) =>

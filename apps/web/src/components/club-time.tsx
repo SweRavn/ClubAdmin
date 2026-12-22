@@ -2,7 +2,7 @@
 // A moment in the club's time zone, with the viewer's time when it differs
 // (docs/architecture.md, "Locale").
 
-import { DateTime } from "@clubadmin/ui";
+import { DateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { viewerTimeZone } from "../server/context.ts";

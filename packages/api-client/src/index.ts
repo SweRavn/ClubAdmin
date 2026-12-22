@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Typed client for the ClubAdmin API, used by the web and mobile apps.
+// Typed client for the Laganda API, used by the web and mobile apps.
 // Types are generated from openapi.json (`pnpm api:client`).
 
 import createClient, { type Client, type Middleware } from "openapi-fetch";
@@ -39,7 +39,7 @@ export class ApiError extends Error {
 }
 
 export interface ApiClientOptions {
-  /** Base URL, e.g. https://clubadmin.localhost. Paths already include /api/v1. */
+  /** Base URL, e.g. https://laganda.localhost. Paths already include /api/v1. */
   baseUrl: string;
   /** Preferred languages for translated error titles. */
   acceptLanguage?: string;

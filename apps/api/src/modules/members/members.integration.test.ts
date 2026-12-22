@@ -3,8 +3,8 @@
 // level (full, limited, none), protected members, search, filters, keyset
 // pages, facets, membership changes and exports.
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -35,7 +35,7 @@ beforeAll(async () => {
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
     // Requests never reach object storage here; the worker test writes files.
     S3_ENDPOINT: "http://127.0.0.1:9",
-    S3_PUBLIC_ENDPOINT: "https://s3.clubadmin.test",
+    S3_PUBLIC_ENDPOINT: "https://s3.laganda.test",
     S3_REGION: "garage",
     S3_ACCESS_KEY_ID: "GKtest",
     S3_SECRET_ACCESS_KEY: "test-secret",
@@ -485,8 +485,8 @@ describe("exports", () => {
     const ready = await api(club.manager.id, "GET", url, { mfa: true });
     expect(ready.statusCode).toBe(200);
     const link = new URL(ready.json<{ url: string }>().url);
-    expect(link.origin).toBe("https://s3.clubadmin.test");
-    expect(link.pathname).toBe(`/clubadmin-files/exports/${club.id}/${created.id}.csv`);
+    expect(link.origin).toBe("https://s3.laganda.test");
+    expect(link.pathname).toBe(`/laganda-files/exports/${club.id}/${created.id}.csv`);
     expect(link.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(link.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/);
     expect(await auditActionsOf(t, created.id)).toContain("members.export.downloaded");

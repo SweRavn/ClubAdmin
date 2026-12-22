@@ -5,7 +5,7 @@
 // optionally on a replica, so reading history never takes connections or
 // time from the everyday paths.
 
-import { createDatabase, type Database } from "@clubadmin/db";
+import { createDatabase, type Database } from "@laganda/db";
 import { Inject, Module, type OnApplicationShutdown } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
@@ -25,7 +25,7 @@ export function createHistoryDatabase(config: ApiConfig): Database | undefined {
         max: config.HISTORY_POOL_MAX,
         statementTimeoutMs: config.HISTORY_STATEMENT_TIMEOUT_MS,
         readOnly: true,
-        applicationName: "clubadmin-api-history",
+        applicationName: "laganda-api-history",
       })
     : undefined;
 }

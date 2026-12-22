@@ -2,8 +2,8 @@
 // Who has opened a profile (P1.12): for the person and full guardians, every
 // logged view in every club, newest first; viewers the reader may not see
 // appear as "someone with protected identity". Keyset "Show more".
-import { isUuid } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { isUuid } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

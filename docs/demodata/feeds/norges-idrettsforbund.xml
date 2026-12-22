@@ -7,12 +7,12 @@
 <rss version="2.0">
   <channel>
     <title>Norges idrettsforbund</title>
-    <link>https://feeds.clubadmin.localhost/norges-idrettsforbund/</link>
+    <link>https://feeds.laganda.localhost/norges-idrettsforbund/</link>
     <description>Nyheter fra Norges idrettsforbund (demodata)</description>
     <language>nb</language>
     <item>
       <title>Momskompensasjonen for 2026 er utbetalt</title>
-      <link>https://feeds.clubadmin.localhost/norges-idrettsforbund/momskompensasjon-2026</link>
+      <link>https://feeds.laganda.localhost/norges-idrettsforbund/momskompensasjon-2026</link>
       <guid isPermaLink="false">nif-2026-momskompensasjon</guid>
       <pubDate>Thu, 10 Dec 2026 10:00:00 +0100</pubDate>
       <description>Idrettslagene har nå fått utbetalt momskompensasjonen for varer og tjenester. Beløpet vises i Samordnet rapportering.</description>
@@ -20,7 +20,7 @@
     </item>
     <item>
       <title>Frist for samordnet rapportering er 30. april</title>
-      <link>https://feeds.clubadmin.localhost/norges-idrettsforbund/samordnet-rapportering-frist</link>
+      <link>https://feeds.laganda.localhost/norges-idrettsforbund/samordnet-rapportering-frist</link>
       <guid isPermaLink="false">nif-2026-samordnet-rapportering</guid>
       <pubDate>Wed, 02 Dec 2026 12:00:00 +0100</pubDate>
       <description>Alle idrettslag må levere samordnet rapportering innen 30. april. Rapporteringen er grunnlaget for blant annet lokale aktivitetsmidler.</description>
@@ -28,7 +28,7 @@
     </item>
     <item>
       <title>Ny veileder om politiattest for frivillige</title>
-      <link>https://feeds.clubadmin.localhost/norges-idrettsforbund/politiattest-veileder</link>
+      <link>https://feeds.laganda.localhost/norges-idrettsforbund/politiattest-veileder</link>
       <guid isPermaLink="false">nif-2026-politiattest-veileder</guid>
       <pubDate>Tue, 24 Nov 2026 09:30:00 +0100</pubDate>
       <description>En ny veileder forklarer hvem i idrettslaget som skal levere politiattest, og hvordan styret følger opp ordningen.</description>

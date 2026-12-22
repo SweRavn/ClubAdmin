@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A fiscal year's vouchers (P3.5): drafts and posted ones, newest first, a
 // page at a time; a new voucher for the keepers of the books.
-import { enumKey } from "@clubadmin/i18n";
-import { isUuid } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isUuid } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

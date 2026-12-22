@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "key": "clubadmin.forward-federation-news",
+  "key": "laganda.forward-federation-news",
   "version": "1.0.0",
   "name": {
     "sv": "Vidarebefordra förbundsnyheter",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The club's pending join requests (club managers and registrars, P1.1).
-import { EmptyState, personLabel, PersonName } from "@clubadmin/ui";
+import { EmptyState, personLabel, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

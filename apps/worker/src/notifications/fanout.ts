@@ -12,7 +12,7 @@
 //   least 24 hours ahead, or at once when it comes later than that.
 // Runs in the caller's transaction (system context); IDs only in payloads.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import {
   DIGEST_LOCAL_TIME,
   effectiveSettings,
@@ -22,7 +22,7 @@ import {
   type NotificationType,
   notificationTypeInfo,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;

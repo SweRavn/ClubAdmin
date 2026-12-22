@@ -2,7 +2,7 @@
 // A new weekly series of trainings (P1.4). First a preview (a GET form: the
 // sessions it would have, with skipped dates and public holidays), then the
 // same fields, prefilled, create it. Works without client JavaScript.
-import { formatDateTime } from "@clubadmin/ui";
+import { formatDateTime } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

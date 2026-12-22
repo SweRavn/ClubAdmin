@@ -3,7 +3,7 @@
 // PersonSummary, which only the API's PersonPresenter produces: people the
 // viewer may not see never reach a client. The web (packages/ui) and the
 // mobile app build their PersonName components on it; the lint rule
-// clubadmin/person-names-in-presenters forbids name fields elsewhere in
+// laganda/person-names-in-presenters forbids name fields elsewhere in
 // both apps.
 
 import type { PersonSummary } from "../auth/schemas.ts";

@@ -17,7 +17,7 @@ export async function withAdminConnection<T>(
 ): Promise<T> {
   const client = new pg.Client({
     connectionString: adminUrl,
-    application_name: "clubadmin-dev-admin",
+    application_name: "laganda-dev-admin",
   });
   await client.connect();
   try {

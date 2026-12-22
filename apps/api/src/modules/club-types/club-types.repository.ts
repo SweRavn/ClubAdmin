@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Club types and their templates (P1.15 B, migration 0036): global tables,
 // read by everyone logged in, written by operators (RLS).
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 export interface TemplateRoleRow {
   id: string;

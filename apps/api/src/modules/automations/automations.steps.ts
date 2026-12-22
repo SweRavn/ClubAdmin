@@ -4,10 +4,10 @@
 // language, the IDs it acts on, the variables' values and the permissions
 // the installer needs. Shared by the runner, the preview and the test.
 
-import { type Tx } from "@clubadmin/db";
-import { sql } from "@clubadmin/db";
-import { catalogues, localeOf } from "@clubadmin/i18n";
-import { type AutomationVars, type LocalizedText } from "@clubadmin/server-kit/automations";
+import { type Tx } from "@laganda/db";
+import { sql } from "@laganda/db";
+import { catalogues, localeOf } from "@laganda/i18n";
+import { type AutomationVars, type LocalizedText } from "@laganda/server-kit/automations";
 import {
   type AppletManifest,
   AUTOMATION_LOCALES,
@@ -18,7 +18,7 @@ import {
   automationValue,
   type Permission,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { watchItemVars } from "../watches/index.ts";
 import * as repo from "./automations.repository.ts";

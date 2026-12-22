@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Club overview: name, logo, managers, top-level groups, the club's time zone.
-import { enumKey } from "@clubadmin/i18n";
-import { EmptyState, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EmptyState, PersonName } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { AdministratorsBanner } from "../../../../components/administrators-banner.tsx";

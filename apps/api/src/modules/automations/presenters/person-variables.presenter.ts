@@ -2,7 +2,7 @@
 // The person variables of an automation's message (P3.18, ADR 0066): filled
 // in from a person the reader may see (PersonPresenter's summary), only in
 // message bodies; never stored.
-import type { PersonSummary } from "@clubadmin/shared";
+import type { PersonSummary } from "@laganda/shared";
 
 /** `{person_givenName}` for a presented person, or the fallback (a preview's example). */
 export function personVariables(

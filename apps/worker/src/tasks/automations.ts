@@ -13,7 +13,7 @@
 //   acts through the domain services; the worker wakes it.
 // - The run log and the messages' texts are kept 90 days.
 
-import { type Database, type OutboxEvent, type OutboxHandler, sql, type Tx } from "@clubadmin/db";
+import { type Database, type OutboxEvent, type OutboxHandler, sql, type Tx } from "@laganda/db";
 import {
   AppletManifestSchema,
   AUTOMATION_DAILY_RUNS,
@@ -26,7 +26,7 @@ import {
   localDate,
   watchItemMatches,
   zonedTime,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { useClub } from "../notifications/recipients.ts";

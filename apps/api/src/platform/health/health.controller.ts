@@ -2,7 +2,7 @@
 // Liveness and readiness for orchestrators and the reverse proxy. Not under
 // /api/v1 and not rate limited. Readiness answers 503 when a dependency fails.
 
-import { type HealthResponse, HealthResponseSchema } from "@clubadmin/shared";
+import { type HealthResponse, HealthResponseSchema } from "@laganda/shared";
 import { Controller, Inject, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 

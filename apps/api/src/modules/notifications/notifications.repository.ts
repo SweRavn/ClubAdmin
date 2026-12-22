@@ -3,8 +3,8 @@
 // logged-in person, their account's settings and push devices. Row-level
 // security limits every statement to the caller's own rows.
 
-import { and, asc, desc, eq, inArray, isNull, lt, lte, schema, sql, type Tx } from "@clubadmin/db";
-import type { NotificationCategory } from "@clubadmin/shared";
+import { and, asc, desc, eq, inArray, isNull, lt, lte, schema, sql, type Tx } from "@laganda/db";
+import type { NotificationCategory } from "@laganda/shared";
 
 const { notifications, pushDevices, accounts, clubs } = schema;
 

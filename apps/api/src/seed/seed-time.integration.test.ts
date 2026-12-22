@@ -3,7 +3,7 @@
 // pass, one file at a time (vitest.integration.config.ts). Beside other
 // files loading data in parallel, CI's runner measured itself, not the seed.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { afterAll, expect, it } from "vitest";
 
 import { createCoreServices } from "../testing/services.ts";

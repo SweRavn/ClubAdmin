@@ -69,4 +69,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_tasks(uuid, integer, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_tasks(uuid, integer, boolean) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_tasks(uuid, integer, boolean) TO laganda_app;

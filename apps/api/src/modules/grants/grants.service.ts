@@ -6,7 +6,7 @@
 // view's hints. The host stores the evaluation (IDs and codes only) and
 // never gives a plugin more than its manifest declares.
 
-import { audit, type Database, outbox, type TenantContext, type Tx } from "@clubadmin/db";
+import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
   ExportFileSchema,
   type GrantReport as PluginReport,
@@ -23,8 +23,8 @@ import {
   SessionEvaluationSchema,
   type Snapshot,
   SnapshotSchema,
-} from "@clubadmin/plugin-api";
-import { type GrantHint, type GrantSchemeList, localDate, z } from "@clubadmin/shared";
+} from "@laganda/plugin-api";
+import { type GrantHint, type GrantSchemeList, localDate, z } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import type { ClubsService } from "../clubs/index.ts";

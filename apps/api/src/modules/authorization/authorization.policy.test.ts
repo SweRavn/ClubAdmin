@@ -2,7 +2,7 @@
 // Allow and deny cases for every policy (CLAUDE.md, "Tests"). The last test
 // fails when a permission lacks either kind of case.
 
-import { type Permission, PERMISSIONS, uuidv7 } from "@clubadmin/shared";
+import { type Permission, PERMISSIONS, uuidv7 } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import {

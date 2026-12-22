@@ -2,14 +2,14 @@
 // The profile view log and the protection state (P1.12, ADR 0022). Rows
 // carry IDs only; names come from PersonPresenter.
 
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 import type {
   ClubProfileViewsQuery,
   ProfileViewerKind,
   ProfileViewerRole,
   ProfileViewLoggingMode,
   ProfileViewSurface,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export interface ViewRow {
   id: string;
@@ -113,7 +113,7 @@ export interface ViewContext {
 export const roleKey = (clubId: string | null, viewer: string, viewed: string | null) =>
   `${clubId ?? ""}:${viewer}:${viewed ?? ""}`;
 
-/* eslint-disable clubadmin/no-role-names -- labels a viewer in the access log, decides nothing */
+/* eslint-disable laganda/no-role-names -- labels a viewer in the access log, decides nothing */
 /** Which of a viewer's roles names them in the access log. */
 const ROLE_LABEL_ORDER = [
   "club_manager",
@@ -129,7 +129,7 @@ const ROLE_LABEL_ORDER = [
   "safeguarding_officer",
   "communications",
 ] as const;
-/* eslint-enable clubadmin/no-role-names */
+/* eslint-enable laganda/no-role-names */
 
 /**
  * Club names and the relationship that allows each viewer to open the

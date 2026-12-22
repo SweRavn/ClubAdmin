@@ -128,6 +128,6 @@ export type DevTokenRequest = z.infer<typeof DevTokenRequestSchema>;
 export type DevTokenResponse = z.infer<typeof DevTokenResponseSchema>;
 
 /** Header carrying a "give own login" invitation token through sign-up (ADR 0020). */
-export const ACCOUNT_INVITATION_HEADER = "x-clubadmin-invitation";
+export const ACCOUNT_INVITATION_HEADER = "x-laganda-invitation";
 /** Header carrying the ID token issued together with the access token (ADR 0024). */
 export const ID_TOKEN_HEADER = "x-id-token";

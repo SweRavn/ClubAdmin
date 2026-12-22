@@ -8,7 +8,7 @@ import { join, relative } from "node:path";
 import { backupDir, dockerDir, envFile, envLocalFile } from "./paths.ts";
 import { capture, run } from "./process.ts";
 
-export const PROJECT_NAME = "clubadmin";
+export const PROJECT_NAME = "laganda";
 
 /** Services started by `pnpm dev`, in the order they are reported. */
 export const DEV_SERVICES = [
@@ -54,7 +54,7 @@ export function compose(args: readonly string[], options: ComposeOptions = {}) {
 }
 
 /** The PostgreSQL image with pgBackRest (infra/backup), shared by postgres and the backup sidecar. */
-export const BACKUP_IMAGE = "clubadmin/postgres:18.6-backup";
+export const BACKUP_IMAGE = "laganda/postgres:18.6-backup";
 
 /** Hash of infra/backup's Dockerfile and scripts: the image is rebuilt when it changes. */
 export function backupImageHash(dir = backupDir): string {
@@ -72,7 +72,7 @@ export async function ensureBackupImage(): Promise<boolean> {
     "image",
     "inspect",
     "--format",
-    '{{ index .Config.Labels "org.clubadmin.source-hash" }}',
+    '{{ index .Config.Labels "org.laganda.source-hash" }}',
     BACKUP_IMAGE,
   ]);
   if (label.status === 0 && label.stdout.trim() === backupImageHash()) return true;

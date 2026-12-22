@@ -18,14 +18,10 @@
 //   three, `dead` after seven days without success; success resets.
 // Logs carry the source's ID, counts and codes only.
 
-import { type Database, inClub, outbox } from "@clubadmin/db";
-import { type FeedItem, FeedParseError, parseFeed } from "@clubadmin/server-kit/feeds";
-import {
-  safeFetch,
-  SafeFetchError,
-  type SafeFetchResponse,
-} from "@clubadmin/server-kit/safe-fetch";
-import { WATCH_LIMITS, watchItemMatches } from "@clubadmin/shared";
+import { type Database, inClub, outbox } from "@laganda/db";
+import { type FeedItem, FeedParseError, parseFeed } from "@laganda/server-kit/feeds";
+import { safeFetch, SafeFetchError, type SafeFetchResponse } from "@laganda/server-kit/safe-fetch";
+import { WATCH_LIMITS, watchItemMatches } from "@laganda/shared";
 
 import { isDomainError } from "../../platform/domain/domain-error.ts";
 import type { NewsItem, PluginsService } from "../plugins/index.ts";

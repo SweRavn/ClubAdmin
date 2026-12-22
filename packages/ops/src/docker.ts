@@ -2,8 +2,8 @@
 // Docker for the operator tools: one-off containers of the backup image, and
 // docker compose for the installation's services.
 
-import { BACKUP_IMAGE, composeBaseArgs, PROJECT_NAME } from "@clubadmin/devtools/compose";
-import { capture, run } from "@clubadmin/devtools/process";
+import { BACKUP_IMAGE, composeBaseArgs, PROJECT_NAME } from "@laganda/devtools/compose";
+import { capture, run } from "@laganda/devtools/process";
 
 import type { OpsEnv } from "./env.ts";
 

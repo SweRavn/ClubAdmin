@@ -22,7 +22,7 @@ import {
   type MemberImportRowStatus,
   type MemberImportStatus,
   type RegisterFilter,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,

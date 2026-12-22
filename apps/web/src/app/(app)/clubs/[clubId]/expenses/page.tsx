@@ -3,9 +3,9 @@
 // viewer attests (all of the club's for its attesters), approve or reject
 // with a reason (never one's own), and the CSV export of approved claims
 // for the club's attesters.
-import { enumKey } from "@clubadmin/i18n";
-import { EXPENSE_CLAIM_STATUSES } from "@clubadmin/shared";
-import { formatDateTime, personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EXPENSE_CLAIM_STATUSES } from "@laganda/shared";
+import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

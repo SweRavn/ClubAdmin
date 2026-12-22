@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The privacy jobs (P1.8a) against a test database, as clubadmin_retention:
+// The privacy jobs (P1.8a) against a test database, as laganda_retention:
 // former members purged after their club's period, orphaned people erased
 // after the installation's period, the audit log by age, board decisions
 // taking effect, and a protected person's consents ending. P1.8b: expiring
 // "download my data" files, deleting old requests, and the notices of
 // exports and erasures.
 
-import { createDatabase, type Database } from "@clubadmin/db";
-import { outbox } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { createDatabase, type Database } from "@laganda/db";
+import { outbox } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { notificationsHandler } from "../notifications/handler.ts";
@@ -283,7 +283,7 @@ describe("download my data and erasure (P1.8b)", () => {
     );
     const handler = notificationsHandler({
       channels: { email: true, push: false },
-      mail: { webUrl: "https://clubadmin.test", invitationTokenKey: undefined },
+      mail: { webUrl: "https://laganda.test", invitationTokenKey: undefined },
     });
     const events = await t.db.withSystem("test", {}, async (tx) => [
       await outbox.publish(tx, "privacy.export.ready", {

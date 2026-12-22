@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The shared Markdown subset (P2.3, ADR 0053) as web elements: the tree from
-// @clubadmin/shared, never raw HTML. Links are https or mailto only (the
+// @laganda/shared, never raw HTML. Links are https or mailto only (the
 // parser checked them) and open in a new tab without a referrer. Headings
 // and, for governing documents (`settings`), settings markers (P2.4): a
 // marker shows its value, marked, with the setting's key for the editor.
-import { type MarkdownInline, parseMarkdown } from "@clubadmin/shared";
+import { type MarkdownInline, parseMarkdown } from "@laganda/shared";
 import type { ReactNode } from "react";
 
 function inline(nodes: readonly MarkdownInline[], key = ""): ReactNode[] {

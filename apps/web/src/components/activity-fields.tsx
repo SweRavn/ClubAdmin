@@ -2,14 +2,14 @@
 // The fields of the activity forms (new and edit): kind, title, local date
 // and times in the club's time zone, place (a club location or free text),
 // meeting time and place, match details and notes.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ACTIVITY_KINDS,
   HOME_AWAY,
   type Location,
   type RequestLead,
   TRANSPORT_MODES,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";

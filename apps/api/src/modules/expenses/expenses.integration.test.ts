@@ -5,8 +5,8 @@
 // own; a rejection needs a reason), Mina utlägg, the CSV export for the
 // club's attesters and erasure of the reason.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import type { ClaimableDrives, ExpenseClaim, ExpenseClaimPage } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { ClaimableDrives, ExpenseClaim, ExpenseClaimPage } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

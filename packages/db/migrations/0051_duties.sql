@@ -351,7 +351,7 @@ $$;
 --> statement-breakpoint
 
 -- Erasure (P1.8b): the function of 0050 with the unavailability step.
-GRANT SELECT, DELETE ON public.duty_unavailability TO clubadmin_retention;
+GRANT SELECT, DELETE ON public.duty_unavailability TO laganda_retention;
 CREATE OR REPLACE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)
   RETURNS boolean
   LANGUAGE plpgsql

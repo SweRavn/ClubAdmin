@@ -2,7 +2,7 @@
 // Queries on people. Row-level security limits every query to people the
 // actor may reach (the person, their family, the current club's members).
 
-import { eq, inArray, schema, type SQL, sql, type Tx } from "@clubadmin/db";
+import { eq, inArray, schema, type SQL, sql, type Tx } from "@laganda/db";
 
 const { people } = schema;
 

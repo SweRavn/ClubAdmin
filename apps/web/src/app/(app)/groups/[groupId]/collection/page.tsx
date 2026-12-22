@@ -6,9 +6,9 @@
 // managers change it: the form (a GET form, works without JavaScript)
 // shows a preview of the groups the picks or rule would give (nothing is
 // stored), and saving it is one more tap.
-import { enumKey } from "@clubadmin/i18n";
-import { GENDER_CATEGORIES } from "@clubadmin/shared";
-import { RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { GENDER_CATEGORIES } from "@laganda/shared";
+import { RoleBadge } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

@@ -3,13 +3,13 @@
 // OpenAPI) and its access rule in one place. Every route must use it; a route
 // declared with plain @Get/@Post fails at startup (see endpoint-registry.ts).
 
-import type { Permission, z } from "@clubadmin/shared";
+import type { Permission, z } from "@laganda/shared";
 import { applyDecorators, HttpCode, RequestMethod, SetMetadata } from "@nestjs/common";
 import { RequestMapping } from "@nestjs/common";
 import { RouteConfig } from "@nestjs/platform-fastify";
 import type { FastifyRequest } from "fastify";
 
-export const ENDPOINT_METADATA = "clubadmin:endpoint";
+export const ENDPOINT_METADATA = "laganda:endpoint";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 

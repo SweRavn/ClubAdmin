@@ -4,8 +4,8 @@
 // Saving goes through a preview: the change in sentences and who loses
 // what (names through the person presenter, others counted). Copy, reset
 // to the template and delete (with a replacement) for administrators.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

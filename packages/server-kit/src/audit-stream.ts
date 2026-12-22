@@ -6,7 +6,7 @@
 import { promisify } from "node:util";
 import { gunzip, gzip } from "node:zlib";
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import type { ObjectStorageConfig } from "./object-storage.ts";
 

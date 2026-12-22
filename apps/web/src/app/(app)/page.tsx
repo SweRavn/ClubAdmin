@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Home: my clubs, my groups and my children's groups, with role badges; the
 // onboarding for people without a club (P1.1) and what is in progress.
-import { enumKey } from "@clubadmin/i18n";
-import type { MyGroups } from "@clubadmin/shared";
-import { personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { MyGroups } from "@laganda/shared";
+import { personLabel, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { FormError, Notice } from "../../components/form-error.tsx";

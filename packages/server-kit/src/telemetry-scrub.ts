@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { isRedactedKey } from "@clubadmin/shared";
+import { isRedactedKey } from "@laganda/shared";
 
 const URL_ATTRIBUTES = ["url.full", "http.url", "http.target", "url.original", "url.path"];
 

@@ -2,7 +2,7 @@
 // Relative times of the demo data ("-6y", "-14mo", "+3d", "now"), resolved
 // against the day of seeding, and birth dates that keep ages correct.
 
-import type { RelativeTime } from "@clubadmin/shared";
+import type { RelativeTime } from "@laganda/shared";
 
 export class SeedClock {
   /** The moment the seed runs; every relative time is resolved against it. */

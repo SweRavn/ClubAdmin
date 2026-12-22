@@ -3,7 +3,7 @@
 // own defaults (seats, departure place, a note); the way home leaves at the
 // activity's, my, the club's or 15 minutes after the end (the API decides).
 // Shown under an activity in the group's list to those who keep defaults.
-import type { PersonalCarpoolSettings } from "@clubadmin/shared";
+import type { PersonalCarpoolSettings } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm } from "./action-form.tsx";

@@ -5,7 +5,7 @@
 // (development); reads without an actor, club by club. Names go through the
 // person presenter like everywhere else.
 
-import type { PersonaList } from "@clubadmin/shared";
+import type { PersonaList } from "@laganda/shared";
 
 import { type DemoData, loadDemoData } from "../../seed/demodata.ts";
 import type { AccountsService } from "../accounts/index.ts";

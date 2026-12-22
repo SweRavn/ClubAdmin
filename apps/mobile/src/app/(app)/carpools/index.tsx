@@ -4,8 +4,8 @@
 // a guardian (the only child with that driver, the rule of two) is shown
 // first with the driver's name and confirmed here. Cache first: the cached
 // list shows at once.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

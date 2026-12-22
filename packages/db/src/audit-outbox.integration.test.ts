@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { protectedVersionKey, relationshipVersionKey, uuidv7 } from "@clubadmin/shared";
+import { protectedVersionKey, relationshipVersionKey, uuidv7 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

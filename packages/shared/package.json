@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/shared",
+  "name": "@laganda/shared",
   "version": "0.0.0",
   "private": true,
   "description": "Zod schemas, types, domain constants and permission names shared by all apps.",
@@ -15,7 +15,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

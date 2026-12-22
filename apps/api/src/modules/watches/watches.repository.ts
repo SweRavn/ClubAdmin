@@ -5,8 +5,8 @@
 // watch_items_source_idx (source_id, sort_at, id); the fetch job starts from
 // the due index; operators from the source's ID.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { WatchItemState, WatchSourceKind, WatchSourceStatus } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { WatchItemState, WatchSourceKind, WatchSourceStatus } from "@laganda/shared";
 
 type Names = { sv?: string; en?: string; nb?: string };
 

@@ -3,8 +3,8 @@
 // groups' default channels; syncing a person follows their groups and the
 // guardian rule; someone without a relationship to the club leaves its chats.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { runChatMaintenance, syncPerson } from "./chat.ts";

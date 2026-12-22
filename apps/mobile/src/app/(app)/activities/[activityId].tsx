@@ -7,8 +7,8 @@
 // group travels on its own. Those who manage it change, cancel and restore
 // it (P2.7g; online only).
 
-import { describeRecurrence, enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/shared";
+import { describeRecurrence, enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import { useState } from "react";

@@ -8,8 +8,8 @@
 // notice once (dedupe keys); it works from the current state, so it catches
 // up after downtime.
 
-import { audit, type Database, outbox, sql } from "@clubadmin/db";
-import { ADMINISTRATORS_GRACE_DAYS } from "@clubadmin/shared";
+import { audit, type Database, outbox, sql } from "@laganda/db";
+import { ADMINISTRATORS_GRACE_DAYS } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { type Channels, createNotices } from "../notifications/fanout.ts";

@@ -4,13 +4,13 @@
 // starts_at, as "My schedule" reads the open ones): members are
 // participants, the other functions leaders. IDs only towards people.
 
-import { type SQL, sql, type Tx } from "@clubadmin/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
   AttendanceRole,
   AttendanceStatus,
   ResponseMode,
   ResponseStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { givenNameSortKey } from "../people/index.ts";
 

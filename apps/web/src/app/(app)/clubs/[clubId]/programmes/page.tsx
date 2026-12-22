@@ -2,7 +2,7 @@
 // The club's programmes and templates (P2.9): every programme for those who
 // read the club's activities, the templates for those who plan activities,
 // new club templates for club managers.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

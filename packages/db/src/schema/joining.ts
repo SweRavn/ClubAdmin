@@ -20,7 +20,7 @@ import {
   type WaitlistClosedReason,
   type WaitlistPriorityReason,
   type WaitlistStatus,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   check,

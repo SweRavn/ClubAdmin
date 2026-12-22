@@ -11,8 +11,8 @@
 // reminder fee charged once (only with terms), part of what is left and
 // waived when the invoice is wholly credited; the PDF link.
 
-import { getCountryPack, isValidPaymentReference } from "@clubadmin/country-packs";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { getCountryPack, isValidPaymentReference } from "@laganda/country-packs";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   FeeInvoice,
   FeeInvoicePage,
@@ -25,7 +25,7 @@ import type {
   GroupFees,
   PaymentRequest,
   RegisterPage,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -127,7 +127,7 @@ async function club(): Promise<Club> {
   const plugin = await api(
     club.manager.id,
     "PUT",
-    `/clubs/${club.id}/plugins/dev.clubadmin.fake-payments`,
+    `/clubs/${club.id}/plugins/dev.laganda.fake-payments`,
     { body: { enabled: true }, mfa: true },
   );
   expect(plugin.statusCode, plugin.body).toBe(204);

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createDatabase } from "@clubadmin/db";
-import { createLogger, loadEnvFiles, onShutdown } from "@clubadmin/server-kit";
+import { createDatabase } from "@laganda/db";
+import { createLogger, loadEnvFiles, onShutdown } from "@laganda/server-kit";
 
 import { createApp } from "./app.ts";
 import { loadApiConfig } from "./config.ts";
@@ -35,7 +35,7 @@ import { startApiJobs } from "./platform/jobs/api-jobs.ts";
 
 loadEnvFiles();
 const config = loadApiConfig();
-const logger = createLogger({ service: "clubadmin-api", level: config.LOG_LEVEL });
+const logger = createLogger({ service: "laganda-api", level: config.LOG_LEVEL });
 
 const app = await createApp(config, { logger });
 await app.listen({ host: config.API_HOST, port: config.API_PORT });
@@ -46,7 +46,7 @@ logger.info(
 
 // Jobs that use the domain services run here (ADR 0033): member imports
 // (P1.3b), expiring event offers (P1.6), "download my data" and erasure
-// (P1.8b; the erasure runs privacy.erase_person as clubadmin_retention).
+// (P1.8b; the erasure runs privacy.erase_person as laganda_retention).
 const retentionDb =
   config.MEMBER_IMPORT_JOBS && config.DATABASE_RETENTION_URL
     ? createDatabase({ url: config.DATABASE_RETENTION_URL, max: 1 })

@@ -5,7 +5,7 @@
 // cell is one tap: an exception for that session. A session whose call-up
 // went out is changed on its own call-up page, where removing someone asks
 // for the reason. Works without client JavaScript.
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

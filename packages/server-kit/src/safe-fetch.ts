@@ -27,7 +27,7 @@ import { isIP, type LookupFunction } from "node:net";
 import type { Readable } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 
-import { productName } from "@clubadmin/i18n";
+import { productName } from "@laganda/i18n";
 
 export type SafeFetchErrorCode =
   | "invalid_url"

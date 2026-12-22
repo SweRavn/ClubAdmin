@@ -422,7 +422,7 @@ SELECT app.enable_tenant_rls('public.accounting_year_reopening_signatures'),
 GRANT SELECT, DELETE ON public.accounting_fiscal_years, public.accounting_opening_balances,
   public.accounting_series, public.accounting_vouchers, public.accounting_voucher_lines,
   public.accounting_voucher_attachments, public.accounting_year_adoptions, public.accounting_year_reopenings,
-  public.accounting_year_reopening_signatures TO clubadmin_retention;
+  public.accounting_year_reopening_signatures TO laganda_retention;
 --> statement-breakpoint
 
 -- A posted voucher is the accounting record: it never changes and is never
@@ -435,7 +435,7 @@ DECLARE
   v_lines integer;
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF OLD.status = 'posted' AND current_user <> 'clubadmin_retention' THEN
+    IF OLD.status = 'posted' AND current_user <> 'laganda_retention' THEN
       RAISE EXCEPTION 'voucher % is posted and kept', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     RETURN OLD;
@@ -482,7 +482,7 @@ CREATE TRIGGER accounting_vouchers_guard BEFORE INSERT OR UPDATE OR DELETE ON pu
 CREATE FUNCTION app.accounting_guard_lines() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-  IF current_user <> 'clubadmin_retention' AND EXISTS (
+  IF current_user <> 'laganda_retention' AND EXISTS (
     SELECT 1 FROM public.accounting_vouchers v
     WHERE v.id = coalesce(NEW.voucher_id, OLD.voucher_id) AND v.status = 'posted') THEN
     RAISE EXCEPTION 'the lines of a posted voucher cannot be changed' USING ERRCODE = 'check_violation';
@@ -500,7 +500,7 @@ CREATE TRIGGER accounting_voucher_lines_guard BEFORE INSERT OR UPDATE OR DELETE 
 CREATE FUNCTION app.accounting_guard_attachments() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-  IF current_user <> 'clubadmin_retention' AND EXISTS (
+  IF current_user <> 'laganda_retention' AND EXISTS (
     SELECT 1 FROM public.accounting_vouchers v WHERE v.id = OLD.voucher_id AND v.status = 'posted') THEN
     RAISE EXCEPTION 'the attachments of a posted voucher are kept' USING ERRCODE = 'check_violation';
   END IF;
@@ -517,7 +517,7 @@ CREATE FUNCTION app.accounting_lock_reopening_signature() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF current_user <> 'clubadmin_retention' THEN
+    IF current_user <> 'laganda_retention' THEN
       RAISE EXCEPTION 'signature % is signed and kept', OLD.id USING ERRCODE = 'check_violation';
     END IF;
     RETURN OLD;

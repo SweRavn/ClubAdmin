@@ -10,10 +10,10 @@ design and targets are in
 
 | Part | Where | What |
 |---|---|---|
-| `Dockerfile` | image `clubadmin/postgres:18.6-backup` | PostgreSQL 18 (Alpine) with pgBackRest and rclone. Used by the `postgres` service and the `backup` sidecar. |
-| `bin/clubadmin-pgbackrest-archive-push` | PostgreSQL's `archive_command` | Pushes each WAL segment to both repositories (`archive_timeout` 300 s: RPO ≤ 5 minutes). Discards segments unless `BACKUP_ENABLED=true`. |
-| `bin/clubadmin-pgbackrest` | both | pgBackRest with its configuration from the `BACKUP_*` variables (no configuration file). |
-| `bin/clubadmin-backup` | `backup` sidecar (profile `backup`) | Schedules (busybox cron), backups, file replication, ledger export, restores. `clubadmin-backup help` lists the commands. |
+| `Dockerfile` | image `laganda/postgres:18.6-backup` | PostgreSQL 18 (Alpine) with pgBackRest and rclone. Used by the `postgres` service and the `backup` sidecar. |
+| `bin/laganda-pgbackrest-archive-push` | PostgreSQL's `archive_command` | Pushes each WAL segment to both repositories (`archive_timeout` 300 s: RPO ≤ 5 minutes). Discards segments unless `BACKUP_ENABLED=true`. |
+| `bin/laganda-pgbackrest` | both | pgBackRest with its configuration from the `BACKUP_*` variables (no configuration file). |
+| `bin/laganda-backup` | `backup` sidecar (profile `backup`) | Schedules (busybox cron), backups, file replication, ledger export, restores. `laganda-backup help` lists the commands. |
 | `packages/ops` | operator's machine or CI | `pnpm ops:verify-backup`, `ops:restore`, `ops:replay-ledger`, `ops:backup`, `ops:object-lock`. |
 | `ci-drill.sh` | CI job "backup" | The whole cycle, see below. |
 | `apps/worker` (`audit:stream`) | the worker | Writes audit events, IDs only, to the locked audit stream bucket. |
@@ -66,7 +66,7 @@ and so on, for Docker secrets or a secret manager's agent.
 
 The operator tools also read `DATABASE_ADMIN_URL` (superuser of production;
 the restored copy has the same roles), `OPS_DOCKER_NETWORK` (network for
-the temporary containers, default `clubadmin_backend` when it exists),
+the temporary containers, default `laganda_backend` when it exists),
 `OPS_BACKUP_IMAGE` and, in development only, `OPS_FILES_REPLICA_S3_ENDPOINT`
 (the replica as reached from the host).
 
@@ -79,10 +79,10 @@ pnpm ops:backup full
 pnpm ops:verify-backup
 ```
 
-In development the repositories are in Garage's `clubadmin-backups` bucket,
-reached over HTTPS through Caddy as `s3.clubadmin.localhost` inside the Docker
-network, the file replica is the `clubadmin-files-replica` bucket and the
-audit stream `clubadmin-audit-stream`. The backup and audit stream keys
+In development the repositories are in Garage's `laganda-backups` bucket,
+reached over HTTPS through Caddy as `s3.laganda.localhost` inside the Docker
+network, the file replica is the `laganda-files-replica` bucket and the
+audit stream `laganda-audit-stream`. The backup and audit stream keys
 (separate from the application's) are created by `pnpm dev:services`.
 
 `bash infra/backup/ci-drill.sh` runs the CI drill against the local services
@@ -91,13 +91,13 @@ restore point noted, a person erased and another row written, the volume
 destroyed, a point-in-time restore, checks that the first row is there, the
 second is not, and the erased person was erased again by the ledger replay,
 runbook 1's club export, a new full backup and `pnpm ops:verify-backup`.
-It needs a built worker (`pnpm --filter @clubadmin/worker build`) and uses its
+It needs a built worker (`pnpm --filter @laganda/worker build`) and uses its
 own storage with object lock, Versity S3 Gateway (compose profile `drill`,
 service `object-lock`; Garage has none): it also attacks the three buckets
 with production's credentials and checks that a deleted audit event and a
 hidden ledger export make the verification fail. Afterwards run
 `pnpm dev:services` to point the services back at Garage, and
-`docker compose -p clubadmin --profile drill rm -sf object-lock` to stop the
+`docker compose -p laganda --profile drill rm -sf object-lock` to stop the
 drill's storage.
 
 ## Self-hosting: any S3-compatible target
@@ -118,13 +118,13 @@ drill's storage.
    read.
 4. `docker compose --profile backup up -d`. The sidecar creates the
    repositories and takes the first full backup; check with
-   `docker compose logs backup` and `docker compose exec backup clubadmin-backup info`.
+   `docker compose logs backup` and `docker compose exec backup laganda-backup info`.
 5. Verify a restore regularly, for example weekly from cron on a machine
    with Docker and the same settings:
 
    ```cron
    # m h dom mon dow
-   15 5 * * 1  cd /opt/clubadmin && pnpm ops:verify-backup >> /var/log/clubadmin-verify.log 2>&1
+   15 5 * * 1  cd /opt/laganda && pnpm ops:verify-backup >> /var/log/laganda-verify.log 2>&1
    ```
 
    `GET /api/v1/ops/backup-status` (platform operators) warns when the last
@@ -175,7 +175,7 @@ backups:
 Why and what: [`docs/operations/backup-restore.md`](../../docs/operations/backup-restore.md#audit-stream).
 Set `AUDIT_STREAM_S3_*` and restart the worker: it writes the whole audit log
 from the beginning, then every other minute. Watch
-`clubadmin_audit_stream_lag_seconds`.
+`laganda_audit_stream_lag_seconds`.
 
 A new, empty bucket holds none of the older events, which a verification
 reports as missing from the stream. Start over from the beginning (as the

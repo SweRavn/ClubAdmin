@@ -12,8 +12,8 @@ import {
   outbox,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import { type ClubRole, ClubRoleSchema } from "@clubadmin/shared";
+} from "@laganda/db";
+import { type ClubRole, ClubRoleSchema } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

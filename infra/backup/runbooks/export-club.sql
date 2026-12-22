@@ -5,7 +5,7 @@
 -- Run as superuser inside the scratch PostgreSQL container (the files are
 -- written by the server, into a directory owned by postgres):
 --   docker exec <container> install -d -o postgres -m 0700 /tmp/club-export
---   docker exec -i <container> psql -U postgres -d clubadmin \
+--   docker exec -i <container> psql -U postgres -d laganda \
 --     -v club=<club id> -v dir=/tmp/club-export < infra/backup/runbooks/export-club.sql
 --   docker cp <container>:/tmp/club-export ./club-export
 --

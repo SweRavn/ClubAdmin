@@ -17,7 +17,7 @@ import {
   type MembershipType,
   PERMISSION_CATALOGUE,
   type RolePermission,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 /** A club role held by the person, with the role's permissions. */
 export interface RoleAssignment {

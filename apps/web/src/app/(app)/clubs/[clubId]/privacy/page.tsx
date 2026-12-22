@@ -5,8 +5,8 @@
 // for with their texts. Club managers (with a second factor) record the
 // board's decisions, publish consent texts and set the privacy contact.
 
-import { enumKey } from "@clubadmin/i18n";
-import { type BoardSettingKey, CONSENT_PURPOSES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { type BoardSettingKey, CONSENT_PURPOSES } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";

@@ -22,7 +22,7 @@ import {
   WardErasurePreviewSchema,
   WardParamsSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

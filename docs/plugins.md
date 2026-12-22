@@ -3,7 +3,7 @@
 Plugins add country- and organisation-specific behaviour to Laganda without
 changing its core: reporting activity and members to grant schemes, and
 checking background-check documents (ADR 0051, P2.7). They are packages
-written against [`@clubadmin/plugin-api`](../packages/plugin-api), installed
+written against [`@laganda/plugin-api`](../packages/plugin-api), installed
 by the operator and enabled per club.
 
 ## For clubs
@@ -127,7 +127,7 @@ Start from one of the bundled plugins (`plugins/se-lok`, `plugins/no-lam`,
 A plugin is a TypeScript package under `plugins/` that exports
 `definePlugin({ manifest, grantReporting?, backgroundChecks?, payments?, newsSources? })`, keeps its
 texts in Swedish, English and Norwegian in the manifest, and passes the
-conformance suite (`checkConformance` from `@clubadmin/plugin-api/testing`)
+conformance suite (`checkConformance` from `@laganda/plugin-api/testing`)
 in its tests. Results name people and sessions by ID with reason codes; the
 host turns those into texts and names. A background-check plugin's
 `checkTypes` and `requirements` are static: the host reads them once per

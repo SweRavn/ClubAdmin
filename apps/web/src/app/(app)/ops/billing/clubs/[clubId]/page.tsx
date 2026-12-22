@@ -3,8 +3,8 @@
 // details, invoices with payments and credit notes; assign a plan, change
 // the status, extend the trial, record a bank payment, issue a credit note,
 // email an invoice again. Club name and country only, never member data.
-import { enumKey } from "@clubadmin/i18n";
-import { CREDIT_REASONS, SUBSCRIPTION_STATUSES } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { CREDIT_REASONS, SUBSCRIPTION_STATUSES } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

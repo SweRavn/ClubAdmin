@@ -5,7 +5,7 @@
 // country pack with the first desk. The treasurer adds and renames them and
 // takes one out of use with one tap (the keepers only choose); the club's
 // readers see them.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

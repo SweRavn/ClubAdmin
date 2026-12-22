@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Writing an announcement (P2.3): of the club, or of a group (?groupId=),
 // whose audience stays within the group.
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { AnnouncementComposer } from "../../../../../../components/announcements.tsx";

@@ -6,7 +6,7 @@
 
 import { createHash } from "node:crypto";
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   type Challenge,
   CHALLENGE_SOLUTION_HEADER,
@@ -15,7 +15,7 @@ import {
   solveChallenge,
   type SuspiciousNetwork,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {

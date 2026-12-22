@@ -4,7 +4,7 @@
 // shifts (P2.6) can be offered to another family, and below the list are the
 // family's duties in a club: quotas, swaps and shifts that need more people.
 // Cache first: the cached lists show at once.
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";

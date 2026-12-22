@@ -7,7 +7,7 @@
 // differs from its own. The plugin gets no names; the payer's phone number
 // only when the manifest declares `payerPhone` and only for the call.
 
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 
 import type { PluginContext } from "./context.ts";
 

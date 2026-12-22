@@ -5,7 +5,7 @@
 // numbers (unique in the team); the club's list and the CSV export for
 // those holding club.sizes.read; protected members are counted, not named.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -3,7 +3,7 @@
 // including what a newer server might add (ADR 0029), with the protected
 // icon where the API marked a person protected.
 
-import { withFallback } from "@clubadmin/i18n";
+import { withFallback } from "@laganda/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";

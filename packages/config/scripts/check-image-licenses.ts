@@ -20,7 +20,7 @@ import {
 
 const configDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const policy = JSON.parse(readFileSync(join(configDir, "licenses.json"), "utf8")) as LicensePolicy;
-const isWorkspacePackage = (name: string) => name === "clubadmin" || name.startsWith("@clubadmin/");
+const isWorkspacePackage = (name: string) => name === "laganda" || name.startsWith("@laganda/");
 
 const files = process.argv.slice(2);
 if (files.length === 0) {

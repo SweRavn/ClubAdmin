@@ -142,7 +142,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_carpools(integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_carpools(integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_carpools(integer) TO laganda_app;
 
 -- The club of one of the caller's wards' bookings, for confirming it
 -- (null: not a ward's). Each of the caller's wards' clubs in turn.
@@ -168,7 +168,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.ward_booking_club(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.ward_booking_club(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.ward_booking_club(uuid) TO laganda_app;
 --> statement-breakpoint
 
 -- The car pools' permission in the template (the template of 0045 with
@@ -359,7 +359,7 @@ $$;
 
 -- Erasure (P1.8b): the meeting place of the person's drives is cleared (the
 -- function of 0037 with that step); replayed from the deletion ledger.
-GRANT SELECT, UPDATE ON public.carpool_offers TO clubadmin_retention;
+GRANT SELECT, UPDATE ON public.carpool_offers TO laganda_retention;
 CREATE OR REPLACE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)
   RETURNS boolean
   LANGUAGE plpgsql

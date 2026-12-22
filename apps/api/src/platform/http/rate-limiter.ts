@@ -34,7 +34,7 @@ export class RateLimiter {
   private readonly memory = new Map<string, { count: number; resetAt: number }>();
 
   /** `namespace` separates counters of deployments (or test runs) sharing one Valkey. */
-  constructor(store: Redis | undefined, namespace = "clubadmin") {
+  constructor(store: Redis | undefined, namespace = "laganda") {
     this.store = store;
     this.prefix = `${namespace}:ratelimit:`;
   }

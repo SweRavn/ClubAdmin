@@ -12,7 +12,7 @@ import {
 
 const welcome = {
   schemaVersion: 1,
-  key: "se.clubadmin.welcome-club",
+  key: "se.laganda.welcome-club",
   version: "1.0.0",
   name: { sv: "Välkommen till föreningen", en: "Welcome to the club" },
   description: { sv: "Ett brev till nya medlemmar.", en: "A letter to new members." },

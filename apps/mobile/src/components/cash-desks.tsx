@@ -4,7 +4,7 @@
 // mark, one waiting in the outbox, a contribution and a share. Each row's
 // state is in the testID of the element that carries its text (Maestro).
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 

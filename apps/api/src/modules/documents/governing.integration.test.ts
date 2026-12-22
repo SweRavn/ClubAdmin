@@ -5,15 +5,15 @@
 // draft after an adoption, supersession, archiving instead of deleting, and
 // readers who see adopted text only.
 
-import { sql } from "@clubadmin/db";
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { sql } from "@laganda/db";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   DocumentSeriesPage,
   FolderContent,
   GoverningDocument,
   GoverningVersionText,
   MySignatureRequestList,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -22,8 +22,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { sql, type TenantContext } from "@clubadmin/db";
-import { parseFeed } from "@clubadmin/server-kit/feeds";
+import { sql, type TenantContext } from "@laganda/db";
+import { parseFeed } from "@laganda/server-kit/feeds";
 
 import type { InstalledNewsSource } from "../../modules/plugins/index.ts";
 import { loadWatchCatalogue, packCatalogue, WatchesService } from "../../modules/watches/index.ts";
@@ -36,7 +36,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
 /** The fixture feed SVK follows by its URL (Caddy serves docs/demodata/feeds in development). */
-export const DEMO_FEED_URL = "https://feeds.clubadmin.localhost/svenska-volleybollforbundet.xml";
+export const DEMO_FEED_URL = "https://feeds.laganda.localhost/svenska-volleybollforbundet.xml";
 
 /** The feed's items in the seed: the file's, the newest moved to two days ago. */
 function demoItems(file: string, now: Date): repo.NewItem[] {

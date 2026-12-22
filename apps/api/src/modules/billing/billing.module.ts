@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Loaded only with BILLING_ENABLED=true (EntitlementsModule.register).
-import { billingSeller } from "@clubadmin/server-kit";
-import { paymentProvider } from "@clubadmin/server-kit/payments";
+import { billingSeller } from "@laganda/server-kit";
+import { paymentProvider } from "@laganda/server-kit/payments";
 import { Module } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";

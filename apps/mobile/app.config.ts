@@ -2,7 +2,7 @@
 // Expo app configuration. APP_VARIANT picks development, preview or
 // production: bundle IDs, names and URL schemes differ, so the variants can be
 // installed side by side (every scheme's redirect is registered in
-// infra/zitadel/clubadmin.json). Server URLs come from the environment at
+// infra/zitadel/laganda.json). Server URLs come from the environment at
 // build time and default to the local Caddy domains (docs/development.md).
 
 import type { ConfigContext, ExpoConfig } from "expo/config";
@@ -54,7 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
   const name = `${productName}${added.name}`;
   const updatesUrl = env.EXPO_UPDATES_URL;
-  const apiUrl = env.MOBILE_API_URL ?? "https://api.clubadmin.localhost";
+  const apiUrl = env.MOBILE_API_URL ?? "https://api.laganda.localhost";
   // Invitation links (P3.2): the web's /join/<token> opens the app (Android
   // App Links, iOS Universal Links; the web serves the association files,
   // apps/web/src/server/app-links.ts). The scheme (<scheme>://join/<token>)
@@ -64,7 +64,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const extra: AppExtra = {
     variant,
     apiUrl,
-    authIssuer: env.AUTH_ISSUER ?? "https://auth.clubadmin.localhost",
+    authIssuer: env.AUTH_ISSUER ?? "https://auth.laganda.localhost",
     authClientId: env.AUTH_MOBILE_CLIENT_ID ?? "",
     authProjectId: env.AUTH_PROJECT_ID ?? env.AUTH_AUDIENCE ?? "",
     devAuth: variant === "development" && env.DEV_AUTH !== "false",

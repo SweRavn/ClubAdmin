@@ -3,14 +3,14 @@
 // first fiscal year), the years with their status and lock, the lock rule
 // and the number of signatures a reopening needs, a new year and importing
 // a SIE file. Vouchers and reports have their own pages.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   ACCOUNTING_METHODS,
   type AccountingSettings,
   type FiscalYear,
   SIE_IMPORT_MAX_BYTES,
   YEAR_LOCK_RULES,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

@@ -42,7 +42,7 @@ RUN cd apps/login && NEXT_TELEMETRY_DISABLED=1 pnpm run build
 # --- Runtime (as upstream's apps/login/Dockerfile) -----------------------------------
 FROM node:24.22.0-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f
 ARG ZITADEL_VERSION=v4.19.5
-LABEL org.opencontainers.image.title="clubadmin-login" \
+LABEL org.opencontainers.image.title="laganda-login" \
       org.opencontainers.image.description="Zitadel login UI v2 ${ZITADEL_VERSION} with Swedish texts" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /app

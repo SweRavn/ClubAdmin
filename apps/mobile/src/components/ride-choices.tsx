@@ -4,7 +4,7 @@
 // buttons, one tap books; a booked seat says whose car it is and can be
 // cancelled. The data comes from the club's car pool summaries.
 
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 

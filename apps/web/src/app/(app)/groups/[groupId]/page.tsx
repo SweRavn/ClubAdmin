@@ -2,15 +2,15 @@
 // A group: details, owners, leaders and members. People appear only as the
 // API presents them (PersonSummary): hidden people are not in the response,
 // protected people the viewer may see carry the crossed-camera icon.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   GROUP_FUNCTIONS,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
   type GroupDetail,
   type GroupFunction,
   type GroupTree,
-} from "@clubadmin/shared";
-import { EmptyState, personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { EmptyState, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 

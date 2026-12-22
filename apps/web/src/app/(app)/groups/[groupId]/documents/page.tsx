@@ -2,7 +2,7 @@
 // A group's documents (P2.2, ADR 0049): its top-level folders the viewer
 // reads; its leaders (and owners) create folders, by default for the group.
 // Opening the page marks the group's documents as seen.
-import { EmptyState } from "@clubadmin/ui";
+import { EmptyState } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

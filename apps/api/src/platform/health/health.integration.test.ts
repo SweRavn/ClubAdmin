@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Needs the local services: pnpm dev:services, then pnpm test:integration.
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { loadEnvFiles } from "@clubadmin/server-kit";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { loadEnvFiles } from "@laganda/server-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createTestApp, type TestApp } from "../../testing/test-app.ts";

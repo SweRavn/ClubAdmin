@@ -18,7 +18,7 @@
 // requirements, P2.8). The person orders and pays nothing to the club; the
 // plugin never sees the extract, only the issue date the verifier reads off.
 
-import { type CheckType, definePlugin, type PresentedInput } from "@clubadmin/plugin-api";
+import { type CheckType, definePlugin, type PresentedInput } from "@laganda/plugin-api";
 
 import { TEXTS } from "./texts.ts";
 

@@ -4,7 +4,7 @@
 // payment request, Swish when the club takes it) and the account and
 // reference to copy for a bank payment, the PDF, payments and reminders.
 // The link in the invoice's e-mail and notification comes here.
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

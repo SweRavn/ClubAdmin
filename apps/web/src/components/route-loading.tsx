@@ -3,7 +3,7 @@
 // the home page has none (P1.14): its content then arrives with the first
 // paint instead of in a Suspense reveal that React 19.2 holds back for about
 // 300 ms, which put its largest paint over the LCP budget.
-import { Skeleton } from "@clubadmin/ui";
+import { Skeleton } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 export async function RouteLoading() {

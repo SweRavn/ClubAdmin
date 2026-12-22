@@ -6,9 +6,9 @@
 // accounts and objects, the opening balances and the vouchers. It is
 // validated first (the dry run reports what would be imported and every
 // error by line) and applied in one transaction or not at all.
-import { getCountryPack, isSupportedCountry, localName } from "@clubadmin/country-packs";
-import { audit, type Database, type TenantContext } from "@clubadmin/db";
-import { productName } from "@clubadmin/i18n";
+import { getCountryPack, isSupportedCountry, localName } from "@laganda/country-packs";
+import { audit, type Database, type TenantContext } from "@laganda/db";
+import { productName } from "@laganda/i18n";
 import {
   type AccountKind,
   SIE_IMPORT_MAX_BYTES,
@@ -16,7 +16,7 @@ import {
   type SieImportReport,
   SieImportSchema,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";

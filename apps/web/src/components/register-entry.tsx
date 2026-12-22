@@ -3,8 +3,8 @@
 // client list alike. Shows what the API returned for the viewer's access:
 // the limited register has no birth date, status, phone or consents.
 
-import type { RegisterMember } from "@clubadmin/shared";
-import { PersonName, RoleBadge } from "@clubadmin/ui";
+import type { RegisterMember } from "@laganda/shared";
+import { PersonName, RoleBadge } from "@laganda/ui";
 
 export interface RegisterTexts {
   protectedTooltip: string;

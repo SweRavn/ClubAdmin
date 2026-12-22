@@ -5,8 +5,8 @@
 // same string all day (browsers cache the image) and still valid for at
 // least a day after it was handed out. Memoised per day.
 
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import { type PersonPicture, pictureObjectKey } from "@clubadmin/shared";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { type PersonPicture, pictureObjectKey } from "@laganda/shared";
 
 const DAY_SECONDS = 24 * 60 * 60;
 /** Memoised links are forgotten beyond this many (and every day). */

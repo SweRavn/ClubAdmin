@@ -34,7 +34,7 @@ CREATE INDEX "club_memberships_joined_idx" ON "club_memberships" USING btree ("c
 SELECT app.enable_tenant_rls('public.member_exports'),
   app.enable_updated_at('public.member_exports'),
   history.enable_history('public.member_exports');
-REVOKE DELETE ON public.member_exports FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.member_exports FROM laganda_app, laganda_operator;
 -- The worker finds exports to expire across clubs (IDs and object keys only),
 -- then works on each in its club's context.
 CREATE POLICY system_read ON public.member_exports FOR SELECT USING (app.is_system());
@@ -86,7 +86,7 @@ WHERE m.status <> 'applied'
       AND (later.valid_to IS NULL OR (later.valid_from, later.id) > (m.valid_from, m.id))
   ));
 REVOKE ALL ON app.register_entries FROM PUBLIC;
-GRANT SELECT ON app.register_entries TO clubadmin_app, clubadmin_operator;
+GRANT SELECT ON app.register_entries TO laganda_app, laganda_operator;
 --> statement-breakpoint
 
 -- A requested export becomes a worker job in the same transaction (like the

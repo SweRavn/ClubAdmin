@@ -3,14 +3,14 @@
 // people: no query here reads names (the presenter does). The child-safety
 // rules live in SQL functions of migration 0037 (app.chat_*), called here.
 
-import { and, eq, schema, sql, type Tx } from "@clubadmin/db";
+import { and, eq, schema, sql, type Tx } from "@laganda/db";
 import type {
   ChatMemberReason,
   ChatMemberStatus,
   ChatMessageKind,
   ChatPushSetting,
   ChatSystemEvent,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 const { chats, chatGroups, chatMembers, chatMessages, chatMessageVersions } = schema;
 

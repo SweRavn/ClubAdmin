@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { pickText, renderTemplate, variableValues } from "@clubadmin/server-kit/automations";
-import { AUTOMATION_LOCALES, automationTrigger } from "@clubadmin/shared";
+import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
+import { AUTOMATION_LOCALES, automationTrigger } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { appletsDir, readOfficialApplets } from "./automations.catalogue.ts";
@@ -13,14 +13,14 @@ describe("the official applets", () => {
   it("are found and pass the manifest checks", () => {
     expect(dir).not.toBeNull();
     expect(applets.map((a) => a.key)).toEqual([
-      "clubadmin.background-check-expiring",
-      "clubadmin.cash-desk-contribution-reminder",
-      "clubadmin.forward-federation-news",
-      "clubadmin.new-board-member",
-      "clubadmin.overdue-fee-reminder",
-      "clubadmin.weekly-letter",
-      "clubadmin.welcome-club",
-      "clubadmin.welcome-group",
+      "laganda.background-check-expiring",
+      "laganda.cash-desk-contribution-reminder",
+      "laganda.forward-federation-news",
+      "laganda.new-board-member",
+      "laganda.overdue-fee-reminder",
+      "laganda.weekly-letter",
+      "laganda.welcome-club",
+      "laganda.welcome-group",
     ]);
   });
 

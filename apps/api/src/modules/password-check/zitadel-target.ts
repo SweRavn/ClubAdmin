@@ -43,7 +43,7 @@ const MAX_DEPTH = 8;
  * differently (`newPassword.password`, `human.password.password.password`,
  * `initialPassword`, `admins[].human.password.password`), so they are found
  * by field name at any depth. Which methods are sent here is decided in
- * infra/zitadel/clubadmin.json (`passwordCheck.methods`).
+ * infra/zitadel/laganda.json (`passwordCheck.methods`).
  */
 export function newPasswords(request: unknown): string[] {
   const found = new Set<string>();

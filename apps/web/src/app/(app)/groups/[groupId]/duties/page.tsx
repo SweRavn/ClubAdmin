@@ -4,9 +4,9 @@
 // "Att markera" (past shifts with someone still planned: done or missed),
 // the quota per player and season with the statistics as CSV, and the
 // group's visibility when the club lets groups choose.
-import { enumKey } from "@clubadmin/i18n";
-import { DUTY_VISIBILITIES } from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { DUTY_VISIBILITIES } from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

@@ -3,7 +3,7 @@
 // reaches the invitations page in a short-lived cookie scoped to that page
 // (never in a URL, which would end up in logs and the browser history).
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../server/api.ts";

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// pnpm --filter @clubadmin/api bench — measures the request pipeline on a
+// pnpm --filter @laganda/api bench — measures the request pipeline on a
 // trivial endpoint (no database), so regressions in framework overhead stay
 // visible. Usage: node dist/scripts/bench.js [path] [seconds] [connections]
 import { Agent, request } from "node:http";
 
-import { createLogger } from "@clubadmin/server-kit";
+import { createLogger } from "@laganda/server-kit";
 
 import { createApp } from "../app.ts";
 import { loadApiConfig } from "../config.ts";

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { eq, inArray, schema, sql, type Tx } from "@clubadmin/db";
-import type { RolePermission } from "@clubadmin/shared";
+import { eq, inArray, schema, sql, type Tx } from "@laganda/db";
+import type { RolePermission } from "@laganda/shared";
 
 const { accounts, accountInvitations } = schema;
 

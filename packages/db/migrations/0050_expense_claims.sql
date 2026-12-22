@@ -70,7 +70,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.apply_board_decision(uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.apply_board_decision(uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.apply_board_decision(uuid, integer) TO laganda_app;
 
 -- The old entry point (an API or worker of the previous release during a
 -- rolling deploy): the policy it published, as before.
@@ -197,7 +197,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_expense_claims(uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_expense_claims(uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_expense_claims(uuid, integer) TO laganda_app;
 --> statement-breakpoint
 
 -- Attesting claims (the template of 0048 with these rows): head coaches and
@@ -390,7 +390,7 @@ $$;
 
 -- Erasure (P1.8b): the attester's reason on the person's claims goes (the
 -- function of 0049 with that step); the claims stay for the accounting.
-GRANT SELECT, UPDATE ON public.expense_claims TO clubadmin_retention;
+GRANT SELECT, UPDATE ON public.expense_claims TO laganda_retention;
 CREATE OR REPLACE FUNCTION privacy.erase_person(p_person_id uuid, p_reason text, p_replay boolean DEFAULT false)
   RETURNS boolean
   LANGUAGE plpgsql

@@ -23,9 +23,9 @@ import {
   sql,
   type TenantContext,
   type Tx,
-} from "@clubadmin/db";
-import { format, localeOf } from "@clubadmin/i18n";
-import { pickText, renderTemplate, variableValues } from "@clubadmin/server-kit/automations";
+} from "@laganda/db";
+import { format, localeOf } from "@laganda/i18n";
+import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
 import {
   type AppletManifest,
   AppletManifestSchema,
@@ -37,7 +37,7 @@ import {
   type Permission,
   SEMVER_PATTERN,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
@@ -63,7 +63,7 @@ export type {
 /** Installations per club. */
 export const AUTOMATION_INSTALLATIONS_MAX = 50;
 /** Keys of the official applets; clubs' own keys may not use it. */
-export const OFFICIAL_KEY_PREFIX = "clubadmin.";
+export const OFFICIAL_KEY_PREFIX = "laganda.";
 
 /** What the caller holds in the club (from the policies' actor). */
 export type Holds = (permission: Permission) => boolean;

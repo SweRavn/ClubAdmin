@@ -3,8 +3,8 @@
 // people; programmes reach people only through their items, which belong to
 // the activities and duties modules.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { ProgrammeEventSettings, ProgrammeItemValues, ProgrammeSlot } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { ProgrammeEventSettings, ProgrammeItemValues, ProgrammeSlot } from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 

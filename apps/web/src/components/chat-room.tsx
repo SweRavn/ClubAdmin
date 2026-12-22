@@ -8,8 +8,8 @@
 // where the API's policies and presenter apply. Texts come translated from
 // the server (no i18n runtime in the browser).
 
-import type { ChatMessage, ChatPerson, RealtimeServerEvent } from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+import type { ChatMessage, ChatPerson, RealtimeServerEvent } from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { EmojiPicker, type EmojiTexts } from "./emoji-picker.tsx";

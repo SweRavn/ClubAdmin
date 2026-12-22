@@ -21,18 +21,18 @@
 #
 # Leaves PostgreSQL archiving to the drill's storage: `pnpm dev:services
 # --backup` points a local environment back at Garage. Needs the worker built
-# (`pnpm --filter @clubadmin/worker build`).
+# (`pnpm --filter @laganda/worker build`).
 #
 # DRILL_COMPOSE overrides the docker compose command (another project).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-project=${COMPOSE_PROJECT_NAME:-clubadmin}
+project=${COMPOSE_PROJECT_NAME:-laganda}
 read -r -a dc <<<"${DRILL_COMPOSE:-docker compose --project-name $project --file infra/docker/compose.yml --file infra/docker/compose.dev.yml --env-file .env.local --profile backup --profile drill}"
 db_user=$(grep -E '^POSTGRES_USER=' .env.local | cut -d= -f2-)
 
 sql() {
-  "${dc[@]}" exec -T postgres psql -X -q -At -v ON_ERROR_STOP=1 -U "$db_user" -d clubadmin -c "$1"
+  "${dc[@]}" exec -T postgres psql -X -q -At -v ON_ERROR_STOP=1 -U "$db_user" -d laganda -c "$1"
 }
 step() {
   echo "::group::$1"
@@ -121,7 +121,7 @@ sql "INSERT INTO people (id, given_name, family_name) VALUES ('$row_a', 'Drill',
 view_club=$(sql "SELECT id FROM clubs ORDER BY id LIMIT 1")
 viewer=$(sql "SELECT id FROM people WHERE anonymized_at IS NULL AND given_name <> '' AND id <> '$row_a' ORDER BY id DESC LIMIT 1")
 view=$(sql "INSERT INTO profile_views (club_id, viewed_person_id, viewer_person_id, viewer_kind, surface, protected, day, first_viewed_at, last_viewed_at) VALUES ('$view_club', '$row_a', '$viewer', 'person', 'profile', true, current_date, now(), now()) RETURNING id")
-"${dc[@]}" exec -T backup clubadmin-backup check
+"${dc[@]}" exec -T backup laganda-backup check
 sleep 2
 target=$(sql "SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')")
 sleep 2
@@ -134,8 +134,8 @@ person=$(sql "SELECT id FROM people WHERE anonymized_at IS NULL AND given_name <
 sql "SELECT privacy.erase_person('$person', 'drill')" >/dev/null
 sql "SELECT privacy.anonymize_profile_views('$viewer', '$view_club', true)" >/dev/null
 sql "INSERT INTO people (id, given_name, family_name) VALUES ('$row_b', 'Drill', 'Written after the restore point')"
-"${dc[@]}" exec -T backup clubadmin-backup ledger-export
-"${dc[@]}" exec -T backup clubadmin-backup check
+"${dc[@]}" exec -T backup laganda-backup ledger-export
+"${dc[@]}" exec -T backup laganda-backup check
 stream_audit_events
 echo "::endgroup::"
 
@@ -152,11 +152,11 @@ echo "replicated file" | source_file rcat drill/file.txt
 echo "replicated in parts" | source_file "rcat --s3-upload-cutoff 0 --streaming-upload-cutoff 0" drill/parts.txt
 echo "temporary" | source_file rcat exports/drill.csv
 pnpm --silent ops:backup files
-missing=$(printf 'drill/file.txt\ndrill/parts.txt\nexports/drill.csv\n' | "${dc[@]}" exec -T backup clubadmin-backup files-check)
+missing=$(printf 'drill/file.txt\ndrill/parts.txt\nexports/drill.csv\n' | "${dc[@]}" exec -T backup laganda-backup files-check)
 [ "$missing" = "exports/drill.csv" ] || fail "missing in the replica: ${missing:-none, not even the temporary file}"
 for file in drill/file.txt drill/parts.txt exports/drill.csv; do source_file deletefile "$file"; done
 pnpm --silent ops:backup files
-[ -n "$(echo drill/file.txt | "${dc[@]}" exec -T backup clubadmin-backup files-check)" ] \
+[ -n "$(echo drill/file.txt | "${dc[@]}" exec -T backup laganda-backup files-check)" ] \
   || fail "the deletion did not reach the replica"
 echo "::endgroup::"
 
@@ -194,7 +194,7 @@ echo "::endgroup::"
 step "Runbook 1: extract one club's rows"
 club=$(sql "SELECT id FROM clubs ORDER BY id LIMIT 1")
 "${dc[@]}" exec -T postgres install -d -o postgres -m 0700 /tmp/club-export
-"${dc[@]}" exec -T postgres psql -X -q -U "$db_user" -d clubadmin -v club="$club" -v dir=/tmp/club-export \
+"${dc[@]}" exec -T postgres psql -X -q -U "$db_user" -d laganda -v club="$club" -v dir=/tmp/club-export \
   <infra/backup/runbooks/export-club.sql
 files=$("${dc[@]}" exec -T postgres sh -c 'ls /tmp/club-export | wc -l')
 clubs=$("${dc[@]}" exec -T postgres sh -c 'wc -l < /tmp/club-export/clubs.csv')
@@ -219,7 +219,7 @@ grep -q "only in the stream since a recorded restore" "$report" \
 step "An audit event deleted from the database, the ledger export hidden: the verification fails"
 gone=$(sql "DELETE FROM audit.events WHERE id = (SELECT id FROM audit.events WHERE action = 'person.erased' ORDER BY id DESC LIMIT 1) RETURNING id")
 stream_audit_events # the first verification's own event
-"${dc[@]}" exec -T backup clubadmin-backup check
+"${dc[@]}" exec -T backup laganda-backup check
 storage hide-ledger
 if pnpm --silent ops:verify-backup --no-record >"$report"; then
   cat "$report"
@@ -230,6 +230,6 @@ grep -qE "^✘ ledger-export +failed: no deletion ledger" "$report" || fail "the
 grep -qE "^✘ audit-stream +failed: 1 events missing from the database \\($gone\\)" "$report" \
   || fail "the deleted audit event is not reported"
 # Any version of the ledger is still there; the next export makes it current again.
-"${dc[@]}" exec -T backup clubadmin-backup ledger-export
+"${dc[@]}" exec -T backup laganda-backup ledger-export
 storage attack
 echo "::endgroup::"

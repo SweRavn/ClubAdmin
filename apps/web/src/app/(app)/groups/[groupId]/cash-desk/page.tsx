@@ -11,14 +11,14 @@
 // reconciles and closes the desk. Entries never carry names.
 import { randomUUID } from "node:crypto";
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   CASH_DESK_ENTRY_KINDS,
   type CashDeskEntry,
   cashDeskEntryLabel,
   isUuid,
-} from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import {

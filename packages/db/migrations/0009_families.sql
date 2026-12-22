@@ -102,7 +102,7 @@ BEGIN
 END
 $$;
 REVOKE EXECUTE ON FUNCTION app.accept_guardian_invitation(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.accept_guardian_invitation(text, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.accept_guardian_invitation(text, text) TO laganda_app;
 --> statement-breakpoint
 
 -- Duplicate candidates for a guardian (P1.3, computed, never stored): pairs
@@ -149,7 +149,7 @@ CREATE FUNCTION app.family_duplicate_candidates()
   ORDER BY a.id, b.id
 $$;
 REVOKE EXECUTE ON FUNCTION app.family_duplicate_candidates() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.family_duplicate_candidates() TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.family_duplicate_candidates() TO laganda_app;
 --> statement-breakpoint
 
 -- Age rules per ward (issue #6): the worker reads the countries of the clubs

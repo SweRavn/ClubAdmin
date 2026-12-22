@@ -3,7 +3,7 @@
 // change to the club's records, newest first, each linked to its record's
 // page. With a kind of record or a person the period is at most 90 days
 // (the last 30 by default). ?scope=club is the club page's own history.
-import { CLUB_HISTORY_RESOURCES } from "@clubadmin/shared";
+import { CLUB_HISTORY_RESOURCES } from "@laganda/shared";
 
 import {
   actorOf,

@@ -4,7 +4,7 @@
 // picker as the clubs' role editor (A2.4). The roles every type needs keep
 // their required permissions and cannot be removed. Templates never change
 // existing clubs (decision 6).
-import { REQUIRED_TEMPLATE_ROLES } from "@clubadmin/shared";
+import { REQUIRED_TEMPLATE_ROLES } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

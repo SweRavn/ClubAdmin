@@ -4,7 +4,7 @@
 // the minimum of two administrators; the managers page (appointing and
 // handing over the locked club_manager role, ADR 0018) keeps that role.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

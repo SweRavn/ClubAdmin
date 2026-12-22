@@ -2,8 +2,8 @@
 // Services accept either a club context (club data) or a plain actor context
 // (global data such as people); this picks the matching transaction.
 
-import type { ActorContext, Database, TenantContext, Tx } from "@clubadmin/db";
-import { type z } from "@clubadmin/shared";
+import type { ActorContext, Database, TenantContext, Tx } from "@laganda/db";
+import { type z } from "@laganda/shared";
 
 import { DomainError } from "./domain-error.ts";
 

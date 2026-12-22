@@ -2,7 +2,7 @@
 // GDPR erasure core and the deletion-ledger replay after a restore
 // (migrations/0005_backup_ops.sql, docs/operations/backup-restore.md).
 
-import { uuidv7 } from "@clubadmin/shared";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createTestDatabase, type TestDatabase } from "./testing/index.ts";

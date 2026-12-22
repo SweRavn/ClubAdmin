@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { type AppletManifest, AppletManifestSchema } from "@clubadmin/shared";
+import { type AppletManifest, AppletManifestSchema } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { manifestProblem } from "./automations.manifest.ts";

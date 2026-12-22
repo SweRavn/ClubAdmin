@@ -2,7 +2,7 @@
 // A ticket to open the real-time connection (P2.1): logged-in people only;
 // the WebSocket itself is the chat module's gateway.
 
-import { REALTIME_PATH, type RealtimeTicket, RealtimeTicketSchema } from "@clubadmin/shared";
+import { REALTIME_PATH, type RealtimeTicket, RealtimeTicketSchema } from "@laganda/shared";
 import { Controller, Inject } from "@nestjs/common";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";

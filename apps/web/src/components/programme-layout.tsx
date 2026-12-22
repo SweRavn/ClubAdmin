@@ -3,8 +3,8 @@
 // the first day, the groups of each slot and the places to replace as a GET
 // form whose result is the preview (new times, warnings in amber, refusals
 // in red), then one form that creates everything at once.
-import { enumKey } from "@clubadmin/i18n";
-import type { ProgrammePreview } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { ProgrammePreview } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";

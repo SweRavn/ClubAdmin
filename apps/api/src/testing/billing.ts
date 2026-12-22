@@ -3,7 +3,7 @@
 // BILLING_ENABLED=true (P0.12): with billing off the rows are unused and the
 // installation's FEATURE_* flags decide.
 
-import type { TestDatabase } from "@clubadmin/db/testing";
+import type { TestDatabase } from "@laganda/db/testing";
 
 export async function subscribeToFeatures(
   t: TestDatabase,

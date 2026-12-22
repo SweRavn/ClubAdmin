@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Demo data (ADR 0026, P3.19): a fixture feed in the style of a Swedish
      sports federation's news, served in development by Caddy at
-     https://feeds.clubadmin.localhost/svenska-volleybollforbundet.xml and
+     https://feeds.laganda.localhost/svenska-volleybollforbundet.xml and
      loaded by the seed (apps/api/src/seed/steps/watches.ts), which moves the
      publication times so the newest item is two days old. Made-up news. -->
 <rss version="2.0">
   <channel>
     <title>Svenska Volleybollförbundet</title>
-    <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/</link>
+    <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/</link>
     <description>Nyheter från Svenska Volleybollförbundet (demodata)</description>
     <language>sv</language>
     <item>
       <title>Nya tävlingsbestämmelser för ungdomsserierna säsongen 2027</title>
-      <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/tavlingsbestammelser-ungdom-2027</link>
+      <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/tavlingsbestammelser-ungdom-2027</link>
       <guid isPermaLink="false">svbf-2026-tavlingsbestammelser-ungdom</guid>
       <pubDate>Thu, 10 Dec 2026 09:00:00 +0100</pubDate>
       <description>Förbundsstyrelsen har fastställt ändrade tävlingsbestämmelser för ungdomsserierna. Bland annat införs mixade lag i U13 och friare spelarbyten i U15.</description>
@@ -21,7 +21,7 @@
     </item>
     <item>
       <title>Anmälan öppen till domarutbildning steg 1</title>
-      <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/domarutbildning-steg-1</link>
+      <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/domarutbildning-steg-1</link>
       <guid isPermaLink="false">svbf-2026-domarutbildning-steg-1</guid>
       <pubDate>Mon, 07 Dec 2026 14:30:00 +0100</pubDate>
       <description>Regionerna erbjuder i vinter domarutbildning steg 1 för dig som är 15 år eller äldre. Utbildningen är kostnadsfri för föreningarnas nya domare.</description>
@@ -30,7 +30,7 @@
     </item>
     <item>
       <title>Ungdoms-SM i beachvolley flyttas till Halmstad</title>
-      <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/usm-beach-halmstad</link>
+      <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/usm-beach-halmstad</link>
       <guid isPermaLink="false">svbf-2026-usm-beach-halmstad</guid>
       <pubDate>Thu, 03 Dec 2026 10:15:00 +0100</pubDate>
       <description>Ungdoms-SM i beachvolley spelas i sommar i Halmstad i stället för Göteborg. Anmälan till kvaltävlingarna öppnar i mars.</description>
@@ -39,7 +39,7 @@
     </item>
     <item>
       <title>Förbundsmötet 2027: motioner senast den 31 januari</title>
-      <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/forbundsmotet-2027</link>
+      <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/forbundsmotet-2027</link>
       <guid isPermaLink="false">svbf-2026-forbundsmotet-motioner</guid>
       <pubDate>Mon, 30 Nov 2026 08:00:00 +0100</pubDate>
       <description>Föreningar som vill lämna motioner till förbundsmötet i april skickar dem till förbundets kansli senast den 31 januari.</description>
@@ -47,7 +47,7 @@
     </item>
     <item>
       <title>Utvecklingsbidrag för ungdomsverksamhet går att söka</title>
-      <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/utvecklingsbidrag-ungdom</link>
+      <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/utvecklingsbidrag-ungdom</link>
       <guid isPermaLink="false">svbf-2026-utvecklingsbidrag-ungdom</guid>
       <pubDate>Thu, 26 Nov 2026 11:00:00 +0100</pubDate>
       <description>Förbundets utvecklingsbidrag till föreningar som startar nya ungdomslag söks nu i en ansökan per år. Sista dag att söka är den 15 mars.</description>
@@ -56,7 +56,7 @@
     </item>
     <item>
       <title>Svenska cupen för juniorer: lottningen är klar</title>
-      <link>https://feeds.clubadmin.localhost/svenska-volleybollforbundet/svenska-cupen-juniorer-lottning</link>
+      <link>https://feeds.laganda.localhost/svenska-volleybollforbundet/svenska-cupen-juniorer-lottning</link>
       <guid isPermaLink="false">svbf-2026-svenska-cupen-juniorer</guid>
       <pubDate>Sun, 22 Nov 2026 16:45:00 +0100</pubDate>
       <description>Lottningen till Svenska cupen för juniorer är klar. Matcherna i första omgången spelas helgen den 23–24 januari.</description>

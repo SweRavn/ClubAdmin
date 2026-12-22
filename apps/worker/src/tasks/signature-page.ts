@@ -7,10 +7,10 @@
 // longer matches the hash. Names follow protected identity (ADR 0022):
 // a protected signer is shown without a name. IDs only in logs.
 
-import { type Database, sql, type Tx } from "@clubadmin/db";
-import { type Locale, localeOf } from "@clubadmin/i18n";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import { DOMAIN_EVENTS } from "@clubadmin/shared";
+import { type Database, sql, type Tx } from "@laganda/db";
+import { type Locale, localeOf } from "@laganda/i18n";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { DOMAIN_EVENTS } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 import PDFDocument from "pdfkit";
 

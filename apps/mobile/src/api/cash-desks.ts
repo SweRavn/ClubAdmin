@@ -7,7 +7,7 @@
 // costs go through the outbox (cash-desk-receipts.ts); asking for a
 // contribution (preview, then send) and reminders need coverage.
 
-import type { ApiClient } from "@clubadmin/api-client";
+import type { ApiClient } from "@laganda/api-client";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 

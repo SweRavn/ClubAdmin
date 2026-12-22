@@ -6,7 +6,7 @@
 // reason that the person sees; not after the start; a series' call-up with
 // per-session exceptions that follow the series and its split.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

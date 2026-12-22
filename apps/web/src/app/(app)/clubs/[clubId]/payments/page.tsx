@@ -3,9 +3,9 @@
 // page at a time, filtered by status and method; each opens the payment
 // with its refunds and voucher. For treasurers and club managers
 // (club.payments.read). People only as the API presented them (ADR 0022).
-import { enumKey } from "@clubadmin/i18n";
-import { isUuid, MEMBER_PAYMENT_METHODS, MEMBER_PAYMENT_STATUSES } from "@clubadmin/shared";
-import { formatDateTime, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { isUuid, MEMBER_PAYMENT_METHODS, MEMBER_PAYMENT_STATUSES } from "@laganda/shared";
+import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";

@@ -96,4 +96,4 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_signature_requests(integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_signature_requests(integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_signature_requests(integer) TO laganda_app;

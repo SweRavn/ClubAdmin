@@ -11,7 +11,7 @@ import type {
   FolderPurpose,
   GoverningStatus,
   SeriesKind,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import {
   type AnyPgColumn,
   bigint,

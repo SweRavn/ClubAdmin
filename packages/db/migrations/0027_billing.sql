@@ -34,9 +34,9 @@ CREATE POLICY catalogue_write ON billing.plan_prices FOR INSERT
   WITH CHECK (app.is_system() OR app.is_platform_operator());
 CREATE POLICY catalogue_update ON billing.plan_prices FOR UPDATE
   USING (app.is_system() OR app.is_platform_operator());
-CREATE POLICY retention_access ON billing.plan_prices TO clubadmin_retention USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT, UPDATE ON billing.plan_prices TO clubadmin_app;
-GRANT SELECT ON billing.plan_prices TO clubadmin_retention;
+CREATE POLICY retention_access ON billing.plan_prices TO laganda_retention USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT, UPDATE ON billing.plan_prices TO laganda_app;
+GRANT SELECT ON billing.plan_prices TO laganda_retention;
 SELECT app.enable_updated_at('billing.plan_prices'), history.enable_history('billing.plan_prices');
 -- The existing monthly prices; yearly at ten months (decision 3).
 INSERT INTO billing.plan_prices (plan_id, currency, period, price_minor)
@@ -212,28 +212,28 @@ BEGIN
     EXECUTE format(
       'CREATE POLICY operator_access ON %s USING (app.is_platform_operator()) WITH CHECK (app.is_platform_operator())', t);
     EXECUTE format(
-      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO clubadmin_app '
+      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO laganda_app '
       'USING (app.is_system() OR app.is_platform_operator() OR app.has_club_role(ARRAY[''club_manager'', ''treasurer'']))', t);
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON %s TO clubadmin_app', t);
-    EXECUTE format('GRANT SELECT, UPDATE, DELETE ON %s TO clubadmin_retention', t);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON %s TO laganda_app', t);
+    EXECUTE format('GRANT SELECT, UPDATE, DELETE ON %s TO laganda_retention', t);
   END LOOP;
 END
 $billing$;
-CREATE POLICY billing_writers ON billing.accounts AS RESTRICTIVE FOR INSERT TO clubadmin_app
+CREATE POLICY billing_writers ON billing.accounts AS RESTRICTIVE FOR INSERT TO laganda_app
   WITH CHECK (app.is_system() OR app.is_platform_operator()
     OR app.has_club_role(ARRAY['club_manager', 'treasurer']));
-CREATE POLICY billing_updaters ON billing.accounts AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.accounts AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator()
     OR app.has_club_role(ARRAY['club_manager', 'treasurer']));
-CREATE POLICY billing_writers ON billing.payments AS RESTRICTIVE FOR INSERT TO clubadmin_app
+CREATE POLICY billing_writers ON billing.payments AS RESTRICTIVE FOR INSERT TO laganda_app
   WITH CHECK (app.is_system() OR app.is_platform_operator());
-CREATE POLICY billing_updaters ON billing.payments AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.payments AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator());
 -- Club managers choose plans (P1.13): they may update their club's
 -- subscription, but only its selection columns (the guard below); the billing
 -- job applies the selection, changes the status and issues the invoices.
 DROP POLICY billing_updaters ON billing.subscriptions;
-CREATE POLICY billing_updaters ON billing.subscriptions AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.subscriptions AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator() OR app.has_club_role(ARRAY['club_manager']));
 CREATE FUNCTION billing.guard_subscription_selection() RETURNS trigger
   LANGUAGE plpgsql AS $$
@@ -254,15 +254,15 @@ CREATE TRIGGER guard_selection BEFORE UPDATE ON billing.subscriptions
   FOR EACH ROW EXECUTE FUNCTION billing.guard_subscription_selection();
 -- Retention (accounting records, 7 years; billing:retention) deletes through
 -- the retention role, which sees every club (retention_access).
-GRANT SELECT, DELETE ON billing.invoices, billing.invoice_lines, billing.payments TO clubadmin_retention;
-GRANT SELECT, UPDATE ON billing.accounts TO clubadmin_retention;
+GRANT SELECT, DELETE ON billing.invoices, billing.invoice_lines, billing.payments TO laganda_retention;
+GRANT SELECT, UPDATE ON billing.accounts TO laganda_retention;
 --> statement-breakpoint
 
 -- The daily billing job finds the clubs with work across clubs (a system job
 -- only, through this function), then works club by club in the club's tenant.
-CREATE POLICY billing_due_lookup ON billing.subscriptions FOR SELECT TO clubadmin_app
+CREATE POLICY billing_due_lookup ON billing.subscriptions FOR SELECT TO laganda_app
   USING (app.is_system() AND app.setting('app.lookup') = 'billing_due');
-CREATE POLICY billing_due_lookup ON billing.invoices FOR SELECT TO clubadmin_app
+CREATE POLICY billing_due_lookup ON billing.invoices FOR SELECT TO laganda_app
   USING (app.is_system() AND app.setting('app.lookup') = 'billing_due');
 CREATE FUNCTION billing.due_clubs(p_now timestamptz, p_after uuid, p_limit integer)
   RETURNS SETOF uuid
@@ -292,12 +292,12 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION billing.due_clubs(timestamptz, uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION billing.due_clubs(timestamptz, uuid, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION billing.due_clubs(timestamptz, uuid, integer) TO laganda_app;
 --> statement-breakpoint
 
 -- Operators see clubs in billing by name, country and access state only (the
 -- operator console; never member data), through this function.
-CREATE POLICY billing_operator_lookup ON public.clubs FOR SELECT TO clubadmin_app
+CREATE POLICY billing_operator_lookup ON public.clubs FOR SELECT TO laganda_app
   USING (app.is_platform_operator() AND app.setting('app.lookup') = 'billing_clubs');
 CREATE FUNCTION billing.club_refs(p_ids uuid[])
   RETURNS TABLE (id uuid, name text, country text, access_state text)
@@ -311,7 +311,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION billing.club_refs(uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION billing.club_refs(uuid[]) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION billing.club_refs(uuid[]) TO laganda_app;
 --> statement-breakpoint
 
 -- One gapless number series per seller (credit notes in the same series):
@@ -327,7 +327,7 @@ ALTER TABLE billing.invoice_number_series ENABLE ROW LEVEL SECURITY;
 CREATE POLICY series_access ON billing.invoice_number_series
   USING (app.is_system() OR app.is_platform_operator())
   WITH CHECK (app.is_system() OR app.is_platform_operator());
-GRANT SELECT, INSERT, UPDATE ON billing.invoice_number_series TO clubadmin_app;
+GRANT SELECT, INSERT, UPDATE ON billing.invoice_number_series TO laganda_app;
 SELECT app.enable_updated_at('billing.invoice_number_series');
 
 CREATE FUNCTION billing.next_invoice_number(p_key text, p_prefix text) RETURNS text
@@ -346,7 +346,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION billing.next_invoice_number(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION billing.next_invoice_number(text, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION billing.next_invoice_number(text, text) TO laganda_app;
 --> statement-breakpoint
 
 -- Card provider events (PR B): verified webhook events by ID, no payload
@@ -368,5 +368,5 @@ ALTER TABLE billing.provider_events ENABLE ROW LEVEL SECURITY;
 CREATE POLICY events_access ON billing.provider_events
   USING (app.is_system() OR app.is_platform_operator() OR app.setting('app.lookup') = 'provider_event')
   WITH CHECK (app.is_system() OR app.is_platform_operator() OR app.setting('app.lookup') = 'provider_event');
-GRANT SELECT, INSERT, UPDATE, DELETE ON billing.provider_events TO clubadmin_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON billing.provider_events TO laganda_app;
 SELECT app.enable_updated_at('billing.provider_events');

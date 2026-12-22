@@ -6,8 +6,8 @@
 // (ops.applets.review); a message's page for its recipients. People are
 // shown through the presenter; messages fill in a name for the reader only.
 
-import { localeOf } from "@clubadmin/i18n";
-import { pickText, renderTemplate, variableValues } from "@clubadmin/server-kit/automations";
+import { localeOf } from "@laganda/i18n";
+import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
 import {
   type Applet,
   type AppletList,
@@ -54,7 +54,7 @@ import {
   type UpdateAutomationInput,
   UpdateAutomationSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

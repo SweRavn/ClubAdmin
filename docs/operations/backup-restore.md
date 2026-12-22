@@ -121,14 +121,14 @@ from the hosted service — the anti-lock-in promise.
 Details and settings: [`infra/backup/README.md`](../../infra/backup/README.md);
 decisions: ADR 0030.
 
-- **Database:** PostgreSQL runs from `clubadmin/postgres` (PostgreSQL 18 with
+- **Database:** PostgreSQL runs from `laganda/postgres` (PostgreSQL 18 with
   pgBackRest), `archive_mode=on`, `archive_timeout` 300 s. The backup sidecar
   (compose profile `backup`) takes weekly full and daily differential backups
   to repo1 (35 days of point-in-time recovery) and monthly full backups to
   repo2 (12 kept), both in the backup bucket, encrypted (AES-256-CBC) and
   compressed (zstd) before upload, with 2 processes so the API is not slowed
   down ([#14](https://github.com/SweRavn/ClubAdmin/issues/14)). Both databases
-  of the cluster (`clubadmin`, `zitadel`) are covered.
+  of the cluster (`laganda`, `zitadel`) are covered.
 - **Files:** rclone syncs the files bucket to the replica bucket at a second
   provider hourly. The target has versioning and object lock, so a deletion or
   an overwritten file only hides the old version there.
@@ -181,11 +181,11 @@ the verification must fail and name both.
   hours, no passed verification for 8 days
   (`RESTORE_VERIFICATION_WARN_AFTER_DAYS`), a failed latest run, or backups
   not enabled. An admin UI follows later.
-- The worker exports gauges over OTLP (`clubadmin_backup_last_success_timestamp_seconds{kind}`,
-  `clubadmin_backup_last_run_failed{kind}`,
-  `clubadmin_restore_verification_last_success_timestamp_seconds`,
-  `clubadmin_restore_verification_last_run_failed`,
-  `clubadmin_audit_stream_lag_seconds`); example alert rules:
+- The worker exports gauges over OTLP (`laganda_backup_last_success_timestamp_seconds{kind}`,
+  `laganda_backup_last_run_failed{kind}`,
+  `laganda_restore_verification_last_success_timestamp_seconds`,
+  `laganda_restore_verification_last_run_failed`,
+  `laganda_audit_stream_lag_seconds`); example alert rules:
   [`infra/backup/prometheus-alerts.yml`](../../infra/backup/prometheus-alerts.yml).
 
 ### Audit stream
@@ -207,8 +207,8 @@ can be removed (`audit:stream`, every other minute, S.1 part C, ADR 0041):
   writes the same events again (the event ID makes that harmless).
 - **Settings:** `AUDIT_STREAM_S3_*`; without them the stream is off and the
   verification warns. The key may write and read, not delete.
-- **Lag:** gauge `clubadmin_audit_stream_lag_seconds` (age of the oldest event
-  not written), alert `ClubAdminAuditStreamLagging` after 10 minutes.
+- **Lag:** gauge `laganda_audit_stream_lag_seconds` (age of the oldest event
+  not written), alert `LagandaAuditStreamLagging` after 10 minutes.
 
 `pnpm ops:verify-backup` compares the last 40 days (`--audit-days`) with the
 restored database, up to the restored time:

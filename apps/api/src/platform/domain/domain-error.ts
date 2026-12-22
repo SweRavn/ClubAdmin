@@ -5,7 +5,7 @@
 // data; database errors are not attached as causes (their `detail` may hold
 // values such as an email address).
 
-import type { ProblemSlug } from "@clubadmin/shared";
+import type { ProblemSlug } from "@laganda/shared";
 
 import { ProblemError } from "../http/problem-error.ts";
 

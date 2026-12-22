@@ -4,8 +4,8 @@
 // that grant attestation, under the caller's tenant RLS. IDs only towards
 // people.
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { ExpenseClaimKind, ExpenseClaimStatus } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { ExpenseClaimKind, ExpenseClaimStatus } from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]) => `{${ids.join(",")}}`;
 

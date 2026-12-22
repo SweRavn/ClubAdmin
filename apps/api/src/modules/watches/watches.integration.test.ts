@@ -9,7 +9,7 @@
 // the club's announcement draft; the operators see health and follower
 // counts and disable sources; another club gets 404 and no items.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   ForwardedWatchItem,
   OpsWatchSourcePage,
@@ -18,7 +18,7 @@ import type {
   WatchList,
   WatchSourceList,
   WatchUnreadCount,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

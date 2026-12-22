@@ -4,8 +4,8 @@
 // register, so it offers only people the viewer may see; a second submit
 // picks one of the matches.
 
-import { isUuid } from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+import { isUuid } from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { getRegister } from "../server/data.ts";

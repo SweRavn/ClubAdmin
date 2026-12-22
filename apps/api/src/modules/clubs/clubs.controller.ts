@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import {
   type ClubDetail,
   ClubDetailSchema,
@@ -8,7 +8,7 @@ import {
   SetClubPhoneNumbersSchema,
   type UpdateClubSettingsInput,
   UpdateClubSettingsSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

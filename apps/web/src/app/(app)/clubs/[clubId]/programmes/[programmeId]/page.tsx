@@ -4,8 +4,8 @@
 // each activity with its time, groups and shifts (filled of needed); a list
 // per place on narrow screens. Organisers see everything with conflicts
 // marked, and copy it, save it as a template or remove it while untouched.
-import { enumKey } from "@clubadmin/i18n";
-import type { ProgrammeTimeline } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { ProgrammeTimeline } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

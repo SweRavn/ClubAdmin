@@ -4,7 +4,7 @@
 // people); everything else uses one withTenant transaction per club.
 // Row-level security still applies: in each club, only that club's rows.
 
-import { isUuid } from "@clubadmin/shared";
+import { isUuid } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 
 import type { Tx } from "./database.ts";

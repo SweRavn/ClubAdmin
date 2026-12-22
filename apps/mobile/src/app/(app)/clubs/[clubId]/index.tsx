@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Club overview: name, managers, language and time zone, top-level groups.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { Link, router, Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 

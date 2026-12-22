@@ -109,7 +109,7 @@ async function main(argv: string[]): Promise<number> {
         return 1;
       }
       const sub = kind === "files" ? ["files"] : ["backup", kind];
-      return compose(env, ["exec", "-T", "backup", "clubadmin-backup", ...sub]);
+      return compose(env, ["exec", "-T", "backup", "laganda-backup", ...sub]);
     }
     case "object-lock": {
       const reports = [];

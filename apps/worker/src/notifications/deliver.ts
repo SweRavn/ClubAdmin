@@ -12,8 +12,8 @@
 // Each delivery is marked sent, skipped or failed (five attempts) in the
 // transaction that sent it; a retry skips what was sent. Logs carry IDs.
 
-import { type Database, sql, type Tx } from "@clubadmin/db";
-import { DEFAULT_LOCALE, type Locale, localeOf } from "@clubadmin/i18n";
+import { type Database, sql, type Tx } from "@laganda/db";
+import { DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
 import {
   genericPush,
   message,
@@ -21,13 +21,13 @@ import {
   renderNotice,
   unsubscribeToken,
   unsubscribeUrl,
-} from "@clubadmin/server-kit/notifications";
+} from "@laganda/server-kit/notifications";
 import {
   effectiveSettings,
   isNotificationType,
   type NotificationCategory,
   notificationTypeInfo,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import type { MailHandlerOptions, MailMessage, MailProvider } from "../mail.ts";

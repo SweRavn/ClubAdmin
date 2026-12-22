@@ -12,7 +12,7 @@ import {
   PICTURE_CONTENT_TYPES,
   PICTURE_MAX_BYTES,
   type PictureContentType,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { type NextRequest, type NextResponse } from "next/server";
 
 import { apiFetch } from "../../../../../server/api.ts";

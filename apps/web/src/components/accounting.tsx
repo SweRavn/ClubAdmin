@@ -2,8 +2,8 @@
 // Shared parts of the bookkeeping pages (P3.5): amounts in minor units
 // formatted in the page's language, the section's tabs and the year's
 // status.
-import { enumKey } from "@clubadmin/i18n";
-import type { FiscalYear } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import type { FiscalYear } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

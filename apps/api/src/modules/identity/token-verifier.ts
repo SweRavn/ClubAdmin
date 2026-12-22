@@ -4,7 +4,7 @@
 // (amr, auth_time, sid) and their verified email are in the ID token issued
 // together with it. Clients therefore send the ID token as well
 // (X-Id-Token); it is accepted only if its at_hash matches the access token.
-// DEV_AUTH tokens (HS256, iss clubadmin-dev) carry everything themselves.
+// DEV_AUTH tokens (HS256, iss laganda-dev) carry everything themselves.
 
 import { createHash, createSecretKey, timingSafeEqual } from "node:crypto";
 
@@ -13,7 +13,7 @@ import {
   DEV_AUTH_ISSUER,
   DEV_AUTH_SUBJECT_PREFIX,
   isUuid,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { createRemoteJWKSet, decodeJwt, type JWTPayload, jwtVerify } from "jose";
 
 export interface VerifiedToken {

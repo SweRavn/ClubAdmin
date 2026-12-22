@@ -3,7 +3,7 @@
 // src/server/context.ts, messages from packages/i18n (Norwegian with English
 // fallback for missing keys).
 
-import { setProductName, withFallback } from "@clubadmin/i18n";
+import { setProductName, withFallback } from "@laganda/i18n";
 import { getRequestConfig } from "next-intl/server";
 
 import { webConfig } from "../server/config.ts";

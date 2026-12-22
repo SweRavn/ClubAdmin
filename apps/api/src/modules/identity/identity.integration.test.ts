@@ -3,7 +3,7 @@
 // provisioning, email sync, own-login invitations, MFA step-up, sessions and
 // DEV_AUTH. The identity provider is a fake issuer (testing/oidc.ts).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   ACCOUNT_INVITATION_HEADER,
   CLIENT_DEVICE_HEADER,
@@ -13,7 +13,7 @@ import {
   personSessionsKey,
   sessionKey,
   uuidv7,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

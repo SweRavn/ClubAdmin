@@ -18,7 +18,7 @@ import {
   type PageQuery,
   PageQuerySchema,
   type PersonSummary,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

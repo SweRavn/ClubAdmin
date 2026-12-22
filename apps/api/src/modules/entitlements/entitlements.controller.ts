@@ -6,7 +6,7 @@ import {
   ClubParamsSchema,
   type EntitlementsResponse,
   EntitlementsResponseSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

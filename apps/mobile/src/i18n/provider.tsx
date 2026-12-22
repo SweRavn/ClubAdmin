@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Messages from @clubadmin/i18n through use-intl (next-intl's framework-free
+// Messages from @laganda/i18n through use-intl (next-intl's framework-free
 // core), so web and mobile share message syntax and formatting.
 
 import "./intl-polyfills.ts";
 
-import { type Locale, setProductName, withFallback } from "@clubadmin/i18n";
+import { type Locale, setProductName, withFallback } from "@laganda/i18n";
 import type { ReactNode } from "react";
 import { IntlProvider } from "use-intl";
 

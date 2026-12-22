@@ -1,2 +1,2 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-export { default } from "@clubadmin/config/vitest";
+export { default } from "@laganda/config/vitest";

@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The database, reached only through withTenant/withActor/withSystem
-// (@clubadmin/db). Undefined when DATABASE_URL is not set (unit tests).
-import {
-  type CacheVersions,
-  createDatabase,
-  type Database,
-  invalidateOnCommit,
-} from "@clubadmin/db";
+// (@laganda/db). Undefined when DATABASE_URL is not set (unit tests).
+import { type CacheVersions, createDatabase, type Database, invalidateOnCommit } from "@laganda/db";
 import {
   AUTHZ_VERSION_TTL_SECONDS,
   realtimePersonChannel,
   relationshipVersionKey,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import { ProblemError } from "../http/problem-error.ts";
 import type { ValkeyClient } from "./valkey.ts";
@@ -29,7 +24,7 @@ export function createApiDatabase(
   return createDatabase({
     url,
     max,
-    applicationName: "clubadmin-api",
+    applicationName: "laganda-api",
     // #8: a relationship change counts on the next request, on every instance.
     ...(valkey ? { onCommit: invalidateOnCommit(cacheVersions(valkey)) } : {}),
   });

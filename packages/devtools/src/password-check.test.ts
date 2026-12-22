@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { type Api, configurePasswordCheck, readPasswordCheck } from "./zitadel.ts";
 
-const NAME = "clubadmin-password-check";
+const NAME = "laganda-password-check";
 const desired = {
   name: NAME,
   endpoint: "http://caddy:8090/internal/zitadel/password-check",

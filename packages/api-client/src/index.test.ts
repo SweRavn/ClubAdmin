@@ -19,14 +19,14 @@ describe("createApiClient", () => {
   it("returns typed data and sends request ID and language", async () => {
     const { fetch, requests } = fakeFetch(() => Response.json({ version: "1.2.3", commit: "abc" }));
     const client = createApiClient({
-      baseUrl: "https://clubadmin.localhost/",
+      baseUrl: "https://laganda.localhost/",
       fetch,
       acceptLanguage: "sv",
       requestId: () => "0190f0e0-1234-7abc-8def-0123456789ab",
     });
     const { data } = await client.GET("/api/v1/meta/version");
     expect(data?.version).toBe("1.2.3");
-    expect(requests[0]?.url).toBe("https://clubadmin.localhost/api/v1/meta/version");
+    expect(requests[0]?.url).toBe("https://laganda.localhost/api/v1/meta/version");
     expect(requests[0]?.headers.get("x-request-id")).toBe("0190f0e0-1234-7abc-8def-0123456789ab");
     expect(requests[0]?.headers.get("accept-language")).toBe("sv");
   });
@@ -53,7 +53,7 @@ describe("createApiClient", () => {
       return copy as unknown as Response;
     };
     const { fetch } = fakeFetch(() => foreign(Response.json({ version: "1.2.3", commit: "abc" })));
-    const client = createApiClient({ baseUrl: "https://clubadmin.localhost", fetch });
+    const client = createApiClient({ baseUrl: "https://laganda.localhost", fetch });
     const { data } = await client.GET("/api/v1/meta/version");
     expect(data?.version).toBe("1.2.3");
   });
@@ -72,7 +72,7 @@ describe("createApiClient", () => {
           headers: { "content-type": "application/problem+json" },
         }),
     );
-    const client = createApiClient({ baseUrl: "https://clubadmin.localhost", fetch });
+    const client = createApiClient({ baseUrl: "https://laganda.localhost", fetch });
     const error = await client.GET("/api/v1/meta/source").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({

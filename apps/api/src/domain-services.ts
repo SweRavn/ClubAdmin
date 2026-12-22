@@ -3,10 +3,10 @@
 // DomainModule), for code that runs without Nest: the demo seed
 // (src/seed) and integration tests (testing/services.ts).
 
-import type { Database } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import { inAppSignatureProvider } from "@clubadmin/server-kit/signatures";
-import { DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES } from "@clubadmin/shared";
+import type { Database } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import { inAppSignatureProvider } from "@laganda/server-kit/signatures";
+import { DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES } from "@laganda/shared";
 
 import { AccountingService, YearAdoptionService } from "./modules/accounting/index.ts";
 import { AccountsService } from "./modules/accounts/index.ts";
@@ -147,7 +147,7 @@ export function createCoreServices(
     accounts,
     joinRequests,
     tokenKey: options.invitationTokenKey,
-    webUrl: options.webUrl ?? "https://clubadmin.localhost",
+    webUrl: options.webUrl ?? "https://laganda.localhost",
   });
   const waitlists = new WaitlistsService(db, { clubs, groups, memberships, accounts });
   const guardianships = new GuardianshipsService(db, {

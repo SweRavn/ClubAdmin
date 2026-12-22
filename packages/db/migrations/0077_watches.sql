@@ -240,7 +240,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.watch_feed_source(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.watch_feed_source(text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.watch_feed_source(text) TO laganda_app;
 --> statement-breakpoint
 
 CREATE OR REPLACE FUNCTION app.builtin_role_template()

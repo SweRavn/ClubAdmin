@@ -5,9 +5,9 @@
 // place it there, the depth (five levels) and cycles. A collection never
 // moves and is never a parent; the group itself and its subtree are not
 // offered.
-import { enumKey } from "@clubadmin/i18n";
-import type { GroupResponse } from "@clubadmin/shared";
-import { RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { GroupResponse } from "@laganda/shared";
+import { RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

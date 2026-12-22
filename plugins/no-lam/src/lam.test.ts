@@ -4,8 +4,8 @@
 // date, paid and unpaid fees, active and passive members per sport, adapted
 // groups and all-round sport, and the plugin through the conformance suite.
 
-import type { PluginPerson } from "@clubadmin/plugin-api";
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import type { PluginPerson } from "@laganda/plugin-api";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import { bandOf, noLam, snapshotOf } from "./index.ts";

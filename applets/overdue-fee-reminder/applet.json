@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "key": "clubadmin.overdue-fee-reminder",
+  "key": "laganda.overdue-fee-reminder",
   "version": "1.0.0",
   "name": {
     "sv": "Påminn om förfallen avgift",

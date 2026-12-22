@@ -10,8 +10,8 @@
 
 import { randomBytes } from "node:crypto";
 
-import type { AdminQuery } from "@clubadmin/db/admin";
-import { PRODUCT_NAME } from "@clubadmin/shared/product-name";
+import type { AdminQuery } from "@laganda/db/admin";
+import { PRODUCT_NAME } from "@laganda/shared/product-name";
 
 import { ZitadelError } from "./zitadel.ts";
 

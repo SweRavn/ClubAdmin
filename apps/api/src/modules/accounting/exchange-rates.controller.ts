@@ -6,7 +6,7 @@ import {
   type ExchangeRateQuery,
   ExchangeRateQuerySchema,
   ExchangeRateSchema,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Controller, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

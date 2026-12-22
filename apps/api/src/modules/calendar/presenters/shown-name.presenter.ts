@@ -3,7 +3,7 @@
 // (P1.11, decision 8): the first name, or initials for a protected person.
 // Applied to PersonSummary rows from PersonPresenter only (ADR 0022).
 
-import type { PersonSummary } from "@clubadmin/shared";
+import type { PersonSummary } from "@laganda/shared";
 
 export const shownName = (p: PersonSummary): string =>
   p.protected

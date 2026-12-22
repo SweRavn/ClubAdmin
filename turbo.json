@@ -30,9 +30,9 @@
     },
     "test:integration:alone": {
       "dependsOn": [
-        "@clubadmin/api#test:integration",
-        "@clubadmin/db#test:integration",
-        "@clubadmin/worker#test:integration"
+        "@laganda/api#test:integration",
+        "@laganda/db#test:integration",
+        "@laganda/worker#test:integration"
       ],
       "cache": false
     },

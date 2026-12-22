@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/plugin-no-background-check",
+  "name": "@laganda/plugin-no-background-check",
   "version": "1.0.0",
   "private": true,
   "description": "Norway's politiattest (barneomsorgsattest, politiregisterloven § 39) in sport (NIF), as a background-check plugin (ADR 0051, P2.8)",
@@ -14,10 +14,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/plugin-api": "workspace:*"
+    "@laganda/plugin-api": "workspace:*"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

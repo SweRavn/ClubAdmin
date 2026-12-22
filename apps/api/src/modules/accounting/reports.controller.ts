@@ -29,7 +29,7 @@ import {
   type VatReport,
   VatReportSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Controller, Param, Query, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 

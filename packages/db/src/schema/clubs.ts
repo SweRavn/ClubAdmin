@@ -31,7 +31,7 @@ import {
   type ProfileViewLoggingMode,
   SHAREABLE_PERSON_FIELDS,
   type ShareablePersonField,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -329,7 +329,7 @@ export const roles = pgTable(
   ],
 );
 
-/** The permissions of a role (catalogue keys, @clubadmin/shared ROLE_PERMISSIONS). */
+/** The permissions of a role (catalogue keys, @laganda/shared ROLE_PERMISSIONS). */
 export const rolePermissions = pgTable(
   "role_permissions",
   {

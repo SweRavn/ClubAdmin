@@ -6,9 +6,9 @@
 // Group and club feeds are created from the group page and the club
 // calendar and are listed here too. Forms only, so it works without
 // JavaScript (the copy button needs it, the URL stays selectable).
-import { enumKey } from "@clubadmin/i18n";
-import type { PersonSummary } from "@clubadmin/shared";
-import { formatDateTime, personLabel, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { PersonSummary } from "@laganda/shared";
+import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { cookies } from "next/headers";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 

@@ -11,7 +11,7 @@ import {
   type NotificationCategory,
   type NotificationChannel,
   PUSH_PLATFORMS,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,

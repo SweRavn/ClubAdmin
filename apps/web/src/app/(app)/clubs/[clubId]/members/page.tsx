@@ -5,7 +5,7 @@
 // limited list. The first page is rendered by the server; further pages load
 // in a client list only when there are more.
 
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   CLUB_ROLES,
   CONSENT_PURPOSES,
@@ -14,8 +14,8 @@ import {
   REGISTER_SORTS,
   REGISTER_STATUSES,
   type RegisterSort,
-} from "@clubadmin/shared";
-import { EmptyState } from "@clubadmin/ui";
+} from "@laganda/shared";
+import { EmptyState } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

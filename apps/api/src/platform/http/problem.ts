@@ -2,15 +2,15 @@
 // Converts any error into an RFC 9457 problem-details response (used by
 // ProblemDetailsFilter).
 
-import { isCheckViolation } from "@clubadmin/db";
-import { negotiateLocale, translate } from "@clubadmin/i18n";
+import { isCheckViolation } from "@laganda/db";
+import { negotiateLocale, translate } from "@laganda/i18n";
 import {
   PROBLEM_CONTENT_TYPE,
   type ProblemDetails,
   type ProblemSlug,
   problemSlugForStatus,
   problemTypeUri,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { HttpException } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 

@@ -5,7 +5,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { DEV_AUTH_AUDIENCE, DEV_AUTH_ISSUER, uuidv7 } from "@clubadmin/shared";
+import { DEV_AUTH_AUDIENCE, DEV_AUTH_ISSUER, uuidv7 } from "@laganda/shared";
 import { exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 
 import { accessTokenHash } from "../modules/identity/index.ts";

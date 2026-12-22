@@ -30,7 +30,7 @@ later phase. Backup and disaster recovery are in
 - Zitadel (OIDC). Passkeys preferred; TOTP fallback. MFA mandatory for
   elevated roles (enforced by the API: `@RequireMfa`, from the `amr` claim of
   the ID token bound to the access token, ADR 0024).
-- Login policy (`infra/zitadel/clubadmin.json`): email as login name,
+- Login policy (`infra/zitadel/laganda.json`): email as login name,
   verified email before the first login (the login UI v2 asks for the
   emailed code, `EMAIL_VERIFICATION`; the API refuses unverified accounts),
   passkeys and TOTP/security keys,
@@ -54,8 +54,8 @@ later phase. Backup and disaster recovery are in
   by prefix. **It fails open** (the maintainer's decision, 2026-12-13): if
   Have I Been Pwned does not answer within two seconds, or the API is down,
   the password is accepted. The API logs the reason and the Zitadel user ID,
-  counts it (`clubadmin.password_breach.checks`), and the alert
-  `ClubAdminPasswordCheckUnavailable` fires when it persists.
+  counts it (`laganda.password_breach.checks`), and the alert
+  `LagandaPasswordCheckUnavailable` fires when it persists.
   `PASSWORD_BREACH_CHECK=off` turns the check off (no internet access; run
   `pnpm auth:configure` afterwards).
 - Access and ID tokens live 10 minutes; refresh tokens rotate on every use,
@@ -138,9 +138,9 @@ later phase. Backup and disaster recovery are in
 - Account deletion and ward erasure (P1.8b): scheduling needs a login in the
   last five minutes; a grace period (`ERASURE_GRACE_DAYS`) in which the
   person, or any other full guardian of a ward, can cancel; the job runs
-  `privacy.erase_person` as `clubadmin_retention`, then revokes every
+  `privacy.erase_person` as `laganda_retention`, then revokes every
   session (browser sessions deleted, app sessions deny-listed, Zitadel
-  sessions ended) and deletes the Zitadel user with the `clubadmin-api`
+  sessions ended) and deletes the Zitadel user with the `laganda-api`
   machine user (`IAM_USER_MANAGER`). Audited: `account.deletion.scheduled`,
   `account.deletion.cancelled`, `person.erasure.scheduled`,
   `person.erasure.cancelled`, `person.erased`.
@@ -180,9 +180,9 @@ later phase. Backup and disaster recovery are in
   after the event is handled (under a second; tested).
 - Postgres RLS as a second, independent barrier, enforced for the
   application's own database role: the API and worker connect as
-  `clubadmin_app`, which cannot bypass RLS, run DDL, or change history and
-  audit rows. Migrations run as `clubadmin_owner`; retention jobs as
-  `clubadmin_retention`; operator tooling as `clubadmin_operator`, whose changes
+  `laganda_app`, which cannot bypass RLS, run DDL, or change history and
+  audit rows. Migrations run as `laganda_owner`; retention jobs as
+  `laganda_retention`; operator tooling as `laganda_operator`, whose changes
   are rejected unless they identify the operator (see `architecture.md`,
   "Database").
 - Database errors are rethrown without query parameters, and the logger
@@ -192,7 +192,7 @@ later phase. Backup and disaster recovery are in
   managers and registrars, and only if the person shared them with the club;
   `domain-model.md`, "Field visibility").
 - Protected identity: names leave the API only through `PersonPresenter`
-  (lint rule `clubadmin/person-names-in-presenters`); rosters read
+  (lint rule `laganda/person-names-in-presenters`); rosters read
   `app.visible_group_members`, which hides protected persons unless the
   transaction is marked privileged; every view of a protected person's
   profile by someone else is logged in the profile view log (P1.12,
@@ -345,7 +345,7 @@ later phase. Backup and disaster recovery are in
 
 ### Outbound fetching and watches (P3.19, ADR 0067)
 - Every fetch of an arbitrary URL goes through
-  `@clubadmin/server-kit/safe-fetch`. It allows HTTPS only, on port 443,
+  `@laganda/server-kit/safe-fetch`. It allows HTTPS only, on port 443,
   with no credentials in the URL. It resolves DNS itself and refuses
   non-public addresses: loopback, private, link-local including
   169.254.169.254, CGNAT, multicast, reserved, unique-local, and IPv4
@@ -386,7 +386,7 @@ later phase. Backup and disaster recovery are in
 - Field-level envelope encryption (AES-256-GCM, per-club data keys wrapped by a
   master key kept outside the database) for: personal identity numbers,
   medical/allergy notes, salary data, bank details. Implementation
-  (`@clubadmin/server-kit/crypto`, P0.5): data keys in `crypto.data_keys`, one
+  (`@laganda/server-kit/crypto`, P0.5): data keys in `crypto.data_keys`, one
   per club plus a global key for global tables; master keys from
   `ENCRYPTION_MASTER_KEYS` (`id:base64key`, current first; older keys only
   unwrap, so rotation means adding a key and rewrapping the data keys). Each
@@ -421,7 +421,7 @@ later phase. Backup and disaster recovery are in
   guessing is throttled. Feed changes are audited
   (`calendar_feed.created`, `.updated`, `.regenerated`, `.revoked`).
 - Privacy (P1.8a, ADR 0041): retention and erasure run in the worker as
-  `clubadmin_retention` (its own `DATABASE_RETENTION_URL`); the app roles
+  `laganda_retention` (its own `DATABASE_RETENTION_URL`); the app roles
   cannot call `privacy.erase_person` or `privacy.purge_former_member`, nor
   delete consents, audit events or history. Consents, consent texts,
   board decisions and policy versions are audited (`consent.given`,
@@ -569,8 +569,8 @@ later phase. Backup and disaster recovery are in
   `OPERATOR_CONTACT_EMAIL`, a link to write to the operators, who can create
   the club themselves.
 
-  Metrics: `clubadmin.challenges` (`outcome` issued, solved, failed,
-  unchallenged; `reason`) and `clubadmin.club_creation.domain_refusals`.
+  Metrics: `laganda.challenges` (`outcome` issued, solved, failed,
+  unchallenged; `reason`) and `laganda.club_creation.domain_refusals`.
 
   Sizing: a web page view makes about five API calls (`/me`, `/me/clubs`,
   `/me/wards`, the page's own data), a mobile cold start about six (`/me`,

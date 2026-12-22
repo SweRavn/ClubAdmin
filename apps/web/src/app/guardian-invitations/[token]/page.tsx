@@ -3,8 +3,8 @@
 // then log in or sign up and accept. Expired, revoked and used links say so
 // without revealing whom they were for. The token stays in the path; the API
 // stores only its hash.
-import { enumKey } from "@clubadmin/i18n";
-import { isLinkedGuardianshipKind } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { isLinkedGuardianshipKind } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../components/action-form.tsx";

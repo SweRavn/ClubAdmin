@@ -5,8 +5,8 @@
 // group with a waiting list). Applying for myself or a child I act for; for
 // someone outside the club this also asks to join the club. No people are
 // shown, only the group, whether it is full and how many wait.
-import { enumKey } from "@clubadmin/i18n";
-import { personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";

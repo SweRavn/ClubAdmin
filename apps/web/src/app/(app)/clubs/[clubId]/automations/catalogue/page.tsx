@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The automation catalogue (P3.18, ADR 0066): ClubAdmin's official applets,
+// The automation catalogue (P3.18, ADR 0066): Laganda's official applets,
 // those other clubs offered and operators approved, and the club's own, by
 // category (the trigger's) and searched by name and description in the
 // reader's language. Each opens its page to read it and install it.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import {
   type AppletSummary,
   AUTOMATION_TRIGGER_CATEGORIES,
   automationTrigger,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

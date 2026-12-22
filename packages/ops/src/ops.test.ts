@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from "node:fs";
 
-import { FILE_EXPIRY_RULES } from "@clubadmin/server-kit/object-storage";
+import { FILE_EXPIRY_RULES } from "@laganda/server-kit/object-storage";
 import { describe, expect, it } from "vitest";
 
 import { judgeAuditStream } from "./audit-stream.ts";
@@ -18,7 +18,7 @@ import { formatChecks, judgeLedgerExport, mergeLedgers } from "./verify.ts";
 
 const info = JSON.stringify([
   {
-    name: "clubadmin",
+    name: "laganda",
     backup: [
       {
         label: "20261022-091516F_20261023-020001D",
@@ -229,7 +229,7 @@ describe("restore verification", () => {
 describe("file replication", () => {
   it("leaves out every file the application deletes within days", () => {
     const script = readFileSync(
-      new URL("../../../infra/backup/bin/clubadmin-backup", import.meta.url),
+      new URL("../../../infra/backup/bin/laganda-backup", import.meta.url),
       "utf8",
     );
     const excluded = /^TEMPORARY_FILES="([^"]*)"/m.exec(script)?.[1]?.split(" ").sort();

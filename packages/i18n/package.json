@@ -1,5 +1,5 @@
 {
-  "name": "@clubadmin/i18n",
+  "name": "@laganda/i18n",
   "version": "0.0.0",
   "private": true,
   "description": "ICU message catalogues (sv, en, nb) for the web and mobile apps and the API's problem titles.",
@@ -15,10 +15,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@clubadmin/shared": "workspace:*"
+    "@laganda/shared": "workspace:*"
   },
   "devDependencies": {
-    "@clubadmin/config": "workspace:*",
+    "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "intl-messageformat": "catalog:",

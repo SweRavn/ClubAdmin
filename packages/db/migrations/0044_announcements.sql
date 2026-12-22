@@ -101,7 +101,7 @@ CREATE FUNCTION app.announcement_readable(p_announcement uuid, p_person uuid) RE
     FROM public.announcements a WHERE a.id = p_announcement), false)
 $$;
 REVOKE ALL ON FUNCTION app.announcement_readable(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.announcement_readable(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.announcement_readable(uuid, uuid) TO laganda_app;
 
 -- Whether the person read it: on the board, or its notice in the inbox.
 CREATE FUNCTION app.announcement_read(p_announcement uuid, p_person uuid) RETURNS boolean
@@ -114,7 +114,7 @@ CREATE FUNCTION app.announcement_read(p_announcement uuid, p_person uuid) RETURN
                  AND n.read_at IS NOT NULL)
 $$;
 REVOKE ALL ON FUNCTION app.announcement_read(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.announcement_read(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.announcement_read(uuid, uuid) TO laganda_app;
 
 -- The people an audience given as entries would include (the composer's
 -- preview, before anything is stored), as app.audience_people.
@@ -150,7 +150,7 @@ CREATE FUNCTION app.entries_people(p_club uuid, p_entries jsonb) RETURNS TABLE (
   SELECT person_id FROM roles
 $$;
 REVOKE ALL ON FUNCTION app.entries_people(uuid, jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.entries_people(uuid, jsonb) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.entries_people(uuid, jsonb) TO laganda_app;
 
 -- How many of an audience's people (given as entries) have an account with
 -- an address and an active push device: the composer's counts per channel.
@@ -165,7 +165,7 @@ CREATE FUNCTION app.entries_reach(p_club uuid, p_entries jsonb)
      WHERE EXISTS (SELECT 1 FROM public.push_devices d WHERE d.account_id = a.id AND d.disabled_at IS NULL))
 $$;
 REVOKE ALL ON FUNCTION app.entries_reach(uuid, jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.entries_reach(uuid, jsonb) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.entries_reach(uuid, jsonb) TO laganda_app;
 
 -- "Anslagstavlan": the sent announcements of the caller's clubs and groups
 -- (and their wards' whose link receives messages) that they read, not
@@ -257,7 +257,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.my_announcements(uuid, integer, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.my_announcements(uuid, integer, boolean) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.my_announcements(uuid, integer, boolean) TO laganda_app;
 
 -- The announcements' permissions in the template (the template of 0042 with
 -- these rows), in every club type and every club: the club's announcements

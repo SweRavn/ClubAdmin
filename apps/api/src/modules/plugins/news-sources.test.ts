@@ -7,17 +7,17 @@
 // `plugin_unavailable`, and logs with keys and counts only. No database:
 // news sources never touch it.
 
-import type { Database } from "@clubadmin/db";
+import type { Database } from "@laganda/db";
 import {
   definePlugin,
   type NewsItem,
   type Plugin,
   type PluginContext,
   type PluginHttpResponse,
-} from "@clubadmin/plugin-api";
-import { noNifNews } from "@clubadmin/plugin-no-nif-news";
-import { seRfNews } from "@clubadmin/plugin-se-rf-news";
-import type { Logger } from "@clubadmin/server-kit";
+} from "@laganda/plugin-api";
+import { noNifNews } from "@laganda/plugin-no-nif-news";
+import { seRfNews } from "@laganda/plugin-se-rf-news";
+import type { Logger } from "@laganda/server-kit";
 import { describe, expect, it } from "vitest";
 
 import type { FieldEncryption } from "../../platform/crypto/field-encryption.ts";

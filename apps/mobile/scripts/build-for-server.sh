@@ -6,7 +6,7 @@
 #
 #   apps/mobile/scripts/build-for-server.sh --env /path/to/server/.env
 #   apps/mobile/scripts/build-for-server.sh --domain klubb.example.se \
-#     --client-id 2951…@clubadmin --project-id 2951…
+#     --client-id 2951…@laganda --project-id 2951…
 #
 # --env reads the server's settings from its .env (scripts/install.sh writes
 # them: APP_DOMAIN, API_DOMAIN, AUTH_DOMAIN, AUTH_MOBILE_CLIENT_ID,
@@ -33,7 +33,7 @@ Usage: build-for-server.sh (--env FILE | --domain DOMAIN --client-id ID --projec
   --project-id ID    Zitadel's project ID (AUTH_PROJECT_ID)
   --variant V        preview (default) or production
   --arch A           CPU architectures, comma-separated (default arm64-v8a; emulators: x86_64)
-  --out FILE         where the APK goes (default apps/mobile/build/clubadmin-<api host>.apk)
+  --out FILE         where the APK goes (default apps/mobile/build/laganda-<api host>.apk)
   --dry-run          print the settings and stop
 EOF
 }
@@ -100,7 +100,7 @@ export MOBILE_WEB_URL="https://$app$suffix"
 export AUTH_ISSUER="https://$auth$suffix"
 export AUTH_MOBILE_CLIENT_ID="$client_id"
 export AUTH_PROJECT_ID="$project_id"
-out="${out:-$MOBILE/build/clubadmin-$api.apk}"
+out="${out:-$MOBILE/build/laganda-$api.apk}"
 
 printf 'Variant   %s (%s)\nAPI       %s\nWeb       %s\nLogin     %s\nClient    %s\nProject   %s\nAPK       %s\n' \
   "$variant" "$arch" "$MOBILE_API_URL" "$MOBILE_WEB_URL" "$AUTH_ISSUER" "$client_id" "$project_id" "$out"

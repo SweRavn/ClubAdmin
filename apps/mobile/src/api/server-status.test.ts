@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ApiError } from "@clubadmin/api-client";
+import { ApiError } from "@laganda/api-client";
 
 import { isServerReachable, isUnreachable, noteResult } from "./server-status.ts";
 

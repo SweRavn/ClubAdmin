@@ -40,7 +40,7 @@ import {
   type UpdateEventInput,
   UpdateEventSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 

@@ -4,7 +4,7 @@
 // app comes back to the foreground. A 429 is retried after its Retry-After;
 // other client errors are not retried.
 
-import { ApiError } from "@clubadmin/api-client";
+import { ApiError } from "@laganda/api-client";
 import NetInfo, { NetInfoStateType } from "@react-native-community/netinfo";
 import {
   focusManager,
@@ -26,7 +26,7 @@ function wireOnlineAndFocus() {
     NetInfo.addEventListener((state) => {
       // Offline is no network. Android's "internet reachable" check fails
       // behind proxies, VPNs and emulators while the network works; whether
-      // ClubAdmin's server answers is told apart (server-status.ts).
+      // Laganda's server answers is told apart (server-status.ts).
       setOnline(state.isConnected !== false && state.type !== NetInfoStateType.none);
     }),
   );

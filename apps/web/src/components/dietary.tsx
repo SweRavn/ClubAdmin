@@ -3,9 +3,9 @@
 // ("Vegetarian, Nut allergy (severe)") and the list a group's leaders or an
 // event's organisers see: the counts over every participant first, then
 // the people with needs by name (protected ones only counted).
-import { enumKey } from "@clubadmin/i18n";
-import { type DietaryList, type DietaryNeeds, isDietaryChoice } from "@clubadmin/shared";
-import { personLabel, PersonName } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { type DietaryList, type DietaryNeeds, isDietaryChoice } from "@laganda/shared";
+import { personLabel, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 /** A choice's name (a value from a newer catalogue is "Other") and the needs as one line. */

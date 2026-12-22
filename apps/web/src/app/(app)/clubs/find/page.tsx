@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Finding a club and asking to join it, for oneself and one's children (P1.1).
-import { enumKey } from "@clubadmin/i18n";
-import { EmptyState, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { EmptyState, personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";

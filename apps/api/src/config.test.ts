@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ConfigError } from "@clubadmin/server-kit";
+import { ConfigError } from "@laganda/server-kit";
 import { describe, expect, it } from "vitest";
 
 import { loadApiConfig } from "./config.ts";

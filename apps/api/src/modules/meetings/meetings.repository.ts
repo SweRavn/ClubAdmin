@@ -3,8 +3,8 @@
 // with their decisions, papers and action items (tasks), the minutes a
 // meeting was assembled into, and "Mina uppgifter".
 
-import { sql, type Tx } from "@clubadmin/db";
-import type { MeetingKind, TaskAssignmentStatus, TaskKind } from "@clubadmin/shared";
+import { sql, type Tx } from "@laganda/db";
+import type { MeetingKind, TaskAssignmentStatus, TaskKind } from "@laganda/shared";
 
 export type MeetingKey = { kind: "activity"; id: string } | { kind: "event"; id: string };
 

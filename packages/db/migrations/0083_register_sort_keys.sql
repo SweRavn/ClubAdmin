@@ -32,8 +32,8 @@ CREATE INDEX register_sort_keys_family_idx ON public.register_sort_keys (club_id
 CREATE INDEX register_sort_keys_person_idx ON public.register_sort_keys (person_id);
 SELECT app.enable_tenant_rls('public.register_sort_keys'),
   app.enable_updated_at('public.register_sort_keys');
-REVOKE INSERT, UPDATE, DELETE ON public.register_sort_keys FROM clubadmin_app, clubadmin_operator;
-CREATE POLICY key_maintenance ON public.register_sort_keys TO clubadmin_owner
+REVOKE INSERT, UPDATE, DELETE ON public.register_sort_keys FROM laganda_app, laganda_operator;
+CREATE POLICY key_maintenance ON public.register_sort_keys TO laganda_owner
   USING (true) WITH CHECK (true);
 --> statement-breakpoint
 

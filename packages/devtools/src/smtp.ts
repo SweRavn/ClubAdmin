@@ -28,7 +28,7 @@ export function sendMail(host: string, port: number, message: MailMessage, timeo
     ].join("\r\n");
     const steps: [command: string | null, expectedCode: string][] = [
       [null, "220"],
-      ["EHLO clubadmin.localhost", "250"],
+      ["EHLO laganda.localhost", "250"],
       [`MAIL FROM:<${message.from}>`, "250"],
       [`RCPT TO:<${message.to}>`, "250"],
       ["DATA", "354"],

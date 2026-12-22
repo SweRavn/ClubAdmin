@@ -9,7 +9,7 @@ import {
   GENDER_CATEGORIES,
   GROUP_KINDS,
   isUuid,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export type CollectionInput = { groupIds: string[] } | { rule: CollectionRule };
 

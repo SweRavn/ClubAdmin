@@ -3,7 +3,7 @@
 // genders, guardianship kinds, membership types and yes/no in Swedish,
 // English and Norwegian. Unknown values are null (the row gets an issue code).
 
-import type { Gender, GuardianshipKind, MembershipType } from "@clubadmin/shared";
+import type { Gender, GuardianshipKind, MembershipType } from "@laganda/shared";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

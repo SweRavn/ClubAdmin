@@ -4,9 +4,9 @@
 // cup). Members without consent first; protected members are counted and
 // never named for those who may not see them.
 
-import { enumKey } from "@clubadmin/i18n";
-import { CONSENT_PURPOSES } from "@clubadmin/shared";
-import { personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { CONSENT_PURPOSES } from "@laganda/shared";
+import { personLabel } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

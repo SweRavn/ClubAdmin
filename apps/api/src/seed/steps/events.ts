@@ -10,7 +10,7 @@
 // "Avslutningsfest" for all of IKN (places move up automatically), with
 // Samira's sign-up of Nadia.
 
-import type { TenantContext } from "@clubadmin/db";
+import type { TenantContext } from "@laganda/db";
 
 import { EventsService } from "../../modules/events/index.ts";
 import type { DemoStep } from "../environment.ts";

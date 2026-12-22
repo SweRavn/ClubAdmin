@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // `pnpm db:migrate`: applies Graphile Worker's schema, then every SQL file in
-// migrations/ in order, each in its own transaction, as clubadmin_owner.
+// migrations/ in order, each in its own transaction, as laganda_owner.
 // Applied migrations are recorded with a checksum; changing an applied file is
 // an error (migrations are forward-only, CLAUDE.md rule 13).
 
@@ -44,7 +44,7 @@ export class MigrationChecksumError extends Error {
   }
 }
 
-const LOCK_KEY = "clubadmin:migrate";
+const LOCK_KEY = "laganda:migrate";
 
 const META_SQL = `
   CREATE SCHEMA IF NOT EXISTS app_meta;
@@ -58,8 +58,8 @@ const META_SQL = `
   GRANT SELECT ON app_meta.schema_migrations TO ${ROLES.app}, ${ROLES.operator};
 `;
 
-// Graphile Worker installs its own schema (owned by clubadmin_owner); the
-// worker uses it as clubadmin_app. Its tables have row-level security enabled
+// Graphile Worker installs its own schema (owned by laganda_owner); the
+// worker uses it as laganda_app. Its tables have row-level security enabled
 // without policies (owner-only), so the app role gets an explicit policy.
 // Re-run after every Graphile Worker upgrade, which may add tables.
 const GRAPHILE_GRANTS_SQL = `
@@ -73,9 +73,9 @@ const GRAPHILE_GRANTS_SQL = `
     FOR t IN
       SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'graphile_worker' AND c.relkind = 'r' AND c.relrowsecurity
-        AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname = 'clubadmin_app_access')
+        AND NOT EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname = 'laganda_app_access')
     LOOP
-      EXECUTE format('CREATE POLICY clubadmin_app_access ON graphile_worker.%I TO ${ROLES.app} USING (true) WITH CHECK (true)', t.relname);
+      EXECUTE format('CREATE POLICY laganda_app_access ON graphile_worker.%I TO ${ROLES.app} USING (true) WITH CHECK (true)', t.relname);
     END LOOP;
   END
   $grants$;
@@ -87,7 +87,7 @@ export interface MigrateResult {
 }
 
 export interface MigrateOptions {
-  /** Connection as clubadmin_owner. */
+  /** Connection as laganda_owner. */
   ownerUrl: string;
   log?: (message: string) => void;
   dir?: URL;
@@ -110,7 +110,7 @@ export async function migrate(options: MigrateOptions): Promise<MigrateResult> {
 
   const client = new pg.Client({
     connectionString: options.ownerUrl,
-    application_name: "clubadmin-migrate",
+    application_name: "laganda-migrate",
   });
   // A connection reset (Docker Desktop's port proxy right after a restart) then
   // fails the pending query instead of crashing the process as an unhandled

@@ -5,8 +5,8 @@
 // optionally demoting to an ordinary member), confirm, cancel, and the
 // target's recent role changes to review. Read with club.roles.read; acting
 // needs club.roles.manage (or the chair, for confirming with two).
-import { SUSPENSION_REVIEW_DAYS } from "@clubadmin/shared";
-import { PersonName } from "@clubadmin/ui";
+import { SUSPENSION_REVIEW_DAYS } from "@laganda/shared";
+import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {

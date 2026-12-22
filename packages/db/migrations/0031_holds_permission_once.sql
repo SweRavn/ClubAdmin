@@ -12,22 +12,22 @@ BEGIN
       'billing.accounts', 'billing.payments'] LOOP
     EXECUTE format('DROP POLICY billing_readers ON %s', t);
     EXECUTE format(
-      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO clubadmin_app '
+      'CREATE POLICY billing_readers ON %s AS RESTRICTIVE FOR SELECT TO laganda_app '
       'USING (app.is_system() OR app.is_platform_operator() '
       'OR (SELECT app.holds_permission(app.current_club_id(), ''billing.invoices.read'')))', t);
   END LOOP;
 END
 $billing$;
 DROP POLICY billing_writers ON billing.accounts;
-CREATE POLICY billing_writers ON billing.accounts AS RESTRICTIVE FOR INSERT TO clubadmin_app
+CREATE POLICY billing_writers ON billing.accounts AS RESTRICTIVE FOR INSERT TO laganda_app
   WITH CHECK (app.is_system() OR app.is_platform_operator()
     OR (SELECT app.holds_permission(app.current_club_id(), 'billing.account.manage')));
 DROP POLICY billing_updaters ON billing.accounts;
-CREATE POLICY billing_updaters ON billing.accounts AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.accounts AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator()
     OR (SELECT app.holds_permission(app.current_club_id(), 'billing.account.manage')));
 DROP POLICY billing_updaters ON billing.subscriptions;
-CREATE POLICY billing_updaters ON billing.subscriptions AS RESTRICTIVE FOR UPDATE TO clubadmin_app
+CREATE POLICY billing_updaters ON billing.subscriptions AS RESTRICTIVE FOR UPDATE TO laganda_app
   USING (app.is_system() OR app.is_platform_operator()
     OR (SELECT app.holds_permission(app.current_club_id(), 'billing.subscription.change')));
 DROP POLICY invitation_access ON public.guardian_invitations;

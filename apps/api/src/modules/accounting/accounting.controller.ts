@@ -4,7 +4,7 @@
 // Reading needs club.accounting.read (the board and the auditor), changing
 // the books club.accounting.manage, the year's locking rules
 // club.accounting.close with MFA. People only through the presenter.
-import { localName } from "@clubadmin/country-packs";
+import { localName } from "@laganda/country-packs";
 import {
   type AccountingObject,
   type AccountingObjectList,
@@ -68,7 +68,7 @@ import {
   VoucherSeriesListSchema,
   VoucherSeriesSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";

@@ -9,7 +9,7 @@ import type {
   LedgerAccount,
   Voucher,
   VoucherSeries,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { VOUCHER_FORM_LINES } from "../server/accounting-actions.ts";

@@ -4,9 +4,9 @@
 // sign-up and cancellation, the leaders' assigning, removing and marking,
 // and the family's quotas, open shifts and swaps in "Mina uppgifter".
 
-import { enumKey } from "@clubadmin/i18n";
-import type { DutyShift, MyDuties, PersonSummary } from "@clubadmin/shared";
-import { personLabel, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import type { DutyShift, MyDuties, PersonSummary } from "@laganda/shared";
+import { personLabel, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";

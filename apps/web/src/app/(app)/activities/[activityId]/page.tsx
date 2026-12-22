@@ -8,9 +8,9 @@
 // attendance". A call-up (#19) is linked for leaders and noted for everyone.
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
-import { enumKey } from "@clubadmin/i18n";
-import { localDate, localTime } from "@clubadmin/shared";
-import { personLabel, PersonName, RoleBadge } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { localDate, localTime } from "@laganda/shared";
+import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
 import {

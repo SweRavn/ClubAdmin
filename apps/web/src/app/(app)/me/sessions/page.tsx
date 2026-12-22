@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The person's browser sessions; any other one can be logged out.
 
-import { formatDateTime } from "@clubadmin/ui";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { getSessions, requireSession } from "../../../../server/data.ts";

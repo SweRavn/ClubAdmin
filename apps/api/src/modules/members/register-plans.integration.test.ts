@@ -5,7 +5,7 @@
 // tables), and a page stays within the time budget as the club's registrar
 // (row-level security and the visibility view included).
 
-import { sql, type SQLWrapper, type Tx } from "@clubadmin/db";
+import { sql, type SQLWrapper, type Tx } from "@laganda/db";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { actor } from "../../testing/builders.ts";

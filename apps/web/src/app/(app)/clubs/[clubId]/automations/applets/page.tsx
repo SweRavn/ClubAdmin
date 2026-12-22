@@ -2,7 +2,7 @@
 // The club's own applets (P3.18): built in the editor, private until
 // offered to the catalogue, then reviewed by operators. Each with its
 // status; "Bygg en egen" opens the editor.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Loads and validates the demo data files in docs/demodata/ (ADR 0026): each
-// file against its schema from @clubadmin/shared, then every reference
+// file against its schema from @laganda/shared, then every reference
 // between them (people, clubs, groups by key).
 
 import { existsSync, readFileSync } from "node:fs";
@@ -20,7 +20,7 @@ import {
   DemoRelationshipsFileSchema,
   DemoWaitlistsFileSchema,
   type z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 export interface DemoData {
   personas: DemoPersona[];

@@ -26,7 +26,7 @@ import {
   MyWaitlistsSchema,
   OkSchema,
   type PersonSummary,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";

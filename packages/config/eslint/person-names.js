@@ -27,7 +27,7 @@ export const personNamesInPresenters = {
     ],
     messages: {
       field:
-        "Person name field '{{name}}' outside a presenter: pass the person rows to PersonPresenter (ADR 0022); in the web app use PersonName or personLabel from @clubadmin/ui.",
+        "Person name field '{{name}}' outside a presenter: pass the person rows to PersonPresenter (ADR 0022); in the web app use PersonName or personLabel from @laganda/ui.",
       column:
         "SQL with person name column '{{name}}' outside a presenter: select IDs and let PersonPresenter resolve names (ADR 0022).",
     },

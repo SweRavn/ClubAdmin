@@ -3,9 +3,9 @@
 // for their own groups, P1.15 A4): create by email, link or code, to several
 // groups each with a group role, optionally with a club role; the link or
 // code is shown once, right after creation.
-import { enumKey } from "@clubadmin/i18n";
-import { GROUP_KINDS } from "@clubadmin/shared";
-import { EmptyState, personLabel } from "@clubadmin/ui";
+import { enumKey } from "@laganda/i18n";
+import { GROUP_KINDS } from "@laganda/shared";
+import { EmptyState, personLabel } from "@laganda/ui";
 import { cookies } from "next/headers";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";

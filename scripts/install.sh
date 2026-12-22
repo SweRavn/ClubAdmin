@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
-# Installs ClubAdmin on this machine (P3.16, docs/operations/production.md,
+# Installs Laganda on this machine (P3.16, docs/operations/production.md,
 # "Installing on one machine"). Idempotent: run it again to finish or repair
 # an installation; existing settings and secrets in .env are never changed.
 set -euo pipefail
@@ -21,7 +21,7 @@ Usage: scripts/install.sh --domain <domain> --email <operator email> [options]
                       Caddy's ports (default 80 and 443; others only with
                       --tls internal, e.g. a test installation next to another)
   --bind ADDRESS      the address Caddy listens on (default all)
-  --project NAME      Docker compose project name (default clubadmin)
+  --project NAME      Docker compose project name (default laganda)
   --version V         the images' version (default: this checkout: its tag,
                       else sha-<commit>)
   --build             build the images on this machine instead of pulling them
@@ -146,7 +146,7 @@ fi
 
 # Settings given on the command line (a rerun may add or change them).
 [ -z "$project" ] || env_set COMPOSE_PROJECT_NAME "$project"
-env_default COMPOSE_PROJECT_NAME clubadmin
+env_default COMPOSE_PROJECT_NAME laganda
 [ -z "$base" ] || {
   env_set APP_DOMAIN "${app:-app.$base}"
   env_set API_DOMAIN "${api:-api.$base}"
@@ -192,7 +192,7 @@ if [ "$observability" = true ]; then
   mkdir -p "$ROOT/.local/alertmanager"
 fi
 [ "$demo" = false ] || env_set DEMO_INSTALL true
-env_default CLUBADMIN_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
+env_default LAGANDA_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
 env_default MAIL_FROM_ADDRESS "noreply@$(env_get APP_DOMAIN)"
 env_default ZITADEL_ADMIN_EMAIL "zitadel-admin@$(env_get APP_DOMAIN)"
 
@@ -212,14 +212,14 @@ env_set API_INTERNAL_URL http://api:4000
 env_set VALKEY_URL redis://valkey:6379
 env_set S3_ENDPOINT http://garage:3900
 pg_db="$(env_get POSTGRES_DB)"
-pg_db="${pg_db:-clubadmin}"
+pg_db="${pg_db:-laganda}"
 env_set DATABASE_ADMIN_URL "postgresql://$(env_get POSTGRES_USER):$(env_get POSTGRES_PASSWORD)@postgres:5432/$pg_db"
-env_set DATABASE_URL "postgresql://clubadmin_app:$(env_get DB_APP_PASSWORD)@postgres:5432/$pg_db"
-env_set DATABASE_OWNER_URL "postgresql://clubadmin_owner:$(env_get DB_OWNER_PASSWORD)@postgres:5432/$pg_db"
-env_set DATABASE_RETENTION_URL "postgresql://clubadmin_retention:$(env_get DB_RETENTION_PASSWORD)@postgres:5432/$pg_db"
+env_set DATABASE_URL "postgresql://laganda_app:$(env_get DB_APP_PASSWORD)@postgres:5432/$pg_db"
+env_set DATABASE_OWNER_URL "postgresql://laganda_owner:$(env_get DB_OWNER_PASSWORD)@postgres:5432/$pg_db"
+env_set DATABASE_RETENTION_URL "postgresql://laganda_retention:$(env_get DB_RETENTION_PASSWORD)@postgres:5432/$pg_db"
 [ -n "$(env_get SMTP_URL)" ] || warn "SMTP_URL is not set: the apps send no email (--smtp-url; Zitadel: SMTP_HOST_INTERNAL)"
 
-if [ -z "$version" ]; then version="$(env_get CLUBADMIN_VERSION)"; fi
+if [ -z "$version" ]; then version="$(env_get LAGANDA_VERSION)"; fi
 if [ -z "$version" ]; then version="$(version_of_commit HEAD)"; fi
 
 # --- Checks that need the settings ---------------------------------------------------
@@ -249,7 +249,7 @@ fi
 
 # --- 3. Images ------------------------------------------------------------------------
 ensure_images "$version" "$mode"
-env_set CLUBADMIN_VERSION "$version"
+env_set LAGANDA_VERSION "$version"
 
 # --- 4. Backing services, database, object storage, Zitadel ---------------------------
 say "Starting PostgreSQL, Valkey and Garage"
@@ -273,8 +273,8 @@ if [ "$(env_get CADDY_TLS)" = internal ]; then
   # A public certificate: the apps' containers (user node) must read it.
   chmod 755 "$ROOT/.local"
   chmod 644 "$ROOT/.local/caddy-root.crt"
-  env_set CLUBADMIN_CA_FILE "$ROOT/.local/caddy-root.crt"
-  env_set CLUBADMIN_NODE_EXTRA_CA_CERTS /etc/clubadmin/ca.crt
+  env_set LAGANDA_CA_FILE "$ROOT/.local/caddy-root.crt"
+  env_set LAGANDA_NODE_EXTRA_CA_CERTS /etc/laganda/ca.crt
 fi
 
 zitadel_token "$auth_url" || die "could not read Zitadel's configuration token"
@@ -309,7 +309,7 @@ record install - "$version" "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo
 
 cat <<EOF
 
-ClubAdmin $version is running.
+Laganda $version is running.
   Web app   $web_url
   API       $api_url   (the mobile app's server)
   Login     $auth_url

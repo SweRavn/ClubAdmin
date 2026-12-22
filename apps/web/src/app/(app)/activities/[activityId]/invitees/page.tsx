@@ -7,7 +7,7 @@
 // with a reason the person and their guardians see. Those who plan the
 // activity change it; the other leaders see it. Works without client
 // JavaScript.
-import { PersonName } from "@clubadmin/ui";
+import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

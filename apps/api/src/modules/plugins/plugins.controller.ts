@@ -3,7 +3,7 @@
 // club's plugins (enable, configure, set secrets, with a second factor),
 // and the background-check types and requirements of its enabled plugins.
 
-import { negotiateLocale } from "@clubadmin/i18n";
+import { negotiateLocale } from "@laganda/i18n";
 import {
   type BackgroundCheckTypes,
   BackgroundCheckTypesSchema,
@@ -16,7 +16,7 @@ import {
   type PutClubPluginInput,
   PutClubPluginSchema,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

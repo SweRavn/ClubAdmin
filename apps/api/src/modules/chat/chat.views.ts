@@ -10,7 +10,7 @@ import type {
   ChatPerson,
   ChatSummary,
   PersonSummary,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../authorization/index.ts";
 import type { PeopleService } from "../people/index.ts";

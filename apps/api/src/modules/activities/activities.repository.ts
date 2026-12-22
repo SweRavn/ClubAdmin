@@ -3,8 +3,8 @@
 // calendars' read model (schedule_entries, ADR 0034). IDs only towards
 // people: no query here reads names.
 
-import { and, asc, eq, inArray, isNull, schema, type SQL, sql, type Tx } from "@clubadmin/db";
-import type { RequestLead } from "@clubadmin/shared";
+import { and, asc, eq, inArray, isNull, schema, type SQL, sql, type Tx } from "@laganda/db";
+import type { RequestLead } from "@laganda/shared";
 
 const { activities, activityGroups, activitySeries, activitySeriesGroups, groups, locations } =
   schema;

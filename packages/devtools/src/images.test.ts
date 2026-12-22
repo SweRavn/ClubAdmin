@@ -40,7 +40,7 @@ describe("compose.prod.yml", () => {
 
   it("uses the four images", () => {
     for (const target of ["api", "worker", "web", "tools"]) {
-      expect(compose).toContain(`-${target}:\${CLUBADMIN_VERSION`);
+      expect(compose).toContain(`-${target}:\${LAGANDA_VERSION`);
     }
   });
 

@@ -57,12 +57,12 @@ export const ENV_TEMPLATE: EnvSection[] = [
   {
     title: "Public URLs (served by Caddy with a local CA, see pnpm dev:trust-ca)",
     variables: [
-      { key: "APP_DOMAIN", value: "clubadmin.localhost" },
-      { key: "AUTH_DOMAIN", value: "auth.clubadmin.localhost" },
+      { key: "APP_DOMAIN", value: "laganda.localhost" },
+      { key: "AUTH_DOMAIN", value: "auth.laganda.localhost" },
       { key: "CADDY_HTTP_PORT", value: "80" },
       { key: "CADDY_HTTPS_PORT", value: "443" },
-      { key: "PUBLIC_WEB_URL", value: "https://clubadmin.localhost" },
-      { key: "AUTH_ISSUER", value: "https://auth.clubadmin.localhost" },
+      { key: "PUBLIC_WEB_URL", value: "https://laganda.localhost" },
+      { key: "AUTH_ISSUER", value: "https://auth.laganda.localhost" },
       { key: "WEB_PORT", value: "3000" },
       { key: "API_PORT", value: "4000" },
       {
@@ -104,7 +104,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
     variables: [
       { key: "POSTGRES_USER", value: "postgres" },
       { key: "POSTGRES_PASSWORD", value: () => alphanumeric(32) },
-      { key: "POSTGRES_DB", value: "clubadmin" },
+      { key: "POSTGRES_DB", value: "laganda" },
       { key: "POSTGRES_PORT", value: "5432" },
       {
         key: "DATABASE_ADMIN_URL",
@@ -119,7 +119,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
       {
         key: "DATABASE_URL",
         value:
-          "postgresql://clubadmin_app:${DB_APP_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",
+          "postgresql://laganda_app:${DB_APP_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",
         comment: "API and worker: unprivileged role, subject to row-level security",
       },
       {
@@ -131,13 +131,13 @@ export const ENV_TEMPLATE: EnvSection[] = [
       {
         key: "DATABASE_OWNER_URL",
         value:
-          "postgresql://clubadmin_owner:${DB_OWNER_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",
+          "postgresql://laganda_owner:${DB_OWNER_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",
         comment: "Migrations (pnpm db:migrate)",
       },
       {
         key: "DATABASE_RETENTION_URL",
         value:
-          "postgresql://clubadmin_retention:${DB_RETENTION_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",
+          "postgresql://laganda_retention:${DB_RETENTION_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",
         comment: "Retention and erasure jobs (worker)",
       },
       { key: "ZITADEL_DB_USER", value: "zitadel" },
@@ -182,7 +182,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
     title: "Zitadel (identity provider)",
     variables: [
       { key: "ZITADEL_MASTERKEY", value: () => alphanumeric(32), comment: "Exactly 32 characters" },
-      { key: "ZITADEL_ADMIN_EMAIL", value: "admin@clubadmin.test" },
+      { key: "ZITADEL_ADMIN_EMAIL", value: "admin@laganda.test" },
       { key: "ZITADEL_ADMIN_PASSWORD", value: () => `Dev-${alphanumeric(20)}-1!` },
       { key: "ZITADEL_LOGIN_COOKIE_SECRET", value: () => randomBytes(32).toString("base64") },
     ],
@@ -194,8 +194,8 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "S3_ENDPOINT", value: "http://127.0.0.1:3900" },
       { key: "S3_PUBLIC_ENDPOINT", value: "https://s3.${APP_DOMAIN}" },
       { key: "S3_REGION", value: "garage" },
-      { key: "S3_BUCKET_FILES", value: "clubadmin-files" },
-      { key: "S3_BUCKET_BACKUPS", value: "clubadmin-backups" },
+      { key: "S3_BUCKET_FILES", value: "laganda-files" },
+      { key: "S3_BUCKET_BACKUPS", value: "laganda-backups" },
       { key: "S3_ACCESS_KEY_ID", value: () => `GK${hex(12)}` },
       { key: "S3_SECRET_ACCESS_KEY", value: () => hex(32) },
       { key: "GARAGE_RPC_SECRET", value: () => hex(32) },
@@ -228,7 +228,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
         value: () => randomBytes(32).toString("base64"),
         comment: "Encrypts the backups (AES-256); losing it makes them unreadable",
       },
-      { key: "BACKUP_PATH", value: "/clubadmin" },
+      { key: "BACKUP_PATH", value: "/laganda" },
       { key: "FILES_SOURCE_S3_ENDPOINT", value: "http://garage:3900" },
       { key: "FILES_SOURCE_S3_REGION", value: "garage" },
       { key: "FILES_SOURCE_S3_BUCKET", value: "${S3_BUCKET_FILES}" },
@@ -240,7 +240,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "The second provider; in development another bucket of the same Garage",
       },
       { key: "FILES_REPLICA_S3_REGION", value: "garage" },
-      { key: "FILES_REPLICA_S3_BUCKET", value: "clubadmin-files-replica" },
+      { key: "FILES_REPLICA_S3_BUCKET", value: "laganda-files-replica" },
       { key: "FILES_REPLICA_S3_ACCESS_KEY_ID", value: "${BACKUP_S3_ACCESS_KEY_ID}" },
       { key: "FILES_REPLICA_S3_SECRET_ACCESS_KEY", value: "${BACKUP_S3_SECRET_ACCESS_KEY}" },
       {
@@ -255,7 +255,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "The audit stream (IDs only), written by the worker with credentials of its own",
       },
       { key: "AUDIT_STREAM_S3_REGION", value: "garage" },
-      { key: "AUDIT_STREAM_S3_BUCKET", value: "clubadmin-audit-stream" },
+      { key: "AUDIT_STREAM_S3_BUCKET", value: "laganda-audit-stream" },
       { key: "AUDIT_STREAM_S3_ACCESS_KEY_ID", value: () => `GK${hex(12)}` },
       { key: "AUDIT_STREAM_S3_SECRET_ACCESS_KEY", value: () => hex(32) },
     ],
@@ -265,7 +265,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
     variables: [
       { key: "SMTP_PORT", value: "1025" },
       { key: "SMTP_URL", value: "smtp://127.0.0.1:1025" },
-      { key: "MAIL_FROM_ADDRESS", value: "noreply@clubadmin.test" },
+      { key: "MAIL_FROM_ADDRESS", value: "noreply@laganda.test" },
       { key: "MAILPIT_UI_PORT", value: "8025" },
     ],
   },
@@ -366,7 +366,7 @@ export const ENV_UPGRADES: {
     // Until P0.4 the API used the superuser connection.
     key: "DATABASE_URL",
     from: (value, env) => value === env.get("DATABASE_ADMIN_URL"),
-    reason: "now uses the unprivileged clubadmin_app role",
+    reason: "now uses the unprivileged laganda_app role",
   },
 ];
 

@@ -4,8 +4,8 @@
 // entries show, field visibility, erased and protected people, paging and
 // the period limits.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import type { AuditPage, HistoryItem, HistoryPage } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import type { AuditPage, HistoryItem, HistoryPage } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadDemoData } from "../../seed/demodata.ts";

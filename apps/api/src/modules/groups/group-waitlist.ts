@@ -5,8 +5,8 @@
 // transaction. The joining module's WaitlistsService decides (who may, the
 // order, capacity, admission into the club) and calls these.
 
-import { audit, isUniqueViolation, outbox, type TenantContext, type Tx } from "@clubadmin/db";
-import type { AuditAction, WaitlistClosedReason, WaitlistPriorityReason } from "@clubadmin/shared";
+import { audit, isUniqueViolation, outbox, type TenantContext, type Tx } from "@laganda/db";
+import type { AuditAction, WaitlistClosedReason, WaitlistPriorityReason } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import * as repo from "./waitlist.repository.ts";

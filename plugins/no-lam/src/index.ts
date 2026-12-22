@@ -27,7 +27,7 @@ import {
   type PluginPerson,
   type Snapshot,
   type Total,
-} from "@clubadmin/plugin-api";
+} from "@laganda/plugin-api";
 
 import { csv, tablePdf } from "./pdf.ts";
 import { TEXTS } from "./texts.ts";

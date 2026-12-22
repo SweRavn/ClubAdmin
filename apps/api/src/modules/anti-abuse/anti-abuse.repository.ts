@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The operators' suspicious address ranges (at most a thousand rows, so the
 // API reads them all).
-import { sql, type Tx } from "@clubadmin/db";
+import { sql, type Tx } from "@laganda/db";
 
 export interface SuspiciousNetworkRow {
   id: string;

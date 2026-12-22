@@ -2,7 +2,7 @@
 // Watches in the app (P3.19): an item of the inbox with its source, date
 // and state; opening it at the source, marking it read and forwarding it
 // (only for those who may); a change to one item in the cached pages.
-import { withFallback } from "@clubadmin/i18n";
+import { withFallback } from "@laganda/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { IntlProvider } from "use-intl";
@@ -25,7 +25,7 @@ const item: WatchItem = {
     name: { sv: "Riksidrottsförbundet", en: "Swedish Sports Confederation (RF)" },
   },
   title: "Ändrade regler för LOK-stöd från den 1 juli",
-  link: "https://feeds.clubadmin.localhost/riksidrottsforbundet/lok-stod-1-juli",
+  link: "https://feeds.laganda.localhost/riksidrottsforbundet/lok-stod-1-juli",
   publishedAt: "2026-12-10T08:30:00.000Z",
   fetchedAt: "2026-12-10T09:00:00.000Z",
   summary: "Riksidrottsstyrelsen har beslutat om ändrade regler för LOK-stödet.",

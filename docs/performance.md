@@ -28,7 +28,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 4. **One transaction at a time per request.** Never `withSystem`/`withActor`
    inside another, nor several in parallel for one request: each holds a
    pool connection, and under load requests wait on each other.
-   `@clubadmin/db` throws outside production when it happens.
+   `@laganda/db` throws outside production when it happens.
 5. **The app is cache first.** It shows cached data at once, refreshes in
    the background, prefetches what is likely opened next (the coming week's
    activities and their answers, events on the schedule), and saves writes
@@ -197,7 +197,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   planner scan `people` and `accounts` under their policies, which grew
   with the data (40 → 195 pages before, flat now).
 - Privacy retention (P1.8a, `privacy-plans.integration.test.ts` in the
-  worker, as `clubadmin_retention`): on 100,000 members in 100 clubs, 15 %
+  worker, as `laganda_retention`): on 100,000 members in 100 clubs, 15 %
   of them former members, and 600,000 audit events, a club's former members
   past the period come from `club_memberships_left_idx`, the orphans due
   for erasure from `people_orphaned_idx`, and a batch of audit retention
@@ -317,7 +317,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 
 - History and audit on volume (P1.9, ADR 0042; Nightly and by hand, not
   CI): `pnpm db:reset --scenario load && pnpm db:seed --history-volume &&
-  pnpm --filter @clubadmin/api test:volume`. Storklubben with two years of
+  pnpm --filter @laganda/api test:volume`. Storklubben with two years of
   history (5 million rows) and audit events (500,000): no sequential scans
   of history partitions or the audit log, the club index newest first over
   the partitions, a 90-day period prunes partitions, and the time budgets
@@ -325,12 +325,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   Measured at P1.9 (local Docker PostgreSQL 18, warm): p95 of a member's
   panel 10 ms, the club-wide changes 10 ms (filtered to 90 days 6 ms), the
   audit log 3 ms (by actor 6 ms); seeding the volume about 1.5 minutes.
-- `pnpm --filter @clubadmin/api build && pnpm --filter @clubadmin/api bench [path] [seconds] [connections]`
+- `pnpm --filter @laganda/api build && pnpm --filter @laganda/api bench [path] [seconds] [connections]`
   measures the request pipeline (validation, problem details, logging, security
   headers, rate limiting) without a database. Baseline at P0.3 on a development
   container: `/health/live` p95 0.5 ms and p99 0.9 ms with one connection;
   about 3,000 req/s (client and server sharing one process).
-- `pnpm --filter @clubadmin/db bench`: tenant transactions and record history
+- `pnpm --filter @laganda/db bench`: tenant transactions and record history
   on a throwaway database. Baseline at P0.4 (local Docker PostgreSQL 18):
   - `withTenant` overhead: about 0.6 ms per transaction (one round trip for
     `BEGIN` plus the context settings, one for `COMMIT`), on top of the queries.
@@ -357,7 +357,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   protected set comes from the cache): median about 15 ms, p95 about 21 ms
   (budget 50 ms). Row-level security dominates; its helpers check one
   condition per statement (ADR 0025), which took the median from 32 ms. Queries are
-  counted with `countQueries` from `@clubadmin/db/testing` (statements, not
+  counted with `countQueries` from `@laganda/db/testing` (statements, not
   BEGIN/COMMIT). A role change reaches the API through the worker in well
   under a second (`worker.integration.test.ts`). The query-plans test also
   covers the relationship set, a roster page and a club's protected set.
@@ -493,7 +493,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   nightly workflow). The nightly job only seeds so far; measuring the budgets
   against that data is [#10](https://github.com/SweRavn/ClubAdmin/issues/10).
 - Web (P0.9, ADR 0027), on the production build behind Caddy in CI:
-  - `pnpm --filter @clubadmin/web bundle:check` sums the gzip size of all
+  - `pnpm --filter @laganda/web bundle:check` sums the gzip size of all
     JavaScript a page loads before it is interactive (script tags and the
     client chunks named in the RSC payload) and fails above 150 KB. At P0.9:
     about 133 KB for `/login`, 136 KB for home, club and profile pages,
@@ -502,7 +502,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     components get translated texts as props), the Radix UI menus load on
     first use, TanStack Query and the API client only for rosters longer
     than one page, list virtualisation only above 200 rows.
-  - Lighthouse CI (`pnpm --filter @clubadmin/web lighthouse`,
+  - Lighthouse CI (`pnpm --filter @laganda/web lighthouse`,
     `apps/web/lighthouserc.json`): home and a group page, three runs each on
     the mobile profile (simulated 4G, 4× CPU slowdown); medians must meet
     LCP < 1.5 s, CLS < 0.1, script transfer < 150 KB, accessibility ≥ 0.95.
@@ -538,7 +538,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   every 10 seconds per session and instance. The pipeline benchmark
   (`/health/live`, not rate limited) is unchanged: p95 0.44 ms.
 - Mobile (P0.10, ADR 0028):
-  - `pnpm --filter @clubadmin/mobile bundle:check` bundles the production
+  - `pnpm --filter @laganda/mobile bundle:check` bundles the production
     variant and fails above 20 MiB of Hermes bytecode (4.6 MiB until P1.8a;
     an upper bound against accidental growth, cold start has its own
     budget), or if development-only code is in it. At P0.10: 4.16 MiB on Android (4.2 MB on iOS). React

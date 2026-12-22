@@ -13,8 +13,8 @@
 // - `notifications:retention` (daily): notices after 90 days, deliveries
 //   after 30, devices 90 days after they were last seen.
 
-import { getCountryPack, isSupportedCountry } from "@clubadmin/country-packs";
-import { type Database, sql, type Tx } from "@clubadmin/db";
+import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
+import { type Database, sql, type Tx } from "@laganda/db";
 import {
   NOTICE_HORIZON_DAYS,
   NOTICE_LEAD_HOURS,
@@ -22,7 +22,7 @@ import {
   SIZE_CHECK_UNTIL_AGE,
   yearsOld,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
 import { type Channels, createNotices, type Notice, uuidArray } from "./fanout.ts";

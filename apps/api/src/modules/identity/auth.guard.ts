@@ -8,7 +8,7 @@ import {
   ACCOUNT_INVITATION_HEADER,
   type EntitlementFeature,
   ID_TOKEN_HEADER,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { type CanActivate, type ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { FastifyRequest } from "fastify";

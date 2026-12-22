@@ -13,9 +13,9 @@
 //   (their objects deleted); failed rows go after a week.
 // IDs only in logs; never images.
 
-import { audit, type Database, outbox, type OutboxHandler, sql } from "@clubadmin/db";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
-import type { VirusScanner } from "@clubadmin/server-kit/virus-scan";
+import { audit, type Database, outbox, type OutboxHandler, sql } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
+import type { VirusScanner } from "@laganda/server-kit/virus-scan";
 import {
   DOMAIN_EVENTS,
   PICTURE_SIZES,
@@ -23,7 +23,7 @@ import {
   type PictureSize,
   pictureUploadKey,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import type { Task } from "graphile-worker";
 import sharp from "sharp";
 

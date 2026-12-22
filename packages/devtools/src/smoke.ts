@@ -26,14 +26,14 @@ export async function smoke(): Promise<boolean> {
   const env = loadEnv();
   const results: CheckResult[] = [];
   const httpsPort = env.get("CADDY_HTTPS_PORT") ?? "443";
-  const appDomain = env.get("APP_DOMAIN") ?? "clubadmin.localhost";
-  const authDomain = env.get("AUTH_DOMAIN") ?? "auth.clubadmin.localhost";
+  const appDomain = env.get("APP_DOMAIN") ?? "laganda.localhost";
+  const authDomain = env.get("AUTH_DOMAIN") ?? "auth.laganda.localhost";
 
   results.push(
     await check("PostgreSQL: databases and pg_stat_statements", () => {
       const user = requireEnv(env, "POSTGRES_USER");
       const sql =
-        "select (select count(*) from pg_database where datname in ('clubadmin','zitadel'))::text || ',' || " +
+        "select (select count(*) from pg_database where datname in ('laganda','zitadel'))::text || ',' || " +
         "(select count(*) from pg_extension where extname = 'pg_stat_statements')::text";
       const out = exec("postgres", [
         "psql",
@@ -53,7 +53,7 @@ export async function smoke(): Promise<boolean> {
     await check("PostgreSQL: roles and migrations", () => {
       const user = requireEnv(env, "POSTGRES_USER");
       const sql =
-        "select (select count(*) from pg_roles where rolname like 'clubadmin\\_%')::text || ',' || " +
+        "select (select count(*) from pg_roles where rolname like 'laganda\\_%')::text || ',' || " +
         "(select count(*) from app_meta.schema_migrations)::text";
       const out = exec("postgres", [
         "psql",
@@ -154,7 +154,7 @@ export async function smoke(): Promise<boolean> {
       const subject = `Laganda smoke test ${randomUUID()}`;
       await sendMail("127.0.0.1", Number(env.get("SMTP_PORT") ?? "1025"), {
         from: requireEnv(env, "MAIL_FROM_ADDRESS"),
-        to: "smoke@clubadmin.test",
+        to: "smoke@laganda.test",
         subject,
         text: "Sent by pnpm dev:smoke.",
       });

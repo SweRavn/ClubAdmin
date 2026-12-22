@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { z } from "@clubadmin/shared";
+import { z } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { baseConfigShape, ConfigError, envBoolean, envList, parseConfig } from "./config.ts";

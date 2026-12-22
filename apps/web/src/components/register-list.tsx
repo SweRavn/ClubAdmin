@@ -5,9 +5,9 @@
 // virtualised above 200 rows (DataList). Loaded lazily, only for lists with
 // more than one page (lazy-register-list.tsx).
 
-import { createApiClient } from "@clubadmin/api-client";
-import type { RegisterMember } from "@clubadmin/shared";
-import { DataList, type Page } from "@clubadmin/ui/data-list";
+import { createApiClient } from "@laganda/api-client";
+import type { RegisterMember } from "@laganda/shared";
+import { DataList, type Page } from "@laganda/ui/data-list";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 

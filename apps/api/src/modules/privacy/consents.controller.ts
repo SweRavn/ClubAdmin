@@ -2,7 +2,7 @@
 // Consents (P1.8a): my consents and my wards', one person's in a club, and
 // a group's overview for its leaders. People only through the presenter.
 
-import { type Locale, negotiateLocale } from "@clubadmin/i18n";
+import { type Locale, negotiateLocale } from "@laganda/i18n";
 import {
   ClubQuerySchema,
   ConsentPurposeParamsSchema,
@@ -21,7 +21,7 @@ import {
   PersonParamsSchema,
   type PersonSummary,
   z,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 

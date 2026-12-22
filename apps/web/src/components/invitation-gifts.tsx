@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What accepting an invitation gives (P1.15 A4): the groups, each with its
 // role, and the club role, on the landing pages of a link and of a code.
-import type { InvitationLookup } from "@clubadmin/shared";
+import type { InvitationLookup } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { roleName } from "./roles.ts";

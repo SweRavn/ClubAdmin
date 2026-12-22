@@ -15,7 +15,7 @@ import {
   type RegistrationStatus,
   WAITLIST_MODES,
   type WaitlistMode,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,

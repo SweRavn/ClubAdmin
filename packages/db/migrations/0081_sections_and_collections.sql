@@ -259,7 +259,7 @@ CREATE FUNCTION app.collection_includes_group(p_collection uuid, p_group uuid) R
                WHERE r.collection_id = p_collection AND app.collection_rule_matches(r, g))
 $$;
 REVOKE ALL ON FUNCTION app.collection_includes_group(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.collection_includes_group(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.collection_includes_group(uuid, uuid) TO laganda_app;
 
 -- A collection's groups: its picks, or the club's groups its rule matches
 -- (by the club's index of active groups).
@@ -272,7 +272,7 @@ CREATE FUNCTION app.collection_groups(p_collection uuid) RETURNS TABLE (group_id
   WHERE r.collection_id = p_collection AND app.collection_rule_matches(r, g)
 $$;
 REVOKE ALL ON FUNCTION app.collection_groups(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.collection_groups(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.collection_groups(uuid) TO laganda_app;
 
 -- The groups whose members a group reaches: itself and everything below it
 -- (a section), or its groups and everything below them (a collection).
@@ -288,7 +288,7 @@ CREATE FUNCTION app.reached_groups(p_group uuid) RETURNS TABLE (group_id uuid)
   WHERE g.id = p_group AND g.kind = 'collection'
 $$;
 REVOKE ALL ON FUNCTION app.reached_groups(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reached_groups(uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.reached_groups(uuid) TO laganda_app;
 
 -- The groups whose announcements and documents may reach the people (the
 -- board and "Mina dokument" take their candidates from these): their own
@@ -342,7 +342,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.reach_groups_of(uuid, uuid[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.reach_groups_of(uuid, uuid[]) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.reach_groups_of(uuid, uuid[]) TO laganda_app;
 --> statement-breakpoint
 
 -- Audiences (ADR 0049) gain `group_tree` and `collection`.
@@ -774,7 +774,7 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION app.chat_sync_group_for(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.chat_sync_group_for(uuid, uuid) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.chat_sync_group_for(uuid, uuid) TO laganda_app;
 
 CREATE OR REPLACE FUNCTION app.chat_sync_group(p_group uuid)
   RETURNS uuid

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Sends Graphile Worker's logs through the redacting pino logger.
-import type { Logger } from "@clubadmin/server-kit";
+import type { Logger } from "@laganda/server-kit";
 import { Logger as GraphileLogger, type LogLevel } from "graphile-worker";
 
 export function graphileLogger(logger: Logger): GraphileLogger {

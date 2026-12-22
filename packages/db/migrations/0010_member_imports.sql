@@ -96,7 +96,7 @@ CREATE POLICY invitation_access ON public.guardian_invitations
 SELECT app.enable_tenant_rls('public.member_imports'),
   app.enable_updated_at('public.member_imports'),
   history.enable_history('public.member_imports', redact => ARRAY['columns'], ignore => ARRAY['counts']);
-REVOKE DELETE ON public.member_imports FROM clubadmin_app, clubadmin_operator;
+REVOKE DELETE ON public.member_imports FROM laganda_app, laganda_operator;
 -- The purge job finds ended imports across clubs (IDs only), then works on
 -- each in its club's context.
 CREATE POLICY system_read ON public.member_imports FOR SELECT USING (app.is_system());
@@ -207,4 +207,4 @@ BEGIN
 END
 $$;
 REVOKE EXECUTE ON FUNCTION app.accept_guardian_invitation(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION app.accept_guardian_invitation(text, text) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION app.accept_guardian_invitation(text, text) TO laganda_app;

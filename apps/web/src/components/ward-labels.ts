@@ -2,7 +2,7 @@
 // The "Viewing as" menu's entries (P2.7b): one per person, and people with
 // the same name told apart by what the guardian already sees: the birth
 // year, else their clubs, else marked as a possible duplicate.
-import { personLabel, type PersonSummary } from "@clubadmin/shared";
+import { personLabel, type PersonSummary } from "@laganda/shared";
 
 interface Ward {
   person: PersonSummary;

@@ -2,7 +2,7 @@
 // What /meta/client means for this app (ADR 0029): whether it must or should
 // be updated, and which server features it may use.
 
-import { compareVersions } from "@clubadmin/shared";
+import { compareVersions } from "@laganda/shared";
 
 import type { ClientInfo } from "../api/queries.ts";
 

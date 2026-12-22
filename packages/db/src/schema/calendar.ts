@@ -8,7 +8,7 @@ import {
   CALENDAR_FEED_SCOPES,
   type CalendarFeedRevokedReason,
   type CalendarFeedScope,
-} from "@clubadmin/shared";
+} from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
   check,

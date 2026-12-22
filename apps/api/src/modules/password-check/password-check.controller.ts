@@ -3,7 +3,7 @@
 // stores a new password. Not reachable from the internet: Caddy serves the
 // path on an internal port only, and the payload is signed by Zitadel.
 
-import { PASSWORD_BREACHED, z } from "@clubadmin/shared";
+import { PASSWORD_BREACHED, z } from "@laganda/shared";
 import type { RawBodyRequest } from "@nestjs/common";
 import { Controller, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";

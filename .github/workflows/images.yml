@@ -53,7 +53,7 @@ jobs:
       - name: Build and push (SBOM and provenance attached)
         run: |
           set -euo pipefail
-          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/clubadmin"
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/laganda"
           sha="sha-${GITHUB_SHA::12}"
           if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"; extra="$sha"; else version="$sha"; extra="main"; fi
           mkdir -p "$RUNNER_TEMP/images"
@@ -64,8 +64,8 @@ jobs:
               --build-arg "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               --tag "$prefix-$target:$version" --tag "$prefix-$target:$extra" \
               --sbom=true --provenance=mode=max \
-              --cache-from type=gha,scope=clubadmin-images \
-              --cache-to type=gha,scope=clubadmin-images,mode=max \
+              --cache-from type=gha,scope=laganda-images \
+              --cache-to type=gha,scope=laganda-images,mode=max \
               --metadata-file "$RUNNER_TEMP/images/$target.json" \
               --push .
             digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/images/$target.json")"

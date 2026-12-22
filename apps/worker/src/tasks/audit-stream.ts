@@ -6,9 +6,9 @@
 // that stops in between writes the same events again, which their IDs make
 // harmless.
 
-import { auditStream, type Database } from "@clubadmin/db";
-import { auditStreamKey, packAuditStream } from "@clubadmin/server-kit/audit-stream";
-import type { ObjectStorage } from "@clubadmin/server-kit/object-storage";
+import { auditStream, type Database } from "@laganda/db";
+import { auditStreamKey, packAuditStream } from "@laganda/server-kit/audit-stream";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import { metrics } from "@opentelemetry/api";
 import type { Task } from "graphile-worker";
 
@@ -24,8 +24,8 @@ function registerGauge(): void {
   if (registered) return;
   registered = true;
   metrics
-    .getMeter("clubadmin-worker")
-    .createObservableGauge("clubadmin.audit_stream.lag", {
+    .getMeter("laganda-worker")
+    .createObservableGauge("laganda.audit_stream.lag", {
       description: "Age of the oldest audit event not yet in the audit stream",
       unit: "s",
     })

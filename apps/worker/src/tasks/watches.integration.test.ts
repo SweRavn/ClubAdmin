@@ -3,8 +3,8 @@
 // year ago go with the clubs' marks; a feed a club added goes once nobody
 // has followed it for 30 days; the catalogue and followed feeds stay.
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
-import { uuidv7 } from "@clubadmin/shared";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { uuidv7 } from "@laganda/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { deleteOldWatchData } from "./watches.ts";

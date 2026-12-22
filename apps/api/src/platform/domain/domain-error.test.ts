@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { PROBLEM_TYPES } from "@clubadmin/shared";
-import { CreatePersonSchema } from "@clubadmin/shared";
+import { PROBLEM_TYPES } from "@laganda/shared";
+import { CreatePersonSchema } from "@laganda/shared";
 import { describe, expect, it } from "vitest";
 
 import { DOMAIN_ERRORS, DomainError, type DomainErrorCode, isDomainError } from "./domain-error.ts";

@@ -2,7 +2,7 @@
 // "Mina kanaler" (P2.1): every chat the person is in, across clubs and
 // groups, unread first and then by the latest message; live over the
 // real-time connection. People only as the API presented them (ADR 0022).
-import { formatDateTime } from "@clubadmin/ui";
+import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ChatLiveRefresh } from "../../../../components/chat-live-refresh.tsx";

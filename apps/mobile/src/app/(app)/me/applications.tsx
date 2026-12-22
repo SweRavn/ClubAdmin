@@ -2,7 +2,7 @@
 // My applications (P3.2, #17): join requests for me and my children
 // (withdraw), places in waiting lists (accept or decline an offer, leave the
 // queue) and club-manager hand-overs (accept, decline, cancel mine).
-import { personLabel } from "@clubadmin/shared";
+import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- Foundation: schemas, request context, tenant isolation helpers, record
 -- history (ADR 0017), audit events, transactional outbox and the deletion
--- ledger. Runs as clubadmin_owner (see packages/db/src/migrate.ts).
+-- ledger. Runs as laganda_owner (see packages/db/src/migrate.ts).
 
 CREATE SCHEMA app;
 CREATE SCHEMA history;
@@ -10,16 +10,16 @@ CREATE SCHEMA outbox;
 CREATE SCHEMA privacy;
 
 GRANT USAGE ON SCHEMA public, app, history, audit, outbox, privacy
-  TO clubadmin_app, clubadmin_operator, clubadmin_retention;
+  TO laganda_app, laganda_operator, laganda_retention;
 
 -- New application tables in `public` are readable and writable by the app
 -- roles; row-level security decides which rows.
-ALTER DEFAULT PRIVILEGES FOR ROLE clubadmin_owner IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO clubadmin_app, clubadmin_operator;
-ALTER DEFAULT PRIVILEGES FOR ROLE clubadmin_owner IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO clubadmin_app, clubadmin_operator;
-ALTER DEFAULT PRIVILEGES FOR ROLE clubadmin_owner IN SCHEMA public
-  GRANT SELECT ON TABLES TO clubadmin_retention;
+ALTER DEFAULT PRIVILEGES FOR ROLE laganda_owner IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO laganda_app, laganda_operator;
+ALTER DEFAULT PRIVILEGES FOR ROLE laganda_owner IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO laganda_app, laganda_operator;
+ALTER DEFAULT PRIVILEGES FOR ROLE laganda_owner IN SCHEMA public
+  GRANT SELECT ON TABLES TO laganda_retention;
 
 -------------------------------------------------------------------------------
 -- Request context: transaction-local settings written by withTenant/withActor/
@@ -106,7 +106,7 @@ BEGIN
   );
   EXECUTE format('DROP POLICY IF EXISTS retention_access ON %s', target);
   EXECUTE format(
-    'CREATE POLICY retention_access ON %s TO clubadmin_retention USING (true) WITH CHECK (true)',
+    'CREATE POLICY retention_access ON %s TO laganda_retention USING (true) WITH CHECK (true)',
     target
   );
 END
@@ -150,14 +150,14 @@ ALTER TABLE history.record_changes ENABLE ROW LEVEL SECURITY;
 -- happens in the API). History of global tables (club_id IS NULL) is only
 -- reached through dedicated functions with their own checks (P0.7).
 CREATE POLICY club_read ON history.record_changes FOR SELECT
-  TO clubadmin_app, clubadmin_operator
+  TO laganda_app, laganda_operator
   USING (club_id = app.current_club_id());
 CREATE POLICY retention_all ON history.record_changes
-  TO clubadmin_retention
+  TO laganda_retention
   USING (true) WITH CHECK (true);
 
-GRANT SELECT ON history.record_changes TO clubadmin_app, clubadmin_operator;
-GRANT SELECT, UPDATE, DELETE ON history.record_changes TO clubadmin_retention;
+GRANT SELECT ON history.record_changes TO laganda_app, laganda_operator;
+GRANT SELECT, UPDATE, DELETE ON history.record_changes TO laganda_retention;
 
 -- Writes history rows, one set-based INSERT per statement (statement-level
 -- triggers with transition tables: far cheaper than row triggers for bulk
@@ -181,8 +181,8 @@ DECLARE
   v_request text := nullif(current_setting('app.request_id', true), '');
   v_transaction bigint := pg_current_xact_id()::text::bigint;
 BEGIN
-  IF session_user = 'clubadmin_operator' AND v_actor_kind IS DISTINCT FROM 'operator' THEN
-    RAISE EXCEPTION 'clubadmin_operator must set app.actor_kind = ''operator'' and app.person_id before changing data';
+  IF session_user = 'laganda_operator' AND v_actor_kind IS DISTINCT FROM 'operator' THEN
+    RAISE EXCEPTION 'laganda_operator must set app.actor_kind = ''operator'' and app.person_id before changing data';
   END IF;
 
   IF TG_OP = 'UPDATE' THEN
@@ -355,7 +355,7 @@ END
 $$;
 
 REVOKE ALL ON FUNCTION history.maintain_partitions(integer, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION history.maintain_partitions(integer, integer) TO clubadmin_app;
+GRANT EXECUTE ON FUNCTION history.maintain_partitions(integer, integer) TO laganda_app;
 
 SELECT * FROM history.maintain_partitions(3, 24);
 
@@ -384,17 +384,17 @@ CREATE INDEX events_resource_idx ON audit.events (resource_type, resource_id, cr
 
 ALTER TABLE audit.events ENABLE ROW LEVEL SECURITY;
 CREATE POLICY club_read ON audit.events FOR SELECT
-  TO clubadmin_app, clubadmin_operator
+  TO laganda_app, laganda_operator
   USING (club_id = app.current_club_id());
 CREATE POLICY club_insert ON audit.events FOR INSERT
-  TO clubadmin_app, clubadmin_operator
+  TO laganda_app, laganda_operator
   WITH CHECK (club_id IS NOT DISTINCT FROM app.current_club_id());
 CREATE POLICY retention_all ON audit.events
-  TO clubadmin_retention
+  TO laganda_retention
   USING (true) WITH CHECK (true);
 
-GRANT SELECT, INSERT ON audit.events TO clubadmin_app, clubadmin_operator;
-GRANT SELECT, UPDATE, DELETE ON audit.events TO clubadmin_retention;
+GRANT SELECT, INSERT ON audit.events TO laganda_app, laganda_operator;
+GRANT SELECT, UPDATE, DELETE ON audit.events TO laganda_retention;
 
 -------------------------------------------------------------------------------
 -- Transactional outbox: domain events written in the same transaction as the
@@ -446,7 +446,7 @@ REVOKE ALL ON FUNCTION outbox.enqueue_dispatch() FROM PUBLIC;
 CREATE TRIGGER enqueue_dispatch AFTER INSERT ON outbox.events
   FOR EACH ROW EXECUTE FUNCTION outbox.enqueue_dispatch();
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON outbox.events, outbox.deliveries TO clubadmin_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON outbox.events, outbox.deliveries TO laganda_app;
 
 -------------------------------------------------------------------------------
 -- Deletion ledger: IDs of erased people, kept outside per-club exports and
@@ -459,4 +459,4 @@ CREATE TABLE privacy.deletion_ledger (
   reason text NOT NULL
 );
 
-GRANT SELECT, INSERT ON privacy.deletion_ledger TO clubadmin_app, clubadmin_retention;
+GRANT SELECT, INSERT ON privacy.deletion_ledger TO laganda_app, laganda_retention;

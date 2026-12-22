@@ -33,9 +33,9 @@ services:
         # pgBackRest only speaks HTTPS to S3: the backup containers reach Garage
         # through Caddy under this name (BACKUP_S3_ENDPOINT).
         aliases:
-          - s3.${APP_DOMAIN:-clubadmin.localhost}
+          - s3.${APP_DOMAIN:-laganda.localhost}
           # The backup drill's storage with object lock (profile "drill").
-          - locked.${APP_DOMAIN:-clubadmin.localhost}
+          - locked.${APP_DOMAIN:-laganda.localhost}
     volumes:
       - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
       - ./caddy/placeholder.html:/srv/placeholder/index.html:ro
@@ -61,7 +61,7 @@ services:
 
   # S3 storage with versioning and object lock (Versity S3 Gateway,
   # Apache-2.0), which Garage does not have: only for the backup drill
-  # (infra/backup/ci-drill.sh). The root key makes the buckets; ClubAdmin's
+  # (infra/backup/ci-drill.sh). The root key makes the buckets; Laganda's
   # keys get what infra/backup/README.md says they should have.
   object-lock:
     image: ghcr.io/versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158

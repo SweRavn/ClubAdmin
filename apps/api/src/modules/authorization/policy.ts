@@ -3,7 +3,7 @@
 // actor's relationships and the resource scope its loader read. Every policy
 // has allow and deny tests (authorization.policy.test.ts).
 
-import type { GroupKind, Permission } from "@clubadmin/shared";
+import type { GroupKind, Permission } from "@laganda/shared";
 
 import type { PersonGroupRow, PersonInClubRow } from "./authorization.repository.ts";
 import type { Actor, GroupRef } from "./relationship-set.ts";

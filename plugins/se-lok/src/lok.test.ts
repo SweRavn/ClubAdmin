@@ -2,8 +2,8 @@
 // LOK-stöd under RF's rules of 22 May 2025 (P2.7 tests, item 2), with exact
 // expectations, and the plugin through the conformance suite.
 
-import { minimizePerson, type PluginPerson, type PluginSession } from "@clubadmin/plugin-api";
-import { checkConformance, testContext } from "@clubadmin/plugin-api/testing";
+import { minimizePerson, type PluginPerson, type PluginSession } from "@laganda/plugin-api";
+import { checkConformance, testContext } from "@laganda/plugin-api/testing";
 import { describe, expect, it } from "vitest";
 
 import { evaluatePeriodSessions, evaluateSessionAlone, RULES_2025_07_01, seLok } from "./index.ts";

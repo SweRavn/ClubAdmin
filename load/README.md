@@ -53,9 +53,9 @@ Locally, against the development services and an API in production mode:
 ```bash
 pnpm dev:services
 pnpm db:reset --scenario load --size 10
-pnpm --filter @clubadmin/api build
+pnpm --filter @laganda/api build
 cd apps/api && (set -a; . ../../.env.local; set +a
-  NODE_ENV=production LOAD_TEST=true PUBLIC_WEB_URL=https://clubadmin.localhost PUBLIC_API_URL=http://127.0.0.1:4000 \
+  NODE_ENV=production LOAD_TEST=true PUBLIC_WEB_URL=https://laganda.localhost PUBLIC_API_URL=http://127.0.0.1:4000 \
   node --import ./dist/instrumentation.js ./dist/main.js) &
 pnpm load:run --rate 0.25 --duration 1m
 ```

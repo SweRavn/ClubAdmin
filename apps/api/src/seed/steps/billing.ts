@@ -7,9 +7,9 @@
 // days. The seller is the fictional demo seller. With billing off the demo
 // has no billing data (docs/seed-data.md).
 
-import { eq, ledger, type LedgerSettings, sql, tables, type Tx } from "@clubadmin/db";
-import { DEMO_SELLER } from "@clubadmin/server-kit";
-import { periodAt } from "@clubadmin/shared";
+import { eq, ledger, type LedgerSettings, sql, tables, type Tx } from "@laganda/db";
+import { DEMO_SELLER } from "@laganda/server-kit";
+import { periodAt } from "@laganda/shared";
 
 import type { DemoStep } from "../environment.ts";
 

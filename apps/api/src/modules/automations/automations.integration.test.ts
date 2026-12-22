@@ -9,7 +9,7 @@
 // operator approves it, listed for every club; another club's manager gets
 // 404; the treasurer installs the cash desk reminder (issue #39).
 
-import { createTestDatabase, type TestDatabase } from "@clubadmin/db/testing";
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   Applet,
   AppletPage,
@@ -18,8 +18,8 @@ import type {
   AutomationMessage,
   AutomationRunPage,
   MyTaskPage,
-} from "@clubadmin/shared";
-import { uuidv7 } from "@clubadmin/shared";
+} from "@laganda/shared";
+import { uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -146,7 +146,7 @@ async function install(club: BuiltClub, applet: Applet): Promise<AutomationInsta
 describe("an official applet installed by a club", () => {
   it("welcomes a new member by name in the club's language, readable through their notice", async () => {
     const { club, member } = await automationsClub();
-    const applet = await officialApplet(club, "clubadmin.welcome-club");
+    const applet = await officialApplet(club, "laganda.welcome-club");
     const installation = await install(club, applet);
     expect(installation.applet.official).toBe(true);
     expect(installation.runAs?.id).toBe(club.manager.id);
@@ -219,7 +219,7 @@ describe("an official applet installed by a club", () => {
 
   it("tests by sending to the caller only, and previews without writing", async () => {
     const { club } = await automationsClub();
-    const installation = await install(club, await officialApplet(club, "clubadmin.welcome-club"));
+    const installation = await install(club, await officialApplet(club, "laganda.welcome-club"));
     // The letter's document goes with the test letter too.
     const document = uuidv7();
     await t.query(
@@ -271,7 +271,7 @@ describe("an official applet installed by a club", () => {
       "SELECT id FROM roles WHERE club_id = $1 AND template_key = 'registrar'",
       [club.id],
     );
-    const applet = await officialApplet(club, "clubadmin.new-board-member");
+    const applet = await officialApplet(club, "laganda.new-board-member");
     const res = await api(club.manager.id, "POST", `/clubs/${club.id}/automations`, {
       body: {
         appletVersionId: applet.versions.at(-1)!.id,
@@ -306,7 +306,7 @@ describe("an official applet installed by a club", () => {
 
   it("skips runs while turned off, and pauses when the installer loses the permission", async () => {
     const { club, member } = await automationsClub();
-    const installation = await install(club, await officialApplet(club, "clubadmin.welcome-club"));
+    const installation = await install(club, await officialApplet(club, "laganda.welcome-club"));
     const off = await api(
       club.manager.id,
       "PATCH",
@@ -345,7 +345,7 @@ describe("an official applet installed by a club", () => {
   it("is not found from another club", async () => {
     const { club } = await automationsClub();
     const { club: other } = await automationsClub();
-    const installation = await install(club, await officialApplet(club, "clubadmin.welcome-club"));
+    const installation = await install(club, await officialApplet(club, "laganda.welcome-club"));
     for (const url of [
       `/clubs/${other.id}/automations/${installation.id}`,
       `/clubs/${other.id}/automations/${installation.id}/runs`,
@@ -361,7 +361,7 @@ describe("an official applet installed by a club", () => {
 describe("the cash desk reminder (issue #39)", () => {
   it("is installed by the treasurer; the club manager and a team's keeper may not", async () => {
     const { club } = await automationsClub();
-    const applet = await officialApplet(club, "clubadmin.cash-desk-contribution-reminder");
+    const applet = await officialApplet(club, "laganda.cash-desk-contribution-reminder");
     const treasurer = await buildPerson(s);
     const keeper = await buildPerson(s);
     const team = await s.groups.createGroup(club.ctx, { name: "P2015", kind: "team" });
@@ -406,7 +406,7 @@ describe("a club's own applet", () => {
     });
     expect(named.statusCode).toBe(400);
     const reserved = await api(club.manager.id, "POST", `/clubs/${club.id}/applets`, {
-      body: { manifest: { ...manifest("Hej"), key: "clubadmin.mine" } },
+      body: { manifest: { ...manifest("Hej"), key: "laganda.mine" } },
     });
     expect(reserved.statusCode).toBe(409);
   });

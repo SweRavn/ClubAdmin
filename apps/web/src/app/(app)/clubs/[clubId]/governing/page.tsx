@@ -2,8 +2,8 @@
 // Governing documents (P2.4, ADR 0049): the club's series (statutes,
 // minutes, policies) with their documents and status. Those who manage
 // governing documents create series and drafts.
-import { enumKey } from "@clubadmin/i18n";
-import { SERIES_KINDS } from "@clubadmin/shared";
+import { enumKey } from "@laganda/i18n";
+import { SERIES_KINDS } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";

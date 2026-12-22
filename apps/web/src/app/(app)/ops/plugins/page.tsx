@@ -3,7 +3,7 @@
 // version, publisher, licence, contract version, regions, the data it is
 // given and the hosts it calls. Incompatible plugins never get here: the API
 // refuses to start with one.
-import { enumKey } from "@clubadmin/i18n";
+import { enumKey } from "@laganda/i18n";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 

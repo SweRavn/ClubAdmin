@@ -11,8 +11,8 @@
 // Written through the services as the personas; their events are history
 // (no notices are sent when the worker starts).
 
-import { getCountryPack } from "@clubadmin/country-packs";
-import { sql, type TenantContext } from "@clubadmin/db";
+import { getCountryPack } from "@laganda/country-packs";
+import { sql, type TenantContext } from "@laganda/db";
 
 import type { DemoStep } from "../environment.ts";
 
