@@ -1,8 +1,8 @@
 # 0071 — Product name: Laganda
 
 **Status:** Accepted (2026-12-19, the maintainer's decision; revised the
-same day: internal identifiers are renamed too, decision 5); to be built in
-P3.21 parts A and B. Settles the open Phase 3 decision "the product's new name"
+same day: internal identifiers are renamed too, decision 5); built in P3.21
+parts A and B (2026-12-22). Settles the open Phase 3 decision "the product's new name"
 (`docs/roadmap.md`). Amends ADR 0028 (the app's identifiers).
 
 **Context.** "ClubAdmin" is already the name of another product, so the

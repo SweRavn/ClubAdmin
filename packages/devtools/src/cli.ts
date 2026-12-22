@@ -17,7 +17,7 @@ import {
   serviceStates,
 } from "./compose.ts";
 import { doctor } from "./doctor.ts";
-import { ensureEnvLocal, loadEnv, requireEnv, setEnvValues } from "./env.ts";
+import { ensureEnvLocal, loadEnv, outdatedEnvReason, requireEnv, setEnvValues } from "./env.ts";
 import { setupGarage } from "./garage.ts";
 import { fetchWithCa, isCertificateError, servedChain } from "./https.ts";
 import { idpPersonas, idpSyncRefusal, syncPersonas } from "./idp-sync.ts";
@@ -253,6 +253,11 @@ If that does not help, restart Docker Desktop, then run \`pnpm dev:services\` ag
 }
 
 async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<boolean> {
+  const outdated = outdatedEnvReason(loadEnv());
+  if (outdated) {
+    console.error(outdated);
+    return false;
+  }
   const added = ensureEnvLocal();
   if (added.length > 0) console.log(`.env.local: generated ${added.length} setting(s).`);
   if (enableBackup && setEnvValues({ BACKUP_ENABLED: "true" }).length > 0) {

@@ -393,6 +393,24 @@ export function upgradeEnvText(text: string): { text: string; upgraded: string[]
 }
 
 /**
+ * What to do about settings from before the code's identifiers were renamed
+ * (P3.21 part B, ADR 0071), or null: their databases, volumes and hostnames
+ * have the old names and are started over.
+ */
+export function outdatedEnvReason(env: ReadonlyMap<string, string>): string | null {
+  if (!env.get("DATABASE_OWNER_URL")?.includes("clubadmin_owner")) return null;
+  return [
+    ".env.local is from before the rename to Laganda. Start over once (this deletes",
+    "the local databases, files and emails):",
+    "  docker compose --project-name clubadmin --profile full --profile backup down --volumes --remove-orphans",
+    "  rm .env.local",
+    "  pnpm dev",
+    "  pnpm dev:trust-ca     # and with --android or --ios for an emulator or simulator",
+    'More: docs/development.md, "After the rename to Laganda".',
+  ].join("\n");
+}
+
+/**
  * Creates .env.local, appends missing keys and applies ENV_UPGRADES. Existing
  * values are otherwise never changed. Returns the keys added or upgraded.
  */

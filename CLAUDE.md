@@ -55,6 +55,8 @@ PostgreSQL. All TypeScript. See `docs/architecture.md`.
    club. Calendar-type values (birth dates, all-day events) use `date`.
 9. **i18n.** No user-facing string literals in components or emails. Use message
    keys (ICU format). Swedish (`sv`) and English (`en`) must both be complete.
+   The product's name is written `{product}` in messages and comes from
+   `productName()` elsewhere, never as text (ADR 0071).
 10. **Licences.** Only add dependencies whose licence is on the allow list in
    `docs/licensing.md`. CI enforces this.
 11. **Billing is optional.** Code must work with `BILLING_ENABLED=false`

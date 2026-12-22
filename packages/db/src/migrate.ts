@@ -38,7 +38,8 @@ export class MigrationChecksumError extends Error {
   constructor(names: string[]) {
     super(
       `Already applied migrations have changed: ${names.join(", ")}. ` +
-        "Migrations are forward-only: never edit a migration that has been applied; add a new one.",
+        "Migrations are forward-only: never edit a migration that has been applied; add a new one. " +
+        "A development database that ran another version of them is recreated with `pnpm db:reset`.",
     );
     this.name = "MigrationChecksumError";
   }

@@ -41,6 +41,25 @@ pnpm dev:smoke         # optional: checks every service end to end
 machine (git-ignored, never commit it). Apps and scripts read `.env` first and
 then `.env.local`.
 
+### After the rename to Laganda
+
+The code's identifiers changed once (ADR 0071): databases, roles, volumes,
+hostnames and `LAGANDA_*` variables. An environment from before starts over
+(this deletes its local databases, files and emails); `pnpm dev` says so when
+it finds an old `.env.local`:
+
+```
+docker compose --project-name clubadmin --profile full --profile backup down --volumes --remove-orphans
+rm .env.local
+pnpm install
+pnpm dev
+pnpm dev:trust-ca      # again, for the new hostnames; also --android / --ios
+```
+
+Uninstall the old development app from emulators and phones
+(`adb uninstall org.clubadmin.app.dev`), and change `clubadmin.localhost`
+names in a hosts file to `laganda.localhost`.
+
 ## Daily workflow
 
 ```
@@ -214,9 +233,7 @@ Metro in WSL and the emulator on Windows (`adb` over TCP); iOS needs a Mac.
   Caddy's local CA), `preview` and `production` (`APP_VARIANT=production
 pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
   `PRODUCT_NAME`, `APP_ID` and `APP_SCHEME` give an installation's own build
-  its name and identifiers (ADR 0071). A development build from before the
-  rename has another ID: uninstall it once
-  (`adb uninstall org.clubadmin.app.dev`).
+  its name and identifiers (ADR 0071).
   The build reads `AUTH_MOBILE_CLIENT_ID`, `AUTH_PROJECT_ID`,
   `AUTH_ISSUER` and `MOBILE_API_URL` from the environment (`set -a; .
 ./.env.local; set +a` before building), and `EXPO_UPDATES_URL` for

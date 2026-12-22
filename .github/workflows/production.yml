@@ -12,7 +12,9 @@ name: Production install and update
 # target branch for a pull request, the parent commit on main. A previous
 # version without scripts/install.sh (before P3.16) cannot be installed:
 # then this commit is installed and deployed over itself, and the
-# compatibility step is skipped (it says so in the job summary).
+# compatibility step is skipped (it says so in the job summary). The same
+# goes for a version from before the rename to Laganda (ADR 0071): its
+# database is not carried over.
 
 on:
   push:
@@ -57,14 +59,14 @@ jobs:
           fi
           tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$base" 2>/dev/null || true)"
           previous="$(git rev-parse "${tag:-$base}^{commit}")"
-          if git cat-file -e "$previous:scripts/install.sh" 2>/dev/null; then
+          if git grep -q 'sweravn/laganda"' "$previous" -- scripts/lib/common.sh 2>/dev/null; then
             echo "commit=$previous" >> "$GITHUB_OUTPUT"
             echo "compatible=true" >> "$GITHUB_OUTPUT"
             echo "Previous version: ${tag:-$previous}" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
             echo "compatible=false" >> "$GITHUB_OUTPUT"
-            echo "The previous version (${tag:-$previous}) has no scripts/install.sh: this commit is installed and deployed over itself; the compatibility step is skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "The previous version (${tag:-$previous}) cannot be installed and updated (before P3.16 or the rename to Laganda): this commit is installed and deployed over itself; the compatibility step is skipped." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # A test installation: Caddy's own CA (no public names), no ClamAV, the

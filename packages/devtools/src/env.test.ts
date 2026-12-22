@@ -10,6 +10,7 @@ import {
   ensureEnvLocal,
   expand,
   missingEnvLines,
+  outdatedEnvReason,
   parseEnv,
   upgradeEnvText,
 } from "./env.ts";
@@ -30,6 +31,17 @@ describe("parseEnv", () => {
 describe("expand", () => {
   it("replaces known ${VAR} references and keeps unknown ones", () => {
     expect(expand("x-${A}-${B}", new Map([["A", "1"]]))).toBe("x-1-${B}");
+  });
+});
+
+describe("outdatedEnvReason", () => {
+  it("tells an environment from before the rename to start over, never a new one", () => {
+    const old = new Map([
+      ["DATABASE_OWNER_URL", "postgresql://clubadmin_owner:x@127.0.0.1/clubadmin"],
+    ]);
+    expect(outdatedEnvReason(old)).toContain("--project-name clubadmin");
+    expect(outdatedEnvReason(parseEnv(missingEnvLines(new Map()).join("\n")))).toBeNull();
+    expect(outdatedEnvReason(new Map())).toBeNull();
   });
 });
 

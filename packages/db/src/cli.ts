@@ -4,7 +4,12 @@ import { loadEnvFiles } from "@laganda/server-kit";
 import pg from "pg";
 
 import { bootstrap, passwordsFromEnv } from "./bootstrap.ts";
-import { compareMigrations, migrate, readMigrationFiles } from "./migrate.ts";
+import {
+  compareMigrations,
+  migrate,
+  MigrationChecksumError,
+  readMigrationFiles,
+} from "./migrate.ts";
 import { lintMigrations } from "./migration-lint.ts";
 import { redactUrl } from "./urls.ts";
 
@@ -49,6 +54,8 @@ async function main(command: string | undefined): Promise<number> {
           .catch(() => ({ rows: [] }));
         const status = compareMigrations(readMigrationFiles(), rows);
         console.log(JSON.stringify(status, null, 2));
+        if (status.changed.length > 0)
+          console.error(new MigrationChecksumError(status.changed).message);
         return status.pending.length + status.changed.length === 0 ? 0 : 1;
       } finally {
         await client.end();
