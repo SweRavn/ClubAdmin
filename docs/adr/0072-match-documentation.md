@@ -1,0 +1,112 @@
+# 0072 — Match documentation: one match, one clock, and tools that share them
+
+**Status:** Accepted (the maintainer's decisions of 2026-12-22); to be built
+in P3.22. Builds on ADR 0034 (activities), ADR 0035 (attendance and the
+offline outbox), ADR 0028 (the mobile app) and ADR 0025 (authorization).
+The Phase 4 match reports and tournaments use it.
+
+**Context.** A coach wants to see during a match how long each player has
+played, and to substitute in a second or two while watching the pitch. Other
+needs concern the same match: starting and stopping the clock, a spoken
+note to bring up at the next training, keeping the score, filming. As
+separate small apps, each would have its own match, squad and clock, and
+"the goal in minute 34" would not be the same moment in the film as in the
+substitutions. Sports halls and pitches often have no network.
+
+**Decision.**
+
+1. **Tools are built in, in one frame.** Match documentation
+   ("Matchdokumentation") is a function of Laganda on activities of kind
+   `match`. Tools (playing time, notes, score, film) are screens and code in
+   the same web and mobile apps, not separate apps or web views. A tool is
+   an entry in a registry in `packages/shared` (`MATCH_TOOLS`): its key, its
+   event types with their Zod schemas, the permission to record and the
+   permission to read each type, and which sports it suits. A club turns
+   tools on and off. Outside developers adding tools of their own (sandboxed
+   web views) is a later decision; nothing here depends on it.
+
+2. **One match record, an event log.** An activity has at most one
+   `match_records` row. Everything that happens is an event in
+   `match_events` (kick-off, end of period, substitution, note, goal):
+   the ID is made on the device (UUIDv7), and it has the time it happened,
+   the tool, the type and a payload of IDs and numbers. Events are never
+   changed: a correction is a new event that replaces or voids another.
+   What the screens show (who is on the pitch, minutes per player, the
+   score) is computed from the events by one pure function per tool in
+   `packages/shared`, the same code in the app and the API.
+
+3. **One clock, from time stamps.** The clock is not a counter. It is the
+   events `period_started`, `clock_stopped`, `clock_resumed` and
+   `period_ended`; the time shown is computed from them and the device's
+   clock. A locked phone, a closed app or a flat battery therefore loses no
+   time. Every tool places its events on this clock, so a film's position is
+   the event's time minus the time the recording started.
+
+4. **Recording never needs a network.** The match, the squad and the
+   formations are on the device before the match (prefetched the day
+   before and when the activity is opened). Events go to local encrypted
+   storage first and then to the outbox (ADR 0035); sending the same event
+   again changes nothing.
+
+5. **Several devices.** Devices with a network follow each other through the
+   existing realtime channel. Without one, each records on its own and they
+   are merged when they connect:
+   - each batch carries the device's current time, so the server corrects a
+     device whose clock is wrong before it orders the events;
+   - **one device keeps the clock** at a time (whoever started the match;
+     another can take it over). Clock events from a device that was not the
+     keeper are kept but not used, and shown to the keeper to accept;
+   - two devices that both record substitutions for the same team: the
+     same, one keeper per tool. Notes, and films, have no keeper.
+   Direct phone-to-phone synchronisation without a network is left out.
+
+6. **Sports and formations are data.** A *sport format* says how a match is
+   divided (halves, thirds, quarters or sets, their length, whether the clock
+   stops), how many are on the pitch, whether playing time counts in minutes
+   or in sets, and which pitch is drawn. A *formation* belongs to a format:
+   positions with a name, a short label and a place on the pitch (`x`, `y`
+   from 0 to 1). Those we ship are files in the repository with exactly the
+   schema of a club's own. A club copies them or creates its own; a team's
+   coaches can create formations for their team. A match keeps its own copy
+   of what it used, so later changes never alter an old match.
+
+7. **Playing time is for the coaches only.** Reading and recording playing
+   time and line-ups needs `group.playing_time.manage`, which the templates
+   head coach and assistant coach have. Team managers, club managers,
+   players and guardians do not see it, and a group's owners do not get it
+   through ownership. A club can give the permission to another role
+   (ADR 0046), which is audited. The other tools do not leak it: a person
+   who keeps the score gets the clock and the score, not the line-up.
+   **The exception the law requires:** playing time is personal data, so a
+   person's own export (GDPR article 15, P1.8b) contains their own minutes.
+   There is no other view of it.
+
+8. **Notes belong to who made them.** A note (spoken, at most 60 seconds, or
+   written) is read by its author only, who may share it with the team's
+   coaches. Notes are deleted 180 days after the match, or earlier by the
+   author. The recording screen says not to record health information.
+   Recordings are not transcribed.
+
+9. **Film and score are tools of their own, later.** Score comes as the
+   second tool (P3.22 part C) and later feeds match reports and tournaments.
+   Filming records on the device without a network and uploads on Wi-Fi
+   afterwards; its storage cost, the consents of those filmed (mostly
+   children), opponents and players with protected identity need an ADR of
+   their own (Phase 4, with streaming).
+
+**Consequences.**
+- The app gets native modules (microphone, keep the screen on), which need a
+  new store build (ADR 0028).
+- An event log means more rows than a table of totals: a match gives some
+  hundred events. Season summaries read a derived table with one row per
+  player and match, rewritten when a match's events change.
+- Clubs that do not stop the clock get gross time, as the referee's watch
+  shows. That is a setting of the format, not an error.
+
+**Alternatives considered.**
+- *Separate apps per tool:* own logins, squads and clocks; rejected above.
+- *Totals saved by the app at the end:* simplest, but a crash loses the
+  match, corrections cannot be traced and other tools have nothing to
+  attach to.
+- *Merging two devices' clocks automatically:* gives plausible but wrong
+  times when both are offline. One keeper is easy to understand.

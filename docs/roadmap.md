@@ -145,6 +145,7 @@ have settled.
 | [P3.16](prompts/P3.16-production-and-load.md) (built; the measured run on the reference machine is still to be made) | **Production deployment, updates and load tests** (ADR 0070). App images (api, worker, web, tools) built and signed in CI, `compose.prod.yml` with real certificates, `install.sh` for a fresh machine and `deploy.sh` that fetches a version from git, backs up, migrates and switches only when the new version is ready (the previous release tested against the new schema in CI); the app built for a given server; two API instances behind one load balancer in CI; k6 load tests (a Sunday evening, a match day, a sign-up rush) nightly and on a production-sized machine, and concurrency tests on shared rows. Processes in `docs/operations/production.md`. | P3.1–P3.15 | ADR 0070 |
 | [P3.17](prompts/P3.17-app-updates.md) | **Over-the-air app updates from our own server** (decided 2026-12-05: no EAS). An update server for the Expo Updates protocol in the production stack, bundles in our object storage, every update signed with our key (the app refuses unsigned ones), `preview` and `production` channels with promotion, rollback in one command, publishing from CI on release tags, critical updates applied on the next foreground; Maestro proves an update reaches an installed build. What may ship as an update and what needs a native build: `docs/operations/production.md`. | P3.16 | ADR 0028 amended |
 | [P3.21](prompts/P3.21-product-name.md) | **Product name: Laganda** (ADR 0071, decided 2026-12-19). Everything people see says Laganda: web, apps, emails, push, calendar feeds, login pages and documentation; the name lives in one place (`PRODUCT_NAME`, which a self-hosted installation may change) and messages use it as `{product}`. The apps get the identifiers they keep in the stores (`eu.laganda.app`, `laganda://`); the hosted service runs on `laganda.eu`. Part B renames the code's own identifiers too (`@laganda/*`, the database roles, environment variables, images), once and before launch, rewriting the merged migrations as a one-time exception (no installation holds data to keep). Before the apps go to the stores. | P3.16 | ADR 0071, ADR 0028 amended |
+| [P3.22](prompts/P3.22-match-documentation.md) | **Match documentation and playing time** (ADR 0072, decided 2026-12-22). A match gets one record and one clock that tools attach to, working without a network. First tool: playing time, where the coach chooses a sport and a formation (shipped or the club's own), sees the players at their positions and substitutes in two taps; only the coaches see it. Then spoken notes and the season summary, then the score. Filming is Phase 4. | P1.5, P2.10, P2.11 | ADR 0072 |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
@@ -229,7 +230,9 @@ programmes (ADR 0054, P2.9), which hold the generated matches:
 - **Match reports** for the club's own matches (activities of kind `match`,
   in tournaments or not): the result, who played, scorers and notes,
   feeding the team's statistics; names only through the PersonPresenter,
-  players with protected identity never listed publicly (ADR 0022).
+  players with protected identity never listed publicly (ADR 0022). They
+  read the match record of P3.22 (ADR 0072); playing time stays with the
+  coaches.
 - Officials, referees and the score table are volunteer duties (ADR 0050).
   Needs an ADR and a prompt before it is built.
 
@@ -241,6 +244,8 @@ register of people's qualifications (training, licences) for duties and
 leaders (ADR 0050) · live streaming and recordings (a video broadcast
 started from a chat channel, e.g. a match sent to everyone in a group,
 including supporters such as a grandparent who is in the group to watch its
-matches; recordings kept per the club's retention) · staff time reporting
+matches; recordings kept per the club's retention) · filming a match as a
+tool of the match documentation, recorded without a network and placed on the
+match's clock (ADR 0072) · staff time reporting
 and salary data with payroll export · bookkeeping integrations (Fortnox, Visma) · more country
 packs · federation integrations · public API for third parties.
