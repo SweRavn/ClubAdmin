@@ -95,6 +95,28 @@ id = "GHSA-5pwf-qwq7-cwxj"
 ignoreUntil = 2027-01-31
 reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
 
+# Four more for domutils 3.2.2 the same evening (CVSS 7.5, and 5.3 three times).
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-01-31
+reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4.1, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-01-31
+reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4.1, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-01-31
+reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4.1, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+ignoreUntil = 2027-01-31
+reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4.1, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
 # Advisories found 2026-12-21. Both are in development and build tooling and
 # are fixed only in a new major that their dependants do not accept.
 
