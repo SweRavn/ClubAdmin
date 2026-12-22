@@ -80,6 +80,20 @@ function Activity({ activityId }: { activityId: string }) {
   );
 
   const a = activity.data;
+  // Leaders of one of its groups (or those who manage it) take attendance.
+  const its = a?.groups ?? cached?.groups ?? [];
+  const leads =
+    a?.canManage === true ||
+    (myGroups.data?.groups ?? []).some(
+      (g) =>
+        its.some((x) => x.id === g.group.id) &&
+        g.functions.some((f) => f !== "member" && f !== "physio"),
+    );
+  // Before the early returns below: an activity opened without a cached entry
+  // (just created, or from a notification) renders those first.
+  const permissions = useMyPermissions(
+    (a?.kind ?? cached?.kind) === "match" && leads ? (a?.clubId ?? cached?.club.id ?? "") : "",
+  );
   const programmeLink = a?.programmeId
     ? `/programmes/${a.clubId}/${a.programmeId}?day=${new Intl.DateTimeFormat("sv-SE", {
         timeZone: a.timeZone,
@@ -106,17 +120,6 @@ function Activity({ activityId }: { activityId: string }) {
   const place = a ? (a.location?.name ?? a.locationText) : cached!.place;
   const groups = a?.groups ?? cached!.groups;
   const cancelled = status === "cancelled";
-  // Leaders of one of its groups (or those who manage it) take attendance.
-  const leads =
-    a?.canManage === true ||
-    (myGroups.data?.groups ?? []).some(
-      (g) =>
-        groups.some((x) => x.id === g.group.id) &&
-        g.functions.some((f) => f !== "member" && f !== "physio"),
-    );
-  const permissions = useMyPermissions(
-    kind === "match" && leads ? (a?.clubId ?? cached!.club.id) : "",
-  );
   const documents = documentsMatch(permissions.data, { kind, status, groups });
   const when =
     (a?.allDay ?? cached?.allDay)

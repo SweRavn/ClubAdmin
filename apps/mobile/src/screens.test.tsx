@@ -5,7 +5,7 @@
 
 import { withFallback } from "@laganda/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react-native";
+import { act, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
@@ -519,7 +519,32 @@ function seededClient() {
   return client;
 }
 
-function renderScreen(node: ReactNode) {
+/** An activity as the API answers for one that was just created. */
+const created = (id: string) => ({
+  id,
+  clubId: SVK,
+  kind: "match",
+  title: "Match",
+  status: "scheduled",
+  cancelledReason: null,
+  startsAt: "2030-01-01T17:00:00Z",
+  endsAt: "2030-01-01T18:30:00Z",
+  timeZone: "Europe/Stockholm",
+  allDay: false,
+  meetAt: null,
+  meetPlace: null,
+  location: null,
+  locationText: null,
+  notes: null,
+  leaderNotes: null,
+  transportMode: null,
+  responseMode: "requested",
+  groups: [{ id: F2017, name: "F2017" }],
+  leaders: [],
+  canManage: true,
+});
+
+function renderScreen(node: ReactNode, client = seededClient()) {
   return render(
     <SafeAreaProvider
       initialMetrics={{
@@ -527,7 +552,7 @@ function renderScreen(node: ReactNode) {
         insets: { top: 0, left: 0, right: 0, bottom: 0 },
       }}
     >
-      <QueryClientProvider client={seededClient()}>
+      <QueryClientProvider client={client}>
         <IntlProvider locale="en" timeZone="Europe/Stockholm" messages={withFallback("en")}>
           <ClubProvider>{node}</ClubProvider>
         </IntlProvider>
@@ -589,6 +614,22 @@ describe("screens", () => {
     expect(screen.getAllByText("Match").length).toBeGreaterThan(0);
     expect(screen.getByText("Cancelled: Hallen är upptagen av kommunen")).toBeTruthy();
     expect(screen.getByText("Strandvikens sporthall")).toBeTruthy();
+  });
+
+  it("an activity opened without a cached entry shows when it arrives", async () => {
+    // Just created, or from a notification: nothing of it is on the phone.
+    const id = "0199a000-0000-7000-8099-0000000000aa";
+    mockParams = { activityId: id };
+    type Module = { default: () => ReactNode };
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- after the mocks
+    const Activity = (require("./app/(app)/activities/[activityId].tsx") as Module).default;
+    const client = seededClient();
+    renderScreen(<Activity />, client);
+    expect(screen.queryByTestId("activity-screen")).toBeNull();
+    act(() => {
+      client.setQueryData(["activity", id, ANNA, "self"], created(id));
+    });
+    expect(await screen.findByTestId("activity-screen")).toBeTruthy();
   });
 
   it("My channels lists unread first, with people only as the API presented them", () => {
