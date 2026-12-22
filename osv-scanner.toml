@@ -83,6 +83,18 @@ id = "GHSA-9j36-46c5-8qff"
 ignoreUntil = 2027-01-31
 reason = "css-what 6.2.2 through css-select in react-native-svg: parses selectors only in SVG markup passed to SvgCss/SvgXml, which the app does not use (it draws its own icon as components); no user or remote SVG is rendered. Revisit with the next react-native-svg."
 
+# domutils 3.2.2 (found 2026-12-22; CVSS 7.5 and 5.3): the same way in.
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-01-31
+reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-01-31
+reason = "domutils 3.2.2 through css-select in react-native-svg (fixed only in domutils 4, a new major that css-select 5 does not accept): walks only SVG markup passed to SvgCss/SvgXml, which the app does not use; no user or remote SVG is rendered. Revisit with the next react-native-svg."
+
 # Advisories found 2026-12-21. Both are in development and build tooling and
 # are fixed only in a new major that their dependants do not accept.
 
