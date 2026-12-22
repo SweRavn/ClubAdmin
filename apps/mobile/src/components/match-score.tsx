@@ -59,9 +59,28 @@ export function ScoreBar({
   // In sets, the points of the set being played; the sets beside them.
   const shown = sets ? score.periods.find((p) => p.period === period) : score.total;
   const names = { own: t("own"), opponent: opponent ?? t("opponent") };
+  // Above the pitch, everything on one line where it fits: the pitch needs the height.
+  const oneLine = !large && scorePoints(format).length === 1;
   const side = (which: MatchSide) => (
-    <View key={which} style={{ flex: 1, alignItems: "center", gap: theme.space(1) }}>
-      <Muted style={{ textAlign: "center" }}>{names[which]}</Muted>
+    <View
+      key={which}
+      style={{
+        flex: 1,
+        flexDirection: oneLine ? "row" : "column",
+        alignItems: "center",
+        gap: theme.space(oneLine ? 2 : 1),
+      }}
+    >
+      <Text
+        numberOfLines={oneLine ? 1 : 2}
+        style={{
+          color: theme.colors.muted,
+          fontSize: theme.type.small,
+          ...(oneLine ? { flex: 1 } : { textAlign: "center" }),
+        }}
+      >
+        {names[which]}
+      </Text>
       <View
         accessible
         accessibilityLiveRegion="polite"

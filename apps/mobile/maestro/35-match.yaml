@@ -28,9 +28,10 @@ name: A match documented without coverage
 - setAirplaneMode: enabled
 - tapOn:
     id: "match-same-as-last"
+# The goalkeeper is at the bottom of the pitch, below a small screen's edge.
 - extendedWaitUntil:
     visible:
-      id: "position-gk"
+      id: "position-st"
     timeout: 10000
 - scrollUntilVisible:
     element:
@@ -75,8 +76,11 @@ name: A match documented without coverage
     visible:
       id: "match-status-running"
     timeout: 20000
-- assertVisible:
-    id: "played-gk"
+- scrollUntilVisible:
+    element:
+      id: "played-gk"
+    direction: DOWN
+    timeout: 20000
 - setAirplaneMode: disabled
 - extendedWaitUntil:
     notVisible:
