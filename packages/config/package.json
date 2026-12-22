@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@eslint/js": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-simple-import-sort": "catalog:",
     "globals": "catalog:",
     "typescript-eslint": "catalog:"

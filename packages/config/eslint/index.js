@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
+import reactHooks from "eslint-plugin-react-hooks";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -165,6 +166,17 @@ export function createConfig({ tsconfigRootDir }) {
       files: ["apps/web/src/**/*.tsx", "packages/ui/src/**/*.tsx", "apps/mobile/src/**/*.tsx"],
       ignores: ["**/*.test.tsx"],
       rules: { "laganda/no-jsx-literal-strings": "error" },
+    },
+    {
+      // A hook after an early return crashes the screen when the return stops
+      // happening, such as when data that was not cached arrives.
+      files: [
+        "apps/web/src/**/*.{ts,tsx}",
+        "packages/ui/src/**/*.tsx",
+        "apps/mobile/src/**/*.{ts,tsx}",
+      ],
+      plugins: { "react-hooks": reactHooks },
+      rules: { "react-hooks/rules-of-hooks": "error" },
     },
     {
       // Server code logs through the structured logger, never console (docs/security.md).

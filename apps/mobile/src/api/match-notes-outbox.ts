@@ -79,15 +79,15 @@ export function clearRecordingFiles(): void {
   }
 }
 
-/** A recording as a file, for as long as `use` takes. */
+/** A recording as a file, for as long as `send` takes. */
 export async function withRecordingFile<T>(
   id: string,
   bytes: ArrayBuffer,
-  use: (file: File) => Promise<T>,
+  send: (file: File) => Promise<T>,
 ): Promise<T> {
   const file = recordingFile(id, bytes);
   try {
-    return await use(file);
+    return await send(file);
   } finally {
     if (file.exists) file.delete();
   }

@@ -59,6 +59,7 @@ catalog:
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.3
   eslint: ^10.0.0
+  eslint-plugin-react-hooks: ^7.1.1
   eslint-plugin-simple-import-sort: ^14.0.0
   # Must equal the exact version @nestjs/platform-fastify depends on (one Fastify
   # instance type); Renovate updates them together.
