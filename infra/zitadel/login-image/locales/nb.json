@@ -153,7 +153,8 @@
       "sessionNotValid": "Økten er ikke gyldig",
       "passwordVerificationMissing": "Passordet er ikke kontrollert.",
       "passwordVerificationTooOld": "Det er for lenge siden passordet ble kontrollert. Skriv det inn på nytt.",
-      "passwordResetNotAllowed": "Det er ikke mulig å tilbakestille passordet. Kontakt administratoren."
+      "passwordResetNotAllowed": "Det er ikke mulig å tilbakestille passordet. Kontakt administratoren.",
+      "breachedPassword": "Passordet har vært med i en kjent datalekkasje. Velg et annet passord."
     }
   },
   "idp": {
@@ -359,7 +360,8 @@
       "couldNotCreateSession": "Kunne ikke opprette en økt",
       "userNotFound": "Brukeren finnes ikke",
       "couldNotLinkIDP": "Kunne ikke koble identitetsleverandøren til kontoen",
-      "couldNotRegisterUser": "Kunne ikke opprette kontoen"
+      "couldNotRegisterUser": "Kunne ikke opprette kontoen",
+      "breachedPassword": "Passordet har vært med i en kjent datalekkasje. Velg et annet passord."
     }
   },
   "invite": {

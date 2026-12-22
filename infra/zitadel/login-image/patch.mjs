@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Adds our languages to Zitadel's login UI v2 source (infra/zitadel/login-image/Dockerfile):
 // copies locales/<lang>.json into apps/login/locales and lists the languages
-// in apps/login/src/lib/i18n.ts. Fails if upstream's files no longer look as
-// expected, so a new Zitadel version is checked rather than built wrongly.
+// in apps/login/src/lib/i18n.ts. Also shows our breached-password check's
+// refusal (ADR 0005), which upstream replaces with a general error. Fails if
+// upstream's files no longer look as expected, so a new Zitadel version is
+// checked rather than built wrongly.
 //   node patch.mjs <zitadel source directory>
 import { copyFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,7 +21,67 @@ const keys = (o, p = "") =>
   Object.entries(o).flatMap(([k, v]) =>
     v && typeof v === "object" ? keys(v, `${p}${k}.`) : [`${p}${k}`],
   );
-const english = new Set(keys(JSON.parse(readFileSync(join(login, "locales/en.json"), "utf8"))));
+// --- The breached-password check's refusal ---------------------------------------------
+/** Replaces the one occurrence of `from`; anything else means upstream has changed. */
+const replaceOnce = (file, from, to) => {
+  const text = readFileSync(file, "utf8");
+  if (text.split(from).length !== 2) throw new Error(`${file}: expected once: ${from}`);
+  writeFileSync(
+    file,
+    text.replace(from, () => to),
+  );
+};
+// Starts the message our API forwards through Zitadel (Actions v2):
+// PASSWORD_BREACHED in packages/shared/src/domain/password-check.ts.
+const refused = `String(error?.message).includes("password_breached")`;
+const serverActions = join(login, "src/lib/server");
+replaceOnce(
+  join(serverActions, "register.ts"),
+  `  }).catch((error) => {
+    logger.error("Failed to create user", { error });
+    return null;
+  });
+
+  if (!addResponse) {`,
+  `  }).catch((error) => {
+    if (${refused}) return "breached" as const;
+    logger.error("Failed to create user", { error });
+    return null;
+  });
+
+  if (addResponse === "breached") {
+    return { error: t("errors.breachedPassword") };
+  }
+
+  if (!addResponse) {`,
+);
+// Password reset (the emailed code).
+replaceOnce(
+  join(serverActions, "password.ts"),
+  `  return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code });`,
+  `  return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code }).catch((error) => {
+    if (${refused}) return { error: t("errors.breachedPassword") };
+    throw error;
+  });`,
+);
+// Password change (the current password).
+replaceOnce(
+  join(serverActions, "password.ts"),
+  `  return setPassword({ serviceConfig, payload }).catch((error) => {`,
+  `  return setPassword({ serviceConfig, payload }).catch((error) => {
+    if (${refused}) return { error: t("errors.breachedPassword") };`,
+);
+const englishFile = join(login, "locales/en.json");
+const englishTexts = JSON.parse(readFileSync(englishFile, "utf8"));
+for (const section of ["register", "password"]) {
+  if (!englishTexts[section]?.errors) throw new Error(`en.json: no ${section}.errors`);
+  englishTexts[section].errors.breachedPassword =
+    "This password has appeared in a known data breach. Choose another password.";
+}
+writeFileSync(englishFile, `${JSON.stringify(englishTexts, null, 2)}\n`);
+
+// --- Languages -----------------------------------------------------------------------
+const english = new Set(keys(JSON.parse(readFileSync(englishFile, "utf8"))));
 
 const languages = [];
 for (const file of readdirSync(join(here, "locales"))) {
