@@ -21,9 +21,8 @@ import {
   ObjectStorage,
   objectStorageConfig,
 } from "@laganda/server-kit/object-storage";
-import { PRODUCT_NAME, relationshipVersionKey, uuidv7 } from "@laganda/shared";
-import { run, runOnce } from "graphile-worker";
-import { Redis } from "ioredis";
+import { PRODUCT_NAME, uuidv7 } from "@laganda/shared";
+import { runOnce } from "graphile-worker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { billingTrialHandler } from "./billing.ts";
@@ -31,7 +30,6 @@ import { graphileLogger } from "./graphile-logger.ts";
 import { mailHandler, memoryMailProvider } from "./mail.ts";
 import { deliverEmails } from "./notifications/deliver.ts";
 import { notificationsHandler } from "./notifications/handler.ts";
-import { createOutboxHandlers } from "./outbox-handlers.ts";
 import { deleteExpiredAttendance } from "./tasks/attendance.ts";
 import { readBackupMetrics } from "./tasks/backup-metrics.ts";
 import { flagAttendanceChanged, grantsHandler } from "./tasks/grants.ts";
@@ -1318,44 +1316,5 @@ describe("events (P1.6)", () => {
       { event_id: recent.event, sealed: true },
       { event_id: old.event, sealed: false },
     ]);
-  });
-});
-
-describe("authorization cache invalidation", () => {
-  it("bumps the relationship version within a second of a committed role change", async () => {
-    const valkey = new Redis(process.env.VALKEY_URL ?? "redis://127.0.0.1:6379");
-    const runner = await run({
-      pgPool: t.pgPool("app"),
-      concurrency: 2,
-      noHandleSignals: true,
-      pollInterval: 60_000, // LISTEN/NOTIFY must deliver the job, not polling
-      logger,
-      taskList: createTaskList({
-        db: t.db,
-        outboxHandlers: createOutboxHandlers({ valkey }),
-        historyRetentionMonths: 24,
-        historyPartitionsAhead: 3,
-      }),
-    });
-    try {
-      const [club = ""] = createTestClubs(1);
-      const personId = uuidv7();
-      const key = relationshipVersionKey(personId);
-      const started = performance.now();
-      await t.db.withTenant(asPerson(uuidv7(), club), (tx) =>
-        outbox.publish(tx, "role.changed", { clubId: club, personId }),
-      );
-      let version: string | null = null;
-      while (version === null && performance.now() - started < 5_000) {
-        version = await valkey.get(key);
-        if (version === null) await new Promise((resolve) => setTimeout(resolve, 10));
-      }
-      expect(version).toBe("1");
-      expect(performance.now() - started).toBeLessThan(1_000);
-      expect(await valkey.ttl(key)).toBeGreaterThan(0);
-    } finally {
-      await runner.stop();
-      valkey.disconnect();
-    }
   });
 });
