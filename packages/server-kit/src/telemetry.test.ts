@@ -35,4 +35,12 @@ describe("scrubSpanAttributes", () => {
       "http.target": "/answer/[redacted]",
     });
   });
+
+  it("removes the hash prefix of a breached-password check", () => {
+    const attributes: Record<string, unknown> = {
+      "url.full": "https://api.pwnedpasswords.com/range/5BAA6",
+    };
+    scrubSpanAttributes(attributes);
+    expect(attributes["url.full"]).toBe("https://api.pwnedpasswords.com/range/[redacted]");
+  });
 });

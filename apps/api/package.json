@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@clubadmin/config": "workspace:*",
+    "@opentelemetry/sdk-metrics": "catalog:",
     "@swc/cli": "catalog:",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",

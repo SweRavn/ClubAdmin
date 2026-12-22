@@ -6,7 +6,7 @@ Zitadel through its API, idempotently. Implementation:
 
 | File | Contents |
 |---|---|
-| `clubadmin.json` | Project `clubadmin`; OIDC apps `web` (confidential, code + PKCE), `mobile` (native, PKCE) and the `api` app; the `clubadmin-api` machine user (ends Zitadel sessions when a session is revoked; deletes the Zitadel user when an account is deleted, P1.8b, with the instance role `IAM_USER_MANAGER`); login, password, lockout and domain policies; token lifetimes; branding; languages; which login UI the apps use. `${PUBLIC_WEB_URL}` and other `${VAR}`s come from the environment. |
+| `clubadmin.json` | Project `clubadmin`; OIDC apps `web` (confidential, code + PKCE), `mobile` (native, PKCE) and the `api` app; the `clubadmin-api` machine user (ends Zitadel sessions when a session is revoked; deletes the Zitadel user when an account is deleted, P1.8b, with the instance role `IAM_USER_MANAGER`); login, password, lockout and domain policies; token lifetimes; branding; languages; which login UI the apps use; the breached-password check's target and the API methods that call it (`passwordCheck`, ADR 0005). `${PUBLIC_WEB_URL}` and other `${VAR}`s come from the environment. |
 | `login-image/` | Our build of Zitadel's login UI v2 with Swedish and Norwegian (`locales/`, `patch.mjs`, `Dockerfile`; built by `.github/workflows/login-image.yml`, ADR 0005). |
 | `login-v2-texts/<lang>.json` | Hosted texts merged over the login UI v2's built-in ones, for languages Zitadel has texts for (English: ClubAdmin wording). |
 | `login-texts/<lang>.json` | The same for the old login UI v1 (`"loginVersion": "v1"`). |
@@ -25,7 +25,8 @@ ZITADEL_URL=https://auth.example.org ZITADEL_PAT=... PUBLIC_WEB_URL=https://club
 ```
 
 Set the printed `AUTH_*` values and `ZITADEL_API_TOKEN` in the API's and web
-app's environment, and `ZITADEL_LOGIN_TOKEN` in the `zitadel-login` container's.
+app's environment, `ZITADEL_PASSWORD_CHECK_KEY` in the API's, and
+`ZITADEL_LOGIN_TOKEN` in the `zitadel-login` container's.
 Rerunning keeps existing client secrets and tokens when they are passed in
 (`AUTH_WEB_CLIENT_SECRET`, `ZITADEL_API_TOKEN`, `ZITADEL_LOGIN_TOKEN`) and
 still valid; otherwise new ones are generated. (`scripts/install.sh` and
@@ -44,6 +45,6 @@ ZITADEL_LOGIN_IMAGE=clubadmin-login:local pnpm dev:services
 
 To update Zitadel: change `ZITADEL_VERSION` and `ZITADEL_COMMIT` in the
 Dockerfile together with Zitadel's image in `compose.yml`; `patch.mjs`
-fails if upstream's message tree or language list changed (add the new
+fails if upstream's message tree, language list or password actions changed (add the new
 messages to `locales/`). Once merged, the workflow's summary gives the new
 tag and digest for `compose.yml`.

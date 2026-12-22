@@ -10,11 +10,14 @@ import { getCACertificates } from "node:tls";
 
 import { DEV_SERVICES, serviceStates } from "./compose.ts";
 import { ALL_KEYS, loadEnv } from "./env.ts";
+import { fetchWithCa } from "./https.ts";
 import { caddyRootCertFile, envLocalFile, repoRoot } from "./paths.ts";
 import { isWindowsMountPath, isWsl, portInUse } from "./platform.ts";
 import { capture } from "./process.ts";
 import type { CheckResult } from "./report.ts";
 import { printResults } from "./report.ts";
+import { readPasswordCheck } from "./zitadel.ts";
+import { readZitadelAdminPat } from "./zitadel-pat.ts";
 
 export function nodeVersionCheck(actual: string, wanted: string): CheckResult {
   const major = (v: string) => v.replace(/^v/, "").split(".")[0];
@@ -211,6 +214,9 @@ export async function doctor(): Promise<boolean> {
     );
   }
 
+  // The breached-password check (ADR 0005).
+  if (running.has("zitadel")) results.push(await passwordCheckState(env));
+
   // Names and certificates
   const domains = [
     env.get("APP_DOMAIN") ?? "clubadmin.localhost",
@@ -266,4 +272,32 @@ export async function doctor(): Promise<boolean> {
   }
 
   return printResults("ClubAdmin development environment", results);
+}
+
+async function passwordCheckState(env: ReadonlyMap<string, string>): Promise<CheckResult> {
+  const name = "Breached-password check";
+  const wanted = env.get("PASSWORD_BREACH_CHECK") === "off" ? "off" : "on";
+  try {
+    const { methods, signingKey } = await readPasswordCheck({
+      baseUrl: env.get("AUTH_ISSUER") ?? "https://auth.clubadmin.localhost",
+      token: readZitadelAdminPat(),
+      fetch: fetchWithCa(readFileSync(caddyRootCertFile, "utf8")),
+    });
+    const problem =
+      (methods > 0 ? "on" : "off") !== wanted
+        ? `PASSWORD_BREACH_CHECK is ${wanted}, Zitadel calls it for ${methods} requests`
+        : wanted === "on" && signingKey !== env.get("ZITADEL_PASSWORD_CHECK_KEY")
+          ? "ZITADEL_PASSWORD_CHECK_KEY is not the key Zitadel signs with"
+          : undefined;
+    return problem
+      ? { name, status: "warn", detail: problem, fix: "run `pnpm auth:configure`" }
+      : { name, status: "ok", detail: wanted === "on" ? `on (${methods} requests)` : "off" };
+  } catch (error) {
+    return {
+      name,
+      status: "warn",
+      detail: error instanceof Error ? error.message.slice(0, 200) : "Zitadel did not answer",
+      fix: "run `pnpm dev:services`",
+    };
+  }
 }

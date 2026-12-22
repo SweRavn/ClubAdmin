@@ -149,9 +149,25 @@ tools "$version" -- db:status >/dev/null || {
   fail "migrations are still pending or changed after db:migrate"
 }
 
-# --- 4b. Zitadel's configuration (infra/zitadel, idempotent) -----------------------------
-# A version may change it (the login UI v2, S.1); the apps of both versions
-# work with the result.
+# --- 4b. Caddy and Zitadel's configuration (infra/zitadel, idempotent) --------------------
+# A version may change them (the login UI v2, the breached-password check
+# through Caddy's internal port, S.1); the apps of both versions work with
+# the result. Caddy reads its files when it starts, and the checkout has
+# replaced them: it starts again when they differ (a few seconds).
+if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/caddy; then
+  say "Restarting Caddy with its new configuration"
+  compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy || {
+    back_to_previous
+    compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy || true
+    fail "Caddy did not start with the configuration of $version; $previous_version keeps running"
+  }
+fi
+# Zitadel starts again only if its settings in compose.yml changed.
+if ! compose up --detach --no-deps --wait --wait-timeout 300 zitadel; then
+  back_to_previous
+  compose up --detach --no-deps --wait --wait-timeout 300 zitadel || true
+  fail "Zitadel did not start with the settings of $version; $previous_version keeps running"
+fi
 say "Applying Zitadel's configuration (infra/zitadel)"
 if ! zitadel_token "$(env_get AUTH_ISSUER)" || ! configure_zitadel "$version"; then
   back_to_previous

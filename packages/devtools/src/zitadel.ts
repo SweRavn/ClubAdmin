@@ -44,6 +44,11 @@ export interface DesiredConfig {
   languages: { default: string; allowed: string[] };
   /** Which hosted login UI the apps use (v1 is built into Zitadel; v2 is the separate login app). */
   loginVersion: "v1" | "v2";
+  /**
+   * The breached-password check (ADR 0005): the Actions v2 target (our API,
+   * through Caddy's internal port) and the requests that set a password.
+   */
+  passwordCheck: { name: string; endpoint: string; timeout: string; methods: string[] };
 }
 
 /** Values written to .env.local (development) or printed for operators. */
@@ -55,6 +60,8 @@ export interface ConfigureOutputs {
   ZITADEL_API_TOKEN?: string;
   /** The login UI v2 container's token (ZITADEL_SERVICE_USER_TOKEN). */
   ZITADEL_LOGIN_TOKEN?: string;
+  /** Signs Zitadel's calls to the API's breached-password check. */
+  ZITADEL_PASSWORD_CHECK_KEY: string;
 }
 
 export interface ConfigureOptions {
@@ -65,6 +72,8 @@ export interface ConfigureOptions {
   variables: ReadonlyMap<string, string>;
   /** USER_SIGNUP: self-registration on (open) or off (invite_only). */
   userSignup: "open" | "invite_only";
+  /** PASSWORD_BREACH_CHECK: off removes the executions (the target stays). Default on. */
+  passwordBreachCheck?: "on" | "off";
   /** Secrets from an earlier run; reused so a rerun does not rotate them. */
   existing?: {
     webClientId?: string | undefined;
@@ -144,6 +153,26 @@ function sameValues(desired: Json, current: Json | undefined): boolean {
   return Object.entries(desired).every(([k, v]) => normalise(v) === normalise(current[k]));
 }
 
+export type Api = <T = Json>(method: string, path: string, body?: unknown) => Promise<T>;
+
+const zitadelApi =
+  (base: string, token: string, doFetch: typeof fetch): Api =>
+  async <T>(method: string, path: string, body?: unknown): Promise<T> => {
+    const res = await doFetch(`${base}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "Accept-Language": "en",
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const text = await res.text();
+    if (!res.ok) throw new ZitadelError(method, path, res.status, text);
+    return (text ? JSON.parse(text) : {}) as T;
+  };
+
 export async function configureZitadel(options: ConfigureOptions): Promise<{
   changes: string[];
   outputs: ConfigureOutputs;
@@ -157,21 +186,7 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     options.log?.(message);
   };
 
-  const api = async <T = Json>(method: string, path: string, body?: unknown): Promise<T> => {
-    const res = await doFetch(`${base}${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${options.token}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "Accept-Language": "en",
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const text = await res.text();
-    if (!res.ok) throw new ZitadelError(method, path, res.status, text);
-    return (text ? JSON.parse(text) : {}) as T;
-  };
+  const api = zitadelApi(base, options.token, doFetch);
   /** PUT a policy; Zitadel answers "no changes" (400 / code 9) when nothing differs. */
   const putPolicy = async (path: string, body: Json, label: string, current?: Json) => {
     if (sameValues(body, current)) return;
@@ -470,6 +485,13 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     changed(`login UI ${desired.loginVersion} for the instance`);
   }
 
+  const passwordCheckKey = await configurePasswordCheck(
+    api,
+    desired.passwordCheck,
+    options.passwordBreachCheck ?? "on",
+    changed,
+  );
+
   return {
     changes,
     outputs: {
@@ -479,6 +501,103 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
       AUTH_MOBILE_CLIENT_ID: clientIds.mobile ?? "",
       ZITADEL_API_TOKEN: apiToken,
       ...(loginToken ? { ZITADEL_LOGIN_TOKEN: loginToken } : {}),
+      ZITADEL_PASSWORD_CHECK_KEY: passwordCheckKey,
     },
+  };
+}
+
+interface Target {
+  id: string;
+  name: string;
+  endpoint: string;
+  timeout: string;
+  restWebhook?: { interruptOnError?: boolean };
+  signingKey: string;
+}
+
+/** The target our API serves, by name. */
+const findPasswordCheckTarget = async (api: Api, name: string) =>
+  (
+    await api<{ targets?: Target[] }>("POST", "/v2/actions/targets/search", {
+      filters: [{ targetNameFilter: { targetName: name, method: "TEXT_FILTER_METHOD_EQUALS" } }],
+    })
+  ).targets?.[0];
+
+/** The requests that call the target now. */
+const passwordCheckMethods = async (api: Api, targetId: string): Promise<string[]> => {
+  const { executions = [] } = await api<{
+    executions?: { condition?: { request?: { method?: string } }; targets?: string[] }[];
+  }>("POST", "/v2/actions/executions/search", {
+    filters: [{ targetFilter: { targetId } }],
+    pagination: { limit: 200 },
+  });
+  return executions.flatMap((e) => e.condition?.request?.method ?? []);
+};
+
+/**
+ * The breached-password check (S.1 part A, ADR 0005): a target and an
+ * execution per request that sets a password; returns the signing key. A
+ * webhook: Zitadel stops the request when the target refuses it, and never
+ * takes a changed request from it.
+ */
+export async function configurePasswordCheck(
+  api: Api,
+  desired: DesiredConfig["passwordCheck"],
+  state: "on" | "off",
+  changed: (message: string) => void,
+): Promise<string> {
+  const spec = {
+    name: desired.name,
+    endpoint: desired.endpoint,
+    timeout: desired.timeout,
+    restWebhook: { interruptOnError: true },
+  };
+  let target = await findPasswordCheckTarget(api, desired.name);
+  if (!target) {
+    const created = await api<{ id: string; signingKey: string }>(
+      "POST",
+      "/v2/actions/targets",
+      spec,
+    );
+    target = { ...spec, ...created };
+    changed("password check: target created");
+  } else if (
+    target.endpoint !== spec.endpoint ||
+    target.timeout !== spec.timeout ||
+    target.restWebhook?.interruptOnError !== true
+  ) {
+    await api("POST", `/v2/actions/targets/${target.id}`, spec);
+    changed("password check: target updated");
+  }
+
+  const current = new Set(await passwordCheckMethods(api, target.id));
+  const wanted = new Set(state === "on" ? desired.methods : []);
+  const setTargets = (method: string, targets: string[]) =>
+    api("PUT", "/v2/actions/executions", { condition: { request: { method } }, targets });
+  const added = [...wanted].filter((method) => !current.has(method));
+  const removed = [...current].filter((method) => !wanted.has(method));
+  for (const method of added) await setTargets(method, [target.id]);
+  for (const method of removed) await setTargets(method, []);
+  if (added.length + removed.length > 0) {
+    changed(`password check: ${state} (${wanted.size} requests)`);
+  }
+  return target.signingKey;
+}
+
+/** The breached-password check as Zitadel has it now (`pnpm dev:doctor`). */
+export async function readPasswordCheck(options: {
+  baseUrl: string;
+  token: string;
+  fetch?: typeof fetch;
+}): Promise<{ methods: number; signingKey: string | undefined }> {
+  const api = zitadelApi(options.baseUrl.replace(/\/$/, ""), options.token, options.fetch ?? fetch);
+  const raw = JSON.parse(
+    readFileSync(join(zitadelConfigDir, "clubadmin.json"), "utf8"),
+  ) as DesiredConfig;
+  const target = await findPasswordCheckTarget(api, raw.passwordCheck.name);
+  if (!target) return { methods: 0, signingKey: undefined };
+  return {
+    methods: (await passwordCheckMethods(api, target.id)).length,
+    signingKey: target.signingKey,
   };
 }

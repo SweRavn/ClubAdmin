@@ -36,6 +36,7 @@ import { MembersModule } from "./modules/members/index.ts";
 import { MembershipsModule } from "./modules/memberships/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
+import { PasswordCheckModule } from "./modules/password-check/index.ts";
 import { PaymentsModule } from "./modules/payments/index.ts";
 import { PeopleModule } from "./modules/people/index.ts";
 import { PersonMergeModule } from "./modules/person-merge/index.ts";
@@ -53,6 +54,7 @@ const MODULES = [
   PeopleModule,
   PersonMergeModule,
   AccountsModule,
+  PasswordCheckModule,
   ClubsModule,
   ClubsApiModule,
   OnboardingModule,

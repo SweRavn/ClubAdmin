@@ -98,5 +98,28 @@
     "default": "sv",
     "allowed": ["sv", "en"]
   },
-  "loginVersion": "v2"
+  "loginVersion": "v2",
+  "passwordCheck": {
+    "name": "clubadmin-password-check",
+    "endpoint": "http://caddy:8090/internal/zitadel/password-check",
+    "timeout": "10s",
+    "methods": [
+      "/zitadel.user.v2.UserService/AddHumanUser",
+      "/zitadel.user.v2.UserService/CreateUser",
+      "/zitadel.user.v2.UserService/SetPassword",
+      "/zitadel.user.v2.UserService/UpdateHumanUser",
+      "/zitadel.user.v2.UserService/UpdateUser",
+      "/zitadel.user.v2beta.UserService/AddHumanUser",
+      "/zitadel.user.v2beta.UserService/SetPassword",
+      "/zitadel.user.v2beta.UserService/UpdateHumanUser",
+      "/zitadel.org.v2.OrganizationService/AddOrganization",
+      "/zitadel.org.v2beta.OrganizationService/CreateOrganization",
+      "/zitadel.auth.v1.AuthService/UpdateMyPassword",
+      "/zitadel.management.v1.ManagementService/AddHumanUser",
+      "/zitadel.management.v1.ManagementService/ImportHumanUser",
+      "/zitadel.management.v1.ManagementService/SetHumanInitialPassword",
+      "/zitadel.management.v1.ManagementService/SetHumanPassword",
+      "/zitadel.admin.v1.AdminService/SetUpOrg"
+    ]
+  }
 }

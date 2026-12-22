@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { DEMO_PASSWORD, idpPersonas, idpSyncRefusal, syncPersonas } from "./idp-sync.ts";
+import {
+  DEMO_PASSWORD,
+  DEMO_PASSWORD_HASH,
+  idpPersonas,
+  idpSyncRefusal,
+  syncPersonas,
+} from "./idp-sync.ts";
 
 describe("idp-sync", () => {
   it("takes the personas who log in themselves", () => {
@@ -68,11 +74,15 @@ describe("idp-sync", () => {
       fetch: fake,
     });
     expect(result).toEqual({ created: 1, updated: 1, linked: 2 });
-    expect(calls.find((c) => c.path === "/v2/users/u-anna/password")?.body).toEqual({
-      newPassword: { password: DEMO_PASSWORD, changeRequired: false },
+    // Hashed: the breached-password check would refuse the public demo password.
+    const hashedPassword = { hash: DEMO_PASSWORD_HASH };
+    expect(calls.find((c) => c.path === "/v2/users/human/u-anna")?.body).toMatchObject({
+      password: { hashedPassword },
     });
+    expect(JSON.stringify(calls)).not.toContain(DEMO_PASSWORD);
     expect(calls.find((c) => c.path === "/v2/users/human")?.body).toMatchObject({
       email: { email: "erik@example.test", isVerified: true },
+      hashedPassword,
     });
     expect(updates).toEqual([
       ["u-anna", "anna@example.test"],

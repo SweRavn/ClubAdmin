@@ -19,6 +19,13 @@ import { ZitadelError } from "./zitadel.ts";
 
 export const DEMO_PASSWORD = "demo-password-123";
 
+/**
+ * DEMO_PASSWORD as a hash (bcrypt, the only format Zitadel takes by
+ * default), sent as an import would: the breached-password check (ADR 0005)
+ * sees plain passwords and would refuse this one, which is public.
+ */
+export const DEMO_PASSWORD_HASH = "$2a$12$1cCIwlarvzWoaNrfer5e4uPyOvXNLmfArJyR8SLwZ2pBQo6r4iv.K";
+
 export interface IdpPersona {
   key: string;
   givenName: string;
@@ -86,6 +93,7 @@ export async function syncPersonas(options: {
   let created = 0;
   let updated = 0;
   let linked = 0;
+  const hashedPassword = { hash: DEMO_PASSWORD_HASH, changeRequired: false };
   for (const persona of options.personas) {
     const found = await api<{ result?: { id: string }[] }>("POST", "/management/v1/users/_search", {
       queries: [
@@ -99,16 +107,14 @@ export async function syncPersonas(options: {
     });
     let userId = found.result?.[0]?.id;
     if (userId) {
-      await api("POST", `/v2/users/${userId}/password`, {
-        newPassword: { password: DEMO_PASSWORD, changeRequired: false },
-      });
+      await api("PUT", `/v2/users/human/${userId}`, { password: { hashedPassword } });
       updated++;
     } else {
       ({ userId } = await api<{ userId: string }>("POST", "/v2/users/human", {
         username: persona.email,
         profile: { givenName: persona.givenName, familyName: persona.familyName },
         email: { email: persona.email, isVerified: true },
-        password: { password: DEMO_PASSWORD, changeRequired: false },
+        hashedPassword,
       }));
       created++;
     }

@@ -40,6 +40,8 @@
 # The API directly, for clients that hold their own tokens (mobile app, integrations).
 api.{$APP_DOMAIN} {
 	encode zstd gzip
+	# Only on the internal port below.
+	respond /internal/* 404
 	reverse_proxy {$API_UPSTREAM}
 }
 
@@ -51,6 +53,31 @@ api.{$APP_DOMAIN} {
 	}
 	handle {
 		reverse_proxy h2c://zitadel:8080
+	}
+}
+
+# Inside the Docker network only (port 8090 is never published): Zitadel's
+# breached-password check calls the API here (ADR 0005). Only the API's own
+# refusal (a 200 with a body) stops a password: when the API is down, being
+# replaced or answers with an error, the request goes through (fail open).
+http://:8090 {
+	handle /internal/zitadel/* {
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 6s
+			}
+			@failed status 4xx 5xx
+			handle_response @failed {
+				respond "{}" 200
+			}
+		}
+	}
+	handle {
+		respond 404
+	}
+	handle_errors {
+		respond "{}" 200
 	}
 }
 

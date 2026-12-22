@@ -31,6 +31,12 @@ export default defineConfig({
     : [
         // Signs up through Zitadel first.
         { name: "zitadel", testMatch: /zitadel\.spec\.ts/ },
+        // Skipped unless the API asks a local stand-in for the range API.
+        {
+          name: "password-breach",
+          testMatch: /password-breach\.spec\.ts/,
+          dependencies: ["zitadel"],
+        },
         {
           name: "dev-auth",
           testMatch: /(dev-auth|app-shell)\.spec\.ts/,

@@ -39,6 +39,9 @@ features. It is infrastructure-heavy, so it uses **Scope** sections like
 the Phase 0 prompts. Three parts, each one reviewable commit series; they
 may be built in any order.
 
+**Part A is built** (2026-12-22): login UI v2 and the breached-password
+check, as the amendments to ADR 0005 describe. Parts B and C remain.
+
 ## Decided by the maintainer (2026-12-13)
 
 - Security is its own phase before launch (not inside Phase 3), at the
@@ -165,13 +168,13 @@ may be built in any order.
   are audited.
 
 ## Acceptance criteria
-- [ ] Registering, changing and resetting a password to a known breached
+- [x] Registering, changing and resetting a password to a known breached
   password is refused, in an e2e test against the local Zitadel (Playwright,
   real login), with a stubbed range API; a strong password passes.
-- [ ] With the range API stubbed to time out, the password is accepted, a
+- [x] With the range API stubbed to time out, the password is accepted, a
   log line without the password or prefix is written and the miss metric
   grows (test).
-- [ ] No test or log output contains a password, a hash or a hash prefix
+- [x] No test or log output contains a password, a hash or a hash prefix
   (a test greps the captured logs).
 - [ ] Suspicious requests to the four joining routes need a solved
   challenge; others do not (integration tests, both web and the API the

@@ -60,6 +60,12 @@ export const apiConfigSchema = z
     ZITADEL_API_URL: z.url().optional(),
     /** Token of the clubadmin-api machine user (pnpm auth:configure), to end Zitadel sessions. */
     ZITADEL_API_TOKEN: z.string().optional(),
+    /** Refuse new passwords from known data breaches (S.1, ADR 0005); off for air-gapped installations. */
+    PASSWORD_BREACH_CHECK: z.enum(["on", "off"]).default("on"),
+    /** Have I Been Pwned's range API (or a mirror of it). */
+    PASSWORD_BREACH_RANGE_URL: z.url().default("https://api.pwnedpasswords.com"),
+    /** Signs Zitadel's calls to /internal/zitadel/password-check (pnpm auth:configure). */
+    ZITADEL_PASSWORD_CHECK_KEY: z.string().optional(),
     /** The Riksbank's SWEA API for exchange rates (P3.5); the key is optional (higher limits). */
     RIKSBANK_API_URL: z.url().default("https://api.riksbank.se/swea/v1"),
     RIKSBANK_API_KEY: z.string().min(1).optional(),

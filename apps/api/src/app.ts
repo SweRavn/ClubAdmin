@@ -174,7 +174,10 @@ export async function createApp(
     ...(valkey ? { redis: valkey, nameSpace: `${config.RATE_LIMIT_NAMESPACE}:rate-limit:` } : {}),
     // If Valkey is unreachable, serve the request rather than failing it.
     skipOnError: true,
-    allowList: (request) => request.url.startsWith("/health/"),
+    // /internal comes from one address (Zitadel, signed): a limit there would
+    // be shared by everyone who chooses a password.
+    allowList: (request) =>
+      request.url.startsWith("/health/") || request.url.startsWith("/internal/"),
     errorResponseBuilder: (_request, context) =>
       Object.assign(new Error("rate limited"), {
         statusCode: 429,

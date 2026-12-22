@@ -78,6 +78,7 @@ async function authConfigure(print: boolean): Promise<boolean> {
     token,
     variables: env,
     userSignup: env.get("USER_SIGNUP") === "invite_only" ? "invite_only" : "open",
+    passwordBreachCheck: env.get("PASSWORD_BREACH_CHECK") === "off" ? "off" : "on",
     existing: {
       webClientId: env.get("AUTH_WEB_CLIENT_ID"),
       webClientSecret: env.get("AUTH_WEB_CLIENT_SECRET"),

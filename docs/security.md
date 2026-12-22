@@ -41,8 +41,23 @@ later phase. Backup and disaster recovery are in
   error), self-registration only when `USER_SIGNUP=open`. The login pages
   come from our own build of Zitadel's login UI v2 (`infra/zitadel/login-image`:
   upstream's source at a pinned commit plus our message files; built, signed
-  and licence-checked in CI, pinned by digest). Zitadel has no
-  breached-password check (known gap, ADR 0005, [#1](https://github.com/SweRavn/ClubAdmin/issues/1)).
+  and licence-checked in CI, pinned by digest). New
+  passwords that have appeared in a known data breach are refused.
+- Breached passwords (S.1, ADR 0005): before Zitadel stores a new password
+  (registration, change, reset, set by an administrator) it calls the API
+  (an Actions v2 target; signed payload, a route Caddy serves on the Docker
+  network only). The API asks Have I Been Pwned's range API with the first
+  five hex characters of the SHA-1 and compares the rest itself, so neither
+  the password nor its hash leaves the installation. Password, hash and
+  prefix are never logged, traced or stored in the database (tests); the
+  range answers, which are public data, are cached in Valkey for six hours
+  by prefix. **It fails open** (the maintainer's decision, 2026-12-13): if
+  Have I Been Pwned does not answer within two seconds, or the API is down,
+  the password is accepted. The API logs the reason and the Zitadel user ID,
+  counts it (`clubadmin.password_breach.checks`), and the alert
+  `ClubAdminPasswordCheckUnavailable` fires when it persists.
+  `PASSWORD_BREACH_CHECK=off` turns the check off (no internet access; run
+  `pnpm auth:configure` afterwards).
 - Access and ID tokens live 10 minutes; refresh tokens rotate on every use,
   expire after 30 days idle (90 days at most), and a rejected refresh (already
   used: possible theft) ends the session. Users see and revoke their sessions,
@@ -352,6 +367,12 @@ later phase. Backup and disaster recovery are in
 - Sources and items are global and public. Clubs see only what they
   follow; operators see a source's health and how many clubs follow it,
   never which. Logs carry source, item and club IDs and error codes only.
+
+- **Fixed outbound hosts** (called by our code with a timeout and without
+  redirects, not through the fetcher above; allow them in an egress
+  firewall): `api.pwnedpasswords.com` (new passwords: five characters of a
+  hash, `PASSWORD_BREACH_RANGE_URL`), `api.riksbank.se` (exchange rates).
+  Email, push, payments and backups go to the hosts the operator configures.
 
 ### Data protection
 - TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private

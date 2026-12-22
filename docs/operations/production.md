@@ -206,6 +206,9 @@ version takes over only once it is ready.
      running code uses them. So the **old version still runs on the new
      schema** while the new one starts.
    A failed migration leaves the old version running and stops here.
+   Then Caddy and Zitadel restart if their settings changed (logins wait
+   a few seconds; people who are logged in notice nothing), and Zitadel's
+   configuration (`infra/zitadel`) is applied.
 5. **Switch.** Start the new `api`, `worker` and `web` and wait until
    their health checks pass (the API's is `/health/ready`: 200 only when
    PostgreSQL and Valkey answer and every migration of this version is
@@ -355,6 +358,13 @@ download in the background and use the update at their next start.
 - **Backups**: the sidecar's schedule (`infra/backup/README.md`); run
   `pnpm ops:verify-backup` monthly; alert when the latest backup is older
   than a day.
+- **Breached-password check**: new passwords are let through while Have I
+  Been Pwned (`api.pwnedpasswords.com`) does not answer. When
+  `ClubAdminPasswordCheckUnavailable` fires, the API's log line "password
+  breach check unavailable" names the reason: `timeout`, `network` or
+  `status` (their side, or a firewall in between), `signature` or
+  `not_configured` (run `scripts/deploy.sh` or `auth:configure` again: the
+  key in `.env` is not Zitadel's).
 - **Disk**: PostgreSQL's WAL and Garage grow with backups on; alert at
   80 %.
 - **Traces and metrics**: the apps export OpenTelemetry (OTLP) when

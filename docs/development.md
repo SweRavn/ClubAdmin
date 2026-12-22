@@ -97,6 +97,13 @@ docker compose --project-name clubadmin cp zitadel:/zitadel/bootstrap/admin.pat 
 ZITADEL_PAT=$(cat .local/admin.pat) pnpm --filter @clubadmin/web test:e2e
 ```
 
+The breached-password tests need a stand-in for Have I Been Pwned, which
+they serve themselves: start the API and the tests with
+`PASSWORD_BREACH_RANGE_URL=http://127.0.0.1:4011` (as CI does). Without it
+they are skipped, and passwords you choose in development are checked
+against the real service (`PASSWORD_BREACH_CHECK=off` in `.env.local` and
+`pnpm auth:configure` turn that off). `pnpm dev:doctor` shows the state.
+
 The suite runs against `next dev` with DEV_AUTH: login, protected identity,
 language and time zones, cross-club access, "viewing as", navigation, axe
 accessibility checks and the development CSP. The production build is

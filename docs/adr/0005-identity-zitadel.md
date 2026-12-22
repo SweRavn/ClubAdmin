@@ -24,8 +24,8 @@ security keys, self-registration with email verification and lockout. The
 `loginVersion` setting in `infra/zitadel/clubadmin.json` switches back to v2
 once it supports Swedish (and the `zitadel-login` container returns;
 [#3](https://github.com/SweRavn/ClubAdmin/issues/3)).
-Zitadel has no breached-password check; this is a known gap (password length
-and lockout policies apply; [#1](https://github.com/SweRavn/ClubAdmin/issues/1)). The lockout policy is set on the
+Zitadel has no breached-password check of its own; ours is described in the
+amendments below ([#1](https://github.com/SweRavn/ClubAdmin/issues/1)). The lockout policy is set on the
 organisation, because Zitadel v4 cannot change it instance-wide over REST
 ([#2](https://github.com/SweRavn/ClubAdmin/issues/2)). How the API reads MFA and the login time from
 Zitadel's tokens is ADR 0024.
@@ -87,9 +87,47 @@ rather than leaving password change and reset unchecked.
     create the account" (v1 said it existed): it no longer tells whether
     an address has an account.
 - The check itself is our code, not a script in Zitadel: an Actions v2
-  target (`restCall`, signed payload) on an internal API route.
-  - It sees the request, takes the password, and sends five hex
+  target on an internal API route (`modules/password-check`).
+  - It sees the request, takes the new password, and sends five hex
     characters of its SHA-1 to the Have I Been Pwned range API.
-  - It refuses with a translated message, or lets the request through.
+  - It refuses with a message the login UI translates, or lets the
+    request through.
   - It fails open, as the maintainer decided on 2026-12-13
     (`docs/security.md`).
+
+**Amendment (S.1 part A2, 2026-12-22): how the check is built.**
+- **Target.** `pnpm auth:configure` creates a `restWebhook` target with
+  `interruptOnError` (not `restCall`, as first planned: a webhook can stop
+  a request but never change it) and one execution per API method that
+  takes a new password (`passwordCheck.methods` in
+  `infra/zitadel/clubadmin.json`): the user service v2 and v2beta,
+  organisation creation with an administrator, and the auth, management
+  and admin v1 methods, so administrators' changes in Zitadel's console are
+  covered too. Not covered: the instance administrator's bulk import
+  (`ImportData`) and the system API. Requests with a **hashed** password
+  have nothing to check (imports, `pnpm dev:idp-sync`).
+- **Signature.** Zitadel signs the raw body (HMAC-SHA256, header
+  `ZITADEL-Signature`, five minutes' tolerance). The key is Zitadel's;
+  `auth:configure` writes it to `ZITADEL_PASSWORD_CHECK_KEY`.
+- **Route and address.** Zitadel calls
+  `http://caddy:8090/internal/zitadel/password-check`: a port of Caddy that
+  is only open on the Docker network. The public hosts answer 404 for
+  `/internal`. Zitadel resolves the name when the target is created, before
+  the API runs for the first time; Caddy is up by then, and it also spreads
+  the calls over the API containers.
+- **Failing open also when our API is down.** If a target cannot be reached,
+  Zitadel stops the request, or, with `interruptOnError` off, ignores
+  refusals too. So Caddy answers `200 {}` when the API is down, does not
+  have the route yet (a deployment, a rollback) or answers with an error.
+  Only an explicit refusal stops a password.
+- **Zitadel's deny list.** Zitadel refuses targets on private addresses by
+  default, which is every Docker address. `compose.yml` sets
+  `ZITADEL_HTTPCLIENT_DENYLIST` to the default list without 172.16.0.0/12
+  and 192.168.0.0/16. Loopback, link-local (cloud metadata), 10.0.0.0/8 and
+  the IPv6 ranges stay denied. Only an instance administrator can add
+  targets. An installation whose Docker networks use other private ranges
+  sets the variable itself.
+- **The refusal in the login UI.** Login v2 replaces the server's message
+  with a general error, so our image (`patch.mjs`) recognises the message's
+  start (`password_breached`) and shows its own text (sv, nb, en) at
+  registration, reset and change.

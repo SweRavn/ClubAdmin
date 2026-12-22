@@ -12,6 +12,12 @@
   the device's push token, a title and body without people's names
   (or only "New notification" with lock-screen text off), the notice's ID
   and a path with IDs. Without `PUSH_PROVIDER` nothing leaves the server.
+- **Breached passwords** (S.1, ADR 0005): when someone chooses a password,
+  the server asks Have I Been Pwned (`api.pwnedpasswords.com`) for the
+  known breached passwords whose hash starts with the same five characters.
+  Hundreds of passwords share each start, the request comes from the server
+  and names no person, so no personal data is disclosed and it is not a
+  sub-processor. `PASSWORD_BREACH_CHECK=off` turns it off.
 - The person's global account data (login, preferences) is controlled by the
   operator; this is described in the platform privacy notice.
 

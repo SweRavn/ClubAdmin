@@ -127,6 +127,9 @@ jobs:
           pnpm db:reset
 
       - name: Start the API, the worker and the web app (DEV_AUTH on, as in development)
+        env:
+          # Served by e2e/password-breach.spec.ts; the real one is never asked.
+          PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
         run: |
           echo "127.0.0.1 clubadmin.localhost auth.clubadmin.localhost api.clubadmin.localhost mail.clubadmin.localhost s3.clubadmin.localhost" | sudo tee -a /etc/hosts
           set -a; . ./.env.local; set +a
@@ -144,6 +147,8 @@ jobs:
         run: pnpm --filter @clubadmin/web exec playwright install --with-deps chromium
 
       - name: End-to-end tests (Playwright; real Zitadel login and DEV_AUTH)
+        env:
+          PASSWORD_BREACH_RANGE_URL: http://127.0.0.1:4011
         run: |
           set -a; . ./.env.local; set +a
           docker compose --project-name clubadmin cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat"

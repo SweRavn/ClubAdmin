@@ -239,7 +239,7 @@ configure_zitadel() {
   while IFS='=' read -r key value; do
     case "$key" in
       AUTH_PROJECT_ID) env_set AUTH_PROJECT_ID "$value" && env_set AUTH_AUDIENCE "$value" ;;
-      AUTH_WEB_CLIENT_ID | AUTH_WEB_CLIENT_SECRET | AUTH_MOBILE_CLIENT_ID | ZITADEL_API_TOKEN | ZITADEL_LOGIN_TOKEN)
+      AUTH_WEB_CLIENT_ID | AUTH_WEB_CLIENT_SECRET | AUTH_MOBILE_CLIENT_ID | ZITADEL_API_TOKEN | ZITADEL_LOGIN_TOKEN | ZITADEL_PASSWORD_CHECK_KEY)
         [ -z "$value" ] || env_set "$key" "$value"
         ;;
     esac

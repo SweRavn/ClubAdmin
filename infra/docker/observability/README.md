@@ -53,6 +53,7 @@ ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user
 | `ClubAdminReadOverBudget` | a GET route's p95 above 100 ms for 15 minutes, with traffic (reports and exports left out) | warning |
 | `ClubAdminWriteOverBudget` | another route's p95 above 200 ms for 15 minutes | warning |
 | `ClubAdminServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
+| `ClubAdminPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
 | `ClubAdminDiskFilling` / `ClubAdminDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
 | Backups (`infra/backup/prometheus-alerts.yml`) | no database backup for 24 hours, a failed backup or restore verification, … | critical / warning |
 

@@ -134,6 +134,11 @@ services:
       ZITADEL_EXTERNALPORT: ${CADDY_HTTPS_PORT:-443}
       ZITADEL_EXTERNALSECURE: "true"
       ZITADEL_TLS_ENABLED: "false"
+      # Zitadel's default list of addresses its targets may not have, without
+      # the ranges Docker's networks use (172.16.0.0/12, 192.168.0.0/16): the
+      # breached-password check calls the API through Caddy (ADR 0005). Only
+      # an instance administrator can add targets.
+      ZITADEL_HTTPCLIENT_DENYLIST: ${ZITADEL_HTTPCLIENT_DENYLIST:-localhost,0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,198.18.0.0/15,::/128,::1/128,fc00::/7,fe80::/10}
       ZITADEL_DATABASE_POSTGRES_DSN: postgresql://${ZITADEL_DB_USER:-zitadel}:${ZITADEL_DB_PASSWORD}@postgres:5432/zitadel?sslmode=disable
       # First instance: ClubAdmin organisation, an admin user and a machine user
       # whose personal access token (PAT) is used by `pnpm auth:configure`.
@@ -185,7 +190,7 @@ services:
     # Zitadel's login UI v2 with our Swedish texts: infra/zitadel/login-image
     # (built by .github/workflows/login-image.yml). ZITADEL_LOGIN_IMAGE
     # replaces it, e.g. with a local build.
-    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/clubadmin-login:v4.19.5-d2fff64ffbf6@sha256:1ff7e523611509a4d5b52f81668638582dbadfc7af1939e156640d6b47e24173}
+    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/clubadmin-login:v4.19.5-29e675ce0f7e@sha256:773e4b0cfabd560686e33a3f6cb714e0253c81ac86bf113f918a9b38ac2166c4}
     restart: unless-stopped
     environment:
       ZITADEL_API_URL: http://zitadel:8080

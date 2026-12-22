@@ -62,6 +62,21 @@ groups:
         annotations:
           summary: More than 1 % of the API's answers are server errors
 
+      # The breached-password check lets passwords through while Have I Been
+      # Pwned does not answer (ADR 0005): fine for a while, not for hours.
+      - alert: ClubAdminPasswordCheckUnavailable
+        expr: |
+          sum(increase(clubadmin_password_breach_checks_total{outcome="unavailable"}[1h])) > 3
+          and
+          sum(increase(clubadmin_password_breach_checks_total{outcome="unavailable"}[1h]))
+          > 0.5 * sum(increase(clubadmin_password_breach_checks_total[1h]))
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: New passwords are not checked against known breaches (the API's log names the reason)
+          runbook: docs/operations/production.md
+
       - alert: ClubAdminDiskFilling
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
         for: 15m
