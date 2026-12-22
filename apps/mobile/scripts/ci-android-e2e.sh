@@ -27,13 +27,16 @@ diagnose() {
   # Texts and IDs first: the on-screen keyboard's one-letter labels would
   # otherwise push them out of the list.
   maestro hierarchy 2>/dev/null >"$out/hierarchy.json" || true
-  grep -oE '"(text|resource-id|hintText)" *: *"[^"]+"' "$out/hierarchy.json" | sort -u | head -100 || true
-  grep -oE '"accessibilityText" *: *"[^"]{2,}"' "$out/hierarchy.json" | sort -u | head -60 || true
+  grep -oE '"(text|hintText)" *: *"[^"]{2,}"' "$out/hierarchy.json" | sort -u | head -80 || true
+  grep -oE '"accessibilityText" *: *"[^"]{2,}"' "$out/hierarchy.json" | sort -u | head -40 || true
+  grep -oE '"resource-id" *: *"[^"]+"' "$out/hierarchy.json" |
+    grep -vE 'inputmethod|systemui|android:id/' | sort -u | head -40 || true
   echo "::endgroup::"
   echo "::group::Steps of the failed flow"
   # Each command with its status, from Maestro's debug output (typed text
   # left out: it can be the e2e user's password).
-  find "$out/$1" -name 'commands-*.json' -newer "$out/$1.started" -print0 2>/dev/null |
+  find "$out/$1" -type f -name '*.json' | head -20 || true
+  find "$out/$1" -type f -name 'commands*.json' -print0 2>/dev/null |
     xargs -0 -r jq -r '.[] | "\(.metadata.status // "?") \(.command | if has("inputTextCommand") then "inputText" else (tostring | .[0:160]) end)"' |
     tail -60 || true
   echo "::endgroup::"
@@ -45,7 +48,6 @@ diagnose() {
 
 flows() {
   mkdir -p "$out/$1"
-  touch "$out/$1.started"
   if ! maestro test --format junit --output "$out/$1.xml" --debug-output "$out/$1" \
     -e APP_ID="$app_id" -e APP_SCHEME="$scheme" "${@:2}"; then
     diagnose "$1"
