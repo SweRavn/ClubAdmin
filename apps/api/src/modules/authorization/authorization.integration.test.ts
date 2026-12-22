@@ -2162,6 +2162,37 @@ describe("permission matrix", () => {
         ],
       }),
     },
+    // Notes and the season (part B). The coach has no such note: 404, or 204
+    // for one already gone.
+    "GET /api/v1/activities/:activityId/match/notes": {
+      url: () => `/api/v1/activities/${m.activityId}/match/notes`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "PUT /api/v1/activities/:activityId/match/notes/:noteId": {
+      url: () => `/api/v1/activities/${m.activityId}/match/notes/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      body: () => ({
+        text: "Matrix",
+        occurredAt: new Date().toISOString(),
+        sentAt: new Date().toISOString(),
+      }),
+    },
+    "POST /api/v1/activities/:activityId/match/notes/:noteId/uploaded": {
+      url: () => `/api/v1/activities/${m.activityId}/match/notes/${uuidv7()}/uploaded`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404 },
+    },
+    "GET /api/v1/activities/:activityId/match/notes/:noteId/audio": {
+      url: () => `/api/v1/activities/${m.activityId}/match/notes/${uuidv7()}/audio`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404 },
+    },
+    "DELETE /api/v1/activities/:activityId/match/notes/:noteId": {
+      url: () => `/api/v1/activities/${m.activityId}/match/notes/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, coach: 204 },
+    },
+    "GET /api/v1/groups/:groupId/playing-time": {
+      url: () => `/api/v1/groups/${m.team.id}/playing-time`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
     "GET /api/v1/clubs/:clubId/groups/:groupId/cash-desk": {
       url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/cash-desk`,
       expected: { ...ALL_NOT_FOUND, coach: 200 },
@@ -3166,6 +3197,8 @@ describe("tenant isolation", () => {
       `/api/v1/groups/${m.team.id}/dietary`,
       `/api/v1/clubs/${m.clubA.id}/match-formats`,
       `/api/v1/activities/${m.activityId}/match`,
+      `/api/v1/activities/${m.activityId}/match/notes`,
+      `/api/v1/groups/${m.team.id}/playing-time`,
       `/api/v1/events/${m.eventId}/dietary`,
       `/api/v1/groups/${m.team.id}/attendance?from=2026-01-01T00:00:00Z&to=2026-12-31T00:00:00Z`,
       `/api/v1/events/${m.eventId}`,

@@ -971,7 +971,8 @@ managers and registrars get the notice `membership.left`.
   deletes them after the country pack's period (#37), keeping the deleted
   entries' sum in `cash_desks.purged_minor` so that a balance through a date
   stays right, and deletes a closed desk once nothing of it is left.
-- **Match documentation** (P3.22, ADR 0072; migration 0086): `match_formats`
+- **Match documentation** (P3.22, ADR 0072; migrations 0086
+  and 0087): `match_formats`
   (a club's own sports: periods in time or sets, their number and length,
   whether the clock stops, players on the pitch, the drawing; archived, not
   deleted) and `match_formations` (of one of these or of a shipped format
@@ -989,6 +990,10 @@ managers and registrars get the notice `membership.left`.
   rewritten in the transaction that stores events; no record history).
   Who keeps the clock, take-overs, accepted and ignored events and
   corrections are events too. `clubs.match_playing_time` turns the tool off.
+  `match_notes` (a coach's own notes at a match: text, a recording or both,
+  when it was made, whether the team's coaches may read it; changed and
+  deleted by the author, so not events, and without record history;
+  `clubs.match_notes` turns them off).
   Person IDs are declared in `matches.references.ts`.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or

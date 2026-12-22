@@ -8,6 +8,7 @@ import type { PersonReference } from "../../platform/domain/person-references.ts
 
 export const MATCH_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.match_people", column: "person_id", clubScoped: true },
+  { table: "public.match_notes", column: "author_person_id", clubScoped: true },
   {
     table: "public.match_playing_times",
     column: "person_id",

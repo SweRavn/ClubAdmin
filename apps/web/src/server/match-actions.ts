@@ -1,17 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Form actions of match documentation (P3.22, ADR 0072): the club's own
-// sports, the club's and the teams' formations, and the switch for playing
-// time. A formation's places are typed as percent of the pitch. The API
+// sports, the club's and the teams' formations, the switches for playing time
+// and notes, corrections in a finished match's timeline, and written notes. A formation's places are typed as percent of the pitch. The API
 // checks the values.
 
 import {
+  atTimeOfDay,
   type CreateMatchFormatInput,
   isUuid,
+  MATCH_NOTE_TEXT_MAX,
   MATCH_PERIOD_KINDS,
   MATCH_PITCHES,
   type MatchFormatReference,
   type MatchPosition,
   MAX_ON_PITCH,
+  momentAt,
+  parseClock,
+  type RecordMatchEventsInput,
+  uuidv7,
 } from "@laganda/shared";
 
 import type { FormAction } from "./form-action.ts";
@@ -116,16 +122,147 @@ const formationsPath = (form: FormData): string | null => {
     : `/api/v1/clubs/${clubId}/match-formations`;
 };
 
+/** The web as a device in the match's log: whoever corrects there keeps the tool from then on. */
+export const WEB_DEVICE_ID = "0199a000-0000-7000-8000-0000000000fe";
+
+const matchPage = (form: FormData) => `/activities/${text(form, "activityId")}/match`;
+const flagged = (path: string, flag: string) => `${path}${path.includes("?") ? "&" : "?"}${flag}`;
+
+/**
+ * An event's corrected moment: a clock event by the time of day, between the
+ * clock's events around it (`after`, `before`); another by the period clock,
+ * from when the period ran (`runs`, pairs of epoch ms).
+ */
+export function correctedMoment(form: FormData): number | { fields: Record<string, string> } {
+  const at = Number(text(form, "at"));
+  const typed = text(form, "time");
+  if (!Number.isSafeInteger(at) || at <= 0) return { fields: { time: "invalid" } };
+  if (text(form, "tool") === "clock") {
+    const moment = atTimeOfDay(at, text(form, "shown"), typed);
+    if (moment === null) return { fields: { time: "invalid_time" } };
+    const [after, before] = [Number(text(form, "after")), Number(text(form, "before"))];
+    if ((after && moment < after) || (before && moment > before)) {
+      return { fields: { time: "match_time_order" } };
+    }
+    return moment;
+  }
+  const ms = parseClock(typed);
+  const runs = text(form, "runs")
+    .split(",")
+    .map((pair) => pair.split("-").map(Number))
+    .flatMap(([from, to]) => (from && to ? [{ period: 1, from, to }] : []));
+  const moment = ms === null ? null : momentAt({ runs }, 1, ms);
+  return moment ?? { fields: { time: "match_time_invalid" } };
+}
+
+/** The payload of the event as the page showed it; the API checks it. */
+const payloadOf = (form: FormData): Record<string, unknown> | null => {
+  try {
+    const value: unknown = JSON.parse(text(form, "payload") || "{}");
+    return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+};
+
+type NoteFields = { text: string; shared: boolean; occurredAt: string };
+const noteCall = (form: FormData, noteId: string | null, note: NoteFields) => {
+  const activityId = id(form, "activityId");
+  if (!activityId || !noteId) return null;
+  return {
+    path: `/api/v1/activities/${activityId}/match/notes/${noteId}`,
+    method: "PUT" as const,
+    body: { ...note, text: note.text || null, sentAt: new Date().toISOString() },
+  };
+};
+
 export const MATCH_ACTIONS: Record<string, FormAction> = {
+  // A new time, or `remove`: a new event in the log that replaces the old one.
+  "match-event-correct": {
+    call: (form) => {
+      const activityId = id(form, "activityId");
+      const eventId = id(form, "eventId");
+      const payload = payloadOf(form);
+      const tool = text(form, "tool");
+      if (!activityId || !eventId || !payload || !tool) return null;
+      const remove = form.has("remove");
+      const moment = remove ? Number(text(form, "at")) : correctedMoment(form);
+      if (typeof moment !== "number") return { invalid: "invalid_input", fields: moment.fields };
+      const now = Date.now();
+      const events: RecordMatchEventsInput["events"] = [];
+      if (text(form, "claim") === "true") {
+        events.push({
+          id: uuidv7(now),
+          tool,
+          type: "keeper_claimed",
+          payload: { takeover: true },
+          occurredAt: new Date(now).toISOString(),
+        });
+      }
+      events.push({
+        id: uuidv7(now + 1),
+        tool,
+        type: remove ? "voided" : text(form, "type"),
+        payload: remove ? {} : payload,
+        occurredAt: new Date(moment).toISOString(),
+        replacesEventId: eventId,
+      });
+      return {
+        path: `/api/v1/activities/${activityId}/match/events`,
+        method: "POST",
+        body: { deviceId: WEB_DEVICE_ID, sentAt: new Date(now).toISOString(), events },
+      };
+    },
+    done: (form, result) => {
+      const results = (result as { results?: { status: string }[] } | null)?.results ?? [];
+      const refused = results.some((r) => r.status === "refused");
+      return flagged(matchPage(form), refused ? "error=match_event_refused" : "saved=1");
+    },
+  },
+  "match-note-add": {
+    call: (form) => {
+      const written = text(form, "text").slice(0, MATCH_NOTE_TEXT_MAX);
+      if (!written) return { invalid: "invalid_input", fields: { text: "required" } };
+      return noteCall(form, uuidv7(), {
+        text: written,
+        shared: form.has("shared"),
+        occurredAt: new Date().toISOString(),
+      });
+    },
+    done: matchPage,
+  },
+  // The text as typed, or as it is with sharing turned on or off.
+  "match-note-update": {
+    call: (form) =>
+      noteCall(form, id(form, "noteId"), {
+        text: text(form, "text").slice(0, MATCH_NOTE_TEXT_MAX),
+        shared: text(form, "shared") === "true",
+        occurredAt: text(form, "occurredAt"),
+      }),
+    done: matchPage,
+  },
+  "match-note-delete": {
+    call: (form) => {
+      const activityId = id(form, "activityId");
+      const noteId = id(form, "noteId");
+      if (!activityId || !noteId) return null;
+      return {
+        path: `/api/v1/activities/${activityId}/match/notes/${noteId}`,
+        method: "DELETE",
+      };
+    },
+    done: matchPage,
+  },
   "update-club-match-settings": {
     call: (form) => {
       const clubId = id(form, "clubId");
-      const value = text(form, "matchPlayingTime");
-      if (!clubId || (value !== "true" && value !== "false")) return null;
+      const name = (["matchPlayingTime", "matchNotes"] as const).find((n) => form.has(n));
+      const value = name ? text(form, name) : "";
+      if (!clubId || !name || (value !== "true" && value !== "false")) return null;
       return {
         path: `/api/v1/clubs/${clubId}/settings`,
         method: "PATCH",
-        body: { matchPlayingTime: value === "true" },
+        body: { [name]: value === "true" },
       };
     },
     done: (form) => {

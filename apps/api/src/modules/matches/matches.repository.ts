@@ -202,15 +202,15 @@ export async function findRecord(
   return rows[0] ? toRecord(rows[0]) : null;
 }
 
-/** The team's latest match before this one (match_records_group_idx). */
+/** The team's latest match other than this one (match_records_group_idx). */
 export async function previousRecord(
   tx: Tx,
   groupId: string,
-  activityId: string,
+  activityId: string | null,
 ): Promise<RecordRow | null> {
   const { rows } = await tx.execute<RecordDbRow>(sql`
     SELECT ${RECORD} FROM public.match_records
-    WHERE group_id = ${groupId} AND activity_id <> ${activityId}
+    WHERE group_id = ${groupId} ${activityId ? sql`AND activity_id <> ${activityId}` : sql``}
     ORDER BY id DESC LIMIT 1`);
   return rows[0] ? toRecord(rows[0]) : null;
 }
@@ -381,4 +381,82 @@ export async function setPlayingTimes(
       started = EXCLUDED.started
     WHERE (t.group_id, t.played_on, t.seconds, t.periods, t.started) IS DISTINCT FROM
       (EXCLUDED.group_id, EXCLUDED.played_on, EXCLUDED.seconds, EXCLUDED.periods, EXCLUDED.started)`);
+}
+
+export interface SeasonRow {
+  personId: string;
+  matches: number;
+  started: number;
+  seconds: number;
+  periods: number;
+}
+
+/**
+ * A team's sums within the dates (match_playing_times_group_idx) for these
+ * people and whoever else has played, least first; after the cursor's person.
+ */
+export async function season(
+  tx: Tx,
+  query: {
+    groupId: string;
+    from: string;
+    to: string;
+    unit: "time" | "set";
+    personIds: readonly string[];
+    cursor: string | null;
+    limit: number;
+  },
+): Promise<{ matches: number; rows: SeasonRow[] }> {
+  const amount = query.unit === "set" ? sql`periods` : sql`seconds`;
+  const { rows } = await tx.execute<{
+    all_matches: number;
+    person_id: string | null;
+    matches: number;
+    started: number;
+    seconds: number;
+    periods: number;
+  }>(sql`
+    WITH played AS MATERIALIZED (
+      SELECT match_record_id, person_id, seconds, periods, started FROM public.match_playing_times
+      WHERE group_id = ${query.groupId} AND played_on BETWEEN ${query.from}::date AND ${query.to}::date
+    ), sums AS (
+      SELECT person_id, count(*) FILTER (WHERE seconds > 0)::int AS matches,
+        count(*) FILTER (WHERE started)::int AS started,
+        sum(seconds)::int AS seconds, sum(periods)::int AS periods
+      FROM played GROUP BY person_id
+    ), everyone AS (
+      SELECT person_id, coalesce(s.matches, 0) AS matches, coalesce(s.started, 0) AS started,
+        coalesce(s.seconds, 0) AS seconds, coalesce(s.periods, 0) AS periods
+      FROM unnest(${uuidArray(query.personIds)}::uuid[]) AS m(person_id)
+      FULL JOIN sums s USING (person_id)
+      WHERE s.matches > 0 OR m.person_id IS NOT NULL
+    ), page AS (
+      SELECT * FROM everyone
+      ${
+        query.cursor
+          ? sql`WHERE (${amount}, person_id) >
+              (SELECT ${amount}, person_id FROM everyone WHERE person_id = ${query.cursor})`
+          : sql``
+      }
+      ORDER BY ${amount}, person_id LIMIT ${query.limit}
+    )
+    SELECT m.all_matches, p.* FROM (
+      SELECT count(DISTINCT match_record_id)::int AS all_matches FROM played) m
+    LEFT JOIN page p ON true ORDER BY ${amount}, person_id`);
+  return {
+    matches: rows[0]?.all_matches ?? 0,
+    rows: rows.flatMap((r) =>
+      r.person_id === null
+        ? []
+        : [
+            {
+              personId: r.person_id,
+              matches: r.matches,
+              started: r.started,
+              seconds: r.seconds,
+              periods: r.periods,
+            },
+          ],
+    ),
+  };
 }

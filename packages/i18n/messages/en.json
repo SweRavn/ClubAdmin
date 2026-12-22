@@ -1195,7 +1195,12 @@
     "match_format_unknown": "The sport or formation is no longer available. Choose another.",
     "match_formation_size": "A formation needs one position for each player on the pitch.",
     "match_format_in_use": "The number of players cannot be changed while the sport has formations. Remove them first.",
-    "match_formats_full": "The club has as many sports or formations as it can have. Remove one first."
+    "match_formats_full": "The club has as many sports or formations as it can have. Remove one first.",
+    "match_notes_full": "You have as many notes at this match as you can have. Delete one first.",
+    "match_note_empty": "Write something first.",
+    "match_note_no_audio": "The recording cannot be played yet, or could not be used.",
+    "match_notes_storage_unavailable": "Recordings cannot be handled right now. Please try again later.",
+    "match_event_refused": "The correction could not be saved. Reload the page and try again."
   },
   "memberExport": {
     "columns": {
@@ -3021,7 +3026,8 @@
       "backgroundCheckRequests": "Background checks requested",
       "clubMessages": "From the club: messages",
       "tasks": "Tasks",
-      "matchPlayingTimes": "Playing time in matches"
+      "matchPlayingTimes": "Playing time in matches",
+      "matchNotes": "Your notes at matches"
     },
     "fields": {
       "givenName": "Given name",
@@ -3536,7 +3542,8 @@
       "match_format_created": "{actor} added a sport for matches",
       "match_formation_created": "{actor} added a formation",
       "match_formation_changed": "{actor} changed a formation",
-      "match_setup_changed": "{actor} changed a match's sport or formation"
+      "match_setup_changed": "{actor} changed a match's sport or formation",
+      "match_note_shared": "{actor} shared a note from a match with the team's coaches"
     }
   },
   "groupAdmin": {
@@ -5689,7 +5696,9 @@
     "event_period_invalid": "The end must be after the start.",
     "questions_invalid": "Each question needs a text, and choices need at least two options.",
     "summary": "The form needs fixing: {count, plural, one {# field is} other {# fields are}} marked below.",
-    "watch_keywords": "At most ten keywords, separated by commas."
+    "watch_keywords": "At most ten keywords, separated by commas.",
+    "match_time_invalid": "Write the time as minutes and seconds, for example 12:30.",
+    "match_time_order": "The time must be between the clock's events before and after."
   },
   "administration": {
     "nav": "Administration",
@@ -7755,7 +7764,89 @@
       "settingTitle": "Matches",
       "settingIntro": "Coaches can document matches and see how long each player has played. Only the team's coaches see playing time. What is already recorded is kept when you turn it off.",
       "settingOn": "On",
-      "settingOff": "Off"
+      "settingOff": "Off",
+      "notesTitle": "Notes at matches",
+      "notesIntro": "Coaches can take spoken and written notes during a match. A note is the coach's own unless shared with the team's other coaches, and is deleted {days} days after the match."
+    },
+    "notes": {
+      "title": "Notes",
+      "write": "Write",
+      "hold": "Hold to speak",
+      "holdHint": "Hold while you speak, or tap to start and tap again to stop. At most one minute.",
+      "stop": "Stop",
+      "recording": "Recording {time}",
+      "noHealth": "Do not note injuries, illness or other health information.",
+      "noPermission": "The app may not use the microphone. Allow it in the phone's settings, or write the note instead.",
+      "openSettings": "Open settings",
+      "saved": "The note is saved.",
+      "new": "New note",
+      "edit": "Note",
+      "text": "Text",
+      "share": "Share with the team's coaches",
+      "private": "Only you see it.",
+      "shared": "Shared with the team's coaches",
+      "from": "From {person}",
+      "fromSomeone": "From another coach",
+      "save": "Save",
+      "delete": "Delete",
+      "play": "Play, {seconds} s",
+      "playFailed": "The recording could not be played.",
+      "processing": "The recording is being checked.",
+      "failed": "The recording could not be used.",
+      "unsent": "Not sent yet",
+      "refused": "Could not be sent. It is only on this phone.",
+      "kept": "Notes are deleted {days} days after the match.",
+      "none": "No notes.",
+      "onlyApp": "Spoken notes are recorded in the app.",
+      "stopSharing": "Stop sharing"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "open": "Timeline",
+      "empty": "Nothing has happened yet.",
+      "before": "Before",
+      "after": "After",
+      "minute": "{minute}′",
+      "added": "{minute}+{added}′",
+      "correct": "Correct",
+      "at": "Time in the period",
+      "clockTime": "Time of day",
+      "earlier": "{time} earlier",
+      "later": "{time} later",
+      "seconds": "{count} s",
+      "save": "Save the time",
+      "remove": "Remove the event",
+      "removeAsk": "Remove the event?",
+      "removeBody": "The playing time is computed again without it.",
+      "corrected": "Corrected",
+      "help": "Tap an event to change its time or remove it. The playing time follows.",
+      "inApp": "The match is not finished. Corrections are made in the app until then.",
+      "notStarted": "The match has not been documented.",
+      "minuteCount": "{count} min",
+      "keep": "Keep",
+      "webHelp": "Correct a time or take an event away; the playing time is computed again.",
+      "saved": "The timeline is corrected."
+    },
+    "season": {
+      "title": "Playing time",
+      "intro": "Least playing time first.",
+      "period": "{from} to {to}",
+      "matches": "{count, plural, =0 {No documented matches} one {# documented match} other {# documented matches}}",
+      "played": "{count, plural, one {# match} other {# matches}}",
+      "started": "{count, plural, one {started #} other {started #}}",
+      "empty": "The team has no players.",
+      "more": "Show more",
+      "from": "From",
+      "to": "To",
+      "show": "Show",
+      "columns": {
+        "player": "Player",
+        "time": "Time",
+        "sets": "Sets",
+        "matches": "Matches",
+        "started": "Started",
+        "average": "Per match"
+      }
     }
   }
 }

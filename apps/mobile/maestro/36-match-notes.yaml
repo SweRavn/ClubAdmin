@@ -1,0 +1,56 @@
+# Notes and the timeline (P3.22 part B): Ahmed opens the match IKN's P2012
+# played two days ago (seeded), without coverage writes a note and
+# finds it in the timeline, waiting on the phone; with coverage it is sent.
+# Then the season's playing time.
+appId: ${APP_ID}
+name: A match note without coverage, the timeline and the season
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000014
+- openLink: ${APP_SCHEME}://activities/0199a000-0000-7000-8022-000000000002
+- scrollUntilVisible:
+    element:
+      id: "open-match"
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: "open-match"
+- extendedWaitUntil:
+    visible:
+      id: "match-note-write"
+    timeout: 20000
+- setAirplaneMode: enabled
+- tapOn:
+    id: "match-note-write"
+- tapOn:
+    id: "match-note-text"
+- inputText: "Hornor pa torsdag"
+- hideKeyboard
+- tapOn:
+    id: "match-note-save"
+- tapOn:
+    id: "match-timeline"
+- extendedWaitUntil:
+    visible:
+      id: "match-log-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Hornor pa torsdag.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: ".*(Ej skickad|Not sent).*"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: ".*(Ej skickad|Not sent).*"
+    timeout: 60000
+- assertVisible: ".*Hornor pa torsdag.*"
+- takeScreenshot: match-timeline
+- openLink: ${APP_SCHEME}://playing-time/0199a000-0000-7000-8002-000000000005
+- extendedWaitUntil:
+    visible:
+      id: "playing-time-row"
+    timeout: 20000
+- takeScreenshot: playing-time

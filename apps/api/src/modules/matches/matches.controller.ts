@@ -22,6 +22,21 @@ import {
   MatchFormatSchema,
   type MatchFormatsQuery,
   MatchFormatsQuerySchema,
+  type MatchNote,
+  type MatchNoteAudio,
+  MatchNoteAudioSchema,
+  type MatchNoteList,
+  MatchNoteListSchema,
+  MatchNoteParamsSchema,
+  type PersonSummary,
+  type PlayingTimeQuery,
+  PlayingTimeQuerySchema,
+  type PlayingTimeSummary,
+  PlayingTimeSummarySchema,
+  type PutMatchNoteInput,
+  type PutMatchNoteResult,
+  PutMatchNoteResultSchema,
+  PutMatchNoteSchema,
   type RecordMatchEventsInput,
   type RecordMatchEventsResult,
   RecordMatchEventsResultSchema,
@@ -46,6 +61,7 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
+import { MatchNotesService, type NoteView } from "./match-notes.service.ts";
 import { MatchesService, type ToolsByGroup } from "./matches.service.ts";
 
 const TAGS = ["matches"];
@@ -63,11 +79,18 @@ const toolsByGroup = (authz: RequestAuthorization): ToolsByGroup =>
 @Controller()
 export class MatchesController {
   private readonly matches: MatchesService;
+  private readonly matchNotes: MatchNotesService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
 
-  constructor(matches: MatchesService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    matches: MatchesService,
+    matchNotes: MatchNotesService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+  ) {
     this.matches = matches;
+    this.matchNotes = matchNotes;
     this.people = people;
     this.presenter = presenter;
   }
@@ -280,6 +303,189 @@ export class MatchesController {
     );
   }
 
+  // --- Notes ------------------------------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "activities/:activityId/match/notes",
+    summary: "The caller's notes at a match and those shared with the team's coaches",
+    tags: TAGS,
+    access: { permission: "activity.match.use", resource: "activity" },
+    request: { params: ActivityParamsSchema },
+    response: MatchNoteListSchema,
+  })
+  async listNotes(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ActivityParamsSchema>,
+  ): Promise<MatchNoteList> {
+    const { clubId } = resourceOf(authz, "activity");
+    const notes = await this.matchNotes.notes(
+      tenantContext(authz, clubId),
+      params.activityId,
+      toolsByGroup(authz),
+    );
+    return { items: await this.toNotes(authz, notes) };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "activities/:activityId/match/notes/:noteId",
+    summary: "Make or change one's own note; with a recording, where to upload it",
+    tags: TAGS,
+    access: { permission: "activity.match.use", resource: "activity" },
+    request: { params: MatchNoteParamsSchema, body: PutMatchNoteSchema },
+    response: PutMatchNoteResultSchema,
+  })
+  async putNote(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof MatchNoteParamsSchema>,
+    @Body() body: PutMatchNoteInput,
+  ): Promise<PutMatchNoteResult> {
+    const { clubId } = resourceOf(authz, "activity");
+    const { note, upload } = await this.matchNotes.put(
+      tenantContext(authz, clubId),
+      params.activityId,
+      toolsByGroup(authz),
+      params.noteId,
+      body,
+    );
+    const [shown] = await this.toNotes(authz, [note]);
+    return { note: shown!, upload };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "activities/:activityId/match/notes/:noteId/uploaded",
+    summary: "The note's recording is uploaded; it is scanned before it can be heard",
+    tags: TAGS,
+    access: { permission: "activity.match.use", resource: "activity" },
+    request: { params: MatchNoteParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async noteUploaded(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof MatchNoteParamsSchema>,
+  ): Promise<null> {
+    const { clubId } = resourceOf(authz, "activity");
+    await this.matchNotes.uploaded(
+      tenantContext(authz, clubId),
+      params.activityId,
+      toolsByGroup(authz),
+      params.noteId,
+    );
+    return null;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "activities/:activityId/match/notes/:noteId/audio",
+    summary: "A link to a note's recording that lasts a few minutes",
+    tags: TAGS,
+    access: { permission: "activity.match.use", resource: "activity" },
+    request: { params: MatchNoteParamsSchema },
+    response: MatchNoteAudioSchema,
+  })
+  async noteAudio(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof MatchNoteParamsSchema>,
+  ): Promise<MatchNoteAudio> {
+    const { clubId } = resourceOf(authz, "activity");
+    const { url, expiresAt } = await this.matchNotes.listen(
+      tenantContext(authz, clubId),
+      params.activityId,
+      toolsByGroup(authz),
+      params.noteId,
+    );
+    return { url, expiresAt: expiresAt.toISOString() };
+  }
+
+  @Endpoint({
+    method: "DELETE",
+    path: "activities/:activityId/match/notes/:noteId",
+    summary: "Delete one's own note and its recording",
+    tags: TAGS,
+    access: { permission: "activity.match.use", resource: "activity" },
+    request: { params: MatchNoteParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async deleteNote(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof MatchNoteParamsSchema>,
+  ): Promise<null> {
+    const { clubId } = resourceOf(authz, "activity");
+    await this.matchNotes.remove(
+      tenantContext(authz, clubId),
+      params.activityId,
+      toolsByGroup(authz),
+      params.noteId,
+    );
+    return null;
+  }
+
+  /** Whose note it is only for others' notes: one's own need no name. */
+  private async toNotes(
+    authz: RequestAuthorization,
+    notes: readonly NoteView[],
+  ): Promise<MatchNote[]> {
+    const { clubId } = resourceOf(authz, "activity");
+    const shown = await this.present(
+      authz,
+      clubId,
+      notes.filter((n) => !n.mine).map((n) => n.authorPersonId),
+    );
+    return notes.map((n) => ({
+      id: n.id,
+      mine: n.mine,
+      author: n.mine ? null : (shown.get(n.authorPersonId) ?? null),
+      shared: n.shared,
+      text: n.text,
+      occurredAt: n.occurredAt.toISOString(),
+      audio: n.audio && { status: n.audio.status, seconds: n.audio.seconds },
+    }));
+  }
+
+  // --- The season -------------------------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/playing-time",
+    summary: "A team's playing time over a season, least played first",
+    tags: TAGS,
+    access: { permission: "group.playing_time.manage", resource: "group" },
+    request: { params: GroupParamsSchema, query: PlayingTimeQuerySchema },
+    response: PlayingTimeSummarySchema,
+  })
+  async playingTime(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: PlayingTimeQuery,
+  ): Promise<PlayingTimeSummary> {
+    const { clubId, groupId } = resourceOf(authz, "group");
+    const view = await this.matches.playingTimeOf(tenantContext(authz, clubId), groupId, query);
+    const shown = await this.present(
+      authz,
+      clubId,
+      view.items.map((i) => i.personId),
+    );
+    return {
+      ...view,
+      items: view.items.map((i) => ({ ...i, person: shown.get(i.personId) ?? null })),
+    };
+  }
+
+  /** The people the caller may see, by ID. */
+  private async present(
+    authz: RequestAuthorization,
+    clubId: string,
+    personIds: readonly string[],
+  ): Promise<Map<string, PersonSummary>> {
+    const ids = [...new Set(personIds)];
+    const rows =
+      ids.length === 0 ? [] : await this.people.summaries(tenantContext(authz, clubId), ids);
+    return new Map((await this.presenter.present(authz, clubId, rows)).map((p) => [p.id, p]));
+  }
+
   private async toMatch(
     authz: RequestAuthorization,
     activityId: string,
@@ -287,15 +493,10 @@ export class MatchesController {
     const { clubId } = resourceOf(authz, "activity");
     const context = tenantContext(authz, clubId);
     const view = await this.matches.match(context, activityId, toolsByGroup(authz));
-    const rows =
-      view.players.length === 0
-        ? []
-        : await this.people.summaries(
-            context,
-            view.players.map((p) => p.personId),
-          );
-    const shown = new Map(
-      (await this.presenter.present(authz, clubId, rows)).map((p) => [p.id, p]),
+    const shown = await this.present(
+      authz,
+      clubId,
+      view.players.map((p) => p.personId),
     );
     return {
       activityId,

@@ -161,6 +161,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   `match_playing_times`, so nothing that is read later depends on the
   number of events. Realtime sends one message per batch with IDs only. A
   coach's coming matches, their players and the formats are prefetched.
+  Notes wait in an outbox of their own, so a large recording never holds up
+  the match's events; one statement reads a match's notes, by
+  `(activity_id, occurred_at, id)`. The season's summary sums a group's rows
+  of `match_playing_times` by `(group_id, person_id)`.
 - Team cash desks (P3.8, ADR 0068): a desk's balance and the money held
   for it are columns on `cash_desks`, changed under the desk's row lock in
   each entry's transaction, never a sum over the entries (a test compares
@@ -299,6 +303,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 350, 250, 20 |
+  | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 170, 115 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |
   | A section's reached members, its money summary (P3.20) | 3, 5 | budget 300, 200 |

@@ -14,6 +14,7 @@ import {
   playedMs,
   type PlayerTime,
   type PlayingTime,
+  type TimelineEntry,
 } from "@laganda/shared";
 
 import type { MatchPlayer, NewMatchEvent } from "../api/matches.ts";
@@ -221,4 +222,22 @@ export function stepText(
   return step === "next_period"
     ? t("matches.steps.startPeriod", { kind, period })
     : t("matches.steps.endPeriod", { kind, period });
+}
+
+/** Who keeps the clock or the line-up from now on. */
+export const claim = (tool: "clock" | "playing_time", takeover: boolean): NewMatchEvent =>
+  tool === "clock"
+    ? { tool, type: "keeper_claimed", payload: { takeover } }
+    : { tool, type: "keeper_claimed", payload: { takeover } };
+
+/** "34′", "45+2′"; in sets the time in the set, and words outside the match. */
+export function momentText(
+  t: AppTranslator,
+  entry: Pick<TimelineEntry, "period" | "periodMs" | "minute">,
+): string {
+  if (entry.period === 0) return t("matches.timeline.before");
+  if (!entry.minute) return clockText(entry.periodMs);
+  return entry.minute.added > 0
+    ? t("matches.timeline.added", { minute: entry.minute.minute, added: entry.minute.added })
+    : t("matches.timeline.minute", { minute: entry.minute.minute });
 }

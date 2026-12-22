@@ -86,3 +86,98 @@ describe("match actions", () => {
     expect(formatReference("key:../x")).toBeNull();
   });
 });
+
+describe("the timeline's corrections", () => {
+  const T0 = Date.parse("2026-12-20T13:00:00.000Z");
+  const MIN = 60_000;
+  const correct = MATCH_ACTIONS["match-event-correct"]!;
+  const event = {
+    activityId: CLUB,
+    eventId: GROUP,
+    tool: "playing_time",
+    type: "lineup_changed",
+    payload: '{"changes":[]}',
+    at: String(T0 + 9 * MIN),
+    shown: "9:00",
+    // Ten minutes, a stop of three, and seventeen more.
+    runs: `${T0}-${T0 + 10 * MIN},${T0 + 13 * MIN}-${T0 + 30 * MIN}`,
+  };
+  const body = (values: Record<string, string>) =>
+    (correct.call(form(values)) as { body: { events: Record<string, unknown>[] } }).body.events;
+
+  it("moves an event by the period clock, as a new event that replaces it", () => {
+    const events = body({ ...event, time: "12:00", claim: "true" });
+    expect(events).toMatchObject([
+      { type: "keeper_claimed", payload: { takeover: true } },
+      {
+        type: "lineup_changed",
+        payload: { changes: [] },
+        occurredAt: new Date(T0 + 15 * MIN).toISOString(),
+        replacesEventId: GROUP,
+      },
+    ]);
+    expect(String(events[0]!.id) < String(events[1]!.id)).toBe(true);
+    expect(body({ ...event, time: "12", claim: "false" })).toHaveLength(1);
+    for (const time of ["", "tolv", "12:60"]) {
+      expect(correct.call(form({ ...event, time }))).toMatchObject({
+        fields: { time: "match_time_invalid" },
+      });
+    }
+  });
+
+  it("moves the clock by the time of day, between its neighbours", () => {
+    const end = {
+      ...event,
+      tool: "clock",
+      type: "period_ended",
+      payload: "{}",
+      at: String(T0 + 30 * MIN),
+      shown: "14:30:00",
+      after: String(T0 + 13 * MIN),
+      before: String(T0 + 40 * MIN),
+    };
+    expect(body({ ...end, time: "14:28:30" })[0]).toMatchObject({
+      occurredAt: new Date(T0 + 28.5 * MIN).toISOString(),
+    });
+    expect(correct.call(form({ ...end, time: "14:05" }))).toMatchObject({
+      fields: { time: "match_time_order" },
+    });
+    expect(correct.call(form({ ...end, time: "28" }))).toMatchObject({
+      fields: { time: "invalid_time" },
+    });
+  });
+
+  it("takes an event away, and says when the API refused", () => {
+    expect(body({ ...event, remove: "1" })).toMatchObject([
+      { type: "voided", payload: {}, replacesEventId: GROUP },
+    ]);
+    const done = (status: string) => correct.done(form(event), { results: [{ status }] });
+    expect(done("stored")).toBe(`/activities/${CLUB}/match?saved=1`);
+    expect(done("refused")).toBe(`/activities/${CLUB}/match?error=match_event_refused`);
+  });
+});
+
+describe("written notes", () => {
+  it("need a text when new, and may lose it when there is a recording", () => {
+    const add = MATCH_ACTIONS["match-note-add"]!;
+    expect(add.call(form({ activityId: CLUB, text: " " }))).toMatchObject({
+      fields: { text: "required" },
+    });
+    expect(add.call(form({ activityId: CLUB, text: "Bra press", shared: "on" }))).toMatchObject({
+      method: "PUT",
+      body: { text: "Bra press", shared: true },
+    });
+    const note = { activityId: CLUB, noteId: GROUP, occurredAt: "2026-12-20T13:00:00.000Z" };
+    expect(
+      MATCH_ACTIONS["match-note-update"]!.call(form({ ...note, text: "", shared: "false" })),
+    ).toMatchObject({ body: { text: null, shared: false, occurredAt: note.occurredAt } });
+  });
+
+  it("are switched on and off apart from playing time", () => {
+    const settings = MATCH_ACTIONS["update-club-match-settings"]!;
+    expect(settings.call(form({ clubId: CLUB, matchNotes: "false" }))).toMatchObject({
+      body: { matchNotes: false },
+    });
+    expect(settings.call(form({ clubId: CLUB, matchNotes: "x" }))).toBeNull();
+  });
+});

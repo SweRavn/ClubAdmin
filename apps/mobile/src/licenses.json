@@ -406,6 +406,7 @@
 ["expo","57.0.29","MIT"],
 ["expo-application","57.0.3","MIT"],
 ["expo-asset","57.0.20","MIT"],
+["expo-audio","57.0.5","MIT"],
 ["expo-auth-session","57.0.16","MIT"],
 ["expo-constants","57.0.22","MIT"],
 ["expo-crypto","57.0.4","MIT"],

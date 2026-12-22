@@ -35,6 +35,7 @@ import {
   getCarpool,
   getLocations,
   getMe,
+  getMyPermissions,
   getMyWards,
   getResponseList,
   getResponseSummary,
@@ -66,6 +67,14 @@ export default async function ActivityPage({ params, searchParams }: Props) {
     children: wards.wards.filter((w) => w.rights.includes("act_on_behalf")).map((w) => w.person),
   };
   const locations = activity.canManage ? await getLocations(activity.clubId, true) : [];
+  // Match documentation (P3.22): for those with a match tool in one of the teams.
+  const documents =
+    activity.kind === "match" &&
+    (await getMyPermissions(activity.clubId)).groups.some(
+      (g) =>
+        g.permissions.includes("group.playing_time.manage") &&
+        activity.groups.some((a) => a.id === g.groupId),
+    );
   const asked = answers.responseMode !== "none";
   const zone = activity.timeZone;
   const start = new Date(activity.startsAt);
@@ -99,6 +108,15 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         {cancelled ? <RoleBadge tone="accent" label={t("activities.cancelled")} /> : null}
       </h1>
       <HistoryLink clubId={activity.clubId} href={`/activities/${activity.id}/history`} />
+      {documents ? (
+        <a
+          href={`/activities/${activity.id}/match`}
+          className="block text-sm text-accent underline"
+          data-testid="activity-match-link"
+        >
+          {t("matches.title")}
+        </a>
+      ) : null}
       {activity.programmeId ? (
         <a
           href={`/clubs/${activity.clubId}/programmes/${activity.programmeId}`}

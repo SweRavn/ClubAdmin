@@ -45,6 +45,8 @@ name: New activity, cancel and restore
       id: "activity-submit"
     direction: DOWN
     timeout: 20000
+# A tap while the list still glides only stops it.
+- waitForAnimationToEnd
 - tapOn:
     id: "activity-submit"
 # The error next to its field.
@@ -72,6 +74,8 @@ name: New activity, cancel and restore
       id: "activity-submit"
     direction: DOWN
     timeout: 20000
+# A tap while the list still glides only stops it.
+- waitForAnimationToEnd
 - tapOn:
     id: "activity-submit"
 - extendedWaitUntil:

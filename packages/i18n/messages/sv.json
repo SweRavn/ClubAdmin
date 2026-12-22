@@ -1195,7 +1195,12 @@
     "match_format_unknown": "Sporten eller uppställningen finns inte längre. Välj en annan.",
     "match_formation_size": "En uppställning behöver en position för varje spelare på planen.",
     "match_format_in_use": "Antalet spelare kan inte ändras så länge sporten har uppställningar. Ta bort dem först.",
-    "match_formats_full": "Klubben har så många sporter eller uppställningar den kan ha. Ta bort någon först."
+    "match_formats_full": "Klubben har så många sporter eller uppställningar den kan ha. Ta bort någon först.",
+    "match_notes_full": "Du har så många anteckningar du kan ha på matchen. Ta bort någon först.",
+    "match_note_empty": "Skriv något först.",
+    "match_note_no_audio": "Inspelningen går inte att spela än, eller gick inte att använda.",
+    "match_notes_storage_unavailable": "Inspelningar kan inte hanteras just nu. Försök igen senare.",
+    "match_event_refused": "Rättelsen kunde inte sparas. Ladda om sidan och försök igen."
   },
   "memberExport": {
     "columns": {
@@ -3021,7 +3026,8 @@
       "backgroundCheckRequests": "Begärda registerutdrag",
       "clubMessages": "Från föreningen: meddelanden",
       "tasks": "Uppgifter",
-      "matchPlayingTimes": "Speltid i matcher"
+      "matchPlayingTimes": "Speltid i matcher",
+      "matchNotes": "Dina anteckningar från matcher"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3536,7 +3542,8 @@
       "match_format_created": "{actor} lade till en sport för matcher",
       "match_formation_created": "{actor} lade till en uppställning",
       "match_formation_changed": "{actor} ändrade en uppställning",
-      "match_setup_changed": "{actor} ändrade en matchs sport eller uppställning"
+      "match_setup_changed": "{actor} ändrade en matchs sport eller uppställning",
+      "match_note_shared": "{actor} delade en anteckning från en match med lagets tränare"
     }
   },
   "groupAdmin": {
@@ -5689,7 +5696,9 @@
     "event_period_invalid": "Slutet måste vara efter starten.",
     "questions_invalid": "Varje fråga behöver en text, och val behöver minst två alternativ.",
     "summary": "Formuläret behöver rättas: {count, plural, one {# fält} other {# fält}} är markerade nedan.",
-    "watch_keywords": "Högst tio nyckelord, skilda med komma."
+    "watch_keywords": "Högst tio nyckelord, skilda med komma.",
+    "match_time_invalid": "Skriv tiden som minuter och sekunder, till exempel 12:30.",
+    "match_time_order": "Tiden måste ligga mellan klockans händelser före och efter."
   },
   "administration": {
     "nav": "Administration",
@@ -7755,7 +7764,89 @@
       "settingTitle": "Matcher",
       "settingIntro": "Tränare kan dokumentera matcher och se hur länge varje spelare har spelat. Bara lagets tränare ser speltid. Det som redan är registrerat finns kvar när du stänger av.",
       "settingOn": "På",
-      "settingOff": "Av"
+      "settingOff": "Av",
+      "notesTitle": "Anteckningar på matcher",
+      "notesIntro": "Tränare kan göra talade och skrivna anteckningar under en match. En anteckning är tränarens egen om den inte delas med lagets andra tränare, och tas bort {days} dagar efter matchen."
+    },
+    "notes": {
+      "title": "Anteckningar",
+      "write": "Skriv",
+      "hold": "Håll in och tala",
+      "holdHint": "Håll in medan du talar, eller tryck för att börja och tryck igen för att sluta. Högst en minut.",
+      "stop": "Stoppa",
+      "recording": "Spelar in {time}",
+      "noHealth": "Anteckna inget om skador, sjukdom eller annat om hälsa.",
+      "noPermission": "Appen får inte använda mikrofonen. Tillåt det i telefonens inställningar, eller skriv anteckningen i stället.",
+      "openSettings": "Öppna inställningar",
+      "saved": "Anteckningen är sparad.",
+      "new": "Ny anteckning",
+      "edit": "Anteckning",
+      "text": "Text",
+      "share": "Dela med lagets tränare",
+      "private": "Bara du ser den.",
+      "shared": "Delad med lagets tränare",
+      "from": "Från {person}",
+      "fromSomeone": "Från en annan tränare",
+      "save": "Spara",
+      "delete": "Ta bort",
+      "play": "Spela upp, {seconds} s",
+      "playFailed": "Inspelningen kunde inte spelas upp.",
+      "processing": "Inspelningen kontrolleras.",
+      "failed": "Inspelningen gick inte att använda.",
+      "unsent": "Ej skickad",
+      "refused": "Kunde inte skickas. Den finns bara på den här telefonen.",
+      "kept": "Anteckningar tas bort {days} dagar efter matchen.",
+      "none": "Inga anteckningar.",
+      "onlyApp": "Talade anteckningar spelas in i appen.",
+      "stopSharing": "Sluta dela"
+    },
+    "timeline": {
+      "title": "Tidslinje",
+      "open": "Tidslinje",
+      "empty": "Inget har hänt än.",
+      "before": "Före",
+      "after": "Efter",
+      "minute": "{minute}′",
+      "added": "{minute}+{added}′",
+      "correct": "Rätta",
+      "at": "Tid i perioden",
+      "clockTime": "Klockslag",
+      "earlier": "{time} tidigare",
+      "later": "{time} senare",
+      "seconds": "{count} s",
+      "save": "Spara tiden",
+      "remove": "Ta bort händelsen",
+      "removeAsk": "Ta bort händelsen?",
+      "removeBody": "Speltiden räknas om utan den.",
+      "corrected": "Rättad",
+      "help": "Tryck på en händelse för att ändra tiden eller ta bort den. Speltiden räknas om.",
+      "inApp": "Matchen är inte slut. Fram till dess görs rättelser i appen.",
+      "notStarted": "Matchen har inte dokumenterats.",
+      "minuteCount": "{count} min",
+      "keep": "Behåll",
+      "webHelp": "Rätta en tid eller ta bort en händelse, så räknas speltiden om.",
+      "saved": "Tidslinjen är rättad."
+    },
+    "season": {
+      "title": "Speltid",
+      "intro": "Minst speltid först.",
+      "period": "{from} till {to}",
+      "matches": "{count, plural, =0 {Inga dokumenterade matcher} one {# dokumenterad match} other {# dokumenterade matcher}}",
+      "played": "{count, plural, one {# match} other {# matcher}}",
+      "started": "{count, plural, one {startade #} other {startade #}}",
+      "empty": "Laget har inga spelare.",
+      "more": "Visa fler",
+      "from": "Från",
+      "to": "Till",
+      "show": "Visa",
+      "columns": {
+        "player": "Spelare",
+        "time": "Tid",
+        "sets": "Set",
+        "matches": "Matcher",
+        "started": "Startade",
+        "average": "Per match"
+      }
     }
   }
 }

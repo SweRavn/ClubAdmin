@@ -67,3 +67,24 @@ export async function wipeAccountCache(personId: string, secure: SecureStorage):
   deleteMMKV(instanceId(personId));
   await secure.delete(keyName(personId));
 }
+
+// --- Recordings that are not sent yet (P3.22 part B) -----------------------------------
+
+/** Apart from the queries' key, which is written again at every change. */
+const RECORDING = "recording:";
+
+/** Keeps a recording encrypted until it is sent; false when no account's cache is open. */
+export function keepRecording(id: string, bytes: ArrayBuffer): boolean {
+  if (!open) return false;
+  open.mmkv.set(RECORDING + id, bytes);
+  return true;
+}
+export const keptRecording = (id: string): ArrayBuffer | null =>
+  open?.mmkv.getBuffer(RECORDING + id) ?? null;
+export const dropRecording = (id: string): void => {
+  open?.mmkv.remove(RECORDING + id);
+};
+export const keptRecordings = (): string[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(RECORDING))
+    .map((k) => k.slice(RECORDING.length));

@@ -78,7 +78,9 @@ describe("profile pictures (P3.3)", () => {
       development: false,
       formActions: [],
       imageSources: ["https://s3.example"],
+      mediaSources: ["https://s3.example"],
     });
     expect(csp).toContain("img-src 'self' data: blob: https://s3.example;");
+    expect(csp).toContain("media-src 'self' https://s3.example;");
   });
 });

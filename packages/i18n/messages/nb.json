@@ -1195,7 +1195,12 @@
     "match_format_unknown": "Idretten eller oppstillingen finnes ikke lenger. Velg en annen.",
     "match_formation_size": "En oppstilling trenger én posisjon for hver spiller på banen.",
     "match_format_in_use": "Antall spillere kan ikke endres så lenge idretten har oppstillinger. Fjern dem først.",
-    "match_formats_full": "Klubben har så mange idretter eller oppstillinger den kan ha. Fjern en først."
+    "match_formats_full": "Klubben har så mange idretter eller oppstillinger den kan ha. Fjern en først.",
+    "match_notes_full": "Du har så mange notater du kan ha på kampen. Slett ett først.",
+    "match_note_empty": "Skriv noe først.",
+    "match_note_no_audio": "Opptaket kan ikke spilles av ennå, eller kunne ikke brukes.",
+    "match_notes_storage_unavailable": "Opptak kan ikke håndteres akkurat nå. Prøv igjen senere.",
+    "match_event_refused": "Rettelsen kunne ikke lagres. Last siden på nytt og prøv igjen."
   },
   "memberExport": {
     "columns": {
@@ -3021,7 +3026,8 @@
       "backgroundCheckRequests": "Forespurte politiattester",
       "clubMessages": "Fra klubben: meldinger",
       "tasks": "Oppgaver",
-      "matchPlayingTimes": "Spilletid i kamper"
+      "matchPlayingTimes": "Spilletid i kamper",
+      "matchNotes": "Dine notater fra kamper"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3536,7 +3542,8 @@
       "match_format_created": "{actor} la til en idrett for kamper",
       "match_formation_created": "{actor} la til en oppstilling",
       "match_formation_changed": "{actor} endret en oppstilling",
-      "match_setup_changed": "{actor} endret idretten eller oppstillingen i en kamp"
+      "match_setup_changed": "{actor} endret idretten eller oppstillingen i en kamp",
+      "match_note_shared": "{actor} delte et notat fra en kamp med lagets trenere"
     }
   },
   "groupAdmin": {
@@ -5689,7 +5696,9 @@
     "event_period_invalid": "Slutten må være etter starten.",
     "questions_invalid": "Hvert spørsmål trenger en tekst, og valg trenger minst to alternativer.",
     "summary": "Skjemaet må rettes: {count, plural, one {# felt er} other {# felt er}} markert nedenfor.",
-    "watch_keywords": "Høyst ti nøkkelord, skilt med komma."
+    "watch_keywords": "Høyst ti nøkkelord, skilt med komma.",
+    "match_time_invalid": "Skriv tiden som minutter og sekunder, for eksempel 12:30.",
+    "match_time_order": "Tiden må ligge mellom klokkens hendelser før og etter."
   },
   "administration": {
     "nav": "Administrasjon",
@@ -7755,7 +7764,89 @@
       "settingTitle": "Kamper",
       "settingIntro": "Trenere kan dokumentere kamper og se hvor lenge hver spiller har spilt. Bare lagets trenere ser spilletid. Det som allerede er registrert, beholdes når du slår av.",
       "settingOn": "På",
-      "settingOff": "Av"
+      "settingOff": "Av",
+      "notesTitle": "Notater på kamper",
+      "notesIntro": "Trenere kan ta talte og skrevne notater under en kamp. Et notat er trenerens eget om det ikke deles med lagets andre trenere, og slettes {days} dager etter kampen."
+    },
+    "notes": {
+      "title": "Notater",
+      "write": "Skriv",
+      "hold": "Hold inne og snakk",
+      "holdHint": "Hold inne mens du snakker, eller trykk for å begynne og trykk igjen for å slutte. Høyst ett minutt.",
+      "stop": "Stopp",
+      "recording": "Tar opp {time}",
+      "noHealth": "Ikke noter noe om skader, sykdom eller annet om helse.",
+      "noPermission": "Appen har ikke lov til å bruke mikrofonen. Tillat det i telefonens innstillinger, eller skriv notatet i stedet.",
+      "openSettings": "Åpne innstillinger",
+      "saved": "Notatet er lagret.",
+      "new": "Nytt notat",
+      "edit": "Notat",
+      "text": "Tekst",
+      "share": "Del med lagets trenere",
+      "private": "Bare du ser det.",
+      "shared": "Delt med lagets trenere",
+      "from": "Fra {person}",
+      "fromSomeone": "Fra en annen trener",
+      "save": "Lagre",
+      "delete": "Slett",
+      "play": "Spill av, {seconds} s",
+      "playFailed": "Opptaket kunne ikke spilles av.",
+      "processing": "Opptaket blir kontrollert.",
+      "failed": "Opptaket kunne ikke brukes.",
+      "unsent": "Ikke sendt",
+      "refused": "Kunne ikke sendes. Det finnes bare på denne telefonen.",
+      "kept": "Notater slettes {days} dager etter kampen.",
+      "none": "Ingen notater.",
+      "onlyApp": "Talte notater tas opp i appen.",
+      "stopSharing": "Slutt å dele"
+    },
+    "timeline": {
+      "title": "Tidslinje",
+      "open": "Tidslinje",
+      "empty": "Ingenting har skjedd ennå.",
+      "before": "Før",
+      "after": "Etter",
+      "minute": "{minute}′",
+      "added": "{minute}+{added}′",
+      "correct": "Rett",
+      "at": "Tid i perioden",
+      "clockTime": "Klokkeslett",
+      "earlier": "{time} tidligere",
+      "later": "{time} senere",
+      "seconds": "{count} s",
+      "save": "Lagre tiden",
+      "remove": "Fjern hendelsen",
+      "removeAsk": "Fjerne hendelsen?",
+      "removeBody": "Spilletiden regnes ut på nytt uten den.",
+      "corrected": "Rettet",
+      "help": "Trykk på en hendelse for å endre tiden eller fjerne den. Spilletiden regnes ut på nytt.",
+      "inApp": "Kampen er ikke ferdig. Frem til da gjøres rettelser i appen.",
+      "notStarted": "Kampen er ikke dokumentert.",
+      "minuteCount": "{count} min",
+      "keep": "Behold",
+      "webHelp": "Rett et tidspunkt eller fjern en hendelse, så regnes spilletiden på nytt.",
+      "saved": "Tidslinjen er rettet."
+    },
+    "season": {
+      "title": "Spilletid",
+      "intro": "Minst spilletid først.",
+      "period": "{from} til {to}",
+      "matches": "{count, plural, =0 {Ingen dokumenterte kamper} one {# dokumentert kamp} other {# dokumenterte kamper}}",
+      "played": "{count, plural, one {# kamp} other {# kamper}}",
+      "started": "{count, plural, one {startet #} other {startet #}}",
+      "empty": "Laget har ingen spillere.",
+      "more": "Vis flere",
+      "from": "Fra",
+      "to": "Til",
+      "show": "Vis",
+      "columns": {
+        "player": "Spiller",
+        "time": "Tid",
+        "sets": "Sett",
+        "matches": "Kamper",
+        "started": "Startet",
+        "average": "Per kamp"
+      }
     }
   }
 }

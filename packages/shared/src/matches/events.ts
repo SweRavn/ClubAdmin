@@ -95,6 +95,9 @@ export const MATCH_TOOLS = {
     keeper: true,
     permission: "group.playing_time.manage",
   },
+  // Notes are their author's to change and delete, so they are rows of their
+  // own (match_notes) and never events.
+  notes: { events: {}, keeper: false, permission: "group.playing_time.manage" },
 } as const satisfies Record<string, MatchTool>;
 export type MatchToolKey = keyof typeof MATCH_TOOLS;
 export const MATCH_TOOL_KEYS = Object.keys(MATCH_TOOLS) as [MatchToolKey, ...MatchToolKey[]];
@@ -143,6 +146,12 @@ const byRecording = (a: MatchEvent, b: MatchEvent) =>
 
 /** Say who records and what counts; nothing that happened in the match. */
 const SETTLING: ReadonlySet<string> = new Set(["keeper_claimed", "accepted", "dismissed"]);
+
+/**
+ * Whether the event says when something happened in the match. The others
+ * settle the log, which a coach may do any time afterwards.
+ */
+export const happensInMatch = (type: string): boolean => type !== "voided" && !SETTLING.has(type);
 
 export interface ToolLog {
   /** What counts, by time: corrections applied, others' events left out. */

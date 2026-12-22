@@ -26,6 +26,11 @@ import {
 import { Platform } from "react-native";
 
 import { createAppApiClient } from "../api/client.ts";
+import {
+  clearRecordingFiles,
+  flushAllNotes,
+  registerMatchNotes,
+} from "../api/match-notes-outbox.ts";
 import { flushMatches, registerMatches } from "../api/match-outbox.ts";
 import { registerOutbox } from "../api/outbox.ts";
 import { createQueryClient } from "../api/query-client.ts";
@@ -325,6 +330,7 @@ function QueryLayer({
     // Before the cache is restored: paused outbox writes resume with these defaults.
     registerOutbox(created, api);
     registerMatches(created, api);
+    registerMatchNotes(created, api);
     return created;
   });
   const owner = cache?.personId;
@@ -333,7 +339,9 @@ function QueryLayer({
     () =>
       owner
         ? onlineManager.subscribe((online) => {
-            if (online) flushMatches(client, owner);
+            if (!online) return;
+            flushMatches(client, owner);
+            flushAllNotes(client, owner);
           })
         : undefined,
     [client, owner],
@@ -362,7 +370,10 @@ function QueryLayer({
       // Writes made offline in an earlier run are sent now (in order).
       onSuccess={() => {
         void client.resumePausedMutations();
-        if (owner) flushMatches(client, owner);
+        clearRecordingFiles();
+        if (!owner) return;
+        flushMatches(client, owner);
+        flushAllNotes(client, owner);
       }}
     >
       {children}

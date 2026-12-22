@@ -645,6 +645,11 @@ export class GroupsService {
     return this.db.withTenant(context, (tx) => repo.listSeasons(tx, context.clubId));
   }
 
+  /** The dates of the group's season with this day, or null (P3.22). */
+  seasonOnInTx(tx: Tx, groupId: string, on: string): Promise<{ from: string; to: string } | null> {
+    return repo.seasonOn(tx, groupId, on);
+  }
+
   /** The group's per-season settings (P1.10a). */
   groupSeasons(
     context: TenantContext,

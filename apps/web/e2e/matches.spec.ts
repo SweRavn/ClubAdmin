@@ -3,7 +3,8 @@
 // the sport "Futsal" of its own. Göran, club manager, adds "Kin-ball" with a
 // formation he moves with the mouse and the keyboard, takes it away and
 // puts it back, and switches playing time off and on. Ahmed, who coaches
-// P2012, copies a built-in formation for his team. A parent sees nothing.
+// P2012, copies a built-in formation for his team; he corrects a finished match's
+// timeline, writes a note and sees the season. A parent sees nothing.
 import { expect, type Page, test } from "@playwright/test";
 
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
@@ -13,6 +14,8 @@ test.describe.configure({ mode: "serial" });
 const RUN = Date.now().toString(36);
 const SPORT = `Kin-ball ${RUN}`;
 const PAGE = `/clubs/${CLUBS.ikn}/match-formats`;
+/** The demo's latest finished match (apps/api/src/seed/steps/matches.ts). */
+const MATCH = "/activities/0199a000-0000-7000-8022-000000000002";
 const sport = (page: Page, name: string) =>
   page.getByTestId("match-format").filter({ has: page.getByRole("heading", { name }) });
 
@@ -89,6 +92,11 @@ test("what is removed can be put back, and playing time switched off and on", as
   await expect(page.getByTestId("match-playing-time-off")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("match-playing-time-on").click();
   await expect(page.getByTestId("match-playing-time-on")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("match-notes-off").click();
+  await expect(page.getByTestId("match-notes-off")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("match-playing-time-on")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("match-notes-on").click();
+  await expect(page.getByTestId("match-notes-on")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a coach copies a formation for the own team only", async ({ page }) => {
@@ -108,9 +116,62 @@ test("a coach copies a formation for the own team only", async ({ page }) => {
   await expect(own.getByRole("link", { name: "Ändra uppställning" })).toBeVisible();
 });
 
+test("a coach corrects a finished match, and the playing time follows", async ({ page }) => {
+  await loginAs(page, PERSONAS.ahmed, { returnTo: MATCH });
+  await page.getByTestId("activity-match-link").click();
+  await page.waitForURL(/\/match$/);
+  const played = page.getByTestId("match-played");
+  const line = page
+    .getByTestId("match-log-line")
+    .filter({ hasText: "In: " })
+    .filter({ hasNotText: "Före" })
+    .first();
+  const before = await played.innerText();
+  await line.getByTestId("match-correct").click();
+  // A time that is none: said at the field, and nothing is changed.
+  await line.locator('[name="time"]').fill("halv");
+  await line.getByRole("button", { name: "Spara tiden" }).click();
+  await expect(line).toContainText("Skriv tiden som minuter och sekunder");
+  await line.locator('[name="time"]').fill(`3:${String(new Date().getSeconds()).padStart(2, "0")}`);
+  await line.getByRole("button", { name: "Spara tiden" }).click();
+  await expect(page.getByText("Tidslinjen är rättad.")).toBeVisible();
+  await expect(line).toContainText("Rättad");
+  await expect.poll(() => played.innerText()).not.toBe(before);
+});
+
+test("a coach writes, shares and deletes a note", async ({ page }) => {
+  await loginAs(page, PERSONAS.ahmed, { returnTo: `${MATCH}/match` });
+  const text = `Öva hörnor ${RUN}`;
+  const form = page.getByTestId("match-note-new");
+  await form.locator("textarea").fill(text);
+  await form.getByRole("button").click();
+  const note = page.getByTestId("match-note").filter({ hasText: text });
+  await expect(note).toContainText("Bara du ser den.");
+  await expect(form.locator("textarea")).toHaveValue("");
+  await note.getByTestId("match-note-edit").click();
+  await note.getByTestId("match-note-share").click();
+  await expect(note).toContainText("Delad med lagets tränare");
+  await note.getByRole("button", { name: "Ta bort" }).click();
+  await expect(note).toHaveCount(0);
+});
+
+test("a coach sees the season's playing time", async ({ page }) => {
+  await loginAs(page, PERSONAS.ahmed, { returnTo: `/groups/${GROUPS.iknP2012}` });
+  await page.getByTestId("group-playing-time-link").click();
+  await expect(page.getByTestId("season-players").locator("tbody tr").first()).toBeVisible();
+  const period = page.getByTestId("season-period");
+  await period.locator('[name="from"]').fill("2020-01-01");
+  await period.locator('[name="to"]').fill("2020-12-31");
+  await period.getByRole("button").click();
+  await expect(page.getByTestId("season-matches")).toContainText("Inga dokumenterade matcher");
+});
+
 test("others do not see it", async ({ page }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: `/groups/${GROUPS.iknP2012}` });
   await expect(page.getByTestId("group-match-formats-link")).toHaveCount(0);
+  await expect(page.getByTestId("group-playing-time-link")).toHaveCount(0);
   await page.goto(PAGE);
+  await expect(page.getByTestId("not-found")).toBeVisible();
+  await page.goto(`${MATCH}/match`);
   await expect(page.getByTestId("not-found")).toBeVisible();
 });

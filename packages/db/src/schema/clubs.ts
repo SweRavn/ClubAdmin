@@ -123,6 +123,8 @@ export const clubs = pgTable(
     hideMinorPictures: boolean().notNull().default(false),
     /** Match documentation (P3.22): the playing time tool is on. */
     matchPlayingTime: boolean().notNull().default(true),
+    /** Coaches take notes at matches (P3.22 part B). */
+    matchNotes: boolean().notNull().default(true),
     /** The club type it was created from (P1.15 B; global club_types, migration 0036). */
     clubTypeId: uuid(),
     ...timestamps,

@@ -514,6 +514,40 @@ const CASES: Case[] = [
     statements: 12,
     pages: 250,
   },
+  // Part B: his notes at the match (one range of its index), a new one, and
+  // the season from the derived minutes, never from the log.
+  {
+    route: "GET /api/v1/activities/{activityId}/match/notes",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/activities/${DEMO_MATCH_IDS.thisWeek}/match/notes`,
+    // Measured 57→104 pages.
+    statements: 6,
+    pages: 130,
+  },
+  {
+    route: "PUT /api/v1/activities/{activityId}/match/notes/{noteId}",
+    persona: "ahmed",
+    method: "PUT",
+    url: () => `/api/v1/activities/${DEMO_MATCH_IDS.thisWeek}/match/notes/${uuidv7()}`,
+    body: () => ({
+      text: "Bra press",
+      occurredAt: new Date(Date.now() - 2 * 86_400_000 + 3_600_000).toISOString(),
+      sentAt: new Date().toISOString(),
+    }),
+    // Measured 86→137 pages.
+    statements: 8,
+    pages: 170,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/playing-time",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/playing-time`,
+    // Measured 48→90 pages.
+    statements: 7,
+    pages: 115,
+  },
   {
     route: "GET /api/v1/clubs/{clubId}/match-formats",
     persona: "ahmed",
@@ -2339,6 +2373,12 @@ const NOT_HERE: Record<string, string> = {
   "POST /api/v1/activities/{activityId}/cancel": "as changing it",
   "POST /api/v1/activities/{activityId}/restore": "as changing it",
   "PUT /api/v1/me/carpool-settings": "one account row by key",
+  "POST /api/v1/activities/{activityId}/match/notes/{noteId}/uploaded":
+    "the note by its key, one update and an outbox event (matches tests)",
+  "GET /api/v1/activities/{activityId}/match/notes/{noteId}/audio":
+    "the note by its key; the link is signed offline",
+  "DELETE /api/v1/activities/{activityId}/match/notes/{noteId}":
+    "the note by its key and one delete (matches tests)",
   "POST /api/v1/groups/{groupId}/match-formations":
     "a rare write: the club's formats and formations by their index, one insert, audit",
   "PATCH /api/v1/activities/{activityId}/carpool/offers/{offerId}":

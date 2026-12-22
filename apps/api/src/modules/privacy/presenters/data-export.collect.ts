@@ -653,6 +653,15 @@ async function clubPart(
           WHERE t.club_id = ${clubId} AND t.person_id = ${subjectId}
           ORDER BY t.played_on, t.id`),
       },
+      // Notes the person made at matches (P3.22 part B): their own only.
+      {
+        key: "matchNotes",
+        rows: await of(sql`
+          SELECT n.id, n.activity_id, a.title, n.occurred_at, n.shared, n.text, n.audio_seconds
+          FROM public.match_notes n JOIN public.activities a ON a.id = n.activity_id
+          WHERE n.club_id = ${clubId} AND n.author_person_id = ${subjectId}
+          ORDER BY n.occurred_at, n.id`),
+      },
       // Profile pictures the club has of the person (P3.3): the club's own;
       // the common one is in the platform's part.
       {

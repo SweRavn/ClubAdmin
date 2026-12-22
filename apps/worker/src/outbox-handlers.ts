@@ -30,6 +30,7 @@ import { chatHandler } from "./tasks/chat.ts";
 import { documentsHandler } from "./tasks/documents.ts";
 import { feesDocumentsHandler } from "./tasks/fees.ts";
 import { grantsHandler } from "./tasks/grants.ts";
+import { matchNotesHandler } from "./tasks/match-notes.ts";
 import { picturesHandler } from "./tasks/pictures.ts";
 import { privacyHandler } from "./tasks/privacy.ts";
 import { profileViewsHandler } from "./tasks/profile-views.ts";
@@ -76,6 +77,7 @@ export function createOutboxHandlers(deps: {
     chatHandler(),
     documentsHandler(),
     picturesHandler(),
+    matchNotesHandler(),
     grantsHandler(),
     feesDocumentsHandler(),
     automationsHandler(),

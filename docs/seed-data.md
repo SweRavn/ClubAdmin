@@ -590,8 +590,10 @@ schedule (Ola left two years ago).
   a substitution whose time was corrected at half-time and a player sent
   off; and one an hour after the seeding (Västerskogs IK) with nothing
   documented, where the app offers "Samma som sist". Göran has added the
-  sport "Futsal" with the formation 1-2-1. Try "Matchdokumentation" in the
-  app as Ahmed, and `/clubs/<ikn>/match-formats` as Göran or Ahmed.
+  sport "Futsal" with the formation 1-2-1. The match against Lindby IF has
+  two of Ahmed's notes, one shared with the team's coaches. Try
+  "Matchdokumentation" in the app and on the activity's page as Ahmed, the
+  season on `/groups/<p2012>/playing-time`, and `/clubs/<ikn>/match-formats` as Göran or Ahmed.
 - **Team cash desks** (P3.8, `apps/api/src/seed/steps/cash-desks.ts`, after
   the fees and payments): SVK F2017's desk is kept by Sara on its own bank
   account (1931), opening balance 4 200 kr at the season's start, then the

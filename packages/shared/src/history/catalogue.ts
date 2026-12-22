@@ -277,6 +277,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "match.setup_changed",
   "match.taken_over",
   "match.corrected",
+  "match.note_shared",
   "match_format.created",
   "match_format.changed",
   "match_formation.created",

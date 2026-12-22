@@ -10,14 +10,17 @@ import { Alert } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { IntlProvider } from "use-intl";
 
+import type { LocalNotes } from "../api/match-notes-outbox.ts";
 import type { LocalMatch, MatchDocumentation, MatchPlayer } from "../api/matches.ts";
 import MatchScreen from "../app/(app)/match/[activityId].tsx";
+import MatchLogScreen from "../app/(app)/match-log/[activityId].tsx";
 
 const ACTIVITY = "0199d2a0-0000-7000-8000-00000000000a";
 const CLUB = "0199d2a0-0000-7000-8000-00000000000c";
 const GROUP = "0199d2a0-0000-7000-8000-000000000009";
 const ME = "0199d2a0-0000-7000-8000-00000000000b";
 const mockProtect = jest.fn();
+const mockKept = jest.fn();
 
 jest.mock("expo-crypto", () => ({
   randomUUID: () => "0199d2a0-0000-4000-8000-000000000001",
@@ -46,6 +49,23 @@ jest.mock("./protect-screen.ts", () => ({
   useProtectScreen: (active: boolean) => {
     mockProtect(active);
   },
+}));
+jest.mock("expo-file-system", () => ({
+  File: class {
+    exists = true;
+    bytes() {
+      return Promise.resolve(new Uint8Array([1, 2, 3]));
+    }
+    delete() {}
+  },
+}));
+jest.mock("../cache/account-cache.ts", () => ({
+  keepRecording: (id: string, bytes: ArrayBuffer) => {
+    mockKept(id, bytes.byteLength);
+    return true;
+  },
+  keptRecording: () => null,
+  dropRecording: () => undefined,
 }));
 jest.mock("../app/+not-found.tsx", () => ({ __esModule: true, default: () => null }));
 jest.mock("../cache/settings.ts", () => ({
@@ -89,7 +109,7 @@ const formats = {
 };
 
 let client: QueryClient;
-function show(documentation = doc()) {
+function show(documentation = doc(), Shown = MatchScreen) {
   onlineManager.setOnline(false);
   client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   client.setQueryData(["match", ACTIVITY, ME, "self"], documentation);
@@ -99,6 +119,7 @@ function show(documentation = doc()) {
     title: "Hemmamatch",
   });
   client.setQueryData(["matchFormats", CLUB, ME, "self"], formats);
+  client.setQueryData(["matchNotes", ACTIVITY, ME, "self"], { items: [] });
   render(
     <SafeAreaProvider
       initialMetrics={{
@@ -108,7 +129,7 @@ function show(documentation = doc()) {
     >
       <QueryClientProvider client={client}>
         <IntlProvider locale="sv" timeZone="Europe/Stockholm" messages={withFallback("sv")}>
-          <MatchScreen />
+          <Shown />
         </IntlProvider>
       </QueryClientProvider>
     </SafeAreaProvider>,
@@ -266,5 +287,108 @@ describe("the match screen", () => {
   it("says so when the club has turned it off", () => {
     show(doc({ tools: [] }));
     expect(screen.getByTestId("match-off")).toBeTruthy();
+  });
+});
+
+describe("notes at the match", () => {
+  const notes = () => client.getQueryData<LocalNotes>(["matchNotesLocal", ACTIVITY, ME])!.unsent;
+  const settle = () => act(async () => jest.advanceTimersByTimeAsync(0));
+  const all = doc({ tools: ["clock", "playing_time", "notes"] });
+
+  it("are spoken while the button is held, or from one tap to the next", async () => {
+    show(all);
+    choose();
+    fireEvent(screen.getByTestId("match-note-record"), "pressIn");
+    await settle();
+    expect(screen.getByTestId("match-recording")).toBeTruthy();
+    expect(screen.getByText(/Anteckna inget om skador/)).toBeTruthy();
+    tick(3000);
+    fireEvent(screen.getByTestId("match-note-record"), "pressOut");
+    await settle();
+    expect(notes()).toMatchObject([{ text: null, shared: false, audio: { seconds: 3, size: 3 } }]);
+    expect(mockKept).toHaveBeenCalledWith(notes()[0]!.id, 3);
+    expect(screen.queryByTestId("match-recording")).toBeNull();
+    // A tap, and it stops by itself after a minute.
+    fireEvent(screen.getByTestId("match-note-record"), "pressIn");
+    fireEvent(screen.getByTestId("match-note-record"), "pressOut");
+    await settle();
+    expect(screen.getByTestId("match-recording")).toBeTruthy();
+    await act(async () => jest.advanceTimersByTimeAsync(61_000));
+    expect(notes()).toHaveLength(2);
+    expect(notes()[1]!.audio!.seconds).toBe(60);
+  });
+
+  it("are written and shared, also in a club without playing time", async () => {
+    show(doc({ tools: ["notes"] }));
+    press("match-note-write");
+    fireEvent.changeText(screen.getByTestId("match-note-text"), " Öva hörnor ");
+    fireEvent(screen.getByTestId("match-note-share"), "valueChange", true);
+    press("match-note-save");
+    await settle();
+    expect(notes()).toMatchObject([{ text: "Öva hörnor", shared: true, audio: null }]);
+    expect(screen.getByText("Öva hörnor")).toBeTruthy();
+    press(`match-note-${notes()[0]!.id}`);
+    press("match-note-delete");
+    expect(screen.queryByText("Öva hörnor")).toBeNull();
+  });
+});
+
+describe("the timeline", () => {
+  it("moves a substitution on the match clock, and the playing time follows", () => {
+    const f = formats.items.find((x) => x.format.key === "football_5")!;
+    const { key, name, positions } = f.formations[0]!;
+    const device = "0199d2a0-0000-4000-8000-0000000000dd";
+    const start = Date.parse("2026-12-20T12:00:00.000Z");
+    const event = (n: number, minute: number, tool: string, type: string, payload = {}) => ({
+      id: id(n),
+      tool,
+      type,
+      payload,
+      occurredAt: new Date(start + minute * 60_000).toISOString(),
+      madeAt: new Date(start + minute * 60_000).toISOString(),
+      deviceId: device,
+      replacesEventId: null,
+    });
+    const place = (personId: string) => ({ changes: [{ positionId: "gk", personId }] });
+    show(
+      doc({
+        tools: ["clock", "playing_time", "notes"],
+        record: { format: f.format, formation: { id: null, key, name, positions } } as never,
+        events: [
+          event(50, -1, "playing_time", "lineup_changed", place(id(1))),
+          event(51, 0, "clock", "period_started", { period: 1 }),
+          event(52, 10, "playing_time", "lineup_changed", place(id(2))),
+          event(53, 15, "clock", "match_finished"),
+        ],
+      }),
+      MatchLogScreen,
+    );
+    expect(screen.getByText("Före")).toBeTruthy();
+    expect(screen.getByText("11′")).toBeTruthy();
+    fireEvent.press(screen.getAllByTestId("log-lineup_changed")[1]!);
+    tick(0);
+    expect(screen.getByTestId("correct-time").props.children).toBe("10:00");
+    press("correct-earlier-60");
+    press("correct-earlier-10");
+    expect(screen.getByTestId("correct-time").props.children).toBe("8:50");
+    press("correct-save");
+    expect(screen.getByText("9′")).toBeTruthy();
+    expect(screen.getByText("Rättad")).toBeTruthy();
+    // The end cannot come before the start of the period.
+    fireEvent.press(screen.getByTestId("log-match_finished"));
+    tick(0);
+    for (let i = 0; i < 4; i++) press("correct-earlier-300");
+    expect(screen.getByTestId("correct-earlier-60").props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
+    press("match-correct-close");
+    // Taken away: asked once.
+    const ask = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    fireEvent.press(screen.getAllByTestId("log-lineup_changed")[1]!);
+    tick(0);
+    press("correct-remove");
+    act(() => ask.mock.calls.at(-1)![2]![1]!.onPress!());
+    tick(0);
+    expect(screen.getAllByTestId("log-lineup_changed")).toHaveLength(1);
   });
 });

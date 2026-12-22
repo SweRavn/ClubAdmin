@@ -5,7 +5,8 @@
 // twice is stored once; two phones have one clock and the other's events are
 // shown as conflicts. The team manager, club managers, guardians and players
 // get nothing. A match keeps its copy when the club changes its formation.
-// Merging and erasing people follow into the log without changing it.
+// Merging and erasing people follow into the log without changing it. Notes are
+// their author's until shared; a season's minutes have the least played first (part B).
 
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
@@ -13,8 +14,12 @@ import {
   type MatchFormat,
   type MatchFormation,
   type MatchFormatList,
+  type MatchNoteAudio,
+  type MatchNoteList,
   parseMatchEventBody,
   playingTime,
+  type PlayingTimeSummary,
+  type PutMatchNoteResult,
   type RecordMatchEventsResult,
   shippedMatchFormat,
   uuidv7,
@@ -40,6 +45,12 @@ beforeAll(async () => {
     DATABASE_URL: t.url("app"),
     DEV_AUTH: "true",
     DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
+    // Links are signed offline; nothing is fetched from storage.
+    S3_ENDPOINT: "http://127.0.0.1:9",
+    S3_PUBLIC_ENDPOINT: "https://s3.laganda.test",
+    S3_REGION: "garage",
+    S3_ACCESS_KEY_ID: "GKtest",
+    S3_SECRET_ACCESS_KEY: "test-secret",
     ...NO_RATE_LIMITS,
   });
 });
@@ -50,7 +61,7 @@ afterAll(async () => {
 
 async function api(
   personId: string,
-  method: "GET" | "PUT" | "POST" | "PATCH",
+  method: "GET" | "PUT" | "POST" | "PATCH" | "DELETE",
   url: string,
   body?: unknown,
 ) {
@@ -200,7 +211,11 @@ describe("a match's documentation", () => {
   it("starts with a format and formation, and gives minutes to the second", async () => {
     const x = await team();
     const empty = await read(x, x.coach);
-    expect(empty).toMatchObject({ record: null, tools: ["clock", "playing_time"], previous: null });
+    expect(empty).toMatchObject({
+      record: null,
+      tools: ["clock", "playing_time", "notes"],
+      previous: null,
+    });
     expect(empty.players).toHaveLength(5);
     // Nobody has answered: everyone is expected; a protected player is there.
     expect(empty.players.every((p) => p.expected)).toBe(true);
@@ -301,6 +316,58 @@ describe("a match's documentation", () => {
     expect(audits.rows).toHaveLength(1);
   });
 
+  it("is corrected from another device days after the match", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const p = phone(x, x.coach);
+    const first = p.lineup(0, { gk: x.anna.id });
+    await p.send([
+      p.event(-1, "clock", "keeper_claimed", { takeover: false }),
+      p.event(-1, "playing_time", "keeper_claimed", { takeover: false }),
+      first,
+      p.event(0, "clock", "period_started", { period: 1 }),
+      p.event(20, "clock", "match_finished"),
+    ]);
+    // As if the match was three days ago.
+    const DAYS = 3 * 24 * 60;
+    await t.query(
+      "admin",
+      `UPDATE activities SET starts_at = starts_at - interval '3 days',
+         ends_at = ends_at - interval '3 days' WHERE id = $1`,
+      [x.matchId],
+    );
+    await t.query(
+      "admin",
+      `UPDATE match_events SET occurred_at = occurred_at - interval '3 days',
+         device_occurred_at = device_occurred_at - interval '3 days'
+       WHERE match_record_id = (SELECT id FROM match_records WHERE activity_id = $1)`,
+      [x.matchId],
+    );
+    const web = phone(x, x.coach);
+    const { results } = await web.send([
+      web.event(29, "playing_time", "keeper_claimed", { takeover: true }),
+      web.event(29, "playing_time", "voided", {}, first.id),
+      web.event(29, "playing_time", "lineup_changed", { changes: [] }),
+      {
+        ...web.lineup(5 - DAYS, { gk: x.bo.id }),
+        id: uuidv7(),
+        replacesEventId: first.id,
+      },
+    ]);
+    expect(results.map((r) => r.reason ?? r.status)).toEqual([
+      "stored",
+      "stored",
+      "invalid",
+      "stored",
+    ]);
+    // Something that happened in the match cannot have happened today.
+    const late = await web.send([web.lineup(29, { gk: x.anna.id })]);
+    expect(late.results[0]).toMatchObject({ reason: "out_of_range" });
+    const minutes = await minutesOf(x.matchId);
+    expect(minutes.get(x.anna.id) ?? 0).toBe(0);
+    expect(minutes.get(x.bo.id)).toBe(15 * 60);
+  });
+
   it("refuses what it cannot use and keeps the rest of the batch", async () => {
     const x = await team();
     const missing = await api(x.coach.id, "POST", `/activities/${x.matchId}/match/events`, {
@@ -377,7 +444,7 @@ describe("who sees it", () => {
     const x = await team();
     await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
     await s.clubs.updateSettings(x.club.ctx, { matchPlayingTime: false });
-    expect(await read(x, x.coach)).toMatchObject({ tools: [], record: null, players: [] });
+    expect(await read(x, x.coach)).toMatchObject({ tools: ["notes"], record: null, players: [] });
     const p = phone(x, x.coach);
     const { results } = await p.send([p.event(0, "clock", "match_finished")]);
     expect(results[0]).toMatchObject({ status: "refused", reason: "not_allowed" });
@@ -492,6 +559,182 @@ describe("the people in the log", () => {
     await expect(t.query("app", "UPDATE match_events SET payload = '{}'")).rejects.toThrow(
       /permission denied/,
     );
+  });
+});
+
+describe("notes at a match", () => {
+  const url = (x: Team, noteId?: string, rest = "") =>
+    `/activities/${x.matchId}/match/notes${noteId ? `/${noteId}${rest}` : ""}`;
+  const body = (more: Record<string, unknown> = {}) => ({
+    text: "Bra press",
+    occurredAt: new Date().toISOString(),
+    sentAt: new Date().toISOString(),
+    ...more,
+  });
+  const put = async (x: Team, who: { id: string }, noteId: string, more = {}) => {
+    const res = await api(who.id, "PUT", url(x, noteId), body(more));
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json<PutMatchNoteResult>();
+  };
+  const list = async (x: Team, who: { id: string }) => {
+    const res = await api(who.id, "GET", url(x));
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json<MatchNoteList>().items;
+  };
+
+  it("are their author's own until shared with the team's coaches", async () => {
+    const x = await team();
+    const id = uuidv7();
+    // No format chosen: notes need no record.
+    expect((await put(x, x.coach, id)).upload).toBeNull();
+    expect(await list(x, x.coach)).toMatchObject([
+      { id, mine: true, author: null, shared: false, text: "Bra press", audio: null },
+    ]);
+    expect(await list(x, x.assistant)).toEqual([]);
+    await put(x, x.coach, id, { shared: true, text: "Bra press hela halvleken" });
+    expect(await list(x, x.assistant)).toMatchObject([
+      { id, mine: false, author: { id: x.coach.id }, text: "Bra press hela halvleken" },
+    ]);
+    // Another coach reads it, but neither changes nor deletes it.
+    expect((await api(x.assistant.id, "PUT", url(x, id), body())).statusCode).toBe(404);
+    expect((await api(x.assistant.id, "DELETE", url(x, id))).statusCode).toBe(204);
+    expect(await list(x, x.coach)).toHaveLength(1);
+    const audits = await t.query(
+      "admin",
+      "SELECT 1 FROM audit.events WHERE action = 'match.note_shared' AND resource_id = $1",
+      [x.matchId],
+    );
+    expect(audits.rows).toHaveLength(1);
+    await put(x, x.coach, id, { shared: false });
+    expect(await list(x, x.assistant)).toEqual([]);
+    expect((await api(x.coach.id, "DELETE", url(x, id))).statusCode).toBe(204);
+    expect((await api(x.coach.id, "DELETE", url(x, id))).statusCode).toBe(204);
+    expect(await list(x, x.coach)).toEqual([]);
+  });
+
+  it("have a recording that is heard once it is scanned, by those who read the note", async () => {
+    const x = await team();
+    const id = uuidv7();
+    const recording = { text: null, audio: { seconds: 12, size: 4000 } };
+    const first = await put(x, x.coach, id, recording);
+    expect(first.note.audio).toEqual({ status: "uploading", seconds: 12 });
+    expect(first.upload?.url).toContain(`uploads/match-notes/${id}`);
+    // Sent again before it arrived: a new link.
+    expect((await put(x, x.coach, id, recording)).upload).not.toBeNull();
+    for (let i = 0; i < 2; i++) {
+      expect((await api(x.coach.id, "POST", url(x, id, "/uploaded"))).statusCode).toBe(204);
+    }
+    const events = await t.query(
+      "admin",
+      "SELECT 1 FROM outbox.events WHERE type = 'match.note.uploaded' AND payload->>'noteId' = $1",
+      [id],
+    );
+    expect(events.rows).toHaveLength(1);
+    expect(detail(await api(x.coach.id, "GET", url(x, id, "/audio")))).toBe("match_note_no_audio");
+    await t.query("admin", "UPDATE match_notes SET audio_status = 'ready' WHERE id = $1", [id]);
+    const heard = await api(x.coach.id, "GET", url(x, id, "/audio"));
+    expect(heard.json<MatchNoteAudio>().url).toContain(`match-notes/${id}.m4a`);
+    expect((await api(x.assistant.id, "GET", url(x, id, "/audio"))).statusCode).toBe(404);
+    // Sharing it later keeps the recording.
+    expect((await put(x, x.coach, id, { text: null, shared: true })).note.audio?.status).toBe(
+      "ready",
+    );
+    expect((await api(x.assistant.id, "GET", url(x, id, "/audio"))).statusCode).toBe(200);
+    // Deleted: the worker is told to delete the recording.
+    await api(x.coach.id, "DELETE", url(x, id));
+    const gone = await t.query(
+      "admin",
+      "SELECT 1 FROM outbox.events WHERE type = 'match.note.deleted' AND payload->>'noteId' = $1",
+      [id],
+    );
+    expect(gone.rows).toHaveLength(1);
+  });
+
+  it("refuse what is empty, too long or too large", async () => {
+    const x = await team();
+    const empty = await api(x.coach.id, "PUT", url(x, uuidv7()), body({ text: null }));
+    expect(detail(empty)).toBe("match_note_empty");
+    for (const audio of [
+      { seconds: 61, size: 4000 },
+      { seconds: 10, size: 3_000_000 },
+    ]) {
+      const res = await api(x.coach.id, "PUT", url(x, uuidv7()), body({ audio }));
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
+  it("are nobody else's, and stop when the club turns them off", async () => {
+    const x = await team();
+    const id = uuidv7();
+    await put(x, x.coach, id, { shared: true });
+    for (const person of [x.teamManager, x.club.manager, x.parent, x.anna]) {
+      expect((await api(person.id, "GET", url(x))).statusCode).toBe(403);
+      expect((await api(person.id, "PUT", url(x, uuidv7()), body())).statusCode).toBe(403);
+    }
+    const other = await team();
+    expect((await api(other.coach.id, "GET", url(x))).statusCode).toBe(404);
+    await s.clubs.updateSettings(x.club.ctx, { matchNotes: false });
+    expect((await api(x.coach.id, "GET", url(x))).statusCode).toBe(403);
+    expect((await read(x, x.coach)).tools).toEqual(["clock", "playing_time"]);
+  });
+
+  it("go when their author is erased", async () => {
+    const x = await team();
+    await put(x, x.assistant, uuidv7(), { shared: true });
+    await t.query("retention", "SELECT privacy.erase_person($1, 'test')", [x.assistant.id]);
+    expect(await list(x, x.coach)).toEqual([]);
+  });
+});
+
+describe("a team's playing time over a period", () => {
+  it("has the least played first, also those who have not played", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const p = phone(x, x.coach);
+    await p.send([
+      p.lineup(-1, { lb: x.anna.id, rb: x.bo.id }),
+      p.event(0, "clock", "period_started", { period: 1 }),
+      p.lineup(5, { lb: x.hidden.id }),
+      p.event(15, "clock", "match_finished"),
+    ]);
+    const path = `/groups/${x.groupId}/playing-time`;
+    const get = async (query = "") => {
+      const res = await api(x.coach.id, "GET", `${path}${query}`);
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json<PlayingTimeSummary>();
+    };
+    const all = await get();
+    expect(all).toMatchObject({ matches: 1, unit: "time", nextCursor: null });
+    expect(all.items.slice(-3)).toMatchObject([
+      { personId: x.anna.id, seconds: 300, matches: 1, started: 1, periods: 1 },
+      // Shown as protected to the coach, who knows them (ADR 0022).
+      { personId: x.hidden.id, person: { protected: true }, seconds: 600, matches: 1, started: 0 },
+      { personId: x.bo.id, seconds: 900, matches: 1, started: 1 },
+    ]);
+    expect(new Set(all.items.slice(0, -3).map((i) => i.personId))).toEqual(
+      new Set([x.cia.id, x.child.id]),
+    );
+    expect(all.items[0]).toMatchObject({ seconds: 0, matches: 0 });
+    // Page by page, the same order.
+    const paged: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: PlayingTimeSummary = await get(`?limit=2${cursor ? `&cursor=${cursor}` : ""}`);
+      expect(page.matches).toBe(1);
+      paged.push(...page.items.map((i) => i.personId));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(paged).toEqual(all.items.map((i) => i.personId));
+    // Another period: the players, and nothing played.
+    const before = await get("?from=2020-01-01&to=2020-12-31");
+    expect(before).toMatchObject({ matches: 0, period: { from: "2020-01-01", to: "2020-12-31" } });
+    expect(before.items.every((i) => i.seconds === 0)).toBe(true);
+
+    for (const person of [x.teamManager, x.club.manager, x.parent, x.anna]) {
+      expect((await api(person.id, "GET", path)).statusCode).toBe(403);
+    }
+    await s.clubs.updateSettings(x.club.ctx, { matchPlayingTime: false });
+    expect((await api(x.coach.id, "GET", path)).statusCode).toBe(403);
   });
 });
 

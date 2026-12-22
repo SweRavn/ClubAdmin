@@ -69,6 +69,7 @@ export function matchesType(contentType: string, data: Buffer): boolean {
     case "image/webp":
       return ascii(0, "RIFF") && ascii(8, "WEBP");
     case "image/heic":
+    case "audio/mp4":
       return ascii(4, "ftyp");
     case "application/rtf":
       return ascii(0, "{\\rtf");

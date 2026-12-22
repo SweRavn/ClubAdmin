@@ -118,6 +118,12 @@ export const CLUB_SETTINGS = {
     decidedBy: "manager",
   },
   // Match documentation (P3.22, ADR 0072): each tool is turned on and off.
+  match_notes: {
+    field: "matchNotes",
+    type: "boolean",
+    default: true,
+    decidedBy: "manager",
+  },
   match_playing_time: {
     field: "matchPlayingTime",
     type: "boolean",

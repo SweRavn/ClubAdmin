@@ -179,6 +179,14 @@ function Group({ groupId }: { groupId: string }) {
           testID: "group-sizes",
         }
       : null,
+    // P3.22: the season's playing time, for the team's coaches.
+    holds(permissions.data, "group.playing_time.manage", groupId)
+      ? {
+          label: t("matches.season.title"),
+          href: `/playing-time/${groupId}`,
+          testID: "group-playing-time",
+        }
+      : null,
     // P3.8: the team's cash desk, for its keepers and readers.
     group.data?.canReadCashDesk
       ? {

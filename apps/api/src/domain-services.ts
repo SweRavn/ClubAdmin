@@ -32,7 +32,7 @@ import {
   JoinRequestsService,
   WaitlistsService,
 } from "./modules/joining/index.ts";
-import { MatchesService } from "./modules/matches/index.ts";
+import { MatchesService, MatchNotesService } from "./modules/matches/index.ts";
 import { MeetingsService } from "./modules/meetings/index.ts";
 import { MemberImportsService, MemberIntakeService } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
@@ -91,6 +91,7 @@ export interface CoreServices {
   documents: DocumentsService;
   governing: GoverningService;
   matches: MatchesService;
+  matchNotes: MatchNotesService;
   meetings: MeetingsService;
   /** Bookkeeping (P3.5): no exchange-rate fetching here (rates are given). */
   accounting: AccountingService;
@@ -186,6 +187,7 @@ export function createCoreServices(
     activities,
     attendance,
     clubs,
+    groups,
     memberships,
     roles: clubRoles,
     realtime: new RealtimePublisher(new RealtimeBus(undefined)),
@@ -205,6 +207,11 @@ export function createCoreServices(
     }),
     duties,
     matches,
+    matchNotes: new MatchNotesService(db, {
+      matches,
+      roles: clubRoles,
+      storage: options.storage ?? null,
+    }),
     activities,
     attendance,
     events,

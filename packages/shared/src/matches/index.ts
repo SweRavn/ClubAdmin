@@ -4,3 +4,4 @@ export * from "./events.ts";
 export * from "./formats.ts";
 export * from "./pitches.ts";
 export * from "./playing-time.ts";
+export * from "./timeline.ts";

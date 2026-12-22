@@ -709,6 +709,13 @@ export const DOMAIN_ERRORS = {
   match_format_in_use: "conflict",
   /** The club has as many formats or formations as it can have. */
   match_formats_full: "conflict",
+  /** The person has as many notes at the match as they can have. */
+  match_notes_full: "conflict",
+  /** A note has a text or a recording. */
+  match_note_empty: "validation",
+  /** The recording is not there, not scanned yet, or was refused. */
+  match_note_no_audio: "conflict",
+  match_notes_storage_unavailable: "unavailable",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

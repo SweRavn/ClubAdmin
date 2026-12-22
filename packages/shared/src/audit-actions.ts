@@ -414,6 +414,7 @@ export const AUDIT_ACTIONS = [
   "match.setup_changed",
   "match.taken_over",
   "match.corrected",
+  "match.note_shared",
   "match_format.created",
   "match_format.changed",
   "match_formation.created",

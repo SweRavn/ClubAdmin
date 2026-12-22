@@ -195,6 +195,14 @@ export default async function GroupPage({ params, searchParams }: Params) {
             <>
               {" · "}
               <a
+                href={`/groups/${group.id}/playing-time`}
+                className="underline"
+                data-testid="group-playing-time-link"
+              >
+                {t("matches.season.title")}
+              </a>
+              {" · "}
+              <a
                 href={`/clubs/${group.clubId}/match-formats`}
                 className="underline"
                 data-testid="group-match-formats-link"

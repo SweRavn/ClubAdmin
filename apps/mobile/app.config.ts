@@ -11,6 +11,8 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 import { PRODUCT_NAME, PRODUCT_NAME_PATTERN } from "../../packages/shared/src/product-name.ts";
 import pkg from "./package.json" with { type: "json" };
 
+const MICROPHONE = "Record a note at a match.";
+
 export type AppVariant = "development" | "preview" | "production";
 
 /** Added to the app ID, the name and the scheme. */
@@ -126,9 +128,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         {
           photosPermission: "Choose a profile picture from your photos.",
           cameraPermission: "Take a profile picture with the camera.",
-          microphonePermission: false,
+          // Never asked for by the pictures; `false` would take the permission
+          // from the notes below on Android.
+          microphonePermission: MICROPHONE,
         },
       ],
+      // Spoken notes at a match (P3.22): asked for at the first one, and
+      // nothing is recorded or played in the background.
+      ["expo-audio", { microphonePermission: MICROPHONE, enableBackgroundPlayback: false }],
       // Development builds trust Caddy's local CA (never preview or production).
       ["./plugins/with-development-ca.ts", { enabled: variant === "development" }],
       // A fixed version for dependencies requested by a range (CI's Android build).

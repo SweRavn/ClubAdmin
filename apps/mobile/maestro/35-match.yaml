@@ -18,6 +18,7 @@ name: A match documented without coverage
       id: "open-match"
     direction: DOWN
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "open-match"
 - extendedWaitUntil:
@@ -36,6 +37,7 @@ name: A match documented without coverage
       id: "position-gk"
     direction: DOWN
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: "position-gk"
 - tapOn:

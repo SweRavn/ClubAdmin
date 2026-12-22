@@ -149,7 +149,9 @@ import {
   type LocationList,
   LocationListSchema,
   ManagerListSchema,
+  MatchDocumentationSchema,
   MatchFormatListSchema,
+  MatchNoteListSchema,
   MemberExportListSchema,
   MemberImportListSchema,
   MemberImportRowPageSchema,
@@ -194,6 +196,7 @@ import {
   PersonProfileSchema,
   PictureStateSchema,
   PlanListSchema,
+  PlayingTimeSummarySchema,
   PrivacyPolicySchema,
   ProfileViewPageSchema,
   ProgrammeDetailSchema,
@@ -1956,6 +1959,21 @@ export function previewCashDeskContribution(
 }
 
 // Match documentation (P3.22).
+/** The match as the viewer's tools show it; null when they have none there. */
+export const getMatch = cache((activityId: string) =>
+  apiGet(`/api/v1/activities/${requireId(activityId)}/match`, MatchDocumentationSchema, {
+    nullOn: [403, 404],
+  }),
+);
+export const getMatchNotes = cache((activityId: string) =>
+  required(`/api/v1/activities/${requireId(activityId)}/match/notes`, MatchNoteListSchema),
+);
+/** Minutes per player, least first; `query` is from, to and cursor. */
+export const getPlayingTime = (groupId: string, query: URLSearchParams) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/playing-time?${query.toString()}`,
+    PlayingTimeSummarySchema,
+  );
 /** The sports and formations; `archived` also those taken out of use. Null when one leads no team. */
 export const getMatchFormats = cache((clubId: string, archived: boolean) =>
   apiGet(

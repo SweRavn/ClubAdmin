@@ -124,6 +124,10 @@ flows sections maestro/34-section.yaml
 # also over a restart; everything is sent afterwards.
 flows match maestro/35-match.yaml
 
+# Match notes (P3.22 part B): one written without coverage is sent later; the
+# timeline and the season's playing time.
+flows match-notes maestro/36-match-notes.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

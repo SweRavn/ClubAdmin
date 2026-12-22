@@ -47,6 +47,7 @@ import { feesDailyTask, feesRetentionTask, renderFeePdfTask } from "./fees.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { joiningRetentionTask } from "./joining.ts";
+import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
 import { paymentsRetentionTask } from "./payments.ts";
 import {
@@ -193,6 +194,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "documents:cleanup": cleanupTask(deps.db, deps.storage ?? null),
     "documents:deletion_dates": deletionDatesTask(deps.db),
     "documents:signature_page": signaturePageTask(deps.db, deps.storage ?? null),
+    "matches:note_audio": noteAudioTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "matches:delete_note_audio": deleteNoteAudioTask(deps.storage ?? null),
+    "matches:notes_retention": matchNotesRetentionTask(deps.db),
     "pictures:process": pictureProcessTask({
       db: deps.db,
       storage: deps.storage ?? null,
@@ -308,7 +316,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * nobody followed for 30 days (P3.19) daily at 05:59 UTC; the club's books
  * and team cash desks past the country pack's period, with the notice 90
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
- * payments:retention, which waits for the cash desks' shares).
+ * payments:retention, which waits for the cash desks' shares); notes at
+ * matches 180 days old (P3.22) daily at 03:26 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -344,6 +353,7 @@ export const crontab = [
   "47 2 * * * chat:maintenance ?fill=2d",
   "29 * * * * documents:cleanup ?max=1",
   "31 * * * * pictures:cleanup ?max=1",
+  "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "* * * * * announcements:due ?max=1",
   "13 8 * * * notifications:size_checks ?fill=2d",

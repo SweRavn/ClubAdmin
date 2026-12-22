@@ -328,6 +328,22 @@ export async function listSeasons(tx: Tx, clubId: string): Promise<SeasonRow[]> 
     .limit(100);
 }
 
+/** The group's season with this day, the latest begun first. */
+export async function seasonOn(
+  tx: Tx,
+  groupId: string,
+  on: string,
+): Promise<{ from: string; to: string } | null> {
+  const { rows } = await tx.execute<{ starts_on: string; ends_on: string }>(sql`
+    SELECT s.starts_on::text, s.ends_on::text
+    FROM public.group_seasons gs JOIN public.seasons s ON s.id = gs.season_id
+    WHERE gs.group_id = ${groupId}::uuid
+      AND s.starts_on <= ${on}::date AND s.ends_on >= ${on}::date
+    ORDER BY s.starts_on DESC LIMIT 1`);
+  const r = rows[0];
+  return r ? { from: r.starts_on, to: r.ends_on } : null;
+}
+
 export async function findSeason(tx: Tx, id: string): Promise<SeasonRow | null> {
   const [row] = await tx.select().from(seasons).where(eq(seasons.id, id));
   return row ?? null;

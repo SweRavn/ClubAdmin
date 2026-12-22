@@ -2,7 +2,8 @@
 // Match documentation (P3.22, ADR 0072; docs/seed-data.md): IK Norrbacka's
 // P2012 has two finished matches that Ahmed documented, seven a side with
 // substitutions (one a correction, one a player sent off), and one today
-// with nothing documented yet, so "Samma som sist" is offered. Göran has
+// with nothing documented yet, so "Samma som sist" is offered. He has two
+// notes at the latest, one shared with the team's coaches. Göran has
 // added the sport "Futsal" with a formation for every team in the club.
 // The events go through the matches service, as the app sends them.
 
@@ -78,7 +79,7 @@ export const matchesDemoStep: DemoStep = {
     });
 
     const players = [id("oskar"), id("liam"), ...(core.generated.get("ikn-p2012") ?? [])];
-    const tools = new Map([[teamId, ["clock", "playing_time"] as const]]);
+    const tools = new Map([[teamId, ["clock", "playing_time", "notes"] as const]]);
     const deviceId = uuidv7(now - 30 * DAY);
     const document = async (
       matchId: string,
@@ -152,6 +153,20 @@ export const matchesDemoStep: DemoStep = {
       add(30, "playing_time", "lineup_changed", change, { madeAt: 47, replaces: tooLate });
       add(61, "playing_time", "person_off", { personId: players[3]!, sentOff: true });
     });
+
+    // Two written notes, one of them for the team's other coaches.
+    for (const [minute, shared, text] of [
+      [18, true, "Vi vinner bollen högt upp när mittfältet kliver samtidigt. Behåll det."],
+      [52, false, "Prova en trea bak nästa match."],
+    ] as const) {
+      const at = thisWeek + minute * MIN;
+      await s.matchNotes.put(ahmed, DEMO_MATCH_IDS.thisWeek, tools, uuidv7(at), {
+        text,
+        shared,
+        occurredAt: new Date(at).toISOString(),
+        sentAt: new Date().toISOString(),
+      });
+    }
 
     await match(
       DEMO_MATCH_IDS.today,

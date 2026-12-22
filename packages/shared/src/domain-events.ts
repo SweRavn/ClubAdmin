@@ -362,6 +362,10 @@ export const DOMAIN_EVENTS = {
     personId: id,
     reason: z.enum(["offensive", "not_a_portrait", "shows_others"]),
   }),
+  /** A note's recording is uploaded (P3.22): the worker scans it before anyone can listen. */
+  "match.note.uploaded": z.object({ clubId: id, noteId: id }),
+  /** A note with a recording is gone, however (written by a trigger): the recording goes too. */
+  "match.note.deleted": z.object({ clubId: id, noteId: id }),
 } as const;
 
 export type DomainEventType = keyof typeof DOMAIN_EVENTS;

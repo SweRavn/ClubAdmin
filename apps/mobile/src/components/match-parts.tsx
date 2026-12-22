@@ -15,6 +15,7 @@ import {
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import {
   BackHandler,
+  KeyboardAvoidingView,
   Pressable,
   ScrollView,
   Text,
@@ -25,11 +26,19 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
-import type { MatchFormatEntry, MatchPlayer } from "../api/matches.ts";
+import type { Match, MatchFormatEntry, MatchPlayer } from "../api/matches.ts";
 import type { AppTranslator } from "../i18n/types.ts";
 import { useTheme } from "../theme.ts";
-import { clockText, formatName, msAt, periodMs, playerName, positionTexts } from "./match-logic.ts";
-import { Body, Button, Heading, LinkButton, Muted, Row, Section } from "./ui.tsx";
+import {
+  claim,
+  clockText,
+  formatName,
+  msAt,
+  periodMs,
+  playerName,
+  positionTexts,
+} from "./match-logic.ts";
+import { Banner, Body, Button, Heading, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 // --- Time ---------------------------------------------------------------------------
 
@@ -139,7 +148,8 @@ export function Sheet({
     return () => back.remove();
   }, [onClose]);
   return (
-    <View
+    <KeyboardAvoidingView
+      behavior="padding"
       style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
       accessibilityViewIsModal
       testID={testID}
@@ -166,7 +176,26 @@ export function Sheet({
         <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
         <LinkButton label={t("cancel")} onPress={onClose} />
       </View>
-    </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+/** Another phone runs the match: this one follows, or takes over. */
+export function FollowsBanner({ match }: { match: Pick<Match, "record"> }) {
+  const t = useTranslations("matches");
+  return (
+    <Banner
+      testID="match-follows"
+      action={
+        <LinkButton
+          label={t("takeOver")}
+          onPress={() => match.record([claim("clock", true), claim("playing_time", true)])}
+          testID="match-take-over"
+        />
+      }
+    >
+      {t("otherKeeper")}
+    </Banner>
   );
 }
 

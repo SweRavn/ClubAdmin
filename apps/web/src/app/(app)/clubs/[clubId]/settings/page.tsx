@@ -3,7 +3,7 @@
 // time zone, default language, email, postal address, organisation number
 // and phone numbers (rows; the order field sorts them).
 import { enumKey } from "@laganda/i18n";
-import { CLUB_PHONE_NUMBERS_MAX, UI_LOCALES } from "@laganda/shared";
+import { CLUB_PHONE_NUMBERS_MAX, MATCH_NOTE_RETENTION_DAYS, UI_LOCALES } from "@laganda/shared";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -219,27 +219,38 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
       {club.matchSettings ? (
         <section className="space-y-3" data-testid="club-match-settings">
           <h2 className="text-lg font-semibold">{t("matches.admin.settingTitle")}</h2>
-          <p className="max-w-prose text-sm text-muted">{t("matches.admin.settingIntro")}</p>
-          <ActionForm action="update-club-match-settings" className="flex flex-wrap gap-2">
-            <input type="hidden" name="clubId" value={club.id} />
-            <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
-            {([true, false] as const).map((value) => {
-              const on = club.matchSettings?.matchPlayingTime === value;
-              return (
-                <button
-                  key={String(value)}
-                  type="submit"
-                  name="matchPlayingTime"
-                  value={String(value)}
-                  aria-pressed={on}
-                  className={on ? buttonClass : secondaryButtonClass}
-                  data-testid={`match-playing-time-${value ? "on" : "off"}`}
-                >
-                  {t(value ? "matches.admin.settingOn" : "matches.admin.settingOff")}
-                </button>
-              );
-            })}
-          </ActionForm>
+          {(["matchPlayingTime", "matchNotes"] as const).map((name) => (
+            <div key={name} className="space-y-2">
+              {name === "matchNotes" ? (
+                <h3 className="font-medium">{t("matches.admin.notesTitle")}</h3>
+              ) : null}
+              <p className="max-w-prose text-sm text-muted">
+                {name === "matchNotes"
+                  ? t("matches.admin.notesIntro", { days: MATCH_NOTE_RETENTION_DAYS })
+                  : t("matches.admin.settingIntro")}
+              </p>
+              <ActionForm action="update-club-match-settings" className="flex flex-wrap gap-2">
+                <input type="hidden" name="clubId" value={club.id} />
+                <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
+                {([true, false] as const).map((value) => {
+                  const on = club.matchSettings?.[name] === value;
+                  return (
+                    <button
+                      key={String(value)}
+                      type="submit"
+                      name={name}
+                      value={String(value)}
+                      aria-pressed={on}
+                      className={on ? buttonClass : secondaryButtonClass}
+                      data-testid={`${name === "matchNotes" ? "match-notes" : "match-playing-time"}-${value ? "on" : "off"}`}
+                    >
+                      {t(value ? "matches.admin.settingOn" : "matches.admin.settingOff")}
+                    </button>
+                  );
+                })}
+              </ActionForm>
+            </div>
+          ))}
         </section>
       ) : null}
 

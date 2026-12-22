@@ -22,6 +22,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "a match's event log (P3.22, ADR 0072): append-only, corrections are new events; the app roles have no UPDATE or DELETE",
   "public.match_playing_times":
     "minutes per player and match (P3.22), derived from match_events in the same transaction",
+  "public.match_notes":
+    "coaches' private notes at a match (P3.22, ADR 0072 decision 8): deleted 180 days after the match and leave nothing behind; sharing one is audited",
   "public.automation_runs":
     "run log of automations (P3.18): IDs and reason codes, deleted after 90 days (maintainer decision 5)",
   "public.automation_messages":

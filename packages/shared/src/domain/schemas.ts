@@ -129,6 +129,8 @@ export const UpdateClubSettingsSchema = z
     hideMinorPictures: z.boolean(),
     /** Match documentation (P3.22): coaches record line-ups and playing time. */
     matchPlayingTime: z.boolean(),
+    /** Coaches take spoken and written notes at matches. */
+    matchNotes: z.boolean(),
     /** Days after an activity during which its leaders record attendance (P1.5). */
     attendanceLockDays: z.number().int().min(1).max(365),
     /** Months after an activity that its answers and attendance are kept (at least 12). */

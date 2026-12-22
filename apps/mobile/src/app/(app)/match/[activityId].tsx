@@ -14,11 +14,10 @@ import {
   type MatchClock,
   type MatchFormationCopy,
   type PlayingTime,
-  playingTime,
 } from "@laganda/shared";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, Stack } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
@@ -37,6 +36,7 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import {
   bench,
   changeFormation,
+  claim,
   clockEvent,
   formatName,
   lineupEvent,
@@ -47,10 +47,12 @@ import {
   stepText,
   swap,
 } from "../../../components/match-logic.ts";
+import { MatchBar, MatchNotesOnly } from "../../../components/match-notes.tsx";
 import {
   type Choice,
   ClockText,
   eventText,
+  FollowsBanner,
   FormationList,
   PlayedText,
   referTo,
@@ -58,6 +60,7 @@ import {
   Sheet,
 } from "../../../components/match-parts.tsx";
 import { MatchPitch, PositionButton } from "../../../components/match-pitch.tsx";
+import { useMatchState, usePlayers } from "../../../components/match-state.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { useIdParam } from "../../../components/route-id.ts";
@@ -118,7 +121,12 @@ function MatchDocumentation({ activityId }: { activityId: string }) {
     );
   }
   if (!doc.tools.includes("playing_time")) {
-    return (
+    return doc.tools.includes("notes") ? (
+      <>
+        {title}
+        <MatchNotesOnly activityId={activityId} />
+      </>
+    ) : (
       <Screen testID="match-off">
         {title}
         <EmptyState title={t("matches.off")} />
@@ -183,21 +191,10 @@ function Running({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const { doc, chosen, events, offset, deviceId } = match;
-  const players = useMemo(
-    () => new Map((doc?.players ?? []).map((p) => [p.personId, p])),
-    [doc?.players],
-  );
+  const { chosen, offset, deviceId } = match;
+  const players = usePlayers(match);
   const format = chosen!.format;
-  // Computed when something happened; the texts add what has passed since.
-  const { state, computedAt } = useMemo(() => {
-    const now = events.reduce((last, e) => Math.max(last, e.at), Date.now() + offset);
-    const squad = [...players.values()].filter((p) => p.expected).map((p) => p.personId);
-    return {
-      computedAt: now,
-      state: playingTime(events, { formation: chosen!.formation, squad }, now),
-    };
-  }, [events, offset, players, chosen]);
+  const { state, computedAt } = useMatchState(match);
   const { clock, formation } = state;
   const sets = format.periodKind === "set";
   const finished = clock.status === "finished";
@@ -438,20 +435,7 @@ function Running({
           ]);
         }}
       />
-      {follows ? (
-        <Banner
-          testID="match-follows"
-          action={
-            <LinkButton
-              label={t("matches.takeOver")}
-              onPress={() => match.record([claim("clock", true), claim("playing_time", true)])}
-              testID="match-take-over"
-            />
-          }
-        >
-          {t("matches.otherKeeper")}
-        </Banner>
-      ) : null}
+      {follows ? <FollowsBanner match={match} /> : null}
       {match.refused > 0 ? (
         <Banner
           tone="warning"
@@ -475,7 +459,7 @@ function Running({
       <ScrollView
         contentContainerStyle={{
           padding: theme.layout.screen,
-          paddingBottom: theme.layout.screen + insets.bottom + (undo ? 56 : 0),
+          paddingBottom: theme.layout.screen + (undo ? 56 : 0),
           gap: theme.layout.sections,
         }}
       >
@@ -489,6 +473,11 @@ function Running({
         <Conflicts match={match} state={state} players={players} disabled={follows} />
         <Muted>{`${formatName(t, format)}, ${formation.name}. ${t("matches.onlyCoaches")}`}</Muted>
       </ScrollView>
+      <MatchBar
+        activityId={activityId}
+        offset={offset}
+        notes={match.doc?.tools.includes("notes")}
+      />
       {undo && !open ? (
         <View
           accessibilityLiveRegion="polite"
@@ -496,7 +485,8 @@ function Running({
             position: "absolute",
             left: theme.space(3),
             right: theme.space(3),
-            bottom: theme.space(2) + insets.bottom,
+            // Above the bar with the notes.
+            bottom: theme.space(6) + theme.touch + insets.bottom,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
@@ -556,11 +546,6 @@ function Running({
     </View>
   );
 }
-
-const claim = (tool: "clock" | "playing_time", takeover: boolean): NewMatchEvent =>
-  tool === "clock"
-    ? { tool, type: "keeper_claimed", payload: { takeover } }
-    : { tool, type: "keeper_claimed", payload: { takeover } };
 
 /** The clock and its button, always in view; the less likely step beside it. */
 function ClockBar({

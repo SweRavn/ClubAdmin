@@ -207,5 +207,118 @@ export const RecordMatchEventsResultSchema = z
   .openapi("RecordMatchEventsResult");
 export type RecordMatchEventsResult = z.infer<typeof RecordMatchEventsResultSchema>;
 
+// --- Notes (part B) ------------------------------------------------------------------
+
+/** Notes of one person at one match, and how long a recording may be. */
+export const MATCH_NOTES_MAX = 100;
+export const MATCH_NOTE_TEXT_MAX = 2000;
+export const MATCH_NOTE_SECONDS_MAX = 60;
+export const MATCH_NOTE_BYTES_MAX = 2 * 1024 * 1024;
+/** AAC in an MPEG-4 file: what both phones record and every browser plays. */
+export const MATCH_NOTE_AUDIO_TYPE = "audio/mp4";
+/** Deleted this long after the match (ADR 0072 decision 8). */
+export const MATCH_NOTE_RETENTION_DAYS = 180;
+
+/** Where a recording is stored; `uploads/` until it is scanned. */
+export const matchNoteObjectKey = (noteId: string): string => `match-notes/${noteId}.m4a`;
+export const matchNoteUploadKey = (noteId: string): string => `uploads/match-notes/${noteId}`;
+
+export const MatchNoteParamsSchema = z.object({ activityId: z.uuid(), noteId: z.uuidv7() });
+
+export const MatchNoteSchema = z
+  .object({
+    id: z.uuid(),
+    mine: z.boolean(),
+    /** Who made a note shared by someone else; null for one's own, or when they may not be seen. */
+    author: PersonSummarySchema.nullable(),
+    shared: z.boolean(),
+    text: z.string().nullable(),
+    occurredAt: z.iso.datetime(),
+    /** It can be heard once it is "ready". */
+    audio: z
+      .object({
+        status: z.enum(["uploading", "processing", "ready", "failed"]),
+        seconds: z.number().int(),
+      })
+      .nullable(),
+  })
+  .openapi("MatchNote");
+export type MatchNote = z.infer<typeof MatchNoteSchema>;
+
+/** The caller's own and those shared with the team's coaches, in the match's order. */
+export const MatchNoteListSchema = z
+  .object({ items: z.array(MatchNoteSchema) })
+  .openapi("MatchNoteList");
+export type MatchNoteList = z.infer<typeof MatchNoteListSchema>;
+
+export const PutMatchNoteSchema = z
+  .object({
+    text: z.string().trim().min(1).max(MATCH_NOTE_TEXT_MAX).nullable().default(null),
+    shared: z.boolean().default(false),
+    occurredAt: z.iso.datetime().describe("By the device's clock; kept from the first time"),
+    /** The device's clock when it sends, so that the server corrects a wrong one. */
+    sentAt: z.iso.datetime(),
+    /** A recording to upload; left out when the note has none or already has it. */
+    audio: z
+      .object({
+        seconds: z.number().int().min(1).max(MATCH_NOTE_SECONDS_MAX),
+        size: z.number().int().min(1).max(MATCH_NOTE_BYTES_MAX),
+      })
+      .strict()
+      .nullable()
+      .default(null),
+  })
+  .strict();
+export type PutMatchNoteInput = z.input<typeof PutMatchNoteSchema>;
+
+export const PutMatchNoteResultSchema = z
+  .object({
+    note: MatchNoteSchema,
+    /** Where to send the recording, while it is not there yet. */
+    upload: z.object({ url: z.string(), headers: z.record(z.string(), z.string()) }).nullable(),
+  })
+  .openapi("PutMatchNoteResult");
+export type PutMatchNoteResult = z.infer<typeof PutMatchNoteResultSchema>;
+
+export const MatchNoteAudioSchema = z
+  .object({ url: z.string(), expiresAt: z.iso.datetime() })
+  .openapi("MatchNoteAudio");
+export type MatchNoteAudio = z.infer<typeof MatchNoteAudioSchema>;
+
+// --- A season's playing time (part B) ------------------------------------------------
+
+export const PlayingTimeQuerySchema = z
+  .object({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    cursor: z.uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, { message: "from after to", path: ["to"] });
+export type PlayingTimeQuery = z.infer<typeof PlayingTimeQuerySchema>;
+
+export const PlayingTimeSummarySchema = z
+  .object({
+    /** As asked for; left out: the team's season today, else the calendar year. */
+    period: z.object({ from: z.iso.date(), to: z.iso.date() }),
+    /** Matches with documented playing time in the period. */
+    matches: z.number().int(),
+    /** What the team's sport counts in; the order follows it. */
+    unit: z.enum(["time", "set"]),
+    /** The team's players and everyone who has played for it, least played first. */
+    items: z.array(
+      MatchPlayerSchema.pick({ personId: true, person: true, jerseyNumber: true }).extend({
+        /** Matches they played in, and those they began. */
+        matches: z.number().int(),
+        started: z.number().int(),
+        seconds: z.number().int(),
+        periods: z.number().int(),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("PlayingTimeSummary");
+export type PlayingTimeSummary = z.infer<typeof PlayingTimeSummarySchema>;
+
 export const isMatchToolKey = (key: string): key is (typeof MATCH_TOOL_KEYS)[number] =>
   (MATCH_TOOL_KEYS as readonly string[]).includes(key);

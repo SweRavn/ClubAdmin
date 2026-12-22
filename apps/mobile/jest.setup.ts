@@ -51,6 +51,28 @@ jest.mock("expo-notifications", () => ({
   addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
+// Spoken notes (P3.22): a recorder that leaves a file, and a silent player.
+jest.mock("expo-audio", () => {
+  const recorder = {
+    uri: "file:///cache/Audio/recording.m4a",
+    prepareToRecordAsync: jest.fn(() => Promise.resolve()),
+    record: jest.fn(),
+    stop: jest.fn(() => Promise.resolve()),
+  };
+  return {
+    RecordingPresets: { HIGH_QUALITY: {} },
+    getRecordingPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+    requestRecordingPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+    setAudioModeAsync: jest.fn(() => Promise.resolve()),
+    useAudioRecorder: () => recorder,
+    createAudioPlayer: jest.fn(() => ({
+      play: jest.fn(),
+      remove: jest.fn(),
+      addListener: jest.fn(() => ({ remove: jest.fn() })),
+    })),
+  };
+});
+
 // The swipeable row (P3.1): its actions are tested through the row's
 // accessibility actions and long-press menu, which run the same handlers.
 jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {

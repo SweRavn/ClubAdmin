@@ -1,7 +1,7 @@
 # 0072 — Match documentation: one match, one clock, and tools that share them
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-22); part A built
-in P3.22. Builds on ADR 0034 (activities), ADR 0035 (attendance and the
+**Status:** Accepted (the maintainer's decisions of 2026-12-22); parts A and
+B built in P3.22. Builds on ADR 0034 (activities), ADR 0035 (attendance and the
 offline outbox), ADR 0028 (the mobile app) and ADR 0025 (authorization).
 The Phase 4 match reports and tournaments use it.
 
@@ -139,3 +139,32 @@ substitutions. Sports halls and pitches often have no network.
   tap can lose that tap.
 - **The seed** has its matches in IK Norrbacka's P2012; SVK has no football
   team born 2015.
+
+## As implemented, part B (P3.22, 2026-12-22)
+
+- **Notes are rows in `match_notes`, not events** (this changes decision 2's
+  "note"): the author changes and deletes them, and an append-only log keeps
+  everything. They need no match record, so a club can have notes without
+  playing time. The tool is in `MATCH_TOOLS` with no events of its own and no
+  keeper; the clock belongs to the tools that have one.
+- **A recording** is AAC in an MPEG-4 file, at most 60 seconds and 2 MiB. On
+  the phone it lies in the account's encrypted store, as a file only while it
+  is recorded, sent or played; files left by an app that was closed are
+  deleted at the next start, and the recording itself once the server has it.
+  It is scanned before anyone can hear it. An upload that never arrives is
+  given up after 14 days.
+- **No record history for notes,** since it would keep what the author
+  deleted. Sharing a note is audited, without its text.
+- **Off and on:** `clubs.match_notes` (on by default).
+- **Corrections** are made with the same functions in the app and on the web
+  (`packages/shared/src/matches/timeline.ts`): substitutions by the period's
+  clock, the clock's own events by the time of day and never past the clock
+  events around them. While the match runs only the phone that keeps it
+  corrects it. On the web a correction takes the tool over (one device ID for
+  the web), once the match is finished.
+- **What happened in the match must be within a day of it;** taking over,
+  accepting, ignoring and taking back may be done any time afterwards.
+- **The season** defaults to the team's, else the calendar year, and reads
+  `match_playing_times` only.
+- **The web records no sound:** its microphone stays blocked
+  (`Permissions-Policy`). Recordings are played there.

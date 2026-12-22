@@ -20,6 +20,7 @@ import {
   CreateMatchFormationSchema,
   CreateMatchFormatSchema,
   deviceClockOffset,
+  happensInMatch,
   isMatchToolKey,
   localDate,
   MATCH_EVENTS_MAX,
@@ -35,6 +36,7 @@ import {
   type MatchToolKey,
   parseMatchEventBody,
   playingTime,
+  type PlayingTimeQuery,
   type RecordMatchEventsInput,
   RecordMatchEventsSchema,
   type RolePermission,
@@ -53,6 +55,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ActivitiesService, AttendanceService } from "../activities/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
+import type { GroupsService } from "../groups/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
 import type { RealtimePublisher } from "../realtime/index.ts";
 import type { ClubRolesService } from "../roles/index.ts";
@@ -68,6 +71,7 @@ export interface MatchesDeps {
   activities: ActivitiesService;
   attendance: AttendanceService;
   clubs: ClubsService;
+  groups: GroupsService;
   memberships: MembershipsService;
   roles: ClubRolesService;
   realtime: RealtimePublisher;
@@ -103,6 +107,14 @@ export interface MatchView {
   players: { personId: string; jerseyNumber: number | null; expected: boolean }[];
   previous: { format: MatchFormatReference; formation: MatchFormatReference } | null;
   serverTime: Date;
+}
+
+export interface SeasonView {
+  period: { from: string; to: string };
+  unit: "time" | "set";
+  matches: number;
+  items: (repo.SeasonRow & { jerseyNumber: number | null })[];
+  nextCursor: string | null;
 }
 
 export interface EventResult {
@@ -415,15 +427,18 @@ export class MatchesService {
     tools: readonly MatchToolKey[],
   ): Promise<MatchToolKey[]> {
     const club = await this.deps.clubs.getClubInTx(tx, clubId);
-    const off = new Set<MatchToolKey>(club.matchPlayingTime ? [] : ["playing_time"]);
+    const off = new Set<MatchToolKey>([
+      ...(club.matchPlayingTime ? [] : (["playing_time"] as const)),
+      ...(club.matchNotes ? [] : (["notes"] as const)),
+    ]);
     const own = tools.filter((t) => MATCH_TOOLS[t].permission !== "any_tool" && !off.has(t));
-    return own.length === 0
-      ? []
-      : tools.filter((t) => MATCH_TOOLS[t].permission === "any_tool" || own.includes(t));
+    // The clock is for the tools that write to the log; notes do without it.
+    const logs = own.some((t) => MATCH_TOOLS[t].keeper);
+    return tools.filter((t) => (MATCH_TOOLS[t].permission === "any_tool" ? logs : own.includes(t)));
   }
 
   /** The match, whose it is and what the caller may do in it. */
-  private async open(
+  async openInTx(
     tx: Tx,
     context: TenantContext,
     activityId: string,
@@ -444,9 +459,9 @@ export class MatchesService {
 
   match(context: TenantContext, activityId: string, byGroup: ToolsByGroup): Promise<MatchView> {
     return this.db.withTenant(context, async (tx) => {
-      const { record, groupId, tools } = await this.open(tx, context, activityId, byGroup);
+      const { record, groupId, tools } = await this.openInTx(tx, context, activityId, byGroup);
       const seesPeople = tools.includes("playing_time");
-      const events = record && tools.length > 0 ? await repo.events(tx, record.id) : [];
+      const events = record && tools.includes("clock") ? await repo.events(tx, record.id) : [];
       const people = record && seesPeople ? await repo.people(tx, record.id) : [];
       const who = new Map(people.flatMap((p) => (p.personId ? [[p.id, p.personId]] : [])));
 
@@ -483,7 +498,7 @@ export class MatchesService {
         activityId,
         groupId,
         tools,
-        record: tools.length > 0 ? record : null,
+        record: tools.includes("clock") ? record : null,
         events: events
           .filter((e) => isMatchToolKey(e.tool) && tools.includes(e.tool))
           .map((e) => ({
@@ -498,7 +513,7 @@ export class MatchesService {
           })),
         players,
         previous:
-          record || tools.length === 0
+          record || !tools.includes("clock")
             ? null
             : await this.previous(tx, context.clubId, groupId, activityId),
         serverTime: this.now(),
@@ -522,6 +537,58 @@ export class MatchesService {
     return formation ? { format: refer(last.format), formation: refer(last.formation) } : null;
   }
 
+  /**
+   * A team's playing time over a period, least played first (part B): the
+   * team's players, who may not have played at all, and everyone who has
+   * played for it. Read from the derived rows, never from the events.
+   */
+  playingTimeOf(
+    context: TenantContext,
+    groupId: string,
+    query: PlayingTimeQuery,
+  ): Promise<SeasonView> {
+    return this.db.withTenant(context, async (tx) => {
+      const club = await this.deps.clubs.getClubInTx(tx, context.clubId);
+      if (!club.matchPlayingTime) throw new DomainError("not_allowed");
+      const today = localDate(this.now(), club.timeZone);
+      const year = today.slice(0, 4);
+      const season = (query.from && query.to
+        ? null
+        : await this.deps.groups.seasonOnInTx(tx, groupId, today)) ?? {
+        from: `${year}-01-01`,
+        to: `${year}-12-31`,
+      };
+      const period = { from: query.from ?? season.from, to: query.to ?? season.to };
+      const latest = await repo.previousRecord(tx, groupId, null);
+      const unit = latest?.format.periodKind ?? "time";
+      const roster = await this.deps.memberships.kitRosterInTx(
+        tx,
+        context.clubId,
+        { groupId, members: "group" },
+        { cursor: null, limit: SQUAD_MAX },
+      );
+      const { matches, rows } = await repo.season(tx, {
+        groupId,
+        ...period,
+        unit,
+        personIds: roster.map((r) => r.personId),
+        cursor: query.cursor ?? null,
+        limit: query.limit + 1,
+      });
+      const numbers = new Map(roster.map((r) => [r.personId, r.jerseyNumber]));
+      const items = rows
+        .slice(0, query.limit)
+        .map((r) => ({ ...r, jerseyNumber: numbers.get(r.personId) ?? null }));
+      return {
+        period,
+        unit,
+        matches,
+        items,
+        nextCursor: rows.length > query.limit ? items.at(-1)!.personId : null,
+      };
+    });
+  }
+
   /** Chooses format and formation; again until the match starts. Choosing the same changes nothing. */
   setMatch(
     context: TenantContext,
@@ -531,11 +598,11 @@ export class MatchesService {
   ): Promise<void> {
     const data = parseInput(SetMatchSchema, input);
     return this.db.withTenant(context, async (tx) => {
-      const { record, groupId, tools } = await this.open(tx, context, activityId, byGroup, {
+      const { record, groupId, tools } = await this.openInTx(tx, context, activityId, byGroup, {
         lock: true,
         ...(data.groupId ? { groupId: data.groupId } : {}),
       });
-      if (tools.length === 0) throw new DomainError("not_allowed");
+      if (!tools.includes("clock")) throw new DomainError("not_allowed");
       const same = (
         copy: { id: string | null; key: string | null },
         reference: MatchFormatReference,
@@ -576,7 +643,7 @@ export class MatchesService {
   ): Promise<{ results: EventResult[]; clockOffsetMs: number }> {
     const data = parseInput(RecordMatchEventsSchema, input);
     const { results, clockOffsetMs, notify } = await this.db.withTenant(context, async (tx) => {
-      const { activity, record, groupId, tools } = await this.open(
+      const { activity, record, groupId, tools } = await this.openInTx(
         tx,
         context,
         activityId,
@@ -622,7 +689,8 @@ export class MatchesService {
         if (!tools.includes(body.tool)) return "not_allowed";
         if (count >= MATCH_EVENTS_MAX) return "full";
         const at = Date.parse(e.occurredAt) + offset;
-        if (at < from || at > to) return "out_of_range";
+        const latest = happensInMatch(body.type) ? to : Math.max(to, now.getTime() + 60_000);
+        if (at < from || at > latest) return "out_of_range";
         return peopleIn(e.payload).some((id) => !slot.has(id) && !allowed.has(id))
           ? "person_unknown"
           : null;
@@ -742,13 +810,17 @@ export class MatchesService {
         notify: [actor, ...(await this.deps.roles.groupHoldersInTx(tx, groupId, permissions))],
       };
     });
-    if (notify.length > 0) {
-      await this.deps.realtime.toPeople(notify, {
-        type: "match.changed",
-        clubId: context.clubId,
-        activityId,
-      });
-    }
+    await this.tell(context, activityId, notify);
     return { results, clockOffsetMs };
+  }
+
+  /** After the transaction: the devices of these people read the match again. IDs only. */
+  async tell(context: TenantContext, activityId: string, personIds: readonly string[]) {
+    if (personIds.length === 0) return;
+    await this.deps.realtime.toPeople(personIds, {
+      type: "match.changed",
+      clubId: context.clubId,
+      activityId,
+    });
   }
 }

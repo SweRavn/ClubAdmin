@@ -141,6 +141,7 @@ class Connection {
         break;
       case "match.changed":
         void this.client.invalidateQueries({ queryKey: ["match", event.activityId] });
+        void this.client.invalidateQueries({ queryKey: ["matchNotes", event.activityId] });
         break;
       case "authz.changed":
         void this.client.invalidateQueries();

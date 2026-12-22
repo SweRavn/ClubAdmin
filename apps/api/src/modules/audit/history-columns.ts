@@ -672,6 +672,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
       match_playing_time: "name_only",
+      match_notes: "name_only",
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),
       attendance_retention_months: num("attendance_retention_months"),
