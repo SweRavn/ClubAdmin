@@ -9,6 +9,7 @@
 // the whole frame is current there too. Without JavaScript the plain form posts and redirects
 // as before; any unexpected answer falls back to the plain post.
 
+import type { Challenge } from "@clubadmin/shared";
 import { usePathname, useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 
@@ -80,16 +81,27 @@ export function EnhancedForm({
       form.requestSubmit(submitter);
     };
     try {
-      const res = await fetch(action, {
-        method: "POST",
-        body: new FormData(form, submitter),
-        headers: { [ENHANCED_HEADER]: "1", accept: "application/json" },
-        credentials: "same-origin",
-      });
-      const body = (await res.json().catch(() => null)) as {
-        redirect?: unknown;
-        external?: unknown;
-      } | null;
+      const values = new FormData(form, submitter);
+      const post = async (headers: Record<string, string> = {}) => {
+        const answer = await fetch(action, {
+          method: "POST",
+          body: values,
+          headers: { [ENHANCED_HEADER]: "1", accept: "application/json", ...headers },
+          credentials: "same-origin",
+        });
+        const json = (await answer.json().catch(() => null)) as {
+          redirect?: unknown;
+          external?: unknown;
+          challenge?: Challenge;
+        } | null;
+        return { res: answer, body: json };
+      };
+      let { res, body } = await post();
+      if (res.ok && body?.challenge) {
+        // Suspicious joining (S.1): the browser solves a puzzle, about a second.
+        const { solveInBrowser } = await import("./solve-challenge.ts");
+        ({ res, body } = await post(await solveInBrowser(body.challenge)));
+      }
       if (!res.ok || !body) return fallback();
       const failed =
         typeof body.redirect === "string" &&

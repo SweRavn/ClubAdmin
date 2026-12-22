@@ -18,7 +18,8 @@
     "entitlement-required": "Klubbens abonnement inkluderer ikke dette",
     "club-read-only": "Klubben er skrivebeskyttet: du kan se og eksportere dataene, men ikke endre dem",
     "club-suspended": "Klubben er suspendert: bare eksport av dataene er mulig",
-    "gone": "Finnes ikke lenger"
+    "gone": "Finnes ikke lenger",
+    "challenge-required": "Vi må kontrollere at det er et menneske som sender"
   },
   "common": {
     "appName": "ClubAdmin",
@@ -1182,7 +1183,13 @@
     "cash_desk_receipt_needed": "En utgift trenger en kvittering eller en forklaring.",
     "group_too_deep": "Grupper kan ligge høyst fem nivåer under klubben.",
     "not_for_group_kind": "Dette gjelder ikke for denne typen gruppe.",
-    "collection_group_invalid": "En samling kan bare inneholde aktive grupper i klubben som ikke er samlinger."
+    "collection_group_invalid": "En samling kan bare inneholde aktive grupper i klubben som ikke er samlinger.",
+    "challenge_required": "Vi kunne ikke kontrollere at det er et menneske som sender. Slå på JavaScript i nettleseren og prøv igjen, eller vent en time.",
+    "club_creation_domain_limit": "For mange klubber er opprettet i dag med samme e-postdomene som ditt. Prøv igjen i morgen, eller kontakt dem som driver tjenesten.",
+    "suspicious_network_invalid": "Skriv en IP-adresse eller et område, for eksempel 192.0.2.0/24. Området kan ikke være for stort.",
+    "suspicious_network_exists": "Nettverket er allerede i listen.",
+    "suspicious_networks_full": "Listen er full. Fjern noe først.",
+    "contactOperators": "Kontakt driften"
   },
   "memberExport": {
     "columns": {
@@ -7449,5 +7456,29 @@
     "appReach": "Kunngjøringer og chat når alle medlemmer i gruppene under.",
     "appCollectionReach": "Kunngjøringer og chat når alle medlemmer i samlingens grupper.",
     "groupsBelow": "{count, plural, one {# gruppe} other {# grupper}} under"
+  },
+  "challenge": {
+    "working": "Vi gjør en kort kontroll før invitasjonen vises. Det tar noen sekunder.",
+    "failed": "Kontrollen kunne ikke gjøres i denne nettleseren.",
+    "retry": "Fortsett",
+    "noScript": "Kontrollen trenger JavaScript. Uten JavaScript kan du fortsette noen ganger i timen.",
+    "noScriptContinue": "Fortsett uten JavaScript",
+    "noScriptRefused": "Du kan ikke fortsette uten JavaScript akkurat nå. Slå på JavaScript, eller prøv igjen om en time."
+  },
+  "suspiciousNetworks": {
+    "title": "Mistenkelige nettverk",
+    "intro": "Den som oppretter en klubb, søker om medlemskap eller bruker en invitasjon fra disse adressene, må alltid gjøre en kort kontroll først. Ingen blokkeres. Hver rad opphører av seg selv.",
+    "empty": "Ingen nettverk er merket.",
+    "network": "Adresse eller adresseområde",
+    "networkHelp": "For eksempel 192.0.2.0/24 eller 2001:db8::/32.",
+    "note": "Merknad til andre driftsansvarlige",
+    "noteHelp": "Ikke skriv personopplysninger.",
+    "days": "Gjelder i antall dager",
+    "add": "Legg til",
+    "added": "Nettverket er merket.",
+    "remove": "Fjern {network}",
+    "removeShort": "Fjern",
+    "until": "Til {date}",
+    "more": "Vis flere"
   }
 }

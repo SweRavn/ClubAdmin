@@ -12,7 +12,13 @@ import {
   objectStorageConfigShape,
 } from "@clubadmin/server-kit/object-storage";
 import { paymentsConfigIssues, paymentsConfigShape } from "@clubadmin/server-kit/payments";
-import { AppVersionSchema, devAuthViolation, ERASURE_GRACE_DAYS, z } from "@clubadmin/shared";
+import {
+  AppVersionSchema,
+  CHALLENGE_MAX_BITS,
+  devAuthViolation,
+  ERASURE_GRACE_DAYS,
+  z,
+} from "@clubadmin/shared";
 
 export const apiConfigSchema = z
   .object({
@@ -99,6 +105,25 @@ export const apiConfigSchema = z
     RATE_LIMIT_ACCOUNT_BULK_MAX: z.coerce.number().int().positive().default(240),
     /** Club searches, join requests, invitation acceptances and club creations per account and hour. */
     RATE_LIMIT_JOINING_MAX: z.coerce.number().int().positive().default(120),
+    /**
+     * Proof-of-work challenges on suspicious sign-up and joining requests
+     * (S.1 part B, docs/security.md, "Rate limits"). Off under LOAD_TEST.
+     */
+    ANTI_ABUSE_CHALLENGE: z.enum(["on", "off"]).default("on"),
+    /** Zero bits per round: each step doubles the work (10: about a second on a phone). */
+    ANTI_ABUSE_CHALLENGE_BITS: z.coerce.number().int().min(1).max(CHALLENGE_MAX_BITS).default(10),
+    /** Challenged routes per account and hour, and per address and hour, before a request is suspicious. */
+    ANTI_ABUSE_SOFT_ACCOUNT_MAX: z.coerce.number().int().min(0).default(10),
+    ANTI_ABUSE_SOFT_IP_MAX: z.coerce.number().int().min(0).default(20),
+    /** Suspicious requests let through per hour from clients that cannot solve (no JavaScript). */
+    RATE_LIMIT_UNCHALLENGED_ACCOUNT_MAX: z.coerce.number().int().min(0).default(5),
+    RATE_LIMIT_UNCHALLENGED_IP_MAX: z.coerce.number().int().min(0).default(10),
+    /** Hosted service only: clubs created per login-email domain in 24 hours. */
+    CLUB_CREATIONS_PER_DOMAIN_DAY: z.coerce.number().int().positive().default(3),
+    /** The same for the public mail providers below, which many clubs share. */
+    CLUB_CREATIONS_PER_PUBLIC_DOMAIN_DAY: z.coerce.number().int().positive().default(200),
+    /** Public mail providers, comma-separated; empty: the built-in list (anti-abuse module). */
+    PUBLIC_EMAIL_DOMAINS: envList(),
     /** History panels and the audit log per account and minute (P1.9, ADR 0042). */
     RATE_LIMIT_HISTORY_MAX: z.coerce.number().int().positive().default(30),
     /** Member register exports (P1.2) per person and club, and per club, in 24 hours. */

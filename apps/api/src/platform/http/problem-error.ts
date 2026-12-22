@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { PROBLEM_TYPES, type ProblemSlug, type ValidationIssue } from "@clubadmin/shared";
+import {
+  type Challenge,
+  PROBLEM_TYPES,
+  type ProblemSlug,
+  type ValidationIssue,
+} from "@clubadmin/shared";
 
 /** Throw this from application code to answer with a specific problem type. */
 export class ProblemError extends Error {
@@ -10,6 +15,8 @@ export class ProblemError extends Error {
   readonly errors: ValidationIssue[] | undefined;
   /** Seconds, sent as Retry-After with 429 answers. */
   readonly retryAfter: number | undefined;
+  /** Sent with challenge-required (S.1). */
+  readonly challenge: Challenge | undefined;
 
   constructor(
     slug: ProblemSlug,
@@ -18,6 +25,7 @@ export class ProblemError extends Error {
       errors?: ValidationIssue[];
       cause?: unknown;
       retryAfter?: number;
+      challenge?: Challenge;
     } = {},
   ) {
     super(options.detail ?? slug, { cause: options.cause });
@@ -27,5 +35,6 @@ export class ProblemError extends Error {
     this.detail = options.detail;
     this.errors = options.errors;
     this.retryAfter = options.retryAfter;
+    this.challenge = options.challenge;
   }
 }

@@ -3,6 +3,7 @@
 // check, one API call, then a redirect. Failures go back to the form with
 // the problem's detail code (?error=...), which the page translates.
 
+import { CHALLENGE_SOLUTION_HEADER, challengeOf } from "@clubadmin/shared";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { type ApiCall, FORM_ACTIONS } from "../../../server/actions.ts";
@@ -151,6 +152,10 @@ export async function POST(
   // Several calls in order (P2.7c: "Kommer" with a seat in a car): each must
   // succeed; the first that fails stops, and what came before stays done.
   const calls: readonly ApiCall[] = Array.isArray(call) ? call : [call as ApiCall];
+  // A challenge on suspicious joining (S.1): the enhanced form solves it and
+  // posts again with the solution; a plain form has a small budget instead.
+  const solution = enhanced ? request.headers.get(CHALLENGE_SOLUTION_HEADER) : null;
+  const challenge = solution ? { solution } : enhanced ? null : ("unavailable" as const);
   let res: Response | null = null;
   let body: unknown = null;
   for (const one of calls) {
@@ -160,6 +165,7 @@ export async function POST(
         ? { headers: { "content-type": "application/json" }, body: JSON.stringify(one.body) }
         : {}),
       forwardedFor: request.headers.get("x-forwarded-for"),
+      challenge,
     });
     body = res.headers.get("content-type")?.includes("json")
       ? await res.json().catch(() => null)
@@ -179,6 +185,10 @@ export async function POST(
       return response;
     }
     return redirectTo(safeReturnTo(action.done(form, body)));
+  }
+  const puzzle = enhanced && !solution ? challengeOf(body) : null;
+  if (puzzle) {
+    return NextResponse.json({ challenge: puzzle }, { headers: { "cache-control": "no-store" } });
   }
   const detail = (body as { detail?: unknown } | null)?.detail;
   const type = (body as { type?: string } | null)?.type ?? "";

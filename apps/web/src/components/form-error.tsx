@@ -31,6 +31,14 @@ export async function FormError({ code }: { code: string | string[] | undefined 
           : key === "common.other"
             ? t("joinErrors.failed")
             : t(key)}
+      {code === "club_creation_domain_limit" && webConfig().OPERATOR_CONTACT_EMAIL ? (
+        <a
+          href={`mailto:${webConfig().OPERATOR_CONTACT_EMAIL}`}
+          className="mt-1 block text-sm underline"
+        >
+          {t("joinErrors.contactOperators")}
+        </a>
+      ) : null}
       {back ? (
         <span className="mt-1 block text-sm" data-testid="dev-mfa-hint">
           {t("joinErrors.devMfaHint")}{" "}

@@ -18,7 +18,8 @@
     "entitlement-required": "Föreningens abonnemang innehåller inte detta",
     "club-read-only": "Föreningen är skrivskyddad: du kan se och exportera uppgifterna men inte ändra dem",
     "club-suspended": "Föreningen är avstängd: endast export av uppgifterna är möjlig",
-    "gone": "Finns inte längre"
+    "gone": "Finns inte längre",
+    "challenge-required": "Vi behöver kontrollera att det är en människa som skickar"
   },
   "common": {
     "appName": "ClubAdmin",
@@ -1182,7 +1183,13 @@
     "cash_desk_receipt_needed": "En utgift behöver ett kvitto eller en förklaring.",
     "group_too_deep": "Grupper kan ligga högst fem nivåer under föreningen.",
     "not_for_group_kind": "Det här gäller inte för den här sortens grupp.",
-    "collection_group_invalid": "En samling kan bara innehålla aktiva grupper i föreningen som inte är samlingar."
+    "collection_group_invalid": "En samling kan bara innehålla aktiva grupper i föreningen som inte är samlingar.",
+    "challenge_required": "Vi kunde inte kontrollera att det är en människa som skickar. Slå på JavaScript i webbläsaren och försök igen, eller vänta en timme.",
+    "club_creation_domain_limit": "För många föreningar har skapats i dag med samma e-postdomän som din. Försök igen i morgon, eller kontakta dem som driver tjänsten.",
+    "suspicious_network_invalid": "Skriv en IP-adress eller ett område, till exempel 192.0.2.0/24. Området får inte vara för stort.",
+    "suspicious_network_exists": "Nätverket finns redan i listan.",
+    "suspicious_networks_full": "Listan är full. Ta bort något först.",
+    "contactOperators": "Kontakta driften"
   },
   "memberExport": {
     "columns": {
@@ -7449,5 +7456,29 @@
     "appReach": "Anslag och chatt når alla medlemmar i grupperna under.",
     "appCollectionReach": "Anslag och chatt når alla medlemmar i samlingens grupper.",
     "groupsBelow": "{count, plural, one {# grupp} other {# grupper}} under"
+  },
+  "challenge": {
+    "working": "Vi gör en kort kontroll innan inbjudan visas. Det tar några sekunder.",
+    "failed": "Kontrollen gick inte att göra i den här webbläsaren.",
+    "retry": "Fortsätt",
+    "noScript": "Kontrollen behöver JavaScript. Utan JavaScript går det att fortsätta några gånger i timmen.",
+    "noScriptContinue": "Fortsätt utan JavaScript",
+    "noScriptRefused": "Det går inte att fortsätta utan JavaScript just nu. Slå på JavaScript, eller försök igen om en timme."
+  },
+  "suspiciousNetworks": {
+    "title": "Misstänkta nätverk",
+    "intro": "Den som skapar en förening, ansöker eller använder en inbjudan från de här adresserna får alltid göra en kort kontroll först. Ingen blockeras. Varje rad upphör av sig själv.",
+    "empty": "Inga nätverk är markerade.",
+    "network": "Adress eller adressområde",
+    "networkHelp": "Till exempel 192.0.2.0/24 eller 2001:db8::/32.",
+    "note": "Anteckning till andra driftansvariga",
+    "noteHelp": "Skriv inga personuppgifter.",
+    "days": "Gäller i antal dagar",
+    "add": "Lägg till",
+    "added": "Nätverket är markerat.",
+    "remove": "Ta bort {network}",
+    "removeShort": "Ta bort",
+    "until": "Till {date}",
+    "more": "Visa fler"
   }
 }

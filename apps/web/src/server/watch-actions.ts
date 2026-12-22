@@ -170,6 +170,27 @@ export const WATCH_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => back(form, "/ops/watch-sources"),
   },
+  "ops-suspicious-network-add": {
+    call: (form) => ({
+      path: "/api/v1/ops/suspicious-networks",
+      method: "POST",
+      body: {
+        network: text(form, "network"),
+        note: text(form, "note"),
+        days: Number(text(form, "days") || "30"),
+      },
+    }),
+    done: () => "/ops/suspicious-networks?added=1",
+  },
+  "ops-suspicious-network-remove": {
+    call: (form) => {
+      const networkId = id(form, "networkId");
+      return networkId
+        ? { path: `/api/v1/ops/suspicious-networks/${networkId}`, method: "DELETE" }
+        : null;
+    },
+    done: () => "/ops/suspicious-networks",
+  },
   "ops-watch-source-add": {
     call: (form) => {
       const url = text(form, "url");

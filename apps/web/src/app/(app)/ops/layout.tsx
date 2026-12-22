@@ -3,7 +3,7 @@
 // operators acting as operators with a second factor; everyone else gets the
 // forbidden page. Club name and country only, never member data. Billing
 // shows only with BILLING_ENABLED; the installed plugins (P2.7); the
-// watched sources (P3.19).
+// watched sources (P3.19); suspicious networks (S.1).
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -32,6 +32,9 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         </a>
         <a href="/ops/watch-sources" className="font-medium underline">
           {t("watches.ops.title")}
+        </a>
+        <a href="/ops/suspicious-networks" className="font-medium underline">
+          {t("suspiciousNetworks.title")}
         </a>
         {billing ? (
           <a href="/ops/billing" className="font-medium underline">

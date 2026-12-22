@@ -83,6 +83,11 @@ export interface EndpointOptions {
    */
   accountLimit?: "joining" | "history";
   /**
+   * Sign-up and joining (S.1 part B, ADR 0018): a suspicious request must
+   * solve a proof-of-work challenge first (`challenge-required`).
+   */
+  challenge?: true;
+  /**
    * Pages through a club's people (rosters, later exports): also counts
    * against the per-club and per-account bulk-read budgets. Needs a club,
    * group or event resource.

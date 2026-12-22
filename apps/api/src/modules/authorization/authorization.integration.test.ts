@@ -598,6 +598,19 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, manager: 404 },
       body: {},
     },
+    "GET /api/v1/ops/suspicious-networks": {
+      url: () => "/api/v1/ops/suspicious-networks",
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/suspicious-networks": {
+      url: () => "/api/v1/ops/suspicious-networks",
+      expected: ALL_FORBIDDEN,
+      body: { network: "192.0.2.0/24" },
+    },
+    "DELETE /api/v1/ops/suspicious-networks/:networkId": {
+      url: () => `/api/v1/ops/suspicious-networks/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,

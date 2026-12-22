@@ -406,6 +406,9 @@ export const AUDIT_ACTIONS = [
   "watch_source.added",
   "watch_source.disabled",
   "watch_source.enabled",
+  // Anti-abuse (S.1): the operators' suspicious address ranges (never the address itself).
+  "suspicious_network.added",
+  "suspicious_network.removed",
   // Team cash desks (P3.8).
   "cash_desk.created",
   "cash_desk.changed",

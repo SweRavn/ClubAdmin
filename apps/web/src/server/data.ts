@@ -53,6 +53,8 @@ import {
   CashDeskFamilySummarySchema,
   CashDeskOverviewSchema,
   CashDeskReconciliationPageSchema,
+  type Challenge,
+  challengeOf,
   ChatDetailSchema,
   ChatListSchema,
   ChatMessagePageSchema,
@@ -131,6 +133,7 @@ import {
   IncomeStatementSchema,
   InstalledPluginListSchema,
   InvitationListSchema,
+  type InvitationLookup,
   InvitationLookupSchema,
   InvitationOptionsSchema,
   InviteesSchema,
@@ -181,6 +184,7 @@ import {
   OpenGroupsSchema,
   OperatorSubscriptionPageSchema,
   OpsWatchSourcePageSchema,
+  parseChallengeSolution,
   PaymentPageSchema,
   PaymentRequestSchema,
   PermissionCatalogueSchema,
@@ -223,6 +227,7 @@ import {
   StorageSchema,
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
+  SuspiciousNetworkPageSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnreadCountSchema,
@@ -875,25 +880,46 @@ export const lookupGuardianInvitation = cache(async (token: string) => {
   throw new ApiResponseError(res.status, res.headers.get("x-request-id"));
 });
 
-/** Which club an invitation link is for, without a session; null if it is not usable. */
-/** A usable invitation by its link token, or by its code with `kind: "code"` (P1.6b). */
 /** What the viewer may put in an invitation: groups, roles per group, club roles (P1.15 A4). */
 export const getInvitationOptions = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/invitation-options`, InvitationOptionsSchema),
 );
 
-export const lookupInvitation = cache(async (secret: string, kind: "token" | "code" = "token") => {
-  const res = await apiFetch(
-    `/api/v1/invitations/lookup?${kind}=${encodeURIComponent(secret)}`,
-    null,
-    {
-      forwardedFor: (await headers()).get("x-forwarded-for"),
-    },
-  );
-  if (res.ok) return InvitationLookupSchema.parse(await res.json());
-  if (res.status === 409 || res.status === 400 || res.status === 404) return null;
-  throw new ApiResponseError(res.status, res.headers.get("x-request-id"));
-});
+export type InvitationAnswer =
+  | { state: "found"; invitation: InvitationLookup }
+  | { state: "invalid" }
+  /** Suspicious traffic (S.1): the browser solves the puzzle first. */
+  | { state: "challenge"; challenge: Challenge };
+
+/**
+ * Which club an invitation is for, without a session, by its link's token or
+ * its code. `proof` is a solved challenge, or "none" for a browser without
+ * JavaScript (ChallengeGate).
+ */
+export const lookupInvitation = cache(
+  async (secret: string, kind: "token" | "code", proof?: string): Promise<InvitationAnswer> => {
+    const res = await apiFetch(
+      `/api/v1/invitations/lookup?${kind}=${encodeURIComponent(secret)}`,
+      null,
+      {
+        forwardedFor: (await headers()).get("x-forwarded-for"),
+        challenge:
+          proof === "none"
+            ? "unavailable"
+            : proof && parseChallengeSolution(proof)
+              ? { solution: proof }
+              : null,
+      },
+    );
+    if (res.ok) {
+      return { state: "found", invitation: InvitationLookupSchema.parse(await res.json()) };
+    }
+    const challenge = challengeOf(await res.json().catch(() => null));
+    if (challenge) return { state: "challenge", challenge };
+    if (res.status === 409 || res.status === 400 || res.status === 404) return { state: "invalid" };
+    throw new ApiResponseError(res.status, res.headers.get("x-request-id"));
+  },
+);
 
 /** Public metadata for the footer; null if the API cannot be reached (the page still renders). */
 async function publicMeta<S extends z.ZodType>(
@@ -1592,6 +1618,13 @@ export const getWatchUnreadCount = cache(async (clubId: string): Promise<number 
     return null;
   }
 });
+export const getSuspiciousNetworks = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/suspicious-networks?limit=50${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    SuspiciousNetworkPageSchema,
+    { nullOn: [403, 404] },
+  ),
+);
 export const getOpsWatchSources = cache((cursor: string | null) =>
   apiGet(
     `/api/v1/ops/watch-sources?limit=50${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,

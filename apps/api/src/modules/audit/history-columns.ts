@@ -873,6 +873,7 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.club_creation_requests": "requests to the platform operators, before a club exists",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
+  "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "public.push_devices": "device tokens of an account; never shown to clubs",
   "public.notifications": "a person's inbox (inserts are not recorded); never shown to clubs",
   "public.data_exports": "a person's own requests for their data (global, ADR 0041)",

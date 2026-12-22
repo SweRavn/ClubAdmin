@@ -54,3 +54,35 @@ team preferences as a hint.
 (clubs without activity for 12 months get a warning and then are archived,
 never silently deleted). Self-hosted deployments default to operators creating
 clubs.
+
+## Amendment (2026-12-22, S.1 part B): the challenge and the domain limit
+
+Built ([#15](https://github.com/SweRavn/ClubAdmin/issues/15)); the numbers
+and settings are in `docs/security.md`, "Rate limits".
+
+- **When.** Club creation, join requests, invitation acceptance and the
+  public invitation lookup ask for a proof of work only when the request is
+  suspicious. The check sits in the AuthGuard behind
+  `@Endpoint({ challenge: true })`. An account's age is read from its ID
+  (UUIDv7), so the check adds no database query.
+- **Our own small puzzle instead of a library.** The usual libraries hash
+  very short inputs, so a script on a phone competes with native code, or
+  they bring WebAssembly (against our CSP) or a widget of their own. Ours
+  hashes a 64 KB block per attempt: nearly all the time is the platform's
+  SHA-256 (`crypto.subtle`, `expo-crypto`, `node:crypto`), equally fast for
+  everyone, with no new dependency and the same 100 lines on web, app and
+  server (`packages/shared`, `domain/challenge.ts`). Four rounds make the
+  time even. Checking costs the server four hashes.
+- **Stateless until used.** The challenge is a signed token bound to route
+  and account; only used ones are remembered, until they expire. Without a
+  login it is bound to the route only, so a phone that changes networks can
+  still use it.
+- **Without JavaScript** a suspicious request is let through within a small
+  hourly budget. Letting it fall back to the ordinary limits alone would let
+  every program skip the puzzle by claiming to have no JavaScript.
+- **The operators' list** only leads to a challenge, never to a block:
+  addresses are shared and change hands, so entries also end by themselves.
+- **Per email domain** only on the hosted service. Subdomains are reduced to
+  the registered domain by a simple rule instead of the public suffix list
+  (a large, often updated file); under a rare registry, unrelated domains
+  can share a limit, and the operators then help.

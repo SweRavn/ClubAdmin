@@ -28,6 +28,7 @@ export const PERSONAS = {
   henrik: { id: person(22), name: "Henrik Malm" },
   samira: { id: person(23), name: "Samira Karimi" },
   nadia: { id: person(24), name: "Nadia Karimi" },
+  jonas: { id: person(25), name: "Jonas Karimi" },
   vera: { id: person(28), name: "Vera Ahmed" },
   elsaDuplicate: { id: person(29), name: "Elsa Lindqvist" },
   tilde: { id: person(32), name: "Tilde Yilmaz" },

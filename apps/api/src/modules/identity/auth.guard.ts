@@ -15,6 +15,7 @@ import type { FastifyRequest } from "fastify";
 
 import { ENDPOINT_METADATA, type EndpointOptions } from "../../platform/http/endpoint.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
+import type { AntiAbuseService } from "../anti-abuse/index.ts";
 import type { AuthorizationService } from "../authorization/index.ts";
 import { type EntitlementsService, REQUIRES_ENTITLEMENT } from "../entitlements/index.ts";
 import type { IdentityService } from "./identity.service.ts";
@@ -39,6 +40,7 @@ export class AuthGuard implements CanActivate {
   /** OIDC clients whose sessions are registered in /me/sessions by the API (the mobile app). */
   private readonly mobileClients: ReadonlySet<string>;
   private readonly entitlements: EntitlementsService;
+  private readonly antiAbuse: AntiAbuseService;
 
   constructor(
     reflector: Reflector,
@@ -49,6 +51,7 @@ export class AuthGuard implements CanActivate {
     sessions: SessionsService,
     mobileClients: ReadonlySet<string>,
     entitlements: EntitlementsService,
+    antiAbuse: AntiAbuseService,
   ) {
     this.reflector = reflector;
     this.verifier = verifier;
@@ -58,6 +61,7 @@ export class AuthGuard implements CanActivate {
     this.sessions = sessions;
     this.mobileClients = mobileClients;
     this.entitlements = entitlements;
+    this.antiAbuse = antiAbuse;
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -70,11 +74,20 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<FastifyRequest>();
     const isPublic = "public" in endpoint.access;
 
+    // Suspicious sign-up and joining requests solve a challenge (S.1, ADR 0018).
+    const route = `${request.method} ${request.routeOptions.url ?? endpoint.path}`;
+    const challenge = async (): Promise<void> => {
+      if (endpoint.challenge) {
+        await this.antiAbuse.check(request, route, request.principal ?? null);
+      }
+    };
+
     const authorization = header(request, "authorization");
     const bearer = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
     if (!bearer) {
-      if (isPublic) return true;
-      throw new ProblemError("unauthenticated");
+      if (!isPublic) throw new ProblemError("unauthenticated");
+      await challenge();
+      return true;
     }
 
     let verified;
@@ -85,7 +98,10 @@ export class AuthGuard implements CanActivate {
       // It escaped the unauthenticated per-IP limit (app.ts) by carrying a token.
       await this.limits.rejectedToken(request.ip);
       // A bad token on a public endpoint is ignored rather than refused.
-      if (isPublic) return true;
+      if (isPublic) {
+        await challenge();
+        return true;
+      }
       request.log.info({ reason: error.message }, "access token rejected");
       throw new ProblemError("unauthenticated");
     }
@@ -99,14 +115,16 @@ export class AuthGuard implements CanActivate {
     if (endpoint.accountLimit === "joining") await this.limits.joining(request.principal);
     if (endpoint.accountLimit === "history") await this.limits.history(request.principal);
     if (endpoint.rateLimit) {
-      const route = `${request.method} ${request.routeOptions.url ?? endpoint.path}`;
       await this.limits.route(request.principal, route, endpoint.rateLimit);
     }
     if (verified.clientId && verified.sessionId && this.mobileClients.has(verified.clientId)) {
       // A revoked app session stays revoked, even with refreshed tokens (ADR 0028).
       if (await this.sessions.isRevoked(verified.sessionId)) {
         delete request.principal;
-        if (isPublic) return true;
+        if (isPublic) {
+          await challenge();
+          return true;
+        }
         throw new ProblemError("unauthenticated", { detail: "session_revoked" });
       }
       this.sessions.touchMobile(
@@ -116,6 +134,8 @@ export class AuthGuard implements CanActivate {
         request.principal.dev,
       );
     }
+
+    await challenge();
 
     // Public endpoints never act on the caller's relationships.
     if (isPublic) return true;

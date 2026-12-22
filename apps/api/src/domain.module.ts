@@ -7,6 +7,7 @@ import { AccountsModule } from "./modules/accounts/index.ts";
 import { ActivitiesModule } from "./modules/activities/index.ts";
 import { AdministratorsModule } from "./modules/administrators/index.ts";
 import { AnnouncementsModule } from "./modules/announcements/index.ts";
+import { AntiAbuseModule } from "./modules/anti-abuse/index.ts";
 import { AuditModule } from "./modules/audit/index.ts";
 import { AutomationsModule } from "./modules/automations/index.ts";
 import { BackgroundChecksModule } from "./modules/background-checks/index.ts";
@@ -54,6 +55,7 @@ const MODULES = [
   PeopleModule,
   PersonMergeModule,
   AccountsModule,
+  AntiAbuseModule,
   PasswordCheckModule,
   ClubsModule,
   ClubsApiModule,

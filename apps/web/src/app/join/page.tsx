@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../components/action-form.tsx";
 import { FormError } from "../../components/form-error.tsx";
+import { InvitationChallenge } from "../../components/invitation-challenge.tsx";
 import { InvitationGifts } from "../../components/invitation-gifts.tsx";
 import { JoinActions } from "../../components/join-actions.tsx";
 import { lookupInvitation } from "../../server/data.ts";
@@ -24,7 +25,9 @@ const normalized = (code: string) => code.toUpperCase().replace(/[\s-]/g, "").sl
 export default async function JoinWithCodePage({ searchParams }: Props) {
   const [query, t] = await Promise.all([searchParams, getTranslations()]);
   const code = typeof query.code === "string" ? normalized(query.code) : "";
-  const invitation = code ? await lookupInvitation(code, "code") : null;
+  const proof = typeof query.proof === "string" ? query.proof : undefined;
+  const answer = code ? await lookupInvitation(code, "code", proof) : null;
+  const invitation = answer?.state === "found" ? answer.invitation : null;
   const here = `/join?code=${encodeURIComponent(code)}`;
   return (
     <main id="main" className="mx-auto w-full max-w-lg flex-1 space-y-4 px-4 py-8">
@@ -40,6 +43,8 @@ export default async function JoinWithCodePage({ searchParams }: Props) {
           <FormError code={query.error} />
           <JoinActions clubName={invitation.clubName} here={here} secret={{ code }} />
         </>
+      ) : answer?.state === "challenge" ? (
+        <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />
       ) : (
         <>
           <p>{t("joinCode.intro")}</p>

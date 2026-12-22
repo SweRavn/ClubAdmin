@@ -90,6 +90,7 @@ export class JoiningController {
     access: { authenticated: true },
     request: { params: ClubParamsSchema, body: CreateJoinRequestSchema },
     response: JoinOutcomeSchema,
+    challenge: true,
     accountLimit: "joining",
   })
   async request(

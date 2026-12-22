@@ -4,6 +4,7 @@ import { Module } from "@nestjs/common";
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
+import { AntiAbuseModule } from "../anti-abuse/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubTypesModule, ClubTypesService } from "../club-types/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
@@ -18,6 +19,7 @@ import { OnboardingService } from "./onboarding.service.ts";
 @Module({
   imports: [
     AccountsModule,
+    AntiAbuseModule,
     AuthorizationModule,
     ClubsModule,
     ClubTypesModule,

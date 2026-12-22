@@ -68,6 +68,7 @@ Built so far (P0.5, `apps/api/src/modules/`, no HTTP endpoints yet; wired in
 |---|---|---|
 | `people` | `people` | Create (no email), update, global protected identity (self or full guardian), encrypted personal identity number |
 | `person-merge` | `people_merges` | Merge duplicates with 30-day undo; moves the references each module declares in its `*.references.ts` |
+| `anti-abuse` | `suspicious_networks` | Challenges on suspicious sign-up and joining requests (asked by the AuthGuard), clubs per email domain and day, the operators' address ranges (S.1, ADR 0018) |
 | `accounts` | `accounts` | Account for a verified email, change email, "give own login" (from `own_account_min_age`) |
 | `clubs` | `clubs` | Settings, `join_policy` |
 | `onboarding` | `club_creation_requests` | Profile completion, club creation per `CLUB_CREATION` (creator becomes active member #1 and club manager; or a request operators decide), club managers: appoint, remove, hand over, chair claim, operator reassignment (P1.1) |

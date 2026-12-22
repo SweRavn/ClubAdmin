@@ -11,7 +11,7 @@ later phase. Backup and disaster recovery are in
 |---|---|---|
 | Cross-tenant leak | Bug lets club B read club A's members | Authorization module + RLS + tenant-isolation tests on every endpoint |
 | Privilege escalation inside a club | Player edits roles; parent sees other children's data | Deny-by-default policies, relationship-based permissions, policy tests |
-| Fake sign-ups / spam clubs | Bots creating accounts and clubs | Email verification, rate limits, `CLUB_CREATION` policy, abandoned-club archiving |
+| Fake sign-ups / spam clubs | Bots creating accounts and clubs | Email verification, rate limits, proof-of-work challenges on suspicious requests, clubs per email domain and day, `CLUB_CREATION` policy, abandoned-club archiving |
 | Account takeover | Phished admin password | IdP with passkeys, mandatory MFA for elevated roles, rate limiting, breach-password check, session revocation |
 | Malicious insider (club) | Leader exports all members' data | Least privilege, field-level scoping, export audit + alerts, rate limits on bulk reads |
 | Malicious/compromised operator | Platform staff browsing data | No default operator access, time-limited support grants approved by the club, all operator actions audited, separate DB role |
@@ -529,6 +529,48 @@ later phase. Backup and disaster recovery are in
   times the limit; without a login it counts per client IP
   ([#46](https://github.com/SweRavn/ClubAdmin/issues/46), found by the load
   tests).
+
+  **Challenges on suspicious sign-up and joining** (S.1, ADR 0018). Creating
+  a club, asking to join, accepting an invitation and the public invitation
+  lookup (`@Endpoint({ challenge: true })`) answer `428 challenge-required`
+  with a proof-of-work puzzle when the request is suspicious: the account
+  made more than 10 or the address (IPv6: the /64) more than 20 of these
+  requests in the last hour (`ANTI_ABUSE_SOFT_*`), the account is less than
+  an hour old, or the address is in a range the operators listed. Everyone
+  else passes without a puzzle or an extra round trip. The browser and the
+  app solve it with the platform's own SHA-256 (about a second on a phone,
+  `ANTI_ABUSE_CHALLENGE_BITS`; each step doubles it) and repeat the request.
+  A solution is signed for its route and account, lasts five minutes and
+  works once (Valkey; accepted if Valkey is unreachable, like the limits
+  above). Nothing about the visitor is collected: no cookie, no third
+  party. It makes bulk abuse cost computing time; it does not tell people
+  from programs.
+
+  A browser without JavaScript cannot solve it: its suspicious requests have
+  a small budget instead (5 per account and 10 per address and hour,
+  `RATE_LIMIT_UNCHALLENGED_*`), then a text says to turn on JavaScript or
+  wait. Any client can claim this, so the budget is also what an attacker
+  gets for free. `ANTI_ABUSE_CHALLENGE=off` turns challenges off.
+
+  Operators keep the list of ranges under Drift → Misstänkta nätverk
+  (`/ops/suspicious-networks`, permission `ops.anti_abuse.manage`, MFA). An
+  entry ends by itself (30 days by default, at most a year) and is then
+  deleted; each API instance reads the list every minute. Adding and
+  removing is audited with the entry's ID, and the history leaves the
+  address and note out.
+
+  **Clubs per email domain** (hosted service only): at most 3 clubs in 24
+  hours by people with the same login-email domain
+  (`CLUB_CREATIONS_PER_DOMAIN_DAY`; subdomains count together), 200 for
+  public mail providers (`CLUB_CREATIONS_PER_PUBLIC_DOMAIN_DAY`, list
+  `PUBLIC_EMAIL_DOMAINS`). A creation that fails does not count. The counter
+  holds a keyed hash; the domain is never stored or logged. Over the limit:
+  `429` with `club_creation_domain_limit` and, with
+  `OPERATOR_CONTACT_EMAIL`, a link to write to the operators, who can create
+  the club themselves.
+
+  Metrics: `clubadmin.challenges` (`outcome` issued, solved, failed,
+  unchallenged; `reason`) and `clubadmin.club_creation.domain_refusals`.
 
   Sizing: a web page view makes about five API calls (`/me`, `/me/clubs`,
   `/me/wards`, the page's own data), a mobile cold start about six (`/me`,

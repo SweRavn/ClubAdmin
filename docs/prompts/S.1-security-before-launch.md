@@ -40,7 +40,9 @@ the Phase 0 prompts. Three parts, each one reviewable commit series; they
 may be built in any order.
 
 **Part A is built** (2026-12-22): login UI v2 and the breached-password
-check, as the amendments to ADR 0005 describe. Parts B and C remain.
+check, as the amendments to ADR 0005 describe. **Part B is built**
+(2026-12-22): the amendment to ADR 0018 says how, and why the puzzle is our
+own code instead of a library. Part C remains.
 
 ## Decided by the maintainer (2026-12-13)
 
@@ -176,10 +178,10 @@ check, as the amendments to ADR 0005 describe. Parts B and C remain.
   grows (test).
 - [x] No test or log output contains a password, a hash or a hash prefix
   (a test greps the captured logs).
-- [ ] Suspicious requests to the four joining routes need a solved
+- [x] Suspicious requests to the four joining routes need a solved
   challenge; others do not (integration tests, both web and the API the
   app uses); a solution cannot be reused.
-- [ ] Club creation over the per-domain limit gets `429` on the hosted
+- [x] Club creation over the per-domain limit gets `429` on the hosted
   mode and is not limited per domain when self-hosted (tests).
 - [ ] `ops:object-lock` fails for an unlocked replica and passes for a
   locked one; `ops:verify-backup` fails without a fresh ledger export on

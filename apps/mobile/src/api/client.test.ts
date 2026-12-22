@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type * as NodeCrypto from "node:crypto";
+
 import type { TokenSet } from "../auth/tokens.ts";
 import { authorizedFetch, createAppApiClient, type RequestContext } from "./client.ts";
 
-jest.mock("expo-crypto", () => ({ randomUUID: () => "0199d2a0-0000-4000-8000-000000000001" }));
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => "0199d2a0-0000-4000-8000-000000000001",
+  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+  digest: (algorithm: string, data: Uint8Array) => {
+    const { createHash } = jest.requireActual<typeof NodeCrypto>("node:crypto");
+    const hash = createHash(algorithm.replace("-", "").toLowerCase()).update(data).digest();
+    return Promise.resolve(new Uint8Array(hash).buffer);
+  },
+}));
 
 const set = (name: string): TokenSet => ({
   accessToken: name,
@@ -54,6 +64,38 @@ describe("authorizedFetch", () => {
       null,
       null,
     ]);
+  });
+
+  it("solves a challenge and repeats the request once, with its body", async () => {
+    const challenge = {
+      token: "1.abc.1.3.2.sig",
+      bits: 3,
+      rounds: 2,
+      expiresAt: "2026-12-22T12:00:00.000Z",
+    };
+    const refused = () => new Response(JSON.stringify({ challenge }), { status: 428 });
+    const bodies: string[] = [];
+    const base = jest.fn(async (request: Request) => {
+      bodies.push(await request.text());
+      return bodies.length === 1 ? refused() : ok();
+    });
+    const response = await authorizedFetch(context(), base as unknown as typeof fetch)(
+      "https://api.example/api/v1/invitations/accept",
+      { method: "POST", body: '{"code":"ABCD"}' },
+    );
+    expect(response.status).toBe(200);
+    expect(bodies).toEqual(['{"code":"ABCD"}', '{"code":"ABCD"}']);
+    expect(base.mock.calls[1]![0].headers.get("x-challenge-solution")).toMatch(
+      /^1\.abc\.1\.3\.2\.sig~\d+\.\d+$/,
+    );
+    // Refused again: the answer is shown, no loop.
+    const always = jest.fn(() => Promise.resolve(refused()));
+    const second = await authorizedFetch(
+      context(),
+      always,
+    )("https://api.example/api/v1/invitations/lookup?code=ABCD");
+    expect(second.status).toBe(428);
+    expect(always).toHaveBeenCalledTimes(2);
   });
 
   it("refreshes once after a 401 and retries the request", async () => {

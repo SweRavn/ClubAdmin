@@ -70,6 +70,26 @@ export class RateLimiter {
     }
   }
 
+  /** Takes back one count: what was counted did not happen. The window stays. */
+  async release(rule: RateLimitRule, subject: string): Promise<void> {
+    const key = `${this.prefix}${rule.name}:${subject}`;
+    if (!this.store) {
+      const entry = this.memory.get(key);
+      if (entry) entry.count = Math.max(0, entry.count - 1);
+      return;
+    }
+    try {
+      // Only while the window lasts: a key made here would never end.
+      await this.store.eval(
+        "if redis.call('exists', KEYS[1]) == 1 then return redis.call('decr', KEYS[1]) end",
+        1,
+        key,
+      );
+    } catch {
+      // Best effort: it ends with its window.
+    }
+  }
+
   private hitMemory(key: string, rule: RateLimitRule): RateLimitResult {
     const now = Date.now();
     let entry = this.memory.get(key);

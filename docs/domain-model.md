@@ -561,8 +561,10 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
   club's documented request, with the reason (recovery, ADR 0018).
 - Decided join requests and invitations that can no longer be used are
   deleted after 12 months (worker `joining:retention`, `docs/gdpr.md`).
-- Not yet: abandoned-club handling ([#16](https://github.com/SweRavn/ClubAdmin/issues/16)),
-  challenges and per-domain limits against abuse ([#15](https://github.com/SweRavn/ClubAdmin/issues/15)).
+- Not yet: abandoned-club handling ([#16](https://github.com/SweRavn/ClubAdmin/issues/16)).
+- `suspicious_networks` (S.1, global, operators only): address ranges whose
+  sign-up and joining requests always meet a challenge (`network`, `note`,
+  `expires_at`; deleted when they end).
 - The app (P3.2 part B, #17) finds clubs, asks to join, applies to waiting
   lists, accepts invitations by code or link and answers hand-overs; an
   invitation link (`/join/<token>`) opens the app where the web serves the
@@ -1633,6 +1635,7 @@ each role the permissions listed here.
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |
 | `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
+| `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |

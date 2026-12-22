@@ -5,6 +5,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { FormError } from "../../../components/form-error.tsx";
+import { InvitationChallenge } from "../../../components/invitation-challenge.tsx";
 import { InvitationGifts } from "../../../components/invitation-gifts.tsx";
 import { JoinActions } from "../../../components/join-actions.tsx";
 import { lookupInvitation } from "../../../server/data.ts";
@@ -22,11 +23,18 @@ export async function generateMetadata() {
 
 export default async function JoinPage({ params, searchParams }: Props) {
   const [{ token }, query, t] = await Promise.all([params, searchParams, getTranslations()]);
-  const invitation = token.length <= 100 ? await lookupInvitation(token) : null;
+  const proof = typeof query.proof === "string" ? query.proof : undefined;
+  const answer = token.length <= 100 ? await lookupInvitation(token, "token", proof) : null;
+  const invitation = answer?.state === "found" ? answer.invitation : null;
   const here = `/join/${encodeURIComponent(token)}`;
   return (
     <main id="main" className="mx-auto w-full max-w-lg flex-1 space-y-4 px-4 py-8">
-      {invitation === null ? (
+      {answer?.state === "challenge" ? (
+        <>
+          <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
+          <InvitationChallenge challenge={answer.challenge} here={here} proof={proof} />
+        </>
+      ) : invitation === null ? (
         <>
           <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
           <p role="alert" data-testid="invitation-invalid">

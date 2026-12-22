@@ -2,6 +2,7 @@
 // RFC 9457 problem details, the only error format of the API.
 // Problem types are documented in docs/api/problems.md.
 
+import { ChallengeSchema } from "../domain/challenge.ts";
 import { z } from "../zod.ts";
 
 export const PROBLEM_TYPE_BASE =
@@ -33,6 +34,8 @@ export const PROBLEM_TYPES = {
   "club-read-only": 409,
   /** An operator suspended the club: only exports work. */
   "club-suspended": 409,
+  /** Suspicious sign-up or joining traffic: solve `challenge` and repeat the request (S.1). */
+  "challenge-required": 428,
 } as const;
 
 export type ProblemSlug = keyof typeof PROBLEM_TYPES;
@@ -66,6 +69,8 @@ export const ProblemDetailsSchema = z
     instance: z.string().optional(),
     requestId: z.string(),
     errors: z.array(ValidationIssueSchema).optional(),
+    /** Only with `challenge-required`. */
+    challenge: ChallengeSchema.optional(),
   })
   .openapi("ProblemDetails");
 

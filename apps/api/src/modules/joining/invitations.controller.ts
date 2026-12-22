@@ -315,6 +315,7 @@ export class InvitationsController {
     response: InvitationLookupSchema,
     // Guessing codes: a tight per-IP limit (no login here).
     rateLimit: { max: 20, timeWindowMs: 60_000 },
+    challenge: true,
   })
   lookup(@Query() query: { token?: string; code?: string }): Promise<InvitationLookup> {
     return this.invitations.lookup(secretOf(query));
@@ -329,6 +330,7 @@ export class InvitationsController {
     request: { body: AcceptInvitationSchema },
     response: InvitationAcceptedSchema,
     status: 200,
+    challenge: true,
     accountLimit: "joining",
   })
   accept(

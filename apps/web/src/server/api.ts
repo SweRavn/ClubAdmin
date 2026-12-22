@@ -2,7 +2,12 @@
 // Server-to-server calls from the BFF to the API with the session's tokens.
 
 import { onBehalfApplies } from "@clubadmin/api-client";
-import { ID_TOKEN_HEADER, ON_BEHALF_OF_HEADER } from "@clubadmin/shared";
+import {
+  CHALLENGE_SOLUTION_HEADER,
+  CHALLENGE_UNAVAILABLE_HEADER,
+  ID_TOKEN_HEADER,
+  ON_BEHALF_OF_HEADER,
+} from "@clubadmin/shared";
 
 import { webConfig } from "./config.ts";
 
@@ -37,6 +42,8 @@ export async function apiFetch(
      * server as a proxy and rate-limits the browser, not the web server (#11).
      */
     forwardedFor?: string | null;
+    /** The browser's solved challenge, or "unavailable" without JavaScript (S.1). */
+    challenge?: { solution: string } | "unavailable" | null;
   } = {},
 ): Promise<Response> {
   return fetch(apiUrl(path), {
@@ -49,6 +56,11 @@ export async function apiFetch(
       ...(init.onBehalfOf && onBehalfApplies(path)
         ? { [ON_BEHALF_OF_HEADER]: init.onBehalfOf }
         : {}),
+      ...(init.challenge === "unavailable"
+        ? { [CHALLENGE_UNAVAILABLE_HEADER]: "1" }
+        : init.challenge
+          ? { [CHALLENGE_SOLUTION_HEADER]: init.challenge.solution }
+          : {}),
       ...init.headers,
     },
     body: init.body ?? null,

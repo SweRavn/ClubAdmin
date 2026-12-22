@@ -25,6 +25,8 @@ const schema = z
     /** A load-test stack (P3.16): DEV_AUTH in production with URLs that are not public. */
     LOAD_TEST: envBoolean(false),
     DEV_AUTH_KEY: z.string().min(32).optional(),
+    /** Shown where only the operators can help (a refused club creation, S.1). */
+    OPERATOR_CONTACT_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
     /** Login attempts (/auth/*) per client IP and minute. */
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
     /**

@@ -42,6 +42,7 @@ with content type `application/problem+json`:
 | <a id="unavailable"></a>`unavailable` | 503 | Temporarily unavailable, e.g. during shutdown, or a first login while the rate-limit store is unreachable; `export_storage_unavailable` when object storage is not configured |
 | <a id="entitlement-required"></a>`entitlement-required` | 402 | The club's plan does not include the feature (`detail`: the feature key); only with billing on. Apps show an upgrade hint or "not available". A feature switched off for the whole installation (`FEATURE_*=false`) answers `not-found` instead |
 | <a id="club-read-only"></a>`club-read-only` | 409 | The club is read-only (for example unpaid, or set by an operator): reads and exports work, changes do not. Data is never deleted |
+| <a id="challenge-required"></a>`challenge-required` | 428 | A sign-up or joining request (creating a club, asking to join, accepting or looking up an invitation) that looks suspicious (`docs/security.md`, "Rate limits"). `challenge` holds a proof-of-work puzzle: solve it (`solveChallenge` in `packages/shared`) and repeat the request with `X-Challenge-Solution`. It works once, for this route and account, for five minutes |
 | <a id="club-suspended"></a>`club-suspended` | 409 | An operator suspended the club: only exports work |
 
 New types are added to `PROBLEM_TYPES` in `packages/shared/src/http/problem.ts`,

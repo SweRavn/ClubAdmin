@@ -14,6 +14,7 @@ import { RateLimiter } from "../../platform/http/rate-limiter.ts";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "../../platform/infra/valkey.ts";
 import { AccountsModule, AccountsService } from "../accounts/index.ts";
+import { AntiAbuseModule, AntiAbuseService } from "../anti-abuse/index.ts";
 import {
   AuthorizationModule,
   AuthorizationService,
@@ -60,6 +61,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
       global: true,
       imports: [
         AccountsModule,
+        AntiAbuseModule,
         AuthorizationModule,
         PeopleModule,
         ClubsModule,
@@ -143,6 +145,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
             RequestLimits,
             SessionsService,
             EntitlementsService,
+            AntiAbuseService,
           ],
           useFactory: (
             c: ApiConfig,
@@ -153,6 +156,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
             limits: RequestLimits,
             sessions: SessionsService,
             entitlements: EntitlementsService,
+            antiAbuse: AntiAbuseService,
           ) =>
             new AuthGuard(
               reflector,
@@ -167,6 +171,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
                 ),
               ),
               entitlements,
+              antiAbuse,
             ),
         },
       ],

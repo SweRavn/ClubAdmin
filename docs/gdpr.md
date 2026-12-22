@@ -18,6 +18,13 @@
   Hundreds of passwords share each start, the request comes from the server
   and names no person, so no personal data is disclosed and it is not a
   sub-processor. `PASSWORD_BREACH_CHECK=off` turns it off.
+- **Abuse protection** (S.1, ADR 0018): requests to create a club, ask to
+  join or use an invitation are counted per account and IP address for an
+  hour, and on the hosted service club creations per email domain for a day
+  (a keyed hash, never the domain). The counters live in Valkey and end by
+  themselves. The puzzle a suspicious request must solve sets no cookie and
+  involves no third party. Operators can list address ranges with an end
+  date; ended entries are deleted.
 - The person's global account data (login, preferences) is controlled by the
   operator; this is described in the platform privacy notice.
 

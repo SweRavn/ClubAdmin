@@ -21,6 +21,7 @@ interface ResolvedProblem {
   status: number;
   detail?: string | undefined;
   errors?: ProblemDetails["errors"];
+  challenge?: ProblemDetails["challenge"];
   /** True for errors we did not anticipate (logged as errors). */
   unexpected: boolean;
 }
@@ -40,6 +41,7 @@ export function resolveProblem(error: unknown): ResolvedProblem {
       status: error.status,
       detail: error.detail,
       errors: error.errors,
+      challenge: error.challenge,
       unexpected: false,
     };
   }
@@ -81,6 +83,7 @@ export function buildProblem(resolved: ResolvedProblem, request: FastifyRequest)
   };
   if (resolved.detail !== undefined) problem.detail = resolved.detail;
   if (resolved.errors !== undefined) problem.errors = resolved.errors;
+  if (resolved.challenge !== undefined) problem.challenge = resolved.challenge;
   return problem;
 }
 

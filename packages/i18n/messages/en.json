@@ -18,7 +18,8 @@
     "entitlement-required": "Your club's plan does not include this",
     "club-read-only": "The club is read-only: you can view and export its data, but not change it",
     "club-suspended": "The club is suspended: only exporting its data is possible",
-    "gone": "No longer available"
+    "gone": "No longer available",
+    "challenge-required": "We need to check that a person is sending this"
   },
   "common": {
     "appName": "ClubAdmin",
@@ -1182,7 +1183,13 @@
     "cash_desk_receipt_needed": "A cost needs a receipt or an explanation.",
     "group_too_deep": "Groups can be at most five levels below the club.",
     "not_for_group_kind": "This does not apply to this kind of group.",
-    "collection_group_invalid": "A collection can only contain active groups of the club that are not collections."
+    "collection_group_invalid": "A collection can only contain active groups of the club that are not collections.",
+    "challenge_required": "We could not check that a person is sending this. Turn on JavaScript in your browser and try again, or wait an hour.",
+    "club_creation_domain_limit": "Too many clubs have been created today with the same email domain as yours. Try again tomorrow, or contact those who run the service.",
+    "suspicious_network_invalid": "Write an IP address or a range, for example 192.0.2.0/24. The range cannot be too large.",
+    "suspicious_network_exists": "The network is already in the list.",
+    "suspicious_networks_full": "The list is full. Remove something first.",
+    "contactOperators": "Contact the operators"
   },
   "memberExport": {
     "columns": {
@@ -7449,5 +7456,29 @@
     "appReach": "Announcements and chat reach every member of the groups below.",
     "appCollectionReach": "Announcements and chat reach every member of the collection's groups.",
     "groupsBelow": "{count, plural, one {# group} other {# groups}} below"
+  },
+  "challenge": {
+    "working": "We are doing a short check before showing the invitation. It takes a few seconds.",
+    "failed": "The check could not be done in this browser.",
+    "retry": "Continue",
+    "noScript": "The check needs JavaScript. Without JavaScript you can continue a few times an hour.",
+    "noScriptContinue": "Continue without JavaScript",
+    "noScriptRefused": "You cannot continue without JavaScript right now. Turn on JavaScript, or try again in an hour."
+  },
+  "suspiciousNetworks": {
+    "title": "Suspicious networks",
+    "intro": "Anyone creating a club, asking to join or using an invitation from these addresses always does a short check first. Nobody is blocked. Every row ends by itself.",
+    "empty": "No networks are marked.",
+    "network": "Address or address range",
+    "networkHelp": "For example 192.0.2.0/24 or 2001:db8::/32.",
+    "note": "Note for the other operators",
+    "noteHelp": "Do not write personal data.",
+    "days": "Applies for this many days",
+    "add": "Add",
+    "added": "The network is marked.",
+    "remove": "Remove {network}",
+    "removeShort": "Remove",
+    "until": "Until {date}",
+    "more": "Show more"
   }
 }

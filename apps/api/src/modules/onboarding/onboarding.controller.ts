@@ -30,6 +30,7 @@ import { API_CONFIG, type ApiConfig, clubCreationMode } from "../../config.ts";
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import { type Account, AccountsService } from "../accounts/index.ts";
+import { AntiAbuseService } from "../anti-abuse/index.ts";
 import {
   CurrentAuthorization,
   operatorActor,
@@ -66,6 +67,7 @@ export class OnboardingController {
   private readonly presenter: PersonPresenter;
   private readonly mode: ReturnType<typeof clubCreationMode>;
   private readonly accounts: AccountsService;
+  private readonly antiAbuse: AntiAbuseService;
 
   constructor(
     onboarding: OnboardingService,
@@ -73,7 +75,9 @@ export class OnboardingController {
     presenter: PersonPresenter,
     @Inject(API_CONFIG) config: ApiConfig,
     accounts: AccountsService,
+    antiAbuse: AntiAbuseService,
   ) {
+    this.antiAbuse = antiAbuse;
     this.accounts = accounts;
     this.onboarding = onboarding;
     this.people = people;
@@ -169,16 +173,23 @@ export class OnboardingController {
     request: { body: CreateClubRequestSchema },
     response: CreateClubResultSchema,
     accountLimit: "joining",
+    challenge: true,
   })
   async create(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: CreateClubInput,
   ): Promise<CreateClubResult> {
     const operator = authz.actor.isOperator() && authz.actor.mfa;
-    const result = await this.onboarding.createOrRequest(authz.context, body, {
-      mode: this.mode,
-      operator,
-    });
+    const create = () =>
+      this.onboarding.createOrRequest(authz.context, body, { mode: this.mode, operator });
+    // At most a few clubs a day per email domain on the hosted service (S.1).
+    const limited = this.antiAbuse.limitsDomains && !operator;
+    const result = limited
+      ? await this.antiAbuse.withinDomainLimit(
+          (await this.accounts.getOwnAccount(authz.context))?.email ?? null,
+          create,
+        )
+      : await create();
     return "club" in result
       ? { outcome: "created", club: toClubResponse(result.club) }
       : { outcome: "requested", request: toRequest(result.request) };

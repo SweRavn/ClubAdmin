@@ -12,6 +12,12 @@ import { ProblemError } from "../http/problem-error.ts";
 export const DOMAIN_ERRORS = {
   not_found: "not-found",
   not_allowed: "forbidden",
+  // Anti-abuse (S.1 part B)
+  /** Too many clubs created today by people with this email domain. */
+  club_creation_domain_limit: "rate-limited",
+  suspicious_network_invalid: "validation",
+  suspicious_network_exists: "conflict",
+  suspicious_networks_full: "conflict",
   invalid_input: "validation",
   /** A pagination cursor that is not an item of the list (any more). */
   invalid_cursor: "bad-request",
@@ -730,8 +736,8 @@ export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;
 export class DomainError extends ProblemError {
   readonly code: DomainErrorCode;
 
-  constructor(code: DomainErrorCode) {
-    super(DOMAIN_ERRORS[code], { detail: code });
+  constructor(code: DomainErrorCode, options: { retryAfter?: number } = {}) {
+    super(DOMAIN_ERRORS[code], { detail: code, ...options });
     this.name = "DomainError";
     this.code = code;
   }

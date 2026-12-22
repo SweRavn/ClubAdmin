@@ -218,6 +218,8 @@ export const PERMISSIONS = [
   "club.watches.read",
   "club.watches.manage",
   "ops.sources.manage",
+  // Anti-abuse (S.1 part B): the address ranges that always meet a challenge (operators).
+  "ops.anti_abuse.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
   // chair, vice chair and auditors read); the families' summary of a desk

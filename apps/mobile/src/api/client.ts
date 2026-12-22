@@ -8,13 +8,17 @@
 import { type ApiClient, createApiClient, onBehalfApplies } from "@clubadmin/api-client";
 import {
   AUTHZ_VERSION_HEADER,
+  CHALLENGE_SOLUTION_HEADER,
+  challengeOf,
   CLIENT_DEVICE_HEADER,
   CLIENT_PLATFORM_HEADER,
   CLIENT_VERSION_HEADER,
   ID_TOKEN_HEADER,
   ON_BEHALF_OF_HEADER,
+  PROBLEM_TYPES,
+  solveChallenge,
 } from "@clubadmin/shared";
-import { randomUUID } from "expo-crypto";
+import { CryptoDigestAlgorithm, digest, randomUUID } from "expo-crypto";
 
 import type { TokenSet } from "../auth/tokens.ts";
 import { noteAuthzVersion } from "./authz-version.ts";
@@ -32,6 +36,8 @@ export interface RequestContext {
   acceptLanguage: () => string;
   client: { platform: string; version: string; device: string };
 }
+
+const CHALLENGE_REQUIRED = PROBLEM_TYPES["challenge-required"];
 
 const pathOf = (url: string) => {
   try {
@@ -54,7 +60,22 @@ export function authorizedFetch(context: RequestContext, base: typeof fetch = fe
       const ward = context.onBehalfOf();
       if (ward && onBehalfApplies(pathOf(request.url))) headers.set(ON_BEHALF_OF_HEADER, ward);
     }
-    return base(new Request(request, { headers }));
+    const again = request.clone();
+    const response = await base(new Request(request, { headers }));
+    if (response.status !== CHALLENGE_REQUIRED) return response;
+    // Suspicious sign-up or joining (S.1): solve the puzzle and ask once more.
+    const challenge = challengeOf(
+      await response
+        .clone()
+        .json()
+        .catch(() => null),
+    );
+    if (!challenge) return response;
+    headers.set(
+      CHALLENGE_SOLUTION_HEADER,
+      await solveChallenge(challenge, (data) => digest(CryptoDigestAlgorithm.SHA256, data)),
+    );
+    return base(new Request(again, { headers }));
   };
 
   return async (input: RequestInfo | URL, init?: RequestInit) => {
