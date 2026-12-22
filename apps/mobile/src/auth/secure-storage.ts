@@ -4,6 +4,7 @@
 
 import * as SecureStore from "expo-secure-store";
 
+import { retrying } from "./retry.ts";
 import type { SecureStorage } from "./tokens.ts";
 
 const options: SecureStore.SecureStoreOptions = {
@@ -11,7 +12,7 @@ const options: SecureStore.SecureStoreOptions = {
 };
 
 export const secureStorage: SecureStorage = {
-  get: (key) => SecureStore.getItemAsync(key, options),
+  get: (key) => retrying(() => SecureStore.getItemAsync(key, options)),
   set: (key, value) => SecureStore.setItemAsync(key, value, options),
   delete: (key) => SecureStore.deleteItemAsync(key, options),
 };

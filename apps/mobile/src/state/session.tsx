@@ -84,6 +84,9 @@ const deviceName = () =>
     .filter(Boolean)
     .join(" ");
 
+/** For logs: the kind of error only, since messages can hold storage keys. */
+const errorName = (cause: unknown) => (cause instanceof Error ? cause.name : typeof cause);
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const tokens = useMemo(
     () =>
@@ -119,7 +122,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const enter = useCallback(async (id: string) => {
-    setCache({ personId: id, storage: await openAccountCache(id, secureStorage) });
+    // A cache that cannot be opened is only a cache: start over with an empty one.
+    const storage = await openAccountCache(id, secureStorage).catch(async (cause: unknown) => {
+      console.warn(`Laganda: the cache could not be opened: ${errorName(cause)}`);
+      await wipeAccountCache(id, secureStorage);
+      return openAccountCache(id, secureStorage);
+    });
+    setCache({ personId: id, storage });
     const ward = appSettings.viewingAs(id);
     viewingAsRef.current = ward;
     setViewingAsState(ward);
@@ -142,10 +151,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const restored = await tokens.restore().catch(() => false);
-      if (!active) return;
-      if (restored && tokens.personId) await enter(tokens.personId);
-      else setStatus("signedOut");
+      try {
+        const restored = await tokens.restore();
+        if (!active) return;
+        if (restored && tokens.personId) {
+          await enter(tokens.personId);
+          return;
+        }
+      } catch (cause) {
+        // Never left on the loading screen: logging in again always works.
+        console.warn(`Laganda: the login could not be restored: ${errorName(cause)}`);
+      }
+      if (active) setStatus("signedOut");
     })();
     // A refused refresh token (session revoked elsewhere) ends the login here too.
     const unsubscribe = tokens.onLoginEnded(() => {

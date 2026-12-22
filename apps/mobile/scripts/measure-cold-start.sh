@@ -29,7 +29,13 @@ for i in $(seq 1 "$runs"); do
   done
   if [ -z "$found" ]; then
     echo "run $i: Home did not render from the cache within 30 s" >&2
-    adb logcat -d -s ReactNativeJS:* | tail -20 >&2
+    # What the app was doing: its log, crashes, and the texts on the screen
+    # (the demo's people only).
+    adb logcat -d -s ReactNativeJS:* AndroidRuntime:E DEBUG:F ExpoSecureStore:* ActivityManager:W | tail -60 >&2
+    adb shell pidof "$app" >&2 || echo "the app is not running" >&2
+    adb shell uiautomator dump /sdcard/cold-start.xml > /dev/null 2>&1 || true
+    adb shell cat /sdcard/cold-start.xml 2> /dev/null |
+      grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -40 >&2 || true
     exit 1
   fi
   start=$(adb logcat -d -v epoch | grep -m1 -E "START u0 .*$app" | awk '{print $1}')
