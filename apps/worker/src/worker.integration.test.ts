@@ -134,8 +134,12 @@ describe("worker with PostgreSQL (as laganda_app)", () => {
       "SELECT count(*)::int AS n FROM pg_inherits WHERE inhparent = 'history.record_changes'::regclass",
     );
     expect(rows[0]?.n).toBe(8); // current month + 6 ahead + default
-    const done = await t.query("admin", "SELECT count(*)::int AS n FROM graphile_worker.jobs");
-    expect(done.rows[0]).toEqual({ n: 0 });
+    // By name, so that a failure says which job was left and why.
+    const left = await t.query(
+      "admin",
+      "SELECT task_identifier, attempts, run_at, last_error FROM graphile_worker.jobs",
+    );
+    expect(left.rows).toEqual([]);
   });
 
   it("does not let the app role run DDL", async () => {
