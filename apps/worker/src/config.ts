@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { baseConfigShape, billingSellerIssues, parseConfig } from "@clubadmin/server-kit";
+import {
+  auditStreamConfigIssues,
+  auditStreamConfigShape,
+} from "@clubadmin/server-kit/audit-stream";
 import { notificationsConfigShape } from "@clubadmin/server-kit/notifications";
 import {
   objectStorageConfigIssues,
@@ -13,6 +17,7 @@ export const workerConfigSchema = z
   .object({
     ...baseConfigShape,
     ...objectStorageConfigShape,
+    ...auditStreamConfigShape,
     ...notificationsConfigShape,
     ...paymentsConfigShape,
     ...virusScanConfigShape,
@@ -50,7 +55,10 @@ export const workerConfigSchema = z
     for (const issue of virusScanConfigIssues(config)) {
       ctx.addIssue({ code: "custom", path: [issue.variable], message: issue.message });
     }
-    for (const issue of objectStorageConfigIssues(config)) {
+    for (const issue of [
+      ...objectStorageConfigIssues(config),
+      ...auditStreamConfigIssues(config),
+    ]) {
       ctx.addIssue({ code: "custom", path: [issue.variable], message: issue.message });
     }
   });

@@ -42,7 +42,8 @@ may be built in any order.
 **Part A is built** (2026-12-22): login UI v2 and the breached-password
 check, as the amendments to ADR 0005 describe. **Part B is built**
 (2026-12-22): the amendment to ADR 0018 says how, and why the puzzle is our
-own code instead of a library. Part C remains.
+own code instead of a library. **Part C is built** (2026-12-22): the
+amendment to ADR 0041. The drill uses Versity S3 Gateway (Apache-2.0).
 
 ## Decided by the maintainer (2026-12-13)
 
@@ -183,13 +184,13 @@ own code instead of a library. Part C remains.
   app uses); a solution cannot be reused.
 - [x] Club creation over the per-domain limit gets `429` on the hosted
   mode and is not limited per domain when self-hosted (tests).
-- [ ] `ops:object-lock` fails for an unlocked replica and passes for a
+- [x] `ops:object-lock` fails for an unlocked replica and passes for a
   locked one; `ops:verify-backup` fails without a fresh ledger export on
   the locked target and reports gaps in the audit stream; the CI drill
   proves production credentials cannot delete any of them.
-- [ ] Request budgets unchanged for routes without a challenge.
-- [ ] Translations complete in sv, en and nb.
-- [ ] Docs: ADR 0005, 0018 and 0041 amended, `docs/security.md`,
+- [x] Request budgets unchanged for routes without a challenge.
+- [x] Translations complete in sv, en and nb.
+- [x] Docs: ADR 0005, 0018 and 0041 amended, `docs/security.md`,
   `docs/gdpr.md`, `docs/operations/backup-restore.md`,
   `docs/architecture.md`, `.env.example`; #1, #15 and #21 closed by the
   commits that complete them.

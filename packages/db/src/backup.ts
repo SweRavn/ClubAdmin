@@ -7,6 +7,12 @@
 
 import pg from "pg";
 
+import {
+  type AuditStreamDatabase,
+  type AuditStreamEvent,
+  auditStreamEvent,
+  type AuditStreamRow,
+} from "./audit-stream.ts";
 import { findGuardViolations } from "./guards.ts";
 import { readMigrationFiles } from "./migrate.ts";
 
@@ -344,4 +350,85 @@ export function finishVerification(
     );
     await client.query("COMMIT");
   });
+}
+
+/**
+ * Records an in-place restore in the restored database (pnpm ops:restore):
+ * events after the audit stream's restored position are only in the stream
+ * from now on, which the verification takes into account. Restored to a
+ * point before migration 0085 there is nothing to record.
+ */
+export function recordRestore(url: string, targetTime: Date | null): Promise<void> {
+  return withClient(url, async (client) => {
+    const { rows } = await client.query<{ known: boolean }>(
+      "SELECT to_regclass('ops.database_restores') IS NOT NULL AS known",
+    );
+    if (!rows[0]?.known) return;
+    await client.query(
+      `INSERT INTO ops.database_restores (target_time, stream_tx, stream_event_id)
+       SELECT $1, tx, event_id FROM ops.audit_stream`,
+      [targetTime],
+    );
+  });
+}
+
+/** A (restored) database's side of the audit stream comparison; null before migration 0085. */
+export async function auditStreamDatabase(
+  url: string,
+  period: { from: Date; to: Date },
+): Promise<AuditStreamDatabase | null> {
+  const facts = await withClient(url, async (client) => {
+    const { rows: known } = await client.query<{ known: boolean }>(
+      "SELECT to_regclass('ops.audit_stream') IS NOT NULL AS known",
+    );
+    if (!known[0]?.known) return null;
+    const { rows } = await client.query<{ tx: string; event_id: string }>(
+      "SELECT tx::text AS tx, event_id FROM ops.audit_stream",
+    );
+    const { rows: restores } = await client.query<{
+      tx: string;
+      event_id: string;
+      restored_at: Date;
+    }>(
+      "SELECT stream_tx::text AS tx, stream_event_id AS event_id, restored_at FROM ops.database_restores",
+    );
+    return { position: rows[0], restores };
+  });
+  if (!facts?.position) return null;
+  return {
+    position: { tx: facts.position.tx, eventId: facts.position.event_id },
+    restores: facts.restores.map((r) => ({
+      tx: r.tx,
+      eventId: r.event_id,
+      restoredAt: r.restored_at,
+    })),
+    events: databaseEvents(url, period),
+  };
+}
+
+/** The audit events created in the period, a page at a time. */
+async function* databaseEvents(
+  url: string,
+  period: { from: Date; to: Date },
+): AsyncGenerator<AuditStreamEvent> {
+  const client = new pg.Client({ connectionString: url, application_name: "clubadmin-ops" });
+  await client.connect();
+  try {
+    await client.query("BEGIN READ ONLY");
+    await client.query(
+      `DECLARE audit_events NO SCROLL CURSOR FOR
+       SELECT id, tx::text AS tx, action, club_id, actor_kind, actor_person_id,
+         on_behalf_of_person_id, resource_type, resource_id,
+         to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at
+       FROM audit.events
+       WHERE created_at >= '${period.from.toISOString()}' AND created_at <= '${period.to.toISOString()}'`,
+    );
+    for (;;) {
+      const { rows } = await client.query<AuditStreamRow>("FETCH 5000 FROM audit_events");
+      if (rows.length === 0) return;
+      yield* rows.map(auditStreamEvent);
+    }
+  } finally {
+    await client.end();
+  }
 }

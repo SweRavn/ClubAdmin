@@ -69,7 +69,8 @@ reached the archive (≤ 5 minutes): the export's hourly delay matters only for
 restores to a point before the erasure, where the production ledger is
 merged when reachable. The ledger export lists erased person IDs next to the
 backups; they are pseudonymous IDs without data. Object lock cannot be
-tested in development (Garage has none); the check reports it.
+tested in development (Garage has none; the check reports it); since S.1 the
+drill tests it against storage that has it (ADR 0041, amendment).
 
 **Amendment (2026-11-07, P1.12).** The ledger export also carries the
 anonymisation ledger (`privacy.anonymization_ledger`: person, club and scope

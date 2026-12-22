@@ -241,7 +241,10 @@ jobs:
           pnpm dev:services --backup
           pnpm db:reset --scenario minimal
 
-      - name: Backup drill (full backup, PITR restore, ledger replay, verification)
+      - name: Build the worker (writes the audit stream)
+        run: pnpm --filter @clubadmin/worker build
+
+      - name: Backup drill (object lock, full backup, PITR restore, ledger replay, verification)
         run: bash infra/backup/ci-drill.sh
 
       - name: Backup status as the API reports it
@@ -252,7 +255,7 @@ jobs:
 
       - name: Service logs
         if: failure()
-        run: docker compose --project-name clubadmin --profile backup logs --no-color --tail 300 postgres backup garage caddy
+        run: docker compose --project-name clubadmin --profile backup --profile drill logs --no-color --tail 300 postgres backup garage caddy object-lock
 
   # The mobile app (P0.10, ADR 0028): a release build of the development
   # variant (JavaScript bundled, persona picker included, Caddy's CA trusted)

@@ -5,7 +5,12 @@
 // recovery, replay the deletion ledger, restart the sidecar and take a new
 // full backup.
 
-import { readLedger, replayDeletionLedger, type ReplayResult } from "@clubadmin/db/admin";
+import {
+  readLedger,
+  recordRestore,
+  replayDeletionLedger,
+  type ReplayResult,
+} from "@clubadmin/db/admin";
 
 import { compose, composeCapture } from "./docker.ts";
 import { type OpsEnv, required } from "./env.ts";
@@ -83,6 +88,8 @@ export async function restoreInPlace(env: OpsEnv, options: RestoreOptions): Prom
   );
   await step("Starting PostgreSQL (replays WAL, then promotes)…", ["up", "--detach", "postgres"]);
   await waitForPrimary(env, Number(env.get("OPS_RECOVERY_TIMEOUT_S") ?? 1800));
+  // Before the application writes again: the audit stream keeps what was lost.
+  await recordRestore(adminUrl, options.time ?? null);
   log("Recovery finished. Replaying the deletion ledger…");
   const replay = await replayLedger(env, adminUrl, options.ledgerFrom);
   log(

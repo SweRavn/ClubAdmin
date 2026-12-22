@@ -237,6 +237,16 @@ export class ObjectStorageError extends Error {
 const tag = (xml: string, name: string) =>
   new RegExp(`<${name}>\\s*([^<]*?)\\s*</${name}>`).exec(xml)?.[1] ?? null;
 
+const unescapeXml = (text: string) =>
+  text
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+
 /** One bucket of S3-compatible object storage. */
 export class ObjectStorage {
   readonly config: ObjectStorageConfig;
@@ -272,9 +282,31 @@ export class ObjectStorage {
   async putObject(key: string, body: Buffer, contentType: string): Promise<void> {
     const response = await this.send("put", "PUT", this.objectUrl(key), {
       body,
-      headers: { "content-type": contentType },
+      headers: {
+        "content-type": contentType,
+        // Buckets with object lock require a checksum (the audit stream).
+        "content-md5": createHash("md5").update(body).digest("base64"),
+      },
     });
     await response.body?.cancel();
+  }
+
+  /** Keys under a prefix in key order, after `startAfter`; a page of up to 1,000 at a time. */
+  async *listKeys(prefix: string, startAfter?: string): AsyncGenerator<string> {
+    let token: string | null = null;
+    do {
+      const url = new URL(this.config.endpoint);
+      url.pathname = `${url.pathname.replace(/\/$/, "")}/${this.config.bucket}`;
+      url.searchParams.set("list-type", "2");
+      url.searchParams.set("prefix", prefix);
+      if (startAfter) url.searchParams.set("start-after", startAfter);
+      if (token) url.searchParams.set("continuation-token", token);
+      const response = await this.send("list", "GET", url);
+      const text = await response.text();
+      for (const match of text.matchAll(/<Key>([^<]*)<\/Key>/g)) yield unescapeXml(match[1]!);
+      const next = tag(text, "NextContinuationToken");
+      token = tag(text, "IsTruncated") === "true" && next ? unescapeXml(next) : null;
+    } while (token);
   }
 
   async createMultipartUpload(key: string, contentType: string): Promise<string> {

@@ -29,7 +29,7 @@
     "format:check": "prettier --check .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:integration": "turbo run test:integration",
+    "test:integration": "turbo run test:integration test:integration:alone",
     "test:e2e": "turbo run test:e2e",
     "licenses:check": "node packages/config/scripts/check-licenses.ts",
     "commits:check": "node packages/config/scripts/check-commits.ts",

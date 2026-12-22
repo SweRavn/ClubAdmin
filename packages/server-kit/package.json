@@ -14,6 +14,7 @@
     "./dev-tokens": "./src/dev-tokens.ts",
     "./invitations": "./src/invitations.ts",
     "./object-storage": "./src/object-storage.ts",
+    "./audit-stream": "./src/audit-stream.ts",
     "./notifications": "./src/notifications.ts",
     "./automations": "./src/automations.ts",
     "./calendar": "./src/calendar.ts",

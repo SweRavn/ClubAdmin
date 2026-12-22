@@ -899,6 +899,9 @@ importers:
       '@clubadmin/devtools':
         specifier: workspace:*
         version: link:../devtools
+      '@clubadmin/server-kit':
+        specifier: workspace:*
+        version: link:../server-kit
     devDependencies:
       '@clubadmin/config':
         specifier: workspace:*

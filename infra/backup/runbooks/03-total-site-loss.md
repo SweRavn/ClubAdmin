@@ -36,13 +36,20 @@ is encrypted with it), and DNS access.
    docker compose --profile backup run --rm --no-deps backup sh -c '
      export RCLONE_CONFIG_REPLICA_TYPE=s3 RCLONE_CONFIG_REPLICA_PROVIDER=Other \
        RCLONE_CONFIG_REPLICA_ENDPOINT="$FILES_REPLICA_S3_ENDPOINT" \
+       RCLONE_CONFIG_REPLICA_REGION="$FILES_REPLICA_S3_REGION" \
        RCLONE_CONFIG_REPLICA_ACCESS_KEY_ID="$FILES_REPLICA_S3_ACCESS_KEY_ID" \
        RCLONE_CONFIG_REPLICA_SECRET_ACCESS_KEY="$FILES_REPLICA_S3_SECRET_ACCESS_KEY" \
        RCLONE_CONFIG_TARGET_TYPE=s3 RCLONE_CONFIG_TARGET_PROVIDER=Other \
        RCLONE_CONFIG_TARGET_ENDPOINT="<new files endpoint>" \
+       RCLONE_CONFIG_TARGET_REGION="<region>" \
        RCLONE_CONFIG_TARGET_ACCESS_KEY_ID="<key>" RCLONE_CONFIG_TARGET_SECRET_ACCESS_KEY="<secret>"
      rclone sync "replica:$FILES_REPLICA_S3_BUCKET" "target:<new files bucket>" --fast-list --checksum'
    ```
+
+   If the files were deleted or encrypted before the site was lost, the
+   replica has followed: its current state is the damage. The locked versions
+   are still there: add `--s3-version-at "2026-10-20T00:00:00Z"` (a time
+   before it happened) to the command.
 
    Then point `S3_*` (application) and `FILES_SOURCE_S3_*` at the new bucket.
 
@@ -58,3 +65,7 @@ is encrypted with it), and DNS access.
    ```sh
    pnpm ops:verify-backup
    ```
+
+   Keep the `AUDIT_STREAM_S3_*` settings: the stream goes on in the same
+   bucket. Events written after the last archived WAL are reported as "only in
+   the stream since a recorded restore".

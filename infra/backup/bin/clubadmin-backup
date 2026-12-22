@@ -9,6 +9,7 @@
 #   files                  replicate the files bucket to the second provider
 #   ledger-export          copy the deletion ledger (IDs only) next to the backups
 #   ledger-cat             print the exported ledger (JSON)
+#   ledger-time            when the provider stored the exported ledger
 #   files-check            object keys on stdin (one per line): print those
 #                          missing from the file replica
 #   restore [--time T] [--set LABEL] [--delta] [--scratch]
@@ -166,6 +167,22 @@ SQL
   fi
 }
 
+# Files the application deletes within days (FILE_EXPIRY_RULES in
+# packages/server-kit/src/object-storage.ts): exports, import files and
+# unprocessed uploads. Nobody restores them, and in a locked replica the
+# personal data in them would stay for the whole retention.
+TEMPORARY_FILES="exports/ imports/ data-exports/ uploads/pictures/"
+
+sync_files() {
+  excludes=""
+  for prefix in $TEMPORARY_FILES; do excludes="$excludes --exclude /$prefix**"; done
+  # No globbing: the patterns are rclone's.
+  set -f
+  # shellcheck disable=SC2086
+  rclone $RCLONE_FLAGS sync "source:$FILES_SOURCE_S3_BUCKET" "replica:$FILES_REPLICA_S3_BUCKET" \
+    --fast-list --checksum --transfers 4 --stats-one-line --stats 0 $excludes --delete-excluded "$@"
+}
+
 cmd_files() {
   if [ -z "${FILES_REPLICA_S3_BUCKET:-}" ] || [ -z "${FILES_SOURCE_S3_BUCKET:-}" ]; then
     log "file replication is not configured (FILES_SOURCE_S3_BUCKET, FILES_REPLICA_S3_BUCKET)"
@@ -176,9 +193,10 @@ cmd_files() {
   id=$(run_start files no)
   out=$(mktemp)
   log "replicating files: $FILES_SOURCE_S3_BUCKET -> $FILES_REPLICA_S3_BUCKET"
-  # shellcheck disable=SC2086
-  if rclone $RCLONE_FLAGS sync "source:$FILES_SOURCE_S3_BUCKET" "replica:$FILES_REPLICA_S3_BUCKET" \
-    --fast-list --checksum --transfers 4 --stats-one-line --stats 0 >"$out" 2>&1; then
+  # A bucket with object lock takes a file only with a checksum, which rclone
+  # has when the source's ETag is an MD5. Files stored in parts have none: the
+  # second pass sends what is left in parts, each with its own checksum.
+  if sync_files --retries 1 >"$out" 2>&1 || sync_files --s3-upload-cutoff 0 >"$out" 2>&1; then
     # shellcheck disable=SC2086
     size=$(rclone $RCLONE_FLAGS size "replica:$FILES_REPLICA_S3_BUCKET" --json 2>/dev/null \
       | sed -n 's/.*"bytes":\([0-9]*\).*/\1/p')
@@ -226,6 +244,15 @@ cmd_ledger_cat() {
   rclone_env
   # shellcheck disable=SC2086
   rclone $RCLONE_FLAGS cat "$(ledger_object ledger.json)"
+}
+
+# The provider's time, not one the writer can set.
+cmd_ledger_time() {
+  rclone_env
+  # A missing object is answered as a directory written now: not an export.
+  # shellcheck disable=SC2086
+  rclone $RCLONE_FLAGS lsjson --stat --use-server-modtime "$(ledger_object ledger.json)" \
+    | tr -d '\n' | sed -n '/"IsDir": *false/s/.*"ModTime": *"\([^"]*\)".*/\1/p' | grep .
 }
 
 cmd_files_check() {
@@ -339,6 +366,7 @@ case "$command" in
       files) cmd_files ;;
       ledger-export) cmd_ledger_export ;;
       ledger-cat) cmd_ledger_cat ;;
+      ledger-time) cmd_ledger_time ;;
       files-check) cmd_files_check ;;
       restore) cmd_restore "$@" ;;
       info) exec clubadmin-pgbackrest info "$@" ;;

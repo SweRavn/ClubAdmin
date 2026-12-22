@@ -8,22 +8,24 @@ import { createInterface } from "node:readline/promises";
 
 import { compose } from "./docker.ts";
 import { loadOpsEnv, required } from "./env.ts";
-import { checkObjectLock } from "./object-lock.ts";
+import { checkObjectLock, LOCKED_BUCKETS, objectLockExitCode } from "./object-lock.ts";
 import { replayLedger, restoreInPlace } from "./restore.ts";
 import { formatChecks, verifyBackup } from "./verify.ts";
 
 const USAGE = `Usage: pnpm ops:<command> [options]
 
-  verify-backup [--time <ISO time>] [--no-record] [--keep]
+  verify-backup [--time <ISO time>] [--audit-days <days>] [--no-record] [--keep]
                     restore the latest backup (or a point in time) into a temporary
-                    container, check it, replay the deletion ledger, record the result
+                    container, check it, replay the deletion ledger, compare the audit
+                    log with the audit stream (the last 40 days), record the result
   restore [--time <ISO time>] [--ledger-from <database URL>] [--no-backup] [--yes]
                     restore this installation's database in place (stops PostgreSQL)
   replay-ledger [--database-url <URL>] [--ledger-from <database URL>]
                     erase again everyone in the deletion ledger (after any restore)
   backup full|diff|incr|monthly|files
                     run a backup now in the backup sidecar
-  object-lock       check that the backup bucket is immutable (object lock)
+  object-lock       check that the backup bucket, the file replica and the audit
+                    stream are immutable (object lock)
 
 Settings come from the environment, then .env.local (infra/backup/README.md).`;
 
@@ -50,8 +52,12 @@ async function main(argv: string[]): Promise<number> {
   switch (command) {
     case "verify-backup": {
       const target = time(args);
+      const auditDays = Number(option(args, "--audit-days") ?? 40);
+      if (!Number.isInteger(auditDays) || auditDays < 1)
+        throw new Error("--audit-days: a number of days");
       const result = await verifyBackup(env, {
         ...(target ? { time: target } : {}),
+        auditDays,
         record: !flag("--no-record"),
         keep: flag("--keep"),
         log,
@@ -106,9 +112,13 @@ async function main(argv: string[]): Promise<number> {
       return compose(env, ["exec", "-T", "backup", "clubadmin-backup", ...sub]);
     }
     case "object-lock": {
-      const report = await checkObjectLock(env);
-      log(`Object lock: ${report.status}: ${report.detail}`);
-      return report.status === "active" ? 0 : report.status === "error" ? 1 : 2;
+      const reports = [];
+      for (const name of LOCKED_BUCKETS) {
+        const report = await checkObjectLock(env, name);
+        log(`Object lock, ${name}: ${report.status}: ${report.detail}`);
+        reports.push(report);
+      }
+      return objectLockExitCode(reports);
     }
     case undefined:
     case "help":

@@ -36,6 +36,7 @@ import { accountingRetentionTask, expireReopeningsTask } from "./accounting.ts";
 import { administratorsTask } from "./administrators.ts";
 import { dueAnnouncementsTask } from "./announcements.ts";
 import { attendanceRetentionTask } from "./attendance.ts";
+import { auditStreamTask } from "./audit-stream.ts";
 import { automationsRetentionTask, automationsTimedTask } from "./automations.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
 import { calendarRetentionTask } from "./calendar.ts";
@@ -77,6 +78,8 @@ export interface TaskDependencies {
   historyPartitionsAhead: number;
   /** S3_* (member exports); null when not configured. */
   storage?: ObjectStorage | null;
+  /** The audit stream's object-locked bucket (S.1 part C); null when not configured. */
+  auditStreamStorage?: ObjectStorage | null;
   /** ClamAV (P2.2): uploaded files are scanned; null outside production when not configured. */
   scanner?: VirusScanner | null;
   /** DEFAULT_COUNTRY: age rules for wards without clubs (P1.3). */
@@ -157,6 +160,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       defaultCountry: deps.defaultCountry ?? "SE",
     }),
     "ops:backup_metrics": backupMetricsTask(deps.db),
+    "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
@@ -277,8 +281,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * Graphile Worker crontab: heartbeat every minute (at most one queued),
  * history partition maintenance daily at 03:17 UTC and the wards' age checks
  * (adult age, own-login age) daily at 04:23 UTC (both catching up after
- * downtime), backup metrics every
- * five minutes, joining retention daily at 04:53 UTC, answers and attendance
+ * downtime), backup metrics every five minutes, the audit stream (S.1 part
+ * C) every two minutes, joining retention daily at 04:53 UTC, answers and attendance
  * past their club's retention daily at 05:07 UTC (#18), expired member
  * exports every ten minutes and member import staging data hourly (P1.3b);
  * notifications (P1.7): delivery every minute (also woken when notices are
@@ -311,6 +315,7 @@ export const crontab = [
   "17 3 * * * history:maintain_partitions ?fill=2d",
   "23 4 * * * guardianships:flag_adult_wards ?fill=2d",
   "*/5 * * * * ops:backup_metrics ?max=1",
+  "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
   "*/10 * * * * members:expire_exports ?max=1",

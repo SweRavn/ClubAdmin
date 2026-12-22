@@ -222,7 +222,9 @@ context through `app.current_club_id()`, `app.current_person_id()`,
   core `privacy.erase_person` for every entry (ADR 0030).
 - **Backups (`ops` schema):** `ops.backup_runs` and `ops.restore_verifications`,
   written by the backup tooling (superuser), readable by the app role for
-  `GET /api/v1/ops/backup-status`; no personal data, no history trigger.
+  `GET /api/v1/ops/backup-status`; `ops.audit_stream` (how far the audit
+  stream has come) and `ops.database_restores` (in-place restores), reached
+  through functions for system jobs only; no personal data, no history trigger.
   Tooling: `infra/backup/` (PostgreSQL image with pgBackRest, the backup
   sidecar) and `packages/ops` (`pnpm ops:*`), see
   docs/operations/backup-restore.md.
@@ -601,6 +603,7 @@ shutdown with the API through `@clubadmin/server-kit`.
 | `history:maintain_partitions` | daily 03:17 UTC | Creates history partitions ahead, drops expired ones |
 | `guardianships:flag_adult_wards` | daily 04:23 UTC | Flags (never ends) guardianships whose ward reached the adult age (highest `adultAge` of all packs, as the job cannot see the ward's clubs), audits it and publishes `guardianship.ward.adult` |
 | `ops:backup_metrics` | every 5 minutes | Reads the latest backup runs and restore verification for the backup gauges (docs/operations/backup-restore.md, "Monitoring") |
+| `audit:stream` | every 2 minutes (with `AUDIT_STREAM_S3_*`) | Writes new audit events, IDs only, in transaction order to the object-locked audit stream bucket and moves the position in `ops.audit_stream` (S.1, docs/operations/backup-restore.md, "Audit stream") |
 | `billing:daily` | daily 04:41 UTC (billing on only) | Club by club, one transaction each (P1.13, ADR 0045): trial reminders and endings, selections and scheduled changes, invoices for periods that have started, dunning steps; the clubs with work come from `billing.due_clubs` |
 | `billing:send_invoice` | per issued invoice, credit note, reminder or resend (outbox handler `billing-send`) | Renders the PDF once (`pdfkit`, stored with its SHA-256) and emails it as an attachment to the club's invoice address |
 | `billing:charge` | per issued card invoice (outbox handler `billing-send`) and for due retries (`billing:daily`) | Charges the saved card off-session through the `PaymentProvider` (idempotency key per invoice and attempt); a failure is retried on days 1, 3 and 7 (part B) |

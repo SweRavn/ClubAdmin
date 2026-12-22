@@ -2,6 +2,7 @@
 // @clubadmin/db: the only way application code reaches PostgreSQL.
 
 export { audit, type AuditEvent } from "./audit.ts";
+export { auditStream, type AuditStreamEvent, type AuditStreamPosition } from "./audit-stream.ts";
 export {
   authorizationCacheHandler,
   type CacheVersions,

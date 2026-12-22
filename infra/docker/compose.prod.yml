@@ -150,6 +150,8 @@ services:
       <<: *app-environment
       API_HOST: 0.0.0.0
       API_PORT: "4000"
+      # The audit stream is the worker's.
+      AUDIT_STREAM_S3_SECRET_ACCESS_KEY: ""
     depends_on:
       postgres:
         condition: service_healthy
@@ -192,6 +194,8 @@ services:
       <<: *app-environment
       WEB_PORT: "3000"
       HOSTNAME: 0.0.0.0
+      # The audit stream is the worker's.
+      AUDIT_STREAM_S3_SECRET_ACCESS_KEY: ""
     depends_on:
       valkey:
         condition: service_healthy

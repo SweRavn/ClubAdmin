@@ -16,16 +16,19 @@ import {
   type VerificationCheck,
 } from "@clubadmin/db/admin";
 
+import { checkAuditStream } from "./audit-stream.ts";
 import { backupFor, parseBackupInfo } from "./backup-info.ts";
 import { backupImage, capture, dockerNetwork } from "./docker.ts";
 import { backupEnvFile, type OpsEnv, required } from "./env.ts";
-import { checkObjectLock } from "./object-lock.ts";
+import { checkObjectLock, LOCKED_BUCKETS } from "./object-lock.ts";
 
 export interface VerifyOptions {
   /** Point in time to restore to; latest when omitted. */
   time?: Date;
   /** Record the result in production's ops.restore_verifications (default true). */
   record?: boolean;
+  /** How far back the audit log is compared with the audit stream (default 40 days). */
+  auditDays?: number;
   /** Keep the container and volume for inspection. */
   keep?: boolean;
   log?: (message: string) => void;
@@ -84,6 +87,42 @@ function backupTool(
   }
 }
 
+/** The provider's clock may be behind the database server's by this much. */
+const CLOCK_TOLERANCE_MS = 5 * 60_000;
+
+/** The newest ledger export must exist and not be older than the newest backup (#21). */
+export function judgeLedgerExport(
+  exported: { entries: number; error?: string; writtenAt: Date | null },
+  newestBackup: Date | null,
+): VerificationCheck {
+  const name = "ledger-export";
+  if (exported.error) return { name, status: "failed", detail: exported.error };
+  const { writtenAt } = exported;
+  if (!writtenAt) {
+    return { name, status: "failed", detail: "no deletion ledger exported next to the backups" };
+  }
+  if (newestBackup && writtenAt.getTime() < newestBackup.getTime() - CLOCK_TOLERANCE_MS) {
+    return {
+      name,
+      status: "failed",
+      detail: `the newest export (${writtenAt.toISOString()}) is older than the newest backup (${newestBackup.toISOString()})`,
+    };
+  }
+  return {
+    name,
+    status: "passed",
+    detail: `${exported.entries} entries outside the backup, written ${writtenAt.toISOString()}`,
+  };
+}
+
+/** When the provider stored the newest ledger export; null when there is none. */
+function ledgerWrittenAt(env: OpsEnv): Date | null {
+  const result = backupTool(env, ["ledger-time"]);
+  if (result.status !== 0) return null;
+  const written = new Date(result.stdout.trim());
+  return Number.isNaN(written.getTime()) ? null : written;
+}
+
 /** The deletion ledger exported next to the backups ([] when there is none yet). */
 export function exportedLedger(env: OpsEnv): { entries: LedgerEntry[]; error?: string } {
   const result = backupTool(env, ["ledger-cat"]);
@@ -134,7 +173,10 @@ export async function verifyBackup(
     // Which backup the restore starts from.
     const info = backupTool(env, ["info", "--output=json", "--repo=1"]);
     if (info.status !== 0) throw new Error(`pgBackRest info failed: ${info.stderr.trim()}`);
-    label = backupFor(parseBackupInfo(info.stdout), options.time)?.label ?? null;
+    const backups = parseBackupInfo(info.stdout);
+    label = backupFor(backups, options.time)?.label ?? null;
+    const newestStop = backupFor(backups)?.stop;
+    const newestBackup = newestStop === undefined ? null : new Date(newestStop * 1000);
     if (!label)
       throw new Error(options.time ? "no backup finished before that time" : "no backup yet");
     log(
@@ -223,15 +265,23 @@ export async function verifyBackup(
       ledger: await readLedger(productionUrl),
     }));
     const exported = exportedLedger(env);
-    if (exported.error) {
-      checks.push({ name: "ledger-export", status: "failed", detail: exported.error });
-    } else {
-      checks.push({
-        name: "ledger-export",
-        status: "passed",
-        detail: `${exported.entries.length} entries outside the backup`,
-      });
-    }
+    checks.push(
+      judgeLedgerExport(
+        {
+          entries: exported.entries.length,
+          ...(exported.error ? { error: exported.error } : {}),
+          writtenAt: ledgerWrittenAt(env),
+        },
+        newestBackup,
+      ),
+    );
+    // Before the ledger is replayed: the replay writes audit events of its own.
+    checks.push(
+      await checkAuditStream(env, restoredUrl.toString(), {
+        days: options.auditDays ?? 40,
+        ...(options.time ? { time: options.time } : {}),
+      }),
+    );
     const restored = await checkRestoredDatabase(restoredUrl.toString(), {
       ...(production ? { snapshot: production.snapshot } : {}),
       externalLedger: mergeLedgers(exported.entries, production?.ledger ?? []),
@@ -301,13 +351,16 @@ export async function verifyBackup(
     }
   }
 
-  // Immutability of the backup bucket (warning only: Garage has no object lock).
-  const lock = await checkObjectLock(env);
-  checks.push({
-    name: "object-lock",
-    status: lock.status === "active" ? "passed" : lock.status === "error" ? "failed" : "warning",
-    detail: lock.detail,
-  });
+  // Immutability of the buckets (warnings only: Garage has no object lock;
+  // pnpm ops:object-lock fails).
+  for (const name of LOCKED_BUCKETS) {
+    const lock = await checkObjectLock(env, name);
+    checks.push({
+      name: name === "backup" ? "object-lock" : `object-lock-${name}`,
+      status: lock.status === "active" ? "passed" : lock.status === "error" ? "failed" : "warning",
+      detail: lock.detail,
+    });
+  }
 
   const durationMs = Date.now() - started;
   if (verificationId) {

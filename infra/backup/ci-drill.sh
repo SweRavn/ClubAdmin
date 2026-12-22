@@ -11,12 +11,24 @@
 #   ledger replay → full backup → pnpm ops:verify-backup (latest backup and
 #   WAL into a temporary container)
 #
+# All of it against storage with object lock (the service "object-lock",
+# Versity S3 Gateway; Garage has none), S.1 part C: the backups with the
+# ledger export, the file replica and the audit stream the worker writes. The
+# production credentials then try, and must fail, to delete versions of each
+# and to loosen the locks; the verification compares the audit log with the
+# stream, also across the restore, and must fail when an audit event has been
+# deleted from the database and the ledger export is hidden.
+#
+# Leaves PostgreSQL archiving to the drill's storage: `pnpm dev:services
+# --backup` points a local environment back at Garage. Needs the worker built
+# (`pnpm --filter @clubadmin/worker build`).
+#
 # DRILL_COMPOSE overrides the docker compose command (another project).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 project=${COMPOSE_PROJECT_NAME:-clubadmin}
-read -r -a dc <<<"${DRILL_COMPOSE:-docker compose --project-name $project --file infra/docker/compose.yml --file infra/docker/compose.dev.yml --env-file .env.local --profile backup}"
+read -r -a dc <<<"${DRILL_COMPOSE:-docker compose --project-name $project --file infra/docker/compose.yml --file infra/docker/compose.dev.yml --env-file .env.local --profile backup --profile drill}"
 db_user=$(grep -E '^POSTGRES_USER=' .env.local | cut -d= -f2-)
 
 sql() {
@@ -29,6 +41,74 @@ fail() {
   echo "::error::$1"
   exit 1
 }
+
+setting() {
+  grep -E "^$1=" .env.local | tail -n 1 | cut -d= -f2-
+}
+
+# These override .env.local for docker compose, the operator tools and the worker.
+export DRILL_S3_PORT=${DRILL_S3_PORT:-7070}
+export DRILL_ROOT_ACCESS_KEY_ID=drill-root
+export DRILL_ROOT_SECRET_ACCESS_KEY=only-for-the-drill
+export DRILL_ROOT_ACCESS_KEY=$DRILL_ROOT_ACCESS_KEY_ID DRILL_ROOT_SECRET_KEY=$DRILL_ROOT_SECRET_ACCESS_KEY
+BACKUP_S3_ENDPOINT=locked.$(setting APP_DOMAIN)
+export BACKUP_S3_ENDPOINT BACKUP_S3_REGION=drill BACKUP_S3_BUCKET=drill-backups
+export BACKUP_ENABLED=true BACKUP_INITIAL_FULL=false
+export FILES_REPLICA_S3_ENDPOINT=http://object-lock:7070 FILES_REPLICA_S3_REGION=drill
+export FILES_REPLICA_S3_BUCKET=drill-files-replica
+export OPS_FILES_REPLICA_S3_ENDPOINT=http://127.0.0.1:$DRILL_S3_PORT
+export AUDIT_STREAM_S3_ENDPOINT=http://127.0.0.1:$DRILL_S3_PORT AUDIT_STREAM_S3_REGION=drill
+export AUDIT_STREAM_S3_BUCKET=drill-audit-stream
+# Everything is minutes old in the drill: the comparison allows no lag.
+export AUDIT_STREAM_MAX_LAG_MINUTES=0
+
+storage() {
+  node packages/ops/src/drill-storage.ts "$1"
+}
+
+# The real worker, with one audit:stream job, until every event is in the stream.
+stream_audit_events() {
+  local log pid done=""
+  log=$(mktemp)
+  (
+    set -a
+    # shellcheck disable=SC1091
+    . <(grep -vE '^(BACKUP|FILES|AUDIT_STREAM|OPS)_' .env.local)
+    AUDIT_STREAM_S3_ACCESS_KEY_ID=$(setting AUDIT_STREAM_S3_ACCESS_KEY_ID)
+    AUDIT_STREAM_S3_SECRET_ACCESS_KEY=$(setting AUDIT_STREAM_S3_SECRET_ACCESS_KEY)
+    set +a
+    cd apps/worker
+    exec node --enable-source-maps ./dist/main.js
+  ) >"$log" 2>&1 &
+  pid=$!
+  for _ in $(seq 1 60); do
+    if grep -q "worker started" "$log"; then
+      sql "SELECT graphile_worker.add_job('audit:stream', job_key => 'drill')" >/dev/null
+      done=$(sql "SELECT NOT EXISTS (SELECT 1 FROM audit.events e, ops.audit_stream s WHERE (e.tx, e.id) > (s.tx, s.event_id))")
+      [ "$done" = "t" ] && break
+    fi
+    sleep 1
+  done
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+  if [ "$done" != "t" ]; then
+    tail -n 50 "$log"
+    fail "the audit events did not reach the stream"
+  fi
+  sql "SELECT events || ' events in the audit stream' FROM ops.audit_stream"
+}
+
+step "Storage with object lock"
+"${dc[@]}" rm --force --stop --volumes object-lock
+docker volume rm --force "${project}_object-lock-data" >/dev/null
+"${dc[@]}" up --detach object-lock
+"${dc[@]}" up --detach caddy
+storage setup
+"${dc[@]}" up --detach --wait postgres backup
+pnpm --silent ops:object-lock
+# A new, empty bucket: the stream starts over (infra/backup/README.md, "Audit stream").
+sql "UPDATE ops.audit_stream SET tx = '0', event_id = '00000000-0000-0000-0000-000000000000', events = 0"
+echo "::endgroup::"
 
 step "Full backup"
 pnpm --silent ops:backup full
@@ -56,6 +136,32 @@ sql "SELECT privacy.anonymize_profile_views('$viewer', '$view_club', true)" >/de
 sql "INSERT INTO people (id, given_name, family_name) VALUES ('$row_b', 'Drill', 'Written after the restore point')"
 "${dc[@]}" exec -T backup clubadmin-backup ledger-export
 "${dc[@]}" exec -T backup clubadmin-backup check
+stream_audit_events
+echo "::endgroup::"
+
+step "Replicate a file, then delete it at the source"
+source_file() {
+  "${dc[@]}" exec -T -e KEY="$(setting S3_ACCESS_KEY_ID)" -e SECRET="$(setting S3_SECRET_ACCESS_KEY)" backup sh -c '
+    export RCLONE_CONFIG_APP_TYPE=s3 RCLONE_CONFIG_APP_PROVIDER=Other \
+      RCLONE_CONFIG_APP_ENDPOINT="$FILES_SOURCE_S3_ENDPOINT" RCLONE_CONFIG_APP_REGION="$FILES_SOURCE_S3_REGION" \
+      RCLONE_CONFIG_APP_ACCESS_KEY_ID="$KEY" RCLONE_CONFIG_APP_SECRET_ACCESS_KEY="$SECRET"
+    rclone --config /dev/null --s3-no-check-bucket '"$1"' "app:$FILES_SOURCE_S3_BUCKET/'"$2"'"'
+}
+echo "replicated file" | source_file rcat drill/file.txt
+# Stored in parts (no MD5 for the locked replica), and one that must not be replicated.
+echo "replicated in parts" | source_file "rcat --s3-upload-cutoff 0 --streaming-upload-cutoff 0" drill/parts.txt
+echo "temporary" | source_file rcat exports/drill.csv
+pnpm --silent ops:backup files
+missing=$(printf 'drill/file.txt\ndrill/parts.txt\nexports/drill.csv\n' | "${dc[@]}" exec -T backup clubadmin-backup files-check)
+[ "$missing" = "exports/drill.csv" ] || fail "missing in the replica: ${missing:-none, not even the temporary file}"
+for file in drill/file.txt drill/parts.txt exports/drill.csv; do source_file deletefile "$file"; done
+pnpm --silent ops:backup files
+[ -n "$(echo drill/file.txt | "${dc[@]}" exec -T backup clubadmin-backup files-check)" ] \
+  || fail "the deletion did not reach the replica"
+echo "::endgroup::"
+
+step "Attack the copies with the production credentials"
+storage attack
 echo "::endgroup::"
 
 step "Destroy the PostgreSQL volume"
@@ -97,7 +203,33 @@ clubs=$("${dc[@]}" exec -T postgres sh -c 'wc -l < /tmp/club-export/clubs.csv')
 echo "exported $files tables of club $club"
 echo "::endgroup::"
 
-step "Full backup of the restored database, then verify the latest backup"
+step "Stream the restored database's audit events, full backup"
+stream_audit_events
 pnpm --silent ops:backup full
 echo "::endgroup::"
-pnpm --silent ops:verify-backup
+
+report=$(mktemp)
+pnpm --silent ops:verify-backup | tee "$report"
+for check in ledger-export audit-stream object-lock object-lock-replica object-lock-audit-stream; do
+  grep -qE "^✔ $check +passed" "$report" || fail "the verification did not pass $check"
+done
+grep -q "only in the stream since a recorded restore" "$report" \
+  || fail "the events lost in the restore are not reported"
+
+step "An audit event deleted from the database, the ledger export hidden: the verification fails"
+gone=$(sql "DELETE FROM audit.events WHERE id = (SELECT id FROM audit.events WHERE action = 'person.erased' ORDER BY id DESC LIMIT 1) RETURNING id")
+stream_audit_events # the first verification's own event
+"${dc[@]}" exec -T backup clubadmin-backup check
+storage hide-ledger
+if pnpm --silent ops:verify-backup --no-record >"$report"; then
+  cat "$report"
+  fail "the verification passed"
+fi
+cat "$report"
+grep -qE "^✘ ledger-export +failed: no deletion ledger" "$report" || fail "the missing ledger export is not reported"
+grep -qE "^✘ audit-stream +failed: 1 events missing from the database \\($gone\\)" "$report" \
+  || fail "the deleted audit event is not reported"
+# Any version of the ledger is still there; the next export makes it current again.
+"${dc[@]}" exec -T backup clubadmin-backup ledger-export
+storage attack
+echo "::endgroup::"

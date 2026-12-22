@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createDatabase } from "@clubadmin/db";
 import { createLogger, loadEnvFiles, onShutdown } from "@clubadmin/server-kit";
+import { auditStreamConfig } from "@clubadmin/server-kit/audit-stream";
 import {
   FILE_EXPIRY_RULES,
   ObjectStorage,
@@ -45,6 +46,11 @@ const valkey = config.VALKEY_URL
   : undefined;
 const storageConfig = objectStorageConfig(config);
 const storage = storageConfig ? new ObjectStorage(storageConfig) : null;
+// The audit stream (S.1 part C): its own bucket and credentials, at the backup provider.
+const auditStreamBucket = auditStreamConfig(config);
+if (!auditStreamBucket && config.NODE_ENV === "production") {
+  logger.warn("AUDIT_STREAM_S3_ENDPOINT is not set: audit events are only in the database");
+}
 // Reconnects automatically; a failed handler is retried by the outbox.
 valkey?.on("error", () => undefined);
 
@@ -103,6 +109,7 @@ const runner = await run({
     historyRetentionMonths: config.HISTORY_RETENTION_MONTHS,
     historyPartitionsAhead: config.HISTORY_PARTITIONS_AHEAD,
     storage,
+    auditStreamStorage: auditStreamBucket ? new ObjectStorage(auditStreamBucket) : null,
     scanner: virusScanner(config),
     billing: billing
       ? {
@@ -130,6 +137,7 @@ logger.info(
     mail: config.SMTP_URL ? "smtp" : "off",
     push: pushProvider?.name ?? "off",
     objectStorage: storage ? "s3" : "off",
+    auditStream: auditStreamBucket ? "s3" : "off",
     virusScan: config.CLAMAV_HOST ? "clamav" : "off",
   },
   "worker started",

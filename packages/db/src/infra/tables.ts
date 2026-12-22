@@ -54,6 +54,7 @@ export const auditEvents = auditSchema.table("events", {
   changedFields: text("changed_fields").array().notNull(),
   ipHash: text("ip_hash"),
   requestId: text("request_id"),
+  // tx (0085, the writing transaction) is only read by ops.audit_stream_batch().
 });
 
 export const outboxSchema = pgSchema("outbox");

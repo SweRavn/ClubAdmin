@@ -18,10 +18,10 @@ Self-hosters get the same tooling with configurable targets.
 | Data | Method |
 |---|---|
 | PostgreSQL (app + Zitadel databases) | **pgBackRest**: weekly full, daily differential, continuous WAL archive. Encrypted (AES-256) and compressed before upload. |
-| Object storage (documents, images) | Versioned bucket + scheduled replication (rclone) to a second provider |
+| Object storage (documents, images) | Scheduled replication (rclone) to an object-locked bucket at a second provider; not the files the application deletes within days (exports, import files, unprocessed uploads) |
 | Configuration | Infrastructure as code in a private ops repo; secrets in SOPS-encrypted files |
 | Encryption keys | Master keys stored in two separate places (secret store + offline sealed copy held by two people) |
-| Audit stream | Written to separate append-only storage |
+| Audit events | In the database backups, and written by the worker every other minute, IDs only, to an object-locked bucket at the backup provider ([Audit stream](#audit-stream)) |
 
 ## Protection against breach and ransomware
 
@@ -30,9 +30,11 @@ must not be able to destroy or read the backups.**
 
 - Backups go to a **different provider/account** than production (e.g.
   production at provider A, backups at provider B in another EU country).
-- Backup bucket uses **object lock (WORM, compliance mode)** for the retention
-  period. Production credentials can write new backups but cannot delete or
-  overwrite them.
+- Three buckets use **object lock (WORM, compliance mode)**: the backups
+  (with the deletion ledger's export) and the file replica for the backup
+  retention, the audit stream for as long as the audit log is kept.
+  Production credentials can write new objects but cannot delete a version,
+  shorten the lock or turn versioning off.
 - Backups are encrypted with a key that is not stored on the production
   database host in plain text.
 - Separate operator accounts, with hardware-key MFA, for the backup provider.
@@ -49,11 +51,10 @@ exported next to them) is replayed before the database is used, so erased
 people are erased again; the former-member purge runs again on its next
 daily run. No retention or erasure job deletes or rewrites a backup.
 
-Gaps known in the protection against ransomware (not fixed yet): the
-object storage replica is not object-locked, and the audit stream to
-separate append-only storage is not implemented. The ledger export must go
-to the same object-locked target as the database backups; that check is
-missing too ([#21](https://github.com/SweRavn/ClubAdmin/issues/21)).
+The same holds for the file replica: a file deleted in the application is
+hidden in the replica by the next replication and its locked version is
+removed by the lifecycle rule once the retention has passed. The audit
+stream holds IDs only and is not touched by an erasure.
 
 ## Restore scenarios
 
@@ -129,7 +130,8 @@ decisions: ADR 0030.
   down ([#14](https://github.com/SweRavn/ClubAdmin/issues/14)). Both databases
   of the cluster (`clubadmin`, `zitadel`) are covered.
 - **Files:** rclone syncs the files bucket to the replica bucket at a second
-  provider hourly (versioning on the target).
+  provider hourly. The target has versioning and object lock, so a deletion or
+  an overwritten file only hides the old version there.
 - **Bookkeeping:** every run is a row in `ops.backup_runs` (with the key
   tables' row counts at its start), every verification a row in
   `ops.restore_verifications` (checks as JSON) plus an audit event.
@@ -148,15 +150,26 @@ decisions: ADR 0030.
    all club tables; history triggers; protected people have no address (the
    constraint is present and holds); `pg_amcheck` on all databases; a sample
    of stored-file keys exists in the file replica (none yet: no table stores
-   files before Phase 2); object lock on the backup bucket.
-4. Replays the deletion ledger and asserts no erased person has personal data.
-5. Records the result in production's `ops.restore_verifications` (when
+   files before Phase 2); object lock on the three buckets (a warning when a
+   bucket is not locked as it should be, since development and some
+   providers have none; `pnpm ops:object-lock` fails instead).
+4. Fails when the deletion ledger's export is missing next to the backups or
+   older than the newest backup (S.1).
+5. Compares the audit stream with the restored database's audit events
+   ([below](#audit-stream)) and fails on any gap.
+6. Replays the deletion ledger and asserts no erased person has personal data.
+7. Records the result in production's `ops.restore_verifications` (when
    reachable) and tears the container and volume down (`--keep` for runbook 1).
 
 Hosted: weekly, scheduled in the private ops repository. Self-hosters: by hand
 or from cron (`infra/backup/README.md`). CI runs the whole cycle on every push
 (job "backup": full backup, writes, destroyed volume, point-in-time restore,
-ledger replay, club export, verification).
+ledger replay, club export, verification) against storage with real object
+lock (Versity S3 Gateway, only in the drill), and tries to destroy the copies
+with production's credentials: deleting versions, shortening the lock and
+turning versioning off must all be refused, also for the storage's root. It
+then deletes an audit event from the database and hides the ledger's export:
+the verification must fail and name both.
 
 ### Monitoring
 
@@ -171,8 +184,42 @@ ledger replay, club export, verification).
 - The worker exports gauges over OTLP (`clubadmin_backup_last_success_timestamp_seconds{kind}`,
   `clubadmin_backup_last_run_failed{kind}`,
   `clubadmin_restore_verification_last_success_timestamp_seconds`,
-  `clubadmin_restore_verification_last_run_failed`); example alert rules:
+  `clubadmin_restore_verification_last_run_failed`,
+  `clubadmin_audit_stream_lag_seconds`); example alert rules:
   [`infra/backup/prometheus-alerts.yml`](../../infra/backup/prometheus-alerts.yml).
+
+### Audit stream
+
+An attacker who controls the database can delete their traces from the audit
+log. The worker therefore writes every audit event to a bucket where nothing
+can be removed (`audit:stream`, every other minute, S.1 part C, ADR 0041):
+
+- **Contents:** event ID, action, resource type and ID, club, actor and
+  on-behalf-of IDs, actor kind and time. No names, changed field names, IP
+  hashes or request IDs.
+- **Objects:** `audit-stream/<UTC day written>/<transaction>-<event>.ndjson.gz`,
+  one per batch of at most 2,000 events, never overwritten.
+- **Order:** by transaction, and only once every older transaction has ended,
+  so an event committed late is never passed over. PostgreSQL counts
+  transactions for the whole cluster: one that writes for a long time, also
+  in Zitadel's database, holds the stream back until it ends. The position is in
+  `ops.audit_stream`; it moves after a successful upload, so a failure
+  writes the same events again (the event ID makes that harmless).
+- **Settings:** `AUDIT_STREAM_S3_*`; without them the stream is off and the
+  verification warns. The key may write and read, not delete.
+- **Lag:** gauge `clubadmin_audit_stream_lag_seconds` (age of the oldest event
+  not written), alert `ClubAdminAuditStreamLagging` after 10 minutes.
+
+`pnpm ops:verify-backup` compares the last 40 days (`--audit-days`) with the
+restored database, up to the restored time:
+
+| Result | Meaning |
+|---|---|
+| missing from the database | Deleted from the audit log after it was written: treat as a breach until explained |
+| missing from the stream | Never written, or the stream was turned on later or moved to an empty bucket |
+| changed | The row no longer says what the stream says |
+| not streamed yet | Newer than `AUDIT_STREAM_MAX_LAG_MINUTES` (15) or still ahead of the position: not a failure |
+| only in the stream since a recorded restore | Lost because the database was restored to an earlier point (`ops.database_restores`, written by `pnpm ops:restore`): not a failure |
 
 ### Immutability
 
@@ -180,8 +227,10 @@ Object lock (compliance mode, retention at least the backup retention),
 versioning, credentials that cannot delete versions or change the lock, and
 a lifecycle rule for non-current versions: see
 [`infra/backup/README.md`](../../infra/backup/README.md#immutability-object-lock).
-`pnpm ops:object-lock` and every verification check it; Garage (development)
-has no object lock and reports "not available".
+`pnpm ops:object-lock` checks the three buckets (exit code 0 only when all are
+locked long enough, 1 when one could not be read, 2 otherwise) and every
+verification reports them; Garage (development) has no object lock and
+reports "not available".
 
 ### Keys
 

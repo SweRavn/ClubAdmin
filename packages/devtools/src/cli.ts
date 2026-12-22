@@ -331,6 +331,12 @@ async function startServicesOnce(full: boolean, enableBackup: boolean): Promise<
             { bucket: requireEnv(env, "FILES_REPLICA_S3_BUCKET"), write: true },
           ],
         },
+        {
+          accessKeyId: requireEnv(env, "AUDIT_STREAM_S3_ACCESS_KEY_ID"),
+          secretAccessKey: requireEnv(env, "AUDIT_STREAM_S3_SECRET_ACCESS_KEY"),
+          name: "clubadmin-dev-audit-stream",
+          grants: [{ bucket: requireEnv(env, "AUDIT_STREAM_S3_BUCKET"), write: true }],
+        },
       ],
     }),
   );

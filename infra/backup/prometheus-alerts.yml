@@ -47,6 +47,16 @@ groups:
         annotations:
           summary: The latest restore verification failed (ops.restore_verifications.checks)
 
+      # The worker writes every two minutes: something stops it (the provider,
+      # the credentials), or someone does.
+      - alert: ClubAdminAuditStreamLagging
+        expr: clubadmin_audit_stream_lag_seconds > 600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Audit events have not reached the append-only audit stream for more than 10 minutes
+
       # No metrics at all: the worker or the export is down, or backups were never set up.
       - alert: ClubAdminBackupMetricsAbsent
         expr: absent(clubadmin_backup_last_success_timestamp_seconds{kind="database"})

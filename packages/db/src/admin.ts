@@ -2,6 +2,13 @@
 // Administrative entry point (@clubadmin/db/admin): bootstrap and migrations,
 // for the CLI and dev tooling. Not for application code.
 export {
+  type AuditStreamComparison,
+  type AuditStreamDatabase,
+  type AuditStreamEvent,
+  compareAuditStream,
+} from "./audit-stream.ts";
+export {
+  auditStreamDatabase,
   type BackupSnapshot,
   checkRestoredDatabase,
   type CheckStatus,
@@ -10,6 +17,7 @@ export {
   type LedgerEntry,
   OBJECT_KEY_COLUMNS,
   readLedger,
+  recordRestore,
   replayDeletionLedger,
   type ReplayResult,
   startVerification,

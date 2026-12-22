@@ -18,6 +18,13 @@ the intrusion, rotate everything. The incident process in docs/security.md
 
 3. **Determine the intrusion point** from the audit log, record history,
    access logs and provider logs: the earliest time anything was touched.
+   The database's audit log may have been edited; the **audit stream** cannot
+   have been. `pnpm ops:verify-backup --no-record` against the latest backup
+   names events deleted from or changed in the database. Also check
+   that every row in `ops.database_restores` is a restore you made: a false one
+   would explain deleted events away. Read the originals
+   with the stream's key (`audit-stream/<day>/*.ndjson.gz`, one JSON object
+   per line, IDs only), from a clean machine.
    Choose a restore point before it: `T=2026-10-20T00:00:00Z`.
 
 4. **Rebuild clean** infrastructure (new servers, new OS images; runbook 3,
@@ -39,7 +46,7 @@ the intrusion, rotate everything. The incident process in docs/security.md
    | `AUTH_WEB_CLIENT_SECRET` | Regenerate in Zitadel (`pnpm auth:configure`). |
    | Zitadel signing keys | Instance settings → keys: create new, remove the old ones: all issued access and ID tokens become invalid. |
    | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | New application key; delete the old one. |
-   | `BACKUP_S3_*`, `FILES_SOURCE_S3_*`, `FILES_REPLICA_S3_*` | New keys at the backup provider; delete the old ones after the restore. |
+   | `BACKUP_S3_*`, `FILES_SOURCE_S3_*`, `FILES_REPLICA_S3_*`, `AUDIT_STREAM_S3_*` | New keys at the backup provider; delete the old ones after the restore. |
    | `BACKUP_CIPHER_PASS` | New repositories with a new passphrase (`BACKUP_PATH`), see infra/backup/README.md; keep the old one only to read the old backups. |
    | `GARAGE_RPC_SECRET`, `GARAGE_ADMIN_TOKEN` | If Garage is used. |
    | `SMTP_PASSWORD`, Valkey password (if any), CI and deployment secrets, provider API tokens, SSH keys | Everything the attacker could have read. |
@@ -62,7 +69,10 @@ the intrusion, rotate everything. The incident process in docs/security.md
    leaked.
 
 8. Files: restore from the replica (runbook 3, step 3) if the files bucket
-   may have been altered; the replica's versioning keeps the state before `T`.
+   may have been altered, with `--s3-version-at "$T"`: the replica's locked
+   versions keep the state before `T` for `BACKUP_RETENTION_DAYS`, also when
+   the attacker deleted or overwrote the files. The deletion ledger's export
+   has versions too, if the attacker emptied it.
 
 9. Ledger and verification:
 

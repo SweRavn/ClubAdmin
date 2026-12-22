@@ -34,6 +34,8 @@ services:
         # through Caddy under this name (BACKUP_S3_ENDPOINT).
         aliases:
           - s3.${APP_DOMAIN:-clubadmin.localhost}
+          # The backup drill's storage with object lock (profile "drill").
+          - locked.${APP_DOMAIN:-clubadmin.localhost}
     volumes:
       - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
       - ./caddy/placeholder.html:/srv/placeholder/index.html:ro
@@ -56,3 +58,28 @@ services:
       timeout: 3s
       retries: 30
     networks: [backend]
+
+  # S3 storage with versioning and object lock (Versity S3 Gateway,
+  # Apache-2.0), which Garage does not have: only for the backup drill
+  # (infra/backup/ci-drill.sh). The root key makes the buckets; ClubAdmin's
+  # keys get what infra/backup/README.md says they should have.
+  object-lock:
+    image: ghcr.io/versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    profiles: [drill]
+    environment:
+      ROOT_ACCESS_KEY: ${DRILL_ROOT_ACCESS_KEY:-drill-root}
+      ROOT_SECRET_KEY: ${DRILL_ROOT_SECRET_KEY:-only-for-the-drill}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        mkdir -p /data/buckets /data/versions /data/iam &&
+        exec versitygw --port :7070 --region drill --iam-dir /data/iam
+        posix --versioning-dir /data/versions /data/buckets
+    ports:
+      - 127.0.0.1:${DRILL_S3_PORT:-7070}:7070
+    volumes:
+      - object-lock-data:/data
+    networks: [backend]
+
+volumes:
+  object-lock-data:

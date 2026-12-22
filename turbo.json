@@ -28,6 +28,14 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "test:integration:alone": {
+      "dependsOn": [
+        "@clubadmin/api#test:integration",
+        "@clubadmin/db#test:integration",
+        "@clubadmin/worker#test:integration"
+      ],
+      "cache": false
+    },
     "test:e2e": {
       "dependsOn": ["build"],
       "cache": false

@@ -134,7 +134,10 @@ fields and the login data are lost, even with a backup.
 
 **Backups**: set `BACKUP_ENABLED=true` with a bucket at **another
 provider** in another EU country (`infra/backup/README.md`), add `backup`
-to `COMPOSE_PROFILES` and run `scripts/install.sh` again.
+to `COMPOSE_PROFILES` and run `scripts/install.sh` again. Create its three
+buckets (backups, file replica, audit stream: `AUDIT_STREAM_S3_*`) with object
+lock; `pnpm ops:object-lock` must exit with 0 before the installation takes
+real members.
 
 **Email**: `SMTP_URL` for the apps; Zitadel reads `SMTP_HOST_INTERNAL`,
 `SMTP_PORT_INTERNAL`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_TLS` (set them

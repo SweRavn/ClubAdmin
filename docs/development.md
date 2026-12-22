@@ -57,7 +57,7 @@ pnpm dev:down          # stop services, keep data
 | Fixture feeds of the demo's watches (P3.19)                       | https://feeds.clubadmin.localhost/svenska-volleybollforbundet.xml (files in `docs/demodata/feeds`; the API may fetch this host: `WATCH_FETCH_PRIVATE_HOSTS`) |
 | PostgreSQL                                                        | `127.0.0.1:5432`, connection string `DATABASE_ADMIN_URL` in `.env.local`                                                                          |
 | Valkey                                                            | `127.0.0.1:6379`                                                                                                                                  |
-| Object storage (S3 API)                                           | `http://127.0.0.1:3900`, buckets `clubadmin-files`, `clubadmin-backups` and `clubadmin-files-replica` (the last two with the separate backup key) |
+| Object storage (S3 API)                                           | `http://127.0.0.1:3900`, buckets `clubadmin-files`, `clubadmin-backups` and `clubadmin-files-replica` (these two with the separate backup key), `clubadmin-audit-stream` (its own key) |
 
 When the web app is not running, https://clubadmin.localhost shows a
 placeholder page served by Caddy.
@@ -275,6 +275,8 @@ migrations, run `pnpm db:migrate` (or `pnpm dev:services` again).
 
 `pnpm test:integration` clones a migrated template database per test file;
 the template is rebuilt automatically when migrations change.
+The audit stream's test runs last and alone (`test:integration:alone`): it
+waits for transactions in the whole cluster.
 
 ### Looking at the database
 

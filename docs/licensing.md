@@ -105,6 +105,7 @@ by the CI check when added.
 | SeaweedFS (alternative) | Apache-2.0 | |
 | MinIO | AGPL-3.0 | **Not recommended:** community edition is source-only and in maintenance mode since late 2025 |
 | Caddy | Apache-2.0 | |
+| Versity S3 Gateway | Apache-2.0 | Only in the backup drill (development and CI): storage with object lock, which Garage lacks |
 | pgBackRest | MIT | |
 | rclone | MIT | |
 | imgproxy | MIT | |

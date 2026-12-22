@@ -100,3 +100,9 @@ mail.{$APP_DOMAIN} {
 s3.{$APP_DOMAIN} {
 	reverse_proxy garage:3900
 }
+
+# The backup drill's storage with object lock (infra/backup/ci-drill.sh);
+# runs only during the drill.
+locked.{$APP_DOMAIN} {
+	reverse_proxy object-lock:7070
+}

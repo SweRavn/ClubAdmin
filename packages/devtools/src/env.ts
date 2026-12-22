@@ -243,6 +243,21 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "FILES_REPLICA_S3_BUCKET", value: "clubadmin-files-replica" },
       { key: "FILES_REPLICA_S3_ACCESS_KEY_ID", value: "${BACKUP_S3_ACCESS_KEY_ID}" },
       { key: "FILES_REPLICA_S3_SECRET_ACCESS_KEY", value: "${BACKUP_S3_SECRET_ACCESS_KEY}" },
+      {
+        key: "OPS_FILES_REPLICA_S3_ENDPOINT",
+        value: "http://127.0.0.1:${S3_PORT}",
+        comment:
+          "Development only: the replica as pnpm ops:object-lock reaches it from this machine",
+      },
+      {
+        key: "AUDIT_STREAM_S3_ENDPOINT",
+        value: "http://127.0.0.1:${S3_PORT}",
+        comment: "The audit stream (IDs only), written by the worker with credentials of its own",
+      },
+      { key: "AUDIT_STREAM_S3_REGION", value: "garage" },
+      { key: "AUDIT_STREAM_S3_BUCKET", value: "clubadmin-audit-stream" },
+      { key: "AUDIT_STREAM_S3_ACCESS_KEY_ID", value: () => `GK${hex(12)}` },
+      { key: "AUDIT_STREAM_S3_SECRET_ACCESS_KEY", value: () => hex(32) },
     ],
   },
   {

@@ -123,3 +123,33 @@ were taken with the maintainer on 2026-11-01.
 - Deferred: restorable club profiles (a sealed archive of a purged
   profile); a second board member confirming a decision; decisions taken
   from adopted minutes (Phase 2, ADR 0037).
+
+**Amendment (2026-12-22, S.1 part C): the copies an attacker cannot remove.**
+Three copies outside production are now under object lock in compliance mode
+([#21](https://github.com/SweRavn/ClubAdmin/issues/21)):
+
+- **The file replica** for the backup retention. Files the application deletes
+  within days (exports, import files, "download my data", unprocessed uploads)
+  are not replicated: the lock would keep their personal data for weeks and
+  nobody restores them. Other files stay for `BACKUP_RETENTION_DAYS` after
+  their deletion, as in the database backups.
+- **The deletion ledger's export**, in the backup bucket as before. A restore
+  verification fails when it is missing or older than the newest backup.
+- **The audit stream**: every audit event, IDs only, for as long as the audit
+  log is kept, in a bucket of its own because that is longer than the backups.
+  An erasure does not touch it: the event keeps an ID that no longer leads to
+  a person. Changed field names, IP hashes and request IDs stay out.
+
+The stream is read from the table by transaction ID (`audit.events.tx`), up to
+the oldest transaction still running, not by event ID or time: those are set
+before the commit, so a slow transaction's events would be passed over. A
+change feed from the WAL was the alternative; it needs a replication slot,
+which fills the disk when the worker stops. An in-place restore is recorded
+(`ops.database_restores`), so that the events it lost are not mistaken for
+deleted ones.
+
+Garage has no object lock. The drill therefore runs against Versity S3
+Gateway (Apache-2.0) with keys that have exactly the documented rights, and
+proves that deletion and loosening the lock are refused. A key with every
+right could loosen a bucket's default lock (seen in the trial), which is why
+the narrow rights are part of the protection, not a nicety.

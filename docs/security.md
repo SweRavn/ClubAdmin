@@ -21,7 +21,7 @@ later phase. Backup and disaster recovery are in
 | Injection / XSS / CSRF | Stored XSS in a message | Parameterised queries (Drizzle), output encoding (React), strict CSP, sanitised rich text, SameSite cookies + CSRF tokens on BFF |
 | Malicious upload | Malware in a document | Type allow list, size limits, ClamAV scan, serve from separate domain, `Content-Disposition: attachment` |
 | Supply-chain attack | Compromised npm package | Lockfile, pinned versions, Renovate with delay, `pnpm` with lifecycle scripts disabled by default, OSV/Trivy scans, signed images, SBOM |
-| Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object-lock) off-site backups with separate credentials, see backup doc |
+| Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md) |
 | Denial of service | Login flooding, scraping | Rate limiting in Valkey, CDN, request size limits, timeouts |
 
 ## Controls
@@ -588,8 +588,11 @@ later phase. Backup and disaster recovery are in
 - Append-only `audit_events` table: actor, on-behalf-of, club, action,
   resource, before/after field names (not values for sensitive fields), IP hash,
   request id, timestamp.
-- Audit events are also streamed to separate storage the application cannot
-  delete from (planned; not yet implemented, see backup-restore.md).
+- Audit events are also written, IDs only, to an object-locked bucket at the
+  backup provider within minutes (`audit:stream`, S.1): nobody can delete them
+  there before the audit retention has passed, and every restore verification
+  compares the two and fails on a deleted or changed event
+  (docs/operations/backup-restore.md, "Audit stream").
 - Audit events are kept `AUDIT_RETENTION_MONTHS` (an installation setting,
   default 24, at least 12) and then deleted by `audit:retention` (P1.8a).
 - Club managers (with a second factor) view their club's audit log at
