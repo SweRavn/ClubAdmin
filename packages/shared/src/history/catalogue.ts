@@ -272,6 +272,15 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "chat.message.club_posted",
   // Watches (P3.19): "forwarded: watch item" says too little.
   "watch.item.forwarded",
+  // Match documentation (P3.22): "taken over: match" reads wrongly.
+  "match.documented",
+  "match.setup_changed",
+  "match.taken_over",
+  "match.corrected",
+  "match_format.created",
+  "match_format.changed",
+  "match_formation.created",
+  "match_formation.changed",
   // Team cash desks (P3.8): "transferred: cash desk" reads wrongly.
   "cash_desk.created",
   "cash_desk.changed",

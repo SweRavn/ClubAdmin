@@ -149,6 +149,7 @@ import {
   type LocationList,
   LocationListSchema,
   ManagerListSchema,
+  MatchFormatListSchema,
   MemberExportListSchema,
   MemberImportListSchema,
   MemberImportRowPageSchema,
@@ -1953,3 +1954,13 @@ export function previewCashDeskContribution(
     CashDeskContributionPreviewSchema,
   );
 }
+
+// Match documentation (P3.22).
+/** The sports and formations; `archived` also those taken out of use. Null when one leads no team. */
+export const getMatchFormats = cache((clubId: string, archived: boolean) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/match-formats?archived=${archived}`,
+    MatchFormatListSchema,
+    { nullOn: [403, 404] },
+  ),
+);

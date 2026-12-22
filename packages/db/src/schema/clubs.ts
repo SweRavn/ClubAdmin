@@ -121,6 +121,8 @@ export const clubs = pgTable(
     sizeCheckChildAge: smallint(),
     /** Children's pictures only to the child, their guardians and their groups' leaders (P3.3). */
     hideMinorPictures: boolean().notNull().default(false),
+    /** Match documentation (P3.22): the playing time tool is on. */
+    matchPlayingTime: boolean().notNull().default(true),
     /** The club type it was created from (P1.15 B; global club_types, migration 0036). */
     clubTypeId: uuid(),
     ...timestamps,

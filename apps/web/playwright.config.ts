@@ -145,7 +145,10 @@ export default defineConfig({
         // Sections and collections (P3.20): Anna creates a section and moves a new team
         // into it, a collection by rule; Mats sends an announcement to Volleybollsektionen.
         { name: "sections", testMatch: /sections\.spec\.ts/, dependencies: ["chat"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["sections"] },
+        // Match documentation (P3.22): Göran adds a sport and a formation to IK Norrbacka,
+        // Ahmed one for P2012.
+        { name: "matches", testMatch: /matches\.spec\.ts/, dependencies: ["sections"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["matches"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

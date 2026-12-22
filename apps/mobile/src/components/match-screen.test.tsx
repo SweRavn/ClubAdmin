@@ -1,0 +1,270 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The match screen without coverage (P3.22): choose sport and formation,
+// place players, start, substitute, undo, send off, change formation. The
+// server never answers here; everything shows at once from the phone's log.
+import { withFallback } from "@laganda/i18n";
+import { SHIPPED_MATCH_FORMATS } from "@laganda/shared";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { Alert } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { IntlProvider } from "use-intl";
+
+import type { LocalMatch, MatchDocumentation, MatchPlayer } from "../api/matches.ts";
+import MatchScreen from "../app/(app)/match/[activityId].tsx";
+
+const ACTIVITY = "0199d2a0-0000-7000-8000-00000000000a";
+const CLUB = "0199d2a0-0000-7000-8000-00000000000c";
+const GROUP = "0199d2a0-0000-7000-8000-000000000009";
+const ME = "0199d2a0-0000-7000-8000-00000000000b";
+const mockProtect = jest.fn();
+
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => "0199d2a0-0000-4000-8000-000000000001",
+  getRandomBytes: (n: number) => Uint8Array.from({ length: n }, () => Math.random() * 256),
+}));
+jest.mock("expo-router", () => ({
+  Stack: { Screen: () => null },
+  Link: () => null,
+  router: { push: jest.fn() },
+  useLocalSearchParams: () => ({ activityId: "0199d2a0-0000-7000-8000-00000000000a" }),
+}));
+jest.mock("expo-keep-awake", () => ({
+  activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
+  deactivateKeepAwake: jest.fn(() => Promise.resolve()),
+}));
+jest.mock("../state/session.tsx", () => ({
+  useSession: () => ({
+    status: "signedIn",
+    personId: "0199d2a0-0000-7000-8000-00000000000b",
+    viewingAs: null,
+    api: {},
+  }),
+}));
+jest.mock("../api/realtime.ts", () => ({ useRealtime: () => ({ connected: false }) }));
+jest.mock("./protect-screen.ts", () => ({
+  useProtectScreen: (active: boolean) => {
+    mockProtect(active);
+  },
+}));
+jest.mock("../app/+not-found.tsx", () => ({ __esModule: true, default: () => null }));
+jest.mock("../cache/settings.ts", () => ({
+  appSettings: {
+    matchDevice: () => "0199d2a0-0000-4000-8000-0000000000dd",
+    setMatchDevice: jest.fn(),
+    density: () => "comfortable",
+  },
+}));
+
+const id = (n: number) => `0199d2a0-0000-7000-8000-0000000001${String(n).padStart(2, "0")}`;
+const player = (n: number, name: string): MatchPlayer => ({
+  personId: id(n),
+  person: {
+    id: id(n),
+    displayName: `${name} Berg`,
+    givenName: name,
+    familyName: "Berg",
+    protected: false,
+  },
+  jerseyNumber: n,
+  expected: true,
+});
+const doc = (over: Partial<MatchDocumentation> = {}): MatchDocumentation => ({
+  activityId: ACTIVITY,
+  groupId: GROUP,
+  tools: ["playing_time"],
+  record: null,
+  events: [],
+  players: [player(1, "Alva"), player(2, "Bo"), player(3, "Cleo")],
+  previous: null,
+  serverTime: "2026-12-20T13:00:00.000Z",
+  clockOffsetMs: 0,
+  ...over,
+});
+const formats = {
+  items: SHIPPED_MATCH_FORMATS.map(({ formations, key, format }) => ({
+    format: { ...format, id: null, key },
+    formations: formations.map((x) => ({ ...x, id: null, groupId: null })),
+  })),
+};
+
+let client: QueryClient;
+function show(documentation = doc()) {
+  onlineManager.setOnline(false);
+  client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  client.setQueryData(["match", ACTIVITY, ME, "self"], documentation);
+  client.setQueryData(["activity", ACTIVITY, ME, "self"], {
+    id: ACTIVITY,
+    clubId: CLUB,
+    title: "Hemmamatch",
+  });
+  client.setQueryData(["matchFormats", CLUB, ME, "self"], formats);
+  render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 800 },
+        insets: { top: 0, left: 0, right: 0, bottom: 0 },
+      }}
+    >
+      <QueryClientProvider client={client}>
+        <IntlProvider locale="sv" timeZone="Europe/Stockholm" messages={withFallback("sv")}>
+          <MatchScreen />
+        </IntlProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>,
+  );
+}
+const log = () =>
+  client
+    .getQueryData<LocalMatch>(["matchLocal", ACTIVITY, ME])!
+    .unsent.map((e) => (e.type === "keeper_claimed" ? `claim:${e.tool}` : e.type));
+const tick = (ms: number) => act(() => jest.advanceTimersByTime(ms));
+/** The query cache tells the screen in the next turn of the event loop. */
+const press = (testID: string) => {
+  fireEvent.press(screen.getByTestId(testID));
+  tick(0);
+};
+const choose = () => {
+  press("match-sport-football_5");
+  press(
+    `match-formation-${SHIPPED_MATCH_FORMATS.find((f) => f.key === "football_5")!.formations[0]!.key}`,
+  );
+};
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: Date.parse("2026-12-20T13:00:00.000Z") });
+  mockProtect.mockClear();
+});
+afterEach(() => {
+  client.clear();
+  onlineManager.setOnline(true);
+  jest.useRealTimers();
+});
+
+describe("the match screen", () => {
+  it("documents a match from start to finish without coverage", () => {
+    show();
+    choose();
+    // Line-up: the goalkeeper, before the start.
+    press("position-gk");
+    press(`place-${id(1)}`);
+    expect(screen.getByTestId("position-gk").props.accessibilityLabel).toBe("Målvakt, Alva Berg");
+    expect(log()).toEqual(["claim:clock", "claim:playing_time", "lineup_changed"]);
+    press("match-clock-main");
+    tick(120_000);
+    expect(screen.getByTestId("match-clock").props.children).toBe("2:00");
+    expect(screen.getByTestId("played-gk").props.children).toBe("2 min");
+    // Bo in for Alva; Alva, with most time, is last on the bench.
+    press("position-gk");
+    press(`place-${id(2)}`);
+    const bench = within(screen.getByTestId("match-bench")).getAllByTestId(/^bench-/);
+    expect(bench.map((b) => b.props.testID as string)).toEqual([
+      `bench-${id(3)}`,
+      `bench-${id(1)}`,
+    ]);
+    // Wrong tap: undone, and the time counts as if it never happened.
+    tick(5000);
+    press("match-undo");
+    tick(55_000);
+    expect(screen.getByTestId("position-gk").props.accessibilityLabel).toBe("Målvakt, Alva Berg");
+    expect(screen.getByTestId("played-gk").props.children).toBe("3 min");
+    expect(screen.queryByTestId("match-undo")).toBeNull();
+    // Finishing asks first.
+    const ask = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    press("match-clock-main");
+    expect(screen.getByTestId("match-status-break")).toBeTruthy();
+    press("match-clock-main");
+    tick(60_000);
+    expect(screen.getByText("Period 2")).toBeTruthy();
+    const { periodCount } = SHIPPED_MATCH_FORMATS.find((f) => f.key === "football_5")!.format;
+    for (let period = 2; period < periodCount; period++) {
+      press("match-clock-main");
+      press("match-clock-main");
+    }
+    press("match-clock-main");
+    expect(ask).not.toHaveBeenCalled();
+    press("match-clock-main");
+    expect(ask).toHaveBeenCalledTimes(1);
+    act(() => ask.mock.calls[0]![2]![1]!.onPress!());
+    tick(0);
+    expect(screen.getByTestId("match-status-finished")).toBeTruthy();
+    expect(screen.queryByTestId("match-clock-main")).toBeNull();
+  });
+
+  it("makes several substitutions in the same second, and changes places", () => {
+    show();
+    choose();
+    press("position-gk");
+    press(`place-${id(1)}`);
+    press("match-several");
+    press("position-gk");
+    press(`place-${id(2)}`);
+    // From the bench: tap the player, then the position.
+    press(`bench-${id(3)}`);
+    const other = screen
+      .getAllByTestId(/^position-/)
+      .map((p) => p.props.testID as string)
+      .find((x) => x !== "position-gk")!;
+    press(other);
+    expect(log().filter((x) => x === "lineup_changed")).toHaveLength(1);
+    press("match-several-make");
+    expect(log().filter((x) => x === "lineup_changed")).toHaveLength(2);
+    expect(screen.getByTestId("position-gk").props.accessibilityLabel).toContain("Bo Berg");
+    fireEvent(screen.getByTestId("position-gk"), "longPress");
+    press(other);
+    expect(screen.getByTestId("position-gk").props.accessibilityLabel).toContain("Cleo Berg");
+    expect(screen.getByTestId(other).props.accessibilityLabel).toContain("Bo Berg");
+  });
+
+  it("does not let someone sent off play again", () => {
+    show();
+    choose();
+    press("position-gk");
+    press(`place-${id(1)}`);
+    press("position-gk");
+    press("match-sent-off");
+    expect(screen.getByText("Utvisad")).toBeTruthy();
+    press("position-gk");
+    expect(screen.queryByTestId(`place-${id(1)}`)).toBeNull();
+    expect(screen.getByTestId(`place-${id(2)}`)).toBeTruthy();
+  });
+
+  it("follows another phone's match until it takes over", () => {
+    const f = formats.items.find((x) => x.format.key === "football_5")!;
+    const claimed = (n: number, tool: string) => ({
+      id: id(n),
+      tool,
+      type: "keeper_claimed",
+      payload: { takeover: false },
+      occurredAt: "2026-12-20T12:59:00.000Z",
+      madeAt: "2026-12-20T12:59:00.000Z",
+      deviceId: "0199d2a0-0000-4000-8000-0000000000ee",
+      replacesEventId: null,
+    });
+    const { key, name, positions } = f.formations[0]!;
+    show(
+      doc({
+        record: { format: f.format, formation: { id: null, key, name, positions } } as never,
+        events: [claimed(50, "clock"), claimed(51, "playing_time")],
+      }),
+    );
+    fireEvent.press(screen.getByTestId("match-clock-main"));
+    expect(client.getQueryData(["matchLocal", ACTIVITY, ME])).toBeUndefined();
+    press("match-take-over");
+    expect(screen.queryByTestId("match-follows")).toBeNull();
+    press("match-clock-main");
+    expect(log()).toEqual(["claim:clock", "claim:playing_time", "period_started"]);
+  });
+
+  it("shows a protected player by number, and blocks screenshots", () => {
+    show(doc({ players: [player(1, "Alva"), { ...player(9, "X"), person: null }] }));
+    choose();
+    expect(screen.getByText("Skyddad spelare, nummer 9")).toBeTruthy();
+    expect(mockProtect).toHaveBeenLastCalledWith(true);
+  });
+
+  it("says so when the club has turned it off", () => {
+    show(doc({ tools: [] }));
+    expect(screen.getByTestId("match-off")).toBeTruthy();
+  });
+});

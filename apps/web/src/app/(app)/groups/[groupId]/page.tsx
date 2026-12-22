@@ -191,6 +191,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
           >
             {t("documents.title")}
           </a>
+          {group.canManagePlayingTime ? (
+            <>
+              {" · "}
+              <a
+                href={`/clubs/${group.clubId}/match-formats`}
+                className="underline"
+                data-testid="group-match-formats-link"
+              >
+                {t("matches.admin.title")}
+              </a>
+            </>
+          ) : null}
           {group.canReadCashDesk ? (
             <>
               {" · "}

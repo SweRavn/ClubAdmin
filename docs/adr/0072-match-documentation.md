@@ -1,6 +1,6 @@
 # 0072 — Match documentation: one match, one clock, and tools that share them
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-22); to be built
+**Status:** Accepted (the maintainer's decisions of 2026-12-22); part A built
 in P3.22. Builds on ADR 0034 (activities), ADR 0035 (attendance and the
 offline outbox), ADR 0028 (the mobile app) and ADR 0025 (authorization).
 The Phase 4 match reports and tournaments use it.
@@ -110,3 +110,32 @@ substitutions. Sports halls and pitches often have no network.
   attach to.
 - *Merging two devices' clocks automatically:* gives plausible but wrong
   times when both are offline. One keeper is easy to understand.
+
+## As implemented, part A (P3.22, 2026-12-22)
+
+- **Migration 0086** has the tables of `docs/domain-model.md`, "Match
+  documentation". An event's payload names rows of `match_people`, never
+  person IDs: merging duplicate people moves one column, erasure empties it.
+- **Keeping the clock is events too.** Taking over the clock or a tool,
+  accepting or ignoring what another device recorded, and voiding are events
+  in the same log, so they work without a network. There is therefore no
+  endpoint of its own for the keeper; a take-over is audited when the server
+  stores it.
+- **`match_events` and `match_playing_times` have no record history:** the
+  first is never changed, the second is derived from it.
+- **A formation has exactly as many positions as the format has players on
+  the pitch.** Its names are translated for the shipped ones; copying one
+  gives the texts in the user's language, which are then the club's own.
+- **The format is chosen until the match starts;** after that the answer is
+  `409 match_started`.
+- **Off and on:** `clubs.match_playing_time` (on by default), one tap in the
+  club's settings.
+- **Retention:** `app.purge_expired_attendance` deletes the minutes, the
+  line-up events and the people of a match with the attendance; the format
+  and the clock stay.
+- **The app is locked to portrait** (ADR 0028), so the landscape layout is
+  seen on tablets only. The phone writes its log to encrypted storage at
+  most once a second, as the outbox does: an app killed within a second of a
+  tap can lose that tap.
+- **The seed** has its matches in IK Norrbacka's P2012; SVK has no football
+  team born 2015.

@@ -24,6 +24,7 @@ export {
   canRespondInGroup,
   canSendAnnouncements,
   clubPermissions,
+  matchToolsOf,
   parentRefOf,
   paysFor,
   permits,

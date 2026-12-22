@@ -641,6 +641,18 @@ async function clubPart(
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
       },
+      // Match documentation (P3.22): one's own minutes, which only the
+      // coaches otherwise see (ADR 0072 decision 7). Nobody else's.
+      {
+        key: "matchPlayingTimes",
+        rows: await of(sql`
+          SELECT t.id, r.activity_id, a.title, t.played_on, t.seconds, t.periods, t.started
+          FROM public.match_playing_times t
+          JOIN public.match_records r ON r.id = t.match_record_id
+          JOIN public.activities a ON a.id = r.activity_id
+          WHERE t.club_id = ${clubId} AND t.person_id = ${subjectId}
+          ORDER BY t.played_on, t.id`),
+      },
       // Profile pictures the club has of the person (P3.3): the club's own;
       // the common one is in the platform's part.
       {

@@ -5,20 +5,23 @@
 // week's activities (at most PREFETCH_ACTIVITIES, with their answers and, when
 // the group travels on its own, their car pools; the programme of a cup's
 // activity with that day of it, P2.9), the
-// events on the schedule, the inbox and its count. Prefetched data is kept
+// matches a coach documents (P3.22), the events on the schedule, the inbox and its count. Prefetched data is kept
 // fresh for PREFETCH_FRESH_MS, so reopening the app does not fetch it again.
 
 import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { documentsMatch, matchFormatsQuery, matchQuery } from "../api/matches.ts";
 import {
   activityQuery,
   carpoolQuery,
   eventQuery,
+  myPermissionsQuery,
   programmeQuery,
   programmeTimelineQuery,
   responseSummaryQuery,
   type ScheduleEntry,
+  type Schemas,
   useScope,
 } from "../api/queries.ts";
 import { useSession } from "./session.tsx";
@@ -31,7 +34,14 @@ export const PREFETCH_FRESH_MS = 10 * 60_000;
 export function prefetchTargets(
   entries: readonly ScheduleEntry[],
   now: number,
-): { activities: string[]; answers: string[]; events: string[] } {
+): {
+  activities: string[];
+  answers: string[];
+  events: string[];
+  matches: (Pick<ScheduleEntry, "activityId" | "kind" | "status" | "groups"> & {
+    clubId: string;
+  })[];
+} {
   const until = now + PREFETCH_DAYS * 86_400_000;
   const coming = entries
     .filter((e) => Date.parse(e.endsAt) > now && Date.parse(e.startsAt) < until)
@@ -40,6 +50,15 @@ export function prefetchTargets(
   return {
     activities: coming.map((e) => e.activityId),
     answers: coming.filter((e) => e.responseMode !== "none").map((e) => e.activityId),
+    matches: coming
+      .filter((e) => e.kind === "match")
+      .map(({ activityId, kind, status, groups, club }) => ({
+        activityId,
+        kind,
+        status,
+        groups,
+        clubId: club.id,
+      })),
     events: [...new Set(coming.flatMap((e) => (e.eventId ? [e.eventId] : [])))],
   };
 }
@@ -81,6 +100,21 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
         if (activity?.transportMode === "own") {
           void client.prefetchQuery({ ...carpoolQuery(api, scope, id), ...options });
         }
+      });
+    }
+    // A coach's matches (P3.22): the players and the formats, so that the
+    // whole match can be documented without coverage.
+    const mine = client.getQueryData<Schemas["MyGroups"]>(["groups", ...scope])?.groups;
+    for (const match of targets.matches) {
+      // Most who have a match in their schedule lead no team: nothing to fetch for them.
+      const leads = (g: NonNullable<typeof mine>[number]) =>
+        g.functions.some((f) => f !== "member") && match.groups.some((x) => x.id === g.group.id);
+      if (mine && !mine.some(leads)) continue;
+      const permissions = myPermissionsQuery(api, personId, match.clubId);
+      void client.prefetchQuery({ ...permissions, ...options }).then(() => {
+        if (!documentsMatch(client.getQueryData(permissions.queryKey), match)) return;
+        void client.prefetchQuery({ ...matchQuery(api, scope, match.activityId), ...options });
+        void client.prefetchQuery({ ...matchFormatsQuery(api, scope, match.clubId), ...options });
       });
     }
     for (const id of targets.answers) {

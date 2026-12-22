@@ -32,6 +32,7 @@ import { GrantsModule } from "./modules/grants/index.ts";
 import { GroupsModule } from "./modules/groups/index.ts";
 import { GuardianshipsModule } from "./modules/guardianships/index.ts";
 import { JoiningModule } from "./modules/joining/index.ts";
+import { MatchesModule } from "./modules/matches/index.ts";
 import { MeetingsModule } from "./modules/meetings/index.ts";
 import { MembersModule } from "./modules/members/index.ts";
 import { MembershipsModule } from "./modules/memberships/index.ts";
@@ -93,6 +94,7 @@ const MODULES = [
   PaymentsModule,
   FeesModule,
   CashDesksModule,
+  MatchesModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

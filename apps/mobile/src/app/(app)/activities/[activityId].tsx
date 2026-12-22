@@ -15,6 +15,7 @@ import { useState } from "react";
 import { Linking, TextInput, View } from "react-native";
 import { useFormatter, useLocale, useTranslations } from "use-intl";
 
+import { documentsMatch } from "../../../api/matches.ts";
 import {
   type SchedulePage,
   useActivity,
@@ -22,6 +23,7 @@ import {
   useCancelActivity,
   useCarpool,
   useMyGroups,
+  useMyPermissions,
   useResponseList,
   useResponseSummary,
 } from "../../../api/queries.ts";
@@ -112,6 +114,10 @@ function Activity({ activityId }: { activityId: string }) {
         groups.some((x) => x.id === g.group.id) &&
         g.functions.some((f) => f !== "member" && f !== "physio"),
     );
+  const permissions = useMyPermissions(
+    kind === "match" && leads ? (a?.clubId ?? cached!.club.id) : "",
+  );
+  const documents = documentsMatch(permissions.data, { kind, status, groups });
   const when =
     (a?.allDay ?? cached?.allDay)
       ? format.dateTime(startsAt, { dateStyle: "full", timeZone: zone })
@@ -204,6 +210,14 @@ function Activity({ activityId }: { activityId: string }) {
           label={t("mobile.takeAttendance")}
           onPress={() => router.push(`/attendance/${activityId}`)}
           testID="take-attendance"
+        />
+      ) : null}
+      {documents ? (
+        <Button
+          kind="secondary"
+          label={t("matches.open")}
+          onPress={() => router.push(`/match/${activityId}`)}
+          testID="open-match"
         />
       ) : null}
 

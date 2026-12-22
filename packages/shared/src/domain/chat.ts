@@ -348,6 +348,8 @@ export type RealtimeServerEvent =
   | { type: "chat.updated"; clubId: string; chatId: string }
   | { type: "chat.read"; clubId: string; chatId: string; personId: string; messageId: string }
   | { type: "typing"; clubId: string; chatId: string; personId: string }
+  /** A match's events changed (P3.22): fetch its documentation again. */
+  | { type: "match.changed"; clubId: string; activityId: string }
   /** The caller's chats changed (added, removed): refresh the list. */
   | { type: "chats.changed" }
   /** What the caller may do changed (P1.15 A2): refresh permissions. */

@@ -1,0 +1,502 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Match documentation (P3.22, ADR 0072) through the HTTP API: a coach picks
+// a format and formation, sends events from a phone that was offline and
+// whose clock is wrong, and gets the minutes to the second; the same batch
+// twice is stored once; two phones have one clock and the other's events are
+// shown as conflicts. The team manager, club managers, guardians and players
+// get nothing. A match keeps its copy when the club changes its formation.
+// Merging and erasing people follow into the log without changing it.
+
+import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import {
+  type MatchDocumentation,
+  type MatchFormat,
+  type MatchFormation,
+  type MatchFormatList,
+  parseMatchEventBody,
+  playingTime,
+  type RecordMatchEventsResult,
+  shippedMatchFormat,
+  uuidv7,
+} from "@laganda/shared";
+import type { InjectOptions } from "fastify";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { actor, buildClub, buildPerson, type BuiltPerson } from "../../testing/builders.ts";
+import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
+import { type CoreServices, createCoreServices } from "../../testing/services.ts";
+import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
+
+const MIN = 60_000;
+let t: TestDatabase;
+let s: CoreServices;
+let app: TestApp;
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  s = createCoreServices(t.db);
+  app = await createTestApp({
+    NODE_ENV: "development",
+    DATABASE_URL: t.url("app"),
+    DEV_AUTH: "true",
+    DEV_AUTH_KEY: TEST_DEV_AUTH_KEY,
+    ...NO_RATE_LIMITS,
+  });
+});
+afterAll(async () => {
+  await app?.close();
+  await t?.drop();
+});
+
+async function api(
+  personId: string,
+  method: "GET" | "PUT" | "POST" | "PATCH",
+  url: string,
+  body?: unknown,
+) {
+  return app.app
+    .getHttpAdapter()
+    .getInstance()
+    .inject({
+      method,
+      url: `/api/v1${url}`,
+      headers: { authorization: `Bearer ${await devToken(personId, { mfa: true })}` },
+      ...(body !== undefined ? { payload: body as Record<string, unknown> } : {}),
+    } satisfies InjectOptions);
+}
+const detail = (res: { json: <T>() => T }) => res.json<{ detail?: string }>().detail;
+
+async function team() {
+  const club = await buildClub(s);
+  const group = await s.groups.createGroup(club.ctx, { name: "P2015", kind: "team" });
+  const join = async (
+    fn: "member" | "head_coach" | "assistant_coach" | "team_manager",
+    overrides = {},
+  ): Promise<BuiltPerson> => {
+    const person = await buildPerson(s, overrides);
+    await s.memberships.addMember(club.ctx, person.id);
+    await s.memberships.addToGroup(club.ctx, group.id, person.id, fn);
+    return person;
+  };
+  const coach = await join("head_coach");
+  const assistant = await join("assistant_coach");
+  const teamManager = await join("team_manager");
+  const [anna, bo, cia] = [await join("member"), await join("member"), await join("member")];
+  const hidden = await join("member", { protectedIdentity: true });
+  const parent = await buildPerson(s);
+  const { child } = await s.guardianships.addChild(actor(parent.id), {
+    givenName: "Oskar",
+    familyName: parent.familyName,
+    birthDate: "2015-05-01",
+  });
+  await s.memberships.addMember(club.ctx, child.id);
+  await s.memberships.addToGroup(club.ctx, group.id, child.id);
+  // The match began half an hour ago; they were in the team by then.
+  await t.query(
+    "admin",
+    "UPDATE group_memberships SET valid_from = valid_from - interval '2 days' WHERE group_id = $1",
+    [group.id],
+  );
+  const start = Date.now() - 30 * MIN;
+  const create = async (kind: "match" | "training" = "match") =>
+    (
+      await s.activities.createActivity(club.ctx, group.id, {
+        kind,
+        title: "Hemma mot Gästerna",
+        startsAt: new Date(start).toISOString(),
+        endsAt: new Date(start + 90 * MIN).toISOString(),
+      })
+    ).activity.id;
+  return {
+    club,
+    groupId: group.id,
+    coach,
+    assistant,
+    teamManager,
+    anna,
+    bo,
+    cia,
+    hidden,
+    parent,
+    child,
+    start,
+    create,
+    matchId: await create(),
+  };
+}
+type Team = Awaited<ReturnType<typeof team>>;
+
+const FIVE = { format: { key: "football_5" }, formation: { key: "football_5-2-2" } };
+
+/** A phone with its own clock; events in minutes from the match's start. */
+function phone(x: Team, person: { id: string }, clockWrongBy = 0) {
+  const deviceId = uuidv7();
+  const event = (
+    minutes: number,
+    tool: string,
+    type: string,
+    payload: Record<string, unknown> = {},
+    replacesEventId: string | null = null,
+    madeMinutes = minutes,
+  ) => ({
+    id: uuidv7(x.start + madeMinutes * MIN + clockWrongBy),
+    tool,
+    type,
+    payload,
+    replacesEventId,
+    occurredAt: new Date(x.start + minutes * MIN + clockWrongBy).toISOString(),
+  });
+  const lineup = (minutes: number, who: Record<string, string | null>) =>
+    event(minutes, "playing_time", "lineup_changed", {
+      changes: Object.entries(who).map(([positionId, personId]) => ({ positionId, personId })),
+    });
+  const send = async (
+    events: ReturnType<typeof event>[],
+    matchId = x.matchId,
+  ): Promise<RecordMatchEventsResult> => {
+    const res = await api(person.id, "POST", `/activities/${matchId}/match/events`, {
+      deviceId,
+      sentAt: new Date(Date.now() + clockWrongBy).toISOString(),
+      events,
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json();
+  };
+  return { deviceId, event, lineup, send };
+}
+
+const read = async (x: Team, person: { id: string }, matchId = x.matchId) => {
+  const res = await api(person.id, "GET", `/activities/${matchId}/match`);
+  expect(res.statusCode, res.body).toBe(200);
+  return res.json<MatchDocumentation>();
+};
+const minutesOf = async (matchId: string) =>
+  new Map(
+    (
+      await t.query<{ person_id: string; seconds: number }>(
+        "admin",
+        `SELECT p.person_id, p.seconds FROM match_playing_times p
+         JOIN match_records r ON r.id = p.match_record_id WHERE r.activity_id = $1`,
+        [matchId],
+      )
+    ).rows.map((r) => [r.person_id, r.seconds]),
+  );
+/** What an app computes from the answer: the same functions as the API's. */
+const compute = (doc: MatchDocumentation, now: number) =>
+  playingTime(
+    doc.events.map((e) => ({
+      ...parseMatchEventBody(e.tool, e.type, e.payload)!,
+      id: e.id,
+      at: Date.parse(e.occurredAt),
+      madeAt: Date.parse(e.madeAt),
+      deviceId: e.deviceId,
+      replacesEventId: e.replacesEventId,
+    })),
+    { formation: doc.record!.formation, squad: [] },
+    now,
+  );
+
+describe("a match's documentation", () => {
+  it("starts with a format and formation, and gives minutes to the second", async () => {
+    const x = await team();
+    const empty = await read(x, x.coach);
+    expect(empty).toMatchObject({ record: null, tools: ["clock", "playing_time"], previous: null });
+    expect(empty.players).toHaveLength(5);
+    // Nobody has answered: everyone is expected; a protected player is there.
+    expect(empty.players.every((p) => p.expected)).toBe(true);
+    expect(empty.players.map((p) => p.personId)).toContain(x.hidden.id);
+
+    const set = await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    expect(set.statusCode, set.body).toBe(200);
+    expect(set.json<MatchDocumentation>().record).toMatchObject({
+      format: { key: "football_5", playersOnPitch: 5 },
+      formation: { key: "football_5-2-2" },
+      status: "not_started",
+    });
+
+    const p = phone(x, x.coach);
+    const batch = [
+      p.event(-5, "clock", "keeper_claimed", { takeover: false }),
+      p.event(-5, "playing_time", "keeper_claimed", { takeover: false }),
+      p.lineup(-4, { lb: x.anna.id, rb: x.bo.id }),
+      p.event(0, "clock", "period_started", { period: 1 }),
+      p.lineup(7.25, { lb: x.cia.id }),
+      p.event(15, "clock", "period_ended"),
+      p.event(20, "clock", "period_started", { period: 2 }),
+      p.event(25, "clock", "match_finished"),
+    ];
+    const first = await p.send(batch);
+    expect(first.clockOffsetMs).toBe(0);
+    expect(first.results.every((r) => r.status === "stored")).toBe(true);
+    // Sent again, as an app that got no answer does: nothing twice.
+    const again = await p.send(batch);
+    expect(again.results.every((r) => r.status === "known")).toBe(true);
+
+    const doc = await read(x, x.assistant);
+    expect(doc.events).toHaveLength(batch.length);
+    expect(doc.record).toMatchObject({ status: "finished" });
+    const stored = await minutesOf(x.matchId);
+    expect(stored.get(x.anna.id)).toBe(7.25 * 60);
+    expect(stored.get(x.bo.id)).toBe(20 * 60);
+    expect(stored.get(x.cia.id)).toBe(12.75 * 60);
+    expect(compute(doc, Date.now()).players.get(x.cia.id)?.ms).toBe(12.75 * MIN);
+
+    // The log names nobody: its people are in a table of their own.
+    const { rows } = await t.query<{ payload: unknown }>(
+      "admin",
+      "SELECT payload FROM match_events WHERE type = 'lineup_changed'",
+    );
+    expect(JSON.stringify(rows)).not.toContain(x.anna.id);
+  });
+
+  it("corrects a phone whose clock is ten minutes wrong", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const p = phone(x, x.coach, 10 * MIN);
+    const { clockOffsetMs } = await p.send([
+      p.lineup(-1, { lb: x.anna.id }),
+      p.event(0, "clock", "period_started", { period: 1 }),
+      p.event(15, "clock", "period_ended"),
+    ]);
+    expect(Math.abs(clockOffsetMs + 10 * MIN)).toBeLessThan(5_000);
+    const [, kickOff] = (await read(x, x.coach)).events;
+    expect(Math.abs(Date.parse(kickOff!.occurredAt) - x.start)).toBeLessThan(5_000);
+    // The next batch gets the same correction, however slow the network.
+    const next = await p.send([p.event(20, "clock", "period_started", { period: 2 })]);
+    expect(next.clockOffsetMs).toBe(clockOffsetMs);
+    expect((await minutesOf(x.matchId)).get(x.anna.id)).toBeGreaterThanOrEqual(15 * 60);
+  });
+
+  it("has one clock when two phones recorded without a network", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const [a, b] = [phone(x, x.coach), phone(x, x.assistant)];
+    // The assistant's phone gets its network back first.
+    await b.send([
+      b.event(1, "clock", "keeper_claimed", { takeover: false }),
+      b.event(1, "clock", "period_started", { period: 1 }),
+    ]);
+    await a.send([
+      a.event(0, "clock", "keeper_claimed", { takeover: false }),
+      a.event(0, "clock", "period_started", { period: 1 }),
+      a.event(15, "clock", "period_ended"),
+    ]);
+    const { clock } = compute(await read(x, x.coach), Date.now());
+    expect(clock).toMatchObject({ keeper: a.deviceId, startedAt: x.start, status: "break" });
+    expect(clock.conflicts).toHaveLength(1);
+    // The assistant takes over: audited, and the clock is theirs from now on.
+    await b.send([
+      b.event(16, "clock", "keeper_claimed", { takeover: true }),
+      b.event(20, "clock", "period_started", { period: 2 }),
+    ]);
+    expect(compute(await read(x, x.coach), Date.now()).clock).toMatchObject({
+      keeper: b.deviceId,
+      period: 2,
+    });
+    const audits = await t.query(
+      "admin",
+      "SELECT 1 FROM audit.events WHERE action = 'match.taken_over' AND resource_id = $1",
+      [x.matchId],
+    );
+    expect(audits.rows).toHaveLength(1);
+  });
+
+  it("refuses what it cannot use and keeps the rest of the batch", async () => {
+    const x = await team();
+    const missing = await api(x.coach.id, "POST", `/activities/${x.matchId}/match/events`, {
+      deviceId: uuidv7(),
+      sentAt: new Date().toISOString(),
+      events: [phone(x, x.coach).event(0, "clock", "match_finished")],
+    });
+    expect(missing.statusCode).toBe(404);
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const stranger = await buildPerson(s);
+    const p = phone(x, x.coach);
+    const { results } = await p.send([
+      p.event(0, "clock", "period_started", { period: 1 }),
+      p.event(0, "clock", "period_started", { period: "one" }),
+      p.event(0, "chess", "moved"),
+      p.lineup(1, { lb: stranger.id }),
+      p.event(-3 * 24 * 60, "clock", "clock_stopped"),
+    ]);
+    expect(results.map((r) => r.reason ?? r.status)).toEqual([
+      "stored",
+      "invalid",
+      "invalid",
+      "person_unknown",
+      "out_of_range",
+    ]);
+    // The format is chosen before the start; the same choice again is fine.
+    const late = await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, {
+      format: { key: "football_7" },
+      formation: { key: "football_7-2-3-1" },
+    });
+    expect(late.statusCode).toBe(409);
+    expect(detail(late)).toBe("match_started");
+    expect((await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE)).statusCode).toBe(
+      200,
+    );
+  });
+
+  it("is only for matches, and offers the team's last format", async () => {
+    const x = await team();
+    const training = await x.create("training");
+    const no = await api(x.coach.id, "GET", `/activities/${training}/match`);
+    expect(detail(no)).toBe("match_not_a_match");
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    expect((await read(x, x.coach, await x.create())).previous).toEqual(FIVE);
+  });
+});
+
+describe("who sees it", () => {
+  it("nobody but the coaches, also when a request is made by hand", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    for (const [who, person] of Object.entries({
+      "team manager": x.teamManager,
+      "club manager": x.club.manager,
+      guardian: x.parent,
+      player: x.anna,
+    })) {
+      const res = await api(person.id, "GET", `/activities/${x.matchId}/match`);
+      expect(res.statusCode, who).toBe(403);
+      const post = await api(person.id, "POST", `/activities/${x.matchId}/match/events`, {
+        deviceId: uuidv7(),
+        sentAt: new Date().toISOString(),
+        events: [phone(x, x.coach).event(0, "clock", "match_finished")],
+      });
+      expect(post.statusCode, who).toBe(403);
+    }
+    const other = await team();
+    expect((await api(other.coach.id, "GET", `/activities/${x.matchId}/match`)).statusCode).toBe(
+      404,
+    );
+  });
+
+  it("not even the coaches when the club has turned playing time off", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    await s.clubs.updateSettings(x.club.ctx, { matchPlayingTime: false });
+    expect(await read(x, x.coach)).toMatchObject({ tools: [], record: null, players: [] });
+    const p = phone(x, x.coach);
+    const { results } = await p.send([p.event(0, "clock", "match_finished")]);
+    expect(results[0]).toMatchObject({ status: "refused", reason: "not_allowed" });
+  });
+});
+
+describe("a club's own formats", () => {
+  const KIN_BALL = {
+    name: "Kin-ball",
+    sport: "Kin-ball",
+    periodKind: "time",
+    periodCount: 3,
+    periodSeconds: 900,
+    clockStops: true,
+    playersOnPitch: 2,
+    pitch: "plain",
+  };
+  const positions = (x = 0.3) => [
+    { id: "p1", label: "V", name: "Vänster", x, y: 0.5, goalkeeper: false },
+    { id: "p2", label: "H", name: "Höger", x: 0.7, y: 0.5, goalkeeper: false },
+  ];
+
+  it("can be chosen by every team, and a match keeps its copy when they change", async () => {
+    const x = await team();
+    const clubUrl = `/clubs/${x.club.id}`;
+    const manager = x.club.manager.id;
+    expect((await api(x.coach.id, "POST", `${clubUrl}/match-formats`, KIN_BALL)).statusCode).toBe(
+      403,
+    );
+    const created = await api(manager, "POST", `${clubUrl}/match-formats`, KIN_BALL);
+    expect(created.statusCode, created.body).toBe(201);
+    const id = created.json<MatchFormat>().format.id!;
+    const wrong = await api(manager, "POST", `${clubUrl}/match-formations`, {
+      format: { id },
+      name: "En",
+      positions: positions().slice(1),
+    });
+    expect(detail(wrong)).toBe("match_formation_size");
+    const formation = (
+      await api(manager, "POST", `${clubUrl}/match-formations`, {
+        format: { id },
+        name: "Bredd",
+        positions: positions(),
+      })
+    ).json<MatchFormation>();
+    // A coach's own formation is the team's.
+    const own = await api(x.coach.id, "POST", `/groups/${x.groupId}/match-formations`, {
+      format: { id },
+      name: "Vår",
+      positions: positions(0.1),
+    });
+    expect(own.statusCode, own.body).toBe(201);
+    const listed = (
+      await api(x.coach.id, "GET", `${clubUrl}/match-formats`)
+    ).json<MatchFormatList>();
+    expect(listed.items.at(-1)?.formations.map((f) => f.name)).toEqual(["Bredd", "Vår"]);
+    expect(listed.items[0]?.format.key).toBe("football_5");
+
+    const chosen = { format: { id }, formation: { id: formation.id } };
+    expect(
+      (await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, chosen)).statusCode,
+    ).toBe(200);
+    // The number on the pitch is fixed while formations use it.
+    const inUse = await api(manager, "PATCH", `${clubUrl}/match-formats/${id}`, {
+      format: { ...KIN_BALL, playersOnPitch: 3 },
+    });
+    expect(detail(inUse)).toBe("match_format_in_use");
+    await api(manager, "PATCH", `${clubUrl}/match-formations/${formation.id}`, {
+      positions: positions(0.2),
+    });
+    await api(manager, "PATCH", `${clubUrl}/match-formats/${id}`, { archived: true });
+    const { record } = await read(x, x.coach);
+    expect(record?.format.name).toBe("Kin-ball");
+    expect(record?.formation.positions[0]?.x).toBe(0.3);
+    // An archived one is not offered again.
+    expect((await read(x, x.coach, await x.create())).previous).toBeNull();
+    // The club's formation is not the team's to change.
+    expect(
+      (
+        await api(x.coach.id, "PATCH", `/groups/${x.groupId}/match-formations/${formation.id}`, {
+          name: "Min",
+        })
+      ).statusCode,
+    ).toBe(404);
+  });
+});
+
+describe("the people in the log", () => {
+  it("are erased without a change to the log, and leave no minutes", async () => {
+    const x = await team();
+    await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, FIVE);
+    const p = phone(x, x.coach);
+    await p.send([
+      p.lineup(-1, { lb: x.anna.id, rb: x.bo.id }),
+      p.event(0, "clock", "period_started", { period: 1 }),
+      p.event(15, "clock", "match_finished"),
+    ]);
+    await t.query("retention", "SELECT privacy.erase_person($1, 'test')", [x.anna.id]);
+    expect([...(await minutesOf(x.matchId)).keys()]).toEqual([x.bo.id]);
+    const doc = await read(x, x.coach);
+    expect(JSON.stringify(doc.events)).not.toContain(x.anna.id);
+    // A later correction computes the others again, not the erased.
+    await p.send([p.lineup(10, { rb: x.cia.id })]);
+    const stored = await minutesOf(x.matchId);
+    expect(stored.get(x.bo.id)).toBe(10 * 60);
+    expect(stored.get(x.cia.id)).toBe(5 * 60);
+    expect(stored.size).toBe(2);
+  });
+
+  it("cannot be changed or deleted by the app's role", async () => {
+    await expect(t.query("app", "DELETE FROM match_events")).rejects.toThrow(/permission denied/);
+    await expect(t.query("app", "UPDATE match_events SET payload = '{}'")).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+});
+
+it("shipped formations exist for the tests' choices", () => {
+  expect(shippedMatchFormat("football_5")?.formations.map((f) => f.key)).toContain(
+    FIVE.formation.key,
+  );
+});

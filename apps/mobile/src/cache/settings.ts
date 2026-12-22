@@ -35,6 +35,9 @@ export const appSettings = {
     if (deviceId) settings.set(`push-device.${personId}`, deviceId);
     else settings.remove(`push-device.${personId}`);
   },
+  /** This installation in the matches' logs (P3.22): which phone keeps the clock. */
+  matchDevice: () => settings.getString("match-device") ?? null,
+  setMatchDevice: (id: string) => settings.set("match-device", id),
   /** Forgets everything about a person (logout). */
   forget: (personId: string) => {
     settings.remove(`last-club.${personId}`);

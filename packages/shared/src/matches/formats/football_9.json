@@ -1,0 +1,249 @@
+{
+  "key": "football_9",
+  "format": {
+    "name": "Football 9 a side",
+    "sport": "Football",
+    "periodKind": "time",
+    "periodCount": 3,
+    "periodSeconds": 1500,
+    "clockStops": false,
+    "playersOnPitch": 9,
+    "pitch": "football"
+  },
+  "formations": [
+    {
+      "key": "football_9-3-3-2",
+      "name": "3-3-2",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "lb",
+          "label": "LB",
+          "name": "Left back",
+          "x": 0.17,
+          "y": 0.72,
+          "goalkeeper": false
+        },
+        {
+          "id": "cb",
+          "label": "CB",
+          "name": "Centre back",
+          "x": 0.5,
+          "y": 0.76,
+          "goalkeeper": false
+        },
+        {
+          "id": "rb",
+          "label": "RB",
+          "name": "Right back",
+          "x": 0.83,
+          "y": 0.72,
+          "goalkeeper": false
+        },
+        {
+          "id": "lm",
+          "label": "LM",
+          "name": "Left midfielder",
+          "x": 0.17,
+          "y": 0.48,
+          "goalkeeper": false
+        },
+        {
+          "id": "cm",
+          "label": "CM",
+          "name": "Central midfielder",
+          "x": 0.5,
+          "y": 0.51,
+          "goalkeeper": false
+        },
+        {
+          "id": "rm",
+          "label": "RM",
+          "name": "Right midfielder",
+          "x": 0.83,
+          "y": 0.48,
+          "goalkeeper": false
+        },
+        {
+          "id": "lst",
+          "label": "LS",
+          "name": "Left striker",
+          "x": 0.33,
+          "y": 0.2,
+          "goalkeeper": false
+        },
+        {
+          "id": "rst",
+          "label": "RS",
+          "name": "Right striker",
+          "x": 0.67,
+          "y": 0.2,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "football_9-3-2-3",
+      "name": "3-2-3",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "lb",
+          "label": "LB",
+          "name": "Left back",
+          "x": 0.17,
+          "y": 0.72,
+          "goalkeeper": false
+        },
+        {
+          "id": "cb",
+          "label": "CB",
+          "name": "Centre back",
+          "x": 0.5,
+          "y": 0.76,
+          "goalkeeper": false
+        },
+        {
+          "id": "rb",
+          "label": "RB",
+          "name": "Right back",
+          "x": 0.83,
+          "y": 0.72,
+          "goalkeeper": false
+        },
+        {
+          "id": "lcm",
+          "label": "LCM",
+          "name": "Left central midfielder",
+          "x": 0.33,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "rcm",
+          "label": "RCM",
+          "name": "Right central midfielder",
+          "x": 0.67,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "lw",
+          "label": "LW",
+          "name": "Left wing",
+          "x": 0.15,
+          "y": 0.25,
+          "goalkeeper": false
+        },
+        {
+          "id": "st",
+          "label": "ST",
+          "name": "Striker",
+          "x": 0.5,
+          "y": 0.18,
+          "goalkeeper": false
+        },
+        {
+          "id": "rw",
+          "label": "RW",
+          "name": "Right wing",
+          "x": 0.85,
+          "y": 0.25,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "football_9-3-4-1",
+      "name": "3-4-1",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "lb",
+          "label": "LB",
+          "name": "Left back",
+          "x": 0.17,
+          "y": 0.74,
+          "goalkeeper": false
+        },
+        {
+          "id": "cb",
+          "label": "CB",
+          "name": "Centre back",
+          "x": 0.5,
+          "y": 0.77,
+          "goalkeeper": false
+        },
+        {
+          "id": "rb",
+          "label": "RB",
+          "name": "Right back",
+          "x": 0.83,
+          "y": 0.74,
+          "goalkeeper": false
+        },
+        {
+          "id": "lm",
+          "label": "LM",
+          "name": "Left midfielder",
+          "x": 0.12,
+          "y": 0.46,
+          "goalkeeper": false
+        },
+        {
+          "id": "lcm",
+          "label": "LCM",
+          "name": "Left central midfielder",
+          "x": 0.38,
+          "y": 0.51,
+          "goalkeeper": false
+        },
+        {
+          "id": "rcm",
+          "label": "RCM",
+          "name": "Right central midfielder",
+          "x": 0.62,
+          "y": 0.51,
+          "goalkeeper": false
+        },
+        {
+          "id": "rm",
+          "label": "RM",
+          "name": "Right midfielder",
+          "x": 0.88,
+          "y": 0.46,
+          "goalkeeper": false
+        },
+        {
+          "id": "st",
+          "label": "ST",
+          "name": "Striker",
+          "x": 0.5,
+          "y": 0.2,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

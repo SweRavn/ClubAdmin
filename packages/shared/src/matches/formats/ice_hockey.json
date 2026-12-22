@@ -1,0 +1,123 @@
+{
+  "key": "ice_hockey",
+  "format": {
+    "name": "Ice hockey",
+    "sport": "Ice hockey",
+    "periodKind": "time",
+    "periodCount": 3,
+    "periodSeconds": 1200,
+    "clockStops": true,
+    "playersOnPitch": 6,
+    "pitch": "ice_hockey"
+  },
+  "formations": [
+    {
+      "key": "ice_hockey-2-1-2",
+      "name": "2-1-2",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "ld",
+          "label": "LD",
+          "name": "Left defender",
+          "x": 0.27,
+          "y": 0.68,
+          "goalkeeper": false
+        },
+        {
+          "id": "rd",
+          "label": "RD",
+          "name": "Right defender",
+          "x": 0.73,
+          "y": 0.68,
+          "goalkeeper": false
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "name": "Centre",
+          "x": 0.5,
+          "y": 0.45,
+          "goalkeeper": false
+        },
+        {
+          "id": "lw",
+          "label": "LW",
+          "name": "Left wing",
+          "x": 0.18,
+          "y": 0.23,
+          "goalkeeper": false
+        },
+        {
+          "id": "rw",
+          "label": "RW",
+          "name": "Right wing",
+          "x": 0.82,
+          "y": 0.23,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "ice_hockey-1-2-2",
+      "name": "1-2-2",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "ld",
+          "label": "LD",
+          "name": "Left defender",
+          "x": 0.27,
+          "y": 0.7,
+          "goalkeeper": false
+        },
+        {
+          "id": "rd",
+          "label": "RD",
+          "name": "Right defender",
+          "x": 0.73,
+          "y": 0.7,
+          "goalkeeper": false
+        },
+        {
+          "id": "lw",
+          "label": "LW",
+          "name": "Left wing",
+          "x": 0.18,
+          "y": 0.45,
+          "goalkeeper": false
+        },
+        {
+          "id": "rw",
+          "label": "RW",
+          "name": "Right wing",
+          "x": 0.82,
+          "y": 0.45,
+          "goalkeeper": false
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "name": "Centre",
+          "x": 0.5,
+          "y": 0.2,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

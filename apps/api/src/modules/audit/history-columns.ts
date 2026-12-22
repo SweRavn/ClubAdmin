@@ -671,6 +671,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       owners_can_appoint_co_owners: "name_only",
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
+      match_playing_time: "name_only",
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),
       attendance_retention_months: num("attendance_retention_months"),
@@ -1069,6 +1070,15 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   // every change in the audit log (cash_desk.*, cash_desk_entry.*,
   // cash_desk_contribution.*); entries are never edited; the record history
   // stays for the auditor (like the books).
+  // Match documentation (P3.22, ADR 0072).
+  "public.match_formats":
+    "the club's own sport formats (no personal data): in the format editor (match_format.*)",
+  "public.match_formations":
+    "the club's and the teams' formations (no personal data): in the format editor (match_formation.*)",
+  "public.match_records":
+    "a match's record, derived from its event log: on the match's page (match.*)",
+  "public.match_people":
+    "the people a match's events name (IDs only): who played is for the coaches only (ADR 0072 decision 7)",
   "public.cash_desk_categories":
     "the club's cash desk categories (no personal data): on the categories page (cash_desk_category.*)",
   "public.cash_desks":

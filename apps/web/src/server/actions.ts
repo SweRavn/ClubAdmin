@@ -59,6 +59,7 @@ import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
+import { MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
@@ -4067,6 +4068,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
   ...CASH_DESK_ACTIONS,
+  ...MATCH_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

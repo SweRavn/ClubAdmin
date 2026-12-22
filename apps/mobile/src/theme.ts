@@ -34,8 +34,16 @@ export interface Theme {
   space: (n: number) => number;
   /** Minimum touch target (pt), the same in both densities. */
   touch: number;
-  /** Font sizes (pt, before the system's font scale). */
-  type: { title: number; h1: number; h2: number; body: number; small: number; tiny: number };
+  /** Font sizes (pt, before the system's font scale); `clock` is read from a distance. */
+  type: {
+    clock: number;
+    title: number;
+    h1: number;
+    h2: number;
+    body: number;
+    small: number;
+    tiny: number;
+  };
   /** Layout: the screen's padding, the gap between sections, a row's vertical padding. */
   layout: { screen: number; sections: number; rowPadding: number };
 }
@@ -46,12 +54,12 @@ const compactSpace = (n: number) => (n <= 1 ? n * 4 : n * 3);
 const DENSITY: Record<Density, Pick<Theme, "space" | "type" | "layout">> = {
   comfortable: {
     space: comfortableSpace,
-    type: { title: 20, h1: 24, h2: 18, body: 16, small: 14, tiny: 13 },
+    type: { clock: 32, title: 20, h1: 24, h2: 18, body: 16, small: 14, tiny: 13 },
     layout: { screen: 16, sections: 20, rowPadding: 8 },
   },
   compact: {
     space: compactSpace,
-    type: { title: 18, h1: 20, h2: 16, body: 15, small: 13, tiny: 12 },
+    type: { clock: 32, title: 18, h1: 20, h2: 16, body: 15, small: 13, tiny: 12 },
     layout: { screen: 12, sections: 12, rowPadding: 4 },
   },
 };

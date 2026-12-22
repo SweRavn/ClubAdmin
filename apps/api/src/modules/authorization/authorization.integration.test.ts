@@ -2089,6 +2089,79 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { active: false },
     },
+    // Match documentation (P3.22, ADR 0072 decision 7): the coaches only; club
+    // managers have the club's formats. The bodies give those allowed 400.
+    "GET /api/v1/clubs/:clubId/match-formats": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formats`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, coach: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/match-formats": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formats`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: {
+        name: "Matrix",
+        sport: "Matrix",
+        periodKind: "set",
+        periodCount: 3,
+        periodSeconds: null,
+        clockStops: false,
+        playersOnPitch: 1,
+        pitch: "plain",
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/match-formats/:formatId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formats/${uuidv7()}`,
+      expected: { ...ALL_FORBIDDEN, outsider: 404, operator: 404, manager: 404 },
+      body: { archived: true },
+    },
+    "POST /api/v1/clubs/:clubId/match-formations": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formations`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: {
+        format: { key: "football_5" },
+        name: "Matrix",
+        positions: [{ id: "p1", label: "P", name: "Matrix", x: 0.5, y: 0.5 }],
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/match-formations/:formationId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formations/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { archived: true },
+    },
+    "POST /api/v1/groups/:groupId/match-formations": {
+      url: () => `/api/v1/groups/${m.team.id}/match-formations`,
+      expected: { ...CLUB_FORBIDDEN, coach: 400 },
+      body: {
+        format: { key: "football_5" },
+        name: "Matrix",
+        positions: [{ id: "p1", label: "P", name: "Matrix", x: 0.5, y: 0.5 }],
+      },
+    },
+    "PATCH /api/v1/groups/:groupId/match-formations/:formationId": {
+      url: () => `/api/v1/groups/${m.team.id}/match-formations/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, coach: 404 },
+      body: { archived: true },
+    },
+    "GET /api/v1/activities/:activityId/match": {
+      url: () => `/api/v1/activities/${m.activityId}/match`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "PUT /api/v1/activities/:activityId/match": {
+      url: () => `/api/v1/activities/${m.activityId}/match`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      body: { format: { key: "football_5" }, formation: { key: "football_5-2-2" } },
+    },
+    "POST /api/v1/activities/:activityId/match/events": {
+      url: () => `/api/v1/activities/${m.activityId}/match/events`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      body: () => ({
+        deviceId: uuidv7(),
+        sentAt: new Date().toISOString(),
+        events: [
+          { id: uuidv7(), tool: "none", type: "none", occurredAt: new Date().toISOString() },
+        ],
+      }),
+    },
     "GET /api/v1/clubs/:clubId/groups/:groupId/cash-desk": {
       url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/cash-desk`,
       expected: { ...ALL_NOT_FOUND, coach: 200 },
@@ -3091,6 +3164,8 @@ describe("tenant isolation", () => {
       `/api/v1/groups/${m.team.id}/sizes`,
       `/api/v1/clubs/${m.clubA.id}/sizes`,
       `/api/v1/groups/${m.team.id}/dietary`,
+      `/api/v1/clubs/${m.clubA.id}/match-formats`,
+      `/api/v1/activities/${m.activityId}/match`,
       `/api/v1/events/${m.eventId}/dietary`,
       `/api/v1/groups/${m.team.id}/attendance?from=2026-01-01T00:00:00Z&to=2026-12-31T00:00:00Z`,
       `/api/v1/events/${m.eventId}`,

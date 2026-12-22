@@ -30,6 +30,7 @@ import { eventsDemoStep } from "./steps/events.ts";
 import { feesDemoStep } from "./steps/fees.ts";
 import { governingDemoStep } from "./steps/governing.ts";
 import { importsDemoStep } from "./steps/imports.ts";
+import { matchesDemoStep } from "./steps/matches.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
 import { paymentsDemoStep } from "./steps/payments.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
@@ -83,6 +84,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   dietaryDemoStep,
   dutiesDemoStep,
   programmesDemoStep,
+  // Match documentation (P3.22): after the call-ups and answers.
+  matchesDemoStep,
   // Profile pictures (P3.3): a few adults.
   picturesDemoStep,
   // Watches (P3.19): the clubs follow their federations' news; before the

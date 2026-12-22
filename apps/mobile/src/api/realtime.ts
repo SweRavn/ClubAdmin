@@ -139,6 +139,9 @@ class Connection {
       case "chats.changed":
         this.invalidateChats();
         break;
+      case "match.changed":
+        void this.client.invalidateQueries({ queryKey: ["match", event.activityId] });
+        break;
       case "authz.changed":
         void this.client.invalidateQueries();
         break;

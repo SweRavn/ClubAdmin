@@ -1,0 +1,139 @@
+{
+  "key": "handball",
+  "format": {
+    "name": "Handball",
+    "sport": "Handball",
+    "periodKind": "time",
+    "periodCount": 2,
+    "periodSeconds": 1800,
+    "clockStops": false,
+    "playersOnPitch": 7,
+    "pitch": "handball"
+  },
+  "formations": [
+    {
+      "key": "handball-3-3",
+      "name": "3-3",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "lw",
+          "label": "LW",
+          "name": "Left wing",
+          "x": 0.08,
+          "y": 0.18,
+          "goalkeeper": false
+        },
+        {
+          "id": "lbp",
+          "label": "LB",
+          "name": "Left back (handball)",
+          "x": 0.2,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "cbp",
+          "label": "CB",
+          "name": "Centre back (handball)",
+          "x": 0.5,
+          "y": 0.57,
+          "goalkeeper": false
+        },
+        {
+          "id": "rbp",
+          "label": "RB",
+          "name": "Right back (handball)",
+          "x": 0.8,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "rw",
+          "label": "RW",
+          "name": "Right wing",
+          "x": 0.92,
+          "y": 0.18,
+          "goalkeeper": false
+        },
+        {
+          "id": "pv",
+          "label": "PV",
+          "name": "Pivot",
+          "x": 0.5,
+          "y": 0.25,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "handball-2-4",
+      "name": "2-4",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "lw",
+          "label": "LW",
+          "name": "Left wing",
+          "x": 0.08,
+          "y": 0.18,
+          "goalkeeper": false
+        },
+        {
+          "id": "lbp",
+          "label": "LB",
+          "name": "Left back (handball)",
+          "x": 0.28,
+          "y": 0.52,
+          "goalkeeper": false
+        },
+        {
+          "id": "rbp",
+          "label": "RB",
+          "name": "Right back (handball)",
+          "x": 0.72,
+          "y": 0.52,
+          "goalkeeper": false
+        },
+        {
+          "id": "rw",
+          "label": "RW",
+          "name": "Right wing",
+          "x": 0.92,
+          "y": 0.18,
+          "goalkeeper": false
+        },
+        {
+          "id": "pv",
+          "label": "PV",
+          "name": "Pivot",
+          "x": 0.36,
+          "y": 0.25,
+          "goalkeeper": false
+        },
+        {
+          "id": "pv2",
+          "label": "PV2",
+          "name": "Second pivot",
+          "x": 0.64,
+          "y": 0.25,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

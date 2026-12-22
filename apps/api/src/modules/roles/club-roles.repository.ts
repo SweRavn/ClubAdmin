@@ -311,6 +311,24 @@ export async function holdersOfPermission(
   return rows.map((r) => ({ personId: r.person_id, roleIds: r.role_ids, groupIds: r.group_ids }));
 }
 
+/**
+ * Who holds one of the permissions through a role in the group: the devices
+ * a new event is told to. A club-wide or section role sees it at the next
+ * look instead.
+ */
+export async function groupHolders(
+  tx: Tx,
+  groupId: string,
+  permissions: readonly string[],
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ person_id: string }>(sql`
+    SELECT DISTINCT gm.person_id FROM public.group_memberships gm
+    JOIN public.role_permissions rp ON rp.role_id = gm.role_id
+    WHERE gm.group_id = ${groupId} AND gm.valid_to IS NULL
+      AND rp.permission = ANY (${`{${permissions.join(",")}}`}::text[])`);
+  return rows.map((r) => r.person_id);
+}
+
 export interface ClubAssignmentRow {
   id: string;
   personId: string;

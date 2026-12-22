@@ -1,0 +1,123 @@
+{
+  "key": "volleyball",
+  "format": {
+    "name": "Volleyball",
+    "sport": "Volleyball",
+    "periodKind": "set",
+    "periodCount": 5,
+    "periodSeconds": null,
+    "clockStops": false,
+    "playersOnPitch": 6,
+    "pitch": "volleyball"
+  },
+  "formations": [
+    {
+      "key": "volleyball-5-1",
+      "name": "5-1",
+      "positions": [
+        {
+          "id": "s",
+          "label": "S",
+          "name": "Setter",
+          "x": 0.83,
+          "y": 0.75,
+          "goalkeeper": false
+        },
+        {
+          "id": "oh1",
+          "label": "OH1",
+          "name": "Outside hitter 1",
+          "x": 0.83,
+          "y": 0.27,
+          "goalkeeper": false
+        },
+        {
+          "id": "mb1",
+          "label": "MB1",
+          "name": "Middle blocker 1",
+          "x": 0.5,
+          "y": 0.27,
+          "goalkeeper": false
+        },
+        {
+          "id": "opp",
+          "label": "OPP",
+          "name": "Opposite",
+          "x": 0.17,
+          "y": 0.27,
+          "goalkeeper": false
+        },
+        {
+          "id": "oh2",
+          "label": "OH2",
+          "name": "Outside hitter 2",
+          "x": 0.17,
+          "y": 0.75,
+          "goalkeeper": false
+        },
+        {
+          "id": "mb2",
+          "label": "MB2",
+          "name": "Middle blocker 2",
+          "x": 0.5,
+          "y": 0.75,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "volleyball-4-2",
+      "name": "4-2",
+      "positions": [
+        {
+          "id": "s",
+          "label": "S",
+          "name": "Setter",
+          "x": 0.83,
+          "y": 0.75,
+          "goalkeeper": false
+        },
+        {
+          "id": "oh1",
+          "label": "OH1",
+          "name": "Outside hitter 1",
+          "x": 0.83,
+          "y": 0.27,
+          "goalkeeper": false
+        },
+        {
+          "id": "mb1",
+          "label": "MB1",
+          "name": "Middle blocker 1",
+          "x": 0.5,
+          "y": 0.27,
+          "goalkeeper": false
+        },
+        {
+          "id": "s2",
+          "label": "S2",
+          "name": "Second setter",
+          "x": 0.17,
+          "y": 0.27,
+          "goalkeeper": false
+        },
+        {
+          "id": "oh2",
+          "label": "OH2",
+          "name": "Outside hitter 2",
+          "x": 0.17,
+          "y": 0.75,
+          "goalkeeper": false
+        },
+        {
+          "id": "mb2",
+          "label": "MB2",
+          "name": "Middle blocker 2",
+          "x": 0.5,
+          "y": 0.75,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

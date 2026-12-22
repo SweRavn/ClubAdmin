@@ -18,6 +18,10 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "the closure of the group tree (P3.20, ADR 0069), derived from groups.parent_group_id (which has history) by a trigger in the same transaction",
   "public.register_sort_keys":
     "the member register's name orderings per club (#47), derived from people and club_memberships (which have history) by triggers in the same transaction",
+  "public.match_events":
+    "a match's event log (P3.22, ADR 0072): append-only, corrections are new events; the app roles have no UPDATE or DELETE",
+  "public.match_playing_times":
+    "minutes per player and match (P3.22), derived from match_events in the same transaction",
   "public.automation_runs":
     "run log of automations (P3.18): IDs and reason codes, deleted after 90 days (maintainer decision 5)",
   "public.automation_messages":

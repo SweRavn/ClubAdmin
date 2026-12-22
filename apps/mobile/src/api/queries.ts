@@ -15,6 +15,7 @@ import {
 } from "@tanstack/react-query";
 
 import { useSession } from "../state/session.tsx";
+import { data } from "./response.ts";
 
 export type Schemas = components["schemas"];
 export type Me = Schemas["Me"];
@@ -31,11 +32,7 @@ export type SessionEntry = Schemas["SessionList"]["sessions"][number];
 export type ClientInfo = Schemas["ClientInfoResponse"];
 export type Preferences = Schemas["Preferences"];
 
-/** Unwraps an openapi-fetch result (errors are thrown by the client's middleware). */
-export function data<T>(result: { data?: T }): T {
-  if (result.data === undefined) throw new Error("empty response");
-  return result.data;
-}
+export { data };
 
 /** The logged-in person's own data (never on behalf of a ward). */
 export function useMe() {
@@ -90,12 +87,16 @@ export function useMyClubs() {
 }
 
 /** My permissions and roles in a club (P1.15 A2; "My roles"). */
+export const myPermissionsQuery = (api: ApiClient, personId: string | null, clubId: string) => ({
+  queryKey: ["me", personId, "permissions", clubId] as const,
+  queryFn: async () =>
+    data(await api.GET("/api/v1/me/permissions", { params: { query: { clubId } } })),
+});
+
 export function useMyPermissions(clubId: string) {
   const { api, personId } = useSession();
   return useQuery({
-    queryKey: ["me", personId, "permissions", clubId],
-    queryFn: async () =>
-      data(await api.GET("/api/v1/me/permissions", { params: { query: { clubId } } })),
+    ...myPermissionsQuery(api, personId, clubId),
     enabled: personId !== null && clubId !== "",
   });
 }

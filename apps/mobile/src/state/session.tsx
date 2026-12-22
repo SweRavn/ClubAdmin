@@ -9,7 +9,7 @@ import type { ApiClient } from "@laganda/api-client";
 import { ID_TOKEN_HEADER } from "@laganda/shared";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import type { QueryClient } from "@tanstack/react-query";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
@@ -26,6 +26,7 @@ import {
 import { Platform } from "react-native";
 
 import { createAppApiClient } from "../api/client.ts";
+import { flushMatches, registerMatches } from "../api/match-outbox.ts";
 import { registerOutbox } from "../api/outbox.ts";
 import { createQueryClient } from "../api/query-client.ts";
 import { fetchDevTokens } from "../auth/dev-login.ts";
@@ -323,8 +324,20 @@ function QueryLayer({
     const created = createQueryClient();
     // Before the cache is restored: paused outbox writes resume with these defaults.
     registerOutbox(created, api);
+    registerMatches(created, api);
     return created;
   });
+  const owner = cache?.personId;
+  // What was recorded in a match is sent as soon as there is coverage (P3.22).
+  useEffect(
+    () =>
+      owner
+        ? onlineManager.subscribe((online) => {
+            if (online) flushMatches(client, owner);
+          })
+        : undefined,
+    [client, owner],
+  );
   const [persister] = useState(() =>
     cache
       ? createSyncStoragePersister({ storage: cache.storage, key: "queries", throttleTime: 1000 })
@@ -347,7 +360,10 @@ function QueryLayer({
         },
       }}
       // Writes made offline in an earlier run are sent now (in order).
-      onSuccess={() => void client.resumePausedMutations()}
+      onSuccess={() => {
+        void client.resumePausedMutations();
+        if (owner) flushMatches(client, owner);
+      }}
     >
       {children}
     </PersistQueryClientProvider>

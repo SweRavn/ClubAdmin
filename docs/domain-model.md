@@ -971,6 +971,25 @@ managers and registrars get the notice `membership.left`.
   deletes them after the country pack's period (#37), keeping the deleted
   entries' sum in `cash_desks.purged_minor` so that a balance through a date
   stays right, and deletes a closed desk once nothing of it is left.
+- **Match documentation** (P3.22, ADR 0072; migration 0086): `match_formats`
+  (a club's own sports: periods in time or sets, their number and length,
+  whether the clock stops, players on the pitch, the drawing; archived, not
+  deleted) and `match_formations` (of one of these or of a shipped format
+  by its key; the club's, or one group's own; the positions as JSON checked
+  by the shared schema). The shipped ones are files in
+  `packages/shared/src/matches/formats` with the same schema.
+  `match_records` (one per activity: the team, copies of the format and
+  formation it uses, so later changes never alter a match),
+  `match_people` (who took part: the payloads name its rows, never person
+  IDs, so merging duplicates moves one column and erasure clears it),
+  `match_events` (append only: ID made on the device, tool, type, payload,
+  the device and its own time, the corrected time, the event it corrects or
+  voids; the log is its own history) and `match_playing_times` (derived:
+  seconds, periods and whether they started, per match and person,
+  rewritten in the transaction that stores events; no record history).
+  Who keeps the clock, take-overs, accepted and ignored events and
+  corrections are events too. `clubs.match_playing_time` turns the tool off.
+  Person IDs are declared in `matches.references.ts`.
 - **Profile pictures** (P3.3, ADR 0061): `person_pictures` (one row per
   uploaded picture: `person_id`, `club_id` null for the common picture or
   the club of a club's own picture, `status` uploading → processing →
@@ -1639,6 +1658,10 @@ each role the permissions listed here.
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
+| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `activity.match.use` | activity | whoever may use at least one match tool in one of the activity's groups; the answer holds only those tools' events, and players only for who sees playing time. Given by no role |
+| `club.match_formats.manage` | club | club managers: the club's sports and formations |
+| `club.match_formats.read` | club | holders of `club.match_formats.manage` and of `group.playing_time.manage` in any group; a team's own formations only for its coaches and the managers. Given by no role |
 | `group.cash_desk.manage` | cash desk (`:deskId`, or the desk of `:groupId`) | the team cash desk's keepers (P3.8, ADR 0068): team managers in the template and holders of `club.cash_desks.manage`, not on behalf of someone; recording deposits and costs with receipts, own reversals on the day, contributions, reminders and cancellations. Owners of a group neither derive it nor may give it |
 | `group.cash_desk.read` | cash desk | head coaches and team managers in the template, keepers and holders of `club.cash_desks.*`, not on behalf of someone: the desk, its entries and receipts, contributions and who has paid (a cancellation's reason only for keepers); owners may give roles with it |
 | `club.cash_desks.read` | club | treasurer, chair, vice chair and auditor in the template (and `club.cash_desks.manage`), not on behalf of someone: every desk read only, the overview, reconciliations, categories and the CSV export |

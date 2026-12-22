@@ -409,6 +409,15 @@ export const AUDIT_ACTIONS = [
   // Anti-abuse (S.1): the operators' suspicious address ranges (never the address itself).
   "suspicious_network.added",
   "suspicious_network.removed",
+  // Match documentation (P3.22, ADR 0072).
+  "match.documented",
+  "match.setup_changed",
+  "match.taken_over",
+  "match.corrected",
+  "match_format.created",
+  "match_format.changed",
+  "match_formation.created",
+  "match_formation.changed",
   // Team cash desks (P3.8).
   "cash_desk.created",
   "cash_desk.changed",

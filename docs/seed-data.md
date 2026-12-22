@@ -584,6 +584,14 @@ schedule (Ola left two years ago).
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
+- **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
+  P2012 has two finished matches documented by Ahmed, seven a side: nine
+  days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with
+  a substitution whose time was corrected at half-time and a player sent
+  off; and one an hour after the seeding (Västerskogs IK) with nothing
+  documented, where the app offers "Samma som sist". Göran has added the
+  sport "Futsal" with the formation 1-2-1. Try "Matchdokumentation" in the
+  app as Ahmed, and `/clubs/<ikn>/match-formats` as Göran or Ahmed.
 - **Team cash desks** (P3.8, `apps/api/src/seed/steps/cash-desks.ts`, after
   the fees and payments): SVK F2017's desk is kept by Sara on its own bank
   account (1931), opening balance 4 200 kr at the season's start, then the

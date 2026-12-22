@@ -1,0 +1,177 @@
+{
+  "key": "floorball",
+  "format": {
+    "name": "Floorball",
+    "sport": "Floorball",
+    "periodKind": "time",
+    "periodCount": 3,
+    "periodSeconds": 1200,
+    "clockStops": true,
+    "playersOnPitch": 6,
+    "pitch": "floorball"
+  },
+  "formations": [
+    {
+      "key": "floorball-2-1-2",
+      "name": "2-1-2",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "ld",
+          "label": "LD",
+          "name": "Left defender",
+          "x": 0.25,
+          "y": 0.68,
+          "goalkeeper": false
+        },
+        {
+          "id": "rd",
+          "label": "RD",
+          "name": "Right defender",
+          "x": 0.75,
+          "y": 0.68,
+          "goalkeeper": false
+        },
+        {
+          "id": "c",
+          "label": "C",
+          "name": "Centre",
+          "x": 0.5,
+          "y": 0.45,
+          "goalkeeper": false
+        },
+        {
+          "id": "lf",
+          "label": "LF",
+          "name": "Left forward",
+          "x": 0.2,
+          "y": 0.22,
+          "goalkeeper": false
+        },
+        {
+          "id": "rf",
+          "label": "RF",
+          "name": "Right forward",
+          "x": 0.8,
+          "y": 0.22,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "floorball-2-2-1",
+      "name": "2-2-1",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "ld",
+          "label": "LD",
+          "name": "Left defender",
+          "x": 0.25,
+          "y": 0.7,
+          "goalkeeper": false
+        },
+        {
+          "id": "rd",
+          "label": "RD",
+          "name": "Right defender",
+          "x": 0.75,
+          "y": 0.7,
+          "goalkeeper": false
+        },
+        {
+          "id": "lm",
+          "label": "LM",
+          "name": "Left midfielder",
+          "x": 0.25,
+          "y": 0.42,
+          "goalkeeper": false
+        },
+        {
+          "id": "rm",
+          "label": "RM",
+          "name": "Right midfielder",
+          "x": 0.75,
+          "y": 0.42,
+          "goalkeeper": false
+        },
+        {
+          "id": "st",
+          "label": "ST",
+          "name": "Striker",
+          "x": 0.5,
+          "y": 0.18,
+          "goalkeeper": false
+        }
+      ]
+    },
+    {
+      "key": "floorball-1-2-2",
+      "name": "1-2-2",
+      "positions": [
+        {
+          "id": "gk",
+          "label": "GK",
+          "name": "Goalkeeper",
+          "x": 0.5,
+          "y": 0.93,
+          "goalkeeper": true
+        },
+        {
+          "id": "cd",
+          "label": "CD",
+          "name": "Central defender",
+          "x": 0.5,
+          "y": 0.7,
+          "goalkeeper": false
+        },
+        {
+          "id": "lm",
+          "label": "LM",
+          "name": "Left midfielder",
+          "x": 0.2,
+          "y": 0.48,
+          "goalkeeper": false
+        },
+        {
+          "id": "rm",
+          "label": "RM",
+          "name": "Right midfielder",
+          "x": 0.8,
+          "y": 0.48,
+          "goalkeeper": false
+        },
+        {
+          "id": "lf",
+          "label": "LF",
+          "name": "Left forward",
+          "x": 0.3,
+          "y": 0.2,
+          "goalkeeper": false
+        },
+        {
+          "id": "rf",
+          "label": "RF",
+          "name": "Right forward",
+          "x": 0.7,
+          "y": 0.2,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

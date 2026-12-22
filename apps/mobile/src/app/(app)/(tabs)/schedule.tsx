@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
+import { useRunningMatch } from "../../../api/matches.ts";
 import {
   type ScheduleEntry,
   useCarpoolSummaries,
@@ -30,6 +31,7 @@ import { carsFor, RideChoices, useRideText } from "../../../components/ride-choi
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { scheduleDays } from "../../../components/schedule-days.ts";
 import {
+  Banner,
   Body,
   EmptyState,
   LinkButton,
@@ -76,6 +78,8 @@ export default function ScheduleScreen() {
   );
   const rideText = useRideText();
   const answer = useAnswer();
+  // The way back to a match that is being documented (P3.22).
+  const runningMatch = useRunningMatch();
   const compact = theme.density === "compact";
   // The car pools of the coming activities (P2.7c): one request per club.
   const carpools = useCarpoolSummaries(
@@ -126,6 +130,20 @@ export default function ScheduleScreen() {
       <Stack.Screen options={{ headerRight: () => header }} />
       <DataAge updatedAt={schedule.dataUpdatedAt} />
       <OutboxBanner />
+      {runningMatch ? (
+        <Banner
+          testID="running-match"
+          action={
+            <LinkButton
+              label={t("matches.openRunning")}
+              onPress={() => router.push(`/match/${runningMatch}`)}
+              testID="open-running-match"
+            />
+          }
+        >
+          {t("matches.running")}
+        </Banner>
+      ) : null}
       {several ? (
         <View
           style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}

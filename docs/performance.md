@@ -151,6 +151,16 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   follows the person's clubs and groups, not the club's files. Request
   budgets cover "Mina dokument", the club's and a group's folders, a
   folder, a file, a download link, a notice's documents and marking seen.
+- Match documentation (P3.22, ADR 0072): the app records on the phone and
+  shows every tap at once from its own log, so no tap waits for a request;
+  events are sent in batches of at most 200, one statement each way. The
+  players' times are computed when something happens (500 events in under
+  100 ms, a test), and only the clock's and the times' texts follow the
+  timer. A match's events are read by `(match_record_id, occurred_at, id)`,
+  at most 3,000 per match. The minutes per player are rows of
+  `match_playing_times`, so nothing that is read later depends on the
+  number of events. Realtime sends one message per batch with IDs only. A
+  coach's coming matches, their players and the formats are prefetched.
 - Team cash desks (P3.8, ADR 0068): a desk's balance and the money held
   for it are columns on `cash_desks`, changed under the desk's row lock in
   each entry's transaction, never a sum over the entries (a test compares
@@ -288,6 +298,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 32, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
+  | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 350, 250, 20 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |
   | A section's reached members, its money summary (P3.20) | 3, 5 | budget 300, 200 |

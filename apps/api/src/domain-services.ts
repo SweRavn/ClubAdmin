@@ -32,6 +32,7 @@ import {
   JoinRequestsService,
   WaitlistsService,
 } from "./modules/joining/index.ts";
+import { MatchesService } from "./modules/matches/index.ts";
 import { MeetingsService } from "./modules/meetings/index.ts";
 import { MemberImportsService, MemberIntakeService } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
@@ -89,6 +90,7 @@ export interface CoreServices {
   /** The file archive (P2.2): the installation's default storage limit per club. */
   documents: DocumentsService;
   governing: GoverningService;
+  matches: MatchesService;
   meetings: MeetingsService;
   /** Bookkeeping (P3.5): no exchange-rate fetching here (rates are given). */
   accounting: AccountingService;
@@ -180,6 +182,14 @@ export function createCoreServices(
   // written by the seed directly (no plugin calls without the API).
   const checks = new BackgroundChecksService(db, { registry: new PluginRegistry(BUNDLED_PLUGINS) });
   const duties = new DutiesService(db, { clubs, checks });
+  const matches = new MatchesService(db, {
+    activities,
+    attendance,
+    clubs,
+    memberships,
+    roles: clubRoles,
+    realtime: new RealtimePublisher(new RealtimeBus(undefined)),
+  });
   const meetings = new MeetingsService(db, { clubs, memberships, governing });
   const accounting = new AccountingService(db);
   return {
@@ -194,6 +204,7 @@ export function createCoreServices(
       entitlements: { has: () => Promise.resolve(true) },
     }),
     duties,
+    matches,
     activities,
     attendance,
     events,

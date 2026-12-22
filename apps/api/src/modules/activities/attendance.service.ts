@@ -388,6 +388,38 @@ export class AttendanceService {
     return this.withHints(context, view, inputs);
   }
 
+  /**
+   * Who can play a match (P3.22): everyone who takes part in its groups or is
+   * called up, and whether they are expected: those marked present; before
+   * any mark those who answered yes; before any answer everyone called up.
+   */
+  async matchSquadInTx(
+    tx: Tx,
+    activityId: string,
+  ): Promise<{ personId: string; expected: boolean }[]> {
+    const everyone = await records.roster(tx, activityId, { wholeGroups: true });
+    const present = new Set(
+      (await records.marks(tx, activityId))
+        .filter((m) => m.status === "present")
+        .map((m) => m.personId),
+    );
+    const players = everyone.filter((p) => p.role === "participant").map((p) => p.personId);
+    if (players.some((id) => present.has(id))) {
+      return players.map((personId) => ({ personId, expected: present.has(personId) }));
+    }
+    const answers = new Map(
+      (await records.responses(tx, activityId)).map((r) => [r.personId, r.status]),
+    );
+    const anyYes = players.some((id) => answers.get(id) === "attending");
+    const called = await records.onRoster(tx, activityId, players);
+    return players.map((personId) => ({
+      personId,
+      expected: anyYes
+        ? answers.get(personId) === "attending"
+        : called.has(personId) && answers.get(personId) !== "not_attending",
+    }));
+  }
+
   /** The grant plugins' hints, asked after the transaction (a plugin call never holds one). */
   private async hints(
     context: TenantContext,

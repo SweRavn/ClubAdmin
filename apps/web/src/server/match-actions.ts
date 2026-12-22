@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Form actions of match documentation (P3.22, ADR 0072): the club's own
+// sports, the club's and the teams' formations, and the switch for playing
+// time. A formation's places are typed as percent of the pitch. The API
+// checks the values.
+
+import {
+  type CreateMatchFormatInput,
+  isUuid,
+  MATCH_PERIOD_KINDS,
+  MATCH_PITCHES,
+  type MatchFormatReference,
+  type MatchPosition,
+  MAX_ON_PITCH,
+} from "@laganda/shared";
+
+import type { FormAction } from "./form-action.ts";
+import { safeReturnTo } from "./return-to.ts";
+
+const text = (form: FormData, name: string): string => {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
+};
+const id = (form: FormData, name: string): string | null => {
+  const value = text(form, name);
+  return isUuid(value) ? value : null;
+};
+const list = (form: FormData) => `/clubs/${text(form, "clubId")}/match-formats`;
+const saved = (form: FormData, fallback: string) => {
+  const path = safeReturnTo(text(form, "back"), fallback);
+  return `${path}${path.includes("?") ? "&" : "?"}saved=1`;
+};
+const whole = (form: FormData, name: string): number | null => {
+  const value = text(form, name);
+  return /^\d{1,4}$/.test(value) ? Number(value) : null;
+};
+
+/** A sport as typed, or what is wrong per field. */
+export function formatOf(
+  form: FormData,
+): { format: CreateMatchFormatInput } | { fields: Record<string, string> } {
+  const fields: Record<string, string> = {};
+  const name = text(form, "name").slice(0, 60);
+  if (!name) fields.name = "required";
+  const periodKind = MATCH_PERIOD_KINDS.find((k) => k === text(form, "periodKind")) ?? "time";
+  const periodCount = whole(form, "periodCount");
+  if (periodCount === null) fields.periodCount = "required";
+  const minutes = whole(form, "periodMinutes");
+  if (periodKind === "time" && !minutes) fields.periodMinutes = "required";
+  const playersOnPitch = whole(form, "playersOnPitch");
+  if (playersOnPitch === null) fields.playersOnPitch = "required";
+  const pitch = MATCH_PITCHES.find((p) => p === text(form, "pitch")) ?? "plain";
+  if (periodCount === null || playersOnPitch === null || Object.keys(fields).length > 0) {
+    return { fields };
+  }
+  return {
+    format: {
+      name,
+      sport: text(form, "sport").slice(0, 50) || name.slice(0, 50),
+      periodKind,
+      periodCount,
+      periodSeconds: periodKind === "time" ? (minutes ?? 0) * 60 : null,
+      clockStops: form.get("clockStops") !== null,
+      playersOnPitch,
+      pitch,
+    },
+  };
+}
+
+/** The positions as typed: rows `p<n>-…`, with the goalkeeper's row in `goalkeeper`. */
+export function positionsOf(
+  form: FormData,
+): { positions: MatchPosition[] } | { fields: Record<string, string> } {
+  const fields: Record<string, string> = {};
+  const positions: MatchPosition[] = [];
+  const goalkeeper = text(form, "goalkeeper");
+  for (let i = 0; i < MAX_ON_PITCH && form.has(`p${i}-id`); i++) {
+    const label = text(form, `p${i}-label`).slice(0, 4);
+    const name = text(form, `p${i}-name`).slice(0, 40);
+    if (!label) fields[`p${i}-label`] = "required";
+    if (!name) fields[`p${i}-name`] = "required";
+    const place = (axis: "x" | "y") => {
+      const value = whole(form, `p${i}-${axis}`);
+      if (value === null || value > 100) {
+        fields[`p${i}-${axis}`] = "invalid";
+        return 0;
+      }
+      return value / 100;
+    };
+    positions.push({
+      id: text(form, `p${i}-id`),
+      label,
+      name,
+      x: place("x"),
+      y: place("y"),
+      goalkeeper: goalkeeper === String(i),
+    });
+  }
+  return Object.keys(fields).length > 0 ? { fields } : { positions };
+}
+
+/** "key:football_7" or "id:<uuid>", as the pages write a sport in a link and a form. */
+export function formatReference(value: string): MatchFormatReference | null {
+  if (value.startsWith("id:") && isUuid(value.slice(3))) return { id: value.slice(3) };
+  if (/^key:[a-z][a-z0-9_-]{1,59}$/.test(value)) return { key: value.slice(4) };
+  return null;
+}
+
+/** Where a formation is kept: the team's own, or the club's. */
+const formationsPath = (form: FormData): string | null => {
+  const clubId = id(form, "clubId");
+  const groupId = text(form, "groupId");
+  if (!clubId || (groupId && !isUuid(groupId))) return null;
+  return groupId
+    ? `/api/v1/groups/${groupId}/match-formations`
+    : `/api/v1/clubs/${clubId}/match-formations`;
+};
+
+export const MATCH_ACTIONS: Record<string, FormAction> = {
+  "update-club-match-settings": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const value = text(form, "matchPlayingTime");
+      if (!clubId || (value !== "true" && value !== "false")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/settings`,
+        method: "PATCH",
+        body: { matchPlayingTime: value === "true" },
+      };
+    },
+    done: (form) => {
+      const path = safeReturnTo(text(form, "back"), `/clubs/${text(form, "clubId")}/settings`);
+      return `${path}${path.includes("?") ? "&" : "?"}updated=1`;
+    },
+  },
+  "match-format-create": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const typed = formatOf(form);
+      if (!clubId) return null;
+      if ("fields" in typed) return { invalid: "invalid_input", fields: typed.fields };
+      return {
+        path: `/api/v1/clubs/${clubId}/match-formats`,
+        method: "POST",
+        body: typed.format,
+      };
+    },
+    done: (form) => saved(form, list(form)),
+    apiFields: { periodSeconds: "periodMinutes" },
+  },
+  "match-format-update": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const formatId = id(form, "formatId");
+      const typed = formatOf(form);
+      if (!clubId || !formatId) return null;
+      if ("fields" in typed) return { invalid: "invalid_input", fields: typed.fields };
+      return {
+        path: `/api/v1/clubs/${clubId}/match-formats/${formatId}`,
+        method: "PATCH",
+        body: { format: typed.format },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+    apiFields: { periodSeconds: "periodMinutes" },
+  },
+  "match-format-archive": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const formatId = id(form, "formatId");
+      if (!clubId || !formatId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/match-formats/${formatId}`,
+        method: "PATCH",
+        body: { archived: text(form, "archived") === "true" },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+  },
+  // Leads back to the list, where the new formation is (ADR 0055).
+  "match-formation-create": {
+    call: (form) => {
+      const path = formationsPath(form);
+      const format = formatReference(text(form, "format"));
+      const name = text(form, "name").slice(0, 60);
+      const typed = positionsOf(form);
+      if (!path || !format) return null;
+      const fields = {
+        ...(name ? {} : { name: "required" }),
+        ...("fields" in typed ? typed.fields : {}),
+      };
+      if (!name || "fields" in typed) return { invalid: "invalid_input", fields };
+      return { path, method: "POST", body: { format, name, positions: typed.positions } };
+    },
+    done: (form) => `${list(form)}?saved=1`,
+  },
+  "match-formation-update": {
+    call: (form) => {
+      const path = formationsPath(form);
+      const formationId = id(form, "formationId");
+      const name = text(form, "name").slice(0, 60);
+      const typed = positionsOf(form);
+      if (!path || !formationId) return null;
+      const fields = {
+        ...(name ? {} : { name: "required" }),
+        ...("fields" in typed ? typed.fields : {}),
+      };
+      if (!name || "fields" in typed) return { invalid: "invalid_input", fields };
+      return {
+        path: `${path}/${formationId}`,
+        method: "PATCH",
+        body: { name, positions: typed.positions },
+      };
+    },
+    done: (form) => `${list(form)}?saved=1`,
+  },
+  "match-formation-archive": {
+    call: (form) => {
+      const path = formationsPath(form);
+      const formationId = id(form, "formationId");
+      if (!path || !formationId) return null;
+      return {
+        path: `${path}/${formationId}`,
+        method: "PATCH",
+        body: { archived: text(form, "archived") === "true" },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+  },
+};

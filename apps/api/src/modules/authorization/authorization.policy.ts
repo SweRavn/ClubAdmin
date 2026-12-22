@@ -4,7 +4,15 @@
 // otherwise (EndpointRegistry) and the policy tests cover each with allow
 // and deny cases.
 
-import { type Permission, PERMISSIONS, type RegisterAccess } from "@laganda/shared";
+import {
+  MATCH_TOOL_KEYS,
+  MATCH_TOOLS,
+  type MatchToolKey,
+  type Permission,
+  PERMISSIONS,
+  type RegisterAccess,
+  type RolePermission,
+} from "@laganda/shared";
 
 import {
   type ActivityResource,
@@ -96,6 +104,23 @@ export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): b
     (actor.holds("group.cash_desk.manage", desk.group) ||
       actor.holds("club.cash_desks.manage", desk.clubId))
   );
+}
+
+const MATCH_TOOL_PERMISSIONS: readonly RolePermission[] = [
+  ...new Set(
+    Object.values(MATCH_TOOLS).flatMap((t) => (t.permission === "any_tool" ? [] : [t.permission])),
+  ),
+];
+
+/** The match tools the actor may use in a group (P3.22): the clock with any other. */
+export function matchToolsOf(actor: Actor, group: GroupRef): MatchToolKey[] {
+  const own = MATCH_TOOL_KEYS.filter((key) => {
+    const { permission } = MATCH_TOOLS[key];
+    return permission !== "any_tool" && actor.holds(permission, group);
+  });
+  return own.length === 0
+    ? []
+    : MATCH_TOOL_KEYS.filter((k) => MATCH_TOOLS[k].permission === "any_tool" || own.includes(k));
 }
 
 /** The payer, the person, or a guardian of the person who may act for them (P3.6). */
@@ -1334,6 +1359,38 @@ export const POLICIES: readonly Policy[] = [
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).
+  // Match documentation (P3.22, ADR 0072 decision 7): playing time and
+  // line-ups are the coaches'. Not owners, club managers, other leaders,
+  // guardians or players.
+  definePolicy(
+    "group.playing_time.manage",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("group.playing_time.manage", resource),
+  ),
+  // Whoever may use some tool; the service answers with those tools only.
+  definePolicy(
+    "activity.match.use",
+    "activity",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && resource.groups.some((g) => matchToolsOf(actor, g).length > 0),
+  ),
+  definePolicy(
+    "club.match_formats.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.match_formats.manage", resource.clubId) ||
+        MATCH_TOOL_PERMISSIONS.some(
+          (p) => actor.holds(p, resource.clubId) || actor.holdsInAnyGroup(p, resource.clubId),
+        )),
+  ),
+  definePolicy(
+    "club.match_formats.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.match_formats.manage", resource.clubId),
+  ),
   definePolicy("group.cash_desk.read", "cash_desk", ({ actor, resource }) =>
     canReadCashDesk(actor, resource),
   ),

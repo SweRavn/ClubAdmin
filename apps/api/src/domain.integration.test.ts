@@ -14,6 +14,8 @@ const c = useCoreDatabase();
 
 /** Club-owned tables the app role may not update at all. */
 const IMMUTABLE = [
+  // A match\'s event log (P3.22).
+  "match_events",
   "club_privacy_policies",
   "club_setting_decisions",
   "consent_texts",
@@ -404,6 +406,26 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
+      // Match documentation (P3.22): the club's format and formation, a
+      // match's record, one event and a player's minutes.
+      await tx.execute(sql`
+        WITH mf AS (INSERT INTO match_formats (club_id, name, sport, period_kind, period_count,
+                 clock_stops, players_on_pitch, pitch)
+               VALUES (${a.id}, 'Fixture', 'Fixture', 'set', 3, false, 1, 'plain') RETURNING id),
+        mo AS (INSERT INTO match_formations (club_id, format_id, name, positions)
+               SELECT ${a.id}, id, 'Fixture', '[]' FROM mf),
+        mr AS (INSERT INTO match_records (club_id, activity_id, group_id, format, formation)
+               SELECT ${a.id}, id, ${group.id}, '{}', '{}' FROM activities
+               WHERE club_id = ${a.id} LIMIT 1 RETURNING id),
+        mp AS (INSERT INTO match_people (club_id, match_record_id, person_id)
+               SELECT ${a.id}, id, ${member.id} FROM mr RETURNING id),
+        me AS (INSERT INTO match_events (id, club_id, match_record_id, tool, type,
+                 device_occurred_at, occurred_at, device_id, recorded_by)
+               SELECT uuidv7(), ${a.id}, mr.id, 'clock', 'match_finished', now(), now(),
+                 uuidv7(), mp.id FROM mr, mp)
+        INSERT INTO match_playing_times (club_id, match_record_id, person_id, group_id, played_on,
+          seconds, periods, started)
+        SELECT ${a.id}, id, ${member.id}, ${group.id}, '2030-01-01', 60, 1, true FROM mr`);
       // Team cash desks (P3.8): a category, the group's desk, a contribution
       // with a share, a transfer, an entry with a receipt, a reconciliation.
       await tx.execute(sql`

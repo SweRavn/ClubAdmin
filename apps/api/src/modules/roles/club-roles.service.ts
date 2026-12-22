@@ -465,6 +465,15 @@ export class ClubRolesService {
     );
   }
 
+  /** Who holds one of the permissions through a role in the group (P3.22). */
+  groupHoldersInTx(
+    tx: Tx,
+    groupId: string,
+    permissions: readonly RolePermission[],
+  ): Promise<string[]> {
+    return repo.groupHolders(tx, groupId, permissions);
+  }
+
   /** A page of the role matrix: people by club roles (P2.7c). */
   roleMatrix(
     context: TenantContext,

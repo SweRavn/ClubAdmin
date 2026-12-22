@@ -696,6 +696,19 @@ export const DOMAIN_ERRORS = {
   folder_receipts: "conflict",
   /** A cash desk's receipt is an accounting record: kept, never moved. */
   document_receipt: "conflict",
+  // Match documentation (P3.22)
+  /** Only an activity of kind match is documented. */
+  match_not_a_match: "conflict",
+  /** The format and formation are chosen before the match starts. */
+  match_started: "conflict",
+  /** The format or formation does not exist, is archived, or they do not belong together. */
+  match_format_unknown: "validation",
+  /** Everyone on the pitch has a position, and no more. */
+  match_formation_size: "validation",
+  /** The number on the pitch cannot change while formations use the format. */
+  match_format_in_use: "conflict",
+  /** The club has as many formats or formations as it can have. */
+  match_formats_full: "conflict",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

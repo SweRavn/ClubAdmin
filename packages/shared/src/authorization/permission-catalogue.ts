@@ -290,6 +290,11 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.cash_desks.read": role("club", "finance", true),
   "club.cash_desks.manage": role("club", "finance", true),
   "cash_desk.summary.read": builtIn,
+  // Match documentation (P3.22): never derived from owning the group.
+  "activity.match.use": derived("group.playing_time.manage"),
+  "club.match_formats.read": derived("group.playing_time.manage"),
+  "group.playing_time.manage": role("group", "activities", true),
+  "club.match_formats.manage": role("club", "activities"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -450,6 +455,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.sign_reopening",
       "club.payments.read",
       "club.fees.read",
+      "club.match_formats.manage",
     ],
   },
   registrar: {
@@ -560,6 +566,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "group",
     permissions: [
       ...PLANNER,
+      "group.playing_time.manage",
       "group.channels.create",
       "group.channels.manage",
       "group.documents.manage",
@@ -578,6 +585,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "group",
     permissions: [
       ...PLANNER,
+      "group.playing_time.manage",
       "group.channels.create",
       "group.documents.manage",
       "group.announcements.send",
@@ -653,6 +661,9 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   // P3.8: owners appoint head coaches who read the team cash desk; keeping it
   // (group.cash_desk.manage) is never theirs to give.
   "group.cash_desk.read",
+  // P3.22: owners appoint coaches, who record playing time; owning a group
+  // does not itself show it (ADR 0072 decision 7).
+  "group.playing_time.manage",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

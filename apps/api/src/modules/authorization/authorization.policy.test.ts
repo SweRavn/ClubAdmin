@@ -146,6 +146,10 @@ const relativeWithSignUp = as({
   wardMemberships: [{ personId: ward, clubId: club, status: "active", membershipType: "active" }],
   wardGroups: [{ personId: ward, clubId: club, groupId: team, function: "member" }],
 });
+const assistantCoach = as({
+  ...member(),
+  groups: [{ clubId: club, groupId: team, function: "assistant_coach" }],
+});
 const otherLeader = as({
   ...member(),
   groups: [{ clubId: club, groupId: team, function: "other_leader" }],
@@ -2255,6 +2259,49 @@ const CASES: Record<Permission, Case[]> = {
     { name: "chair", actor: chair, resource: clubR, allowed: true },
     { name: "team manager", actor: teamManager, resource: clubR, allowed: false },
     { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "group.playing_time.manage": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: false },
+    { name: "team manager", actor: teamManager, resource: teamR, allowed: false },
+    { name: "other leader", actor: otherLeader, resource: teamR, allowed: false },
+    { name: "parent", actor: parent, resource: teamR, allowed: false },
+    { name: "player", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach on a ward's behalf", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
+  "activity.match.use": [
+    { name: "head coach", actor: coach, resource: activityR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: activityR, allowed: true },
+    {
+      name: "coach of the other group",
+      actor: otherTeamCoach,
+      resource: jointActivityR,
+      allowed: true,
+    },
+    { name: "club manager", actor: manager, resource: activityR, allowed: false },
+    { name: "owner of the parent group", actor: sectionOwner, resource: activityR, allowed: false },
+    { name: "team manager", actor: teamManager, resource: activityR, allowed: false },
+    { name: "other leader", actor: otherLeader, resource: activityR, allowed: false },
+    { name: "parent", actor: parent, resource: activityR, allowed: false },
+    { name: "player", actor: teammate, resource: activityR, allowed: false },
+    { name: "coach on a ward's behalf", actor: onBehalf, resource: activityR, allowed: false },
+  ],
+  "club.match_formats.read": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: true },
+    { name: "team manager", actor: teamManager, resource: clubR, allowed: false },
+    { name: "player", actor: teammate, resource: clubR, allowed: false },
+    { name: "parent", actor: parent, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.match_formats.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "club.cash_desks.manage": [

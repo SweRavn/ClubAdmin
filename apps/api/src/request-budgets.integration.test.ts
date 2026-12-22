@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { sql } from "@laganda/db";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
+import { uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -23,6 +24,7 @@ import { loadDemoData } from "./seed/demodata.ts";
 import { seed } from "./seed/runner.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
+import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
 import { SeedClock } from "./seed/time.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "./testing/oidc.ts";
 import { createCoreServices } from "./testing/services.ts";
@@ -457,6 +459,69 @@ const CASES: Case[] = [
     // person indexes: measured 44→81 pages (CI, 2026-12-06).
     statements: 2,
     pages: 120,
+  },
+  // Match documentation (P3.22): Ahmed's match two days ago, today's match
+  // and the lists to choose from. The log is read whole, one index range; the
+  // squad from the attendance, the numbers from the team's roster.
+  {
+    route: "GET /api/v1/activities/{activityId}/match",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/activities/${DEMO_MATCH_IDS.thisWeek}/match`,
+    // Measured 134→213 pages.
+    statements: 11,
+    pages: 260,
+  },
+  {
+    route: "PUT /api/v1/activities/{activityId}/match",
+    persona: "ahmed",
+    method: "PUT",
+    url: () => `/api/v1/activities/${DEMO_MATCH_IDS.today}/match`,
+    body: () => ({
+      format: { key: "football_7" },
+      formation: { key: "football_7-2-3-1" },
+    }),
+    // Measured 199→284 pages.
+    statements: 18,
+    pages: 350,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM match_records WHERE activity_id = $1", [
+        DEMO_MATCH_IDS.today,
+      ]);
+    },
+  },
+  {
+    route: "POST /api/v1/activities/{activityId}/match/events",
+    persona: "ahmed",
+    method: "POST",
+    url: () => `/api/v1/activities/${DEMO_MATCH_IDS.thisWeek}/match/events`,
+    // A substitution as the app sends it, stored with the minutes that follow.
+    body: () => ({
+      deviceId: uuidv7(),
+      sentAt: new Date().toISOString(),
+      events: [
+        {
+          id: uuidv7(),
+          tool: "playing_time",
+          type: "lineup_changed",
+          payload: { changes: [{ positionId: "st", personId: key("oskar") }] },
+          replacesEventId: null,
+          occurredAt: new Date(Date.now() - 2 * 86_400_000 + 3_600_000).toISOString(),
+        },
+      ],
+    }),
+    // Measured 127→196 pages.
+    statements: 12,
+    pages: 250,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/match-formats",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/match-formats`,
+    // Measured 2→2 pages.
+    statements: 2,
+    pages: 20,
   },
   // Governing documents and tasks (P2.4): Peter on IK Norrbacka's board, with
   // an action item and the board's minutes waiting for his signature.
@@ -2274,6 +2339,8 @@ const NOT_HERE: Record<string, string> = {
   "POST /api/v1/activities/{activityId}/cancel": "as changing it",
   "POST /api/v1/activities/{activityId}/restore": "as changing it",
   "PUT /api/v1/me/carpool-settings": "one account row by key",
+  "POST /api/v1/groups/{groupId}/match-formations":
+    "a rare write: the club's formats and formations by their index, one insert, audit",
   "PATCH /api/v1/activities/{activityId}/carpool/offers/{offerId}":
     "the offer locked by key and its bookings (carpools tests)",
   "DELETE /api/v1/activities/{activityId}/carpool/offers/{offerId}":

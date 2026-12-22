@@ -120,6 +120,10 @@ flows cash-desk-contribution maestro/33-cash-desk-contribution.yaml
 # list, its groups and channel; its roster stays hidden from him.
 flows sections maestro/34-section.yaml
 
+# Match documentation (P3.22): Ahmed documents a match without coverage,
+# also over a restart; everything is sent afterwards.
+flows match maestro/35-match.yaml
+
 # The Custom Tab is Chrome, which shows its first-run screens on a fresh
 # emulator. Skip them (Chrome reads this file on emulator images); the flow
 # also dismisses them in case it does not.

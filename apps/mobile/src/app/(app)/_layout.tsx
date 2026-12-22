@@ -63,6 +63,11 @@ export default function SignedInLayout() {
         />
         <Stack.Screen name="attendance/index" options={{ title: t("attendance.title") }} />
         <Stack.Screen name="attendance/[activityId]" options={{ title: t("attendance.title") }} />
+        <Stack.Screen name="match/[activityId]" options={{ title: t("matches.title") }} />
+        <Stack.Screen
+          name="match-formation/[activityId]"
+          options={{ title: t("matches.formationEditor.title") }}
+        />
         <Stack.Screen name="events/index" options={{ title: t("events.title") }} />
         <Stack.Screen name="events/[eventId]" options={{ title: t("events.title") }} />
         <Stack.Screen name="clubs/[clubId]/index" options={{ title: t("club.overview") }} />

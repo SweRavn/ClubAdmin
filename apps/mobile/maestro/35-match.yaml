@@ -1,0 +1,81 @@
+# Match documentation (P3.22): Ahmed coaches IKN's P2012, which plays in an
+# hour (seeded relative to `pnpm db:reset`: run soon after). He opens the
+# match from My schedule, takes the same sport and formation as last time,
+# loses coverage, puts a player in goal, starts the match, substitutes and
+# undoes. The app is restarted without coverage: everything is there, and
+# the start screen leads back to the match. With coverage again, everything
+# is sent.
+appId: ${APP_ID}
+name: A match documented without coverage
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000014
+- openLink: ${APP_SCHEME}://activities/0199a000-0000-7000-8022-000000000003
+- scrollUntilVisible:
+    element:
+      id: "open-match"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "open-match"
+- extendedWaitUntil:
+    visible:
+      id: "match-same-as-last"
+    timeout: 20000
+- setAirplaneMode: enabled
+- tapOn:
+    id: "match-same-as-last"
+- extendedWaitUntil:
+    visible:
+      id: "position-gk"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "position-gk"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "position-gk"
+- tapOn:
+    id: "place-.*"
+    index: 0
+- tapOn:
+    id: "match-clock-main"
+- assertVisible:
+    id: "match-status-running"
+- tapOn:
+    id: "position-gk"
+- tapOn:
+    id: "place-.*"
+    index: 0
+- tapOn:
+    id: "match-undo"
+- assertVisible:
+    id: "match-unsent"
+# What is written to the phone's cache is there after a restart.
+- waitForAnimationToEnd
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "open-running-match"
+    timeout: 30000
+- tapOn:
+    id: "open-running-match"
+- extendedWaitUntil:
+    visible:
+      id: "match-status-running"
+    timeout: 20000
+- assertVisible:
+    id: "played-gk"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible:
+      id: "match-unsent"
+    timeout: 60000
+- assertNotVisible:
+    id: "match-refused"
+- takeScreenshot: match

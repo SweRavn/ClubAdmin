@@ -92,6 +92,8 @@ export const ClubDetailSchema = ClubSchema.extend({
     .optional(),
   /** Profile pictures (P3.3): children's pictures only to the child, guardians and their leaders. */
   pictureSettings: z.object({ hideMinorPictures: z.boolean() }).optional(),
+  /** Match documentation (P3.22): which tools the club uses. */
+  matchSettings: z.object({ matchPlayingTime: z.boolean() }).optional(),
   /** Clothing sizes (P2.11): the club's months and child age, null where the country's apply. */
   sizeCheck: z
     .object({
@@ -217,6 +219,8 @@ export const GroupDetailSchema = GroupSchema.extend({
    */
   canReadCashDesk: z.boolean().optional(),
   canManageCashDesk: z.boolean().optional(),
+  /** The viewer documents the team's matches and sees playing time (group.playing_time.manage, P3.22). */
+  canManagePlayingTime: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
   /** The viewer may move the group (group.move; the new parent is checked too, P3.20). */

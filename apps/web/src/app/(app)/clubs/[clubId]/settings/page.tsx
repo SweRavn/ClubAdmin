@@ -215,6 +215,34 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
         </ActionForm>
       </section>
 
+      {/* P3.22 (ADR 0072): the match tools, on and off with one tap. */}
+      {club.matchSettings ? (
+        <section className="space-y-3" data-testid="club-match-settings">
+          <h2 className="text-lg font-semibold">{t("matches.admin.settingTitle")}</h2>
+          <p className="max-w-prose text-sm text-muted">{t("matches.admin.settingIntro")}</p>
+          <ActionForm action="update-club-match-settings" className="flex flex-wrap gap-2">
+            <input type="hidden" name="clubId" value={club.id} />
+            <input type="hidden" name="back" value={`/clubs/${club.id}/settings`} />
+            {([true, false] as const).map((value) => {
+              const on = club.matchSettings?.matchPlayingTime === value;
+              return (
+                <button
+                  key={String(value)}
+                  type="submit"
+                  name="matchPlayingTime"
+                  value={String(value)}
+                  aria-pressed={on}
+                  className={on ? buttonClass : secondaryButtonClass}
+                  data-testid={`match-playing-time-${value ? "on" : "off"}`}
+                >
+                  {t(value ? "matches.admin.settingOn" : "matches.admin.settingOff")}
+                </button>
+              );
+            })}
+          </ActionForm>
+        </section>
+      ) : null}
+
       {/* P3.3 (ADR 0061): who sees children's profile pictures; one tap saves it. */}
       {club.pictureSettings ? (
         <section className="space-y-3" data-testid="club-picture-settings">

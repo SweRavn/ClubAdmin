@@ -190,6 +190,7 @@ export class GroupsController {
         !authz.actor.onBehalfOf &&
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
+      canManagePlayingTime: permits(authz.actor, "group.playing_time.manage", resource),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
       // Sections and collections (P3.20).
       canMove: group.kind !== "collection" && permits(authz.actor, "group.move", resource),
