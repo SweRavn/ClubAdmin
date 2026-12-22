@@ -7,6 +7,7 @@
 // docs/development.md, "Mobile".
 
 import { existsSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { exportCaddyRootCert } from "./caddy.ts";
 import { caddyRootCertFile } from "./paths.ts";
@@ -16,6 +17,8 @@ import { capture, run } from "./process.ts";
 interface Step {
   command: string;
   args: string[];
+  /** Tried this many times, two seconds apart (default once). */
+  attempts?: number;
 }
 
 export function trustSteps(platform: NodeJS.Platform, certFile: string): Step[] {
@@ -74,7 +77,8 @@ export function iosSimulatorSteps(certFile: string): Step[] {
 export function androidEmulatorSteps(certFile: string, subjectHash: string): Step[] {
   const target = `/data/misc/user/0/cacerts-added/${subjectHash}.0`;
   return [
-    { command: "adb", args: ["root"] },
+    // An emulator that has just started closes the first connections.
+    { command: "adb", args: ["root"], attempts: 10 },
     { command: "adb", args: ["wait-for-device"] },
     { command: "adb", args: ["shell", "mkdir", "-p", "/data/misc/user/0/cacerts-added"] },
     { command: "adb", args: ["push", certFile, target] },
@@ -86,7 +90,13 @@ export function androidEmulatorSteps(certFile: string, subjectHash: string): Ste
 async function runSteps(steps: Step[], printOnly: boolean): Promise<boolean> {
   for (const step of steps) {
     console.log(`  ${step.command} ${step.args.join(" ")}`);
-    if (!printOnly && (await run(step.command, step.args)) !== 0) {
+    if (printOnly) continue;
+    let failed = (await run(step.command, step.args)) !== 0;
+    for (let attempt = 1; failed && attempt < (step.attempts ?? 1); attempt += 1) {
+      await sleep(2_000);
+      failed = (await run(step.command, step.args)) !== 0;
+    }
+    if (failed) {
       console.error("A step failed. Run the commands above manually.");
       return false;
     }
