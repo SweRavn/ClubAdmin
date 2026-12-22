@@ -43,6 +43,8 @@ diagnose() {
   echo "::group::logcat (React Native, crashes)"
   adb logcat -d -v time >"$out/logcat.txt" || true
   grep -E "ReactNativeJS|ReactNative|AndroidRuntime|FATAL|Laganda|Nitro|MMKV|SecureStore" "$out/logcat.txt" | tail -200 || true
+  # Crashes in native code, and what the system did with the app's windows and processes.
+  grep -E "[FE]/(libc|DEBUG) |ANR in|(ActivityManager|ActivityTaskManager|WindowManager).*eu\.laganda" "$out/logcat.txt" | tail -80 || true
   echo "::endgroup::"
 }
 

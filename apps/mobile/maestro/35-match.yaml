@@ -64,8 +64,7 @@ name: A match documented without coverage
 # What is written to the phone's cache is there after a restart.
 - waitForAnimationToEnd
 - stopApp
-- launchApp:
-    stopApp: false
+- launchApp
 - extendedWaitUntil:
     visible:
       id: "open-running-match"
