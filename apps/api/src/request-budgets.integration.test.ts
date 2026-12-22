@@ -465,8 +465,11 @@ const CASES: Case[] = [
     persona: "peter",
     method: "GET",
     url: () => "/api/v1/me/tasks",
+    // app.my_tasks: 57 pages with a reused plan, 93 when PostgreSQL plans its
+    // queries at each call (reading the catalogue). It chooses by sampled
+    // statistics, so both occur on the same data; neither grows with it.
     statements: 2,
-    pages: 80,
+    pages: 100,
   },
   {
     route: "POST /api/v1/me/task-assignments/{assignmentId}/status",
