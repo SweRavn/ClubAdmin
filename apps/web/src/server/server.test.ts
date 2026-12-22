@@ -4,7 +4,7 @@ import { personSessionsKey, sessionKey } from "@laganda/shared";
 import type { Redis } from "ioredis";
 import { describe, expect, it } from "vitest";
 
-import { parseWebConfig } from "./config.ts";
+import { parseWebConfig, webProductName } from "./config.ts";
 import { checkCsrf } from "./csrf.ts";
 import { describeDevice } from "./device.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -81,6 +81,13 @@ describe("web configuration", () => {
   });
   it("needs a session encryption key in production", () => {
     expect(() => parseWebConfig({ NODE_ENV: "production" })).toThrow(/SESSION_ENCRYPTION_KEY/);
+  });
+  it("gives the product's name without the rest, as when the image is built", () => {
+    expect(webProductName({ NODE_ENV: "production" })).toBe("Laganda");
+    expect(webProductName({ NODE_ENV: "production", PRODUCT_NAME: "Testklubben" })).toBe(
+      "Testklubben",
+    );
+    expect(() => webProductName({ NODE_ENV: "production", PRODUCT_NAME: "{x}" })).toThrow();
   });
 });
 

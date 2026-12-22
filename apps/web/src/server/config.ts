@@ -6,13 +6,15 @@
 import { envBoolean, parseConfig } from "@laganda/server-kit/config";
 import { devAuthViolation, PRODUCT_NAME, PRODUCT_NAME_PATTERN, z } from "@laganda/shared";
 
+/** The product's name in everything people see (ADR 0071). */
+const productNameSchema = z.string().regex(PRODUCT_NAME_PATTERN).default(PRODUCT_NAME);
+
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
     DEPLOYMENT_MODE: z.enum(["self_hosted", "hosted"]).default("self_hosted"),
     PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),
-    /** The product's name in everything people see (ADR 0071). */
-    PRODUCT_NAME: z.string().regex(PRODUCT_NAME_PATTERN).default(PRODUCT_NAME),
+    PRODUCT_NAME: productNameSchema,
     /** The API as the BFF reaches it (server to server). */
     API_INTERNAL_URL: z.url().default("http://127.0.0.1:4000"),
     VALKEY_URL: z.string().default("redis://127.0.0.1:6379"),
@@ -68,6 +70,13 @@ export function webConfig(): WebConfig {
   cached ??= parseWebConfig(process.env);
   return cached;
 }
+
+/**
+ * The product's name alone: messages are also loaded while the image is
+ * built, where the rest of the configuration does not exist.
+ */
+export const webProductName = (env: NodeJS.ProcessEnv = process.env): string =>
+  parseConfig(z.object({ PRODUCT_NAME: productNameSchema }), env).PRODUCT_NAME;
 
 /** Real login is configured (Zitadel client registered by pnpm auth:configure). */
 export const oidcConfigured = (config: WebConfig): boolean =>

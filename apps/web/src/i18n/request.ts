@@ -6,11 +6,11 @@
 import { setProductName, withFallback } from "@laganda/i18n";
 import { getRequestConfig } from "next-intl/server";
 
-import { webConfig } from "../server/config.ts";
+import { webProductName } from "../server/config.ts";
 import { resolveLocale, resolveTimeZone } from "../server/context.ts";
 
 export default getRequestConfig(async () => {
-  setProductName(webConfig().PRODUCT_NAME);
+  setProductName(webProductName());
   const [locale, timeZone] = await Promise.all([resolveLocale(), resolveTimeZone()]);
   return { locale, timeZone, messages: withFallback(locale), now: new Date() };
 });
