@@ -30,8 +30,6 @@ describe("the old name", () => {
       .filter((line) => !ABOUT_THE_RENAME.has(line.slice(0, line.indexOf(":"))))
       // The repository, and directories named after it.
       .map((line) => line.replace(/(?<=\/|cd )ClubAdmin\b/g, ""))
-      // Published under the old name until compose.yml pins the next login image.
-      .map((line) => line.replace("ghcr.io/sweravn/clubadmin-login:", ""))
       .filter((line) => /clubadmin/i.test(line));
     expect(found).toEqual([]);
   });
