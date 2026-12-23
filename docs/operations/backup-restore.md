@@ -56,6 +56,15 @@ hidden in the replica by the next replication and its locked version is
 removed by the lifecycle rule once the retention has passed. The audit
 stream holds IDs only and is not touched by an erasure.
 
+### The vault
+
+The backups above can be read from the server, since the backup tool must.
+The vault (ADR 0074) is a daily copy that cannot: encrypted with public keys
+only, in a bucket where the server's key may do nothing but write. It is made
+of dumps, by other tools than the backups. A run is read back and restored
+with `pnpm ops:verify-vault` on the operator's own machine. Setup:
+[`infra/backup/README.md`](../../infra/backup/README.md#the-vault).
+
 ## Restore scenarios
 
 1. **Single club made a mistake** (deleted a team, wrong bulk import): restore
@@ -84,6 +93,7 @@ deletion-ledger replay and `pnpm ops:verify-backup`.
 | 2 | [Point-in-time recovery after a bad migration](../../infra/backup/runbooks/02-point-in-time-recovery.md) |
 | 3 | [Total loss of the primary site](../../infra/backup/runbooks/03-total-site-loss.md) |
 | 4 | [Breach](../../infra/backup/runbooks/04-breach.md) |
+| 5 | [Restore from the vault](../../infra/backup/runbooks/05-vault.md) |
 
 RTO planning: restoring a 10 GB database takes under 30 minutes (target;
 measured restores are tracked in

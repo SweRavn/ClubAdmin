@@ -7,6 +7,8 @@
 #   backup full|diff|incr  database backup to repo1 (point-in-time recovery)
 #   backup monthly         full backup to repo2 (kept 12 months)
 #   files                  replicate the files bucket to the second provider
+#   vault                  a copy this server can write but not read or delete
+#                          (laganda-vault, ADR 0074)
 #   ledger-export          copy the deletion ledger (IDs only) next to the backups
 #   ledger-cat             print the exported ledger (JSON)
 #   ledger-time            when the provider stored the exported ledger
@@ -214,6 +216,24 @@ cmd_files() {
   cmd_ledger_export
 }
 
+cmd_vault() {
+  id=$(run_start vault yes)
+  out=$(mktemp)
+  log "writing to the vault"
+  if result=$(laganda-vault write 2>"$out"); then
+    cat "$out" >&2
+    run_finish "$id" succeeded "${result% *}" "${result#* }"
+    log "vault run ${result% *} finished (${result#* } bytes)"
+    rm -f "$out"
+  else
+    status=$?
+    cat "$out" >&2
+    run_finish "$id" failed "" "" "$(tail_of "$out")"
+    rm -f "$out"
+    die "writing to the vault failed (exit $status)"
+  fi
+}
+
 # The deletion ledger lives in the database, which a restore rolls back; this
 # copy outside the backups lets the restore procedure erase people again who
 # were erased after the restore point.
@@ -333,6 +353,9 @@ cmd_serve() {
       echo "${BACKUP_SCHEDULE_MONTHLY:-30 3 1 * *} /usr/local/bin/laganda-backup cron backup monthly"
     fi
     echo "${BACKUP_SCHEDULE_FILES:-17 * * * *} /usr/local/bin/laganda-backup cron files"
+    if [ -n "${BACKUP_VAULT_S3_BUCKET:-}" ]; then
+      echo "${BACKUP_SCHEDULE_VAULT:-40 3 * * *} /usr/local/bin/laganda-backup cron vault"
+    fi
   } >/etc/crontabs/root
   log "schedules:"
   sed 's/^/  /' /etc/crontabs/root >&2
@@ -364,6 +387,7 @@ case "$command" in
     case "$command" in
       backup) cmd_backup "$@" ;;
       files) cmd_files ;;
+      vault) cmd_vault ;;
       ledger-export) cmd_ledger_export ;;
       ledger-cat) cmd_ledger_cat ;;
       ledger-time) cmd_ledger_time ;;

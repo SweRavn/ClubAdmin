@@ -36,11 +36,12 @@ export class BackupsService {
 
   async status(context: ActorContext, now = new Date()): Promise<BackupStatusResponse> {
     const status = await this.db.withActor(context, async (tx) => {
-      const [database, monthly, files, ledger, verifications] = await Promise.all([
+      const [database, monthly, files, ledger, vault, verifications] = await Promise.all([
         repo.latestRuns(tx, ["full", "diff", "incr"]),
         repo.latestRuns(tx, ["monthly"]),
         repo.latestRuns(tx, ["files"]),
         repo.latestRuns(tx, ["ledger"]),
+        repo.latestRuns(tx, ["vault"]),
         repo.latestVerifications(tx),
       ]);
       return {
@@ -49,6 +50,7 @@ export class BackupsService {
         monthly: kindStatus(monthly),
         files: kindStatus(files),
         ledger: kindStatus(ledger),
+        vault: kindStatus(vault),
         verification: {
           lastPassedAt: iso(verifications.lastPassed?.finishedAt),
           lastRunAt: iso(verifications.lastRun?.finishedAt),

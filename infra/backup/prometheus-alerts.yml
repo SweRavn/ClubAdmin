@@ -31,6 +31,15 @@ groups:
         annotations:
           summary: Files have not been replicated to the second provider for more than 3 hours
 
+      # The copy the server cannot read or delete (ADR 0074), when it is used.
+      - alert: LagandaVaultStale
+        expr: time() - laganda_backup_last_success_timestamp_seconds{kind="vault"} > 26 * 3600
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: Nothing has been written to the backup vault for more than 26 hours
+
       - alert: LagandaRestoreVerificationStale
         expr: time() - laganda_restore_verification_last_success_timestamp_seconds > 8 * 86400
         for: 1h

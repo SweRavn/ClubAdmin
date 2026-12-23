@@ -1,0 +1,268 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# The vault: a third copy that the server can write but neither read nor
+# delete (ADR 0074, infra/backup/README.md, "The vault").
+#
+#   write                  a dump of each database, the roles, the deletion
+#                          ledger and the files that are new this month,
+#                          encrypted for BACKUP_VAULT_RECIPIENTS; prints the
+#                          run's name and size
+#   list                   the complete runs, oldest first
+#   fetch RUN|latest DIR [--files all|none|N] [--as-of TIME]
+#                          read a run back and decrypt it into DIR, on a
+#                          machine that has the private key
+#                          (BACKUP_VAULT_IDENTITY_FILE) and a key to the
+#                          bucket that may read
+#
+# The encryption is age (X25519) with public keys only: nothing on the server
+# opens what it has written. "manifest.age" comes last: a run without it is
+# not complete.
+set -euo pipefail
+umask 077
+
+SOCKET=/var/run/postgresql
+STATE=${BACKUP_VAULT_STATE_DIR:-/var/lib/laganda-vault}
+DB_USER=${POSTGRES_USER:-postgres}
+DATABASE=${POSTGRES_DB:-laganda}
+DATABASES=${BACKUP_VAULT_DATABASES:-$DATABASE zitadel}
+# Files are encrypted on disk in batches: at most this many files and bytes.
+BATCH_FILES=200
+BATCH_BYTES=1000000000
+WORK=""
+trap '[ -z "$WORK" ] || rm -rf "$WORK"' EXIT
+
+log() {
+  printf '%s laganda-vault: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2
+}
+
+die() {
+  log "$*"
+  exit 1
+}
+
+secret() {
+  local file="${1}_FILE"
+  if [ -n "${!file:-}" ]; then cat "${!file}"; else printf '%s' "${!1:-}"; fi
+}
+
+remote() {
+  local name=$1 prefix=$2 endpoint=$3 path_style=$4 region="${2}_REGION"
+  [ -n "${!region:-}" ] || die "$region is not set (the S3 provider's region)"
+  export "RCLONE_CONFIG_${name}_TYPE=s3" "RCLONE_CONFIG_${name}_PROVIDER=Other" \
+    "RCLONE_CONFIG_${name}_ENDPOINT=$endpoint" "RCLONE_CONFIG_${name}_REGION=${!region}" \
+    "RCLONE_CONFIG_${name}_FORCE_PATH_STYLE=$path_style" \
+    "RCLONE_CONFIG_${name}_ACCESS_KEY_ID=$(secret "${prefix}_ACCESS_KEY_ID")" \
+    "RCLONE_CONFIG_${name}_SECRET_ACCESS_KEY=$(secret "${prefix}_SECRET_ACCESS_KEY")"
+}
+
+setup() {
+  : "${BACKUP_VAULT_S3_BUCKET:?BACKUP_VAULT_S3_BUCKET is not set}"
+  local endpoint=${BACKUP_VAULT_S3_ENDPOINT:?BACKUP_VAULT_S3_ENDPOINT is not set}
+  case "$endpoint" in http://* | https://*) ;; *) endpoint="https://$endpoint" ;; esac
+  remote VAULT BACKUP_VAULT_S3 "$endpoint" "$([ "${BACKUP_VAULT_S3_URI_STYLE:-host}" = path ] && echo true || echo false)"
+  VAULT="vault:$BACKUP_VAULT_S3_BUCKET/${BACKUP_VAULT_PATH:-laganda}"
+  RCLONE=(rclone --config /dev/null --s3-no-check-bucket --retries 3)
+  [ "${BACKUP_S3_VERIFY_TLS:-true}" != false ] || RCLONE+=(--no-check-certificate)
+  [ -z "${BACKUP_S3_CA_FILE:-}" ] || RCLONE+=(--ca-cert "$BACKUP_S3_CA_FILE")
+  WORK=$(mktemp -d)
+}
+
+# --- Writing ---------------------------------------------------------------------------
+
+recipients() {
+  AGE=(age --encrypt)
+  local key
+  for key in ${BACKUP_VAULT_RECIPIENTS//,/ }; do
+    case "$key" in
+      AGE-SECRET-KEY-*) die "BACKUP_VAULT_RECIPIENTS holds a private key: only public keys (age1…) belong on the server" ;;
+      age1*) AGE+=(--recipient "$key") ;;
+      *) die "BACKUP_VAULT_RECIPIENTS: not an age public key" ;;
+    esac
+  done
+  [ "${#AGE[@]}" -gt 2 ] || die "BACKUP_VAULT_RECIPIENTS is not set (age public keys, infra/backup/README.md)"
+}
+
+# put NAME: standard input, encrypted, as RUN/NAME.age. The manifest gets the
+# size and checksum of what was encrypted.
+put() {
+  local out=$WORK/out bytes hash
+  mkfifo "$WORK/p1" "$WORK/p2"
+  sha256sum <"$WORK/p1" >"$WORK/sum" &
+  wc -c <"$WORK/p2" >"$WORK/size" &
+  mkdir "$out"
+  # By way of the disk: rclone looks at what it has streamed, which this key
+  # may not. A file it only copies.
+  tee "$WORK/p1" "$WORK/p2" | "${AGE[@]}" --output "$out/$1.age"
+  wait
+  upload "$out" "$VAULT/runs/$RUN"
+  bytes=$(tr -d ' ' <"$WORK/size") hash=$(cut -d' ' -f1 <"$WORK/sum")
+  printf '%s\t%s\t%s\n' "$hash" "$bytes" "$1" >>"$WORK/manifest"
+  rm -r "$WORK/p1" "$WORK/p2" "$out"
+}
+
+upload() {
+  # The key may only write: rclone must not look at what it wrote. The final
+  # slash: a directory, without asking the bucket.
+  "${RCLONE[@]}" copy "$1" "$2/" --s3-no-head --no-check-dest --no-traverse --transfers 4
+}
+
+sql() {
+  psql -X -q -At -v ON_ERROR_STOP=1 -h "$SOCKET" -U "$DB_USER" -d "$DATABASE" -c "$1"
+}
+
+LEDGER_SQL="SELECT coalesce(json_agg(e ORDER BY e->>'erased_at', e->>'person_id'), '[]') FROM (SELECT json_build_object('person_id', person_id, 'erased_at', erased_at, 'reason', reason)::jsonb AS e FROM privacy.deletion_ledger UNION ALL SELECT json_build_object('kind', 'anonymization', 'person_id', person_id, 'club_id', club_id, 'scope', scope, 'erased_at', anonymized_at, 'reason', scope)::jsonb FROM privacy.anonymization_ledger) x"
+
+# The files: everything once a month, then only what is new. The server cannot
+# look in the vault, so it remembers what it has sent; without the memory it
+# sends the month's files again.
+put_files() {
+  local month sent source
+  month=$(date -u +%Y-%m)
+  # Another bucket or another key starts over: it has none of them.
+  sent=$STATE/files-$month-$(printf '%s' "$BACKUP_VAULT_S3_ENDPOINT $VAULT $BACKUP_VAULT_RECIPIENTS" | sha256sum | cut -c1-16)
+  remote SOURCE FILES_SOURCE_S3 "${FILES_SOURCE_S3_ENDPOINT:?FILES_SOURCE_S3_ENDPOINT is not set}" true
+  source="source:$FILES_SOURCE_S3_BUCKET"
+  touch "$sent"
+  find "$STATE" -name 'files-*' ! -name "files-$month-*" -delete
+  # What the application itself deletes within days is left out (laganda-backup).
+  # Path, size and time of each file; its name in the vault is their checksum.
+  rclone --config /dev/null --s3-no-check-bucket lsf --recursive --files-only --fast-list \
+    --use-server-modtime --format pst --separator $'\t' \
+    --exclude '/exports/**' --exclude '/imports/**' --exclude '/data-exports/**' \
+    --exclude '/uploads/pictures/**' "$source" >"$WORK/listing"
+  local path size time name
+  while IFS=$'\t' read -r path size time; do
+    name=$(printf '%s\t%s\t%s' "$path" "$size" "$time" | sha256sum | cut -d' ' -f1)
+    printf '%s/%s\t%s\t%s\n' "$month" "$name" "$size" "$path"
+  done <"$WORK/listing" >"$WORK/files.tsv"
+  # Not sent yet, in batches.
+  mkdir "$WORK/batches"
+  awk -F'\t' -v dir="$WORK/batches" -v max="$BATCH_FILES" -v bytes="$BATCH_BYTES" '
+    FILENAME == ARGV[1] { sent[$1] = 1; next }
+    !($1 in sent) { if (n == 0 || n >= max || b + $2 > bytes) { batch++; n = 0; b = 0 }
+      n++; b += $2; print > sprintf("%s/%06d", dir, batch) }' "$sent" "$WORK/files.tsv"
+  local batch count=0 bytes=0
+  for batch in "$WORK"/batches/*; do
+    [ -f "$batch" ] || continue
+    mkdir "$WORK/plain" "$WORK/sealed"
+    cut -f3- "$batch" >"$WORK/paths"
+    rclone --config /dev/null --s3-no-check-bucket copy "$source" "$WORK/plain" \
+      --files-from-raw "$WORK/paths" --no-traverse --transfers 4
+    while IFS=$'\t' read -r name size path; do
+      # Deleted since it was listed: not in this run.
+      [ -f "$WORK/plain/$path" ] || continue
+      mkdir -p "$WORK/sealed/${name%/*}"
+      "${AGE[@]}" --output "$WORK/sealed/$name.age" "$WORK/plain/$path"
+    done <"$batch"
+    upload "$WORK/sealed" "$VAULT/files"
+    while IFS=$'\t' read -r name size path; do
+      [ -f "$WORK/sealed/$name.age" ] || continue
+      printf '%s\n' "$name" >>"$sent"
+      count=$((count + 1)) bytes=$((bytes + size))
+    done <"$batch"
+    rm -rf "$WORK/plain" "$WORK/sealed"
+  done
+  awk -F'\t' 'FILENAME == ARGV[1] { sent[$1] = 1; next } $1 in sent' "$sent" "$WORK/files.tsv" >"$WORK/kept.tsv"
+  put files.tsv <"$WORK/kept.tsv"
+  printf '%s\n' "$bytes" >"$WORK/new-bytes"
+  log "$count new files, $(wc -l <"$WORK/kept.tsv") in the run"
+}
+
+cmd_write() {
+  setup
+  recipients
+  [ "${#AGE[@]}" -gt 4 ] || log "only one recipient: losing its private key loses the vault"
+  mkdir -p "$STATE"
+  exec 9>"$STATE/lock"
+  flock -n 9 || die "another run is writing"
+  RUN=$(date -u +%Y%m%dT%H%M%SZ)
+  : >"$WORK/manifest"
+  echo 0 >"$WORK/new-bytes"
+  log "writing $RUN"
+  local db
+  pg_dumpall -h "$SOCKET" -U "$DB_USER" --roles-only | put roles.sql
+  sql "SELECT json_build_object('startedAt', now(), 'rowCounts', ops.key_table_counts())" | put counts.json
+  for db in $DATABASES; do
+    pg_dump -h "$SOCKET" -U "$DB_USER" --format=custom --compress=zstd:6 --dbname "$db" | put "$db.dump"
+  done
+  sql "$LEDGER_SQL" | put ledger.json
+  if [ -n "${FILES_SOURCE_S3_BUCKET:-}" ]; then put_files; fi
+  local total
+  total=$(cut -f2 "$WORK/manifest" | cat - "$WORK/new-bytes" | awk '{ n += $1 } END { printf "%.0f", n }')
+  cp "$WORK/manifest" "$WORK/complete"
+  put manifest <"$WORK/complete"
+  printf '%s %s\n' "$RUN" "$total"
+}
+
+# --- Reading (never on the server) -----------------------------------------------------
+
+cmd_list() {
+  setup
+  "${RCLONE[@]}" lsf --recursive --files-only --include '/*/manifest.age' "$VAULT/runs" | cut -d/ -f1 | sort
+}
+
+# open OBJECT: decrypted to standard output.
+open() {
+  "${RCLONE[@]}" cat "$VAULT/$1.age" | age --decrypt --identity "$IDENTITY"
+}
+
+cmd_fetch() {
+  local run=${1:-} dir=${2:-} files=all
+  [ -n "$run" ] && [ -n "$dir" ] || die "usage: laganda-vault fetch RUN|latest DIR [--files all|none|N] [--as-of TIME]"
+  shift 2
+  setup
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --files) files=$2 ;;
+      --as-of) RCLONE+=(--s3-version-at "$2") ;;
+      *) die "unknown option $1" ;;
+    esac
+    shift 2
+  done
+  IDENTITY=${BACKUP_VAULT_IDENTITY_FILE:?BACKUP_VAULT_IDENTITY_FILE is not set (the private key, never on the server)}
+  if [ "$run" = latest ]; then
+    run=$("${RCLONE[@]}" lsf --recursive --files-only --include '/*/manifest.age' "$VAULT/runs" | cut -d/ -f1 | sort | tail -n 1)
+    [ -n "$run" ] || die "the vault has no complete run"
+  fi
+  mkdir -p "$dir"
+  log "reading $run"
+  open "runs/$run/manifest" >"$dir/manifest"
+  local hash size name path wanted
+  while IFS=$'\t' read -r hash size name; do
+    open "runs/$run/$name" >"$dir/$name"
+    [ "$(sha256sum <"$dir/$name" | cut -d' ' -f1)" = "$hash" ] || die "$name is not what the manifest says"
+  done <"$dir/manifest"
+  if [ -f "$dir/files.tsv" ] && [ "$files" != none ]; then
+    # A sample is spread over the list.
+    wanted=$(wc -l <"$dir/files.tsv")
+    if [ "$files" = all ] || [ "$files" -gt "$wanted" ]; then files=$wanted; fi
+    awk -v total="$wanted" -v n="$files" 'n > 0 && int(NR * n / total) > int((NR - 1) * n / total)' \
+      "$dir/files.tsv" >"$WORK/wanted"
+    split -l "$BATCH_FILES" "$WORK/wanted" "$WORK/wanted-"
+    local batch
+    for batch in "$WORK"/wanted-*; do
+      [ -f "$batch" ] || continue
+      cut -f1 "$batch" | sed 's/$/.age/' >"$WORK/names"
+      "${RCLONE[@]}" copy "$VAULT/files" "$WORK/sealed" --files-from-raw "$WORK/names" \
+        --no-traverse --transfers 8
+      while IFS=$'\t' read -r name size path; do
+        case "/$path/" in */../*) die "a file's path leaves the directory" ;; esac
+        mkdir -p "$dir/files/$(dirname "$path")"
+        age --decrypt --identity "$IDENTITY" --output "$dir/files/$path" "$WORK/sealed/$name.age"
+        [ "$(wc -c <"$dir/files/$path")" -eq "$size" ] || die "a file has the wrong size: $name"
+      done <"$batch"
+      rm -rf "$WORK/sealed"
+    done
+    log "$files of $wanted files"
+  fi
+  printf '%s\n' "$run"
+}
+
+command=${1:-}
+[ $# -eq 0 ] || shift
+case "$command" in
+  write) cmd_write ;;
+  list) cmd_list ;;
+  fetch) cmd_fetch "$@" ;;
+  *) awk 'NR > 2 && /^set -euo/ { exit } NR > 2' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

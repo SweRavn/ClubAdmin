@@ -14,6 +14,7 @@ design and targets are in
 | `bin/laganda-pgbackrest-archive-push` | PostgreSQL's `archive_command` | Pushes each WAL segment to both repositories (`archive_timeout` 300 s: RPO ≤ 5 minutes). Discards segments unless `BACKUP_ENABLED=true`. |
 | `bin/laganda-pgbackrest` | both | pgBackRest with its configuration from the `BACKUP_*` variables (no configuration file). |
 | `bin/laganda-backup` | `backup` sidecar (profile `backup`) | Schedules (busybox cron), backups, file replication, ledger export, restores. `laganda-backup help` lists the commands. |
+| `bin/laganda-vault` | `backup` sidecar; the operator's machine to read | The vault: a daily copy the server can only write ([below](#the-vault)). |
 | `packages/ops` | operator's machine or CI | `pnpm ops:verify-backup`, `ops:restore`, `ops:replay-ledger`, `ops:backup`, `ops:object-lock`. |
 | `ci-drill.sh` | CI job "backup" | The whole cycle, see below. |
 | `apps/worker` (`audit:stream`) | the worker | Writes audit events, IDs only, to the locked audit stream bucket. |
@@ -27,6 +28,7 @@ Schedules (UTC, configurable):
 | Differential backup | Monday–Saturday 02:00 (`BACKUP_SCHEDULE_DIFF`) | repo1 |
 | Monthly full backup | 1st of the month 03:30 (`BACKUP_SCHEDULE_MONTHLY`) | repo2 |
 | File replication and ledger export | hourly at :17 (`BACKUP_SCHEDULE_FILES`) | files replica, backup bucket |
+| Vault, when configured | daily 03:40 (`BACKUP_SCHEDULE_VAULT`) | the vault's bucket |
 | Audit stream | every other minute (the worker) | audit stream bucket |
 | WAL | continuously, at least every 5 minutes with activity | repo1 and repo2 |
 
@@ -59,6 +61,8 @@ and so on, for Docker secrets or a secret manager's agent.
 | `BACKUP_PROCESS_MAX` | pgBackRest processes (default 2, so backups do not compete with the API). |
 | `FILES_SOURCE_S3_*` | The application's files bucket, with read-only credentials. |
 | `FILES_REPLICA_S3_*` | The bucket at the second provider (versioning and object lock on). |
+| `BACKUP_VAULT_S3_ENDPOINT`, `_REGION`, `_BUCKET`, `_URI_STYLE`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` | The vault's bucket and a key that may only write. Empty: no vault. |
+| `BACKUP_VAULT_RECIPIENTS` | age public keys, comma-separated; at least two. |
 | `AUDIT_STREAM_S3_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` | The audit stream's bucket at the backup provider, with its own key. Read by the worker and the operator tools; empty: no stream. |
 | `AUDIT_RETENTION_MONTHS` | How long the audit log is kept; the stream's lock must last as long. |
 | `AUDIT_STREAM_MAX_LAG_MINUTES` | Events younger than this may be missing from the stream in a verification (default 15). |
@@ -169,6 +173,48 @@ backups:
   bucket that exists. Create new ones, point the settings at them and take a
   full backup; the next replication copies the files again. For the stream
   see below.
+
+## The vault
+
+The backups above are safe from an attacker's deletion, but the server can
+read them: its key may, and it has the passphrase. The vault (ADR 0074) is a
+third copy that it can only write. Set it up once:
+
+1. **Two key pairs**, on your own computer, not the server
+   (`age-keygen`, https://age-encryption.org, or the backup image):
+
+   ```sh
+   docker run --rm laganda/postgres:18.6-backup age-keygen > laganda-vault-1.txt
+   docker run --rm laganda/postgres:18.6-backup age-keygen > laganda-vault-2.txt
+   ```
+
+   Keep each file in its own place (a password manager; printed in a safe).
+   One is enough to read the vault. **With both lost it cannot be read by
+   anyone.** The line `# public key: age1…` is what the server gets.
+2. **A bucket** at another provider than production's, best also another
+   account than the backups', with object lock (compliance mode) for
+   `BACKUP_RETENTION_DAYS` + 31 days (66) and versioning, and a lifecycle
+   rule that removes objects and non-current versions after that.
+3. **Two keys to the bucket.** The server's: `s3:PutObject`,
+   `s3:AbortMultipartUpload`, and for the check of the lock
+   `s3:GetBucketObjectLockConfiguration` and `s3:GetBucketVersioning`.
+   Not `GetObject`, `ListBucket` or any `Delete`. The reader's, kept with the
+   private keys: `s3:GetObject`, `s3:GetObjectVersion`, `s3:ListBucket`,
+   `s3:ListBucketVersions`. Some providers need a bucket policy for this:
+   check with the server's key that reading is refused.
+4. Set `BACKUP_VAULT_*` in `.env`, restart the sidecar, and write a run:
+   `docker compose … exec backup laganda-backup vault`.
+5. **Read it back**, on your own computer with the reader's key in the
+   environment, now and every few months:
+
+   ```sh
+   pnpm ops:verify-vault --identity laganda-vault-1.txt
+   ```
+
+Every run is in `ops.backup_runs` (kind `vault`). Restoring for real:
+[runbook 5](runbooks/05-vault.md). To change the keys, change
+`BACKUP_VAULT_RECIPIENTS`: the next run sends every file again for the new
+ones; keep the old private keys until the older runs have expired.
 
 ## Audit stream
 

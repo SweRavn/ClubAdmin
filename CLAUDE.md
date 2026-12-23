@@ -157,6 +157,7 @@ pnpm ops:backup full|diff|monthly|files   # run a backup now (backup sidecar)
 pnpm ops:verify-backup [--time <ISO>]     # restore into a temporary container, check, record
 pnpm ops:restore [--time <ISO>]           # in-place restore, replays the deletion ledger
 pnpm ops:replay-ledger                    # erase everyone in the deletion ledger again
+pnpm ops:verify-vault --identity <file>   # read the write-only copy back and restore it (ADR 0074)
 pnpm ops:object-lock                      # is the backup bucket immutable?
 bash infra/backup/ci-drill.sh             # the CI backup drill against the local services
 ```

@@ -21,7 +21,7 @@ later phase. Backup and disaster recovery are in
 | Injection / XSS / CSRF | Stored XSS in a message | Parameterised queries (Drizzle), output encoding (React), strict CSP, sanitised rich text, SameSite cookies + CSRF tokens on BFF |
 | Malicious upload | Malware in a document | Type allow list, size limits, ClamAV scan, serve from separate domain, `Content-Disposition: attachment` |
 | Supply-chain attack | Compromised npm package | Lockfile, pinned versions, Renovate with delay, `pnpm` with lifecycle scripts disabled by default, OSV/Trivy scans, signed images, SBOM |
-| Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md) |
+| Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md); a vault the server can write but not read (ADR 0074) |
 | Denial of service | Login flooding, scraping | Rate limiting in Valkey, CDN, request size limits, timeouts |
 
 ## Controls

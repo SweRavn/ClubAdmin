@@ -17,6 +17,7 @@ const healthy = {
   monthly: kind("2026-10-01T03:30:00Z"),
   files: kind("2026-10-22T11:17:00Z"),
   ledger: kind("2026-10-22T11:17:00Z"),
+  vault: kind(null),
   verification: {
     lastPassedAt: "2026-10-19T05:00:00Z",
     lastRunAt: "2026-10-19T05:00:00Z",
@@ -53,6 +54,21 @@ describe("backupWarnings", () => {
       "files_backup_failed",
       "restore_verification_stale",
       "restore_verification_failed",
+    ]);
+  });
+
+  it("watches the vault once it has been used (ADR 0074)", () => {
+    const warnings = (vault: ReturnType<typeof kind>) =>
+      backupWarnings({ ...healthy, vault }, DEFAULT_BACKUP_THRESHOLDS, now);
+    expect(warnings(kind("2026-10-22T03:41:00Z"))).toEqual([]);
+    expect(warnings(kind("2026-10-21T09:00:00Z", "failed"))).toEqual([
+      "vault_backup_stale",
+      "vault_backup_failed",
+    ]);
+    // Never succeeded, but tried.
+    expect(warnings({ ...kind(null, "failed"), lastRunAt: "2026-10-22T03:40:00Z" })).toEqual([
+      "vault_backup_stale",
+      "vault_backup_failed",
     ]);
   });
 

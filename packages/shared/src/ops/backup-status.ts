@@ -6,7 +6,7 @@
 
 import { z } from "../zod.ts";
 
-export const BACKUP_KINDS = ["database", "monthly", "files", "ledger"] as const;
+export const BACKUP_KINDS = ["database", "monthly", "files", "ledger", "vault"] as const;
 export type BackupKind = (typeof BACKUP_KINDS)[number];
 
 export const BACKUP_WARNINGS = [
@@ -19,6 +19,9 @@ export const BACKUP_WARNINGS = [
   "database_backup_failed",
   "files_backup_stale",
   "files_backup_failed",
+  /** The write-only copy (ADR 0074), once it has been used. */
+  "vault_backup_stale",
+  "vault_backup_failed",
   "restore_never_verified",
   /** No passed restore verification within verificationDays. */
   "restore_verification_stale",
@@ -43,6 +46,7 @@ export const BackupStatusResponseSchema = z
     monthly: BackupKindStatusSchema,
     files: BackupKindStatusSchema,
     ledger: BackupKindStatusSchema,
+    vault: BackupKindStatusSchema,
     verification: z.object({
       lastPassedAt: z.iso.datetime().nullable(),
       lastRunAt: z.iso.datetime().nullable(),
@@ -74,6 +78,9 @@ export const DEFAULT_BACKUP_THRESHOLDS: BackupThresholds = {
   verificationDays: 8,
 };
 
+/** The vault is written once a day; a run may take a while. */
+const VAULT_HOURS = 26;
+
 const olderThan = (iso: string | null, hours: number, now: Date) =>
   iso === null || now.getTime() - new Date(iso).getTime() > hours * 3_600_000;
 
@@ -96,6 +103,11 @@ export function backupWarnings(
       warnings.push("files_backup_stale");
     }
     if (status.files.lastRunStatus === "failed") warnings.push("files_backup_failed");
+  }
+  if (status.vault.lastRunAt !== null) {
+    if (olderThan(status.vault.lastSuccessAt, VAULT_HOURS, now))
+      warnings.push("vault_backup_stale");
+    if (status.vault.lastRunStatus === "failed") warnings.push("vault_backup_failed");
   }
   const v = status.verification;
   if (v.lastRunAt === null) warnings.push("restore_never_verified");

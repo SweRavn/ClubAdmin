@@ -10,6 +10,7 @@ import { compose } from "./docker.ts";
 import { loadOpsEnv, required } from "./env.ts";
 import { checkObjectLock, LOCKED_BUCKETS, objectLockExitCode } from "./object-lock.ts";
 import { replayLedger, restoreInPlace } from "./restore.ts";
+import { verifyVault } from "./vault.ts";
 import { formatChecks, verifyBackup } from "./verify.ts";
 
 const USAGE = `Usage: pnpm ops:<command> [options]
@@ -18,14 +19,18 @@ const USAGE = `Usage: pnpm ops:<command> [options]
                     restore the latest backup (or a point in time) into a temporary
                     container, check it, replay the deletion ledger, compare the audit
                     log with the audit stream (the last 40 days), record the result
+  verify-vault --identity <file> [--run <name>] [--as-of <ISO time>] [--files <n>|all] [--keep]
+                    read a run of the vault with the private key, restore it into a
+                    temporary container and check it. On the operator's own machine:
+                    never put the private key on the server
   restore [--time <ISO time>] [--ledger-from <database URL>] [--no-backup] [--yes]
                     restore this installation's database in place (stops PostgreSQL)
   replay-ledger [--database-url <URL>] [--ledger-from <database URL>]
                     erase again everyone in the deletion ledger (after any restore)
-  backup full|diff|incr|monthly|files
+  backup full|diff|incr|monthly|files|vault
                     run a backup now in the backup sidecar
   object-lock       check that the backup bucket, the file replica and the audit
-                    stream are immutable (object lock)
+                    stream (and the vault, if there is one) are immutable (object lock)
 
 Settings come from the environment, then .env.local (infra/backup/README.md).`;
 
@@ -74,6 +79,24 @@ async function main(argv: string[]): Promise<number> {
       }
       return result.ok ? 0 : 1;
     }
+    case "verify-vault": {
+      const identity = option(args, "--identity");
+      if (!identity) throw new Error("--identity: the file with the private key");
+      const run = option(args, "--run");
+      const asOf = option(args, "--as-of");
+      const result = await verifyVault(env, {
+        identity,
+        ...(run ? { run } : {}),
+        ...(asOf ? { asOf } : {}),
+        files: option(args, "--files") ?? "20",
+        keep: flag("--keep"),
+        log,
+      });
+      console.log(
+        `\nVault ${result.ok ? "PASSED" : "FAILED"} (run ${result.label ?? "?"}, ${Math.round(result.durationMs / 1000)} s)\n${formatChecks(result.checks)}`,
+      );
+      return result.ok ? 0 : 1;
+    }
     case "restore": {
       if (!flag("--yes")) {
         const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -104,11 +127,11 @@ async function main(argv: string[]): Promise<number> {
     }
     case "backup": {
       const kind = args[0] ?? "";
-      if (!["full", "diff", "incr", "monthly", "files"].includes(kind)) {
+      if (!["full", "diff", "incr", "monthly", "files", "vault"].includes(kind)) {
         console.error(USAGE);
         return 1;
       }
-      const sub = kind === "files" ? ["files"] : ["backup", kind];
+      const sub = kind === "files" || kind === "vault" ? [kind] : ["backup", kind];
       return compose(env, ["exec", "-T", "backup", "laganda-backup", ...sub]);
     }
     case "object-lock": {
@@ -116,7 +139,8 @@ async function main(argv: string[]): Promise<number> {
       for (const name of LOCKED_BUCKETS) {
         const report = await checkObjectLock(env, name);
         log(`Object lock, ${name}: ${report.status}: ${report.detail}`);
-        reports.push(report);
+        // The vault is recommended, not required (ADR 0074).
+        if (name !== "vault" || report.status !== "not-configured") reports.push(report);
       }
       return objectLockExitCode(reports);
     }

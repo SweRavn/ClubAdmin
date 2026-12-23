@@ -92,6 +92,16 @@ services:
       BACKUP_SCHEDULE_DIFF: ${BACKUP_SCHEDULE_DIFF:-0 2 * * 1-6}
       BACKUP_SCHEDULE_MONTHLY: ${BACKUP_SCHEDULE_MONTHLY:-30 3 1 * *}
       BACKUP_SCHEDULE_FILES: ${BACKUP_SCHEDULE_FILES:-17 * * * *}
+      # The vault: a copy the server can only write (ADR 0074).
+      BACKUP_SCHEDULE_VAULT: ${BACKUP_SCHEDULE_VAULT:-40 3 * * *}
+      BACKUP_VAULT_S3_ENDPOINT: ${BACKUP_VAULT_S3_ENDPOINT:-}
+      BACKUP_VAULT_S3_REGION: ${BACKUP_VAULT_S3_REGION:-}
+      BACKUP_VAULT_S3_BUCKET: ${BACKUP_VAULT_S3_BUCKET:-}
+      BACKUP_VAULT_S3_URI_STYLE: ${BACKUP_VAULT_S3_URI_STYLE:-host}
+      BACKUP_VAULT_S3_ACCESS_KEY_ID: ${BACKUP_VAULT_S3_ACCESS_KEY_ID:-}
+      BACKUP_VAULT_S3_SECRET_ACCESS_KEY: ${BACKUP_VAULT_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_VAULT_PATH: ${BACKUP_VAULT_PATH:-laganda}
+      BACKUP_VAULT_RECIPIENTS: ${BACKUP_VAULT_RECIPIENTS:-}
       FILES_SOURCE_S3_ENDPOINT: ${FILES_SOURCE_S3_ENDPOINT:-}
       FILES_SOURCE_S3_REGION: ${FILES_SOURCE_S3_REGION:-}
       FILES_SOURCE_S3_BUCKET: ${FILES_SOURCE_S3_BUCKET:-}
@@ -105,6 +115,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
       - postgres-socket:/var/run/postgresql
+      # Which files this month's vault has already.
+      - backup-vault-state:/var/lib/laganda-vault
     depends_on:
       postgres:
         condition: service_healthy
@@ -270,6 +282,7 @@ networks:
   backend:
 
 volumes:
+  backup-vault-state:
   postgres-data:
   postgres-socket:
   zitadel-bootstrap:

@@ -102,7 +102,9 @@ export const dataKeys = cryptoSchema.table("data_keys", {
 export const opsSchema = pgSchema("ops");
 export const backupRuns = opsSchema.table("backup_runs", {
   id: uuid().primaryKey(),
-  kind: text().$type<"full" | "diff" | "incr" | "monthly" | "files" | "ledger">().notNull(),
+  kind: text()
+    .$type<"full" | "diff" | "incr" | "monthly" | "files" | "ledger" | "vault">()
+    .notNull(),
   status: text().$type<"running" | "succeeded" | "failed">().notNull(),
   startedAt: timestamp("started_at", tz).notNull(),
   finishedAt: timestamp("finished_at", tz),

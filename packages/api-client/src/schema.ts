@@ -21121,6 +21121,16 @@ export interface components {
         lastRunStatus: string | null;
         sizeBytes: number | null;
       };
+      vault: {
+        /** Format: date-time */
+        lastSuccessAt: string | null;
+        lastLabel: string | null;
+        /** Format: date-time */
+        lastRunAt: string | null;
+        /** @example succeeded */
+        lastRunStatus: string | null;
+        sizeBytes: number | null;
+      };
       verification: {
         /** Format: date-time */
         lastPassedAt: string | null;

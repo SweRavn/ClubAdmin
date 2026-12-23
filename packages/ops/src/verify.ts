@@ -355,6 +355,7 @@ export async function verifyBackup(
   // pnpm ops:object-lock fails).
   for (const name of LOCKED_BUCKETS) {
     const lock = await checkObjectLock(env, name);
+    if (name === "vault" && lock.status === "not-configured") continue;
     checks.push({
       name: name === "backup" ? "object-lock" : `object-lock-${name}`,
       status: lock.status === "active" ? "passed" : lock.status === "error" ? "failed" : "warning",

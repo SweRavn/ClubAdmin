@@ -13,6 +13,7 @@ hosted service's own infrastructure steps live in the private ops repository.
 | 2 | Bad migration or corruption: point-in-time recovery of the whole cluster | [02-point-in-time-recovery.md](02-point-in-time-recovery.md) | yes (`ci-drill.sh`) |
 | 3 | Total loss of the primary site | [03-total-site-loss.md](03-total-site-loss.md) | restore into an empty volume (`ci-drill.sh`) |
 | 4 | Breach | [04-breach.md](04-breach.md) | restore steps as 2; the rest is manual |
+| 5 | The other backups are gone or cannot be trusted: restore from the vault | [05-vault.md](05-vault.md) | read and restored by `pnpm ops:verify-vault` (`ci-drill.sh`); the rest is manual |
 
 Rules for every restore:
 

@@ -19,6 +19,10 @@
 # stream, also across the restore, and must fail when an audit event has been
 # deleted from the database and the ledger export is hidden.
 #
+# The vault (ADR 0074): the server writes a run with a key that may do nothing
+# else, the run is read back and restored with the private key and a reader's
+# key, and one that has been written over is found and read as it was.
+#
 # Leaves PostgreSQL archiving to the drill's storage: `pnpm dev:services
 # --backup` points a local environment back at Garage. Needs the worker built
 # (`pnpm --filter @laganda/worker build`).
@@ -61,6 +65,18 @@ export AUDIT_STREAM_S3_ENDPOINT=http://127.0.0.1:$DRILL_S3_PORT AUDIT_STREAM_S3_
 export AUDIT_STREAM_S3_BUCKET=drill-audit-stream
 # Everything is minutes old in the drill: the comparison allows no lag.
 export AUDIT_STREAM_MAX_LAG_MINUTES=0
+
+export BACKUP_VAULT_S3_ENDPOINT=http://object-lock:7070 BACKUP_VAULT_S3_REGION=drill
+export BACKUP_VAULT_S3_BUCKET=drill-vault BACKUP_VAULT_S3_URI_STYLE=path
+export BACKUP_VAULT_S3_ACCESS_KEY_ID=drill-vault-writer BACKUP_VAULT_S3_SECRET_ACCESS_KEY=may-only-write
+export DRILL_VAULT_READER_ACCESS_KEY_ID=drill-vault-reader DRILL_VAULT_READER_SECRET_ACCESS_KEY=may-only-read
+export OPS_BACKUP_VAULT_S3_ENDPOINT=http://127.0.0.1:$DRILL_S3_PORT
+# The private key stays here, as it would on the operator's own machine.
+vault_key=$(mktemp)
+trap 'rm -f "$vault_key"' EXIT
+docker run --rm "${OPS_BACKUP_IMAGE:-laganda/postgres:18.6-backup}" age-keygen >"$vault_key" 2>/dev/null
+BACKUP_VAULT_RECIPIENTS=$(sed -n 's/^# public key: //p' "$vault_key")
+export BACKUP_VAULT_RECIPIENTS
 
 storage() {
   node packages/ops/src/drill-storage.ts "$1"
@@ -154,7 +170,17 @@ echo "temporary" | source_file rcat exports/drill.csv
 pnpm --silent ops:backup files
 missing=$(printf 'drill/file.txt\ndrill/parts.txt\nexports/drill.csv\n' | "${dc[@]}" exec -T backup laganda-backup files-check)
 [ "$missing" = "exports/drill.csv" ] || fail "missing in the replica: ${missing:-none, not even the temporary file}"
-for file in drill/file.txt drill/parts.txt exports/drill.csv; do source_file deletefile "$file"; done
+# (The drill's key is new every time, so the first run sends everything.)
+vault_files() {
+  "${dc[@]}" exec -T backup sh -c 'cat "$(ls -t /var/lib/laganda-vault/files-* | head -n 1)"' | wc -l
+}
+pnpm --silent ops:backup vault
+[ "$(vault_files)" -ge 2 ] || fail "the vault did not get the files"
+sent=$(vault_files)
+echo "one more" | source_file rcat drill/later.txt
+pnpm --silent ops:backup vault
+[ "$(vault_files)" -eq $((sent + 1)) ] || fail "the vault got more than the new file"
+for file in drill/file.txt drill/parts.txt drill/later.txt exports/drill.csv; do source_file deletefile "$file"; done
 pnpm --silent ops:backup files
 [ -n "$(echo drill/file.txt | "${dc[@]}" exec -T backup laganda-backup files-check)" ] \
   || fail "the deletion did not reach the replica"
@@ -162,6 +188,25 @@ echo "::endgroup::"
 
 step "Attack the copies with the production credentials"
 storage attack
+echo "::endgroup::"
+
+# As on the operator's machine: the reader's key and the private key.
+verify_vault() {
+  BACKUP_VAULT_S3_ACCESS_KEY_ID=$DRILL_VAULT_READER_ACCESS_KEY_ID \
+    BACKUP_VAULT_S3_SECRET_ACCESS_KEY=$DRILL_VAULT_READER_SECRET_ACCESS_KEY \
+    pnpm --silent ops:verify-vault --identity "$vault_key" "$@"
+}
+step "Restore from the vault, also when a run has been written over"
+report=$(mktemp)
+verify_vault --files all | tee "$report"
+grep -qE "^✔ files +passed" "$report" || fail "the vault's files were not read back"
+sleep 2
+before=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+sleep 2
+storage overwrite-vault
+if verify_vault --files 20 >"$report"; then fail "a run that was written over passed"; fi
+grep -E "^✘ vault" "$report" || fail "the damaged run is not reported"
+verify_vault --files 20 --as-of "$before"
 echo "::endgroup::"
 
 step "Destroy the PostgreSQL volume"
@@ -210,7 +255,7 @@ echo "::endgroup::"
 
 report=$(mktemp)
 pnpm --silent ops:verify-backup | tee "$report"
-for check in ledger-export audit-stream object-lock object-lock-replica object-lock-audit-stream; do
+for check in ledger-export audit-stream object-lock object-lock-replica object-lock-audit-stream object-lock-vault; do
   grep -qE "^✔ $check +passed" "$report" || fail "the verification did not pass $check"
 done
 grep -q "only in the stream since a recorded restore" "$report" \

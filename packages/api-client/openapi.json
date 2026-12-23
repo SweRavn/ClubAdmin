@@ -38821,6 +38821,51 @@
               "sizeBytes"
             ]
           },
+          "vault": {
+            "type": "object",
+            "properties": {
+              "lastSuccessAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "lastLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastRunAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "lastRunStatus": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "succeeded"
+              },
+              "sizeBytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "lastSuccessAt",
+              "lastLabel",
+              "lastRunAt",
+              "lastRunStatus",
+              "sizeBytes"
+            ]
+          },
           "verification": {
             "type": "object",
             "properties": {
@@ -38916,6 +38961,7 @@
           "monthly",
           "files",
           "ledger",
+          "vault",
           "verification",
           "warnings",
           "thresholds"

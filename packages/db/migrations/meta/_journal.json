@@ -659,6 +659,13 @@
       "when": 1797206400000,
       "tag": "0093_role_permissions_covering_index",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1797292800000,
+      "tag": "0094_backup_vault",
+      "breakpoints": true
     }
   ]
 }

@@ -127,3 +127,4 @@ roles that get a new permission, and every club can change its roles.
 | Prompt | Depends on |
 |---|---|
 | [S.1 Security before launch](S.1-security-before-launch.md) | P0.6, P0.11, P1.1 |
+| [S.2 Before the first production server](S.2-before-the-first-server.md) | S.1, P3.16 |

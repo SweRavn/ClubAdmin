@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Are the backup bucket, the file replica and the audit stream immutable?
+// Are the backup bucket, the file replica, the audit stream and the vault immutable?
 // Reads each bucket's object lock configuration and versioning (S3 API) with
 // its own credentials. Garage (development) has neither: "not available".
 // docs/operations/backup-restore.md, "Immutability".
@@ -68,7 +68,7 @@ export function judgeObjectLock(
     : { status: "active", detail: `compliance mode, ${lock.days} days, versioning on` };
 }
 
-export type LockedBucketName = "backup" | "replica" | "audit-stream";
+export type LockedBucketName = "backup" | "replica" | "audit-stream" | "vault";
 
 export interface LockedBucket {
   name: LockedBucketName;
@@ -85,6 +85,9 @@ export interface LockedBucket {
 /** Days the backups must stay locked. */
 export const backupRetentionDays = (env: OpsEnv) => Number(env.get("BACKUP_RETENTION_DAYS") ?? 35);
 
+/** A run in the vault uses files sent up to a month before it (ADR 0074). */
+export const vaultRetentionDays = (env: OpsEnv) => backupRetentionDays(env) + 31;
+
 /** The audit stream is kept as long as the audit log (AUDIT_RETENTION_MONTHS). */
 export const auditRetentionMonths = (env: OpsEnv) =>
   Number(env.get("AUDIT_RETENTION_MONTHS") ?? 24);
@@ -93,6 +96,7 @@ const DESCRIPTION: Record<LockedBucketName, string> = {
   backup: "database backups and the deletion ledger",
   replica: "file replica",
   "audit-stream": "audit stream",
+  vault: "vault",
 };
 
 /** Bucket settings from the environment; null when the installation has none of that kind. */
@@ -132,6 +136,21 @@ export function lockedBucket(env: OpsEnv, name: LockedBucketName): LockedBucket 
       const bucket = required(env, "AUDIT_STREAM_S3_BUCKET");
       const days = Math.floor((auditRetentionMonths(env) * 365) / 12);
       return settings("AUDIT_STREAM_S3", pathStyle(endpoint, bucket), days);
+    }
+    case "vault": {
+      const bucket = env.get("BACKUP_VAULT_S3_BUCKET");
+      if (!bucket) return null;
+      const endpoint = required(env, "BACKUP_VAULT_S3_ENDPOINT").replace(
+        /^(?!https?:)/,
+        "https://",
+      );
+      // The drill: the endpoint is a name inside the Docker network.
+      const own = env.get("OPS_BACKUP_VAULT_S3_ENDPOINT") ?? endpoint;
+      const url =
+        env.get("BACKUP_VAULT_S3_URI_STYLE") === "path"
+          ? pathStyle(own, bucket)
+          : new URL(own.replace("://", `://${bucket}.`));
+      return settings("BACKUP_VAULT_S3", url, vaultRetentionDays(env));
     }
   }
 }
@@ -243,7 +262,12 @@ export async function checkObjectLock(
   );
 }
 
-export const LOCKED_BUCKETS: readonly LockedBucketName[] = ["backup", "replica", "audit-stream"];
+export const LOCKED_BUCKETS: readonly LockedBucketName[] = [
+  "backup",
+  "replica",
+  "audit-stream",
+  "vault",
+];
 
 /** Exit code of `pnpm ops:object-lock`: 0 only when every bucket is locked. */
 export const objectLockExitCode = (reports: readonly ObjectLockReport[]): number =>

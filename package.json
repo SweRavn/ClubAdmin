@@ -40,6 +40,7 @@
     "db:seed": "pnpm --silent --filter @laganda/api run seed",
     "db:reset": "pnpm --silent --filter @laganda/api run seed:reset",
     "ops:verify-backup": "node packages/ops/src/cli.ts verify-backup",
+    "ops:verify-vault": "node packages/ops/src/cli.ts verify-vault",
     "ops:restore": "node packages/ops/src/cli.ts restore",
     "ops:replay-ledger": "node packages/ops/src/cli.ts replay-ledger",
     "ops:backup": "node packages/ops/src/cli.ts backup",

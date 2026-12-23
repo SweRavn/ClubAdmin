@@ -141,7 +141,8 @@ provider** in another EU country (`infra/backup/README.md`), add `backup`
 to `COMPOSE_PROFILES` and run `scripts/install.sh` again. Create its three
 buckets (backups, file replica, audit stream: `AUDIT_STREAM_S3_*`) with object
 lock; `pnpm ops:object-lock` must exit with 0 before the installation takes
-real members.
+real members. Add the vault (`BACKUP_VAULT_*`, ADR 0074): a copy that cannot be
+read from the server either.
 
 **Email**: `SMTP_URL` for the apps; Zitadel reads `SMTP_HOST_INTERNAL`,
 `SMTP_PORT_INTERNAL`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_TLS` (set them

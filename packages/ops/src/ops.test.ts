@@ -14,6 +14,7 @@ import {
   parseObjectLock,
   parseVersioning,
 } from "./object-lock.ts";
+import { parseCounts } from "./vault.ts";
 import { formatChecks, judgeLedgerExport, mergeLedgers } from "./verify.ts";
 
 const info = JSON.stringify([
@@ -118,6 +119,32 @@ describe("the locked buckets (S.1 part C)", () => {
     expect(lockedBucket(env, "audit-stream")).toMatchObject({ retentionDays: 730 });
     const own = new Map(env).set("OPS_FILES_REPLICA_S3_ENDPOINT", "http://127.0.0.1:3900");
     expect(lockedBucket(own, "replica")?.url.href).toBe("http://127.0.0.1:3900/replica");
+  });
+
+  it("checks the vault, when there is one, against the retention and a month", () => {
+    expect(lockedBucket(env, "vault")).toBeNull();
+    const own = new Map([
+      ...env,
+      ["BACKUP_VAULT_S3_ENDPOINT", "s3.vault.example"],
+      ["BACKUP_VAULT_S3_BUCKET", "vault"],
+      ["BACKUP_VAULT_S3_REGION", "eu"],
+      ["BACKUP_VAULT_S3_ACCESS_KEY_ID", "v"],
+      ["BACKUP_VAULT_S3_SECRET_ACCESS_KEY", "v"],
+    ]);
+    expect(lockedBucket(own, "vault")).toMatchObject({ retentionDays: 66, accessKeyId: "v" });
+    expect(lockedBucket(own, "vault")?.url.href).toBe("https://vault.s3.vault.example/");
+    own.set("BACKUP_VAULT_S3_URI_STYLE", "path");
+    expect(lockedBucket(own, "vault")?.url.href).toBe("https://s3.vault.example/vault");
+  });
+
+  it("reads the row counts of a run in the vault", () => {
+    expect(
+      parseCounts('{"startedAt":"2026-12-23T03:40:00+00:00","rowCounts":{"people":3}}'),
+    ).toEqual({
+      label: null,
+      startedAt: new Date("2026-12-23T03:40:00Z"),
+      rowCounts: { people: 3 },
+    });
   });
 
   it("passes a locked replica and fails an unlocked one", async () => {
