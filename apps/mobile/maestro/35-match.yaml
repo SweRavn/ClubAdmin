@@ -37,6 +37,8 @@ name: A match documented without coverage
     element:
       id: "position-gk"
     direction: DOWN
+    # Slowly: a fast swipe glides past the pitch to the bench.
+    speed: 10
     timeout: 20000
 - waitForAnimationToEnd
 - tapOn:
@@ -89,6 +91,8 @@ name: A match documented without coverage
     element:
       id: "played-gk"
     direction: DOWN
+    # Slowly: a fast swipe glides past the pitch to the bench.
+    speed: 10
     timeout: 20000
 - setAirplaneMode: disabled
 - extendedWaitUntil:
