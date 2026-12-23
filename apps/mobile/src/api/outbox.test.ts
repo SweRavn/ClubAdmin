@@ -1,10 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { type ApiClient, ApiError } from "@laganda/api-client";
-import { QueryClient } from "@tanstack/react-query";
+import {
+  dehydrate,
+  type DehydratedState,
+  hydrate,
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { act, renderHook } from "@testing-library/react-native";
+import { createElement, type ReactNode } from "react";
 
-import { OUTBOX_KEY, type OutboxFailure, registerOutbox, sendWrite } from "./outbox.ts";
+import { keepWrite, keptWrites, openAccountCache } from "../cache/account-cache.ts";
+import {
+  OUTBOX_KEY,
+  type OutboxFailure,
+  registerOutbox,
+  restoreWrites,
+  sendWrite,
+  useOutbox,
+} from "./outbox.ts";
 
-jest.mock("expo-crypto", () => ({ randomUUID: () => "0199d2a0-0000-4000-8000-000000000001" }));
+let mockIds = 0;
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => `key-${++mockIds}`,
+  getRandomBytes: (n: number) => Uint8Array.from({ length: n }, (_, i) => i),
+}));
+jest.mock("expo-file-system", () => ({ Paths: { cache: { uri: "file:///cache/" } } }));
 
 const ACTIVITY = "0199d2a0-0000-7000-8000-00000000000a";
 const PERSON = "0199d2a0-0000-7000-8000-00000000000b";
@@ -124,5 +146,82 @@ describe("outbox", () => {
     expect(client.getQueryData<OutboxFailure[]>(["outbox", "failures"])).toEqual([
       { key: "k3", kind: "response", activityId: ACTIVITY, code: "response_closed" },
     ]);
+  });
+});
+
+describe("an app that dies right after a tap", () => {
+  const clients: QueryClient[] = [];
+  const start = (api: ApiClient) => {
+    const client = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity } } });
+    clients.push(client);
+    registerOutbox(client, api);
+    return client;
+  };
+  const statuses = (calls: { init: unknown }[]) =>
+    calls.map((c) => (c.init as { body: { status: string } }).body.status);
+  const settled = async (until: () => boolean) => {
+    for (let i = 0; i < 200 && !until(); i++) await new Promise((r) => setTimeout(r, 5));
+  };
+
+  beforeEach(() =>
+    openAccountCache(PERSON, {
+      get: () => Promise.resolve(null),
+      set: () => Promise.resolve(),
+      delete: () => Promise.resolve(),
+    }),
+  );
+  afterEach(() => {
+    onlineManager.setOnline(true);
+    for (const client of clients.splice(0)) client.clear();
+  });
+
+  it("has every write after the restart, and sends them once and in order", async () => {
+    onlineManager.setOnline(false);
+    const before = start(fakeApi().api);
+    const { result, unmount } = renderHook(() => useOutbox(), {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client: before }, children),
+    });
+    const answer = (status: "attending" | "not_attending") =>
+      act(() =>
+        result.current({ kind: "response", activityId: ACTIVITY, personId: PERSON, status }),
+      );
+    answer("attending");
+    await settled(() => dehydrate(before).mutations.length === 1);
+    const disk = JSON.stringify(dehydrate(before));
+    answer("not_attending");
+    expect(keptWrites()).toHaveLength(2);
+    unmount();
+
+    const { api, calls } = fakeApi();
+    const after = start(api);
+    hydrate(after, JSON.parse(disk) as DehydratedState);
+    onlineManager.setOnline(true);
+    void after.resumePausedMutations();
+    restoreWrites(after);
+    restoreWrites(after);
+    await settled(() => keptWrites().length === 0);
+    expect(statuses(calls)).toEqual(["attending", "not_attending"]);
+    expect(keptWrites()).toEqual([]);
+  });
+
+  it("sends what an earlier version of the app left, oldest first", async () => {
+    const made = (key: string, status: "attending" | "not_attending", madeAt: string) =>
+      keepWrite({
+        kind: "response",
+        activityId: ACTIVITY,
+        personId: PERSON,
+        status,
+        key,
+        madeAt,
+      } as {
+        key: string;
+      });
+    made("a", "not_attending", "2026-10-20T17:09:00.000Z");
+    made("b", "attending", "2026-10-20T17:08:00.000Z");
+    const { api, calls } = fakeApi();
+    restoreWrites(start(api));
+    await settled(() => keptWrites().length === 0);
+    expect(statuses(calls)).toEqual(["attending", "not_attending"]);
   });
 });

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The offline outbox (P1.5, ADR 0035): answers, attendance marks and chat
 // messages (P2.1) taken without coverage are TanStack Query mutations that
-// pause while offline, are persisted with the account's encrypted query cache and run when the
-// phone is online again, one after another in the order they were made
-// (one mutation scope). Each write carries an Idempotency-Key and the time
+// pause while offline and run when the phone is online again, one after
+// another in the order they were made (one mutation scope). Each is written
+// to the account's encrypted store at once, by itself, and is there until
+// the API has answered; the paused mutations also follow the query cache. Each write carries an Idempotency-Key and the time
 // it was made: the API's writes are idempotent by content, marks are
 // ordered by that time (a newer mark wins), answers by when they arrive. A
 // write the API refuses (a closed deadline, a locked list) is kept as a
@@ -15,6 +16,7 @@ import { type ApiClient, ApiError } from "@laganda/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 
+import { dropWrite, keepWrite, keptWrites } from "../cache/account-cache.ts";
 import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 
@@ -146,6 +148,7 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
       ]);
     },
     onSettled: (_data, _error, write) => {
+      dropWrite(write.key);
       if (write.kind === "chatMessage") {
         void client.invalidateQueries({ queryKey: ["chat"] });
         void client.invalidateQueries({ queryKey: ["chats"] });
@@ -166,8 +169,37 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
 /** Adds a write to the outbox (sent at once when online). */
 export function useOutbox() {
   const mutation = useMutation<unknown, Error, OutboxWrite>({ mutationKey: OUTBOX_KEY });
-  return (write: NewOutboxWrite) =>
-    mutation.mutate({ ...write, key: randomUUID(), madeAt: new Date().toISOString() });
+  return (write: NewOutboxWrite) => {
+    const made = { ...write, key: randomUUID(), madeAt: new Date().toISOString() };
+    keepWrite(made);
+    mutation.mutate(made);
+  };
+}
+
+/**
+ * After the persisted mutations are restored and resumed: what they lack is
+ * put last in the queue. That is what was made just before the app died, was
+ * on its way then, or was made in an earlier version of the app.
+ */
+export function restoreWrites(client: QueryClient): void {
+  const mutations = client.getMutationCache();
+  const queued = new Set(
+    mutations
+      .findAll({ mutationKey: OUTBOX_KEY })
+      .map((m) => (m.state.variables as OutboxWrite | undefined)?.key),
+  );
+  const missing = (keptWrites() as OutboxWrite[])
+    .filter((write) => !queued.has(write.key))
+    .sort((a, b) => a.madeAt.localeCompare(b.madeAt));
+  for (const write of missing) {
+    mutations
+      .build<unknown, Error, OutboxWrite, unknown>(
+        client,
+        client.defaultMutationOptions({ mutationKey: OUTBOX_KEY }),
+      )
+      .execute(write)
+      .catch(() => undefined);
+  }
 }
 
 /** Writes not yet sent (waiting for coverage or in flight). */

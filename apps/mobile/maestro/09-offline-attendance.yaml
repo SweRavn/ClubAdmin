@@ -1,8 +1,8 @@
 # Taking attendance without coverage (P1.5): Erik opens "Närvaro" (P2.7g)
 # from the Mer tab, where the F2017 session going on now (seeded half an
 # hour before `pnpm db:reset`: run soon after) waits for its marks, opens it,
-# goes offline, marks Alva absent and saves; the change waits in the outbox
-# and is sent when the phone is online again. The activity's own page leads
+# goes offline, marks Alva absent and saves; the change waits in the outbox,
+# also after the app is killed and started again, and is sent when the phone is online again. The activity's own page leads
 # to the same screen.
 appId: ${APP_ID}
 name: Offline attendance
@@ -44,6 +44,33 @@ name: Offline attendance
     element:
       id: "outbox-pending"
     direction: UP
+    timeout: 20000
+# Killed without coverage: the marks are on the phone after a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: "outbox-pending"
+    timeout: 20000
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "open-attendance"
+    timeout: 20000
+- tapOn:
+    id: "open-attendance"
+- extendedWaitUntil:
+    visible: "Extrapass inför matchen"
+    timeout: 20000
+- tapOn: "Extrapass inför matchen"
+- extendedWaitUntil:
+    visible:
+      id: "outbox-pending"
     timeout: 20000
 - setAirplaneMode: disabled
 - extendedWaitUntil:

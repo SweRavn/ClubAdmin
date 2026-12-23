@@ -106,10 +106,11 @@ are personal data about children and must never reveal a protected member
   keeps the deleted rows for its own period (ADR 0017). Erasure
   (`privacy.erase_person`) already removes the notes on a person's answers
   and scrubs them from the history.
-- Paused writes are persisted with the cache, whose buster includes the app
-  version: writes left unsent across an app update are lost (rare; the app
-  sends them as soon as it is online). Signing out with unsent writes asks
-  first.
+- Each write is on the phone's disk before the tap is over (2026-12-23), by
+  itself in the account's encrypted store, until the API has answered. The
+  cached queries and paused mutations are written at most once a second and
+  discarded by an app update; a write they lack is put back in the queue at
+  the next start. Signing out with unsent writes asks first.
 - Guests are added on the web; the app takes attendance for the roster.
 - Call-ups (inviting only some members to a match) came afterwards: with
   one, the roster's participants are those called up (ADR 0036,

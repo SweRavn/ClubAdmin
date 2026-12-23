@@ -118,3 +118,20 @@ export const keptUnsent = (): Unsent[] =>
       key: JSON.parse(k.slice(UNSENT.length)) as string[],
       data: JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown,
     }));
+
+// --- Writes of the outbox that are not sent (P1.5) -----------------------------------------
+
+/** Each by itself and at once, for the same reason. */
+const WRITE = "write:";
+
+export function keepWrite(write: { key: string }): void {
+  open?.mmkv.set(WRITE + write.key, JSON.stringify(write));
+}
+export const dropWrite = (key: string): void => {
+  open?.mmkv.remove(WRITE + key);
+};
+export const keptWrites = (): unknown[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(WRITE))
+    .map((k) => JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown)
+    .filter((write) => write !== null);

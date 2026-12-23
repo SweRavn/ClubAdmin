@@ -135,8 +135,7 @@ substitutions. Sports halls and pitches often have no network.
   and the clock stay.
 - **The app is locked to portrait** (ADR 0028), so the landscape layout is
   seen on tablets only. The phone writes its log to encrypted storage at
-  most once a second, as the outbox does: an app killed within a second of a
-  tap can lose that tap.
+  most once a second (changed on 2026-12-23: at once, see the end).
 - **The seed** has its matches in IK Norrbacka's P2012; SVK has no football
   team born 2015.
 

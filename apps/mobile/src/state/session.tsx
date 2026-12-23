@@ -33,7 +33,7 @@ import {
 } from "../api/match-notes-outbox.ts";
 import { flushMatches, registerMatches } from "../api/match-outbox.ts";
 import { restoreUnsent } from "../api/match-unsent.ts";
-import { registerOutbox } from "../api/outbox.ts";
+import { registerOutbox, restoreWrites } from "../api/outbox.ts";
 import { createQueryClient } from "../api/query-client.ts";
 import { fetchDevTokens } from "../auth/dev-login.ts";
 import { refreshWithZitadel, signInWithZitadel, signOutOfZitadel } from "../auth/oidc.ts";
@@ -356,6 +356,7 @@ function QueryLayer({
   const restored = () => {
     restoreUnsent(client);
     void client.resumePausedMutations();
+    restoreWrites(client);
     clearRecordingFiles();
     if (!owner) return;
     flushMatches(client, owner);
