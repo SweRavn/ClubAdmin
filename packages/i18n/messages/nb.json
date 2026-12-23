@@ -25,6 +25,7 @@
     "appName": "{product}",
     "tagline": "Medlemmer, lag og aktiviteter for klubben din.",
     "skipToContent": "Hopp til hovedinnholdet",
+    "testServer": "Testserver: oppdiktede klubber og personer. Ikke legg inn ekte opplysninger.",
     "loading": "Laster…",
     "loadMore": "Vis flere",
     "loadMoreFailed": "Kunne ikke hente flere. Prøv igjen.",

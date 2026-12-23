@@ -16,7 +16,7 @@ import { Redis } from "ioredis";
 import { billingSettings } from "./billing.ts";
 import { loadWorkerConfig } from "./config.ts";
 import { graphileLogger } from "./graphile-logger.ts";
-import { smtpMailProvider } from "./mail.ts";
+import { restrictedMailProvider, smtpMailProvider } from "./mail.ts";
 import { expoPushProvider, fakePushProvider } from "./notifications/push.ts";
 import { createOutboxHandlers } from "./outbox-handlers.ts";
 import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
@@ -56,9 +56,15 @@ if (!auditStreamBucket && config.NODE_ENV === "production") {
 // Reconnects automatically; a failed handler is retried by the outbox.
 valkey?.on("error", () => undefined);
 
-const mailProvider = config.SMTP_URL
+const smtp = config.SMTP_URL
   ? smtpMailProvider({ url: config.SMTP_URL, from: config.MAIL_FROM_ADDRESS })
   : null;
+const mailProvider =
+  smtp && (config.TEST_SERVER || config.MAIL_ALLOWED_RECIPIENTS.length > 0)
+    ? restrictedMailProvider(smtp, config.MAIL_ALLOWED_RECIPIENTS, (messageId) =>
+        logger.info({ messageId }, "email withheld: not to an allowed recipient"),
+      )
+    : smtp;
 // Push (P1.7): Expo Push, or the fake provider in development and CI.
 const pushProvider =
   config.PUSH_PROVIDER === "expo"

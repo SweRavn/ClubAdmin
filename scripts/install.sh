@@ -33,6 +33,15 @@ Usage: scripts/install.sh --domain <domain> --email <operator email> [options]
   --demo              load the demo scenario and create Zitadel users for its
                       personas (password demo-password-123). Test installations
                       only: never on a machine with real members.
+  --test-server       a test server on the internet: the demo's clubs and people,
+                      but no shared password. Only the testers named with
+                      --test-login can log in as somebody in the demo, email
+                      goes to them alone, search engines stay out and every
+                      page says that it is a test server (ADR 0075)
+  --test-login P=E    with --test-server: E (an address that receives email)
+                      logs in as the persona P (docs/seed-data.md), e.g.
+                      anna=you@example.se. Repeat for more; each needs an
+                      address of its own (you+erik@example.se)
   --skip-checks       skip the DNS, port and disk checks
   -h, --help          this text
 EOF
@@ -43,6 +52,7 @@ EOF
 
 base="" app="" api="" auth="" s3="" email="" acme_email="" tls="" http_port="" https_port=""
 bind="" project="" version="" mode=auto smtp_url="" clamav=true demo=false checks=true observability=false
+test_server=false test_logins=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --domain) base="$2" && shift ;;
@@ -63,6 +73,8 @@ while [ "$#" -gt 0 ]; do
     --no-clamav) clamav=false ;;
     --observability) observability=true ;;
     --demo) demo=true ;;
+    --test-server) test_server=true ;;
+    --test-login) test_logins="${test_logins:+$test_logins,}$2" && shift ;;
     --skip-checks) checks=false ;;
     -h | --help) usage && exit 0 ;;
     *) usage >&2 && die "unknown option $1" ;;
@@ -90,6 +102,20 @@ printf '%s\n%s\n' 2.24.0 "${compose_version#v}" | sort -V -C ||
   die "Docker compose $compose_version is too old (2.24 or later)"
 command -v git >/dev/null || die "git is not installed"
 command -v curl >/dev/null || die "curl is not installed"
+
+# --- Test server (ADR 0075) ------------------------------------------------------------
+[ "$demo" = false ] || [ "$test_server" = false ] ||
+  die "--demo has a password everybody knows: use --test-server alone on the internet"
+# Never test logins on an installation made for real members, nor a public one
+# made of a --demo installation, whose logins share a password.
+if [ -n "$(env_get LAGANDA_VERSION)" ]; then
+  [ "$demo" = false ] || [ "$(env_get DEMO_INSTALL)" = true ] ||
+    die "this installation was not made with --demo: the demo needs a new installation"
+  [ "$test_server" = false ] || [ "$(env_get TEST_SERVER)" = true ] ||
+    die "this installation was not made with --test-server: a test server is a new installation"
+fi
+[ -z "$test_logins" ] || [ "$test_server" = true ] || [ "$(env_get TEST_SERVER)" = true ] ||
+  die "--test-login needs --test-server"
 
 # --- 2. Configuration (.env) ----------------------------------------------------------
 if [ ! -f "$ENV_FILE" ]; then
@@ -176,7 +202,22 @@ if [ "$(env_get CADDY_TLS)" != internal ] &&
   { [ "$(env_get CADDY_HTTPS_PORT)" != 443 ] || [ "$(env_get CADDY_HTTP_PORT)" != 80 ]; }; then
   die "public certificates need ports 80 and 443 (other ports only with --tls internal)"
 fi
-[ -z "$smtp_url" ] || env_set SMTP_URL "$smtp_url"
+# In single quotes: Docker compose would replace a $ in a password.
+[ -z "$smtp_url" ] || env_set SMTP_URL "'$smtp_url'"
+# Zitadel sends through the same server (verification, password reset). It takes
+# the settings when it creates its instance: later, change them in its console.
+if [[ "$smtp_url" =~ ^smtps?://(([^:@/]*)(:([^@/]*))?@)?([^:@/?]+)(:([0-9]+))? ]]; then
+  smtp_match=("${BASH_REMATCH[@]}")
+  url_decode() { printf '%b' "${1//%/\\x}"; }
+  env_set SMTP_HOST_INTERNAL "${smtp_match[5]}"
+  case "$smtp_url" in smtps://*) smtp_port=465 ;; *) smtp_port=587 ;; esac
+  env_set SMTP_PORT_INTERNAL "${smtp_match[7]:-$smtp_port}"
+  env_set SMTP_USER "$(url_decode "${smtp_match[2]}")"
+  env_set SMTP_PASSWORD "'$(url_decode "${smtp_match[4]}")'"
+  env_default SMTP_TLS true
+elif [ -n "$smtp_url" ]; then
+  die "--smtp-url: smtp://user:password@host:port (special characters percent-encoded)"
+fi
 if [ "$clamav" = true ]; then
   env_default COMPOSE_PROFILES full
   env_default CLAMAV_HOST clamav
@@ -192,6 +233,17 @@ if [ "$observability" = true ]; then
   mkdir -p "$ROOT/.local/alertmanager"
 fi
 [ "$demo" = false ] || env_set DEMO_INSTALL true
+[ "$test_server" = false ] || env_set TEST_SERVER true
+if [ "$(env_get TEST_SERVER)" = true ]; then
+  [ -z "$test_logins" ] || env_set TEST_LOGINS "$test_logins"
+  [ -n "$(env_get TEST_LOGINS)" ] || die "--test-server needs at least one --test-login persona=email"
+  # The testers and the operator; add others in .env by hand.
+  recipients="$(env_get OPERATOR_EMAIL)"
+  IFS=, read -ra entries <<<"$(env_get TEST_LOGINS)"
+  for entry in "${entries[@]}"; do recipients+=",${entry#*=}"; done
+  if [ -n "$test_logins" ]; then env_set MAIL_ALLOWED_RECIPIENTS "$recipients"; fi
+  env_default MAIL_ALLOWED_RECIPIENTS "$recipients"
+fi
 env_default LAGANDA_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
 env_default MAIL_FROM_ADDRESS "noreply@$(env_get APP_DOMAIN)"
 env_default ZITADEL_ADMIN_EMAIL "zitadel-admin@$(env_get APP_DOMAIN)"
@@ -295,6 +347,14 @@ if [ "$demo" = true ] || [ "$(env_get DEMO_INSTALL)" = true ]; then
   tools "$version" "${zitadel_env[@]}" -e DEMO_INSTALL=true -- idp-sync
 fi
 
+test_login_output=""
+if [ "$(env_get TEST_SERVER)" = true ]; then
+  say "Demo scenario and the testers' logins (test server)"
+  tools "$version" -e NODE_ENV=development -- seed --if-empty
+  test_login_output="$(tools "$version" "${zitadel_env[@]}" -- test-logins)" ||
+    die "the testers' logins could not be created"
+fi
+
 # --- 5. The apps ---------------------------------------------------------------------
 say "Starting the apps"
 services=(api worker web caddy)
@@ -323,6 +383,9 @@ case "$operator_role" in
   granted | already) echo "  Platform operator role: yes" ;;
   *) echo "  Log in once at $web_url, then run scripts/install.sh again to give the operator role." ;;
 esac
+if [ -n "$test_login_output" ]; then
+  printf '\nTest logins (a one-time password is shown once; change it at the first login):\n%s\n' "$test_login_output"
+fi
 cat <<EOF
 
 Copy these settings off this machine now (a password manager): without them

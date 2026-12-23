@@ -128,7 +128,7 @@ installation):
 
 Options: `--tls acme|dns|internal`, `--http-port`/`--https-port`/`--bind`
 (test installations next to others), `--project` (compose project name),
-`--version`, `--build`, `--no-clamav`, `--demo` (below). Every variable is
+`--version`, `--build`, `--no-clamav`, `--demo`, `--test-server` (below). Every variable is
 described in `.env.example`; edit `.env` and run `scripts/install.sh`
 again (or `docker compose … up -d`) to apply a change.
 
@@ -144,9 +144,10 @@ lock; `pnpm ops:object-lock` must exit with 0 before the installation takes
 real members. Add the vault (`BACKUP_VAULT_*`, ADR 0074): a copy that cannot be
 read from the server either.
 
-**Email**: `SMTP_URL` for the apps; Zitadel reads `SMTP_HOST_INTERNAL`,
-`SMTP_PORT_INTERNAL`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_TLS` (set them
-before the first start: Zitadel takes them when it creates its instance).
+**Email**: `--smtp-url` at the first installation is enough: it sets `SMTP_URL`
+for the apps and `SMTP_HOST_INTERNAL`, `SMTP_PORT_INTERNAL`, `SMTP_USER`,
+`SMTP_PASSWORD` and `SMTP_TLS` for Zitadel, which takes them when it creates
+its instance. Changed later, Zitadel's are changed in its console.
 
 Before the first email is sent, the sending domain (`MAIL_FROM_ADDRESS`)
 needs three DNS records: **SPF** and **DKIM** as the email provider
@@ -201,6 +202,58 @@ their scan.
 `scripts/smoke.sh` checks an installation through its public hosts: the
 web app, the API's readiness and running version, Zitadel's issuer, the
 object storage's host and the containers' health.
+
+### 4. The test server
+A second machine with the same images and settings as production, for trying
+releases, logins and the app before the members meet them (ADR 0075). It has
+its own names under the same domain, its own `.env` with its own secrets, and
+nothing from production: never its database, its files, its keys or its
+backups' credentials.
+
+| | Production | Test |
+|---|---|---|
+| Names | `laganda.eu`, `api.`, `auth.`, `s3.laganda.eu` | `test.laganda.eu`, `api.test.`, `auth.test.`, `s3.test.laganda.eu` |
+| Size | 4 vCPU / 8 GB | 2 vCPU / 4 GB is enough (`--no-clamav`: uploads fail their scan) |
+| Data | real members | the demo's clubs and made-up people |
+| Version | release tags | `scripts/deploy.sh main`, or the tag that production gets next |
+| App | from Google Play | the preview app (below) |
+
+```sh
+scripts/install.sh --app-domain test.laganda.eu --api-domain api.test.laganda.eu \
+  --auth-domain auth.test.laganda.eu --s3-domain s3.test.laganda.eu \
+  --email you+operator@example.se --smtp-url smtp://user:password@smtp.example.se:587 \
+  --test-server \
+  --test-login anna=you+anna@example.se \
+  --test-login erik=you+erik@example.se \
+  --test-login oskar=colleague@example.se
+```
+The demo's 40 people are there as data: registers, groups, chats and invoices
+to look at. Only the personas you name can be logged in as, each with a real
+address and a one-time password, printed once. Good ones to begin with:
+
+| Persona | Role |
+|---|---|
+| `anna` | chair and club manager, parent |
+| `erik` | head coach, assistant coach in another club |
+| `sara` | treasurer |
+| `oskar` | a young player with a login of their own |
+| `mikael` | a parent and nothing more |
+
+More later: `scripts/install.sh --test-login …` again with the whole list; a
+login that exists keeps its password and second factor. Whoever else is to
+test can also register as a new person, as in production. The one-time
+password must be changed at the first login.
+
+What differs from production, on purpose: every page says that it is a test
+server, search engines are told to stay out (`X-Robots-Tag`), and the apps
+send email to nobody but the testers and the operator
+(`MAIL_ALLOWED_RECIPIENTS` in `.env`; add an address or `@domain`). Leave
+`BILLING_ENABLED` off or use the payment provider's test keys. The demo has
+invitation codes and calendar links that are in this repository: they open
+made-up data only, which is why no real details belong here.
+
+Give it backups of its own only to rehearse a restore, in other buckets than
+production's.
 
 ## Updating: fetch, back up, migrate, switch
 

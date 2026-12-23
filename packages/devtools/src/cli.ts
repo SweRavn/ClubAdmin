@@ -20,7 +20,13 @@ import { doctor } from "./doctor.ts";
 import { ensureEnvLocal, loadEnv, outdatedEnvReason, requireEnv, setEnvValues } from "./env.ts";
 import { setupGarage } from "./garage.ts";
 import { fetchWithCa, isCertificateError, servedChain } from "./https.ts";
-import { idpPersonas, idpSyncRefusal, syncPersonas } from "./idp-sync.ts";
+import {
+  idpPersonas,
+  idpSyncRefusal,
+  parseTestLogins,
+  syncPersonas,
+  syncTestLogins,
+} from "./idp-sync.ts";
 import { ensureOperatorLogin, grantOperator } from "./operator.ts";
 import { caddyRootCertFile } from "./paths.ts";
 import { run } from "./process.ts";
@@ -47,6 +53,8 @@ const USAGE = `Usage: pnpm dev[:command]
 
 Installations (scripts/install.sh runs these in the tools image, with ZITADEL_URL and ZITADEL_PAT):
   garage-setup   Garage's layout, the application's access key and the files bucket (GARAGE_ADMIN_URL)
+  test-logins    the testers' own logins on a test server (TEST_SERVER=true, TEST_LOGINS=persona=email,…);
+                 prints a one-time password for each login it creates
   operator       the first operator: a Zitadel user for OPERATOR_EMAIL (prints a one-time password
                  when it creates one), and the operator role once that person has logged in`;
 
@@ -125,6 +133,36 @@ async function idpSync(): Promise<boolean> {
   console.log(
     `Zitadel: ${result.created} personas created, ${result.updated} updated, ${result.linked} accounts linked (password demo-password-123)`,
   );
+  return true;
+}
+
+/** A test server's logins (install.sh --test-server, ADR 0075). */
+async function testLogins(): Promise<boolean> {
+  const env = installationEnv();
+  if (env.get("TEST_SERVER") !== "true") {
+    console.error("test-logins is for test servers only (scripts/install.sh --test-server).");
+    return false;
+  }
+  const personas = idpPersonas();
+  const logins = parseTestLogins(requireEnv(env, "TEST_LOGINS"), personas);
+  const operator = env.get("OPERATOR_EMAIL")?.toLowerCase();
+  if (logins.some(({ email }) => email.toLowerCase() === operator)) {
+    console.error("The operator's address is a login of its own: give the persona another one.");
+    return false;
+  }
+  const results = await withAdminConnection(requireEnv(env, "DATABASE_ADMIN_URL"), (query) =>
+    syncTestLogins({
+      baseUrl: requireEnv(env, "ZITADEL_URL"),
+      token: requireEnv(env, "ZITADEL_PAT"),
+      logins,
+      personas,
+      query,
+    }),
+  );
+  for (const { key, email, initialPassword } of results) {
+    const password = initialPassword ? `one-time password ${initialPassword}` : "unchanged";
+    console.log(`  ${key.padEnd(10)} ${email}   ${password}`);
+  }
   return true;
 }
 
@@ -453,6 +491,8 @@ async function main(argv: string[]): Promise<number> {
       return (await authConfigure(flag("--print"))) ? 0 : 1;
     case "idp-sync":
       return (await idpSync()) ? 0 : 1;
+    case "test-logins":
+      return (await testLogins()) ? 0 : 1;
     case "garage-setup":
       return (await garageSetup()) ? 0 : 1;
     case "operator":

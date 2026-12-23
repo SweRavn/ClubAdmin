@@ -25,6 +25,7 @@
     "appName": "{product}",
     "tagline": "Membership, teams and activities for your club.",
     "skipToContent": "Skip to main content",
+    "testServer": "Test server: made-up clubs and people. Do not enter real details.",
     "loading": "Loading…",
     "loadMore": "Show more",
     "loadMoreFailed": "Could not load more. Try again.",

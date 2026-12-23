@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { Footer } from "../components/footer.tsx";
+import { isTestServer } from "../server/config.ts";
 import { getMe, getSession } from "../server/data.ts";
 
 export async function generateMetadata() {
@@ -44,6 +45,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           {t("common.skipToContent")}
         </a>
+        {isTestServer() ? (
+          <p
+            className="border-b border-border bg-surface px-4 py-2 text-center text-sm font-semibold"
+            data-testid="test-server"
+          >
+            {t("common.testServer")}
+          </p>
+        ) : null}
         <ClientTextsProvider texts={texts}>{children}</ClientTextsProvider>
         <Footer />
         <BrowserTimeZone />

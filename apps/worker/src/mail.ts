@@ -88,6 +88,36 @@ export function smtpMailProvider(options: { url: string; from: string }): MailPr
   };
 }
 
+const withoutTag = (address: string) =>
+  address
+    .trim()
+    .toLowerCase()
+    .replace(/\+[^@]*(?=@)/, "");
+
+/**
+ * A test server (ADR 0075) holds made-up addresses and may be given real
+ * ones by mistake: only the testers get email. An entry is an address (which
+ * covers its +tags) or a domain ("@example.org").
+ */
+export function restrictedMailProvider(
+  provider: MailProvider,
+  allowed: readonly string[],
+  /** Told the message's ID, never the address. */
+  onWithheld: (messageId: string) => void,
+): MailProvider {
+  const entries = new Set(allowed.map(withoutTag));
+  return {
+    async send(message) {
+      const address = withoutTag(message.to);
+      if (entries.has(address) || entries.has(address.slice(address.lastIndexOf("@")))) {
+        await provider.send(message);
+      } else {
+        onWithheld(message.messageId);
+      }
+    },
+  };
+}
+
 /** Collects messages instead of sending them (tests). */
 export function memoryMailProvider(): MailProvider & { sent: MailMessage[] } {
   const sent: MailMessage[] = [];

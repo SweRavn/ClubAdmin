@@ -2,7 +2,7 @@
 import { SUPPORTED_LOCALES } from "@laganda/i18n";
 import { describe, expect, it } from "vitest";
 
-import { render } from "./mail.ts";
+import { memoryMailProvider, render, restrictedMailProvider } from "./mail.ts";
 
 const VALUES = {
   club: "Sjöviks VK",
@@ -52,5 +52,42 @@ describe("email templates", () => {
     for (const change of ["removed", "handed_over", "claimed", "reassigned"]) {
       expect(render("sv", "managers.body", { ...VALUES, change })).toContain("Sofie Dahl");
     }
+  });
+});
+
+describe("a test server's email (ADR 0075)", () => {
+  it("goes to the listed addresses and domains only", async () => {
+    const inner = memoryMailProvider();
+    const withheld: string[] = [];
+    const provider = restrictedMailProvider(
+      inner,
+      ["Tester@klubb.example", "@laganda.example"],
+      (id) => withheld.push(id),
+    );
+    const send = (to: string) => provider.send({ to, subject: "s", text: "t", messageId: to });
+    for (const to of [
+      "tester@klubb.example",
+      "tester+erik@klubb.example",
+      "anyone@laganda.example",
+      "other@klubb.example",
+      "anna.lindqvist@example.test",
+      "tester@klubb.example.evil.example",
+      "x@sub.laganda.example",
+    ]) {
+      await send(to);
+    }
+    expect(inner.sent.map((m) => m.to)).toEqual([
+      "tester@klubb.example",
+      "tester+erik@klubb.example",
+      "anyone@laganda.example",
+    ]);
+    expect(withheld).toHaveLength(4);
+  });
+
+  it("goes to nobody with an empty list", async () => {
+    const inner = memoryMailProvider();
+    const provider = restrictedMailProvider(inner, [], () => undefined);
+    await provider.send({ to: "a@b.example", subject: "s", text: "t", messageId: "m" });
+    expect(inner.sent).toEqual([]);
   });
 });

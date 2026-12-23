@@ -100,8 +100,12 @@ click logs in as that person. No Zitadel needed for everyday development. A
 banner shows "Development login — logged in as Anna Lindqvist". The API logs a
 warning on startup and refuses to start with `DEV_AUTH=true` in production.
 
-Optionally `pnpm dev:idp-sync` creates the same personas as users in the local
-Zitadel (verified email, password `demo-password-123`) and links their
+On a test server on the internet nobody gets the shared password: chosen
+personas get a tester's own address (`scripts/install.sh --test-login`,
+ADR 0075).
+
+In development, optionally `pnpm dev:idp-sync` creates the same personas as
+users in the local Zitadel (verified email, password `demo-password-123`) and links their
 accounts (`accounts.idp_subject`), to test the real login flow: "Log in with
 email" as `anna.lindqvist@example.test`. Idempotent; run it again after
 `pnpm db:reset`. Development only (`NODE_ENV=development`, issuer

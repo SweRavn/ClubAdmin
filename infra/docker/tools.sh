@@ -22,6 +22,7 @@ case "$command" in
   garage:setup) exec node packages/devtools/src/cli.ts garage-setup "$@" ;;
   operator) exec node packages/devtools/src/cli.ts operator "$@" ;;
   idp-sync) exec node packages/devtools/src/cli.ts idp-sync "$@" ;;
+  test-logins) exec node packages/devtools/src/cli.ts test-logins "$@" ;;
   version) echo "${APP_VERSION:-unknown} ${GIT_COMMIT:-unknown}" ;;
   help | --help)
     cat <<'EOF'
@@ -34,6 +35,7 @@ Laganda tools image. Commands:
   garage:setup      Garage's layout, the application's key and the files bucket
   operator          the first operator (OPERATOR_EMAIL; ZITADEL_URL, ZITADEL_PAT)
   idp-sync          the demo personas as Zitadel users (DEMO_INSTALL=true only)
+  test-logins       the testers' own logins (TEST_SERVER=true, TEST_LOGINS)
   version           the image's version and commit
 EOF
     ;;

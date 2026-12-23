@@ -25,6 +25,8 @@ const schema = z
     AUTH_WEB_CLIENT_SECRET: z.string().optional(),
     /** Zitadel project; requested as audience so the API accepts the access token. */
     AUTH_PROJECT_ID: z.string().optional(),
+    /** A test server (ADR 0075): a banner on every page, and search engines stay out. */
+    TEST_SERVER: envBoolean(false),
     DEV_AUTH: envBoolean(false),
     /** A load-test stack (P3.16): DEV_AUTH in production with URLs that are not public. */
     LOAD_TEST: envBoolean(false),
@@ -77,6 +79,10 @@ export function webConfig(): WebConfig {
  */
 export const webProductName = (env: NodeJS.ProcessEnv = process.env): string =>
   parseConfig(z.object({ PRODUCT_NAME: productNameSchema }), env).PRODUCT_NAME;
+
+/** A test server (ADR 0075); read alone, as the product's name is. */
+export const isTestServer = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  parseConfig(z.object({ TEST_SERVER: envBoolean(false) }), env).TEST_SERVER;
 
 /** Real login is configured (Zitadel client registered by pnpm auth:configure). */
 export const oidcConfigured = (config: WebConfig): boolean =>

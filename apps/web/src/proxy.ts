@@ -6,7 +6,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 
-import { checkoutOrigins } from "./server/config.ts";
+import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
 import { contentSecurityPolicy, newNonce } from "./server/security-headers.ts";
 
@@ -63,6 +63,7 @@ export function proxy(request: NextRequest): NextResponse {
   requestHeaders.set(PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", csp);
+  if (isTestServer()) response.headers.set("x-robots-tag", "noindex, nofollow");
   return response;
 }
 

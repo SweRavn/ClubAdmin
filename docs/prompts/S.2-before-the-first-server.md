@@ -1,6 +1,6 @@
 # S.2 — Before the first production server
 
-**Phase:** Security  **Depends on:** S.1, P3.16  **ADRs:** 0074 (vault)
+**Phase:** Security  **Depends on:** S.1, P3.16  **ADRs:** 0074 (vault), 0075 (test server)
 
 ## Goal
 Two servers can be installed within days: one for real members and one for

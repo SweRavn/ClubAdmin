@@ -25,6 +25,7 @@
     "appName": "{product}",
     "tagline": "Medlemmar, lag och aktiviteter för din förening.",
     "skipToContent": "Hoppa till huvudinnehållet",
+    "testServer": "Testserver: påhittade klubbar och personer. Lägg inte in riktiga uppgifter.",
     "loading": "Laddar…",
     "loadMore": "Visa fler",
     "loadMoreFailed": "Kunde inte hämta fler. Försök igen.",
