@@ -14,13 +14,16 @@
 # own, ADR 0071); only those keys are read, never its secrets. The server
 # needs a certificate phones trust (a public domain, not --tls internal).
 # Needs Java 17+ and the Android SDK (docs/development.md, "Mobile app").
+# --bundle makes the signed bundle (AAB) Google Play takes instead; the upload
+# key comes from ANDROID_UPLOAD_KEYSTORE, ANDROID_UPLOAD_KEYSTORE_PASSWORD and
+# ANDROID_UPLOAD_KEY_ALIAS (docs/operations/google-play.md).
 # Prints the APK's path; install it with `adb install` or send it to the phone.
 set -euo pipefail
 
 MOBILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 env_file="" domain="" app="" api="" auth="" client_id="" project_id=""
-variant=preview arch="arm64-v8a" out="" dry_run=false
+variant=preview arch="arm64-v8a" out="" dry_run=false bundle=false check=true
 
 usage() {
   cat <<'EOF'
@@ -33,6 +36,9 @@ Usage: build-for-server.sh (--env FILE | --domain DOMAIN --client-id ID --projec
   --project-id ID    Zitadel's project ID (AUTH_PROJECT_ID)
   --variant V        preview (default) or production
   --arch A           CPU architectures, comma-separated (default arm64-v8a; emulators: x86_64)
+  --bundle           the signed bundle for Google Play (.aab, all phone architectures)
+  --version-code N   its number, higher than the last uploaded (default: minutes since 2026)
+  --no-server-check  build although the server does not answer yet
   --out FILE         where the APK goes (default apps/mobile/build/laganda-<api host>.apk)
   --dry-run          print the settings and stop
 EOF
@@ -49,6 +55,9 @@ while [ "$#" -gt 0 ]; do
     --project-id) project_id="${2:?}"; shift 2 ;;
     --variant) variant="${2:?}"; shift 2 ;;
     --arch) arch="${2:?}"; shift 2 ;;
+    --bundle) bundle=true; shift ;;
+    --version-code) export APP_VERSION_CODE="${2:?}"; shift 2 ;;
+    --no-server-check) check=false; shift ;;
     --out) out="${2:?}"; shift 2 ;;
     --dry-run) dry_run=true; shift ;;
     -h | --help) usage; exit 0 ;;
@@ -100,24 +109,46 @@ export MOBILE_WEB_URL="https://$app$suffix"
 export AUTH_ISSUER="https://$auth$suffix"
 export AUTH_MOBILE_CLIENT_ID="$client_id"
 export AUTH_PROJECT_ID="$project_id"
-out="${out:-$MOBILE/build/laganda-$api.apk}"
+kind=APK extension=apk
+if [ "$bundle" = true ]; then
+  kind=Bundle extension=aab arch="armeabi-v7a,arm64-v8a,x86,x86_64"
+  export ANDROID_STORE_BUNDLE=true
+  export APP_VERSION_CODE="${APP_VERSION_CODE:-$((($(date +%s) - 1767225600) / 60))}"
+  for key in ANDROID_UPLOAD_KEYSTORE ANDROID_UPLOAD_KEYSTORE_PASSWORD ANDROID_UPLOAD_KEY_ALIAS; do
+    [ -n "${!key:-}" ] || die "$key is not set: the bundle for Google Play needs the upload key"
+  done
+  [ -f "$ANDROID_UPLOAD_KEYSTORE" ] || die "no file $ANDROID_UPLOAD_KEYSTORE (ANDROID_UPLOAD_KEYSTORE)"
+fi
+out="${out:-$MOBILE/build/laganda-$api.$extension}"
 
-printf 'Variant   %s (%s)\nAPI       %s\nWeb       %s\nLogin     %s\nClient    %s\nProject   %s\nAPK       %s\n' \
-  "$variant" "$arch" "$MOBILE_API_URL" "$MOBILE_WEB_URL" "$AUTH_ISSUER" "$client_id" "$project_id" "$out"
+printf 'Variant   %s (%s)\nAPI       %s\nWeb       %s\nLogin     %s\nClient    %s\nProject   %s\nVersion   %s\n%-9s %s\n' \
+  "$variant" "$arch" "$MOBILE_API_URL" "$MOBILE_WEB_URL" "$AUTH_ISSUER" "$client_id" "$project_id" \
+  "${APP_VERSION_CODE:-1}" "$kind" "$out"
 [ "$dry_run" = false ] || exit 0
 
 # The server answers: a build for a server that is not there wastes ten minutes.
-curl -sS --fail --max-time 10 -o /dev/null "$MOBILE_API_URL/health/ready" ||
-  die "$MOBILE_API_URL/health/ready does not answer"
-curl -sS --fail --max-time 10 -o /dev/null "$AUTH_ISSUER/.well-known/openid-configuration" ||
-  die "$AUTH_ISSUER does not answer as an OpenID provider"
+if [ "$check" = true ]; then
+  curl -sS --fail --max-time 10 -o /dev/null "$MOBILE_API_URL/health/ready" ||
+    die "$MOBILE_API_URL/health/ready does not answer"
+  curl -sS --fail --max-time 10 -o /dev/null "$AUTH_ISSUER/.well-known/openid-configuration" ||
+    die "$AUTH_ISSUER does not answer as an OpenID provider"
+fi
 command -v java >/dev/null || die "java is missing (Java 17 or later)"
 [ -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ] || die "ANDROID_HOME is not set (the Android SDK)"
 
 cd "$MOBILE"
 pnpm exec expo prebuild --platform android --no-install --clean
 cd android
-./gradlew assembleRelease -PreactNativeArchitectures="$arch" --no-daemon --console=plain
+if [ "$bundle" = true ]; then
+  # Android lint of the libraries runs out of Metaspace with Expo's default.
+  perl -pi -e 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=2g/' gradle.properties
+  ./gradlew bundleRelease -PreactNativeArchitectures="$arch" --no-daemon --console=plain
+  built=app/build/outputs/bundle/release/app-release.aab
+  "$MOBILE/scripts/check-store-bundle.sh" "$built" app/build/intermediates
+else
+  ./gradlew assembleRelease -PreactNativeArchitectures="$arch" --no-daemon --console=plain
+  built=app/build/outputs/apk/release/app-release.apk
+fi
 mkdir -p "$(dirname "$out")"
-cp app/build/outputs/apk/release/app-release.apk "$out"
+cp "$built" "$out"
 printf '\n%s\n' "$out"

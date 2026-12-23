@@ -22,8 +22,8 @@ is the test server.
 Google Authenticator's limits first (SHA-1, six digits, 30 seconds), clock
 drift, a used code, a lost phone. A checklist for the real apps.
 
-**D. Google Play.** A signed bundle with a rising version code, built in CI
-and uploaded to the internal test track. What the store asks for: privacy
+**D. Google Play.** A signed bundle with a rising version code, built in CI;
+a person uploads it to the internal test track (no Google key in GitHub). What the store asks for: privacy
 policy, deletion of the account, data safety form.
 
 ## Acceptance criteria

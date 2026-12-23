@@ -335,3 +335,17 @@ test("security headers and a nonce-based CSP (next dev)", async ({ browser }) =>
   expect(again.headers()["content-security-policy"]).not.toContain(nonce);
   await page.context().close();
 });
+
+test("the privacy page is public and says how an account is deleted (Google Play)", async ({
+  browser,
+}) => {
+  const page = await (await browser.newContext({ locale: "sv-SE" })).newPage();
+  await page.goto("/login");
+  await page.getByTestId("privacy-link").click();
+  await page.waitForURL("**/privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Integritet i Laganda");
+  await expect(page.locator("#deletion")).toContainText("Radera mitt konto");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
+  await page.context().close();
+});

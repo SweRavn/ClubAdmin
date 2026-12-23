@@ -88,7 +88,8 @@
   "footer": {
     "source": "Kildekode",
     "version": "Versjon {version}",
-    "licence": "Fri programvare under AGPL-3.0"
+    "licence": "Fri programvare under AGPL-3.0",
+    "privacy": "Personvern"
   },
   "devBanner": "Utviklingsinnlogging: logget inn som {name}",
   "login": {
@@ -2833,6 +2834,42 @@
         "body": "Hvis klubben bruker chat, lagres meldinger, hvem som er med i hver chat og hvorfor, lesemerker og reaksjoner. Meldinger lagres så lenge chatten finnes; en slettet melding skjules men lagres, og tidligere versjoner av redigerte meldinger lagres. Ingen voksen kan være alene med et barn i en chat: barnets foreldre legges til automatisk og kan alltid se hvilke chatter barnet er med i. Den som melder noe i en chat er ukjent for den som meldes. Klubbens trygghetsansvarlige mottar meldinger og leser en meldt chat bare når to av dem er enige, og hver lesing logges. Meldinger eldre enn tre år vises bare for dem som er med i chatten og, ved en melding, for de trygghetsansvarlige."
       }
     }
+  },
+  "publicPrivacy": {
+    "title": "Personvern i {product}",
+    "intro": "Slik behandler {product} personopplysninger, i appen og på nettet. Hver forening har også sin egen personverntekst, som du ser når du er innlogget.",
+    "sections": {
+      "who": {
+        "title": "Hvem som er ansvarlig",
+        "body": "Foreningen din er behandlingsansvarlig for opplysningene om medlemmer, foresatte og ledere. Den som drifter denne serveren, behandler dem på vegne av foreningen og er ansvarlig for kontoen din og innloggingen."
+      },
+      "data": {
+        "title": "Hva vi lagrer",
+        "body": "Navn, fødselsdato, e-postadressen du logger inn med, kontaktopplysningene du velger å dele, medlemskap, grupper, svar på aktiviteter, meldinger og det du selv legger inn. Opplysningene brukes til å drive foreningen. De selges aldri og brukes ikke til reklame eller sporing."
+      },
+      "phone": {
+        "title": "Hva appen kan bruke på telefonen",
+        "body": "Kameraet og bildene bare når du velger et profilbilde, mikrofonen bare når du tar opp et notat, og varsler hvis du tillater dem. Fingeravtrykk og ansikt kontrolleres av telefonen og forlater den aldri. Appen leser ikke posisjonen din eller kontaktene dine."
+      },
+      "recipients": {
+        "title": "Hvem som får opplysninger",
+        "body": "De i foreningen som trenger dem i rollen sin, forbundene foreningen tilhører, og leverandørene serveren bruker til drift og e-post. Varsler går gjennom Expo, Google og Apple og inneholder bare den korte teksten på låseskjermen; du kan slå av teksten."
+      },
+      "deletion": {
+        "title": "Slett kontoen din",
+        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min konto, Personvern og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
+      },
+      "children": {
+        "title": "Barn",
+        "body": "Foresatte håndterer opplysningene om barn og kan se, rette og slette dem."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Du har rett til å se, rette, laste ned og slette opplysningene dine. Henvend deg først til foreningen din. Du kan også klage til Datatilsynet."
+      }
+    },
+    "write": "Skriv til den som drifter serveren:",
+    "open": "Til Slett kontoen min"
   },
   "privacy": {
     "title": "Personvern",

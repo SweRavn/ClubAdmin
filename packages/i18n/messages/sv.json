@@ -88,7 +88,8 @@
   "footer": {
     "source": "Källkod",
     "version": "Version {version}",
-    "licence": "Fri programvara under AGPL-3.0"
+    "licence": "Fri programvara under AGPL-3.0",
+    "privacy": "Integritet"
   },
   "devBanner": "Utvecklingsinloggning: inloggad som {name}",
   "login": {
@@ -2833,6 +2834,42 @@
         "body": "Om föreningen använder chatten sparas meddelanden, vem som är med i varje chatt och varför, läsmarkeringar och reaktioner. Meddelanden sparas så länge chatten finns; ett meddelande som tas bort döljs men sparas, och tidigare versioner av redigerade meddelanden sparas. Ingen vuxen kan vara ensam med ett barn i en chatt: barnets föräldrar läggs till automatiskt och kan alltid se vilka chattar barnet är med i. Den som anmäler något i en chatt är okänd för den som anmäls. Föreningens trygghetsansvariga tar emot anmälningar och läser en anmäld chatt bara när två av dem är överens, och varje läsning loggas. Meddelanden äldre än tre år visas bara för de som är med i chatten och, vid en anmälan, för de trygghetsansvariga."
       }
     }
+  },
+  "publicPrivacy": {
+    "title": "Integritet i {product}",
+    "intro": "Så behandlar {product} personuppgifter, i appen och på webben. Varje förening har dessutom en egen integritetstext, som du ser när du är inloggad.",
+    "sections": {
+      "who": {
+        "title": "Vem som ansvarar",
+        "body": "Din förening är personuppgiftsansvarig för uppgifterna om medlemmar, vårdnadshavare och ledare. Den som driver den här servern behandlar dem för föreningens räkning och ansvarar för ditt konto och inloggningen."
+      },
+      "data": {
+        "title": "Vad vi sparar",
+        "body": "Namn, födelsedatum, e-postadress för inloggningen, de kontaktuppgifter du väljer att dela, medlemskap, grupper, svar på aktiviteter, meddelanden och det du själv lägger in. Uppgifterna används för att driva föreningen. De säljs aldrig och används inte för reklam eller spårning."
+      },
+      "phone": {
+        "title": "Vad appen får använda i telefonen",
+        "body": "Kameran och bilderna bara när du väljer en profilbild, mikrofonen bara när du spelar in en anteckning, och notiser om du tillåter dem. Fingeravtryck och ansikte kontrolleras av telefonen och lämnar den aldrig. Appen läser inte din position eller dina kontakter."
+      },
+      "recipients": {
+        "title": "Vem som får uppgifter",
+        "body": "De i föreningen som behöver dem för sin roll, de förbund föreningen tillhör och de leverantörer servern använder för drift och e-post. Notiser går genom Expo, Google och Apple och innehåller bara den korta text som visas på låsskärmen; du kan stänga av texten."
+      },
+      "deletion": {
+        "title": "Radera ditt konto",
+        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Mitt konto, Integritet och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
+      },
+      "children": {
+        "title": "Barn",
+        "body": "Vårdnadshavare sköter uppgifterna för barn och kan se, rätta och radera dem."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Du har rätt att se, rätta, ladda ner och radera dina uppgifter. Vänd dig i första hand till din förening. Du kan också klaga hos Integritetsskyddsmyndigheten."
+      }
+    },
+    "write": "Skriv till den som driver servern:",
+    "open": "Till Radera mitt konto"
   },
   "privacy": {
     "title": "Integritet",

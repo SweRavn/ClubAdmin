@@ -88,7 +88,8 @@
   "footer": {
     "source": "Source code",
     "version": "Version {version}",
-    "licence": "Free software under AGPL-3.0"
+    "licence": "Free software under AGPL-3.0",
+    "privacy": "Privacy"
   },
   "devBanner": "Development login: logged in as {name}",
   "login": {
@@ -2833,6 +2834,42 @@
         "body": "If the club uses chat, we keep messages, who is in each chat and why, read markers and reactions. Messages are kept as long as the chat exists; a deleted message is hidden but kept, and earlier versions of edited messages are kept. No adult can be alone with a child in a chat: the child's parents are added automatically and can always see which chats their child is in. Someone who reports something in a chat is unknown to the person reported. The club's safeguarding officers receive reports and read a reported chat only when two of them agree, and every read is logged. Messages older than three years are shown only to those in the chat and, on a report, to the safeguarding officers."
       }
     }
+  },
+  "publicPrivacy": {
+    "title": "Privacy in {product}",
+    "intro": "How {product} handles personal data, in the app and on the web. Each club also has its own privacy notice, which you see once you have logged in.",
+    "sections": {
+      "who": {
+        "title": "Who is responsible",
+        "body": "Your club is the controller of the data about members, guardians and leaders. Whoever runs this server processes it on the club's behalf, and is responsible for your account and the login."
+      },
+      "data": {
+        "title": "What we keep",
+        "body": "Name, date of birth, the email address you log in with, the contact details you choose to share, memberships, groups, answers to activities, messages and what you enter yourself. The data is used to run the club. It is never sold, nor used for advertising or tracking."
+      },
+      "phone": {
+        "title": "What the app may use on your phone",
+        "body": "The camera and pictures only when you choose a profile picture, the microphone only when you record a note, and notifications if you allow them. Fingerprint and face are checked by the phone and never leave it. The app does not read your location or your contacts."
+      },
+      "recipients": {
+        "title": "Who receives data",
+        "body": "Those in the club who need it for their role, the federations the club belongs to, and the providers the server uses for hosting and email. Notifications pass through Expo, Google and Apple and hold only the short text shown on the lock screen; you can turn the text off."
+      },
+      "deletion": {
+        "title": "Delete your account",
+        "body": "In the app: Settings, then Delete my account. On the web: My account, Privacy, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
+      },
+      "children": {
+        "title": "Children",
+        "body": "Guardians manage the data of children and can see, correct and delete it."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "You have the right to see, correct, download and delete your data. Turn to your club first. You can also complain to the data protection authority."
+      }
+    },
+    "write": "Write to whoever runs the server:",
+    "open": "Go to Delete my account"
   },
   "privacy": {
     "title": "Privacy",

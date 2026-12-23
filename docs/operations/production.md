@@ -369,6 +369,8 @@ needs its own identifiers: set `PRODUCT_NAME`, `APP_ID` and `APP_SCHEME` in
 the server's `.env`, run `scripts/install.sh` again (it registers the
 scheme in Zitadel) and build with `--env`.
 
+**Google Play**: [google-play.md](google-play.md).
+
 **iOS** needs a Mac with Xcode and an Apple Developer account
 (`expo prebuild --platform ios`, then build and install from Xcode, or
 TestFlight), or EAS Build.

@@ -63,6 +63,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // works without them.
   const webHost = new URL(env.MOBILE_WEB_URL ?? apiUrl.replace("://api.", "://")).host;
   const iosAppId = env.MOBILE_IOS_APP_ID?.trim();
+  // Google Play takes a bundle only with a higher number than the last one
+  // (scripts/build-for-server.sh counts minutes).
+  const versionCode = Number(env.APP_VERSION_CODE || 1);
+  if (!Number.isInteger(versionCode) || versionCode < 1 || versionCode > 2_100_000_000) {
+    throw new Error("APP_VERSION_CODE: a whole number from 1 to 2100000000");
+  }
   const extra: AppExtra = {
     variant,
     apiUrl,
@@ -94,6 +100,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: appId,
+      versionCode,
+      // Push through Firebase: the app's google-services.json (no secret).
+      ...(env.GOOGLE_SERVICES_FILE ? { googleServicesFile: env.GOOGLE_SERVICES_FILE } : {}),
+      // Asked for by libraries, used by nothing here. Google Play wants a
+      // reason for access to all photos (our picker needs none), and drawing
+      // over other apps is for React Native's development menu.
+      blockedPermissions: [
+        "android.permission.READ_MEDIA_IMAGES",
+        ...(variant === "development" ? [] : ["android.permission.SYSTEM_ALERT_WINDOW"]),
+      ],
       // The query cache holds names of protected people: never in device backups.
       allowBackup: false,
       adaptiveIcon: { foregroundImage: "./assets/icon.png", backgroundColor: "#1f4e79" },
@@ -142,8 +158,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "./plugins/with-pinned-android-dependencies.ts",
       // Android's sampling memory checker crashes Hermes at some starts.
       "./plugins/with-gwp-asan-off.ts",
+      // The bundle for Google Play is signed with the upload key.
+      ["./plugins/with-upload-signing.ts", { enabled: env.ANDROID_STORE_BUNDLE === "true" }],
     ],
     experiments: { typedRoutes: true },
-    extra: { ...extra, router: {} },
+    extra: {
+      ...extra,
+      router: {},
+      // The Expo project that sends push notifications (src/state/push.ts).
+      ...(env.EXPO_PROJECT_ID ? { eas: { projectId: env.EXPO_PROJECT_ID } } : {}),
+    },
   };
 };

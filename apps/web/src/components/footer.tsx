@@ -25,6 +25,9 @@ export async function Footer() {
           </span>
         ) : null}
         <span>{t("footer.licence")}</span>
+        <a href="/privacy" className="text-accent underline" data-testid="privacy-link">
+          {t("footer.privacy")}
+        </a>
       </div>
     </footer>
   );
