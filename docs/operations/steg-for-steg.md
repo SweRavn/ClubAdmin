@@ -1,0 +1,96 @@
+# Driftsättning steg för steg
+
+Checklista för den som sätter upp Lagandas två servrar: en skarp och en för
+test. Här står ordningen; detaljerna finns i guiderna som länkas.
+
+## 0. Innan du börjar
+
+- [ ] Två servrar hos Hetzner med Ubuntu 24.04: den skarpa med minst 4 vCPU,
+      8 GB minne och 80 GB disk, testservern med minst 2 vCPU och 4 GB.
+- [ ] En SSH-nyckel, skapad på din egen dator och inlagd när servern skapas:
+      `ssh-keygen -t ed25519 -f ~/.ssh/laganda_hetzner -C "laganda-prod"`
+- [ ] Brandvägg: bara 22 (SSH), 80 och 443 öppna in.
+- [ ] En e-postleverantör, med SMTP-adress, användare och lösenord.
+- [ ] En lösenordshanterare för `.env`, nycklar och engångslösenord.
+- [ ] Bestäm kontotyp hos Google Play tidigt (steg 6).
+
+## 1. DNS
+
+- [ ] Skarp server: `laganda.eu`, `api.laganda.eu`, `auth.laganda.eu` och
+      `s3.laganda.eu`.
+- [ ] Testserver: `test.laganda.eu`, `api.test.laganda.eu`,
+      `auth.test.laganda.eu` och `s3.test.laganda.eu`.
+- [ ] SPF och DKIM enligt e-postleverantören, och DMARC
+      (`_dmarc.laganda.eu`, börja med `v=DMARC1; p=none; rua=mailto:<din adress>`).
+
+## 2. Testservern
+
+Guide: [production.md, "The test server"](production.md#4-the-test-server).
+
+- [ ] Installera Docker Engine med compose-tillägget, git och curl.
+- [ ] Hämta koden till `/opt/laganda` ([production.md, "Install"](production.md#2-install)).
+- [ ] Kör `scripts/install.sh` med `--test-server` och en `--test-login` per
+      testare, till exempel `--test-login anna=du+anna@example.se`. De
+      påhittade personerna finns som innehåll, men bara de du anger går att
+      logga in som.
+- [ ] Spara engångslösenorden: de skrivs ut en gång.
+- [ ] Logga in en gång som operatör och kör `scripts/install.sh` igen, så får
+      kontot sin operatörsroll.
+- [ ] Kör `scripts/smoke.sh`.
+- [ ] Spara `.env` i lösenordshanteraren.
+
+## 3. Tvåstegsverifiering med riktiga telefoner
+
+Checklista: [second-factor.md](second-factor.md).
+
+- [ ] Google Authenticator först, sedan de andra i tabellen.
+- [ ] Prova en säkerhetsnyckel, och att släppa in någon som tappat telefonen.
+
+## 4. Den skarpa servern
+
+- [ ] Samma som steg 2, men **utan** `--test-server` och `--test-login`, och
+      med egna hemligheter. Webben ligger direkt på domänen:
+      `--app-domain laganda.eu --api-domain api.laganda.eu
+      --auth-domain auth.laganda.eu --s3-domain s3.laganda.eu`.
+- [ ] Sätt `OPERATOR_CONTACT_EMAIL` i `.env`: adressen visas på `/privacy`.
+- [ ] Spara `.env` i lösenordshanteraren. **Utan den går krypterade uppgifter
+      inte att återskapa, inte ens från en säkerhetskopia.**
+- [ ] Lägg till tvåstegsverifiering på ditt konto och på Zitadels
+      administratör, och ha en andra administratör.
+
+## 5. Säkerhetskopior, före den första riktiga medlemmen
+
+Guide: [infra/backup/README.md](../../infra/backup/README.md).
+
+- [ ] Tre låsta lagringsytor hos en annan leverantör än Hetzner: kopior, filer
+      och granskningslogg. `pnpm ops:object-lock` ska godkänna dem.
+- [ ] Valvet ([avsnittet "The vault"](../../infra/backup/README.md#the-vault)):
+      en egen låst lagringsyta och en nyckel som bara får skriva.
+- [ ] Skapa valvets två nyckelpar på **din egen dator** och förvara dem på
+      olika ställen. Servern får bara de publika nycklarna. Tappas båda kan
+      ingen läsa valvet.
+- [ ] Kontrollera att serverns nyckel **nekas** att läsa och radera.
+- [ ] Läs tillbaka en kopia på din egen dator:
+      `pnpm ops:verify-vault --identity <nyckelfil>`
+
+## 6. Google Play
+
+Guide: [google-play.md](google-play.md).
+
+- [ ] Skapa ett utvecklarkonto. Ett nytt privatkonto måste ha minst 12
+      testare i 14 dagar i sträck innan appen kan släppas till alla
+      ([Google](https://support.google.com/googleplay/android-developer/answer/14151465)).
+      Organisationskonton uppges slippa det; kontrollera hos Google.
+- [ ] Läs igenom `https://laganda.eu/privacy` och ändra det som inte stämmer.
+- [ ] Skapa uppladdningsnyckeln och lägg in den på GitHub.
+- [ ] Bygg med **Android store bundle** på GitHub och ladda upp filen till
+      intern testning.
+- [ ] Lägg in fingeravtrycket från Google i serverns `.env`.
+
+## 7. Klart för riktiga medlemmar
+
+- [ ] `scripts/smoke.sh` är grön på den skarpa servern.
+- [ ] Säkerhetskopian är läst tillbaka minst en gång.
+- [ ] Ett mejl från servern kommer fram och hamnar inte i skräpposten.
+- [ ] Du vet hur du uppdaterar: [production.md, "Updating"](production.md#updating-fetch-back-up-migrate-switch).
+      Prova alltid på testservern först.

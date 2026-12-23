@@ -15,6 +15,9 @@ grown to several machines when the load calls for it.
 > update server and publishing of app updates
 > ([P3.17](../prompts/P3.17-app-updates.md)).
 
+The order to do things in, as a checklist in Swedish:
+[steg-for-steg.md](steg-for-steg.md).
+
 ## Contents
 1. [What runs where](#what-runs-where)
 2. [Installing on one machine](#installing-on-one-machine)
