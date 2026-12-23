@@ -13,6 +13,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { Directory, File, Paths, UploadType } from "expo-file-system";
 
 import { dropRecording, keptRecording, keptRecordings } from "../cache/account-cache.ts";
+import { setUnsent } from "./match-unsent.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 import { data } from "./response.ts";
 
@@ -51,7 +52,9 @@ export const updateNotes = (
   vars: Vars,
   change: (local: LocalNotes) => Partial<LocalNotes>,
 ) =>
-  client.setQueryData<LocalNotes>(
+  setUnsent<LocalNotes>(
+    client,
+    vars.personId,
     localNotesKey(vars.personId, vars.activityId),
     (old = EMPTY_NOTES) => ({ ...old, ...change(old) }),
   );

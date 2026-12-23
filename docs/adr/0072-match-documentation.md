@@ -204,3 +204,9 @@ substitutions. Sports halls and pitches often have no network.
 - **The formation in use is on the button that changes it**, first below the
   pitch, during the match too. Everyone keeps their position where the new
   formation has it; the rest are placed from one's own goal outwards.
+- **A tap is on the disk before it is over** (decision 4). The app's cached
+  queries are written at most once a second, so a substitution made just
+  before the app died was lost. A match's unsent events and notes are now
+  also written at once, by themselves, to the same encrypted store, and go
+  before the cached queries after a restart. They also survive an update of
+  the app, which discards the cached queries.

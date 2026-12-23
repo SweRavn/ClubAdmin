@@ -88,3 +88,33 @@ export const keptRecordings = (): string[] =>
   (open?.mmkv.getAllKeys() ?? [])
     .filter((k) => k.startsWith(RECORDING))
     .map((k) => k.slice(RECORDING.length));
+
+// --- What a match has recorded and not sent (P3.22) --------------------------------------
+
+/**
+ * Apart from the queries' key, which is written at most once a second: a tap
+ * just before the app dies would be lost there.
+ */
+const UNSENT = "unsent:";
+
+export interface Unsent {
+  /** The query that holds it. */
+  key: readonly string[];
+  data: unknown;
+}
+
+/** Written at once; nothing when another account's cache is open, or none. */
+export function keepUnsent(personId: string, unsent: Unsent): void {
+  if (open?.personId !== personId) return;
+  open.mmkv.set(UNSENT + JSON.stringify(unsent.key), JSON.stringify(unsent.data));
+}
+export const dropUnsent = (key: readonly string[]): void => {
+  open?.mmkv.remove(UNSENT + JSON.stringify(key));
+};
+export const keptUnsent = (): Unsent[] =>
+  (open?.mmkv.getAllKeys() ?? [])
+    .filter((k) => k.startsWith(UNSENT))
+    .map((k) => ({
+      key: JSON.parse(k.slice(UNSENT.length)) as string[],
+      data: JSON.parse(open?.mmkv.getString(k) ?? "null") as unknown,
+    }));

@@ -66,6 +66,7 @@ jest.mock("../cache/account-cache.ts", () => ({
   },
   keptRecording: () => null,
   dropRecording: () => undefined,
+  keepUnsent: () => undefined,
 }));
 jest.mock("../app/+not-found.tsx", () => ({ __esModule: true, default: () => null }));
 jest.mock("../cache/settings.ts", () => ({

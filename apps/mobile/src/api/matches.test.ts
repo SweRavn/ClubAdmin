@@ -11,6 +11,7 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 
+import { keptUnsent, openAccountCache } from "../cache/account-cache.ts";
 import { messageId } from "./chat-ids.ts";
 import {
   allEvents,
@@ -21,13 +22,16 @@ import {
   registerMatches,
   sendMatch,
   type UnsentEvent,
+  updateLocal,
 } from "./match-outbox.ts";
+import { restoreUnsent } from "./match-unsent.ts";
 import { documentsMatch } from "./matches.ts";
 
 jest.mock("expo-crypto", () => ({
   randomUUID: () => "0199d2a0-0000-4000-8000-000000000001",
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, () => Math.random() * 256),
 }));
+jest.mock("expo-file-system", () => ({ Paths: { cache: { uri: "file:///cache/" } } }));
 jest.mock("../state/session.tsx", () => ({ useSession: () => ({}) }));
 const mockSettings = new Map<string, string>();
 jest.mock("../cache/settings.ts", () => ({
@@ -261,6 +265,49 @@ describe("sending a match", () => {
     await settled(() => local(after).unsent.length === 0);
     expect(calls).toHaveLength(1);
     expect((calls[0]!.body as Sent).events).toHaveLength(2);
+  });
+});
+
+describe("an app that dies right after a tap", () => {
+  beforeEach(() =>
+    openAccountCache(ME, {
+      get: () => Promise.resolve(null),
+      set: () => Promise.resolve(),
+      delete: () => Promise.resolve(),
+    }),
+  );
+  const add = (client: QueryClient, e: UnsentEvent) =>
+    updateLocal(client, vars, (l) => ({ unsent: [...l.unsent, e] }));
+
+  it("has the tap after the restart, though the queries were not written yet", async () => {
+    const before = newClient();
+    add(before, event(T0));
+    const disk = JSON.stringify(dehydrate(before));
+    add(before, event(T0 + 1000));
+
+    const after = newClient();
+    hydrate(after, JSON.parse(disk) as DehydratedState);
+    expect(local(after).unsent).toHaveLength(1);
+    restoreUnsent(after);
+    expect(local(after).unsent).toHaveLength(2);
+
+    // Also when the persisted queries are gone (another version of the app).
+    const updated = newClient();
+    restoreUnsent(updated);
+    expect(local(updated).unsent).toHaveLength(2);
+
+    // Sent: it does not come back, and nothing is left on the disk.
+    await sendMatch(updated, fakeApi().api, vars, DEVICE);
+    const last = newClient();
+    hydrate(last, JSON.parse(disk) as DehydratedState);
+    restoreUnsent(last);
+    expect(local(last).unsent).toEqual([]);
+    expect(keptUnsent()).toEqual([]);
+  });
+
+  it("keeps nothing for an account that is not signed in", () => {
+    updateLocal(newClient(), { ...vars, personId: OTHER }, () => ({ unsent: [event(T0)] }));
+    expect(keptUnsent()).toEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What this phone has recorded of its matches and how it is sent (P3.22,
 // ADR 0072). A tap adds events to the phone's log of the match, which is
-// part of the account's encrypted cache. One mutation per match empties the
+// written to the account's encrypted store at once (match-unsent.ts). One mutation per match empties the
 // log in batches; without coverage it pauses, and runs again when there is
 // some, after a restart too. An event leaves the log only when the server
 // has answered for it. Apart from matches.ts because the session starts it.
@@ -21,6 +21,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 
 import { appSettings } from "../cache/settings.ts";
+import { setUnsent } from "./match-unsent.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 import { data } from "./response.ts";
 
@@ -71,12 +72,11 @@ export const updateLocal = (
   vars: Vars,
   change: (local: LocalMatch) => Partial<LocalMatch>,
 ) =>
-  client.setQueryData<LocalMatch>(
+  setUnsent<LocalMatch>(
+    client,
+    vars.personId,
     localKey(vars.personId, vars.activityId),
-    (old = EMPTY_LOCAL) => ({
-      ...old,
-      ...change(old),
-    }),
+    (old = EMPTY_LOCAL) => ({ ...old, ...change(old) }),
   );
 
 interface Vars {

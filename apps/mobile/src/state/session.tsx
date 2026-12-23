@@ -32,6 +32,7 @@ import {
   registerMatchNotes,
 } from "../api/match-notes-outbox.ts";
 import { flushMatches, registerMatches } from "../api/match-outbox.ts";
+import { restoreUnsent } from "../api/match-unsent.ts";
 import { registerOutbox } from "../api/outbox.ts";
 import { createQueryClient } from "../api/query-client.ts";
 import { fetchDevTokens } from "../auth/dev-login.ts";
@@ -351,6 +352,15 @@ function QueryLayer({
       ? createSyncStoragePersister({ storage: cache.storage, key: "queries", throttleTime: 1000 })
       : null,
   );
+  // Writes made offline in an earlier run are sent now (in order).
+  const restored = () => {
+    restoreUnsent(client);
+    void client.resumePausedMutations();
+    clearRecordingFiles();
+    if (!owner) return;
+    flushMatches(client, owner);
+    flushAllNotes(client, owner);
+  };
   if (!persister) return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   return (
     <PersistQueryClientProvider
@@ -367,14 +377,8 @@ function QueryLayer({
             !(query.queryKey[0] === "joining" && query.queryKey[1] === "invitation"),
         },
       }}
-      // Writes made offline in an earlier run are sent now (in order).
-      onSuccess={() => {
-        void client.resumePausedMutations();
-        clearRecordingFiles();
-        if (!owner) return;
-        flushMatches(client, owner);
-        flushAllNotes(client, owner);
-      }}
+      onSuccess={restored}
+      onError={restored}
     >
       {children}
     </PersistQueryClientProvider>
