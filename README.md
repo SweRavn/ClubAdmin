@@ -1,6 +1,6 @@
 # Laganda
 
-**Open-source management system for sports clubs and similar associations.**
+**Open-source management system for clubs: sport, music, scouting and more.**
 
 Laganda helps clubs run their members, teams, activities, communication and
 administration in one place, on the web, Android and iOS. It is inspired by
@@ -8,67 +8,120 @@ SportAdmin, MyClub and laget.se, but free and open source
 (AGPL-3.0). It can be used as a hosted service or self-hosted by organisations
 that have the capacity to run it.
 
-> **Status:** Phase 1 is in place: the API, the background worker, the web
-> app and the Android/iOS app run end to end on demo data. Phase 2
-> (communication and compliance) is next; see the [roadmap](docs/roadmap.md).
-> There are no release dates.
+> **Status:** Phases 1 and 2 are built, and most of Phase 3 (money, the app
+> for everyone, activity profiles, automations). The API, the background
+> worker, the web app and the Android/iOS app run end to end on demo data,
+> and the first production server is being prepared. No club uses it for
+> real yet, and there are no release dates; see the [roadmap](docs/roadmap.md).
 
 ## What it does today
 
+**Members and groups**
+
 - **Members, families and groups.** One person, many clubs and roles;
   guardians and children (with or without their own login), bonus parents,
-  contact persons; the member register with filters and CSV export; adding
-  members by hand or importing a file
+  contact persons; the member register with filters, CSV export and import
   ([domain model](docs/domain-model.md)).
-- **Joining.** Sign-up and login through Zitadel, finding a club and
-  applying, invitations by link, code or email, creating a club, handing
-  over club management ([ADR 0018](docs/adr/0018-self-signup-club-managers.md)).
-- **Groups.** Teams, sections and training groups in a hierarchy, owners,
-  seasons and capacity, waiting lists with offers and admission
+- **Joining.** Sign-up, finding a club and applying, invitations by link,
+  code or email, creating a club, handing over club management
+  ([ADR 0018](docs/adr/0018-self-signup-club-managers.md)).
+- **Teams, sections and training groups** in a hierarchy, seasons, capacity
+  and waiting lists; sections have leaders of their own
   ([ADR 0019](docs/adr/0019-groups-owners-waitlists.md),
-  [ADR 0043](docs/adr/0043-waiting-lists.md)).
-- **Activities.** Trainings, matches and meetings; recurring series like a
-  calendar app (weekly, every other week, the first Wednesday of the month,
-  until further notice), removed dates and holidays; group and club
-  calendars and "My schedule" across clubs
-  ([ADR 0034](docs/adr/0034-activities-and-schedule.md)).
-- **Answers and attendance.** "Are you coming?" with deadlines and a request
-  sent a chosen time before each session, call-ups for matches, attendance
-  taking ([ADR 0035](docs/adr/0035-responses-and-attendance.md)).
-- **Events with sign-up**, places and waiting lists
-  ([ADR 0038](docs/adr/0038-events-and-sign-up.md)).
-- **Notifications** in the app, by push and by email, with per-person
-  settings ([ADR 0039](docs/adr/0039-notifications.md)).
-- **Chat** in groups and the club, in real time on the web and in the app:
-  open and closed channels, direct messages, edits kept, push per channel.
-  Built for children: no adult is alone with a child (their parents are
-  added), parents see their child's chats and may join visibly, one-tap
-  reports to the club's safeguarding officers, who read a reported chat
-  only when two of them agree ([ADR 0047](docs/adr/0047-child-safety-in-chat.md),
-  [DPIA](docs/dpia-chat.md))
-- **Calendar subscriptions** (iCal) with one-click answer links
-  ([ADR 0044](docs/adr/0044-calendar-feeds.md)).
-- **Privacy.** Consents, leaving a club, "download my data", account
-  deletion, retention, protected identity and the profile view log, record
-  history and the audit log ([GDPR](docs/gdpr.md)).
-- **Optional billing** for a hosted service: plans, invoices with bankgiro
-  and OCR, card payments, dunning to read-only; off by default
-  ([hosting and billing](docs/hosting-and-billing.md),
-  [ADR 0045](docs/adr/0045-billing-invoices-and-dunning.md)).
-- **Operations.** Backups with point-in-time restore and verified restores
-  ([backup and restore](docs/operations/backup-restore.md)), performance
+  [ADR 0043](docs/adr/0043-waiting-lists.md),
+  [ADR 0069](docs/adr/0069-sections-and-collections.md)).
+- **Roles the club defines itself**, from a catalogue of permissions
+  ([ADR 0046](docs/adr/0046-club-defined-roles.md)).
+- **About a person:** profile pictures, clothing sizes, jersey numbers,
+  dietary choices and allergies (with consent)
+  ([ADR 0058](docs/adr/0058-clothing-sizes-and-jersey-numbers.md),
+  [ADR 0061](docs/adr/0061-profile-pictures-and-avatars.md),
+  [ADR 0062](docs/adr/0062-dietary-needs.md)).
+
+**Activities**
+
+- **Trainings, matches and meetings**, recurring like in a calendar app;
+  group and club calendars and "My schedule" across clubs; calendar
+  subscriptions ([ADR 0034](docs/adr/0034-activities-and-schedule.md),
+  [ADR 0044](docs/adr/0044-calendar-feeds.md)).
+- **Answers, call-ups and attendance**, also across groups
+  ([ADR 0035](docs/adr/0035-responses-and-attendance.md),
+  [ADR 0056](docs/adr/0056-call-ups-across-groups-and-series.md)).
+- **Events with sign-up; cups, camps and match days** as programmes with
+  meals and duty shifts, copied to new dates
+  ([ADR 0038](docs/adr/0038-events-and-sign-up.md),
+  [ADR 0054](docs/adr/0054-programmes-and-templates.md)).
+- **Volunteer duties and car pooling**, with mileage claims and attestation
+  ([ADR 0048](docs/adr/0048-car-pooling-and-attestation.md),
+  [ADR 0050](docs/adr/0050-volunteer-duties.md)).
+- **Activity profiles** give a group the words, fields and tools of what it
+  does: sport, music (repertoire, sheet music, concert programmes) and
+  scouting (patrols, badges); clubs make their own without code
+  ([ADR 0073](docs/adr/0073-activity-profiles.md)).
+- **Match documentation in the app**, also without a network: line-ups,
+  playing time, score and the coach's notes; volleyball from kids' levels to
+  beach, with the rules at hand
+  ([ADR 0072](docs/adr/0072-match-documentation.md)).
+
+**Communication and documents**
+
+- **Chat** in groups and the club, built for children: no adult is alone
+  with a child, parents see their child's chats, and reports go to the
+  club's safeguarding officers
+  ([ADR 0047](docs/adr/0047-child-safety-in-chat.md),
+  [DPIA](docs/dpia-chat.md)).
+- **Announcements and notifications** in the app, by push and by email, with
+  per-person settings ([ADR 0039](docs/adr/0039-notifications.md),
+  [ADR 0053](docs/adr/0053-announcements.md)).
+- **Documents and board work:** a file archive, governing documents,
+  agendas, minutes and signing in the app
+  ([ADR 0049](docs/adr/0049-documents-meetings-and-signing.md)).
+
+**Money**
+
+- **Member fees and invoices**, with family caps and sibling discounts
+  ([ADR 0065](docs/adr/0065-member-fees-and-invoices.md)).
+- **Payments** through the club's own agreement; Swish so far
+  ([ADR 0064](docs/adr/0064-payments.md)).
+- **Bookkeeping**: double entry, the club's own chart of accounts, SIE 4
+  ([ADR 0063](docs/adr/0063-bookkeeping.md)).
+- **Team cash desks** with receipts from the app
+  ([ADR 0068](docs/adr/0068-team-cash-desks.md)).
+
+**Reports and automation**
+
+- **Plugins** for grant reporting (LOK-stöd, the Norwegian samordnet
+  rapportering) and background checks ([plugins](docs/plugins.md)).
+- **Automations:** "when this happens, do that", ready-made or the club's own
+  ([ADR 0066](docs/adr/0066-automations-and-applets.md)), and news from
+  federations ([ADR 0067](docs/adr/0067-watches.md)).
+
+**Privacy, security and operations**
+
+- **Privacy.** Consents, "download my data", account deletion, retention,
+  protected identity, record history and the audit log
+  ([GDPR](docs/gdpr.md)).
+- **Security.** Each club's data is kept apart in the database, two-factor
+  authentication for sensitive pages, breached passwords refused
+  ([security](docs/security.md)).
+- **Operations.** Installation and updates by script, a test server beside
+  production, point-in-time backups and an encrypted off-site copy that the
+  server can write but not read
+  ([production](docs/operations/production.md),
+  [backup and restore](docs/operations/backup-restore.md)); performance
   budgets checked in CI ([performance](docs/performance.md)).
+- **Optional billing** for a hosted service, off by default
+  ([hosting and billing](docs/hosting-and-billing.md)).
 
 Swedish, English and Norwegian (bokmål); country packs for Sweden and Norway.
 
 ## Planned
 
-From the [roadmap](docs/roadmap.md): club-defined roles and permissions and
-club types (P1.15); then message board, bulk email, car pooling,
-documents and board meetings, background-check tracking, LOK-stöd reporting
-(Phase 2); team cash desk, member fees and payments, training plan library,
-sponsors, public club pages, facility booking (Phase 3); live streaming,
-payroll and bookkeeping integrations (Phase 4).
+From the [roadmap](docs/roadmap.md): paying claims and buying out duties, a
+club budget, public club pages at the club's own address, sponsors, a
+training plan library, help in the apps, facility booking, and app updates
+from our own server (the rest of Phase 3); tournaments, live
+streaming, payroll and bookkeeping integrations (Phase 4).
 
 ## Getting started (development)
 
@@ -186,10 +239,12 @@ invoices and the fake card provider
 
 ## Running it yourself
 
-Laganda can be self-hosted: the images and Compose files are in
-[`infra/docker`](infra/docker/README.md), configuration and the optional
-billing in [hosting and billing](docs/hosting-and-billing.md), and backups
-and restores in [backup and restore](docs/operations/backup-restore.md).
+Laganda can be self-hosted on one Linux machine with Docker:
+`scripts/install.sh` installs it from ready-made images and
+`scripts/deploy.sh` updates it. Follow
+[docs/operations/production.md](docs/operations/production.md), or the
+checklist in Swedish,
+[docs/operations/steg-for-steg.md](docs/operations/steg-for-steg.md).
 
 ## Documentation
 
@@ -203,6 +258,10 @@ and restores in [backup and restore](docs/operations/backup-restore.md).
 | [docs/domain-model.md](docs/domain-model.md) | Core entities: people, clubs, teams, roles, guardians |
 | [docs/security.md](docs/security.md) | Threat model and security controls |
 | [docs/api/](docs/api/problems.md) | API conventions: problem details, the data export format |
+| [docs/operations/production.md](docs/operations/production.md) | Installing, updating and running a server; the test server |
+| [docs/operations/steg-for-steg.md](docs/operations/steg-for-steg.md) | Checklist in Swedish for setting up the servers |
+| [docs/operations/second-factor.md](docs/operations/second-factor.md) | Two-factor authentication: testing the apps, lost phones |
+| [docs/operations/google-play.md](docs/operations/google-play.md) | Publishing the Android app |
 | [docs/operations/backup-restore.md](docs/operations/backup-restore.md) | Backup, restore and disaster recovery |
 | [docs/performance.md](docs/performance.md) | Performance budgets and design rules |
 | [docs/gdpr.md](docs/gdpr.md) | Privacy and data protection |
