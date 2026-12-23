@@ -1,0 +1,119 @@
+# 0073 — Activity profiles: what is special about an activity, in one place
+
+**Status:** Proposed (2026-12-23), after the maintainer's direction of the
+same day: special activities, sports or not, get settings and functions of
+their own in a structured way; sport, music and scouting first, then
+volleyball in depth. Built in P3.23 and P3.24. Builds on ADR 0034
+(activities), ADR 0046 (club types), ADR 0069 (sections) and ADR 0072 (match
+documentation).
+
+**Context.** A group's sport is free text (`groups.sport`) and an activity
+has one of four kinds. A football team, a choir and a scout patrol need
+different words, different details and different tools, and more such needs
+will come. Built one by one, they would spread as `if` statements through
+the calendar, the group pages and the app, and a club that does something we
+did not think of would have to wait for us.
+
+**Decision.**
+
+1. **A profile says what is special about an activity.** Football,
+   volleyball, choir and scout troop are profiles. A profile belongs to a
+   *family* (`sport`, `music`, `scouting`, `general`), which holds what its
+   profiles have in common. The shipped ones are files in
+   `packages/shared/src/profiles`, with exactly the schema of a club's own.
+   A profile is not a club type (ADR 0046): the type gives a club its roles
+   and says which profile is suggested; one club can have groups with many
+   profiles.
+
+2. **A group chooses its profile, or has it from above.** The nearest group
+   above it that has one decides, then the club's default, then `general`,
+   which is what everyone has today. A section for volleyball sets it once.
+
+3. **A profile contains, and only contains:**
+   - **words:** what a member, a leader and a part of the group are called
+     (player, singer, scout; line, voice, patrol);
+   - **activity kinds** of its own (concert, camp, competition), each resting
+     on one of the four base kinds, which keeps deciding how it behaves.
+     The base kind stays in the API, so older apps go on working (ADR 0029);
+   - **fields**, extra details about a group, an activity or a member in the
+     group, of a closed list of types (short text, number, choice, date,
+     yes/no). Never health, identity numbers or free text about a person;
+   - **tools** it offers, with their default settings;
+   - for sports, its **game forms** (decision 6).
+
+4. **Tools are code, in one registry.** `MATCH_TOOLS` becomes a part of
+   `ACTIVITY_TOOLS`: a tool declares what it attaches to (a group, an
+   activity, a match), its permissions, its settings' schema and which
+   families it suits. The match documentation is the first. A club turns a
+   tool on or off and changes its settings per profile. A club combines
+   tools in profiles of its own without code; a new kind of tool needs code.
+   Tools by outsiders remain a later decision (ADR 0072).
+
+5. **Parts of a group are one thing, whatever they are called.** Patrols,
+   voices, lines and training pairs are all *parts*: named, ordered, with
+   members of the group. They are not groups (no owners, chat or cash desk).
+   What works for a voice (how many altos are coming?) works for a patrol.
+
+6. **A game form says how a sport is played at one level.** It is today's
+   *sport format* (ADR 0072 decision 6) with more to say: one profile has
+   several, a team has those it plays, and the first is suggested at a match.
+   A form adds, where they apply: how many may be on the court at least, the
+   ways it can be played (in sets or on time), points per set and in the
+   deciding one, rotation, court size, net height per class, ball, and the
+   country whose federation it comes from. Volleyball shows why: levels 1 to
+   3, 4 to 7, six a side, beach and junior beach are one sport.
+   Federations change their forms (the Swedish one considers six levels
+   instead of seven), so a form has the dates it is valid and may name its
+   successor. A replaced form is not offered for new matches; old matches
+   keep their copy, and teams that play it are asked to choose again.
+
+7. **Rules are read, not recorded.** A game form can have a *rule card*:
+   short facts (court, net, ball, how to win) and short rules under fixed
+   headings, in our own words in every language, with the source, its version, the date
+   we checked it and a link to the official rules, which decide. It is
+   shown as a tool ("Regler") in the match, and also on the group and the
+   activity, since a parent wonders before the match. Everyone who can read
+   the activity can read it, and it is in the app without a network. A club
+   can add its own notes to a card, and write cards for its own forms. We
+   do not copy a federation's text or pictures without its permission.
+
+8. **What is common stays common.** Call-ups, answers, attendance, fees,
+   permissions, documents and chat work the same for everyone. No code
+   outside the profiles and their tools asks which profile it is; it asks
+   what the profile offers. A lint rule fails on a comparison with a
+   profile's key.
+
+9. **Personal data.** A field about a member has the same readers as the
+   membership it is on, or the group's leaders only, as the field declares.
+   Fields, parts and what tools keep are in the person's export, erasure,
+   record history and merging of duplicates like everything else. A
+   profile's name can reveal something about a person (a congregation's
+   choir): it is shown where the group is shown, nowhere else.
+
+10. **`groups.sport` stays.** Grants, collections and the club search read
+    it. Choosing a profile fills it in; the text remains editable. Existing
+    groups get a profile only where the text plainly names one (a fixed list
+    of spellings, in the migration); the others keep `general` and are
+    offered a choice.
+
+**Consequences.**
+- One more thing to choose for a group, but only once per section, with a
+  default from the club type.
+- Free fields could become a register of anything. The closed types, a
+  maximum of 12 fields per profile and the ban on health and identity data
+  keep it in bounds; what needs more is a tool with its own table.
+- Rule cards grow old. Each says when it was checked, and an operator job
+  lists those older than a year.
+- The shipped profiles follow what we know about each activity. They need
+  review by people who do it, before launch.
+
+**Alternatives considered.**
+- *A module per activity* ("the volleyball module"): quick for the first,
+  but call-ups and calendars would be built again in each.
+- *Everything as free fields without code:* cannot keep a clock, a rotation
+  or a repertoire.
+- *The plugin contract of ADR 0051:* made for calculations without a user
+  interface. A tool is screens, offline storage and permissions.
+- *The profile on the club type:* a club with football and a choir has two.
+- *Patrols and voices as groups:* each would get owners, a chat and a cash
+  desk, and count in statistics and grants.

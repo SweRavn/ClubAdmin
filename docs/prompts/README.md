@@ -114,6 +114,8 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.20 Sections and collections](P3.20-sections.md) | P3.8 |
 | [P3.21 Product name: Laganda](P3.21-product-name.md) | P3.16 |
 | [P3.22 Match documentation and playing time](P3.22-match-documentation.md) | P1.5, P2.10, P2.11 |
+| [P3.23 Activity profiles: sport, music and scouting](P3.23-activity-profiles.md) | P3.20, P3.22 |
+| [P3.24 Volleyball at every level, beach, and rule cards](P3.24-volleyball-and-rule-cards.md) | P3.23 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions
