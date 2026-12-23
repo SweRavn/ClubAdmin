@@ -88,16 +88,28 @@ describe("tenant isolation (row-level security)", () => {
 
   it("adds little overhead per transaction", async () => {
     const context = asPerson(undefined, clubA);
-    const measure = async (fn: () => Promise<unknown>, runs = 200) => {
-      for (let i = 0; i < 20; i++) await fn(); // warm up
+    const time = async (fn: () => Promise<unknown>) => {
       const started = performance.now();
-      for (let i = 0; i < runs; i++) await fn();
-      return (performance.now() - started) / runs;
+      await fn();
+      return performance.now() - started;
     };
-    const transaction = await measure(() =>
-      t.db.withTenant(context, (tx) => tx.execute(sql`SELECT 1`)),
-    );
-    const bare = await measure(() => t.db.ping());
+    // The median of pairs: a pause of the shared machine hits single runs,
+    // a dearer transaction all of them.
+    const transactions: number[] = [];
+    const pings: number[] = [];
+    for (let i = 0; i < 220; i++) {
+      const transaction = await time(() =>
+        t.db.withTenant(context, (tx) => tx.execute(sql`SELECT 1`)),
+      );
+      const ping = await time(() => t.db.ping());
+      if (i < 20) continue; // warm up
+      transactions.push(transaction);
+      pings.push(ping);
+    }
+    const median = (values: number[]) =>
+      values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]!;
+    const transaction = median(transactions);
+    const bare = median(pings);
     console.info(`withTenant overhead: ${(transaction - bare).toFixed(3)} ms per transaction`);
     // Budget: < 1 ms locally (docs/performance.md); generous here because test files run in parallel.
     expect(transaction - bare).toBeLessThan(5);
