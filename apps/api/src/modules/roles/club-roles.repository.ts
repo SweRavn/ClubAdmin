@@ -28,10 +28,15 @@ export interface RoleRow {
   guest: boolean;
 }
 
-const ROLE_COLUMNS = sql`r.id, r.club_id, r.scope, r.template_key, r.locked, r.names, r.descriptions,
-  r.sort_order, r.archived_at, r.version, r.background_check_category, r.guest,
+const ROLE_FIELDS = sql`r.id, r.club_id, r.scope, r.template_key, r.locked, r.names, r.descriptions,
+  r.sort_order, r.archived_at, r.version, r.background_check_category, r.guest`;
+const ROLE_COLUMNS = sql`${ROLE_FIELDS},
   coalesce((SELECT array_agg(rp.permission ORDER BY rp.permission) FROM public.role_permissions rp
     WHERE rp.role_id = r.id), '{}') AS permissions`;
+/** All of a club's roles: their permissions are read once for the club, not role by role. */
+const clubPermissions = (clubId: string) => sql`WITH p AS MATERIALIZED (
+    SELECT rp.role_id, array_agg(rp.permission ORDER BY rp.permission) AS permissions
+    FROM public.role_permissions rp WHERE rp.club_id = ${clubId} GROUP BY rp.role_id)`;
 
 type RawRole = {
   id: string;
@@ -70,7 +75,9 @@ const toRole = (r: RawRole): RoleRow => ({
 /** The club's roles (not deleted) with their permissions, without holder counts. */
 export async function rolesOfClub(tx: Tx, clubId: string): Promise<RoleRow[]> {
   const { rows } = await tx.execute<RawRole>(sql`
-    SELECT ${ROLE_COLUMNS} FROM public.roles r
+    ${clubPermissions(clubId)}
+    SELECT ${ROLE_FIELDS}, coalesce(p.permissions, '{}') AS permissions
+    FROM public.roles r LEFT JOIN p ON p.role_id = r.id
     WHERE r.club_id = ${clubId} AND r.archived_at IS NULL
     ORDER BY r.scope, r.sort_order, r.created_at`);
   return rows.map(toRole);
@@ -79,12 +86,13 @@ export async function rolesOfClub(tx: Tx, clubId: string): Promise<RoleRow[]> {
 /** The club's roles (not deleted) with their permissions and open assignments. */
 export async function listRoles(tx: Tx, clubId: string): Promise<RoleRow[]> {
   const { rows } = await tx.execute<RawRole>(sql`
-    SELECT ${ROLE_COLUMNS},
+    ${clubPermissions(clubId)}
+    SELECT ${ROLE_FIELDS}, coalesce(p.permissions, '{}') AS permissions,
       (SELECT count(*)::int FROM public.club_role_assignments a
         WHERE a.club_id = r.club_id AND a.role_id = r.id AND a.valid_to IS NULL)
       + (SELECT count(*)::int FROM public.group_memberships gm
         WHERE gm.club_id = r.club_id AND gm.role_id = r.id AND gm.valid_to IS NULL) AS holder_count
-    FROM public.roles r
+    FROM public.roles r LEFT JOIN p ON p.role_id = r.id
     WHERE r.club_id = ${clubId} AND r.archived_at IS NULL
     ORDER BY r.scope, r.sort_order, r.created_at`);
   return rows.map(toRole);
