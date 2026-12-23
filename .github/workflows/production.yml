@@ -14,18 +14,25 @@ name: Production install and update
 # then this commit is installed and deployed over itself, and the
 # compatibility step is skipped (it says so in the job summary). The same
 # goes for a version from before the rename to Laganda (ADR 0071): its
-# database is not carried over.
+# database is not carried over. Started by hand, it takes the version to
+# start from: for a change whose own run did not get this far.
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      previous:
+        description: The commit or tag to install first (default the one before this)
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: production-${{ github.ref }}
+  group: production-${{ github.ref }}-${{ inputs.previous }}
   cancel-in-progress: true
 
 jobs:
@@ -50,6 +57,7 @@ jobs:
         id: previous
         env:
           BASE_REF: ${{ github.base_ref }}
+          CHOSEN: ${{ inputs.previous }}
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
@@ -58,7 +66,8 @@ jobs:
             base="$(git rev-parse HEAD~1)"
           fi
           tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$base" 2>/dev/null || true)"
-          previous="$(git rev-parse "${tag:-$base}^{commit}")"
+          tag="${CHOSEN:-$tag}"
+          previous="$(git rev-parse --verify --end-of-options "${tag:-$base}^{commit}")"
           if git grep -q 'sweravn/laganda"' "$previous" -- scripts/lib/common.sh 2>/dev/null; then
             echo "commit=$previous" >> "$GITHUB_OUTPUT"
             echo "compatible=true" >> "$GITHUB_OUTPUT"
@@ -70,7 +79,9 @@ jobs:
           fi
 
       # A test installation: Caddy's own CA (no public names), no ClamAV, the
-      # demo scenario with its personas as Zitadel users.
+      # demo scenario with its personas as Zitadel users. On 127.0.0.1 only: a
+      # program of GitHub's runner listens on 127.0.0.2:443, and Caddy cannot
+      # have the port on every address then.
       - name: Install the previous version (scripts/install.sh --demo)
         env:
           PREVIOUS: ${{ steps.previous.outputs.commit }}
@@ -78,7 +89,7 @@ jobs:
           git worktree add --detach "$PROD_DIR" "$PREVIOUS"
           cd "$PROD_DIR"
           bash scripts/install.sh --domain ci.laganda.test --email operator@ci.laganda.test \
-            --tls internal --no-clamav --demo --build
+            --tls internal --bind 127.0.0.1 --no-clamav --demo --build
 
       - name: Deploy this commit (scripts/deploy.sh main --commit)
         run: |
@@ -115,7 +126,7 @@ jobs:
         if: failure()
         run: |
           . scripts/lib/common.sh
-          # Now and then something on the runner holds port 443: who?
+          # Who has the ports, if Caddy could not get them?
           sudo ss -tuanp '( sport = :80 or sport = :443 )' || true
           compose ps --all || true
           compose logs --no-color --tail 200 || true
