@@ -334,6 +334,65 @@ export const PROFILE_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => `/groups/${text(form, "groupId")}/works?saved=1`,
   },
+  // --- Badges (part C) ---
+  badge: {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const badgeId = id(form, "badgeId");
+      if (!clubId) return null;
+      const name = text(form, "name");
+      if (!name) return { invalid: "invalid_input", fields: { name: "required" } };
+      const body = { name, description: text(form, "description") || null };
+      const path = `/api/v1/clubs/${clubId}/badges`;
+      return badgeId
+        ? { path: `${path}/${badgeId}`, method: "PATCH", body }
+        : { path, method: "POST", body };
+    },
+    done: (form) => saved(form, `/clubs/${text(form, "clubId")}/badges`),
+  },
+  "badge-archive": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const badgeId = id(form, "badgeId");
+      if (!clubId || !badgeId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/badges/${badgeId}`,
+        method: "PATCH",
+        body: { archived: text(form, "archived") === "true" },
+      };
+    },
+    done: (form) => saved(form, `/clubs/${text(form, "clubId")}/badges`),
+  },
+  "badge-give": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      if (!groupId) return null;
+      const badgeId = id(form, "badgeId");
+      const personIds = ids(form, "personId");
+      const awardedOn = text(form, "awardedOn");
+      const wrong: Record<string, string> = {};
+      if (!badgeId) wrong.badgeId = "required";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(awardedOn)) wrong.awardedOn = "required";
+      if (personIds.length === 0) wrong.personId = "required";
+      if (Object.keys(wrong).length > 0) return { invalid: "invalid_input", fields: wrong };
+      return {
+        path: `/api/v1/groups/${groupId}/badge-awards`,
+        method: "POST",
+        body: { badgeId, personIds, awardedOn },
+      };
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/badges?saved=given`,
+  },
+  "badge-take-back": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const awardId = id(form, "awardId");
+      return groupId && awardId
+        ? { path: `/api/v1/groups/${groupId}/badge-awards/${awardId}`, method: "DELETE" }
+        : null;
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/badges?saved=takenBack`,
+  },
   // The order as it stands, with one work added, taken out or moved by the
   // button that was used. Rows are told apart by their place: the same work
   // may come twice.

@@ -409,6 +409,16 @@ Everything common stays common.
   with a note per place; the same work may come twice. No people in any of
   them. Read with `group.activities.read` and `activity.read`, changed with
   `group.activities.manage` and `activity.manage`.
+- **Badges** (part C, migration 0091, the tool `badges`). `badges` (name,
+  what it takes, `archived_at`) are the club's own list; one that is no
+  longer used stays with those who have it. `badge_awards` is who has which,
+  since when and from whom, once per badge and person. A badge belongs to
+  the person in the club: every group they are in shows it. Given with
+  `group.badges.award` to people in the group; read with
+  `person.badges.read` by the person, their guardians and their groups'
+  leaders and owners. Not in the roster, on public pages or in anyone
+  else's view. Deleted with the person's erasure and when a former
+  member is purged; in the person's data export.
 
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The
@@ -1690,6 +1700,8 @@ each role the permissions listed here.
 | `group.members.manage` | group | club managers, owners |
 | `club.activity_profiles.read` | club | everyone with a relation to the club: what a group can be (P3.23) |
 | `club.activity_profiles.manage` | club | club managers, not on behalf of someone: the club's own profiles, its default and which tools are used; a group's own choice is `group.update`, its parts and the details about its members `group.members.manage` (P3.23) |
+| `group.badges.award` | group | the group's head and assistant leaders (role permission) and owners, not on behalf of someone: who in the group has which badge, giving and taking back; giving only where the profile has the tool (P3.23 C) |
+| `person.badges.read` | person (`?clubId`) | the person, guardians with `act_on_behalf`, and those with `group.badges.award` for one of the person's groups in the club (P3.23 C) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |

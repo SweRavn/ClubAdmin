@@ -446,6 +446,14 @@ function Group({ groupId }: { groupId: string }) {
           testID="group-works"
         />
       ) : null}
+      {group.data?.canGiveBadges ? (
+        <Button
+          kind="secondary"
+          label={t("badges.title")}
+          onPress={() => router.push(`/group-badges/${groupId}`)}
+          testID="group-badges"
+        />
+      ) : null}
       {rosterHidden ? (
         <Section title={t("group.members")}>
           <Muted style={{ paddingVertical: theme.space(2) }} testID="roster-hidden">

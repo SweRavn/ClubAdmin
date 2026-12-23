@@ -225,6 +225,8 @@ export const GroupDetailSchema = GroupSchema.extend({
   canManageCashDesk: z.boolean().optional(),
   /** The viewer documents the team's matches and sees playing time (group.playing_time.manage, P3.22). */
   canManagePlayingTime: z.boolean().optional(),
+  /** The viewer gives the group's badges (group.badges.award; the profile has the tool, P3.23). */
+  canGiveBadges: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
   /** Its activity profile as it applies (P3.23): words, kinds, fields and tools. */

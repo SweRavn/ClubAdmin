@@ -313,6 +313,18 @@
       "club": "smf",
       "since": "-3y",
       "by": "britt"
+    },
+    {
+      "person": "britt",
+      "club": "sjs",
+      "since": "-2y",
+      "by": "aron"
+    },
+    {
+      "person": "sofie",
+      "club": "sjs",
+      "since": "-20d",
+      "by": "aron"
     }
   ],
   "roles": [
@@ -445,6 +457,13 @@
       "role": "club_manager",
       "since": "-2y",
       "by": "britt"
+    },
+    {
+      "person": "britt",
+      "club": "sjs",
+      "role": "club_manager",
+      "since": "-2y",
+      "by": "aron"
     }
   ],
   "groupMemberships": [
@@ -579,6 +598,19 @@
       "group": "smf-strandkoren",
       "by": "britt",
       "since": "-3y"
+    },
+    {
+      "person": "aron",
+      "group": "sjs-spejarna",
+      "function": "head_coach",
+      "by": "aron",
+      "since": "-2y"
+    },
+    {
+      "person": "sofie",
+      "group": "sjs-spejarna",
+      "by": "aron",
+      "since": "-20d"
     }
   ],
   "clubRoles": [

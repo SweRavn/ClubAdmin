@@ -74,6 +74,8 @@ let ids: {
   /** "Aftonen"'s sheet music (P3.23 part B). */
   sheet: string;
   work: string;
+  /** "Naturen", which nobody in Spejarna has (P3.23 part C). */
+  badge: string;
   sheetVersion: string;
   majaRequest: string;
   alvaPayment: string;
@@ -170,6 +172,9 @@ const BILLING_CASES: Case[] = [
 ];
 
 /** The requests of the apps, with their budgets. */
+/** An award that is given before it is taken back. */
+const DEMO_AWARD_ID = "0199a000-0000-7000-8025-000000000001";
+
 /** "Aftonen" as seeded (P3.23 part B): in the repertoire, with its sheet music. */
 const resetWork = async () => {
   await t.query(
@@ -507,9 +512,10 @@ const CASES: Case[] = [
       format: { key: "football_7" },
       formation: { key: "football_7-2-3-1" },
     }),
-    // Measured 199→284 pages.
+    // Measured 199→284 pages; with the team's profile (P3.23), read by the
+    // write and by the answer, 254→360.
     statements: 18,
-    pages: 350,
+    pages: 410,
     reset: async () => {
       await t.query("admin", "DELETE FROM match_records WHERE activity_id = $1", [
         DEMO_MATCH_IDS.today,
@@ -562,9 +568,9 @@ const CASES: Case[] = [
       occurredAt: new Date(Date.now() - 2 * 86_400_000 + 3_600_000).toISOString(),
       sentAt: new Date().toISOString(),
     }),
-    // Measured 86→137 pages.
+    // Measured 86→137 pages; with the team's profile (P3.23) 111→173.
     statements: 8,
-    pages: 170,
+    pages: 200,
   },
   // Activity profiles (P3.23, ADR 0073).
   {
@@ -668,6 +674,60 @@ const CASES: Case[] = [
       );
       await t.query("admin", "DELETE FROM repertoire_works WHERE title = 'Budget'");
     },
+  },
+  // Badges (P3.23 part C): Spejarna's fifteen people and what they have, by the
+  // person index; one person's; and "Naturen" to one, taken away again.
+  {
+    route: "GET /api/v1/groups/{groupId}/badge-awards",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("sjs-spejarna")}/badge-awards`,
+    // Measured 116→172 pages.
+    statements: 6,
+    pages: 260,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/badge-awards",
+    persona: "aron",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("sjs-spejarna")}/badge-awards`,
+    body: () => ({
+      badgeId: ids.badge,
+      personIds: [key("sofie")],
+      awardedOn: new Date().toISOString().slice(0, 10),
+    }),
+    // Measured 226→333 pages.
+    statements: 11,
+    pages: 480,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM badge_awards WHERE badge_id = $1", [ids.badge]);
+    },
+  },
+  {
+    route: "DELETE /api/v1/groups/{groupId}/badge-awards/{awardId}",
+    persona: "aron",
+    method: "DELETE",
+    url: () => `/api/v1/groups/${key("sjs-spejarna")}/badge-awards/${DEMO_AWARD_ID}`,
+    // Measured 88→124 pages.
+    statements: 5,
+    pages: 190,
+    reset: async () => {
+      await t.query(
+        "admin",
+        `INSERT INTO badge_awards (id, club_id, badge_id, person_id, awarded_on)
+         VALUES ($1, $2, $3, $4, current_date) ON CONFLICT DO NOTHING`,
+        [DEMO_AWARD_ID, key("sjs"), ids.badge, key("aron")],
+      );
+    },
+  },
+  {
+    route: "GET /api/v1/people/{personId}/badges",
+    persona: "camilla",
+    method: "GET",
+    url: () => `/api/v1/people/${key("sofie")}/badges?clubId=${key("sjs")}`,
+    // Measured 25→39 pages.
+    statements: 3,
+    pages: 60,
   },
   {
     route: "PATCH /api/v1/groups/{groupId}/works/{workId}",
@@ -1066,7 +1126,8 @@ const CASES: Case[] = [
     url: () => "/api/v1/me/waitlists",
     statements: 6,
     // P2.7b: the demo's queued children have their parents and join requests.
-    pages: 130,
+    // P3.23: 58→131 pages with the demo's two new clubs.
+    pages: 150,
   },
   // Club-defined roles (P1.15 A2): the app's "my roles" (the relationship
   // set plus the club's roles by club), the roles page (roles with their
@@ -1111,8 +1172,9 @@ const CASES: Case[] = [
     // (125→213 pages).
     statements: 3,
     // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
-    // chain (authorization) reads two more groups (was 230).
-    pages: 250,
+    // chain (authorization) reads two more groups. P3.23: the roles'
+    // permissions are read once for the club (250→165 pages).
+    pages: 210,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/administrators",
@@ -3282,7 +3344,12 @@ beforeAll(async () => {
      WHERE d.club_id = $1 AND d.name = 'Aftonen.pdf'`,
     [key("smf")],
   );
-  ids = { ...rows[0]!, ...sheets.rows[0]!, picture: picture.rows[0]!.id };
+  const badge = await t.query<{ id: string }>(
+    "admin",
+    "SELECT id FROM badges WHERE club_id = $1 AND name = 'Naturen'",
+    [key("sjs")],
+  );
+  ids = { ...rows[0]!, ...sheets.rows[0]!, badge: badge.rows[0]!.id, picture: picture.rows[0]!.id };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
     for (const setting of [
@@ -3329,6 +3396,20 @@ beforeAll(async () => {
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
   await addCashDeskData(600, 30, 600);
+  // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
+  // clubs', whose history they would fill.
+  await t.query(
+    "admin",
+    `WITH b AS (
+       INSERT INTO badges (club_id, name)
+       SELECT c.id, 'Budget ' || n FROM clubs c, generate_series(1, 20) n
+       WHERE NOT c.id = ANY ($1::uuid[]) RETURNING id, club_id)
+     INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
+     SELECT b.club_id, b.id, m.person_id, current_date
+     FROM b JOIN club_memberships m ON m.club_id = b.club_id AND m.status = 'active'
+     ON CONFLICT DO NOTHING`,
+    [data.clubs.map((c) => c.id)],
+  );
   // VACUUM as well: a measurement must not depend on whether autovacuum has
   // set the visibility map yet (index-only scans read the heap until then).
   await t.query("admin", "VACUUM (ANALYZE)");

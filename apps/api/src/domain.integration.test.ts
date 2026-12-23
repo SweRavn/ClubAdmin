@@ -428,6 +428,11 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO activity_works (club_id, activity_id, work_id, sort_order)
         SELECT ${a.id}, x.id, w.id, 0 FROM w,
           (SELECT id FROM activities WHERE club_id = ${a.id} LIMIT 1) x`);
+      // Badges (P3.23 part C): one badge, given to a member.
+      await tx.execute(sql`
+        WITH b AS (INSERT INTO badges (club_id, name) VALUES (${a.id}, 'Fixture') RETURNING id)
+        INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
+        SELECT ${a.id}, id, ${member.id}, '2030-01-01' FROM b`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

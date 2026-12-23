@@ -1093,6 +1093,9 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "a group's works (no personal data): on the repertoire page (repertoire_work.*)",
   "public.repertoire_work_documents":
     "a work's sheet music (IDs only): on the repertoire page (repertoire_work.changed)",
+  "public.badges": "the club's badges (no personal data): on their page (badge.*)",
+  "public.badge_awards":
+    "who has a badge (IDs only): on the person's page (person.badge.given, person.badge.taken_back)",
   "public.activity_works":
     "what is played at an activity (no personal data): on its page (activity.works.changed)",
   // Match documentation (P3.22, ADR 0072).

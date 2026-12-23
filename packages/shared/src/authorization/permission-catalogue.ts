@@ -300,6 +300,8 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   // Activity profiles (P3.23): everyone in the club reads what the groups can be.
   "club.activity_profiles.read": builtIn,
   "club.activity_profiles.manage": role("club", "activities"),
+  "group.badges.award": role("group", "groups"),
+  "person.badges.read": derived("group.badges.award"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -574,6 +576,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       ...PLANNER,
       "group.playing_time.manage",
       "group.match_score.record",
+      "group.badges.award",
       "group.channels.create",
       "group.channels.manage",
       "group.documents.manage",
@@ -594,6 +597,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       ...PLANNER,
       "group.playing_time.manage",
       "group.match_score.record",
+      "group.badges.award",
       "group.channels.create",
       "group.documents.manage",
       "group.announcements.send",
@@ -675,6 +679,8 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   // does not itself show it (ADR 0072 decision 7).
   "group.playing_time.manage",
   "group.match_score.record",
+  // P3.23: owners see and give the group's badges, and appoint leaders who do.
+  "group.badges.award",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

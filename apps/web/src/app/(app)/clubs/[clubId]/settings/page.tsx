@@ -223,6 +223,10 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
         >
           {t("profiles.admin.settingsLink")}
         </a>
+        {" · "}
+        <a href={`/clubs/${club.id}/badges`} className="underline" data-testid="club-badges-link">
+          {t("badges.title")}
+        </a>
       </p>
 
       {/* P3.22 (ADR 0072): the match tools, on and off with one tap. */}

@@ -112,6 +112,13 @@ did not think of would have to wait for us.
     deleted when the programme no longer has them, after 60 days and at
     logout. They are not encrypted by us, as the query cache is, because the
     phone's own viewer has to open them.
+12. **Badges (P3.23 part C).** The list is the club's and the badge the
+    person's, not the group's: a scout who changes troop keeps what they
+    have. The same leaders who give badges see them, with the person and
+    the guardians; for everyone else a badge says nothing, not even that
+    there are any. Taking one back deletes it, and the audit log says who
+    did. Offered to `general` and `scouting`; a federation's own lists and
+    pictures wait until someone asks for them.
 
 **Consequences.**
 - One more thing to choose for a group, but only once per section, with a

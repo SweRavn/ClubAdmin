@@ -732,6 +732,13 @@ export const DOMAIN_ERRORS = {
   repertoire_off: "conflict",
   /** Not a work that these groups use. */
   repertoire_work_unknown: "validation",
+  /** The group's profile has no badges, or the club has turned them off. */
+  badges_off: "conflict",
+  badges_full: "conflict",
+  badge_name_taken: "conflict",
+  /** Taken out of the club's list: no longer given. */
+  badge_archived: "conflict",
+  badge_date_future: "validation",
   /** With the sheet music the caller does not see there would be too much. */
   repertoire_documents_full: "conflict",
   // Team cash desks (P3.8)

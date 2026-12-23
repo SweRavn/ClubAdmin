@@ -38,6 +38,7 @@ import {
   AutomationTriggerListSchema,
   BackgroundCheckOverviewSchema,
   BackgroundCheckRequirementsSchema,
+  BadgeListSchema,
   BalanceSheetSchema,
   BillingAccountResponseSchema,
   CalendarFeedListSchema,
@@ -117,6 +118,7 @@ import {
   GrantSchemeListSchema,
   GroupArchivePreviewSchema,
   GroupAttendanceSchema,
+  GroupBadgesSchema,
   GroupCalendarSchema,
   GroupCandidateListSchema,
   GroupCashDeskSchema,
@@ -196,6 +198,7 @@ import {
   PaymentRequestSchema,
   PermissionCatalogueSchema,
   PermissionHolderPageSchema,
+  PersonBadgesSchema,
   PersonConsentsSchema,
   PersonProfileSchema,
   PictureStateSchema,
@@ -2028,6 +2031,24 @@ export const getMatchFormats = cache((clubId: string, archived: boolean) =>
   apiGet(
     `/api/v1/clubs/${requireId(clubId)}/match-formats?archived=${archived}`,
     MatchFormatListSchema,
+    { nullOn: [403, 404] },
+  ),
+);
+
+/** The club's badges (P3.23 part C); those who manage them see the archived ones too. */
+export const getClubBadges = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/badges`, BadgeListSchema),
+);
+/** Who in the group has which; null for those who do not give them. */
+export const getGroupBadges = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/badge-awards`, GroupBadgesSchema, {
+    nullOn: [403, 404],
+  }),
+);
+export const getPersonBadges = cache((personId: string, clubId: string) =>
+  apiGet(
+    `/api/v1/people/${requireId(personId)}/badges?clubId=${requireId(clubId)}`,
+    PersonBadgesSchema,
     { nullOn: [403, 404] },
   ),
 );

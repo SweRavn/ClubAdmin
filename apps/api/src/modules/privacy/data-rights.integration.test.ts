@@ -237,6 +237,11 @@ describe("download my data", () => {
       await tx.execute(sql`
         UPDATE group_memberships SET jersey_number = 7, profile_fields = '{"own_x": true}'
         WHERE club_id = ${club.id} AND person_id = ${vera.id}`);
+      // A badge the club gave Vera (P3.23 part C).
+      await tx.execute(sql`
+        WITH b AS (INSERT INTO badges (club_id, name) VALUES (${club.id}, 'Knopar') RETURNING id)
+        INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
+        SELECT ${club.id}, id, ${vera.id}, '2026-05-01' FROM b`);
       // Chat: Vera's message (edited once) and another member's; a report
       // with the safeguarding officer's note, never in the file.
       const chat = await one<{ id: string }>(sql`
@@ -388,6 +393,9 @@ describe("download my data", () => {
     ]);
     expect(own.groupMemberships).toEqual([
       expect.objectContaining({ jerseyNumber: 7, details: { own_x: true } }),
+    ]);
+    expect(own.badges).toEqual([
+      expect.objectContaining({ name: "Knopar", awardedOn: "2026-05-01" }),
     ]);
 
     expect(own.chatMessages).toEqual([

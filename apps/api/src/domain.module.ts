@@ -13,6 +13,7 @@ import { AuditModule } from "./modules/audit/index.ts";
 import { AutomationsModule } from "./modules/automations/index.ts";
 import { BackgroundChecksModule } from "./modules/background-checks/index.ts";
 import { BackupsModule } from "./modules/backups/index.ts";
+import { BadgesModule } from "./modules/badges/index.ts";
 import { CalendarModule } from "./modules/calendar/index.ts";
 import { CarpoolsModule } from "./modules/carpools/index.ts";
 import { CashDesksModule } from "./modules/cash-desks/index.ts";
@@ -99,6 +100,7 @@ const MODULES = [
   MatchesModule,
   ActivityProfilesModule,
   RepertoireModule,
+  BadgesModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

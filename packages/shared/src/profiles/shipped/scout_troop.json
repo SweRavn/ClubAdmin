@@ -1,0 +1,49 @@
+{
+  "key": "scout_troop",
+  "content": {
+    "family": "scouting",
+    "name": "Scout troop",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "scout",
+        "one": "Scout",
+        "many": "Scouts"
+      },
+      "leader": {
+        "key": "scout_leader",
+        "one": "Scout leader",
+        "many": "Scout leaders"
+      },
+      "part": {
+        "key": "patrol",
+        "one": "Patrol",
+        "many": "Patrols"
+      }
+    },
+    "kinds": [
+      {
+        "key": "troop_meeting",
+        "name": "Troop meeting",
+        "base": "training"
+      },
+      {
+        "key": "hike",
+        "name": "Hike",
+        "base": "other"
+      },
+      {
+        "key": "camp",
+        "name": "Camp",
+        "base": "other"
+      },
+      {
+        "key": "scout_competition",
+        "name": "Scout competition",
+        "base": "other"
+      }
+    ],
+    "fields": [],
+    "tools": ["badges"]
+  }
+}

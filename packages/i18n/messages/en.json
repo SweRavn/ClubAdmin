@@ -1209,7 +1209,12 @@
     "group_part_unknown": "The group has changed since you opened the page. Load it again and try once more.",
     "repertoire_off": "The repertoire is not in use for this group.",
     "repertoire_work_unknown": "One of the works is no longer in the repertoire. Reload the page and try again.",
-    "repertoire_documents_full": "A work can have at most 20 documents."
+    "repertoire_documents_full": "A work can have at most 20 documents.",
+    "badges_off": "Badges are not used in this group.",
+    "badges_full": "The club already has as many badges as fit in the list.",
+    "badge_name_taken": "There is already a badge with that name.",
+    "badge_archived": "That badge is no longer in use. Reload the page and try again.",
+    "badge_date_future": "The date cannot be in the future."
   },
   "memberExport": {
     "columns": {
@@ -3036,7 +3041,8 @@
       "clubMessages": "From the club: messages",
       "tasks": "Tasks",
       "matchPlayingTimes": "Playing time in matches",
-      "matchNotes": "Your notes at matches"
+      "matchNotes": "Your notes at matches",
+      "badges": "Badges"
     },
     "fields": {
       "givenName": "Given name",
@@ -3564,7 +3570,11 @@
       "repertoire_work_created": "{actor} added a work to the repertoire",
       "repertoire_work_changed": "{actor} changed a work in the repertoire",
       "repertoire_work_archived": "{actor} took a work out of the repertoire",
-      "activity_works_changed": "{actor} changed what is played"
+      "activity_works_changed": "{actor} changed what is played",
+      "badge_created": "{actor} added a badge",
+      "badge_changed": "{actor} changed a badge",
+      "person_badge_given": "{actor} gave a badge",
+      "person_badge_taken_back": "{actor} took back a badge"
     }
   },
   "groupAdmin": {
@@ -4681,6 +4691,11 @@
         "name": "Manage activity profiles and tools",
         "description": "Can decide what the club's groups can be, make profiles of its own and turn tools on and off.",
         "example": "For example, someone with this role can add a profile for boule."
+      },
+      "group_badges_award": {
+        "name": "Give badges",
+        "description": "Can see which badges the group's members have, give them and take back a mistake.",
+        "example": "For example, a scout leader can give four scouts a badge at once."
       }
     }
   },
@@ -7919,7 +7934,8 @@
       "volleyball": "Volleyball",
       "choir": "Choir",
       "orchestra": "Orchestra or band",
-      "music_teaching": "Music teaching"
+      "music_teaching": "Music teaching",
+      "scout_troop": "Scout troop"
     },
     "kinds": {
       "friendly_match": "Friendly match",
@@ -7931,7 +7947,11 @@
       "performance": "Performance",
       "music_camp": "Music weekend",
       "lesson": "Lesson",
-      "recital": "Pupils' concert"
+      "recital": "Pupils' concert",
+      "troop_meeting": "Troop meeting",
+      "hike": "Hike",
+      "camp": "Camp",
+      "scout_competition": "Scout competition"
     },
     "wordOne": {
       "participant": "Participant",
@@ -7947,7 +7967,10 @@
       "section": "Section",
       "pupil": "Pupil",
       "teacher": "Teacher",
-      "lesson_group": "Lesson group"
+      "lesson_group": "Lesson group",
+      "scout": "Scout",
+      "scout_leader": "Scout leader",
+      "patrol": "Patrol"
     },
     "wordMany": {
       "participant": "Participants",
@@ -7963,19 +7986,24 @@
       "section": "Sections",
       "pupil": "Pupils",
       "teacher": "Teachers",
-      "lesson_group": "Lesson groups"
+      "lesson_group": "Lesson groups",
+      "scout": "Scouts",
+      "scout_leader": "Scout leaders",
+      "patrol": "Patrols"
     },
     "toolNames": {
       "playing_time": "Line-up and playing time",
       "score": "Match score",
       "notes": "Match notes",
-      "repertoire": "Repertoire"
+      "repertoire": "Repertoire",
+      "badges": "Badges"
     },
     "toolIntros": {
       "playing_time": "The coach sets up the team, substitutes players and sees how long each has played.",
       "score": "Goals and points are recorded during the match, and those who follow it see the score.",
       "notes": "Each coach writes or records their own notes during the match.",
-      "repertoire": "Works with their sheet music, and the order at each concert."
+      "repertoire": "Works with their sheet music, and the order at each concert.",
+      "badges": "The club's own badges, and who has which."
     },
     "bases": {
       "training": "Training",
@@ -8132,5 +8160,40 @@
     "needsNetwork": "You need a connection to change the programme.",
     "search": "Search works",
     "onWeb": "Works and sheet music are added on the web."
+  },
+  "badges": {
+    "title": "Badges",
+    "clubIntro": "The badges that leaders give to their members. Only the member, their guardians and the group's leaders see who has which.",
+    "none": "No badges yet.",
+    "noneInClub": "The club has no badges yet. A club manager adds them.",
+    "new": "New badge",
+    "name": "Name",
+    "description": "What it takes",
+    "add": "Add badge",
+    "save": "Save",
+    "saved": "Saved.",
+    "change": "Change",
+    "archive": "Stop using",
+    "archiveHint": "Those who have it keep it.",
+    "restore": "Use again",
+    "archived": "No longer in use",
+    "open": "Badges",
+    "groupIntro": "Choose a badge, tick those who get it and press the button.",
+    "which": "Badge",
+    "when": "Date",
+    "who": "Who gets it?",
+    "give": "Give the badge",
+    "giveTo": "{count, plural, =0 {Choose who gets it} one {Give it to # person} other {Give it to # people}}",
+    "given": "The badge has been given.",
+    "has": "Has it",
+    "takeBack": "Take back",
+    "takeBackFrom": "Take back {badge} from {name}",
+    "takenBack": "The badge has been taken back.",
+    "off": "Badges are turned off for this group. What was given remains.",
+    "hidden": "{count, plural, one {# member is not shown to you} other {# members are not shown to you}}",
+    "needsNetwork": "You need a network to give badges.",
+    "all": "All the club's badges",
+    "manageOnWeb": "Add and change the club's badges on the web.",
+    "everyoneIn": "Everyone in {name}"
   }
 }

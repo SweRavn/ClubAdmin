@@ -17,6 +17,7 @@ import { GuardianRow, RightsFields } from "../../../../components/family.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../components/live-search.tsx";
+import { PersonBadges } from "../../../../components/person-badges.tsx";
 import { PersonConsents } from "../../../../components/person-consents.tsx";
 import { PersonClubRoles } from "../../../../components/person-roles.tsx";
 import { ClubProtectionPanel, ProtectionControls } from "../../../../components/protection.tsx";
@@ -551,6 +552,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           </ul>
         </section>
       ) : null}
+      {profile.club ? <PersonBadges personId={personId} clubId={profile.club.clubId} /> : null}
       {profile.club ? <PersonConsents personId={personId} clubId={profile.club.clubId} /> : null}
       {profile.protection?.canChangeGlobal ? (
         <section aria-labelledby="person-protection" className="space-y-2">

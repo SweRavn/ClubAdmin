@@ -209,6 +209,8 @@ export class GroupsController {
       canManagePlayingTime:
         profile.tools.includes("playing_time") &&
         permits(authz.actor, "group.playing_time.manage", resource),
+      canGiveBadges:
+        profile.tools.includes("badges") && permits(authz.actor, "group.badges.award", resource),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
       // Sections and collections (P3.20).
       canMove: group.kind !== "collection" && permits(authz.actor, "group.move", resource),

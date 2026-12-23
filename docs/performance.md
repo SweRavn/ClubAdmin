@@ -302,11 +302,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 32, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
-  | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 350, 250, 20 |
-  | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 170, 115 |
+  | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
+  | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 200, 115 |
   | A club's activity profiles, a group's profile, its parts (P3.23) | 3, 2, 5 | budget 30, 110, 400 |
   | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | A choir's works, a concert's programme, changing it, opening sheet music (P3.23 B) | 5, 5, 12, 6 | budget 120, 110, 380, 90 |
+  | A troop's badges, giving one, taking it back, a person's (P3.23 C) | 6, 11, 5, 3 | budget 260, 480, 190, 60 |
   | Adding, changing or archiving a work (P3.23 B) | 9, 10, 5 | budget 190, 150, 110 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |

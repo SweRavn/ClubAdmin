@@ -36,6 +36,11 @@ export class GroupPartsService {
     return repo.parts(tx, groupIds);
   }
 
+  /** Everyone in the group once, in the order of their names. */
+  async memberIdsInTx(tx: Tx, groupId: string): Promise<string[]> {
+    return (await repo.divisible(tx, groupId, MEMBERS_MAX)).map((m) => m.personId);
+  }
+
   put(context: TenantContext, groupId: string, input: PutGroupPartsInput): Promise<GroupPartsView> {
     const data = parseInput(PutGroupPartsSchema, input);
     return this.db.withTenant(context, async (tx) => {

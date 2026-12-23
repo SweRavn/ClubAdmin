@@ -159,6 +159,33 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "supportGrants": [],
       "timeZone": "Europe/Stockholm",
     },
+    "sjs": {
+      "activities": {
+        "cancelledSessions": [],
+        "detachedSessions": [],
+        "locations": [],
+        "series": [],
+        "single": [],
+      },
+      "consents": [],
+      "country": "SE",
+      "employments": [],
+      "handovers": [],
+      "invitations": [],
+      "joinPolicy": "approval",
+      "joinRequests": [],
+      "locale": "sv-SE",
+      "managers": [
+        "aron",
+        "britt",
+      ],
+      "memberships": {
+        "active": 17,
+      },
+      "slug": "sjoviks-scoutkar",
+      "supportGrants": [],
+      "timeZone": "Europe/Stockholm",
+    },
     "smf": {
       "activities": {
         "cancelledSessions": [],
@@ -438,6 +465,22 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "queue": [],
       "waitlist": {},
     },
+    "sjs-spejarna": {
+      "admission": "direct",
+      "capacity": null,
+      "generated": 14,
+      "kind": "other",
+      "named": [
+        "aron (head_coach)",
+        "sofie",
+      ],
+      "owners": [
+        "aron",
+      ],
+      "parent": null,
+      "queue": [],
+      "waitlist": {},
+    },
     "smf-strandkoren": {
       "admission": "direct",
       "capacity": null,
@@ -586,18 +629,21 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "clubProtected": [],
       "groups": [
         "smf-strandkoren: member",
+        "sjs-spejarna: head_coach",
       ],
       "guardians": [],
       "hasBirthDate": true,
       "memberships": [
         "esk: active (active)",
         "smf: active (active)",
+        "sjs: active (active)",
       ],
       "pendingGuardianInvitations": 0,
       "protected": false,
       "roles": [
         "esk: club_manager",
         "smf: club_manager",
+        "sjs: club_manager",
       ],
     },
     "bo": {
@@ -623,12 +669,14 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "memberships": [
         "esk: active (active)",
         "smf: active (active)",
+        "sjs: active (active)",
       ],
       "pendingGuardianInvitations": 0,
       "protected": false,
       "roles": [
         "esk: club_manager",
         "smf: club_manager",
+        "sjs: club_manager",
       ],
     },
     "camilla": {
@@ -1169,12 +1217,16 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
     "sofie": {
       "account": null,
       "clubProtected": [],
-      "groups": [],
+      "groups": [
+        "sjs-spejarna: member",
+      ],
       "guardians": [
         "camilla: parent active [act_on_behalf, receive_messages, view_schedule, sign_up, see_medical]",
       ],
       "hasBirthDate": true,
-      "memberships": [],
+      "memberships": [
+        "sjs: active (active)",
+      ],
       "pendingGuardianInvitations": 0,
       "protected": false,
       "roles": [],

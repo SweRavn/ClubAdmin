@@ -2177,6 +2177,39 @@ describe("permission matrix", () => {
       expected: TEAM_MANAGERS(409),
       body: { items: [] },
     },
+    // Badges (P3.23 part C): the list for the club, who has which for the
+    // group's leaders and owners, one person's for them and the family.
+    "GET /api/v1/clubs/:clubId/badges": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/badges`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/clubs/:clubId/badges": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/badges`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: () => ({ name: `Matrix ${uuidv7()}` }),
+    },
+    "PATCH /api/v1/clubs/:clubId/badges/:badgeId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/badges/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { name: "Matrix" },
+    },
+    "GET /api/v1/groups/:groupId/badge-awards": {
+      url: () => `/api/v1/groups/${m.team.id}/badge-awards`,
+      expected: { ...CLUB_FORBIDDEN, owner: 200, coach: 200 },
+    },
+    "POST /api/v1/groups/:groupId/badge-awards": {
+      url: () => `/api/v1/groups/${m.team.id}/badge-awards`,
+      expected: { ...CLUB_FORBIDDEN, owner: 409, coach: 409 },
+      body: { badgeId: uuidv7(), personIds: [uuidv7()], awardedOn: "2026-01-01" },
+    },
+    "DELETE /api/v1/groups/:groupId/badge-awards/:awardId": {
+      url: () => `/api/v1/groups/${m.team.id}/badge-awards/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, owner: 404, coach: 404 },
+    },
+    "GET /api/v1/people/:personId/badges": {
+      url: () => `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
+      expected: { ...ALL_NOT_FOUND, owner: 200, coach: 200, parent: 200 },
+    },
     // Match documentation (P3.22, ADR 0072 decision 7): the coaches only; club
     // managers have the club's formats. The bodies give those allowed 400.
     "GET /api/v1/clubs/:clubId/match-formats": {
@@ -3289,6 +3322,9 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/match-formats`,
       `/api/v1/groups/${m.team.id}/works`,
       `/api/v1/activities/${m.activityId}/works`,
+      `/api/v1/clubs/${m.clubA.id}/badges`,
+      `/api/v1/groups/${m.team.id}/badge-awards`,
+      `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
       `/api/v1/activities/${m.activityId}/match`,
       `/api/v1/activities/${m.activityId}/match/notes`,
       `/api/v1/groups/${m.team.id}/playing-time`,

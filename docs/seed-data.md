@@ -117,6 +117,7 @@ email" as `anna.lindqvist@example.test`. Idempotent; run it again after
 | **Lövsta Bordtennisklubb** (Lövsta BTK) | SE / sv-SE / Europe/Stockholm | Table tennis | `approval` | Ulf alone, **within his grace period** (12 days left; P1.15 A3) | — |
 | **Ekuddens Schackklubb** (Ekudden SK) | SE / sv-SE / Europe/Stockholm | Chess (club type **Schackklubb**, P1.15 B) | `approval` | Britt, Aron (two administrators) | — |
 | **Strandvikens Musikförening** (SMF) | SE / sv-SE / Europe/Stockholm | A choir (profile Kör, P3.23) | `approval` | Britt, Aron (two administrators) | — |
+| **Sjöviks Scoutkår** (SJS) | SE / sv-SE / Europe/Stockholm | A scout troop (profile Scoutavdelning, P3.23) | `approval` | Aron, Britt (two administrators) | — |
 
 SVK has contact details (P1.6b, `contact` in `docs/demodata/clubs.json`):
 `kansli@strandvikens-vk.test`, Idrottsvägen 4, 451 50 Strandviken, the
@@ -184,7 +185,7 @@ club has roughly 10 named/central users plus generated players.
 | 15 | **Liam Yilmaz** | 14 | yes | IKN P2012 player; user preference `en` locale → locale override |
 | 16 | **Peter Sund** | 60 | yes | IKN **treasurer**; former SVK board member and **manager**, handed over to Anna last year → historic roles (valid_to in past); has a **pending manager hand-over** from Karin in IKN |
 | 17 | **Nora Lund** | 30 | invited | SVK new leader, **invitation pending** (not yet accepted) |
-| 18 | **Sofie Dahl** | 12 | no | Applied to FIL (J2014 preferred) through her mother: a **pending join request** (P1.1: no membership until approved) |
+| 18 | **Sofie Dahl** | 12 | no | Applied to FIL (J2014 preferred) through her mother: a **pending join request** (P1.1: no membership until approved); a scout in Spejarna, in the patrol Räven (P3.23) |
 | 19 | **Ola Former** | 34 | yes | Left SVK 25 months ago: the first `privacy:retention` run purges his SVK profile (contact details, notes, consents); his account stays |
 | 20 | **Platform Operator** | — | yes | Operator account with **no** club access; one time-limited support grant to IKN |
 | 21 | **Emma Svensson** | 29 | yes | **Signed up without invitation, no club yet** → onboarding screen (find club / create club) |
@@ -192,7 +193,7 @@ club has roughly 10 named/central users plus generated players.
 | 23 | **Samira Karimi** | 39 | yes | Guardian of Nadia; **protected identity** (global, self-set); sees in Nadia's **access log** who opened her profile (P1.12); accepted IKN F2015's "Föräldrar" chat (P2.1) |
 | 24 | **Nadia Karimi** | 11 | no | IKN F2015; **protected identity** set by Samira → invisible to other members, crossed-camera icon for leaders/managers, not in chats, no photo/stream tagging; her **access log** shows Erik twice last week and Karin yesterday |
 | 25 | **Jonas Karimi** | 41 | yes | Second guardian of Nadia, **invited** as guardian by Samira (pending), prompted to enable protection |
-| 26 | **Camilla Dahl** | 40 | yes | Mother of Sofie; applied for her in FIL (join request with J2014 as preferred group) |
+| 26 | **Camilla Dahl** | 40 | yes | Mother of Sofie; applied for her in FIL (join request with J2014 as preferred group); sees Sofie's badges in Spejarna (P3.23) |
 | 27 | **Viktor Malm** | 8 | no | Son of Henrik (see 22): #2 on SVK F2017's waiting list, pending join request |
 | 28 | **Vera Ahmed** | 13 | no | Alva's sister, no club: Sara can **give her her own login** (P1.3) |
 | 29 | **Elsa Lindqvist** (duplicate) | 9 | no | Elsa added again by Mikael (same birth date, no clubs), Anna invited as second parent → **merge notice** for Anna and Mikael, merge and undo |
@@ -207,7 +208,7 @@ club has roughly 10 named/central users plus generated players.
 | 38 | **Kari Haugen** | 44 | yes | Norwegian (nb). FIL **club manager** next to Lars: FIL has exactly two administrators; new J2014 **team manager**, politiattest **requested** (purpose confirmed, P2.8); FIL's **treasurer** (kasserer, P3.5) |
 | 39 | **Ulf Ek** | 63 | yes | Founded **Lövsta Bordtennisklubb** and is its only administrator: the grace period's banner and reminders |
 | 40 | **Britt Sjöberg** | 58 | yes | Founded **Ekuddens Schackklubb**, of the club type Schackklubb: its roles came from the type's template (P1.15 B); leads Strandkören in Strandvikens Musikförening (P3.23) |
-| 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt; sings bass in Strandkören, and is Musikföreningen's second administrator (P3.23) |
+| 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt; sings bass in Strandkören, and is Musikföreningen's second administrator; founded **Sjöviks Scoutkår** and leads its troop Spejarna (P3.23) |
 | 42 | **Patrik Forsberg** | 39 | yes | Wilma's father: her place in SVK F2017 is offered (three days left), so he can accept it on "Mina köer" (P2.7b) |
 | 43 | **Wilma Forsberg** | 9 | no | Patrik's daughter, offered a place in SVK F2017 (a pending join request) |
 
@@ -601,6 +602,11 @@ schedule (Ola left two years ago).
   them in order, and few of the altos have said that they come (2 of 7). Try
   the concert and `/groups/<strandkoren>/works` as Britt, and the concert in
   the app as Aron, also without a network.
+- **Scouting** (P3.23 part C, `apps/api/src/seed/steps/badges.ts`):
+  Spejarna in Sjöviks Scoutkår, led by Aron, with three patrols (Bävern,
+  Örnen, Räven) and the club's five badges. All of Bävern and Sofie have
+  "Knopar", Sofie and two in Örnen "Elden"; nobody has "Naturen", which the
+  request budgets and the app's Maestro flow give.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

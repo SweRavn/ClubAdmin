@@ -1209,7 +1209,12 @@
     "group_part_unknown": "Gruppen har ändrats sedan du öppnade sidan. Ladda om den och försök igen.",
     "repertoire_off": "Repertoaren används inte för den här gruppen.",
     "repertoire_work_unknown": "Ett av verken finns inte längre i repertoaren. Ladda om sidan och försök igen.",
-    "repertoire_documents_full": "Ett verk kan ha högst 20 dokument."
+    "repertoire_documents_full": "Ett verk kan ha högst 20 dokument.",
+    "badges_off": "Märken används inte i den här gruppen.",
+    "badges_full": "Föreningen har redan så många märken som får plats i listan.",
+    "badge_name_taken": "Det finns redan ett märke med det namnet.",
+    "badge_archived": "Det märket används inte längre. Ladda om sidan och försök igen.",
+    "badge_date_future": "Datumet kan inte ligga i framtiden."
   },
   "memberExport": {
     "columns": {
@@ -3036,7 +3041,8 @@
       "clubMessages": "Från föreningen: meddelanden",
       "tasks": "Uppgifter",
       "matchPlayingTimes": "Speltid i matcher",
-      "matchNotes": "Dina anteckningar från matcher"
+      "matchNotes": "Dina anteckningar från matcher",
+      "badges": "Märken"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3564,7 +3570,11 @@
       "repertoire_work_created": "{actor} lade till ett verk i repertoaren",
       "repertoire_work_changed": "{actor} ändrade ett verk i repertoaren",
       "repertoire_work_archived": "{actor} tog bort ett verk ur repertoaren",
-      "activity_works_changed": "{actor} ändrade vad som ska spelas"
+      "activity_works_changed": "{actor} ändrade vad som ska spelas",
+      "badge_created": "{actor} lade till ett märke",
+      "badge_changed": "{actor} ändrade ett märke",
+      "person_badge_given": "{actor} delade ut ett märke",
+      "person_badge_taken_back": "{actor} tog tillbaka ett märke"
     }
   },
   "groupAdmin": {
@@ -4681,6 +4691,11 @@
         "name": "Hantera verksamhetsprofiler och verktyg",
         "description": "Kan bestämma vad klubbens grupper kan vara, göra egna profiler och slå på och av verktyg.",
         "example": "Till exempel kan den som har rollen lägga till en profil för boule."
+      },
+      "group_badges_award": {
+        "name": "Dela ut märken",
+        "description": "Kan se vilka märken gruppens medlemmar har, dela ut dem och ta tillbaka ett som blev fel.",
+        "example": "Till exempel kan en scoutledare ge fyra scouter ett märke på en gång."
       }
     }
   },
@@ -7919,7 +7934,8 @@
       "volleyball": "Volleyboll",
       "choir": "Kör",
       "orchestra": "Orkester eller band",
-      "music_teaching": "Musikundervisning"
+      "music_teaching": "Musikundervisning",
+      "scout_troop": "Scoutavdelning"
     },
     "kinds": {
       "friendly_match": "Träningsmatch",
@@ -7931,7 +7947,11 @@
       "performance": "Framträdande",
       "music_camp": "Musikhelg",
       "lesson": "Lektion",
-      "recital": "Elevkonsert"
+      "recital": "Elevkonsert",
+      "troop_meeting": "Scoutmöte",
+      "hike": "Hajk",
+      "camp": "Läger",
+      "scout_competition": "Scouttävling"
     },
     "wordOne": {
       "participant": "Deltagare",
@@ -7947,7 +7967,10 @@
       "section": "Sektion",
       "pupil": "Elev",
       "teacher": "Lärare",
-      "lesson_group": "Lektionsgrupp"
+      "lesson_group": "Lektionsgrupp",
+      "scout": "Scout",
+      "scout_leader": "Scoutledare",
+      "patrol": "Patrull"
     },
     "wordMany": {
       "participant": "Deltagare",
@@ -7963,19 +7986,24 @@
       "section": "Sektioner",
       "pupil": "Elever",
       "teacher": "Lärare",
-      "lesson_group": "Lektionsgrupper"
+      "lesson_group": "Lektionsgrupper",
+      "scout": "Scouter",
+      "scout_leader": "Scoutledare",
+      "patrol": "Patruller"
     },
     "toolNames": {
       "playing_time": "Uppställning och speltid",
       "score": "Matchresultat",
       "notes": "Matchanteckningar",
-      "repertoire": "Repertoar"
+      "repertoire": "Repertoar",
+      "badges": "Märken"
     },
     "toolIntros": {
       "playing_time": "Tränaren ställer upp laget, byter spelare och ser hur länge var och en har spelat.",
       "score": "Mål och poäng förs in under matchen, och de som följer den ser ställningen.",
       "notes": "Varje tränare skriver eller talar in egna anteckningar under matchen.",
-      "repertoire": "Verk med sina noter, och ordningen på varje konsert."
+      "repertoire": "Verk med sina noter, och ordningen på varje konsert.",
+      "badges": "Föreningens egna märken, och vem som har vilka."
     },
     "bases": {
       "training": "Träning",
@@ -8132,5 +8160,40 @@
     "needsNetwork": "Du behöver nät för att ändra programmet.",
     "search": "Sök verk",
     "onWeb": "Verk och noter läggs till på webben."
+  },
+  "badges": {
+    "title": "Märken",
+    "clubIntro": "Märkena som ledarna delar ut till sina medlemmar. Bara medlemmen, vårdnadshavarna och gruppens ledare ser vem som har vilka.",
+    "none": "Inga märken än.",
+    "noneInClub": "Föreningen har inga märken än. En föreningsadministratör lägger till dem.",
+    "new": "Nytt märke",
+    "name": "Namn",
+    "description": "Vad som krävs",
+    "add": "Lägg till märke",
+    "save": "Spara",
+    "saved": "Sparat.",
+    "change": "Ändra",
+    "archive": "Sluta använda",
+    "archiveHint": "De som har det behåller det.",
+    "restore": "Använd igen",
+    "archived": "Används inte längre",
+    "open": "Märken",
+    "groupIntro": "Välj ett märke, kryssa för dem som får det och tryck på knappen.",
+    "which": "Märke",
+    "when": "Datum",
+    "who": "Vilka får det?",
+    "give": "Dela ut märket",
+    "giveTo": "{count, plural, =0 {Välj vilka som får det} one {Dela ut till # person} other {Dela ut till # personer}}",
+    "given": "Märket är utdelat.",
+    "has": "Har det",
+    "takeBack": "Ta tillbaka",
+    "takeBackFrom": "Ta tillbaka {badge} från {name}",
+    "takenBack": "Märket är tillbakataget.",
+    "off": "Märken är avstängda för den här gruppen. Det som delats ut finns kvar.",
+    "hidden": "{count, plural, one {# medlem visas inte för dig} other {# medlemmar visas inte för dig}}",
+    "needsNetwork": "Du behöver nät för att dela ut märken.",
+    "all": "Föreningens alla märken",
+    "manageOnWeb": "Lägg till och ändra föreningens märken på webben.",
+    "everyoneIn": "Alla i {name}"
   }
 }

@@ -240,6 +240,10 @@ export const PERMISSIONS = [
   // Activity profiles (P3.23, ADR 0073).
   "club.activity_profiles.read",
   "club.activity_profiles.manage",
+  // Badges (P3.23 part C): given by the group's leaders; read by them, the
+  // person and the person's guardians.
+  "group.badges.award",
+  "person.badges.read",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

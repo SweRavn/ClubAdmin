@@ -160,7 +160,9 @@ export default defineConfig({
           testMatch: /repertoire\.spec\.ts/,
           dependencies: ["activity-profiles"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["repertoire"] },
+        // The scout troop's badges (P3.23 part C): Aron and Camilla, put back at the end.
+        { name: "badges", testMatch: /badges\.spec\.ts/, dependencies: ["repertoire"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["badges"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

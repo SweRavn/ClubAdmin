@@ -158,6 +158,18 @@
       "foundedBy": "britt",
       "foundedAt": "-5y",
       "actor": "britt"
+    },
+    {
+      "key": "sjs",
+      "id": "0199a000-0000-7000-8001-000000000007",
+      "name": "Sjöviks Scoutkår",
+      "shortName": "SJS",
+      "slug": "sjoviks-scoutkar",
+      "country": "SE",
+      "joinPolicy": "approval",
+      "foundedBy": "aron",
+      "foundedAt": "-2y",
+      "actor": "aron"
     }
   ],
   "groups": [
@@ -348,6 +360,23 @@
         "count": 25,
         "ageFrom": 24,
         "ageTo": 71,
+        "gender": null
+      }
+    },
+    {
+      "key": "sjs-spejarna",
+      "id": "0199a000-0000-7000-8002-000000000012",
+      "club": "sjs",
+      "name": "Spejarna",
+      "kind": "other",
+      "admissionMode": "direct",
+      "owners": [
+        "aron"
+      ],
+      "generated": {
+        "count": 14,
+        "ageFrom": 10,
+        "ageTo": 13,
         "gender": null
       }
     }

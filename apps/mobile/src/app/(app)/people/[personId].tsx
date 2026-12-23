@@ -12,6 +12,7 @@ import { useClubGroups, useMyClubs, useOpenDirectChat, usePerson } from "../../.
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf } from "../../../components/form.tsx";
+import { PersonBadges } from "../../../components/person-badges.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { TakeAwayPicture } from "../../../components/picture-picker.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
@@ -158,6 +159,7 @@ function Person({ personId, clubId }: { personId: string; clubId: string | null 
           ))}
         </Section>
       ) : null}
+      {p.club ? <PersonBadges personId={personId} clubId={p.club.clubId} /> : null}
       {/* Profile pictures (P3.3): a leader takes the picture away, with a reason. */}
       {p.pictureRemoval && p.person.picture && p.club ? (
         <Section

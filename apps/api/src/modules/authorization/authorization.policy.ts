@@ -253,6 +253,10 @@ export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
   );
 }
 
+/** Gives and takes back the group's badges (P3.23 part C). */
+const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
+  actor.holds("group.badges.award", group) || actor.ownsGroup(group);
+
 /**
  * Who reads a group's roster: holders of `group.members.read`
  * (administrators), owners; for active groups also everyone in the group,
@@ -1396,6 +1400,29 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("club.activity_profiles.read", "club", ({ actor, resource }) =>
     actor.hasClubRelationship(resource.clubId),
   ),
+  // Badges (P3.23 part C): the group's leaders and owners give them; a
+  // person's are read by them, the person and the person's guardians.
+  definePolicy(
+    "group.badges.award",
+    "group",
+    ({ actor, resource }) => !actor.onBehalfOf && canGiveBadges(actor, resource),
+  ),
+  definePolicy("person.badges.read", "person", ({ actor, resource }) => {
+    const { personId, clubId, inClub, groups } = resource;
+    if (!clubId) return false;
+    if (actor.isSelf(personId) || actor.isGuardianOf(personId, "act_on_behalf")) return true;
+    return (
+      inClub !== null &&
+      groups.some((g) =>
+        canGiveBadges(actor, {
+          clubId,
+          groupId: g.groupId,
+          ancestorIds: g.ancestorIds,
+          leadingAncestorIds: g.leadingAncestorIds,
+        }),
+      )
+    );
+  }),
   definePolicy(
     "club.activity_profiles.manage",
     "club",

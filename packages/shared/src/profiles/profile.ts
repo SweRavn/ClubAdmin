@@ -18,6 +18,7 @@ import handball from "./shipped/handball.json" with { type: "json" };
 import iceHockey from "./shipped/ice_hockey.json" with { type: "json" };
 import musicTeaching from "./shipped/music_teaching.json" with { type: "json" };
 import orchestra from "./shipped/orchestra.json" with { type: "json" };
+import scoutTroop from "./shipped/scout_troop.json" with { type: "json" };
 import sport from "./shipped/sport.json" with { type: "json" };
 import volleyball from "./shipped/volleyball.json" with { type: "json" };
 import { ACTIVITY_TOOL_KEYS } from "./tools.ts";
@@ -122,6 +123,7 @@ export const SHIPPED_PROFILES: readonly ShippedProfile[] = [
   choir,
   orchestra,
   musicTeaching,
+  scoutTroop,
 ].map((file) => ShippedProfileSchema.parse(file));
 
 export const shippedProfile = (profileKey: string): ShippedProfile | undefined =>

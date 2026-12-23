@@ -223,6 +223,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
               </a>
             </>
           ) : null}
+          {group.canGiveBadges ? (
+            <>
+              {" · "}
+              <a
+                href={`/groups/${group.id}/badges`}
+                className="underline"
+                data-testid="group-badges-link"
+              >
+                {t("badges.title")}
+              </a>
+            </>
+          ) : null}
           {group.canManagePlayingTime ? (
             <>
               {" · "}

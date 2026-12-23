@@ -304,6 +304,10 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "cash_desk.purged",
   // Sections and collections (P3.20): "moved: group" alone would add a verb.
   "group.moved",
+  "badge.created",
+  "badge.changed",
+  "person.badge.given",
+  "person.badge.taken_back",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

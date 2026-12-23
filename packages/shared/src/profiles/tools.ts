@@ -39,6 +39,13 @@ export const ACTIVITY_TOOLS = {
     settings: noSettings,
     families: ["general", "music"],
   },
+  /** What a scout troop gives its scouts: the club's own list. */
+  badges: {
+    attachesTo: "group",
+    permission: "group.badges.award",
+    settings: noSettings,
+    families: ["general", "scouting"],
+  },
 } as const satisfies Record<string, ActivityTool>;
 export type ActivityToolKey = keyof typeof ACTIVITY_TOOLS;
 export const ACTIVITY_TOOL_KEYS = Object.keys(ACTIVITY_TOOLS) as [

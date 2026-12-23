@@ -15,6 +15,7 @@ import { ActivityProfilesService } from "./modules/activity-profiles/index.ts";
 import { AdministratorsService } from "./modules/administrators/index.ts";
 import { AnnouncementsService } from "./modules/announcements/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
+import { BadgesService } from "./modules/badges/index.ts";
 import { CarpoolsService } from "./modules/carpools/index.ts";
 import { ChatService, SafeguardingService } from "./modules/chat/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
@@ -76,6 +77,7 @@ export interface CoreServices {
   groups: GroupsService;
   groupParts: GroupPartsService;
   repertoire: RepertoireService;
+  badges: BadgesService;
   memberships: MembershipsService;
   guardianships: GuardianshipsService;
   joinRequests: JoinRequestsService;
@@ -227,6 +229,7 @@ export function createCoreServices(
     duties,
     activityProfiles,
     groupParts,
+    badges: new BadgesService(db, { members: groupParts, profiles: activityProfiles }),
     repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
     matches,
     matchNotes: new MatchNotesService(db, {

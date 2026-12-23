@@ -16,6 +16,7 @@ import { announcementsDemoStep } from "./steps/announcements.ts";
 import { attendanceDemoStep } from "./steps/attendance.ts";
 import { automationsDemoStep } from "./steps/automations.ts";
 import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
+import { badgesDemoStep } from "./steps/badges.ts";
 import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
 import { callUpsDemoStep } from "./steps/callups.ts";
@@ -90,6 +91,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   profilesDemoStep,
   // The choir's works and its concert (P3.23 part B).
   repertoireDemoStep,
+  // The scout troop's patrols and badges (P3.23 part C).
+  badgesDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
   // Profile pictures (P3.3): a few adults.

@@ -1209,7 +1209,12 @@
     "group_part_unknown": "Gruppen er endret siden du åpnet siden. Last den på nytt og prøv igjen.",
     "repertoire_off": "Repertoaret er ikke i bruk for denne gruppen.",
     "repertoire_work_unknown": "Et av verkene er ikke lenger i repertoaret. Last inn siden på nytt og prøv igjen.",
-    "repertoire_documents_full": "Et verk kan ha høyst 20 dokumenter."
+    "repertoire_documents_full": "Et verk kan ha høyst 20 dokumenter.",
+    "badges_off": "Merker brukes ikke i denne gruppen.",
+    "badges_full": "Foreningen har allerede så mange merker som får plass i listen.",
+    "badge_name_taken": "Det finnes allerede et merke med det navnet.",
+    "badge_archived": "Det merket brukes ikke lenger. Last inn siden på nytt og prøv igjen.",
+    "badge_date_future": "Datoen kan ikke være i fremtiden."
   },
   "memberExport": {
     "columns": {
@@ -3036,7 +3041,8 @@
       "clubMessages": "Fra klubben: meldinger",
       "tasks": "Oppgaver",
       "matchPlayingTimes": "Spilletid i kamper",
-      "matchNotes": "Dine notater fra kamper"
+      "matchNotes": "Dine notater fra kamper",
+      "badges": "Merker"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3564,7 +3570,11 @@
       "repertoire_work_created": "{actor} la til et verk i repertoaret",
       "repertoire_work_changed": "{actor} endret et verk i repertoaret",
       "repertoire_work_archived": "{actor} fjernet et verk fra repertoaret",
-      "activity_works_changed": "{actor} endret hva som skal spilles"
+      "activity_works_changed": "{actor} endret hva som skal spilles",
+      "badge_created": "{actor} la til et merke",
+      "badge_changed": "{actor} endret et merke",
+      "person_badge_given": "{actor} delte ut et merke",
+      "person_badge_taken_back": "{actor} tok tilbake et merke"
     }
   },
   "groupAdmin": {
@@ -4681,6 +4691,11 @@
         "name": "Administrere aktivitetsprofiler og verktøy",
         "description": "Kan bestemme hva klubbens grupper kan være, lage egne profiler og slå verktøy på og av.",
         "example": "For eksempel kan den som har rollen legge til en profil for petanque."
+      },
+      "group_badges_award": {
+        "name": "Dele ut merker",
+        "description": "Kan se hvilke merker gruppens medlemmer har, dele dem ut og ta tilbake et som ble feil.",
+        "example": "For eksempel kan en speiderleder gi fire speidere et merke på en gang."
       }
     }
   },
@@ -7919,7 +7934,8 @@
       "volleyball": "Volleyball",
       "choir": "Kor",
       "orchestra": "Orkester eller band",
-      "music_teaching": "Musikkundervisning"
+      "music_teaching": "Musikkundervisning",
+      "scout_troop": "Speidertropp"
     },
     "kinds": {
       "friendly_match": "Treningskamp",
@@ -7931,7 +7947,11 @@
       "performance": "Opptreden",
       "music_camp": "Musikkhelg",
       "lesson": "Time",
-      "recital": "Elevkonsert"
+      "recital": "Elevkonsert",
+      "troop_meeting": "Speidermøte",
+      "hike": "Tur",
+      "camp": "Leir",
+      "scout_competition": "Speiderkonkurranse"
     },
     "wordOne": {
       "participant": "Deltaker",
@@ -7947,7 +7967,10 @@
       "section": "Seksjon",
       "pupil": "Elev",
       "teacher": "Lærer",
-      "lesson_group": "Undervisningsgruppe"
+      "lesson_group": "Undervisningsgruppe",
+      "scout": "Speider",
+      "scout_leader": "Speiderleder",
+      "patrol": "Patrulje"
     },
     "wordMany": {
       "participant": "Deltakere",
@@ -7963,19 +7986,24 @@
       "section": "Seksjoner",
       "pupil": "Elever",
       "teacher": "Lærere",
-      "lesson_group": "Undervisningsgrupper"
+      "lesson_group": "Undervisningsgrupper",
+      "scout": "Speidere",
+      "scout_leader": "Speiderledere",
+      "patrol": "Patruljer"
     },
     "toolNames": {
       "playing_time": "Oppstilling og spilletid",
       "score": "Kampresultat",
       "notes": "Kampnotater",
-      "repertoire": "Repertoar"
+      "repertoire": "Repertoar",
+      "badges": "Merker"
     },
     "toolIntros": {
       "playing_time": "Treneren stiller opp laget, bytter spillere og ser hvor lenge hver har spilt.",
       "score": "Mål og poeng føres under kampen, og de som følger den, ser stillingen.",
       "notes": "Hver trener skriver eller leser inn egne notater under kampen.",
-      "repertoire": "Verk med notene sine, og rekkefølgen på hver konsert."
+      "repertoire": "Verk med notene sine, og rekkefølgen på hver konsert.",
+      "badges": "Foreningens egne merker, og hvem som har hvilke."
     },
     "bases": {
       "training": "Trening",
@@ -8132,5 +8160,40 @@
     "needsNetwork": "Du trenger nett for å endre programmet.",
     "search": "Søk etter verk",
     "onWeb": "Verk og noter legges til på nettet."
+  },
+  "badges": {
+    "title": "Merker",
+    "clubIntro": "Merkene som lederne deler ut til medlemmene sine. Bare medlemmet, foresatte og gruppens ledere ser hvem som har hvilke.",
+    "none": "Ingen merker ennå.",
+    "noneInClub": "Foreningen har ingen merker ennå. En foreningsadministrator legger dem til.",
+    "new": "Nytt merke",
+    "name": "Navn",
+    "description": "Hva som kreves",
+    "add": "Legg til merke",
+    "save": "Lagre",
+    "saved": "Lagret.",
+    "change": "Endre",
+    "archive": "Slutt å bruke",
+    "archiveHint": "De som har det, beholder det.",
+    "restore": "Bruk igjen",
+    "archived": "Brukes ikke lenger",
+    "open": "Merker",
+    "groupIntro": "Velg et merke, kryss av for dem som får det, og trykk på knappen.",
+    "which": "Merke",
+    "when": "Dato",
+    "who": "Hvem får det?",
+    "give": "Del ut merket",
+    "giveTo": "{count, plural, =0 {Velg hvem som får det} one {Del ut til # person} other {Del ut til # personer}}",
+    "given": "Merket er delt ut.",
+    "has": "Har det",
+    "takeBack": "Ta tilbake",
+    "takeBackFrom": "Ta tilbake {badge} fra {name}",
+    "takenBack": "Merket er tatt tilbake.",
+    "off": "Merker er slått av for denne gruppen. Det som er delt ut, blir værende.",
+    "hidden": "{count, plural, one {# medlem vises ikke for deg} other {# medlemmer vises ikke for deg}}",
+    "needsNetwork": "Du trenger nett for å dele ut merker.",
+    "all": "Alle foreningens merker",
+    "manageOnWeb": "Legg til og endre foreningens merker på nettet.",
+    "everyoneIn": "Alle i {name}"
   }
 }

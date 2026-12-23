@@ -38,7 +38,15 @@ describe("docs/demodata", () => {
 
   it("is valid and consistent", () => {
     expect(data.personas.length).toBeGreaterThanOrEqual(25);
-    expect(data.clubs.map((c) => c.key)).toEqual(["svk", "ikn", "fil", "lbtk", "esk", "smf"]);
+    expect(data.clubs.map((c) => c.key)).toEqual([
+      "svk",
+      "ikn",
+      "fil",
+      "lbtk",
+      "esk",
+      "smf",
+      "sjs",
+    ]);
   });
 
   it("uses only .test email addresses", () => {

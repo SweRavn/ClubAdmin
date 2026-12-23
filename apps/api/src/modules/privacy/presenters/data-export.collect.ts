@@ -694,6 +694,15 @@ async function clubPart(
           WHERE n.club_id = ${clubId} AND n.author_person_id = ${subjectId}
           ORDER BY n.occurred_at, n.id`),
       },
+      // Badges the club gave them (P3.23 part C).
+      {
+        key: "badges",
+        rows: await of(sql`
+          SELECT a.id, b.name, b.description, a.awarded_on::text, a.awarded_by_person_id
+          FROM public.badge_awards a JOIN public.badges b ON b.id = a.badge_id
+          WHERE a.club_id = ${clubId} AND a.person_id = ${subjectId}
+          ORDER BY a.awarded_on, a.id`),
+      },
       // Profile pictures the club has of the person (P3.3): the club's own;
       // the common one is in the platform's part.
       {
