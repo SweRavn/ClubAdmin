@@ -12,7 +12,7 @@ later phase. Backup and disaster recovery are in
 | Cross-tenant leak | Bug lets club B read club A's members | Authorization module + RLS + tenant-isolation tests on every endpoint |
 | Privilege escalation inside a club | Player edits roles; parent sees other children's data | Deny-by-default policies, relationship-based permissions, policy tests |
 | Fake sign-ups / spam clubs | Bots creating accounts and clubs | Email verification, rate limits, proof-of-work challenges on suspicious requests, clubs per email domain and day, `CLUB_CREATION` policy, abandoned-club archiving |
-| Account takeover | Phished admin password | IdP with passkeys, mandatory MFA for elevated roles, rate limiting, breach-password check, session revocation |
+| Account takeover | Phished admin password, a convincing AI-written message to a club leader | IdP with passkeys, mandatory MFA for elevated roles, rate limiting, breach-password check, session revocation |
 | Malicious insider (club) | Leader exports all members' data | Least privilege, field-level scoping, export audit + alerts, rate limits on bulk reads |
 | Malicious/compromised operator | Platform staff browsing data | No default operator access, time-limited support grants approved by the club, all operator actions audited, separate DB role |
 | Exposure of a person with protected identity | Name in a roster, chat, photo, calendar feed or history view reveals a protected member | Central `PersonVisibility` service on every person-bearing output, no attendee names in calendar data, explicit chat acceptance, access log on profile views (ADR 0022) |
@@ -20,9 +20,15 @@ later phase. Backup and disaster recovery are in
 | Grooming / unsafe contact | Adult contacts a child privately | No adult–minor 1:1 chat without guardian, reporting, moderation, audit |
 | Injection / XSS / CSRF | Stored XSS in a message | Parameterised queries (Drizzle), output encoding (React), strict CSP, sanitised rich text, SameSite cookies + CSRF tokens on BFF |
 | Malicious upload | Malware in a document | Type allow list, size limits, ClamAV scan, serve from separate domain, `Content-Disposition: attachment` |
-| Supply-chain attack | Compromised npm package | Lockfile, pinned versions, Renovate with delay, `pnpm` with lifecycle scripts disabled by default, OSV/Trivy scans, signed images, SBOM |
+| Payment fraud | Someone with a treasurer's session, or an email in the treasurer's name, changes the account members pay to | A second factor and a fresh login to change it, audited; confirm by phone what is asked for by email ([incident.md](operations/incident.md)) |
+| Supply-chain attack | Compromised npm package, image or open-source project | Lockfile, pinned versions and digests, seven days' wait, lifecycle scripts disabled by default, OSV scans of dependencies and images, signed images, SBOM |
+| New flaws used within hours | AI finds and exploits a published flaw before we update | Daily scans, critical fixes without the wait, images rebuilt weekly with the distribution's fixes, few exposed services, separated networks |
+| Recorded now, decrypted later | Backups or traffic copied today, read by a future quantum computer | AES-256 for stored data, hybrid keys for the vault and TLS ([ncsc.md](ncsc.md#quantum-safe-cryptography)) |
 | Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md); a vault the server can write but not read (ADR 0074) |
-| Denial of service | Login flooding, scraping | Rate limiting in Valkey, CDN, request size limits, timeouts |
+| Denial of service | Login flooding, scraping | Rate limiting in Valkey, proof-of-work challenges, request size limits, timeouts, the hosting provider's filtering; no CDN ([#52](https://github.com/SweRavn/ClubAdmin/issues/52)) |
+
+[ncsc.md](ncsc.md) compares all of this with the recommendations of the
+Swedish National Cyber Security Centre: what is met, and what is not.
 
 ## Controls
 
@@ -93,7 +99,9 @@ later phase. Backup and disaster recovery are in
 - Token contents are never logged (tests); rejected tokens are logged with the
   reason only.
 - Step-up authentication for sensitive actions (exporting member data, viewing
-  personal identity numbers, changing roles, payouts): `@RecentAuth(minutes)`.
+  personal identity numbers, changing administrators, signing, the account
+  the club's invoices are paid to): `@RecentAuth(minutes)`. Refunds, which
+  only go back to the payer, need a second factor.
 - `DEV_AUTH` (log in as anyone) is refused unless `NODE_ENV=development` on a
   self-hosted deployment, in both API and web (tests). The one exception is
   a load-test stack (`LOAD_TEST=true`, P3.16, `load/README.md`): production
@@ -377,8 +385,11 @@ later phase. Backup and disaster recovery are in
   Email, push, payments and backups go to the hosts the operator configures.
 
 ### Data protection
-- TLS 1.3 everywhere (Caddy), HSTS preload, internal traffic on a private
-  network; database connections use TLS.
+- TLS 1.3 to everyone who can (Caddy; 1.2 for older clients), with
+  quantum-safe key exchange (X25519MLKEM768) where the client supports it, and
+  HSTS. Traffic between the containers stays on the machine and is not
+  encrypted, the database's included: **PostgreSQL or Valkey on another
+  machine must use TLS** (`sslmode=verify-full`, `rediss://`).
 - Encryption at rest: encrypted volumes; backups encrypted client-side before
   leaving the host (pgBackRest, AES-256-CBC, `BACKUP_CIPHER_PASS` from the
   secret store, never in a file on the database host). Backup credentials are
@@ -583,8 +594,24 @@ later phase. Backup and disaster recovery are in
   address (`X-Forwarded-For`, the API trusts it as a proxy), so the per-IP
   limits apply to browsers, not to the web server. The local environment uses
   the same defaults.
-- Secrets via environment/secret store (SOPS + age for the hosted
-  infrastructure); never in the repository; rotated on staff changes.
+- Secrets in `.env`, readable by its owner only, and in the operator's
+  password manager; never in the repository; rotated on staff changes.
+
+### Networks
+In production (`infra/docker/compose.prod.yml`, S.3) only Caddy publishes
+ports, and the containers are on three networks:
+
+| Network | On it | Way out to the internet |
+|---|---|---|
+| `backend` | Caddy, web, API, worker, Zitadel, its login pages, Garage, the backup sidecar, the metrics services | yes |
+| `data` | PostgreSQL, ClamAV; API, worker, Zitadel, the backup sidecar | yes (backups, virus signatures) |
+| `cache` | Valkey; web, API, worker | no |
+
+So Caddy, the login pages and the metrics cannot reach a database, and web
+cannot reach PostgreSQL. No container can gain privileges
+(`no-new-privileges`); the API, the worker and web run as an ordinary user
+without any capability on a read-only file system. Development keeps one
+network. What is left: [#53](https://github.com/SweRavn/ClubAdmin/issues/53).
 
 ### Audit
 - Append-only `audit_events` table: actor, on-behalf-of, club, action,
@@ -619,9 +646,11 @@ later phase. Backup and disaster recovery are in
   burst of history reads cannot take the database from everyone else.
 
 ### Development process
-- Branch protection, required review, CI: lint, typecheck, tests, licence check,
-  dependency scanning (OSV-Scanner), container scanning (Trivy),
-  static analysis (CodeQL), secret scanning. Vulnerabilities without a usable
+- CI on every push: lint, typecheck, tests, licence check, dependency scanning
+  (OSV-Scanner), static analysis (CodeQL), secret scanning. The container
+  images are scanned daily (`image-scan.yml`): a serious flaw with a fix in
+  our own fails the run; others' are listed. `main` is not protected yet
+  ([#51](https://github.com/SweRavn/ClubAdmin/issues/51)). Vulnerabilities without a usable
   fix are listed in `osv-scanner.toml` with the reason they do not affect us
   and a review date ([#13](https://github.com/SweRavn/ClubAdmin/issues/13)).
 - New dependency versions are installed only once they are seven days old
@@ -646,13 +675,17 @@ later phase. Backup and disaster recovery are in
 
 ## Incident response
 
-1. Detect (alerts on anomalies: bulk exports, auth failures, RLS violations,
-   unusual operator activity).
+What to do, whom to call and templates:
+[operations/incident.md](operations/incident.md). In short:
+
+1. Detect: alerts on many exports, many refused requests, row-security
+   violations and changed operators (`infra/docker/observability/alerts.yml`);
+   not yet on failed logins ([#48](https://github.com/SweRavn/ClubAdmin/issues/48)).
 2. Contain: revoke sessions/keys, block accounts, put affected clubs in
    read-only mode if needed.
 3. Assess what data and which clubs are affected (audit log).
 4. Notify: as data processor, inform affected clubs (data controllers) without
    undue delay so they can notify the supervisory authority (IMY in Sweden)
-   within 72 hours; prepared templates in `operations/`.
+   within 72 hours; templates in `operations/incident.md`.
 5. Recover (see backup doc), rotate all credentials, post-mortem published to
    affected clubs.

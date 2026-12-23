@@ -258,6 +258,8 @@ checklist in Swedish,
 | [docs/domain-model.md](docs/domain-model.md) | Core entities: people, clubs, teams, roles, guardians |
 | [docs/security.md](docs/security.md) | Threat model and security controls |
 | [docs/api/](docs/api/problems.md) | API conventions: problem details, the data export format |
+| [docs/ncsc.md](docs/ncsc.md) | The NCSC's recommendations: what is met and what is not |
+| [docs/operations/incident.md](docs/operations/incident.md) | What to do in a security incident |
 | [docs/operations/production.md](docs/operations/production.md) | Installing, updating and running a server; the test server |
 | [docs/operations/steg-for-steg.md](docs/operations/steg-for-steg.md) | Checklist in Swedish for setting up the servers |
 | [docs/operations/second-factor.md](docs/operations/second-factor.md) | Two-factor authentication: testing the apps, lost phones |

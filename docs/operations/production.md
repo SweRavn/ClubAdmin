@@ -24,10 +24,11 @@ The order to do things in, as a checklist in Swedish:
 3. [Updating: fetch, back up, migrate, switch](#updating-fetch-back-up-migrate-switch)
 4. [Testing from a real phone](#testing-from-a-real-phone)
 5. [App updates: JavaScript or native](#app-updates-javascript-or-native)
-6. [Monitoring and backups](#monitoring-and-backups)
-7. [How Laganda scales](#how-laganda-scales)
-8. [Growing to several machines](#growing-to-several-machines)
-9. [Load testing](#load-testing)
+6. [Securing the server](#securing-the-server)
+7. [Monitoring and backups](#monitoring-and-backups)
+8. [How Laganda scales](#how-laganda-scales)
+9. [Growing to several machines](#growing-to-several-machines)
+10. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -91,7 +92,7 @@ them run as several copies later (see [scaling](#how-laganda-scales)).
   module (`xcaddy build --with github.com/caddy-dns/<provider>`), set
   `CADDY_IMAGE`, `ACME_DNS_PROVIDER` and `ACME_DNS_API_TOKEN` in `.env`
   (no inbound port 80 needed).
-- Install Docker Engine with the compose plugin (2.24 or later), git and
+- Install Docker Engine with the compose plugin (2.24.4 or later), git and
   curl. Node is not needed on the machine: the `tools` image runs the
   database CLI and the configuration steps.
 
@@ -282,10 +283,16 @@ version takes over only once it is ready.
    with `cosign` when it is installed; `LAGANDA_VERIFY=true` requires it),
    or built on the machine (`--build`; also the fallback when the pull
    fails, unless `--pull`).
+   The images of PostgreSQL, Valkey, Garage, ClamAV and Caddy that the new
+   version names are fetched too, and PostgreSQL's is built again with the
+   distribution's fixes of the week.
 3. **Back up**: a differential backup in the backup sidecar (what
    `pnpm ops:backup diff` runs): a restore point just before the migration
    (`docs/operations/backup-restore.md`). An installation without backups
    must pass `--no-backup` explicitly.
+   Then the services whose image or settings changed start again. For
+   PostgreSQL that means a few seconds without the service; a new Valkey logs
+   people out of the web.
 4. **Migrate**: `db:migrate` of the new version's `tools` image, once, as
    `laganda_owner`, then `db:status`:
    - each file runs in its own transaction: a failing file is rolled back
@@ -447,6 +454,54 @@ Releasing an update *(P3.17)*: `scripts/publish-app-update.sh preview`
 (signed with our key, served from our own update server), test on a
 `preview` build, promote to `production`; `rollback` withdraws it. Apps
 download in the background and use the update at their next start.
+
+## Securing the server
+The operator's part of the NCSC's recommendations ([docs/ncsc.md](../ncsc.md)).
+
+**Once, when the server is new:**
+
+1. **Security updates by themselves**, with a restart at night when one is
+   needed (Ubuntu and Debian):
+   ```sh
+   sudo apt update && sudo apt full-upgrade -y
+   sudo apt install -y unattended-upgrades
+   sudo tee /etc/apt/apt.conf.d/52laganda >/dev/null <<'EOF'
+   APT::Periodic::Update-Package-Lists "1";
+   APT::Periodic::Unattended-Upgrade "1";
+   Unattended-Upgrade::Automatic-Reboot "true";
+   Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+   EOF
+   sudo unattended-upgrade --dry-run
+   ```
+   Docker comes from its own archive and is not included: update it with
+   `apt upgrade` when you deploy.
+2. **SSH with keys only.** Log in with your key in a second window before you
+   close the first:
+   ```sh
+   printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' |
+     sudo tee /etc/ssh/sshd_config.d/00-laganda.conf
+   sudo sshd -t && sudo systemctl reload ssh
+   ```
+3. **The firewall at the provider**: only 22, 80 and 443 in; 22 only from the
+   addresses you use, if they are fixed. A firewall on the server itself does
+   not stop ports that Docker publishes; only Caddy publishes any.
+4. **Signed images only**: install
+   [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) and
+   run `LAGANDA_VERIFY=true scripts/deploy.sh …`.
+5. **The clock**: `timedatectl` says "System clock synchronized: yes".
+6. **Your own accounts**: a second factor, best a security key or passkey, at
+   the hosting provider, the domain registrar, the DNS, the email provider,
+   GitHub and Google Play. Whoever has one of them has the server.
+7. **Warnings**: register your addresses and domains with CERT-SE's free
+   [ANTS](https://www.ncsc.se/sv/cybersakerhet/cert-se/ants/), and fill in
+   [incident.md](incident.md).
+
+**Every month:** deploy the latest release even if you need nothing in it (it
+also brings the services' and the distributions' fixes), look at the
+**Image scan** workflow, and run `pnpm ops:verify-backup`.
+
+**Every year:** practise an incident, remove accounts and keys nobody uses,
+and read [docs/ncsc.md](../ncsc.md) again.
 
 ## Monitoring and backups
 - **Readiness**: `GET /health/ready` (API) from an outside uptime monitor
