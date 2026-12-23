@@ -446,6 +446,14 @@ function Group({ groupId }: { groupId: string }) {
           testID="group-works"
         />
       ) : null}
+      {group.data?.profile?.tools.includes("rules") ? (
+        <Button
+          kind="secondary"
+          label={t("profiles.toolNames.rules")}
+          onPress={() => router.push(`/match-rules/${groupId}`)}
+          testID="group-rules"
+        />
+      ) : null}
       {group.data?.canGiveBadges ? (
         <Button
           kind="secondary"

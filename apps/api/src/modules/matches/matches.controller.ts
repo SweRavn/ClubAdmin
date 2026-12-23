@@ -11,6 +11,8 @@ import {
   type CreateMatchFormationInput,
   CreateMatchFormationSchema,
   CreateMatchFormatSchema,
+  type GroupMatchFormats,
+  GroupMatchFormatsSchema,
   GroupParamsSchema,
   type MatchDocumentation,
   MatchDocumentationSchema,
@@ -28,6 +30,9 @@ import {
   type MatchNoteList,
   MatchNoteListSchema,
   MatchNoteParamsSchema,
+  type MatchRuleNote,
+  MatchRuleNoteSchema,
+  MatchRulesParamsSchema,
   type PersonSummary,
   type PlayingTimeQuery,
   PlayingTimeQuerySchema,
@@ -37,10 +42,14 @@ import {
   type PutMatchNoteResult,
   PutMatchNoteResultSchema,
   PutMatchNoteSchema,
+  type PutMatchRuleNoteInput,
+  PutMatchRuleNoteSchema,
   type RecordMatchEventsInput,
   type RecordMatchEventsResult,
   RecordMatchEventsResultSchema,
   RecordMatchEventsSchema,
+  type SetGroupMatchFormatsInput,
+  SetGroupMatchFormatsSchema,
   type SetMatchInput,
   SetMatchSchema,
   type UpdateMatchFormatInput,
@@ -55,6 +64,7 @@ import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
   matchToolsOf,
+  permits,
   PersonPresenter,
   type RequestAuthorization,
   resourceOf,
@@ -235,6 +245,87 @@ export class MatchesController {
       params.formationId,
       body,
     );
+  }
+
+  // --- The forms a team plays, and the club's notes on the rules (P3.24) ---------------
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/match-formats",
+    summary: "The forms of its sport the group plays, with the club's notes on their rules",
+    tags: TAGS,
+    access: { permission: "group.read", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: GroupMatchFormatsSchema,
+  })
+  async groupFormats(
+    @CurrentAuthorization() authz: RequestAuthorization,
+  ): Promise<GroupMatchFormats> {
+    const group = resourceOf(authz, "group");
+    return {
+      ...(await this.matches.groupFormats(tenantContext(authz, group.clubId), group.groupId)),
+      canManage: permits(authz.actor, "group.playing_time.manage", group),
+    };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "groups/:groupId/match-formats",
+    summary: "Choose the forms the group plays; the first is suggested at a match",
+    tags: TAGS,
+    access: { permission: "group.playing_time.manage", resource: "group" },
+    request: { params: GroupParamsSchema, body: SetGroupMatchFormatsSchema },
+    response: GroupMatchFormatsSchema,
+  })
+  async setGroupFormats(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: SetGroupMatchFormatsInput,
+  ): Promise<GroupMatchFormats> {
+    const group = resourceOf(authz, "group");
+    const context = tenantContext(authz, group.clubId);
+    return {
+      ...(await this.matches.setGroupFormats(context, group.groupId, body)),
+      canManage: true,
+    };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/match-formats/:format/rules",
+    summary: "The club's own notes on a form's rules",
+    tags: TAGS,
+    access: { permission: "club.activity_profiles.read", resource: "club" },
+    request: { params: MatchRulesParamsSchema },
+    response: MatchRuleNoteSchema,
+  })
+  async ruleNote(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof MatchRulesParamsSchema>,
+  ): Promise<MatchRuleNote> {
+    const club = resourceOf(authz, "club");
+    return {
+      note: await this.matches.ruleNote(tenantContext(authz, club.clubId), params.format),
+      canManage: permits(authz.actor, "club.match_formats.manage", club),
+    };
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "clubs/:clubId/match-formats/:format/rules",
+    summary: "Write the club's own notes on a form's rules, or take them away",
+    tags: TAGS,
+    access: { permission: "club.match_formats.manage", resource: "club" },
+    request: { params: MatchRulesParamsSchema, body: PutMatchRuleNoteSchema },
+    response: MatchRuleNoteSchema,
+  })
+  async setRuleNote(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof MatchRulesParamsSchema>,
+    @Body() body: PutMatchRuleNoteInput,
+  ): Promise<MatchRuleNote> {
+    const { clubId } = resourceOf(authz, "club");
+    const context = tenantContext(authz, clubId);
+    return { note: await this.matches.setRuleNote(context, params.format, body), canManage: true };
   }
 
   // --- The match --------------------------------------------------------------------
@@ -516,6 +607,7 @@ export class MatchesController {
       })),
       players: view.players.map((p) => ({ ...p, person: shown.get(p.personId) ?? null })),
       previous: view.previous,
+      teamFormats: view.teamFormats,
       serverTime: view.serverTime.toISOString(),
     };
   }

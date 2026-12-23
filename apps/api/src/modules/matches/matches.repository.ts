@@ -5,6 +5,7 @@ import {
   type MatchFormatContent,
   type MatchFormatCopy,
   type MatchFormationCopy,
+  type MatchFormatReference,
   type MatchPosition,
 } from "@laganda/shared";
 
@@ -42,10 +43,11 @@ export async function formats(
     clock_stops: boolean;
     players_on_pitch: number;
     pitch: MatchFormatContent["pitch"];
+    form: Partial<MatchFormatContent>;
     archived: boolean;
   }>(sql`
     SELECT id, name, sport, period_kind, period_count, period_seconds, clock_stops,
-      players_on_pitch, pitch, archived_at IS NOT NULL AS archived
+      players_on_pitch, pitch, form, archived_at IS NOT NULL AS archived
     FROM public.match_formats
     WHERE club_id = ${clubId} ${options.id ? sql`AND id = ${options.id}` : sql``}
       ${options.archived ? sql`` : sql`AND archived_at IS NULL`}
@@ -54,6 +56,7 @@ export async function formats(
     id: r.id,
     archived: r.archived,
     content: {
+      ...r.form,
       name: r.name,
       sport: r.sport,
       periodKind: r.period_kind,
@@ -116,19 +119,32 @@ export async function saveFormat(
   value: { content: MatchFormatContent; archived: boolean },
 ): Promise<string> {
   const c = value.content;
+  // What has no column of its own: what a form says beyond a format.
+  const {
+    name: _name,
+    sport: _sport,
+    periodKind: _kind,
+    periodCount: _count,
+    periodSeconds: _seconds,
+    clockStops: _stops,
+    playersOnPitch: _players,
+    pitch: _pitch,
+    ...rest
+  } = c;
+  const form = JSON.stringify(rest);
   const { rows } = await tx.execute<{ id: string }>(
     id === null
       ? sql`
         INSERT INTO public.match_formats (club_id, name, sport, period_kind, period_count,
-          period_seconds, clock_stops, players_on_pitch, pitch)
+          period_seconds, clock_stops, players_on_pitch, pitch, form)
         VALUES (${clubId}, ${c.name}, ${c.sport}, ${c.periodKind}, ${c.periodCount},
-          ${c.periodSeconds}, ${c.clockStops}, ${c.playersOnPitch}, ${c.pitch})
+          ${c.periodSeconds}, ${c.clockStops}, ${c.playersOnPitch}, ${c.pitch}, ${form}::jsonb)
         RETURNING id`
       : sql`
         UPDATE public.match_formats SET name = ${c.name}, sport = ${c.sport},
           period_kind = ${c.periodKind}, period_count = ${c.periodCount},
           period_seconds = ${c.periodSeconds}, clock_stops = ${c.clockStops},
-          players_on_pitch = ${c.playersOnPitch}, pitch = ${c.pitch},
+          players_on_pitch = ${c.playersOnPitch}, pitch = ${c.pitch}, form = ${form}::jsonb,
           archived_at = CASE WHEN ${value.archived} THEN coalesce(archived_at, now()) END
         WHERE id = ${id} RETURNING id`,
   );
@@ -155,6 +171,58 @@ export async function saveFormation(
         WHERE id = ${id} RETURNING id`,
   );
   return rows[0]!.id;
+}
+
+// --- A team's forms and the club's notes on the rules (P3.24) ------------------------
+
+/** The forms the group plays, as it chose them. */
+export async function groupFormats(tx: Tx, groupId: string): Promise<MatchFormatReference[]> {
+  const { rows } = await tx.execute<{ formats: MatchFormatReference[] }>(sql`
+    SELECT formats FROM public.group_match_formats
+    WHERE club_id = app.current_club_id() AND group_id = ${groupId}`);
+  return rows[0]?.formats ?? [];
+}
+
+export async function setGroupFormats(
+  tx: Tx,
+  clubId: string,
+  groupId: string,
+  formats: readonly MatchFormatReference[],
+): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.group_match_formats (club_id, group_id, formats)
+    VALUES (${clubId}, ${groupId}, ${JSON.stringify(formats)}::jsonb)
+    ON CONFLICT (club_id, group_id) DO UPDATE SET formats = excluded.formats`);
+}
+
+/** The club's notes on these forms (shipped by key, its own by ID). */
+export async function ruleNotes(
+  tx: Tx,
+  clubId: string,
+  forms: readonly string[],
+): Promise<Map<string, string>> {
+  if (forms.length === 0) return new Map();
+  const { rows } = await tx.execute<{ format: string; text: string }>(sql`
+    SELECT format, text FROM public.match_rule_notes
+    WHERE club_id = ${clubId}
+      AND format IN (SELECT jsonb_array_elements_text(${JSON.stringify(forms)}::jsonb))`);
+  return new Map(rows.map((r) => [r.format, r.text]));
+}
+
+export async function setRuleNote(
+  tx: Tx,
+  clubId: string,
+  form: string,
+  text: string | null,
+): Promise<void> {
+  await tx.execute(
+    text === null
+      ? sql`DELETE FROM public.match_rule_notes WHERE club_id = ${clubId} AND format = ${form}`
+      : sql`
+        INSERT INTO public.match_rule_notes (club_id, format, text)
+        VALUES (${clubId}, ${form}, ${text})
+        ON CONFLICT (club_id, format) DO UPDATE SET text = excluded.text`,
+  );
 }
 
 // --- The match ----------------------------------------------------------------------

@@ -1103,6 +1103,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",
   "public.match_formations":
     "the club's and the teams' formations (no personal data): in the format editor (match_formation.*)",
+  "public.group_match_formats":
+    "the forms of its sport a group plays (no personal data): on the group's rules (group.match_formats.changed)",
+  "public.match_rule_notes":
+    "the club's notes on the rules (no personal data): on the rule card (match_rule_note.changed)",
   "public.match_records":
     "a match's record, derived from its event log: on the match's page (match.*)",
   "public.match_people":

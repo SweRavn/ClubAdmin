@@ -1,0 +1,26 @@
+{
+  "format": "junior_beach_5",
+  "source": "Tävlingsbestämmelser Beachvolley 2027, 8.7",
+  "version": "2027",
+  "url": "https://volleyboll.se/forbundet/valkommen-till-volleyboll/grenar-och-spelformer/miniorbeach-level-4-5",
+  "checkedOn": "2026-12-23",
+  "sections": [
+    {
+      "heading": "serve",
+      "rules": ["four_serve_baseline"]
+    },
+    {
+      "heading": "touches",
+      "rules": ["four_no_catch", "junior_over_any", "junior_receive"]
+    },
+    {
+      "heading": "rotation",
+      "rules": ["beach_turns_order", "junior_third", "junior_max_serves"]
+    },
+    {
+      "heading": "winning",
+      "rules": ["junior_timed", "junior_no_tables"]
+    }
+  ],
+  "news": ["four_no_catch"]
+}

@@ -14,16 +14,25 @@ import {
   playedMs,
   type PlayerTime,
   type PlayingTime,
+  ruleCard,
   type TimelineEntry,
 } from "@laganda/shared";
 
-import type { MatchPlayer, NewMatchEvent } from "../api/matches.ts";
+import type { Match, MatchPlayer, NewMatchEvent } from "../api/matches.ts";
 import type { AppTranslator } from "../i18n/types.ts";
 
 /** A shipped format's or position's texts are translated by key; a club's own are as written. */
 export function formatName(t: AppTranslator, format: Pick<MatchFormatCopy, "key" | "name">) {
   const key = format.key ? enumKey("matches.formats", format.key) : "common.other";
   return key === "common.other" ? format.name : t(key);
+}
+
+/** The rule card of the form the match is played in, when there is one. */
+export function rulesLink(match: Pick<Match, "chosen" | "doc">): string | null {
+  const key = match.chosen?.format.key;
+  return key && ruleCard(key) && match.doc
+    ? `/match-rules/${match.doc.groupId}?format=${key}`
+    : null;
 }
 
 export function positionTexts(

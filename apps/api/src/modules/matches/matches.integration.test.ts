@@ -10,6 +10,7 @@
 
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
+  type GroupMatchFormats,
   matchClock,
   type MatchDocumentation,
   type MatchFormat,
@@ -454,17 +455,18 @@ describe("who sees it", () => {
   });
 });
 
+const KIN_BALL = {
+  name: "Kin-ball",
+  sport: "Kin-ball",
+  periodKind: "time",
+  periodCount: 3,
+  periodSeconds: 900,
+  clockStops: true,
+  playersOnPitch: 2,
+  pitch: "plain",
+};
+
 describe("a club's own formats", () => {
-  const KIN_BALL = {
-    name: "Kin-ball",
-    sport: "Kin-ball",
-    periodKind: "time",
-    periodCount: 3,
-    periodSeconds: 900,
-    clockStops: true,
-    playersOnPitch: 2,
-    pitch: "plain",
-  };
   const positions = (x = 0.3) => [
     { id: "p1", label: "V", name: "Vänster", x, y: 0.5, goalkeeper: false },
     { id: "p2", label: "H", name: "Höger", x: 0.7, y: 0.5, goalkeeper: false },
@@ -532,6 +534,156 @@ describe("a club's own formats", () => {
         })
       ).statusCode,
     ).toBe(404);
+  });
+});
+
+describe("the forms a team plays (P3.24)", () => {
+  const LEVEL_5 = { key: "volleyball_4v4_5" };
+
+  it("are chosen by the coaches, in order, and read by the group with the club's notes", async () => {
+    const x = await team();
+    const url = `/groups/${x.groupId}/match-formats`;
+    const rules = `/clubs/${x.club.id}/match-formats/volleyball_4v4_5/rules`;
+    expect((await api(x.anna.id, "GET", url)).json()).toEqual({ items: [], canManage: false });
+
+    const chosen = await api(x.coach.id, "PUT", url, {
+      formats: [LEVEL_5, { key: "volleyball_4v4_4" }],
+    });
+    expect(chosen.statusCode, chosen.body).toBe(200);
+    const note = await api(x.club.manager.id, "PUT", rules, { note: " Medtag egen boll. " });
+    expect(note.json()).toEqual({ note: "Medtag egen boll.", canManage: true });
+
+    const seen = (await api(x.anna.id, "GET", url)).json<GroupMatchFormats>();
+    expect(seen.items.map((i) => [i.format.key, i.note])).toEqual([
+      ["volleyball_4v4_5", "Medtag egen boll."],
+      ["volleyball_4v4_4", null],
+    ]);
+    expect((await api(x.anna.id, "GET", rules)).json()).toEqual({
+      note: "Medtag egen boll.",
+      canManage: false,
+    });
+    // The match offers them first, until it has its form.
+    expect((await read(x, x.coach)).teamFormats).toEqual([LEVEL_5, { key: "volleyball_4v4_4" }]);
+
+    await api(x.club.manager.id, "PUT", rules, { note: null });
+    expect((await api(x.anna.id, "GET", rules)).json()).toMatchObject({ note: null });
+  });
+
+  it("exist, once each; a note is for a form that exists", async () => {
+    const x = await team();
+    const other = await buildClub(s);
+    const url = `/groups/${x.groupId}/match-formats`;
+    const foreign = (
+      await api(other.manager.id, "POST", `/clubs/${other.id}/match-formats`, KIN_BALL)
+    ).json<MatchFormat>().format;
+    for (const formats of [[LEVEL_5, LEVEL_5], [{ key: "curling" }], [{ id: foreign.id }]]) {
+      const res = await api(x.coach.id, "PUT", url, { formats });
+      expect([res.statusCode, detail(res)]).toEqual([400, "match_format_unknown"]);
+    }
+    for (const form of ["curling", foreign.id]) {
+      const res = await api(
+        x.club.manager.id,
+        "PUT",
+        `/clubs/${x.club.id}/match-formats/${form}/rules`,
+        { note: "x" },
+      );
+      expect(res.statusCode).toBe(404);
+    }
+  });
+
+  it("the club's own is left out when it is archived", async () => {
+    const x = await team();
+    const formats = `/clubs/${x.club.id}/match-formats`;
+    const own = (await api(x.club.manager.id, "POST", formats, KIN_BALL)).json<MatchFormat>()
+      .format;
+    const url = `/groups/${x.groupId}/match-formats`;
+    await api(x.coach.id, "PUT", url, { formats: [{ id: own.id }, LEVEL_5] });
+    const items = async () =>
+      (await api(x.anna.id, "GET", url)).json<GroupMatchFormats>().items.map((i) => i.format.id);
+    expect(await items()).toEqual([own.id, null]);
+    await api(x.club.manager.id, "PATCH", `${formats}/${own.id}`, { archived: true });
+    expect(await items()).toEqual([null]);
+  });
+});
+
+describe("a way to play (P3.24)", () => {
+  const basic = {
+    format: { key: "volleyball_4v4_5" },
+    formation: { key: "volleyball_4v4_5-basic" },
+  };
+
+  it("is chosen with the form, decides the periods, and is suggested next time", async () => {
+    const x = await team();
+    const put = (body: unknown, id = x.matchId) =>
+      api(x.coach.id, "PUT", `/activities/${id}/match`, body);
+    const unknown = await put({ ...basic, way: "best_of_9" });
+    expect([unknown.statusCode, detail(unknown)]).toEqual([400, "match_format_unknown"]);
+    // An older app sends none: the first, as the format itself says.
+    const first = (await put(basic)).json<MatchDocumentation>();
+    expect(first.record?.format).toMatchObject({ periodKind: "set", periodCount: 3 });
+    const timed = (await put({ ...basic, way: "timed_2x12" })).json<MatchDocumentation>();
+    expect(timed.record?.format).toMatchObject({
+      periodKind: "time",
+      periodCount: 2,
+      periodSeconds: 720,
+      way: { key: "timed_2x12" },
+    });
+    expect(timed.record?.format).not.toHaveProperty("ways");
+    expect(timed.teamFormats).toEqual([]);
+
+    const p = phone(x, x.coach);
+    await p.send([p.event(0, "clock", "period_started", { period: 1 })]);
+    // Without a way it is the same choice again; another is too late.
+    expect((await put(basic)).statusCode).toBe(200);
+    expect(detail(await put({ ...basic, way: "two_sets" }))).toBe("match_started");
+
+    const later = await x.create();
+    await t.query(
+      "admin",
+      "UPDATE activities SET starts_at = starts_at + interval '1 day', ends_at = ends_at + interval '1 day' WHERE id = $1",
+      [later],
+    );
+    expect((await read(x, x.coach, later)).previous).toEqual({ ...basic, way: "timed_2x12" });
+  });
+
+  it("of the club's own stays when an older client changes the format", async () => {
+    const x = await team();
+    const url = `/clubs/${x.club.id}/match-formats`;
+    const IN_SETS = {
+      ...KIN_BALL,
+      periodKind: "set",
+      periodSeconds: null,
+      clockStops: false,
+    };
+    const way = {
+      key: "own",
+      periodKind: "set",
+      periodCount: 3,
+      periodSeconds: null,
+      points: 11,
+      lastPoints: 7,
+      lead: 2,
+      setsToWin: 2,
+    };
+    const created = await api(x.club.manager.id, "POST", url, {
+      ...IN_SETS,
+      minOnPitch: 1,
+      ways: [way],
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const { id } = created.json<MatchFormat>().format;
+    const change = async (format: unknown) =>
+      (await api(x.club.manager.id, "PATCH", `${url}/${id}`, { format })).json<MatchFormat>()
+        .format;
+    expect(await change({ ...IN_SETS, name: "Kin-ball B" })).toMatchObject({
+      name: "Kin-ball B",
+      minOnPitch: 1,
+      ways: [way],
+    });
+    // Other periods than the way's: the way is not what is played any more.
+    const other = await change({ ...IN_SETS, periodCount: 5 });
+    expect(other.minOnPitch).toBe(1);
+    expect(other.ways).toBeUndefined();
   });
 });
 

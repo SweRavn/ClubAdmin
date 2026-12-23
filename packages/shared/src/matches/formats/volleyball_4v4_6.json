@@ -1,0 +1,121 @@
+{
+  "key": "volleyball_4v4_6",
+  "format": {
+    "name": "4 v 4 level 6",
+    "sport": "Volleyball",
+    "periodKind": "set",
+    "periodCount": 3,
+    "periodSeconds": null,
+    "clockStops": false,
+    "playersOnPitch": 4,
+    "pitch": "volleyball",
+    "series": "volleyball_4v4",
+    "minOnPitch": 3,
+    "teamSize": {
+      "min": 3,
+      "max": 7
+    },
+    "rotation": {
+      "maxServes": 4,
+      "restingRotateIn": true,
+      "lastServerIsBackRow": true
+    },
+    "facts": {
+      "courts": [
+        {
+          "length": 18,
+          "width": 9
+        }
+      ],
+      "net": [
+        {
+          "group": "all",
+          "cm": 210
+        }
+      ],
+      "balls": [
+        {
+          "min": 200,
+          "max": 240
+        },
+        {
+          "min": 260,
+          "max": 260
+        }
+      ]
+    },
+    "ways": [
+      {
+        "key": "best_of_3",
+        "periodKind": "set",
+        "periodCount": 3,
+        "periodSeconds": null,
+        "points": 25,
+        "lastPoints": 15,
+        "lead": 2,
+        "setsToWin": 2
+      },
+      {
+        "key": "two_sets",
+        "periodKind": "set",
+        "periodCount": 2,
+        "periodSeconds": null,
+        "points": 25,
+        "lastPoints": 25,
+        "lead": 2,
+        "setsToWin": null
+      },
+      {
+        "key": "timed_2x12",
+        "periodKind": "time",
+        "periodCount": 2,
+        "periodSeconds": 720,
+        "points": null,
+        "lastPoints": null,
+        "lead": null,
+        "setsToWin": null
+      }
+    ],
+    "country": "SE"
+  },
+  "formations": [
+    {
+      "key": "volleyball_4v4_6-basic",
+      "name": "Basic",
+      "positions": [
+        {
+          "id": "p1",
+          "label": "1",
+          "name": "Position 1 (serves)",
+          "x": 0.5,
+          "y": 0.8,
+          "goalkeeper": false
+        },
+        {
+          "id": "p2",
+          "label": "2",
+          "name": "Position 2 (right)",
+          "x": 0.83,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "p3",
+          "label": "3",
+          "name": "Position 3 (front)",
+          "x": 0.5,
+          "y": 0.25,
+          "goalkeeper": false
+        },
+        {
+          "id": "p4",
+          "label": "4",
+          "name": "Position 4 (left)",
+          "x": 0.17,
+          "y": 0.5,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

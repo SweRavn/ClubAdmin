@@ -12,6 +12,7 @@
 import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { teamFormsQuery } from "../api/match-rules.ts";
 import { documentsMatch, matchFormatsQuery, matchQuery } from "../api/matches.ts";
 import {
   activityQuery,
@@ -86,6 +87,7 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
           startsAt: string;
           timeZone?: string;
           tools?: string[];
+          groups: { id: string }[];
         }>(query.queryKey);
         // A cup or a camp (P2.9): its programme and the activity's day of it.
         if (activity?.programmeId) {
@@ -111,6 +113,9 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
             void keepSheetMusic(api, activity.clubId, place, files);
           });
         }
+        // The forms the team plays, for their rules in the hall (P3.24).
+        const team = activity?.tools?.includes("rules") ? activity.groups[0]?.id : undefined;
+        if (team) void client.prefetchQuery({ ...teamFormsQuery(api, scope, team), ...options });
         if (activity?.transportMode === "own") {
           void client.prefetchQuery({ ...carpoolQuery(api, scope, id), ...options });
         }

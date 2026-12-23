@@ -1,0 +1,38 @@
+{
+  "format": "kidsvolley_1",
+  "source": "Regelbok Kidsvolley Level 1-3",
+  "version": "V4",
+  "url": "https://volleyboll.se/forbundet/valkommen-till-volleyboll/grenar-och-spelformer/kidsvolley-level-1-3",
+  "checkedOn": "2026-12-23",
+  "remarks": "The web page says four on the court; the rule book gives only the team's size.",
+  "sections": [
+    {
+      "heading": "serve",
+      "rules": ["kids_start_throw"]
+    },
+    {
+      "heading": "touches",
+      "rules": [
+        "kids_catch",
+        "kids_throw_over",
+        "kids_pass",
+        "kids_help",
+        "kids_out",
+        "kids_free_catch"
+      ]
+    },
+    {
+      "heading": "rotation",
+      "rules": ["kids_rotate"]
+    },
+    {
+      "heading": "net",
+      "rules": ["kids_net"]
+    },
+    {
+      "heading": "winning",
+      "rules": ["kids_time", "kids_point_empty", "kids_timeout"]
+    }
+  ],
+  "news": []
+}

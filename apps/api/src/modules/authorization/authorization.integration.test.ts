@@ -2235,6 +2235,26 @@ describe("permission matrix", () => {
       expected: { ...ALL_FORBIDDEN, outsider: 404, operator: 404, manager: 404 },
       body: { archived: true },
     },
+    // The forms a team plays and the club's notes on their rules (P3.24): to
+    // read for the members, to write for the coaches and the club managers.
+    "GET /api/v1/groups/:groupId/match-formats": {
+      url: () => `/api/v1/groups/${m.team.id}/match-formats`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/groups/:groupId/match-formats": {
+      url: () => `/api/v1/groups/${m.team.id}/match-formats`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+      body: { formats: [{ key: "volleyball_4v4_5" }] },
+    },
+    "GET /api/v1/clubs/:clubId/match-formats/:format/rules": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formats/volleyball/rules`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/clubs/:clubId/match-formats/:format/rules": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/match-formats/volleyball/rules`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { note: "Matrix" },
+    },
     "POST /api/v1/clubs/:clubId/match-formations": {
       url: () => `/api/v1/clubs/${m.clubA.id}/match-formations`,
       expected: { ...CLUB_FORBIDDEN, manager: 400 },
@@ -3320,6 +3340,8 @@ describe("tenant isolation", () => {
       `/api/v1/groups/${m.team.id}/profile`,
       `/api/v1/groups/${m.team.id}/parts`,
       `/api/v1/clubs/${m.clubA.id}/match-formats`,
+      `/api/v1/groups/${m.team.id}/match-formats`,
+      `/api/v1/clubs/${m.clubA.id}/match-formats/volleyball/rules`,
       `/api/v1/groups/${m.team.id}/works`,
       `/api/v1/activities/${m.activityId}/works`,
       `/api/v1/clubs/${m.clubA.id}/badges`,

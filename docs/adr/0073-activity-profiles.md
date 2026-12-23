@@ -127,9 +127,20 @@ did not think of would have to wait for us.
   maximum of 12 fields per profile and the ban on health and identity data
   keep it in bounds; what needs more is a tool with its own table.
 - Rule cards grow old. Each says when it was checked, and an operator job
-  lists those older than a year.
+  lists those older than a year (`pnpm rules:check`, nightly).
 - The shipped profiles follow what we know about each activity. They need
   review by people who do it, before launch.
+
+**As built (P3.24 part A).**
+- The forms a team plays are in `group_match_formats`, a table of the matches
+  module, and not a column on `groups`: a module writes only its own tables.
+- What a form says beyond a format is one JSON column, `match_formats.form`,
+  checked by the same schema as the shipped forms. An older client that
+  changes a club's format without these fields keeps them.
+- A format's own periods are those of its first way to play, so an app that
+  knows no ways plays the usual one.
+- A club's notes are on a form's card (`match_rule_notes`). For a form of its
+  own the notes and the facts are the card.
 
 **Alternatives considered.**
 - *A module per activity* ("the volleyball module"): quick for the first,

@@ -595,6 +595,12 @@ schedule (Ola left two years ago).
   yet. P2012 has the parts Röda (with Oskar) and Vita (with Liam). Try
   `/clubs/<ikn>/activity-profiles` as Göran, and the group's profile and
   parts from P2012's page as Göran or Ahmed.
+- **Volleyball's forms** (P3.24, `apps/api/src/seed/steps/matches.ts`):
+  Minivolley plays Kidsvolley level 2, F2017 4 v 4 levels 5 and 4, Herr
+  senior six a side and beach. F2017 meets Norrby VK today, with nothing
+  documented yet, and Anna has added the club's words to level 5's card. Try
+  `/groups/<f2017>/rules` as Mikael or Erik, `/clubs/<svk>/match-formats` as
+  Anna, and the match in the app as Erik.
 - **Music** (P3.23 part B, `apps/api/src/seed/steps/repertoire.ts`): the
   club **Strandvikens Musikförening** has the choir as its profile. Britt
   leads **Strandkören**, 26 singers in Sopran (8), Alt (7), Tenor (5) and Bas

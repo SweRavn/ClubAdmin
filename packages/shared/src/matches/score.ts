@@ -23,8 +23,46 @@ export interface MatchScore {
 }
 
 /** What one score can be worth: a basket gives one, two or three points. */
-export const scorePoints = (format: Pick<MatchFormatCopy, "pitch">): readonly number[] =>
-  format.pitch === "basketball" ? [1, 2, 3] : [1];
+export const scorePoints = (format: Pick<MatchFormatCopy, "pitch" | "scores">): readonly number[] =>
+  format.scores ?? (format.pitch === "basketball" ? [1, 2, 3] : [1]);
+
+type InSets = Pick<MatchFormatCopy, "way" | "periodCount">;
+const isLastSet = (format: InSets, period: number): boolean =>
+  (format.way?.setsToWin ?? null) !== null && period === format.periodCount;
+
+/** The points that win this set, or null when the form does not say. */
+export const setPoints = (format: InSets, period: number): number | null =>
+  isLastSet(format, period)
+    ? (format.way?.lastPoints ?? format.way?.points ?? null)
+    : (format.way?.points ?? null);
+
+/** Who has won the set by the form's rules; null while it goes on. */
+export function setWinner(format: InSets, period: number, score: SideScore): MatchSide | null {
+  const points = setPoints(format, period);
+  if (points === null) return null;
+  const leader: MatchSide = score.own > score.opponent ? "own" : "opponent";
+  const lead = Math.abs(score.own - score.opponent);
+  return score[leader] >= points && lead >= (format.way?.lead ?? 1) ? leader : null;
+}
+
+/** Who has the sets that win the match; null when it goes on, or when all sets are played. */
+export function matchWinner(format: InSets, sets: SideScore): MatchSide | null {
+  const wanted = format.way?.setsToWin ?? null;
+  if (wanted === null) return null;
+  return MATCH_SIDES.find((side) => sets[side] >= wanted) ?? null;
+}
+
+/** Whether the teams change sides now, at this score in the set. */
+export function changesSides(
+  format: InSets & Pick<MatchFormatCopy, "sideChange">,
+  period: number,
+  score: SideScore,
+): boolean {
+  if (!format.sideChange || setWinner(format, period, score) !== null) return false;
+  const every = isLastSet(format, period) ? format.sideChange.lastPoints : format.sideChange.points;
+  const played = score.own + score.opponent;
+  return played > 0 && played % every === 0;
+}
 
 export function matchScore(
   all: readonly MatchEvent[],
@@ -61,4 +99,27 @@ export function matchScore(
     keeper,
     conflicts,
   };
+}
+
+/** What the one who keeps the score should know now: the set or match is won, or change sides. */
+export type ScoreNotice =
+  { kind: "match_won"; side: MatchSide } | { kind: "set_won"; side: MatchSide } | { kind: "sides" };
+export function scoreNotice(
+  format: InSets & Pick<MatchFormatCopy, "periodKind" | "sideChange">,
+  score: Pick<MatchScore, "periods" | "sets">,
+  clock: Pick<MatchClock, "status" | "period">,
+): ScoreNotice | null {
+  if (format.periodKind !== "set" || !format.way) return null;
+  const now = clock.status === "running" || clock.status === "stopped";
+  const set = now ? score.periods.find((p) => p.period === clock.period) : undefined;
+  if (!set) {
+    const side = matchWinner(format, score.sets);
+    return side && { kind: "match_won", side };
+  }
+  const side = setWinner(format, clock.period, set);
+  if (side) {
+    const won = matchWinner(format, { ...score.sets, [side]: score.sets[side] + 1 });
+    return { kind: won ? "match_won" : "set_won", side };
+  }
+  return changesSides(format, clock.period, set) ? { kind: "sides" } : null;
 }

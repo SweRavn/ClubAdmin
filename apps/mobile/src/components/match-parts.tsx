@@ -3,6 +3,7 @@
 // only themselves, the sheet from the bottom, and choosing sport and
 // formation from lists.
 
+import { enumKey, formatFacts, type MessageKey, wayText } from "@laganda/i18n";
 import {
   isMatchToolKey,
   type MatchClock,
@@ -10,7 +11,9 @@ import {
   type MatchFormatCopy,
   type MatchFormationCopy,
   type MatchFormatReference,
+  offeredOn,
   type PlayerTime,
+  successorOf,
 } from "@laganda/shared";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -213,85 +216,205 @@ export function FollowsBanner({
 export interface Choice {
   format: MatchFormatCopy;
   formation: MatchFormationCopy;
+  /** For a form with ways to play it. */
+  way: string | null;
 }
 export const referTo = (copy: { id: string | null; key: string | null }): MatchFormatReference =>
   copy.id ? { id: copy.id } : { key: copy.key ?? "" };
 
-export function useFormatFacts() {
-  const t = useTranslations("matches");
-  return (f: MatchFormatCopy) =>
-    f.periodSeconds === null
-      ? t("setFacts", { players: f.playersOnPitch, count: f.periodCount })
-      : t("formatFacts", {
-          players: f.playersOnPitch,
-          count: f.periodCount,
-          length: t("minutes", { minutes: Math.round(f.periodSeconds / 60) }),
-        });
+/** The translator as the functions shared with the web take it. */
+export function useFormTexts() {
+  const t = useTranslations();
+  return (key: MessageKey, values?: Record<string, string | number>) =>
+    t(key as never, values as never);
 }
 
-/** Sport, then formation, each from a list; what the team played last time first. */
+const isRef = (copy: { id: string | null; key: string | null }, ref: MatchFormatReference) =>
+  "id" in ref ? copy.id === ref.id : copy.key === ref.key;
+
+/** The formats to choose from: the team's own first, then the sports, then each series. */
+export function groupFormats<T extends { format: MatchFormatCopy }>(
+  formats: readonly T[],
+  team: readonly MatchFormatReference[],
+): { key: string; items: T[] }[] {
+  const mine = team.flatMap((ref) => formats.find((f) => isRef(f.format, ref)) ?? []);
+  const rest = formats.filter((f) => !mine.includes(f));
+  const series = [...new Set(rest.flatMap((f) => f.format.series ?? []))];
+  return [
+    { key: "team", items: mine },
+    { key: "sports", items: rest.filter((f) => !f.format.series) },
+    ...series.map((key) => ({ key, items: rest.filter((f) => f.format.series === key) })),
+  ].filter((g) => g.items.length > 0);
+}
+
+/**
+ * The form, then the way to play it and the formation where there are
+ * several of them, each from a list; what the team played last time first.
+ */
 export function SetupChooser({
   formats,
   previous,
+  team = [],
+  date,
   sportOnly = false,
   onChoose,
   onCancel,
 }: {
   formats: readonly MatchFormatEntry[];
-  previous: { format: MatchFormatReference; formation: MatchFormatReference } | null;
+  previous: {
+    format: MatchFormatReference;
+    formation: MatchFormatReference;
+    way?: string | undefined;
+  } | null;
+  /** The forms the team plays, in its order. */
+  team?: readonly MatchFormatReference[] | undefined;
+  /** The match's day: a form that is replaced by then is not offered. */
+  date: string;
   /** For who does not place players: the team's last formation, or the first. */
   sportOnly?: boolean;
   onChoose: (choice: Choice) => void;
   onCancel?: () => void;
 }) {
   const t = useTranslations();
-  const facts = useFormatFacts();
+  const texts = useFormTexts();
   const [format, setFormat] = useState<MatchFormatEntry | null>(null);
-  const is = (copy: { id: string | null; key: string | null }, ref: MatchFormatReference) =>
-    "id" in ref ? copy.id === ref.id : copy.key === ref.key;
-  const lastFormat = previous && formats.find((f) => is(f.format, previous.format));
-  const lastFormation = previous && lastFormat?.formations.find((f) => is(f, previous.formation));
+  const [way, setWay] = useState<string | null>(null);
+  const offered = formats.filter((f) => f.formations.length > 0 && offeredOn(f.format, date));
+  const lastFormat = previous && offered.find((f) => isRef(f.format, previous.format));
+  const lastFormation =
+    previous && lastFormat?.formations.find((f) => isRef(f, previous.formation));
+  const lastWay = lastFormat?.format.ways?.find((w) => w.key === previous?.way);
+  const usualFormation = (f: MatchFormatEntry) =>
+    (f === lastFormat && lastFormation) || f.formations[0];
+  /** Chooses at once what there is no choice in. */
+  const next = (f: MatchFormatEntry, chosenWay: string | null) => {
+    const ways = f.format.ways ?? [];
+    const only = chosenWay ?? (ways.length === 1 ? (ways[0]?.key ?? null) : null);
+    const formation = sportOnly || f.formations.length === 1 ? usualFormation(f) : undefined;
+    if ((ways.length === 0 || only) && formation) {
+      onChoose({ format: f.format, formation, way: only });
+    } else {
+      setFormat(f);
+      setWay(only);
+    }
+  };
   if (format) {
+    const back = (
+      <LinkButton
+        label={t("matches.back")}
+        onPress={() => {
+          setFormat(null);
+          setWay(null);
+        }}
+      />
+    );
+    const ways = format.format.ways ?? [];
+    if (ways.length > 0 && !way) {
+      const first = format === lastFormat ? lastWay : undefined;
+      const sorted = first ? [first, ...ways.filter((w) => w !== first)] : ways;
+      return (
+        <>
+          <Section title={t("matches.ways.choose")} testID="match-ways">
+            {sorted.map((w, index) => (
+              <Row
+                key={w.key}
+                last={index === sorted.length - 1}
+                onPress={() => next(format, w.key)}
+                testID={`match-way-${w.key}`}
+              >
+                <Body style={{ fontWeight: "600" }}>{wayText(texts, w)}</Body>
+              </Row>
+            ))}
+          </Section>
+          {back}
+        </>
+      );
+    }
     return (
       <FormationList
         format={format}
         title={t("matches.chooseFormation")}
-        onChoose={(formation) => onChoose({ format: format.format, formation })}
-        footer={<LinkButton label={t("matches.back")} onPress={() => setFormat(null)} />}
+        onChoose={(formation) => onChoose({ format: format.format, formation, way })}
+        footer={back}
       />
     );
   }
+  const title = (key: string) =>
+    key === "team"
+      ? t("matchRules.teamForms")
+      : key === "sports"
+        ? t("matches.chooseSport")
+        : t(enumKey("matches.series", key));
+  const replaced = team.flatMap((ref) => {
+    const old = formats.find((f) => isRef(f.format, ref));
+    return old && !offeredOn(old.format, date) ? [old.format] : [];
+  });
   return (
     <>
-      {lastFormat && lastFormation ? (
+      {replaced.map((old) => (
+        <ReplacedNotice key={old.key ?? old.id} format={old} formats={formats} date={date} />
+      ))}
+      {lastFormat && lastFormation && (lastWay || !lastFormat.format.ways) ? (
         <Button
-          label={`${t("matches.sameAsLast")}: ${[formatName(t, lastFormat.format), ...(sportOnly ? [] : [lastFormation.name])].join(", ")}`}
-          onPress={() => onChoose({ format: lastFormat.format, formation: lastFormation })}
+          label={`${t("matches.sameAsLast")}: ${[
+            formatName(t, lastFormat.format),
+            ...(lastWay ? [wayText(texts, lastWay)] : []),
+            ...(sportOnly || lastFormat.formations.length === 1 ? [] : [lastFormation.name]),
+          ].join(", ")}`}
+          onPress={() =>
+            onChoose({
+              format: lastFormat.format,
+              formation: lastFormation,
+              way: lastWay?.key ?? null,
+            })
+          }
           testID="match-same-as-last"
         />
       ) : null}
-      <Section title={t("matches.chooseSport")} testID="match-sports">
-        {formats
-          .filter((f) => f.formations.length > 0)
-          .map((f, index, list) => (
+      {groupFormats(offered, team).map((group) => (
+        <Section
+          key={group.key}
+          title={title(group.key)}
+          testID={group.key === "sports" ? "match-sports" : `match-forms-${group.key}`}
+        >
+          {group.items.map((f, index) => (
             <Row
               key={f.format.id ?? f.format.key}
-              last={index === list.length - 1}
-              onPress={() => {
-                const usual = (f === lastFormat && lastFormation) || f.formations[0];
-                if (sportOnly && usual) onChoose({ format: f.format, formation: usual });
-                else setFormat(f);
-              }}
+              last={index === group.items.length - 1}
+              onPress={() => next(f, null)}
               accessibilityLabel={formatName(t, f.format)}
               testID={`match-sport-${f.format.key ?? f.format.id}`}
             >
               <Body style={{ fontWeight: "600" }}>{formatName(t, f.format)}</Body>
-              <Muted>{facts(f.format)}</Muted>
+              <Muted>{formatFacts(texts, f.format)}</Muted>
             </Row>
           ))}
-      </Section>
+        </Section>
+      ))}
       {onCancel ? <LinkButton label={t("matches.cancel")} onPress={onCancel} /> : null}
     </>
+  );
+}
+
+/** A form the team plays that is no longer offered, and what comes instead. */
+export function ReplacedNotice({
+  format,
+  formats,
+  date,
+}: {
+  format: MatchFormatCopy;
+  formats: readonly { format: MatchFormatCopy }[];
+  date: string;
+}) {
+  const t = useTranslations();
+  const next = successorOf(formats, format, date);
+  const form = formatName(t, format);
+  return (
+    <Banner testID="match-form-replaced">
+      {next
+        ? t("matchRules.replaced", { form, next: formatName(t, next.format) })
+        : t("matchRules.ended", { form })}
+    </Banner>
   );
 }
 

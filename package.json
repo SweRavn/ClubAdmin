@@ -48,6 +48,7 @@
     "lint:deps": "depcruise apps packages --config dependency-cruiser.config.mjs",
     "api:openapi": "pnpm --filter @laganda/api run openapi",
     "api:client": "pnpm run api:openapi && pnpm --filter @laganda/api-client run generate",
+    "rules:check": "node packages/shared/scripts/rule-cards.ts",
     "api:breaking": "node packages/api-client/scripts/check-breaking.ts"
   },
   "devDependencies": {

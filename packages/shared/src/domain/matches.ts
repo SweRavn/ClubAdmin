@@ -16,6 +16,9 @@ import { z } from "../zod.ts";
 /** How many formats, and formations per format, a club can have. */
 export const MATCH_FORMATS_MAX = 50;
 export const MATCH_FORMATIONS_MAX = 300;
+/** The forms one team plays, and the length of a club's note on a rule card. */
+export const GROUP_MATCH_FORMATS_MAX = 12;
+export const MATCH_RULE_NOTE_MAX = 2000;
 /** Events in one request, and in one match. */
 export const MATCH_EVENT_BATCH_MAX = 200;
 export const MATCH_EVENTS_MAX = 3000;
@@ -83,6 +86,45 @@ export const UpdateMatchFormationSchema = z
   .strict();
 export type UpdateMatchFormationInput = z.input<typeof UpdateMatchFormationSchema>;
 
+// --- The forms a team plays, and a club's notes on the rules (P3.24) -----------------
+
+export const GroupMatchFormatsSchema = z
+  .object({
+    /** In the team's order: the first is suggested at a match. Replaced ones are here too. */
+    items: z.array(
+      z.object({
+        format: MatchFormatCopySchema,
+        /** The club's own words on its rules. */
+        note: z.string().nullable(),
+      }),
+    ),
+    canManage: z.boolean(),
+  })
+  .openapi("GroupMatchFormats");
+export type GroupMatchFormats = z.infer<typeof GroupMatchFormatsSchema>;
+
+export const SetGroupMatchFormatsSchema = z
+  .object({ formats: z.array(MatchFormatReferenceSchema).max(GROUP_MATCH_FORMATS_MAX) })
+  .strict();
+export type SetGroupMatchFormatsInput = z.input<typeof SetGroupMatchFormatsSchema>;
+
+/** `format`: a shipped form's key, or the ID of one of the club's own. */
+export const MatchRulesParamsSchema = z.object({
+  clubId: z.uuid(),
+  format: z.string().min(1).max(60),
+});
+export const MatchRuleNoteSchema = z
+  .object({ note: z.string().nullable(), canManage: z.boolean() })
+  .openapi("MatchRuleNote");
+export type MatchRuleNote = z.infer<typeof MatchRuleNoteSchema>;
+export const PutMatchRuleNoteSchema = z
+  .object({
+    /** Null takes it away. */
+    note: z.string().trim().min(1).max(MATCH_RULE_NOTE_MAX).nullable(),
+  })
+  .strict();
+export type PutMatchRuleNoteInput = z.input<typeof PutMatchRuleNoteSchema>;
+
 // --- The match ----------------------------------------------------------------------
 
 export const MatchEventDtoSchema = z
@@ -136,8 +178,15 @@ export const MatchDocumentationSchema = z
     players: z.array(MatchPlayerSchema),
     /** What the team played last time, while it can still be chosen. */
     previous: z
-      .object({ format: MatchFormatReferenceSchema, formation: MatchFormatReferenceSchema })
+      .object({
+        format: MatchFormatReferenceSchema,
+        formation: MatchFormatReferenceSchema,
+        /** The way it was played, for a form with several. */
+        way: z.string().optional(),
+      })
       .nullable(),
+    /** The forms the team plays, to choose from first; empty once the match has its form. */
+    teamFormats: z.array(MatchFormatReferenceSchema).optional(),
     serverTime: z.iso.datetime(),
   })
   .openapi("MatchDocumentation");
@@ -149,6 +198,8 @@ export const SetMatchSchema = z
     groupId: z.uuid().optional(),
     format: MatchFormatReferenceSchema,
     formation: MatchFormatReferenceSchema,
+    /** One of the format's ways to play; left out: the first. */
+    way: z.string().max(40).optional(),
   })
   .strict();
 export type SetMatchInput = z.input<typeof SetMatchSchema>;

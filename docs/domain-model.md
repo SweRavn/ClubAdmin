@@ -1029,6 +1029,16 @@ managers and registrars get the notice `membership.left`.
   deletes them after the country pack's period (#37), keeping the deleted
   entries' sum in `cash_desks.purged_minor` so that a balance through a date
   stays right, and deletes a closed desk once nothing of it is left.
+- **Forms of a sport and their rules** (P3.24, ADR 0073 decisions 6 and 7;
+  migration 0092): `match_formats.form` has what a form says beyond a format
+  (the ways to play it, the fewest on the court, court, net and ball,
+  rotation, the days it is valid and what replaces it); the shipped forms are
+  files in `packages/shared/src/matches/formats`. A match's copy has the way
+  that was chosen. `group_match_formats` (one row per group) is the forms it
+  plays, in order; the first is suggested at a match. Rule cards are files in
+  `packages/shared/src/matches/rules` with their texts in the message
+  catalogues; `match_rule_notes` is a club's own words on one, by the shipped
+  form's key or its own format's ID. No personal data.
 - **Match documentation** (P3.22, ADR 0072; migrations 0086
   to 0088): `match_formats`
   (a club's own sports: periods in time or sets, their number and length,
@@ -1698,7 +1708,7 @@ each role the permissions listed here.
 | `group.money_summary.read` | group (a section or collection) | a section's: its desk's readers and keepers and holders of `club.cash_desks.read`/`.manage`; a collection's: only holders of `club.cash_desks.read`/`.manage`, never its owners or leaders; the books' figures only for those who read the books (P3.20) |
 | `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members, support access |
 | `group.members.manage` | group | club managers, owners |
-| `club.activity_profiles.read` | club | everyone with a relation to the club: what a group can be (P3.23) |
+| `club.activity_profiles.read` | club | everyone with a relation to the club: what a group can be (P3.23), and the club's words on a form's rules (P3.24); a team's own forms are read with `group.read` |
 | `club.activity_profiles.manage` | club | club managers, not on behalf of someone: the club's own profiles, its default and which tools are used; a group's own choice is `group.update`, its parts and the details about its members `group.members.manage` (P3.23) |
 | `group.badges.award` | group | the group's head and assistant leaders (role permission) and owners, not on behalf of someone: who in the group has which badge, giving and taking back; giving only where the profile has the tool (P3.23 C) |
 | `person.badges.read` | person (`?clubId`) | the person, guardians with `act_on_behalf`, and those with `group.badges.award` for one of the person's groups in the club (P3.23 C) |
@@ -1727,10 +1737,10 @@ each role the permissions listed here.
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |
-| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
+| `group.playing_time.manage` | group | head coaches and assistant coaches in the template, not on behalf of someone: line-ups and playing time of the team's matches, the forms the team plays (P3.24), the team's own formations (P3.22, ADR 0072). Owners do not derive it; club managers, team managers, players and guardians do not have it |
 | `group.match_score.record` | group | head coaches, assistant coaches and team managers in the template, or a role of the club's own, not on behalf of someone: the match clock and the score, without line-ups, players or notes (P3.22 part C). Owners do not derive it but may give roles with it |
 | `activity.match.use` | activity | whoever may use at least one match tool in one of the activity's groups; the answer holds only those tools' events, and players only for who sees playing time. Given by no role |
-| `club.match_formats.manage` | club | club managers: the club's sports and formations |
+| `club.match_formats.manage` | club | club managers: the club's sports and formations, and its words on a form's rules (P3.24) |
 | `club.match_formats.read` | club | holders of `club.match_formats.manage` and of a match tool's permission (`group.playing_time.manage`, `group.match_score.record`) in any group; a team's own formations only for its coaches and the managers. Given by no role |
 | `group.cash_desk.manage` | cash desk (`:deskId`, or the desk of `:groupId`) | the team cash desk's keepers (P3.8, ADR 0068): team managers in the template and holders of `club.cash_desks.manage`, not on behalf of someone; recording deposits and costs with receipts, own reversals on the day, contributions, reminders and cancellations. Owners of a group neither derive it nor may give it |
 | `group.cash_desk.read` | cash desk | head coaches and team managers in the template, keepers and holders of `club.cash_desks.*`, not on behalf of someone: the desk, its entries and receipts, contributions and who has paid (a cancellation's reason only for keepers); owners may give roles with it |

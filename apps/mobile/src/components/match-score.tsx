@@ -11,6 +11,7 @@ import {
   type MatchScore,
   matchScore,
   type MatchSide,
+  scoreNotice,
   scorePoints,
 } from "@laganda/shared";
 import { useMemo } from "react";
@@ -19,7 +20,7 @@ import { useTranslations } from "use-intl";
 
 import type { Match, NewMatchEvent } from "../api/matches.ts";
 import { useTheme } from "../theme.ts";
-import { claim, formatName } from "./match-logic.ts";
+import { claim, formatName, rulesLink } from "./match-logic.ts";
 import { MatchBar } from "./match-notes.tsx";
 import { FollowsBanner } from "./match-parts.tsx";
 import { ClockBar, Conflicts, UndoBar, useMatchActions } from "./match-run.tsx";
@@ -36,7 +37,7 @@ export function useMatchScore(match: Match, clock: MatchClock): MatchScore {
 export function ScoreBar({
   score,
   format,
-  period,
+  clock,
   opponent,
   disabled,
   large = false,
@@ -45,7 +46,7 @@ export function ScoreBar({
 }: {
   score: MatchScore;
   format: MatchFormatCopy;
-  period: number;
+  clock: MatchClock;
   opponent: string | null;
   /** Another phone keeps the score. */
   disabled: boolean;
@@ -57,7 +58,8 @@ export function ScoreBar({
   const theme = useTheme();
   const sets = format.periodKind === "set";
   // In sets, the points of the set being played; the sets beside them.
-  const shown = sets ? score.periods.find((p) => p.period === period) : score.total;
+  const shown = sets ? score.periods.find((p) => p.period === clock.period) : score.total;
+  const notice = scoreNotice(format, score, clock);
   const names = { own: t("own"), opponent: opponent ?? t("opponent") };
   // Above the pitch, everything on one line where it fits: the pitch needs the height.
   const oneLine = !large && scorePoints(format).length === 1;
@@ -153,6 +155,15 @@ export function ScoreBar({
           {t("sets", { own: score.sets.own, opponent: score.sets.opponent })}
         </Muted>
       ) : null}
+      {notice ? (
+        <View accessible accessibilityLiveRegion="polite" testID="score-notice">
+          <Body style={{ textAlign: "center", fontWeight: "600" }}>
+            {notice.kind === "sides"
+              ? t("changeSides")
+              : t(notice.kind === "set_won" ? "setWon" : "matchWon", { side: notice.side })}
+          </Body>
+        </View>
+      ) : null}
       {disabled ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
           <Muted style={{ flex: 1 }}>{t("otherKeeper")}</Muted>
@@ -215,7 +226,7 @@ export function ScoreScreen({
           large
           score={score}
           format={format}
-          period={clock.period}
+          clock={clock}
           opponent={opponent}
           disabled={follows("score")}
           onEvent={act}
@@ -254,6 +265,7 @@ export function ScoreScreen({
         activityId={activityId}
         offset={offset}
         notes={match.doc?.tools.includes("notes")}
+        rules={rulesLink(match)}
       />
       {undo ? <UndoBar onUndo={takeBack} /> : null}
     </View>

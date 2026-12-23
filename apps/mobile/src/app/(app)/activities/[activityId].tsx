@@ -123,6 +123,7 @@ function Activity({ activityId }: { activityId: string }) {
   const place = a ? (a.location?.name ?? a.locationText) : cached!.place;
   const groups = a?.groups ?? cached!.groups;
   const cancelled = status === "cancelled";
+  const rulesOf = a?.tools?.includes("rules") ? a.groups[0]?.id : undefined;
   const documents = documentsMatch(permissions.data, {
     kind,
     status,
@@ -240,6 +241,14 @@ function Activity({ activityId }: { activityId: string }) {
           label={t("matches.open")}
           onPress={() => router.push(`/match/${activityId}`)}
           testID="open-match"
+        />
+      ) : null}
+      {rulesOf ? (
+        <Button
+          kind="secondary"
+          label={t("profiles.toolNames.rules")}
+          onPress={() => router.push(`/match-rules/${rulesOf}`)}
+          testID="open-rules"
         />
       ) : null}
 

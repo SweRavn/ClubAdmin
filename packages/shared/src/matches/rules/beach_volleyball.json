@@ -1,0 +1,34 @@
+{
+  "format": "beach_volleyball",
+  "source": "Official Beach Volleyball Rules 2025-2028 (FIVB)",
+  "version": "2025-2028",
+  "url": "https://volleyboll.se/forbundet/valkommen-till-volleyboll/grenar-och-spelformer/beachvolley",
+  "checkedOn": "2026-12-23",
+  "sections": [
+    {
+      "heading": "serve",
+      "rules": ["four_serve_baseline", "beach_serve_seconds"]
+    },
+    {
+      "heading": "touches",
+      "rules": ["four_at_most_three", "beach_block_counts", "not_twice_block", "beach_no_tip"]
+    },
+    {
+      "heading": "bounce",
+      "rules": ["no_bounce"]
+    },
+    {
+      "heading": "rotation",
+      "rules": ["beach_turns", "beach_places", "beach_no_substitutes"]
+    },
+    {
+      "heading": "net",
+      "rules": ["net_no_touch", "beach_under_net"]
+    },
+    {
+      "heading": "winning",
+      "rules": ["beach_sets", "beach_sides", "beach_timeout"]
+    }
+  ],
+  "news": []
+}

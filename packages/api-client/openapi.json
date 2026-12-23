@@ -3568,12 +3568,21 @@
               },
               "formation": {
                 "$ref": "#/components/schemas/MatchFormatReference"
+              },
+              "way": {
+                "type": "string"
               }
             },
             "required": [
               "format",
               "formation"
             ]
+          },
+          "teamFormats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchFormatReference"
+            }
           },
           "serverTime": {
             "type": "string",
@@ -3641,8 +3650,212 @@
               "ice_hockey",
               "basketball",
               "volleyball",
+              "badminton",
+              "beach_volleyball",
               "plain"
             ]
+          },
+          "series": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "minOnPitch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "teamSize": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max": {
+                "type": "integer",
+                "maximum": 50
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "rotation": {
+            "type": "object",
+            "properties": {
+              "maxServes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 20
+              },
+              "restingRotateIn": {
+                "type": "boolean"
+              },
+              "lastServerIsBackRow": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "maxServes",
+              "restingRotateIn",
+              "lastServerIsBackRow"
+            ],
+            "additionalProperties": false
+          },
+          "sideChange": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "lastPoints": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "points",
+              "lastPoints"
+            ],
+            "additionalProperties": false
+          },
+          "facts": {
+            "type": "object",
+            "properties": {
+              "courts": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "badminton"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "length": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 200
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 200
+                        }
+                      },
+                      "required": [
+                        "length",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "maxItems": 4
+              },
+              "net": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "cm": {
+                      "type": "integer",
+                      "minimum": 50,
+                      "maximum": 400
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "cm"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 12
+              },
+              "balls": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer"
+                    },
+                    "max": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 4,
+                "description": "Weights in grams"
+              }
+            },
+            "required": [
+              "courts",
+              "net",
+              "balls"
+            ],
+            "additionalProperties": false
+          },
+          "publishResults": {
+            "type": "string",
+            "enum": [
+              "sets_only"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "replacedBy": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "ways": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchWay"
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "way": {
+            "$ref": "#/components/schemas/MatchWay"
           },
           "id": {
             "type": [
@@ -3670,6 +3883,78 @@
           "pitch",
           "id",
           "key"
+        ],
+        "additionalProperties": false
+      },
+      "MatchWay": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          },
+          "periodKind": {
+            "type": "string",
+            "enum": [
+              "time",
+              "set"
+            ]
+          },
+          "periodCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "periodSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 60,
+            "maximum": 10800
+          },
+          "points": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 99
+          },
+          "lastPoints": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 99
+          },
+          "lead": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9
+          },
+          "setsToWin": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "key",
+          "periodKind",
+          "periodCount",
+          "periodSeconds",
+          "points",
+          "lastPoints",
+          "lead",
+          "setsToWin"
         ],
         "additionalProperties": false
       },
@@ -9896,6 +10181,7 @@
                 "playing_time",
                 "score",
                 "notes",
+                "rules",
                 "repertoire",
                 "badges"
               ]
@@ -23436,6 +23722,24 @@
           "formations"
         ]
       },
+      "MatchRuleNote": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "canManage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "note",
+          "canManage"
+        ]
+      },
       "MemberExportList": {
         "type": "object",
         "properties": {
@@ -31881,6 +32185,39 @@
           "counts",
           "items",
           "nextCursor"
+        ]
+      },
+      "GroupMatchFormats": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "$ref": "#/components/schemas/MatchFormatCopy"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "format",
+                "note"
+              ]
+            }
+          },
+          "canManage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "canManage"
         ]
       },
       "GroupMemberList": {
@@ -42449,6 +42786,10 @@
                   },
                   "formation": {
                     "$ref": "#/components/schemas/MatchFormatReference"
+                  },
+                  "way": {
+                    "type": "string",
+                    "maxLength": 40
                   }
                 },
                 "required": [
@@ -78842,8 +79183,209 @@
                       "ice_hockey",
                       "basketball",
                       "volleyball",
+                      "badminton",
+                      "beach_volleyball",
                       "plain"
                     ]
+                  },
+                  "series": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "minOnPitch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "teamSize": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "max": {
+                        "type": "integer",
+                        "maximum": 50
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "scores": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "rotation": {
+                    "type": "object",
+                    "properties": {
+                      "maxServes": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "restingRotateIn": {
+                        "type": "boolean"
+                      },
+                      "lastServerIsBackRow": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "maxServes",
+                      "restingRotateIn",
+                      "lastServerIsBackRow"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "sideChange": {
+                    "type": "object",
+                    "properties": {
+                      "points": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "lastPoints": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "points",
+                      "lastPoints"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "facts": {
+                    "type": "object",
+                    "properties": {
+                      "courts": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "badminton"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "length": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 200
+                                },
+                                "width": {
+                                  "type": "number",
+                                  "minimum": 1,
+                                  "maximum": 200
+                                }
+                              },
+                              "required": [
+                                "length",
+                                "width"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "maxItems": 4
+                      },
+                      "net": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "group": {
+                              "type": "string",
+                              "maxLength": 40
+                            },
+                            "cm": {
+                              "type": "integer",
+                              "minimum": 50,
+                              "maximum": 400
+                            }
+                          },
+                          "required": [
+                            "group",
+                            "cm"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 12
+                      },
+                      "balls": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "integer"
+                            },
+                            "max": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "min",
+                            "max"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 4,
+                        "description": "Weights in grams"
+                      }
+                    },
+                    "required": [
+                      "courts",
+                      "net",
+                      "balls"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "publishResults": {
+                    "type": "string",
+                    "enum": [
+                      "sets_only"
+                    ]
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "validFrom": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "validUntil": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "replacedBy": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "ways": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/MatchWay"
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
                   }
                 },
                 "required": [
@@ -78868,6 +79410,244 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MatchFormat"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/match-formats/{format}/rules": {
+      "get": {
+        "operationId": "Matches_ruleNote",
+        "summary": "The club's own notes on a form's rules",
+        "tags": [
+          "matches"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.activity_profiles.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "required": true,
+            "name": "format",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRuleNote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "Matches_setRuleNote",
+        "summary": "Write the club's own notes on a form's rules, or take them away",
+        "tags": [
+          "matches"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.match_formats.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "required": true,
+            "name": "format",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRuleNote"
                 }
               }
             }
@@ -79025,8 +79805,209 @@
                           "ice_hockey",
                           "basketball",
                           "volleyball",
+                          "badminton",
+                          "beach_volleyball",
                           "plain"
                         ]
+                      },
+                      "series": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "minOnPitch": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 20
+                      },
+                      "teamSize": {
+                        "type": "object",
+                        "properties": {
+                          "min": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "max": {
+                            "type": "integer",
+                            "maximum": 50
+                          }
+                        },
+                        "required": [
+                          "min",
+                          "max"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "scores": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9
+                        },
+                        "minItems": 1,
+                        "maxItems": 5
+                      },
+                      "rotation": {
+                        "type": "object",
+                        "properties": {
+                          "maxServes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 1,
+                            "maximum": 20
+                          },
+                          "restingRotateIn": {
+                            "type": "boolean"
+                          },
+                          "lastServerIsBackRow": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "maxServes",
+                          "restingRotateIn",
+                          "lastServerIsBackRow"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "sideChange": {
+                        "type": "object",
+                        "properties": {
+                          "points": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "lastPoints": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        },
+                        "required": [
+                          "points",
+                          "lastPoints"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "facts": {
+                        "type": "object",
+                        "properties": {
+                          "courts": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "badminton"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "length": {
+                                      "type": "number",
+                                      "minimum": 1,
+                                      "maximum": 200
+                                    },
+                                    "width": {
+                                      "type": "number",
+                                      "minimum": 1,
+                                      "maximum": 200
+                                    }
+                                  },
+                                  "required": [
+                                    "length",
+                                    "width"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 4
+                          },
+                          "net": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "group": {
+                                  "type": "string",
+                                  "maxLength": 40
+                                },
+                                "cm": {
+                                  "type": "integer",
+                                  "minimum": 50,
+                                  "maximum": 400
+                                }
+                              },
+                              "required": [
+                                "group",
+                                "cm"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 12
+                          },
+                          "balls": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": "integer"
+                                },
+                                "max": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "min",
+                                "max"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 4,
+                            "description": "Weights in grams"
+                          }
+                        },
+                        "required": [
+                          "courts",
+                          "net",
+                          "balls"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "publishResults": {
+                        "type": "string",
+                        "enum": [
+                          "sets_only"
+                        ]
+                      },
+                      "country": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                      },
+                      "validFrom": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "validUntil": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "replacedBy": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "ways": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/MatchWay"
+                        },
+                        "minItems": 1,
+                        "maxItems": 6
                       }
                     },
                     "required": [
@@ -88832,6 +89813,7 @@
                 "playing_time",
                 "score",
                 "notes",
+                "rules",
                 "repertoire",
                 "badges"
               ]
@@ -95660,6 +96642,223 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MatchFormation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{groupId}/match-formats": {
+      "get": {
+        "operationId": "Matches_groupFormats",
+        "summary": "The forms of its sport the group plays, with the club's notes on their rules",
+        "tags": [
+          "matches"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMatchFormats"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "Matches_setGroupFormats",
+        "summary": "Choose the forms the group plays; the first is suggested at a match",
+        "tags": [
+          "matches"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.playing_time.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "formats": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/MatchFormatReference"
+                    },
+                    "maxItems": 12
+                  }
+                },
+                "required": [
+                  "formats"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMatchFormats"
                 }
               }
             }

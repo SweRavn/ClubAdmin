@@ -62,8 +62,18 @@ export function matchPositionTexts(
 
 export async function MatchFormatFields({ format }: { format?: MatchFormatCopy }) {
   const t = await getTranslations();
+  const way = format?.ways?.find((w) => w.periodKind === "set");
   const field = (
-    name: "name" | "sport" | "periodCount" | "periodMinutes" | "playersOnPitch",
+    name:
+      | "name"
+      | "sport"
+      | "periodCount"
+      | "periodMinutes"
+      | "playersOnPitch"
+      | "minOnPitch"
+      | "points"
+      | "lastPoints"
+      | "lead",
     value: string | number,
     more: { max?: number; required?: boolean; length?: number },
   ) => (
@@ -103,6 +113,7 @@ export async function MatchFormatFields({ format }: { format?: MatchFormatCopy }
         max: 180,
       })}
       {field("playersOnPitch", format?.playersOnPitch ?? "", { required: true, max: MAX_ON_PITCH })}
+      {field("minOnPitch", format?.minOnPitch ?? "", { max: MAX_ON_PITCH })}
       <label className="space-y-1">
         <span className="block text-sm">{t("matches.admin.pitch")}</span>
         <select name="pitch" defaultValue={format?.pitch ?? "plain"} className={inputClass}>
@@ -117,6 +128,20 @@ export async function MatchFormatFields({ format }: { format?: MatchFormatCopy }
         <input type="checkbox" name="clockStops" defaultChecked={format?.clockStops ?? false} />
         {t("matches.admin.clockStops")}
       </label>
+      <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+        <legend className="mb-1 text-sm font-medium">{t("matches.admin.setFields")}</legend>
+        {field("points", way?.points ?? "", { max: 99 })}
+        {field("lastPoints", way?.lastPoints ?? "", { max: 99 })}
+        {field("lead", way?.lead ?? "", { max: 9 })}
+        <label className="flex items-center gap-2 text-sm sm:col-span-3">
+          <input
+            type="checkbox"
+            name="allSets"
+            defaultChecked={way !== undefined && way.setsToWin === null}
+          />
+          {t("matches.admin.allSets")}
+        </label>
+      </fieldset>
     </div>
   );
 }

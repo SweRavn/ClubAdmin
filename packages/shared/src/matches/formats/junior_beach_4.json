@@ -1,0 +1,86 @@
+{
+  "key": "junior_beach_4",
+  "format": {
+    "name": "Junior beach level 4",
+    "sport": "Beach volleyball",
+    "periodKind": "set",
+    "periodCount": 2,
+    "periodSeconds": null,
+    "clockStops": false,
+    "playersOnPitch": 2,
+    "pitch": "beach_volleyball",
+    "series": "beach",
+    "teamSize": {
+      "min": 2,
+      "max": 3
+    },
+    "rotation": {
+      "maxServes": 4,
+      "restingRotateIn": true,
+      "lastServerIsBackRow": false
+    },
+    "publishResults": "sets_only",
+    "facts": {
+      "courts": [
+        {
+          "length": 12,
+          "width": 8
+        }
+      ],
+      "net": [
+        {
+          "group": "all",
+          "cm": 210
+        }
+      ],
+      "balls": []
+    },
+    "ways": [
+      {
+        "key": "two_sets",
+        "periodKind": "set",
+        "periodCount": 2,
+        "periodSeconds": null,
+        "points": null,
+        "lastPoints": null,
+        "lead": null,
+        "setsToWin": null
+      },
+      {
+        "key": "timed_2x12",
+        "periodKind": "time",
+        "periodCount": 2,
+        "periodSeconds": 720,
+        "points": null,
+        "lastPoints": null,
+        "lead": null,
+        "setsToWin": null
+      }
+    ],
+    "country": "SE"
+  },
+  "formations": [
+    {
+      "key": "junior_beach_4-basic",
+      "name": "Side by side",
+      "positions": [
+        {
+          "id": "right",
+          "label": "R",
+          "name": "Right",
+          "x": 0.75,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "left",
+          "label": "L",
+          "name": "Left",
+          "x": 0.25,
+          "y": 0.5,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

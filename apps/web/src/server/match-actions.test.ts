@@ -24,6 +24,7 @@ describe("match actions", () => {
         clockStops: true,
         playersOnPitch: 4,
         pitch: "plain",
+        minOnPitch: 4,
       },
     });
     expect(formatOf(form({ ...typed, periodKind: "set", periodMinutes: "13" }))).toMatchObject({
@@ -37,6 +38,47 @@ describe("match actions", () => {
         playersOnPitch: "required",
       },
     });
+  });
+
+  it("reads the points of a set as one way to play", () => {
+    const typed = { name: "Kin-ball", periodKind: "set", periodCount: "5", playersOnPitch: "4" };
+    const read = (more: Record<string, string>) => {
+      const result = formatOf(form({ ...typed, ...more }));
+      return "format" in result ? result.format : result;
+    };
+    expect(read({ points: "11", lastPoints: "7", lead: "2", minOnPitch: "3" })).toMatchObject({
+      minOnPitch: 3,
+      ways: [{ periodCount: 5, points: 11, lastPoints: 7, lead: 2, setsToWin: 3 }],
+    });
+    expect(read({ points: "11", allSets: "on" })).toMatchObject({
+      ways: [{ lastPoints: 11, lead: 1, setsToWin: null }],
+    });
+    expect(read({})).not.toHaveProperty("ways");
+    expect(read({ points: "11", periodKind: "time", periodMinutes: "9" })).not.toHaveProperty(
+      "ways",
+    );
+    expect(read({ minOnPitch: "5" })).toEqual({ fields: { minOnPitch: "invalid" } });
+  });
+
+  it("keeps a team's forms in order, and a note on a form's rules", () => {
+    const team = MATCH_ACTIONS["group-match-formats"]!;
+    const own = `id:${GROUP}`;
+    expect(
+      team.call(form({ groupId: GROUP, formats: `key:volleyball_4v4_5 ${own}` })),
+    ).toMatchObject({
+      path: `/api/v1/groups/${GROUP}/match-formats`,
+      body: { formats: [{ key: "volleyball_4v4_5" }, { id: GROUP }] },
+    });
+    expect(team.call(form({ groupId: GROUP, formats: "" }))).toMatchObject({
+      body: { formats: [] },
+    });
+    expect(team.call(form({ groupId: GROUP, formats: "x:1" }))).toBeNull();
+    const note = MATCH_ACTIONS["match-rule-note"]!;
+    expect(note.call(form({ clubId: CLUB, format: "key:volleyball", note: " " }))).toMatchObject({
+      path: `/api/v1/clubs/${CLUB}/match-formats/volleyball/rules`,
+      body: { note: null },
+    });
+    expect(note.call(form({ clubId: CLUB, format: "../roles", note: "x" }))).toBeNull();
   });
 
   const rows = {

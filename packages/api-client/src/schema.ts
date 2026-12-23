@@ -5602,6 +5602,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/match-formats/{format}/rules": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's own notes on a form's rules
+     * @description Requires permission `club.activity_profiles.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Matches_ruleNote"];
+    /**
+     * Write the club's own notes on a form's rules, or take them away
+     * @description Requires permission `club.match_formats.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Matches_setRuleNote"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/match-formats/{formatId}": {
     parameters: {
       query?: never;
@@ -8066,6 +8090,30 @@ export interface paths {
      * @description Requires permission `group.playing_time.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     patch: operations["Matches_updateGroupFormation"];
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/match-formats": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The forms of its sport the group plays, with the club's notes on their rules
+     * @description Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Matches_groupFormats"];
+    /**
+     * Choose the forms the group plays; the first is suggested at a match
+     * @description Requires permission `group.playing_time.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["Matches_setGroupFormats"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/groups/{groupId}/members": {
@@ -11886,7 +11934,9 @@ export interface components {
       previous: {
         format: components["schemas"]["MatchFormatReference"];
         formation: components["schemas"]["MatchFormatReference"];
+        way?: string;
       } | null;
+      teamFormats?: components["schemas"]["MatchFormatReference"][];
       /** Format: date-time */
       serverTime: string;
     };
@@ -11907,10 +11957,67 @@ export interface components {
         | "ice_hockey"
         | "basketball"
         | "volleyball"
+        | "badminton"
+        | "beach_volleyball"
         | "plain";
+      series?: string;
+      minOnPitch?: number;
+      teamSize?: {
+        min: number;
+        max: number;
+      };
+      scores?: number[];
+      rotation?: {
+        maxServes: number | null;
+        restingRotateIn: boolean;
+        lastServerIsBackRow: boolean;
+      };
+      sideChange?: {
+        points: number;
+        lastPoints: number;
+      };
+      facts?: {
+        courts: (
+          | "badminton"
+          | {
+              length: number;
+              width: number;
+            }
+        )[];
+        net: {
+          group: string;
+          cm: number;
+        }[];
+        /** @description Weights in grams */
+        balls: {
+          min: number;
+          max: number;
+        }[];
+      };
+      /** @enum {string} */
+      publishResults?: "sets_only";
+      country?: string;
+      /** Format: date */
+      validFrom?: string;
+      /** Format: date */
+      validUntil?: string;
+      replacedBy?: string;
+      ways?: components["schemas"]["MatchWay"][];
+      way?: components["schemas"]["MatchWay"];
       /** Format: uuid */
       id: string | null;
       key: string | null;
+    };
+    MatchWay: {
+      key: string;
+      /** @enum {string} */
+      periodKind: "time" | "set";
+      periodCount: number;
+      periodSeconds: number | null;
+      points: number | null;
+      lastPoints: number | null;
+      lead: number | null;
+      setsToWin: number | null;
     };
     MatchFormationCopy: {
       /** Format: uuid */
@@ -13443,7 +13550,7 @@ export interface components {
       words: components["schemas"]["ProfileWords"];
       kinds: components["schemas"]["ProfileKind"][];
       fields: components["schemas"]["ProfileField"][];
-      tools: ("playing_time" | "score" | "notes" | "repertoire" | "badges")[];
+      tools: ("playing_time" | "score" | "notes" | "rules" | "repertoire" | "badges")[];
     };
     ProfileWords: {
       member: components["schemas"]["ProfileWord"];
@@ -16818,6 +16925,10 @@ export interface components {
       archived: boolean;
       formations: components["schemas"]["MatchFormation"][];
     };
+    MatchRuleNote: {
+      note: string | null;
+      canManage: boolean;
+    };
     MemberExportList: {
       items: components["schemas"]["MemberExport"][];
       /** Format: uuid */
@@ -19039,6 +19150,13 @@ export interface components {
       }[];
       /** Format: uuid */
       nextCursor: string | null;
+    };
+    GroupMatchFormats: {
+      items: {
+        format: components["schemas"]["MatchFormatCopy"];
+        note: string | null;
+      }[];
+      canManage: boolean;
     };
     GroupMemberList: {
       items: {
@@ -23200,6 +23318,7 @@ export interface operations {
           groupId?: string;
           format: components["schemas"]["MatchFormatReference"];
           formation: components["schemas"]["MatchFormatReference"];
+          way?: string;
         };
       };
     };
@@ -48551,7 +48670,52 @@ export interface operations {
             | "ice_hockey"
             | "basketball"
             | "volleyball"
+            | "badminton"
+            | "beach_volleyball"
             | "plain";
+          series?: string;
+          minOnPitch?: number;
+          teamSize?: {
+            min: number;
+            max: number;
+          };
+          scores?: number[];
+          rotation?: {
+            maxServes: number | null;
+            restingRotateIn: boolean;
+            lastServerIsBackRow: boolean;
+          };
+          sideChange?: {
+            points: number;
+            lastPoints: number;
+          };
+          facts?: {
+            courts: (
+              | "badminton"
+              | {
+                  length: number;
+                  width: number;
+                }
+            )[];
+            net: {
+              group: string;
+              cm: number;
+            }[];
+            /** @description Weights in grams */
+            balls: {
+              min: number;
+              max: number;
+            }[];
+          };
+          /** @enum {string} */
+          publishResults?: "sets_only";
+          country?: string;
+          /** Format: date */
+          validFrom?: string;
+          /** Format: date */
+          validUntil?: string;
+          replacedBy?: string;
+          ways?: components["schemas"]["MatchWay"][];
         };
       };
     };
@@ -48563,6 +48727,166 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MatchFormat"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Matches_ruleNote: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MatchRuleNote"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Matches_setRuleNote: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          note: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MatchRuleNote"];
         };
       };
       /** @description Invalid request */
@@ -48651,7 +48975,52 @@ export interface operations {
               | "ice_hockey"
               | "basketball"
               | "volleyball"
+              | "badminton"
+              | "beach_volleyball"
               | "plain";
+            series?: string;
+            minOnPitch?: number;
+            teamSize?: {
+              min: number;
+              max: number;
+            };
+            scores?: number[];
+            rotation?: {
+              maxServes: number | null;
+              restingRotateIn: boolean;
+              lastServerIsBackRow: boolean;
+            };
+            sideChange?: {
+              points: number;
+              lastPoints: number;
+            };
+            facts?: {
+              courts: (
+                | "badminton"
+                | {
+                    length: number;
+                    width: number;
+                  }
+              )[];
+              net: {
+                group: string;
+                cm: number;
+              }[];
+              /** @description Weights in grams */
+              balls: {
+                min: number;
+                max: number;
+              }[];
+            };
+            /** @enum {string} */
+            publishResults?: "sets_only";
+            country?: string;
+            /** Format: date */
+            validFrom?: string;
+            /** Format: date */
+            validUntil?: string;
+            replacedBy?: string;
+            ways?: components["schemas"]["MatchWay"][];
           };
           archived?: boolean;
         };
@@ -55369,7 +55738,7 @@ export interface operations {
       header?: never;
       path: {
         clubId: string;
-        tool: "playing_time" | "score" | "notes" | "repertoire" | "badges";
+        tool: "playing_time" | "score" | "notes" | "rules" | "repertoire" | "badges";
       };
       cookie?: never;
     };
@@ -60200,6 +60569,164 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MatchFormation"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Matches_groupFormats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupMatchFormats"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Matches_setGroupFormats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          formats: components["schemas"]["MatchFormatReference"][];
+        };
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupMatchFormats"];
         };
       };
       /** @description Invalid request */

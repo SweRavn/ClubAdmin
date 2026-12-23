@@ -139,6 +139,15 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           {t("matches.title")}
         </a>
       ) : null}
+      {(activity.tools ?? []).includes("rules") && activity.groups[0] ? (
+        <a
+          href={`/groups/${activity.groups[0].id}/rules`}
+          className="block text-sm text-accent underline"
+          data-testid="activity-rules-link"
+        >
+          {t("profiles.toolNames.rules")}
+        </a>
+      ) : null}
       {activity.programmeId ? (
         <a
           href={`/clubs/${activity.clubId}/programmes/${activity.programmeId}`}

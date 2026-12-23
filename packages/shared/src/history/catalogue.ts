@@ -282,6 +282,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "match_format.changed",
   "match_formation.created",
   "match_formation.changed",
+  "match_rule_note.changed",
+  "group.match_formats.changed",
   // Team cash desks (P3.8): "transferred: cash desk" reads wrongly.
   "cash_desk.created",
   "cash_desk.changed",

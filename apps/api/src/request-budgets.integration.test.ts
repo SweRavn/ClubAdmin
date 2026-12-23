@@ -834,6 +834,23 @@ const CASES: Case[] = [
     statements: 2,
     pages: 20,
   },
+  // The forms a team plays, with the club's notes on their rules (P3.24).
+  {
+    route: "GET /api/v1/groups/{groupId}/match-formats",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/match-formats`,
+    statements: 4,
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/match-formats/{format}/rules",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/match-formats/volleyball_4v4_5/rules`,
+    statements: 3,
+    pages: 20,
+  },
   // Governing documents and tasks (P2.4): Peter on IK Norrbacka's board, with
   // an action item and the board's minutes waiting for his signature.
   {
@@ -2666,6 +2683,10 @@ const NOT_HERE: Record<string, string> = {
     "the note by its key; the link is signed offline",
   "DELETE /api/v1/activities/{activityId}/match/notes/{noteId}":
     "the note by its key and one delete (matches tests)",
+  "PUT /api/v1/groups/{groupId}/match-formats":
+    "a rare write: one row by the group, audit, and the answer as reading it",
+  "PUT /api/v1/clubs/{clubId}/match-formats/{format}/rules":
+    "a rare write: one row by the club and the form, audit",
   "POST /api/v1/groups/{groupId}/match-formations":
     "a rare write: the club's formats and formations by their index, one insert, audit",
   "PATCH /api/v1/activities/{activityId}/carpool/offers/{offerId}":

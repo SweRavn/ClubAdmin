@@ -8,7 +8,70 @@
     "periodSeconds": null,
     "clockStops": false,
     "playersOnPitch": 6,
-    "pitch": "volleyball"
+    "pitch": "volleyball",
+    "series": "volleyball_6v6",
+    "rotation": {
+      "maxServes": null,
+      "restingRotateIn": false,
+      "lastServerIsBackRow": false
+    },
+    "facts": {
+      "courts": [
+        {
+          "length": 18,
+          "width": 9
+        }
+      ],
+      "net": [
+        {
+          "group": "men",
+          "cm": 243
+        },
+        {
+          "group": "women",
+          "cm": 224
+        },
+        {
+          "group": "mixed",
+          "cm": 235
+        },
+        {
+          "group": "youth_boys",
+          "cm": 235
+        },
+        {
+          "group": "youth_girls",
+          "cm": 224
+        },
+        {
+          "group": "boys_u16",
+          "cm": 224
+        },
+        {
+          "group": "girls_u16",
+          "cm": 218
+        }
+      ],
+      "balls": [
+        {
+          "min": 260,
+          "max": 280
+        }
+      ]
+    },
+    "ways": [
+      {
+        "key": "best_of_5",
+        "periodKind": "set",
+        "periodCount": 5,
+        "periodSeconds": null,
+        "points": 25,
+        "lastPoints": 15,
+        "lead": 2,
+        "setsToWin": 3
+      }
+    ],
+    "country": "SE"
   },
   "formations": [
     {

@@ -3,6 +3,7 @@
 // Norwegian may fall back to English (reported as a warning), and every
 // message is valid ICU with the same placeholders in every language.
 
+import { RULE_CARDS, SHIPPED_MATCH_FORMATS } from "@laganda/shared";
 import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 
@@ -169,6 +170,27 @@ describe("format", () => {
   it("fills placeholders", () => {
     expect(format("sv", "account.loggedInAs", { name: "Anna" })).toBe("Inloggad som Anna");
     expect(format("en", "account.loggedInAs")).toBe("Logged in as {name}");
+  });
+});
+
+describe("rule cards", () => {
+  it("have every text, and the catalogue has no text that no card uses", () => {
+    const used = new Set(
+      RULE_CARDS.flatMap((c) => [...c.news, ...c.sections.flatMap((s) => s.rules)]),
+    );
+    for (const key of used) expect(enumKey("matchRules.texts", key), key).not.toBe("common.other");
+    const written = [...flat(catalogues.sv).keys()]
+      .filter((k) => k.startsWith("matchRules.texts."))
+      .map((k) => k.slice("matchRules.texts.".length));
+    expect(written.filter((k) => !used.has(k))).toEqual([]);
+  });
+
+  it("have a name for every class a net height is given for", () => {
+    for (const { format } of SHIPPED_MATCH_FORMATS) {
+      for (const { group } of format.facts?.net ?? []) {
+        expect(enumKey("matchRules.groups", group), group).not.toBe("common.other");
+      }
+    }
   });
 });
 

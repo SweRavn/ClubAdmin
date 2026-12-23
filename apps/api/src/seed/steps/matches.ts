@@ -5,6 +5,9 @@
 // with nothing documented yet, so "Samma som sist" is offered. He has two
 // notes at the latest, one shared with the team's coaches. Göran has
 // added the sport "Futsal" with a formation for every team in the club.
+// SVK's teams have chosen the forms of volleyball they play (P3.24):
+// Minivolley level 2, F2017 levels 5 and 4 with a match today, Herr senior
+// six a side and beach. Anna has added the club's words on level 5's card.
 // The events go through the matches service, as the app sends them.
 
 import type { TenantContext } from "@laganda/db";
@@ -20,6 +23,7 @@ export const DEMO_MATCH_IDS = {
   lastWeek: "0199a000-0000-7000-8022-000000000001",
   thisWeek: "0199a000-0000-7000-8022-000000000002",
   today: "0199a000-0000-7000-8022-000000000003",
+  volleyballToday: "0199a000-0000-7000-8022-000000000004",
 } as const;
 
 export const matchesDemoStep: DemoStep = {
@@ -179,6 +183,39 @@ export const matchesDemoStep: DemoStep = {
       "Hemmamatch mot Västerskogs IK",
       "Västerskogs IK",
       now + 60 * MIN,
+    );
+
+    const svk = (persona: string): TenantContext => ({
+      ...as(persona),
+      clubId: id("svk"),
+    });
+    const erik = svk("erik");
+    for (const [context, team, forms] of [
+      [svk("sara"), "svk-minivolley", ["kidsvolley_2"]],
+      [erik, "svk-f2017", ["volleyball_4v4_5", "volleyball_4v4_4"]],
+      [svk("johan"), "svk-herr", ["volleyball", "beach_volleyball"]],
+    ] as const) {
+      await s.matches.setGroupFormats(context, id(team), {
+        formats: forms.map((key) => ({ key })),
+      });
+    }
+    await s.matches.setRuleNote(svk("anna"), "volleyball_4v4_5", {
+      note: "Hos oss räknar lagen själva poängen. Är ni oense spelas bollen om.",
+    });
+    // No answers asked for: it is there to be documented.
+    await s.activities.createActivity(
+      erik,
+      id("svk-f2017"),
+      {
+        kind: "match",
+        title: "Hemmamatch mot Norrby VK",
+        opponent: "Norrby VK",
+        homeAway: "home",
+        responseMode: "none",
+        startsAt: new Date(now + 90 * MIN).toISOString(),
+        endsAt: new Date(now + 150 * MIN).toISOString(),
+      },
+      { id: DEMO_MATCH_IDS.volleyballToday },
     );
   },
 };

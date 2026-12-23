@@ -24,6 +24,8 @@ const HEIGHT: Record<MatchPitch, number> = {
   ice_hockey: 125,
   basketball: 120,
   volleyball: 110,
+  badminton: 112,
+  beach_volleyball: 104,
   plain: 110,
 };
 const CORNERS: Partial<Record<MatchPitch, number>> = { ice_hockey: 14, floorball: 6 };
@@ -91,6 +93,19 @@ function inside(pitch: MatchPitch, h: number): PitchShape[] {
     // One's own half; the net is at the top.
     case "volleyball":
       return [across(4, true), across(h / 3)];
+    // One's own half within the outer lines, with the service lines.
+    case "badminton":
+      return [
+        across(4, true),
+        across(h * 0.31),
+        across(h * 0.9),
+        { type: "line", x1: 9, y1: 2, x2: 9, y2: h - 2 },
+        { type: "line", x1: 91, y1: 2, x2: 91, y2: h - 2 },
+        { type: "line", x1: 50, y1: h * 0.31, x2: 50, y2: h - 2 },
+      ];
+    // No attack line in the sand.
+    case "beach_volleyball":
+      return [across(4, true)];
     case "plain":
       return [across(half)];
   }

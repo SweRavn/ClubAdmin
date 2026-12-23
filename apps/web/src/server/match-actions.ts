@@ -12,6 +12,7 @@ import {
   MATCH_NOTE_TEXT_MAX,
   MATCH_PERIOD_KINDS,
   MATCH_PITCHES,
+  MATCH_RULE_NOTE_MAX,
   type MatchFormatReference,
   type MatchPosition,
   MAX_ON_PITCH,
@@ -56,6 +57,11 @@ export function formatOf(
   if (periodKind === "time" && !minutes) fields.periodMinutes = "required";
   const playersOnPitch = whole(form, "playersOnPitch");
   if (playersOnPitch === null) fields.playersOnPitch = "required";
+  const fewest = whole(form, "minOnPitch") ?? playersOnPitch;
+  if (fewest !== null && playersOnPitch !== null && (fewest < 1 || fewest > playersOnPitch)) {
+    fields.minOnPitch = "invalid";
+  }
+  const points = periodKind === "set" ? whole(form, "points") : null;
   const pitch = MATCH_PITCHES.find((p) => p === text(form, "pitch")) ?? "plain";
   if (periodCount === null || playersOnPitch === null || Object.keys(fields).length > 0) {
     return { fields };
@@ -70,6 +76,24 @@ export function formatOf(
       clockStops: form.get("clockStops") !== null,
       playersOnPitch,
       pitch,
+      // Always there, so that the API knows that the points were asked for too.
+      minOnPitch: fewest ?? playersOnPitch,
+      ...(points
+        ? {
+            ways: [
+              {
+                key: "own",
+                periodKind,
+                periodCount,
+                periodSeconds: null,
+                points,
+                lastPoints: whole(form, "lastPoints") ?? points,
+                lead: whole(form, "lead") ?? 1,
+                setsToWin: form.has("allSets") ? null : Math.floor(periodCount / 2) + 1,
+              },
+            ],
+          }
+        : {}),
     },
   };
 }
@@ -177,7 +201,54 @@ const noteCall = (form: FormData, noteId: string | null, note: NoteFields) => {
   };
 };
 
+/** The forms of a team as the page has them: "key:volleyball id:<uuid>", in order. */
+const formatReferences = (value: string): MatchFormatReference[] | null => {
+  const all = value.split(" ").filter(Boolean).map(formatReference);
+  return all.every((r) => r !== null) ? all : null;
+};
+
 export const MATCH_ACTIONS: Record<string, FormAction> = {
+  // The team's forms with one more, one less, or another first (P3.24).
+  "group-match-formats": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const formats = formatReferences(text(form, "formats"));
+      if (!groupId || !formats) return null;
+      return {
+        path: `/api/v1/groups/${groupId}/match-formats`,
+        method: "PUT",
+        body: { formats },
+      };
+    },
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/rules`),
+  },
+  "group-match-formats-add": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const formats = formatReferences(text(form, "formats"));
+      const added = formatReference(text(form, "format"));
+      if (!groupId || !formats || !added) return null;
+      return {
+        path: `/api/v1/groups/${groupId}/match-formats`,
+        method: "PUT",
+        body: { formats: [...formats, added] },
+      };
+    },
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/rules`),
+  },
+  "match-rule-note": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const format = formatReference(text(form, "format"));
+      if (!clubId || !format) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/match-formats/${"id" in format ? format.id : format.key}/rules`,
+        method: "PUT",
+        body: { note: text(form, "note").slice(0, MATCH_RULE_NOTE_MAX) || null },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+  },
   // A new time, or `remove`: a new event in the log that replaces the old one.
   "match-event-correct": {
     call: (form) => {

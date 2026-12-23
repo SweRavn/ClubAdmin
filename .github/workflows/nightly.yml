@@ -46,6 +46,23 @@ jobs:
         timeout-minutes: 10
         run: pnpm --filter @laganda/api test:volume
 
+  # Rule cards (P3.24, ADR 0073 decision 7) older than a year: someone has to
+  # read the source again. Its own job, so that it hides nothing else.
+  rule-cards:
+    name: Rule cards checked within a year
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm rules:check
+
   # P3.16 decision 10: the production stack (scripts/install.sh, as built
   # from this commit) in load-test mode (LOAD_TEST: development tokens, no
   # public URLs), seeded with `load --size 10`, and the k6 scenarios

@@ -1,0 +1,43 @@
+# P3.24: Erik chooses level 5 for F2017's match without coverage, asks the
+# way to play, and finds a rule in two taps from the match.
+appId: ${APP_ID}
+name: A level 5 match and its rules without coverage
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- openLink: ${APP_SCHEME}://activities/0199a000-0000-7000-8022-000000000004
+- scrollUntilVisible:
+    element:
+      id: "open-match"
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: "open-match"
+- extendedWaitUntil:
+    visible:
+      id: "match-sport-volleyball_4v4_5"
+    timeout: 20000
+- setAirplaneMode: enabled
+- tapOn:
+    id: "match-sport-volleyball_4v4_5"
+- tapOn:
+    id: "match-way-two_sets"
+- extendedWaitUntil:
+    visible:
+      id: "position-p1"
+    timeout: 10000
+- tapOn:
+    id: "match-rules"
+- extendedWaitUntil:
+    visible:
+      id: "rule-facts"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "rules-bounce"
+    direction: DOWN
+    timeout: 20000
+- setAirplaneMode: disabled

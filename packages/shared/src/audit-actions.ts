@@ -435,6 +435,8 @@ export const AUDIT_ACTIONS = [
   "match_format.changed",
   "match_formation.created",
   "match_formation.changed",
+  "match_rule_note.changed",
+  "group.match_formats.changed",
   // Team cash desks (P3.8).
   "cash_desk.created",
   "cash_desk.changed",

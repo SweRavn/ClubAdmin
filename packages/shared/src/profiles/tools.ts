@@ -10,8 +10,8 @@ import { z } from "../zod.ts";
 export interface ActivityTool {
   /** Where it is used from. */
   attachesTo: "group" | "activity" | "match";
-  /** What someone needs to use it; reading may be open to more. */
-  permission: RolePermission;
+  /** What someone needs to use it; reading may be open to more. Null: everyone who sees the group. */
+  permission: RolePermission | null;
   /** What a club sets for it. */
   settings: z.ZodType<Record<string, unknown>>;
   /** Which profiles may offer it. */
@@ -32,6 +32,13 @@ export const ACTIVITY_TOOLS = {
   playing_time: match("playing_time"),
   score: match("score"),
   notes: match("notes"),
+  /** Rule cards for the forms the team plays (P3.24, ADR 0073 decision 7): read, never recorded. */
+  rules: {
+    attachesTo: "group",
+    permission: null,
+    settings: noSettings,
+    families: ["general", "sport"],
+  },
   /** What a choir or an orchestra plays: the works, their sheet music, a concert's order. */
   repertoire: {
     attachesTo: "activity",

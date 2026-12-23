@@ -132,6 +132,7 @@ API:
 ```
 pnpm api:client       # regenerate packages/api-client (openapi.json + types); commit the result
 pnpm api:breaking     # fail on breaking API changes against origin/main (ADR 0029; needs Go)
+pnpm rules:check      # rule cards nobody has compared with their source for a year (nightly; ADR 0073)
 pnpm test:integration # integration tests against the local services (needs pnpm dev:services)
 pnpm --filter @laganda/api build && pnpm --filter @laganda/api bench   # request-pipeline benchmark
 pnpm load:run         # k6 load scenarios against a LOAD_TEST stack (load/README.md)

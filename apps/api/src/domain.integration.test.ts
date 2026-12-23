@@ -453,6 +453,12 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO match_playing_times (club_id, match_record_id, person_id, group_id, played_on,
           seconds, periods, started)
         SELECT ${a.id}, id, ${member.id}, ${group.id}, '2030-01-01', 60, 1, true FROM mr`);
+      // The forms a group plays, and the club's note on one's rules (P3.24).
+      await tx.execute(sql`
+        WITH g AS (INSERT INTO group_match_formats (club_id, group_id, formats)
+          VALUES (${a.id}, ${group.id}, '[{"key":"volleyball"}]'))
+        INSERT INTO match_rule_notes (club_id, format, text)
+        VALUES (${a.id}, 'volleyball', 'Fixture')`);
       // A coach's note at a match (P3.22 part B).
       await tx.execute(sql`
         INSERT INTO match_notes (id, club_id, activity_id, group_id, author_person_id, text, occurred_at)

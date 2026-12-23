@@ -128,6 +128,7 @@ import {
   GroupFeesSchema,
   type GroupList,
   GroupListSchema,
+  GroupMatchFormatsSchema,
   GroupMemberListSchema,
   GroupPartsSchema,
   GroupProfileSchema,
@@ -158,6 +159,7 @@ import {
   MatchDocumentationSchema,
   MatchFormatListSchema,
   MatchNoteListSchema,
+  MatchRuleNoteSchema,
   MemberExportListSchema,
   MemberImportListSchema,
   MemberImportRowPageSchema,
@@ -2031,6 +2033,20 @@ export const getMatchFormats = cache((clubId: string, archived: boolean) =>
   apiGet(
     `/api/v1/clubs/${requireId(clubId)}/match-formats?archived=${archived}`,
     MatchFormatListSchema,
+    { nullOn: [403, 404] },
+  ),
+);
+
+/** The forms a team plays (P3.24), and the club's words on a form's rules. */
+export const getTeamForms = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/match-formats`, GroupMatchFormatsSchema, {
+    nullOn: [403, 404],
+  }),
+);
+export const getRuleNote = cache((clubId: string, format: string) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/match-formats/${encodeURIComponent(format)}/rules`,
+    MatchRuleNoteSchema,
     { nullOn: [403, 404] },
   ),
 );

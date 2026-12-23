@@ -223,6 +223,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
               </a>
             </>
           ) : null}
+          {group.profile?.tools.includes("rules") ? (
+            <>
+              {" · "}
+              <a
+                href={`/groups/${group.id}/rules`}
+                className="underline"
+                data-testid="group-rules-link"
+              >
+                {t("profiles.toolNames.rules")}
+              </a>
+            </>
+          ) : null}
           {group.canGiveBadges ? (
             <>
               {" · "}

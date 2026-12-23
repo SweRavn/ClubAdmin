@@ -20,7 +20,9 @@ import {
   CreateMatchFormationSchema,
   CreateMatchFormatSchema,
   deviceClockOffset,
+  type GroupMatchFormats,
   happensInMatch,
+  inWay,
   isMatchToolKey,
   localDate,
   MATCH_EVENTS_MAX,
@@ -30,6 +32,7 @@ import {
   matchClock,
   type MatchEvent,
   type MatchEventRefusal,
+  type MatchFormatContent,
   type MatchFormatCopy,
   type MatchFormationCopy,
   type MatchFormatReference,
@@ -37,9 +40,13 @@ import {
   parseMatchEventBody,
   playingTime,
   type PlayingTimeQuery,
+  type PutMatchRuleNoteInput,
+  PutMatchRuleNoteSchema,
   type RecordMatchEventsInput,
   RecordMatchEventsSchema,
   type RolePermission,
+  type SetGroupMatchFormatsInput,
+  SetGroupMatchFormatsSchema,
   type SetMatchInput,
   SetMatchSchema,
   SHIPPED_MATCH_FORMATS,
@@ -63,6 +70,10 @@ import type { ClubRolesService } from "../roles/index.ts";
 import * as repo from "./matches.repository.ts";
 
 const DAY_MS = 86_400_000;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+/** What a rule note is kept by: a shipped form's key, or the ID of the club's own. */
+const formOf = (format: { id: string | null; key: string | null }): string =>
+  format.id ?? format.key ?? "";
 /** How long before and after the activity something can have happened in it. */
 const EVENT_MARGIN_MS = DAY_MS;
 /** A team's numbers, read in one statement. */
@@ -107,7 +118,8 @@ export interface MatchView {
   record: repo.RecordRow | null;
   events: EventView[];
   players: { personId: string; jerseyNumber: number | null; expected: boolean }[];
-  previous: { format: MatchFormatReference; formation: MatchFormatReference } | null;
+  previous: { format: MatchFormatReference; formation: MatchFormatReference; way?: string } | null;
+  teamFormats: MatchFormatReference[];
   serverTime: Date;
 }
 
@@ -171,6 +183,32 @@ function toMatchEvents(rows: readonly repo.EventRow[], who: Map<string, string>)
       },
     ];
   });
+}
+
+const BASE_FIELDS: ReadonlySet<string> = new Set([
+  "name",
+  "sport",
+  "periodKind",
+  "periodCount",
+  "periodSeconds",
+  "clockStops",
+  "playersOnPitch",
+  "pitch",
+]);
+
+/**
+ * A changed format. A client from before P3.24 sends only the format's own
+ * fields: what the form says stays, except the ways when the periods no
+ * longer are theirs.
+ */
+function keepForm(before: MatchFormatContent, after: MatchFormatContent): MatchFormatContent {
+  if (Object.keys(after).some((k) => !BASE_FIELDS.has(k))) return after;
+  const { ways, ...kept } = before;
+  const same =
+    ways?.[0]?.periodKind === after.periodKind &&
+    ways[0].periodCount === after.periodCount &&
+    ways[0].periodSeconds === after.periodSeconds;
+  return { ...kept, ...(same ? { ways } : {}), ...after };
 }
 
 export class MatchesService {
@@ -256,7 +294,7 @@ export class MatchesService {
         await repo.formations(tx, context.clubId, { groupIds: null, archived: false })
       ).filter((f) => f.formatId === formatId);
       const next = {
-        content: patch.format ?? row.content,
+        content: patch.format ? keepForm(row.content, patch.format) : row.content,
         archived: patch.archived ?? row.archived,
       };
       if (
@@ -420,6 +458,92 @@ export class MatchesService {
     return { id: row.id, key: null, name: row.name, positions: row.positions };
   }
 
+  // --- The forms a team plays, and the club's notes on the rules (P3.24) ---------------
+
+  /** The team's forms in its order, with the club's notes; one that is gone is left out. */
+  groupFormats(
+    context: TenantContext,
+    groupId: string,
+  ): Promise<Omit<GroupMatchFormats, "canManage">> {
+    return this.db.withTenant(context, (tx) => this.groupFormatsInTx(tx, context.clubId, groupId));
+  }
+
+  private async groupFormatsInTx(tx: Tx, clubId: string, groupId: string) {
+    const references = await repo.groupFormats(tx, groupId);
+    // The club's own are read together, and only when the team has one.
+    const own = references.some((r) => "id" in r)
+      ? await repo.formats(tx, clubId, { archived: false })
+      : [];
+    const formats = references.flatMap((r): MatchFormatCopy[] => {
+      if ("key" in r) {
+        const shipped = shippedMatchFormat(r.key);
+        return shipped ? [{ id: null, key: shipped.key, ...shipped.format }] : [];
+      }
+      const row = own.find((f) => f.id === r.id);
+      return row ? [{ id: row.id, key: null, ...row.content }] : [];
+    });
+    const notes = await repo.ruleNotes(tx, clubId, formats.map(formOf));
+    return {
+      items: formats.map((format) => ({ format, note: notes.get(formOf(format)) ?? null })),
+    };
+  }
+
+  setGroupFormats(
+    context: TenantContext,
+    groupId: string,
+    input: SetGroupMatchFormatsInput,
+  ): Promise<Omit<GroupMatchFormats, "canManage">> {
+    const { formats } = parseInput(SetGroupMatchFormatsSchema, input);
+    const wanted = formats.map((r) => JSON.stringify(r));
+    if (new Set(wanted).size !== wanted.length) throw new DomainError("match_format_unknown");
+    return this.db.withTenant(context, async (tx) => {
+      const own = formats.some((r) => "id" in r)
+        ? new Set((await repo.formats(tx, context.clubId, { archived: false })).map((f) => f.id))
+        : new Set<string>();
+      if (!formats.every((r) => ("key" in r ? shippedMatchFormat(r.key) : own.has(r.id)))) {
+        throw new DomainError("match_format_unknown");
+      }
+      await repo.setGroupFormats(tx, context.clubId, groupId, formats);
+      await audit.record(tx, {
+        action: "group.match_formats.changed",
+        resourceType: "group",
+        resourceId: groupId,
+        changedFields: ["formats"],
+      });
+      return this.groupFormatsInTx(tx, context.clubId, groupId);
+    });
+  }
+
+  ruleNote(context: TenantContext, form: string): Promise<string | null> {
+    return this.db.withTenant(context, async (tx) => {
+      const notes = await repo.ruleNotes(tx, context.clubId, [form]);
+      return notes.get(form) ?? null;
+    });
+  }
+
+  setRuleNote(
+    context: TenantContext,
+    form: string,
+    input: PutMatchRuleNoteInput,
+  ): Promise<string | null> {
+    const { note } = parseInput(PutMatchRuleNoteSchema, input);
+    return this.db.withTenant(context, async (tx) => {
+      const known =
+        shippedMatchFormat(form) !== undefined ||
+        (UUID.test(form) &&
+          (await repo.formats(tx, context.clubId, { id: form, archived: true })).length > 0);
+      if (!known) throw new DomainError("not_found");
+      await repo.setRuleNote(tx, context.clubId, form, note);
+      await audit.record(tx, {
+        action: "match_rule_note.changed",
+        resourceType: "club",
+        resourceId: context.clubId,
+        changedFields: ["text"],
+      });
+      return note;
+    });
+  }
+
   // --- The match --------------------------------------------------------------------
 
   /** The caller's tools that are in use for the team. */
@@ -515,6 +639,8 @@ export class MatchesService {
           record || !tools.includes("clock")
             ? null
             : await this.previous(tx, context.clubId, groupId, activityId),
+        // Only to choose from: once the match has its form, nobody asks.
+        teamFormats: record || !tools.includes("clock") ? [] : await repo.groupFormats(tx, groupId),
         serverTime: this.now(),
       };
     });
@@ -533,7 +659,12 @@ export class MatchesService {
     const format = await this.formatOf(tx, clubId, refer(last.format));
     const formation =
       format && (await this.formationOf(tx, clubId, groupId, format, refer(last.formation)));
-    return formation ? { format: refer(last.format), formation: refer(last.formation) } : null;
+    if (!formation) return null;
+    return {
+      format: refer(last.format),
+      formation: refer(last.formation),
+      ...(last.format.way ? { way: last.format.way.key } : {}),
+    };
   }
 
   /**
@@ -610,12 +741,14 @@ export class MatchesService {
       if (
         record?.groupId === groupId &&
         same(record.format, data.format) &&
-        same(record.formation, data.formation)
+        same(record.formation, data.formation) &&
+        (data.way === undefined || record.format.way?.key === data.way)
       ) {
         return;
       }
       if (record && record.status !== "not_started") throw new DomainError("match_started");
-      const format = await this.formatOf(tx, context.clubId, data.format);
+      const found = await this.formatOf(tx, context.clubId, data.format);
+      const format = found && inWay(found, data.way ?? null);
       const formation =
         format && (await this.formationOf(tx, context.clubId, groupId, format, data.formation));
       if (!format || !formation) throw new DomainError("match_format_unknown");

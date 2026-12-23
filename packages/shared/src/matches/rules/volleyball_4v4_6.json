@@ -1,0 +1,35 @@
+{
+  "format": "volleyball_4v4_6",
+  "source": "Regelbok 4 mot 4, Level 4-7",
+  "version": "v2",
+  "url": "https://volleyboll.se/forbundet/valkommen-till-volleyboll/grenar-och-spelformer/4-mot-4-level-4-7",
+  "checkedOn": "2026-12-23",
+  "remarks": "The web page gives 200-230 g for the youth ball, the rule book 200-240 g; the rule book decides.",
+  "sections": [
+    {
+      "heading": "serve",
+      "rules": ["four_serve_baseline"]
+    },
+    {
+      "heading": "touches",
+      "rules": ["four_at_most_three", "four_no_catch", "any_body_part", "not_twice", "block_free"]
+    },
+    {
+      "heading": "bounce",
+      "rules": ["four_bounce_limited", "four_bounce_where"]
+    },
+    {
+      "heading": "rotation",
+      "rules": ["four_order", "four_resting", "four_max_serves", "four_all_play"]
+    },
+    {
+      "heading": "net",
+      "rules": ["net_no_touch", "net_foot", "four_back_row"]
+    },
+    {
+      "heading": "winning",
+      "rules": ["four_ways", "four_start_score", "four_timeouts"]
+    }
+  ],
+  "news": ["four_serve_baseline", "four_bounce_limited"]
+}

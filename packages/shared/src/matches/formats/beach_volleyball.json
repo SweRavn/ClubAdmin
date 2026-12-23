@@ -1,0 +1,112 @@
+{
+  "key": "beach_volleyball",
+  "format": {
+    "name": "Beach volleyball",
+    "sport": "Beach volleyball",
+    "periodKind": "set",
+    "periodCount": 3,
+    "periodSeconds": null,
+    "clockStops": false,
+    "playersOnPitch": 2,
+    "pitch": "beach_volleyball",
+    "series": "beach",
+    "teamSize": {
+      "min": 2,
+      "max": 2
+    },
+    "rotation": {
+      "maxServes": null,
+      "restingRotateIn": false,
+      "lastServerIsBackRow": false
+    },
+    "sideChange": {
+      "points": 7,
+      "lastPoints": 5
+    },
+    "facts": {
+      "courts": [
+        {
+          "length": 16,
+          "width": 8
+        }
+      ],
+      "net": [
+        {
+          "group": "men",
+          "cm": 243
+        },
+        {
+          "group": "women",
+          "cm": 224
+        },
+        {
+          "group": "mixed",
+          "cm": 235
+        },
+        {
+          "group": "boys_u16",
+          "cm": 235
+        },
+        {
+          "group": "girls_u16",
+          "cm": 218
+        },
+        {
+          "group": "open_u16",
+          "cm": 224
+        },
+        {
+          "group": "boys_u15",
+          "cm": 224
+        },
+        {
+          "group": "girls_u15",
+          "cm": 218
+        }
+      ],
+      "balls": [
+        {
+          "min": 260,
+          "max": 280
+        }
+      ]
+    },
+    "ways": [
+      {
+        "key": "best_of_3",
+        "periodKind": "set",
+        "periodCount": 3,
+        "periodSeconds": null,
+        "points": 21,
+        "lastPoints": 15,
+        "lead": 2,
+        "setsToWin": 2
+      }
+    ],
+    "country": "SE"
+  },
+  "formations": [
+    {
+      "key": "beach_volleyball-basic",
+      "name": "Side by side",
+      "positions": [
+        {
+          "id": "right",
+          "label": "R",
+          "name": "Right",
+          "x": 0.75,
+          "y": 0.5,
+          "goalkeeper": false
+        },
+        {
+          "id": "left",
+          "label": "L",
+          "name": "Left",
+          "x": 0.25,
+          "y": 0.5,
+          "goalkeeper": false
+        }
+      ]
+    }
+  ]
+}

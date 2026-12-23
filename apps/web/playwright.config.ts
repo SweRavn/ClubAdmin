@@ -148,11 +148,13 @@ export default defineConfig({
         // Match documentation (P3.22): Göran adds a sport and a formation to IK Norrbacka,
         // Ahmed one for P2012.
         { name: "matches", testMatch: /matches\.spec\.ts/, dependencies: ["sections"] },
+        // The forms of a sport and their rules (P3.24), on SVK's teams.
+        { name: "match-rules", testMatch: /match-rules\.spec\.ts/, dependencies: ["matches"] },
         // Activity profiles (P3.23): Göran for F2015, and P2012's parts; put back at the end.
         {
           name: "activity-profiles",
           testMatch: /activity-profiles\.spec\.ts/,
-          dependencies: ["matches"],
+          dependencies: ["match-rules"],
         },
         // The choir's repertoire and its concert (P3.23 part B): Britt, put back at the end.
         {

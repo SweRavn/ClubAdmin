@@ -305,6 +305,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
   | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 200, 115 |
   | A club's activity profiles, a group's profile, its parts (P3.23) | 3, 2, 5 | budget 30, 110, 400 |
+  | A team's forms, the club's words on a form's rules (P3.24) | 4, 3 | budget 110, 20 |
   | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | A choir's works, a concert's programme, changing it, opening sheet music (P3.23 B) | 5, 5, 12, 6 | budget 120, 110, 380, 90 |
   | A troop's badges, giving one, taking it back, a person's (P3.23 C) | 6, 11, 5, 3 | budget 260, 480, 190, 60 |

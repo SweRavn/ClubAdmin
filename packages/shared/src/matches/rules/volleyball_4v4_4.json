@@ -1,0 +1,34 @@
+{
+  "format": "volleyball_4v4_4",
+  "source": "Regelbok 4 mot 4, Level 4-7",
+  "version": "v2",
+  "url": "https://volleyboll.se/forbundet/valkommen-till-volleyboll/grenar-och-spelformer/4-mot-4-level-4-7",
+  "checkedOn": "2026-12-23",
+  "sections": [
+    {
+      "heading": "serve",
+      "rules": ["four_serve_first_two", "four_serve_underarm_line", "four_underarm_waist"]
+    },
+    {
+      "heading": "touches",
+      "rules": ["four_three_touches", "four_second_catch", "not_twice", "block_free_over"]
+    },
+    {
+      "heading": "bounce",
+      "rules": ["four_bounce_before", "four_bounce_where"]
+    },
+    {
+      "heading": "rotation",
+      "rules": ["four_order", "four_resting", "four_max_serves", "four_all_play"]
+    },
+    {
+      "heading": "net",
+      "rules": ["net_no_touch", "net_foot", "four_back_row"]
+    },
+    {
+      "heading": "winning",
+      "rules": ["four_ways", "four_start_score", "four_timeouts", "four_everyone_wins"]
+    }
+  ],
+  "news": ["four_three_touches", "four_second_catch", "four_bounce_before"]
+}

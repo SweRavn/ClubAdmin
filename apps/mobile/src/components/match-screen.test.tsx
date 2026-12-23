@@ -249,6 +249,83 @@ describe("the score", () => {
   });
 });
 
+describe("a form with ways to play it (P3.24)", () => {
+  const LEVEL_5 = { key: "volleyball_4v4_5" };
+  const basic = { format: LEVEL_5, formation: { key: "volleyball_4v4_5-basic" } };
+  const both = ["clock", "playing_time", "score"];
+  const setup = () => client.getQueryData<LocalMatch>(["matchLocal", ACTIVITY, ME])!.setup!.input;
+  const score = (side: string, points: number) => {
+    for (let i = 0; i < points; i++) press(`score-${side}-1`);
+  };
+  const notice = () => screen.queryByTestId("score-notice");
+
+  it("comes with the team's own first, asks the way, and not a formation there is no choice in", () => {
+    show(doc({ tools: both, teamFormats: [LEVEL_5, { key: "volleyball_4v4_4" }] }));
+    const own = within(screen.getByTestId("match-forms-team"));
+    expect(own.getAllByRole("button")).toHaveLength(2);
+    expect(
+      within(screen.getByTestId("match-forms-volleyball_4v4")).getAllByRole("button"),
+    ).toHaveLength(2);
+    press("match-sport-volleyball_4v4_5");
+    press("match-way-timed_2x12");
+    expect(screen.getByTestId("match-pitch")).toBeTruthy();
+    expect(setup()).toMatchObject({ ...basic, way: "timed_2x12" });
+    expect(screen.getByTestId("match-rules")).toBeTruthy();
+  });
+
+  it("asks nothing at Kidsvolley, where there is one way", () => {
+    show(doc({ tools: both }));
+    press("match-sport-kidsvolley_3");
+    expect(setup().way).toBe("timed_10");
+    press("match-clock-main");
+    press("score-own-3");
+    press("score-own-1");
+    expect(screen.getByTestId("score-own").props.children).toBe("4");
+  });
+
+  it("suggests last time's way, plays two sets to 25 with three players, and says who won", () => {
+    show(doc({ tools: both, previous: { ...basic, way: "two_sets" } }));
+    press("match-same-as-last");
+    expect(setup().way).toBe("two_sets");
+    for (const [position, n] of [
+      ["p1", 1],
+      ["p2", 2],
+      ["p3", 3],
+    ] as const) {
+      press(`position-${position}`);
+      press(`place-${id(n)}`);
+    }
+    press("match-clock-main");
+    score("own", 24);
+    expect(notice()).toBeNull();
+    score("own", 1);
+    expect(notice()).toHaveTextContent("Vårt lag har vunnit setet.");
+    press("match-clock-main");
+    expect(screen.getByTestId("score-sets")).toHaveTextContent("Set 1–0");
+    tick(1000);
+    press("match-clock-main");
+    score("opponent", 25);
+    // Both sets are played: nobody has won the match.
+    expect(notice()).toHaveTextContent("Motståndarna har vunnit setet.");
+  });
+
+  it("reminds of changing sides at beach, and of the won match", () => {
+    show(doc({ tools: ["clock", "score"], players: [] }));
+    press("match-sport-beach_volleyball");
+    press("match-clock-main");
+    score("own", 7);
+    expect(notice()).toHaveTextContent("Dags att byta sida.");
+    score("own", 1);
+    expect(notice()).toBeNull();
+    score("own", 13);
+    press("match-clock-main");
+    tick(1000);
+    press("match-clock-main");
+    score("own", 21);
+    expect(notice()).toHaveTextContent("Vårt lag har vunnit matchen.");
+  });
+});
+
 describe("the match screen", () => {
   it("documents a match from start to finish without coverage", () => {
     show();

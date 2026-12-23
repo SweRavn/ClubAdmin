@@ -4,7 +4,8 @@
 // the club's sports and formations; a coach adds and changes the own team's
 // formations. What is removed from the lists can be put back; matches keep
 // their copy.
-import type { MatchFormat, MatchFormation } from "@laganda/shared";
+import { formatFacts } from "@laganda/i18n";
+import { type MatchFormat, type MatchFormation, ruleCard } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -97,16 +98,18 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
             {matchFormatName(t, format)}
           </span>
           <span className="text-sm text-muted">
-            {format.periodSeconds === null
-              ? t("matches.setFacts", { players: format.playersOnPitch, count: format.periodCount })
-              : t("matches.formatFacts", {
-                  players: format.playersOnPitch,
-                  count: format.periodCount,
-                  length: t("matches.minutes", {
-                    minutes: Math.round(format.periodSeconds / 60),
-                  }),
-                })}
+            {formatFacts((key, values) => t(key as never, values as never), format)}
           </span>
+          {ruleCard(format.key) || own ? (
+            <a
+              className="text-sm text-accent underline"
+              href={`${base}/rules?format=${encodeURIComponent(referenceOf(format))}`}
+              aria-label={`${t("matches.admin.rules")}: ${matchFormatName(t, format)}`}
+              data-testid="match-format-rules"
+            >
+              {t("matches.admin.rules")}
+            </a>
+          ) : null}
         </h3>
         {item.formations.length === 0 ? (
           <p className="text-sm text-muted">{t("matches.admin.noFormations")}</p>

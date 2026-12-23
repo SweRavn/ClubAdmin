@@ -8,7 +8,7 @@
 // (components/match-score.tsx). The screen stays on while the match runs, and screenshots
 // are blocked while protected players are shown.
 
-import { type MatchFormationCopy, type PlayingTime } from "@laganda/shared";
+import { inWay, localDate, type MatchFormationCopy, type PlayingTime } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
@@ -34,6 +34,7 @@ import {
   playerName,
   positionTexts,
   prepare,
+  rulesLink,
   swap,
 } from "../../../components/match-logic.ts";
 import { MatchBar, MatchNotesOnly } from "../../../components/match-notes.tsx";
@@ -129,15 +130,21 @@ function MatchDocumentation({ activityId }: { activityId: string }) {
           <SetupChooser
             formats={formats.data.items}
             previous={doc.previous}
+            team={doc.teamFormats}
+            date={localDate(
+              new Date(activity.data?.startsAt ?? Date.now()),
+              activity.data?.timeZone ?? "UTC",
+            )}
             sportOnly={!plays}
-            onChoose={({ format, formation }: Choice) => {
+            onChoose={({ format, formation, way }: Choice) => {
               match.setUp(
                 {
                   groupId: doc.groupId,
                   format: referTo(format),
                   formation: referTo(formation),
+                  ...(way ? { way } : {}),
                 },
-                format,
+                inWay(format, way) ?? format,
                 formation,
               );
               setChoosing(false);
@@ -412,7 +419,7 @@ function Running({
         <ScoreBar
           score={score}
           format={format}
-          period={clock.period}
+          clock={clock}
           opponent={opponent}
           disabled={follows("score")}
           onEvent={act}
@@ -471,6 +478,7 @@ function Running({
         activityId={activityId}
         offset={offset}
         notes={match.doc?.tools.includes("notes")}
+        rules={rulesLink(match)}
       />
       {undo && !open ? <UndoBar onUndo={takeBack} /> : null}
       {open?.kind === "position" ? (

@@ -32,10 +32,13 @@ export function MatchBar({
   activityId,
   offset,
   notes = false,
+  rules,
 }: {
   activityId: string;
   offset: number;
   notes?: boolean | undefined;
+  /** Where the form's rules are (P3.24); left out when there are none. */
+  rules?: string | null;
 }) {
   const t = useTranslations("matches");
   const theme = useTheme();
@@ -75,6 +78,14 @@ export function MatchBar({
           onPress={() => router.push(`/match-log/${activityId}`)}
           testID="match-timeline"
         />
+        {rules ? (
+          <Button
+            kind="secondary"
+            label={t("rules")}
+            onPress={() => router.push(rules)}
+            testID="match-rules"
+          />
+        ) : null}
       </View>
       {writing ? <NoteSheet notes={store} note={null} onClose={() => setWriting(false)} /> : null}
     </>

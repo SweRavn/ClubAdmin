@@ -178,6 +178,7 @@ export async function sendMatch(
             body: {
               format: setup.input.format,
               formation: setup.input.formation,
+              ...(setup.input.way ? { way: setup.input.way } : {}),
               ...(setup.input.groupId ? { groupId: setup.input.groupId } : {}),
             },
           }),
