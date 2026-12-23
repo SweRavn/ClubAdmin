@@ -3,6 +3,7 @@
 // transaction as the change. Club, actor, request and IP hash come from the
 // transaction's context.
 
+import { countAuditEvent } from "@laganda/server-kit/security-metrics";
 import type { AuditAction } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 
@@ -28,6 +29,7 @@ async function record(tx: Tx, event: AuditEvent): Promise<void> {
       ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(event.changedFields ?? [])}::jsonb)),
       app.setting('app.ip_hash'), app.current_request_id()
     )`);
+  countAuditEvent(event.action);
 }
 
 /**
@@ -54,6 +56,7 @@ async function recordMany(tx: Tx, events: readonly AuditEvent[]): Promise<void> 
       app.setting('app.ip_hash'), app.current_request_id()
     FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
       AS e(action text, "resourceType" text, "resourceId" uuid, "changedFields" jsonb)`);
+  for (const event of events) countAuditEvent(event.action);
 }
 
 export const audit = { record, recordMany };

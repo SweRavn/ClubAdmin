@@ -22,7 +22,8 @@
     "./signatures": "./src/signatures.ts",
     "./virus-scan": "./src/virus-scan.ts",
     "./safe-fetch": "./src/safe-fetch.ts",
-    "./feeds": "./src/feeds.ts"
+    "./feeds": "./src/feeds.ts",
+    "./security-metrics": "./src/security-metrics.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# promtool test of the security alerts (S.3); run by CI (security.yml).
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  # The very first event of a counter, which increase() alone misses.
+  - interval: 1m
+    input_series:
+      - series: 'laganda_refusals_total{problem="row-security"}'
+        values: "_x20 1x20"
+      - series: 'laganda_audit_events_total{action="platform.operator.added"}'
+        values: "_x20 1x20"
+    alert_rule_test:
+      - { eval_time: 15m, alertname: LagandaRowSecurityViolation, exp_alerts: [] }
+      - eval_time: 25m
+        alertname: LagandaRowSecurityViolation
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "The database refused a write outside the caller's club, a bug or an attack"
+              runbook: docs/operations/incident.md
+      - eval_time: 25m
+        alertname: LagandaOperatorsChanged
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "The installation's operators changed; was it you?"
+              runbook: docs/operations/incident.md
+      # Over: nothing new for ten minutes.
+      - { eval_time: 40m, alertname: LagandaRowSecurityViolation, exp_alerts: [] }
+  # A later event, and exports: 60 an hour alerts, 6 an hour does not.
+  - interval: 1m
+    input_series:
+      - series: 'laganda_refusals_total{problem="row-security"}'
+        values: "3x30 4x30"
+      - series: 'laganda_audit_events_total{action="members.exported"}'
+        values: "0x60 0+1x60"
+      - series: 'laganda_audit_events_total{action="member.updated"}'
+        values: "0+100x120"
+    alert_rule_test:
+      - { eval_time: 29m, alertname: LagandaRowSecurityViolation, exp_alerts: [] }
+      - eval_time: 33m
+        alertname: LagandaRowSecurityViolation
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "The database refused a write outside the caller's club, a bug or an attack"
+              runbook: docs/operations/incident.md
+      - { eval_time: 60m, alertname: LagandaManyExports, exp_alerts: [] }
+      - eval_time: 121m
+        alertname: LagandaManyExports
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "60 exports of personal data or books in an hour"
+              runbook: docs/operations/incident.md
+  # Refusals: many and a large share alerts; the same number in heavy traffic does not.
+  - interval: 1m
+    input_series:
+      - series: 'laganda_refusals_total{problem="unauthorized"}'
+        values: "0+100x40"
+      - series: 'laganda_http_server_duration_milliseconds_count{http_route="/a"}'
+        values: "0+200x40"
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: LagandaManyRefusals
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "1k refused requests in ten minutes"
+              runbook: docs/operations/incident.md
+  - interval: 1m
+    input_series:
+      - series: 'laganda_refusals_total{problem="unauthorized"}'
+        values: "0+100x40"
+      - series: 'laganda_http_server_duration_milliseconds_count{http_route="/a"}'
+        values: "0+2000x40"
+    alert_rule_test:
+      - { eval_time: 30m, alertname: LagandaManyRefusals, exp_alerts: [] }

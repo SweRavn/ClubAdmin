@@ -2,8 +2,9 @@
 // Converts any error into an RFC 9457 problem-details response (used by
 // ProblemDetailsFilter).
 
-import { isCheckViolation } from "@laganda/db";
+import { isCheckViolation, isRlsViolation } from "@laganda/db";
 import { negotiateLocale, translate } from "@laganda/i18n";
+import { countRefusal } from "@laganda/server-kit/security-metrics";
 import {
   PROBLEM_CONTENT_TYPE,
   type ProblemDetails,
@@ -33,6 +34,9 @@ const FASTIFY_CODES: Record<string, ProblemSlug> = {
   FST_ERR_CTP_EMPTY_JSON_BODY: "bad-request",
   FST_ERR_CTP_INVALID_JSON_BODY: "bad-request",
 };
+
+/** Statuses that say someone asked for what they may not have, or too often. */
+const REFUSALS: ReadonlySet<number> = new Set([401, 403, 404, 429]);
 
 export function resolveProblem(error: unknown): ResolvedProblem {
   if (error instanceof ProblemError) {
@@ -94,6 +98,9 @@ export function sendProblem(
   reply: FastifyReply,
 ): FastifyReply {
   const resolved = resolveProblem(error);
+  // For the security alerts (infra/docker/observability/alerts.yml).
+  if (isRlsViolation(error)) countRefusal("row-security");
+  else if (REFUSALS.has(resolved.status)) countRefusal(resolved.slug);
   if (resolved.unexpected) {
     request.log.error({ err: error, requestId: request.id }, "unhandled error");
   } else {

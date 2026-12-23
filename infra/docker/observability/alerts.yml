@@ -77,6 +77,54 @@ groups:
           summary: New passwords are not checked against known breaches (the API's log names the reason)
           runbook: docs/operations/production.md
 
+      # --- Security (S.3, docs/ncsc.md; what to do: docs/operations/incident.md) ---
+      # `unless … offset` first: it catches a counter's very first event, for
+      # which increase() says 0. Tested by alerts.test.yml.
+      - alert: LagandaRowSecurityViolation
+        expr: |
+          sum((laganda_refusals_total{problem="row-security"}
+              unless laganda_refusals_total{problem="row-security"} offset 10m)
+            or increase(laganda_refusals_total{problem="row-security"}[10m])) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: The database refused a write outside the caller's club, a bug or an attack
+          runbook: docs/operations/incident.md
+
+      - alert: LagandaOperatorsChanged
+        expr: |
+          sum((laganda_audit_events_total{action=~"platform[.]operator[.].*"}
+              unless laganda_audit_events_total{action=~"platform[.]operator[.].*"} offset 10m)
+            or increase(laganda_audit_events_total{action=~"platform[.]operator[.].*"}[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: The installation's operators changed; was it you?
+          runbook: docs/operations/incident.md
+
+      - alert: LagandaManyExports
+        expr: sum(increase(laganda_audit_events_total{action=~".*[.](exported|export[.]downloaded)"}[1h])) > 30
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | humanize }} exports of personal data or books in an hour"
+          runbook: docs/operations/incident.md
+
+      # Someone tries tokens, IDs or addresses: many refusals, and a large
+      # share of the traffic.
+      - alert: LagandaManyRefusals
+        expr: |
+          sum(increase(laganda_refusals_total[10m])) > 500
+          and
+          sum(increase(laganda_refusals_total[10m]))
+          > 0.2 * sum(increase(laganda_http_server_duration_milliseconds_count[10m]))
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | humanize }} refused requests in ten minutes"
+          runbook: docs/operations/incident.md
+
       - alert: LagandaDiskFilling
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
         for: 15m
