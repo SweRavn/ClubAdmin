@@ -235,6 +235,7 @@ function Running({
     if (changes) setChanges(swap(state.lineup, changes, a, b));
     else act(lineupEvent(swap(state.lineup, new Map(), a, b)));
     setPicked(null);
+    setOpen(null);
   };
   const pressPosition = (positionId: string) => {
     if (picked?.kind === "bench") place(positionId, picked.personId);
@@ -363,6 +364,16 @@ function Running({
         <>
           <Button
             kind="secondary"
+            label={
+              started
+                ? t("matches.formationNow", { formation: formation.name })
+                : t("matches.changeSetup")
+            }
+            onPress={() => (started ? setOpen({ kind: "formation" }) : onChangeSetup())}
+            testID="match-change-formation"
+          />
+          <Button
+            kind="secondary"
             label={t("matches.several")}
             onPress={() => setChanges(new Map())}
             testID="match-several"
@@ -372,12 +383,6 @@ function Running({
             label={t("matches.squad")}
             onPress={() => setOpen({ kind: "squad" })}
             testID="match-squad"
-          />
-          <Button
-            kind="secondary"
-            label={t(started ? "matches.changeFormation" : "matches.changeSetup")}
-            onPress={() => (started ? setOpen({ kind: "formation" }) : onChangeSetup())}
-            testID="match-change-formation"
           />
         </>
       )}
@@ -472,16 +477,13 @@ function Running({
         <PositionSheet
           formation={formation}
           positionId={open.positionId}
-          holder={lineup.get(open.positionId) ?? null}
+          lineup={lineup}
           bench={onBench.filter((id) => !state.players.get(id)?.sentOff)}
           players={players}
           played={played}
           onClose={close}
           onPlace={(personId) => place(open.positionId, personId)}
-          onSwap={() => {
-            setPicked({ kind: "position", positionId: open.positionId });
-            setOpen(null);
-          }}
+          onSwap={(other) => changePlaces(open.positionId, other)}
           {...(changes
             ? {}
             : {
@@ -503,6 +505,7 @@ function Running({
         <FormationSheet
           activityId={activityId}
           format={format}
+          current={formation}
           onClose={close}
           onChoose={(next) => {
             act(changeFormation(state.lineup, formation, next));
@@ -576,7 +579,7 @@ function BenchRow({
 function PositionSheet({
   formation,
   positionId,
-  holder,
+  lineup,
   bench: available,
   players,
   played,
@@ -587,55 +590,90 @@ function PositionSheet({
 }: {
   formation: MatchFormationCopy;
   positionId: string;
-  holder: string | null;
+  lineup: ReadonlyMap<string, string | null>;
   bench: readonly string[];
   players: ReadonlyMap<string, MatchPlayer>;
   played: (personId: string) => React.ReactNode;
   onClose: () => void;
   onPlace: (personId: string | null) => void;
-  onSwap: () => void;
+  /** Changes places with whoever has the other position, or leaves it empty. */
+  onSwap: (otherPositionId: string) => void;
   onSentOff?: (personId: string) => void;
 }) {
   const t = useTranslations();
   const theme = useTheme();
   const position = formation.positions.find((p) => p.id === positionId);
   if (!position) return null;
+  const holder = lineup.get(positionId) ?? null;
+  // From one's own goal outwards, as a screen reader reads the pitch.
+  const onPitch = formation.positions
+    .filter((p) => p.id !== positionId && lineup.get(p.id))
+    .sort((a, b) => b.y - a.y || a.x - b.x);
   return (
     <Sheet
       title={t("matches.placeAt", { position: positionTexts(t, formation, position).name })}
       onClose={onClose}
       testID="match-position-sheet"
     >
-      {available.length === 0 ? <Muted>{t("matches.benchEmpty")}</Muted> : null}
-      {available.map((personId, index) => (
-        <Row
-          key={personId}
-          last={index === available.length - 1}
-          onPress={() => onPlace(personId)}
-          testID={`place-${personId}`}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
-            <PlayerLine player={players.get(personId)} />
-            {played(personId)}
-          </View>
-        </Row>
-      ))}
       {holder ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: theme.space(4) }}>
-          <LinkButton label={t("matches.swap")} onPress={onSwap} testID="match-swap" />
-          <LinkButton
-            label={t("matches.takeOff")}
-            onPress={() => onPlace(null)}
-            testID="match-take-off"
-          />
-          {onSentOff ? (
-            <LinkButton
-              label={t("matches.sentOff")}
-              onPress={() => onSentOff(holder)}
-              testID="match-sent-off"
-            />
-          ) : null}
-        </View>
+        <Row
+          last
+          onPress={() => onPlace(null)}
+          accessibilityLabel={`${t("matches.emptyPosition")}, ${t("matches.takeOff")}`}
+          testID="match-take-off"
+        >
+          <Body style={{ fontWeight: "600" }}>{t("matches.emptyPosition")}</Body>
+          <Muted>{t("matches.takeOff")}</Muted>
+        </Row>
+      ) : null}
+      <Section title={t("matches.bench")}>
+        {available.length === 0 ? (
+          <Row last>
+            <Muted>{t("matches.benchEmpty")}</Muted>
+          </Row>
+        ) : (
+          available.map((personId, index) => (
+            <Row
+              key={personId}
+              last={index === available.length - 1}
+              onPress={() => onPlace(personId)}
+              testID={`place-${personId}`}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
+                <PlayerLine player={players.get(personId)} />
+                {played(personId)}
+              </View>
+            </Row>
+          ))
+        )}
+      </Section>
+      {onPitch.length > 0 ? (
+        <Section title={t("matches.changePlaceWith")}>
+          {onPitch.map((other, index) => {
+            const personId = lineup.get(other.id)!;
+            return (
+              <Row
+                key={personId}
+                last={index === onPitch.length - 1}
+                onPress={() => onSwap(other.id)}
+                testID={`swap-${personId}`}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
+                  <PlayerLine player={players.get(personId)} />
+                  <Muted>{positionTexts(t, formation, other).name}</Muted>
+                  {played(personId)}
+                </View>
+              </Row>
+            );
+          })}
+        </Section>
+      ) : null}
+      {holder && onSentOff ? (
+        <LinkButton
+          label={t("matches.sentOff")}
+          onPress={() => onSentOff(holder)}
+          testID="match-sent-off"
+        />
       ) : null}
     </Sheet>
   );
@@ -708,11 +746,13 @@ function SquadSheet({
 function FormationSheet({
   activityId,
   format,
+  current,
   onClose,
   onChoose,
 }: {
   activityId: string;
   format: NonNullable<Match["chosen"]>["format"];
+  current: MatchFormationCopy;
   onClose: () => void;
   onChoose: (formation: MatchFormationCopy) => void;
 }) {
@@ -725,7 +765,12 @@ function FormationSheet({
   return (
     <Sheet title={t("changeFormation")} onClose={onClose} testID="match-formation-sheet">
       {entry ? (
-        <FormationList format={entry} title={t("chooseFormation")} onChoose={onChoose} />
+        <FormationList
+          format={entry}
+          title={t("chooseFormation")}
+          current={current}
+          onChoose={onChoose}
+        />
       ) : null}
       <LinkButton
         label={t("newFormation")}

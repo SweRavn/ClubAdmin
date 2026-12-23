@@ -61,6 +61,16 @@ name: A match documented without coverage
     id: "match-undo"
 - assertVisible:
     id: "match-unsent"
+# Nobody in goal, then the same player there again.
+- tapOn:
+    id: "position-gk"
+- tapOn:
+    id: "match-take-off"
+- tapOn:
+    id: "position-gk"
+- tapOn:
+    id: "place-.*"
+    index: 0
 # What is written to the phone's cache is there after a restart.
 - waitForAnimationToEnd
 - stopApp

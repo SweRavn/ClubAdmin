@@ -7567,10 +7567,9 @@
     "emptyPosition": "Tom",
     "playedSets": "{count, plural, one {# set} other {# set}}",
     "positionLabel": "{position}, {player}, {time}",
-    "positionHint": "Öppnar bänken",
+    "positionHint": "Öppnar listan med spelare",
     "swapHint": "Håll in för att byta plats med en annan spelare",
     "placeAt": "Vem spelar {position}?",
-    "swap": "Byt plats",
     "swapWith": "{player}: tryck på positionen att byta plats med.",
     "takeOff": "Ta av utan ersättare",
     "sentOff": "Utvisad (rött kort)",
@@ -7867,6 +7866,9 @@
       "otherKeeper": "En annan telefon för resultatet.",
       "takeOver": "Ta över",
       "changeSport": "Byt sport"
-    }
+    },
+    "changePlaceWith": "Byt plats med",
+    "formationNow": "Uppställning: {formation}",
+    "inUse": "Används nu"
   }
 }

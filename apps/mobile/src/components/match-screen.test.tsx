@@ -323,6 +323,67 @@ describe("the match screen", () => {
     expect(screen.getByTestId(other).props.accessibilityLabel).toContain("Bo Berg");
   });
 
+  it("changes places from a position's list, and empties a position", () => {
+    show();
+    choose();
+    press("position-gk");
+    // Nobody is there yet, and nobody else is on the pitch.
+    expect(screen.queryByTestId("match-take-off")).toBeNull();
+    press(`place-${id(1)}`);
+    press("match-clock-main");
+    const [other, third] = screen
+      .getAllByTestId(/^position-/)
+      .map((p) => p.props.testID as string)
+      .filter((x) => x !== "position-gk") as [string, string];
+    const at = (testID: string) => screen.getByTestId(testID).props.accessibilityLabel as string;
+    press(other);
+    press(`place-${id(2)}`);
+    tick(60_000);
+    press("position-gk");
+    press(`swap-${id(2)}`);
+    expect(at("position-gk")).toContain("Bo Berg");
+    expect(at(other)).toContain("Alva Berg");
+    // To a position nobody has: their old one is empty.
+    press(third);
+    press(`swap-${id(2)}`);
+    expect(at(third)).toContain("Bo Berg");
+    expect(at("position-gk")).toBe("Målvakt, Tom");
+    // They played on all the time.
+    tick(60_000);
+    expect(screen.getByTestId(third.replace("position-", "played-")).props.children).toBe("2 min");
+    press(third);
+    press("match-take-off");
+    expect(at(third)).toContain("Tom");
+    expect(screen.getByTestId(`bench-${id(2)}`)).toBeTruthy();
+  });
+
+  it("changes the formation during the match, and the players play on", () => {
+    show();
+    choose();
+    press("position-gk");
+    press(`place-${id(1)}`);
+    const { formations } = SHIPPED_MATCH_FORMATS.find((f) => f.key === "football_5")!;
+    const outfield = formations[0]!.positions.find((p) => !p.goalkeeper)!;
+    press(`position-${outfield.id}`);
+    press(`place-${id(2)}`);
+    press("match-clock-main");
+    tick(60_000);
+    expect(screen.getByText(`Uppställning: ${formations[0]!.name}`)).toBeTruthy();
+    press("match-change-formation");
+    expect(screen.getByText("Används nu")).toBeTruthy();
+    press(`match-formation-${formations[1]!.key}`);
+    press("match-undo");
+    expect(screen.getByText(`Uppställning: ${formations[0]!.name}`)).toBeTruthy();
+    press("match-change-formation");
+    press(`match-formation-${formations[1]!.key}`);
+    expect(screen.getByText(`Uppställning: ${formations[1]!.name}`)).toBeTruthy();
+    expect(screen.getAllByTestId(/^position-/)).toHaveLength(formations[1]!.positions.length);
+    expect(screen.getByTestId("position-gk").props.accessibilityLabel).toContain("Alva Berg");
+    expect(screen.queryByTestId(`bench-${id(2)}`)).toBeNull();
+    tick(60_000);
+    expect(screen.getByTestId("played-gk").props.children).toBe("2 min");
+  });
+
   it("does not let someone sent off play again", () => {
     show();
     choose();

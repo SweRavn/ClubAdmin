@@ -192,3 +192,15 @@ substitutions. Sports halls and pitches often have no network.
 - **The result stays with the match** and is read by those who have a match
   tool. Showing it to members, in match reports and in tournaments belongs to
   the Phase 4 packages.
+
+## Changes after the first use (2026-12-23)
+
+- **A position's list holds everyone who can be there**: "Empty" first (when
+  someone has the position), then the bench, then the players on the pitch.
+  Choosing one of those lets the two change places; to a position nobody
+  has, the player moves and leaves the old one empty. Neither stops anyone's
+  time. The separate "change places" and "take off" links are gone; holding a
+  player and tapping another still changes their places.
+- **The formation in use is on the button that changes it**, first below the
+  pitch, during the match too. Everyone keeps their position where the new
+  formation has it; the rest are placed from one's own goal outwards.

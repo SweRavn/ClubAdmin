@@ -298,11 +298,14 @@ export function SetupChooser({
 export function FormationList({
   format,
   title,
+  current,
   onChoose,
   footer,
 }: {
   format: MatchFormatEntry;
   title: string;
+  /** The one the match has now. */
+  current?: Pick<MatchFormationCopy, "id" | "key">;
   onChoose: (formation: MatchFormationCopy) => void;
   footer?: ReactNode;
 }) {
@@ -320,6 +323,9 @@ export function FormationList({
           >
             <Body style={{ fontWeight: "600" }}>{f.name}</Body>
             {f.key ? null : <Muted>{t(f.groupId ? "ownFormation" : "clubFormation")}</Muted>}
+            {current && current.id === f.id && current.key === f.key ? (
+              <Muted>{t("inUse")}</Muted>
+            ) : null}
           </Row>
         ))}
       </Section>

@@ -7567,10 +7567,9 @@
     "emptyPosition": "Empty",
     "playedSets": "{count, plural, one {# set} other {# sets}}",
     "positionLabel": "{position}, {player}, {time}",
-    "positionHint": "Opens the bench",
+    "positionHint": "Opens the list of players",
     "swapHint": "Hold to change places with another player",
     "placeAt": "Who plays {position}?",
-    "swap": "Change places",
     "swapWith": "{player}: tap the position to change places with.",
     "takeOff": "Take off without a substitute",
     "sentOff": "Sent off (red card)",
@@ -7867,6 +7866,9 @@
       "otherKeeper": "Another phone keeps the score.",
       "takeOver": "Take over",
       "changeSport": "Change sport"
-    }
+    },
+    "changePlaceWith": "Change places with",
+    "formationNow": "Formation: {formation}",
+    "inUse": "In use now"
   }
 }

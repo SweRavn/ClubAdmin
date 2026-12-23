@@ -7567,10 +7567,9 @@
     "emptyPosition": "Tom",
     "playedSets": "{count, plural, one {# sett} other {# sett}}",
     "positionLabel": "{position}, {player}, {time}",
-    "positionHint": "Åpner benken",
+    "positionHint": "Åpner listen med spillere",
     "swapHint": "Hold inne for å bytte plass med en annen spiller",
     "placeAt": "Hvem spiller {position}?",
-    "swap": "Bytt plass",
     "swapWith": "{player}: trykk på posisjonen å bytte plass med.",
     "takeOff": "Ta av uten erstatter",
     "sentOff": "Utvist (rødt kort)",
@@ -7867,6 +7866,9 @@
       "otherKeeper": "En annen telefon fører resultatet.",
       "takeOver": "Ta over",
       "changeSport": "Bytt idrett"
-    }
+    },
+    "changePlaceWith": "Bytt plass med",
+    "formationNow": "Oppstilling: {formation}",
+    "inUse": "Brukes nå"
   }
 }
