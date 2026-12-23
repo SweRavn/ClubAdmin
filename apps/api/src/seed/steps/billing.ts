@@ -4,7 +4,8 @@
 // invoices for the last three months (two paid, one of them late after a
 // reminder; the current one open), a credit note for a duplicated Streaming
 // line; IKN on the free plan without details; FIL in a trial ending in ten
-// days. The seller is the fictional demo seller. With billing off the demo
+// days; the choir SMF on Standard (its sheet music is documents). The seller
+// is the fictional demo seller. With billing off the demo
 // has no billing data (docs/seed-data.md).
 
 import { eq, ledger, type LedgerSettings, sql, tables, type Tx } from "@laganda/db";
@@ -55,6 +56,8 @@ const SUBSCRIPTIONS = [
   { club: "svk", plan: "standard", addOns: ["streaming"], status: "active", trialDays: null },
   { club: "ikn", plan: "free", addOns: [], status: "active", trialDays: null },
   { club: "fil", plan: "standard", addOns: [], status: "trial", trialDays: 10 },
+  // The choir's sheet music is documents (P3.23 part B).
+  { club: "smf", plan: "standard", addOns: [], status: "active", trialDays: null },
 ] as const;
 
 export const billingDemoStep: DemoStep = {

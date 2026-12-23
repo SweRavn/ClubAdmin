@@ -116,7 +116,7 @@ email" as `anna.lindqvist@example.test`. Idempotent; run it again after
 | **Fjordvik Idrettslag** (FIL) | NO / nb-NO / Europe/Oslo | Handball | `invite_only` | Lars, Kari (exactly two: the recommendation of a third shows) | Trial, ends in 10 days |
 | **Lövsta Bordtennisklubb** (Lövsta BTK) | SE / sv-SE / Europe/Stockholm | Table tennis | `approval` | Ulf alone, **within his grace period** (12 days left; P1.15 A3) | — |
 | **Ekuddens Schackklubb** (Ekudden SK) | SE / sv-SE / Europe/Stockholm | Chess (club type **Schackklubb**, P1.15 B) | `approval` | Britt, Aron (two administrators) | — |
-| **Strandvikens Musikförening** (SMF) | SE / sv-SE / Europe/Stockholm | A choir (profile Kör, P3.23) | `approval` | Britt, Aron (two administrators) | — |
+| **Strandvikens Musikförening** (SMF) | SE / sv-SE / Europe/Stockholm | A choir (profile Kör, P3.23) | `approval` | Britt, Aron (two administrators) | Paid plan, active |
 | **Sjöviks Scoutkår** (SJS) | SE / sv-SE / Europe/Stockholm | A scout troop (profile Scoutavdelning, P3.23) | `approval` | Aron, Britt (two administrators) | — |
 
 SVK has contact details (P1.6b, `contact` in `docs/demodata/clubs.json`):
@@ -390,7 +390,8 @@ schedule (Ola left two years ago).
   and due in five days. Anna and Sara see the billing page; Johan
   (registrar) gets 403. IKN on Free (active), no invoices: Peter (treasurer)
   can enter details, Karin can choose Standard. FIL in a Standard trial
-  ending in ten days: Lars sees the trial banner. The operator sees all
+  ending in ten days: Lars sees the trial banner. The choir SMF on
+  Standard (its sheet music is documents). The operator sees all
   three in `/ops/billing`. With `--scenario load` every load club gets a year
   of paid monthly invoices. With billing off the demo has no billing data
   (`apps/api/src/seed/steps/billing.ts`).
