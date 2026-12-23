@@ -23,6 +23,8 @@ export interface ClubTypeRow {
   descriptions: Record<string, string> | null;
   active: boolean;
   sortOrder: number;
+  /** The activity profile of new clubs (P3.23). */
+  profileKey: string | null;
   roles: TemplateRoleRow[];
 }
 
@@ -33,11 +35,13 @@ type RawType = {
   descriptions: Record<string, string> | null;
   active: boolean;
   sort_order: number;
+  profile_key: string | null;
   roles: TemplateRoleRow[];
 };
 
 /** A type's columns with its roles and their permissions (one statement). */
 const TYPE_COLUMNS = sql`ct.id, ct.key, ct.names, ct.descriptions, ct.active, ct.sort_order,
+  ct.profile_key,
   coalesce((SELECT json_agg(json_build_object(
       'id', r.id, 'key', r.key, 'scope', r.scope, 'names', r.names,
       'descriptions', r.descriptions, 'locked', r.locked, 'sortOrder', r.sort_order,
@@ -54,6 +58,7 @@ const toType = (r: RawType): ClubTypeRow => ({
   descriptions: r.descriptions,
   active: r.active,
   sortOrder: r.sort_order,
+  profileKey: r.profile_key,
   roles: r.roles,
 });
 
@@ -75,9 +80,13 @@ export async function getType(tx: Tx, id: string): Promise<ClubTypeRow | null> {
 export async function typeRef(
   tx: Tx,
   ref: { id: string } | { key: string },
-): Promise<{ id: string; active: boolean } | null> {
-  const { rows } = await tx.execute<{ id: string; active: boolean }>(sql`
-    SELECT id, active FROM public.club_types
+): Promise<{ id: string; active: boolean; profileKey: string | null } | null> {
+  const { rows } = await tx.execute<{
+    id: string;
+    active: boolean;
+    profileKey: string | null;
+  }>(sql`
+    SELECT id, active, profile_key AS "profileKey" FROM public.club_types
     WHERE ${"id" in ref ? sql`id = ${ref.id}` : sql`key = ${ref.key}`}`);
   return rows[0] ?? null;
 }
@@ -116,6 +125,7 @@ export async function updateType(
     descriptions?: Record<string, string> | null;
     active?: boolean;
     sortOrder?: number;
+    profileKey?: string | null;
   },
 ): Promise<void> {
   await tx.execute(sql`
@@ -125,7 +135,9 @@ export async function updateType(
         THEN ${changes.descriptions ? JSON.stringify(changes.descriptions) : null}::jsonb
         ELSE descriptions END,
       active = coalesce(${changes.active ?? null}::boolean, active),
-      sort_order = coalesce(${changes.sortOrder ?? null}::int, sort_order)
+      sort_order = coalesce(${changes.sortOrder ?? null}::int, sort_order),
+      profile_key = CASE WHEN ${"profileKey" in changes}
+        THEN ${changes.profileKey ?? null}::text ELSE profile_key END
     WHERE id = ${id}`);
 }
 

@@ -110,6 +110,7 @@ export class ScheduleController {
             club: { id: row.clubId, name: club.name, timeZone: club.timeZone },
             kind: row.kind as SchedulePage["items"][number]["kind"],
             kindLabel: row.kindLabel,
+            profileKind: row.profileKind,
             title: row.title,
             status: row.status as SchedulePage["items"][number]["status"],
             cancelledReason: row.cancelledReason,

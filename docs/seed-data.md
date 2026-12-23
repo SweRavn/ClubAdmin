@@ -584,6 +584,14 @@ schedule (Ola left two years ago).
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
+- **Activity profiles** (P3.23, `apps/api/src/seed/steps/profiles.ts`): SVK
+  has volleyball and FIL handball as the club's profile; IKN's sections
+  Fotboll and Innebandy have football and floorball, which their teams get
+  from them. Göran has made IKN's own profile "Gåfotboll" (its own word for
+  members, a kind, an activity field and a member field), which no group has
+  yet. P2012 has the parts Röda (with Oskar) and Vita (with Liam). Try
+  `/clubs/<ikn>/activity-profiles` as Göran, and the group's profile and
+  parts from P2012's page as Göran or Ahmed.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

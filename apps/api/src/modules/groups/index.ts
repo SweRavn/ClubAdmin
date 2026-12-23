@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Public interface of the groups module.
+export { type GroupPartRow, GroupPartsService } from "./group-parts.service.ts";
 export type {
   ClubGroupCountsRow,
   DecisionRow,

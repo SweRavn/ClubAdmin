@@ -54,6 +54,7 @@ import {
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ActivitiesService, AttendanceService } from "../activities/index.ts";
+import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { GroupsService } from "../groups/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
@@ -72,6 +73,7 @@ export interface MatchesDeps {
   attendance: AttendanceService;
   clubs: ClubsService;
   groups: GroupsService;
+  profiles: ActivityProfilesService;
   memberships: MembershipsService;
   roles: ClubRolesService;
   realtime: RealtimePublisher;
@@ -420,19 +422,15 @@ export class MatchesService {
 
   // --- The match --------------------------------------------------------------------
 
-  /** The caller's tools that the club uses. */
+  /** The caller's tools that are in use for the team. */
   private async enabledTools(
     tx: Tx,
-    clubId: string,
+    groupId: string,
     tools: readonly MatchToolKey[],
   ): Promise<MatchToolKey[]> {
-    const club = await this.deps.clubs.getClubInTx(tx, clubId);
-    const off = new Set<MatchToolKey>([
-      ...(club.matchPlayingTime ? [] : (["playing_time"] as const)),
-      ...(club.matchNotes ? [] : (["notes"] as const)),
-      ...(club.matchScore ? [] : (["score"] as const)),
-    ]);
-    const own = tools.filter((t) => MATCH_TOOLS[t].permission !== "any_tool" && !off.has(t));
+    // What the team's profile offers and the club uses (P3.23).
+    const inUse: readonly string[] = (await this.deps.profiles.forGroupInTx(tx, groupId)).tools;
+    const own = tools.filter((t) => inUse.includes(t));
     // The clock is for the tools that write to the log; notes do without it.
     const logs = own.some((t) => MATCH_TOOLS[t].keeper);
     return tools.filter((t) => (MATCH_TOOLS[t].permission === "any_tool" ? logs : own.includes(t)));
@@ -454,7 +452,7 @@ export class MatchesService {
     // The record's team decides; before there is one, the caller's own.
     const groupId = options.groupId ?? record?.groupId ?? usable[0];
     if (!groupId || !usable.includes(groupId)) throw new DomainError("not_allowed");
-    const tools = await this.enabledTools(tx, context.clubId, byGroup.get(groupId) ?? []);
+    const tools = await this.enabledTools(tx, groupId, byGroup.get(groupId) ?? []);
     return { activity, record, groupId, tools };
   }
 
@@ -550,7 +548,8 @@ export class MatchesService {
   ): Promise<SeasonView> {
     return this.db.withTenant(context, async (tx) => {
       const club = await this.deps.clubs.getClubInTx(tx, context.clubId);
-      if (!club.matchPlayingTime) throw new DomainError("not_allowed");
+      const { tools } = await this.deps.profiles.forGroupInTx(tx, groupId);
+      if (!tools.includes("playing_time")) throw new DomainError("not_allowed");
       const today = localDate(this.now(), club.timeZone);
       const year = today.slice(0, 4);
       const season = (query.from && query.to

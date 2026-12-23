@@ -39,6 +39,7 @@ import {
   LocationParamsSchema,
   LocationSchema,
   mapUrlOf,
+  readableFields,
   type Series,
   type SeriesChangeResult,
   SeriesChangeResultSchema,
@@ -134,6 +135,7 @@ export function toActivityResponse(view: ActivityView, canManage: boolean): Acti
     seriesId: a.seriesId,
     kind: a.kind,
     kindLabel: a.kindLabel,
+    profileKind: a.profileKind,
     title: a.title,
     status: a.status,
     cancelledReason: a.cancelledReason,
@@ -172,6 +174,8 @@ function toSeriesResponse(view: SeriesView, canManage: boolean): Series {
     clubId: s.clubId,
     timeZone: view.timeZone,
     kind: s.kind,
+    kindLabel: s.kindLabel,
+    profileKind: s.profileKind,
     title: s.title,
     notes: s.notes,
     ...(canManage ? { leaderNotes: s.leaderNotes } : {}),
@@ -484,6 +488,13 @@ export class ActivitiesController {
       ...toActivityResponse(view, this.managesAll(authz, resource.groups)),
       leaders,
       recurrence: view.recurrence ?? null,
+      fields: readableFields(
+        view.fields ?? [],
+        "activity",
+        view.activity.profileFields,
+        resource.groups.some((g) => canManageGroupActivities(authz.actor, g)),
+      ),
+      tools: view.tools ?? [],
       // My and my wards' call-ups taken back (P2.10), with the reason.
       revocations: revocations
         .filter((r) => byId.has(r.personId))

@@ -24,6 +24,7 @@ import {
   CreateClubTypeSchema,
   hasCatalogueName,
   REQUIRED_TEMPLATE_ROLES,
+  shippedProfile,
   templatePermissionProblem,
   type UpdateClubTypeInput,
   type UpdateClubTypeRoleInput,
@@ -85,22 +86,26 @@ export class ClubTypesService {
    * The type a new club gets: the chosen one (it must be active), else the
    * country pack's default, else the built-in type.
    */
-  async typeForNewClubInTx(tx: Tx, chosen: string | undefined, country: string): Promise<string> {
+  async typeForNewClubInTx(
+    tx: Tx,
+    chosen: string | undefined,
+    country: string,
+  ): Promise<{ id: string; profileKey: string | null }> {
     if (chosen) {
       const type = await repo.typeRef(tx, { id: chosen });
       if (!type?.active) throw new DomainError("club_type_unavailable");
-      return type.id;
+      return type;
     }
     const fallback = isSupportedCountry(country)
       ? getCountryPack(country).defaultClubType
       : undefined;
     if (fallback) {
       const type = await repo.typeRef(tx, { key: fallback });
-      if (type?.active) return type.id;
+      if (type?.active) return type;
     }
     const builtIn = await repo.typeRef(tx, { key: BUILT_IN_CLUB_TYPE });
     if (!builtIn) throw new Error("the built-in club type is missing (migration 0036)");
-    return builtIn.id;
+    return builtIn;
   }
 
   /** The club's type with its template, in the club's transaction. */
@@ -171,17 +176,23 @@ export class ClubTypesService {
       if (data.active === false && type.key === BUILT_IN_CLUB_TYPE) {
         throw new DomainError("club_type_built_in");
       }
+      if (data.profileKey && !shippedProfile(data.profileKey)) {
+        throw new DomainError("activity_profile_unknown");
+      }
       await repo.updateType(tx, id, {
         ...(data.names ? { names: data.names } : {}),
         ...(data.descriptions !== undefined ? { descriptions: clean(data.descriptions) } : {}),
         ...(data.active !== undefined ? { active: data.active } : {}),
         ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
+        ...(data.profileKey !== undefined ? { profileKey: data.profileKey } : {}),
       });
       await audit.record(tx, {
         action: "club_type.updated",
         resourceType: "club_type",
         resourceId: id,
-        changedFields: Object.keys(data).map((k) => (k === "sortOrder" ? "sort_order" : k)),
+        changedFields: Object.keys(data).map((k) =>
+          k === "sortOrder" ? "sort_order" : k === "profileKey" ? "profile_key" : k,
+        ),
       });
       return (await repo.getType(tx, id))!;
     });

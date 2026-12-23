@@ -5,6 +5,7 @@
 // follow, detached ones keep their changes; also switching between an end
 // date and until further notice) and, from a session's page, "this and
 // following" (a new series takes over from that session).
+import { activityKindName } from "@laganda/i18n";
 import { isUuid, localDate } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -20,7 +21,13 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { SeriesFields } from "../../../../components/series-fields.tsx";
-import { getActivity, getGroupCalendar, getLocations, getSeries } from "../../../../server/data.ts";
+import {
+  getActivity,
+  getGroupCalendar,
+  getGroupProfile,
+  getLocations,
+  getSeries,
+} from "../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ seriesId: string }>;
@@ -69,7 +76,16 @@ export default async function SeriesPage({ params, searchParams }: Props) {
     endsOn: openEnded ? null : series.endsOn,
   });
   const removable = series.skipDates.filter((d) => d >= today);
+  // The kinds of the groups' activity profiles (P3.23), for the forms.
+  const profiles = series.canManage
+    ? await Promise.all(series.groups.map((g) => getGroupProfile(g.id).catch(() => null)))
+    : [];
+  const kinds = profiles
+    .flatMap((p) => p?.kinds ?? [])
+    .filter((k, i, all) => all.findIndex((x) => x.key === k.key) === i);
   const values = {
+    kindChoice: series.profileKind ? `profile.${series.profileKind}` : series.kind,
+    kindLabel: series.kindLabel ?? null,
     title: series.title,
     rule,
     slots: series.slots,
@@ -122,6 +138,12 @@ export default async function SeriesPage({ params, searchParams }: Props) {
       {query.restored ? <Notice>{t("series.dateRestored")}</Notice> : null}
       <FormError code={query.error} />
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2" data-testid="series-rules">
+        {series.profileKind ? (
+          <>
+            <dt className="text-muted">{t("activities.kind")}</dt>
+            <dd>{activityKindName(t, series)}</dd>
+          </>
+        ) : null}
         <dt className="text-muted">{t("series.rule")}</dt>
         <dd data-testid="series-summary">{summary}</dd>
         <dt className="text-muted">{t("series.period")}</dt>
@@ -243,7 +265,13 @@ export default async function SeriesPage({ params, searchParams }: Props) {
           <ActionForm action="split-series" className="space-y-4" testId="series-split-form">
             <input type="hidden" name="seriesId" value={series.id} />
             <input type="hidden" name="activityId" value={split.id} />
-            <SeriesFields timeZone={zone} locations={locations} values={values} withStart={false} />
+            <SeriesFields
+              timeZone={zone}
+              locations={locations}
+              values={values}
+              kinds={kinds}
+              withStart={false}
+            />
             <button type="submit" className={buttonClass} data-testid="series-split">
               {t("series.split")}
             </button>
@@ -273,7 +301,13 @@ export default async function SeriesPage({ params, searchParams }: Props) {
               />
               <span className="text-xs text-muted">{t("series.fromHint")}</span>
             </label>
-            <SeriesFields timeZone={zone} locations={locations} values={values} withStart={false} />
+            <SeriesFields
+              timeZone={zone}
+              locations={locations}
+              values={values}
+              kinds={kinds}
+              withStart={false}
+            />
             <button type="submit" className={buttonClass} data-testid="series-save">
               {t("series.save")}
             </button>

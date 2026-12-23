@@ -35,6 +35,7 @@ export function toClubType(type: ClubTypeRow): ClubType {
     active: type.active,
     builtIn: type.key === BUILT_IN_CLUB_TYPE,
     sortOrder: type.sortOrder,
+    profileKey: type.profileKey,
     roles: type.roles.map((r) => ({
       id: r.id,
       key: r.key,

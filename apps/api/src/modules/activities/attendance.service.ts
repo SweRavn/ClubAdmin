@@ -16,6 +16,7 @@ import {
   CLOCK_SKEW_MINUTES,
   type GrantHint,
   OFFLINE_MAX_AGE_DAYS,
+  type PartCounts,
   type RecordAttendanceInput,
   RecordAttendanceSchema,
   type ResponseStatus,
@@ -33,6 +34,7 @@ import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { HintInput } from "../grants/index.ts";
+import type { GroupPartRow, GroupPartsService } from "../groups/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
 import type { PeopleService } from "../people/index.ts";
 import * as repo from "./activities.repository.ts";
@@ -96,6 +98,8 @@ export interface ResponseSummaryView {
   attending: string[];
   /** The answers of these people (the viewer's own and wards'), when on the roster. */
   mine: { personId: string; response: ResponseRow | null }[];
+  /** The participants' answers by the groups' parts (P3.23). */
+  parts: PartCounts[];
 }
 
 export interface AttendanceView {
@@ -104,6 +108,8 @@ export interface AttendanceView {
   open: boolean;
   participants: AttendanceEntry[];
   leaders: AttendanceEntry[];
+  /** The groups' parts in order (P3.23), with who is in them. */
+  parts: GroupPartRow[];
   hints: GrantHint[];
 }
 
@@ -178,6 +184,7 @@ export class AttendanceService {
   private readonly clubs: ClubsService;
   private readonly people: PeopleService;
   private readonly memberships: MembershipsService;
+  private readonly groupParts: GroupPartsService;
   private readonly grantHints: GrantHintsProvider | undefined;
   private readonly now: () => Date;
 
@@ -187,6 +194,7 @@ export class AttendanceService {
       clubs: ClubsService;
       people: PeopleService;
       memberships: MembershipsService;
+      groupParts: GroupPartsService;
       /** The club's enabled grant plugins' hints (P2.7); none without. */
       grantHints?: GrantHintsProvider;
     },
@@ -196,6 +204,7 @@ export class AttendanceService {
     this.clubs = deps.clubs;
     this.people = deps.people;
     this.memberships = deps.memberships;
+    this.groupParts = deps.groupParts;
     this.grantHints = deps.grantHints;
     this.now = now;
   }
@@ -310,6 +319,7 @@ export class AttendanceService {
       const notAttending = answers.filter((r) => r.status === "not_attending").length;
       const leadersAttending = leaderAnswers.filter((r) => r.status === "attending").length;
       const leadersNotAttending = leaderAnswers.filter((r) => r.status === "not_attending").length;
+      const parts = await this.partsOfInTx(tx, activityId);
       return {
         activity,
         state: answerState(activity, this.now()),
@@ -327,6 +337,21 @@ export class AttendanceService {
           },
         },
         attending,
+        parts: parts.map((p) => {
+          const statuses = [...new Set(p.members.map((m) => m.personId))]
+            .filter((id) => onRoster.has(id))
+            .map((id) => byPerson.get(id)?.status);
+          const count = (status: ResponseStatus | undefined) =>
+            statuses.filter((s) => s === status).length;
+          return {
+            id: p.id,
+            name: p.name,
+            attending: count("attending"),
+            notAttending: count("not_attending"),
+            notAnswered: count(undefined),
+            roster: statuses.length,
+          };
+        }),
         mine: personIds
           .filter((id) => onRoster.has(id) || leaders.has(id))
           .map((id) => ({ personId: id, response: byPerson.get(id) ?? null })),
@@ -1005,6 +1030,11 @@ export class AttendanceService {
     return activity;
   }
 
+  /** The parts of the activity's groups as they are now. */
+  private partsOfInTx(tx: Tx, activityId: string): Promise<GroupPartRow[]> {
+    return this.groupParts.partsInTx(tx, repo.groupIdsQuery(activityId));
+  }
+
   private async attendanceView(
     tx: Tx,
     activity: repo.ActivityRow,
@@ -1052,6 +1082,7 @@ export class AttendanceService {
         open: open && activity.status === "scheduled",
         participants: entries.filter((e) => e.role === "participant"),
         leaders: entries.filter((e) => e.role === "leader"),
+        parts: await this.partsOfInTx(tx, activity.id),
         hints: [],
       },
       inputs,

@@ -49,7 +49,8 @@ function withError(
   return `${url.pathname}${url.search}`;
 }
 
-const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_.]{0,60}$/;
+/** Also names with an ID in them (`name.<uuid>`). */
+const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_.-]{0,60}$/;
 const FIELD_CODE = /^[a-z][a-z_]{0,60}$/;
 
 /**

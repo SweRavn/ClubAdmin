@@ -11,6 +11,7 @@ import {
   ActivityDetailSchema,
   type ActivityPage,
   ActivityPageSchema,
+  ActivityProfileListSchema,
   AdministratorsOverviewSchema,
   AdultGuardiansSchema,
   AgendaSchema,
@@ -125,6 +126,8 @@ import {
   type GroupList,
   GroupListSchema,
   GroupMemberListSchema,
+  GroupPartsSchema,
+  GroupProfileSchema,
   GroupSeasonListSchema,
   GroupTreeSchema,
   GroupWaitlistSchema,
@@ -1975,6 +1978,20 @@ export const getPlayingTime = (groupId: string, query: URLSearchParams) =>
     PlayingTimeSummarySchema,
   );
 /** The sports and formations; `archived` also those taken out of use. Null when one leads no team. */
+// Activity profiles (P3.23, ADR 0073).
+export const getActivityProfiles = cache((clubId: string, archived: boolean) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/activity-profiles?archived=${archived}`,
+    ActivityProfileListSchema,
+  ),
+);
+export const getGroupProfile = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/profile`, GroupProfileSchema),
+);
+/** The group's parts, or null for those who may not see its roster. */
+export const getGroupParts = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/parts`, GroupPartsSchema, { nullOn: [403, 404] }),
+);
 export const getMatchFormats = cache((clubId: string, archived: boolean) =>
   apiGet(
     `/api/v1/clubs/${requireId(clubId)}/match-formats?archived=${archived}`,

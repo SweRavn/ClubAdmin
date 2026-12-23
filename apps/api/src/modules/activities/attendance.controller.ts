@@ -546,6 +546,8 @@ export class AttendanceController {
             return person ? [person] : [];
           })
         : null,
+      // As the names: a small part's count can tell who answered what.
+      ...(namesAllowed && view.parts.length > 0 ? { parts: view.parts } : {}),
       mine: view.mine.flatMap((m): MyResponse[] => {
         const person = shown.get(m.personId);
         if (!person) return [];
@@ -567,6 +569,10 @@ export class AttendanceController {
     const shown = new Map(
       (await this.presenter.present(authz, view.activity.clubId, people)).map((p) => [p.id, p]),
     );
+    // In two parts of a joint activity's groups: the first.
+    const partOf = new Map(
+      view.parts.toReversed().flatMap((p) => p.members.map((m) => [m.personId, p.id] as const)),
+    );
     const mark = (e: AttendanceView["participants"][number]): AttendanceMark[] => {
       const person = shown.get(e.personId);
       if (!person) return [];
@@ -579,6 +585,7 @@ export class AttendanceController {
           guest: e.guest,
           recordedAt: e.mark ? iso(e.mark.recordedAt) : null,
           correctedReason: e.mark?.correctedReason ?? null,
+          ...(partOf.has(e.personId) ? { partId: partOf.get(e.personId)! } : {}),
         },
       ];
     };
@@ -592,6 +599,7 @@ export class AttendanceController {
       canCorrect: view.open && view.locked && rights.corrects,
       participants,
       leaders: leadersList,
+      parts: view.parts.map(({ id, name }) => ({ id, name })),
       hasProtected: [...participants, ...leadersList].some((m) => m.person.protected),
       hints: view.hints,
     };

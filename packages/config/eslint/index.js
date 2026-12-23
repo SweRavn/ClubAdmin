@@ -8,6 +8,7 @@ import tseslint from "typescript-eslint";
 
 import { noJsxLiteralStrings } from "./jsx-literal-strings.js";
 import { personNamesInPresenters } from "./person-names.js";
+import { noProfileKeys } from "./profile-keys.js";
 import { noRoleNames } from "./role-names.js";
 import { spdxHeader } from "./spdx-header.js";
 
@@ -18,6 +19,7 @@ export const lagandaPlugin = {
     "person-names-in-presenters": personNamesInPresenters,
     "no-jsx-literal-strings": noJsxLiteralStrings,
     "no-role-names": noRoleNames,
+    "no-profile-keys": noProfileKeys,
   },
 };
 
@@ -144,6 +146,13 @@ export function createConfig({ tsconfigRootDir }) {
         "**/*.test.ts",
       ],
       rules: { "laganda/no-role-names": "error" },
+    },
+    {
+      // What a group has is decided by its profile's tools, kinds and fields,
+      // never by which profile it is (P3.23, ADR 0073).
+      files: ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      ignores: ["packages/shared/src/profiles/**", "**/*.test.{ts,tsx}"],
+      rules: { "laganda/no-profile-keys": "error" },
     },
     {
       // The apps show names only through PersonName/personLabel (personLabel

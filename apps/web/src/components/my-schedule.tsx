@@ -149,6 +149,7 @@ export async function MySchedule({
           title: e.title,
           kind: e.kind,
           kindLabel: e.kindLabel ?? null,
+          profileKind: e.profileKind ?? null,
           status: e.status,
           cancelledReason: e.cancelledReason,
           startsAt: e.startsAt,

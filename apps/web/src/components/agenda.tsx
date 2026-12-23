@@ -5,7 +5,7 @@
 // the reason. Never lists participants (ADR 0021, 0022). "My schedule" has
 // the answer buttons per person (P1.5); calendars of those who manage an
 // activity show how many have answered.
-import { enumKey } from "@laganda/i18n";
+import { activityKindName } from "@laganda/i18n";
 import { type CarpoolSummary, localDate, type PersonSummary } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -21,6 +21,7 @@ export interface AgendaItem {
   kind: string;
   /** What an "other" activity is (P1.6b), shown instead of "Other". */
   kindLabel?: string | null | undefined;
+  profileKind?: string | null | undefined;
   status: "scheduled" | "cancelled";
   cancelledReason: string | null;
   startsAt: string;
@@ -124,7 +125,7 @@ export async function Agenda({
                     >
                       {item.title}
                     </a>{" "}
-                    <RoleBadge label={item.kindLabel ?? t(enumKey("activityKinds", item.kind))} />
+                    <RoleBadge label={activityKindName(t, item)} />
                     {cancelled ? (
                       <>
                         {" "}
@@ -258,6 +259,7 @@ export function agendaItemOf(a: {
   title: string;
   kind: string;
   kindLabel?: string | null | undefined;
+  profileKind?: string | null | undefined;
   status: "scheduled" | "cancelled";
   cancelledReason: string | null;
   startsAt: string;
@@ -278,6 +280,7 @@ export function agendaItemOf(a: {
     title: a.title,
     kind: a.kind,
     kindLabel: a.kindLabel ?? null,
+    profileKind: a.profileKind ?? null,
     status: a.status,
     cancelledReason: a.cancelledReason,
     startsAt: a.startsAt,

@@ -36,6 +36,7 @@ import { paymentsDemoStep } from "./steps/payments.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
 import { pluginsDemoStep } from "./steps/plugins.ts";
 import { privacyDemoStep } from "./steps/privacy.ts";
+import { profilesDemoStep } from "./steps/profiles.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
@@ -84,6 +85,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   dietaryDemoStep,
   dutiesDemoStep,
   programmesDemoStep,
+  // Activity profiles (P3.23) before the matches: the sport's words and tools.
+  profilesDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
   // Profile pictures (P3.3): a few adults.

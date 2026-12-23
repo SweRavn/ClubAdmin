@@ -1,0 +1,39 @@
+{
+  "key": "sport",
+  "content": {
+    "family": "sport",
+    "name": "Sport",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "participant",
+        "one": "Participant",
+        "many": "Participants"
+      },
+      "leader": {
+        "key": "coach",
+        "one": "Coach",
+        "many": "Coaches"
+      },
+      "part": {
+        "key": "training_group",
+        "one": "Training group",
+        "many": "Training groups"
+      }
+    },
+    "kinds": [
+      {
+        "key": "competition",
+        "name": "Competition",
+        "base": "other"
+      },
+      {
+        "key": "training_camp",
+        "name": "Training camp",
+        "base": "other"
+      }
+    ],
+    "fields": [],
+    "tools": ["playing_time", "score", "notes"]
+  }
+}

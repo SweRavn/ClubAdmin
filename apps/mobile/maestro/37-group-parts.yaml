@@ -1,0 +1,56 @@
+# A group's parts (P3.23): Ahmed, who owns IKN's P2012, opens the group,
+# whose profile comes from the section Fotboll, moves Liam from Vita to Röda
+# with a tap and back again.
+appId: ${APP_ID}
+name: A member moved to another part of the group
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000014
+- openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000005
+- extendedWaitUntil:
+    visible:
+      id: "group-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "group-parts"
+    direction: DOWN
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn:
+    id: "group-parts"
+- extendedWaitUntil:
+    visible:
+      id: "group-parts-screen"
+    timeout: 20000
+- assertVisible: "Röda · 4 .*"
+- scrollUntilVisible:
+    element:
+      id: "part-member-0199a000-0000-7000-8000-000000000015"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "part-member-0199a000-0000-7000-8000-000000000015"
+- tapOn: "Röda"
+- scrollUntilVisible:
+    element: "Röda · 5 .*"
+    direction: UP
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "part-member-0199a000-0000-7000-8000-000000000015"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "part-member-0199a000-0000-7000-8000-000000000015"
+- tapOn: "Vita"
+- scrollUntilVisible:
+    element: "Röda · 4 .*"
+    direction: UP
+    timeout: 20000

@@ -12,8 +12,20 @@ export const HOME_AWAY_VALUES = ["home", "away", "neutral"] as const;
 export const TRANSPORT_VALUES = ["own", "shared"] as const;
 export const RESPONSE_MODE_VALUES = ["none", "optional", "requested"] as const;
 
+/** One of the group's profile's own kinds (P3.23), with its name here. */
+export interface OwnKind {
+  key: string;
+  name: string;
+}
+
 /** The name an activity of a kind takes when no title is written. */
-export function kindTitle(kind: Kind, kindLabel: string, titles: Record<Kind, string>): string {
+export function kindTitle(
+  kind: Kind,
+  kindLabel: string,
+  titles: Record<Kind, string>,
+  own: OwnKind | null = null,
+): string {
+  if (own) return own.name;
   return kind === "other" && kindLabel.trim() ? kindLabel.trim() : titles[kind];
 }
 
@@ -38,6 +50,8 @@ export function leftOut(candidates: readonly string[], ticked: ReadonlySet<strin
 }
 
 export interface ActivityValues {
+  /** The profile's own kind; `kind` is then its base. */
+  own: OwnKind | null;
   kind: Kind;
   kindLabel: string;
   title: string;
@@ -70,6 +84,7 @@ export function newActivityValues(
   titles: Record<Kind, string>,
 ): ActivityValues {
   return {
+    own: null,
     kind: "match",
     kindLabel: "",
     title: titles.match,
@@ -98,6 +113,7 @@ export function newActivityValues(
 export interface ActivityLike {
   kind: string;
   kindLabel?: string | null;
+  profileKind?: string | null;
   title: string;
   startsAt: string;
   endsAt: string;
@@ -120,12 +136,19 @@ export interface ActivityLike {
 const oneOf = <T extends string>(list: readonly T[], value: unknown, fallback: T): T =>
   list.includes(value as T) ? (value as T) : fallback;
 
-export function activityValuesOf(a: ActivityLike, timeZone: string): ActivityValues {
+export function activityValuesOf(
+  a: ActivityLike,
+  timeZone: string,
+  /** What its kind is called, for a kind of the profile's own. */
+  kindName = a.kindLabel ?? "",
+): ActivityValues {
   const start = new Date(a.startsAt);
   const respondBy = a.respondBy ? new Date(a.respondBy) : null;
+  const own = a.profileKind ? { key: a.profileKind, name: kindName } : null;
   return {
+    own,
     kind: oneOf(KINDS, a.kind, "other"),
-    kindLabel: a.kindLabel ?? "",
+    kindLabel: own ? "" : (a.kindLabel ?? ""),
     title: a.title,
     date: localDate(start, timeZone),
     startTime: localTime(start, timeZone),
@@ -192,9 +215,15 @@ export function activityBody(
   const kindLabel = v.kind === "other" ? v.kindLabel : "";
   return {
     body: {
-      kind: v.kind,
-      ...text("kindLabel", kindLabel),
-      title: v.title.trim() || kindTitle(v.kind, v.kindLabel, titles),
+      // The base kind and the name of the profile's own come from the profile.
+      ...(v.own
+        ? { ...(clear ? {} : { kind: v.kind }), profileKind: v.own.key }
+        : {
+            kind: v.kind,
+            ...(clear ? { profileKind: null } : {}),
+            ...text("kindLabel", kindLabel),
+          }),
+      title: v.title.trim() || kindTitle(v.kind, v.kindLabel, titles, v.own),
       startsAt,
       endsAt,
       ...(clear ? {} : { allDay: v.allDay }),

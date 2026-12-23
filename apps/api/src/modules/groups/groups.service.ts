@@ -24,6 +24,8 @@ import {
   MoveGroupSchema,
   type PutCollectionInput,
   PutCollectionSchema,
+  type PutProfileChoiceInput,
+  PutProfileChoiceSchema,
   type UpdateGroupInput,
   UpdateGroupSchema,
   uuidv7,
@@ -33,6 +35,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
+import type { ActivityProfilesService, AppliedProfile } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import { GroupWaitlist, type OwnEntryRow, type PositionRow } from "./group-waitlist.ts";
 import * as repo from "./groups.repository.ts";
@@ -101,12 +104,14 @@ const SeasonSchema = z.object({
 export class GroupsService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
+  private readonly profiles: ActivityProfilesService;
   /** Waiting-list entries (P1.10b): status changes with their audit and outbox events. */
   readonly waitlist = new GroupWaitlist();
 
-  constructor(db: Database, clubs: ClubsService) {
+  constructor(db: Database, clubs: ClubsService, profiles: ActivityProfilesService) {
     this.db = db;
     this.clubs = clubs;
+    this.profiles = profiles;
   }
 
   /** `id`: a fixed group ID (the demo seed; ADR 0026). */
@@ -160,6 +165,7 @@ export class GroupsService {
     group: Group;
     ownerIds: string[];
     waitingCount: number;
+    profile: AppliedProfile;
     capacity?: repo.GroupCapacity;
     deletable?: boolean;
   }> {
@@ -167,6 +173,7 @@ export class GroupsService {
       group: await this.getGroupInTx(tx, groupId),
       ownerIds: await repo.activeOwners(tx, groupId),
       waitingCount: await repo.waitingCountOf(tx, groupId),
+      profile: await this.profiles.forGroupInTx(tx, groupId),
       ...(options.manage
         ? {
             capacity: await repo.capacityOf(tx, groupId),
@@ -283,19 +290,26 @@ export class GroupsService {
 
   updateGroup(context: TenantContext, groupId: string, patch: UpdateGroupInput): Promise<Group> {
     return this.db.withTenant(context, async (tx) => {
-      const data = definedOnly(parseInput(UpdateGroupSchema, patch));
+      const { fields, ...data } = definedOnly(parseInput(UpdateGroupSchema, patch));
       const current = await repo.lockGroup(tx, groupId);
       if (!current) throw new DomainError("not_found");
       if (current.archivedAt) throw new DomainError("group_archived");
       if (data.parentGroupId) await this.requireVisibleGroup(tx, data.parentGroupId);
-      const changed = (Object.keys(data) as (keyof typeof data)[]).filter(
+      const changed: string[] = (Object.keys(data) as (keyof typeof data)[]).filter(
         (k) => data[k] !== current[k],
       );
+      // The profile's details about the group (P3.23).
+      const profileFields = fields
+        ? await this.profiles.mergeFieldsInTx(tx, [groupId], "group", current.profileFields, fields)
+        : current.profileFields;
+      if (JSON.stringify(profileFields) !== JSON.stringify(current.profileFields)) {
+        changed.push("profileFields");
+      }
       if (changed.length === 0) return current;
       // A new parent is a move (P3.20): the same checks, audit and reach events.
       const moved = changed.includes("parentGroupId");
       const reach = moved ? await this.checkMoveInTx(tx, current, data.parentGroupId ?? null) : [];
-      await repo.updateGroup(tx, groupId, data).catch(translateWriteError);
+      await repo.updateGroup(tx, groupId, { ...data, profileFields }).catch(translateWriteError);
       await audit.record(tx, {
         action: "group.updated",
         resourceType: "group",
@@ -314,6 +328,45 @@ export class GroupsService {
       // Guests join or leave the default channel at once (P2.10).
       if (changed.includes("guestsInChannel")) await repo.syncDefaultChannel(tx, groupId);
       return this.getGroupInTx(tx, groupId);
+    });
+  }
+
+  /** What applies to the group (P3.23): its own profile, or the one it inherits. */
+  profileOf(context: TenantContext, groupId: string): Promise<AppliedProfile> {
+    return this.db.withTenant(context, (tx) => this.profiles.forGroupInTx(tx, groupId));
+  }
+
+  /**
+   * Chooses the group's profile; null: as the group above it, or the club. A
+   * profile with a sport gives the group its name, which the grant reports,
+   * the collections and the club search read.
+   */
+  setProfile(
+    context: TenantContext,
+    groupId: string,
+    input: PutProfileChoiceInput,
+  ): Promise<AppliedProfile> {
+    const { profile } = parseInput(PutProfileChoiceSchema, input);
+    return this.db.withTenant(context, async (tx) => {
+      const current = await repo.lockGroup(tx, groupId);
+      if (!current) throw new DomainError("not_found");
+      if (current.archivedAt) throw new DomainError("group_archived");
+      const { sport, ...choice } = await this.profiles.choiceInTx(tx, context.clubId, profile);
+      if (
+        choice.profileKey !== current.profileKey ||
+        choice.profileId !== current.profileId ||
+        (sport !== null && sport !== current.sport)
+      ) {
+        await repo.updateGroup(tx, groupId, { ...choice, ...(sport === null ? {} : { sport }) });
+        await audit.record(tx, {
+          action: "group.profile.changed",
+          resourceType: "group",
+          resourceId: groupId,
+          changedFields:
+            sport !== null && sport !== current.sport ? ["profile", "sport"] : ["profile"],
+        });
+      }
+      return this.profiles.forGroupInTx(tx, groupId);
     });
   }
 

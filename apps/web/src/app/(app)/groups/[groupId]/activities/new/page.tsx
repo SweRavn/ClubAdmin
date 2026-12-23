@@ -64,6 +64,7 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
           timeZone={club.timeZone}
           locations={locations}
           addPlaceHref={`/clubs/${club.id}/locations#new-location`}
+          profile={group.profile}
         />
         <CallUpList people={players} />
         {others.length > 0 ? (

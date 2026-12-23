@@ -1392,6 +1392,16 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.match_formats.manage", resource.clubId),
   ),
+  // Activity profiles (P3.23): everyone in the club reads what a group can be.
+  definePolicy("club.activity_profiles.read", "club", ({ actor, resource }) =>
+    actor.hasClubRelationship(resource.clubId),
+  ),
+  definePolicy(
+    "club.activity_profiles.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.activity_profiles.manage", resource.clubId),
+  ),
   definePolicy("group.cash_desk.read", "cash_desk", ({ actor, resource }) =>
     canReadCashDesk(actor, resource),
   ),

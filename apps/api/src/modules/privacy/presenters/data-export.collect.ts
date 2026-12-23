@@ -14,12 +14,15 @@ import { type Database, type SQL, sql, type Tx } from "@laganda/db";
 import type { Locale } from "@laganda/i18n";
 import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
 import {
+  type ActivityProfileContent,
   type ConsentPurpose,
   DATA_EXPORT_SCHEMA_VERSION,
   DOCUMENT_MAX_BYTES,
+  GENERAL_PROFILE,
   type PersonSummary,
   PICTURE_MAX_BYTES,
   pictureObjectKey,
+  shippedProfile,
 } from "@laganda/shared";
 
 import type { PersonPresenter, RequestAuthorization } from "../../authorization/index.ts";
@@ -85,6 +88,25 @@ export interface CollectDeps {
   /** Dietary needs (P3.4): decrypted for the person's own file only. */
   dietary: DietaryService;
   presenter: PersonPresenter;
+}
+
+/**
+ * What the group's profile's fields say about the member (P3.23), with their
+ * names; a value whose field the profile no longer has is named by its key.
+ */
+function memberDetails(row: ExportRow): Record<string, unknown> | null {
+  const values = (row.profileFields ?? {}) as Record<string, string | number | boolean>;
+  if (Object.keys(values).length === 0) return null;
+  const content =
+    (row.profileContent as ActivityProfileContent | null) ??
+    shippedProfile((row.profileKey as string | null) ?? GENERAL_PROFILE)?.content;
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => {
+      const field = content?.fields.find((f) => f.key === key && f.on === "member");
+      const choice = field?.choices.find((c) => c.key === value);
+      return [field?.name ?? key, choice?.name ?? value];
+    }),
+  );
 }
 
 const camel = (key: string) => key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -449,6 +471,20 @@ async function clubPart(
       c.text = consentText(locale, c, clubName, club[0]?.default_locale ?? "sv");
       delete c.clubTexts;
     }
+    const groupMemberships = await of(sql`
+      SELECT gm.id, gm.group_id, g.name AS group_name, gm.function, gm.jersey_number,
+        gm.valid_from, gm.valid_to, gm.profile_fields, gp.profile_key, ap.content AS profile_content
+      FROM public.group_memberships gm JOIN public.groups g ON g.id = gm.group_id
+      LEFT JOIN app.group_profiles(ARRAY(SELECT m.group_id FROM public.group_memberships m
+        WHERE m.club_id = ${clubId} AND m.person_id = ${subjectId})) gp ON gp.group_id = gm.group_id
+      LEFT JOIN public.activity_profiles ap ON ap.id = gp.profile_id
+      WHERE gm.club_id = ${clubId} AND gm.person_id = ${subjectId} ORDER BY gm.valid_from`);
+    for (const m of groupMemberships) {
+      m.details = memberDetails(m);
+      delete m.profileFields;
+      delete m.profileKey;
+      delete m.profileContent;
+    }
     const registrations = await of(sql`
       SELECT r.id, r.event_id, e.title AS event_title, e.starts_at AS event_starts_at, r.status,
         r.answers, r.sensitive_answers, r.registered_by_person_id, r.queued_at, r.decided_at,
@@ -477,11 +513,7 @@ async function clubPart(
       },
       {
         key: "groupMemberships",
-        rows: await of(sql`
-          SELECT gm.id, gm.group_id, g.name AS group_name, gm.function, gm.jersey_number,
-            gm.valid_from, gm.valid_to
-          FROM public.group_memberships gm JOIN public.groups g ON g.id = gm.group_id
-          WHERE gm.club_id = ${clubId} AND gm.person_id = ${subjectId} ORDER BY gm.valid_from`),
+        rows: groupMemberships,
       },
       {
         key: "roles",

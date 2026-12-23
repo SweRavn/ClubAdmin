@@ -1200,7 +1200,13 @@
     "match_note_empty": "Write something first.",
     "match_note_no_audio": "The recording cannot be played yet, or could not be used.",
     "match_notes_storage_unavailable": "Recordings cannot be handled right now. Please try again later.",
-    "match_event_refused": "The correction could not be saved. Reload the page and try again."
+    "match_event_refused": "The correction could not be saved. Reload the page and try again.",
+    "activity_profile_unknown": "The profile is no longer available. Choose another.",
+    "activity_profile_name_taken": "The club already has a profile with that name.",
+    "activity_profiles_full": "The club has as many profiles as it can have. Remove one first.",
+    "profile_kind_unknown": "The group no longer has that kind of activity. Choose another.",
+    "profile_field_invalid": "One of the details cannot be saved as it is. Check it and try again.",
+    "group_part_unknown": "The group has changed since you opened the page. Load it again and try once more."
   },
   "memberExport": {
     "columns": {
@@ -3130,7 +3136,8 @@
       "sensitiveAnswers": "Sensitive answers",
       "registeredByPersonId": "Signed up by",
       "rolePreset": "Role",
-      "uses": "Used"
+      "uses": "Used",
+      "details": "Details"
     }
   },
   "history": {
@@ -3543,7 +3550,14 @@
       "match_formation_created": "{actor} added a formation",
       "match_formation_changed": "{actor} changed a formation",
       "match_setup_changed": "{actor} changed a match's sport or formation",
-      "match_note_shared": "{actor} shared a note from a match with the team's coaches"
+      "match_note_shared": "{actor} shared a note from a match with the team's coaches",
+      "activity_profile_created": "{actor} added an activity profile",
+      "activity_profile_changed": "{actor} changed an activity profile",
+      "club_default_profile_changed": "{actor} changed which activity profile the club's groups have from the start",
+      "club_tool_changed": "{actor} turned a tool on or off",
+      "group_profile_changed": "{actor} chose the group's activity profile",
+      "group_parts_changed": "{actor} changed how the group is divided",
+      "group_member_fields_changed": "{actor} changed the details about a member of the group"
     }
   },
   "groupAdmin": {
@@ -4655,6 +4669,11 @@
         "name": "Keep the score at matches",
         "description": "Can run the match clock and record goals and points, without seeing the line-up or playing time.",
         "example": "For example, a parent with this role can keep the score while the coach coaches."
+      },
+      "club_activity_profiles_manage": {
+        "name": "Manage activity profiles and tools",
+        "description": "Can decide what the club's groups can be, make profiles of its own and turn tools on and off.",
+        "example": "For example, someone with this role can add a profile for boule."
       }
     }
   },
@@ -4842,7 +4861,8 @@
     "deleteRole": "Remove from the template",
     "newRole": "New role in the template",
     "newRoleHint": "A key the catalogue does not know needs names in all three languages. Choose its permissions afterwards.",
-    "addRole": "Add the role"
+    "addRole": "Add the role",
+    "profile": "Activity profile of new clubs"
   },
   "chat": {
     "nav": "Chat",
@@ -5703,7 +5723,10 @@
     "summary": "The form needs fixing: {count, plural, one {# field is} other {# fields are}} marked below.",
     "watch_keywords": "At most ten keywords, separated by commas.",
     "match_time_invalid": "Write the time as minutes and seconds, for example 12:30.",
-    "match_time_order": "The time must be between the clock's events before and after."
+    "match_time_order": "The time must be between the clock's events before and after.",
+    "profile_member_text": "There is no free text about a person. Choose another type.",
+    "profile_two_choices": "Write at least two choices, one per line.",
+    "name_used_twice": "There is already one with that name."
   },
   "administration": {
     "nav": "Administration",
@@ -7870,5 +7893,166 @@
     "changePlaceWith": "Change places with",
     "formationNow": "Formation: {formation}",
     "inUse": "In use now"
+  },
+  "profiles": {
+    "families": {
+      "general": "General",
+      "sport": "Sport",
+      "music": "Music",
+      "scouting": "Scouting"
+    },
+    "names": {
+      "general": "General",
+      "sport": "Another sport",
+      "football": "Football",
+      "floorball": "Floorball",
+      "handball": "Handball",
+      "ice_hockey": "Ice hockey",
+      "basketball": "Basketball",
+      "volleyball": "Volleyball"
+    },
+    "kinds": {
+      "friendly_match": "Friendly match",
+      "cup": "Cup",
+      "training_camp": "Training camp",
+      "competition": "Competition"
+    },
+    "wordOne": {
+      "participant": "Participant",
+      "player": "Player",
+      "coach": "Coach",
+      "training_group": "Training group",
+      "line": "Line"
+    },
+    "wordMany": {
+      "participant": "Participants",
+      "player": "Players",
+      "coach": "Coaches",
+      "training_group": "Training groups",
+      "line": "Lines"
+    },
+    "toolNames": {
+      "playing_time": "Line-up and playing time",
+      "score": "Match score",
+      "notes": "Match notes"
+    },
+    "toolIntros": {
+      "playing_time": "The coach sets up the team, substitutes players and sees how long each has played.",
+      "score": "Goals and points are recorded during the match, and those who follow it see the score.",
+      "notes": "Each coach writes or records their own notes during the match."
+    },
+    "bases": {
+      "training": "Training",
+      "match": "Match",
+      "meeting": "Meeting",
+      "other": "Something else"
+    },
+    "fieldTargets": {
+      "group": "The group",
+      "activity": "An activity",
+      "member": "A member"
+    },
+    "fieldTypes": {
+      "text": "Text",
+      "number": "Number",
+      "choice": "One of several choices",
+      "date": "Date",
+      "yes_no": "Yes or no"
+    },
+    "fieldReaders": {
+      "group": "Everyone in the group",
+      "leaders": "Leaders only"
+    },
+    "admin": {
+      "title": "Activity profiles",
+      "intro": "A profile says what a group does: what its members are called, which kinds of activities it has and which tools it can use. Choose one for the club, and another one for the groups that do something else.",
+      "clubDefault": "The club's profile",
+      "clubDefaultHint": "It applies to every group that has not chosen its own, and has no section above it that has.",
+      "useForClub": "Use for the club",
+      "own": "The club's own profiles",
+      "noOwn": "The club has no profiles of its own yet. Copy one of the built-in ones and change it, or start from nothing.",
+      "shipped": "Built-in profiles",
+      "new": "New profile",
+      "copy": "Copy",
+      "edit": "Change",
+      "archive": "Remove",
+      "restore": "Put back",
+      "archived": "Removed",
+      "archivedHint": "Groups that already have it keep it.",
+      "saved": "Saved.",
+      "words": "Called",
+      "kinds": "Kinds of activities",
+      "fields": "Details",
+      "tools": "Tools",
+      "noTools": "No tools.",
+      "toolOn": "On",
+      "toolOff": "Off",
+      "settingsLink": "Activity profiles: words, activities and tools for each kind of group",
+      "newTitle": "New activity profile",
+      "editTitle": "Change activity profile",
+      "copyOf": "A copy of {name}. The built-in profile stays as it is.",
+      "ownLanguage": "Write in the club's language: your own texts are not translated.",
+      "name": "Name",
+      "family": "Kind of activity",
+      "isSport": "It is a sport (its name is shown as the group's sport)",
+      "wordsHint": "What they are called in the group. Empty: the usual word.",
+      "member": "A member",
+      "leader": "A leader",
+      "part": "A part of the group",
+      "one": "One",
+      "many": "Several",
+      "kindsHint": "Beside training, match, meeting and other. Each works as one of them.",
+      "kindName": "Name of the kind",
+      "kindBase": "Works as",
+      "addKind": "Add a kind",
+      "fieldsHint": "Extra details that the leaders fill in. Do not ask for health or anything else that is sensitive.",
+      "fieldName": "What it is",
+      "fieldOn": "About",
+      "fieldType": "Type",
+      "fieldChoices": "Choices, one per line (at least two)",
+      "fieldReaders": "Who sees it",
+      "memberNoText": "There is no free text about a person.",
+      "addField": "Add a detail",
+      "remove": "Remove",
+      "save": "Save profile"
+    },
+    "group": {
+      "title": "Activity profile",
+      "change": "Change",
+      "above": "from {group}",
+      "club": "the club's",
+      "choose": "What does {group} do?",
+      "chooseHint": "It applies to the groups below it too, unless they choose their own.",
+      "now": "Now: {name}",
+      "inherit": "Same as the group above it or the club",
+      "missing": "Is your activity not here?",
+      "missingManager": "Make a profile for it",
+      "missingOther": "Ask the club's managers to add one.",
+      "details": "Details about the group",
+      "activityDetails": "More about the activity",
+      "notGiven": "Not given",
+      "leadersOnly": "Only the leaders see this."
+    },
+    "parts": {
+      "title": "Parts of the group",
+      "intro": "Divide the group into smaller parts. Answers and attendance are then shown for each part.",
+      "none": "The group is not divided.",
+      "others": "In no part",
+      "name": "Name",
+      "add": "Add",
+      "save": "Save",
+      "saved": "Saved.",
+      "remove": "Remove {name}",
+      "up": "Move {name} up",
+      "hidden": "{count, plural, one {# more whom you do not see} other {# more whom you do not see}}",
+      "members": "Who is where",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "answers": "{attending} coming, {notAttending} not coming, {notAnswered} have not answered"
+    },
+    "memberDetails": {
+      "title": "Details about members",
+      "saved": "Saved.",
+      "save": "Save"
+    }
   }
 }

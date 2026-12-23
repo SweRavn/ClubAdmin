@@ -4,6 +4,7 @@ import {
   AddGroupMemberSchema,
   type AddGroupOwnerInput,
   AddGroupOwnerSchema,
+  fieldValues,
   GROUP_KINDS_WITH_REACH,
   type GroupArchivePreview,
   GroupArchivePreviewSchema,
@@ -21,10 +22,15 @@ import {
   GroupParamsSchema,
   type JerseyNumber,
   JerseyNumberSchema,
+  type MemberFields,
+  MemberFieldsSchema,
   type PageQuery,
   PageQuerySchema,
+  type PutMemberFieldsInput,
+  PutMemberFieldsSchema,
   type ReachedMemberList,
   ReachedMemberListSchema,
+  readableFields,
   type SetJerseyNumberInput,
   SetJerseyNumberSchema,
   z,
@@ -104,6 +110,7 @@ export class GroupMembersController {
       (await this.presenter.present(authz, group.clubId, rows, { group })).map((p) => [p.id, p]),
     );
     const manages = permits(authz.actor, "group.members.manage", group);
+    const leads = manages || authz.actor.holds("group.lead", group);
     return {
       items: page.items.flatMap((m) => {
         const person = shown.get(m.personId);
@@ -114,6 +121,9 @@ export class GroupMembersController {
             functions: m.functions,
             ...(m.guest ? { guest: true } : {}),
             ...(manages ? { memberships: m.memberships } : {}),
+            ...(m.fields
+              ? { fieldValues: fieldValues(readableFields(page.fields, "member", m.fields, leads)) }
+              : {}),
           },
         ];
       }),
@@ -263,6 +273,29 @@ export class GroupMembersController {
       group.groupId,
       params.membershipId,
       body.jerseyNumber ?? null,
+    );
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: ":groupId/memberships/:membershipId/fields",
+    summary: "The details that the group's activity profile has about a member",
+    tags: ["groups"],
+    access: { permission: "group.members.manage", resource: "group" },
+    request: { params: GroupMembershipParamsSchema, body: PutMemberFieldsSchema },
+    response: MemberFieldsSchema,
+  })
+  setMemberFields(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof GroupMembershipParamsSchema>,
+    @Body() body: PutMemberFieldsInput,
+  ): Promise<MemberFields> {
+    const group = resourceOf(authz, "group");
+    return this.memberships.setMemberFields(
+      tenantContext(authz, group.clubId),
+      group.groupId,
+      params.membershipId,
+      body,
     );
   }
 

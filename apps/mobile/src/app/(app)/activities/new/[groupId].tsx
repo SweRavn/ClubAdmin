@@ -77,6 +77,7 @@ function NewActivity({ groupId }: { groupId: string }) {
         timeZone={zone}
         locations={locations.data ?? []}
         players={players}
+        profile={group.data.profile}
         submitLabel={t("activities.create")}
         busy={create.isPending}
         error={create.error}

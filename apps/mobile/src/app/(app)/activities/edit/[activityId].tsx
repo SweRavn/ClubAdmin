@@ -3,13 +3,17 @@
 // manage it. A series' session changes only itself (series stay on the
 // web). Needs a connection; back to the activity when saved.
 
+import { activityKindName } from "@laganda/i18n";
+import { fieldValues } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useTranslations } from "use-intl";
 
+import { useProfilesOf } from "../../../../api/profiles.ts";
 import { useActivity, useLocations, useUpdateActivity } from "../../../../api/queries.ts";
 import { ActivityForm } from "../../../../components/activity-form.tsx";
 import { activityValuesOf } from "../../../../components/activity-logic.ts";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { detailTexts } from "../../../../components/profile-details.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { EmptyState, Loading, Muted, Screen } from "../../../../components/ui.tsx";
 import NotFound from "../../../+not-found.tsx";
@@ -26,8 +30,9 @@ function EditActivity({ activityId }: { activityId: string }) {
   const locations = useLocations(activity.data?.clubId);
   const update = useUpdateActivity(activityId);
   const a = activity.data;
+  const profile = useProfilesOf((a?.groups ?? []).map((g) => g.id));
   // The form keeps its first values: a refresh does not undo typing.
-  const initial = a ? activityValuesOf(a, a.timeZone) : null;
+  const initial = a ? activityValuesOf(a, a.timeZone, activityKindName(t, a)) : null;
 
   if (activity.isError) {
     return (
@@ -36,7 +41,8 @@ function EditActivity({ activityId }: { activityId: string }) {
       </Screen>
     );
   }
-  if (!a || !initial) return <Loading label={t("common.loading")} />;
+  // Without the profiles (offline) the form still changes the rest.
+  if (!a || !initial || !profile.ready) return <Loading label={t("common.loading")} />;
   if (!a.canManage) {
     return (
       <Screen>
@@ -51,6 +57,8 @@ function EditActivity({ activityId }: { activityId: string }) {
       <ActivityForm
         edit
         initial={initial}
+        profile={profile}
+        details={detailTexts(fieldValues(a.fields ?? []))}
         timeZone={a.timeZone}
         locations={locations.data ?? []}
         submitLabel={t("activities.save")}

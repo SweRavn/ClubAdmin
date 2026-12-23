@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { and, eq, inArray, isNull, registerConditions, schema, sql, type Tx } from "@laganda/db";
-import type { GroupFunction, GroupKind } from "@laganda/shared";
+import type { GroupFunction, GroupKind, ProfileFieldValues } from "@laganda/shared";
 
 const { clubMemberships, groupMemberships } = schema;
 
@@ -226,6 +226,8 @@ export interface GroupMembersPageRow {
     memberships: { id: string; function: GroupFunction; roleId: string }[];
     /** Only a guest of the group (P2.10). */
     guest: boolean;
+    /** The values of the profile's fields (P3.23); null without any. */
+    fields: ProfileFieldValues | null;
   }[];
 }
 
@@ -274,12 +276,20 @@ export function groupMembersPageQuery(
       GROUP BY v.person_id, v.sort_given_name
       ORDER BY v.sort_given_name, v.person_id
       LIMIT ${page.limit}
+    ), details AS (
+      -- The profile's details (P3.23), from the membership that takes part.
+      SELECT DISTINCT ON (gm.person_id) gm.person_id, gm.profile_fields AS fields
+      FROM public.group_memberships gm
+      WHERE gm.club_id = ${clubId} AND gm.group_id = ${groupId} AND gm.valid_to IS NULL
+        AND gm.profile_fields <> '{}'
+      ORDER BY gm.person_id, gm.participates DESC, gm.id
     )
     SELECT
       (SELECT count(DISTINCT gm.person_id)::int FROM public.group_memberships gm
        WHERE gm.club_id = ${clubId} AND gm.group_id = ${groupId} AND gm.valid_to IS NULL) AS total_count,
       (${page.cursor}::uuid IS NULL OR EXISTS (SELECT 1 FROM anchor)) AS cursor_found,
-      coalesce((SELECT jsonb_agg(jsonb_build_object('personId', p.person_id, 'functions', p.functions, 'memberships', p.memberships, 'guest', p.guest) ORDER BY p.ord) FROM page p), '[]') AS items`;
+      coalesce((SELECT jsonb_agg(jsonb_build_object('personId', p.person_id, 'functions', p.functions, 'memberships', p.memberships, 'guest', p.guest,
+        'fields', d.fields) ORDER BY p.ord) FROM page p LEFT JOIN details d ON d.person_id = p.person_id), '[]') AS items`;
 }
 
 // --- P1.10a: group administration ------------------------------------------------------
@@ -522,6 +532,28 @@ export async function setJerseyNumber(
       AND gm.participates
     RETURNING gm.id, old.previous`);
   return rows[0] ?? null;
+}
+
+/** An open membership's values of the profile's fields, locked; null when it is not the group's. */
+export async function lockMemberFields(
+  tx: Tx,
+  groupId: string,
+  membershipId: string,
+): Promise<ProfileFieldValues | null> {
+  const { rows } = await tx.execute<{ profile_fields: ProfileFieldValues }>(sql`
+    SELECT profile_fields FROM public.group_memberships
+    WHERE id = ${membershipId} AND group_id = ${groupId} AND valid_to IS NULL FOR UPDATE`);
+  return rows[0]?.profile_fields ?? null;
+}
+
+export async function setMemberFields(
+  tx: Tx,
+  membershipId: string,
+  values: ProfileFieldValues,
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.group_memberships SET profile_fields = ${JSON.stringify(values)}::jsonb
+    WHERE id = ${membershipId}`);
 }
 
 // --- P3.20: reached members ------------------------------------------------------------

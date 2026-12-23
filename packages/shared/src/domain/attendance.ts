@@ -6,6 +6,7 @@
 // for viewers who may not see them (ADR 0022).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { PartCountsSchema } from "../profiles/fields.ts";
 import { z } from "../zod.ts";
 
 /** Whether an activity asks for answers: not at all, optionally, or by a deadline. */
@@ -117,6 +118,8 @@ export const ResponseSummarySchema = z
      * group's members; null otherwise (counts only).
      */
     attending: z.array(PersonSummarySchema).nullable(),
+    /** The participants' answers per part of the groups (P3.23: voices, patrols, lines). */
+    parts: z.array(PartCountsSchema).optional(),
     /** The viewer's own answer and their wards' (those on the roster). */
     mine: z.array(MyResponseSchema),
   })
@@ -326,6 +329,8 @@ export const AttendanceMarkSchema = z
     guest: z.boolean(),
     recordedAt: z.iso.datetime({ offset: true }).nullable(),
     correctedReason: z.string().nullable(),
+    /** The part of the group they belong to (P3.23). */
+    partId: z.uuid().optional(),
   })
   .openapi("AttendanceMark");
 export type AttendanceMark = z.infer<typeof AttendanceMarkSchema>;
@@ -341,6 +346,8 @@ export const AttendanceSchema = z
     canCorrect: z.boolean(),
     participants: z.array(AttendanceMarkSchema),
     leaders: z.array(AttendanceMarkSchema),
+    /** The groups' parts in order (P3.23), for lists divided by them. */
+    parts: z.array(z.object({ id: z.uuid(), name: z.string() })).optional(),
     /** Protected people on the list (the app blocks screenshots while it shows them). */
     hasProtected: z.boolean(),
     /** Grant rules the session does not meet, for the leaders (empty when none apply). */

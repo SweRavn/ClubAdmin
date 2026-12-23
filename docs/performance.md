@@ -304,6 +304,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 350, 250, 20 |
   | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 170, 115 |
+  | A club's activity profiles, a group's profile, its parts (P3.23) | 3, 2, 5 | budget 30, 110, 400 |
+  | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |
   | A section's reached members, its money summary (P3.20) | 3, 5 | budget 300, 200 |

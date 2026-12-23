@@ -348,6 +348,10 @@ describe("the match as this phone knows it", () => {
     expect(documentsMatch(may("group.match_score.record"), match)).toBe(true);
     expect(documentsMatch(may("group.attendance.manage"), match)).toBe(false);
     expect(documentsMatch(undefined, match)).toBe(false);
+    // The group's profile has none of the tools (P3.23), or one of them.
+    const coach = may("group.playing_time.manage");
+    expect(documentsMatch(coach, { ...match, tools: [] })).toBe(false);
+    expect(documentsMatch(coach, { ...match, tools: ["notes"] })).toBe(true);
     expect(
       documentsMatch(may("group.playing_time.manage"), { ...match, groups: [{ id: ACTIVITY }] }),
     ).toBe(false);

@@ -8,8 +8,14 @@
 // attendance". A call-up (#19) is linked for leaders and noted for everyone.
 // The car pool (P2.5) when the activity has own transport.
 // Calendar data never lists participants.
-import { enumKey } from "@laganda/i18n";
-import { localDate, localTime, MATCH_TOOL_PERMISSIONS } from "@laganda/shared";
+import { activityKindName, enumKey } from "@laganda/i18n";
+import {
+  fieldValues,
+  localDate,
+  localTime,
+  MATCH_TOOL_PERMISSIONS,
+  MATCH_TOOLS,
+} from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
 
@@ -20,6 +26,7 @@ import {
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
 import { ActivityFields } from "../../../../components/activity-fields.tsx";
+import { DetailRows } from "../../../../components/activity-profiles.tsx";
 import { CarpoolSection } from "../../../../components/carpool.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
 import { NoticeDocuments } from "../../../../components/documents.tsx";
@@ -33,6 +40,7 @@ import {
   getActivity,
   getActivityDutyShifts,
   getCarpool,
+  getGroupProfile,
   getLocations,
   getMe,
   getMyPermissions,
@@ -66,10 +74,23 @@ export default async function ActivityPage({ params, searchParams }: Props) {
     me: me.person,
     children: wards.wards.filter((w) => w.rights.includes("act_on_behalf")).map((w) => w.person),
   };
-  const locations = activity.canManage ? await getLocations(activity.clubId, true) : [];
+  // What the edit form needs: the places, and the groups' kinds and details (P3.23).
+  const [locations, profiles] = activity.canManage
+    ? await Promise.all([
+        getLocations(activity.clubId, true),
+        Promise.all(activity.groups.map((g) => getGroupProfile(g.id).catch(() => null))),
+      ])
+    : [[], []];
+  const once = <T extends { key: string }>(items: T[]) =>
+    items.filter((item, i) => items.findIndex((x) => x.key === item.key) === i);
+  const profile = {
+    kinds: once(profiles.flatMap((p) => p?.kinds ?? [])),
+    fields: once(profiles.flatMap((p) => p?.fields ?? [])),
+  };
   // Match documentation (P3.22): for those with a match tool in one of the teams.
   const documents =
     activity.kind === "match" &&
+    (activity.tools ?? []).some((tool) => tool in MATCH_TOOLS) &&
     (await getMyPermissions(activity.clubId)).groups.some(
       (g) =>
         MATCH_TOOL_PERMISSIONS.some((p) => g.permissions.includes(p)) &&
@@ -104,7 +125,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         data-testid="activity-heading"
       >
         {activity.title}
-        <RoleBadge label={activity.kindLabel ?? t(enumKey("activityKinds", activity.kind))} />
+        <RoleBadge label={activityKindName(t, activity)} />
         {cancelled ? <RoleBadge tone="accent" label={t("activities.cancelled")} /> : null}
       </h1>
       <HistoryLink clubId={activity.clubId} href={`/activities/${activity.id}/history`} />
@@ -248,6 +269,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             <dd>{activity.competition}</dd>
           </>
         ) : null}
+        <DetailRows details={activity.fields ?? []} />
         {activity.recurrence ? (
           <>
             <dt className="text-muted">{t("series.rule")}</dt>
@@ -303,6 +325,26 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             <p className="text-sm" data-testid="response-leader-counts">
               {t("responses.leaderCounts", answers.counts.leaders)}
             </p>
+          ) : null}
+          {answers.parts && answers.parts.length > 0 ? (
+            // The answers per part of the group (P3.23).
+            <dl
+              className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm"
+              data-testid="response-parts"
+            >
+              {answers.parts.map((part) => (
+                <div key={part.id} className="contents">
+                  <dt className="font-medium">{part.name}</dt>
+                  <dd>
+                    {t("profiles.parts.answers", {
+                      attending: part.attending,
+                      notAttending: part.notAttending,
+                      notAnswered: part.notAnswered,
+                    })}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           ) : null}
           {answers.respondBy ? (
             <p className="text-sm text-muted" data-testid="respond-by">
@@ -526,9 +568,12 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                 timeZone={zone}
                 locations={locations}
                 addPlaceHref={`/clubs/${activity.clubId}/locations#new-location`}
+                profile={profile}
                 values={{
                   kind: activity.kind,
                   kindLabel: activity.kindLabel ?? null,
+                  profileKind: activity.profileKind ?? null,
+                  details: fieldValues(activity.fields ?? []),
                   title: activity.title,
                   date: localDate(start, zone),
                   startTime: localTime(start, zone),

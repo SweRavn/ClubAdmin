@@ -31,6 +31,26 @@ describe("title from kind", () => {
     expect(kindTitle("other", "", titles)).toBe("Övrigt");
   });
 
+  it("is a kind of the group's profile (P3.23): its name, and only its key when changing", () => {
+    const own = { key: "own_camp", name: "Läger" };
+    const base = newActivityValues(new Date("2026-11-26T10:00:00Z"), zone, titles);
+    const v = { ...base, own, kind: "other" as const, title: "" };
+    expect(kindTitle("other", "", titles, own)).toBe("Läger");
+    const made = activityBody(v, zone, titles, false);
+    expect("body" in made && made.body).toMatchObject({
+      kind: "other",
+      profileKind: "own_camp",
+      title: "Läger",
+    });
+    const changed = activityBody(v, zone, titles, true);
+    expect("body" in changed && "kind" in changed.body).toBe(false);
+    // Another kind takes it away; a new activity says nothing about it.
+    const match = activityBody(base, zone, titles, true);
+    expect("body" in match && match.body).toMatchObject({ kind: "match", profileKind: null });
+    const fresh = activityBody(base, zone, titles, false);
+    expect("body" in fresh && "profileKind" in fresh.body).toBe(false);
+  });
+
   it("follows the kind until the person writes a title", () => {
     expect(followTitle("Match", "Match", "Träning", titles)).toBe("Träning");
     expect(followTitle("", "Match", "Möte", titles)).toBe("Möte");

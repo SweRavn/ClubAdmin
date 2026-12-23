@@ -1,0 +1,16 @@
+{
+  "key": "general",
+  "content": {
+    "family": "general",
+    "name": "General",
+    "sport": null,
+    "words": {
+      "member": null,
+      "leader": null,
+      "part": null
+    },
+    "kinds": [],
+    "fields": [],
+    "tools": ["playing_time", "score", "notes"]
+  }
+}

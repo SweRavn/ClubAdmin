@@ -139,10 +139,12 @@ export class OnboardingService {
     administratorsGraceUntil: Date | null = null,
   ): Promise<Club> {
     // The club's type (P1.15 B): its roles are copied by the clubs insert trigger.
-    const clubTypeId = await this.clubTypes.typeForNewClubInTx(tx, input.clubTypeId, input.country);
+    const type = await this.clubTypes.typeForNewClubInTx(tx, input.clubTypeId, input.country);
     const club = await this.clubs.insertClubInTx(tx, clubContext.clubId, input, {
       administratorsGraceUntil,
-      clubTypeId,
+      clubTypeId: type.id,
+      // What the type's groups usually are (P3.23); the club changes it.
+      profileKey: type.profileKey,
     });
     await this.memberships.addMemberInTx(tx, clubContext, creator, undefined, {
       administrator: true,

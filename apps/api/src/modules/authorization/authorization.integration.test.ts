@@ -2089,6 +2089,65 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { active: false },
     },
+    // Activity profiles (P3.23, ADR 0073): the club reads them, club managers
+    // change them; a group's own is for those who change the group. The
+    // changes are to what holds already.
+    "GET /api/v1/clubs/:clubId/activity-profiles": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/activity-profiles`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/clubs/:clubId/activity-profiles": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/activity-profiles`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: {
+        content: {
+          family: "general",
+          name: "Matrix",
+          words: { member: null, leader: null, part: null },
+          kinds: [],
+          fields: [],
+          tools: [],
+        },
+      },
+    },
+    "PATCH /api/v1/clubs/:clubId/activity-profiles/:profileId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/activity-profiles/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { archived: true },
+    },
+    "PUT /api/v1/clubs/:clubId/activity-profiles/default": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/activity-profiles/default`,
+      expected: { ...CLUB_FORBIDDEN, manager: 204 },
+      body: { profile: null },
+    },
+    "PUT /api/v1/clubs/:clubId/tools/:tool": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/tools/notes`,
+      expected: { ...CLUB_FORBIDDEN, manager: 204 },
+      body: { profile: null, enabled: null },
+    },
+    "GET /api/v1/groups/:groupId/profile": {
+      url: () => `/api/v1/groups/${m.team.id}/profile`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/groups/:groupId/profile": {
+      url: () => `/api/v1/groups/${m.team.id}/profile`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, owner: 200 },
+      body: { profile: null },
+    },
+    "GET /api/v1/groups/:groupId/parts": {
+      url: () => `/api/v1/groups/${m.team.id}/parts`,
+      expected: ROSTER,
+    },
+    "PUT /api/v1/groups/:groupId/parts": {
+      url: () => `/api/v1/groups/${m.team.id}/parts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, owner: 200 },
+      body: { parts: [] },
+    },
+    "PUT /api/v1/groups/:groupId/memberships/:membershipId/fields": {
+      url: () => `/api/v1/groups/${m.team.id}/memberships/${m.memberMembershipId}/fields`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200, owner: 200 },
+      body: { fields: {} },
+    },
     // Match documentation (P3.22, ADR 0072 decision 7): the coaches only; club
     // managers have the club's formats. The bodies give those allowed 400.
     "GET /api/v1/clubs/:clubId/match-formats": {
@@ -3195,6 +3254,9 @@ describe("tenant isolation", () => {
       `/api/v1/groups/${m.team.id}/sizes`,
       `/api/v1/clubs/${m.clubA.id}/sizes`,
       `/api/v1/groups/${m.team.id}/dietary`,
+      `/api/v1/clubs/${m.clubA.id}/activity-profiles`,
+      `/api/v1/groups/${m.team.id}/profile`,
+      `/api/v1/groups/${m.team.id}/parts`,
       `/api/v1/clubs/${m.clubA.id}/match-formats`,
       `/api/v1/activities/${m.activityId}/match`,
       `/api/v1/activities/${m.activityId}/match/notes`,
@@ -3271,6 +3333,7 @@ describe("reads", () => {
       "club.grants.report",
       // Following the club's fees (P3.7).
       "club.fees.read",
+      "club.activity_profiles.read",
       "club.background_checks.manage",
       "club.background_checks.read",
       "club.background_checks.verify",
@@ -3285,6 +3348,7 @@ describe("reads", () => {
       "club.events.read",
       "club.chats.direct",
       "club.documents.read",
+      "club.activity_profiles.read",
     ]);
     expect(member?.club).toMatchObject({ defaultLocale: "sv-SE", timeZone: "Europe/Stockholm" });
   });

@@ -50,7 +50,7 @@ export const attendanceDemoStep: DemoStep = {
     const at = (time: Date) =>
       new AttendanceService(
         env.db,
-        { clubs: s.clubs, people: s.people, memberships: s.memberships },
+        { clubs: s.clubs, people: s.people, memberships: s.memberships, groupParts: s.groupParts },
         () => time,
       );
     const calendar = async (club: string, group: string, from: number, to: number) =>

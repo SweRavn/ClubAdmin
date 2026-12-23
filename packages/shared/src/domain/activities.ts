@@ -6,6 +6,7 @@
 // and whose schedule an entry is).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { FieldWithValueSchema, ProfileFieldPatchSchema } from "../profiles/fields.ts";
 import { z } from "../zod.ts";
 import {
   CallUpRevocationSchema,
@@ -157,11 +158,20 @@ const details = {
 
 /** What an `other` activity is ("Cup", "Lunch"; P1.6b). */
 const kindLabel = text(60).nullish();
+/**
+ * One of the kinds of the group's profile (P3.23). Its base kind and its name
+ * are the activity's `kind` and `kindLabel`, whatever was sent as those.
+ */
+const profileKind = z.string().max(40).nullish();
+/** The profile's details about the activity: null empties one. */
+const fields = ProfileFieldPatchSchema.optional();
 
 export const CreateActivitySchema = z
   .object({
     kind: z.enum(ACTIVITY_KINDS),
     kindLabel,
+    profileKind,
+    fields,
     ...details,
     ...place,
     startsAt: z.iso.datetime({ offset: true }),
@@ -193,6 +203,8 @@ export const UpdateActivitySchema = z
   .object({
     kind: z.enum(ACTIVITY_KINDS).optional(),
     kindLabel,
+    profileKind,
+    fields,
     title: details.title.optional(),
     notes: details.notes,
     leaderNotes: details.leaderNotes,
@@ -295,6 +307,7 @@ const recurrence = {
 export const CreateSeriesSchema = z
   .object({
     kind: z.enum(ACTIVITY_KINDS).default("training"),
+    profileKind,
     title: details.title,
     notes: details.notes,
     leaderNotes: details.leaderNotes,
@@ -320,6 +333,7 @@ export const UpdateSeriesSchema = z
   .object({
     from: z.iso.date().optional(),
     kind: z.enum(ACTIVITY_KINDS).optional(),
+    profileKind,
     title: details.title.optional(),
     notes: details.notes,
     leaderNotes: details.leaderNotes,
@@ -397,6 +411,8 @@ export const ActivitySchema = z
     kind: z.enum(ACTIVITY_KINDS),
     /** What an `other` activity is (P1.6b). */
     kindLabel: z.string().nullable().optional(),
+    /** One of the profile's own kinds (P3.23); `kindLabel` has its name. */
+    profileKind: z.string().nullable().optional(),
     title: z.string(),
     status: z.enum(ACTIVITY_STATUSES),
     cancelledReason: z.string().nullable(),
@@ -458,6 +474,10 @@ export const ActivityDetailSchema = ActivitySchema.extend({
   recurrence: SeriesRecurrenceSchema.nullable().optional(),
   /** My and my wards' call-ups taken back (P2.10), with the reason. */
   revocations: z.array(CallUpRevocationSchema).optional(),
+  /** The profile's details (P3.23), those the viewer may read. */
+  fields: z.array(FieldWithValueSchema).optional(),
+  /** The tools in use for one of its groups (P3.23); using one is a permission. */
+  tools: z.array(z.string()).optional(),
 }).openapi("ActivityDetail");
 export type ActivityDetail = z.infer<typeof ActivityDetailSchema>;
 
@@ -480,6 +500,9 @@ export const SeriesSchema = z
     clubId: z.uuid(),
     timeZone: z.string(),
     kind: z.enum(ACTIVITY_KINDS),
+    /** The name of a kind of the profile's own (P3.23), and which it is. */
+    kindLabel: z.string().nullable().optional(),
+    profileKind: z.string().nullable().optional(),
     title: z.string(),
     notes: z.string().nullable(),
     leaderNotes: z.string().nullable().optional(),
@@ -560,6 +583,8 @@ export const ScheduleEntrySchema = z
     kind: z.enum(ACTIVITY_KINDS),
     /** What an `other` activity is (P1.6b). */
     kindLabel: z.string().nullable().optional(),
+    /** One of the profile's own kinds (P3.23); `kindLabel` has its name. */
+    profileKind: z.string().nullable().optional(),
     title: z.string(),
     status: z.enum(ACTIVITY_STATUSES),
     cancelledReason: z.string().nullable(),

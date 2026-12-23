@@ -18,10 +18,13 @@ export function RosterEntry({
   entry,
   clubId,
   texts,
+  details,
 }: {
   entry: { person: PersonSummary; functions: GroupFunction[]; guest?: boolean | undefined };
   clubId: string;
   texts: RosterTexts;
+  /** The activity profile's details about the member (P3.23), as text. */
+  details?: string | undefined;
 }) {
   return (
     <span className="flex flex-wrap items-center gap-2">
@@ -42,6 +45,11 @@ export function RosterEntry({
           />
         ))
       )}
+      {details ? (
+        <span className="text-sm text-muted" data-testid="member-details-text">
+          {details}
+        </span>
+      ) : null}
     </span>
   );
 }

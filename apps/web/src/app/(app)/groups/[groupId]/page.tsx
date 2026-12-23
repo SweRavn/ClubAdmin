@@ -2,7 +2,7 @@
 // A group: details, owners, leaders and members. People appear only as the
 // API presents them (PersonSummary): hidden people are not in the response,
 // protected people the viewer may see carry the crossed-camera icon.
-import { enumKey } from "@laganda/i18n";
+import { enumKey, profileFieldName, profileName, profileWord } from "@laganda/i18n";
 import {
   GROUP_FUNCTIONS,
   GROUP_KINDS_WITHOUT_ACTIVITIES,
@@ -11,10 +11,11 @@ import {
   type GroupTree,
 } from "@laganda/shared";
 import { EmptyState, personLabel, PersonName, RoleBadge } from "@laganda/ui";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { secondaryButtonClass } from "../../../../components/action-form.tsx";
+import { DetailRows, detailText, withValues } from "../../../../components/activity-profiles.tsx";
 import { Agenda, agendaItemOf, weekOffset, weekRange } from "../../../../components/agenda.tsx";
 import { CarpoolQuick } from "../../../../components/carpool-quick.tsx";
 import { CashDeskSummary } from "../../../../components/cash-desk-summary.tsx";
@@ -71,8 +72,9 @@ export default async function GroupPage({ params, searchParams }: Params) {
   // Sections and collections have no activities of their own (P3.20): their groups do.
   const noActivities = GROUP_KINDS_WITHOUT_ACTIVITIES.includes(group.kind);
   const hasTree = group.kind === "section" || group.kind === "collection";
-  const [t, roster, calendar, tree] = await Promise.all([
+  const [t, locale, roster, calendar, tree] = await Promise.all([
     getTranslations(),
+    getLocale(),
     getGroupMembers(groupId, limit),
     noActivities ? null : getGroupCalendarIfAllowed(groupId, range.from, range.to),
     hasTree ? getGroupTree(groupId) : null,
@@ -141,6 +143,24 @@ export default async function GroupPage({ params, searchParams }: Params) {
     roster?.items.filter((entry) => entry.functions.some((fn) => fn !== "member")) ?? [];
   const protectedLabel = t("protected.tooltip");
   const profile = (personId: string) => `/people/${personId}?clubId=${group.clubId}`;
+  // What the group's activity profile (P3.23) says: its words, and the details about members.
+  const activityProfile = group.profile;
+  const memberWord = profileWord(t, activityProfile?.words, "member");
+  const leaderWord = profileWord(t, activityProfile?.words, "leader");
+  const partWord = profileWord(t, activityProfile?.words, "part");
+  const memberFields = (activityProfile?.fields ?? []).filter((f) => f.on === "member");
+  const details = Object.fromEntries(
+    memberFields.length === 0
+      ? []
+      : (roster?.items ?? []).flatMap((entry) => {
+          const filled = withValues(memberFields, "member", entry.fieldValues).flatMap((d) =>
+            d.value === null
+              ? []
+              : [`${profileFieldName(t, d.field)}: ${detailText(t, locale, d.field, d.value)}`],
+          );
+          return filled.length > 0 ? [[entry.person.id, filled.join(" · ")] as const] : [];
+        }),
+  );
   const rosterTexts = {
     protectedTooltip: protectedLabel,
     functions: Object.fromEntries(
@@ -315,6 +335,36 @@ export default async function GroupPage({ params, searchParams }: Params) {
         ) : null}
         <SectionLinks group={group} />
         <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+          {activityProfile && (activityProfile.source !== "none" || group.canManage) ? (
+            <>
+              <dt className="text-muted">{t("profiles.group.title")}</dt>
+              <dd data-testid="group-activity-profile">
+                {profileName(t, activityProfile)}
+                {activityProfile.source === "above" && activityProfile.from ? (
+                  <span className="text-muted">
+                    {" ("}
+                    {t("profiles.group.above", { group: activityProfile.from.name })}
+                    {")"}
+                  </span>
+                ) : null}
+                {group.canManage && !group.archived ? (
+                  <>
+                    {" · "}
+                    <a
+                      href={`/groups/${group.id}/profile`}
+                      className="underline"
+                      data-testid="group-profile-link"
+                    >
+                      {t("profiles.group.change")}
+                    </a>
+                  </>
+                ) : null}
+              </dd>
+            </>
+          ) : null}
+          <DetailRows
+            details={withValues(activityProfile?.fields ?? [], "group", group.fieldValues)}
+          />
           {group.sport ? (
             <>
               <dt className="text-muted">{t("group.sport")}</dt>
@@ -531,7 +581,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
         <>
           <section aria-labelledby="group-leaders">
             <h2 id="group-leaders" className="mb-2 text-lg font-semibold">
-              {t("group.leaders")}
+              {leaderWord?.many ?? t("group.leaders")}
             </h2>
             {leaders.length === 0 ? (
               <p className="text-muted">{t("group.noLeaders")}</p>
@@ -560,11 +610,31 @@ export default async function GroupPage({ params, searchParams }: Params) {
               id="group-members-heading"
               className="mb-2 flex items-baseline gap-2 text-lg font-semibold"
             >
-              {t("group.members")}
+              {memberWord?.many ?? t("group.members")}
               <span className="text-sm font-normal text-muted" data-testid="member-count">
                 {t("group.memberCount", { count: roster.totalCount })}
               </span>
             </h2>
+            {group.kind === "section" || group.kind === "collection" ? null : (
+              <p className="mb-2 flex flex-wrap gap-x-4 text-sm">
+                <a
+                  href={`/groups/${group.id}/parts`}
+                  className="underline"
+                  data-testid="group-parts-link"
+                >
+                  {partWord?.many ?? t("profiles.parts.title")}
+                </a>
+                {memberFields.length > 0 && group.canManageMembers && !group.archived ? (
+                  <a
+                    href={`/groups/${group.id}/member-details`}
+                    className="underline"
+                    data-testid="group-member-details-link"
+                  >
+                    {t("profiles.memberDetails.title")}
+                  </a>
+                ) : null}
+              </p>
+            )}
             {group.canManageMembers && !group.archived ? (
               <p className="mb-2 text-sm">
                 <a
@@ -596,7 +666,12 @@ export default async function GroupPage({ params, searchParams }: Params) {
               <ul className="divide-y divide-border" data-testid="group-members">
                 {roster.items.map((entry) => (
                   <li key={entry.person.id} className="py-2">
-                    <RosterEntry entry={entry} clubId={group.clubId} texts={rosterTexts} />
+                    <RosterEntry
+                      entry={entry}
+                      clubId={group.clubId}
+                      texts={rosterTexts}
+                      details={details[entry.person.id]}
+                    />
                   </li>
                 ))}
               </ul>

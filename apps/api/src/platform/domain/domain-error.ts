@@ -716,6 +716,18 @@ export const DOMAIN_ERRORS = {
   /** The recording is not there, not scanned yet, or was refused. */
   match_note_no_audio: "conflict",
   match_notes_storage_unavailable: "unavailable",
+  // Activity profiles (P3.23)
+  /** Not a shipped profile nor one of the club's that can be chosen. */
+  activity_profile_unknown: "validation",
+  activity_profile_name_taken: "conflict",
+  /** The club has as many profiles as it can have. */
+  activity_profiles_full: "conflict",
+  /** None of the activity's groups has a profile with this kind. */
+  profile_kind_unknown: "validation",
+  /** The profile has no such field here, or the value does not fit it. */
+  profile_field_invalid: "validation",
+  /** Not a part, or not a member, of the group. */
+  group_part_unknown: "validation",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

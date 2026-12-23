@@ -5,6 +5,8 @@
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { PERMISSIONS } from "../permissions.ts";
+import { FieldValuesSchema } from "../profiles/fields.ts";
+import { GroupProfileSchema } from "../profiles/schemas.ts";
 import { z } from "../zod.ts";
 import {
   ADMISSION_MODES,
@@ -225,6 +227,10 @@ export const GroupDetailSchema = GroupSchema.extend({
   canManagePlayingTime: z.boolean().optional(),
   /** The viewer gives jersey numbers (group.jersey_numbers.manage, P2.11). */
   canSetJerseyNumbers: z.boolean().optional(),
+  /** Its activity profile as it applies (P3.23): words, kinds, fields and tools. */
+  profile: GroupProfileSchema.optional(),
+  /** The profile's details about the group, by the field's key. */
+  fieldValues: FieldValuesSchema.optional(),
   /** The viewer may move the group (group.move; the new parent is checked too, P3.20). */
   canMove: z.boolean().optional(),
   /** The viewer sees a section's or collection's reached members (P3.20). */
@@ -274,6 +280,8 @@ export const GroupMemberListSchema = z
           .optional(),
         /** Only a guest of the group (a guest role, P2.10): takes part, takes no place. */
         guest: z.boolean().optional(),
+        /** The profile's details about the member (P3.23), those the viewer may read. */
+        fieldValues: FieldValuesSchema.optional(),
       }),
     ),
     nextCursor: z.uuid().nullable(),

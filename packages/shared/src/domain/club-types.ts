@@ -101,6 +101,8 @@ export const ClubTypeSchema = z
     /** The built-in type: the default, cannot be deactivated. */
     builtIn: z.boolean(),
     sortOrder: z.number().int(),
+    /** The activity profile that new clubs of the type start with (P3.23). */
+    profileKey: z.string().nullable().optional(),
     roles: z.array(ClubTypeRoleSchema),
   })
   .openapi("ClubType");
@@ -132,6 +134,8 @@ export const UpdateClubTypeSchema = z
     descriptions: ClubTypeDescriptionsSchema.nullable().optional(),
     active: z.boolean().optional(),
     sortOrder: z.number().int().min(0).max(1000).optional(),
+    /** A shipped activity profile (P3.23); null: the general one. */
+    profileKey: key.nullable().optional(),
   })
   .strict()
   .openapi("UpdateClubType");

@@ -59,6 +59,16 @@ export default async function AttendancePage({ params, searchParams }: Props) {
       .map((m) => [m.person.id, m.person]),
   );
 
+  // By part of the group where it is divided (P3.23); the rest last.
+  const parts = sheet.parts ?? [];
+  const divided = [
+    ...parts.map((p) => ({ ...p, marks: sheet.participants.filter((m) => m.partId === p.id) })),
+    {
+      id: "none",
+      name: parts.length > 0 ? t("profiles.parts.others") : null,
+      marks: sheet.participants.filter((m) => !parts.some((p) => p.id === m.partId)),
+    },
+  ].filter((p) => p.marks.length > 0 || parts.length === 0);
   const row = (mark: AttendanceMark) => (
     <li
       key={mark.person.id}
@@ -146,9 +156,14 @@ export default async function AttendancePage({ params, searchParams }: Props) {
           <h2 id="attendance-participants" className="text-lg font-semibold">
             {t("attendance.participants")}
           </h2>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
-            {sheet.participants.map(row)}
-          </ul>
+          {divided.map((part) => (
+            <div key={part.id} className="space-y-1" data-testid="attendance-part">
+              {part.name ? <h3 className="text-sm font-semibold">{part.name}</h3> : null}
+              <ul className="divide-y divide-border rounded-lg border border-border bg-raised">
+                {part.marks.map(row)}
+              </ul>
+            </div>
+          ))}
         </section>
         <section aria-labelledby="attendance-leaders" className="space-y-2">
           <h2 id="attendance-leaders" className="text-lg font-semibold">

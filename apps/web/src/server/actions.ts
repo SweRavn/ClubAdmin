@@ -61,6 +61,7 @@ import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
+import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
@@ -515,6 +516,34 @@ function kindLabelOf(form: FormData, kind: string, clear: boolean) {
   const label = kind === "other" ? text(form, "kindLabel") : "";
   return label ? { kindLabel: label } : clear ? { kindLabel: null } : {};
 }
+/**
+ * What the activity is: a kind of the group's profile (`profile.<key>` in the
+ * list of kinds, P3.23), or one of the usual ones.
+ */
+function activityKindOf(form: FormData, clear: boolean) {
+  const value = text(form, "kind");
+  const own = /^profile\.([a-z][a-z0-9_]{1,39})$/.exec(value)?.[1];
+  // Its base kind and its name come from the profile.
+  if (own) return { ...(clear ? {} : { kind: "other" as const }), profileKind: own };
+  const kind = oneOf(ACTIVITY_KINDS, value);
+  return (
+    kind && {
+      kind,
+      ...(clear ? { profileKind: null } : {}),
+      ...kindLabelOf(form, kind, clear),
+    }
+  );
+}
+/** A series' kind: nothing is written for "other" (P1.4). */
+function seriesKindOf(form: FormData, clear: boolean) {
+  const kind = activityKindOf(form, clear) ?? {};
+  return "kindLabel" in kind ? { ...kind, kindLabel: undefined } : kind;
+}
+/** The profile's details about the activity or the group; null: one is not valid. */
+function detailFields(form: FormData, clear: boolean) {
+  const fields = detailsOf(form, clear);
+  return fields && (Object.keys(fields).length > 0 ? { fields } : {});
+}
 const resultId = (result: unknown): string | null => {
   const value = (result as { id?: unknown } | null)?.id;
   return typeof value === "string" && isUuid(value) ? value : null;
@@ -526,10 +555,11 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
   "create-activity": {
     call: (form) => {
       const groupId = id(form, "groupId");
-      const kind = oneOf(ACTIVITY_KINDS, text(form, "kind"));
+      const kind = activityKindOf(form, false);
+      const details = detailFields(form, false);
       const fields = activityFields(form, false);
       if (fields && "invalid" in fields) return fields;
-      if (!groupId || !kind || !fields) return null;
+      if (!groupId || !kind || !fields || !details) return null;
       const groupIds = form
         .getAll("otherGroupId")
         .filter((g): g is string => typeof g === "string" && isUuid(g) && g !== groupId);
@@ -538,8 +568,8 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
         path: `/api/v1/groups/${groupId}/activities`,
         method: "POST",
         body: {
-          kind,
-          ...kindLabelOf(form, kind, false),
+          ...kind,
+          ...details,
           ...fields,
           groupIds,
           ...(notCalledUp.length > 0 ? { notCalledUp } : {}),
@@ -554,14 +584,15 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
   "update-activity": {
     call: (form) => {
       const activityId = id(form, "activityId");
-      const kind = oneOf(ACTIVITY_KINDS, text(form, "kind"));
+      const kind = activityKindOf(form, true);
+      const details = detailFields(form, true);
       const fields = activityFields(form, true);
       if (fields && "invalid" in fields) return fields;
-      if (!activityId || !kind || !fields) return null;
+      if (!activityId || !kind || !fields || !details) return null;
       return {
         path: `/api/v1/activities/${activityId}`,
         method: "PATCH",
-        body: { kind, ...kindLabelOf(form, kind, true), ...fields },
+        body: { ...kind, ...details, ...fields },
       };
     },
     done: (form) => withParam(back(form), "updated", "1"),
@@ -603,14 +634,14 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
   "create-series": {
     call: (form) => {
       const groupId = id(form, "groupId");
-      const kind = oneOf(ACTIVITY_KINDS, text(form, "kind")) ?? "training";
+      const kind = { kind: "training", ...seriesKindOf(form, false) };
       const fields = seriesFields(form, false);
       const startsOn = text(form, "startsOn");
       if (!groupId || !fields || !isDate(startsOn) || fields.endsOn === undefined) return null;
       return {
         path: `/api/v1/groups/${groupId}/activity-series`,
         method: "POST",
-        body: { kind, ...fields, startsOn },
+        body: { ...kind, ...fields, startsOn },
       };
     },
     done: (form, result) => {
@@ -627,7 +658,11 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/activity-series/${seriesId}`,
         method: "PATCH",
-        body: { ...fields, ...(isDate(from) ? { from } : {}) },
+        body: {
+          ...(form.has("kind") ? seriesKindOf(form, true) : {}),
+          ...fields,
+          ...(isDate(from) ? { from } : {}),
+        },
       };
     },
     done: (form) => withParam(back(form), "updated", "1"),
@@ -641,7 +676,7 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/activity-series/${seriesId}/split`,
         method: "POST",
-        body: { ...fields, activityId },
+        body: { ...(form.has("kind") ? seriesKindOf(form, true) : {}), ...fields, activityId },
       };
     },
     done: (form, result) => {
@@ -1417,8 +1452,13 @@ const GROUP_ACTIONS: Record<string, FormAction> = {
     call: (form) => {
       const groupId = id(form, "groupId");
       const fields = groupFields(form);
-      return groupId && fields
-        ? { path: `/api/v1/groups/${groupId}`, method: "PATCH", body: fields }
+      const details = detailFields(form, true);
+      return groupId && fields && details
+        ? {
+            path: `/api/v1/groups/${groupId}`,
+            method: "PATCH",
+            body: { ...fields, ...details },
+          }
         : null;
     },
     done: (form) => `/groups/${text(form, "groupId")}?updated=1`,
@@ -2400,6 +2440,7 @@ const BILLING_ACTIONS: Record<string, FormAction> = {
               descriptions: typeDescriptions(form) ?? null,
               active: form.get("active") === "on",
               ...(Number.isFinite(sortOrder) ? { sortOrder } : {}),
+              ...(form.has("profileKey") ? { profileKey: text(form, "profileKey") || null } : {}),
             },
           }
         : null;
@@ -4069,6 +4110,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...WATCH_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...MATCH_ACTIONS,
+  ...PROFILE_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

@@ -44,7 +44,11 @@ export class ClubsService {
     tx: Tx,
     clubId: string,
     input: CreateClubInput,
-    options: { administratorsGraceUntil?: Date | null; clubTypeId?: string } = {},
+    options: {
+      administratorsGraceUntil?: Date | null;
+      clubTypeId?: string;
+      profileKey?: string | null;
+    } = {},
   ): Promise<Club> {
     const data = parseInput(CreateClubSchema, input);
     if (!isSupportedCountry(data.country)) throw new DomainError("unsupported_country");
@@ -62,6 +66,7 @@ export class ClubsService {
         organizationNumber: data.organizationNumber ?? null,
         ...(data.joinPolicy ? { joinPolicy: data.joinPolicy } : {}),
         administratorsGraceUntil: options.administratorsGraceUntil ?? null,
+        profileKey: options.profileKey ?? null,
         // Without one, the database gives the built-in type (migration 0036).
         ...(options.clubTypeId ? { clubTypeId: options.clubTypeId } : {}),
       });
@@ -185,6 +190,23 @@ export class ClubsService {
       }
       return this.getClubInTx(tx, context.clubId);
     }
+  }
+
+  /** The activity profile of groups without one (P3.23); checked by the caller. */
+  async setDefaultProfileInTx(
+    tx: Tx,
+    clubId: string,
+    choice: { profileKey: string | null; profileId: string | null },
+  ): Promise<void> {
+    const current = await this.lockClubInTx(tx, clubId);
+    if (current.profileKey === choice.profileKey && current.profileId === choice.profileId) return;
+    await repo.updateClub(tx, clubId, choice);
+    await audit.record(tx, {
+      action: "club.default_profile.changed",
+      resourceType: "club",
+      resourceId: clubId,
+      changedFields: ["profile"],
+    });
   }
 
   /** The club's phone numbers in the order shown (P1.6b). */

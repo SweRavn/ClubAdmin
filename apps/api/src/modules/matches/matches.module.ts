@@ -4,6 +4,7 @@ import { Module } from "@nestjs/common";
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
 import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra/object-storage.ts";
 import { ActivitiesModule, ActivitiesService, AttendanceService } from "../activities/index.ts";
+import { ActivityProfilesModule, ActivityProfilesService } from "../activity-profiles/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { GroupsModule, GroupsService } from "../groups/index.ts";
@@ -17,6 +18,7 @@ import { MatchesService } from "./matches.service.ts";
 
 @Module({
   imports: [
+    ActivityProfilesModule,
     AuthorizationModule,
     PeopleModule,
     ActivitiesModule,
@@ -36,6 +38,7 @@ import { MatchesService } from "./matches.service.ts";
         AttendanceService,
         ClubsService,
         GroupsService,
+        ActivityProfilesService,
         MembershipsService,
         ClubRolesService,
         RealtimePublisher,
@@ -46,6 +49,7 @@ import { MatchesService } from "./matches.service.ts";
         attendance: AttendanceService,
         clubs: ClubsService,
         groups: GroupsService,
+        profiles: ActivityProfilesService,
         memberships: MembershipsService,
         roles: ClubRolesService,
         realtime: RealtimePublisher,
@@ -55,6 +59,7 @@ import { MatchesService } from "./matches.service.ts";
           attendance,
           clubs,
           groups,
+          profiles,
           memberships,
           roles,
           realtime,

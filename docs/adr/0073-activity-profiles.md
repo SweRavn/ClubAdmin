@@ -1,6 +1,6 @@
 # 0073 — Activity profiles: what is special about an activity, in one place
 
-**Status:** Proposed (2026-12-23), after the maintainer's direction of the
+**Status:** Accepted (2026-12-23), after the maintainer's direction of the
 same day: special activities, sports or not, get settings and functions of
 their own in a structured way; sport, music and scouting first, then
 volleyball in depth. Built in P3.23 and P3.24. Builds on ADR 0034

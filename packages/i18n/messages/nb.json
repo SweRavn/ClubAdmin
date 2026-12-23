@@ -1200,7 +1200,13 @@
     "match_note_empty": "Skriv noe først.",
     "match_note_no_audio": "Opptaket kan ikke spilles av ennå, eller kunne ikke brukes.",
     "match_notes_storage_unavailable": "Opptak kan ikke håndteres akkurat nå. Prøv igjen senere.",
-    "match_event_refused": "Rettelsen kunne ikke lagres. Last siden på nytt og prøv igjen."
+    "match_event_refused": "Rettelsen kunne ikke lagres. Last siden på nytt og prøv igjen.",
+    "activity_profile_unknown": "Profilen finnes ikke lenger. Velg en annen.",
+    "activity_profile_name_taken": "Klubben har allerede en profil med det navnet.",
+    "activity_profiles_full": "Klubben har så mange profiler som den kan ha. Fjern en først.",
+    "profile_kind_unknown": "Gruppen har ikke lenger den typen aktivitet. Velg en annen.",
+    "profile_field_invalid": "En av opplysningene kan ikke lagres som den er. Kontroller den og prøv igjen.",
+    "group_part_unknown": "Gruppen er endret siden du åpnet siden. Last den på nytt og prøv igjen."
   },
   "memberExport": {
     "columns": {
@@ -3130,7 +3136,8 @@
       "sensitiveAnswers": "Sensitive svar",
       "registeredByPersonId": "Påmeldt av",
       "rolePreset": "Rolle",
-      "uses": "Brukt"
+      "uses": "Brukt",
+      "details": "Opplysninger"
     }
   },
   "history": {
@@ -3543,7 +3550,14 @@
       "match_formation_created": "{actor} la til en oppstilling",
       "match_formation_changed": "{actor} endret en oppstilling",
       "match_setup_changed": "{actor} endret idretten eller oppstillingen i en kamp",
-      "match_note_shared": "{actor} delte et notat fra en kamp med lagets trenere"
+      "match_note_shared": "{actor} delte et notat fra en kamp med lagets trenere",
+      "activity_profile_created": "{actor} la til en aktivitetsprofil",
+      "activity_profile_changed": "{actor} endret en aktivitetsprofil",
+      "club_default_profile_changed": "{actor} endret hvilken aktivitetsprofil klubbens grupper har fra start",
+      "club_tool_changed": "{actor} slo et verktøy på eller av",
+      "group_profile_changed": "{actor} valgte gruppens aktivitetsprofil",
+      "group_parts_changed": "{actor} endret inndelingen av gruppen",
+      "group_member_fields_changed": "{actor} endret opplysningene om et medlem i gruppen"
     }
   },
   "groupAdmin": {
@@ -4655,6 +4669,11 @@
         "name": "Føre resultat i kamper",
         "description": "Kan styre kampklokken og registrere mål og poeng, uten å se lagoppstilling eller spilletid.",
         "example": "For eksempel kan en forelder med denne rollen føre resultatet mens treneren coacher."
+      },
+      "club_activity_profiles_manage": {
+        "name": "Administrere aktivitetsprofiler og verktøy",
+        "description": "Kan bestemme hva klubbens grupper kan være, lage egne profiler og slå verktøy på og av.",
+        "example": "For eksempel kan den som har rollen legge til en profil for petanque."
       }
     }
   },
@@ -4842,7 +4861,8 @@
     "deleteRole": "Fjern fra malen",
     "newRole": "Ny rolle i malen",
     "newRoleHint": "En nøkkel katalogen ikke kjenner trenger navn på alle tre språk. Velg tillatelsene etterpå.",
-    "addRole": "Legg til rollen"
+    "addRole": "Legg til rollen",
+    "profile": "Aktivitetsprofil for nye klubber"
   },
   "chat": {
     "nav": "Chat",
@@ -5703,7 +5723,10 @@
     "summary": "Skjemaet må rettes: {count, plural, one {# felt er} other {# felt er}} markert nedenfor.",
     "watch_keywords": "Høyst ti nøkkelord, skilt med komma.",
     "match_time_invalid": "Skriv tiden som minutter og sekunder, for eksempel 12:30.",
-    "match_time_order": "Tiden må ligge mellom klokkens hendelser før og etter."
+    "match_time_order": "Tiden må ligge mellom klokkens hendelser før og etter.",
+    "profile_member_text": "Fritekst om en person finnes ikke. Velg en annen type.",
+    "profile_two_choices": "Skriv minst to valg, ett per linje.",
+    "name_used_twice": "Det finnes allerede en med det navnet."
   },
   "administration": {
     "nav": "Administrasjon",
@@ -7870,5 +7893,166 @@
     "changePlaceWith": "Bytt plass med",
     "formationNow": "Oppstilling: {formation}",
     "inUse": "Brukes nå"
+  },
+  "profiles": {
+    "families": {
+      "general": "Generelt",
+      "sport": "Idrett",
+      "music": "Musikk",
+      "scouting": "Speiding"
+    },
+    "names": {
+      "general": "Generell",
+      "sport": "Annen idrett",
+      "football": "Fotball",
+      "floorball": "Innebandy",
+      "handball": "Håndball",
+      "ice_hockey": "Ishockey",
+      "basketball": "Basketball",
+      "volleyball": "Volleyball"
+    },
+    "kinds": {
+      "friendly_match": "Treningskamp",
+      "cup": "Cup",
+      "training_camp": "Treningsleir",
+      "competition": "Konkurranse"
+    },
+    "wordOne": {
+      "participant": "Deltaker",
+      "player": "Spiller",
+      "coach": "Trener",
+      "training_group": "Treningsgruppe",
+      "line": "Rekke"
+    },
+    "wordMany": {
+      "participant": "Deltakere",
+      "player": "Spillere",
+      "coach": "Trenere",
+      "training_group": "Treningsgrupper",
+      "line": "Rekker"
+    },
+    "toolNames": {
+      "playing_time": "Oppstilling og spilletid",
+      "score": "Kampresultat",
+      "notes": "Kampnotater"
+    },
+    "toolIntros": {
+      "playing_time": "Treneren stiller opp laget, bytter spillere og ser hvor lenge hver har spilt.",
+      "score": "Mål og poeng føres under kampen, og de som følger den, ser stillingen.",
+      "notes": "Hver trener skriver eller leser inn egne notater under kampen."
+    },
+    "bases": {
+      "training": "Trening",
+      "match": "Kamp",
+      "meeting": "Møte",
+      "other": "Noe annet"
+    },
+    "fieldTargets": {
+      "group": "Gruppen",
+      "activity": "En aktivitet",
+      "member": "Et medlem"
+    },
+    "fieldTypes": {
+      "text": "Tekst",
+      "number": "Tall",
+      "choice": "Ett av flere valg",
+      "date": "Dato",
+      "yes_no": "Ja eller nei"
+    },
+    "fieldReaders": {
+      "group": "Alle i gruppen",
+      "leaders": "Bare lederne"
+    },
+    "admin": {
+      "title": "Aktivitetsprofiler",
+      "intro": "En profil sier hva en gruppe driver med: hva medlemmene kalles, hvilke typer aktiviteter som finnes og hvilke verktøy gruppen kan bruke. Velg en for klubben, og en annen for gruppene som gjør noe annet.",
+      "clubDefault": "Klubbens profil",
+      "clubDefaultHint": "Den gjelder alle grupper som ikke har valgt en egen, og ikke ligger under en seksjon som har det.",
+      "useForClub": "Bruk for klubben",
+      "own": "Klubbens egne profiler",
+      "noOwn": "Klubben har ingen egne profiler ennå. Kopier en av de innebygde og endre den, eller start fra bunnen av.",
+      "shipped": "Innebygde profiler",
+      "new": "Ny profil",
+      "copy": "Kopier",
+      "edit": "Endre",
+      "archive": "Fjern",
+      "restore": "Legg tilbake",
+      "archived": "Fjernet",
+      "archivedHint": "Grupper som allerede har den, beholder den.",
+      "saved": "Lagret.",
+      "words": "Kalles",
+      "kinds": "Typer aktiviteter",
+      "fields": "Opplysninger",
+      "tools": "Verktøy",
+      "noTools": "Ingen verktøy.",
+      "toolOn": "På",
+      "toolOff": "Av",
+      "settingsLink": "Aktivitetsprofiler: ord, aktiviteter og verktøy for hver type gruppe",
+      "newTitle": "Ny aktivitetsprofil",
+      "editTitle": "Endre aktivitetsprofil",
+      "copyOf": "En kopi av {name}. Den innebygde profilen forblir som den er.",
+      "ownLanguage": "Skriv på klubbens språk: egne tekster oversettes ikke.",
+      "name": "Navn",
+      "family": "Type virksomhet",
+      "isSport": "Det er en idrett (navnet vises som gruppens idrett)",
+      "wordsHint": "Hva de kalles i gruppen. Tomt: det vanlige ordet.",
+      "member": "Et medlem",
+      "leader": "En leder",
+      "part": "En del av gruppen",
+      "one": "En",
+      "many": "Flere",
+      "kindsHint": "I tillegg til trening, kamp, møte og annet. Hver av dem fungerer som en av disse.",
+      "kindName": "Navn på typen",
+      "kindBase": "Fungerer som",
+      "addKind": "Legg til en type",
+      "fieldsHint": "Ekstra opplysninger som lederne fyller ut. Ikke spør om helse eller annet følsomt.",
+      "fieldName": "Hva det er",
+      "fieldOn": "Gjelder",
+      "fieldType": "Type",
+      "fieldChoices": "Valgene, ett per linje (minst to)",
+      "fieldReaders": "Hvem ser den",
+      "memberNoText": "Fritekst om en person finnes ikke.",
+      "addField": "Legg til en opplysning",
+      "remove": "Fjern",
+      "save": "Lagre profilen"
+    },
+    "group": {
+      "title": "Aktivitetsprofil",
+      "change": "Bytt",
+      "above": "fra {group}",
+      "club": "klubbens",
+      "choose": "Hva driver {group} med?",
+      "chooseHint": "Det gjelder også gruppene under den, med mindre de velger noe eget.",
+      "now": "Nå: {name}",
+      "inherit": "Samme som gruppen over eller klubben",
+      "missing": "Finnes ikke aktiviteten din her?",
+      "missingManager": "Lag en profil for den",
+      "missingOther": "Be klubbens administratorer om å legge til en.",
+      "details": "Opplysninger om gruppen",
+      "activityDetails": "Mer om aktiviteten",
+      "notGiven": "Ikke oppgitt",
+      "leadersOnly": "Bare lederne ser dette."
+    },
+    "parts": {
+      "title": "Gruppens deler",
+      "intro": "Del gruppen inn i mindre deler. Svar og oppmøte vises deretter for hver del.",
+      "none": "Gruppen er ikke delt inn.",
+      "others": "Uten del",
+      "name": "Navn",
+      "add": "Legg til",
+      "save": "Lagre",
+      "saved": "Lagret.",
+      "remove": "Fjern {name}",
+      "up": "Flytt {name} opp",
+      "hidden": "{count, plural, one {# til som du ikke ser} other {# til som du ikke ser}}",
+      "members": "Hvem er hvor",
+      "count": "{count, plural, one {# person} other {# personer}}",
+      "answers": "{attending} kommer, {notAttending} kommer ikke, {notAnswered} har ikke svart"
+    },
+    "memberDetails": {
+      "title": "Opplysninger om medlemmer",
+      "saved": "Lagret.",
+      "save": "Lagre"
+    }
   }
 }

@@ -11,6 +11,7 @@ import { DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES } from "@laganda/shared";
 import { AccountingService, YearAdoptionService } from "./modules/accounting/index.ts";
 import { AccountsService } from "./modules/accounts/index.ts";
 import { ActivitiesService, AttendanceService } from "./modules/activities/index.ts";
+import { ActivityProfilesService } from "./modules/activity-profiles/index.ts";
 import { AdministratorsService } from "./modules/administrators/index.ts";
 import { AnnouncementsService } from "./modules/announcements/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
@@ -25,7 +26,7 @@ import { DutiesService } from "./modules/duties/index.ts";
 import { EventsService } from "./modules/events/index.ts";
 import { ExpensesService } from "./modules/expenses/index.ts";
 import { FEE_OBLIGATIONS } from "./modules/fees/index.ts";
-import { GroupsService } from "./modules/groups/index.ts";
+import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import {
   InvitationsService,
@@ -69,7 +70,10 @@ export interface CoreServices {
   /** At least two administrators; suspensions (P1.15 A3). */
   administrators: AdministratorsService;
   profiles: ClubProfilesService;
+  /** What the groups are, and the tools the club uses (P3.23). */
+  activityProfiles: ActivityProfilesService;
   groups: GroupsService;
+  groupParts: GroupPartsService;
   memberships: MembershipsService;
   guardianships: GuardianshipsService;
   joinRequests: JoinRequestsService;
@@ -128,8 +132,16 @@ export function createCoreServices(
   const clubs = new ClubsService(db);
   const roles = new RolesService(db, clubs);
   const profiles = new ClubProfilesService(db);
-  const groups = new GroupsService(db, clubs);
-  const memberships = new MembershipsService(db, { clubs, profiles, groups, roles });
+  const activityProfiles = new ActivityProfilesService(db, clubs);
+  const groups = new GroupsService(db, clubs, activityProfiles);
+  const groupParts = new GroupPartsService(db);
+  const memberships = new MembershipsService(db, {
+    clubs,
+    profiles,
+    groups,
+    activityProfiles,
+    roles,
+  });
   const defaultCountry = options.defaultCountry ?? "SE";
   const accounts = new AccountsService(db, {
     people,
@@ -167,8 +179,8 @@ export function createCoreServices(
     accounts,
     clubs,
   });
-  const activities = new ActivitiesService(db, clubs);
-  const attendance = new AttendanceService(db, { clubs, people, memberships });
+  const activities = new ActivitiesService(db, clubs, activityProfiles);
+  const attendance = new AttendanceService(db, { clubs, people, memberships, groupParts });
   const events = new EventsService(db, { clubs, activities, attendance, encryption });
   const consents = new ConsentsService(db, { clubs });
   const clubPrivacy = new ClubPrivacyService(db, { clubs });
@@ -188,6 +200,7 @@ export function createCoreServices(
     attendance,
     clubs,
     groups,
+    profiles: activityProfiles,
     memberships,
     roles: clubRoles,
     realtime: new RealtimePublisher(new RealtimeBus(undefined)),
@@ -206,6 +219,8 @@ export function createCoreServices(
       entitlements: { has: () => Promise.resolve(true) },
     }),
     duties,
+    activityProfiles,
+    groupParts,
     matches,
     matchNotes: new MatchNotesService(db, {
       matches,

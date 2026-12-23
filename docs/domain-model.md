@@ -362,6 +362,46 @@ own action (`POST /groups/{groupId}/move`, audited `group.moved`).
   groups. Sections have no activities, waiting list or places of their own
   (`409 not_for_group_kind`).
 
+### Activity profiles (P3.23, ADR 0073; migration 0089)
+What is special about what a group does, in one place: its words for a
+member, a leader and a part, its own kinds of activity, details, and tools.
+Everything common stays common.
+- **Profiles.** The shipped ones are JSON files in
+  `packages/shared/src/profiles`, translated by key. `activity_profiles`
+  (`club_id`, `name` unique among those not archived, `content` checked by
+  the shared schema, `archived_at`) are a club's own; their keys start with
+  `own_` and their texts are never translated. An archived one is not
+  offered, but still applies to the groups that have it.
+- **Which one applies** (`app.group_profiles(ids)`): the group's
+  (`groups.profile_key` or `profile_id`), else that of the nearest group
+  above it, else the club's (the same columns on `clubs`), else `general`.
+  `club_types.profile_key` is what new clubs of the type start with. A
+  profile with a sport writes its name in `groups.sport` when it is chosen;
+  grants and collections go on reading `sport`. Code asks what applies
+  (`ActivityProfilesService.forGroupsInTx`) and never which profile it is
+  (lint rule `laganda/no-profile-keys`).
+- **Kinds.** `profile_kind` on activities, series and `schedule_entries` is
+  one of the profile's; the base kind stays in `kind` and the name it had
+  in `kind_label`, so a changed profile does not rename the past and older
+  clients show it as "Other" or its base.
+- **Details.** `profile_fields` (jsonb) on `groups`, `activities` and
+  `group_memberships`, checked against the profile when written. Values of
+  a field the profile no longer has are kept but not shown. A detail about
+  a member is never free text; each says whether the group or only its
+  leaders read it. Those about members are in the person's data export and
+  are emptied on erasure.
+- **Parts of a group.** `group_parts` (name, order) and
+  `group_part_members` (a group membership in at most one part): patrols,
+  voices, lines. A part is not a group: no chat, calendar or leaders.
+  Answers and attendance are shown by part. People the reader may not see
+  are only counted.
+- **Tools.** The registry is code (`packages/shared/src/profiles/tools.ts`);
+  a profile offers tools and `club_tool_settings` says what the club has
+  turned on or off, for one profile or for all. Using one is still a
+  permission. `clubs.match_playing_time`, `match_notes` and `match_score`
+  follow the rows for all, and the other way round, until the previous API
+  version is gone; the columns go in a later migration.
+
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The
 built-in template's group roles are today's functions: `member`
@@ -1640,6 +1680,8 @@ each role the permissions listed here.
 | `group.money_summary.read` | group (a section or collection) | a section's: its desk's readers and keepers and holders of `club.cash_desks.read`/`.manage`; a collection's: only holders of `club.cash_desks.read`/`.manage`, never its owners or leaders; the books' figures only for those who read the books (P3.20) |
 | `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members, support access |
 | `group.members.manage` | group | club managers, owners |
+| `club.activity_profiles.read` | club | everyone with a relation to the club: what a group can be (P3.23) |
+| `club.activity_profiles.manage` | club | club managers, not on behalf of someone: the club's own profiles, its default and which tools are used; a group's own choice is `group.update`, its parts and the details about its members `group.members.manage` (P3.23) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |

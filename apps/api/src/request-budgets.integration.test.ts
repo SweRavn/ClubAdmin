@@ -42,6 +42,9 @@ const BILLING = ["true", "1"].includes((process.env.BILLING_ENABLED ?? "").toLow
 
 let t: TestDatabase;
 let app: TestApp;
+/** What the cases of P3.23 send, found again before each request. */
+let divided: { id: string; name: string; membershipIds: string[] }[] = [];
+let detailed = "";
 let ids: {
   activity: string;
   series: string;
@@ -522,8 +525,9 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${DEMO_MATCH_IDS.thisWeek}/match/notes`,
     // Measured 57→104 pages.
+    // P3.23: the team's profile and the club's tools in one statement.
     statements: 6,
-    pages: 130,
+    pages: 145,
   },
   {
     route: "PUT /api/v1/activities/{activityId}/match/notes/{noteId}",
@@ -539,14 +543,117 @@ const CASES: Case[] = [
     statements: 8,
     pages: 170,
   },
+  // Activity profiles (P3.23, ADR 0073).
+  {
+    route: "GET /api/v1/clubs/{clubId}/activity-profiles",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/activity-profiles`,
+    // The club, its own profiles and its tool settings by their indexes.
+    statements: 3,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/profile",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/profile`,
+    // The check of who may see the group, then its profile: 49→85 pages.
+    statements: 2,
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/parts",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/parts`,
+    // The parts, the group's members and their names.
+    statements: 5,
+    pages: 400,
+  },
+  {
+    route: "PUT /api/v1/groups/{groupId}/profile",
+    persona: "goran",
+    method: "PUT",
+    url: () => `/api/v1/groups/${key("ikn-f2015")}/profile`,
+    body: () => ({ profile: { key: "football" } }),
+    // Measured 81→103 pages.
+    statements: 6,
+    pages: 130,
+    reset: async () => {
+      await t.query(
+        "admin",
+        "UPDATE groups SET profile_key = NULL, profile_id = NULL WHERE id = $1",
+        [key("ikn-f2015")],
+      );
+    },
+  },
+  {
+    route: "PUT /api/v1/groups/{groupId}/parts",
+    persona: "ahmed",
+    method: "PUT",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/parts`,
+    // One member to the other part, as a tap in the app does.
+    body: () => ({ parts: divided }),
+    // The division as it was and as it is, with the members' names: 292→642 pages.
+    statements: 11,
+    pages: 750,
+    reset: async () => {
+      const { rows } = await t.query<{ id: string; name: string; moved: string }>(
+        "admin",
+        `SELECT p.id, p.name, (SELECT m.id FROM group_memberships m
+           WHERE m.group_id = p.group_id AND m.person_id = $2 AND m.valid_to IS NULL) AS moved
+         FROM group_parts p WHERE p.group_id = $1 ORDER BY p.sort_order`,
+        [key("ikn-p2012"), key("liam")],
+      );
+      const [red, white] = [rows[0]!, rows[1]!];
+      await t.query(
+        "admin",
+        "UPDATE group_part_members SET part_id = $1 WHERE membership_id = $2",
+        [white.id, white.moved],
+      );
+      divided = [
+        { id: red.id, name: red.name, membershipIds: [red.moved] },
+        { id: white.id, name: white.name, membershipIds: [] },
+      ];
+    },
+  },
+  {
+    route: "PUT /api/v1/groups/{groupId}/memberships/{membershipId}/fields",
+    persona: "goran",
+    method: "PUT",
+    url: () => `/api/v1/groups/${key("ikn-f2015")}/memberships/${detailed}/fields`,
+    body: () => ({ fields: { own_skor: true } }),
+    // Measured 85→103 pages.
+    statements: 5,
+    pages: 130,
+    reset: async () => {
+      await t.query(
+        "admin",
+        `UPDATE groups g SET profile_key = NULL, profile_id = p.id
+         FROM activity_profiles p WHERE g.id = $1 AND p.club_id = g.club_id AND p.name = 'Gåfotboll'`,
+        [key("ikn-f2015")],
+      );
+      const { rows } = await t.query<{ id: string }>(
+        "admin",
+        `UPDATE group_memberships SET profile_fields = '{}' WHERE id = (
+           SELECT id FROM group_memberships
+           WHERE group_id = $1 AND function = 'member' AND valid_to IS NULL ORDER BY id LIMIT 1)
+         RETURNING id`,
+        [key("ikn-f2015")],
+      );
+      detailed = rows[0]!.id;
+    },
+  },
   {
     route: "GET /api/v1/groups/{groupId}/playing-time",
     persona: "ahmed",
     method: "GET",
     url: () => `/api/v1/groups/${key("ikn-p2012")}/playing-time`,
     // Measured 48→90 pages.
-    statements: 7,
-    pages: 115,
+    // P3.23: the team's profile and the club's tools in one statement.
+    statements: 8,
+    pages: 140,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/match-formats",
@@ -949,7 +1056,9 @@ const CASES: Case[] = [
     statements: 2,
     // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
     // chain (authorization) reads two more groups (was 280).
-    pages: 300,
+    // P3.23: a permission more in the club managers' role, wider rows in groups
+    // (301 measured, was 300).
+    pages: 320,
   },
   // Members and joining in the app (P3.2 part B, #17).
   {
@@ -1212,8 +1321,9 @@ const CASES: Case[] = [
     url: () => `/api/v1/groups/${key("svk-f2017")}`,
     // The group, its owners, the number waiting (P1.10b) and (owners: Erik) its
     // places and whether it can be deleted (P1.10a).
-    statements: 7,
-    pages: 130,
+    // P3.23: its activity profile in one statement.
+    statements: 8,
+    pages: 150,
   },
   {
     route: "GET /api/v1/groups/{groupId}/members",
@@ -1240,10 +1350,11 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}`,
     // P2.10: one statement for my and my wards' revoked call-ups.
-    statements: 8,
+    // P3.23: the profile's details about the activity in one statement.
+    statements: 9,
     // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
     // chain (authorization) reads two more groups (was 150).
-    pages: 175,
+    pages: 220,
   },
   {
     route: "GET /api/v1/activities/{activityId}/responses/summary",
@@ -1251,7 +1362,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/responses/summary`,
     // P2.10: the demo's activity and the Tuesday series now have a call-up (who is called up, per member).
-    statements: 6,
+    // P3.23: the answers by part of the group in one statement.
+    statements: 7,
     pages: 240,
   },
   {
@@ -1269,7 +1381,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/attendance`,
     // P2.10: the demo's activity and the Tuesday series now have a call-up (who is called up, per member).
-    statements: 8,
+    // P3.23: the parts of the group in one statement.
+    statements: 9,
     pages: 300,
   },
   {
@@ -1306,7 +1419,8 @@ const CASES: Case[] = [
     url: () => `/api/v1/activities/${ids.activity}/responses/${key("elsa")}`,
     body: () => ({ status: "attending" }),
     // P2.10: the roster's branch of those called up from other groups.
-    statements: 9,
+    // P3.23: the answers by part of the group in one statement.
+    statements: 10,
     pages: 270,
   },
   {

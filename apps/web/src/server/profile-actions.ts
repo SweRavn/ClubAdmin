@@ -1,0 +1,303 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Form actions of the activity profiles (P3.23, ADR 0073): a club's own
+// profiles, which one a club and a group have, the tools' switches, a
+// group's parts and the details about its members. The API checks the values.
+
+import {
+  ACTIVITY_KINDS,
+  ACTIVITY_TOOL_KEYS,
+  GROUP_PARTS_MAX,
+  isUuid,
+  type OwnProfileContent,
+  PROFILE_FAMILIES,
+  PROFILE_FIELD_READERS,
+  PROFILE_FIELD_TARGETS,
+  PROFILE_FIELD_TYPES,
+  PROFILE_FIELDS_MAX,
+  PROFILE_KINDS_MAX,
+  type ProfileField,
+  type ProfileFieldPatch,
+  type ProfileReference,
+  typedFieldValue,
+  uuidv7,
+} from "@laganda/shared";
+
+import type { FormAction } from "./form-action.ts";
+import { safeReturnTo } from "./return-to.ts";
+
+const text = (form: FormData, name: string): string => {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
+};
+const id = (form: FormData, name: string): string | null => {
+  const value = text(form, name);
+  return isUuid(value) ? value : null;
+};
+const oneOf = <T extends string>(values: readonly T[], value: string): T | undefined =>
+  values.find((v) => v === value);
+const flagged = (path: string, flag: string) => `${path}${path.includes("?") ? "&" : "?"}${flag}`;
+const saved = (form: FormData, fallback: string) =>
+  flagged(safeReturnTo(text(form, "back"), fallback), "saved=1");
+const list = (form: FormData) => `/clubs/${text(form, "clubId")}/activity-profiles`;
+
+/** "key:football" or "id:<uuid>", as the pages write a profile in a link and a form. */
+export function profileReference(value: string): ProfileReference | null {
+  if (value.startsWith("id:") && isUuid(value.slice(3))) return { id: value.slice(3) };
+  if (/^key:[a-z][a-z0-9_]{1,39}$/.test(value)) return { key: value.slice(4) };
+  return null;
+}
+
+/** A key of a club's own: nothing in it says what it is about. */
+const ownKey = () => `own_${uuidv7().replaceAll("-", "").slice(12)}`;
+const keyOf = (form: FormData, name: string) => {
+  const key = text(form, name);
+  return /^own_[a-z0-9_]{1,36}$/.test(key) ? key : ownKey();
+};
+
+/**
+ * The choices as typed, one per line. A line with a name from before keeps
+ * its key; so does a line that was changed where it stood, so that what was
+ * filled in still counts.
+ */
+export function choicesOf(
+  typed: string,
+  before: readonly { key: string; name: string }[],
+): { key: string; name: string }[] {
+  const names = [
+    ...new Set(
+      typed
+        .split("\n")
+        .map((line) => line.trim().slice(0, 60))
+        .filter(Boolean),
+    ),
+  ].slice(0, 20);
+  return names.map((name, i) => {
+    const same = before.find((c) => c.name === name);
+    const renamed = before[i];
+    const key =
+      same?.key ?? (renamed && !names.includes(renamed.name) ? renamed.key : null) ?? ownKey();
+    return { key, name };
+  });
+}
+
+function choicesBefore(form: FormData, name: string): { key: string; name: string }[] {
+  try {
+    const value: unknown = JSON.parse(text(form, name) || "[]");
+    if (!Array.isArray(value)) return [];
+    return value.filter(
+      (c: unknown): c is { key: string; name: string } =>
+        typeof (c as { key?: unknown } | null)?.key === "string" &&
+        typeof (c as { name?: unknown }).name === "string",
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** A profile as typed: rows `k<n>.…` (kinds) and `f<n>.…` (details); empty rows are left out. */
+export function profileOf(
+  form: FormData,
+): { content: OwnProfileContent } | { fields: Record<string, string> } {
+  const wrong: Record<string, string> = {};
+  const name = text(form, "name").slice(0, 60);
+  if (!name) wrong.name = "required";
+  const word = (which: string) => {
+    const one = text(form, `${which}.one`).slice(0, 30);
+    const many = text(form, `${which}.many`).slice(0, 30);
+    return one || many ? { key: null, one: one || many, many: many || one } : null;
+  };
+  const kinds: OwnProfileContent["kinds"] = [];
+  for (let i = 0; i < PROFILE_KINDS_MAX; i++) {
+    const kind = text(form, `k${i}.name`).slice(0, 60);
+    if (!kind) continue;
+    kinds.push({
+      key: keyOf(form, `k${i}.key`),
+      name: kind,
+      base: oneOf(ACTIVITY_KINDS, text(form, `k${i}.base`)) ?? "other",
+    });
+  }
+  const fields: ProfileField[] = [];
+  for (let i = 0; i < PROFILE_FIELDS_MAX; i++) {
+    const field = text(form, `f${i}.name`).slice(0, 60);
+    if (!field) continue;
+    const on = oneOf(PROFILE_FIELD_TARGETS, text(form, `f${i}.on`)) ?? "activity";
+    const type = oneOf(PROFILE_FIELD_TYPES, text(form, `f${i}.type`)) ?? "text";
+    if (on === "member" && type === "text") wrong[`f${i}.type`] = "profile_member_text";
+    const choices =
+      type === "choice"
+        ? choicesOf(text(form, `f${i}.choices`), choicesBefore(form, `f${i}.before`))
+        : [];
+    if (type === "choice" && choices.length < 2) wrong[`f${i}.choices`] = "profile_two_choices";
+    fields.push({
+      key: keyOf(form, `f${i}.key`),
+      name: field,
+      on,
+      type,
+      choices,
+      readers: oneOf(PROFILE_FIELD_READERS, text(form, `f${i}.readers`)) ?? "group",
+    });
+  }
+  if (Object.keys(wrong).length > 0) return { fields: wrong };
+  return {
+    content: {
+      family: oneOf(PROFILE_FAMILIES, text(form, "family")) ?? "general",
+      name,
+      sport: form.has("isSport") ? name.slice(0, 50) : null,
+      words: { member: word("member"), leader: word("leader"), part: word("part") },
+      kinds,
+      fields,
+      tools: ACTIVITY_TOOL_KEYS.filter((tool) => form.getAll("tool").includes(tool)),
+    },
+  };
+}
+
+/**
+ * Details as typed in `field.<key>`, with their types in `fieldType.<key>`;
+ * null when a number is not one. Empty ones empty the field, or are left out
+ * where nothing is filled in yet.
+ */
+export function detailsOf(form: FormData, clear: boolean): ProfileFieldPatch | null {
+  const patch: ProfileFieldPatch = {};
+  for (const name of new Set(form.keys())) {
+    if (!name.startsWith("fieldType.")) continue;
+    const key = name.slice("fieldType.".length);
+    const type = text(form, name);
+    const value = typedFieldValue(type, text(form, `field.${key}`));
+    if (value === undefined) return null;
+    if (value !== null || clear) patch[key] = value;
+  }
+  return patch;
+}
+
+export const PROFILE_ACTIONS: Record<string, FormAction> = {
+  // Leads back to the list, where the new profile is (ADR 0055).
+  "activity-profile-save": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const profileId = id(form, "profileId");
+      const typed = profileOf(form);
+      if (!clubId) return null;
+      if ("fields" in typed) return { invalid: "invalid_input", fields: typed.fields };
+      const path = `/api/v1/clubs/${clubId}/activity-profiles`;
+      return {
+        path: profileId ? `${path}/${profileId}` : path,
+        method: profileId ? "PATCH" : "POST",
+        body: { content: typed.content },
+      };
+    },
+    done: (form) => flagged(list(form), "saved=1"),
+  },
+  "activity-profile-archive": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const profileId = id(form, "profileId");
+      if (!clubId || !profileId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/activity-profiles/${profileId}`,
+        method: "PATCH",
+        body: { archived: text(form, "archived") === "true" },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+  },
+  "activity-profile-default": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const profile = profileReference(text(form, "profile"));
+      if (!clubId || !profile) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/activity-profiles/default`,
+        method: "PUT",
+        body: { profile },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+  },
+  "activity-profile-tool": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const profile = profileReference(text(form, "profile"));
+      const tool = oneOf(ACTIVITY_TOOL_KEYS, text(form, "tool"));
+      const enabled = text(form, "enabled");
+      if (!clubId || !profile || !tool || (enabled !== "true" && enabled !== "false")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/tools/${tool}`,
+        method: "PUT",
+        body: { profile, enabled: enabled === "true" },
+      };
+    },
+    done: (form) => saved(form, list(form)),
+  },
+  /** `inherit`: as the group above it, or the club. */
+  "group-profile": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const value = text(form, "profile");
+      const profile = value === "inherit" ? null : profileReference(value);
+      if (!groupId || (value !== "inherit" && !profile)) return null;
+      return { path: `/api/v1/groups/${groupId}/profile`, method: "PUT", body: { profile } };
+    },
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/profile`),
+  },
+  // The whole division as it stands in the form, with one part added,
+  // removed or moved up when that button was used.
+  "group-parts": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      if (!groupId) return null;
+      const remove = text(form, "remove");
+      const up = text(form, "up");
+      const kept = form
+        .getAll("part")
+        .filter((p): p is string => typeof p === "string" && isUuid(p))
+        .slice(0, GROUP_PARTS_MAX)
+        .filter((p) => p !== remove);
+      const at = kept.indexOf(up);
+      if (at > 0) kept.splice(at - 1, 2, up, kept[at - 1] ?? up);
+      const members = [...new Set(form.keys())]
+        .filter((name) => name.startsWith("member."))
+        .map((name) => ({ membershipId: name.slice("member.".length), part: text(form, name) }))
+        .filter((m) => isUuid(m.membershipId));
+      const added = text(form, "newPart").slice(0, 60);
+      const parts = kept.map((part) => ({
+        id: part,
+        name: text(form, `name.${part}`).slice(0, 60),
+        membershipIds: members.filter((m) => m.part === part).map((m) => m.membershipId),
+      }));
+      const wrong: Record<string, string> = {};
+      const names = new Set<string>();
+      for (const { field, name } of [
+        ...parts.map((p) => ({ field: `name.${p.id}`, name: p.name })),
+        ...(added ? [{ field: "newPart", name: added }] : []),
+      ]) {
+        if (!name) wrong[field] = "required";
+        else if (names.has(name.toLowerCase())) wrong[field] = "name_used_twice";
+        names.add(name.toLowerCase());
+      }
+      if (Object.keys(wrong).length > 0) return { invalid: "invalid_input", fields: wrong };
+      return {
+        path: `/api/v1/groups/${groupId}/parts`,
+        method: "PUT",
+        body: {
+          parts: [...parts, ...(added ? [{ name: added, membershipIds: [] }] : [])],
+          withoutPart: members.filter((m) => !kept.includes(m.part)).map((m) => m.membershipId),
+        },
+      };
+    },
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/parts`),
+  },
+  "member-details": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const membershipId = id(form, "membershipId");
+      const fields = detailsOf(form, true);
+      if (!groupId || !membershipId || !fields) return null;
+      return {
+        path: `/api/v1/groups/${groupId}/memberships/${membershipId}/fields`,
+        method: "PUT",
+        body: { fields },
+      };
+    },
+    done: (form) => saved(form, `/groups/${text(form, "groupId")}/member-details`),
+  },
+};

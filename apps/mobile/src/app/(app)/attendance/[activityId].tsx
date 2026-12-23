@@ -132,6 +132,17 @@ function Sheet({ activityId }: { activityId: string }) {
     );
   };
 
+  // By part of the group where it is divided (P3.23); those in none last.
+  const parts = data.parts ?? [];
+  const divided = [
+    ...parts.map((p) => ({ ...p, marks: data.participants.filter((m) => m.partId === p.id) })),
+    {
+      id: "none",
+      name: parts.length > 0 ? t("profiles.parts.others") : null,
+      marks: data.participants.filter((m) => !parts.some((p) => p.id === m.partId)),
+    },
+  ].filter((p) => p.marks.length > 0);
+
   const compact = theme.density === "compact";
   const mark = (personId: string, status: Status) =>
     setMarks((current) => ({ ...current, [personId]: status }));
@@ -243,7 +254,16 @@ function Sheet({ activityId }: { activityId: string }) {
         summary={summary(data.participants)}
         testID="attendance-participants"
       >
-        {data.participants.map(row)}
+        {divided.map((part) => (
+          <View key={part.id} testID={`attendance-part-${part.id}`}>
+            {part.name ? (
+              <Body style={{ fontWeight: "600", paddingTop: theme.space(3) }}>
+                {`${part.name} · ${summary(part.marks)}`}
+              </Body>
+            ) : null}
+            {part.marks.map(row)}
+          </View>
+        ))}
       </Section>
       <Section
         title={t("attendance.leaders")}

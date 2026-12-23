@@ -406,6 +406,18 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
+      // Activity profiles (P3.23): a profile, a tool turned off for it, and a
+      // part of the group with a member.
+      await tx.execute(sql`
+        WITH ap AS (INSERT INTO activity_profiles (club_id, name, content)
+               VALUES (${a.id}, 'Fixture', '{}') RETURNING id),
+        ts AS (INSERT INTO club_tool_settings (club_id, tool, profile_id, enabled)
+               SELECT ${a.id}, 'notes', id, false FROM ap),
+        gp AS (INSERT INTO group_parts (club_id, group_id, name, sort_order)
+               VALUES (${a.id}, ${group.id}, 'Fixture', 0) RETURNING id)
+        INSERT INTO group_part_members (club_id, part_id, membership_id)
+        SELECT ${a.id}, gp.id, gm.id FROM gp, group_memberships gm
+        WHERE gm.group_id = ${group.id} LIMIT 1`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

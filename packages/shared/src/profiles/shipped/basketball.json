@@ -1,0 +1,44 @@
+{
+  "key": "basketball",
+  "content": {
+    "family": "sport",
+    "name": "Basketball",
+    "sport": "Basketball",
+    "words": {
+      "member": {
+        "key": "player",
+        "one": "Player",
+        "many": "Players"
+      },
+      "leader": {
+        "key": "coach",
+        "one": "Coach",
+        "many": "Coaches"
+      },
+      "part": {
+        "key": "training_group",
+        "one": "Training group",
+        "many": "Training groups"
+      }
+    },
+    "kinds": [
+      {
+        "key": "friendly_match",
+        "name": "Friendly match",
+        "base": "match"
+      },
+      {
+        "key": "cup",
+        "name": "Cup",
+        "base": "other"
+      },
+      {
+        "key": "training_camp",
+        "name": "Training camp",
+        "base": "other"
+      }
+    ],
+    "fields": [],
+    "tools": ["playing_time", "score", "notes"]
+  }
+}

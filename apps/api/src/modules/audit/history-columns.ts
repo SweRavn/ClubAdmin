@@ -178,6 +178,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       queue_bypass_reason: text("queue_bypass_reason"),
       // P2.11: the player's number in the team.
       jersey_number: num("jersey_number"),
+      profile_fields: "name_only",
       ...validity,
     },
   },
@@ -291,6 +292,10 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       waitlist_visible_publicly: "name_only",
       offer_reply_days: num("offer_reply_days", "groupForm.offerReplyDays"),
       waitlist_auto_offer: "name_only",
+      // What the group is (P3.23): in its profile picker, not here.
+      profile_key: "name_only",
+      profile_id: "hidden",
+      profile_fields: "name_only",
       archived_at: datetime("archived_at"),
     },
   },
@@ -371,6 +376,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       occurrence_on: "hidden",
       kind: enumOf("kind", "activityKinds"),
       kind_label: "name_only",
+      profile_kind: "hidden",
+      profile_fields: "name_only",
       title: text("title"),
       status: enumOf("status", STATUS),
       cancelled_reason: text("cancelled_reason"),
@@ -683,6 +690,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       former_member_retention_months: num("former_member_retention_months"),
       privacy_contact_email: "name_only",
       profile_view_logging: "name_only",
+      profile_key: "name_only",
+      profile_id: "hidden",
     },
   },
   {
@@ -1072,6 +1081,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   // every change in the audit log (cash_desk.*, cash_desk_entry.*,
   // cash_desk_contribution.*); entries are never edited; the record history
   // stays for the auditor (like the books).
+  // Activity profiles (P3.23, ADR 0073).
+  "public.activity_profiles":
+    "the club's own activity profiles (no personal data): in the profile editor (activity_profile.*)",
+  "public.club_tool_settings":
+    "the tools the club uses (no personal data): on the profiles page (club.tool.changed)",
+  "public.group_parts": "a group's parts (names only): on the group's page (group.parts.changed)",
+  "public.group_part_members":
+    "who is in a part of a group (IDs only): on the group's page (group.parts.changed)",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",

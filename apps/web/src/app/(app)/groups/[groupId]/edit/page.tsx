@@ -9,6 +9,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { DetailFields } from "../../../../../components/activity-profiles.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { GroupFields } from "../../../../../components/group-fields.tsx";
 import { formDraft, getClubGroups, getGroup, getMyClubs } from "../../../../../server/data.ts";
@@ -58,6 +59,11 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
             parents={groups.filter((g) => g.id !== group.id)}
             values={group}
             draft={draft}
+          />
+          <DetailFields
+            fields={group.profile?.fields ?? []}
+            on="group"
+            values={group.fieldValues ?? {}}
           />
           <button type="submit" className={buttonClass} data-testid="group-save">
             {t("groupForm.save")}

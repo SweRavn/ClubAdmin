@@ -624,6 +624,13 @@
       "when": 1796774400000,
       "tag": "0088_match_score",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796860800000,
+      "tag": "0089_activity_profiles",
+      "breakpoints": true
     }
   ]
 }

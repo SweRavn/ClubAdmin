@@ -4,7 +4,8 @@
 // picker as the clubs' role editor (A2.4). The roles every type needs keep
 // their required permissions and cannot be removed. Templates never change
 // existing clubs (decision 6).
-import { REQUIRED_TEMPLATE_ROLES } from "@laganda/shared";
+import { profileName } from "@laganda/i18n";
+import { REQUIRED_TEMPLATE_ROLES, SHIPPED_PROFILES } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -96,6 +97,21 @@ export default async function ClubTypePage({ params, searchParams }: Props) {
               />
             </label>
           ))}
+          <label className="flex flex-col gap-1 text-sm">
+            {t("clubTypes.profile")}
+            <select
+              name="profileKey"
+              defaultValue={type.profileKey ?? SHIPPED_PROFILES[0]?.key}
+              className={inputClass}
+              data-testid="club-type-profile"
+            >
+              {SHIPPED_PROFILES.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {profileName(t, { key: p.key, name: p.content.name })}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="flex flex-col gap-1 text-sm">
             {t("clubTypes.sortOrder")}
             <input

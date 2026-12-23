@@ -29,6 +29,7 @@ import {
   type HomeAway,
   type LocationInput,
   LocationInputSchema,
+  type ProfileField,
   requestAt,
   type ResponseMode,
   SERIES_HORIZON_DAYS,
@@ -53,6 +54,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/run.ts";
+import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import * as repo from "./activities.repository.ts";
 import * as records from "./attendance.repository.ts";
@@ -76,6 +78,10 @@ export interface ActivityView {
   } | null;
   /** Detail only: the call-ups of these people taken back (P2.10). */
   revocations?: records.RevocationRow[];
+  /** Detail only: the details its groups' profiles have about an activity (P3.23). */
+  fields?: ProfileField[];
+  /** Detail only: the tools in use for one of its groups. */
+  tools?: string[];
 }
 
 export interface SeriesView {
@@ -116,6 +122,7 @@ function locationWriteError(error: unknown): never {
 const SHOWN_FIELDS = [
   "kind",
   "kindLabel",
+  "profileKind",
   "title",
   "notes",
   "startsAt",
@@ -161,11 +168,18 @@ export interface ProgrammeActivityValues {
 export class ActivitiesService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
+  private readonly profiles: ActivityProfilesService;
   private readonly now: () => Date;
 
-  constructor(db: Database, clubs: ClubsService, now: () => Date = () => new Date()) {
+  constructor(
+    db: Database,
+    clubs: ClubsService,
+    profiles: ActivityProfilesService,
+    now: () => Date = () => new Date(),
+  ) {
     this.db = db;
     this.clubs = clubs;
+    this.profiles = profiles;
     this.now = now;
   }
 
@@ -330,12 +344,22 @@ export class ActivitiesService {
     await this.requireGroups(tx, context.clubId, groupIds);
     const locationId = data.locationId ?? null;
     if (locationId) await this.requireLocation(tx, context.clubId, locationId);
+    // One of the profile's own kinds (P3.23): its base kind and its name apply.
+    const kind = data.profileKind
+      ? await this.profiles.kindInTx(tx, context.clubId, groupIds, data.profileKind)
+      : {
+          kind: data.kind,
+          kindLabel: data.kind === "other" ? (data.kindLabel ?? null) : null,
+          profileKind: null,
+        };
     const [activity] = await repo.insertActivities(tx, [
       {
         id: options.id ?? uuidv7(),
         clubId: context.clubId,
-        kind: data.kind,
-        kindLabel: data.kind === "other" ? (data.kindLabel ?? null) : null,
+        ...kind,
+        profileFields: data.fields
+          ? await this.profiles.mergeFieldsInTx(tx, groupIds, "activity", {}, data.fields)
+          : {},
         title: data.title,
         notes: data.notes ?? null,
         leaderNotes: data.leaderNotes ?? null,
@@ -349,7 +373,7 @@ export class ActivitiesService {
         endsAt: new Date(data.endsAt),
         allDay: data.allDay,
         meetAt: data.meetAt ? new Date(data.meetAt) : null,
-        responseMode: data.responseMode ?? defaultResponseMode(data.kind),
+        responseMode: data.responseMode ?? defaultResponseMode(kind.kind),
         respondBy: data.respondBy ? new Date(data.respondBy) : null,
         requestLead: data.requestLead ?? null,
         requestAt: data.requestLead
@@ -542,6 +566,10 @@ export class ActivitiesService {
       const series = activity.seriesId ? await repo.findSeries(tx, activity.seriesId) : null;
       return {
         ...view,
+        ...(await this.profiles.togetherInTx(
+          tx,
+          view.groups.map((g) => g.id),
+        )),
         revocations:
           revocationsOf.length > 0
             ? await records.revocations(tx, [activity.id], [...revocationsOf])
@@ -569,15 +597,18 @@ export class ActivitiesService {
       const current = await repo.lockActivity(tx, activityId);
       if (!current) throw new DomainError("not_found");
       const next: Partial<repo.NewActivityRow> = {
-        ...(data.kind === undefined ? {} : { kind: data.kind }),
-        // The label belongs to `other` activities only (P1.6b).
-        ...((data.kind ?? current.kind) !== "other"
-          ? current.kindLabel === null
-            ? {}
-            : { kindLabel: null }
-          : "kindLabel" in data
-            ? { kindLabel: data.kindLabel ?? null }
-            : {}),
+        ...(await this.changedKind(tx, current, data)),
+        ...(data.fields
+          ? {
+              profileFields: await this.profiles.mergeFieldsInTx(
+                tx,
+                await repo.groupIdsOf(tx, activityId),
+                "activity",
+                current.profileFields,
+                data.fields,
+              ),
+            }
+          : {}),
         ...(data.title === undefined ? {} : { title: data.title }),
         ...("notes" in data ? { notes: data.notes ?? null } : {}),
         ...("leaderNotes" in data ? { leaderNotes: data.leaderNotes ?? null } : {}),
@@ -816,6 +847,9 @@ export class ActivitiesService {
       if (locationId) await this.requireLocation(tx, context.clubId, locationId);
       await this.requireSlotLocations(tx, context.clubId, data.slots);
       const club = await this.clubs.getClubInTx(tx, context.clubId);
+      const kind = data.profileKind
+        ? await this.profiles.kindInTx(tx, context.clubId, groupIds, data.profileKind)
+        : { kind: data.kind, kindLabel: null, profileKind: null };
       const rule = this.ruleOf(data);
       const until = this.horizon(club, data.endsOn, null);
       const { sessions } = this.expand(club, { ...data, rule }, data.startsOn, until);
@@ -824,7 +858,7 @@ export class ActivitiesService {
         {
           id: options.id ?? uuidv7(),
           clubId: context.clubId,
-          kind: data.kind,
+          ...kind,
           title: data.title,
           notes: data.notes ?? null,
           leaderNotes: data.leaderNotes ?? null,
@@ -837,7 +871,7 @@ export class ActivitiesService {
           materializedUntil: until,
           skipDates: [...new Set(data.skipDates)].sort(),
           skipPublicHolidays: data.skipPublicHolidays,
-          responseMode: data.responseMode ?? defaultResponseMode(data.kind),
+          responseMode: data.responseMode ?? defaultResponseMode(kind.kind),
           respondByMinutes: data.respondByMinutes ?? null,
           requestLead: data.requestLead ?? null,
           transportMode: data.transportMode ?? null,
@@ -1347,6 +1381,53 @@ export class ActivitiesService {
     }
   }
 
+  /**
+   * An activity's kind after an update. A client that does not know the
+   * profile's kinds (P3.23) sends the base kind back as it got it: that
+   * changes nothing. The name of a kind stays when the profile has changed.
+   */
+  private async changedKind(
+    tx: Tx,
+    current: repo.ActivityRow,
+    data: Pick<UpdateActivityInput, "kind" | "kindLabel" | "profileKind">,
+  ): Promise<Partial<repo.NewActivityRow>> {
+    if (data.profileKind) {
+      if (data.profileKind === current.profileKind) return {};
+      const groupIds = await repo.groupIdsOf(tx, current.id);
+      return this.profiles.kindInTx(tx, current.clubId, groupIds, data.profileKind);
+    }
+    if (
+      current.profileKind !== null &&
+      data.profileKind === undefined &&
+      (data.kind ?? current.kind) === current.kind &&
+      (!data.kindLabel || data.kindLabel === current.kindLabel)
+    ) {
+      return {};
+    }
+    const kind = data.kind ?? current.kind;
+    // The label belongs to `other` activities only (P1.6b).
+    const kept = current.profileKind === null ? current.kindLabel : null;
+    return {
+      kind,
+      profileKind: null,
+      kindLabel: kind !== "other" ? null : "kindLabel" in data ? (data.kindLabel ?? null) : kept,
+    };
+  }
+
+  private async changedSeriesKind(
+    tx: Tx,
+    current: repo.SeriesRow,
+    data: Pick<UpdateSeriesInput, "kind" | "profileKind">,
+  ): Promise<Partial<repo.SeriesRow>> {
+    if (data.profileKind) {
+      if (data.profileKind === current.profileKind) return {};
+      const groupIds = await repo.seriesGroupIds(tx, current.id);
+      return this.profiles.kindInTx(tx, current.clubId, groupIds, data.profileKind);
+    }
+    if (data.profileKind === undefined && (data.kind ?? current.kind) === current.kind) return {};
+    return { kind: data.kind ?? current.kind, profileKind: null, kindLabel: null };
+  }
+
   /** The new column values of a series from an update (validated). */
   private async seriesValues(
     tx: Tx,
@@ -1355,7 +1436,7 @@ export class ActivitiesService {
     data: Omit<UpdateSeriesInput, "from">,
   ): Promise<Partial<repo.SeriesRow>> {
     const values: Partial<repo.SeriesRow> = {
-      ...(data.kind === undefined ? {} : { kind: data.kind }),
+      ...(await this.changedSeriesKind(tx, current, data)),
       ...(data.title === undefined ? {} : { title: data.title }),
       ...(data.notes === undefined ? {} : { notes: data.notes ?? null }),
       ...(data.leaderNotes === undefined ? {} : { leaderNotes: data.leaderNotes ?? null }),
@@ -1427,6 +1508,8 @@ export class ActivitiesService {
         startsAt: session.startsAt,
         endsAt: session.endsAt,
         kind: series.kind,
+        kindLabel: series.kindLabel,
+        profileKind: series.profileKind,
         title: series.title,
         notes: series.notes,
         leaderNotes: series.leaderNotes,
@@ -1441,6 +1524,8 @@ export class ActivitiesService {
         row.startsAt.getTime() !== next.startsAt.getTime() ||
         row.endsAt.getTime() !== next.endsAt.getTime() ||
         row.kind !== next.kind ||
+        row.kindLabel !== next.kindLabel ||
+        row.profileKind !== next.profileKind ||
         row.title !== next.title ||
         row.notes !== next.notes ||
         row.locationId !== next.locationId ||
@@ -1509,6 +1594,8 @@ export class ActivitiesService {
         seriesId: series.id,
         occurrenceOn: s.date,
         kind: series.kind,
+        kindLabel: series.kindLabel,
+        profileKind: series.profileKind,
         title: series.title,
         notes: series.notes,
         leaderNotes: series.leaderNotes,

@@ -3,6 +3,7 @@
 // memberships, guardianships). The API endpoints (P0.7 and later) use the same
 // schemas, so validation and OpenAPI stay in one place.
 
+import { ProfileFieldPatchSchema } from "../profiles/fields.ts";
 import { z } from "../zod.ts";
 import {
   ADMISSION_MODES,
@@ -209,7 +210,10 @@ export const CreateGroupSchema = z
   .strict();
 export type CreateGroupInput = z.input<typeof CreateGroupSchema>;
 
-export const UpdateGroupSchema = z.object(groupFields).partial().strict();
+export const UpdateGroupSchema = z
+  .object({ ...groupFields, /** The profile's details (P3.23). */ fields: ProfileFieldPatchSchema })
+  .partial()
+  .strict();
 export type UpdateGroupInput = z.input<typeof UpdateGroupSchema>;
 
 export const ClubRoleSchema = z.enum(CLUB_ROLES);

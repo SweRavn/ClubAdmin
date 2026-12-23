@@ -2,10 +2,12 @@
 import { Module } from "@nestjs/common";
 
 import { DATABASE, type OptionalDatabase, requireDatabase } from "../../platform/infra/database.ts";
+import { ActivityProfilesModule, ActivityProfilesService } from "../activity-profiles/index.ts";
 import { AuthorizationModule } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
 import { DutiesModule } from "../duties/index.ts";
 import { GrantsModule, GrantsService } from "../grants/index.ts";
+import { GroupPartsService, GroupsModule } from "../groups/index.ts";
 import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { PeopleModule, PeopleService } from "../people/index.ts";
 import { ActivitiesController } from "./activities.controller.ts";
@@ -17,6 +19,8 @@ import { ScheduleController } from "./schedule.controller.ts";
 @Module({
   imports: [
     AuthorizationModule,
+    ActivityProfilesModule,
+    GroupsModule,
     ClubsModule,
     MembershipsModule,
     PeopleModule,
@@ -27,24 +31,33 @@ import { ScheduleController } from "./schedule.controller.ts";
   providers: [
     {
       provide: ActivitiesService,
-      inject: [DATABASE, ClubsService],
-      useFactory: (db: OptionalDatabase, clubs: ClubsService) =>
-        new ActivitiesService(requireDatabase(db), clubs),
+      inject: [DATABASE, ClubsService, ActivityProfilesService],
+      useFactory: (db: OptionalDatabase, clubs: ClubsService, profiles: ActivityProfilesService) =>
+        new ActivitiesService(requireDatabase(db), clubs, profiles),
     },
     {
       provide: AttendanceService,
-      inject: [DATABASE, ClubsService, PeopleService, MembershipsService, GrantsService],
+      inject: [
+        DATABASE,
+        ClubsService,
+        PeopleService,
+        MembershipsService,
+        GroupPartsService,
+        GrantsService,
+      ],
       useFactory: (
         db: OptionalDatabase,
         clubs: ClubsService,
         people: PeopleService,
         memberships: MembershipsService,
+        groupParts: GroupPartsService,
         grants: GrantsService,
       ) =>
         new AttendanceService(requireDatabase(db), {
           clubs,
           people,
           memberships,
+          groupParts,
           // The club's enabled grant plugins' hints (P2.7, ADR 0051).
           grantHints: (context, inputs) => grants.sessionHints(context, inputs),
         }),

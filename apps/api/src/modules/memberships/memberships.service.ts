@@ -17,14 +17,20 @@ import {
   type AuditAction,
   type GroupFunction,
   GroupFunctionSchema,
+  type MemberFields,
   type MembershipType,
   MembershipTypeSchema,
+  type ProfileField,
+  type ProfileFieldValues,
+  type PutMemberFieldsInput,
+  PutMemberFieldsSchema,
   type UpdateMembershipInput,
   UpdateMembershipSchema,
 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { parseInput } from "../../platform/domain/run.ts";
+import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubProfilesService, ProfileInit } from "../club-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { GroupsService, OwnerChangeAllowedBy } from "../groups/index.ts";
@@ -57,6 +63,7 @@ export class MembershipsService {
   private readonly clubs: ClubsService;
   private readonly profiles: ClubProfilesService;
   private readonly groups: GroupsService;
+  private readonly activityProfiles: ActivityProfilesService;
   private readonly roles: RolesService;
 
   constructor(
@@ -65,6 +72,7 @@ export class MembershipsService {
       clubs: ClubsService;
       profiles: ClubProfilesService;
       groups: GroupsService;
+      activityProfiles: ActivityProfilesService;
       roles: RolesService;
     },
   ) {
@@ -72,6 +80,7 @@ export class MembershipsService {
     this.clubs = deps.clubs;
     this.profiles = deps.profiles;
     this.groups = deps.groups;
+    this.activityProfiles = deps.activityProfiles;
     this.roles = deps.roles;
   }
 
@@ -597,7 +606,10 @@ export class MembershipsService {
       functions: GroupFunction[];
       memberships: { id: string; function: GroupFunction }[];
       guest: boolean;
+      fields: ProfileFieldValues | null;
     }[];
+    /** The definitions of the fields someone on the page has a value in (P3.23). */
+    fields: ProfileField[];
     nextCursor: string | null;
     totalCount: number;
   }> {
@@ -610,6 +622,9 @@ export class MembershipsService {
       const items = result.items.slice(0, page.limit);
       return {
         items,
+        fields: items.some((i) => i.fields)
+          ? await this.activityProfiles.fieldsInTx(tx, [groupId])
+          : [],
         nextCursor: result.items.length > page.limit ? items.at(-1)!.personId : null,
         totalCount: result.totalCount,
       };
@@ -727,6 +742,38 @@ export class MembershipsService {
         });
       }
       return { id: row.id, jerseyNumber };
+    });
+  }
+
+  /** The profile's details about a member of the group (P3.23). */
+  setMemberFields(
+    context: TenantContext,
+    groupId: string,
+    membershipId: string,
+    input: PutMemberFieldsInput,
+  ): Promise<MemberFields> {
+    const { fields } = parseInput(PutMemberFieldsSchema, input);
+    return this.db.withTenant(context, async (tx) => {
+      const stored = await repo.lockMemberFields(tx, groupId, membershipId);
+      if (!stored) throw new DomainError("not_found");
+      const next = await this.activityProfiles.mergeFieldsInTx(
+        tx,
+        [groupId],
+        "member",
+        stored,
+        fields,
+      );
+      const changed = Object.keys(fields).filter((k) => next[k] !== stored[k]);
+      if (changed.length > 0) {
+        await repo.setMemberFields(tx, membershipId, next);
+        await audit.record(tx, {
+          action: "group.member_fields.changed",
+          resourceType: "group_membership",
+          resourceId: membershipId,
+          changedFields: ["profile_fields"],
+        });
+      }
+      return { membershipId, fields: next };
     });
   }
 

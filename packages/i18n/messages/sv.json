@@ -1200,7 +1200,13 @@
     "match_note_empty": "Skriv något först.",
     "match_note_no_audio": "Inspelningen går inte att spela än, eller gick inte att använda.",
     "match_notes_storage_unavailable": "Inspelningar kan inte hanteras just nu. Försök igen senare.",
-    "match_event_refused": "Rättelsen kunde inte sparas. Ladda om sidan och försök igen."
+    "match_event_refused": "Rättelsen kunde inte sparas. Ladda om sidan och försök igen.",
+    "activity_profile_unknown": "Profilen finns inte längre. Välj en annan.",
+    "activity_profile_name_taken": "Klubben har redan en profil med det namnet.",
+    "activity_profiles_full": "Klubben har så många profiler som den kan ha. Ta bort en först.",
+    "profile_kind_unknown": "Gruppen har inte längre den typen av aktivitet. Välj en annan.",
+    "profile_field_invalid": "En av uppgifterna går inte att spara som den är. Kontrollera den och försök igen.",
+    "group_part_unknown": "Gruppen har ändrats sedan du öppnade sidan. Ladda om den och försök igen."
   },
   "memberExport": {
     "columns": {
@@ -3130,7 +3136,8 @@
       "sensitiveAnswers": "Känsliga svar",
       "registeredByPersonId": "Anmäld av",
       "rolePreset": "Roll",
-      "uses": "Använd"
+      "uses": "Använd",
+      "details": "Uppgifter"
     }
   },
   "history": {
@@ -3543,7 +3550,14 @@
       "match_formation_created": "{actor} lade till en uppställning",
       "match_formation_changed": "{actor} ändrade en uppställning",
       "match_setup_changed": "{actor} ändrade en matchs sport eller uppställning",
-      "match_note_shared": "{actor} delade en anteckning från en match med lagets tränare"
+      "match_note_shared": "{actor} delade en anteckning från en match med lagets tränare",
+      "activity_profile_created": "{actor} lade till en verksamhetsprofil",
+      "activity_profile_changed": "{actor} ändrade en verksamhetsprofil",
+      "club_default_profile_changed": "{actor} ändrade vilken verksamhetsprofil klubbens grupper har från början",
+      "club_tool_changed": "{actor} slog på eller av ett verktyg",
+      "group_profile_changed": "{actor} valde gruppens verksamhetsprofil",
+      "group_parts_changed": "{actor} ändrade gruppens indelning",
+      "group_member_fields_changed": "{actor} ändrade uppgifterna om en medlem i gruppen"
     }
   },
   "groupAdmin": {
@@ -4655,6 +4669,11 @@
         "name": "Föra resultat vid matcher",
         "description": "Kan sköta matchklockan och registrera mål och poäng, utan att se laguppställning eller speltid.",
         "example": "Till exempel kan en förälder med den här rollen föra resultatet medan tränaren coachar."
+      },
+      "club_activity_profiles_manage": {
+        "name": "Hantera verksamhetsprofiler och verktyg",
+        "description": "Kan bestämma vad klubbens grupper kan vara, göra egna profiler och slå på och av verktyg.",
+        "example": "Till exempel kan den som har rollen lägga till en profil för boule."
       }
     }
   },
@@ -4842,7 +4861,8 @@
     "deleteRole": "Ta bort ur mallen",
     "newRole": "Ny roll i mallen",
     "newRoleHint": "En nyckel som inte finns i katalogen behöver namn på alla tre språken. Behörigheterna väljer du sedan.",
-    "addRole": "Lägg till rollen"
+    "addRole": "Lägg till rollen",
+    "profile": "Verksamhetsprofil för nya föreningar"
   },
   "chat": {
     "nav": "Chatt",
@@ -5703,7 +5723,10 @@
     "summary": "Formuläret behöver rättas: {count, plural, one {# fält} other {# fält}} är markerade nedan.",
     "watch_keywords": "Högst tio nyckelord, skilda med komma.",
     "match_time_invalid": "Skriv tiden som minuter och sekunder, till exempel 12:30.",
-    "match_time_order": "Tiden måste ligga mellan klockans händelser före och efter."
+    "match_time_order": "Tiden måste ligga mellan klockans händelser före och efter.",
+    "profile_member_text": "Fri text om en person finns inte. Välj en annan typ.",
+    "profile_two_choices": "Skriv minst två val, ett per rad.",
+    "name_used_twice": "Det finns redan en med det namnet."
   },
   "administration": {
     "nav": "Administration",
@@ -7870,5 +7893,166 @@
     "changePlaceWith": "Byt plats med",
     "formationNow": "Uppställning: {formation}",
     "inUse": "Används nu"
+  },
+  "profiles": {
+    "families": {
+      "general": "Allmänt",
+      "sport": "Idrott",
+      "music": "Musik",
+      "scouting": "Scouting"
+    },
+    "names": {
+      "general": "Allmän",
+      "sport": "Annan idrott",
+      "football": "Fotboll",
+      "floorball": "Innebandy",
+      "handball": "Handboll",
+      "ice_hockey": "Ishockey",
+      "basketball": "Basket",
+      "volleyball": "Volleyboll"
+    },
+    "kinds": {
+      "friendly_match": "Träningsmatch",
+      "cup": "Cup",
+      "training_camp": "Träningsläger",
+      "competition": "Tävling"
+    },
+    "wordOne": {
+      "participant": "Deltagare",
+      "player": "Spelare",
+      "coach": "Tränare",
+      "training_group": "Träningsgrupp",
+      "line": "Femma"
+    },
+    "wordMany": {
+      "participant": "Deltagare",
+      "player": "Spelare",
+      "coach": "Tränare",
+      "training_group": "Träningsgrupper",
+      "line": "Femmor"
+    },
+    "toolNames": {
+      "playing_time": "Uppställning och speltid",
+      "score": "Matchresultat",
+      "notes": "Matchanteckningar"
+    },
+    "toolIntros": {
+      "playing_time": "Tränaren ställer upp laget, byter spelare och ser hur länge var och en har spelat.",
+      "score": "Mål och poäng förs in under matchen, och de som följer den ser ställningen.",
+      "notes": "Varje tränare skriver eller talar in egna anteckningar under matchen."
+    },
+    "bases": {
+      "training": "Träning",
+      "match": "Match",
+      "meeting": "Möte",
+      "other": "Något annat"
+    },
+    "fieldTargets": {
+      "group": "Gruppen",
+      "activity": "En aktivitet",
+      "member": "En medlem"
+    },
+    "fieldTypes": {
+      "text": "Text",
+      "number": "Tal",
+      "choice": "Ett av flera val",
+      "date": "Datum",
+      "yes_no": "Ja eller nej"
+    },
+    "fieldReaders": {
+      "group": "Alla i gruppen",
+      "leaders": "Bara ledarna"
+    },
+    "admin": {
+      "title": "Verksamhetsprofiler",
+      "intro": "En profil säger vad en grupp håller på med: vad medlemmarna kallas, vilka sorters aktiviteter som finns och vilka verktyg gruppen kan använda. Välj en för föreningen, och en annan för de grupper som gör något annat.",
+      "clubDefault": "Föreningens profil",
+      "clubDefaultHint": "Den gäller alla grupper som inte har valt en egen och inte ligger under en sektion som har det.",
+      "useForClub": "Använd för föreningen",
+      "own": "Föreningens egna profiler",
+      "noOwn": "Föreningen har inga egna profiler ännu. Kopiera en av de inbyggda och ändra den, eller börja från början.",
+      "shipped": "Inbyggda profiler",
+      "new": "Ny profil",
+      "copy": "Kopiera",
+      "edit": "Ändra",
+      "archive": "Ta bort",
+      "restore": "Lägg tillbaka",
+      "archived": "Borttagen",
+      "archivedHint": "Grupper som redan har den behåller den.",
+      "saved": "Sparat.",
+      "words": "Kallas",
+      "kinds": "Sorters aktiviteter",
+      "fields": "Uppgifter",
+      "tools": "Verktyg",
+      "noTools": "Inga verktyg.",
+      "toolOn": "På",
+      "toolOff": "Av",
+      "settingsLink": "Verksamhetsprofiler: ord, aktiviteter och verktyg för varje slags grupp",
+      "newTitle": "Ny verksamhetsprofil",
+      "editTitle": "Ändra verksamhetsprofil",
+      "copyOf": "En kopia av {name}. Den inbyggda profilen förblir som den är.",
+      "ownLanguage": "Skriv på föreningens språk: egna texter översätts inte.",
+      "name": "Namn",
+      "family": "Slags verksamhet",
+      "isSport": "Det är en idrott (namnet visas som gruppens idrott)",
+      "wordsHint": "Vad de kallas i gruppen. Tomt: det vanliga ordet.",
+      "member": "En medlem",
+      "leader": "En ledare",
+      "part": "En del av gruppen",
+      "one": "En",
+      "many": "Flera",
+      "kindsHint": "Utöver träning, match, möte och annat. Var och en fungerar som en av dem.",
+      "kindName": "Sortens namn",
+      "kindBase": "Fungerar som",
+      "addKind": "Lägg till en sort",
+      "fieldsHint": "Extra uppgifter som ledarna fyller i. Fråga inte om hälsa eller annat känsligt.",
+      "fieldName": "Vad det är",
+      "fieldOn": "Gäller",
+      "fieldType": "Typ",
+      "fieldChoices": "Valen, ett per rad (minst två)",
+      "fieldReaders": "Vem ser den",
+      "memberNoText": "Fri text om en person finns inte.",
+      "addField": "Lägg till en uppgift",
+      "remove": "Ta bort",
+      "save": "Spara profilen"
+    },
+    "group": {
+      "title": "Verksamhet",
+      "change": "Byt",
+      "above": "från {group}",
+      "club": "föreningens",
+      "choose": "Vad håller {group} på med?",
+      "chooseHint": "Det gäller även grupperna under den, om de inte väljer något eget.",
+      "now": "Nu: {name}",
+      "inherit": "Samma som gruppen över eller föreningen",
+      "missing": "Finns inte din verksamhet här?",
+      "missingManager": "Gör en profil för den",
+      "missingOther": "Be föreningens administratörer att lägga till en.",
+      "details": "Uppgifter om gruppen",
+      "activityDetails": "Mer om aktiviteten",
+      "notGiven": "Inte angivet",
+      "leadersOnly": "Bara ledarna ser det här."
+    },
+    "parts": {
+      "title": "Gruppens delar",
+      "intro": "Dela in gruppen i mindre delar. Svar och närvaro visas sedan för varje del.",
+      "none": "Gruppen är inte indelad.",
+      "others": "Utan del",
+      "name": "Namn",
+      "add": "Lägg till",
+      "save": "Spara",
+      "saved": "Sparat.",
+      "remove": "Ta bort {name}",
+      "up": "Flytta upp {name}",
+      "hidden": "{count, plural, one {# till som du inte ser} other {# till som du inte ser}}",
+      "members": "Vem är var",
+      "count": "{count, plural, one {# person} other {# personer}}",
+      "answers": "{attending} kommer, {notAttending} kommer inte, {notAnswered} har inte svarat"
+    },
+    "memberDetails": {
+      "title": "Uppgifter om medlemmar",
+      "saved": "Sparat.",
+      "save": "Spara"
+    }
   }
 }

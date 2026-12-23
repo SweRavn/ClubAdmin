@@ -4,21 +4,28 @@
 // meeting time and place, match details and notes.
 import { enumKey } from "@laganda/i18n";
 import {
-  ACTIVITY_KINDS,
   HOME_AWAY,
   type Location,
+  type ProfileField,
+  type ProfileFieldValues,
+  type ProfileKind,
   type RequestLead,
   TRANSPORT_MODES,
 } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass } from "./action-form.tsx";
+import { DetailFields, kindOptions } from "./activity-profiles.tsx";
 import { RequestLeadFields, ResponseModeFields } from "./response-mode-fields.tsx";
 import { TitleFromKind } from "./title-from-kind.tsx";
 
 export interface ActivityFieldValues {
   kind?: string;
   kindLabel?: string | null;
+  /** One of the group's profile's own kinds (P3.23). */
+  profileKind?: string | null;
+  /** The profile's details about the activity. */
+  details?: ProfileFieldValues;
   title?: string;
   date?: string;
   startTime?: string;
@@ -70,19 +77,31 @@ export async function ActivityFields({
   locations,
   values = {},
   addPlaceHref,
+  profile,
 }: {
   timeZone: string;
   locations: readonly Location[];
   values?: ActivityFieldValues;
   /** The places page, for those who may add a place (P1.6b). */
   addPlaceHref?: string | null;
+  /** The kinds and details of the group's activity profile (P3.23). */
+  profile?: { kinds: readonly ProfileKind[]; fields: readonly ProfileField[] } | undefined;
 }) {
   const t = await getTranslations();
-  const kindTitles = Object.fromEntries(
-    ACTIVITY_KINDS.map((k) => [k, t(enumKey("activityKinds", k))]),
-  ) as Record<string, string>;
+  const kinds = kindOptions(
+    t,
+    profile?.kinds ?? [],
+    values.kind ? { ...values, kind: values.kind } : undefined,
+  );
+  const chosenKind = values.profileKind
+    ? `profile.${values.profileKind}`
+    : (values.kind ?? "match");
+  const kindTitles = Object.fromEntries(kinds.map((k) => [k.value, k.label])) as Record<
+    string,
+    string
+  >;
   const input = (
-    name: Exclude<keyof ActivityFieldValues, "requestLead">,
+    name: Exclude<keyof ActivityFieldValues, "requestLead" | "details">,
     label: string,
     props: Record<string, unknown> = {},
   ) => (
@@ -106,12 +125,12 @@ export async function ActivityFields({
           <select
             name="kind"
             className={inputClass}
-            defaultValue={values.kind ?? "match"}
+            defaultValue={chosenKind}
             data-testid="activity-kind"
           >
-            {ACTIVITY_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {t(enumKey("activityKinds", k))}
+            {kinds.map((k) => (
+              <option key={k.value} value={k.value}>
+                {k.label}
               </option>
             ))}
           </select>
@@ -122,7 +141,7 @@ export async function ActivityFields({
           <input
             name="kindLabel"
             className={inputClass}
-            defaultValue={values.kindLabel ?? ""}
+            defaultValue={values.profileKind ? "" : (values.kindLabel ?? "")}
             maxLength={60}
             data-testid="activity-kindLabel"
           />
@@ -131,11 +150,11 @@ export async function ActivityFields({
       {/* The kind's name until a title is written (P2.7e); empty: the kind's name. */}
       {input("title", t("activities.titleField"), {
         maxLength: 120,
-        ...(values.title ? {} : { defaultValue: kindTitles[values.kind ?? "match"] ?? "" }),
+        ...(values.title ? {} : { defaultValue: kindTitles[chosenKind] ?? "" }),
       })}
       <TitleFromKind titles={kindTitles} />
-      {ACTIVITY_KINDS.map((k) => (
-        <input key={k} type="hidden" name={`kindTitle.${k}`} value={kindTitles[k]} />
+      {kinds.map((k) => (
+        <input key={k.value} type="hidden" name={`kindTitle.${k.value}`} value={k.label} />
       ))}
       {input("date", t("activities.date"), { type: "date", required: true })}
       <div className="grid grid-cols-2 gap-3">
@@ -186,6 +205,9 @@ export async function ActivityFields({
         </select>
       </label>
       {input("competition", t("activities.competition"), { maxLength: 120 })}
+      <div className="sm:col-span-2 empty:hidden">
+        <DetailFields fields={profile?.fields ?? []} on="activity" values={values.details ?? {}} />
+      </div>
       <TransportModeField value={values.transportMode} />
       {/* When the way home leaves (P2.7f): minutes after the end; empty: the driver's or club's. */}
       <label className="block space-y-1">

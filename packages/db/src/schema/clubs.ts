@@ -127,6 +127,9 @@ export const clubs = pgTable(
     matchNotes: boolean().notNull().default(true),
     /** The score is kept at matches (P3.22 part C). */
     matchScore: boolean().notNull().default(true),
+    /** What groups have that neither choose nor inherit an activity profile (P3.23). */
+    profileKey: text(),
+    profileId: uuid(),
     /** The club type it was created from (P1.15 B; global club_types, migration 0036). */
     clubTypeId: uuid(),
     ...timestamps,

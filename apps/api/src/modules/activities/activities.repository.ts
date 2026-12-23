@@ -179,6 +179,20 @@ export async function deleteActivities(tx: Tx, ids: readonly string[]): Promise<
 }
 
 /** The groups of these activities. */
+/** The activity's groups, for a statement of another module's. */
+export const groupIdsQuery = (activityId: string): SQL =>
+  sql`SELECT ag.group_id FROM public.activity_groups ag WHERE ag.activity_id = ${activityId}`;
+
+/** The activity's groups. */
+export async function groupIdsOf(tx: Tx, activityId: string): Promise<string[]> {
+  const rows = await tx
+    .select({ id: activityGroups.groupId })
+    .from(activityGroups)
+    .where(eq(activityGroups.activityId, activityId))
+    .orderBy(asc(activityGroups.groupId));
+  return rows.map((r) => r.id);
+}
+
 export async function groupsOfActivities(
   tx: Tx,
   activityIds: readonly string[],
@@ -217,10 +231,10 @@ export async function syncScheduleEntries(
     DELETE FROM public.schedule_entries se USING public.activities a
     WHERE se.activity_id = a.id AND ${where}`);
   await tx.execute(sql`
-    INSERT INTO public.schedule_entries (club_id, activity_id, group_id, kind, kind_label, title,
+    INSERT INTO public.schedule_entries (club_id, activity_id, group_id, kind, kind_label, profile_kind, title,
       status, cancelled_reason, starts_at, ends_at, all_day, meet_at, place, changed_at,
       response_mode, respond_by, invitees_only, sequence, meet_place, address, latitude, longitude)
-    SELECT a.club_id, a.id, ag.group_id, a.kind, a.kind_label, a.title, a.status, a.cancelled_reason,
+    SELECT a.club_id, a.id, ag.group_id, a.kind, a.kind_label, a.profile_kind, a.title, a.status, a.cancelled_reason,
       a.starts_at, a.ends_at, a.all_day, a.meet_at, coalesce(l.name, a.location_text), a.changed_at,
       a.response_mode, a.respond_by, a.invitees_only, a.sequence, a.meet_place,
       nullif(concat_ws(', ', l.street, nullif(concat_ws(' ', l.postal_code, l.city), '')), ''),
@@ -413,6 +427,8 @@ export async function updateSessions(
     startsAt: Date;
     endsAt: Date;
     kind: string;
+    kindLabel: string | null;
+    profileKind: string | null;
     title: string;
     notes: string | null;
     leaderNotes: string | null;
@@ -429,7 +445,8 @@ export async function updateSessions(
   if (rows.length === 0) return;
   await tx.execute(sql`
     UPDATE public.activities a SET
-      starts_at = v.starts_at, ends_at = v.ends_at, kind = v.kind, title = v.title,
+      starts_at = v.starts_at, ends_at = v.ends_at, kind = v.kind, kind_label = v.kind_label,
+      profile_kind = v.profile_kind, title = v.title,
       notes = v.notes, leader_notes = v.leader_notes, location_id = v.location_id,
       location_text = v.location_text, response_mode = v.response_mode, respond_by = v.respond_by,
       request_lead = v.request_lead, request_at = v.request_at, transport_mode = v.transport_mode,
@@ -441,6 +458,8 @@ export async function updateSessions(
         starts_at: r.startsAt.toISOString(),
         ends_at: r.endsAt.toISOString(),
         kind: r.kind,
+        kind_label: r.kindLabel,
+        profile_kind: r.profileKind,
         title: r.title,
         notes: r.notes,
         leader_notes: r.leaderNotes,
@@ -453,7 +472,8 @@ export async function updateSessions(
         transport_mode: r.transportMode,
         bump: r.bump,
       })),
-    )}::jsonb) AS v(id uuid, starts_at timestamptz, ends_at timestamptz, kind text, title text,
+    )}::jsonb) AS v(id uuid, starts_at timestamptz, ends_at timestamptz, kind text, kind_label text,
+      profile_kind text, title text,
       notes text, leader_notes text, location_id uuid, location_text text, response_mode text,
       respond_by timestamptz, request_lead jsonb, request_at timestamptz, transport_mode text,
       bump boolean)
@@ -479,6 +499,7 @@ export interface ScheduleRow {
   clubId: string;
   kind: string;
   kindLabel: string | null;
+  profileKind: string | null;
   title: string;
   status: string;
   cancelledReason: string | null;
@@ -561,7 +582,7 @@ export function scheduleQuery(input: ScheduleInput): SQL {
         AND (x.participates OR se.ends_at > now())
         ${input.activityId ? sql`AND se.activity_id = ${input.activityId}` : sql``}
     )
-    SELECT h.activity_id, h.club_id, h.kind, h.kind_label, h.title, h.status, h.cancelled_reason,
+    SELECT h.activity_id, h.club_id, h.kind, h.kind_label, h.profile_kind, h.title, h.status, h.cancelled_reason,
       h.starts_at, h.ends_at, h.all_day, h.meet_at, h.place, h.changed_at, h.response_mode,
       h.respond_by, h.sequence, h.meet_place, h.address, h.latitude, h.longitude,
       array_agg(DISTINCT h.group_id) AS group_ids, array_agg(DISTINCT h.person_id) AS person_ids,
@@ -576,7 +597,7 @@ export function scheduleQuery(input: ScheduleInput): SQL {
         ? sql`AND (h.starts_at, h.activity_id) > (SELECT a.starts_at, a.activity_id FROM public.schedule_entries a WHERE a.activity_id = ${input.cursor} LIMIT 1)`
         : sql``
     }
-    GROUP BY h.activity_id, h.club_id, h.kind, h.kind_label, h.title, h.status, h.cancelled_reason,
+    GROUP BY h.activity_id, h.club_id, h.kind, h.kind_label, h.profile_kind, h.title, h.status, h.cancelled_reason,
       h.starts_at, h.ends_at, h.all_day, h.meet_at, h.place, h.changed_at, h.response_mode,
       h.respond_by, h.sequence, h.meet_place, h.address, h.latitude, h.longitude
     ORDER BY h.starts_at, h.activity_id
@@ -588,6 +609,7 @@ type ScheduleDbRow = {
   club_id: string;
   kind: string;
   kind_label: string | null;
+  profile_kind: string | null;
   title: string;
   status: string;
   cancelled_reason: string | null;
@@ -617,6 +639,7 @@ const toScheduleRow = (r: ScheduleDbRow): ScheduleRow => ({
   clubId: r.club_id,
   kind: r.kind,
   kindLabel: r.kind_label,
+  profileKind: r.profile_kind,
   title: r.title,
   status: r.status,
   cancelledReason: r.cancelled_reason,
@@ -654,7 +677,7 @@ export async function feedEntries(
   const where =
     "groupId" in target ? sql`se.group_id = ${target.groupId}` : sql`se.club_id = ${target.clubId}`;
   const { rows } = await tx.execute<ScheduleDbRow>(sql`
-    SELECT se.activity_id, se.club_id, se.kind, se.kind_label, se.title, se.status,
+    SELECT se.activity_id, se.club_id, se.kind, se.kind_label, se.profile_kind, se.title, se.status,
       se.cancelled_reason, se.starts_at, se.ends_at, se.all_day, se.meet_at, se.place,
       se.changed_at, se.response_mode, se.respond_by, se.sequence, se.meet_place, se.address,
       se.latitude, se.longitude, array_agg(se.group_id) AS group_ids,
@@ -662,7 +685,7 @@ export async function feedEntries(
       NULL::uuid AS event_id, bool_or(se.invitees_only) AS invitees_only
     FROM public.schedule_entries se
     WHERE ${where} AND se.starts_at >= ${range.from} AND se.starts_at < ${range.to}
-    GROUP BY se.activity_id, se.club_id, se.kind, se.kind_label, se.title, se.status,
+    GROUP BY se.activity_id, se.club_id, se.kind, se.kind_label, se.profile_kind, se.title, se.status,
       se.cancelled_reason, se.starts_at, se.ends_at, se.all_day, se.meet_at, se.place,
       se.changed_at, se.response_mode, se.respond_by, se.sequence, se.meet_place, se.address,
       se.latitude, se.longitude

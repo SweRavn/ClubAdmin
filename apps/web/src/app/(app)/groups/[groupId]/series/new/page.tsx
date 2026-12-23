@@ -103,8 +103,12 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
           </section>
           <ActionForm action="create-series" guard className="space-y-4" testId="new-series-form">
             <input type="hidden" name="groupId" value={group.id} />
-            <input type="hidden" name="kind" value="training" />
-            <SeriesFields timeZone={club.timeZone} locations={locations} values={values} />
+            <SeriesFields
+              timeZone={club.timeZone}
+              locations={locations}
+              values={values}
+              kinds={group.profile?.kinds ?? []}
+            />
             <button type="submit" className={buttonClass} data-testid="series-create">
               {t("series.create", { count: preview.sessions.length })}
             </button>
@@ -113,7 +117,12 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
       ) : (
         <form method="get" className="space-y-4" data-testid="series-preview-form">
           <input type="hidden" name="preview" value="1" />
-          <SeriesFields timeZone={club.timeZone} locations={locations} values={values} />
+          <SeriesFields
+            timeZone={club.timeZone}
+            locations={locations}
+            values={values}
+            kinds={group.profile?.kinds ?? []}
+          />
           <button
             type="submit"
             className={secondaryButtonClass}

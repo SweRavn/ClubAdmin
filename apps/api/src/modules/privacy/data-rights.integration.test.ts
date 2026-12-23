@@ -235,7 +235,7 @@ describe("download my data", () => {
       const one = async <T>(query: ReturnType<typeof sql>) =>
         (await tx.execute<T & Record<string, unknown>>(query)).rows[0]!;
       await tx.execute(sql`
-        UPDATE group_memberships SET jersey_number = 7
+        UPDATE group_memberships SET jersey_number = 7, profile_fields = '{"own_x": true}'
         WHERE club_id = ${club.id} AND person_id = ${vera.id}`);
       // Chat: Vera's message (edited once) and another member's; a report
       // with the safeguarding officer's note, never in the file.
@@ -386,7 +386,9 @@ describe("download my data", () => {
     expect(own.pictures).toEqual([
       expect.objectContaining({ id: clubPicture, status: "processing", file: null }),
     ]);
-    expect(own.groupMemberships).toEqual([expect.objectContaining({ jerseyNumber: 7 })]);
+    expect(own.groupMemberships).toEqual([
+      expect.objectContaining({ jerseyNumber: 7, details: { own_x: true } }),
+    ]);
 
     expect(own.chatMessages).toEqual([
       expect.objectContaining({

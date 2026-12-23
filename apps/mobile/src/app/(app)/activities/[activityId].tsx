@@ -7,7 +7,7 @@
 // group travels on its own. Those who manage it change, cancel and restore
 // it (P2.7g; online only).
 
-import { describeRecurrence, enumKey } from "@laganda/i18n";
+import { activityKindName, describeRecurrence, enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
@@ -35,6 +35,7 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, useOnline } from "../../../components/form.tsx";
 import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
+import { useDetailLines } from "../../../components/profile-details.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { ResponseButtons, ResponseNote, useAnswer } from "../../../components/response-buttons.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
@@ -64,6 +65,7 @@ function Activity({ activityId }: { activityId: string }) {
   const format = useFormatter();
   const locale = useLocale();
   const activity = useActivity(activityId);
+  const detailLines = useDetailLines();
   const phoneOnline = useOnline();
   const answers = useResponseSummary(activityId);
   const myGroups = useMyGroups();
@@ -120,11 +122,17 @@ function Activity({ activityId }: { activityId: string }) {
   const place = a ? (a.location?.name ?? a.locationText) : cached!.place;
   const groups = a?.groups ?? cached!.groups;
   const cancelled = status === "cancelled";
-  const documents = documentsMatch(permissions.data, { kind, status, groups });
+  const documents = documentsMatch(permissions.data, {
+    kind,
+    status,
+    groups,
+    tools: a?.tools,
+  });
   const when =
     (a?.allDay ?? cached?.allDay)
       ? format.dateTime(startsAt, { dateStyle: "full", timeZone: zone })
       : `${format.dateTime(startsAt, { dateStyle: "full", timeStyle: "short", timeZone: zone })}–${format.dateTime(endsAt, { timeStyle: "short", timeZone: zone })}`;
+  const details = detailLines(a?.fields ?? []);
   const address = a?.location
     ? [a.location.street, [a.location.postalCode, a.location.city].filter(Boolean).join(" ")]
         .filter(Boolean)
@@ -149,7 +157,7 @@ function Activity({ activityId }: { activityId: string }) {
         {title}
       </Body>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(1) }}>
-        <RoleBadge label={a?.kindLabel ?? t(enumKey("activityKinds", kind))} />
+        <RoleBadge label={activityKindName(t, a ?? cached!)} />
         {cancelled ? <RoleBadge tone="accent" label={t("activities.cancelled")} /> : null}
       </View>
       {cancelled ? (
@@ -178,6 +186,16 @@ function Activity({ activityId }: { activityId: string }) {
               // Leaders answer too, counted apart (P2.7b).
               <Muted>{t("responses.leaderCounts", answers.data.counts.leaders)}</Muted>
             ) : null}
+            {/* The answers per part of the group (P3.23). */}
+            {(answers.data.parts ?? []).map((part) => (
+              <Muted key={part.id} testID={`response-part-${part.id}`}>
+                {`${part.name}: ${t("profiles.parts.answers", {
+                  attending: part.attending,
+                  notAttending: part.notAttending,
+                  notAnswered: part.notAnswered,
+                })}`}
+              </Muted>
+            ))}
             {answers.data.open && answers.data.deadlinePassed ? (
               <Muted>{t("responses.deadlinePassed")}</Muted>
             ) : null}
@@ -285,6 +303,17 @@ function Activity({ activityId }: { activityId: string }) {
             ) : null}
             {a.competition ? <Muted>{a.competition}</Muted> : null}
           </Row>
+        </Section>
+      ) : null}
+
+      {details.length > 0 ? (
+        <Section title={t("profiles.group.activityDetails")} testID="activity-details">
+          {details.map((d, index) => (
+            <Row key={d.key} last={index === details.length - 1}>
+              <Muted>{d.label}</Muted>
+              <Body>{d.text}</Body>
+            </Row>
+          ))}
         </Section>
       ) : null}
 

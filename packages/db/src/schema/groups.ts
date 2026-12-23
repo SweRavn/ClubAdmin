@@ -12,6 +12,7 @@ import {
   GROUP_KINDS,
   type GroupFunction,
   type GroupKind,
+  type ProfileFieldValues,
 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
 import {
@@ -22,6 +23,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   smallint,
   text,
@@ -61,6 +63,11 @@ export const groups = pgTable(
     adapted: boolean().notNull().default(false),
     /** Guests are members of the group's default channel (P2.10; default off). */
     guestsInChannel: boolean().notNull().default(false),
+    /** The activity profile (P3.23, ADR 0073): a shipped one's key or the club's own; both null: from above. */
+    profileKey: text(),
+    profileId: uuid(),
+    /** The values of the profile's fields, by key. */
+    profileFields: jsonb().$type<ProfileFieldValues>().notNull().default({}),
     archivedAt: timestamp(tz),
     ...timestamps,
   },
@@ -157,6 +164,8 @@ export const groupMemberships = pgTable(
     guest: boolean().notNull().default(false),
     /** The player's number in the team (P2.11), unique among the group's open memberships. */
     jerseyNumber: smallint(),
+    /** The values of the group's profile's fields about the member (P3.23). */
+    profileFields: jsonb().$type<ProfileFieldValues>().notNull().default({}),
     leads: boolean().notNull().default(false),
     /** Why a `member` was added past people waiting (P1.10b; audited, listed for club managers). */
     queueBypassReason: text(),

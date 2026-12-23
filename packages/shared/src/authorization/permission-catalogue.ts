@@ -297,6 +297,9 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.playing_time.manage": role("group", "activities", true),
   "group.match_score.record": role("group", "activities"),
   "club.match_formats.manage": role("club", "activities"),
+  // Activity profiles (P3.23): everyone in the club reads what the groups can be.
+  "club.activity_profiles.read": builtIn,
+  "club.activity_profiles.manage": role("club", "activities"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -458,6 +461,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.payments.read",
       "club.fees.read",
       "club.match_formats.manage",
+      "club.activity_profiles.manage",
     ],
   },
   registrar: {

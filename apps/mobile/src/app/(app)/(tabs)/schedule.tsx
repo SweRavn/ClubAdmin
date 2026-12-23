@@ -8,7 +8,7 @@
 // second line and the answer is a small control; a row with one person to
 // answer for answers with a swipe or a long-press.
 
-import { enumKey } from "@laganda/i18n";
+import { activityKindName } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -199,7 +199,7 @@ export default function ScheduleScreen() {
                     (r) => r.canRespond && (person === null || r.personId === person),
                   );
               const only = answerable.length === 1 ? answerable[0] : undefined;
-              const kind = t(enumKey("activityKinds", entry.kind));
+              const kind = activityKindName(t, entry);
               const badges =
                 !compact || cancelled || (several && person === null && entry.people.length > 0);
               return (

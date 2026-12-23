@@ -95,7 +95,7 @@ exports[`query plans (10k rows) > roster page (app.visible_group_members) 1`] = 
   "Index Scan group_memberships group_memberships_group_idx",
   "Aggregate",
   "Sort",
-  "Subquery Scan",
+  "Nested Loop",
   "Limit",
   "WindowAgg",
   "Aggregate",
@@ -107,6 +107,9 @@ exports[`query plans (10k rows) > roster page (app.visible_group_members) 1`] = 
   "Index Scan group_memberships group_memberships_group_idx",
   "Index Scan people people_pkey",
   "Index Scan club_profiles club_profiles_person_idx",
+  "Unique",
+  "Sort",
+  "Index Scan group_memberships group_memberships_group_idx",
 ]
 `;
 

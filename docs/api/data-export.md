@@ -74,7 +74,7 @@ with two entries:
 |---|---|
 | `clubProfile` | Member number, fields shared with the club, emergency contacts, protected in the club, the club's picture and a common picture taken away in the club (never the club's notes) |
 | `memberships` | Status, type, period |
-| `groupMemberships` | Group, function, jersey number (P2.11), period |
+| `groupMemberships` | Group, function, jersey number (P2.11), the details the group's activity profile has about the member (`details`, P3.23), period |
 | `roles` | Club roles and who gave them |
 | `employments` | Employment in the club |
 | `consents` | Purpose, text version, how and by whom given, withdrawn; `text`: the text agreed to, in the file's language |

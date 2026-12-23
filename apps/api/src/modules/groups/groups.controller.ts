@@ -8,12 +8,15 @@ import {
   CreateGroupSchema,
   type CreateSeasonInput,
   CreateSeasonSchema,
+  fieldValues,
   type GroupDetail,
   GroupDetailSchema,
   type GroupList,
   GroupListSchema,
   GroupOwnerParamsSchema,
   GroupParamsSchema,
+  type GroupProfile,
+  GroupProfileSchema,
   type GroupResponse,
   GroupSchema,
   type GroupSeasonList,
@@ -31,6 +34,9 @@ import {
   PutCollectionSchema,
   type PutGroupSeasonInput,
   PutGroupSeasonSchema,
+  type PutProfileChoiceInput,
+  PutProfileChoiceSchema,
+  readableFields,
   type SeasonList,
   SeasonListSchema,
   type SeasonResponse,
@@ -43,6 +49,7 @@ import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { toGroupProfile } from "../activity-profiles/index.ts";
 import {
   AuthorizationService,
   canPlaceGroupUnder,
@@ -161,7 +168,7 @@ export class GroupsController {
     });
     const canManage =
       authz.actor.holds("group.update", resource) || authz.actor.ownsGroup(resource);
-    const { group, ownerIds, capacity, deletable, waitingCount } =
+    const { group, ownerIds, capacity, deletable, waitingCount, profile } =
       await this.groups.getGroupWithOwners(context, resource.groupId, { manage: canManage });
     const owners = await this.presenter.present(
       authz,
@@ -171,6 +178,15 @@ export class GroupsController {
     );
     return {
       ...toGroupResponse(group),
+      profile: toGroupProfile(profile),
+      fieldValues: fieldValues(
+        readableFields(
+          profile.content.fields,
+          "group",
+          group.profileFields,
+          canManage || authz.actor.holds("group.lead", resource),
+        ),
+      ),
       owners,
       canManage,
       canManageMembers: permits(authz.actor, "group.members.manage", resource),
@@ -190,7 +206,9 @@ export class GroupsController {
         !authz.actor.onBehalfOf &&
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
-      canManagePlayingTime: permits(authz.actor, "group.playing_time.manage", resource),
+      canManagePlayingTime:
+        profile.tools.includes("playing_time") &&
+        permits(authz.actor, "group.playing_time.manage", resource),
       canSetJerseyNumbers: permits(authz.actor, "group.jersey_numbers.manage", resource),
       // Sections and collections (P3.20).
       canMove: group.kind !== "collection" && permits(authz.actor, "group.move", resource),
@@ -388,6 +406,43 @@ export class GroupsController {
         resource.groupId,
         body,
       ),
+    );
+  }
+
+  // --- Activity profile (P3.23, ADR 0073) ------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "groups/:groupId/profile",
+    summary: "What the group is: words, kinds, details and tools, and where that comes from",
+    tags: ["groups"],
+    access: { permission: "group.read", resource: "group" },
+    request: { params: GroupParamsSchema },
+    response: GroupProfileSchema,
+  })
+  async getProfile(@CurrentAuthorization() authz: RequestAuthorization): Promise<GroupProfile> {
+    const resource = resourceOf(authz, "group");
+    return toGroupProfile(
+      await this.groups.profileOf(tenantContext(authz, resource.clubId), resource.groupId),
+    );
+  }
+
+  @Endpoint({
+    method: "PUT",
+    path: "groups/:groupId/profile",
+    summary: "Choose the group's activity profile (null: as the group above it, or the club)",
+    tags: ["groups"],
+    access: { permission: "group.update", resource: "group" },
+    request: { params: GroupParamsSchema, body: PutProfileChoiceSchema },
+    response: GroupProfileSchema,
+  })
+  async putProfile(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: PutProfileChoiceInput,
+  ): Promise<GroupProfile> {
+    const resource = resourceOf(authz, "group");
+    return toGroupProfile(
+      await this.groups.setProfile(tenantContext(authz, resource.clubId), resource.groupId, body),
     );
   }
 

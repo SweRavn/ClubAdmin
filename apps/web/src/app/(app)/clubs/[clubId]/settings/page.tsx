@@ -215,6 +215,16 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
         </ActionForm>
       </section>
 
+      <p>
+        <a
+          href={`/clubs/${club.id}/activity-profiles`}
+          className="underline"
+          data-testid="activity-profiles-link"
+        >
+          {t("profiles.admin.settingsLink")}
+        </a>
+      </p>
+
       {/* P3.22 (ADR 0072): the match tools, on and off with one tap. */}
       {club.matchSettings ? (
         <section className="space-y-3" data-testid="club-match-settings">

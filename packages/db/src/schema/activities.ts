@@ -12,6 +12,7 @@ import {
   type ActivityStatus,
   HOME_AWAY,
   type HomeAway,
+  type ProfileFieldValues,
   type RequestLead,
   RESPONSE_MODES,
   type ResponseMode,
@@ -79,6 +80,9 @@ export const activitySeries = pgTable(
     id: id(),
     clubId: clubRef(),
     kind: text().$type<ActivityKind>().notNull(),
+    /** One of the profile's own kinds and its name (P3.23), copied to each session. */
+    profileKind: text(),
+    kindLabel: text(),
     title: text().notNull(),
     notes: text(),
     leaderNotes: text(),
@@ -178,8 +182,12 @@ export const activities = pgTable(
     /** The local date of the session in its series (matches it when the series changes). */
     occurrenceOn: date({ mode: "string" }),
     kind: text().$type<ActivityKind>().notNull(),
-    /** What an `other` activity is ("Cup", "Lunch"; P1.6b). */
+    /** What an `other` activity is ("Cup", "Lunch"; P1.6b), or the profile kind's name. */
     kindLabel: text(),
+    /** One of the group's profile's own kinds (P3.23); `kind` is its base. */
+    profileKind: text(),
+    /** The values of the profile's fields, by key. */
+    profileFields: jsonb().$type<ProfileFieldValues>().notNull().default({}),
     title: text().notNull(),
     status: text().$type<ActivityStatus>().notNull().default("scheduled"),
     cancelledReason: text(),
@@ -236,7 +244,7 @@ export const activities = pgTable(
     check("activities_kind", oneOf(t.kind, ACTIVITY_KINDS)),
     check(
       "activities_kind_label",
-      sql`${t.kindLabel} IS NULL OR (${t.kind} = 'other' AND length(${t.kindLabel}) BETWEEN 1 AND 60)`,
+      sql`CASE WHEN ${t.profileKind} IS NULL THEN ${t.kindLabel} IS NULL OR (${t.kind} = 'other' AND length(${t.kindLabel}) BETWEEN 1 AND 60) ELSE ${t.kindLabel} IS NOT NULL AND length(${t.kindLabel}) BETWEEN 1 AND 60 END`,
     ),
     check("activities_status", oneOf(t.status, ACTIVITY_STATUSES)),
     check("activities_home_away", sql`${t.homeAway} IS NULL OR ${oneOf(t.homeAway, HOME_AWAY)}`),
@@ -310,6 +318,7 @@ export const scheduleEntries = pgTable(
     groupId: uuid().notNull(),
     kind: text().$type<ActivityKind>().notNull(),
     kindLabel: text(),
+    profileKind: text(),
     title: text().notNull(),
     status: text().$type<ActivityStatus>().notNull(),
     cancelledReason: text(),

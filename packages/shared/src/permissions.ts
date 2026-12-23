@@ -237,6 +237,9 @@ export const PERMISSIONS = [
   "group.match_score.record",
   "club.match_formats.read",
   "club.match_formats.manage",
+  // Activity profiles (P3.23, ADR 0073).
+  "club.activity_profiles.read",
+  "club.activity_profiles.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

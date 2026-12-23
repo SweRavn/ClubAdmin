@@ -148,7 +148,13 @@ export default defineConfig({
         // Match documentation (P3.22): Göran adds a sport and a formation to IK Norrbacka,
         // Ahmed one for P2012.
         { name: "matches", testMatch: /matches\.spec\.ts/, dependencies: ["sections"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["matches"] },
+        // Activity profiles (P3.23): Göran for F2015, and P2012's parts; put back at the end.
+        {
+          name: "activity-profiles",
+          testMatch: /activity-profiles\.spec\.ts/,
+          dependencies: ["matches"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["activity-profiles"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

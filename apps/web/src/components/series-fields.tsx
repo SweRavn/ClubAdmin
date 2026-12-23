@@ -5,7 +5,7 @@
 // dates and public holidays, place, notes, answers and the answer request.
 // Works without client JavaScript: every choice is a plain form field.
 import { weekdayName } from "@laganda/i18n";
-import type { Location, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
+import type { Location, ProfileKind, RequestLead, SeriesRule, SeriesSlot } from "@laganda/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import {
@@ -16,9 +16,13 @@ import {
 } from "../server/series-form.ts";
 import { inputClass } from "./action-form.tsx";
 import { TransportModeField } from "./activity-fields.tsx";
+import { kindOptions } from "./activity-profiles.tsx";
 import { RequestLeadFields, ResponseModeFields } from "./response-mode-fields.tsx";
 
 export interface SeriesFieldValues {
+  /** As the list of kinds has it: "training", or `profile.<key>` (P3.23). */
+  kindChoice?: string;
+  kindLabel?: string | null;
   title?: string;
   rule?: SeriesRule;
   slots?: readonly SeriesSlot[];
@@ -48,19 +52,44 @@ export async function SeriesFields({
   locations,
   values = {},
   withStart = true,
+  kinds = [],
 }: {
   timeZone: string;
   locations: readonly Location[];
   values?: SeriesFieldValues;
   /** The first date (new series only; a change keeps it). */
   withStart?: boolean;
+  /** The kinds of the group's activity profile (P3.23). */
+  kinds?: readonly ProfileKind[];
 }) {
   const t = await getTranslations();
   const days = weekdayNames(await getLocale());
+  const kindChoice = values.kindChoice ?? "training";
+  const profileKind = kindChoice.startsWith("profile.") ? kindChoice.slice(8) : null;
+  const options = kindOptions(t, kinds, {
+    kind: profileKind ? "other" : kindChoice,
+    kindLabel: values.kindLabel ?? null,
+    profileKind,
+  });
   const rule: SeriesRule = values.rule ?? { freq: "weekly", interval: 1 };
   return (
     <div className="space-y-4">
       <input type="hidden" name="timeZone" value={timeZone} />
+      <label className="block space-y-1">
+        <span className="text-sm">{t("activities.kind")}</span>
+        <select
+          name="kind"
+          className={inputClass}
+          defaultValue={kindChoice}
+          data-testid="series-kind"
+        >
+          {options.map((k) => (
+            <option key={k.value} value={k.value}>
+              {k.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="block space-y-1">
         <span className="text-sm">{t("activities.titleField")}</span>
         <input
@@ -402,6 +431,7 @@ export function seriesValuesFromQuery(
   const requestLead = requestLeadFrom(value);
   return {
     title: value("title"),
+    ...(value("kind") ? { kindChoice: value("kind") } : {}),
     ...(recurrence ? { rule: recurrence.rule } : {}),
     slots: recurrence?.slots ?? [],
     startsOn: value("startsOn"),

@@ -11,7 +11,7 @@
 // announcements but not its roster.
 
 import { ApiError } from "@laganda/api-client";
-import { enumKey } from "@laganda/i18n";
+import { enumKey, profileName, profileWord } from "@laganda/i18n";
 import { GROUP_KINDS_WITHOUT_ACTIVITIES } from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { View } from "react-native";
@@ -39,6 +39,7 @@ import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { groupTree, subtreeOf } from "../../../components/group-tree.ts";
 import { PersonName } from "../../../components/person-name.tsx";
+import { useDetailLines, withValues } from "../../../components/profile-details.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { holds } from "../../../components/roles.ts";
@@ -66,6 +67,7 @@ function Group({ groupId }: { groupId: string }) {
   const t = useTranslations();
   const theme = useTheme();
   const format = useFormatter();
+  const detailLines = useDetailLines();
   const group = useGroup(groupId);
   const roster = useRoster(groupId);
   // The group's channels (P2.1), in parallel with the group; a club without
@@ -133,6 +135,13 @@ function Group({ groupId }: { groupId: string }) {
     (permissions.data?.groups ?? []).some(
       (g) => g.groupId === groupId && g.permissions.includes("group.announcements.send"),
     );
+  // What the group's activity profile (P3.23) says: its words, and the details about members.
+  const profile = group.data.profile;
+  const word = (which: "member" | "leader" | "part") => profileWord(t, profile?.words, which)?.many;
+  const memberFields = (profile?.fields ?? []).filter((f) => f.on === "member");
+  const groupDetails = detailLines(
+    withValues(profile?.fields ?? [], "group", group.data.fieldValues),
+  );
   const canManage = calendar.data?.canManage === true;
   const leaderActions = [
     canManage
@@ -180,11 +189,27 @@ function Group({ groupId }: { groupId: string }) {
         }
       : null,
     // P3.22: the season's playing time, for the team's coaches.
-    holds(permissions.data, "group.playing_time.manage", groupId)
+    (group.data?.canManagePlayingTime ??
+    holds(permissions.data, "group.playing_time.manage", groupId))
       ? {
           label: t("matches.season.title"),
           href: `/playing-time/${groupId}`,
           testID: "group-playing-time",
+        }
+      : null,
+    // P3.23: what the group does, and the details about its members.
+    group.data?.canManage && !group.data.archived && profile
+      ? {
+          label: t("profiles.group.title"),
+          href: `/group-profile/${groupId}`,
+          testID: "group-profile",
+        }
+      : null,
+    memberFields.length > 0 && group.data?.canManageMembers && !group.data.archived
+      ? {
+          label: t("profiles.memberDetails.title"),
+          href: `/member-details/${groupId}`,
+          testID: "group-member-details",
         }
       : null,
     // P3.8: the team's cash desk, for its keepers and readers.
@@ -225,6 +250,10 @@ function Group({ groupId }: { groupId: string }) {
         }
       : null,
   ].filter((a) => a !== null);
+  const memberLines = (entry: RosterEntry) =>
+    detailLines(withValues(memberFields, "member", entry.fieldValues)).map(
+      (d) => `${d.label}: ${d.text}`,
+    );
   const renderEntry = (
     entry: RosterEntry,
     index: number,
@@ -247,6 +276,9 @@ function Group({ groupId }: { groupId: string }) {
             />
           ))}
       </PersonName>
+      {memberLines(entry).map((line) => (
+        <Muted key={line}>{line}</Muted>
+      ))}
     </Row>
   );
 
@@ -259,8 +291,15 @@ function Group({ groupId }: { groupId: string }) {
       <Stack.Screen options={{ title: group.data.name }} />
       <View style={{ flexDirection: "row", gap: theme.space(2), flexWrap: "wrap" }}>
         <RoleBadge label={t(enumKey("kinds", group.data.kind))} />
-        {group.data.sport ? <RoleBadge label={group.data.sport} /> : null}
+        {profile && profile.source !== "none" ? (
+          <RoleBadge label={profileName(t, profile)} />
+        ) : group.data.sport ? (
+          <RoleBadge label={group.data.sport} />
+        ) : null}
       </View>
+      {groupDetails.map((d) => (
+        <Muted key={d.key}>{`${d.label}: ${d.text}`}</Muted>
+      ))}
       <DataAge updatedAt={roster.dataUpdatedAt || group.dataUpdatedAt} />
       {leaderActions.length > 0 ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
@@ -412,7 +451,7 @@ function Group({ groupId }: { groupId: string }) {
       ) : (
         <>
           <Section
-            title={t("group.leaders")}
+            title={word("leader") ?? t("group.leaders")}
             collapsible
             storageKey="group.leaders"
             summary={String(leaders.length)}
@@ -424,10 +463,18 @@ function Group({ groupId }: { groupId: string }) {
               leaders.map((entry, index, list) => renderEntry(entry, index, list, true))
             )}
           </Section>
-          <Section title={t("group.members")}>
+          <Section title={word("member") ?? t("group.members")}>
             <Muted style={{ paddingTop: theme.space(2) }}>
               {t("group.memberCount", { count: total })}
             </Muted>
+            {noActivities ? null : (
+              <Button
+                kind="secondary"
+                label={word("part") ?? t("profiles.parts.title")}
+                onPress={() => router.push(`/group-parts/${groupId}`)}
+                testID="group-parts"
+              />
+            )}
             {entries.length === 0 && !roster.isPending ? (
               <EmptyState title={t("group.noMembers")} />
             ) : (

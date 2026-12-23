@@ -7,8 +7,8 @@
 // up). Needs a connection: offline, the button says so. The API's field
 // errors are shown next to their fields.
 
-import { enumKey } from "@laganda/i18n";
-import type { PersonSummary } from "@laganda/shared";
+import { enumKey, profileKindName } from "@laganda/i18n";
+import type { PersonSummary, ProfileField, ProfileKind } from "@laganda/shared";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslations } from "use-intl";
@@ -25,6 +25,7 @@ import {
   KINDS,
   kindTitle,
   leftOut,
+  type OwnKind,
   RESPONSE_MODE_VALUES,
   TRANSPORT_VALUES,
 } from "./activity-logic.ts";
@@ -39,6 +40,7 @@ import {
   useOnline,
 } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
+import { DetailInputs, detailPatch, type DetailTexts } from "./profile-details.tsx";
 import { Button, Muted, Section } from "./ui.tsx";
 
 export function useKindTitles(): Record<Kind, string> {
@@ -59,6 +61,8 @@ export function ActivityForm({
   error,
   onSubmit,
   edit,
+  profile,
+  details = {},
 }: {
   initial: ActivityValues;
   timeZone: string;
@@ -72,12 +76,17 @@ export function ActivityForm({
   onSubmit: (body: Record<string, unknown>, notCalledUp: string[]) => void;
   /** Changing an activity: empty fields clear, no "all day" (as the API). */
   edit?: boolean;
+  /** The group's activity profile (P3.23): its own kinds and details. */
+  profile?: { kinds: readonly ProfileKind[]; fields: readonly ProfileField[] } | undefined;
+  /** The details filled in before. */
+  details?: DetailTexts;
 }) {
   const t = useTranslations();
   const theme = useTheme();
   const online = useOnline();
   const titles = useKindTitles();
   const [v, setV] = useState<ActivityValues>(initial);
+  const [typed, setTyped] = useState<DetailTexts>(details);
   const [local, setLocal] = useState<Record<string, string>>({});
   const [ticked, setTicked] = useState<ReadonlySet<string>>(
     () => new Set((players ?? []).map((p) => p.id)),
@@ -90,28 +99,33 @@ export function ActivityForm({
   const e = (name: keyof ActivityValues) => errors.fields[name];
   const set = <K extends keyof ActivityValues>(name: K, value: ActivityValues[K]) =>
     setV((old) => ({ ...old, [name]: value }));
-  const setKind = (kind: Kind, kindLabel = v.kindLabel) =>
+  const setKind = (kind: Kind, kindLabel = v.kindLabel, own: OwnKind | null = null) =>
     setV((old) => ({
       ...old,
+      own,
       kind,
       kindLabel,
       title: followTitle(
         old.title,
-        kindTitle(old.kind, old.kindLabel, titles),
-        kindTitle(kind, kindLabel, titles),
+        kindTitle(old.kind, old.kindLabel, titles, old.own),
+        kindTitle(kind, kindLabel, titles, own),
         titles,
       ),
     }));
 
   const submit = () => {
     const result = activityBody(v, timeZone, titles, edit === true);
-    if ("fields" in result) {
-      setLocal(result.fields);
+    const more = detailPatch(profile?.fields ?? [], "activity", typed, edit === true);
+    if ("fields" in result || "fields" in more) {
+      setLocal({
+        ...("fields" in result ? result.fields : {}),
+        ...("fields" in more ? more.fields : {}),
+      });
       return;
     }
     setLocal({});
     onSubmit(
-      result.body,
+      { ...result.body, ...(Object.keys(more.patch).length > 0 ? { fields: more.patch } : {}) },
       leftOut(
         (players ?? []).map((p) => p.id),
         ticked,
@@ -119,17 +133,38 @@ export function ActivityForm({
     );
   };
 
+  // The usual kinds, then the profile's own; "Other" last. One the profile no
+  // longer has stays while the activity has it.
+  const own = (profile?.kinds ?? []).map((k) => ({
+    key: k.key,
+    name: profileKindName(t, k),
+    base: k.base,
+  }));
+  if (initial.own && !own.some((k) => k.key === initial.own?.key)) {
+    own.push({ ...initial.own, base: initial.kind });
+  }
+  const kinds = [
+    ...KINDS.filter((k) => k !== "other").map((k) => ({ value: k, label: titles[k] })),
+    ...own.map((k) => ({ value: `profile.${k.key}`, label: k.name })),
+    { value: "other", label: titles.other },
+  ];
+  const chooseKind = (value: string) => {
+    const chosen = own.find((k) => value === `profile.${k.key}`);
+    if (chosen) setKind(chosen.base, "", { key: chosen.key, name: chosen.name });
+    else setKind(KINDS.find((k) => k === value) ?? "other");
+  };
+
   return (
     <View style={{ gap: theme.space(3) }} testID="activity-form">
       <Choice
         label={t("activities.kind")}
         name="activity-kind"
-        value={v.kind}
-        onChange={(kind) => setKind(kind)}
-        options={KINDS.map((k) => ({ value: k, label: titles[k] }))}
+        value={v.own ? `profile.${v.own.key}` : v.kind}
+        onChange={chooseKind}
+        options={kinds}
         error={e("kind")}
       />
-      {v.kind === "other" ? (
+      {v.kind === "other" && !v.own ? (
         <TextField
           label={t("activities.kindLabel")}
           name="kindLabel"
@@ -262,6 +297,13 @@ export function ActivityForm({
           />
         </>
       ) : null}
+      <DetailInputs
+        fields={profile?.fields ?? []}
+        on="activity"
+        texts={typed}
+        errors={errors.fields}
+        onChange={(field, text) => setTyped((old) => ({ ...old, [field.key]: text }))}
+      />
       <Choice
         label={t("responses.mode")}
         name="activity-responseMode"

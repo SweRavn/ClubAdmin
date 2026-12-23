@@ -7,6 +7,7 @@
 import { type ApiClient } from "@laganda/api-client";
 import {
   MATCH_TOOL_PERMISSIONS,
+  MATCH_TOOLS,
   type MatchEventBody,
   type MatchFormatCopy,
   type MatchFormationCopy,
@@ -137,11 +138,18 @@ export function useMatchFormats(clubId: string | undefined) {
 /** Who has a match tool in the activity's group documents its match; the server decides, this hides the way there. */
 export function documentsMatch(
   permissions: Schemas["MyPermissions"] | undefined,
-  activity: { kind: string; status: string; groups: readonly { id: string }[] },
+  activity: {
+    kind: string;
+    status: string;
+    groups: readonly { id: string }[];
+    /** The tools in use there (P3.23), when that is known. */
+    tools?: readonly string[] | undefined;
+  },
 ): boolean {
   return (
     activity.kind === "match" &&
     activity.status !== "cancelled" &&
+    (activity.tools?.some((tool) => tool in MATCH_TOOLS) ?? true) &&
     (permissions?.groups ?? []).some(
       (g) =>
         MATCH_TOOL_PERMISSIONS.some((p) => g.permissions.includes(p)) &&
