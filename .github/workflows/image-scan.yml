@@ -14,13 +14,11 @@ on:
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
-  push:
+  # After every build of our own images.
+  workflow_run:
+    workflows: [Images]
+    types: [completed]
     branches: [main]
-    paths:
-      - .github/workflows/image-scan.yml
-      - packages/config/scripts/*image-vulnerabilities*
-      - infra/backup/Dockerfile
-      - infra/docker/compose*.yml
 
 permissions:
   contents: read
@@ -28,6 +26,7 @@ permissions:
 jobs:
   scan:
     name: Scan the images
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -65,7 +64,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/own" "$RUNNER_TEMP/others"
-          # 0: nothing found, 1: something found; anything else is an error.
+          # 0: nothing found, 1: something found, 128: no packages in it. That
+          # is how Garage's image is (one static program): nothing to look up,
+          # so follow its releases instead. Ours always have packages.
           scan() {
             local file="$1/$(sed 's/@.*//; s/[^A-Za-z0-9.-]/_/g' <<<"$2").json" code=0
             echo "::group::$2"
@@ -73,6 +74,11 @@ jobs:
             "$RUNNER_TEMP/osv-scanner" scan image --format json --output-file "$file" "$2" || code=$?
             docker image rm --force "$2" >/dev/null 2>&1 || true
             echo "::endgroup::"
+            if [ "$code" = 128 ] && [ "$1" = "$RUNNER_TEMP/others" ]; then
+              echo "::notice::$2 lists no packages and cannot be scanned"
+              echo '{"results":[]}' > "$file"
+              return 0
+            fi
             [ "$code" -le 1 ] || { echo "::error::could not scan $2"; return 1; }
           }
 

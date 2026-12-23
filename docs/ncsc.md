@@ -40,7 +40,7 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 | Recommendation | Who | Status | Where, or what is missing |
 |---|---|---|---|
 | Know what you run | product | met | Lockfile, images pinned by digest, an SBOM for each image (`images.yml`) |
-| Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`) |
+| Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`). Garage's image lists no packages and cannot be scanned: follow its releases |
 | Update quickly, exposed systems first; automate | product | partly | Critical fixes skip the seven days' wait ([security.md, "Development process"](security.md#development-process)). Images are rebuilt weekly with the distribution's fixes, and `scripts/deploy.sh` updates every service. But nothing proposes new versions until Renovate is installed: [#51][i51] |
 | Update the server itself | operator | met | Automatic security updates: "Securing the server" |
 | Only genuine, signed updates | product, operator | met | cosign signatures; `LAGANDA_VERIFY=true` requires them |
