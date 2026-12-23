@@ -381,6 +381,7 @@ export function Button({
   disabled,
   busy,
   testID,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
@@ -388,6 +389,8 @@ export function Button({
   disabled?: boolean;
   busy?: boolean;
   testID?: string;
+  /** What a sign as the label means. */
+  accessibilityLabel?: string;
 }) {
   const theme = useTheme();
   const primary = kind === "primary";
@@ -401,7 +404,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled || busy}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
       testID={testID}
       style={({ pressed }) => ({

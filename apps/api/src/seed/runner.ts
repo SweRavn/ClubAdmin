@@ -39,6 +39,7 @@ import { privacyDemoStep } from "./steps/privacy.ts";
 import { profilesDemoStep } from "./steps/profiles.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
+import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
@@ -87,6 +88,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   programmesDemoStep,
   // Activity profiles (P3.23) before the matches: the sport's words and tools.
   profilesDemoStep,
+  // The choir's works and its concert (P3.23 part B).
+  repertoireDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
   // Profile pictures (P3.3): a few adults.

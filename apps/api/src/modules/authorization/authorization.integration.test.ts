@@ -2148,6 +2148,35 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, manager: 200, owner: 200 },
       body: { fields: {} },
     },
+    // Repertoire (P3.23 part B): read as the activities, changed by those who
+    // plan them. The team's profile offers none, so those allowed get 409.
+    "GET /api/v1/groups/:groupId/works": {
+      url: () => `/api/v1/groups/${m.team.id}/works`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/groups/:groupId/works": {
+      url: () => `/api/v1/groups/${m.team.id}/works`,
+      expected: TEAM_MANAGERS(409),
+      body: { title: "Matrix" },
+    },
+    "PATCH /api/v1/groups/:groupId/works/:workId": {
+      url: () => `/api/v1/groups/${m.team.id}/works/${uuidv7()}`,
+      expected: TEAM_MANAGERS(409),
+      body: { title: "Matrix" },
+    },
+    "DELETE /api/v1/groups/:groupId/works/:workId": {
+      url: () => `/api/v1/groups/${m.team.id}/works/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "GET /api/v1/activities/:activityId/works": {
+      url: () => `/api/v1/activities/${m.activityId}/works`,
+      expected: INSIDERS,
+    },
+    "PUT /api/v1/activities/:activityId/works": {
+      url: () => `/api/v1/activities/${m.activityId}/works`,
+      expected: TEAM_MANAGERS(409),
+      body: { items: [] },
+    },
     // Match documentation (P3.22, ADR 0072 decision 7): the coaches only; club
     // managers have the club's formats. The bodies give those allowed 400.
     "GET /api/v1/clubs/:clubId/match-formats": {
@@ -3258,6 +3287,8 @@ describe("tenant isolation", () => {
       `/api/v1/groups/${m.team.id}/profile`,
       `/api/v1/groups/${m.team.id}/parts`,
       `/api/v1/clubs/${m.clubA.id}/match-formats`,
+      `/api/v1/groups/${m.team.id}/works`,
+      `/api/v1/activities/${m.activityId}/works`,
       `/api/v1/activities/${m.activityId}/match`,
       `/api/v1/activities/${m.activityId}/match/notes`,
       `/api/v1/groups/${m.team.id}/playing-time`,

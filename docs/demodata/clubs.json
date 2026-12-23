@@ -146,6 +146,18 @@
       "foundedBy": "britt",
       "foundedAt": "-4y",
       "actor": "britt"
+    },
+    {
+      "key": "smf",
+      "id": "0199a000-0000-7000-8001-000000000006",
+      "name": "Strandvikens Musikförening",
+      "shortName": "SMF",
+      "slug": "strandvikens-musikforening",
+      "country": "SE",
+      "joinPolicy": "approval",
+      "foundedBy": "britt",
+      "foundedAt": "-5y",
+      "actor": "britt"
     }
   ],
   "groups": [
@@ -319,6 +331,23 @@
         "count": 4,
         "ageFrom": 35,
         "ageTo": 55,
+        "gender": null
+      }
+    },
+    {
+      "key": "smf-strandkoren",
+      "id": "0199a000-0000-7000-8002-000000000011",
+      "club": "smf",
+      "name": "Strandkören",
+      "kind": "other",
+      "admissionMode": "direct",
+      "owners": [
+        "britt"
+      ],
+      "generated": {
+        "count": 25,
+        "ageFrom": 24,
+        "ageTo": 71,
         "gender": null
       }
     }

@@ -5,7 +5,12 @@ import { openAccountCache, wipeAccountCache } from "./account-cache.ts";
 jest.mock("expo-crypto", () => ({
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 37) % 256),
 }));
-jest.mock("expo-file-system", () => ({ Paths: { cache: { uri: "file:///cache/" } } }));
+jest.mock("expo-file-system", () => ({
+  Paths: { cache: { uri: "file:///cache/" } },
+  Directory: class {
+    exists = false;
+  },
+}));
 
 function memoryStore(): SecureStorage & { values: Map<string, string> } {
   const values = new Map<string, string>();

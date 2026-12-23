@@ -49,6 +49,7 @@ import { PluginsModule } from "./modules/plugins/index.ts";
 import { PrivacyModule } from "./modules/privacy/index.ts";
 import { ProgrammesModule } from "./modules/programmes/index.ts";
 import { ProtectionModule } from "./modules/protection/index.ts";
+import { RepertoireModule } from "./modules/repertoire/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
 import { WatchesModule } from "./modules/watches/index.ts";
@@ -97,6 +98,7 @@ const MODULES = [
   CashDesksModule,
   MatchesModule,
   ActivityProfilesModule,
+  RepertoireModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

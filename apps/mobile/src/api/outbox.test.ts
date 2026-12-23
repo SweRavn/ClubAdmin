@@ -26,7 +26,12 @@ jest.mock("expo-crypto", () => ({
   randomUUID: () => `key-${++mockIds}`,
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, (_, i) => i),
 }));
-jest.mock("expo-file-system", () => ({ Paths: { cache: { uri: "file:///cache/" } } }));
+jest.mock("expo-file-system", () => ({
+  Paths: { cache: { uri: "file:///cache/" } },
+  Directory: class {
+    exists = false;
+  },
+}));
 
 const ACTIVITY = "0199d2a0-0000-7000-8000-00000000000a";
 const PERSON = "0199d2a0-0000-7000-8000-00000000000b";

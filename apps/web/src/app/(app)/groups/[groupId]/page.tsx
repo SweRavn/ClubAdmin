@@ -211,6 +211,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
           >
             {t("documents.title")}
           </a>
+          {group.profile?.tools.includes("repertoire") ? (
+            <>
+              {" · "}
+              <a
+                href={`/groups/${group.id}/works`}
+                className="underline"
+                data-testid="group-works-link"
+              >
+                {t("profiles.toolNames.repertoire")}
+              </a>
+            </>
+          ) : null}
           {group.canManagePlayingTime ? (
             <>
               {" · "}

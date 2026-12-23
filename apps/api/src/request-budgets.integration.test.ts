@@ -25,6 +25,7 @@ import { seed } from "./seed/runner.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
 import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
+import { DEMO_CONCERT_ID } from "./seed/steps/repertoire.ts";
 import { SeedClock } from "./seed/time.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "./testing/oidc.ts";
 import { createCoreServices } from "./testing/services.ts";
@@ -44,6 +45,8 @@ let t: TestDatabase;
 let app: TestApp;
 /** What the cases of P3.23 send, found again before each request. */
 let divided: { id: string; name: string; membershipIds: string[] }[] = [];
+/** The concert's programme as seeded (P3.23 part B). */
+let concertOrder: { workId: string; note: string | null }[] = [];
 let detailed = "";
 let ids: {
   activity: string;
@@ -68,6 +71,10 @@ let ids: {
   lastYear: string;
   voucher: string;
   /** Erik's open request for Maja and Sara's paid payment for Alva (Höstcupen, P3.6). */
+  /** "Aftonen"'s sheet music (P3.23 part B). */
+  sheet: string;
+  work: string;
+  sheetVersion: string;
   majaRequest: string;
   alvaPayment: string;
   /** Erik's overdue membership invoice with one reminder (P3.7). */
@@ -163,6 +170,22 @@ const BILLING_CASES: Case[] = [
 ];
 
 /** The requests of the apps, with their budgets. */
+/** "Aftonen" as seeded (P3.23 part B): in the repertoire, with its sheet music. */
+const resetWork = async () => {
+  await t.query(
+    "admin",
+    "UPDATE repertoire_works SET archived_at = NULL, minutes = 4 WHERE id = $1",
+    [ids.work],
+  );
+  await t.query(
+    "admin",
+    `INSERT INTO repertoire_work_documents (club_id, work_id, document_id)
+     SELECT $1, $2, $3 WHERE NOT EXISTS
+       (SELECT FROM repertoire_work_documents WHERE work_id = $2 AND document_id = $3)`,
+    [key("smf"), ids.work, ids.sheet],
+  );
+};
+
 const CASES: Case[] = [
   // Grant reports (P2.7): SVK's LOK report for this half-year, evaluated
   // again (a draft): the club's held sessions by its date index, who was
@@ -617,6 +640,93 @@ const CASES: Case[] = [
         { id: white.id, name: white.name, membershipIds: [] },
       ];
     },
+  },
+  // Repertoire (P3.23 part B): the choir's six works, five with sheet music.
+  {
+    route: "GET /api/v1/groups/{groupId}/works",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works?limit=100`,
+    // Measured 70→75 pages.
+    statements: 5,
+    pages: 120,
+  },
+  {
+    route: "POST /api/v1/groups/{groupId}/works",
+    persona: "britt",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works`,
+    body: () => ({ title: "Budget", documentIds: [ids.sheet] }),
+    // Measured 128→141 pages.
+    statements: 9,
+    pages: 190,
+    reset: async () => {
+      await t.query(
+        "admin",
+        `DELETE FROM repertoire_work_documents WHERE work_id IN
+           (SELECT id FROM repertoire_works WHERE title = 'Budget')`,
+      );
+      await t.query("admin", "DELETE FROM repertoire_works WHERE title = 'Budget'");
+    },
+  },
+  {
+    route: "PATCH /api/v1/groups/{groupId}/works/{workId}",
+    persona: "britt",
+    method: "PATCH",
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works/${ids.work}`,
+    body: () => ({ minutes: 6, documentIds: [] }),
+    // Measured 106→105 pages.
+    statements: 10,
+    pages: 150,
+    reset: resetWork,
+  },
+  {
+    route: "DELETE /api/v1/groups/{groupId}/works/{workId}",
+    persona: "britt",
+    method: "DELETE",
+    url: () => `/api/v1/groups/${key("smf-strandkoren")}/works/${ids.work}`,
+    // Measured 60→72 pages.
+    statements: 5,
+    pages: 110,
+    reset: resetWork,
+  },
+  {
+    route: "GET /api/v1/activities/{activityId}/works",
+    persona: "aron",
+    method: "GET",
+    url: () => `/api/v1/activities/${DEMO_CONCERT_ID}/works`,
+    // Measured 53→68 pages.
+    statements: 5,
+    pages: 110,
+  },
+  {
+    route: "PUT /api/v1/activities/{activityId}/works",
+    persona: "britt",
+    method: "PUT",
+    url: () => `/api/v1/activities/${DEMO_CONCERT_ID}/works`,
+    body: () => ({ items: concertOrder.toReversed() }),
+    // Measured 275→299 pages.
+    statements: 12,
+    pages: 380,
+    reset: async () => {
+      const { rows } = await t.query<{ workId: string; note: string | null }>(
+        "admin",
+        `SELECT work_id AS "workId", note FROM activity_works WHERE activity_id = $1
+         ORDER BY sort_order`,
+        [DEMO_CONCERT_ID],
+      );
+      concertOrder = rows;
+    },
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/documents/{documentId}/versions/{versionId}/download",
+    persona: "aron",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("smf")}/documents/${ids.sheet}/versions/${ids.sheetVersion}/download`,
+    // Measured 39→50 pages.
+    statements: 6,
+    pages: 90,
   },
   {
     route: "PUT /api/v1/groups/{groupId}/memberships/{membershipId}/fields",
@@ -3026,6 +3136,8 @@ async function addCashDeskData(desks: number, perDesk: number, old: number): Pro
 }
 
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
+/** All of them; with BUDGET_ONLY only the routes that contain its text (while working on one). */
+const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
 
@@ -3163,7 +3275,14 @@ beforeAll(async () => {
      VALUES ($1, 'image/jpeg', 250000, $2) RETURNING id`,
     [key("elsa"), key("anna")],
   );
-  ids = { ...rows[0]!, picture: picture.rows[0]!.id };
+  const sheets = await t.query<{ sheet: string; sheetVersion: string; work: string }>(
+    "admin",
+    `SELECT d.id AS sheet, d.current_version_id AS "sheetVersion", l.work_id AS work
+     FROM documents d JOIN repertoire_work_documents l ON l.document_id = d.id
+     WHERE d.club_id = $1 AND d.name = 'Aftonen.pdf'`,
+    [key("smf")],
+  );
+  ids = { ...rows[0]!, ...sheets.rows[0]!, picture: picture.rows[0]!.id };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
     for (const setting of [
@@ -3205,7 +3324,7 @@ beforeAll(async () => {
   await addCashDeskData(20, 20, 20);
   await addCollection();
   await t.query("admin", "VACUUM (ANALYZE)");
-  for (const c of CASES) before.set(c.route, await measure(c));
+  for (const c of MEASURED) before.set(c.route, await measure(c));
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
@@ -3213,7 +3332,7 @@ beforeAll(async () => {
   // VACUUM as well: a measurement must not depend on whether autovacuum has
   // set the visibility map yet (index-only scans read the heap until then).
   await t.query("admin", "VACUUM (ANALYZE)");
-  for (const c of CASES) after.set(c.route, await measure(c));
+  for (const c of MEASURED) after.set(c.route, await measure(c));
 }, 900_000);
 afterAll(async () => {
   await app?.close();
@@ -3226,7 +3345,7 @@ describe("request budgets", () => {
     expect(mobileRoutes().filter((r) => !listed.has(r))).toEqual([]);
   });
 
-  it.each(CASES.map((c) => [c.route, c] as const))(
+  it.each(MEASURED.map((c) => [c.route, c] as const))(
     "%s stays within its budget and does not grow with the data",
     (_route, c) => {
       const small = before.get(c.route)!;

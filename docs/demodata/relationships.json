@@ -307,6 +307,12 @@
       "since": "-1y",
       "by": "anna",
       "membershipType": "supporting"
+    },
+    {
+      "person": "aron",
+      "club": "smf",
+      "since": "-3y",
+      "by": "britt"
     }
   ],
   "roles": [
@@ -432,6 +438,13 @@
       "club": "fil",
       "role": "treasurer",
       "since": "-1y"
+    },
+    {
+      "person": "aron",
+      "club": "smf",
+      "role": "club_manager",
+      "since": "-2y",
+      "by": "britt"
     }
   ],
   "groupMemberships": [
@@ -560,6 +573,12 @@
       "person": "lars",
       "group": "fil-veteran",
       "since": "-2y"
+    },
+    {
+      "person": "aron",
+      "group": "smf-strandkoren",
+      "by": "britt",
+      "since": "-3y"
     }
   ],
   "clubRoles": [

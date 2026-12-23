@@ -1,0 +1,49 @@
+{
+  "key": "choir",
+  "content": {
+    "family": "music",
+    "name": "Choir",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "singer",
+        "one": "Singer",
+        "many": "Singers"
+      },
+      "leader": {
+        "key": "choir_leader",
+        "one": "Choir leader",
+        "many": "Choir leaders"
+      },
+      "part": {
+        "key": "voice",
+        "one": "Voice",
+        "many": "Voices"
+      }
+    },
+    "kinds": [
+      {
+        "key": "rehearsal",
+        "name": "Rehearsal",
+        "base": "training"
+      },
+      {
+        "key": "concert",
+        "name": "Concert",
+        "base": "other"
+      },
+      {
+        "key": "performance",
+        "name": "Performance",
+        "base": "other"
+      },
+      {
+        "key": "music_camp",
+        "name": "Music weekend",
+        "base": "other"
+      }
+    ],
+    "fields": [],
+    "tools": ["repertoire"]
+  }
+}

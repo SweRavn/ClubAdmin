@@ -418,6 +418,16 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO group_part_members (club_id, part_id, membership_id)
         SELECT ${a.id}, gp.id, gm.id FROM gp, group_memberships gm
         WHERE gm.group_id = ${group.id} LIMIT 1`);
+      // Repertoire (P3.23 part B): a work with sheet music, played at an activity.
+      await tx.execute(sql`
+        WITH w AS (INSERT INTO repertoire_works (club_id, group_id, title)
+               VALUES (${a.id}, ${group.id}, 'Fixture') RETURNING id),
+        wd AS (INSERT INTO repertoire_work_documents (club_id, work_id, document_id)
+               SELECT ${a.id}, w.id, d.id FROM w,
+                 (SELECT id FROM documents WHERE club_id = ${a.id} LIMIT 1) d)
+        INSERT INTO activity_works (club_id, activity_id, work_id, sort_order)
+        SELECT ${a.id}, x.id, w.id, 0 FROM w,
+          (SELECT id FROM activities WHERE club_id = ${a.id} LIMIT 1) x`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

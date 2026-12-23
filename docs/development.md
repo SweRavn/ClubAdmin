@@ -192,6 +192,8 @@ renamed to `.txt` is then refused. Each club may store 100 MB
 of the app costs the database (statements and pages, ADR 0040);
 `BUDGET_DEBUG=1` prints every statement with its pages and `BUDGET_EXPLAIN=1`
 writes the plans to the PostgreSQL log (`docker logs laganda-postgres-1`).
+`BUDGET_ONLY=/works` measures only the routes whose name has that text; measure
+with nothing else running against the local services, which share Valkey.
 To look at plans with the demo personas on volume, add load clubs on top of
 the demo data: `pnpm db:seed --scenario load --size 200 --add` (about 1.5
 minutes), then `CREATE EXTENSION IF NOT EXISTS pg_stat_statements` in

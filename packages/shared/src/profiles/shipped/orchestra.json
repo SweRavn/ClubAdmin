@@ -1,0 +1,49 @@
+{
+  "key": "orchestra",
+  "content": {
+    "family": "music",
+    "name": "Orchestra or band",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "musician",
+        "one": "Musician",
+        "many": "Musicians"
+      },
+      "leader": {
+        "key": "conductor",
+        "one": "Leader",
+        "many": "Leaders"
+      },
+      "part": {
+        "key": "section",
+        "one": "Section",
+        "many": "Sections"
+      }
+    },
+    "kinds": [
+      {
+        "key": "rehearsal",
+        "name": "Rehearsal",
+        "base": "training"
+      },
+      {
+        "key": "concert",
+        "name": "Concert",
+        "base": "other"
+      },
+      {
+        "key": "performance",
+        "name": "Performance",
+        "base": "other"
+      },
+      {
+        "key": "music_camp",
+        "name": "Music weekend",
+        "base": "other"
+      }
+    ],
+    "fields": [],
+    "tools": ["repertoire"]
+  }
+}

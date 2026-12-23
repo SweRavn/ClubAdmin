@@ -32,6 +32,13 @@ export const ACTIVITY_TOOLS = {
   playing_time: match("playing_time"),
   score: match("score"),
   notes: match("notes"),
+  /** What a choir or an orchestra plays: the works, their sheet music, a concert's order. */
+  repertoire: {
+    attachesTo: "activity",
+    permission: "group.activities.manage",
+    settings: noSettings,
+    families: ["general", "music"],
+  },
 } as const satisfies Record<string, ActivityTool>;
 export type ActivityToolKey = keyof typeof ACTIVITY_TOOLS;
 export const ACTIVITY_TOOL_KEYS = Object.keys(ACTIVITY_TOOLS) as [

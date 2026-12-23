@@ -15,6 +15,7 @@ import type {
 import { DOCUMENT_FILE_TYPES, DOCUMENT_MAX_BYTES } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import {
   currentPath,
@@ -283,12 +284,15 @@ export async function UploadForm({
   target,
   targetId,
   newFile,
+  children,
 }: {
   clubId: string;
-  target: "folder" | "document" | "activity" | "event";
+  target: "folder" | "document" | "activity" | "event" | "work";
   targetId: string;
   /** A new file (a name and push may be given), not a new version. */
   newFile: boolean;
+  /** More of the target's own fields. */
+  children?: ReactNode;
 }) {
   const [t, session, path] = await Promise.all([
     getTranslations(),
@@ -309,6 +313,7 @@ export async function UploadForm({
       <input type="hidden" name="back" value={`${back.pathname}${back.search}`} />
       <input type="hidden" name="target" value={target} />
       <input type="hidden" name="targetId" value={targetId} />
+      {children}
       <label className="block text-sm">
         {newFile ? t("documents.upload.file") : t("documents.upload.version")}
         <input type="file" name="file" required accept={ACCEPT} className="mt-1 block text-sm" />

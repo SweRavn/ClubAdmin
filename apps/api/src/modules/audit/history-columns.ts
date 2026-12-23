@@ -1089,6 +1089,12 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.group_parts": "a group's parts (names only): on the group's page (group.parts.changed)",
   "public.group_part_members":
     "who is in a part of a group (IDs only): on the group's page (group.parts.changed)",
+  "public.repertoire_works":
+    "a group's works (no personal data): on the repertoire page (repertoire_work.*)",
+  "public.repertoire_work_documents":
+    "a work's sheet music (IDs only): on the repertoire page (repertoire_work.changed)",
+  "public.activity_works":
+    "what is played at an activity (no personal data): on its page (activity.works.changed)",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",

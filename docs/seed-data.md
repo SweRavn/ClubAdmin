@@ -116,6 +116,7 @@ email" as `anna.lindqvist@example.test`. Idempotent; run it again after
 | **Fjordvik Idrettslag** (FIL) | NO / nb-NO / Europe/Oslo | Handball | `invite_only` | Lars, Kari (exactly two: the recommendation of a third shows) | Trial, ends in 10 days |
 | **Lövsta Bordtennisklubb** (Lövsta BTK) | SE / sv-SE / Europe/Stockholm | Table tennis | `approval` | Ulf alone, **within his grace period** (12 days left; P1.15 A3) | — |
 | **Ekuddens Schackklubb** (Ekudden SK) | SE / sv-SE / Europe/Stockholm | Chess (club type **Schackklubb**, P1.15 B) | `approval` | Britt, Aron (two administrators) | — |
+| **Strandvikens Musikförening** (SMF) | SE / sv-SE / Europe/Stockholm | A choir (profile Kör, P3.23) | `approval` | Britt, Aron (two administrators) | — |
 
 SVK has contact details (P1.6b, `contact` in `docs/demodata/clubs.json`):
 `kansli@strandvikens-vk.test`, Idrottsvägen 4, 451 50 Strandviken, the
@@ -205,8 +206,8 @@ club has roughly 10 named/central users plus generated players.
 | 37 | **Göran Lund** | 58 | yes | IKN **club manager** next to Karin (the minimum of two); new IKN P2012 **assistant coach** with **no background check** → refused in the children's chats and on "Sekretariat" shifts (P2.8) |
 | 38 | **Kari Haugen** | 44 | yes | Norwegian (nb). FIL **club manager** next to Lars: FIL has exactly two administrators; new J2014 **team manager**, politiattest **requested** (purpose confirmed, P2.8); FIL's **treasurer** (kasserer, P3.5) |
 | 39 | **Ulf Ek** | 63 | yes | Founded **Lövsta Bordtennisklubb** and is its only administrator: the grace period's banner and reminders |
-| 40 | **Britt Sjöberg** | 58 | yes | Founded **Ekuddens Schackklubb**, of the club type Schackklubb: its roles came from the type's template (P1.15 B) |
-| 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt |
+| 40 | **Britt Sjöberg** | 58 | yes | Founded **Ekuddens Schackklubb**, of the club type Schackklubb: its roles came from the type's template (P1.15 B); leads Strandkören in Strandvikens Musikförening (P3.23) |
+| 41 | **Aron Nyström** | 36 | yes | Ekudden SK's second administrator next to Britt; sings bass in Strandkören, and is Musikföreningen's second administrator (P3.23) |
 | 42 | **Patrik Forsberg** | 39 | yes | Wilma's father: her place in SVK F2017 is offered (three days left), so he can accept it on "Mina köer" (P2.7b) |
 | 43 | **Wilma Forsberg** | 9 | no | Patrik's daughter, offered a place in SVK F2017 (a pending join request) |
 
@@ -592,6 +593,14 @@ schedule (Ola left two years ago).
   yet. P2012 has the parts Röda (with Oskar) and Vita (with Liam). Try
   `/clubs/<ikn>/activity-profiles` as Göran, and the group's profile and
   parts from P2012's page as Göran or Ahmed.
+- **Music** (P3.23 part B, `apps/api/src/seed/steps/repertoire.ts`): the
+  club **Strandvikens Musikförening** has the choir as its profile. Britt
+  leads **Strandkören**, 26 singers in Sopran (8), Alt (7), Tenor (5) and Bas
+  (6, with Aron), with six works, five of them with sheet music
+  in the choir's folder "Noter". "Sommarkonsert" in two weeks has four of
+  them in order, and few of the altos have said that they come (2 of 7). Try
+  the concert and `/groups/<strandkoren>/works` as Britt, and the concert in
+  the app as Aron, also without a network.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

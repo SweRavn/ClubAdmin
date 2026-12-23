@@ -35,6 +35,7 @@ import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { AgendaLink } from "../../../../components/meetings.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
+import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseForm } from "../../../../components/response-buttons.tsx";
 import {
   getActivity,
@@ -455,6 +456,14 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           ) : null}
         </section>
       ) : null}
+
+      <ActivityRepertoire
+        activityId={activity.id}
+        clubId={activity.clubId}
+        groupIds={activity.groups.map((g) => g.id)}
+        offered={(activity.tools ?? []).includes("repertoire")}
+        canManage={activity.canManage}
+      />
 
       {list || activity.canManage ? (
         <p className="flex flex-wrap gap-4">

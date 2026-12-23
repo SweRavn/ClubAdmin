@@ -1206,7 +1206,10 @@
     "activity_profiles_full": "The club has as many profiles as it can have. Remove one first.",
     "profile_kind_unknown": "The group no longer has that kind of activity. Choose another.",
     "profile_field_invalid": "One of the details cannot be saved as it is. Check it and try again.",
-    "group_part_unknown": "The group has changed since you opened the page. Load it again and try once more."
+    "group_part_unknown": "The group has changed since you opened the page. Load it again and try once more.",
+    "repertoire_off": "The repertoire is not in use for this group.",
+    "repertoire_work_unknown": "One of the works is no longer in the repertoire. Reload the page and try again.",
+    "repertoire_documents_full": "A work can have at most 20 documents."
   },
   "memberExport": {
     "columns": {
@@ -3557,7 +3560,11 @@
       "club_tool_changed": "{actor} turned a tool on or off",
       "group_profile_changed": "{actor} chose the group's activity profile",
       "group_parts_changed": "{actor} changed how the group is divided",
-      "group_member_fields_changed": "{actor} changed the details about a member of the group"
+      "group_member_fields_changed": "{actor} changed the details about a member of the group",
+      "repertoire_work_created": "{actor} added a work to the repertoire",
+      "repertoire_work_changed": "{actor} changed a work in the repertoire",
+      "repertoire_work_archived": "{actor} took a work out of the repertoire",
+      "activity_works_changed": "{actor} changed what is played"
     }
   },
   "groupAdmin": {
@@ -7909,37 +7916,66 @@
       "handball": "Handball",
       "ice_hockey": "Ice hockey",
       "basketball": "Basketball",
-      "volleyball": "Volleyball"
+      "volleyball": "Volleyball",
+      "choir": "Choir",
+      "orchestra": "Orchestra or band",
+      "music_teaching": "Music teaching"
     },
     "kinds": {
       "friendly_match": "Friendly match",
       "cup": "Cup",
       "training_camp": "Training camp",
-      "competition": "Competition"
+      "competition": "Competition",
+      "rehearsal": "Rehearsal",
+      "concert": "Concert",
+      "performance": "Performance",
+      "music_camp": "Music weekend",
+      "lesson": "Lesson",
+      "recital": "Pupils' concert"
     },
     "wordOne": {
       "participant": "Participant",
       "player": "Player",
       "coach": "Coach",
       "training_group": "Training group",
-      "line": "Line"
+      "line": "Line",
+      "singer": "Singer",
+      "choir_leader": "Choir leader",
+      "voice": "Voice",
+      "musician": "Musician",
+      "conductor": "Leader",
+      "section": "Section",
+      "pupil": "Pupil",
+      "teacher": "Teacher",
+      "lesson_group": "Lesson group"
     },
     "wordMany": {
       "participant": "Participants",
       "player": "Players",
       "coach": "Coaches",
       "training_group": "Training groups",
-      "line": "Lines"
+      "line": "Lines",
+      "singer": "Singers",
+      "choir_leader": "Choir leaders",
+      "voice": "Voices",
+      "musician": "Musicians",
+      "conductor": "Leaders",
+      "section": "Sections",
+      "pupil": "Pupils",
+      "teacher": "Teachers",
+      "lesson_group": "Lesson groups"
     },
     "toolNames": {
       "playing_time": "Line-up and playing time",
       "score": "Match score",
-      "notes": "Match notes"
+      "notes": "Match notes",
+      "repertoire": "Repertoire"
     },
     "toolIntros": {
       "playing_time": "The coach sets up the team, substitutes players and sees how long each has played.",
       "score": "Goals and points are recorded during the match, and those who follow it see the score.",
-      "notes": "Each coach writes or records their own notes during the match."
+      "notes": "Each coach writes or records their own notes during the match.",
+      "repertoire": "Works with their sheet music, and the order at each concert."
     },
     "bases": {
       "training": "Training",
@@ -8054,5 +8090,47 @@
       "saved": "Saved.",
       "save": "Save"
     }
+  },
+  "repertoire": {
+    "intro": "Works with their sheet music. Those who plan the group's activities put them in order for each concert.",
+    "none": "No works yet.",
+    "new": "New work",
+    "create": "Add work",
+    "open": "Open the repertoire",
+    "workTitle": "Title",
+    "composer": "Composer",
+    "arranger": "Arranger",
+    "arrangedBy": "arr. {name}",
+    "minutes": "Length in minutes",
+    "minutesShort": "{minutes, number} min",
+    "notes": "Notes for the group",
+    "save": "Save",
+    "saved": "The repertoire is saved.",
+    "fromAbove": "Shared by the group above",
+    "sheetMusic": "Sheet music",
+    "notReady": "being checked",
+    "upload": "Upload sheet music",
+    "uploaded": "The sheet music is uploaded. It can be opened when it has been scanned for viruses.",
+    "copyright": "Sheet music is protected by copyright. Upload only what the club has the right to share with the group.",
+    "folder": "Folder",
+    "archive": "Take out of the repertoire",
+    "archiveHint": "Concerts where it has been performed keep it.",
+    "order": "Programme",
+    "noOrder": "No works chosen yet.",
+    "addToOrder": "Add a work",
+    "choose": "Choose a work",
+    "add": "Add",
+    "saveNotes": "Save the notes",
+    "note": "Note",
+    "noteFor": "Note for {title}",
+    "up": "Move {title} up",
+    "down": "Move {title} down",
+    "remove": "Take {title} out of the programme",
+    "openFailed": "The sheet music could not be opened. Try again.",
+    "onPhone": "Saved on the phone",
+    "edit": "Change the programme",
+    "needsNetwork": "You need a connection to change the programme.",
+    "search": "Search works",
+    "onWeb": "Works and sheet music are added on the web."
   }
 }

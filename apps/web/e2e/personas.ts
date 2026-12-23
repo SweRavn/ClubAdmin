@@ -41,6 +41,7 @@ export const PERSONAS = {
   ulf: { id: person(39), name: "Ulf Ek" },
   operator: { id: person(20), name: "Platform Operator" },
   // Club types (P1.15 B): Ekuddens Schackklubb.
+  aron: { id: person(41), name: "Aron Nyström" },
   britt: { id: person(40), name: "Britt Sjöberg" },
 } as const;
 
@@ -50,12 +51,14 @@ export const CLUBS = {
   fil: club(3),
   lbtk: club(4),
   esk: club(5),
+  smf: club(6),
 } as const;
 export const GROUPS = {
   svkF2017: group(1),
   svkHerr: group(3),
   iknP2012: group(5),
   iknF2015: group(7),
+  strandkoren: group(11),
 } as const;
 
 /** Logs in through the DEV_AUTH picker; returns after landing on `returnTo`. */

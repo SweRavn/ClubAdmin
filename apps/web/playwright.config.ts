@@ -154,7 +154,13 @@ export default defineConfig({
           testMatch: /activity-profiles\.spec\.ts/,
           dependencies: ["matches"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["activity-profiles"] },
+        // The choir's repertoire and its concert (P3.23 part B): Britt, put back at the end.
+        {
+          name: "repertoire",
+          testMatch: /repertoire\.spec\.ts/,
+          dependencies: ["activity-profiles"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["repertoire"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

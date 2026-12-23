@@ -723,6 +723,16 @@ export class DocumentsService {
     return this.download(context, documentId, null);
   }
 
+  /** Of these documents, those the reader may open, with their names (sheet music, P3.23). */
+  readableFilesInTx(
+    tx: Tx,
+    clubId: string,
+    documentIds: readonly string[],
+    reader: repo.DocumentReader,
+  ): Promise<Map<string, repo.ReadableFile>> {
+    return repo.readableFiles(tx, clubId, documentIds, reader);
+  }
+
   /** The files of a receipt folder among these IDs, in the caller's transaction. */
   receiptsInTx(
     tx: Tx,

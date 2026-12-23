@@ -159,6 +159,35 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "supportGrants": [],
       "timeZone": "Europe/Stockholm",
     },
+    "smf": {
+      "activities": {
+        "cancelledSessions": [],
+        "detachedSessions": [],
+        "locations": [],
+        "series": [],
+        "single": [
+          "other Sommarkonsert: smf-strandkoren",
+        ],
+      },
+      "consents": [],
+      "country": "SE",
+      "employments": [],
+      "handovers": [],
+      "invitations": [],
+      "joinPolicy": "approval",
+      "joinRequests": [],
+      "locale": "sv-SE",
+      "managers": [
+        "aron",
+        "britt",
+      ],
+      "memberships": {
+        "active": 27,
+      },
+      "slug": "strandvikens-musikforening",
+      "supportGrants": [],
+      "timeZone": "Europe/Stockholm",
+    },
     "svk": {
       "activities": {
         "cancelledSessions": [
@@ -409,6 +438,21 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "queue": [],
       "waitlist": {},
     },
+    "smf-strandkoren": {
+      "admission": "direct",
+      "capacity": null,
+      "generated": 25,
+      "kind": "other",
+      "named": [
+        "aron",
+      ],
+      "owners": [
+        "britt",
+      ],
+      "parent": null,
+      "queue": [],
+      "waitlist": {},
+    },
     "svk-f2017": {
       "admission": "waitlist",
       "capacity": 10,
@@ -540,16 +584,20 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         "locale": null,
       },
       "clubProtected": [],
-      "groups": [],
+      "groups": [
+        "smf-strandkoren: member",
+      ],
       "guardians": [],
       "hasBirthDate": true,
       "memberships": [
         "esk: active (active)",
+        "smf: active (active)",
       ],
       "pendingGuardianInvitations": 0,
       "protected": false,
       "roles": [
         "esk: club_manager",
+        "smf: club_manager",
       ],
     },
     "bo": {
@@ -574,11 +622,13 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "hasBirthDate": true,
       "memberships": [
         "esk: active (active)",
+        "smf: active (active)",
       ],
       "pendingGuardianInvitations": 0,
       "protected": false,
       "roles": [
         "esk: club_manager",
+        "smf: club_manager",
       ],
     },
     "camilla": {

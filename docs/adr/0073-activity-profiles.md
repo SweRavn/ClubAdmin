@@ -96,6 +96,23 @@ did not think of would have to wait for us.
     of spellings, in the migration); the others keep `general` and are
     offered a choice.
 
+11. **Repertoire (P3.23 part B).** A work belongs to a group, and the groups
+    below it use it too: a section holds what its choirs share. There are no
+    works of the club itself (the prompt's "the group's, or the club's"); a
+    club with several choirs has a section for them. Sheet music is
+    documents in the archive (ADR 0049), which decides who opens them: a
+    reader is not told of one they may not open, and one that the editor may
+    not open stays when the editor saves. A work is archived, never deleted,
+    so that past concerts keep their programme. Turning the tool off stops
+    changes; what is there can still be read. No new permission: works are
+    planned by those who plan the group's activities.
+    The app keeps the sheet music of a coming concert on the phone, which it
+    does with no other document: a church or a stage often has no coverage.
+    The files are in the app's cache directory, apart per account, and are
+    deleted when the programme no longer has them, after 60 days and at
+    logout. They are not encrypted by us, as the query cache is, because the
+    phone's own viewer has to open them.
+
 **Consequences.**
 - One more thing to choose for a group, but only once per section, with a
   default from the club type.

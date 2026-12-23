@@ -37,6 +37,7 @@ import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useDetailLines } from "../../../components/profile-details.tsx";
 import { useProtectScreen } from "../../../components/protect-screen.ts";
+import { ActivityProgramme } from "../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseNote, useAnswer } from "../../../components/response-buttons.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
@@ -241,6 +242,13 @@ function Activity({ activityId }: { activityId: string }) {
           testID="open-match"
         />
       ) : null}
+
+      <ActivityProgramme
+        activityId={activityId}
+        clubId={a?.clubId}
+        offered={(a?.tools ?? []).includes("repertoire")}
+        canManage={a?.canManage === true && !cancelled}
+      />
 
       <Section title={t("activities.when")}>
         <Row last>

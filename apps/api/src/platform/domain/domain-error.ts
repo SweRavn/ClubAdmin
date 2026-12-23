@@ -728,6 +728,12 @@ export const DOMAIN_ERRORS = {
   profile_field_invalid: "validation",
   /** Not a part, or not a member, of the group. */
   group_part_unknown: "validation",
+  /** The groups' profiles do not offer the repertoire, or the club has turned it off. */
+  repertoire_off: "conflict",
+  /** Not a work that these groups use. */
+  repertoire_work_unknown: "validation",
+  /** With the sheet music the caller does not see there would be too much. */
+  repertoire_documents_full: "conflict",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

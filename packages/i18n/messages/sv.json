@@ -1206,7 +1206,10 @@
     "activity_profiles_full": "Klubben har så många profiler som den kan ha. Ta bort en först.",
     "profile_kind_unknown": "Gruppen har inte längre den typen av aktivitet. Välj en annan.",
     "profile_field_invalid": "En av uppgifterna går inte att spara som den är. Kontrollera den och försök igen.",
-    "group_part_unknown": "Gruppen har ändrats sedan du öppnade sidan. Ladda om den och försök igen."
+    "group_part_unknown": "Gruppen har ändrats sedan du öppnade sidan. Ladda om den och försök igen.",
+    "repertoire_off": "Repertoaren används inte för den här gruppen.",
+    "repertoire_work_unknown": "Ett av verken finns inte längre i repertoaren. Ladda om sidan och försök igen.",
+    "repertoire_documents_full": "Ett verk kan ha högst 20 dokument."
   },
   "memberExport": {
     "columns": {
@@ -3557,7 +3560,11 @@
       "club_tool_changed": "{actor} slog på eller av ett verktyg",
       "group_profile_changed": "{actor} valde gruppens verksamhetsprofil",
       "group_parts_changed": "{actor} ändrade gruppens indelning",
-      "group_member_fields_changed": "{actor} ändrade uppgifterna om en medlem i gruppen"
+      "group_member_fields_changed": "{actor} ändrade uppgifterna om en medlem i gruppen",
+      "repertoire_work_created": "{actor} lade till ett verk i repertoaren",
+      "repertoire_work_changed": "{actor} ändrade ett verk i repertoaren",
+      "repertoire_work_archived": "{actor} tog bort ett verk ur repertoaren",
+      "activity_works_changed": "{actor} ändrade vad som ska spelas"
     }
   },
   "groupAdmin": {
@@ -7909,37 +7916,66 @@
       "handball": "Handboll",
       "ice_hockey": "Ishockey",
       "basketball": "Basket",
-      "volleyball": "Volleyboll"
+      "volleyball": "Volleyboll",
+      "choir": "Kör",
+      "orchestra": "Orkester eller band",
+      "music_teaching": "Musikundervisning"
     },
     "kinds": {
       "friendly_match": "Träningsmatch",
       "cup": "Cup",
       "training_camp": "Träningsläger",
-      "competition": "Tävling"
+      "competition": "Tävling",
+      "rehearsal": "Repetition",
+      "concert": "Konsert",
+      "performance": "Framträdande",
+      "music_camp": "Musikhelg",
+      "lesson": "Lektion",
+      "recital": "Elevkonsert"
     },
     "wordOne": {
       "participant": "Deltagare",
       "player": "Spelare",
       "coach": "Tränare",
       "training_group": "Träningsgrupp",
-      "line": "Femma"
+      "line": "Femma",
+      "singer": "Sångare",
+      "choir_leader": "Körledare",
+      "voice": "Stämma",
+      "musician": "Musiker",
+      "conductor": "Ledare",
+      "section": "Sektion",
+      "pupil": "Elev",
+      "teacher": "Lärare",
+      "lesson_group": "Lektionsgrupp"
     },
     "wordMany": {
       "participant": "Deltagare",
       "player": "Spelare",
       "coach": "Tränare",
       "training_group": "Träningsgrupper",
-      "line": "Femmor"
+      "line": "Femmor",
+      "singer": "Sångare",
+      "choir_leader": "Körledare",
+      "voice": "Stämmor",
+      "musician": "Musiker",
+      "conductor": "Ledare",
+      "section": "Sektioner",
+      "pupil": "Elever",
+      "teacher": "Lärare",
+      "lesson_group": "Lektionsgrupper"
     },
     "toolNames": {
       "playing_time": "Uppställning och speltid",
       "score": "Matchresultat",
-      "notes": "Matchanteckningar"
+      "notes": "Matchanteckningar",
+      "repertoire": "Repertoar"
     },
     "toolIntros": {
       "playing_time": "Tränaren ställer upp laget, byter spelare och ser hur länge var och en har spelat.",
       "score": "Mål och poäng förs in under matchen, och de som följer den ser ställningen.",
-      "notes": "Varje tränare skriver eller talar in egna anteckningar under matchen."
+      "notes": "Varje tränare skriver eller talar in egna anteckningar under matchen.",
+      "repertoire": "Verk med sina noter, och ordningen på varje konsert."
     },
     "bases": {
       "training": "Träning",
@@ -8054,5 +8090,47 @@
       "saved": "Sparat.",
       "save": "Spara"
     }
+  },
+  "repertoire": {
+    "intro": "Verk med sina noter. De som planerar gruppens aktiviteter lägger dem i ordning till varje konsert.",
+    "none": "Inga verk än.",
+    "new": "Nytt verk",
+    "create": "Lägg till verk",
+    "open": "Öppna repertoaren",
+    "workTitle": "Titel",
+    "composer": "Kompositör",
+    "arranger": "Arrangör",
+    "arrangedBy": "arr. {name}",
+    "minutes": "Längd i minuter",
+    "minutesShort": "{minutes, number} min",
+    "notes": "Anteckningar till gruppen",
+    "save": "Spara",
+    "saved": "Repertoaren är sparad.",
+    "fromAbove": "Delas av gruppen ovanför",
+    "sheetMusic": "Noter",
+    "notReady": "kontrolleras",
+    "upload": "Ladda upp noter",
+    "uploaded": "Noterna är uppladdade. De går att öppna när de har viruskontrollerats.",
+    "copyright": "Noter skyddas av upphovsrätten. Ladda bara upp det som föreningen har rätt att dela med gruppen.",
+    "folder": "Mapp",
+    "archive": "Ta bort ur repertoaren",
+    "archiveHint": "Konserter där det har framförts behåller det.",
+    "order": "Program",
+    "noOrder": "Inga verk valda än.",
+    "addToOrder": "Lägg till ett verk",
+    "choose": "Välj verk",
+    "add": "Lägg till",
+    "saveNotes": "Spara anteckningarna",
+    "note": "Anteckning",
+    "noteFor": "Anteckning för {title}",
+    "up": "Flytta upp {title}",
+    "down": "Flytta ner {title}",
+    "remove": "Ta bort {title} ur programmet",
+    "openFailed": "Det gick inte att öppna noterna. Försök igen.",
+    "onPhone": "Sparad på telefonen",
+    "edit": "Ändra programmet",
+    "needsNetwork": "Du behöver nät för att ändra programmet.",
+    "search": "Sök verk",
+    "onWeb": "Verk och noter läggs till på webben."
   }
 }

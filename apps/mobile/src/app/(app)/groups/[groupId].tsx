@@ -438,6 +438,14 @@ function Group({ groupId }: { groupId: string }) {
           ))
         )}
       </Section>
+      {group.data?.profile?.tools.includes("repertoire") ? (
+        <Button
+          kind="secondary"
+          label={t("profiles.toolNames.repertoire")}
+          onPress={() => router.push(`/group-works/${groupId}`)}
+          testID="group-works"
+        />
+      ) : null}
       {rosterHidden ? (
         <Section title={t("group.members")}>
           <Muted style={{ paddingVertical: theme.space(2) }} testID="roster-hidden">

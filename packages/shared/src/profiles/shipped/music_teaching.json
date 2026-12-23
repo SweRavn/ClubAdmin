@@ -1,0 +1,44 @@
+{
+  "key": "music_teaching",
+  "content": {
+    "family": "music",
+    "name": "Music teaching",
+    "sport": null,
+    "words": {
+      "member": {
+        "key": "pupil",
+        "one": "Pupil",
+        "many": "Pupils"
+      },
+      "leader": {
+        "key": "teacher",
+        "one": "Teacher",
+        "many": "Teachers"
+      },
+      "part": {
+        "key": "lesson_group",
+        "one": "Lesson group",
+        "many": "Lesson groups"
+      }
+    },
+    "kinds": [
+      {
+        "key": "lesson",
+        "name": "Lesson",
+        "base": "training"
+      },
+      {
+        "key": "recital",
+        "name": "Pupils' concert",
+        "base": "other"
+      },
+      {
+        "key": "concert",
+        "name": "Concert",
+        "base": "other"
+      }
+    ],
+    "fields": [],
+    "tools": ["repertoire"]
+  }
+}

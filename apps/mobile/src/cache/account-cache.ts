@@ -10,6 +10,7 @@ import { Paths } from "expo-file-system";
 import { createMMKV, deleteMMKV, type MMKV } from "react-native-mmkv";
 
 import type { SecureStorage } from "../auth/tokens.ts";
+import { wipeSheetMusic } from "./sheet-music.ts";
 
 /** Bump when the cached data's shape changes so old caches are discarded. */
 export const CACHE_SCHEMA_VERSION = 1;
@@ -58,13 +59,14 @@ export async function openAccountCache(
   };
 }
 
-/** Deletes an account's cache and its key. */
+/** Deletes an account's cache and its key, and its sheet music. */
 export async function wipeAccountCache(personId: string, secure: SecureStorage): Promise<void> {
   if (open?.personId === personId) {
     open.mmkv.clearAll();
     open = null;
   }
   deleteMMKV(instanceId(personId));
+  wipeSheetMusic(personId);
   await secure.delete(keyName(personId));
 }
 

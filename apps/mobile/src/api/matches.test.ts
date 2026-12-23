@@ -31,7 +31,12 @@ jest.mock("expo-crypto", () => ({
   randomUUID: () => "0199d2a0-0000-4000-8000-000000000001",
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, () => Math.random() * 256),
 }));
-jest.mock("expo-file-system", () => ({ Paths: { cache: { uri: "file:///cache/" } } }));
+jest.mock("expo-file-system", () => ({
+  Paths: { cache: { uri: "file:///cache/" } },
+  Directory: class {
+    exists = false;
+  },
+}));
 jest.mock("../state/session.tsx", () => ({ useSession: () => ({}) }));
 const mockSettings = new Map<string, string>();
 jest.mock("../cache/settings.ts", () => ({

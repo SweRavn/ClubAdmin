@@ -33,6 +33,8 @@ const id = (form: FormData, name: string): string | null => {
   const value = text(form, name);
   return isUuid(value) ? value : null;
 };
+const ids = (form: FormData, name: string): string[] =>
+  form.getAll(name).filter((v): v is string => typeof v === "string" && isUuid(v));
 const oneOf = <T extends string>(values: readonly T[], value: string): T | undefined =>
   values.find((v) => v === value);
 const flagged = (path: string, flag: string) => `${path}${path.includes("?") ? "&" : "?"}${flag}`;
@@ -285,6 +287,93 @@ export const PROFILE_ACTIONS: Record<string, FormAction> = {
       };
     },
     done: (form) => saved(form, `/groups/${text(form, "groupId")}/parts`),
+  },
+  // --- Repertoire (part B) ---
+  work: {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const workId = id(form, "workId");
+      if (!groupId) return null;
+      const title = text(form, "title");
+      const minutes = text(form, "minutes");
+      const wrong: Record<string, string> = {};
+      if (!title) wrong.title = "required";
+      if (minutes && !(/^\d{1,3}$/.test(minutes) && Number(minutes) >= 1 && Number(minutes) <= 600))
+        wrong.minutes = "invalid";
+      if (Object.keys(wrong).length > 0) return { invalid: "invalid_input", fields: wrong };
+      const body = {
+        title,
+        composer: text(form, "composer") || null,
+        arranger: text(form, "arranger") || null,
+        minutes: minutes ? Number(minutes) : null,
+        notes: text(form, "notes") || null,
+        // Only a form that shows the sheet music says which there is.
+        ...(form.has("documents") ? { documentIds: ids(form, "documentId") } : {}),
+      };
+      const path = `/api/v1/groups/${groupId}/works`;
+      return workId
+        ? { path: `${path}/${workId}`, method: "PATCH", body }
+        : { path, method: "POST", body };
+    },
+    // A new work opens, so that its sheet music can be added.
+    done: (form, result) => {
+      const works = `/groups/${text(form, "groupId")}/works`;
+      const made = (result as { id?: unknown } | null)?.id;
+      return id(form, "workId") || typeof made !== "string"
+        ? saved(form, works)
+        : `${works}/${made}?saved=1`;
+    },
+  },
+  "work-archive": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const workId = id(form, "workId");
+      return groupId && workId
+        ? { path: `/api/v1/groups/${groupId}/works/${workId}`, method: "DELETE" }
+        : null;
+    },
+    done: (form) => `/groups/${text(form, "groupId")}/works?saved=1`,
+  },
+  // The order as it stands, with one work added, taken out or moved by the
+  // button that was used. Rows are told apart by their place: the same work
+  // may come twice.
+  "activity-works": {
+    call: (form) => {
+      const activityId = id(form, "activityId");
+      if (!activityId) return null;
+      const works = ids(form, "work");
+      const rows = works.map((workId, i) => ({
+        workId,
+        note: text(form, `note.${i}`).slice(0, 200) || null,
+      }));
+      const place = (name: string) => {
+        const value = text(form, name);
+        return /^\d{1,2}$/.test(value) && Number(value) < rows.length ? Number(value) : null;
+      };
+      const move = (from: number, to: number) => {
+        const [row] = rows.splice(from, 1);
+        if (row) rows.splice(to, 0, row);
+      };
+      const [up, down, remove, dragged, dropped] = [
+        place("up"),
+        place("down"),
+        place("remove"),
+        place("dragged"),
+        place("dropped"),
+      ];
+      if (up) move(up, up - 1);
+      else if (down !== null) move(down, down + 1);
+      else if (remove !== null) rows.splice(remove, 1);
+      else if (dragged !== null && dropped !== null) move(dragged, dropped);
+      const added = id(form, "add");
+      if (added) rows.push({ workId: added, note: null });
+      return {
+        path: `/api/v1/activities/${activityId}/works`,
+        method: "PUT",
+        body: { items: rows },
+      };
+    },
+    done: (form) => saved(form, `/activities/${text(form, "activityId")}`),
   },
   "member-details": {
     call: (form) => {

@@ -5,6 +5,7 @@
 // week's activities (at most PREFETCH_ACTIVITIES, with their answers and, when
 // the group travels on its own, their car pools; the programme of a cup's
 // activity with that day of it, P2.9), the
+// programme of a concert with its sheet music (P3.23), the
 // matches a coach documents (P3.22), the events on the schedule, the inbox and its count. Prefetched data is kept
 // fresh for PREFETCH_FRESH_MS, so reopening the app does not fetch it again.
 
@@ -24,6 +25,8 @@ import {
   type Schemas,
   useScope,
 } from "../api/queries.ts";
+import { type ActivityWorks, activityWorksQuery, worksFiles } from "../api/repertoire.ts";
+import { keepSheetMusic } from "../cache/sheet-music.ts";
 import { useSession } from "./session.tsx";
 
 export const PREFETCH_ACTIVITIES = 12;
@@ -82,6 +85,7 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
           clubId: string;
           startsAt: string;
           timeZone?: string;
+          tools?: string[];
         }>(query.queryKey);
         // A cup or a camp (P2.9): its programme and the activity's day of it.
         if (activity?.programmeId) {
@@ -95,6 +99,16 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
           void client.prefetchQuery({
             ...programmeTimelineQuery(api, scope, activity.clubId, activity.programmeId, day),
             ...options,
+          });
+        }
+        if (activity?.tools?.includes("repertoire")) {
+          const works = activityWorksQuery(api, scope, id);
+          void client.prefetchQuery({ ...works, ...options }).then(() => {
+            const order = client.getQueryData<ActivityWorks>(works.queryKey);
+            if (!order) return;
+            const place = { personId, viewing, listId: id };
+            const files = worksFiles(order.items.map((i) => i.work));
+            void keepSheetMusic(api, activity.clubId, place, files);
           });
         }
         if (activity?.transportMode === "own") {

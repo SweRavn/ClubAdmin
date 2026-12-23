@@ -51,6 +51,7 @@ import {
 } from "./modules/privacy/index.ts";
 import { ProgrammesService } from "./modules/programmes/index.ts";
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
+import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
 import type { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { BUNDLED_PLUGINS } from "./plugins.ts";
@@ -74,6 +75,7 @@ export interface CoreServices {
   activityProfiles: ActivityProfilesService;
   groups: GroupsService;
   groupParts: GroupPartsService;
+  repertoire: RepertoireService;
   memberships: MembershipsService;
   guardianships: GuardianshipsService;
   joinRequests: JoinRequestsService;
@@ -134,6 +136,10 @@ export function createCoreServices(
   const profiles = new ClubProfilesService(db);
   const activityProfiles = new ActivityProfilesService(db, clubs);
   const groups = new GroupsService(db, clubs, activityProfiles);
+  const documents = new DocumentsService(db, {
+    storage: options.storage ?? null,
+    clubLimitBytes: () => Promise.resolve(DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES),
+  });
   const groupParts = new GroupPartsService(db);
   const memberships = new MembershipsService(db, {
     clubs,
@@ -221,6 +227,7 @@ export function createCoreServices(
     duties,
     activityProfiles,
     groupParts,
+    repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
     matches,
     matchNotes: new MatchNotesService(db, {
       matches,
@@ -241,10 +248,7 @@ export function createCoreServices(
       publisher: new RealtimePublisher(new RealtimeBus(undefined)),
     }),
     announcements: new AnnouncementsService(db, { emailsPerClubDay: 0 }),
-    documents: new DocumentsService(db, {
-      storage: options.storage ?? null,
-      clubLimitBytes: () => Promise.resolve(DOCUMENT_DEFAULT_CLUB_LIMIT_BYTES),
-    }),
+    documents,
     consents,
     clubPrivacy,
     governing,

@@ -17,10 +17,10 @@
     "bundle:check": "node scripts/check-bundle.mts"
   },
   "dependencies": {
+    "@formatjs/intl-pluralrules": "6.3.15",
     "@laganda/api-client": "workspace:*",
     "@laganda/i18n": "workspace:*",
     "@laganda/shared": "workspace:*",
-    "@formatjs/intl-pluralrules": "6.3.15",
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-community/netinfo": "12.0.1",
     "@tanstack/query-sync-storage-persister": "catalog:",
@@ -37,6 +37,7 @@
     "expo-image": "~57.0.5",
     "expo-image-manipulator": "~57.0.23",
     "expo-image-picker": "~57.0.22",
+    "expo-intent-launcher": "~57.0.1",
     "expo-keep-awake": "~57.0.2",
     "expo-linking": "~57.0.13",
     "expo-local-authentication": "~57.0.3",
@@ -45,6 +46,7 @@
     "expo-router": "~57.0.27",
     "expo-screen-capture": "~57.0.4",
     "expo-secure-store": "~57.0.4",
+    "expo-sharing": "~57.0.27",
     "expo-status-bar": "~57.0.1",
     "expo-updates": "~57.0.26",
     "expo-web-browser": "~57.0.3",

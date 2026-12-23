@@ -134,6 +134,47 @@ describe("a group's parts", () => {
   });
 });
 
+describe("a concert's order", () => {
+  const rows = { activityId: GROUP, work: [A, B, A], "note.0": "Först", "note.2": "Extranummer" };
+  const items = (extra: Record<string, string>) =>
+    (
+      PROFILE_ACTIONS["activity-works"]!.call(form({ ...rows, ...extra })) as {
+        body: { items: { workId: string; note: string | null }[] };
+      }
+    ).body.items.map((i) => [i.workId, i.note]);
+  const first = [A, "Först"];
+  const second = [B, null];
+  const encore = [A, "Extranummer"];
+  it("is saved as it stands, with one moved, taken out or added", () => {
+    expect(items({})).toEqual([first, second, encore]);
+    expect(items({ up: "2" })).toEqual([first, encore, second]);
+    expect(items({ up: "0" })).toEqual([first, second, encore]);
+    expect(items({ down: "0" })).toEqual([second, first, encore]);
+    expect(items({ remove: "0" })).toEqual([second, encore]);
+    expect(items({ dragged: "0", dropped: "2" })).toEqual([second, encore, first]);
+    expect(items({ add: C })).toEqual([first, second, encore, [C, null]]);
+    // A place that is not there changes nothing.
+    expect(items({ remove: "7", up: "x" })).toEqual([first, second, encore]);
+  });
+});
+
+it("a work: what is wrong is said at the field, and sheet music not shown is not named", () => {
+  const call = (fields: Record<string, string>) =>
+    PROFILE_ACTIONS.work!.call(form({ groupId: GROUP, ...fields }));
+  expect(call({ title: "", minutes: "0" })).toMatchObject({
+    fields: { title: "required", minutes: "invalid" },
+  });
+  expect(call({ title: "Aftonen", minutes: "4" })).toMatchObject({
+    method: "POST",
+    body: { title: "Aftonen", composer: null, minutes: 4 },
+  });
+  expect(call({ title: "Aftonen", workId: A })).not.toHaveProperty("body.documentIds");
+  expect(call({ title: "Aftonen", workId: A, documents: "1" })).toMatchObject({
+    method: "PATCH",
+    body: { documentIds: [] },
+  });
+});
+
 it("one tap: the club's and a group's profile, and a tool", () => {
   const call = (action: string, fields: Record<string, string>) =>
     PROFILE_ACTIONS[action]!.call(form({ clubId: CLUB, groupId: GROUP, ...fields }));

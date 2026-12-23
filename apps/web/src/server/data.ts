@@ -12,6 +12,7 @@ import {
   type ActivityPage,
   ActivityPageSchema,
   ActivityProfileListSchema,
+  ActivityWorksSchema,
   AdministratorsOverviewSchema,
   AdultGuardiansSchema,
   AgendaSchema,
@@ -250,6 +251,9 @@ import {
   WatchListSchema,
   WatchSourceListSchema,
   WatchUnreadCountSchema,
+  type Work,
+  type WorkList,
+  WorkListSchema,
   type z,
 } from "@laganda/shared";
 import { cookies, headers } from "next/headers";
@@ -1991,6 +1995,34 @@ export const getGroupProfile = cache((groupId: string) =>
 /** The group's parts, or null for those who may not see its roster. */
 export const getGroupParts = cache((groupId: string) =>
   apiGet(`/api/v1/groups/${requireId(groupId)}/parts`, GroupPartsSchema, { nullOn: [403, 404] }),
+);
+/** The group's works and those above it, by title (a repertoire is read whole; at most 1000). */
+export const getGroupWorks = cache(async (groupId: string): Promise<WorkList | null> => {
+  const items: Work[] = [];
+  let cursor: string | null = null;
+  let canManage = false;
+  for (let page = 0; page < 10; page++) {
+    const found: WorkList | null = await apiGet(
+      `/api/v1/groups/${requireId(groupId)}/works?limit=100${cursor ? `&cursor=${cursor}` : ""}`,
+      WorkListSchema,
+      { nullOn: [403, 404] },
+    );
+    if (!found) return null;
+    items.push(...found.items);
+    ({ nextCursor: cursor, canManage } = found);
+    if (!cursor) break;
+  }
+  const byTitle = new Intl.Collator("sv");
+  return {
+    items: items.sort((a, b) => byTitle.compare(a.title, b.title)),
+    nextCursor: cursor,
+    canManage,
+  };
+});
+export const getActivityWorks = cache((activityId: string) =>
+  apiGet(`/api/v1/activities/${requireId(activityId)}/works`, ActivityWorksSchema, {
+    nullOn: [403, 404],
+  }),
 );
 export const getMatchFormats = cache((clubId: string, archived: boolean) =>
   apiGet(

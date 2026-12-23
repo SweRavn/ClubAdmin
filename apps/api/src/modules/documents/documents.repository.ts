@@ -829,6 +829,47 @@ export async function readableDocuments(
   return new Set(rows.map((r) => r.id));
 }
 
+export interface ReadableFile {
+  name: string;
+  /** The file to open; null while nothing uploaded is ready. */
+  versionId: string | null;
+  contentType: string | null;
+}
+
+/** Who opens documents: the person by the audiences, and those of the groups they manage. */
+export interface DocumentReader {
+  personId: string;
+  /** The archives the person manages: all of the club's, or these groups'. */
+  manages: "all" | readonly string[];
+}
+
+/** Of these documents, the club's existing ones that the reader may open, with their file. */
+export async function readableFiles(
+  tx: Tx,
+  clubId: string,
+  documentIds: readonly string[],
+  reader: DocumentReader,
+): Promise<Map<string, ReadableFile>> {
+  if (documentIds.length === 0) return new Map();
+  const { rows } = await tx.execute<{
+    id: string;
+    name: string;
+    version_id: string | null;
+    content_type: string | null;
+  }>(sql`
+    SELECT d.id, d.name, v.id AS version_id, v.content_type
+    FROM public.documents d
+    LEFT JOIN public.document_versions v ON v.id = d.current_version_id
+    WHERE d.club_id = ${clubId}::uuid AND d.deleted_at IS NULL
+      AND d.id = ANY(${uuidArray([...new Set(documentIds)])}::uuid[])
+      AND (${reader.manages === "all"}
+        OR d.group_id = ANY(${uuidArray(reader.manages === "all" ? [] : [...reader.manages])}::uuid[])
+        OR app.document_readable(d.id, ${reader.personId}::uuid))`);
+  return new Map(
+    rows.map((r) => [r.id, { name: r.name, versionId: r.version_id, contentType: r.content_type }]),
+  );
+}
+
 /** Of these documents, the club's existing ones (not deleted). */
 export async function existingDocuments(
   tx: Tx,

@@ -1,0 +1,50 @@
+# A concert's programme (P3.23 part B): Aron, who sings in Strandkören, opens
+# the summer concert. The answers per voice, the order and the sheet music are
+# there, also without coverage after the app has been started again.
+appId: ${APP_ID}
+name: A concert's programme without coverage
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000041
+- openLink: ${APP_SCHEME}://activities/0199a000-0000-7000-8023-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "activity-screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Sopran: .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "2. Aftonen"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- extendedWaitUntil:
+    visible: "Sparad på telefonen"
+    timeout: 30000
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 60000
+- openLink: ${APP_SCHEME}://activities/0199a000-0000-7000-8023-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "activity-screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Sopran: .*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "2. Aftonen"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- extendedWaitUntil:
+    visible: "Sparad på telefonen"
+    timeout: 20000
+- setAirplaneMode: disabled

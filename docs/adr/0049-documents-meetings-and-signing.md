@@ -226,7 +226,8 @@ minutes and signing.
 - **App.** "Mina dokument" from the home screen, a group's folders on the
   group screen, a folder screen, and the documents of an activity or an
   event; a file opens its current version in the browser through a
-  short-lived link (the app keeps no files). Cache first as elsewhere;
+  short-lived link (the app keeps no files, except a coming
+  concert's sheet music, ADR 0073 decision 11). Cache first as elsewhere;
   managing files happens on the web. A `document.added` notice opens
   "Mina dokument".
 - **Seed** (`apps/api/src/seed/steps/documents.ts`) and request budgets for

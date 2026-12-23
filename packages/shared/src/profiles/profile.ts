@@ -10,11 +10,14 @@ import { ACTIVITY_KINDS } from "../domain/activities.ts";
 import { z } from "../zod.ts";
 import { PROFILE_FIELDS_MAX, ProfileFieldSchema } from "./fields.ts";
 import basketball from "./shipped/basketball.json" with { type: "json" };
+import choir from "./shipped/choir.json" with { type: "json" };
 import floorball from "./shipped/floorball.json" with { type: "json" };
 import football from "./shipped/football.json" with { type: "json" };
 import general from "./shipped/general.json" with { type: "json" };
 import handball from "./shipped/handball.json" with { type: "json" };
 import iceHockey from "./shipped/ice_hockey.json" with { type: "json" };
+import musicTeaching from "./shipped/music_teaching.json" with { type: "json" };
+import orchestra from "./shipped/orchestra.json" with { type: "json" };
 import sport from "./shipped/sport.json" with { type: "json" };
 import volleyball from "./shipped/volleyball.json" with { type: "json" };
 import { ACTIVITY_TOOL_KEYS } from "./tools.ts";
@@ -116,6 +119,9 @@ export const SHIPPED_PROFILES: readonly ShippedProfile[] = [
   iceHockey,
   basketball,
   volleyball,
+  choir,
+  orchestra,
+  musicTeaching,
 ].map((file) => ShippedProfileSchema.parse(file));
 
 export const shippedProfile = (profileKey: string): ShippedProfile | undefined =>

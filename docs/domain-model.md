@@ -401,6 +401,14 @@ Everything common stays common.
   permission. `clubs.match_playing_time`, `match_notes` and `match_score`
   follow the rows for all, and the other way round, until the previous API
   version is gone; the columns go in a later migration.
+- **Repertoire** (part B, migration 0090, the tool `repertoire`).
+  `repertoire_works` (title, composer, arranger, minutes, notes,
+  `archived_at`) belong to a group; the groups below it use them too.
+  `repertoire_work_documents` links sheet music in the file archive, whose
+  audiences decide who sees each. `activity_works` is an activity's order
+  with a note per place; the same work may come twice. No people in any of
+  them. Read with `group.activities.read` and `activity.read`, changed with
+  `group.activities.manage` and `activity.manage`.
 
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The

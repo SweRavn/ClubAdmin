@@ -2,8 +2,8 @@
 // Uploading to the file archive (P2.2, ADR 0049): the form posts the file
 // here (session and CSRF checked, at most 25 MB) with its target: a folder
 // (a new file), a file (a new version), an activity's or event's notice, or
-// a voucher's receipt (P3.5: a new file in the chosen folder, then attached
-// to the voucher).
+// a voucher's receipt or a work's sheet music (P3.5, P3.23: a new file in the
+// chosen folder, then attached to the voucher or the work).
 // The server starts the upload in the API, puts the file to the pre-signed
 // link and tells the API it is uploaded; the worker then scans it. The
 // browser never talks to the storage, so the pages work without client
@@ -74,23 +74,51 @@ export async function POST(
   if (!session) return redirectTo(`/login?returnTo=${encodeURIComponent(back)}`);
   const targetId = formText(form, "targetId");
   const target = formText(form, "target");
-  // A receipt goes into a folder of the archive first (the folder's access applies).
-  const folderId = formText(form, "folderId");
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  // A receipt and sheet music go into a folder of the archive first (the folder's access applies).
+  let folderId = formText(form, "folderId");
   const voucherId = target === "voucher" && isUuid(targetId) ? targetId : null;
-  const path = voucherId
-    ? isUuid(folderId)
-      ? startPath(clubId, "folder", folderId)
-      : null
-    : isUuid(targetId)
-      ? startPath(clubId, target, targetId)
+  const groupId = formText(form, "groupId");
+  const work =
+    target === "work" && isUuid(targetId) && isUuid(groupId)
+      ? {
+          path: `/api/v1/groups/${groupId}/works/${targetId}`,
+          documentIds: form.getAll("documentId").filter((d) => typeof d === "string" && isUuid(d)),
+        }
       : null;
+  let path =
+    voucherId || work
+      ? isUuid(folderId)
+        ? startPath(clubId, "folder", folderId)
+        : null
+      : isUuid(targetId)
+        ? startPath(clubId, target, targetId)
+        : null;
   const file = form.get("file");
-  if (!path || !(file instanceof File) || file.size === 0) return fail("invalid_input");
+  if ((!path && !(work && folderId === "new")) || !(file instanceof File) || file.size === 0)
+    return fail("invalid_input");
   if (file.size > DOCUMENT_MAX_BYTES) return fail("document_too_large");
   const contentType = documentContentType(file.name);
   if (!contentType) return fail("document_type_not_allowed");
   const name = formText(form, "name").slice(0, 200);
-  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (work && folderId === "new" && !path) {
+    // The group's first folder: made with the first sheet music, for the group to read.
+    const made = await apiFetch(
+      `/api/v1/clubs/${clubId}/groups/${groupId}/folders`,
+      session.record,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: formText(form, "folderName").slice(0, 100) }),
+        forwardedFor,
+      },
+    );
+    const folder = (await made.json().catch(() => null)) as { id?: unknown } | null;
+    if (!made.ok || typeof folder?.id !== "string") return fail(codeOf(folder, made.status));
+    folderId = folder.id;
+    path = startPath(clubId, "folder", folderId);
+  }
+  if (!path) return fail("invalid_input");
 
   const started = await apiFetch(path, session.record, {
     method: "POST",
@@ -143,6 +171,17 @@ export async function POST(
         forwardedFor,
       },
     );
+    if (!attached.ok) {
+      return fail(codeOf(await attached.json().catch(() => null), attached.status));
+    }
+  }
+  if (work) {
+    const attached = await apiFetch(work.path, session.record, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ documentIds: [...work.documentIds, documentId] }),
+      forwardedFor,
+    });
     if (!attached.ok) {
       return fail(codeOf(await attached.json().catch(() => null), attached.status));
     }
