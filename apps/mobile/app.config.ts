@@ -140,6 +140,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ["./plugins/with-development-ca.ts", { enabled: variant === "development" }],
       // A fixed version for dependencies requested by a range (CI's Android build).
       "./plugins/with-pinned-android-dependencies.ts",
+      // Android's sampling memory checker crashes Hermes at some starts.
+      "./plugins/with-gwp-asan-off.ts",
     ],
     experiments: { typedRoutes: true },
     extra: { ...extra, router: {} },
