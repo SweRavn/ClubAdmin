@@ -67,7 +67,7 @@ async function api(
   personId: string | null,
   method: Method,
   url: string,
-  options: { body?: unknown; mfa?: boolean } = {},
+  options: { body?: unknown; mfa?: boolean; authAgeSeconds?: number } = {},
 ) {
   return app.app
     .getHttpAdapter()
@@ -76,7 +76,12 @@ async function api(
       method,
       url: `/api/v1${url}`,
       headers: personId
-        ? { authorization: `Bearer ${await devToken(personId, { mfa: options.mfa ?? false })}` }
+        ? {
+            authorization: `Bearer ${await devToken(personId, {
+              mfa: options.mfa ?? false,
+              authAgeSeconds: options.authAgeSeconds ?? 0,
+            })}`,
+          }
         : {},
       ...(options.body !== undefined ? { payload: options.body as Record<string, unknown> } : {}),
     } satisfies InjectOptions);
@@ -223,6 +228,7 @@ describe("settings and plans", () => {
       bankAccountKinds: [...SE.accountKinds],
     });
     const bad = await api(x.treasurer.id, "PUT", url, {
+      mfa: true,
       body: {
         bankAccount: { kind: "bankgiro", number: "12" },
         reminderFeeMinor: null,
@@ -232,10 +238,12 @@ describe("settings and plans", () => {
     expect(bad.statusCode).toBe(400);
     expect(detail(bad)).toBe("bank_account_invalid");
     const high = await api(x.treasurer.id, "PUT", url, {
+      mfa: true,
       body: { bankAccount: null, reminderFeeMinor: 99_999, terms: null },
     });
     expect(detail(high)).toBe("reminder_fee_too_high");
     const ok = await api(x.treasurer.id, "PUT", url, {
+      mfa: true,
       body: {
         bankAccount: { kind: "bankgiro", number: "5050-1055" },
         reminderFeeMinor: 6_000,
@@ -247,11 +255,20 @@ describe("settings and plans", () => {
       bankAccount: { kind: "bankgiro", display: "5050-1055" },
       reminderFeeMinor: 6_000,
     });
+    // A stolen password or a session left open cannot move the club's money.
+    const body = { bankAccount: null, reminderFeeMinor: null, terms: null };
+    const oneFactor = await api(x.treasurer.id, "PUT", url, { body });
+    expect(oneFactor.statusCode).toBe(403);
+    expect(detail(oneFactor)).toBe("mfa_required");
+    const old = await api(x.treasurer.id, "PUT", url, { body, mfa: true, authAgeSeconds: 3_600 });
+    expect(old.statusCode).toBe(403);
+    expect(detail(old)).toBe("recent_auth_required");
     // The club manager reads the settings but may not change them.
     expect((await api(x.club.manager.id, "GET", url)).statusCode).toBe(200);
     expect(
       (
         await api(x.club.manager.id, "PUT", url, {
+          mfa: true,
           body: { bankAccount: null, reminderFeeMinor: null, terms: null },
         })
       ).statusCode,
@@ -482,10 +499,12 @@ describe("reminders", () => {
     const x = await club();
     const settingsUrl = `/clubs/${x.club.id}/fee-settings`;
     const noTerms = await api(x.treasurer.id, "PUT", settingsUrl, {
+      mfa: true,
       body: { bankAccount: null, reminderFeeMinor: 6_000, terms: null },
     });
     expect(detail(noTerms)).toBe("reminder_fee_needs_terms");
     const saved = await api(x.treasurer.id, "PUT", settingsUrl, {
+      mfa: true,
       body: {
         bankAccount: { kind: "bankgiro", number: "5050-1055" },
         reminderFeeMinor: 6_000,
@@ -654,6 +673,7 @@ describe("the leaders' view", () => {
     expect(detail(off)).toBe("fees_leader_view_off");
 
     const on = await api(x.treasurer.id, "PUT", `/clubs/${x.club.id}/fee-settings`, {
+      mfa: true,
       body: { bankAccount: null, reminderFeeMinor: null, terms: null, leaderView: true },
     });
     expect(on.json<FeeSettings>().leaderView).toBe(true);

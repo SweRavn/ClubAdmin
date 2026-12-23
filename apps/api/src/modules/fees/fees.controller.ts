@@ -79,7 +79,7 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { RequiresEntitlement } from "../entitlements/index.ts";
-import { RequireMfa } from "../identity/index.ts";
+import { RecentAuth, RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
 import type { ExemptionRow, PlanRow, RunRow } from "./fees.repository.ts";
 import {
@@ -145,6 +145,10 @@ export class FeesController {
     response: FeeSettingsSchema,
   })
   @RequiresEntitlement("member_fees")
+  // Whoever changes the account gets the club's money: a session left open
+  // or a stolen password is not enough (docs/ncsc.md, "AI-assisted attacks").
+  @RequireMfa()
+  @RecentAuth(15)
   async saveSettings(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: z.infer<typeof ClubParamsSchema>,
