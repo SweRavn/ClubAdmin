@@ -48,6 +48,11 @@ LABEL org.opencontainers.image.title="laganda-login" \
       org.opencontainers.image.description="Zitadel login UI v2 ${ZITADEL_VERSION} with Swedish texts" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /app
+# The distribution's security fixes since the base image was made. When the
+# image scan (image-scan.yml) reports this image, set the current week: that
+# gives a new tag, which login-image.yml builds and compose.yml then pins.
+ARG OS_UPDATES=2026-W52
+RUN echo "Security updates: $OS_UPDATES" && apk upgrade --no-cache
 # The base image's package managers are not used at runtime (and npm's
 # own dependencies are outside our licence policy): only node remains.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \

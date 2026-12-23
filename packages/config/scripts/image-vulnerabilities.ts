@@ -17,7 +17,10 @@ export interface ImageFinding {
 
 interface Vulnerability {
   id: string;
-  affected?: { ranges?: { events?: { fixed?: string }[] }[] }[];
+  affected?: {
+    package?: { name: string; ecosystem: string };
+    ranges?: { events?: { fixed?: string }[] }[];
+  }[];
 }
 interface Report {
   results?: {
@@ -29,12 +32,24 @@ interface Report {
   }[];
 }
 
-const hasFix = (vulnerability: Vulnerability): boolean =>
-  (vulnerability.affected ?? []).some((affected) =>
-    (affected.ranges ?? []).some((range) =>
-      (range.events ?? []).some((event) => event.fixed !== undefined),
-    ),
-  );
+const DISTRIBUTION = /^(Alpine|Debian|Ubuntu)(:|$)/;
+
+/**
+ * Is it fixed for this package? One report covers every release of the
+ * distribution, and a fix in Debian 14 does not help an image on Debian 13.
+ */
+const hasFix = (vulnerability: Vulnerability, pkg: { name: string; ecosystem: string }): boolean =>
+  (vulnerability.affected ?? [])
+    .filter(
+      (affected) =>
+        !DISTRIBUTION.test(pkg.ecosystem) ||
+        (affected.package?.ecosystem === pkg.ecosystem && affected.package.name === pkg.name),
+    )
+    .some((affected) =>
+      (affected.ranges ?? []).some((range) =>
+        (range.events ?? []).some((event) => event.fixed !== undefined),
+      ),
+    );
 
 /** Every vulnerability with a fix, most severe first, each once. */
 export function fixableFindings(report: unknown): ImageFinding[] {
@@ -44,7 +59,7 @@ export function fixableFindings(report: unknown): ImageFinding[] {
       for (const group of groups ?? []) {
         const members = (vulnerabilities ?? []).filter((v) => group.ids.includes(v.id));
         const id = group.ids[0];
-        if (id === undefined || !members.some(hasFix)) continue;
+        if (id === undefined || !members.some((v) => hasFix(v, pkg))) continue;
         const score = Number.parseFloat(group.max_severity ?? "");
         findings.set([pkg.ecosystem, pkg.name, pkg.version, id].join("|"), {
           ecosystem: pkg.ecosystem,
@@ -59,7 +74,6 @@ export function fixableFindings(report: unknown): ImageFinding[] {
   return [...findings.values()].sort((a, b) => (b.severity ?? 0) - (a.severity ?? 0));
 }
 
-const DISTRIBUTION = /^(Alpine|Debian|Ubuntu)(:|$)/;
 export const BLOCKING_SEVERITY = 7;
 
 /** What a rebuild with the distribution's updates would remove. */

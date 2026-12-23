@@ -3,13 +3,26 @@ import { describe, expect, it } from "vitest";
 
 import { blocking, fixableFindings } from "./image-vulnerabilities.ts";
 
-const entry = (ecosystem: string, name: string, id: string, severity: string, fixed?: string) => ({
+const entry = (
+  ecosystem: string,
+  name: string,
+  id: string,
+  severity: string,
+  fixed?: string,
+  fixedIn = ecosystem,
+) => ({
   package: { name, version: "1.0", ecosystem },
   groups: [{ ids: [id], max_severity: severity }],
   vulnerabilities: [
     {
       id,
-      affected: [{ ranges: [{ events: [{ introduced: "0" }, ...(fixed ? [{ fixed }] : [])] }] }],
+      affected: [
+        { package: { name, ecosystem }, ranges: [{ events: [{ introduced: "0" }] }] },
+        {
+          package: { name, ecosystem: fixedIn },
+          ranges: [{ events: [{ introduced: "0" }, ...(fixed ? [{ fixed }] : [])] }],
+        },
+      ],
     },
   ],
 });
@@ -40,6 +53,11 @@ describe("vulnerabilities in container images", () => {
     );
     expect(findings).toHaveLength(4);
     expect(blocking(findings).map((f) => f.id)).toEqual(["DSA-1"]);
+  });
+
+  it("leaves out what is only fixed in another release of the distribution", () => {
+    const sqlite = entry("Debian:13", "sqlite3", "CVE-3", "8.5", "3.53", "Debian:14");
+    expect(fixableFindings(report(sqlite))).toEqual([]);
   });
 
   it("reads an empty report", () => {
