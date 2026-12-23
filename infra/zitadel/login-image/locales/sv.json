@@ -266,7 +266,7 @@
     },
     "errors": {
       "couldNotRequestChallenge": "Kunde inte begära en engångskod",
-      "couldNotVerifyCode": "Kunde inte kontrollera koden"
+      "couldNotVerifyCode": "Koden stämmer inte. Vänta på nästa kod i appen och försök igen. Hjälper det inte: låt telefonen ställa klockan automatiskt."
     }
   },
   "passkey": {

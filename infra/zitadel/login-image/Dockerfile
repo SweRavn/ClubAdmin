@@ -3,7 +3,9 @@
 # does not list, so we build it from the tagged source with our message
 # files added (locales/, in our wording; the product's name is the build argument
 # PRODUCT_NAME, ADR 0071) and the languages
-# added to its list (patch.mjs). Everything else is upstream's build and
+# added to its list (patch.mjs). patch.mjs also shows two refusals upstream
+# hides: a breached password, and a wrong code when an authenticator app is
+# added. Everything else is upstream's build and
 # runtime image (apps/login/Dockerfile). Built and pushed by
 # .github/workflows/login-image.yml; compose.yml pins the result.
 # Drop this image once upstream ships sv (and nb): the files are offered

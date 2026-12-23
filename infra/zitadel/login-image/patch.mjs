@@ -2,9 +2,10 @@
 // Adds our languages to Zitadel's login UI v2 source (infra/zitadel/login-image/Dockerfile):
 // copies locales/<lang>.json into apps/login/locales and lists the languages
 // in apps/login/src/lib/i18n.ts. Also shows our breached-password check's
-// refusal (ADR 0005), which upstream replaces with a general error. Fails if
-// upstream's files no longer look as expected, so a new Zitadel version is
-// checked rather than built wrongly.
+// refusal (ADR 0005), which upstream replaces with a general error, and says so
+// when the code of a new authenticator app is wrong. Fails if upstream's files
+// no longer look as expected, so a new Zitadel version is checked rather than
+// built wrongly.
 // ${PRODUCT_NAME} in our texts becomes the product's name (ADR 0071).
 //   PRODUCT_NAME=Laganda node patch.mjs <zitadel source directory>
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -74,6 +75,32 @@ replaceOnce(
   `  return setPassword({ serviceConfig, payload }).catch((error) => {
     if (${refused}) return { error: t("errors.breachedPassword") };`,
 );
+
+// --- A wrong code when adding an authenticator app -------------------------------------
+// Upstream throws in the server action: in production the page then shows a
+// technical error, and an enrolment that was refused looked like it worked.
+replaceOnce(
+  join(serverActions, "verify.ts"),
+  `      return verifyTOTPRegistration({ serviceConfig, code, userId: session.factors.user.id });`,
+  `      const t = await getTranslations("otp");
+      return verifyTOTPRegistration({ serviceConfig, code, userId: session.factors.user.id }).catch(() => ({
+        error: t("errors.couldNotVerifyCode"),
+      }));`,
+);
+replaceOnce(
+  join(login, "src/components/totp-register.tsx"),
+  `    return verifyTOTP(values.code, loginName, organization)
+      .then(async () => {`,
+  `    setError("");
+    return verifyTOTP(values.code, loginName, organization)
+      .then(async (verified) => {
+        if (verified && "error" in verified && verified.error) {
+          setError(String(verified.error));
+          return;
+        }`,
+);
+
+// --- English texts of the changes above ------------------------------------------------
 const englishFile = join(login, "locales/en.json");
 const englishTexts = JSON.parse(readFileSync(englishFile, "utf8"));
 for (const section of ["register", "password"]) {
@@ -81,6 +108,9 @@ for (const section of ["register", "password"]) {
   englishTexts[section].errors.breachedPassword =
     "This password has appeared in a known data breach. Choose another password.";
 }
+if (!englishTexts.otp?.errors?.couldNotVerifyCode) throw new Error("en.json: no otp.errors");
+englishTexts.otp.errors.couldNotVerifyCode =
+  "The code is not right. Wait for the next code in the app and try again. If that does not help, let the phone set its clock automatically.";
 writeFileSync(englishFile, `${JSON.stringify(englishTexts, null, 2)}\n`);
 
 // --- Languages -----------------------------------------------------------------------

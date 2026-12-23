@@ -266,7 +266,7 @@
     },
     "errors": {
       "couldNotRequestChallenge": "Kunne ikke be om en engangskode",
-      "couldNotVerifyCode": "Kunne ikke kontrollere koden"
+      "couldNotVerifyCode": "Koden stemmer ikke. Vent på neste kode i appen og prøv igjen. Hjelper det ikke: la telefonen stille klokken automatisk."
     }
   },
   "passkey": {
