@@ -115,6 +115,8 @@ jobs:
         if: failure()
         run: |
           . scripts/lib/common.sh
+          # Now and then something on the runner holds port 443: who?
+          sudo ss -tuanp '( sport = :80 or sport = :443 )' || true
           compose ps --all || true
           compose logs --no-color --tail 200 || true
           cat "$PROD_DIR/deployments.log" || true
