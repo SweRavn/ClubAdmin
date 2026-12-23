@@ -1190,8 +1190,9 @@ const CASES: Case[] = [
     statements: 3,
     // P3.20: SVK F2017 is two levels below Volleybollsektionen; the ancestor
     // chain (authorization) reads two more groups. P3.23: the roles'
-    // permissions are read once for the club (250→165 pages).
-    pages: 210,
+    // permissions are read once for the club (250→165 pages), then from an
+    // index alone (96 pages).
+    pages: 150,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/administrators",

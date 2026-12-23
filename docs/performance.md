@@ -400,7 +400,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   statement for the holders inside the transaction, #8) and the worker
   again.
   A3: `app.club_administrators` reads the club's assignments of roles with
-  `club.roles.manage` (`role_permissions_club_permission_idx`, the
+  `club.roles.manage` (`role_permissions_club_permission_role_idx`, the
   assignments' role index) and the holders' people and accounts by key; the
   administrators page has a budget (three statements). Every new membership
   asks `app.club_needs_administrators` once (one statement, a handful of

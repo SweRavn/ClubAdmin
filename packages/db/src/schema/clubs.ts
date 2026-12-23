@@ -350,7 +350,7 @@ export const rolePermissions = pgTable(
   },
   (t) => [
     uniqueIndex("role_permissions_unique").on(t.roleId, t.permission),
-    index("role_permissions_club_permission_idx").on(t.clubId, t.permission),
+    index("role_permissions_club_permission_role_idx").on(t.clubId, t.permission, t.roleId),
   ],
 );
 
