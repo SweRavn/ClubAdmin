@@ -28,6 +28,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../../components/club-time.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
 import {
   getClub,
   getMemberImport,
@@ -79,6 +80,7 @@ export default async function MemberImportPage({ params, searchParams }: Props) 
       {mfaMissing ? (
         <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">
           {t("memberImport.mfa")}
+          <SecondFactorLink />
         </p>
       ) : imported ? (
         <ImportView

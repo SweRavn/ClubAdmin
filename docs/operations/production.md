@@ -255,6 +255,10 @@ made-up data only, which is why no real details belong here.
 Give it backups of its own only to rehearse a restore, in other buckets than
 production's.
 
+The second factor is tried with real authenticator apps here, see
+[second-factor.md](second-factor.md). The account is called "Laganda test" in
+the app (`SECOND_FACTOR_NAME`), so that it is not mixed up with production's.
+
 ## Updating: fetch, back up, migrate, switch
 
 ```sh

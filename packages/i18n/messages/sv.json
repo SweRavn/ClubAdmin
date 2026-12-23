@@ -119,6 +119,22 @@
     },
     "backgroundChecks": "Registerutdrag"
   },
+  "secondFactor": {
+    "title": "Tvåstegsverifiering",
+    "how": "Så lägger du till och använder tvåstegsverifiering",
+    "intro": "Med tvåstegsverifiering räcker det inte att någon får tag i ditt lösenord. Du behöver den för att till exempel ändra roller, exportera medlemmar och hantera pengar.",
+    "add": {
+      "title": "Lägg till en app eller säkerhetsnyckel",
+      "body": "Skanna QR-koden med Google Authenticator, Microsoft Authenticator eller en annan app för engångskoder, eller välj en säkerhetsnyckel. Lägg gärna till båda, så har du en i reserv.",
+      "button": "Lägg till"
+    },
+    "use": {
+      "title": "Logga in igen med den",
+      "body": "Tvåstegsverifieringen gäller från nästa inloggning.",
+      "button": "Logga in igen"
+    },
+    "lost": "Har du blivit av med telefonen? Kontakta den som driver servern, som kan ta bort appen från ditt konto när du har visat vem du är."
+  },
   "preferences": {
     "title": "Språk och tidszon",
     "language": "Språk",
@@ -799,7 +815,7 @@
     "email_change_unavailable": "E-postadressen kan inte bytas på den här servern just nu.",
     "handover_invalid": "Överlämningen är inte längre öppen.",
     "club_has_manager": "Föreningen har fortfarande en föreningsansvarig.",
-    "mfa_required": "Det här kräver inloggning med tvåfaktorsautentisering. Logga ut och logga in igen med den.",
+    "mfa_required": "Det här kräver att du har loggat in med tvåstegsverifiering.",
     "rate_limited": "För många försök. Försök igen senare.",
     "invalid_input": "Kontrollera formuläret.",
     "validation": "Kontrollera formuläret.",
@@ -1265,7 +1281,7 @@
     "byProtected": "Någon med skyddade personuppgifter",
     "rows": "{count, plural, one {# medlem} other {# medlemmar}}",
     "download": "Ladda ner",
-    "mfa": "Exporter kräver inloggning med en andra faktor. Logga ut och logga in igen med den.",
+    "mfa": "Exporter kräver att du har loggat in med tvåstegsverifiering.",
     "status": {
       "queued": "Förbereds",
       "ready": "Klar",
@@ -1446,7 +1462,7 @@
   },
   "memberImport": {
     "title": "Importera medlemmar",
-    "mfa": "Import kräver inloggning med en andra faktor. Logga ut och logga in igen med den.",
+    "mfa": "Import kräver att du har loggat in med tvåstegsverifiering.",
     "intro": "Ladda upp medlemslistan från ert gamla system eller IdrottOnline som en CSV-fil. Du kopplar kolumnerna, ser vad som händer med varje rad och bekräftar innan något läggs till.",
     "file": "CSV-fil",
     "fileHint": "Högst 10 MB och 20 000 rader. Excel: ”Spara som” → CSV. Rubriker på svenska, engelska och norska känns igen.",

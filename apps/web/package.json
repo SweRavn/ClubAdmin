@@ -25,6 +25,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",
+    "jsqr": "1.4.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -165,6 +165,10 @@ services:
       ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME: laganda-config
       ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_NAME: ${PRODUCT_NAME:-Laganda} configuration (pnpm auth:configure)
       ZITADEL_FIRSTINSTANCE_ORG_MACHINE_PAT_EXPIRATIONDATE: ${ZITADEL_PAT_EXPIRATION:-2030-01-01T00:00:00Z}
+      # The name shown for the account in an authenticator app (Google
+      # Authenticator etc.) and when a passkey or security key is added.
+      ZITADEL_SYSTEMDEFAULTS_MULTIFACTORS_OTP_ISSUER: ${SECOND_FACTOR_NAME:-${PRODUCT_NAME:-Laganda}}
+      ZITADEL_WEBAUTHNNAME: ${SECOND_FACTOR_NAME:-${PRODUCT_NAME:-Laganda}}
       # The login UI v2 (zitadel-login below), whose password requests our
       # breached-password check sees (ADR 0005). `pnpm auth:configure` also
       # sets the instance feature on existing instances.
@@ -202,7 +206,7 @@ services:
     # Zitadel's login UI v2 with our Swedish texts: infra/zitadel/login-image
     # (built by .github/workflows/login-image.yml). ZITADEL_LOGIN_IMAGE
     # replaces it, e.g. with a local build.
-    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/laganda-login:v4.19.5-7ef65f287f22@sha256:f917e9d5b9a51ce3981fe84cd03ea2cb43563ecea1400b2b30c02c5db84bf0ac}
+    image: ${ZITADEL_LOGIN_IMAGE:-ghcr.io/sweravn/laganda-login:v4.19.5-3daa238e2696@sha256:ed534dffe63bc3a21274ccb265c913af1ae2372bd979f2f990560662c557ecf9}
     restart: unless-stopped
     environment:
       ZITADEL_API_URL: http://zitadel:8080

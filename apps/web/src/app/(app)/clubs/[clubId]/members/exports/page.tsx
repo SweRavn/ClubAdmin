@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
 import { getClub, getMemberExports, getMyClubs } from "../../../../../../server/data.ts";
 import { registerParams } from "../../../../../../server/register-query.ts";
 
@@ -50,6 +51,7 @@ export default async function MemberExportsPage({ params, searchParams }: Props)
       {exports === null ? (
         <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">
           {t("memberExports.mfa")}
+          <SecondFactorLink />
         </p>
       ) : (
         <>

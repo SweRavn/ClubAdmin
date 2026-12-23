@@ -119,6 +119,22 @@
     },
     "backgroundChecks": "Background checks"
   },
+  "secondFactor": {
+    "title": "Two-step verification",
+    "how": "How to add and use two-step verification",
+    "intro": "With two-step verification, someone who gets hold of your password still cannot log in. You need it to change roles, export members and handle money, for example.",
+    "add": {
+      "title": "Add an app or a security key",
+      "body": "Scan the QR code with Google Authenticator, Microsoft Authenticator or another app for one-time codes, or choose a security key. Add both if you can, so that you have one in reserve.",
+      "button": "Add"
+    },
+    "use": {
+      "title": "Log in again with it",
+      "body": "Two-step verification applies from your next login.",
+      "button": "Log in again"
+    },
+    "lost": "Lost your phone? Contact whoever runs the server. They can remove the app from your account once you have shown who you are."
+  },
   "preferences": {
     "title": "Language and time zone",
     "language": "Language",
@@ -799,7 +815,7 @@
     "email_change_unavailable": "Email cannot be changed on this server right now.",
     "handover_invalid": "The hand-over is no longer open.",
     "club_has_manager": "The club still has a manager.",
-    "mfa_required": "This needs a login with a second factor. Log out and log in again with it.",
+    "mfa_required": "This needs a login with two-step verification.",
     "rate_limited": "Too many attempts. Try again later.",
     "invalid_input": "Please check the form.",
     "validation": "Please check the form.",
@@ -1265,7 +1281,7 @@
     "byProtected": "Someone with protected identity",
     "rows": "{count, plural, one {# member} other {# members}}",
     "download": "Download",
-    "mfa": "Exports need a login with a second factor. Log out and log in again with it.",
+    "mfa": "Exports need a login with two-step verification.",
     "status": {
       "queued": "Being prepared",
       "ready": "Ready",
@@ -1446,7 +1462,7 @@
   },
   "memberImport": {
     "title": "Import members",
-    "mfa": "Imports need a login with a second factor. Log out and log in again with it.",
+    "mfa": "Imports need a login with two-step verification.",
     "intro": "Upload the member list from your old system or IdrottOnline as a CSV file. You map the columns, see what will happen to every row and confirm before anything is added.",
     "file": "CSV file",
     "fileHint": "At most 10 MB and 20,000 rows. Excel: “Save as” → CSV. Swedish, English and Norwegian headers are recognised.",

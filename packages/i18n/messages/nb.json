@@ -119,6 +119,22 @@
     },
     "backgroundChecks": "Politiattester"
   },
+  "secondFactor": {
+    "title": "Totrinnsbekreftelse",
+    "how": "Slik legger du til og bruker totrinnsbekreftelse",
+    "intro": "Med totrinnsbekreftelse er det ikke nok at noen får tak i passordet ditt. Du trenger den for eksempel for å endre roller, eksportere medlemmer og håndtere penger.",
+    "add": {
+      "title": "Legg til en app eller sikkerhetsnøkkel",
+      "body": "Skann QR-koden med Google Authenticator, Microsoft Authenticator eller en annen app for engangskoder, eller velg en sikkerhetsnøkkel. Legg gjerne til begge, så har du en i reserve.",
+      "button": "Legg til"
+    },
+    "use": {
+      "title": "Logg inn igjen med den",
+      "body": "Totrinnsbekreftelsen gjelder fra neste innlogging.",
+      "button": "Logg inn igjen"
+    },
+    "lost": "Har du mistet telefonen? Kontakt den som drifter serveren, som kan fjerne appen fra kontoen din når du har vist hvem du er."
+  },
   "preferences": {
     "title": "Språk og tidssone",
     "language": "Språk",
@@ -799,7 +815,7 @@
     "email_change_unavailable": "E-postadressen kan ikke byttes på denne serveren akkurat nå.",
     "handover_invalid": "Overleveringen er ikke lenger åpen.",
     "club_has_manager": "Klubben har fortsatt en klubbansvarlig.",
-    "mfa_required": "Dette krever innlogging med tofaktorautentisering. Logg ut og logg inn igjen med den.",
+    "mfa_required": "Dette krever at du har logget inn med totrinnsbekreftelse.",
     "rate_limited": "For mange forsøk. Prøv igjen senere.",
     "invalid_input": "Sjekk skjemaet.",
     "validation": "Sjekk skjemaet.",
@@ -1265,7 +1281,7 @@
     "byProtected": "Noen med skjermede personopplysninger",
     "rows": "{count, plural, one {# medlem} other {# medlemmer}}",
     "download": "Last ned",
-    "mfa": "Eksporter krever innlogging med en andre faktor. Logg ut og logg inn igjen med den.",
+    "mfa": "Eksport krever at du har logget inn med totrinnsbekreftelse.",
     "status": {
       "queued": "Klargjøres",
       "ready": "Klar",
@@ -1446,7 +1462,7 @@
   },
   "memberImport": {
     "title": "Importer medlemmer",
-    "mfa": "Import krever innlogging med en andre faktor. Logg ut og logg inn igjen med den.",
+    "mfa": "Import krever at du har logget inn med totrinnsbekreftelse.",
     "intro": "Last opp medlemslisten fra det gamle systemet som en CSV-fil. Du kobler kolonnene, ser hva som skjer med hver rad og bekrefter før noe legges til.",
     "file": "CSV-fil",
     "fileHint": "Maks 10 MB og 20 000 rader. Excel: «Lagre som» → CSV. Overskrifter på norsk, svensk og engelsk gjenkjennes.",

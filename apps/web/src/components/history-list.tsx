@@ -17,6 +17,8 @@ import type {
 import { EmptyState, PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { SecondFactorLink } from "./second-factor-link.tsx";
+
 /**
  * The translator with keys built at run time (resources, enum values, verbs
  * from the API): checked with has() and a fallback rather than at compile time.
@@ -323,6 +325,7 @@ export async function HistoryError({ code }: { code: string }) {
   return (
     <p className="rounded-md border border-border bg-raised p-3 text-sm" role="alert">
       {t(key)}
+      {code === "mfa_required" ? <SecondFactorLink /> : null}
     </p>
   );
 }

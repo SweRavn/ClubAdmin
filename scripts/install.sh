@@ -234,6 +234,11 @@ if [ "$observability" = true ]; then
 fi
 [ "$demo" = false ] || env_set DEMO_INSTALL true
 [ "$test_server" = false ] || env_set TEST_SERVER true
+# Testers often have both servers in the same authenticator app.
+if [ "$(env_get TEST_SERVER)" = true ]; then
+  product="$(env_get PRODUCT_NAME)"
+  env_default SECOND_FACTOR_NAME "${product:-Laganda} test"
+fi
 if [ "$(env_get TEST_SERVER)" = true ]; then
   [ -z "$test_logins" ] || env_set TEST_LOGINS "$test_logins"
   [ -n "$(env_get TEST_LOGINS)" ] || die "--test-server needs at least one --test-login persona=email"

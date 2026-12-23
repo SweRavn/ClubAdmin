@@ -57,7 +57,8 @@
     "mfaInitSkipLifetime": "2592000s",
     "secondFactorCheckLifetime": "64800s",
     "multiFactorCheckLifetime": "43200s",
-    "allowDomainDiscovery": false
+    "allowDomainDiscovery": false,
+    "defaultRedirectUri": "${PUBLIC_WEB_URL}/auth/second-factor/done"
   },
   "passwordComplexity": {
     "minLength": 10,

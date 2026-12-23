@@ -4,6 +4,9 @@
 
 import { createHmac } from "node:crypto";
 
+import { expect, type Page } from "@playwright/test";
+import jsQR from "jsqr";
+
 export const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://127.0.0.1:8025";
 export const AUTH_URL = process.env.AUTH_ISSUER ?? "https://auth.laganda.localhost";
 
@@ -53,6 +56,37 @@ export function totp(secret: string, time = Date.now()): string {
   return code.toString().padStart(6, "0");
 }
 
+/**
+ * What a phone reads in the QR code on the page: a picture of it, decoded
+ * (jsQR), not the address the page also writes out.
+ */
+export async function scanQrCode(page: Page): Promise<string> {
+  const code = page.locator("svg.bg-white").first();
+  await expect(code).toBeVisible();
+  const picture = (await code.screenshot()).toString("base64");
+  // An empty tab turns the picture into pixels (the login page's CSP does not matter there).
+  const tab = await page.context().newPage();
+  const pixels = await tab.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const margin = 40;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width + 2 * margin;
+    canvas.height = image.height + 2 * margin;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, margin, margin);
+    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return { data: [...data], width, height };
+  }, picture);
+  await tab.close();
+  const found = jsQR(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height);
+  if (!found) throw new Error("no QR code found in the picture");
+  return found.data;
+}
+
 async function zitadel<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = process.env.ZITADEL_PAT;
   if (!token) throw new Error("ZITADEL_PAT is needed to enrol a second factor");
@@ -65,13 +99,23 @@ async function zitadel<T>(method: string, path: string, body?: unknown): Promise
   return (await res.json()) as T;
 }
 
-/** Enrols TOTP for the user with this login name (as the admin would on their behalf). Returns the secret. */
-export async function enrolTotp(loginName: string): Promise<string> {
+/** Removes the authenticator app of a person who lost their phone (as an administrator does). */
+export async function removeTotp(loginName: string): Promise<void> {
+  await zitadel("DELETE", `/v2/users/${await userIdOf(loginName)}/totp`);
+}
+
+async function userIdOf(loginName: string): Promise<string> {
   const users = await zitadel<{ result?: { userId: string }[] }>("POST", "/v2/users", {
     queries: [{ loginNameQuery: { loginName, method: "TEXT_QUERY_METHOD_EQUALS" } }],
   });
   const userId = users.result?.[0]?.userId;
   if (!userId) throw new Error("user not found in Zitadel");
+  return userId;
+}
+
+/** Enrols TOTP for the user with this login name (as the admin would on their behalf). Returns the secret. */
+export async function enrolTotp(loginName: string): Promise<string> {
+  const userId = await userIdOf(loginName);
   const { secret } = await zitadel<{ secret: string }>("POST", `/v2/users/${userId}/totp`, {});
   await zitadel("POST", `/v2/users/${userId}/totp/verify`, { code: totp(secret) });
   return secret;

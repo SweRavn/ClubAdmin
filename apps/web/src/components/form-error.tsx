@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { webConfig } from "../server/config.ts";
 import { currentPath } from "../server/data.ts";
+import { SecondFactorLink } from "./second-factor-link.tsx";
 
 export async function FormError({ code }: { code: string | string[] | undefined }) {
   if (typeof code !== "string" || code === "") return null;
@@ -39,6 +40,7 @@ export async function FormError({ code }: { code: string | string[] | undefined 
           {t("joinErrors.contactOperators")}
         </a>
       ) : null}
+      {code === "mfa_required" && !devMfa ? <SecondFactorLink /> : null}
       {back ? (
         <span className="mt-1 block text-sm" data-testid="dev-mfa-hint">
           {t("joinErrors.devMfaHint")}{" "}

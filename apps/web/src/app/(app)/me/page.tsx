@@ -78,6 +78,15 @@ export default async function AccountPage() {
           </a>
         </li>
         <li>
+          <a
+            href="/me/second-factor"
+            className="text-accent underline"
+            data-testid="me-second-factor"
+          >
+            {t("secondFactor.title")}
+          </a>
+        </li>
+        <li>
           <a href="/me/sessions" className="text-accent underline">
             {t("userMenu.sessions")}
           </a>
