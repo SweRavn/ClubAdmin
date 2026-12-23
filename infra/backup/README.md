@@ -184,9 +184,14 @@ third copy that it can only write. Set it up once:
    (`age-keygen`, https://age-encryption.org, or the backup image):
 
    ```sh
-   docker run --rm laganda/postgres:18.6-backup age-keygen > laganda-vault-1.txt
-   docker run --rm laganda/postgres:18.6-backup age-keygen > laganda-vault-2.txt
+   docker run --rm laganda/postgres:18.6-backup age-keygen -pq > laganda-vault-1.txt
+   docker run --rm laganda/postgres:18.6-backup age-keygen -pq > laganda-vault-2.txt
    ```
+
+   `-pq` makes keys that a future quantum computer cannot break either
+   (X25519 with ML-KEM-768): the vault is what an attacker could copy today
+   and read in ten years. The two must be of the same kind; the public key is
+   about 2,000 characters.
 
    Keep each file in its own place (a password manager; printed in a safe).
    One is enough to read the vault. **With both lost it cannot be read by

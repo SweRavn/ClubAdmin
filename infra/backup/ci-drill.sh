@@ -74,7 +74,7 @@ export OPS_BACKUP_VAULT_S3_ENDPOINT=http://127.0.0.1:$DRILL_S3_PORT
 # The private key stays here, as it would on the operator's own machine.
 vault_key=$(mktemp)
 trap 'rm -f "$vault_key"' EXIT
-docker run --rm "${OPS_BACKUP_IMAGE:-laganda/postgres:18.6-backup}" age-keygen >"$vault_key" 2>/dev/null
+docker run --rm "${OPS_BACKUP_IMAGE:-laganda/postgres:18.6-backup}" age-keygen -pq >"$vault_key" 2>/dev/null
 BACKUP_VAULT_RECIPIENTS=$(sed -n 's/^# public key: //p' "$vault_key")
 export BACKUP_VAULT_RECIPIENTS
 

@@ -11,6 +11,9 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  # Weekly, for the base images' security fixes (OS_UPDATES).
+  schedule:
+    - cron: "41 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -61,6 +64,7 @@ jobs:
             docker buildx build --target "$target" \
               --build-arg "APP_VERSION=$version" --build-arg "GIT_COMMIT=$GITHUB_SHA" \
               --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              --build-arg "OS_UPDATES=$(date -u +%G-W%V)" \
               --build-arg "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               --tag "$prefix-$target:$version" --tag "$prefix-$target:$extra" \
               --sbom=true --provenance=mode=max \

@@ -98,8 +98,8 @@ command -v docker >/dev/null || die "Docker is not installed (docs/operations/pr
 docker info >/dev/null 2>&1 || die "Docker is not running, or this user may not use it"
 compose_version="$(docker compose version --short 2>/dev/null || true)"
 [ -n "$compose_version" ] || die "the Docker compose plugin is not installed"
-printf '%s\n%s\n' 2.24.0 "${compose_version#v}" | sort -V -C ||
-  die "Docker compose $compose_version is too old (2.24 or later)"
+printf '%s\n%s\n' 2.24.4 "${compose_version#v}" | sort -V -C ||
+  die "Docker compose $compose_version is too old (2.24.4 or later)"
 command -v git >/dev/null || die "git is not installed"
 command -v curl >/dev/null || die "curl is not installed"
 
@@ -309,7 +309,8 @@ ensure_images "$version" "$mode"
 env_set LAGANDA_VERSION "$version"
 
 # --- 4. Backing services, database, object storage, Zitadel ---------------------------
-say "Starting PostgreSQL, Valkey and Garage"
+say "Building PostgreSQL's image and starting PostgreSQL, Valkey and Garage"
+build_postgres_image || die "PostgreSQL's image could not be built (infra/backup)"
 compose up --detach --wait --wait-timeout 300 postgres valkey garage
 say "Database: roles, grants and migrations"
 tools "$version" -- db:bootstrap

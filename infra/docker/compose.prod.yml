@@ -10,7 +10,15 @@
 # The images are ${LAGANDA_IMAGE_PREFIX}-<target>:${LAGANDA_VERSION},
 # pulled from GHCR (signed in CI) or built on the machine (deploy.sh --build).
 
+# Every service: bounded logs, and no process can gain privileges it did not
+# start with (setuid programs, file capabilities).
+#
+# Networks (docs/security.md, "Networks"): `backend` is what Caddy and the
+# apps share; PostgreSQL and ClamAV are only on `data`, Valkey only on `cache`
+# (which has no way out). So Caddy, the login UI and the observability
+# services cannot reach the databases, and web cannot reach PostgreSQL.
 x-logging: &logging
+  security_opt: ["no-new-privileges:true"]
   logging:
     driver: json-file
     options:
@@ -21,6 +29,11 @@ x-logging: &logging
 # the database, Zitadel, Garage, the backups and the tools need.
 x-app: &app
   restart: unless-stopped
+  # They run as an ordinary user without any capability and cannot change
+  # their own code.
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=256m,mode=1777"]
   env_file:
     - path: ${LAGANDA_ENV_FILE:-../../.env}
       required: true
@@ -57,6 +70,7 @@ x-app-environment: &app-environment
 services:
   postgres:
     <<: *logging
+    networks: !override [data]
     shm_size: 256mb
     deploy:
       resources:
@@ -64,18 +78,21 @@ services:
 
   backup:
     <<: *logging
+    networks: !override [backend, data]
     deploy:
       resources:
         limits: { cpus: "1", memory: 1g }
 
   valkey:
     <<: *logging
+    networks: !override [cache]
     deploy:
       resources:
         limits: { cpus: "1", memory: 512m }
 
   zitadel:
     <<: *logging
+    networks: !override [backend, data]
     environment:
       ZITADEL_LOG_LEVEL: info
       # Real email (verification, password reset): the SMTP server in .env.
@@ -88,6 +105,7 @@ services:
   # Login UI v2 (ADR 0005): served by Caddy under https://AUTH_DOMAIN/ui/v2/login.
   zitadel-login:
     <<: *logging
+    cap_drop: [ALL]
     deploy:
       resources:
         limits: { cpus: "1", memory: 512m }
@@ -102,6 +120,7 @@ services:
 
   clamav:
     <<: *logging
+    networks: !override [data]
     deploy:
       resources:
         limits: { cpus: "1", memory: 2g }
@@ -149,6 +168,7 @@ services:
 
   api:
     <<: *app
+    networks: [backend, data, cache]
     image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-api:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
@@ -179,6 +199,7 @@ services:
 
   worker:
     <<: *app
+    networks: [backend, data, cache]
     image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-worker:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
@@ -193,6 +214,11 @@ services:
 
   web:
     <<: *app
+    networks: [backend, cache]
+    # Next.js writes its cache of optimised images and pages.
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+      - /app/apps/web/.next/cache:size=256m,uid=1000,gid=1000,mode=0755
     image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-web:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
@@ -222,7 +248,7 @@ services:
     volumes:
       - ${LAGANDA_CA_FILE:-/dev/null}:/etc/laganda/ca.crt:ro
     <<: *logging
-    networks: [backend]
+    networks: [backend, data, cache]
 
   # --- Observability (profile `observability`, infra/docker/observability/README.md) ---
   # The apps send metrics to the collector (OTEL_EXPORTER_OTLP_ENDPOINT=
@@ -303,6 +329,11 @@ services:
     deploy:
       resources:
         limits: { cpus: "0.5", memory: 256m }
+
+networks:
+  data:
+  cache:
+    internal: true
 
 volumes:
   prometheus-data:

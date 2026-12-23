@@ -109,6 +109,16 @@ image_prefix() {
 
 image_ref() { printf '%s-%s:%s' "$(image_prefix)" "$1" "$2"; }
 
+# The week: a new one makes the image builds fetch the distributions' security
+# fixes again (Dockerfile, infra/backup/Dockerfile).
+os_updates() { date -u +%G-W%V; }
+
+# PostgreSQL with pgBackRest is built on the machine (infra/backup): again
+# when its files or the week have changed.
+build_postgres_image() {
+  OS_UPDATES="$(os_updates)" compose build --quiet postgres
+}
+
 images_present() {
   local target
   for target in "${TARGETS[@]}"; do
@@ -151,6 +161,7 @@ build_images() {
     docker build ${LAGANDA_BUILD_ARGS:-} --target "$target" \
       --build-arg "APP_VERSION=$version" --build-arg "GIT_COMMIT=$commit" \
       --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+      --build-arg "OS_UPDATES=$(os_updates)" \
       --tag "$(image_ref "$target" "$version")" "$ROOT" || return 1
   done
 }

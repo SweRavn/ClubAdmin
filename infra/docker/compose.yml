@@ -30,6 +30,7 @@ services:
       context: ../backup
       args:
         SOURCE_HASH: ${BACKUP_IMAGE_HASH:-unknown}
+        OS_UPDATES: ${OS_UPDATES:-}
     restart: unless-stopped
     command:
       - postgres

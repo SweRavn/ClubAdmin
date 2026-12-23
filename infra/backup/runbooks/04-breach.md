@@ -2,8 +2,9 @@
 
 Someone had unauthorised access to production (servers, database,
 credentials). Contain, keep evidence, rebuild clean, restore from **before**
-the intrusion, rotate everything. The incident process in docs/security.md
-(notification within 72 hours, post-mortem) runs alongside.
+the intrusion, rotate everything. The incident plan in
+[docs/operations/incident.md](../../../docs/operations/incident.md) (whom to
+tell, within 72 hours, post-mortem) runs alongside.
 
 1. **Preserve evidence. Do not restore over it.**
    - Snapshot the affected disks or volumes at the provider (or

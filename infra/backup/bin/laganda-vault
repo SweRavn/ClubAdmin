@@ -14,8 +14,8 @@
 #                          (BACKUP_VAULT_IDENTITY_FILE) and a key to the
 #                          bucket that may read
 #
-# The encryption is age (X25519) with public keys only: nothing on the server
-# opens what it has written. "manifest.age" comes last: a run without it is
+# The encryption is age with public keys only (made with -pq: X25519 and ML-KEM-768,
+# so quantum-safe): nothing on the server opens what it has written. "manifest.age" comes last: a run without it is
 # not complete.
 set -euo pipefail
 umask 077
