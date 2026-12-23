@@ -154,8 +154,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 - Match documentation (P3.22, ADR 0072): the app records on the phone and
   shows every tap at once from its own log, so no tap waits for a request;
   events are sent in batches of at most 200, one statement each way. The
-  players' times are computed when something happens (500 events in under
-  100 ms, a test), and only the clock's and the times' texts follow the
+  players' times, and who serves (P3.24), are computed when something happens
+  (500 events in under 100 ms, a test), and only the clock's and the times' texts follow the
   timer. A match's events are read by `(match_record_id, occurred_at, id)`,
   at most 3,000 per match. The minutes per player are rows of
   `match_playing_times`, so nothing that is read later depends on the

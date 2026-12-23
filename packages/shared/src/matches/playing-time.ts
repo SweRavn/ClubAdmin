@@ -4,7 +4,8 @@
 
 import { type MatchClock, matchClock } from "./clock.ts";
 import { type MatchEvent, toolLog } from "./events.ts";
-import { type MatchFormationCopy } from "./formats.ts";
+import type { MatchFormatCopy, MatchFormationCopy } from "./formats.ts";
+import { matchRotation, type Rotation } from "./rotation.ts";
 
 export interface PlayerTime {
   /** On the pitch while the clock ran. */
@@ -25,21 +26,29 @@ export interface PlayingTime {
   lineup: Map<string, string | null>;
   /** Everyone in the squad, and anyone who has played. */
   players: Map<string, PlayerTime>;
+  /** Who serves, in forms with rotation. */
+  rotation: Rotation;
   keeper: string | null;
   conflicts: MatchEvent[];
 }
 
 /**
  * The state at `now`. `squad` is who is expected (present, or answered yes);
- * the events add and remove people.
+ * the events add and remove people. Where resting players rotate in, the
+ * score moves them on and off the court (rotation.ts).
  */
 export function playingTime(
   all: readonly MatchEvent[],
-  start: { formation: MatchFormationCopy; squad: readonly string[] },
+  start: {
+    format: Pick<MatchFormatCopy, "rotation" | "pitch">;
+    formation: MatchFormationCopy;
+    squad: readonly string[];
+  },
   now: number,
 ): PlayingTime {
   const clock = matchClock(all);
   const { events, conflicts, keeper } = toolLog(all, "playing_time");
+  const rotation = matchRotation(all, start, clock);
   let formation = start.formation;
   const holder = new Map<string, string>();
   const positionOf = new Map<string, string>();
@@ -94,8 +103,17 @@ export function playingTime(
     for (const personId of positionOf.keys()) if (!since.has(personId)) since.set(personId, at);
   };
 
+  const rotated = [...rotation.placements];
+  /** The rotation's places up to a moment; what a coach changed by hand then comes before them. */
+  const rotateUntil = (at: number) => {
+    while (rotated.length > 0 && rotated[0]!.at < at) {
+      const next = rotated.shift()!;
+      if (next.at <= now) place(next.places, next.at);
+    }
+  };
   for (const event of events) {
     if (event.tool !== "playing_time" || event.at > now) continue;
+    rotateUntil(event.at);
     switch (event.type) {
       case "lineup_changed":
         place(event.payload.changes, event.at);
@@ -129,6 +147,7 @@ export function playingTime(
       }
     }
   }
+  rotateUntil(Infinity);
   for (const personId of [...since.keys()]) close(personId, now);
 
   const players = new Map<string, PlayerTime>();
@@ -148,6 +167,7 @@ export function playingTime(
     formation,
     lineup: new Map(formation.positions.map((p) => [p.id, holder.get(p.id) ?? null])),
     players,
+    rotation,
     keeper,
     conflicts,
   };

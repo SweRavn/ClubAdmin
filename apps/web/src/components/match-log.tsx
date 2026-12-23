@@ -4,6 +4,7 @@
 // event opens to change its time or take it away; until then the phone that
 // runs the match corrects it. The state is computed by the functions the
 // app and the API use.
+import { formationName } from "@laganda/i18n";
 import {
   clockLimits,
   localTime,
@@ -72,11 +73,14 @@ function eventText(
         player: name(event.payload.personId),
       });
     case "formation_changed":
-      return t("matches.events.formation_changed", { formation: event.payload.formation.name });
+      return t("matches.events.formation_changed", {
+        formation: formationName(t, event.payload.formation),
+      });
     case "squad_removed":
       return t("matches.events.squad_removed", { player: name(event.payload.personId) });
     case "scored":
       return t("matches.events.scored", event.payload);
+    case "serving_order_set":
     case "clock_stopped":
     case "clock_resumed":
     case "period_ended":
@@ -108,7 +112,7 @@ export function matchView(doc: MatchDocumentation): MatchView | null {
   });
   const { format, formation } = doc.record;
   const squad = doc.players.filter((p) => p.expected).map((p) => p.personId);
-  const state = playingTime(events, { formation, squad }, Date.parse(doc.serverTime));
+  const state = playingTime(events, { format, formation, squad }, Date.parse(doc.serverTime));
   return {
     state,
     score: doc.tools.includes("score") ? matchScore(events, state.clock) : null,

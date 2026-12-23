@@ -7654,7 +7654,8 @@
       "voided": "An event was taken back",
       "playerIn": "In: {player} ({position})",
       "emptied": "Empty: {position}",
-      "scored": "{side, select, own {Our team} other {Opponents}}: +{points}"
+      "scored": "{side, select, own {Our team} other {Opponents}}: +{points}",
+      "serving_order_set": "Serving order set"
     },
     "formationEditor": {
       "title": "New formation",
@@ -7965,7 +7966,36 @@
       "timed": "{count, plural, one {{length}} other {# × {length}}}",
       "choose": "How do you play?"
     },
-    "rules": "Rules"
+    "rules": "Rules",
+    "rotation": {
+      "serves": "{player} serves",
+      "servesNext": "The opponents serve. Then {player}",
+      "then": "Then {player}",
+      "lastServe": "Last serve in a row. If you win it: rotate, {player} serves",
+      "notSet": "Set the serving order and the app shows who serves",
+      "setOrder": "Set order",
+      "order": "Serving order",
+      "title": "Serving order in set {period, number}",
+      "titlePeriod": "Serving order in period {period, number}",
+      "whoServes": "Who serves now?",
+      "own": "We do",
+      "opponent": "The opponents",
+      "first": "Serves now",
+      "firstWhenWon": "Serves when you win the serve",
+      "rests": "Rests first",
+      "hint": "Tap whoever serves first.",
+      "toFirst": "{player}, serves first",
+      "earlier": "Move {player} one step earlier",
+      "leaveOut": "Leave {player} out",
+      "notIn": "Not in the order",
+      "add": "Add {player} last",
+      "save": "Save the order",
+      "servingMark": "Serves"
+    },
+    "formationNames": {
+      "basic": "Basic line-up",
+      "beach": "Side by side"
+    }
   },
   "profiles": {
     "families": {

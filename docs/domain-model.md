@@ -1038,7 +1038,10 @@ managers and registrars get the notice `membership.left`.
   plays, in order; the first is suggested at a match. Rule cards are files in
   `packages/shared/src/matches/rules` with their texts in the message
   catalogues; `match_rule_notes` is a club's own words on one, by the shipped
-  form's key or its own format's ID. No personal data.
+  form's key or its own format's ID. No personal data. Who serves (part B) is
+  computed from the event `serving_order_set` of playing time and the score
+  (`packages/shared/src/matches/rotation.ts`), and so are the minutes where
+  resting players rotate in.
 - **Match documentation** (P3.22, ADR 0072; migrations 0086
   to 0088): `match_formats`
   (a club's own sports: periods in time or sets, their number and length,

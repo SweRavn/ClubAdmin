@@ -142,6 +142,20 @@ did not think of would have to wait for us.
 - A club's notes are on a form's card (`match_rule_notes`). For a form of its
   own the notes and the facts are the card.
 
+**As built (P3.24 part B).**
+- The serving order is an event of playing time (`serving_order_set`), not of
+  a tool of its own as planned: it is a line-up, so it has the same readers,
+  the same phone keeps it, and a club that turns playing time off turns it
+  off too.
+- There is one event. Given again during the set, the order also puts right
+  who serves. The first in the order serves first, whoever begins the set.
+- Where resting players rotate in, the order is of people, and the places on
+  the court and the playing time follow from the score. A substitution by
+  hand passes the turn on. Six a side the order is of positions, and people
+  change by substitution only.
+- An app from before this ignores the event: it shows the line-up as it was
+  set by hand. The minutes are the API's.
+
 **Alternatives considered.**
 - *A module per activity* ("the volleyball module"): quick for the first,
   but call-ups and calendars would be built again in each.

@@ -14,6 +14,7 @@ import {
   playedMs,
   type PlayerTime,
   type PlayingTime,
+  rotatesPeople,
   ruleCard,
   type TimelineEntry,
 } from "@laganda/shared";
@@ -196,6 +197,46 @@ export function changeFormation(
       lineup: [...placed].map(([positionId, personId]) => ({ positionId, personId })),
     },
   };
+}
+
+/**
+ * The serving order to begin from: the one that holds, last set's, or from
+ * the court (whoever has position 1 serves, those on the bench come next).
+ * Only people who can play; a position is always there.
+ */
+export function suggestedOrder(
+  state: Pick<PlayingTime, "rotation" | "formation" | "lineup">,
+  format: MatchFormatCopy,
+  squad: readonly string[],
+): string[] {
+  const { now, previous } = state.rotation;
+  const positions = state.formation.positions.map((p) => p.id);
+  const people = rotatesPeople(format);
+  const given = now?.order ?? previous?.order;
+  if (given) {
+    const known = given.filter((x) => (people ? squad : positions).includes(x));
+    if (known.length > 0) return known;
+  }
+  if (!people) return positions;
+  const [first, ...others] = positions
+    .map((id) => state.lineup.get(id) ?? null)
+    .map((id) => (id !== null && squad.includes(id) ? id : null));
+  const onCourt = [first ?? null, ...others];
+  const rest = squad.filter((id) => !onCourt.includes(id));
+  return [first ?? null, ...rest, ...others].filter((id) => id !== null);
+}
+
+/** The same order, from another one who serves first. */
+export const servesFirst = (order: readonly string[], index: number): string[] => [
+  ...order.slice(index),
+  ...order.slice(0, index),
+];
+
+/** One step earlier in the order. */
+export function stepEarlier(order: readonly string[], index: number): string[] {
+  const next = [...order];
+  if (index > 0) next.splice(index - 1, 2, order[index]!, order[index - 1]!);
+  return next;
 }
 
 /** The event a clock step records. */

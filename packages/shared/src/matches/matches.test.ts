@@ -75,7 +75,11 @@ const formation: MatchFormationCopy = {
     shippedMatchFormat("football_5")!.formations[1]!,
   ),
 };
-const start = { formation, squad: [anna, bo, cia, dan] };
+const start = {
+  format: shippedMatchFormat("football_5")!.format,
+  formation,
+  squad: [anna, bo, cia, dan],
+};
 const minutes = (events: MatchEvent[], personId: string, nowMin: number) =>
   (playingTime(events, start, T0 + nowMin * MIN).players.get(personId)?.ms ?? 0) / MIN;
 

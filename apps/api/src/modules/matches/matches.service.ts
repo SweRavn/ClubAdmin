@@ -894,7 +894,7 @@ export class MatchesService {
         const club = await this.deps.clubs.getClubInTx(tx, context.clubId);
         const state = playingTime(
           log,
-          { formation: record.formation, squad: [] },
+          { format: record.format, formation: record.formation, squad: [] },
           Math.max(now.getTime(), clock.finishedAt ?? 0),
         );
         const persons = new Set(who.values());

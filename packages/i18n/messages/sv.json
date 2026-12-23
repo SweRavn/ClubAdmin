@@ -7654,7 +7654,8 @@
       "voided": "En händelse togs tillbaka",
       "playerIn": "In: {player} ({position})",
       "emptied": "Tom: {position}",
-      "scored": "{side, select, own {Vårt lag} other {Motståndarna}}: +{points}"
+      "scored": "{side, select, own {Vårt lag} other {Motståndarna}}: +{points}",
+      "serving_order_set": "Serveordning angiven"
     },
     "formationEditor": {
       "title": "Ny uppställning",
@@ -7965,7 +7966,36 @@
       "timed": "{count, plural, one {{length}} other {# × {length}}}",
       "choose": "Hur spelar ni?"
     },
-    "rules": "Regler"
+    "rules": "Regler",
+    "rotation": {
+      "serves": "{player} servar",
+      "servesNext": "Motståndarna servar. Sedan {player}",
+      "then": "Sedan {player}",
+      "lastServe": "Sista serven i rad. Vinner ni bollen: rotera, {player} servar",
+      "notSet": "Ange serveordningen så visar appen vem som servar",
+      "setOrder": "Ange ordning",
+      "order": "Serveordning",
+      "title": "Serveordning i set {period, number}",
+      "titlePeriod": "Serveordning i period {period, number}",
+      "whoServes": "Vem servar nu?",
+      "own": "Vi",
+      "opponent": "Motståndarna",
+      "first": "Servar nu",
+      "firstWhenWon": "Servar när ni vinner serven",
+      "rests": "Vilar först",
+      "hint": "Tryck på den som servar först.",
+      "toFirst": "{player}, servar först",
+      "earlier": "Flytta {player} ett steg tidigare",
+      "leaveOut": "Ta bort {player} ur ordningen",
+      "notIn": "Inte med i ordningen",
+      "add": "Lägg till {player} sist",
+      "save": "Spara ordningen",
+      "servingMark": "Servar"
+    },
+    "formationNames": {
+      "basic": "Grunduppställning",
+      "beach": "Sida vid sida"
+    }
   },
   "profiles": {
     "families": {

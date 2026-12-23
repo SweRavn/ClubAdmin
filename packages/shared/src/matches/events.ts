@@ -64,6 +64,32 @@ const PLAYING_TIME_EVENTS = {
     })
     .strict(),
   /**
+   * Who serves after whom in a set (P3.24 part B, rotation.ts), from the
+   * first to serve: people, or six a side the positions. Given again during
+   * the set it puts right who serves.
+   */
+  serving_order_set: z
+    .object({
+      period: z.number().int().min(1).max(20),
+      /** Who serves at this moment. */
+      serves: z.enum(["own", "opponent"]),
+      personIds: z
+        .array(z.uuid())
+        .max(20)
+        .refine(
+          onceEach((id: string) => id),
+          "a person once",
+        ),
+      positionIds: z
+        .array(z.string().max(40))
+        .max(20)
+        .refine(
+          onceEach((id: string) => id),
+          "a position once",
+        ),
+    })
+    .strict(),
+  /**
    * Off without a replacement. Only whether they were sent off: that a player
    * was injured is health data and has no place here.
    */

@@ -8,6 +8,18 @@ import { enumKey, type MessageKey } from "./messages.ts";
 
 type Translate = (key: MessageKey, values?: Record<string, string | number>) => string;
 
+/**
+ * A formation's name. The shipped ones are called by their numbers ("2-1-2"),
+ * or have a word for the only way to stand.
+ */
+export function formationName(
+  t: Translate,
+  formation: { key?: string | null | undefined; name: string },
+): string {
+  if (!formation.key?.endsWith("-basic")) return formation.name;
+  return t(`matches.formationNames.${formation.key.includes("beach") ? "beach" : "basic"}`);
+}
+
 /** "Best of 3 sets, to 25 points, the last to 15", "2 × 12 min". */
 export function wayText(t: Translate, way: MatchWay): string {
   if (way.periodSeconds !== null) {

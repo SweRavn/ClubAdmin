@@ -3,7 +3,7 @@
 // only themselves, the sheet from the bottom, and choosing sport and
 // formation from lists.
 
-import { enumKey, formatFacts, type MessageKey, wayText } from "@laganda/i18n";
+import { enumKey, formatFacts, formationName, type MessageKey, wayText } from "@laganda/i18n";
 import {
   isMatchToolKey,
   type MatchClock,
@@ -359,7 +359,9 @@ export function SetupChooser({
           label={`${t("matches.sameAsLast")}: ${[
             formatName(t, lastFormat.format),
             ...(lastWay ? [wayText(texts, lastWay)] : []),
-            ...(sportOnly || lastFormat.formations.length === 1 ? [] : [lastFormation.name]),
+            ...(sportOnly || lastFormat.formations.length === 1
+              ? []
+              : [formationName(t, lastFormation)]),
           ].join(", ")}`}
           onPress={() =>
             onChoose({
@@ -432,7 +434,7 @@ export function FormationList({
   onChoose: (formation: MatchFormationCopy) => void;
   footer?: ReactNode;
 }) {
-  const t = useTranslations("matches");
+  const t = useTranslations();
   return (
     <>
       <Section title={title} testID="match-formations">
@@ -441,13 +443,15 @@ export function FormationList({
             key={f.id ?? f.key}
             last={index === format.formations.length - 1}
             onPress={() => onChoose({ id: f.id, key: f.key, name: f.name, positions: f.positions })}
-            accessibilityLabel={f.name}
+            accessibilityLabel={formationName(t, f)}
             testID={`match-formation-${f.key ?? f.id}`}
           >
-            <Body style={{ fontWeight: "600" }}>{f.name}</Body>
-            {f.key ? null : <Muted>{t(f.groupId ? "ownFormation" : "clubFormation")}</Muted>}
+            <Body style={{ fontWeight: "600" }}>{formationName(t, f)}</Body>
+            {f.key ? null : (
+              <Muted>{t(f.groupId ? "matches.ownFormation" : "matches.clubFormation")}</Muted>
+            )}
             {current && current.id === f.id && current.key === f.key ? (
-              <Muted>{t("inUse")}</Muted>
+              <Muted>{t("matches.inUse")}</Muted>
             ) : null}
           </Row>
         ))}
@@ -486,11 +490,14 @@ export function eventText(
         player: name(event.payload.personId),
       });
     case "formation_changed":
-      return t("matches.events.formation_changed", { formation: event.payload.formation.name });
+      return t("matches.events.formation_changed", {
+        formation: formationName(t, event.payload.formation),
+      });
     case "squad_removed":
       return t("matches.events.squad_removed", { player: name(event.payload.personId) });
     case "scored":
       return t("matches.events.scored", event.payload);
+    case "serving_order_set":
     case "clock_stopped":
     case "clock_resumed":
     case "period_ended":

@@ -132,6 +132,7 @@ export function PositionButton({
   empty,
   selected,
   changed,
+  mark = null,
   disabled,
   width,
   onPress,
@@ -148,6 +149,8 @@ export function PositionButton({
   selected: boolean;
   /** Prepared in "several substitutions". */
   changed: boolean;
+  /** Said of the one who has the position now ("Serves"). */
+  mark?: string | null;
   disabled?: boolean;
   width: number;
   onPress: () => void;
@@ -161,7 +164,7 @@ export function PositionButton({
       onLongPress={onLongPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={mark ? `${accessibilityLabel}, ${mark}` : accessibilityLabel}
       {...(accessibilityHint ? { accessibilityHint } : {})}
       accessibilityState={{ selected, disabled: Boolean(disabled) }}
       testID={testID}
@@ -207,6 +210,14 @@ export function PositionButton({
         >
           {name}
         </Text>
+        {mark ? (
+          <Text
+            maxFontSizeMultiplier={1.3}
+            style={{ color: theme.colors.accent, fontSize: theme.type.tiny, fontWeight: "700" }}
+          >
+            {mark}
+          </Text>
+        ) : null}
         {detail}
       </View>
     </Pressable>

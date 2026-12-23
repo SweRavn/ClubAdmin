@@ -206,7 +206,7 @@ const compute = (doc: MatchDocumentation, now: number) =>
       deviceId: e.deviceId,
       replacesEventId: e.replacesEventId,
     })),
-    { formation: doc.record!.formation, squad: [] },
+    { format: doc.record!.format, formation: doc.record!.formation, squad: [] },
     now,
   );
 
@@ -684,6 +684,57 @@ describe("a way to play (P3.24)", () => {
     const other = await change({ ...IN_SETS, periodCount: 5 });
     expect(other.minOnPitch).toBe(1);
     expect(other.ways).toBeUndefined();
+  });
+});
+
+describe("who serves (P3.24)", () => {
+  it("gives the minutes of those who rotate in, from the score", async () => {
+    const x = await team();
+    const set = await api(x.coach.id, "PUT", `/activities/${x.matchId}/match`, {
+      format: { key: "volleyball_4v4_5" },
+      formation: { key: "volleyball_4v4_5-basic" },
+      way: "two_sets",
+    });
+    expect(set.statusCode, set.body).toBe(200);
+    const p = phone(x, x.coach);
+    const order = [x.anna, x.bo, x.cia, x.hidden, x.child].map((y) => y.id);
+    const won = (minutes: number, side: string) =>
+      p.event(minutes, "score", "scored", { side, points: 1 });
+    const { results } = await p.send([
+      p.event(-1, "playing_time", "serving_order_set", {
+        period: 1,
+        serves: "own",
+        personIds: order,
+        positionIds: [],
+      }),
+      p.event(0, "clock", "period_started", { period: 1 }),
+      won(2, "opponent"),
+      won(5, "own"),
+      p.event(10, "clock", "match_finished"),
+      // Somebody who is not in the club cannot be in the order.
+      p.event(6, "playing_time", "serving_order_set", {
+        period: 1,
+        serves: "own",
+        personIds: [x.parent.id],
+        positionIds: [],
+      }),
+    ]);
+    expect(results.map((r) => r.status)).toEqual([...Array<string>(5).fill("stored"), "refused"]);
+    // Bo rested first and came in to serve when the serve was won back; Cia went off.
+    expect([...(await minutesOf(x.matchId))].filter(([, s]) => s > 0)).toHaveLength(5);
+    const minutes = await minutesOf(x.matchId);
+    expect(order.map((id) => minutes.get(id))).toEqual([600, 300, 300, 600, 600]);
+    const doc = await read(x, x.coach);
+    expect(compute(doc, Date.now()).rotation.now).toMatchObject({
+      server: x.bo.id,
+      next: x.cia.id,
+      serving: "own",
+    });
+
+    // The order is a line-up: whoever only keeps the score does not get it.
+    const kept = await read(x, x.teamManager);
+    expect(kept.events.some((e) => e.tool === "playing_time")).toBe(false);
+    expect(JSON.stringify(kept)).not.toContain(x.bo.id);
   });
 });
 

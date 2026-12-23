@@ -195,6 +195,7 @@ describe("match-logic", () => {
       })),
     ];
     const setup = {
+      format: SHIPPED_MATCH_FORMATS.find((x) => x.formations.includes(f))!.format,
       formation: { id: null, key: f.key, name: f.name, positions: f.positions },
       squad,
     };

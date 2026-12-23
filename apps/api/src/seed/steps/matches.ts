@@ -8,6 +8,8 @@
 // SVK's teams have chosen the forms of volleyball they play (P3.24):
 // Minivolley level 2, F2017 levels 5 and 4 with a match today, Herr senior
 // six a side and beach. Anna has added the club's words on level 5's card.
+// F2017 also has a finished level 5 match in two sets, where the serving
+// order and the score say who was on the court (P3.24 part B).
 // The events go through the matches service, as the app sends them.
 
 import type { TenantContext } from "@laganda/db";
@@ -24,6 +26,7 @@ export const DEMO_MATCH_IDS = {
   thisWeek: "0199a000-0000-7000-8022-000000000002",
   today: "0199a000-0000-7000-8022-000000000003",
   volleyballToday: "0199a000-0000-7000-8022-000000000004",
+  volleyballPlayed: "0199a000-0000-7000-8022-000000000005",
 } as const;
 
 export const matchesDemoStep: DemoStep = {
@@ -202,21 +205,83 @@ export const matchesDemoStep: DemoStep = {
     await s.matches.setRuleNote(svk("anna"), "volleyball_4v4_5", {
       note: "Hos oss räknar lagen själva poängen. Är ni oense spelas bollen om.",
     });
-    // No answers asked for: it is there to be documented.
-    await s.activities.createActivity(
-      erik,
-      id("svk-f2017"),
-      {
-        kind: "match",
-        title: "Hemmamatch mot Norrby VK",
-        opponent: "Norrby VK",
-        homeAway: "home",
-        responseMode: "none",
-        startsAt: new Date(now + 90 * MIN).toISOString(),
-        endsAt: new Date(now + 150 * MIN).toISOString(),
-      },
-      { id: DEMO_MATCH_IDS.volleyballToday },
-    );
+    // No answers asked for: they are there for the documentation.
+    const played = now - 4 * DAY;
+    for (const [matchId, opponent, start] of [
+      [DEMO_MATCH_IDS.volleyballToday, "Norrby VK", now + 90 * MIN],
+      [DEMO_MATCH_IDS.volleyballPlayed, "Kustens VK", played],
+    ] as const) {
+      await s.activities.createActivity(
+        erik,
+        id("svk-f2017"),
+        {
+          kind: "match",
+          title: `Hemmamatch mot ${opponent}`,
+          opponent,
+          homeAway: "home",
+          responseMode: "none",
+          startsAt: new Date(start).toISOString(),
+          endsAt: new Date(start + 60 * MIN).toISOString(),
+        },
+        { id: matchId },
+      );
+    }
+    const volleyTools = new Map([
+      [id("svk-f2017"), ["clock", "playing_time", "score", "notes"] as const],
+    ]);
+    await s.matches.setMatch(erik, DEMO_MATCH_IDS.volleyballPlayed, volleyTools, {
+      format: { key: "volleyball_4v4_5" },
+      formation: { key: "volleyball_4v4_5-basic" },
+      way: "two_sets",
+    });
+    const six = [
+      id("elsa"),
+      id("maja"),
+      id("alva"),
+      ...(core.generated.get("svk-f2017") ?? []),
+    ].slice(0, 6);
+    const events: RecordMatchEventsInput["events"] = [];
+    const add = (seconds: number, tool: string, type: string, payload = {}) => {
+      const at = played + seconds * 1000;
+      events.push({
+        id: uuidv7(at + events.length),
+        tool,
+        type,
+        payload,
+        replacesEventId: null,
+        occurredAt: new Date(at).toISOString(),
+      });
+    };
+    for (const tool of ["clock", "playing_time", "score"]) {
+      add(-300, tool, "keeper_claimed", { takeover: false });
+    }
+    // Won 25–17 and lost 21–25: a rally every 20 seconds ("o" is ours).
+    const sets = [
+      { from: 0, serves: "own", rallies: "ooxoxxooooxo".repeat(3) + "xxxxxo" },
+      { from: 1200, serves: "opponent", rallies: "xoxxoooxxoxx".repeat(3) + "oooxooxoxx" },
+    ];
+    sets.forEach(({ from, serves, rallies }, i) => {
+      add(from - 60, "playing_time", "serving_order_set", {
+        period: i + 1,
+        serves,
+        personIds: six,
+        positionIds: [],
+      });
+      add(from, "clock", "period_started", { period: i + 1 });
+      [...rallies].forEach((rally, n) =>
+        add(from + 20 * (n + 1), "score", "scored", {
+          side: rally === "o" ? "own" : "opponent",
+          points: 1,
+        }),
+      );
+      const end = from + 20 * rallies.length + 5;
+      add(end, "clock", i === 0 ? "period_ended" : "match_finished");
+    });
+    await s.matches.recordEvents(erik, DEMO_MATCH_IDS.volleyballPlayed, volleyTools, {
+      deviceId: uuidv7(played - DAY),
+      sentAt: new Date().toISOString(),
+      events,
+    });
   },
 };
 

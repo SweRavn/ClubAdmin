@@ -7654,7 +7654,8 @@
       "voided": "En hendelse ble trukket tilbake",
       "playerIn": "Inn: {player} ({position})",
       "emptied": "Tom: {position}",
-      "scored": "{side, select, own {Vårt lag} other {Motstanderne}}: +{points}"
+      "scored": "{side, select, own {Vårt lag} other {Motstanderne}}: +{points}",
+      "serving_order_set": "Serverekkefølge angitt"
     },
     "formationEditor": {
       "title": "Ny oppstilling",
@@ -7965,7 +7966,36 @@
       "timed": "{count, plural, one {{length}} other {# × {length}}}",
       "choose": "Hvordan spiller dere?"
     },
-    "rules": "Regler"
+    "rules": "Regler",
+    "rotation": {
+      "serves": "{player} server",
+      "servesNext": "Motstanderne server. Deretter {player}",
+      "then": "Deretter {player}",
+      "lastServe": "Siste serve på rad. Vinner dere ballen: roter, {player} server",
+      "notSet": "Angi serverekkefølgen, så viser appen hvem som server",
+      "setOrder": "Angi rekkefølge",
+      "order": "Serverekkefølge",
+      "title": "Serverekkefølge i sett {period, number}",
+      "titlePeriod": "Serverekkefølge i periode {period, number}",
+      "whoServes": "Hvem server nå?",
+      "own": "Vi",
+      "opponent": "Motstanderne",
+      "first": "Server nå",
+      "firstWhenWon": "Server når dere vinner serven",
+      "rests": "Hviler først",
+      "hint": "Trykk på den som server først.",
+      "toFirst": "{player}, server først",
+      "earlier": "Flytt {player} ett trinn tidligere",
+      "leaveOut": "Ta {player} ut av rekkefølgen",
+      "notIn": "Ikke med i rekkefølgen",
+      "add": "Legg til {player} sist",
+      "save": "Lagre rekkefølgen",
+      "servingMark": "Server"
+    },
+    "formationNames": {
+      "basic": "Grunnoppstilling",
+      "beach": "Side om side"
+    }
   },
   "profiles": {
     "families": {

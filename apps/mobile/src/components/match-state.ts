@@ -22,7 +22,7 @@ export function useMatchState(match: Match): { state: PlayingTime; computedAt: n
     const squad = (list ?? []).filter((p) => p.expected).map((p) => p.personId);
     return {
       computedAt: now,
-      state: playingTime(events, { formation: chosen!.formation, squad }, now),
+      state: playingTime(events, { ...chosen!, squad }, now),
     };
   }, [events, offset, list, chosen]);
 }

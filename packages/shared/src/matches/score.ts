@@ -64,6 +64,10 @@ export function changesSides(
   return played > 0 && played % every === 0;
 }
 
+/** The period a score belongs to: in a break, the one that just ended. */
+export const scoredIn = (clock: Pick<MatchClock, "runs">, at: number): number =>
+  clock.runs.findLast((r) => r.from <= at)?.period ?? 1;
+
 export function matchScore(
   all: readonly MatchEvent[],
   clock: Pick<MatchClock, "runs" | "status" | "period">,
@@ -78,8 +82,7 @@ export function matchScore(
     if (event.tool !== "score" || event.type !== "scored") continue;
     const { side, points } = event.payload;
     total[side] += points;
-    // Recorded in a break: it belongs to the period that just ended.
-    const period = clock.runs.findLast((r) => r.from <= event.at)?.period ?? 1;
+    const period = scoredIn(clock, event.at);
     const score = periods.get(period) ?? { own: 0, opponent: 0 };
     score[side] += points;
     periods.set(period, score);

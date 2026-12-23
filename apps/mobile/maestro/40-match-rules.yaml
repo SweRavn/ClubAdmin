@@ -1,5 +1,6 @@
-# P3.24: Erik chooses level 5 for F2017's match without coverage, asks the
-# way to play, and finds a rule in two taps from the match.
+# P3.24: Erik chooses level 5 for F2017's match without coverage and the way
+# to play. He gives the serving order and the app says who serves as the score
+# goes on; he finds a rule in two taps from the match. In the end it is sent.
 appId: ${APP_ID}
 name: A level 5 match and its rules without coverage
 ---
@@ -30,6 +31,29 @@ name: A level 5 match and its rules without coverage
       id: "position-p1"
     timeout: 10000
 - tapOn:
+    id: "rotation-open"
+- extendedWaitUntil:
+    visible:
+      id: "turn-1"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "rotation-save"
+    direction: DOWN
+    timeout: 20000
+- waitForAnimationToEnd
+- tapOn:
+    id: "rotation-save"
+- assertVisible: ".* (servar|serves)"
+- tapOn:
+    id: "match-clock-main"
+- tapOn:
+    id: "score-opponent-1"
+- assertVisible: "(Motståndarna servar|The opponents serve).*"
+- tapOn:
+    id: "score-own-1"
+- assertVisible: ".* (servar|serves)"
+- tapOn:
     id: "match-rules"
 - extendedWaitUntil:
     visible:
@@ -41,3 +65,11 @@ name: A level 5 match and its rules without coverage
     direction: DOWN
     timeout: 20000
 - setAirplaneMode: disabled
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: "match-unsent"
+    timeout: 60000
+- assertNotVisible:
+    id: "match-refused"
+- takeScreenshot: rotation

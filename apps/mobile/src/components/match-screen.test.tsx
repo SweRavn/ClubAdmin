@@ -326,6 +326,97 @@ describe("a form with ways to play it (P3.24)", () => {
   });
 });
 
+describe("who serves (P3.24)", () => {
+  const all = (n: number) =>
+    doc({
+      tools: ["clock", "playing_time", "score"],
+      players: ["Alva", "Bo", "Cleo", "Dina", "Ebbe", "Frej"]
+        .slice(0, n)
+        .map((name, i) => player(i + 1, name)),
+    });
+  const shown = (testID: string) => screen.getByTestId(testID).props.children as string;
+
+  it("follows the score at level 5, warns before the fifth serve, and undoes", () => {
+    show(all(5));
+    press("match-sport-volleyball_4v4_5");
+    press("match-way-two_sets");
+    expect(screen.getByText(/Ange serveordningen/)).toBeTruthy();
+    press("rotation-open");
+    // Everyone here, in number order; Cleo before Bo Berg, and we begin.
+    press("turn-earlier-3");
+    expect(screen.getByText("2. Cleo Berg")).toBeTruthy();
+    expect(within(screen.getByTestId("turn-2")).getByText("Vilar först")).toBeTruthy();
+    press("rotation-save");
+    expect(shown("rotation-server")).toBe("Alva Berg servar");
+    expect(shown("rotation-next")).toBe("Sedan Cleo Berg");
+    expect(screen.getByLabelText(/Alva Berg, Servar/)).toBeTruthy();
+    press("match-clock-main");
+    for (let i = 0; i < 3; i++) {
+      tick(1000);
+      press("score-own-1");
+    }
+    expect(shown("rotation-next")).toBe(
+      "Sista serven i rad. Vinner ni bollen: rotera, Cleo Berg servar",
+    );
+    tick(1000);
+    press("score-own-1");
+    expect(shown("rotation-server")).toBe("Cleo Berg servar");
+    press("match-undo");
+    expect(shown("rotation-server")).toBe("Alva Berg servar");
+    tick(1000);
+    press("score-opponent-1");
+    expect(shown("rotation-server")).toBe("Motståndarna servar. Sedan Cleo Berg");
+    // Put right during the set: Bo is the one to serve.
+    press("rotation-open");
+    press("turn-2");
+    press("rotation-save");
+    expect(shown("rotation-server")).toBe("Motståndarna servar. Sedan Bo Berg");
+    tick(1000);
+    press("score-own-1");
+    expect(shown("rotation-server")).toBe("Bo Berg servar");
+  });
+
+  it("plays a whole match with three players, two sets, without coverage", () => {
+    show(all(3));
+    press("match-sport-volleyball_4v4_5");
+    press("match-way-two_sets");
+    for (const set of [1, 2]) {
+      press("rotation-open");
+      if (set === 2) {
+        // Last set's order; the other team begins this time.
+        expect(screen.getByText("Serveordning i set 2")).toBeTruthy();
+        expect(screen.getByTestId("rotation-serves-opponent").props.accessibilityState).toEqual({
+          selected: true,
+        });
+      }
+      press("rotation-save");
+      press("match-clock-main");
+      for (let i = 0; i < 25; i++) {
+        tick(1000);
+        press("score-own-1");
+      }
+      expect(screen.getByTestId("score-notice")).toBeTruthy();
+      press("match-clock-main");
+      tick(1000);
+    }
+    expect(screen.getByText("Set 2–0")).toBeTruthy();
+    // Nobody rests with three: everyone played both sets.
+    expect(screen.getByText("Ingen sitter på bänken.")).toBeTruthy();
+  });
+
+  it("is of the positions six a side, and of two at beach", () => {
+    show(all(6));
+    press("match-sport-volleyball");
+    press("match-formation-volleyball-5-1");
+    press("rotation-open");
+    expect(screen.queryByTestId("turn-earlier-2")).toBeNull();
+    press("turn-2");
+    press("rotation-save");
+    expect(shown("rotation-server")).toMatch(/servar$/);
+    expect(shown("rotation-next")).toMatch(/^Sedan /);
+  });
+});
+
 describe("the match screen", () => {
   it("documents a match from start to finish without coverage", () => {
     show();

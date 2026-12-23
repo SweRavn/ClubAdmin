@@ -4,7 +4,7 @@
 // the club's sports and formations; a coach adds and changes the own team's
 // formations. What is removed from the lists can be put back; matches keep
 // their copy.
-import { formatFacts } from "@laganda/i18n";
+import { formatFacts, formationName } from "@laganda/i18n";
 import { type MatchFormat, type MatchFormation, ruleCard } from "@laganda/shared";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -56,7 +56,9 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
         data-testid="match-formation"
         data-archived={f.archived}
       >
-        <span className={f.archived ? "text-muted line-through" : "font-medium"}>{f.name}</span>
+        <span className={f.archived ? "text-muted line-through" : "font-medium"}>
+          {formationName(t, f)}
+        </span>
         {owner ? <span className="text-muted">{owner}</span> : null}
         {f.archived ? <span className="text-muted">{t("matches.admin.archived")}</span> : null}
         {mine && !f.archived ? (
@@ -68,7 +70,7 @@ export default async function MatchFormatsPage({ params, searchParams }: Props) 
           <a
             className="text-accent underline"
             href={`${base}/formation?${query}`}
-            aria-label={`${t("matches.admin.copyFormation")}: ${f.name}`}
+            aria-label={`${t("matches.admin.copyFormation")}: ${formationName(t, f)}`}
           >
             {t("matches.admin.copyFormation")}
           </a>

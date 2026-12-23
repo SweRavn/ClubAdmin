@@ -8,7 +8,14 @@
 // (components/match-score.tsx). The screen stays on while the match runs, and screenshots
 // are blocked while protected players are shown.
 
-import { inWay, localDate, type MatchFormationCopy, type PlayingTime } from "@laganda/shared";
+import { formationName } from "@laganda/i18n";
+import {
+  inWay,
+  localDate,
+  type MatchFormationCopy,
+  type PlayingTime,
+  rotatesPeople,
+} from "@laganda/shared";
 import { router, Stack } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
@@ -48,6 +55,7 @@ import {
   Sheet,
 } from "../../../components/match-parts.tsx";
 import { MatchPitch, PositionButton } from "../../../components/match-pitch.tsx";
+import { RotationBar, RotationSheet } from "../../../components/match-rotation.tsx";
 import { ClockBar, Conflicts, UndoBar, useMatchActions } from "../../../components/match-run.tsx";
 import { ScoreBar, ScoreScreen, useMatchScore } from "../../../components/match-score.tsx";
 import { useMatchState, usePlayers } from "../../../components/match-state.ts";
@@ -184,7 +192,11 @@ function MatchDocumentation({ activityId }: { activityId: string }) {
 
 /** What the sheet from the bottom shows. */
 type Open =
-  { kind: "position"; positionId: string } | { kind: "squad" } | { kind: "formation" } | null;
+  | { kind: "position"; positionId: string }
+  | { kind: "squad" }
+  | { kind: "formation" }
+  | { kind: "rotation" }
+  | null;
 /** Who waits for the other half of a change of places. */
 type Picked = { kind: "position"; positionId: string } | { kind: "bench"; personId: string } | null;
 
@@ -223,6 +235,15 @@ function Running({
   );
   // Who only keeps the clock or the score does not stop the coach.
   const locked = follows("playing_time");
+
+  // Who serves follows from the score: without it there is nothing to follow.
+  const rotates = format.rotation !== undefined && withScore;
+  const serving = rotates && state.rotation.now?.serving === "own" ? state.rotation.now : null;
+  const servesAt = (positionId: string) =>
+    serving !== null &&
+    (rotatesPeople(format)
+      ? state.lineup.get(positionId) === serving.server
+      : positionId === serving.server);
 
   const [open, setOpen] = useState<Open>(null);
   const [picked, setPicked] = useState<Picked>(null);
@@ -298,6 +319,7 @@ function Running({
               empty={personId === null}
               selected={picked?.kind === "position" && picked.positionId === position.id}
               changed={changes?.has(position.id) ?? false}
+              mark={servesAt(position.id) ? t("matches.rotation.servingMark") : null}
               disabled={locked}
               onPress={() => pressPosition(position.id)}
               {...(personId
@@ -373,7 +395,7 @@ function Running({
             kind="secondary"
             label={
               started
-                ? t("matches.formationNow", { formation: formation.name })
+                ? t("matches.formationNow", { formation: formationName(t, formation) })
                 : t("matches.changeSetup")
             }
             onPress={() => (started ? setOpen({ kind: "formation" }) : onChangeSetup())}
@@ -426,6 +448,15 @@ function Running({
           onTakeOver={() => match.record([claim("score", true)])}
         />
       ) : null}
+      {rotates ? (
+        <RotationBar
+          state={state}
+          format={format}
+          players={players}
+          disabled={locked || clock.status === "finished"}
+          onOpen={() => setOpen({ kind: "rotation" })}
+        />
+      ) : null}
       {followed.length > 0 ? <FollowsBanner match={match} tools={followed} /> : null}
       {match.refused > 0 ? (
         <Banner
@@ -472,7 +503,7 @@ function Running({
           formation={formation}
           follows={follows}
         />
-        <Muted>{`${formatName(t, format)}, ${formation.name}. ${t("matches.onlyCoaches")}`}</Muted>
+        <Muted>{`${formatName(t, format)}, ${formationName(t, formation)}. ${t("matches.onlyCoaches")}`}</Muted>
       </ScrollView>
       <MatchBar
         activityId={activityId}
@@ -508,6 +539,15 @@ function Running({
       ) : null}
       {open?.kind === "squad" ? (
         <SquadSheet state={state} players={players} bench={onBench} onClose={close} onEvent={act} />
+      ) : null}
+      {open?.kind === "rotation" ? (
+        <RotationSheet
+          state={state}
+          format={format}
+          players={players}
+          onClose={close}
+          onEvent={act}
+        />
       ) : null}
       {open?.kind === "formation" ? (
         <FormationSheet
