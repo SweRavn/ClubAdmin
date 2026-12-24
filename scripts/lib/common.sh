@@ -169,13 +169,25 @@ built_services() {
   [[ "$profiles" != *,observability,* ]] || echo grafana
 }
 
-service_image() { compose config --images "$1" | head -n 1; }
+# The image name of a service. Not `config --images SERVICE`, which also lists
+# the services it depends on, in any order. (No `head` after compose here or
+# below: compose fails when nobody reads all it writes.)
+service_image() {
+  local config
+  config="$(compose config "$1")" || return 1
+  SERVICE="$1" awk '
+    /^[^ ]/ { services = ($0 == "services:") }
+    services && /^  [^ ]/ { wanted = ($0 == "  " ENVIRON["SERVICE"] ":") }
+    services && wanted && /^    image: / { print $2; found = 1 }
+    END { exit !found }' <<<"$config"
+}
 image_id() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null; }
 
 # The image a service's container runs ("" when it does not run).
 running_image() {
   local container
-  container="$(compose ps --quiet "$1" 2>/dev/null | head -n 1)"
+  container="$(compose ps --quiet "$1" 2>/dev/null)" || true
+  container="${container%%$'\n'*}"
   [ -z "$container" ] || docker inspect --format '{{.Image}}' "$container"
 }
 
