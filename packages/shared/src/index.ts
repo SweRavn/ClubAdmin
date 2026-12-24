@@ -19,6 +19,8 @@ export * from "./domain/automations.ts";
 export * from "./domain/avatar.ts";
 export * from "./domain/background-checks.ts";
 export * from "./domain/billing.ts";
+export * from "./domain/budget-papers.ts";
+export * from "./domain/budgets.ts";
 export * from "./domain/calendar.ts";
 export * from "./domain/carpool.ts";
 export * from "./domain/cash-desks.ts";

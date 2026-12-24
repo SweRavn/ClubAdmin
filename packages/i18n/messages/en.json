@@ -1233,7 +1233,22 @@
     "badges_full": "The club already has as many badges as fit in the list.",
     "badge_name_taken": "There is already a badge with that name.",
     "badge_archived": "That badge is no longer in use. Reload the page and try again.",
-    "badge_date_future": "The date cannot be in the future."
+    "badge_date_future": "The date cannot be in the future.",
+    "budget_period_taken": "The club already has a budget for that period.",
+    "budget_period_locked": "The period can be changed only while the budget's first version is a draft.",
+    "budget_books_required": "A budget on accounts needs the club to keep its books here.",
+    "budget_start_unavailable": "There is nothing like that to start from. Start with an empty budget.",
+    "budget_not_draft": "Only a draft can be changed. Make a new version.",
+    "budget_draft_exists": "There is already a draft. Continue with it.",
+    "budget_not_proposed": "Propose the version before it is adopted.",
+    "budget_empty": "The budget has no amounts yet.",
+    "budget_line_invalid": "A line does not fit the budget. Reload the page and try again.",
+    "budget_months_invalid": "The months' amounts must add up to the line's amount.",
+    "budget_group_locked": "The group's lines have been accepted. Ask whoever manages the budget to unlock them.",
+    "budget_lines_full": "The budget has too many lines.",
+    "budget_category_taken": "The account or source already belongs to another category.",
+    "budget_agenda_item_missing": "The meeting's agenda has no item for the paper. Add the item first.",
+    "budget_paper_unavailable": "There is no adopted budget or closed fiscal year to make the paper of."
   },
   "memberExport": {
     "columns": {
@@ -3631,7 +3646,23 @@
       "person_badge_given": "{actor} gave a badge",
       "person_badge_taken_back": "{actor} took back a badge",
       "match_rule_note_changed": "{actor} changed the club's notes on some rules",
-      "group_match_formats_changed": "{actor} chose how the group plays"
+      "group_match_formats_changed": "{actor} chose how the group plays",
+      "budget_created": "{actor} created a budget",
+      "budget_changed": "{actor} changed a budget",
+      "budget_deleted": "{actor} deleted a draft budget",
+      "budget_version_created": "{actor} made a new version of a budget",
+      "budget_version_proposed": "{actor} proposed a budget",
+      "budget_version_adopted": "{actor} recorded that a budget was adopted",
+      "budget_version_deleted": "{actor} deleted a draft version of a budget",
+      "budget_lines_changed": "{actor} changed amounts in a budget",
+      "budget_lines_locked": "{actor} accepted a group's lines in a budget",
+      "budget_lines_unlocked": "{actor} unlocked a group's lines in a budget",
+      "budget_settings_changed": "{actor} changed who adopts the club's budget",
+      "budget_category_created": "{actor} added a budget category",
+      "budget_category_changed": "{actor} changed a budget category",
+      "budget_papers_requested": "{actor} asked for budget papers for a meeting",
+      "budget_papers_rendered": "A budget paper for a meeting was made",
+      "budget_purged": "A budget was deleted when the legal time for keeping the books had passed"
     }
   },
   "groupAdmin": {
@@ -4753,6 +4784,16 @@
         "name": "Give badges",
         "description": "Can see which badges the group's members have, give them and take back a mistake.",
         "example": "For example, a scout leader can give four scouts a badge at once."
+      },
+      "club_budget_read": {
+        "name": "See budgets",
+        "description": "Can see all the club's budgets and how the club is doing against them.",
+        "example": "For example, a board member can see how much of this year's budget has been used."
+      },
+      "club_budget_manage": {
+        "name": "Manage budgets",
+        "description": "Can create and change budgets, accept the teams' lines, propose a budget and record when it is adopted, and make the annual meeting's papers.",
+        "example": "For example, the treasurer can make next year's budget from this year's outcome."
       }
     }
   },
@@ -8484,5 +8525,49 @@
     "addNamed": "Add {form}",
     "backToAll": "Show all rules",
     "searchButton": "Search"
+  },
+  "budgetPapers": {
+    "kind": {
+      "proposal": "Budget proposal",
+      "followUp": "Budget and outcome",
+      "incomeStatement": "Income statement",
+      "balanceSheet": "Balance sheet"
+    },
+    "period": "Period: {from} – {to}",
+    "madeOn": "Made on {date}",
+    "amountsIn": "Amounts in {currency}",
+    "version": "Version {number}",
+    "throughDate": "Outcome through {date}",
+    "wholeClub": "The whole club",
+    "clubItself": "The club itself",
+    "income": "Income",
+    "costs": "Costs",
+    "incomeTotal": "Total income",
+    "costsTotal": "Total costs",
+    "result": "Result",
+    "columns": {
+      "item": "Item",
+      "budget": "Budget",
+      "outcome": "Outcome",
+      "difference": "Difference",
+      "previous": "Previous year",
+      "current": "This year",
+      "opening": "Opening",
+      "closing": "Closing"
+    },
+    "assets": "Assets",
+    "equityAndLiabilities": "Equity and liabilities",
+    "equity": "Equity",
+    "liabilities": "Liabilities",
+    "resultForYear": "Result for the year",
+    "assetsTotal": "Total assets",
+    "equityAndLiabilitiesTotal": "Total equity and liabilities",
+    "unassigned": "Without a category",
+    "noLines": "No amounts",
+    "unknown": "–",
+    "summaryNote": "The club's own summary from {product}, not a formal annual report.",
+    "page": "Page {page} of {pages}",
+    "folder": "Budget papers",
+    "defaultName": "Budget {years}"
   }
 }

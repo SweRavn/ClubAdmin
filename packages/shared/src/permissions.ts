@@ -244,6 +244,12 @@ export const PERMISSIONS = [
   // person and the person's guardians.
   "group.badges.award",
   "person.badges.read",
+  // Club budgets (P3.10, ADR 0076): the club's budgets and their follow-up,
+  // and a group's own lines, which follow its cash desk's permissions.
+  "club.budget.read",
+  "club.budget.manage",
+  "group.budget.read",
+  "group.budget.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

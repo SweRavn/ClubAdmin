@@ -1233,7 +1233,22 @@
     "badges_full": "Föreningen har redan så många märken som får plats i listan.",
     "badge_name_taken": "Det finns redan ett märke med det namnet.",
     "badge_archived": "Det märket används inte längre. Ladda om sidan och försök igen.",
-    "badge_date_future": "Datumet kan inte ligga i framtiden."
+    "badge_date_future": "Datumet kan inte ligga i framtiden.",
+    "budget_period_taken": "Föreningen har redan en budget för den perioden.",
+    "budget_period_locked": "Perioden kan bara ändras medan budgetens första version är ett utkast.",
+    "budget_books_required": "En budget på konton kräver att föreningen har sin bokföring här.",
+    "budget_start_unavailable": "Det finns inget sådant att utgå från. Börja med en tom budget.",
+    "budget_not_draft": "Bara ett utkast kan ändras. Skapa en ny version.",
+    "budget_draft_exists": "Det finns redan ett utkast. Fortsätt med det.",
+    "budget_not_proposed": "Föreslå versionen innan den fastställs.",
+    "budget_empty": "Budgeten har inga belopp än.",
+    "budget_line_invalid": "En rad passar inte budgeten. Ladda om sidan och försök igen.",
+    "budget_months_invalid": "Månadernas belopp måste bli lika mycket som radens belopp.",
+    "budget_group_locked": "Gruppens rader är godkända. Be den som sköter budgeten att låsa upp dem.",
+    "budget_lines_full": "Budgeten har för många rader.",
+    "budget_category_taken": "Kontot eller källan hör redan till en annan kategori.",
+    "budget_agenda_item_missing": "Mötets dagordning har ingen punkt för underlaget. Lägg till punkten först.",
+    "budget_paper_unavailable": "Det finns ingen fastställd budget eller inget avslutat räkenskapsår att göra underlaget av."
   },
   "memberExport": {
     "columns": {
@@ -3603,7 +3618,7 @@
       "cash_desk_contribution_reminded": "{actor} påminde om ett lagbidrag",
       "cash_desk_contribution_paid": "Ett lagbidrag blev betalt",
       "cash_desk_contribution_refunded": "Ett betalt lagbidrag återbetalades",
-      "accounting_fiscal_year_purged": "Ett räkenskapsår togs bort när lagens tid för att spara bokföringen hade gått ut",
+      "accounting_fiscal_year_purged": "Ett räkenskapsår togs bort när bokföringen inte längre behövde sparas",
       "cash_desk_purged": "Lagkassans poster äldre än lagens tid för att spara bokföringen togs bort",
       "group_moved": "{actor} flyttade en grupp i föreningens träd",
       "match_documented": "{actor} startade dokumentationen av en match",
@@ -3631,7 +3646,23 @@
       "person_badge_given": "{actor} delade ut ett märke",
       "person_badge_taken_back": "{actor} tog tillbaka ett märke",
       "match_rule_note_changed": "{actor} ändrade klubbens tillägg till reglerna",
-      "group_match_formats_changed": "{actor} valde vilka spelformer gruppen har"
+      "group_match_formats_changed": "{actor} valde vilka spelformer gruppen har",
+      "budget_created": "{actor} skapade en budget",
+      "budget_changed": "{actor} ändrade en budget",
+      "budget_deleted": "{actor} tog bort ett budgetutkast",
+      "budget_version_created": "{actor} skapade en ny version av en budget",
+      "budget_version_proposed": "{actor} föreslog en budget",
+      "budget_version_adopted": "{actor} antecknade att en budget fastställdes",
+      "budget_version_deleted": "{actor} tog bort ett utkast till en budget",
+      "budget_lines_changed": "{actor} ändrade belopp i en budget",
+      "budget_lines_locked": "{actor} godkände en grupps rader i en budget",
+      "budget_lines_unlocked": "{actor} låste upp en grupps rader i en budget",
+      "budget_settings_changed": "{actor} ändrade vem som fastställer föreningens budget",
+      "budget_category_created": "{actor} lade till en budgetkategori",
+      "budget_category_changed": "{actor} ändrade en budgetkategori",
+      "budget_papers_requested": "{actor} beställde budgetunderlag till ett möte",
+      "budget_papers_rendered": "Ett budgetunderlag till ett möte blev klart",
+      "budget_purged": "En budget togs bort när lagens tid för att spara bokföringen hade gått ut"
     }
   },
   "groupAdmin": {
@@ -4753,6 +4784,16 @@
         "name": "Dela ut märken",
         "description": "Kan se vilka märken gruppens medlemmar har, dela ut dem och ta tillbaka ett som blev fel.",
         "example": "Till exempel kan en scoutledare ge fyra scouter ett märke på en gång."
+      },
+      "club_budget_read": {
+        "name": "Se budgetar",
+        "description": "Kan se föreningens alla budgetar och hur det går mot dem.",
+        "example": "Till exempel kan en styrelseledamot se hur mycket av årets budget som är använd."
+      },
+      "club_budget_manage": {
+        "name": "Hantera budgetar",
+        "description": "Kan skapa och ändra budgetar, godkänna lagens rader, föreslå och anteckna när budgeten fastställs och göra underlag till årsmötet.",
+        "example": "Till exempel kan kassören göra nästa års budget från årets utfall."
       }
     }
   },
@@ -8484,5 +8525,49 @@
     "addNamed": "Lägg till {form}",
     "backToAll": "Visa alla regler",
     "searchButton": "Sök"
+  },
+  "budgetPapers": {
+    "kind": {
+      "proposal": "Förslag till budget",
+      "followUp": "Budget och utfall",
+      "incomeStatement": "Resultaträkning",
+      "balanceSheet": "Balansräkning"
+    },
+    "period": "Period: {from} – {to}",
+    "madeOn": "Framtaget {date}",
+    "amountsIn": "Belopp i {currency}",
+    "version": "Version {number}",
+    "throughDate": "Utfall till och med {date}",
+    "wholeClub": "Hela föreningen",
+    "clubItself": "Föreningen själv",
+    "income": "Intäkter",
+    "costs": "Kostnader",
+    "incomeTotal": "Summa intäkter",
+    "costsTotal": "Summa kostnader",
+    "result": "Resultat",
+    "columns": {
+      "item": "Post",
+      "budget": "Budget",
+      "outcome": "Utfall",
+      "difference": "Skillnad",
+      "previous": "Föregående år",
+      "current": "I år",
+      "opening": "Ingående",
+      "closing": "Utgående"
+    },
+    "assets": "Tillgångar",
+    "equityAndLiabilities": "Eget kapital och skulder",
+    "equity": "Eget kapital",
+    "liabilities": "Skulder",
+    "resultForYear": "Årets resultat",
+    "assetsTotal": "Summa tillgångar",
+    "equityAndLiabilitiesTotal": "Summa eget kapital och skulder",
+    "unassigned": "Utan kategori",
+    "noLines": "Inga belopp",
+    "unknown": "–",
+    "summaryNote": "Föreningens egen sammanställning från {product}, inte en formell årsredovisning.",
+    "page": "Sida {page} av {pages}",
+    "folder": "Budgetunderlag",
+    "defaultName": "Budget {years}"
   }
 }

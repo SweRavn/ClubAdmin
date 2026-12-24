@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { budgetCategories } from "../budgets.ts";
 import { cashDeskCategories } from "../cash-desks.ts";
 import { addDays, type CountryPack, easterSunday, isoDate, personalIdFormat } from "../types.ts";
 import { NO_ACCOUNTING } from "./accounting.ts";
@@ -11,6 +12,28 @@ export const NO: CountryPack = {
   cashDesks: {
     categories: cashDeskCategories({ cups: "7440", material: "6550", referees: "7430" }),
     exemptVatCode: "no.exempt",
+  },
+  budgets: {
+    // NIF's model statutes (lovnorm): the annual meeting adopts the budget.
+    adoptingBody: "annual_meeting",
+    categories: budgetCategories({
+      "income.membership": ["3100"],
+      "income.training": ["3110"],
+      "income.events": ["3120", "3130"],
+      "income.cash_desks": ["3150", "3160"],
+      "income.grants": ["3410", "3420", "3430", "3440", "3450", "3460"],
+      "income.sponsors": ["3200", "3210", "3900"],
+      "income.other": ["3000", "3010", "3600", "3990", "8040", "8060"],
+      "cost.events": ["7320", "7420", "7430", "7440"],
+      "cost.cash_desks": ["7450"],
+      "cost.rent": ["6300", "6340", "6360", "6600"],
+      "cost.material": ["4000", "4010", "6540", "6550", "6560"],
+      "cost.claims": ["7100", "7140", "7150"],
+      "cost.other": [
+        ...["5000", "5400", "5900", "6000", "6800", "6860", "6900", "6940", "7300", "7400"],
+        ...["7410", "7500", "7700", "7710", "7770", "7790", "8140", "8160"],
+      ],
+    }),
   },
   invoicing: {
     reference: { kind: "kid", modulus: 10 },
@@ -81,10 +104,10 @@ export const NO: CountryPack = {
         { title: "Godkjenne forretningsorden" },
         { title: "Velge dirigent, referent og to medlemmer til å underskrive protokollen" },
         { title: "Behandle idrettslagets årsberetning" },
-        { title: "Behandle idrettslagets regnskap" },
+        { title: "Behandle idrettslagets regnskap", key: "annual_report" },
         { title: "Behandle forslag og saker" },
         { title: "Fastsette medlemskontingent" },
-        { title: "Vedta idrettslagets budsjett" },
+        { title: "Vedta idrettslagets budsjett", key: "budget" },
         { title: "Behandle idrettslagets organisasjonsplan" },
         { title: "Valg" },
       ],

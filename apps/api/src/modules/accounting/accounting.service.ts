@@ -65,7 +65,12 @@ import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/ru
 import * as repo from "./accounting.repository.ts";
 import { type AttestationGate, attestationGate } from "./attestation.ts";
 import { convertMinor, type ExchangeRate, type ExchangeRatesService } from "./exchange-rates.ts";
-import { VAT_SETTLEMENT_SOURCE, vatSettlementIn } from "./reports.repository.ts";
+import {
+  type PeriodSumRow,
+  periodSums,
+  VAT_SETTLEMENT_SOURCE,
+  vatSettlementIn,
+} from "./reports.repository.ts";
 import { vatFigures } from "./reports.service.ts";
 
 export interface SettingsView {
@@ -1338,6 +1343,60 @@ export class AccountingService {
       year: { id: year.id, startsOn: year.startsOn, endsOn: year.endsOn, currency: year.currency },
       sums: await repo.groupCentreSums(tx, year.id, groupIds),
     };
+  }
+
+  // --- P3.10: budgets ------------------------------------------------------------------
+
+  /** The club's fiscal years, latest first; empty without books. */
+  async fiscalYearsInTx(
+    tx: Tx,
+  ): Promise<{ id: string; startsOn: string; endsOn: string; status: string; currency: string }[]> {
+    if (!(await repo.settings(tx))) return [];
+    return (await repo.years(tx)).map((y) => ({
+      id: y.id,
+      startsOn: y.startsOn,
+      endsOn: y.endsOn,
+      status: y.status,
+      currency: y.currency,
+    }));
+  }
+
+  /** The chart's income and cost accounts by number, without the closing's result account. */
+  async resultAccountsInTx(
+    tx: Tx,
+  ): Promise<
+    { id: string; number: string; name: string; kind: "income" | "cost"; active: boolean }[]
+  > {
+    const settings = await repo.settings(tx);
+    if (!settings) return [];
+    return repo.resultAccounts(tx, settings.postingRules.result_transfer ?? null);
+  }
+
+  /** The groups' cost centres, for those that have one. */
+  costCentresOfGroupsInTx(tx: Tx, groupIds: readonly string[]): Promise<Map<string, string>> {
+    return repo.centresOfGroups(tx, groupIds);
+  }
+
+  /**
+   * The cost centres below the given ones, themselves included (all of the
+   * club's with null), with their parents and groups.
+   */
+  costCentreTreeInTx(tx: Tx, roots: readonly string[] | null): Promise<repo.CostCentreNode[]> {
+    return repo.costCentreTree(tx, roots);
+  }
+
+  /**
+   * The income and costs of a period of whole months per account, cost
+   * centre and month, from the monthly sums: debit less credit, so a
+   * cost is positive and income negative. With cost centres, only theirs.
+   */
+  async outcomeInTx(
+    tx: Tx,
+    p: { from: string; to: string; centreIds: readonly string[] | null },
+  ): Promise<PeriodSumRow[]> {
+    const settings = await repo.settings(tx);
+    if (!settings || p.centreIds?.length === 0) return [];
+    return periodSums(tx, { ...p, transfer: settings.postingRules.result_transfer ?? null });
   }
 
   // --- Internals -----------------------------------------------------------------------

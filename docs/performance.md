@@ -295,12 +295,15 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The operators' watch sources (P3.19) | 1 | budget 50 |
   | The treasurer's cash desk overview, a desk's reconciliations, the categories (P3.8) | 7, 2, 1 | budget 40, 15, 10 |
   | A group's cash desk, the families' summary, a desk's entries (P3.8) | 8, 6, 7 | budget 50, 40, 70 |
-  | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 36, 40, 10 | budget 480, 520, 90 |
+  | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 39, 43, 10 | budget 480, 520, 90 |
   | A receipt's upload, its uploaded mark, its download link (P3.8) | 8, 6, 5 | budget 120, 95, 45 |
   | A desk's contributions, one contribution's shares, a contribution's preview (P3.8) | 3, 4, 8 | budget 55, 35, 130 |
   | Reminding the unpaid shares, cancelling a whole contribution (P3.8) | 9, 25 | budget 100, 360 |
-  | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 32, 8 | budget 450, 50, 500, 120 |
+  | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 35, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
+  | The club's budgets, its budget categories, a version's lines (P3.10) | 1, 1, 2 | budget 20, 20, 20 |
+  | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 12, 12 | budget 70, 140 |
+  | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
   | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 200, 115 |

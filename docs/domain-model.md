@@ -1029,6 +1029,22 @@ managers and registrars get the notice `membership.left`.
   deletes them after the country pack's period (#37), keeping the deleted
   entries' sum in `cash_desks.purged_minor` so that a balance through a date
   stays right, and deletes a closed desk once nothing of it is left.
+- **Club budgets** (P3.10, ADR 0076; migrations 0100-0102). `budgets` (a
+  period of whole months, `mode` accounts or categories, `outcome_from`
+  books or modules, cash or accrual), `budget_versions` (draft, proposed,
+  adopted, superseded; the body, the date, the meeting and its decision; one
+  draft and one adopted at a time; triggers keep them), `budget_lines` (a
+  group, a cost centre or neither; an account or a category; the amount, per
+  month if wanted; `locked` when the treasurer accepted the group's),
+  `budget_categories` (seeded from the country pack; the `sources` and
+  `account_numbers` each collects), `budget_settings` (the adopting body, the
+  papers' folder) and `budget_papers` (a paper's figures, its document, when
+  it was made). `accounting_period_sums` are the books' monthly sums per
+  account, cost centre and project, derived by a deferred trigger from the
+  posted vouchers (no history). Modules report their money without books
+  through `BudgetOutcomes` (`modules/budget-outcomes`, the rules in its file
+  header). Person IDs in `budgets.references.ts`. `accounting:retention`
+  deletes a budget with the books of its period.
 - **Forms of a sport and their rules** (P3.24, ADR 0073 decisions 6 and 7;
   migration 0092): `match_formats.form` has what a form says beyond a format
   (the ways to play it, the fewest on the court, court, net and ball,

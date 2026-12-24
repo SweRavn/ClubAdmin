@@ -1402,6 +1402,47 @@ export const POLICIES: readonly Policy[] = [
   ),
   // Badges (P3.23 part C): the group's leaders and owners give them; a
   // person's are read by them, the person and the person's guardians.
+  // Club budgets (P3.10, ADR 0076). A group's budget follows its cash desk:
+  // its keepers fill in its lines, its readers follow it up, and a section's
+  // also below it. A collection holds no money: its sum is for those who
+  // read every group's.
+  definePolicy(
+    "club.budget.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.budget.read", resource.clubId) ||
+        actor.holds("club.budget.manage", resource.clubId)),
+  ),
+  definePolicy(
+    "club.budget.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.budget.manage", resource.clubId),
+  ),
+  definePolicy(
+    "group.budget.read",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.budget.read", resource.clubId) ||
+        actor.holds("club.budget.manage", resource.clubId) ||
+        actor.holds("club.cash_desks.read", resource.clubId) ||
+        actor.holds("club.cash_desks.manage", resource.clubId) ||
+        (resource.groupKind !== "collection" &&
+          (actor.holds("group.cash_desk.read", resource) ||
+            actor.holds("group.cash_desk.manage", resource)))),
+  ),
+  definePolicy(
+    "group.budget.manage",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.groupKind !== "collection" &&
+      (actor.holds("club.budget.manage", resource.clubId) ||
+        actor.holds("club.cash_desks.manage", resource.clubId) ||
+        actor.holds("group.cash_desk.manage", resource)),
+  ),
   definePolicy(
     "group.badges.award",
     "group",

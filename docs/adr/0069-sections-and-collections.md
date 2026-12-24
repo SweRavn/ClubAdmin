@@ -240,3 +240,12 @@ cost centre does its cash desk roll up to?
   posted in the section itself are candidates for its tree; authorization
   walks a group's ancestors, so each level costs a few pages per request,
   bounded by the five levels.
+
+## Amendment (P3.10, ADR 0076, 2026-12-24)
+- The money summary's figures from the books come from the monthly sums
+  (`accounting_period_sums`): their cost follows the cost centres and the
+  months, not the vouchers ([#43](https://github.com/SweRavn/ClubAdmin/issues/43),
+  the money summary's part).
+- A section's budget is its own lines and everything below it; a collection
+  has no budget of its own, only the sum of its groups for those who read
+  every group's.

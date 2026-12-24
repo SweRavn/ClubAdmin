@@ -455,6 +455,23 @@ export const AUDIT_ACTIONS = [
   "cash_desk_contribution.paid",
   "cash_desk_contribution.refunded",
   "cash_desk.purged",
+  // Club budgets (P3.10, ADR 0076): IDs and counts, never the amounts.
+  "budget.created",
+  "budget.changed",
+  "budget.deleted",
+  "budget.version.created",
+  "budget.version.proposed",
+  "budget.version.adopted",
+  "budget.version.deleted",
+  "budget.lines.changed",
+  "budget.lines.locked",
+  "budget.lines.unlocked",
+  "budget.settings.changed",
+  "budget.category.created",
+  "budget.category.changed",
+  "budget.papers.requested",
+  "budget.papers.rendered",
+  "budget.purged",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

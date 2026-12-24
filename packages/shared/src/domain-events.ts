@@ -366,6 +366,8 @@ export const DOMAIN_EVENTS = {
   "match.note.uploaded": z.object({ clubId: id, noteId: id }),
   /** A note with a recording is gone, however (written by a trigger): the recording goes too. */
   "match.note.deleted": z.object({ clubId: id, noteId: id }),
+  /** Papers of a budget were asked for (P3.10): the worker renders their PDFs. */
+  "budget.papers.requested": z.object({ clubId: id, paperIds: z.array(id).min(1).max(10) }),
 } as const;
 
 export type DomainEventType = keyof typeof DOMAIN_EVENTS;

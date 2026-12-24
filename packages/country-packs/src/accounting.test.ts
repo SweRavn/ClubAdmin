@@ -44,6 +44,23 @@ describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
       }
     });
 
+    it("gives budgets categories that take each account and each source once (P3.10)", () => {
+      const { categories } = pack.budgets;
+      expect(new Set(categories.map((c) => c.key)).size).toBe(categories.length);
+      const sources = categories.flatMap((c) => c.sources);
+      expect(new Set(sources).size).toBe(sources.length);
+      const accounts = categories.flatMap((c) => c.accountNumbers);
+      expect(new Set(accounts).size).toBe(accounts.length);
+      for (const chart of rules.charts) {
+        // Every income and cost account but the closing's own is in a category of its kind.
+        for (const a of chart.accounts.filter((x) => x.kind === "income" || x.kind === "expense")) {
+          if (a.number === chart.postingRoles.result_transfer) continue;
+          const category = categories.find((c) => c.accountNumbers.includes(a.number));
+          expect(category?.kind, a.number).toBe(a.kind === "income" ? "income" : "cost");
+        }
+      }
+    });
+
     it("reports every VAT code in a box of the VAT return", () => {
       for (const vat of rules.vatCodes) {
         // VAT goes to a box when there is VAT; sales and exempt sales report their base.

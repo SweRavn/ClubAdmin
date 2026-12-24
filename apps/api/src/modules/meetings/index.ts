@@ -3,4 +3,5 @@
 // agenda templates and tasks ("Mina uppgifter").
 export { MeetingsModule } from "./meetings.module.ts";
 export { MEETING_PERSON_REFERENCES } from "./meetings.references.ts";
+export type { MeetingKey } from "./meetings.repository.ts";
 export { MeetingsService } from "./meetings.service.ts";
