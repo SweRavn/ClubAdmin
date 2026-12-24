@@ -1,7 +1,7 @@
 # 0079 — Facility booking: places made of units, requests that are decided, slots that never overlap
 
-**Status:** Proposed (2026-12-24, for P3.15). The club's own places first is
-decided; points marked _chosen here_ wait for the maintainer. Builds on ADR
+**Status:** Accepted (2026-12-24, P3.15; not built). The points
+marked _chosen here_ were confirmed the same day. Builds on ADR
 0034 (places and activities), ADR 0054 (programmes), ADR 0065 and ADR 0081
 (invoices) and the integration plugins (ADR 0051, amendment of the same day).
 

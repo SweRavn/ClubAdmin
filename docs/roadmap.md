@@ -187,11 +187,11 @@ public pages and in the app for adults, never to a child's own account, and
 nothing is tracked (P3.12); videos in the training library are links that
 open outside the product (P3.13); facility booking starts with the club's
 own places, and integration plugins are proved against a fake outside
-system before any real one (P3.15). The designs' remaining proposals are in
-ADR 0078, ADR 0079, ADR 0081 and the prompts, marked "chosen here".
+system before any real one (P3.15). The proposals in ADR 0078, ADR 0079,
+ADR 0081 and the prompts, marked "chosen here", were confirmed the same day.
 
 **Open decisions for Phase 3** (each settled in its ADR before its
-prompt): the proposals of 2026-12-24 above wait for the maintainer; the
+prompt): none left; the
 product's new name is Laganda (ADR 0071).
 
 ## Fas S — Security before launch

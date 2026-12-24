@@ -319,9 +319,9 @@ news archive, read from the JSON state the page embeds) and
 `plugins/no-nif-news` (`no.nif.news`, Norges idrettsforbund's news listing,
 read from its server-rendered markup), bundled with the API.
 
-## Amendment (proposed 2026-12-24 for P3.15, plugin API 1.3.0): integrations
+## Amendment (accepted 2026-12-24 for P3.15, plugin API 1.3.0): integrations
 
-**Status:** proposed; "no real municipality's system yet" is decided. So far
+**Status:** accepted, not built; "no real municipality's system yet" is decided. So far
 a plugin answers when it is asked. An integration also **keeps something in
 step** with a system outside: a municipality's booking system first, the
 federations' registers later. The contract grows without breaking 1.0–1.2

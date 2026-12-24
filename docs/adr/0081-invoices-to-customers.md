@@ -1,6 +1,6 @@
 # 0081 — Invoices to customers: companies and others outside the club
 
-**Status:** Proposed (2026-12-24). Amends ADR 0065. Needed by P3.12
+**Status:** Accepted (2026-12-24; not built). Amends ADR 0065. Needed by P3.12
 (sponsors) and P3.15 (outside renters); whichever starts first builds it.
 
 **Context.** The roadmap says that a sponsor and a renter are invoiced
