@@ -105,6 +105,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.5 Bookkeeping](P3.5-bookkeeping.md) | P3.4 |
 | [P3.6 Payments](P3.6-payments.md) | P3.5 |
 | [P3.7 Member fees and invoicing](P3.7-member-fees.md) | P3.6 |
+| [P3.11 Public club pages](P3.11-public-club-pages.md) (parts A–C) | P3.3, P3.22 |
 | [P3.11b Club addresses: subdomains and own domains](P3.11b-club-domains.md) | P3.11, P3.21 |
 | [P3.18 Automations and applets](P3.18-automations-and-applets.md) | P3.7 |
 | [P3.19 Watching federations and foundations](P3.19-watches-and-foundations.md) | P3.18 |
