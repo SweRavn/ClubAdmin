@@ -223,6 +223,8 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.expenses.attest": role("group", "finance"),
   "club.expenses.attest": role("club", "finance"),
   "club.expenses.read": derived("group.expenses.attest"),
+  "club.expenses.pay": role("club", "finance", true),
+  "club.payout_batches.read": derived("club.expenses.attest"),
   // Volunteer duties (P2.6): signing up needs no permission (the family's
   // players, the type's minimum age); planning a group's shifts and quotas,
   // every group's and the club's shifts, and the catalogue need these.
@@ -540,6 +542,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "billing.invoices.read",
       "club.carpools.manage",
       "club.expenses.attest",
+      "club.expenses.pay",
       "club.grants.read",
       "club.grants.report",
       "club.accounting.read",

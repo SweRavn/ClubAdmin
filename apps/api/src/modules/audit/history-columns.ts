@@ -989,6 +989,19 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.booking_requests":
     "who asked for a space and the answer, with a note only the two sides read: on the request's page (booking_request.*)",
   "public.bookings": "the times of a request: on the request's page (booking.*, booking_request.*)",
+  // Paying claims (P3.9): the account is the person's own, and nobody else
+  // sees its history; batches are shown on their page, every change in the
+  // audit log (expense.payout_*).
+  "public.expense_settings":
+    "where the claims' receipts are kept and the next batch number (no personal data)",
+  "public.expense_claim_receipts":
+    "a claim's receipts: shown with the claim, created with it (expense.claim.submitted)",
+  "public.expense_payout_accounts":
+    "a person's payout account, sealed (redacted here): the person's own (expense.payout_account.*)",
+  "public.expense_payout_batches":
+    "batches of claims to pay: on their page and in the audit log (expense.payout_batch.*)",
+  "public.expense_payout_items":
+    "the claims in a batch and their payouts: on the batch's page (expense.payout_batch.*)",
   // Volunteer duties (P2.6): the catalogue, quotas and settings on their
   // pages, every change in the audit log (duty.*); swaps and unavailability
   // are the person's own, shown where they are made.
@@ -996,6 +1009,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the club's duty types: on the duty types page, changes in the audit log (duty.type.*)",
   "public.duty_quotas":
     "a group's shifts per player and season: in the quota overview, changes in the audit log (duty.quota.set)",
+  "public.duty_buyouts":
+    "duties bought out: for the family and the group's planners, changes in the audit log (duty.buyout.*)",
   "public.duty_settings":
     "the club's duty settings: on the settings page, changes in the audit log (duty.settings.updated)",
   "public.group_duty_settings":
@@ -1069,6 +1084,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the club's next receipt number (no personal data): taken when a payment is paid",
   "public.payments":
     "payment attempts and receipts: on the request's page and the club's payments (payment.*)",
+  "public.payment_receipt_documents":
+    "the receipts' stored PDFs (no personal data): linked from the payment",
   "public.payment_refunds":
     "refunds of a payment: shown with the payment and in the audit log (payment.refunded)",
   // Member fees (P3.7): plans and invoices on the treasurer's pages, every
@@ -1088,6 +1105,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.fee_invoice_lines": "an invoice's lines: shown with the invoice (invoice.*)",
   "public.fee_invoice_payments":
     "payments of an invoice: shown with the invoice (invoice.payment_registered, invoice.paid)",
+  "public.fee_payer_credits":
+    "what a payer has left from before: on their fee page and the treasurer's list (fee.credit.*)",
   "public.fee_invoice_reminders":
     "reminders of an invoice and a charged reminder fee: shown with the invoice (invoice.reminded)",
   "public.exchange_rates": "the Riksbank's published exchange rates (global, no personal data)",

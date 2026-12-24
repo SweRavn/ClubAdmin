@@ -53,8 +53,12 @@ export type FeeInvoiceKind = (typeof FEE_INVOICE_KINDS)[number];
 export const FEE_INVOICE_STATUSES = ["open", "partly_paid", "paid", "credited"] as const;
 export type FeeInvoiceStatus = (typeof FEE_INVOICE_STATUSES)[number];
 
-/** Where a payment of an invoice came from. The enum may grow (ADR 0029). */
-export const FEE_INVOICE_PAYMENT_SOURCES = ["provider", "manual", "bank_file"] as const;
+/**
+ * Where a payment of an invoice came from; `credit` (P3.9): the payer's
+ * credit used on it (positive), or money left over moved from it to the
+ * payer's credit (negative). The enum may grow (ADR 0029).
+ */
+export const FEE_INVOICE_PAYMENT_SOURCES = ["provider", "manual", "bank_file", "credit"] as const;
 export type FeeInvoicePaymentSource = (typeof FEE_INVOICE_PAYMENT_SOURCES)[number];
 
 /** Why a line costs less than the fee. The enum may grow (ADR 0029). */
@@ -391,6 +395,8 @@ export const FeeInvoiceRunPreviewSchema = z
     invoiceCount: z.number().int(),
     lineCount: z.number().int(),
     totalMinor: z.number().int(),
+    /** Deducted from the payers' credits on these invoices. */
+    creditMinor: z.number().int(),
     /** Lines already invoiced (a re-run only adds what is missing). */
     alreadyInvoiced: z.number().int(),
     /** Lines left out by an exemption. */
@@ -401,6 +407,8 @@ export const FeeInvoiceRunPreviewSchema = z
         payer: PersonSummarySchema,
         dueDate: isoDate,
         totalMinor: z.number().int(),
+        /** Deducted from the payer's credit; the rest is what they pay. */
+        creditMinor: z.number().int(),
         lines: z.array(FeeInvoiceLineDraftSchema),
       }),
     ),
@@ -463,6 +471,8 @@ export const FeeInvoicePaymentSchema = z
     source: z.enum(FEE_INVOICE_PAYMENT_SOURCES),
     /** The P3.6 payment when paid through a provider. */
     paymentId: z.uuid().nullable(),
+    /** `credit`, used here: the number of the invoice the credit comes from. */
+    creditInvoiceNumber: z.number().int().nullable(),
     by: PersonSummarySchema.nullable(),
     createdAt: time,
   })
@@ -537,6 +547,62 @@ export const FeeInvoiceSchema = z
   .openapi("FeeInvoice");
 export type FeeInvoice = z.infer<typeof FeeInvoiceSchema>;
 
+/** What a club owes a payer (P3.9, #31): deducted from their next invoice, or refunded. */
+export const MyFeeCreditSchema = z
+  .object({
+    clubId: z.uuid(),
+    clubName: z.string(),
+    payer: PersonSummarySchema,
+    amountMinor: z.number().int(),
+    currency,
+  })
+  .openapi("MyFeeCredit");
+
+/** "Avgifter och betalningar": the invoices, and on the first page the credits. */
+export const MyFeesSchema = z
+  .object({
+    items: z.array(FeeInvoiceSummarySchema),
+    nextCursor: z.uuid().nullable(),
+    credits: z.array(MyFeeCreditSchema),
+  })
+  .openapi("MyFees");
+export type MyFees = z.infer<typeof MyFeesSchema>;
+
+/** Where a kept credit comes from. The enum may grow (ADR 0029). */
+export const FEE_CREDIT_SOURCES = ["credit_note", "overpayment"] as const;
+export type FeeCreditSource = (typeof FEE_CREDIT_SOURCES)[number];
+
+export const FeeCreditSchema = z
+  .object({
+    id: z.uuid(),
+    /** None: hidden (protected identity). */
+    payer: PersonSummarySchema.nullable(),
+    source: z.enum(FEE_CREDIT_SOURCES),
+    amountMinor: z.number().int(),
+    /** What is left: neither used nor refunded. */
+    remainingMinor: z.number().int(),
+    currency,
+    invoiceId: z.uuid(),
+    invoiceNumber: z.number().int(),
+    /** The payer pays for nobody in the club any more: refund it. */
+    payerLeft: z.boolean(),
+    createdAt: time,
+  })
+  .openapi("FeeCredit");
+export type FeeCredit = z.infer<typeof FeeCreditSchema>;
+
+export const FeeCreditPageSchema = z
+  .object({ items: z.array(FeeCreditSchema), nextCursor: z.uuid().nullable() })
+  .openapi("FeeCreditPage");
+export type FeeCreditPage = z.infer<typeof FeeCreditPageSchema>;
+
+/** What is left of a credit was paid out to the payer. */
+export const RefundFeeCreditSchema = z
+  .object({ refundedOn: isoDate })
+  .strict()
+  .openapi("RefundFeeCreditRequest");
+export type RefundFeeCreditInput = z.input<typeof RefundFeeCreditSchema>;
+
 export const FeeInvoicePageSchema = z
   .object({ items: z.array(FeeInvoiceSummarySchema), nextCursor: z.uuid().nullable() })
   .openapi("FeeInvoicePage");
@@ -566,6 +632,8 @@ export const RegisterFeeInvoicePaymentSchema = z
   .object({
     amountMinor: z.number().int().min(1).max(100_000_000),
     paidOn: isoDate,
+    /** What is paid too much is kept as a credit (the default); false: it waits for a refund. */
+    keepAsCredit: z.boolean().default(true),
   })
   .strict()
   .openapi("RegisterFeeInvoicePaymentRequest");
@@ -575,6 +643,8 @@ export type RegisterFeeInvoicePaymentInput = z.input<typeof RegisterFeeInvoicePa
 export const CreateFeeCreditNoteSchema = z
   .object({
     reason: z.string().trim().min(1).max(200),
+    /** What was already paid is kept for the payer's next invoice instead of refunded. */
+    keepAsCredit: z.boolean().default(false),
     lines: z
       .array(
         z

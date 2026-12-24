@@ -21,6 +21,10 @@ import {
   MyPaymentsQuerySchema,
   MyPaymentsSchema,
   type Payment,
+  type PaymentReceiptLink,
+  PaymentReceiptLinkSchema,
+  type PaymentReceiptQuery,
+  PaymentReceiptQuerySchema,
   type PaymentRequest,
   PaymentRequestSchema,
   type PersonSummary,
@@ -209,6 +213,50 @@ export class PaymentsController {
     return this.toRequest(authz, view, []);
   }
 
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/payment-requests/:requestId/receipt",
+    summary: "A short-lived link to the PDF receipt of a paid request, or of a refund",
+    tags: TAGS,
+    access: { permission: "payment.pay", resource: "payment_request" },
+    request: { params: RequestParamsSchema, query: PaymentReceiptQuerySchema },
+    response: PaymentReceiptLinkSchema,
+  })
+  @RequiresEntitlement("payments")
+  requestReceipt(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RequestParamsSchema>,
+    @Query() query: PaymentReceiptQuery,
+  ): Promise<PaymentReceiptLink> {
+    return this.payments.requestReceipt(
+      tenantContext(authz, params.clubId),
+      params.requestId,
+      query,
+    );
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/payments/:paymentId/receipt",
+    summary: "The same link for the club's treasurer",
+    tags: TAGS,
+    access: { permission: "club.payments.read", resource: "club" },
+    request: { params: PaymentParamsSchema, query: PaymentReceiptQuerySchema },
+    response: PaymentReceiptLinkSchema,
+  })
+  @RequiresEntitlement("payments")
+  paymentReceipt(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof PaymentParamsSchema>,
+    @Query() query: PaymentReceiptQuery,
+  ): Promise<PaymentReceiptLink> {
+    return this.payments.paymentReceipt(
+      tenantContext(authz, params.clubId),
+      params.paymentId,
+      query,
+    );
+  }
+
   // --- The club ------------------------------------------------------------------------
 
   @Endpoint({
@@ -374,6 +422,7 @@ export class PaymentsController {
               method: p.method,
               providerReference: p.paymentReference,
               paidBy: p.paidByPersonId ? (people.get(p.paidByPersonId) ?? null) : null,
+              pdfAvailable: view.receiptPdf,
             }
           : null,
       canPay: canPay(authz.actor, r, p?.status === "pending"),

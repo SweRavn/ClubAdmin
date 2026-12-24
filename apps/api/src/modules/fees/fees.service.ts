@@ -13,6 +13,10 @@
 //   module's handler in its transaction), a payment registered by hand, or
 //   a refund. Each posts on its own voucher: bank against receivables
 //   when the invoice was posted, otherwise against the fees' income.
+// - Credits (P3.9, #31): what a payer paid too much, or paid and got
+//   credited, is kept in a ledger (an invoice payment of source `credit`
+//   moves it off the invoice) and pays their next invoices in a run
+//   (`spendCredits`); a liability in the books until it is used or refunded.
 // - Mistakes: credit notes (whole or parts of lines) in the same number
 //   series, posted in reverse; an invoice is never edited.
 // - The books are optional: without them, or in another currency than the
@@ -20,6 +24,7 @@
 
 import {
   ageOn,
+  type BankAccountKind,
   getCountryPack,
   type InvoicingRules,
   isSupportedCountry,
@@ -62,6 +67,8 @@ import {
   localDate,
   type MyFeesQuery,
   type PostingRole,
+  type RefundFeeCreditInput,
+  RefundFeeCreditSchema,
   type RegisterFeeInvoicePaymentInput,
   RegisterFeeInvoicePaymentSchema,
   type UpdateFeePlanInput,
@@ -73,6 +80,8 @@ import { DomainError, isDomainError } from "../../platform/domain/domain-error.t
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import type { AccountingService, PostingInput } from "../accounting/index.ts";
 import type { PaymentsService } from "../payments/index.ts";
+import * as creditsRepo from "./fee-credits.repository.ts";
+import { creditPerInvoice, type CreditUse, spendCredits } from "./fee-credits.ts";
 import {
   type Candidate,
   computeRun,
@@ -117,6 +126,8 @@ export interface RunPreview {
   runId: string | null;
   currency: string;
   result: RunResult;
+  /** Deducted from the payers' credits, by the invoice's place in the result. */
+  credits: Map<number, number>;
   planNames: Map<string, string>;
 }
 
@@ -125,7 +136,7 @@ export interface InvoiceView {
   clubName: string;
   organisationNumber: string | null;
   lines: repo.LineRow[];
-  payments: repo.InvoicePaymentRow[];
+  payments: (repo.InvoicePaymentRow & { creditInvoiceNumber: number | null })[];
   credits: { id: string; number: number } | null;
   creditNotes: { id: string; number: number }[];
   reminders: repo.ReminderRow[];
@@ -200,19 +211,37 @@ export class FeesService {
         const invoice = await repo.invoiceOfRequest(tx, request.id);
         if (!invoice) return;
         const club = await repo.clubFacts(tx);
-        await this.recordPayment(tx, invoice, {
+        const paidOn = localDate(payment.paidAt, club.timeZone);
+        const { invoice: after } = await this.recordPayment(tx, invoice, {
           amountMinor: payment.amountMinor,
-          paidOn: localDate(payment.paidAt, club.timeZone),
+          paidOn,
           source: "provider",
           paymentId: payment.id,
           refundId: null,
           byPersonId: payment.paidByPersonId,
         });
+        // Paid by bank meanwhile, for example: what is too much is kept.
+        await this.keepCredit(tx, after, payment.amountMinor, { on: paidOn });
       },
-      refunded: async (tx, request, refund) => {
+      refunding: async (tx, request, refund) => {
         const invoice = await repo.invoiceOfRequest(tx, request.id);
         if (!invoice) return;
+        const kept = await creditsRepo.creditsFromInvoice(tx, invoice.id);
+        const left = kept.reduce((sum, c) => sum + c.remainingMinor, 0);
+        // Never more than what is paid on the invoice or still kept from it:
+        // a credit that paid another invoice is not paid back too.
+        if (refund.amountMinor > invoice.paidMinor + left) throw new DomainError("fee_credit_used");
+      },
+      refunded: async (tx, request, refund) => {
+        const seen = await repo.invoiceOfRequest(tx, request.id);
+        if (!seen) return;
         const club = await repo.clubFacts(tx);
+        const invoice = await this.returnCredit(
+          tx,
+          seen,
+          refund.amountMinor,
+          localDate(refund.refundedAt, club.timeZone),
+        );
         await this.recordPayment(tx, invoice, {
           amountMinor: -refund.amountMinor,
           paidOn: localDate(refund.refundedAt, club.timeZone),
@@ -288,6 +317,24 @@ export class FeesService {
       });
       return this.settingsInTx(tx);
     });
+  }
+
+  /** Who pays when the club pays people (P3.9): its name, number and own account from the settings. */
+  async payoutDebtorInTx(tx: Tx): Promise<{
+    name: string;
+    organisationNumber: string | null;
+    account: { kind: BankAccountKind; number: string } | null;
+  }> {
+    const club = await repo.clubFacts(tx);
+    const settings = await repo.settings(tx);
+    const kind = settings.bankAccountKind as BankAccountKind | null;
+    const number =
+      kind && settings.bankAccount ? normalizeBankAccount(kind, settings.bankAccount) : null;
+    return {
+      name: club.name,
+      organisationNumber: club.organisationNumber,
+      account: kind && number ? { kind, number } : null,
+    };
   }
 
   private async settingsInTx(tx: Tx): Promise<SettingsView> {
@@ -542,7 +589,14 @@ export class FeesService {
     if (!data.confirm) {
       return this.db.withTenant(context, async (tx) => {
         const { result, club, plans } = await this.compute(tx, data);
-        return { runId: null, currency: club.currency, result, planNames: namesOf(plans) };
+        const uses = await this.creditsForRun(tx, result.invoices, club.currency, false);
+        return {
+          runId: null,
+          currency: club.currency,
+          result,
+          credits: creditPerInvoice(uses),
+          planNames: namesOf(plans),
+        };
       });
     }
     return this.db.withTenant(context, async (tx) => {
@@ -550,8 +604,16 @@ export class FeesService {
       await repo.takeNumbers(tx, 0);
       const { result, club, plans, issueDate, groups } = await this.compute(tx, data);
       if (result.invoices.length === 0) {
-        return { runId: null, currency: club.currency, result, planNames: namesOf(plans) };
+        return {
+          runId: null,
+          currency: club.currency,
+          result,
+          credits: new Map(),
+          planNames: namesOf(plans),
+        };
       }
+      const uses = await this.creditsForRun(tx, result.invoices, club.currency, true);
+      const credits = creditPerInvoice(uses);
       const rules = this.rulesOf(club.country);
       const settings = await repo.settings(tx);
       const runId = uuidv7();
@@ -615,13 +677,16 @@ export class FeesService {
             groupId: groups.get(`${line.personId}|${line.planId}`) ?? null,
           });
         }
+        // What the payer's credit does not pay; nothing left: no request.
+        const leftMinor = draft.totalMinor - (credits.get(index) ?? 0);
+        if (leftMinor <= 0) return;
         requests.push({
           id: uuidv7(),
           clubId: context.clubId,
           resourceId: id,
           personId: draft.payerPersonId,
           payerPersonId: null,
-          amountMinor: draft.totalMinor,
+          amountMinor: leftMinor,
           currency: club.currency,
           description: data.name,
           dueAt: new Date(`${draft.dueDate}T22:00:00Z`),
@@ -668,13 +733,221 @@ export class FeesService {
         });
         if (voucherId) for (const i of invoices) await repo.setInvoiceVoucher(tx, i.id, voucherId);
       }
+      await this.useCredits(
+        tx,
+        uses.map((u) => ({ ...u, invoiceId: invoices[u.index]!.id })),
+        { on: issueDate, by: context.personId ?? null },
+      );
       for (let i = 0; i < invoices.length; i += 1000) {
         await outbox.publish(tx, "invoice.issued", {
           clubId: context.clubId,
           invoiceIds: invoices.slice(i, i + 1000).map((x) => x.id),
         });
       }
-      return { runId, currency: club.currency, result, planNames: namesOf(plans) };
+      return { runId, currency: club.currency, result, credits, planNames: namesOf(plans) };
+    });
+  }
+
+  // --- Payers' credits (P3.9, #31) --------------------------------------------------------
+
+  /** What the payers' credits pay of a run's invoices; locked when the run is confirmed. */
+  private async creditsForRun(
+    tx: Tx,
+    invoices: readonly { payerPersonId: string; totalMinor: number }[],
+    currency: string,
+    lock: boolean,
+  ): Promise<CreditUse[]> {
+    const payers = [...new Set(invoices.map((i) => i.payerPersonId))];
+    return spendCredits(invoices, await creditsRepo.creditsOf(tx, payers, currency, lock));
+  }
+
+  /** Pays new invoices with the locked credits, each its own payment of the invoice. */
+  private async useCredits(
+    tx: Tx,
+    uses: readonly { invoiceId: string; creditId: string; amountMinor: number }[],
+    p: { on: string; by: string | null },
+  ): Promise<void> {
+    for (const use of uses) {
+      const invoice = (await repo.invoice(tx, use.invoiceId, true))!;
+      const paid = await this.recordPayment(tx, invoice, {
+        amountMinor: use.amountMinor,
+        paidOn: p.on,
+        source: "credit",
+        paymentId: null,
+        refundId: null,
+        byPersonId: p.by,
+      });
+      const taken = await creditsRepo.takeCredit(tx, {
+        id: uuidv7(),
+        source: "used",
+        creditId: use.creditId,
+        amountMinor: use.amountMinor,
+        invoiceId: use.invoiceId,
+        invoicePaymentId: paid.paymentId,
+        voucherId: paid.voucherId,
+        by: p.by,
+      });
+      if (!taken) throw new DomainError("fee_credit_used");
+    }
+    await audit.recordMany(
+      tx,
+      uses.map((u) => ({
+        action: "fee.credit.used" as const,
+        resourceType: "fee_payer_credit",
+        resourceId: u.creditId,
+        changedFields: ["remaining_minor"],
+      })),
+    );
+  }
+
+  /**
+   * Moves what is paid too much on a locked invoice, at most `amountMinor`,
+   * to the payer's credit: off the invoice, and owed to the payer.
+   */
+  private async keepCredit(
+    tx: Tx,
+    invoice: repo.InvoiceRow,
+    amountMinor: number,
+    p: { on: string; by?: string; creditNoteId?: string },
+  ): Promise<void> {
+    const kept = Math.min(-balanceOf(invoice), amountMinor);
+    if (kept <= 0) return;
+    const moved = await this.recordPayment(tx, invoice, {
+      amountMinor: -kept,
+      paidOn: p.on,
+      source: "credit",
+      paymentId: null,
+      refundId: null,
+      byPersonId: p.by ?? null,
+    });
+    const id = uuidv7();
+    await creditsRepo.insertCredit(tx, {
+      id,
+      payerPersonId: invoice.payerPersonId,
+      source: p.creditNoteId ? "credit_note" : "overpayment",
+      amountMinor: kept,
+      currency: invoice.currency,
+      invoiceId: invoice.id,
+      creditNoteId: p.creditNoteId ?? null,
+      invoicePaymentId: moved.paymentId,
+      voucherId: moved.voucherId,
+      by: p.by ?? null,
+    });
+    await audit.record(tx, {
+      action: "fee.credit.kept",
+      resourceType: "fee_payer_credit",
+      resourceId: id,
+      changedFields: ["amount_minor"],
+    });
+  }
+
+  /**
+   * Before money goes back through the provider: what is still kept from the
+   * invoice returns to it, as far as the refund needs it, so the payer never
+   * has both.
+   */
+  private async returnCredit(
+    tx: Tx,
+    seen: repo.InvoiceRow,
+    refundMinor: number,
+    on: string,
+  ): Promise<repo.InvoiceRow> {
+    let invoice = seen;
+    // What the invoice itself has too much is refunded first.
+    let needed = refundMinor - Math.max(-balanceOf(invoice), 0);
+    for (const credit of await creditsRepo.creditsFromInvoice(tx, invoice.id)) {
+      const amountMinor = Math.min(needed, credit.remainingMinor);
+      if (amountMinor <= 0) continue;
+      needed -= amountMinor;
+      const back = await this.recordPayment(tx, invoice, {
+        amountMinor,
+        paidOn: on,
+        source: "credit",
+        paymentId: null,
+        refundId: null,
+        byPersonId: null,
+      });
+      invoice = back.invoice;
+      await creditsRepo.takeCredit(tx, {
+        id: uuidv7(),
+        source: "used",
+        creditId: credit.id,
+        amountMinor,
+        invoiceId: invoice.id,
+        invoicePaymentId: back.paymentId,
+        voucherId: back.voucherId,
+        by: null,
+      });
+      await audit.record(tx, {
+        action: "fee.credit.used",
+        resourceType: "fee_payer_credit",
+        resourceId: credit.id,
+        changedFields: ["remaining_minor"],
+      });
+    }
+    return invoice;
+  }
+
+  /** The credits with something left, newest first; those of payers who left are marked. */
+  credits(
+    context: TenantContext,
+    cursor: string | null,
+    limit: number,
+  ): Promise<{ items: creditsRepo.CreditRow[]; nextCursor: string | null }> {
+    return this.db.withTenant(context, async (tx) => {
+      const rows = await creditsRepo.credits(tx, { cursor, limit: limit + 1 });
+      const items = rows.slice(0, limit);
+      return { items, nextCursor: rows.length > limit ? items.at(-1)!.id : null };
+    });
+  }
+
+  /** What is left of a credit was paid out to the payer (a second factor). */
+  async refundCredit(
+    context: TenantContext,
+    creditId: string,
+    input: RefundFeeCreditInput,
+  ): Promise<creditsRepo.CreditRow> {
+    const data = parseInput(RefundFeeCreditSchema, input);
+    return this.db.withTenant(context, async (tx) => {
+      const [credit] = await creditsRepo.credits(tx, { id: creditId });
+      if (!credit) throw new DomainError("not_found");
+      if (credit.remainingMinor === 0) throw new DomainError("fee_credit_used");
+      const club = await repo.clubFacts(tx);
+      if (data.refundedOn > localDate(this.now(), club.timeZone)) {
+        throw new DomainError("invalid_input");
+      }
+      const id = uuidv7();
+      const voucherId = (await this.bookMethod(tx, credit.currency, data.refundedOn))
+        ? await this.post(tx, {
+            source: "fee_credit_refund",
+            sourceId: id,
+            seriesCode: SERIES,
+            date: data.refundedOn,
+            text: `${credit.invoiceNumber}`,
+            counterpartPersonId: credit.payerPersonId,
+            lines: [
+              { role: "payer_credits", amountMinor: credit.remainingMinor },
+              { role: "bank", amountMinor: -credit.remainingMinor },
+            ],
+          })
+        : null;
+      const taken = await creditsRepo.takeCredit(tx, {
+        id,
+        source: "refunded",
+        creditId: credit.id,
+        amountMinor: credit.remainingMinor,
+        refundedOn: data.refundedOn,
+        voucherId,
+        by: actorPersonId(context),
+      });
+      if (!taken) throw new DomainError("fee_credit_used");
+      await audit.record(tx, {
+        action: "fee.credit.refunded",
+        resourceType: "fee_payer_credit",
+        resourceId: credit.id,
+        changedFields: ["remaining_minor"],
+      });
+      return { ...credit, remainingMinor: 0 };
     });
   }
 
@@ -817,10 +1090,16 @@ export class FeesService {
   async mine(
     context: ActorContext,
     query: MyFeesQuery,
-  ): Promise<{ items: InvoiceListItem[]; nextCursor: string | null }> {
-    const ids = await this.db.withActor(context, (tx) =>
-      repo.myInvoiceIds(tx, query.cursor ?? null, query.limit + 1),
-    );
+  ): Promise<{
+    items: InvoiceListItem[];
+    nextCursor: string | null;
+    credits: creditsRepo.MyCredit[];
+  }> {
+    const { ids, credits } = await this.db.withActor(context, async (tx) => ({
+      ids: await repo.myInvoiceIds(tx, query.cursor ?? null, query.limit + 1),
+      // With the first page only.
+      credits: query.cursor ? [] : await creditsRepo.myCredits(tx),
+    }));
     const page = ids.slice(0, query.limit);
     const byClub = new Map<string, string[]>();
     for (const r of page) byClub.set(r.clubId, [...(byClub.get(r.clubId) ?? []), r.invoiceId]);
@@ -839,6 +1118,7 @@ export class FeesService {
     return {
       items,
       nextCursor: ids.length > query.limit ? page.at(-1)!.invoiceId : null,
+      credits,
     };
   }
 
@@ -867,12 +1147,17 @@ export class FeesService {
     const credited = invoice.creditsInvoiceId
       ? await repo.invoice(tx, invoice.creditsInvoiceId)
       : null;
+    const payments = await repo.paymentsOf(tx, invoice.id);
+    const origins = await creditsRepo.creditOrigins(
+      tx,
+      payments.filter((p) => p.source === "credit" && p.amountMinor > 0).map((p) => p.id),
+    );
     return {
       invoice,
       clubName: club.name,
       organisationNumber: club.organisationNumber,
       lines: await repo.linesOf(tx, invoice.id),
-      payments: await repo.paymentsOf(tx, invoice.id),
+      payments: payments.map((p) => ({ ...p, creditInvoiceNumber: origins.get(p.id) ?? null })),
       credits: credited ? { id: credited.id, number: credited.number } : null,
       creditNotes: await repo.creditNotesOf(tx, invoice.id),
       reminders: await repo.remindersOf(tx, [invoice.id]),
@@ -899,14 +1184,18 @@ export class FeesService {
       const invoice = await this.lockInvoice(tx, invoiceId);
       if (!invoice) throw new DomainError("not_found");
       if (invoice.kind !== "invoice") throw new DomainError("invalid_input");
-      await this.recordPayment(tx, invoice, {
+      const me = actorPersonId(context);
+      const { invoice: after } = await this.recordPayment(tx, invoice, {
         amountMinor: data.amountMinor,
         paidOn: data.paidOn,
         source: "manual",
         paymentId: null,
         refundId: null,
-        byPersonId: actorPersonId(context),
+        byPersonId: me,
       });
+      if (data.keepAsCredit) {
+        await this.keepCredit(tx, after, data.amountMinor, { on: data.paidOn, by: me });
+      }
       await audit.record(tx, {
         action: "invoice.payment_registered",
         resourceType: "fee_invoice",
@@ -934,12 +1223,14 @@ export class FeesService {
   /**
    * Records money in (or out, negative) on a locked invoice: its status, the
    * open request's amount (what is left), the posting and the paid event.
+   * `credit` moves money between the invoice and the payer's credit: booked
+   * against what the club owes its payers instead of the bank.
    */
   private async recordPayment(
     tx: Tx,
     invoice: repo.InvoiceRow,
     p: Omit<repo.InvoicePaymentRow, "id" | "invoiceId" | "createdAt" | "voucherId">,
-  ): Promise<void> {
+  ): Promise<{ invoice: repo.InvoiceRow; paymentId: string; voucherId: string | null }> {
     const id = uuidv7();
     await repo.insertPayment(tx, { id, invoiceId: invoice.id, ...p });
     const paidMinor = invoice.paidMinor + p.amountMinor;
@@ -963,9 +1254,16 @@ export class FeesService {
     }
     const club = await repo.clubFacts(tx);
     const method = await this.bookMethod(tx, invoice.currency, p.paidOn);
+    const credit = p.source === "credit";
+    const money: PostingRole = credit ? "payer_credits" : "bank";
+    let voucherId: string | null = null;
     if (method) {
-      const voucherId = await this.post(tx, {
-        source: p.amountMinor > 0 ? "fee_invoice_payment" : "fee_invoice_refund",
+      voucherId = await this.post(tx, {
+        source: credit
+          ? "fee_invoice_credit"
+          : p.amountMinor > 0
+            ? "fee_invoice_payment"
+            : "fee_invoice_refund",
         sourceId: id,
         seriesCode: SERIES,
         date: p.paidOn,
@@ -973,7 +1271,7 @@ export class FeesService {
         counterpartPersonId: invoice.payerPersonId,
         lines: invoice.voucherId
           ? [
-              { role: "bank", amountMinor: p.amountMinor },
+              { role: money, amountMinor: p.amountMinor },
               { role: "receivables", amountMinor: -p.amountMinor },
             ]
           : await this.cashLines(
@@ -982,6 +1280,7 @@ export class FeesService {
               invoice,
               p.amountMinor,
               feePartOf(invoice, invoice.paidMinor, p.amountMinor),
+              money,
             ),
       });
       if (voucherId) await repo.setPaymentVoucher(tx, id, voucherId);
@@ -995,7 +1294,7 @@ export class FeesService {
       });
       await outbox.publish(tx, "invoice.paid", { clubId: invoice.clubId, invoiceId: invoice.id });
     }
-    if (p.amountMinor < 0) {
+    if (p.amountMinor < 0 && !credit) {
       await audit.record(tx, {
         action: "invoice.refunded",
         resourceType: "fee_invoice",
@@ -1003,6 +1302,7 @@ export class FeesService {
         changedFields: ["paid_minor"],
       });
     }
+    return { invoice: { ...invoice, paidMinor, status }, paymentId: id, voucherId };
   }
 
   /** A credit note for the whole invoice or parts of lines (a second factor). */
@@ -1140,6 +1440,13 @@ export class FeesService {
             { role: "receivables", amountMinor: -waived },
             this.reminderFeeLine(club.country, waived),
           ],
+        });
+      }
+      if (data.keepAsCredit) {
+        await this.keepCredit(tx, { ...after, status }, total + waived, {
+          on: issueDate,
+          by: actorPersonId(context),
+          creditNoteId: noteId,
         });
       }
       // The worker renders the credit note's PDF and tells the payer.
@@ -1436,11 +1743,12 @@ export class FeesService {
     invoice: repo.InvoiceRow,
     amountMinor: number,
     feeMinor = 0,
+    money: PostingRole = "bank",
   ): Promise<PostingInput["lines"]> {
     const fee = feeMinor === 0 ? [] : [this.reminderFeeLine(country, -feeMinor)];
-    if (amountMinor === feeMinor) return [{ role: "bank", amountMinor }, ...fee];
+    if (amountMinor === feeMinor) return [{ role: money, amountMinor }, ...fee];
     const income = await this.linesIncome(tx, country, invoice, amountMinor - feeMinor);
-    return [{ role: "bank", amountMinor }, ...income, ...fee];
+    return [{ role: money, amountMinor }, ...income, ...fee];
   }
 
   /** A reminder fee's income line (credit negative), outside VAT. */

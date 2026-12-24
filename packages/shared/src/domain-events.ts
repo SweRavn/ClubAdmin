@@ -203,6 +203,20 @@ export const DOMAIN_EVENTS = {
     requestId: id,
     bookingIds: z.array(id).min(1).max(60),
   }),
+  /** Claims were paid (P3.9), by hand or in a batch: their claimants are told. */
+  "expense_claim.paid": z.object({ clubId: id, claimIds: z.array(id).min(1).max(1000) }),
+  /** A person's payout account was added or changed (P3.9): they are told by e-mail. */
+  "expense_payout_account.changed": z.object({ clubId: id, personId: id }),
+  /**
+   * A duty bought out (P3.9): paid or marked (the group's planners are told,
+   * a planned shift needs someone new), or cancelled by a planner (the family).
+   */
+  "duty.buyout": z.object({
+    clubId: id,
+    buyoutId: id,
+    kind: z.enum(["paid", "cancelled"]),
+    byPersonId: id.nullable(),
+  }),
   /** An announcement was sent (P2.3): the worker resolves its audience into notices. */
   "announcement.sent": z.object({ clubId: id, announcementId: id }),
   /** An announcement was withdrawn or deleted (P2.3): what is not delivered yet is not. */

@@ -177,6 +177,15 @@ export const NOTIFICATION_TYPES = {
   "booking.cancelled": { category: "leader" },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
+  // Paying claims (P3.9): a claim was paid (to the claimant); a payout
+  // account was added or changed (to its owner, always by e-mail: a changed
+  // account is the classic fraud). Fixed texts, never a number or an amount.
+  "fee.invoice_covered": { category: "account", mandatoryEmail: true, immediate: true },
+  "expense.paid": { category: "carpool" },
+  "expense.payout_account_changed": { category: "account", mandatoryEmail: true, immediate: true },
+  // A duty bought out (P3.9): to the group's planners, or to the family when a
+  // planner cancelled it. Fixed texts, never a name.
+  "duty.buyout": { category: "duties" },
   "document.signature_requested": { category: "documents", immediate: true },
   // Volunteer duties (P2.6): the reminder the day before, a planner's
   // assignment, swaps (asked of the holder, done, declined). Fixed texts,

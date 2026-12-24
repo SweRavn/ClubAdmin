@@ -338,7 +338,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/budget-versions/${clubBudgets.ikn}/follow-up`,
     // as above with each module's sums instead of the books': 12 statements, 72→45 pages.
-    statements: 12,
+    // P3.9: one more module, the buy-outs (13 statements, 73→51 pages).
+    statements: 13,
     pages: 140,
   },
   {
@@ -347,7 +348,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/groups/${key("ikn-p2012")}/budget`,
     // the group, the budget of today, its follow-up and the drafts: 17 statements, 102→101 pages.
-    statements: 17,
+    // P3.9: one more module, the buy-outs (18 statements, 103→105 pages).
+    statements: 18,
     pages: 200,
   },
   {
@@ -397,7 +399,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/me/duties?clubId=${key("ikn")}`,
     // P2.8: as the activity's shifts, two statements for the background checks.
-    statements: 14,
+    // P3.9: buying out: the family's buy-outs, planned shifts and the currency (56→81 pages).
+    statements: 17,
     pages: 120,
   },
   // Planning duty shifts and attesting claims in the app (P3.2 part C).
@@ -433,8 +436,9 @@ const CASES: Case[] = [
     persona: "peter",
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/expense-claims?status=submitted&limit=50`,
-    // Anna's claim waiting for attest with its lines: 2 statements, 17→29 pages.
-    statements: 2,
+    // Anna's claim waiting for attest with its lines. P3.9: receipts and the
+    // desks a claim may be charged to: 4 statements, 19→38 pages.
+    statements: 4,
     pages: 60,
   },
   // Car pools (P2.5): Saturday's away match of IK Norrbacka P2012 with two
@@ -1737,7 +1741,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/history`,
     statements: 7,
-    pages: 250,
+    // P3.9: its load data makes the history larger, not the queries (170→252 pages).
+    pages: 280,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/history",
@@ -2934,6 +2939,147 @@ const CASES: Case[] = [
     statements: 25,
     pages: 360,
   },
+  // Paying claims and buying out duties (P3.9), in IKN: Anna claims, Peter
+  // (treasurer) pays, Ahmed plans P2012's duties; Sara sees SVK's credits.
+  {
+    route: "GET /api/v1/me/expense-claims",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/expense-claims",
+    // 56→99 pages.
+    statements: 2,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/me/expense-claims/claimable",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/expense-claims/claimable?clubId=${key("ikn")}`,
+    // 40→72 pages.
+    statements: 5,
+    pages: 100,
+  },
+  {
+    route: "POST /api/v1/me/expense-claims",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/expense-claims",
+    body: () => ({
+      kind: "purchase",
+      clubId: key("ikn"),
+      groupId: key("ikn-f2015"),
+      lines: [
+        {
+          spentOn: budgetDay(-1),
+          description: "Bollar",
+          amountMinor: 25_000,
+          categoryId: cashDesk.cups,
+        },
+      ],
+      explanation: "Kvittot försvann",
+    }),
+    reset: () => resetClaims(),
+    // 126→150 pages.
+    statements: 8,
+    pages: 220,
+  },
+  {
+    route: "GET /api/v1/me/payout-accounts/{clubId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/payout-accounts/${key("ikn")}`,
+    // 12→24 pages.
+    statements: 3,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/payout-batches",
+    persona: "peter",
+    method: "POST",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches`,
+    // The preview, which every batch starts with; nothing is written.
+    body: () => ({ method: "bank_file" }),
+    // 28→46 pages.
+    statements: 5,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches`,
+    // 3→6 pages.
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches/{batchId}",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches/${payouts.batch}`,
+    // 24→35 pages.
+    statements: 5,
+    pages: 55,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches/{batchId}/file",
+    persona: "peter",
+    method: "GET",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches/${payouts.batch}/file`,
+    // 38→43 pages.
+    statements: 8,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches/{batchId}/payment-list",
+    persona: "peter",
+    method: "GET",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches/${payouts.batch}/payment-list`,
+    // 40→52 pages.
+    statements: 6,
+    pages: 80,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/duty-buyouts",
+    persona: "ahmed",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/duty-buyouts?seasonId=${payouts.season}`,
+    // 31→66 pages.
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/duty-quotas",
+    persona: "ahmed",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/duty-quotas?seasonId=${payouts.season}`,
+    // 56→100 pages.
+    statements: 7,
+    pages: 140,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fee-credits",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fee-credits`,
+    // 9→12 pages.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}`,
+    // 11→15 pages.
+    statements: 2,
+    pages: 25,
+  },
   {
     route: "PATCH /api/v1/me/preferences",
     persona: "anna",
@@ -3654,6 +3800,121 @@ async function addClubBudgets(): Promise<void> {
   clubBudgets.iknDraft = next.id;
 }
 
+/** Paying claims (P3.9): IKN's sent batch and P2012's season with a quota. */
+const payouts = { batch: "", season: "" };
+
+/** Takes away the claims the "create" case made (those of setup are decided). */
+async function resetClaims(): Promise<void> {
+  await t.query(
+    "admin",
+    `DELETE FROM expense_claims WHERE claimant_person_id = $1 AND kind = 'purchase'
+       AND status = 'submitted'`,
+    [key("anna")],
+  );
+}
+
+/** Anna's purchases approved by Peter: one in a batch, two to pay; buy-outs and a credit. */
+async function addPayouts(): Promise<void> {
+  const ikn = `/api/v1/clubs/${key("ikn")}`;
+  await asPersona(
+    "peter",
+    "PUT",
+    `${ikn}/fee-settings`,
+    {
+      bankAccount: { kind: "bankgiro", number: "5050-1055" },
+      reminderFeeMinor: null,
+      terms: null,
+    },
+    true,
+  );
+  await asPersona(
+    "anna",
+    "PUT",
+    `/api/v1/me/payout-accounts/${key("ikn")}`,
+    { kind: "bankgiro", number: "5805-6201", holder: "Anna Testsson" },
+    true,
+  );
+  const claims: string[] = [];
+  for (let n = 1; n <= 3; n++) {
+    const { id } = await asPersona<{ id: string }>("anna", "POST", "/api/v1/me/expense-claims", {
+      kind: "purchase",
+      clubId: key("ikn"),
+      groupId: key("ikn-f2015"),
+      lines: [
+        {
+          spentOn: budgetDay(-1),
+          description: "Bollar",
+          amountMinor: 10_000 * n,
+          categoryId: cashDesk.cups,
+        },
+      ],
+      explanation: "Kvittot försvann",
+    });
+    await asPersona("peter", "POST", `${ikn}/expense-claims/${id}/decision`, {
+      decision: "approve",
+    });
+    claims.push(id);
+  }
+  const { batch } = await asPersona<{ batch: { id: string } }>(
+    "peter",
+    "POST",
+    `${ikn}/payout-batches`,
+    { method: "bank_file", claimIds: [claims[0]!], confirm: true },
+    true,
+  );
+  payouts.batch = batch.id;
+  const { rows } = await t.query<{ season_id: string }>(
+    "admin",
+    `WITH q AS (UPDATE duty_quotas SET buyout_price_minor = 30000 WHERE group_id = $1
+       RETURNING club_id, group_id, season_id)
+     INSERT INTO duty_buyouts (club_id, group_id, season_id, counts_for_person_id, shares,
+       amount_minor, currency, status, source, paid_on)
+     SELECT q.club_id, q.group_id, q.season_id, m.person_id, 1, 30000, 'SEK', 'paid', 'manual',
+       current_date
+     FROM q JOIN (SELECT DISTINCT group_id, person_id FROM group_memberships
+       WHERE valid_to IS NULL AND group_id = $1 ORDER BY person_id LIMIT 5) m
+       ON m.group_id = q.group_id
+     RETURNING season_id`,
+    [key("ikn-p2012")],
+  );
+  payouts.season = rows[0]!.season_id;
+  await t.query(
+    "admin",
+    `INSERT INTO fee_payer_credits (club_id, payer_person_id, source, amount_minor,
+       remaining_minor, currency, invoice_id)
+     SELECT club_id, payer_person_id, 'overpayment', 5000, 5000, 'SEK', id
+     FROM fee_invoices WHERE id = $1`,
+    [ids.erikInvoice],
+  );
+}
+
+/** Other clubs' paid claims in batches and buy-outs: `perClub` of each in every load club. */
+async function addPayoutData(perClub: number): Promise<void> {
+  const others = data.clubs.map((c) => c.id);
+  await t.query(
+    "admin",
+    `WITH p AS (
+       SELECT DISTINCT ON (club_id) club_id, person_id FROM club_memberships
+       WHERE status = 'active' AND NOT club_id = ANY ($1::uuid[]) ORDER BY club_id, person_id),
+     b AS (
+       INSERT INTO expense_payout_batches (club_id, number, method, status, pay_on, currency,
+         total_minor, payment_count, paid_on, sent_at)
+       SELECT club_id, n, 'manual', 'paid', current_date, 'SEK', 100, 1, current_date, now()
+       FROM p CROSS JOIN generate_series(1, $2::int) n RETURNING id, club_id),
+     c AS (
+       INSERT INTO expense_claims (club_id, kind, claimant_person_id, amount_minor, currency,
+         status, decided_by_person_id, decided_at, paid_on, payout_batch_id, receipt_status,
+         explanation)
+       SELECT b.club_id, 'purchase', p.person_id, 100, 'SEK', 'paid', $3, now(), current_date,
+         b.id, 'explained', 'Tappat'
+       FROM b JOIN p USING (club_id) RETURNING id, club_id, claimant_person_id, payout_batch_id)
+     INSERT INTO expense_payout_items (club_id, batch_id, claim_id, person_id, payout_id,
+       amount_minor, status)
+     SELECT club_id, payout_batch_id, id, claimant_person_id, uuidv7(), 100, 'paid' FROM c`,
+    [others, perClub, key("peter")],
+  );
+}
+
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 /** All of them; with BUDGET_ONLY only the routes that contain its text (while working on one). */
 const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
@@ -3888,6 +4149,7 @@ beforeAll(async () => {
   await addCashDeskData(20, 20, 20);
   await addCollection();
   await addBookings(1, 60);
+  await addPayouts();
   measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) before.set(c.route, await measure(c));
@@ -3896,6 +4158,7 @@ beforeAll(async () => {
   await addWatchData(2, 3000, 60);
   await addCashDeskData(600, 30, 600);
   await addBookings(61, 1800);
+  await addPayoutData(100);
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
   // clubs', whose history they would fill.
   await t.query(

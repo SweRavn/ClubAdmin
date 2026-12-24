@@ -458,6 +458,41 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, id, 1, '2030-04-10', '2030-04-20', 20000 FROM iv)
         INSERT INTO fee_invoice_payments (club_id, invoice_id, amount_minor, paid_on, source)
         SELECT ${a.id}, id, 10000, '2030-03-15', 'manual' FROM iv`);
+      // Paying claims, buying out duties, payers' credits (P3.9): the claim
+      // with a receipt in a batch, an account, a share bought out by hand,
+      // an overpayment kept and the fixture payment's receipt.
+      await tx.execute(sql`
+        INSERT INTO expense_settings (club_id, next_batch_number) VALUES (${a.id}, 2)`);
+      await tx.execute(sql`
+        INSERT INTO expense_payout_accounts (club_id, person_id, kind, number_encrypted,
+          holder_encrypted, last_digits, fingerprint)
+        VALUES (${a.id}, ${member.id}, 'bankgiro', 'ciphertext', 'ciphertext', '1055',
+          repeat('a', 64))`);
+      await tx.execute(sql`
+        INSERT INTO expense_claim_receipts (club_id, claim_id, document_id)
+        SELECT ${a.id}, id, (SELECT id FROM documents WHERE club_id = ${a.id} LIMIT 1)
+        FROM expense_claims WHERE club_id = ${a.id} LIMIT 1`);
+      await tx.execute(sql`
+        WITH b AS (INSERT INTO expense_payout_batches (club_id, number, method, pay_on, currency,
+                 total_minor, payment_count)
+               VALUES (${a.id}, 1, 'manual', '2030-03-01', 'SEK', 1000, 1) RETURNING id)
+        INSERT INTO expense_payout_items (club_id, batch_id, claim_id, person_id, payout_id, amount_minor)
+        SELECT ${a.id}, b.id, c.id, ${member.id}, uuidv7(), 1000 FROM b,
+          (SELECT id FROM expense_claims WHERE club_id = ${a.id} LIMIT 1) c`);
+      await tx.execute(sql`
+        INSERT INTO duty_buyouts (club_id, group_id, season_id, counts_for_person_id, shares,
+          amount_minor, currency, status, source, paid_on)
+        SELECT ${a.id}, ${group.id}, id, ${member.id}, 1, 25000, 'SEK', 'paid', 'manual', '2030-03-01'
+        FROM seasons WHERE club_id = ${a.id} LIMIT 1`);
+      await tx.execute(sql`
+        INSERT INTO payment_receipt_documents (club_id, payment_id, object_key, sha256)
+        SELECT ${a.id}, id, 'payments/fixture.pdf', repeat('a', 64) FROM payments
+        WHERE club_id = ${a.id} LIMIT 1`);
+      await tx.execute(sql`
+        INSERT INTO fee_payer_credits (club_id, payer_person_id, source, amount_minor, currency,
+          remaining_minor, invoice_id)
+        SELECT ${a.id}, ${member.id}, 'overpayment', 100, 'SEK', 100, id FROM fee_invoices
+        WHERE club_id = ${a.id} LIMIT 1`);
       // Activity profiles (P3.23): a profile, a tool turned off for it, and a
       // part of the group with a member.
       await tx.execute(sql`

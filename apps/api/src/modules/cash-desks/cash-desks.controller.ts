@@ -141,6 +141,7 @@ function toDesk(row: repo.DeskRow): CashDesk {
     currency: row.currency,
     balanceMinor: row.balanceMinor,
     heldMinor: row.heldMinor,
+    owedMinor: row.owedMinor,
     sharesSummary: row.sharesSummary,
     reconciledThrough: row.reconciledThrough,
     closedAt: row.closedAt?.toISOString() ?? null,
@@ -190,6 +191,7 @@ function toTransfer(row: repo.TransferRow): CashDeskTransfer {
     date: row.date,
     text: row.text,
     held: row.held,
+    owed: row.owed,
     fromEntryId: row.fromEntryId,
     toEntryId: row.toEntryId,
     voucherId: row.voucherId,
@@ -253,6 +255,8 @@ export class CashDesksController {
       payee: entry.payee,
       person: entry.personId ? (persons.get(entry.personId) ?? null) : null,
       contributionId: entry.contributionId,
+      claimId: entry.claimId,
+      buyoutId: entry.buyoutId,
       receiptStatus: entry.receiptStatus,
       explanation: entry.explanation,
       receipts,
@@ -586,6 +590,23 @@ export class CashDesksController {
       lastReconciliation: view.lastReconciliation,
       canManage: canManageCashDesk(authz.actor, resource),
     };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/cash-desks/:deskId",
+    summary: "A desk with its balance and holding (a voucher's or an entry's link)",
+    tags: TAGS,
+    access: { permission: "group.cash_desk.read", resource: "cash_desk" },
+    request: { params: DeskParamsSchema },
+    response: CashDeskSchema,
+  })
+  @RequiresEntitlement("finance")
+  async deskById(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: DeskParams,
+  ): Promise<CashDesk> {
+    return toDesk(await this.desks.desk(tenantContext(authz, params.clubId), params.deskId));
   }
 
   @Endpoint({

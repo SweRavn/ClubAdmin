@@ -142,3 +142,22 @@ Decided with the prompt's review:
 - Request budgets for `GET /me/duties` and `GET /activities/:id/duty-shifts`;
   the writes are listed with their costs.
 
+## Amendment (P3.9, 2026-12-24): decision 9, buying out, is built
+
+Migration 0112, module `apps/api/src/modules/duty-buyouts/` (of its own:
+duties is below payments, and this uses both).
+
+- The group's quota for a season has the price per shift (none: not
+  offered), how many days before a shift it must be done, and whether the
+  money goes to the group's cash desk. A duty type may have the club's own
+  price for its shifts and a highest price.
+- A family buys **shares** of a player's quota or **one planned shift**, for
+  the amount it was shown (refused if the price has changed). That opens a
+  payment request (purpose `duty_buyout`, no due date). Until paid it counts
+  as planned; paid, it counts as bought out and the shift's place is free.
+- A planner can mark one paid by hand (cash or bank); an open request must
+  be cancelled first. Any refund makes it `refunded`, and it no longer counts.
+- A payment that arrives after a cancellation still buys out: money in is
+  never without what it paid for.
+- The quota's row lock keeps two buy-outs from passing what is left. When a
+  shift's assignment is removed, its paid buy-out becomes a share.

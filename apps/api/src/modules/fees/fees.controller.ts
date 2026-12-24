@@ -16,7 +16,12 @@ import {
   CreateFeeExemptionSchema,
   type CreateFeePlanInput,
   CreateFeePlanSchema,
+  FEE_BANK_ACCOUNT_KINDS,
   FEE_INVOICE_RUN_PREVIEW_MAX,
+  type FeeCredit,
+  type FeeCreditPage,
+  FeeCreditPageSchema,
+  FeeCreditSchema,
   type FeeDocumentLink,
   FeeDocumentLinkSchema,
   type FeeExemption,
@@ -54,11 +59,15 @@ import {
   FeeSummarySchema,
   type GroupFees,
   GroupFeesSchema,
+  type MyFees,
   type MyFeesQuery,
   MyFeesQuerySchema,
+  MyFeesSchema,
   PageQuerySchema,
   PersonParamsSchema,
   type PersonSummary,
+  type RefundFeeCreditInput,
+  RefundFeeCreditSchema,
   type RegisterFeeInvoicePaymentInput,
   RegisterFeeInvoicePaymentSchema,
   type SetFeePayerInput,
@@ -81,6 +90,7 @@ import {
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { RecentAuth, RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
+import type { CreditRow } from "./fee-credits.repository.ts";
 import type { ExemptionRow, PlanRow, RunRow } from "./fees.repository.ts";
 import {
   balanceOf,
@@ -97,6 +107,7 @@ const TAGS = ["fees"];
 const PlanParamsSchema = ClubParamsSchema.extend({ planId: z.uuid() });
 const ExemptionParamsSchema = ClubParamsSchema.extend({ exemptionId: z.uuid() });
 const InvoiceParamsSchema = ClubParamsSchema.extend({ invoiceId: z.uuid() });
+const CreditParamsSchema = ClubParamsSchema.extend({ creditId: z.uuid() });
 const ReminderParamsSchema = InvoiceParamsSchema.extend({ reminderId: z.uuid() });
 const GroupParamsSchema = ClubParamsSchema.extend({ groupId: z.uuid() });
 const PayerQuerySchema = z.object({ clubId: z.uuid() });
@@ -538,6 +549,61 @@ export class FeesController {
     );
   }
 
+  // --- Payers' credits (P3.9) -------------------------------------------------------------
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/fee-credits",
+    summary: "What the club owes its payers (kept credits with something left), newest first",
+    tags: TAGS,
+    access: { permission: "club.fees.read", resource: "club" },
+    request: { params: ClubParamsSchema, query: PageQuerySchema },
+    response: FeeCreditPageSchema,
+  })
+  @RequiresEntitlement("member_fees")
+  async creditList(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ClubParamsSchema>,
+    @Query() query: z.infer<typeof PageQuerySchema>,
+  ): Promise<FeeCreditPage> {
+    const page = await this.fees.credits(
+      tenantContext(authz, params.clubId),
+      query.cursor ?? null,
+      query.limit,
+    );
+    const people = await this.present(
+      authz,
+      params.clubId,
+      page.items.map((c) => c.payerPersonId),
+    );
+    return { items: page.items.map((c) => toCredit(c, people)), nextCursor: page.nextCursor };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/fee-credits/:creditId/refund",
+    summary: "What is left of a credit was paid out to the payer",
+    tags: TAGS,
+    access: { permission: "club.fees.manage", resource: "club" },
+    request: { params: CreditParamsSchema, body: RefundFeeCreditSchema },
+    response: FeeCreditSchema,
+    status: 200,
+  })
+  @RequiresEntitlement("member_fees")
+  @RequireMfa()
+  async refundCredit(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof CreditParamsSchema>,
+    @Body() body: RefundFeeCreditInput,
+  ): Promise<FeeCredit> {
+    const credit = await this.fees.refundCredit(
+      tenantContext(authz, params.clubId),
+      params.creditId,
+      body,
+    );
+    return toCredit(credit, await this.present(authz, params.clubId, [credit.payerPersonId]));
+  }
+
   // --- Overviews ------------------------------------------------------------------------
 
   @Endpoint({
@@ -613,17 +679,30 @@ export class FeesController {
   @Endpoint({
     method: "GET",
     path: "me/fees",
-    summary: "My and my wards' invoices across my clubs, newest first",
+    summary: "My and my wards' invoices across my clubs, newest first, and what clubs owe us",
     tags: TAGS,
     access: { authenticated: true },
     request: { query: MyFeesQuerySchema },
-    response: FeeInvoicePageSchema,
+    response: MyFeesSchema,
   })
   async mine(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Query() query: MyFeesQuery,
-  ): Promise<FeeInvoicePage> {
-    return this.toPage(authz, null, await this.fees.mine(authz.context, query));
+  ): Promise<MyFees> {
+    const page = await this.fees.mine(authz.context, query);
+    const people = await this.present(
+      authz,
+      null,
+      page.credits.map((c) => c.payerPersonId),
+    );
+    return {
+      ...(await this.toPage(authz, null, page)),
+      credits: page.credits.flatMap((c) => {
+        const payer = people.get(c.payerPersonId);
+        const { payerPersonId: _payer, ...credit } = c;
+        return payer ? [{ ...credit, payer }] : [];
+      }),
+    };
   }
 
   // --- Mapping --------------------------------------------------------------------------
@@ -709,6 +788,7 @@ export class FeesController {
         paidOn: p.paidOn,
         source: p.source,
         paymentId: p.paymentId,
+        creditInvoiceNumber: p.creditInvoiceNumber,
         by: (p.byPersonId && people.get(p.byPersonId)) || null,
         createdAt: iso(p.createdAt),
       })),
@@ -805,9 +885,10 @@ export class FeesController {
       invoiceCount: result.invoices.length,
       lineCount: result.invoices.reduce((n, i) => n + i.lines.length, 0),
       totalMinor: result.invoices.reduce((n, i) => n + i.totalMinor, 0),
+      creditMinor: [...preview.credits.values()].reduce((n, c) => n + c, 0),
       alreadyInvoiced: result.alreadyInvoiced,
       exempted: result.exempted,
-      invoices: listed.flatMap((i) => {
+      invoices: listed.flatMap((i, index) => {
         const payer = people.get(i.payerPersonId);
         if (!payer) return [];
         return [
@@ -815,6 +896,7 @@ export class FeesController {
             payer,
             dueDate: i.dueDate,
             totalMinor: i.totalMinor,
+            creditMinor: preview.credits.get(index) ?? 0,
             lines: i.lines.flatMap((l) => {
               const person = people.get(l.personId);
               if (!person) return [];
@@ -846,13 +928,32 @@ export class FeesController {
   }
 }
 
+/** The kinds a club is paid to; a person's bank account (P3.9) is for payouts only. */
+const isClubAccountKind = (kind: string): kind is (typeof FEE_BANK_ACCOUNT_KINDS)[number] =>
+  (FEE_BANK_ACCOUNT_KINDS as readonly string[]).includes(kind);
+
+function toCredit(c: CreditRow, people: People): FeeCredit {
+  return {
+    id: c.id,
+    payer: people.get(c.payerPersonId) ?? null,
+    source: c.source,
+    amountMinor: c.amountMinor,
+    remainingMinor: c.remainingMinor,
+    currency: c.currency,
+    invoiceId: c.invoiceId,
+    invoiceNumber: c.invoiceNumber,
+    payerLeft: c.payerLeft,
+    createdAt: iso(c.createdAt),
+  };
+}
+
 function toSettings(s: SettingsView): FeeSettings {
   const rules = s.rules;
   return {
     available: s.available,
     currency: s.currency,
     bankAccount: bankAccountOf(s.bankAccountKind, s.bankAccount),
-    bankAccountKinds: rules ? [...rules.accountKinds] : [],
+    bankAccountKinds: (rules?.accountKinds ?? []).filter(isClubAccountKind),
     reminderFeeMinor: s.reminderFeeMinor,
     maxReminderFeeMinor: rules?.maxReminderFeeMinor ?? null,
     terms: s.terms,

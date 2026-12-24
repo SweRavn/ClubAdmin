@@ -87,6 +87,14 @@ export interface CollectDeps {
   events: EventsService;
   /** Dietary needs (P3.4): decrypted for the person's own file only. */
   dietary: DietaryService;
+  /** The payout account (P3.9): in full in the person's own file only. */
+  /** The expenses module's payout accounts (its service; a type of ours keeps the modules acyclic). */
+  payouts: {
+    ownAccountInTx(
+      tx: Tx,
+      personId: string,
+    ): Promise<{ kind: string; number: string; holder: string; changedAt: Date } | null>;
+  };
   presenter: PersonPresenter;
 }
 
@@ -254,6 +262,26 @@ async function dietaryRows(deps: CollectDeps, tx: Tx, subjectId: string): Promis
         },
       ]
     : [];
+}
+
+/** The payout account in a club: the number in full only in the person's own file. */
+async function payoutAccountRows(
+  deps: CollectDeps,
+  tx: Tx,
+  subjectId: string,
+  own: boolean,
+): Promise<ExportRow[]> {
+  const account = await deps.payouts.ownAccountInTx(tx, subjectId);
+  if (!account) return [];
+  return [
+    {
+      kind: account.kind,
+      ...(own
+        ? { number: account.number, holder: account.holder }
+        : { lastDigits: account.number.slice(-4) }),
+      changedAt: account.changedAt.toISOString(),
+    },
+  ];
 }
 
 /** The platform's part: the person, the account, guardianships, notices, requests. */
@@ -446,6 +474,8 @@ async function clubPart(
   locale: Locale,
   clubId: string,
   subjectId: string,
+  /** The subject asked for it themselves (not a guardian or the club for them). */
+  own: boolean,
 ): Promise<{ part: ClubPart; facts: ClubFacts }> {
   return deps.db.withSystem(JOB, { clubId }, async (tx) => {
     const { rows: club } = await tx.execute<{
@@ -653,6 +683,16 @@ async function clubPart(
           WHERE club_id = ${clubId} AND person_id = ${subjectId}
           ORDER BY created_at`),
       },
+      // What the club owes the person from their fees (P3.9): kept, used, refunded.
+      {
+        key: "feeCredits",
+        rows: await of(sql`
+          SELECT id, source, amount_minor::float8, remaining_minor::float8, currency, credit_id,
+            invoice_id, refunded_on::text, created_at
+          FROM public.fee_payer_credits
+          WHERE club_id = ${clubId} AND payer_person_id = ${subjectId}
+          ORDER BY created_at`),
+      },
       // Team cash desks (P3.8): the contributions asked of them and the
       // desk's entries of their payments (never a cancellation's reason).
       {
@@ -824,7 +864,7 @@ async function clubPart(
         rows: await of(sql`
           SELECT q.group_id, g.name AS group_name, s.name AS season_name,
             s.starts_on::text AS season_starts_on, s.ends_on::text AS season_ends_on,
-            q.shifts_per_player, n.done, n.planned
+            q.shifts_per_player, n.done, n.planned, b.bought_out
           FROM public.duty_quotas q
           JOIN public.groups g ON g.id = q.group_id
           JOIN public.seasons s ON s.id = q.season_id
@@ -836,11 +876,35 @@ async function clubPart(
             WHERE a.counts_for_person_id = ${subjectId} AND t.kind = 'duty_shift'
               AND (t.group_id = q.group_id OR (t.group_id IS NULL AND t.club_id = q.club_id))
               AND t.starts_at >= s.starts_on::timestamp AT TIME ZONE c.time_zone
+              AND NOT a.bought_out
               AND t.starts_at < (s.ends_on + 1)::timestamp AT TIME ZONE c.time_zone) n
+          CROSS JOIN LATERAL (
+            SELECT coalesce(sum(x.shares), 0)::int AS bought_out FROM public.duty_buyouts x
+            WHERE x.group_id = q.group_id AND x.season_id = q.season_id
+              AND x.counts_for_person_id = ${subjectId} AND x.status = 'paid') b
           WHERE q.club_id = ${clubId} AND q.group_id IN (
             SELECT gm.group_id FROM public.group_memberships gm
             WHERE gm.club_id = ${clubId} AND gm.person_id = ${subjectId})
           ORDER BY s.starts_on, g.name`),
+      },
+      // Duties bought out (P3.9): for the person, or paid for or asked for by them.
+      {
+        key: "dutyBuyouts",
+        rows: await of(sql`
+          SELECT b.id, b.group_id, g.name AS group_name, s.name AS season_name,
+            b.counts_for_person_id, b.assignment_id, b.shares, b.amount_minor, b.currency,
+            b.status, b.source, b.paid_on::text, b.cancelled_at, b.created_by_person_id,
+            b.created_at
+          FROM public.duty_buyouts b
+          JOIN public.groups g ON g.id = b.group_id
+          JOIN public.seasons s ON s.id = b.season_id
+          WHERE b.club_id = ${clubId} AND b.id IN (
+            SELECT x.id FROM public.duty_buyouts x WHERE x.counts_for_person_id = ${subjectId}
+            UNION SELECT x.id FROM public.duty_buyouts x WHERE x.created_by_person_id = ${subjectId}
+            UNION SELECT x.id FROM public.duty_buyouts x
+              JOIN public.payment_requests r ON r.id = x.payment_request_id
+              WHERE r.payer_person_id = ${subjectId})
+          ORDER BY b.created_at`),
       },
       {
         key: "dutySwaps",
@@ -863,18 +927,20 @@ async function clubPart(
           FROM public.duty_unavailability
           WHERE club_id = ${clubId} AND person_id = ${subjectId} ORDER BY from_date`),
       },
-      // Expense claims (P2.5): mileage claims with their lines and the
-      // decision. A mileage claim has no receipt, and no payout details are
-      // stored with a claim.
+      // Expense claims (P2.5, P3.9): mileage and purchase claims with their
+      // lines, the decision, the receipts' file names, how they were paid
+      // (the account masked) and the person's own payout account.
       {
         key: "expenseClaims",
         rows: await of(sql`
           SELECT c.id, c.kind, c.group_id, g.name AS group_name, c.activity_id,
             a.title AS activity_title, c.amount_minor::float8, c.currency, c.status,
             c.routed_to_person_id, c.decided_by_person_id, c.decided_at, c.reason,
-            c.exported_at, c.created_at
+            c.exported_at, c.explanation, c.paid_on::text, c.created_at,
+            (SELECT coalesce(json_agg(d.name ORDER BY x.id), '[]') FROM public.expense_claim_receipts x
+             JOIN public.documents d ON d.id = x.document_id WHERE x.claim_id = c.id) AS receipts
           FROM public.expense_claims c
-          JOIN public.groups g ON g.id = c.group_id
+          LEFT JOIN public.groups g ON g.id = c.group_id
           LEFT JOIN public.activities a ON a.id = c.activity_id
           WHERE c.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
           ORDER BY c.created_at`),
@@ -882,8 +948,9 @@ async function clubPart(
       {
         key: "expenseClaimLines",
         rows: await of(sql`
-          SELECT l.id, l.claim_id, l.offer_id, l.description, l.quantity::float8,
-            l.unit_amount_minor, l.amount_minor::float8, l.created_at
+          SELECT l.id, l.claim_id, l.kind, l.offer_id, l.description, l.quantity::float8,
+            l.unit_amount_minor, l.spent_on::text, l.amount_minor::float8, l.vat_minor::float8,
+            l.created_at
           FROM public.expense_claim_lines l JOIN public.expense_claims c ON c.id = l.claim_id
           WHERE l.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
           ORDER BY l.created_at`),
@@ -907,6 +974,17 @@ async function clubPart(
             AND (r.renter_person_id = ${subjectId} OR r.requested_by_person_id = ${subjectId})
           ORDER BY r.created_at`),
       },
+      {
+        key: "expensePayouts",
+        rows: await of(sql`
+          SELECT i.id, i.claim_id, b.method, i.amount_minor::float8, b.currency, i.last_digits,
+            i.status, b.paid_on::text, i.created_at
+          FROM public.expense_payout_items i
+          JOIN public.expense_payout_batches b ON b.id = i.batch_id
+          WHERE i.club_id = ${clubId} AND i.person_id = ${subjectId}
+          ORDER BY i.created_at`),
+      },
+      { key: "payoutAccount", rows: await payoutAccountRows(deps, tx, subjectId, own) },
       // Background checks (P2.8): verification metadata only (the club never
       // stores a certificate), and the checks the club asked for.
       {
@@ -1075,7 +1153,13 @@ export async function* collectExport(
   part.sections.push(await platformHistory(deps, part, subjectId, accountId));
   yield { part, names: await namesOf(deps, authz, null, personIdsIn(part.sections)) };
   for (const clubId of await clubsOf(deps, authz, subjectId)) {
-    const { part: club, facts } = await clubPart(deps, locale, clubId, subjectId);
+    const { part: club, facts } = await clubPart(
+      deps,
+      locale,
+      clubId,
+      subjectId,
+      authz.actor.personId === subjectId,
+    );
     const shown = await presented(deps, authz, clubId, [
       ...new Set([subjectId, ...personIdsIn(club.sections)]),
     ]);

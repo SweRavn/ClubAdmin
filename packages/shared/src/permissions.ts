@@ -136,6 +136,9 @@ export const PERMISSIONS = [
   "group.expenses.attest",
   "club.expenses.attest",
   "club.expenses.read",
+  // P3.9: paying approved claims in batches (full account numbers; MFA).
+  "club.expenses.pay",
+  "club.payout_batches.read",
   // Volunteer duties (P2.6, ADR 0050): a group's shifts and quotas, every
   // group's and the club's own shifts, the catalogue of duty types; reading
   // the catalogue and the club's duty settings follows.

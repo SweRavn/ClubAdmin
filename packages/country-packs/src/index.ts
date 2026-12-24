@@ -24,14 +24,16 @@ export {
 } from "./accounting.ts";
 export type { BudgetCategoryDefault, BudgetCategorySource, BudgetRules } from "./budgets.ts";
 export type { CashDeskCategoryDefault, CashDeskRules } from "./cash-desks.ts";
+export { mod10CheckDigit } from "./check-digits.ts";
 export type { BankAccountKind, InvoicingRules, ReminderStep } from "./invoicing.ts";
 export {
   isValidPaymentReference,
-  mod10CheckDigit,
   mod11CheckDigit,
   normalizeBankAccount,
   paymentReference,
 } from "./invoicing.ts";
+export type { PayoutFile, PayoutFileAccount, PayoutFileFormat, PayoutRules } from "./payouts.ts";
+export { lastDigits, writePain001 } from "./payouts.ts";
 export type {
   AgendaTemplateDefault,
   AgeRules,

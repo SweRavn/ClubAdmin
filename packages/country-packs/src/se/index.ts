@@ -16,6 +16,11 @@ import { parsePersonnummer } from "./personnummer.ts";
 export const SE: CountryPack = {
   code: "SE",
   accounting: SE_ACCOUNTING,
+  payouts: {
+    accountKinds: ["se_account", "bankgiro", "plusgiro", "iban"],
+    fileFormats: ["pain.001.001.03"],
+    remittanceMaxLength: 140,
+  },
   cashDesks: {
     categories: cashDeskCategories({ cups: "4140", material: "5420", referees: "4120" }),
     exemptVatCode: "se.exempt",
@@ -30,6 +35,7 @@ export const SE: CountryPack = {
       "income.cash_desks": ["3050", "3055"],
       "income.grants": ["3980", "3981", "3982", "3985"],
       "income.sponsors": ["3210", "3220", "3987"],
+      "income.buyouts": ["3060"],
       "income.other": ["3110", "3120", "3130", "3510", "3960", "3990", "8310"],
       "cost.events": ["4110", "4120", "4140", "4160", "4170"],
       "cost.cash_desks": ["4180"],

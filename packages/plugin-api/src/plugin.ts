@@ -8,6 +8,7 @@ import type { GrantReporting } from "./grants.ts";
 import { type Manifest, type ManifestInput, ManifestSchema } from "./manifest.ts";
 import { newsSourceProblems, type NewsSources } from "./news.ts";
 import type { Payments } from "./payments.ts";
+import type { Payouts } from "./payouts.ts";
 
 export interface Plugin {
   manifest: Manifest;
@@ -16,6 +17,8 @@ export interface Plugin {
   payments?: Payments;
   /** 1.2.0 (P3.19): a site's news, global sources fetched once for all clubs. */
   newsSources?: NewsSources;
+  /** 1.3.0 (P3.9): paying people from the club's account. */
+  payouts?: Payouts;
 }
 
 /** Declares a plugin; the manifest is parsed here, so defaults are filled and mistakes found at start. */
@@ -25,6 +28,7 @@ export function definePlugin(plugin: {
   backgroundChecks?: BackgroundChecks;
   payments?: Payments;
   newsSources?: NewsSources;
+  payouts?: Payouts;
 }): Plugin {
   return { ...plugin, manifest: ManifestSchema.parse(plugin.manifest) };
 }
@@ -44,6 +48,12 @@ export function capabilityProblems(plugin: Plugin): string[] {
   }
   if (declared.has("news-source") !== Boolean(plugin.newsSources)) {
     problems.push("news-source is declared but not implemented, or the other way round");
+  }
+  if (declared.has("payouts") !== Boolean(plugin.payouts)) {
+    problems.push("payouts is declared but not implemented, or the other way round");
+  }
+  if (plugin.payouts && !plugin.manifest.data.includes("payeeIdentity")) {
+    problems.push("payouts need the data field payeeIdentity");
   }
   if (plugin.newsSources) {
     problems.push(...newsSourceProblems(plugin.newsSources.sources, plugin.manifest.network));

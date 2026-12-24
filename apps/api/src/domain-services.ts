@@ -19,6 +19,7 @@ import { BackgroundChecksService } from "./modules/background-checks/index.ts";
 import { BadgesService } from "./modules/badges/index.ts";
 import { BookingsService } from "./modules/bookings/index.ts";
 import { CarpoolsService } from "./modules/carpools/index.ts";
+import { CashDesksService } from "./modules/cash-desks/index.ts";
 import { ChatService, SafeguardingService } from "./modules/chat/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
 import { ClubTypesService } from "./modules/club-types/index.ts";
@@ -26,9 +27,10 @@ import { ClubsService } from "./modules/clubs/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { DocumentsService, GoverningService } from "./modules/documents/index.ts";
 import { DutiesService } from "./modules/duties/index.ts";
+import { DutyBuyoutsService } from "./modules/duty-buyouts/index.ts";
 import { EventsService } from "./modules/events/index.ts";
-import { ExpensesService } from "./modules/expenses/index.ts";
-import { FEE_OBLIGATIONS } from "./modules/fees/index.ts";
+import { ExpensesService, PayoutsService } from "./modules/expenses/index.ts";
+import { FEE_OBLIGATIONS, FeesService } from "./modules/fees/index.ts";
 import { GroupPartsService, GroupsService } from "./modules/groups/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import {
@@ -41,9 +43,10 @@ import { MeetingsService } from "./modules/meetings/index.ts";
 import { MemberImportsService, MemberIntakeService } from "./modules/members/index.ts";
 import { MembershipsService } from "./modules/memberships/index.ts";
 import { OnboardingService } from "./modules/onboarding/index.ts";
+import { PaymentsService } from "./modules/payments/index.ts";
 import { PeopleService } from "./modules/people/index.ts";
 import { PersonMergeService } from "./modules/person-merge/index.ts";
-import { PluginRegistry } from "./modules/plugins/index.ts";
+import { PluginRegistry, PluginsService } from "./modules/plugins/index.ts";
 import {
   ClubPrivacyService,
   ConsentsService,
@@ -63,7 +66,7 @@ import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
 import type { FieldEncryption } from "./platform/crypto/field-encryption.ts";
-import { BUNDLED_PLUGINS } from "./plugins.ts";
+import { BUNDLED_PLUGINS, bundledPlugins } from "./plugins.ts";
 
 export interface CoreServices {
   encryption: FieldEncryption;
@@ -115,6 +118,12 @@ export interface CoreServices {
   carpools: CarpoolsService;
   expenses: ExpensesService;
   bookings: BookingsService;
+  /** Payout accounts and paying claims (P3.9). */
+  payouts: PayoutsService;
+  payments: PaymentsService;
+  fees: FeesService;
+  cashDesks: CashDesksService;
+  dutyBuyouts: DutyBuyoutsService;
   duties: DutiesService;
   /** Programmes and templates (P2.9). */
   programmes: ProgrammesService;
@@ -226,6 +235,29 @@ export function createCoreServices(
   });
   const meetings = new MeetingsService(db, { clubs, memberships, governing });
   const accounting = new AccountingService(db);
+  // Money (P3.6–P3.9): every bundled plugin, the fake payments too.
+  const registry = new PluginRegistry(bundledPlugins(false));
+  const plugins = new PluginsService(db, { registry, clubs, encryption });
+  const payments = new PaymentsService(db, {
+    plugins,
+    registry,
+    accounting,
+    publicApiUrl: "https://api.laganda.localhost",
+    storage: options.storage ?? null,
+  });
+  const fees = new FeesService(db, { accounting, payments, storage: options.storage ?? null });
+  fees.registerWithPayments();
+  const cashDesks = new CashDesksService(db, { accounting, payments, documents, fees });
+  cashDesks.registerWithPayments();
+  const dutyBuyouts = new DutyBuyoutsService(db, {
+    accounting,
+    cashDesks,
+    clubs,
+    duties,
+    fees,
+    payments,
+  });
+  dutyBuyouts.registerWithPayments();
   return {
     checks,
     encryption,
@@ -237,6 +269,9 @@ export function createCoreServices(
       carpools,
       clubs,
       entitlements: { has: () => Promise.resolve(true) },
+      cashDesks,
+      documents,
+      accounting,
     }),
     // Without a cache: every read is the database's.
     publicPages: new PublicPagesService(db, {
@@ -250,6 +285,20 @@ export function createCoreServices(
       roles: clubRoles,
       storage: options.storage ?? null,
     }),
+    payouts: new PayoutsService(db, {
+      accounting,
+      cashDesks,
+      clubs,
+      fees,
+      people,
+      plugins,
+      registry,
+      encryption,
+    }),
+    payments,
+    fees,
+    cashDesks,
+    dutyBuyouts,
     duties,
     activityProfiles,
     groupParts,

@@ -249,3 +249,14 @@ Maintainer's decision: **notify, then delete**.
   `accounting:check_period_sums` compares them every night.
 - **Budgets** follow the books by account and cost centre, and are adopted
   by a body as a fiscal year is (decision 15's bodies).
+
+## Amendment (P3.9, 2026-12-24)
+
+- New posting roles: `duty_buyouts` (income of duties bought out) and
+  `payer_credits` (what the club owes its payers). Clubs on a pack's chart
+  got the accounts by migration 0111 where the number was free.
+- Series D is used by claims (ADR 0048 as amended), series B by buy-outs
+  paid to the bank and K by those paid in cash. Postings of claims come
+  attested; attestation of vouchers in general (#27) is still open.
+- Purging a fiscal year also clears the voucher links of claims, payout
+  batches, buy-outs and credits.

@@ -14,6 +14,10 @@
 //   request is paid or refunded, in its transaction. A desk whose money is
 //   in an own account or a till holds the paid contributions (they land in
 //   the club's account) until the treasurer moves them.
+// - Expense claims charged to a desk (P3.9) are its cost entries, written
+//   when the claim is paid and posted by the claim's own voucher; a desk
+//   with an own account or a till then owes the club (`owed_minor`) until a
+//   transfer. Bought-out duties may be deposited in a desk.
 // - Receipts are documents in the desk's receipt folder (documents module),
 //   attached to the entry and to its voucher.
 // IDs and amounts only in logs and audit events, never names.
@@ -239,20 +243,29 @@ export class CashDesksService {
   ): Promise<repo.DeskRow> {
     const data = parseInput(UpdateCashDeskSchema, input);
     return this.db.withTenant(context, async (tx) => {
-      const desk = await this.activeDesk(tx, deskId);
+      const desk = await this.activeDesk(tx, deskId, true);
       const account = data.assetAccountNumber;
       if (account && !(await this.deps.accounting.accountKnownInTx(tx, account))) {
         throw new DomainError("cash_desk_account_unknown");
       }
       if (data.status === "closed") {
         const open = await repo.contributionsPage(tx, desk.id, null, 1, true);
-        if (desk.balanceMinor !== 0 || desk.heldMinor !== 0 || open.length > 0) {
+        if (
+          desk.balanceMinor !== 0 ||
+          desk.heldMinor !== 0 ||
+          desk.owedMinor !== 0 ||
+          open.length > 0
+        ) {
           throw new DomainError("cash_desk_not_empty");
         }
       }
       // Money held for a desk kept in the club's account is simply the desk's.
       if (data.holding === "club_account" && desk.heldMinor !== 0) {
         await repo.moveBalance(tx, desk.id, 0, -desk.heldMinor, 0);
+      }
+      // Nor does such a desk owe the club: the money is in one account.
+      if (data.holding === "club_account" && desk.owedMinor !== 0) {
+        await repo.moveOwed(tx, desk.id, -desk.owedMinor);
       }
       const patch = {
         ...(data.name !== undefined ? { name: data.name } : {}),
@@ -304,6 +317,11 @@ export class CashDesksService {
         totals: await repo.clubTotals(tx),
       };
     });
+  }
+
+  /** One desk (a voucher's or an entry's link leads to it, #38). */
+  desk(context: TenantContext, deskId: string): Promise<repo.DeskRow> {
+    return this.db.withTenant(context, (tx) => this.deskOf(tx, deskId));
   }
 
   /** The group's desk: balance, the period's totals per category, open contributions. */
@@ -564,7 +582,12 @@ export class CashDesksService {
       const desk = await this.activeDesk(tx, deskId, true);
       const original = await repo.entry(tx, entryId);
       if (!original || original.deskId !== desk.id) throw new DomainError("not_found");
-      if (!["deposit", "cost", "opening"].includes(original.kind)) {
+      // A claim's cost and a buy-out's deposit follow the claim and the buy-out.
+      if (
+        !["deposit", "cost", "opening"].includes(original.kind) ||
+        original.claimId ||
+        original.buyoutId
+      ) {
         throw new DomainError("cash_desk_entry_not_reversible");
       }
       if ((await repo.reversalsOf(tx, [original.id])).has(original.id)) {
@@ -618,7 +641,7 @@ export class CashDesksService {
       const desk = await this.activeDesk(tx, deskId);
       const entry = await repo.entry(tx, entryId);
       if (!entry || entry.deskId !== desk.id) throw new DomainError("not_found");
-      if (entry.kind !== "deposit" && entry.kind !== "cost") {
+      if ((entry.kind !== "deposit" && entry.kind !== "cost") || entry.claimId || entry.buyoutId) {
         throw new DomainError("cash_desk_entry_not_reversible");
       }
       const documentIds = [...new Set(data.documentIds ?? [])];
@@ -903,7 +926,10 @@ export class CashDesksService {
 
   // --- Transfers and reconciliations -------------------------------------------------------------
 
-  /** Between desks, or a desk and the club; or held money moved to a desk's own account. */
+  /**
+   * Between desks, or a desk and the club; held money moved to a desk's own
+   * account; or a desk paying back what it owes for claims.
+   */
   async transfer(
     context: TenantContext,
     input: CreateCashDeskTransferInput,
@@ -927,6 +953,9 @@ export class CashDesksService {
       if (data.held && (!to || to.holding === "club_account" || to.heldMinor < data.amountMinor)) {
         throw new DomainError("cash_desk_transfer_invalid");
       }
+      if (data.owed && (!from || from.owedMinor < data.amountMinor)) {
+        throw new DomainError("cash_desk_transfer_invalid");
+      }
       const id = uuidv7();
       await repo.insertTransfer(tx, {
         id,
@@ -937,12 +966,15 @@ export class CashDesksService {
         date: data.date,
         text: data.text,
         held: data.held ?? false,
+        owed: data.owed ?? false,
         by: personId,
       });
       let fromEntry: repo.EntryRow | null = null;
       let toEntry: repo.EntryRow | null = null;
       if (data.held) {
         await repo.moveBalance(tx, to!.id, 0, -data.amountMinor, 0);
+      } else if (data.owed) {
+        await repo.moveOwed(tx, from!.id, -data.amountMinor);
       } else {
         const common = {
           category: null,
@@ -997,7 +1029,11 @@ export class CashDesksService {
           action: "cash_desk.transferred",
           resourceType: "cash_desk",
           resourceId: desk.id,
-          changedFields: data.held ? ["held_minor"] : ["balance_minor"],
+          changedFields: data.held
+            ? ["held_minor"]
+            : data.owed
+              ? ["owed_minor"]
+              : ["balance_minor"],
         });
       }
       return (await repo.transfer(tx, id))!;
@@ -1086,6 +1122,246 @@ export class CashDesksService {
       }
       return { rows: out, categories: await repo.categories(tx) };
     });
+  }
+
+  // --- Expense claims and bought-out duties (P3.9) ---------------------------------------------
+
+  /**
+   * The club's active cost categories, which purchase claims use too; a
+   * club without any gets its country pack's defaults.
+   */
+  async costCategoriesInTx(tx: Tx): Promise<repo.CategoryRow[]> {
+    let all = await repo.categories(tx);
+    if (!all.some((c) => c.kind === "cost")) {
+      await this.seedCategories(tx, (await repo.clubFacts(tx)).country);
+      all = await repo.categories(tx);
+    }
+    return all.filter((c) => c.kind === "cost" && c.active);
+  }
+
+  /** The categories by ID, whatever their state (a claim's lines keep theirs). */
+  async categoriesInTx(tx: Tx): Promise<Map<string, repo.CategoryRow>> {
+    return new Map((await repo.categories(tx)).map((c) => [c.id, c]));
+  }
+
+  /**
+   * For each claim (its group and claimant): whether the group's desk can
+   * be charged, and whether to propose it (the claimant keeps or reads it).
+   */
+  async claimDesksInTx(
+    tx: Tx,
+    currency: string,
+    claims: readonly { groupId: string | null; personId: string }[],
+  ): Promise<
+    (claim: { groupId: string | null; personId: string }) => {
+      available: boolean;
+      suggested: boolean;
+    }
+  > {
+    const groupIds = [
+      ...new Set(claims.map((c) => c.groupId).filter((id): id is string => id !== null)),
+    ];
+    const active = await repo.activeDesksOf(tx, groupIds, currency);
+    const readers = await repo.deskReaders(
+      tx,
+      active.size > 0 ? [...new Set(claims.map((c) => c.personId))] : [],
+      [...active],
+    );
+    return (c) => ({
+      available: c.groupId !== null && active.has(c.groupId),
+      suggested:
+        c.groupId !== null && active.has(c.groupId) && readers.has(`${c.personId}:${c.groupId}`),
+    });
+  }
+
+  /**
+   * Charges a paid claim to its group's desk: one cost entry per category,
+   * posted by the claim's own voucher (nothing here). The claim was paid
+   * from the club's account, so a desk with an own account or a till owes
+   * that. No active desk (closed since the approval): the club bears it.
+   */
+  async chargeClaimInTx(
+    tx: Tx,
+    claim: {
+      claimId: string;
+      groupId: string;
+      personId: string;
+      currency: string;
+      date: string;
+      by: string | null;
+      receiptStatus: repo.EntryRow["receiptStatus"];
+      explanation: string | null;
+      /** Mileage lines have no category. */
+      lines: readonly { categoryId: string | null; description: string; amountMinor: number }[];
+    },
+  ): Promise<boolean> {
+    const desk = await repo.deskOfGroup(tx, claim.groupId, true);
+    if (!desk || desk.status !== "active" || desk.currency !== claim.currency) return false;
+    if ((await repo.entriesOfClaim(tx, claim.claimId)).length > 0) return true;
+    const categories = await repo.categories(tx);
+    const mileage =
+      categories.find((c) => c.packKey === "cost.cups") ??
+      categories.find((c) => c.kind === "cost" && c.active) ??
+      null;
+    const sums = new Map<string | null, { amountMinor: number; text: string; lines: number }>();
+    for (const line of claim.lines) {
+      const key = line.categoryId ?? mileage?.id ?? null;
+      const sum = sums.get(key);
+      if (sum) {
+        sum.amountMinor += line.amountMinor;
+        sum.lines++;
+      } else {
+        sums.set(key, { amountMinor: line.amountMinor, text: line.description, lines: 1 });
+      }
+    }
+    let total = 0;
+    for (const [categoryId, sum] of sums) {
+      if (sum.amountMinor === 0) continue;
+      total += sum.amountMinor;
+      await this.record(tx, desk, {
+        kind: "cost",
+        date: this.openDate(desk, claim.date),
+        amountMinor: -sum.amountMinor,
+        category: categories.find((c) => c.id === categoryId) ?? null,
+        text: sum.lines > 1 ? `${sum.text.slice(0, 190)} (+${sum.lines - 1})` : sum.text,
+        payee: null,
+        personId: claim.personId,
+        claimId: claim.claimId,
+        receiptStatus: claim.receiptStatus,
+        explanation: claim.explanation,
+        by: claim.by,
+        post: false,
+      });
+    }
+    if (desk.holding !== "club_account" && total > 0) await repo.moveOwed(tx, desk.id, total);
+    return true;
+  }
+
+  /**
+   * A bought-out duty's money in the group's desk (a deposit): paid into
+   * the club's account (held for a desk kept elsewhere, as contributions
+   * are; series B), or handed to the desk's keepers (`atDesk`, series K).
+   * False: the group has no active desk, and the club keeps the money.
+   */
+  async depositBuyoutInTx(
+    tx: Tx,
+    buyout: {
+      buyoutId: string;
+      groupId: string;
+      personId: string;
+      currency: string;
+      amountMinor: number;
+      date: string;
+      text: string;
+      paymentId: string | null;
+      atDesk: boolean;
+      by: string | null;
+    },
+  ): Promise<{ voucherId: string | null } | null> {
+    const desk = await repo.deskOfGroup(tx, buyout.groupId, true);
+    if (!desk || desk.status !== "active" || desk.currency !== buyout.currency) return null;
+    const club = await repo.clubFacts(tx);
+    let category = await repo.categoryOfPack(tx, "income.duty_buyouts");
+    if (!category) {
+      await this.seedCategories(tx, club.country);
+      category =
+        (await repo.categoryOfPack(tx, "income.duty_buyouts")) ??
+        (await repo.contributionCategory(tx));
+    }
+    const date = this.openDate(desk, buyout.date);
+    const entry = await this.record(tx, desk, {
+      kind: "deposit",
+      date,
+      amountMinor: buyout.amountMinor,
+      category,
+      text: buyout.text,
+      payee: null,
+      personId: buyout.personId,
+      buyoutId: buyout.buyoutId,
+      paymentId: buyout.paymentId,
+      receiptStatus: "not_needed",
+      explanation: null,
+      heldMinor: buyout.atDesk || desk.holding === "club_account" ? 0 : buyout.amountMinor,
+      by: buyout.by,
+      post: buyout.atDesk,
+    });
+    if (buyout.atDesk) return { voucherId: entry.voucherId };
+    const voucherId = await this.post(tx, date, desk.currency, async () => ({
+      source: "duty_buyout",
+      sourceId: buyout.buyoutId,
+      seriesCode: PAYMENT_SERIES,
+      date,
+      text: buyout.text,
+      counterpartPersonId: buyout.personId,
+      lines: [
+        { role: "bank" as const, amountMinor: buyout.amountMinor },
+        ...this.categoryLines(
+          club.country,
+          category,
+          "duty_buyouts",
+          -buyout.amountMinor,
+          await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
+        ),
+      ],
+    }));
+    if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
+    return { voucherId };
+  }
+
+  /** A refunded buy-out that was deposited in a desk: taken out again. False: it was not. */
+  async refundBuyoutInTx(
+    tx: Tx,
+    buyoutId: string,
+    refund: { id: string; paymentId: string; amountMinor: number; date: string },
+  ): Promise<boolean> {
+    const original = await repo.entryOfBuyout(tx, buyoutId);
+    if (!original) return false;
+    const desk = (await repo.desk(tx, original.deskId, true))!;
+    const club = await repo.clubFacts(tx);
+    const date = this.openDate(desk, refund.date);
+    const category = original.categoryId ? await repo.category(tx, original.categoryId) : null;
+    const held = desk.holding === "club_account" ? 0 : Math.min(desk.heldMinor, refund.amountMinor);
+    const entry = await this.record(tx, desk, {
+      kind: "reversal",
+      date,
+      amountMinor: -refund.amountMinor,
+      category,
+      text: original.text,
+      payee: null,
+      personId: original.personId,
+      buyoutId,
+      paymentId: refund.paymentId,
+      refundId: refund.id,
+      reverses: original,
+      reason: null,
+      receiptStatus: "not_needed",
+      explanation: null,
+      heldMinor: -held,
+      by: null,
+      post: false,
+    });
+    if (original.voucherId) {
+      const voucherId = await this.post(tx, date, desk.currency, async () => ({
+        source: "duty_buyout_refund",
+        sourceId: refund.id,
+        seriesCode: PAYMENT_SERIES,
+        date,
+        text: original.text,
+        counterpartPersonId: original.personId,
+        lines: [
+          { role: "bank" as const, amountMinor: -refund.amountMinor },
+          ...this.categoryLines(
+            club.country,
+            category,
+            "duty_buyouts",
+            refund.amountMinor,
+            await this.deps.accounting.costCentreForGroupInTx(tx, desk.groupId),
+          ),
+        ],
+      }));
+      if (voucherId) await repo.setEntryVoucher(tx, entry.id, voucherId);
+    }
+    return true;
   }
 
   // --- The payments module's handler -----------------------------------------------------------
@@ -1250,6 +1526,8 @@ export class CashDesksService {
       paymentId?: string | null;
       refundId?: string | null;
       transferId?: string | null;
+      claimId?: string | null;
+      buyoutId?: string | null;
       reverses?: repo.EntryRow;
       reason?: string | null;
       heldMinor?: number;
@@ -1276,6 +1554,8 @@ export class CashDesksService {
       paymentId: e.paymentId ?? null,
       refundId: e.refundId ?? null,
       transferId: e.transferId ?? null,
+      claimId: e.claimId ?? null,
+      buyoutId: e.buyoutId ?? null,
       reversesEntryId: e.reverses?.id ?? null,
       reversalReason: e.reason ?? null,
       receiptStatus: e.receiptStatus,
@@ -1426,6 +1706,14 @@ export class CashDesksService {
       ? await this.deps.documents.receiptsInTx(tx, desk.receiptFolderId, documentIds)
       : [];
     if (found.length !== documentIds.length) throw new DomainError("cash_desk_receipt_invalid");
+  }
+
+  /** The date, or the day after the reconciliation when that period is closed. */
+  private openDate(desk: repo.DeskRow, date: string): string {
+    if (!desk.reconciledThrough || date > desk.reconciledThrough) return date;
+    return new Date(Date.parse(`${desk.reconciledThrough}T00:00:00Z`) + 86_400_000)
+      .toISOString()
+      .slice(0, 10);
   }
 
   private checkDate(desk: repo.DeskRow, date: string): void {

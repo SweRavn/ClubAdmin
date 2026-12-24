@@ -18,6 +18,7 @@ import {
   CreateDutyTypeSchema,
   DutyAssignmentCreatedSchema,
   DutyAssignmentParamsSchema,
+  type DutyBuyoutSummary,
   type DutyQuota,
   DutyQuotaQuerySchema,
   DutyQuotaSchema,
@@ -80,6 +81,7 @@ import { BackgroundChecksService } from "../background-checks/index.ts";
 import { PeopleService } from "../people/index.ts";
 import {
   type AssignmentRow,
+  type BuyoutRow,
   DutiesService,
   type DutyTypeRow,
   type Family,
@@ -120,6 +122,24 @@ const toType = (t: DutyTypeRow): DutyType => ({
   childContact: t.childContact,
   requiredQualifications: t.requiredQualifications,
   archived: t.archived,
+  buyoutDefaultMinor: t.buyoutDefaultMinor,
+  buyoutCapMinor: t.buyoutCapMinor,
+});
+
+/** A buy-out as shown (P3.9). */
+export const toBuyoutSummary = (b: BuyoutRow): DutyBuyoutSummary => ({
+  id: b.id,
+  groupId: b.groupId,
+  seasonId: b.seasonId,
+  assignmentId: b.assignmentId,
+  shares: b.shares,
+  amountMinor: b.amountMinor,
+  currency: b.currency,
+  status: b.status,
+  source: b.source,
+  paymentRequestId: b.paymentRequestId,
+  paidOn: b.paidOn,
+  createdAt: b.createdAt.toISOString(),
 });
 
 /** The day range as instants (from its first midnight UTC to the one after its last day). */
@@ -714,7 +734,7 @@ export class DutiesController {
   @Endpoint({
     method: "GET",
     path: "clubs/:clubId/groups/:groupId/duty-quotas",
-    summary: "The group's quota in a season and every player's shifts (done and planned)",
+    summary: "The group's quota in a season and every player's shifts (done, planned, bought out)",
     tags: TAGS,
     access: { permission: "group.duties.manage", resource: "group" },
     request: { params: GroupDutyShiftParamsSchema, query: DutyQuotaQuerySchema },
@@ -738,9 +758,18 @@ export class DutiesController {
     return {
       groupId: params.groupId,
       seasonId: query.seasonId,
-      shiftsPerPlayer: result.shiftsPerPlayer,
+      shiftsPerPlayer: result.quota?.shiftsPerPlayer ?? null,
+      buyoutPriceMinor: result.quota?.buyoutPriceMinor ?? null,
+      buyoutUntilDays: result.quota?.buyoutUntilDays ?? 7,
+      buyoutToCashDesk: result.quota?.buyoutToCashDesk ?? false,
+      currency: result.currency,
       players: result.players
-        .map((p) => ({ person: persons.get(p.personId) ?? null, done: p.done, planned: p.planned }))
+        .map((p) => ({
+          person: persons.get(p.personId) ?? null,
+          done: p.done,
+          planned: p.planned,
+          boughtOut: p.boughtOut,
+        }))
         .sort((a, b) => (a.person?.displayName ?? "￿").localeCompare(b.person?.displayName ?? "￿")),
     };
   }
@@ -748,7 +777,7 @@ export class DutiesController {
   @Endpoint({
     method: "PUT",
     path: "clubs/:clubId/groups/:groupId/duty-quotas",
-    summary: "Set the group's shifts per player in a season (none: no quota)",
+    summary: "Set the group's shifts per player in a season (none: no quota) and buying out",
     tags: TAGS,
     access: { permission: "group.duties.manage", resource: "group" },
     request: { params: GroupDutyShiftParamsSchema, body: PutDutyQuotaSchema },
@@ -1074,6 +1103,12 @@ export class DutiesController {
         shiftsPerPlayer: q.shiftsPerPlayer,
         done: q.done,
         planned: q.planned,
+        boughtOut: q.boughtOut,
+        buyout: q.buyout && {
+          ...q.buyout,
+          shifts: q.buyout.shifts.map((x) => ({ ...x, startsAt: x.startsAt.toISOString() })),
+        },
+        buyouts: q.buyouts.map(toBuyoutSummary),
       })),
       openShifts: list.items.filter((x) => result.openShifts.some((o) => o.id === x.id)),
       swaps,

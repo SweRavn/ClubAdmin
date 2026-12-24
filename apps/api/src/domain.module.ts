@@ -28,6 +28,7 @@ import { ClubsModule } from "./modules/clubs/index.ts";
 import { DietaryModule } from "./modules/dietary/index.ts";
 import { DocumentsModule } from "./modules/documents/index.ts";
 import { DutiesModule } from "./modules/duties/index.ts";
+import { DutyBuyoutsModule } from "./modules/duty-buyouts/index.ts";
 import { EventsModule } from "./modules/events/index.ts";
 import { ExpensesModule } from "./modules/expenses/index.ts";
 import { FamiliesModule } from "./modules/families/index.ts";
@@ -93,6 +94,7 @@ const MODULES = [
   ExpensesModule,
   BookingsModule,
   DutiesModule,
+  DutyBuyoutsModule,
   PluginsModule,
   GrantsModule,
   BackgroundChecksModule,

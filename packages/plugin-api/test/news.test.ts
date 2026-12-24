@@ -63,12 +63,13 @@ const newsPlugin = (items: unknown[], sourceUrl = `https://${HOST}/news`) =>
   });
 
 describe("contract version", () => {
-  it("is 1.2.0 and keeps plugins of 1.0 and 1.1 working", () => {
-    expect(PLUGIN_API_VERSION).toBe("1.2.0");
+  it("is 1.3.0 and keeps plugins of 1.0, 1.1 and 1.2 working", () => {
+    expect(PLUGIN_API_VERSION).toBe("1.3.0");
     expect(satisfiesApiRange("^1.0.0")).toBe(true);
     expect(satisfiesApiRange("^1.1.0")).toBe(true);
     expect(satisfiesApiRange("^1.2.0")).toBe(true);
-    expect(satisfiesApiRange("^1.3.0")).toBe(false);
+    expect(satisfiesApiRange("^1.3.0")).toBe(true);
+    expect(satisfiesApiRange("^1.4.0")).toBe(false);
   });
 });
 

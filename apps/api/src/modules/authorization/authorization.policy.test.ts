@@ -1814,6 +1814,22 @@ const CASES: Record<Permission, Case[]> = {
     { name: "member", actor: plainMember, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  // P3.9: the payers (the treasurer); the batches also by who reads the books.
+  "club.expenses.pay": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: false },
+    { name: "head coach (a group's attester)", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.payout_batches.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: true },
+    { name: "club manager (reads the books)", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach (a group's attester)", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "group.duties.manage": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },
     { name: "club manager", actor: manager, resource: teamR, allowed: true },

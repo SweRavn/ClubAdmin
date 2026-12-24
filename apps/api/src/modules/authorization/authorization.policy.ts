@@ -1141,8 +1141,27 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf &&
       (actor.holds("club.expenses.attest", resource.clubId) ||
+        actor.holds("club.expenses.pay", resource.clubId) ||
         actor.holdsInAnyGroup("group.expenses.attest", resource.clubId) ||
         actor.ownsAnyGroup(resource.clubId)),
+  ),
+  // Paying claims (P3.9, ADR 0048): the club's payers; never one's own claim
+  // (the service and the database). The batches also by those who attest
+  // for the club and those who read or audit its books, accounts masked.
+  definePolicy(
+    "club.expenses.pay",
+    "club",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("club.expenses.pay", resource.clubId),
+  ),
+  definePolicy(
+    "club.payout_batches.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.expenses.pay", resource.clubId) ||
+        actor.holds("club.expenses.attest", resource.clubId) ||
+        actor.holds("club.accounting.read", resource.clubId) ||
+        actor.holds("club.accounting.audit", resource.clubId)),
   ),
   // Volunteer duties (P2.6): a group's shifts and quotas by its planners
   // (coaches, team managers, owners up the chain) and the club's duty

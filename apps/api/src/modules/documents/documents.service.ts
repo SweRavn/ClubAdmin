@@ -37,6 +37,7 @@ import {
   DOCUMENT_UPLOAD_SECONDS,
   documentContentType,
   NOTICE_ATTACHMENTS_MAX,
+  receiptUploadKey,
   type StartUploadInput,
   type UpdateDocumentInput,
   type UpdateFolderInput,
@@ -349,6 +350,7 @@ export class DocumentsService {
       contentType: string;
       personId: string;
       limit: number;
+      uploadKey?: string;
     },
   ): Promise<UploadStarted> {
     await this.reserve(tx, clubId, file.groupId, file.input.size, file.limit);
@@ -360,6 +362,7 @@ export class DocumentsService {
       groupId: file.groupId,
       name: file.input.name ?? file.input.fileName,
       createdBy: file.personId,
+      uploadKey: file.uploadKey ?? null,
     });
     await audit.record(tx, {
       action: "document.created",
@@ -488,15 +491,28 @@ export class DocumentsService {
       uploadedBy: input.personId,
       notify: input.notify,
     });
+    return this.uploadLink(storage, { ...input, versionId, objectKey });
+  }
+
+  private uploadLink(
+    storage: ObjectStorage,
+    v: {
+      documentId: string;
+      versionId: string;
+      objectKey: string;
+      size: number;
+      contentType: string;
+    },
+  ): UploadStarted {
     return {
-      documentId: input.documentId,
-      versionId,
-      uploadUrl: storage.presignUpload(objectKey, {
+      documentId: v.documentId,
+      versionId: v.versionId,
+      uploadUrl: storage.presignUpload(v.objectKey, {
         expiresSeconds: DOCUMENT_UPLOAD_SECONDS,
-        size: input.size,
-        contentType: input.contentType,
+        size: v.size,
+        contentType: v.contentType,
       }),
-      headers: { "content-type": input.contentType, "content-length": String(input.size) },
+      headers: { "content-type": v.contentType, "content-length": String(v.size) },
       uploadExpiresAt: new Date(Date.now() + DOCUMENT_UPLOAD_SECONDS * 1000),
     };
   }
@@ -651,10 +667,10 @@ export class DocumentsService {
     });
   }
 
-  // --- Receipts of team cash desks (P3.8) ---------------------------------------
+  // --- Receipts of team cash desks (P3.8) and expense claims (P3.9) --------------
 
   /**
-   * A cash desk's receipt folder, in the caller's transaction: the club's,
+   * A cash desk's (or the club's claims') receipt folder, in the caller's transaction: the club's,
    * hidden from the archive's lists, whose audience is the desk's readers
    * (never the group). Its files are reached through the desk only.
    */
@@ -773,11 +789,20 @@ export class DocumentsService {
     return { documentId, versionId, objectKey };
   }
 
-  /** A receipt's upload into a desk's receipt folder (JPEG, PNG or PDF). */
+  /**
+   * A receipt's upload into a receipt folder (JPEG, PNG or PDF). A retry
+   * with the same key continues with the uploader's same document (#38):
+   * the unfinished upload gets a new link; a finished one is never written
+   * over (it may be scanned already), so the retry is a new version.
+   */
   async startReceiptUpload(
     context: TenantContext,
     folderId: string,
-    input: { fileName: string; size: number },
+    input: {
+      fileName: string;
+      size: number;
+      upload?: { idempotencyKey: string; index: number } | undefined;
+    },
   ): Promise<UploadStarted> {
     const personId = actorPersonId(context);
     const upload = { fileName: input.fileName, size: input.size, name: input.fileName };
@@ -786,6 +811,29 @@ export class DocumentsService {
     return this.db.withTenant(context, async (tx) => {
       const folder = await repo.lockFolder(tx, folderId);
       if (!folder || folder.purpose !== "receipts") throw new DomainError("not_found");
+      const uploadKey = input.upload ? receiptUploadKey(input.upload) : undefined;
+      if (uploadKey) {
+        const before = await repo.uploadByKey(tx, folderId, personId, uploadKey);
+        if (
+          before?.status === "uploading" &&
+          before.size === input.size &&
+          before.contentType === contentType
+        ) {
+          return this.uploadLink(storage, before);
+        }
+        if (before) {
+          await this.reserve(tx, context.clubId, null, input.size, limit);
+          return this.newVersion(tx, storage, context.clubId, {
+            documentId: before.documentId,
+            groupId: null,
+            fileName: input.fileName,
+            size: input.size,
+            contentType,
+            personId,
+            notify: false,
+          });
+        }
+      }
       return this.newFile(tx, storage, context.clubId, {
         folderId,
         groupId: null,
@@ -793,6 +841,7 @@ export class DocumentsService {
         contentType,
         personId,
         limit,
+        ...(uploadKey ? { uploadKey } : {}),
       });
     });
   }
@@ -833,7 +882,7 @@ export class DocumentsService {
     tx: Tx,
     folderId: string,
     documentIds: readonly string[],
-  ): Promise<{ id: string; name: string; ready: boolean }[]> {
+  ): Promise<{ id: string; name: string; ready: boolean; createdBy: string | null }[]> {
     return repo.documentsInFolder(tx, folderId, documentIds);
   }
 

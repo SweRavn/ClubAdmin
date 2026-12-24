@@ -1273,7 +1273,32 @@
     "booking_not_allowed": "Bare de som avgjør bookinger kan sperre tider.",
     "booking_request_decided": "Forespørselen er allerede besvart. Last siden på nytt.",
     "booking_ended": "Det er ikke noe igjen å avbestille.",
-    "booking_space_in_use": "Flaten har kommende tider, så delene kan ikke endres. Legg til en ny flate i stedet."
+    "booking_space_in_use": "Flaten har kommende tider, så delene kan ikke endres. Legg til en ny flate i stedet.",
+    "claim_date_invalid": "Kjøpsdatoen kan ikke være i fremtiden.",
+    "claim_category_invalid": "Velg en av klubbens kategorier.",
+    "claim_receipt_invalid": "Kvitteringen kan ikke brukes. Last den opp på nytt.",
+    "claim_desk_unavailable": "Gruppen har ingen lagkasse å belaste.",
+    "claim_not_payable": "Utlegget kan ikke betales ut. Det er kanskje allerede betalt eller ikke attestert.",
+    "claim_in_batch": "Utlegget er allerede i en utbetaling.",
+    "claim_own": "Du kan ikke betale ut eller attestere ditt eget utlegg.",
+    "payout_account_invalid": "Kontonummeret stemmer ikke. Kontroller sifrene.",
+    "payout_account_kind_unavailable": "Denne typen konto kan ikke brukes i klubbens land.",
+    "payout_account_missing": "Noen i utbetalingen har ikke oppgitt en konto. Ta bort utlegget eller be personen fylle inn kontoen sin.",
+    "payout_account_changed": "En konto er endret siden utbetalingen ble opprettet. Avbryt den og opprett en ny.",
+    "payout_identity_missing": "Personen mangler mobilnummer eller fødselsnummer, som trengs for denne typen utbetaling.",
+    "payout_debtor_missing": "Klubbens egen bankkonto mangler. Fyll den inn i innstillingene for avgifter.",
+    "payout_method_unavailable": "Denne utbetalingsmåten kan ikke brukes.",
+    "payout_date_invalid": "Datoen kan ikke brukes.",
+    "payout_batch_closed": "Utbetalingen er allerede betalt eller avbrutt.",
+    "payout_batch_started": "Utbetalingen har allerede startet og kan ikke avbrytes.",
+    "duty_buyout_unavailable": "Gruppen tilbyr ikke frikjøp av dugnad.",
+    "duty_buyout_price_changed": "Prisen er endret. Kontroller den og prøv igjen.",
+    "duty_buyout_none_left": "Det er ikke så mange vakter igjen å kjøpe fri.",
+    "duty_buyout_closed": "Frikjøpet er allerede betalt eller avbrutt, eller betalingen pågår.",
+    "duty_buyout_too_late": "Det er for nær vakten til å kjøpe den fri.",
+    "duty_buyout_open": "Vakten er i ferd med å kjøpes fri eller byttes.",
+    "duty_buyout_price_above_cap": "Prisen er høyere enn klubbens høyeste pris.",
+    "fee_credit_used": "Tilgodebeløpet er allerede brukt eller refundert."
   },
   "memberExport": {
     "columns": {
@@ -2592,6 +2617,14 @@
       "decided": {
         "title": "Utlegget ditt er behandlet",
         "body": "Åpne Mine utlegg i {club} for å se avgjørelsen."
+      },
+      "paid": {
+        "title": "Utlegget ditt er utbetalt",
+        "body": "{club} har betalt ut et utlegg. Se Mine utlegg."
+      },
+      "payout_account_changed": {
+        "title": "Kontoen din for utbetalinger er endret",
+        "body": "En konto for utbetalinger fra {club} er lagt til eller endret i profilen din. Var det ikke deg? Endre den tilbake under Mine utlegg og kontakt klubben med en gang."
       }
     },
     "duty": {
@@ -2606,6 +2639,10 @@
       "swap": {
         "title": "{kind, select, swap_requested {Noen vil ta over vakten din} swap_declined {Vaktbyttet ditt ble avslått} other {En vakt er byttet}}",
         "body": "{title} {when} i {club}. Åpne Mine oppgaver for å se hva som gjelder."
+      },
+      "buyout": {
+        "title": "{kind, select, cancelled {Et frikjøp av dugnad er avbrutt} shift {En dugnadsvakt er kjøpt fri} other {Dugnad er kjøpt fri}}",
+        "body": "{kind, select, cancelled {Det er ikke noe å betale lenger. Åpne Mine oppgaver i {club} for å se hva som gjenstår.} shift {Vakten trenger noen andre. Åpne dugnadene i {club}.} other {Åpne dugnadene i {club} for å se oversikten.}}"
       }
     },
     "grant": {
@@ -2676,6 +2713,10 @@
       "due_soon": {
         "title": "Faktura forfaller snart",
         "body": "En faktura fra {club} forfaller snart. Se Kontingenter og betalinger."
+      },
+      "invoice_covered": {
+        "title": "Ny faktura, allerede betalt",
+        "body": "En faktura fra {club} ble betalt med det du hadde til gode. Du trenger ikke gjøre noe."
       }
     },
     "automation": {
@@ -3219,7 +3260,11 @@
       "matchPlayingTimes": "Spilletid i kamper",
       "matchNotes": "Dine notater fra kamper",
       "badges": "Merker",
-      "bookingRequests": "Bookinger av lokaler"
+      "bookingRequests": "Bookinger av lokaler",
+      "feeCredits": "Tilgode fra fakturaer",
+      "dutyBuyouts": "Frikjøpt dugnad",
+      "expensePayouts": "Utbetalinger av utlegg",
+      "payoutAccount": "Konto for utbetalinger"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3799,7 +3844,24 @@
       "booking_request_expired": "En forespørsel om et lokale gikk ut uten svar",
       "booking_request_cancelled": "{actor} avbestilte et lokale",
       "booking_cancelled": "{actor} avbestilte en tid i et lokale",
-      "booking_cancelled_late": "{actor} avbestilte en tid i et lokale etter fristen for gratis avbestilling"
+      "booking_cancelled_late": "{actor} avbestilte en tid i et lokale etter fristen for gratis avbestilling",
+      "expense_claim_paid": "{actor} betalte ut et utlegg",
+      "expense_payout_account_changed": "{actor} endret en konto for utbetalinger",
+      "expense_payout_account_deleted": "{actor} slettet en konto for utbetalinger",
+      "expense_payout_batch_created": "{actor} opprettet en utbetaling av utlegg",
+      "expense_payout_batch_sent": "{actor} sendte en utbetaling av utlegg",
+      "expense_payout_batch_paid": "{actor} markerte en utbetaling av utlegg som betalt",
+      "expense_payout_batch_cancelled": "{actor} avbrøt en utbetaling av utlegg",
+      "expense_payout_file_downloaded": "{actor} lastet ned en betalingsfil for utlegg",
+      "expense_payment_list_viewed": "{actor} åpnet en betalingsliste med kontonumre",
+      "duty_buyout_requested": "{actor} ba om å kjøpe seg fri fra dugnad",
+      "duty_buyout_paid": "Frikjøp av dugnad ble betalt",
+      "duty_buyout_cancelled": "{actor} avbrøt et frikjøp av dugnad",
+      "duty_buyout_refunded": "Et frikjøp av dugnad ble refundert",
+      "duty_buyout_marked": "{actor} registrerte et betalt frikjøp av dugnad",
+      "fee_credit_kept": "Et beløp ble spart som tilgode for en betaler",
+      "fee_credit_used": "Et tilgodebeløp ble brukt på en faktura",
+      "fee_credit_refunded": "{actor} betalte tilbake et tilgodebeløp"
     }
   },
   "groupAdmin": {
@@ -4947,6 +5009,11 @@
         "name": "Avgjøre bookinger",
         "description": "Kan godkjenne og avslå forespørsler om lokaler, booke direkte, sperre tider og avbestille andres tider.",
         "example": "For eksempel kan vaktmesteren godkjenne at et lag får hallen på tirsdager."
+      },
+      "club_expenses_pay": {
+        "name": "Betale ut utlegg",
+        "description": "Kan betale ut attesterte utlegg, se kontonumrene i en utbetaling og markere den som betalt. Aldri sine egne. Krever totrinnsbekreftelse.",
+        "example": "Kan for eksempel laste ned en betalingsfil til banken med ukens utlegg."
       }
     }
   },
@@ -5893,13 +5960,15 @@
       "leaders": "Ledere",
       "clubRoles": "Roller i klubben",
       "groupRoles": "Funksjoner i grupper",
-      "payerPhone": "Betalerens mobilnummer (bare ved betaling)"
+      "payerPhone": "Betalerens mobilnummer (bare ved betaling)",
+      "payeeIdentity": "Mottakerens mobilnummer og fødselsnummer (bare ved utbetalingen)"
     },
     "capabilities": {
       "grant-reporting": "Tilskuddsrapportering",
       "background-checks": "Politiattest",
       "payments": "Betalinger",
-      "news-source": "Nyhetskilde"
+      "news-source": "Nyhetskilde",
+      "payouts": "Utbetalinger"
     },
     "secretFile": "eller velg en fil"
   },
@@ -6797,7 +6866,29 @@
     "backToClub": "Tilbake til Betalinger",
     "statusLabel": "Status",
     "payWithSwish": "Betal med Swish",
-    "payWithFake": "Betal (testbetaling)"
+    "payWithFake": "Betal (testbetaling)",
+    "pdf": {
+      "receipt": "Kvittering",
+      "refund": "Kvittering for refusjon",
+      "number": "Kvitteringsnummer",
+      "club": "Klubb",
+      "orgNumber": "Org.nr.",
+      "paidAt": "Betalt",
+      "refundedAt": "Refundert",
+      "paidBy": "Betalt av",
+      "refundedTo": "Refundert til",
+      "description": "Gjelder",
+      "method": "Betalingsmåte",
+      "reference": "Referanse",
+      "amount": "Beløp",
+      "vat": "Mva.",
+      "vatExempt": "Fritatt for mva. (ideell idrett)",
+      "vatOnInvoice": "Se faktura {number}",
+      "methods": {
+        "swish": "Swish",
+        "fake": "Testbetaling (ingen ekte penger)"
+      }
+    }
   },
   "fees": {
     "pdf": {
@@ -6844,7 +6935,9 @@
       "payInApp": "Du kan også betale i appen under Kontingenter og betalinger.",
       "terms": "Vilkår",
       "instalment": "avdrag {instalment} av {instalments}",
-      "hidden": "En i familien"
+      "hidden": "En i familien",
+      "creditUsed": "Tilgode fra faktura {number}",
+      "creditKept": "Spart som tilgode"
     },
     "clubTitle": "Kontingenter",
     "clubIntro": "Klubbens medlems- og treningsavgifter: hva som er fakturert, betalt, ubetalt og forfalt.",
@@ -6901,7 +6994,8 @@
     "sources": {
       "provider": "Vipps, Swish eller kort",
       "manual": "Registrert manuelt",
-      "bank_file": "Bankfil"
+      "bank_file": "Bankfil",
+      "credit": "Tilgode"
     },
     "groupStates": {
       "paid": "Betalt",

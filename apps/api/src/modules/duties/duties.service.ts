@@ -15,6 +15,10 @@
 //   Assignment by the shift's planners with the same rules for "counts for".
 // - Quotas: shifts per player and season in a group; counted by the player
 //   a shift counts for, done and planned apart.
+// - Buying out (P3.9): shares of a player's quota, or a planned shift that
+//   counts for them, at the price the group set (a duty type may have its
+//   own price and a highest one). This module keeps the rows and what they
+//   count for; the duty-buyouts module opens the payment and takes the money.
 // No background check in P2.6 (P2.8 adds it to eligibility).
 
 import { ageOn, getCountryPack, isSupportedCountry } from "@laganda/country-packs";
@@ -27,6 +31,7 @@ import {
   type Tx,
 } from "@laganda/db";
 import {
+  addDays,
   type AssignDutyInput,
   AssignDutySchema,
   type CreateDutyShiftInput,
@@ -36,9 +41,11 @@ import {
   type CreateDutyTypeInput,
   CreateDutyTypeSchema,
   DUTY_SHIFT_LIST_MAX,
+  type DutyBuyoutSource,
   type DutySignUpInput,
   DutySignUpSchema,
   type DutyVisibility,
+  localDate,
   type PutDutyQuotaInput,
   PutDutyQuotaSchema,
   type PutDutySettingsInput,
@@ -63,9 +70,12 @@ import * as repo from "./duties.repository.ts";
 
 export type {
   AssignmentRow,
+  BuyoutRow,
   DutySettingsRow,
   DutyTypeRow,
   MyDutyRow,
+  QuotaCount,
+  QuotaRow,
   ShiftRow,
   StatsRow,
   SwapRow,
@@ -144,6 +154,7 @@ export class DutiesService {
         minAge: data.minAge ?? null,
         childContact: data.childContact,
         requiredQualifications: data.requiredQualifications,
+        ...buyoutPrices(data.buyoutDefaultMinor ?? null, data.buyoutCapMinor ?? null),
       });
       if (!id) throw new DomainError("duty_type_name_taken");
       await audit.record(tx, {
@@ -178,6 +189,12 @@ export class DutiesService {
           ? {}
           : { requiredQualifications: data.requiredQualifications }),
         ...(data.archived === undefined ? {} : { archived: data.archived }),
+        ...buyoutPrices(
+          data.buyoutDefaultMinor === undefined
+            ? current.buyoutDefaultMinor
+            : data.buyoutDefaultMinor,
+          data.buyoutCapMinor === undefined ? current.buyoutCapMinor : data.buyoutCapMinor,
+        ),
       };
       if (
         next.childContact === "alone_with_children" &&
@@ -688,6 +705,9 @@ export class DutiesService {
       }
       if (assignment.source === "assigned") throw new DomainError("duty_assigned_by_leader");
       this.requireOpen(shift);
+      if (await repo.buyoutOfAssignment(tx, assignmentId)) {
+        throw new DomainError("duty_buyout_open");
+      }
       await repo.deleteAssignment(tx, assignmentId);
       await audit.record(tx, {
         action: "duty.assignment.cancelled",
@@ -765,21 +785,22 @@ export class DutiesService {
     groupId: string,
     seasonId: string,
   ): Promise<{
-    shiftsPerPlayer: number | null;
-    players: { personId: string; done: number; planned: number }[];
+    quota: repo.QuotaRow | null;
+    currency: string;
+    players: ({ personId: string } & repo.QuotaCount)[];
   }> {
     return this.db.withTenant(context, async (tx) => {
       if (!(await repo.season(tx, seasonId))) throw new DomainError("duty_season_invalid");
       const club = await this.clubs.getClubInTx(tx, context.clubId);
-      const shiftsPerPlayer = await repo.quota(tx, groupId, seasonId);
+      const quota = await repo.quota(tx, groupId, seasonId);
       const players = await repo.groupParticipants(tx, groupId, null);
       const counts = await repo.quotaCounts(tx, groupId, seasonId, club.timeZone);
       return {
-        shiftsPerPlayer,
+        quota,
+        currency: club.currency,
         players: players.map((personId) => ({
           personId,
-          done: counts.get(personId)?.done ?? 0,
-          planned: counts.get(personId)?.planned ?? 0,
+          ...(counts.get(personId) ?? NO_COUNTS),
         })),
       };
     });
@@ -789,17 +810,30 @@ export class DutiesService {
     const data = parseInput(PutDutyQuotaSchema, input);
     return this.db.withTenant(context, async (tx) => {
       if (!(await repo.season(tx, data.seasonId))) throw new DomainError("duty_season_invalid");
+      const before = await repo.quota(tx, groupId, data.seasonId, true);
       await repo.putQuota(tx, {
         clubId: context.clubId,
         groupId,
         seasonId: data.seasonId,
-        shiftsPerPlayer: data.shiftsPerPlayer,
+        quota:
+          data.shiftsPerPlayer === null
+            ? null
+            : {
+                shiftsPerPlayer: data.shiftsPerPlayer,
+                // Left out by a client that does not know them: unchanged.
+                buyoutPriceMinor:
+                  data.buyoutPriceMinor === undefined
+                    ? (before?.buyoutPriceMinor ?? null)
+                    : data.buyoutPriceMinor,
+                buyoutUntilDays: data.buyoutUntilDays ?? before?.buyoutUntilDays ?? 7,
+                buyoutToCashDesk: data.buyoutToCashDesk ?? before?.buyoutToCashDesk ?? false,
+              },
       });
       await audit.record(tx, {
         action: "duty.quota.set",
         resourceType: "group",
         resourceId: groupId,
-        changedFields: ["shifts_per_player"],
+        changedFields: Object.keys(data).filter((k) => k !== "seasonId"),
       });
     });
   }
@@ -965,6 +999,9 @@ export class DutiesService {
       const shift = await repo.shift(tx, assignment.shiftId, true);
       if (!shift) throw new DomainError("not_found");
       this.requireOpen(shift);
+      if (await repo.buyoutOfAssignment(tx, assignmentId)) {
+        throw new DomainError("duty_buyout_open");
+      }
       const ownShift = DutiesService.holds(family, assignment);
       let taker: { personId: string; countsForPersonId: string | null } | null = null;
       if (data.kind === "offer") {
@@ -1125,6 +1162,15 @@ export class DutiesService {
       shiftsPerPlayer: number;
       done: number;
       planned: number;
+      boughtOut: number;
+      buyout: {
+        priceMinor: number;
+        currency: string;
+        untilDays: number;
+        sharesLeft: number;
+        shifts: { assignmentId: string; title: string; startsAt: Date; priceMinor: number }[];
+      } | null;
+      buyouts: repo.BuyoutRow[];
     }[];
     openShifts: repo.ShiftRow[];
     shifts: repo.ShiftRow[];
@@ -1144,17 +1190,49 @@ export class DutiesService {
       const seasonId = await repo.seasonOn(tx, today);
       if (seasonId) {
         const perGroup = await repo.quotas(tx, groupIds, seasonId);
-        for (const [groupId, shiftsPerPlayer] of perGroup) {
+        const players = perGroup.size > 0 ? [...new Set(taking.map((t) => t.personId))] : [];
+        const buyouts = await repo.buyoutsOf(tx, players, seasonId);
+        const planned = [...perGroup.values()].some((q) => q.buyoutPriceMinor !== null)
+          ? await repo.plannedShifts(tx, { personIds: players, from: now })
+          : [];
+        const season = (await repo.season(tx, seasonId))!;
+        for (const [groupId, quota] of perGroup) {
           const counts = await repo.quotaCounts(tx, groupId, seasonId, club.timeZone);
           for (const t of taking.filter((x) => x.groupId === groupId)) {
+            const count = counts.get(t.personId) ?? NO_COUNTS;
             quotas.push({
               groupId,
               groupName: t.groupName,
               seasonId,
               playerId: t.personId,
-              shiftsPerPlayer,
-              done: counts.get(t.personId)?.done ?? 0,
-              planned: counts.get(t.personId)?.planned ?? 0,
+              shiftsPerPlayer: quota.shiftsPerPlayer,
+              ...count,
+              buyout:
+                quota.buyoutPriceMinor === null
+                  ? null
+                  : {
+                      priceMinor: quota.buyoutPriceMinor,
+                      currency: club.currency,
+                      untilDays: quota.buyoutUntilDays,
+                      sharesLeft: sharesLeft(quota, count),
+                      shifts: planned
+                        .filter(
+                          (p) =>
+                            p.countsForPersonId === t.personId &&
+                            (p.groupId === null || p.groupId === groupId) &&
+                            !p.taken &&
+                            canBuyOutShift(p.startsAt, quota, season, today, club.timeZone),
+                        )
+                        .map((p) => ({
+                          assignmentId: p.assignmentId,
+                          title: p.title,
+                          startsAt: p.startsAt,
+                          priceMinor: shiftPrice(quota.buyoutPriceMinor!, p),
+                        })),
+                    },
+              buyouts: buyouts.filter(
+                (b) => b.groupId === groupId && b.countsForPersonId === t.personId,
+              ),
             });
           }
         }
@@ -1188,6 +1266,142 @@ export class DutiesService {
     });
   }
 
+  // --- Buying out (P3.9; the duty-buyouts module calls these in its transactions) ----------
+
+  /**
+   * Checks and writes a buy-out: shares of a player's quota, or one planned
+   * shift that counts for them. Bought by the family, the price is the
+   * group's and must be the one they were shown; marked by a planner, the
+   * amount is what was paid. The quota's row lock keeps two buy-outs from
+   * passing what is left; the same key answers with the one made before.
+   */
+  async insertBuyoutInTx(
+    tx: Tx,
+    input: {
+      id: string;
+      clubId: string;
+      groupId: string;
+      seasonId: string;
+      countsForPersonId: string;
+      shares: number | null;
+      assignmentId: string | null;
+      amountMinor: number;
+      source: DutyBuyoutSource;
+      paymentRequestId: string | null;
+      paidOn: string | null;
+      idempotencyKey: string | null;
+      by: string;
+    },
+  ): Promise<{ buyout: repo.BuyoutRow; created: boolean }> {
+    const manual = input.source === "manual";
+    const planned = input.assignmentId
+      ? (await repo.plannedShifts(tx, { assignmentId: input.assignmentId }))[0]
+      : undefined;
+    // The shift before the quota, as everywhere.
+    if (planned) await repo.shift(tx, planned.shiftId, true);
+    const quota = await repo.quota(tx, input.groupId, input.seasonId, true);
+    if (input.idempotencyKey) {
+      const before = await repo.buyoutByKey(tx, input.groupId, input.idempotencyKey);
+      if (before) return { buyout: before, created: false };
+    }
+    const price = quota?.buyoutPriceMinor ?? null;
+    if (!quota || (price === null && !manual)) throw new DomainError("duty_buyout_unavailable");
+    const [player] = await repo.groupParticipants(tx, input.groupId, [input.countsForPersonId]);
+    if (!player) throw new DomainError("duty_counts_for_invalid");
+    const club = await this.clubs.getClubInTx(tx, input.clubId);
+    const shares = input.shares ?? 1;
+    let expected = (price ?? 0) * shares;
+    if (input.assignmentId) {
+      // Read again under the shift's lock.
+      const [shift] = await repo.plannedShifts(tx, { assignmentId: input.assignmentId });
+      if (
+        shift?.countsForPersonId !== input.countsForPersonId ||
+        (shift.groupId !== null && shift.groupId !== input.groupId)
+      ) {
+        throw new DomainError("not_found");
+      }
+      if (shift.taken) throw new DomainError("duty_buyout_open");
+      const season = await repo.season(tx, input.seasonId);
+      if (!season) throw new DomainError("duty_season_invalid");
+      const today = localDate(this.now(), club.timeZone);
+      if (
+        !manual &&
+        (shift.startsAt <= this.now() ||
+          !canBuyOutShift(shift.startsAt, quota, season, today, club.timeZone))
+      ) {
+        throw new DomainError("duty_buyout_too_late");
+      }
+      if (price !== null) expected = shiftPrice(price, shift);
+    } else {
+      const counts = await repo.quotaCounts(tx, input.groupId, input.seasonId, club.timeZone);
+      if (shares > sharesLeft(quota, counts.get(input.countsForPersonId) ?? NO_COUNTS)) {
+        throw new DomainError("duty_buyout_none_left");
+      }
+    }
+    if (!manual && input.amountMinor !== expected) {
+      throw new DomainError("duty_buyout_price_changed");
+    }
+    await repo.insertBuyout(tx, {
+      id: input.id,
+      groupId: input.groupId,
+      seasonId: input.seasonId,
+      countsForPersonId: input.countsForPersonId,
+      assignmentId: input.assignmentId,
+      shares,
+      amountMinor: input.amountMinor,
+      currency: club.currency,
+      status: manual ? "paid" : "open",
+      source: input.source,
+      paymentRequestId: input.paymentRequestId,
+      toCashDesk: quota.buyoutToCashDesk,
+      paidOn: input.paidOn,
+      idempotencyKey: input.idempotencyKey,
+      by: input.by,
+    });
+    if (manual && input.assignmentId) await repo.setBoughtOut(tx, input.assignmentId, true);
+    return { buyout: (await repo.buyout(tx, input.id))!, created: true };
+  }
+
+  buyoutInTx(tx: Tx, buyoutId: string, lock = false): Promise<repo.BuyoutRow | null> {
+    return repo.buyout(tx, buyoutId, lock);
+  }
+
+  buyoutsInTx(
+    tx: Tx,
+    groupId: string,
+    seasonId: string,
+    cursor: string | null,
+    limit: number,
+  ): Promise<repo.BuyoutRow[]> {
+    return repo.buyoutsPage(tx, groupId, seasonId, cursor, limit);
+  }
+
+  groupNameInTx(tx: Tx, groupId: string): Promise<string | null> {
+    return repo.groupName(tx, groupId);
+  }
+
+  /** Paid, cancelled or paid back; a planned shift's place is free (or taken) with it. */
+  async setBuyoutInTx(
+    tx: Tx,
+    buyout: repo.BuyoutRow,
+    status: "paid" | "cancelled" | "refunded",
+    paidOn: string | null,
+  ): Promise<void> {
+    await repo.setBuyoutStatus(tx, buyout.id, { status, paidOn });
+    if (!buyout.assignmentId || status === "cancelled") return;
+    const planned = await repo.shiftOfAssignment(tx, buyout.assignmentId);
+    if (planned) await repo.shift(tx, planned, true);
+    await repo.setBoughtOut(tx, buyout.assignmentId, status === "paid");
+  }
+
+  setBuyoutKeptByClubInTx(tx: Tx, buyoutId: string): Promise<void> {
+    return repo.setBuyoutKeptByClub(tx, buyoutId);
+  }
+
+  setBuyoutVoucherInTx(tx: Tx, buyoutId: string, voucherId: string): Promise<void> {
+    return repo.setBuyoutVoucher(tx, buyoutId, voucherId);
+  }
+
   // --- Statistics ----------------------------------------------------------------
 
   stats(
@@ -1215,6 +1429,46 @@ export class DutiesService {
   ): Promise<repo.MyDutyRow[]> {
     return this.db.withActor(context, (tx) => repo.myDutyShifts(tx, range, limit));
   }
+}
+
+const NO_COUNTS: repo.QuotaCount = { done: 0, planned: 0, boughtOut: 0 };
+
+/** Shares neither done, planned nor bought out. */
+const sharesLeft = (quota: repo.QuotaRow, count: repo.QuotaCount): number =>
+  Math.max(quota.shiftsPerPlayer - count.done - count.planned - count.boughtOut, 0);
+
+/** A planned shift's price: its type's when the club set one, else the group's; never above the cap. */
+function shiftPrice(
+  groupPriceMinor: number,
+  type: { buyoutDefaultMinor: number | null; buyoutCapMinor: number | null },
+): number {
+  const price = type.buyoutDefaultMinor ?? groupPriceMinor;
+  return type.buyoutCapMinor === null ? price : Math.min(price, type.buyoutCapMinor);
+}
+
+/** A shift of the season, at least the quota's number of days ahead. */
+function canBuyOutShift(
+  startsAt: Date,
+  quota: repo.QuotaRow,
+  season: { startsOn: string; endsOn: string },
+  today: string,
+  timeZone: string,
+): boolean {
+  const day = localDate(startsAt, timeZone);
+  return (
+    day >= season.startsOn && day <= season.endsOn && addDays(today, quota.buyoutUntilDays) <= day
+  );
+}
+
+function buyoutPrices(buyoutDefaultMinor: number | null, buyoutCapMinor: number | null) {
+  if (
+    buyoutDefaultMinor !== null &&
+    buyoutCapMinor !== null &&
+    buyoutDefaultMinor > buyoutCapMinor
+  ) {
+    throw new DomainError("duty_buyout_price_above_cap");
+  }
+  return { buyoutDefaultMinor, buyoutCapMinor };
 }
 
 export type { ActorContext };

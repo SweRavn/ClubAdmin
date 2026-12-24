@@ -297,3 +297,18 @@ families' summary is on the web only so far.
   and keepers (who read every desk below it) and the club's desk readers;
   a collection's only for the club's (`club.cash_desks.read` or
   `club.cash_desks.manage`). A collection has no desk.
+
+## Amendment (P3.9, 2026-12-24)
+
+- **Claims charged to a desk** (question 8 of P3.8): when the attester
+  chooses it, the claim's cost is written in the desk when the claim is
+  paid. The club's account paid, so for a desk held elsewhere the desk owes
+  the club until a transfer of the kind `owed`. The choice defaults to what
+  the desk suggests only in the apps; a client that does not send it charges
+  nothing.
+- **Duties bought out** go to the desk when the quota says so: category
+  `income.duty_buyouts`, one deposit per buy-out, reversed by a refund.
+- The gaps of [#38](https://github.com/SweRavn/ClubAdmin/issues/38): a desk
+  can be read by its ID, a retried receipt upload continues with the same
+  document (an upload key), and receipts nobody attached are deleted after
+  48 hours.

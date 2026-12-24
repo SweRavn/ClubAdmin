@@ -49,6 +49,7 @@ import {
 import { callPlugin, pluginProblems } from "../host.ts";
 import { NewsFetchOutputSchema, newsItemsProblems } from "../news.ts";
 import { PaymentStateSchema, RefundStateSchema, type StartPaymentInput } from "../payments.ts";
+import { PayoutStateSchema, type StartPayoutInput } from "../payouts.ts";
 import type { Plugin } from "../plugin.ts";
 
 export interface ConformanceSamples {
@@ -66,6 +67,8 @@ export interface ConformanceSamples {
   };
   /** Payments to start; a paid one is then refunded in part and in full (state changes: called once each). */
   payments?: { start: StartPaymentInput[] };
+  /** Payouts to start; each is started twice (it must be paid once) and then asked for. */
+  payouts?: { start: StartPayoutInput[] };
   /**
    * News sources to fetch (default: every declared one) from `http` (the
    * plugin's recorded pages). Each must give at least one item unless
@@ -401,6 +404,34 @@ export async function checkConformance(
       const tooMuch = await refund(`${input.paymentId.slice(0, -1)}b`, input.amountMinor);
       if (tooMuch && tooMuch.status === "refunded") {
         problems.push(`refund[${i}]: refunded more than was paid`);
+      }
+    }
+  }
+
+  const payouts = plugin.payouts;
+  if (payouts) {
+    const samplesStart = samples.payouts?.start ?? [];
+    if (!samplesStart.length) problems.push("payouts: no sample payout given");
+    for (const [i, input] of samplesStart.entries()) {
+      const start = () =>
+        call(`payout[${i}]`, () => payouts.start(ctx, input), PayoutStateSchema, false);
+      const started = await start();
+      const again = await start();
+      if (!started || !again) continue;
+      if (again.reference !== started.reference) {
+        problems.push(`payout[${i}]: the same ID started twice gave two payouts`);
+      }
+      const state = await call(
+        `payoutStatus[${i}]`,
+        () => payouts.status(ctx, started.reference),
+        PayoutStateSchema,
+        false,
+      );
+      if (state?.status === "paid" && state.paidAmountMinor !== input.amountMinor) {
+        problems.push(`payoutStatus[${i}]: paid an amount other than asked`);
+      }
+      if (state?.status === "failed" && !state.errorCode) {
+        problems.push(`payoutStatus[${i}]: failed without an error code`);
       }
     }
   }

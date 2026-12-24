@@ -17,6 +17,7 @@ import { BookingsService } from "./modules/bookings/index.ts";
 import { CashDesksService } from "./modules/cash-desks/index.ts";
 import { DietaryService } from "./modules/dietary/index.ts";
 import { EventsService } from "./modules/events/index.ts";
+import { PayoutsService } from "./modules/expenses/index.ts";
 import { GrantsService } from "./modules/grants/index.ts";
 import { GuardianshipsService } from "./modules/guardianships/index.ts";
 import { SessionsService, zitadelUsers } from "./modules/identity/index.ts";
@@ -85,6 +86,7 @@ const importJobs =
         checks: app.get(BackgroundChecksService),
         payments: app.get(PaymentsService),
         cashDesks: app.get(CashDesksService),
+        payouts: app.get(PayoutsService),
         automations: app.get(AutomationsRunner),
         watches: app.get(WatchesFetcher),
         ...privacyJobDeps(),
@@ -104,6 +106,7 @@ function privacyJobDeps() {
       people: app.get(PeopleService),
       events: app.get(EventsService),
       dietary: app.get(DietaryService),
+      payouts: app.get(PayoutsService),
       presenter: app.get(PersonPresenter),
       authorization: app.get(AuthorizationService),
     },

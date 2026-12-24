@@ -8,17 +8,19 @@
 import { z } from "@laganda/shared";
 
 /** The version of this contract; a plugin states the range it needs (`pluginApi`). */
-export const PLUGIN_API_VERSION = "1.2.0";
+export const PLUGIN_API_VERSION = "1.3.0";
 
 /**
  * 1.1.0 (P3.6): `payments`, the `payerPhone` data field and client certificates.
  * 1.2.0 (P3.19): `news-source`, a site's news read by a reviewed plugin.
+ * 1.3.0 (P3.9): `payouts` (paying a person) and the `payeeIdentity` data field.
  */
 export const CAPABILITIES = [
   "grant-reporting",
   "background-checks",
   "payments",
   "news-source",
+  "payouts",
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
@@ -43,6 +45,8 @@ export const DATA_FIELDS = [
   "groupRoles",
   /** The payer's phone number for a payment started on the web (1.1.0); never stored. */
   "payerPhone",
+  /** A payee's mobile and personal identity number for one payout (1.3.0); never stored. */
+  "payeeIdentity",
 ] as const;
 export type DataField = (typeof DATA_FIELDS)[number];
 

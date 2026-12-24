@@ -131,6 +131,17 @@ async function documentOf(
     SELECT person_id, description, period_start::text AS period_start,
       period_end::text AS period_end, instalment, instalments, amount_minor, vat_minor
     FROM public.fee_invoice_lines WHERE invoice_id = ${i.id}::uuid ORDER BY id`);
+  // What the payer had left from earlier invoices, and what this one left them (P3.9).
+  const { rows: credits } = await tx.execute<{ from_number: number | null; amount: number }>(sql`
+    SELECT o.number AS from_number, -c.amount_minor::float8 AS amount
+    FROM public.fee_payer_credits c
+    JOIN public.fee_payer_credits k ON k.id = c.credit_id
+    JOIN public.fee_invoices o ON o.id = k.invoice_id
+    WHERE c.invoice_id = ${i.id}::uuid AND c.source = 'used'
+    UNION ALL
+    SELECT NULL, c.amount_minor::float8 FROM public.fee_payer_credits c
+    WHERE c.invoice_id = ${i.id}::uuid AND c.credit_id IS NULL AND c.invoice_payment_id IS NOT NULL
+    ORDER BY 1`);
   const names = new Map<string, string | null>();
   for (const id of new Set([i.payer_person_id, ...lines.map((l) => l.person_id)])) {
     names.set(id, await visibleName(tx, clubId, id));
@@ -172,6 +183,10 @@ async function documentOf(
     vatMinor: lines.reduce((s, l) => s + l.vat_minor, 0),
     creditedMinor: credited,
     paidMinor: paid,
+    creditsUsed: credits.flatMap((c) =>
+      c.from_number === null ? [] : [{ fromNumber: c.from_number, amountMinor: c.amount }],
+    ),
+    creditKeptMinor: credits.reduce((s, c) => s + (c.from_number === null ? c.amount : 0), 0),
     leftMinor: Math.max(total - credited - paid, 0),
     reminderFeeMinor: i.reminder_fee_minor,
     toPayMinor: Math.max(total - credited + i.reminder_fee_minor - paid, 0),
@@ -350,6 +365,18 @@ export function feesDailyTask(db: Database): Task {
 const RETENTION = "fees:retention";
 export const FEE_RETENTION_YEARS = 7;
 
+/** The credits kept from these invoices with what they were used for, and what paid them. */
+async function deleteCredits(tx: Tx, invoices: string): Promise<void> {
+  await tx.execute(sql`
+    DELETE FROM public.fee_payer_credits c
+    WHERE c.credit_id IS NOT NULL AND (c.invoice_id = ANY (${invoices}::uuid[]) OR EXISTS (
+      SELECT 1 FROM public.fee_payer_credits k
+      WHERE k.id = c.credit_id AND k.invoice_id = ANY (${invoices}::uuid[])))`);
+  await tx.execute(sql`
+    DELETE FROM public.fee_payer_credits
+    WHERE credit_id IS NULL AND invoice_id = ANY (${invoices}::uuid[])`);
+}
+
 /** Deletes settled fee records past their period, in batches (more the next day). */
 export async function runFeesRetention(
   retentionDb: Database,
@@ -369,6 +396,11 @@ export async function runFeesRetention(
           AND NOT EXISTS (
             SELECT 1 FROM public.fee_invoices n
             WHERE n.credits_invoice_id = i.id AND n.updated_at >= ${cutoff}::date)
+          -- Money the club still owes the payer from it, or paid back lately (P3.9).
+          AND NOT EXISTS (
+            SELECT 1 FROM public.fee_payer_credits c
+            WHERE c.invoice_id = i.id AND c.credit_id IS NULL
+              AND (c.remaining_minor > 0 OR c.updated_at >= ${cutoff}::date))
         LIMIT 2000)
       SELECT id FROM old
       UNION ALL
@@ -384,6 +416,7 @@ export async function runFeesRetention(
     await tx.execute(
       sql`DELETE FROM public.fee_invoice_reminders WHERE invoice_id = ANY (${list}::uuid[])`,
     );
+    await deleteCredits(tx, list);
     await tx.execute(
       sql`DELETE FROM public.fee_invoice_payments WHERE invoice_id = ANY (${list}::uuid[])`,
     );

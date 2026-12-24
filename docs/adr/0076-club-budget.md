@@ -71,8 +71,8 @@ of vouchers. The books' reports summed voucher lines when read (#43).
    | `fees_membership`, `fees_training`, `fees_other` | fees | paid (cash) or invoiced (accrual), an invoice's payment split over its lines |
    | `event_fees` | payments | event registrations paid less refunds; the event's group when it has one |
    | `cash_desk_income`, `cash_desk_costs` | cash desks | deposits and contributions; costs; reversals in their month; no transfers or opening balances |
-   | `claims` | expenses | approved claims by the day they were approved, until P3.9 pays them; then by the day they were paid |
-   | `buyouts` | nobody until P3.9 | paid duty buy-outs less refunds |
+   | `claims` | expenses | claims paid (P3.9), by the day they were paid; a claim charged to a cash desk ends in the desk's entry and is the desk's cost, not a claim |
+   | `buyouts` | duty buy-outs | buy-outs paid, by the day they were paid, less refunds in the month of the refund; one whose money went to a cash desk is the desk's deposit, and its refund the desk's reversal |
 
 8. **Papers for the meeting.** The API puts the figures together when they
    are asked for and keeps them with the paper (names of groups, accounts and

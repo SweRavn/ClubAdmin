@@ -456,11 +456,12 @@ describe("a club without books", () => {
     const mistake = await entry(4, "cost", -10_000, "04-06");
     await entry(5, "reversal", 10_000, "05-06", mistake);
     await entry(6, "transfer_in", 500_000, "06-06");
-    // An approved claim of the other team, and one that waits.
+    // A paid claim of the other team, one to pay and one that waits.
     await admin(
-      `INSERT INTO expense_claims (club_id, kind, claimant_person_id, group_id, amount_minor, currency, status, decided_at, decided_by_person_id)
-       VALUES ($1, 'mileage', $2, $3, 4000, 'SEK', 'approved', '${LAST}-08-31T22:30:00Z', $4),
-         ($1, 'mileage', $2, $3, 9000, 'SEK', 'submitted', NULL, NULL)`,
+      `INSERT INTO expense_claims (club_id, kind, claimant_person_id, group_id, amount_minor, currency, status, decided_at, decided_by_person_id, paid_on)
+       VALUES ($1, 'mileage', $2, $3, 4000, 'SEK', 'paid', '${LAST}-08-15T10:00:00Z', $4, '${LAST}-09-01'),
+         ($1, 'mileage', $2, $3, 8000, 'SEK', 'approved', '${LAST}-08-15T10:00:00Z', $4, NULL),
+         ($1, 'mileage', $2, $3, 9000, 'SEK', 'submitted', NULL, NULL, NULL)`,
       [club, x.keeper.id, x.other, x.treasurer.id],
     );
 

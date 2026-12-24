@@ -131,6 +131,8 @@ export const CashDeskSchema = z
     balanceMinor: z.number().int(),
     /** Contributions in the club's account not yet moved to the desk's (own account or till). */
     heldMinor: z.number().int(),
+    /** What the desk owes the club for claims paid from the club's account (own account or till). */
+    owedMinor: z.number().int(),
     sharesSummary: z.boolean(),
     reconciledThrough: isoDate.nullable(),
     closedAt: time.nullable(),
@@ -376,6 +378,9 @@ export const CashDeskEntrySchema = z
     /** A contribution's payer side: the person it was for (through the presenter; null when hidden). */
     person: PersonSummarySchema.nullable(),
     contributionId: z.uuid().nullable(),
+    /** An expense claim charged to the desk, or a duty bought out (P3.9). */
+    claimId: z.uuid().nullable(),
+    buyoutId: z.uuid().nullable(),
     receiptStatus: z.enum(CASH_DESK_RECEIPT_STATUSES),
     explanation: z.string().nullable(),
     receipts: z.array(CashDeskReceiptSchema),
@@ -396,6 +401,17 @@ export type CashDeskEntryPage = z.infer<typeof CashDeskEntryPageSchema>;
 
 // --- Receipts ------------------------------------------------------------------------------
 
+/**
+ * Names an upload so that a retry continues with the same document (#38):
+ * the entry's (or claim's) idempotency key and the photo's index.
+ */
+export const ReceiptUploadKeySchema = z
+  .object({ idempotencyKey: z.uuid(), index: z.number().int().min(0).max(19) })
+  .strict()
+  .openapi("ReceiptUploadKey");
+export const receiptUploadKey = (key: { idempotencyKey: string; index: number }): string =>
+  `${key.idempotencyKey}:${key.index}`;
+
 export const StartCashDeskReceiptUploadSchema = z
   .object({
     fileName: z
@@ -411,6 +427,8 @@ export const StartCashDeskReceiptUploadSchema = z
         { message: "a JPEG, PNG or PDF" },
       ),
     size: z.number().int().min(1).max(CASH_DESK_RECEIPT_MAX_BYTES),
+    /** A retry with the same key continues with the same document. */
+    upload: ReceiptUploadKeySchema.optional(),
   })
   .strict()
   .openapi("StartCashDeskReceiptUploadRequest");
@@ -529,6 +547,11 @@ export const CreateCashDeskTransferSchema = z
      * account or till (the desk's balance does not change, its held money does).
      */
     held: z.boolean().optional(),
+    /**
+     * Desk to club only: pays back what the desk owes for claims paid from
+     * the club's account (the desk's balance does not change, what it owes does).
+     */
+    owed: z.boolean().optional(),
   })
   .strict()
   .refine((b) => b.fromDeskId !== null || b.toDeskId !== null, {
@@ -538,6 +561,10 @@ export const CreateCashDeskTransferSchema = z
   .refine((b) => !b.held || (b.fromDeskId === null && b.toDeskId !== null), {
     message: "held money moves from the club to a desk",
     path: ["held"],
+  })
+  .refine((b) => !b.owed || (b.fromDeskId !== null && b.toDeskId === null && !b.held), {
+    message: "what is owed moves from a desk to the club",
+    path: ["owed"],
   })
   .openapi("CreateCashDeskTransferRequest");
 export type CreateCashDeskTransferInput = z.input<typeof CreateCashDeskTransferSchema>;
@@ -552,6 +579,7 @@ export const CashDeskTransferSchema = z
     date: isoDate,
     text: z.string(),
     held: z.boolean(),
+    owed: z.boolean(),
     fromEntryId: z.uuid().nullable(),
     toEntryId: z.uuid().nullable(),
     voucherId: z.uuid().nullable(),

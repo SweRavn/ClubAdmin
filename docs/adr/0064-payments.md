@@ -117,3 +117,18 @@ posted until currency conversion of payments is built.
 - The requests show on "Avgifter och betalningar" (web and app) as event
   fees do, titled after the desk, and are paid with `payment.pay`. They are
   not outstanding obligations: they never block leaving or erasure.
+
+## Amendment (P3.9, 2026-12-24)
+
+- **Purpose `duty_buyout`** (ADR 0050 as amended).
+- **A purpose may refuse a refund** (`refunding` in its handler, before the
+  provider is asked): an invoice's is refused when its kept credit has
+  already paid another invoice.
+- **PDF receipts (#32).** The worker renders one for each paid payment and
+  each refund, in the payer's language, once
+  (`payment_receipt_documents`), and the API gives a link valid for five
+  minutes to those who may pay the request and to `club.payments.read`.
+  Without object storage there is no PDF and the receipt in the app stays.
+  The VAT line says exempt, or refers to the invoice that shows the VAT.
+- Retention deletes a request's buy-out and receipts with it, but not while
+  a cash desk entry refers to the buy-out.

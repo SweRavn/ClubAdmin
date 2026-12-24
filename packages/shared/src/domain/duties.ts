@@ -26,6 +26,8 @@ export const DUTY_SHIFT_RANGE_DAYS = 400;
 export const DUTY_SHIFT_LIST_MAX = 300;
 
 const name = z.string().trim().min(1).max(100);
+/** The price of a shift bought out, in minor units. */
+const buyoutPrice = z.number().int().min(1).max(10_000_000);
 const instant = z.iso.datetime({ offset: true });
 
 // --- Duty types -------------------------------------------------------------------
@@ -41,6 +43,12 @@ export const DutyTypeSchema = z
     /** Prepared for the qualifications register (Phase 4); not checked. */
     requiredQualifications: z.array(z.string()),
     archived: z.boolean(),
+    /**
+     * Buying out a planned shift of the type (P3.9): the club's price when it
+     * differs from the quota's, and the most it may cost.
+     */
+    buyoutDefaultMinor: z.number().int().nullable(),
+    buyoutCapMinor: z.number().int().nullable(),
   })
   .openapi("DutyType");
 export type DutyType = z.infer<typeof DutyTypeSchema>;
@@ -71,6 +79,8 @@ export const CreateDutyTypeSchema = z
     minAge: z.number().int().min(0).max(99).nullish(),
     childContact: z.enum(DUTY_CHILD_CONTACTS).default("none"),
     requiredQualifications: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+    buyoutDefaultMinor: buyoutPrice.nullish(),
+    buyoutCapMinor: buyoutPrice.nullish(),
   })
   .strict()
   .openapi("CreateDutyType");
@@ -85,6 +95,8 @@ export const UpdateDutyTypeSchema = z
     childContact: z.enum(DUTY_CHILD_CONTACTS),
     requiredQualifications: z.array(z.string().trim().min(1).max(100)).max(20),
     archived: z.boolean(),
+    buyoutDefaultMinor: buyoutPrice.nullable(),
+    buyoutCapMinor: buyoutPrice.nullable(),
   })
   .partial()
   .strict()
@@ -283,13 +295,20 @@ export const DutyQuotaSchema = z
     seasonId: z.uuid(),
     /** None: no quota in the season. */
     shiftsPerPlayer: z.number().int().nullable(),
+    /** Buying out (P3.9): the price per shift (none: not offered), and its terms. */
+    buyoutPriceMinor: z.number().int().nullable(),
+    buyoutUntilDays: z.number().int(),
+    buyoutToCashDesk: z.boolean(),
+    currency: z.string(),
     /** The group's players with their shifts in the season: done and planned apart. */
     players: z.array(
       z.object({
         /** None: hidden (protected identity). */
         person: PersonSummarySchema.nullable(),
         done: z.number().int(),
+        /** Planned shifts, and shares being bought out but not paid. */
         planned: z.number().int(),
+        boughtOut: z.number().int(),
       }),
     ),
   })
@@ -301,6 +320,12 @@ export const PutDutyQuotaSchema = z
     seasonId: z.uuid(),
     /** None: no quota. */
     shiftsPerPlayer: z.number().int().min(0).max(100).nullable(),
+    /** The price of a shift bought out (null: not offered); left out: unchanged. */
+    buyoutPriceMinor: buyoutPrice.nullable().optional(),
+    /** A planned shift can be bought out until this many days before it. */
+    buyoutUntilDays: z.number().int().min(0).max(90).optional(),
+    /** The money goes to the group's cash desk instead of the club. */
+    buyoutToCashDesk: z.boolean().optional(),
   })
   .strict()
   .openapi("PutDutyQuota");
@@ -392,6 +417,96 @@ export type DutySwap = z.infer<typeof DutySwapSchema>;
 export const DutySwapParamsSchema = z.object({ swapId: z.uuid() });
 export const MyDutyAssignmentParamsSchema = z.object({ assignmentId: z.uuid() });
 
+// --- Buying out (P3.9, ADR 0050 decision 9) ---------------------------------------------
+
+/** The enum may grow (ADR 0029). */
+export const DUTY_BUYOUT_STATUSES = ["open", "paid", "cancelled", "refunded"] as const;
+export type DutyBuyoutStatus = (typeof DUTY_BUYOUT_STATUSES)[number];
+/** Paid through a payment request, or marked by a planner (cash). The enum may grow. */
+export const DUTY_BUYOUT_SOURCES = ["payment", "manual"] as const;
+export type DutyBuyoutSource = (typeof DUTY_BUYOUT_SOURCES)[number];
+
+export const DutyBuyoutSummarySchema = z
+  .object({
+    id: z.uuid(),
+    groupId: z.uuid(),
+    seasonId: z.uuid(),
+    /** A planned shift; none: shares of the quota. */
+    assignmentId: z.uuid().nullable(),
+    shares: z.number().int(),
+    amountMinor: z.number().int(),
+    currency: z.string(),
+    status: z.enum(DUTY_BUYOUT_STATUSES),
+    source: z.enum(DUTY_BUYOUT_SOURCES),
+    /** The request to pay (GET /payment-requests/…). */
+    paymentRequestId: z.uuid().nullable(),
+    paidOn: z.iso.date().nullable(),
+    createdAt: z.iso.datetime(),
+  })
+  .openapi("DutyBuyoutSummary");
+export type DutyBuyoutSummary = z.infer<typeof DutyBuyoutSummarySchema>;
+
+/** For the planners (names through the presenter). */
+export const DutyBuyoutSchema = DutyBuyoutSummarySchema.extend({
+  /** None: hidden (protected identity). */
+  player: PersonSummarySchema.nullable(),
+}).openapi("DutyBuyout");
+export type DutyBuyout = z.infer<typeof DutyBuyoutSchema>;
+
+export const DutyBuyoutPageSchema = z
+  .object({ items: z.array(DutyBuyoutSchema), nextCursor: z.uuid().nullable() })
+  .openapi("DutyBuyoutPage");
+export type DutyBuyoutPage = z.infer<typeof DutyBuyoutPageSchema>;
+
+const oneOfSharesAndShift = {
+  check: (v: { shares?: number | undefined; assignmentId?: string | undefined }) =>
+    (v.shares === undefined) !== (v.assignmentId === undefined),
+  issue: { message: "shares of the quota, or one planned shift", path: ["shares"] },
+};
+
+/** "Köp loss": shares of a player's quota, or one of their planned shifts. */
+export const CreateDutyBuyoutSchema = z
+  .object({
+    groupId: z.uuid(),
+    seasonId: z.uuid(),
+    countsForPersonId: z.uuid(),
+    shares: z.number().int().min(1).max(100).optional(),
+    assignmentId: z.uuid().optional(),
+    /** The amount the family was shown and confirmed; refused when the price has changed. */
+    amountMinor: z.number().int().min(1),
+    idempotencyKey: z.uuid().optional(),
+  })
+  .strict()
+  .refine(oneOfSharesAndShift.check, oneOfSharesAndShift.issue)
+  .openapi("CreateDutyBuyoutRequest");
+export type CreateDutyBuyoutInput = z.input<typeof CreateDutyBuyoutSchema>;
+
+/** A planner marks shares (or a shift) bought out: paid in cash or straight to the bank. */
+export const MarkDutyBuyoutSchema = z
+  .object({
+    seasonId: z.uuid(),
+    countsForPersonId: z.uuid(),
+    shares: z.number().int().min(1).max(100).optional(),
+    assignmentId: z.uuid().optional(),
+    amountMinor: z.number().int().min(1).max(100_000_000),
+    paidOn: z.iso.date(),
+    /** Where the money came in (the club's; a desk's own holding decides for a desk). */
+    received: z.enum(["cash", "bank"]).default("cash"),
+    idempotencyKey: z.uuid().optional(),
+  })
+  .strict()
+  .refine(oneOfSharesAndShift.check, oneOfSharesAndShift.issue)
+  .openapi("MarkDutyBuyoutRequest");
+export type MarkDutyBuyoutInput = z.input<typeof MarkDutyBuyoutSchema>;
+
+export const DutyBuyoutParamsSchema = z.object({ clubId: z.uuid(), buyoutId: z.uuid() });
+export const DutyBuyoutQuerySchema = z.object({
+  seasonId: z.uuid(),
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+export type DutyBuyoutQuery = z.infer<typeof DutyBuyoutQuerySchema>;
+
 // --- "Mina uppgifter": my family's duties in a club (part B) ----------------------------
 
 export const MyDutiesQuerySchema = z.object({ clubId: z.uuid() });
@@ -408,7 +523,31 @@ export const MyDutiesSchema = z
         player: PersonSummarySchema.nullable(),
         shiftsPerPlayer: z.number().int(),
         done: z.number().int(),
+        /** Planned shifts, and shares being bought out but not paid. */
         planned: z.number().int(),
+        boughtOut: z.number().int(),
+        /** What buying out costs here (P3.9); null: not offered. */
+        buyout: z
+          .object({
+            /** Per share of the quota. */
+            priceMinor: z.number().int(),
+            currency: z.string(),
+            untilDays: z.number().int(),
+            /** Shares left to buy out (neither done, planned nor bought out). */
+            sharesLeft: z.number().int(),
+            /** The player's planned shifts that can still be bought out. */
+            shifts: z.array(
+              z.object({
+                assignmentId: z.uuid(),
+                title: z.string(),
+                startsAt: z.iso.datetime(),
+                priceMinor: z.number().int(),
+              }),
+            ),
+          })
+          .nullable(),
+        /** The player's buy-outs in the season (cancelled ones left out). */
+        buyouts: z.array(DutyBuyoutSummarySchema),
       }),
     ),
     /** Coming shifts with free places in the family's groups (and the club's own). */

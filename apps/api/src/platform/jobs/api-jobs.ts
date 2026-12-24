@@ -23,6 +23,7 @@ import type { BackgroundChecksService } from "../../modules/background-checks/in
 import type { BookingsService } from "../../modules/bookings/index.ts";
 import type { CashDesksService } from "../../modules/cash-desks/index.ts";
 import type { EventsService } from "../../modules/events/index.ts";
+import type { PayoutsService } from "../../modules/expenses/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
 import type { MemberImportsService } from "../../modules/members/index.ts";
 import type { PaymentsService } from "../../modules/payments/index.ts";
@@ -120,6 +121,16 @@ export function paymentTasks(payments: PaymentsService): TaskList {
   };
 }
 
+export function payoutTasks(payouts: PayoutsService): TaskList {
+  return {
+    // Claims paid out through a payment plugin (P3.9): payouts not started
+    // or not answered yet, asked about as payments are.
+    "expenses:payouts": async () => {
+      await payouts.refreshDue();
+    },
+  };
+}
+
 const LeftPayload = z.object({ clubId: z.uuid(), personId: z.uuid() });
 
 export function cashDeskTasks(desks: CashDesksService): TaskList {
@@ -169,7 +180,8 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
 
 /**
  * Every minute: an offer is answered by its time to the minute; pending
- * payments and refunds are asked about (P3.6); automations' runs whose
+ * payments and refunds are asked about (P3.6), as are claims paid out
+ * through a plugin (P3.9); automations' runs whose
  * wait has passed (P3.18; the worker wakes it for new runs). Every 15
  * minutes: watched sources that are due (P3.19). Every ten minutes: erasures whose grace period has passed. Daily: series extended
  * to the horizon (P1.14), grant deadline reminders (P2.7), background-check
@@ -178,6 +190,7 @@ export function privacyTasks(exports: DataExportJobDeps, erasure: ErasureJobDeps
 export const API_CRONTAB = [
   "* * * * * events:expire_offers ?max=1",
   "* * * * * payments:refresh ?max=1",
+  "* * * * * expenses:payouts ?max=1",
   "* * * * * automations:run ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
   "*/15 * * * * watches:fetch ?max=1",
@@ -209,6 +222,7 @@ export function startApiJobs(options: {
   checks: BackgroundChecksService;
   payments: PaymentsService;
   cashDesks: CashDesksService;
+  payouts: PayoutsService;
   automations: AutomationsRunner;
   watches: WatchesFetcher;
   exports: DataExportJobDeps;
@@ -229,6 +243,7 @@ export function startApiJobs(options: {
       ...backgroundCheckTasks(options.checks),
       ...paymentTasks(options.payments),
       ...cashDeskTasks(options.cashDesks),
+      ...payoutTasks(options.payouts),
       ...automationTasks(options.automations),
       ...watchTasks(options.watches, options.logger),
       ...privacyTasks(options.exports, options.erasure),

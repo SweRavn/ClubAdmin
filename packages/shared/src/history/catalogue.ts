@@ -348,6 +348,24 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "booking_request.cancelled",
   "booking.cancelled",
   "booking.cancelled_late",
+  // Paying claims, buying out duties and payers' credits (P3.9).
+  "expense.claim.paid",
+  "expense.payout_account.changed",
+  "expense.payout_account.deleted",
+  "expense.payout_batch.created",
+  "expense.payout_batch.sent",
+  "expense.payout_batch.paid",
+  "expense.payout_batch.cancelled",
+  "expense.payout_file.downloaded",
+  "expense.payment_list.viewed",
+  "duty.buyout.requested",
+  "duty.buyout.paid",
+  "duty.buyout.cancelled",
+  "duty.buyout.refunded",
+  "duty.buyout.marked",
+  "fee.credit.kept",
+  "fee.credit.used",
+  "fee.credit.refunded",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

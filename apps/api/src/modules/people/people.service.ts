@@ -364,6 +364,41 @@ export class PeopleService {
   }
 
   /**
+   * What a payout through a provider needs of its payees (P3.9): their
+   * phone and whether there is a Swedish personal identity number; the
+   * number itself, decrypted, only when `identityNumbers` says so: for the
+   * provider's call only, never logged or kept.
+   */
+  async payeesInTx(
+    tx: Tx,
+    personIds: readonly string[],
+    options: { identityNumbers: boolean },
+  ): Promise<
+    Map<
+      string,
+      { phone: string | null; hasIdentityNumber: boolean; personalIdentityNumber: string | null }
+    >
+  > {
+    const result = new Map<
+      string,
+      { phone: string | null; hasIdentityNumber: boolean; personalIdentityNumber: string | null }
+    >();
+    for (const row of await repo.findPeople(tx, [...new Set(personIds)])) {
+      let number: string | null = null;
+      if (options.identityNumbers && row.personalIdentityNumber) {
+        const plain = await this.encryption.decrypt(tx, row.personalIdentityNumber, pinAad(row.id));
+        number = plain.startsWith("SE:") ? plain.slice(3) : null;
+      }
+      result.set(row.id, {
+        phone: row.phone,
+        hasIdentityNumber: row.personalIdentityNumber !== null,
+        personalIdentityNumber: number,
+      });
+    }
+    return result;
+  }
+
+  /**
    * The person's own personal identity number for their "download my data"
    * file (P1.8b; the export job runs as the system). Null when none is stored.
    */

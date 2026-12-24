@@ -73,6 +73,9 @@ export const POSTING_ROLES = [
   "cash_desk_income",
   "cash_desk_contributions",
   "cash_desk_costs",
+  /** Duties bought out, and what the club owes those who pay (P3.9). */
+  "duty_buyouts",
+  "payer_credits",
 ] as const;
 export type PostingRole = (typeof POSTING_ROLES)[number];
 export const isPostingRole = (value: string): value is PostingRole =>

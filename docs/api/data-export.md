@@ -91,6 +91,7 @@ with two entries:
 | `feeInvoiceReminders` | Reminders on invoices the subject pays: step, sent, new due date, balance, fee |
 | `feePayers` | Who pays the subject's fees, or whose fees the subject pays, and who chose |
 | `feeExemptions` | The subject's exemptions from fee plans: plan and period (never the reason, which only `club.fees.manage` sees; also removed from `history`) |
+| `feeCredits` | What the club kept for them as a payer (P3.9): from a credit note or an overpayment, used by an invoice or refunded, what is left |
 | `cashDeskContributions` | Team cash desk contributions (P3.8) asked of the subject: title, amount, due, the share's status, paid or cancelled (never a cancellation's reason; also removed from `history`) |
 | `cashDeskEntries` | The cash desk's entries that refer to the subject (their payments of a contribution): desk, number, date, kind, amount, text |
 | `pictures` | The club's own profile pictures of the subject (P3.3): status, type, size, who uploaded, `current`, `file` |
@@ -100,11 +101,14 @@ with two entries:
 | `carpoolOffers` | Cars the subject offered (P2.7c): activity, direction, seats, `seatsBooked`, departure place and time, distance, the driver's note |
 | `carpoolBookings` | Seats booked for or by the subject: the car (driver, direction, activity), passenger, booked by, status, confirmed (by a guardian), cancelled |
 | `dutyShifts` | Duty shifts (P2.6) the subject works or that count for them: type, title, group, time, source, status, bought out, marked |
-| `dutyQuotas` | The quotas of the subject's groups per season and the subject's share: shifts per player, done, planned |
+| `dutyQuotas` | The quotas of the subject's groups per season and the subject's share: shifts per player, done, planned, bought out |
+| `dutyBuyouts` | Duties bought out (P3.9) for the subject, or paid for or asked for by them: group, season, shares or the shift, amount, status, when paid |
 | `dutySwaps` | Shift swaps the subject offered, asked for or took |
 | `dutyUnavailability` | The days the subject cannot take a shift |
-| `expenseClaims` | Expense claims (P2.5) the subject made: kind (mileage), group, activity, amount, status, who it went to, the decision and its reason, exported. Mileage claims have no receipts, and no payout details are stored with a claim |
-| `expenseClaimLines` | Their lines: description, quantity, unit amount, amount, the car pool offer |
+| `expenseClaims` | Expense claims (P2.5, P3.9) the subject made: kind (mileage, purchase), group (none: for the club), activity, amount, status, who it went to, the decision and its reason, exported, an explanation in place of a receipt, the receipts' file names, when paid |
+| `expenseClaimLines` | Their lines: description, quantity and unit amount or the day bought, amount, VAT, the car pool offer |
+| `expensePayouts` | How their claims were paid (P3.9): method, amount, the last digits of the account, status, date |
+| `payoutAccount` | Their account for payouts in the club (P3.9): kind, number and holder in full, only in a file the person asked for themselves (otherwise the last digits) |
 | `backgroundChecks` | Background-check verification metadata (P2.8): check type, issuing country, issued, verified, by whom and how, valid until, superseded or closed and why (the club never stores the certificate) |
 | `backgroundCheckRequests` | Checks the club asked for: type, status, who asked, the check that came of it (never the plugin's reference; also removed from `history`) |
 | `clubMessages` | "Från föreningen" (P3.18): the automations' messages about the subject or sent to them, as the reader got them (title and text in the file's language, the given name as the requester may see it), the documents attached |

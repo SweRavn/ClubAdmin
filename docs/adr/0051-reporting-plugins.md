@@ -377,3 +377,14 @@ plugins.
    `state` or the log. Plugins remain reviewed code run in process; the
    transport for others' code is still
    [#23](https://github.com/SweRavn/ClubAdmin/issues/23).
+
+## Amendment (P3.9, plugin API 1.3.0, 2026-12-24)
+
+A payment plugin may have a **`payouts` capability**
+(`packages/plugin-api/src/payouts.ts`): `start` with the host's payout ID,
+which the provider must treat as idempotent, the amount and the payee's
+phone and personal identity number (a declared data field,
+`payeeIdentity`), and `status`. The host reads the identity for that call
+only and neither stores nor logs it. The conformance suite checks that a
+repeated start pays once. Only the fake provider has it; `se-swish` gets it
+when a club with a payout agreement can test it.

@@ -1273,7 +1273,32 @@
     "booking_not_allowed": "Bara den som beslutar om bokningar kan spärra tider.",
     "booking_request_decided": "Förfrågan är redan besvarad. Ladda om sidan.",
     "booking_ended": "Det finns inget kvar att avboka.",
-    "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället."
+    "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället.",
+    "claim_date_invalid": "Inköpsdatumet kan inte ligga i framtiden.",
+    "claim_category_invalid": "Välj en av föreningens kategorier.",
+    "claim_receipt_invalid": "Kvittot kan inte användas. Ladda upp det igen.",
+    "claim_desk_unavailable": "Gruppen har ingen lagkassa att belasta.",
+    "claim_not_payable": "Utlägget kan inte betalas ut. Det är kanske redan betalt eller inte attesterat.",
+    "claim_in_batch": "Utlägget finns redan i en utbetalning.",
+    "claim_own": "Du kan inte betala ut eller attestera ditt eget utlägg.",
+    "payout_account_invalid": "Kontonumret stämmer inte. Kontrollera siffrorna.",
+    "payout_account_kind_unavailable": "Den här sortens konto kan inte användas i föreningens land.",
+    "payout_account_missing": "Någon i utbetalningen har inte angett något konto. Ta bort utlägget eller be personen fylla i sitt konto.",
+    "payout_account_changed": "Ett konto har ändrats sedan utbetalningen skapades. Avbryt den och skapa en ny.",
+    "payout_identity_missing": "Personen saknar mobilnummer eller personnummer, och det behövs för den här sortens utbetalning.",
+    "payout_debtor_missing": "Föreningens eget bankkonto saknas. Fyll i det i avgiftsinställningarna.",
+    "payout_method_unavailable": "Det här sättet att betala ut kan inte användas.",
+    "payout_date_invalid": "Datumet kan inte användas.",
+    "payout_batch_closed": "Utbetalningen är redan betald eller avbruten.",
+    "payout_batch_started": "Utbetalningen har redan börjat och kan inte avbrytas.",
+    "duty_buyout_unavailable": "Gruppen erbjuder inte friköp av arbetspass.",
+    "duty_buyout_price_changed": "Priset har ändrats. Kontrollera det och försök igen.",
+    "duty_buyout_none_left": "Det finns inte så många pass kvar att köpa loss.",
+    "duty_buyout_closed": "Friköpet är redan betalt eller avbrutet, eller så pågår betalningen.",
+    "duty_buyout_too_late": "Det är för nära passet för att köpa loss det.",
+    "duty_buyout_open": "Passet håller på att köpas loss eller bytas.",
+    "duty_buyout_price_above_cap": "Priset är högre än föreningens högsta pris.",
+    "fee_credit_used": "Tillgodobeloppet är redan använt eller återbetalt."
   },
   "memberExport": {
     "columns": {
@@ -2592,6 +2617,14 @@
       "decided": {
         "title": "Ditt utlägg har behandlats",
         "body": "Öppna Mina utlägg i {club} för att se beslutet."
+      },
+      "paid": {
+        "title": "Ditt utlägg är utbetalt",
+        "body": "{club} har betalat ut ett utlägg. Se Mina utlägg."
+      },
+      "payout_account_changed": {
+        "title": "Ditt konto för utbetalningar har ändrats",
+        "body": "Ett konto för utbetalningar från {club} har lagts till eller ändrats i din profil. Var det inte du? Ändra tillbaka under Mina utlägg och kontakta föreningen genast."
       }
     },
     "duty": {
@@ -2606,6 +2639,10 @@
       "swap": {
         "title": "{kind, select, swap_requested {Någon vill ta över ditt arbetspass} swap_declined {Ditt byte av arbetspass avböjdes} other {Ett arbetspass har bytts}}",
         "body": "{title} {when} i {club}. Öppna Mina uppgifter för att se vad som gäller."
+      },
+      "buyout": {
+        "title": "{kind, select, cancelled {Ett friköp av arbetspass är avbrutet} shift {Ett arbetspass är friköpt} other {Arbetspass är friköpta}}",
+        "body": "{kind, select, cancelled {Det finns inget att betala längre. Öppna Mina uppgifter i {club} för att se vad som är kvar.} shift {Passet behöver någon annan. Öppna arbetspassen i {club}.} other {Öppna arbetspassen i {club} för att se översikten.}}"
       }
     },
     "grant": {
@@ -2676,6 +2713,10 @@
       "due_soon": {
         "title": "Faktura förfaller snart",
         "body": "En faktura från {club} förfaller snart. Se Avgifter och betalningar."
+      },
+      "invoice_covered": {
+        "title": "Ny faktura, redan betald",
+        "body": "En faktura från {club} betalades med det du hade tillgodo. Du behöver inte göra något."
       }
     },
     "automation": {
@@ -3219,7 +3260,11 @@
       "matchPlayingTimes": "Speltid i matcher",
       "matchNotes": "Dina anteckningar från matcher",
       "badges": "Märken",
-      "bookingRequests": "Bokningar av lokaler"
+      "bookingRequests": "Bokningar av lokaler",
+      "feeCredits": "Tillgodo från fakturor",
+      "dutyBuyouts": "Friköpta arbetspass",
+      "expensePayouts": "Utbetalningar av utlägg",
+      "payoutAccount": "Konto för utbetalningar"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3799,7 +3844,24 @@
       "booking_request_expired": "En förfrågan om en lokal gick ut utan svar",
       "booking_request_cancelled": "{actor} avbokade en lokal",
       "booking_cancelled": "{actor} avbokade en tid i en lokal",
-      "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning"
+      "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning",
+      "expense_claim_paid": "{actor} betalade ut ett utlägg",
+      "expense_payout_account_changed": "{actor} ändrade ett konto för utbetalningar",
+      "expense_payout_account_deleted": "{actor} tog bort ett konto för utbetalningar",
+      "expense_payout_batch_created": "{actor} skapade en utbetalning av utlägg",
+      "expense_payout_batch_sent": "{actor} skickade en utbetalning av utlägg",
+      "expense_payout_batch_paid": "{actor} markerade en utbetalning av utlägg som betald",
+      "expense_payout_batch_cancelled": "{actor} avbröt en utbetalning av utlägg",
+      "expense_payout_file_downloaded": "{actor} laddade ner en betalfil för utlägg",
+      "expense_payment_list_viewed": "{actor} öppnade en betallista med kontonummer",
+      "duty_buyout_requested": "{actor} begärde att få köpa loss arbetspass",
+      "duty_buyout_paid": "Friköp av arbetspass betalades",
+      "duty_buyout_cancelled": "{actor} avbröt ett friköp av arbetspass",
+      "duty_buyout_refunded": "Ett friköp av arbetspass återbetalades",
+      "duty_buyout_marked": "{actor} registrerade ett betalt friköp av arbetspass",
+      "fee_credit_kept": "Ett belopp sparades som tillgodo för en betalare",
+      "fee_credit_used": "Ett tillgodobelopp användes till en faktura",
+      "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp"
     }
   },
   "groupAdmin": {
@@ -4947,6 +5009,11 @@
         "name": "Besluta om bokningar",
         "description": "Kan godkänna och avslå förfrågningar om lokaler, boka direkt, spärra tider och avboka andras tider.",
         "example": "Till exempel kan vaktmästaren godkänna att ett lag får hallen på tisdagar."
+      },
+      "club_expenses_pay": {
+        "name": "Betala ut utlägg",
+        "description": "Kan betala ut attesterade utlägg, se kontonumren i en utbetalning och markera den som betald. Aldrig sina egna. Kräver tvåstegsverifiering.",
+        "example": "Kan till exempel ladda ner en betalfil till banken med veckans utlägg."
       }
     }
   },
@@ -5893,13 +5960,15 @@
       "leaders": "Ledare",
       "clubRoles": "Roller i föreningen",
       "groupRoles": "Funktioner i grupper",
-      "payerPhone": "Betalarens mobilnummer (bara vid betalningen)"
+      "payerPhone": "Betalarens mobilnummer (bara vid betalningen)",
+      "payeeIdentity": "Mottagarens mobilnummer och personnummer (bara vid utbetalningen)"
     },
     "capabilities": {
       "grant-reporting": "Bidragsrapportering",
       "background-checks": "Utdrag ur belastningsregistret",
       "payments": "Betalningar",
-      "news-source": "Nyhetskälla"
+      "news-source": "Nyhetskälla",
+      "payouts": "Utbetalningar"
     },
     "secretFile": "eller välj en fil"
   },
@@ -6797,7 +6866,29 @@
     "backToClub": "Tillbaka till Betalningar",
     "statusLabel": "Status",
     "payWithSwish": "Betala med Swish",
-    "payWithFake": "Betala (testbetalning)"
+    "payWithFake": "Betala (testbetalning)",
+    "pdf": {
+      "receipt": "Kvitto",
+      "refund": "Kvitto på återbetalning",
+      "number": "Kvittonummer",
+      "club": "Förening",
+      "orgNumber": "Org.nr",
+      "paidAt": "Betald",
+      "refundedAt": "Återbetald",
+      "paidBy": "Betald av",
+      "refundedTo": "Återbetald till",
+      "description": "Avser",
+      "method": "Betalsätt",
+      "reference": "Referens",
+      "amount": "Belopp",
+      "vat": "Moms",
+      "vatExempt": "Momsfri (ideell idrottsverksamhet)",
+      "vatOnInvoice": "Se faktura {number}",
+      "methods": {
+        "swish": "Swish",
+        "fake": "Testbetalning (inga riktiga pengar)"
+      }
+    }
   },
   "fees": {
     "pdf": {
@@ -6844,7 +6935,9 @@
       "payInApp": "Du kan också betala i appen under Avgifter och betalningar.",
       "terms": "Villkor",
       "instalment": "delbetalning {instalment} av {instalments}",
-      "hidden": "En person i familjen"
+      "hidden": "En person i familjen",
+      "creditUsed": "Tillgodo från faktura {number}",
+      "creditKept": "Sparat som tillgodo"
     },
     "clubTitle": "Avgifter",
     "clubIntro": "Föreningens medlems- och träningsavgifter: vad som är fakturerat, betalt, obetalt och förfallet.",
@@ -6901,7 +6994,8 @@
     "sources": {
       "provider": "Swish eller kort",
       "manual": "Registrerad för hand",
-      "bank_file": "Bankfil"
+      "bank_file": "Bankfil",
+      "credit": "Tillgodo"
     },
     "groupStates": {
       "paid": "Betald",

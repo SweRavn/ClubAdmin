@@ -477,6 +477,52 @@ export const DOMAIN_ERRORS = {
   claim_decided: "conflict",
   /** More claims than one export holds: a shorter period. */
   export_too_large: "conflict",
+  // Purchase claims and paying claims (P3.9, ADR 0048 as amended).
+  /** Bought in the future. */
+  claim_date_invalid: "validation",
+  /** Not one of the club's active cost categories. */
+  claim_category_invalid: "validation",
+  /** Not a receipt the caller uploaded for claims, or on another claim already. */
+  claim_receipt_invalid: "validation",
+  /** The claim's group has no active cash desk to charge. */
+  claim_desk_unavailable: "conflict",
+  /** Not approved, paid already, nothing to pay or in another currency. */
+  claim_not_payable: "conflict",
+  claim_in_batch: "conflict",
+  payout_account_invalid: "validation",
+  payout_account_kind_unavailable: "validation",
+  /** A payment file needs every claimant's account. */
+  payout_account_missing: "conflict",
+  /** An account was changed after the batch was made: cancel it and make a new one. */
+  payout_account_changed: "conflict",
+  /** The payee has no Swedish mobile number or personal identity number. */
+  payout_identity_missing: "conflict",
+  /** The club's own account (the fee settings) is not set. */
+  payout_debtor_missing: "conflict",
+  payout_method_unavailable: "conflict",
+  /** Before today (to pay), in the future or before the approval (paid). */
+  payout_date_invalid: "validation",
+  /** The batch is paid or cancelled. */
+  payout_batch_closed: "conflict",
+  /** The provider pays it out: it can no longer be cancelled. */
+  payout_batch_started: "conflict",
+  // Buying out duties (P3.9, ADR 0050 as amended).
+  /** The group offers no buying out this season. */
+  duty_buyout_unavailable: "conflict",
+  /** The price is another than the one shown: show it again. */
+  duty_buyout_price_changed: "conflict",
+  /** More shares than the player has left. */
+  duty_buyout_none_left: "conflict",
+  /** Paid, cancelled or being paid right now. */
+  duty_buyout_closed: "conflict",
+  /** The shift is closer than the group's last day for buying out. */
+  duty_buyout_too_late: "conflict",
+  /** The shift is being bought out or swapped. */
+  duty_buyout_open: "conflict",
+  /** The duty type's price is above its highest price. */
+  duty_buyout_price_above_cap: "validation",
+  /** Nothing is left of the payer's credit: it paid another invoice or was refunded. */
+  fee_credit_used: "conflict",
   // Volunteer duties (P2.6, ADR 0050).
   /** The country pack or the club forbids a duty with an adult alone with children. */
   duty_alone_with_children_forbidden: "conflict",

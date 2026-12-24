@@ -137,6 +137,7 @@ async function deleteUnlinkedDocuments(
       AND d.deleted_at IS NULL AND d.kind = 'file' AND d.governing_status IS NULL
       AND NOT EXISTS (SELECT 1 FROM public.accounting_voucher_attachments a WHERE a.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.cash_desk_entry_receipts r WHERE r.document_id = d.id)
+      AND NOT EXISTS (SELECT 1 FROM public.expense_claim_receipts x WHERE x.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.notice_attachments n WHERE n.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.meeting_minutes m WHERE m.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.budget_papers p WHERE p.document_id = d.id)

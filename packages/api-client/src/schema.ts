@@ -3329,7 +3329,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * A desk with its balance and holding (a voucher's or an entry's link)
+     * @description Requires permission `group.cash_desk.read` on the cash_desk. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["CashDesks_deskById"];
     put?: never;
     post?: never;
     delete?: never;
@@ -4183,6 +4187,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/duty-buyouts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Buy out shares of a player's quota or a planned shift: opens a payment request */
+    post: operations["DutyBuyouts_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/duty-buyouts/{buyoutId}/cancellation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancels an open buy-out and its request: the family or the group's planners */
+    post: operations["DutyBuyouts_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/duty-settings": {
     parameters: {
       query?: never;
@@ -4585,6 +4623,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/expense-claims/{claimId}/paid": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marks an approved claim paid outside a batch, with the date and how; never one's own
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Expenses_pay"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/expense-claims/{claimId}/receipts/{documentId}/download": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A short-lived link to a claim's receipt: its claimant, attesters and payers */
+    get: operations["Expenses_downloadReceipt"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/expense-claims/export": {
     parameters: {
       query?: never;
@@ -4599,6 +4674,80 @@ export interface paths {
     get: operations["Expenses_export"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/expense-claims/receipt-uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** A pre-signed upload of a receipt (JPEG, PNG or PDF) for a claim to come */
+    post: operations["Expenses_startReceiptUpload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/expense-claims/receipts/{documentId}/versions/{versionId}/uploaded": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** My receipt is uploaded: it is scanned before it can be read */
+    post: operations["Expenses_receiptUploaded"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-credits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What the club owes its payers (kept credits with something left), newest first
+     * @description Requires permission `club.fees.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Fees_creditList"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/fee-credits/{creditId}/refund": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * What is left of a credit was paid out to the payer
+     * @description Requires permission `club.fees.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Fees_refundCredit"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5329,6 +5478,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/groups/{groupId}/duty-buyouts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A group's buy-outs in a season, newest first
+     * @description Requires permission `group.duties.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["DutyBuyouts_list"];
+    put?: never;
+    /**
+     * Marks shares or a planned shift bought out, paid in cash or to the bank
+     * @description Requires permission `group.duties.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["DutyBuyouts_mark"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/groups/{groupId}/duty-quotas": {
     parameters: {
       query?: never;
@@ -5337,12 +5510,12 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The group's quota in a season and every player's shifts (done and planned)
+     * The group's quota in a season and every player's shifts (done, planned, bought out)
      * @description Requires permission `group.duties.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Duties_quota"];
     /**
-     * Set the group's shifts per player in a season (none: no quota)
+     * Set the group's shifts per player in a season (none: no quota) and buying out
      * @description Requires permission `group.duties.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     put: operations["Duties_putQuota"];
@@ -6475,6 +6648,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/payment-requests/{requestId}/receipt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A short-lived link to the PDF receipt of a paid request, or of a refund
+     * @description Requires permission `payment.pay` on the payment_request. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Payments_requestReceipt"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/payments": {
     parameters: {
       query?: never;
@@ -6507,6 +6700,26 @@ export interface paths {
      * @description Requires permission `payment.read` on the payment. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     get: operations["Payments_payment"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payments/{paymentId}/receipt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The same link for the club's treasurer
+     * @description Requires permission `club.payments.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Payments_paymentReceipt"];
     put?: never;
     post?: never;
     delete?: never;
@@ -6549,6 +6762,150 @@ export interface paths {
      * @description Requires permission `club.payments.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
      */
     post: operations["Payments_refund"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's payout batches, newest first
+     * @description Requires permission `club.payout_batches.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Payouts_batches"];
+    put?: never;
+    /**
+     * Previews paying approved claims or, confirmed, makes the batch; never one's own
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Payouts_createBatch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A payout batch with its claims, accounts masked
+     * @description Requires permission `club.payout_batches.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Payouts_batch"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}/cancellation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancels a batch that was not paid: its claims can be paid again
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Payouts_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}/file": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The payment file for the bank (ISO 20022 pain.001), written now and not stored
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Payouts_file"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}/paid": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marks a batch paid with the bank's date: its claims are paid and posted
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Payouts_markPaid"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}/payment-list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The full accounts of a batch, for paying by hand; every view is audited
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Payouts_paymentList"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/payout-batches/{batchId}/payouts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Starts a batch's payouts through the club's payment plugin (Swish)
+     * @description Requires permission `club.expenses.pay` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Payouts_startPayouts"];
     delete?: never;
     options?: never;
     head?: never;
@@ -10268,7 +10625,7 @@ export interface paths {
     /** Mina utlägg: my claims across my clubs, newest first */
     get: operations["Expenses_mine"];
     put?: never;
-    /** Turn my drives into a mileage claim (the finance feature) */
+    /** Claims my drives (mileage) or purchases with receipts (the finance feature) */
     post: operations["Expenses_create"];
     delete?: never;
     options?: never;
@@ -10283,7 +10640,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** My drives in a club not yet claimed, with the club's mileage rate */
+    /** My drives in a club not yet claimed, its mileage rate and its cost categories */
     get: operations["Expenses_claimable"];
     put?: never;
     post?: never;
@@ -10300,7 +10657,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** My and my wards' invoices across my clubs, newest first */
+    /** My and my wards' invoices across my clubs, newest first, and what clubs owe us */
     get: operations["Fees_mine"];
     put?: never;
     post?: never;
@@ -10459,6 +10816,25 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/payout-accounts/{clubId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My account for payouts in a club: masked, and the kinds it can pay to */
+    get: operations["Payouts_myAccount"];
+    /** Saves my account for payouts in a club (checked by kind; told to me by email) */
+    put: operations["Payouts_putAccount"];
+    post?: never;
+    /** Deletes my account for payouts in a club */
+    delete: operations["Payouts_deleteAccount"];
     options?: never;
     head?: never;
     patch?: never;
@@ -14443,6 +14819,8 @@ export interface components {
       cash_desk_income?: string;
       cash_desk_contributions?: string;
       cash_desk_costs?: string;
+      duty_buyouts?: string;
+      payer_credits?: string;
     };
     AttestationSettings: {
       /** @enum {string} */
@@ -16337,6 +16715,7 @@ export interface components {
       date: string;
       text: string;
       held: boolean;
+      owed: boolean;
       /** Format: uuid */
       fromEntryId: string | null;
       /** Format: uuid */
@@ -16356,6 +16735,7 @@ export interface components {
       date: string;
       text: string;
       held?: boolean;
+      owed?: boolean;
     };
     CashDeskOverview: {
       period: components["schemas"]["CashDeskPeriod"];
@@ -16401,6 +16781,7 @@ export interface components {
       currency: string;
       balanceMinor: number;
       heldMinor: number;
+      owedMinor: number;
       sharesSummary: boolean;
       /** Format: date */
       reconciledThrough: string | null;
@@ -16538,6 +16919,10 @@ export interface components {
       person: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       /** Format: uuid */
       contributionId: string | null;
+      /** Format: uuid */
+      claimId: string | null;
+      /** Format: uuid */
+      buyoutId: string | null;
       /** @enum {string} */
       receiptStatus: "attached" | "explained" | "not_needed" | "missing";
       explanation: string | null;
@@ -16596,6 +16981,12 @@ export interface components {
     StartCashDeskReceiptUploadRequest: {
       fileName: string;
       size: number;
+      upload?: components["schemas"]["ReceiptUploadKey"];
+    };
+    ReceiptUploadKey: {
+      /** Format: uuid */
+      idempotencyKey: string;
+      index: number;
     };
     CashDeskReceiptLink: {
       url: string;
@@ -16991,6 +17382,46 @@ export interface components {
       /** Format: uuid */
       countsForPersonId?: string | null;
     };
+    DutyBuyout: components["schemas"]["DutyBuyoutSummary"] & {
+      player: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+    };
+    DutyBuyoutSummary: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      groupId: string;
+      /** Format: uuid */
+      seasonId: string;
+      /** Format: uuid */
+      assignmentId: string | null;
+      shares: number;
+      amountMinor: number;
+      currency: string;
+      /** @enum {string} */
+      status: "open" | "paid" | "cancelled" | "refunded";
+      /** @enum {string} */
+      source: "payment" | "manual";
+      /** Format: uuid */
+      paymentRequestId: string | null;
+      /** Format: date */
+      paidOn: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateDutyBuyoutRequest: {
+      /** Format: uuid */
+      groupId: string;
+      /** Format: uuid */
+      seasonId: string;
+      /** Format: uuid */
+      countsForPersonId: string;
+      shares?: number;
+      /** Format: uuid */
+      assignmentId?: string;
+      amountMinor: number;
+      /** Format: uuid */
+      idempotencyKey?: string;
+    };
     DutySettings: {
       /** @enum {string} */
       visibility: "open" | "names" | "leaders";
@@ -17077,6 +17508,8 @@ export interface components {
       childContact: "none" | "with_children" | "alone_with_children";
       requiredQualifications: string[];
       archived: boolean;
+      buyoutDefaultMinor: number | null;
+      buyoutCapMinor: number | null;
     };
     CreateDutyType: {
       name: string;
@@ -17091,6 +17524,8 @@ export interface components {
       childContact: "none" | "with_children" | "alone_with_children";
       /** @default [] */
       requiredQualifications: string[];
+      buyoutDefaultMinor?: number | null;
+      buyoutCapMinor?: number | null;
     };
     UpdateDutyType: {
       name?: string;
@@ -17101,6 +17536,8 @@ export interface components {
       childContact?: "none" | "with_children" | "alone_with_children";
       requiredQualifications?: string[];
       archived?: boolean;
+      buyoutDefaultMinor?: number | null;
+      buyoutCapMinor?: number | null;
     };
     Entitlements: {
       /**
@@ -17289,10 +17726,10 @@ export interface components {
       clubId: string;
       clubName?: string;
       /** @enum {string} */
-      kind: "mileage";
+      kind: "mileage" | "purchase";
       claimant: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       /** Format: uuid */
-      groupId: string;
+      groupId: string | null;
       groupName: string;
       /** Format: uuid */
       activityId: string | null;
@@ -17309,10 +17746,40 @@ export interface components {
       createdAt: string;
       lines: components["schemas"]["ExpenseClaimLine"][];
       canDecide: boolean;
+      /** @enum {string} */
+      receiptStatus: "attached" | "explained" | "not_needed";
+      explanation: string | null;
+      receipts: {
+        /** Format: uuid */
+        documentId: string;
+        name: string;
+        ready: boolean;
+      }[];
+      chargeCashDesk: boolean;
+      cashDesk: {
+        available: boolean;
+        suggested: boolean;
+      } | null;
+      /** Format: uuid */
+      payoutBatchId: string | null;
+      /** Format: date */
+      paidOn: string | null;
     };
     ExpenseClaimLine: {
       /** Format: uuid */
       id: string;
+      /** @enum {string} */
+      kind: "drive" | "purchase";
+      /** Format: date */
+      spentOn: string | null;
+      /** Format: uuid */
+      categoryId: string | null;
+      categoryNames: {
+        sv: string;
+        en: string;
+        nb: string;
+      } | null;
+      vatMinor: number;
       /** Format: uuid */
       offerId: string | null;
       description: string;
@@ -17324,6 +17791,64 @@ export interface components {
       /** @enum {string} */
       decision: "approve" | "reject";
       reason?: string | null;
+      chargeCashDesk?: boolean;
+    };
+    PayExpenseClaimRequest: {
+      /** Format: date */
+      paidOn: string;
+      note: string;
+      /**
+       * @default bank
+       * @enum {string}
+       */
+      from: "bank" | "cash";
+    };
+    ExpenseReceiptLink: {
+      url: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    ExpenseReceiptUpload: {
+      /** Format: uuid */
+      documentId: string;
+      /** Format: uuid */
+      versionId: string;
+      uploadUrl: string;
+      headers: {
+        [key: string]: string;
+      };
+      /** Format: date-time */
+      uploadExpiresAt: string;
+    };
+    StartExpenseReceiptUploadRequest: {
+      fileName: string;
+      size: number;
+      upload?: components["schemas"]["ReceiptUploadKey"];
+    };
+    FeeCreditPage: {
+      items: components["schemas"]["FeeCredit"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    FeeCredit: {
+      /** Format: uuid */
+      id: string;
+      payer: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** @enum {string} */
+      source: "credit_note" | "overpayment";
+      amountMinor: number;
+      remainingMinor: number;
+      currency: string;
+      /** Format: uuid */
+      invoiceId: string;
+      invoiceNumber: number;
+      payerLeft: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    RefundFeeCreditRequest: {
+      /** Format: date */
+      refundedOn: string;
     };
     FeeExemptionList: {
       items: components["schemas"]["FeeExemption"][];
@@ -17471,9 +17996,10 @@ export interface components {
       /** Format: date */
       paidOn: string;
       /** @enum {string} */
-      source: "provider" | "manual" | "bank_file";
+      source: "provider" | "manual" | "bank_file" | "credit";
       /** Format: uuid */
       paymentId: string | null;
+      creditInvoiceNumber: number | null;
       by: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
       /** Format: date-time */
       createdAt: string;
@@ -17492,6 +18018,8 @@ export interface components {
     };
     CreateFeeCreditNoteRequest: {
       reason: string;
+      /** @default false */
+      keepAsCredit: boolean;
       lines?: {
         /** Format: uuid */
         lineId: string;
@@ -17502,6 +18030,8 @@ export interface components {
       amountMinor: number;
       /** Format: date */
       paidOn: string;
+      /** @default true */
+      keepAsCredit: boolean;
     };
     FeeDocumentLink: {
       /** Format: uri */
@@ -18028,22 +18558,54 @@ export interface components {
       period: components["schemas"]["CashDeskPeriod"];
       totals: components["schemas"]["CashDeskCategoryTotal"][];
     };
+    DutyBuyoutPage: {
+      items: components["schemas"]["DutyBuyout"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    MarkDutyBuyoutRequest: {
+      /** Format: uuid */
+      seasonId: string;
+      /** Format: uuid */
+      countsForPersonId: string;
+      shares?: number;
+      /** Format: uuid */
+      assignmentId?: string;
+      amountMinor: number;
+      /** Format: date */
+      paidOn: string;
+      /**
+       * @default cash
+       * @enum {string}
+       */
+      received: "cash" | "bank";
+      /** Format: uuid */
+      idempotencyKey?: string;
+    };
     DutyQuota: {
       /** Format: uuid */
       groupId: string;
       /** Format: uuid */
       seasonId: string;
       shiftsPerPlayer: number | null;
+      buyoutPriceMinor: number | null;
+      buyoutUntilDays: number;
+      buyoutToCashDesk: boolean;
+      currency: string;
       players: {
         person: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
         done: number;
         planned: number;
+        boughtOut: number;
       }[];
     };
     PutDutyQuota: {
       /** Format: uuid */
       seasonId: string;
       shiftsPerPlayer: number | null;
+      buyoutPriceMinor?: number | null;
+      buyoutUntilDays?: number;
+      buyoutToCashDesk?: boolean;
     };
     GroupDutySettings: {
       /** @enum {string|null} */
@@ -18297,6 +18859,7 @@ export interface components {
       invoiceCount: number;
       lineCount: number;
       totalMinor: number;
+      creditMinor: number;
       alreadyInvoiced: number;
       exempted: number;
       invoices: {
@@ -18304,6 +18867,7 @@ export interface components {
         /** Format: date */
         dueDate: string;
         totalMinor: number;
+        creditMinor: number;
         lines: components["schemas"]["FeeInvoiceLineDraft"][];
       }[];
       truncated: boolean;
@@ -19095,7 +19659,7 @@ export interface components {
       clubId: string;
       clubName: string;
       /** @enum {string} */
-      purpose: "event_registration" | "invoice" | "cash_desk_contribution";
+      purpose: "event_registration" | "invoice" | "cash_desk_contribution" | "duty_buyout";
       /** Format: uuid */
       resourceId: string;
       /** Format: uuid */
@@ -19153,11 +19717,18 @@ export interface components {
       method: "swish" | "fake";
       providerReference: string;
       paidBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      pdfAvailable: boolean;
     } | null;
     StartPaymentRequest: {
       /** @enum {string} */
       method: "swish" | "fake";
       payerPhone?: string | null;
+    };
+    PaymentReceiptLink: {
+      /** Format: uri */
+      url: string;
+      /** Format: date-time */
+      expiresAt: string;
     };
     ClubPaymentPage: {
       items: components["schemas"]["ClubPayment"][];
@@ -19188,6 +19759,142 @@ export interface components {
     RefundPaymentRequest: {
       amountMinor: number;
       reason: string;
+    };
+    PayoutBatchPage: {
+      items: components["schemas"]["PayoutBatchSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    PayoutBatchSummary: {
+      /** Format: uuid */
+      id: string;
+      number: number;
+      label: string;
+      /** @enum {string} */
+      method: "bank_file" | "manual" | "swish";
+      /** @enum {string} */
+      status: "draft" | "sent" | "paid" | "cancelled";
+      /** Format: date */
+      payOn: string;
+      currency: string;
+      totalMinor: number;
+      paymentCount: number;
+      /** Format: date-time */
+      sentAt: string | null;
+      /** Format: date */
+      paidOn: string | null;
+      /** Format: date-time */
+      cancelledAt: string | null;
+      /** Format: uuid */
+      voucherId: string | null;
+      createdBy: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PayoutBatchPreview: {
+      batch: components["schemas"]["PayoutBatchSummary"] & (Record<string, never> | null);
+      /** @enum {string} */
+      method: "bank_file" | "manual" | "swish";
+      /** Format: date */
+      payOn: string;
+      currency: string;
+      totalMinor: number;
+      payments: {
+        claimant: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        amountMinor: number;
+        account: components["schemas"]["MaskedPayoutAccount"];
+        notes: ("no_account" | "no_phone" | "no_personal_id" | "account_changed" | "taxable")[];
+        claims: {
+          /** Format: uuid */
+          claimId: string;
+          /** @enum {string} */
+          kind: "mileage" | "purchase";
+          /** Format: uuid */
+          groupId: string | null;
+          groupName: string;
+          amountMinor: number;
+          /** Format: date-time */
+          decidedAt: string;
+        }[];
+      }[];
+      ownClaims: number;
+      more: boolean;
+    };
+    MaskedPayoutAccount: {
+      /** @enum {string} */
+      kind: "se_account" | "bankgiro" | "plusgiro" | "no_account" | "iban";
+      lastDigits: string;
+    } | null;
+    PayoutBatchRequest: {
+      /** @enum {string} */
+      method: "bank_file" | "manual" | "swish";
+      /** Format: date */
+      payOn?: string;
+      claimIds?: string[];
+      /** Format: uuid */
+      groupId?: string;
+      /** @enum {string} */
+      kind?: "mileage" | "purchase";
+      /** Format: date */
+      decidedBefore?: string;
+      /** @default false */
+      confirm: boolean;
+      /** Format: uuid */
+      idempotencyKey?: string;
+    };
+    PayoutBatch: components["schemas"]["PayoutBatchSummary"] & {
+      items: {
+        /** Format: uuid */
+        claimId: string;
+        /** @enum {string} */
+        kind: "mileage" | "purchase";
+        /** Format: uuid */
+        groupId: string | null;
+        groupName: string;
+        amountMinor: number;
+        /** Format: date-time */
+        decidedAt: string;
+        /** Format: uuid */
+        id: string;
+        /** Format: uuid */
+        payoutId: string;
+        claimant: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        lastDigits: string | null;
+        /** @enum {string} */
+        status: "pending" | "paid" | "failed" | "cancelled";
+        errorCode: string | null;
+        notes: ("no_account" | "no_phone" | "no_personal_id" | "account_changed" | "taxable")[];
+      }[];
+      canPay: boolean;
+    };
+    CancelPayoutBatchRequest: {
+      reason?: string | null;
+    };
+    PayPayoutBatchRequest: {
+      /** Format: date */
+      paidOn: string;
+    };
+    PayoutPaymentList: {
+      /** Format: uuid */
+      batchId: string;
+      label: string;
+      /** Format: date */
+      payOn: string;
+      currency: string;
+      totalMinor: number;
+      payments: {
+        /** Format: uuid */
+        payoutId: string;
+        claimant: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+        account: {
+          /** @enum {string} */
+          kind: "se_account" | "bankgiro" | "plusgiro" | "no_account" | "iban";
+          number: string;
+          holder: string;
+        } | null;
+        amountMinor: number;
+        reference: string;
+      }[];
     };
     RemovePicture: {
       /** @enum {string} */
@@ -21996,6 +22703,8 @@ export interface components {
           | "group.expenses.attest"
           | "club.expenses.attest"
           | "club.expenses.read"
+          | "club.expenses.pay"
+          | "club.payout_batches.read"
           | "group.duties.manage"
           | "club.duties.manage"
           | "club.duty_types.manage"
@@ -22313,6 +23022,22 @@ export interface components {
         shiftsPerPlayer: number;
         done: number;
         planned: number;
+        boughtOut: number;
+        buyout: {
+          priceMinor: number;
+          currency: string;
+          untilDays: number;
+          sharesLeft: number;
+          shifts: {
+            /** Format: uuid */
+            assignmentId: string;
+            title: string;
+            /** Format: date-time */
+            startsAt: string;
+            priceMinor: number;
+          }[];
+        } | null;
+        buyouts: components["schemas"]["DutyBuyoutSummary"][];
       }[];
       openShifts: components["schemas"]["DutyShift"][];
       swaps: components["schemas"]["DutySwap"][];
@@ -22400,18 +23125,46 @@ export interface components {
       /** Format: uuid */
       id: string;
     };
-    CreateMileageClaim: {
+    CreateExpenseClaim: {
+      /**
+       * @default mileage
+       * @enum {string}
+       */
+      kind: "mileage" | "purchase";
       /** Format: uuid */
       clubId: string;
       /** Format: uuid */
-      groupId: string;
-      offerIds: string[];
+      groupId?: string | null;
+      offerIds?: string[];
+      lines?: components["schemas"]["PurchaseLine"][];
+      receiptDocumentIds?: string[];
+      explanation?: string | null;
+      /** Format: uuid */
+      idempotencyKey?: string;
+    };
+    PurchaseLine: {
+      /** Format: date */
+      spentOn: string;
+      description: string;
+      amountMinor: number;
+      /** Format: uuid */
+      categoryId: string;
+      vatMinor?: number;
     };
     ClaimableDrives: {
       /** Format: uuid */
       clubId: string;
       currency: string;
       mileageRate: number | null;
+      categories: {
+        /** Format: uuid */
+        id: string;
+        names: {
+          sv: string;
+          en: string;
+          nb: string;
+        };
+      }[];
       drives: {
         /** Format: uuid */
         offerId: string;
@@ -22425,6 +23178,20 @@ export interface components {
         direction: "out" | "back";
         distanceKm: number | null;
       }[];
+    };
+    MyFees: {
+      items: components["schemas"]["FeeInvoiceSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+      credits: components["schemas"]["MyFeeCredit"][];
+    };
+    MyFeeCredit: {
+      /** Format: uuid */
+      clubId: string;
+      clubName: string;
+      payer: components["schemas"]["PersonSummary"];
+      amountMinor: number;
+      currency: string;
     };
     MyGroups: {
       groups: {
@@ -22578,6 +23345,23 @@ export interface components {
       items: components["schemas"]["PaymentRequest"][];
       /** Format: uuid */
       nextCursor: string | null;
+    };
+    MyPayoutAccount: {
+      /** Format: uuid */
+      clubId: string;
+      kinds: ("se_account" | "bankgiro" | "plusgiro" | "no_account" | "iban")[];
+      account: components["schemas"]["MaskedPayoutAccount"] &
+        ({
+          holder: string;
+          /** Format: date-time */
+          changedAt: string;
+        } | null);
+    };
+    PutPayoutAccountRequest: {
+      /** @enum {string} */
+      kind: "se_account" | "bankgiro" | "plusgiro" | "no_account" | "iban";
+      number: string;
+      holder: string;
     };
     MyPermissions: {
       /** Format: uuid */
@@ -39782,6 +40566,83 @@ export interface operations {
       };
     };
   };
+  CashDesks_deskById: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        deskId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CashDesk"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   CashDesks_update: {
     parameters: {
       query?: never;
@@ -43925,6 +44786,145 @@ export interface operations {
       };
     };
   };
+  DutyBuyouts_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateDutyBuyoutRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DutyBuyout"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DutyBuyouts_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        buyoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DutyBuyout"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Duties_settings: {
     parameters: {
       query?: never;
@@ -45826,6 +46826,156 @@ export interface operations {
       };
     };
   };
+  Expenses_pay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        claimId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayExpenseClaimRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpenseClaim"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Expenses_downloadReceipt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        claimId: string;
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpenseReceiptLink"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Expenses_export: {
     parameters: {
       query: {
@@ -45847,6 +46997,304 @@ export interface operations {
         };
         content: {
           "text/csv": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Expenses_startReceiptUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartExpenseReceiptUploadRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpenseReceiptUpload"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Expenses_receiptUploaded: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        documentId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_creditList: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeCreditPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Fees_refundCredit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        creditId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RefundFeeCreditRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeeCredit"];
         };
       };
       /** @description Invalid request */
@@ -49434,6 +50882,168 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ChatSummary"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DutyBuyouts_list: {
+    parameters: {
+      query: {
+        seasonId: string;
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DutyBuyoutPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DutyBuyouts_mark: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MarkDutyBuyoutRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DutyBuyout"];
         };
       };
       /** @description Invalid request */
@@ -55406,6 +57016,86 @@ export interface operations {
       };
     };
   };
+  Payments_requestReceipt: {
+    parameters: {
+      query?: {
+        kind?: "payment" | "refund";
+        refundId?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaymentReceiptLink"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Payments_list: {
     parameters: {
       query?: {
@@ -55564,6 +57254,86 @@ export interface operations {
       };
     };
   };
+  Payments_paymentReceipt: {
+    parameters: {
+      query?: {
+        kind?: "payment" | "refund";
+        refundId?: string;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        paymentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaymentReceiptLink"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Payments_refresh: {
     parameters: {
       query?: never;
@@ -55664,6 +57434,635 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ClubPayment"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_batches: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatchPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_createBatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayoutBatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatchPreview"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_batch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatch"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CancelPayoutBatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatch"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_file: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/xml": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_markPaid: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PayPayoutBatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatch"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_paymentList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutPaymentList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_startPayouts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        batchId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PayoutBatch"];
         };
       };
       /** @description Invalid request */
@@ -73250,7 +75649,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["CreateMileageClaim"];
+        "application/json": components["schemas"]["CreateExpenseClaim"];
       };
     };
     responses: {
@@ -73395,7 +75794,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["FeeInvoicePage"];
+          "application/json": components["schemas"]["MyFees"];
         };
       };
       /** @description Invalid request */
@@ -74034,6 +76433,209 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["MyPayments"];
         };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_myAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyPayoutAccount"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_putAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutPayoutAccountRequest"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyPayoutAccount"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Payouts_deleteAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Invalid request */
       400: {

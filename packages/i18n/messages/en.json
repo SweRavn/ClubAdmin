@@ -1273,7 +1273,32 @@
     "booking_not_allowed": "Only those who decide on bookings can block times.",
     "booking_request_decided": "The request has already been answered. Reload the page.",
     "booking_ended": "There is nothing left to cancel.",
-    "booking_space_in_use": "The space has coming times, so its parts cannot change. Add a new space instead."
+    "booking_space_in_use": "The space has coming times, so its parts cannot change. Add a new space instead.",
+    "claim_date_invalid": "The purchase date cannot be in the future.",
+    "claim_category_invalid": "Choose one of the club's categories.",
+    "claim_receipt_invalid": "The receipt cannot be used. Upload it again.",
+    "claim_desk_unavailable": "The group has no cash desk to charge.",
+    "claim_not_payable": "The claim cannot be paid. It may already be paid or not approved.",
+    "claim_in_batch": "The claim is already in a payout.",
+    "claim_own": "You cannot pay or approve your own claim.",
+    "payout_account_invalid": "The account number is not correct. Check the digits.",
+    "payout_account_kind_unavailable": "This kind of account cannot be used in the club's country.",
+    "payout_account_missing": "Someone in the payout has not entered an account. Leave the claim out or ask the person to enter one.",
+    "payout_account_changed": "An account has changed since the payout was created. Cancel it and create a new one.",
+    "payout_identity_missing": "The person has no mobile number or personal identity number, which this kind of payout needs.",
+    "payout_debtor_missing": "The club's own bank account is missing. Enter it in the fee settings.",
+    "payout_method_unavailable": "This way of paying cannot be used.",
+    "payout_date_invalid": "The date cannot be used.",
+    "payout_batch_closed": "The payout is already paid or cancelled.",
+    "payout_batch_started": "The payout has already started and cannot be cancelled.",
+    "duty_buyout_unavailable": "The group does not offer buying out duties.",
+    "duty_buyout_price_changed": "The price has changed. Check it and try again.",
+    "duty_buyout_none_left": "There are not that many shifts left to buy out.",
+    "duty_buyout_closed": "The buy-out is already paid or cancelled, or the payment is in progress.",
+    "duty_buyout_too_late": "It is too close to the shift to buy it out.",
+    "duty_buyout_open": "The shift is being bought out or swapped.",
+    "duty_buyout_price_above_cap": "The price is above the club's highest price.",
+    "fee_credit_used": "The credit has already been used or refunded."
   },
   "memberExport": {
     "columns": {
@@ -2592,6 +2617,14 @@
       "decided": {
         "title": "Your expense claim has been decided",
         "body": "Open My expenses in {club} to see the decision."
+      },
+      "paid": {
+        "title": "Your claim has been paid",
+        "body": "{club} has paid a claim. See My expenses."
+      },
+      "payout_account_changed": {
+        "title": "Your account for payouts has changed",
+        "body": "An account for payouts from {club} was added or changed in your profile. Was it not you? Change it back under My expenses and contact the club at once."
       }
     },
     "duty": {
@@ -2606,6 +2639,10 @@
       "swap": {
         "title": "{kind, select, swap_requested {Someone wants to take over your duty} swap_declined {Your duty swap was declined} other {A duty was swapped}}",
         "body": "{title} {when} in {club}. Open My tasks to see what applies."
+      },
+      "buyout": {
+        "title": "{kind, select, cancelled {Buying out a duty was cancelled} shift {A duty shift was bought out} other {Duties were bought out}}",
+        "body": "{kind, select, cancelled {There is nothing to pay any more. Open My tasks in {club} to see what is left.} shift {The shift needs someone else. Open the duties in {club}.} other {Open the duties in {club} to see the overview.}}"
       }
     },
     "grant": {
@@ -2676,6 +2713,10 @@
       "due_soon": {
         "title": "Invoice due soon",
         "body": "An invoice from {club} is due soon. See Fees and payments."
+      },
+      "invoice_covered": {
+        "title": "New invoice, already paid",
+        "body": "An invoice from {club} was paid with your credit. You do not need to do anything."
       }
     },
     "automation": {
@@ -3219,7 +3260,11 @@
       "matchPlayingTimes": "Playing time in matches",
       "matchNotes": "Your notes at matches",
       "badges": "Badges",
-      "bookingRequests": "Bookings of places"
+      "bookingRequests": "Bookings of places",
+      "feeCredits": "Credits from invoices",
+      "dutyBuyouts": "Duties bought out",
+      "expensePayouts": "Payouts of claims",
+      "payoutAccount": "Account for payouts"
     },
     "fields": {
       "givenName": "Given name",
@@ -3799,7 +3844,24 @@
       "booking_request_expired": "A request for a place expired without an answer",
       "booking_request_cancelled": "{actor} cancelled a booking of a place",
       "booking_cancelled": "{actor} cancelled a time at a place",
-      "booking_cancelled_late": "{actor} cancelled a time at a place after free cancellation had ended"
+      "booking_cancelled_late": "{actor} cancelled a time at a place after free cancellation had ended",
+      "expense_claim_paid": "{actor} paid a claim",
+      "expense_payout_account_changed": "{actor} changed a payout account",
+      "expense_payout_account_deleted": "{actor} deleted a payout account",
+      "expense_payout_batch_created": "{actor} created a payout of claims",
+      "expense_payout_batch_sent": "{actor} sent a payout of claims",
+      "expense_payout_batch_paid": "{actor} marked a payout of claims as paid",
+      "expense_payout_batch_cancelled": "{actor} cancelled a payout of claims",
+      "expense_payout_file_downloaded": "{actor} downloaded a payment file for claims",
+      "expense_payment_list_viewed": "{actor} opened a payment list with account numbers",
+      "duty_buyout_requested": "{actor} asked to buy out duties",
+      "duty_buyout_paid": "Duties bought out were paid for",
+      "duty_buyout_cancelled": "{actor} cancelled buying out duties",
+      "duty_buyout_refunded": "Duties bought out were refunded",
+      "duty_buyout_marked": "{actor} recorded duties bought out and paid for",
+      "fee_credit_kept": "An amount was kept as credit for a payer",
+      "fee_credit_used": "A credit was used for an invoice",
+      "fee_credit_refunded": "{actor} refunded a credit"
     }
   },
   "groupAdmin": {
@@ -4947,6 +5009,11 @@
         "name": "Decide on bookings",
         "description": "Can approve and decline requests for places, book at once, block times and cancel others’ times.",
         "example": "For example, the caretaker can approve that a team gets the hall on Tuesdays."
+      },
+      "club_expenses_pay": {
+        "name": "Pay expense claims",
+        "description": "Can pay approved claims, see the account numbers in a payout and mark it as paid. Never their own. Requires two-step verification.",
+        "example": "For example, can download a payment file for the bank with the week's claims."
       }
     }
   },
@@ -5893,13 +5960,15 @@
       "leaders": "Leaders",
       "clubRoles": "Roles in the club",
       "groupRoles": "Functions in groups",
-      "payerPhone": "The payer's mobile number (only when paying)"
+      "payerPhone": "The payer's mobile number (only when paying)",
+      "payeeIdentity": "The payee's mobile number and personal identity number (only for the payout)"
     },
     "capabilities": {
       "grant-reporting": "Grant reporting",
       "background-checks": "Background checks",
       "payments": "Payments",
-      "news-source": "News source"
+      "news-source": "News source",
+      "payouts": "Payouts"
     },
     "secretFile": "or choose a file"
   },
@@ -6797,7 +6866,29 @@
     "backToClub": "Back to Payments",
     "statusLabel": "Status",
     "payWithSwish": "Pay with Swish",
-    "payWithFake": "Pay (test payment)"
+    "payWithFake": "Pay (test payment)",
+    "pdf": {
+      "receipt": "Receipt",
+      "refund": "Refund receipt",
+      "number": "Receipt number",
+      "club": "Club",
+      "orgNumber": "Organisation number",
+      "paidAt": "Paid",
+      "refundedAt": "Refunded",
+      "paidBy": "Paid by",
+      "refundedTo": "Refunded to",
+      "description": "For",
+      "method": "Payment method",
+      "reference": "Reference",
+      "amount": "Amount",
+      "vat": "VAT",
+      "vatExempt": "Exempt from VAT (non-profit sport)",
+      "vatOnInvoice": "See invoice {number}",
+      "methods": {
+        "swish": "Swish",
+        "fake": "Test payment (no real money)"
+      }
+    }
   },
   "fees": {
     "pdf": {
@@ -6844,7 +6935,9 @@
       "payInApp": "You can also pay in the app under Fees and payments.",
       "terms": "Terms",
       "instalment": "instalment {instalment} of {instalments}",
-      "hidden": "A family member"
+      "hidden": "A family member",
+      "creditUsed": "Credit from invoice {number}",
+      "creditKept": "Kept as credit"
     },
     "clubTitle": "Fees",
     "clubIntro": "The club's membership and training fees: what is invoiced, paid, unpaid and overdue.",
@@ -6901,7 +6994,8 @@
     "sources": {
       "provider": "Swish or card",
       "manual": "Registered by hand",
-      "bank_file": "Bank file"
+      "bank_file": "Bank file",
+      "credit": "Credit"
     },
     "groupStates": {
       "paid": "Paid",

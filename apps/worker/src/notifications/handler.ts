@@ -211,6 +211,10 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking_request.waiting",
       "booking_request.answered",
       "booking.cancelled",
+      // Paying claims and buying out duties (P3.9).
+      "expense_claim.paid",
+      "expense_payout_account.changed",
+      "duty.buyout",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -1046,28 +1050,34 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           const { rows } = await tx.execute<{
             id: string;
             kind: "invoice" | "credit_note";
+            covered: boolean;
             payer_person_id: string;
           }>(sql`
-            SELECT i.id, i.kind, i.payer_person_id FROM public.fee_invoices i
+            SELECT i.id, i.kind, i.payer_person_id,
+              -- Paid by what the payer had left from before (P3.9): nothing to pay.
+              i.kind = 'invoice' AND i.status = 'paid' AS covered
+            FROM public.fee_invoices i
             WHERE i.id = ANY (${`{${invoiceIds.join(",")}}`}::uuid[])
               AND (${event.type} = 'invoice.issued' OR i.status IN ('open', 'partly_paid'))`);
-          const type = (kind: string) =>
+          const type = (kind: string, covered: boolean) =>
             event.type === "invoice.due_soon"
               ? ("fee.due_soon" as const)
               : kind === "credit_note"
                 ? ("fee.credit_note" as const)
-                : ("fee.invoice" as const);
+                : covered
+                  ? ("fee.invoice_covered" as const)
+                  : ("fee.invoice" as const);
           await notify(
             tx,
             rows.map((r) => ({
               recipientPersonId: r.payer_person_id,
               clubId,
-              type: type(r.kind),
+              type: type(r.kind, r.covered),
               subjectType: "fee_invoice",
               subjectId: r.id,
               about: [],
               params: {},
-              dedupeKey: `${type(r.kind)}:${r.id}`,
+              dedupeKey: `${type(r.kind, r.covered)}:${r.id}`,
             })),
           );
           return;
@@ -1347,6 +1357,104 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: `booking:${requestId}:${kind}:${event.idempotencyKey}`,
             },
           ]);
+          return;
+        }
+        // Claims were paid (P3.9): each claimant is told once per claim, never the amount.
+        case "expense_claim.paid": {
+          const { clubId, claimIds } = DOMAIN_EVENTS["expense_claim.paid"].parse(event.payload);
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ id: string; claimant_person_id: string }>(sql`
+            SELECT id, claimant_person_id FROM public.expense_claims
+            WHERE id = ANY (${`{${claimIds.join(",")}}`}::uuid[]) AND status = 'paid'`);
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.claimant_person_id,
+              clubId,
+              type: "expense.paid" as const,
+              subjectType: "expense_claim",
+              subjectId: r.id,
+              about: [],
+              params: {},
+              dedupeKey: `expense.paid:${r.id}`,
+            })),
+          );
+          return;
+        }
+        // A payout account was added or changed (P3.9): its owner is told by
+        // e-mail, in case it was not them. Never a number.
+        case "expense_payout_account.changed": {
+          const { clubId, personId } = DOMAIN_EVENTS["expense_payout_account.changed"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          await notify(tx, [
+            {
+              recipientPersonId: personId,
+              clubId,
+              type: "expense.payout_account_changed",
+              subjectType: "payout_account",
+              subjectId: null,
+              about: [],
+              params: {},
+              dedupeKey: `expense.payout_account_changed:${personId}:${event.idempotencyKey}`,
+            },
+          ]);
+          return;
+        }
+        // A duty was bought out (P3.9): the group's planners (a planned
+        // shift needs someone new); cancelled by a planner: the family.
+        case "duty.buyout": {
+          const { clubId, buyoutId, kind, byPersonId } = DOMAIN_EVENTS["duty.buyout"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{
+            person_id: string;
+            shift: boolean;
+          }>(
+            kind === "cancelled"
+              ? sql`
+                SELECT coalesce(r.payer_person_id, b.created_by_person_id, b.counts_for_person_id)
+                    AS person_id, b.assignment_id IS NOT NULL AS shift
+                FROM public.duty_buyouts b
+                LEFT JOIN public.payment_requests r ON r.id = b.payment_request_id
+                WHERE b.id = ${buyoutId}::uuid`
+              : sql`
+                WITH RECURSIVE b AS (
+                  SELECT club_id, group_id, assignment_id IS NOT NULL AS shift
+                  FROM public.duty_buyouts WHERE id = ${buyoutId}::uuid
+                ), up AS (
+                  SELECT g.id, g.parent_group_id FROM b JOIN public.groups g ON g.id = b.group_id
+                  UNION
+                  SELECT p.id, p.parent_group_id FROM public.groups p JOIN up ON p.id = up.parent_group_id
+                ), grp AS (
+                  SELECT gm.person_id FROM b
+                  JOIN public.group_memberships gm ON gm.club_id = b.club_id
+                    AND gm.group_id = b.group_id AND gm.valid_to IS NULL
+                  JOIN public.role_permissions rp ON rp.club_id = gm.club_id
+                    AND rp.role_id = gm.role_id AND rp.permission = 'group.duties.manage'
+                  UNION
+                  SELECT o.person_id FROM up
+                  JOIN public.group_owners o ON o.group_id = up.id AND o.valid_to IS NULL
+                )
+                SELECT DISTINCT grp.person_id, (SELECT shift FROM b) AS shift FROM grp`,
+          );
+          await notify(
+            tx,
+            rows
+              .filter((r) => r.person_id !== byPersonId)
+              .map((r) => ({
+                recipientPersonId: r.person_id,
+                clubId,
+                type: "duty.buyout" as const,
+                subjectType: "duty_buyout",
+                subjectId: buyoutId,
+                about: [],
+                params: { kind: kind === "cancelled" ? "cancelled" : r.shift ? "shift" : "shares" },
+                dedupeKey: `duty.buyout:${buyoutId}:${kind}`,
+              })),
+          );
           return;
         }
         // Signers were named (P2.4): each is asked to sign, at once.
