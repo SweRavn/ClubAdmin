@@ -8,9 +8,13 @@ import { getRequestConfig } from "next-intl/server";
 
 import { webProductName } from "../server/config.ts";
 import { resolveLocale, resolveTimeZone } from "../server/context.ts";
+import { isPublicPage, publicLocale } from "../server/public-pages.ts";
 
 export default getRequestConfig(async () => {
   setProductName(webProductName());
-  const [locale, timeZone] = await Promise.all([resolveLocale(), resolveTimeZone()]);
+  // A club's public page (P3.11): the club's language and time zone, not the visitor's session.
+  const [locale, timeZone] = (await isPublicPage())
+    ? await publicLocale()
+    : await Promise.all([resolveLocale(), resolveTimeZone()]);
   return { locale, timeZone, messages: withFallback(locale), now: new Date() };
 });

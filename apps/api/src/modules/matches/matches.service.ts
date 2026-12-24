@@ -29,6 +29,7 @@ import {
   MATCH_FORMATIONS_MAX,
   MATCH_FORMATS_MAX,
   MATCH_TOOLS,
+  type MatchClock,
   matchClock,
   type MatchEvent,
   type MatchEventRefusal,
@@ -36,6 +37,7 @@ import {
   type MatchFormatCopy,
   type MatchFormationCopy,
   type MatchFormatReference,
+  matchScore,
   type MatchToolKey,
   parseMatchEventBody,
   playingTime,
@@ -209,6 +211,17 @@ function keepForm(before: MatchFormatContent, after: MatchFormatContent): MatchF
     ways[0].periodCount === after.periodCount &&
     ways[0].periodSeconds === after.periodSeconds;
   return { ...kept, ...(same ? { ways } : {}), ...after };
+}
+
+/** How a match that is over ended, or null (going on, or nobody kept the score). */
+function resultOf(
+  log: readonly MatchEvent[],
+  clock: MatchClock,
+  format: MatchFormatCopy,
+): repo.MatchResult | null {
+  if (clock.status !== "finished" || !log.some((e) => e.tool === "score")) return null;
+  const { total, sets } = matchScore(log, clock);
+  return { ...total, sets: format.periodKind === "set" ? sets : null };
 }
 
 export class MatchesService {
@@ -888,6 +901,7 @@ export class MatchesService {
         clockKeeper: clock.keeper,
         startedAt: clock.startedAt === null ? null : new Date(clock.startedAt),
         finishedAt: clock.finishedAt === null ? null : new Date(clock.finishedAt),
+        result: resultOf(log, clock, record.format),
       });
       // Also when only the clock changed: the minutes follow it.
       if (log.some((e) => e.tool === "playing_time")) {

@@ -233,6 +233,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 - WebSocket invalidation events instead of polling.
 - Images resized and served in modern formats (AVIF/WebP) via an image proxy
   (imgproxy) and CDN; lazy loaded.
+- The clubs' public pages (`/c/*`, P3.11) have no client JavaScript of ours:
+  only React's and Next.js's own, 134 KB when built, with a budget of 138 KB
+  (`scripts/check-bundle.ts`), and the same LCP budget as the member pages. The API's answer is cached in Valkey for 60
+  seconds per club and page, made by one request at a time, so many visitors
+  at once cost no SQL.
 - Route-level code splitting; heavy admin features (finance, reports) never in
   the member bundle.
 
@@ -312,6 +317,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | A choir's works, a concert's programme, changing it, opening sheet music (P3.23 B) | 5, 5, 12, 6 | budget 120, 110, 380, 90 |
   | A troop's badges, giving one, taking it back, a person's (P3.23 C) | 6, 11, 5, 3 | budget 260, 480, 190, 60 |
+  | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 560, 340, 1,240, 400; from the cache: none |
+  | The same: events, contacts, privacy policy | 2, 2, 2 | budget 30, 110, 30 |
+  | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 860, 210 |
   | Adding, changing or archiving a work (P3.23 B) | 9, 10, 5 | budget 190, 150, 110 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |

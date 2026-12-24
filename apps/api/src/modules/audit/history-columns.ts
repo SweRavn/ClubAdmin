@@ -225,6 +225,9 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       source: text("source"),
       club_note: "name_only",
       revoked_reason: text("revoked_reason"),
+      guardian_confirmed_by_person_id: "hidden",
+      guardian_confirmed_at: datetime("guardian_confirmed_at"),
+      withdrawn_by_guardian_person_id: "hidden",
     },
   },
   {
@@ -681,6 +684,9 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",
+      public_squads: "name_only",
+      public_post_approval: "name_only",
+      public_children_months: num("public_children_months"),
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),
       attendance_retention_months: num("attendance_retention_months"),
@@ -1098,6 +1104,17 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "who has a badge (IDs only): on the person's page (person.badge.given, person.badge.taken_back)",
   "public.activity_works":
     "what is played at an activity (no personal data): on its page (activity.works.changed)",
+  // Public club pages (P3.11, ADR 0077).
+  "public.club_public_sites":
+    "the club's public page (no personal data but who turned it on): on its settings page (public_site.*)",
+  "public.group_public_settings":
+    "what a group shows on the public page (no personal data): on the team's page (public_site.group_changed)",
+  "public.public_marks":
+    "single things shown or hidden on the public page (IDs only): where the thing is (public_site.thing_shown, .thing_hidden)",
+  "public.public_contacts":
+    "the public contacts, roles and functions (no people): on the settings page (public_site.contacts_changed)",
+  "public.public_pictures":
+    "the public page's pictures (type and size): on the settings page (public_site.logo_added)",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",

@@ -21,6 +21,8 @@ export interface CspOptions {
   imageSources?: readonly string[];
   /** Origins sound may play from besides this site (spoken match notes' pre-signed links, P3.22). */
   mediaSources?: readonly string[];
+  /** A club's public page (P3.11): images from this site only, no connections, no forms. */
+  publicPage?: boolean;
 }
 
 export function contentSecurityPolicy({
@@ -30,6 +32,7 @@ export function contentSecurityPolicy({
   connectSources = [],
   imageSources = [],
   mediaSources = [],
+  publicPage = false,
 }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -53,6 +56,14 @@ export function contentSecurityPolicy({
     "worker-src": ["'self'"],
     "upgrade-insecure-requests": [],
   };
+  if (publicPage) {
+    directives["img-src"] = ["'self'"];
+    directives["media-src"] = ["'none'"];
+    directives["connect-src"] = development ? ["'self'", "ws:", "wss:"] : ["'none'"];
+    directives["form-action"] = ["'none'"];
+    directives["worker-src"] = ["'none'"];
+    directives["manifest-src"] = ["'none'"];
+  }
   if (!development) {
     // DOM script sinks (innerHTML, script.src, eval) only through these
     // policies: Next.js and its bundler's chunk loader.

@@ -55,6 +55,7 @@ describe("worker", () => {
       "chat:maintenance",
       "documents:cleanup",
       "pictures:cleanup",
+      "public_pages:cleanup",
       "matches:notes_retention",
       "documents:deletion_dates",
       "announcements:due",

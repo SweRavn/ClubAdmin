@@ -6743,6 +6743,222 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/public-contacts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's and its teams' public contacts
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicSiteSettings_contacts"];
+    put?: never;
+    /**
+     * Add a contact: a role or a function, with the function's own address
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicSiteSettings_createContact"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-contacts/{contactId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove a public contact
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["PublicSiteSettings_deleteContact"];
+    options?: never;
+    head?: never;
+    /**
+     * Change a public contact
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["PublicSiteSettings_updateContact"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-marks/{item}/{sourceId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Whether a group, an event or a match result is shown on the club's page
+     * @description Requires permission `club.public_marks.set` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicSiteSettings_mark"];
+    /**
+     * Show or hide a group, an event or a match result on the club's page
+     * @description Requires permission `club.public_marks.set` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["PublicSiteSettings_setMark"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The settings of the club's public page
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicSiteSettings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change the look, the parts and the rules of the club's public page
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["PublicSiteSettings_update"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove the club's logo
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["PublicSiteSettings_removeLogo"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site/logo/uploads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading the club's logo (a short-lived pre-signed link)
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicSiteSettings_startLogo"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site/logo/uploads/{pictureId}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The logo is uploaded: it is checked and resized, then shown
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicSiteSettings_completeLogo"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site/off": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn off the club's public page, at once
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicSiteSettings_turnOff"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site/on": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn on the club's public page: everyone on the internet can read it
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["PublicSiteSettings_turnOn"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/public-site/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The home page as everyone would see it, also while it is off
+     * @description Requires permission `club.public_pages.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicSiteSettings_preview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/role-assignments": {
     parameters: {
       query?: never;
@@ -8702,6 +8918,30 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/v1/groups/{groupId}/public-page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What a team shows on the club's public page
+     * @description Requires permission `group.public_page.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["PublicSiteSettings_groupPage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change what a team shows: within what the club allows
+     * @description Requires permission `group.public_page.manage` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["PublicSiteSettings_updateGroupPage"];
     trace?: never;
   };
   "/api/v1/groups/{groupId}/reached-members": {
@@ -11057,6 +11297,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/people/{personId}/consents/{purpose}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * A guardian's yes beside the person's own, for the club's public page
+     * @description Requires permission `person.consents.manage` on the person. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["Consents_confirm"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/people/{personId}/contact": {
     parameters: {
       query?: never;
@@ -11270,6 +11530,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/public/clubs/{slug}/contacts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The club's contacts: roles and functions, with the names of those who said yes */
+    get: operations["PublicPages_contacts"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/clubs/{slug}/documents": {
     parameters: {
       query?: never;
@@ -11296,6 +11573,125 @@ export interface paths {
     };
     /** A short-lived download link of a club's public document */
     get: operations["Documents_publicDownload"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Coming events the club has chosen to show to everyone */
+    get: operations["PublicPages_events"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The groups a club shows to everyone */
+    get: operations["PublicPages_groups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/groups/{groupSlug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A team's public page: what the club allows and the team has turned on */
+    get: operations["PublicPages_group"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/groups/{groupSlug}/squad": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The players of a team who have said yes to being shown */
+    get: operations["PublicPages_squad"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/media/{pictureId}/{size}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A picture the club's page shows now (the bytes; asked for again each time) */
+    get: operations["PublicPages_media"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/privacy-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The club's published privacy policy, in the language asked for */
+    get: operations["PublicPages_policy"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/clubs/{slug}/site": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A club's public home page: its look and the parts it shows */
+    get: operations["PublicPages_site"];
     put?: never;
     post?: never;
     delete?: never;
@@ -15974,7 +16370,9 @@ export interface components {
         | "marketing"
         | "federation_sharing"
         | "contacts_group"
-        | "contacts_club";
+        | "contacts_club"
+        | "name_publication"
+        | "contact_publication";
       current: string;
       default: components["schemas"]["ConsentText"];
       versions: {
@@ -16002,7 +16400,9 @@ export interface components {
         | "marketing"
         | "federation_sharing"
         | "contacts_group"
-        | "contacts_club";
+        | "contacts_club"
+        | "name_publication"
+        | "contact_publication";
       texts: {
         sv?: string;
         en?: string;
@@ -17672,7 +18072,9 @@ export interface components {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
         /** @enum {string} */
         protected?: "only";
       };
@@ -17949,6 +18351,8 @@ export interface components {
         | "federation_sharing"
         | "contacts_group"
         | "contacts_club"
+        | "name_publication"
+        | "contact_publication"
       )[];
       /** @enum {string} */
       membershipFee?: "paid" | "open" | "overdue" | "none";
@@ -18311,6 +18715,8 @@ export interface components {
         | "federation_sharing"
         | "contacts_group"
         | "contacts_club"
+        | "name_publication"
+        | "contact_publication"
       )[];
       texts: (components["schemas"]["ConsentText"] & {
         /** @enum {string} */
@@ -18321,7 +18727,9 @@ export interface components {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
       })[];
       settings: {
         key: string;
@@ -18841,6 +19249,283 @@ export interface components {
       needed: number;
       filled: number;
       mine: boolean;
+    };
+    PublicContactSettingList: {
+      items: components["schemas"]["PublicContactSetting"][];
+    };
+    PublicContactSetting: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      groupId: string | null;
+      /** Format: uuid */
+      roleId: string | null;
+      role: {
+        key: string | null;
+        names: {
+          [key: string]: string;
+        } | null;
+      } | null;
+      label: string | null;
+      email: string | null;
+      phone: string | null;
+      position: number;
+    };
+    CreatePublicContact: {
+      /** @default null */
+      label: string | null;
+      /**
+       * Format: email
+       * @default null
+       */
+      email: string | null;
+      /** @default null */
+      phone: string | null;
+      /** @default 0 */
+      position: number;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      groupId: string | null;
+      /**
+       * Format: uuid
+       * @default null
+       */
+      roleId: string | null;
+    };
+    UpdatePublicContact: {
+      label?: string | null;
+      /** Format: email */
+      email?: string | null;
+      phone?: string | null;
+      position?: number;
+    };
+    PublicMark: {
+      /** @enum {string} */
+      item: "groups" | "events" | "results";
+      /** Format: uuid */
+      sourceId: string;
+      shown: boolean;
+    };
+    PutPublicMark: {
+      shown: boolean;
+    };
+    PublicSiteSettings: {
+      /** Format: uuid */
+      clubId: string;
+      slug: string;
+      on: boolean;
+      /** Format: date-time */
+      turnedOnAt: string | null;
+      /** @enum {string} */
+      theme: "clear" | "bold" | "classic";
+      primaryColour: string;
+      accentColour: string | null;
+      colours: components["schemas"]["PublicColours"];
+      adjusted: ("primary" | "accent")[];
+      about: string | null;
+      blocks: {
+        /** @enum {string} */
+        key: "about" | "news" | "events" | "groups" | "open_places" | "documents" | "contacts";
+        shown: boolean;
+      }[];
+      groupItems: (
+        "leaders" | "squad" | "results" | "match_reports" | "blog" | "upcoming" | "training_times"
+      )[];
+      indexed: boolean;
+      logo: {
+        /** Format: uuid */
+        id: string;
+        width: number;
+        height: number;
+      } | null;
+      /** Format: uri */
+      logoUrl: string | null;
+      /** @enum {string|null} */
+      logoUpload: "uploading" | "processing" | "failed" | null;
+      /** @enum {string} */
+      squads: "none" | "adults" | "all";
+      /** @enum {string} */
+      postApproval: "team" | "club";
+      childrenMonths: number;
+      purposesNotAsked: (
+        | "photo_publication"
+        | "video_publication"
+        | "streaming"
+        | "marketing"
+        | "federation_sharing"
+        | "contacts_group"
+        | "contacts_club"
+        | "name_publication"
+        | "contact_publication"
+      )[];
+      groups: {
+        /** Format: uuid */
+        id: string;
+        name: string;
+        slug: string;
+        shown: boolean;
+        childrens: boolean;
+        items: (
+          "leaders" | "squad" | "results" | "match_reports" | "blog" | "upcoming" | "training_times"
+        )[];
+      }[];
+    };
+    PublicColours: {
+      primary: string;
+      onPrimary: string;
+      text: string;
+      accent: string;
+      onAccent: string;
+    };
+    UpdatePublicSite: {
+      /** @enum {string} */
+      theme?: "clear" | "bold" | "classic";
+      primaryColour?: string;
+      accentColour?: string | null;
+      about?: string | null;
+      blocks?: {
+        /** @enum {string} */
+        key: "about" | "news" | "events" | "groups" | "open_places" | "documents" | "contacts";
+        shown: boolean;
+      }[];
+      groupItems?: (
+        "leaders" | "squad" | "results" | "match_reports" | "blog" | "upcoming" | "training_times"
+      )[];
+      indexed?: boolean;
+      /** @enum {string} */
+      squads?: "none" | "adults" | "all";
+      /** @enum {string} */
+      postApproval?: "team" | "club";
+      childrenMonths?: number;
+    };
+    PublicLogoUpload: {
+      /** Format: uuid */
+      pictureId: string;
+      uploadUrl: string;
+      headers: {
+        [key: string]: string;
+      };
+      /** Format: date-time */
+      uploadExpiresAt: string;
+    };
+    StartPublicLogoUpload: {
+      /** @enum {string} */
+      contentType: "image/jpeg" | "image/png" | "image/webp";
+      size: number;
+    };
+    PublicSite: {
+      name: string;
+      shortName: string | null;
+      slug: string;
+      locale: string;
+      timeZone: string;
+      /** @enum {string} */
+      theme: "clear" | "bold" | "classic";
+      colours: components["schemas"]["PublicColours"];
+      logo: {
+        /** Format: uuid */
+        id: string;
+        width: number;
+        height: number;
+      } | null;
+      indexed: boolean;
+      joinPath: string;
+      pages: ("teams" | "events" | "documents" | "contact")[];
+      blocks: (
+        | {
+            /** @enum {string} */
+            key: "about";
+            text: string;
+          }
+        | {
+            /** @enum {string} */
+            key: "groups";
+            groups: components["schemas"]["PublicGroupSummary"][];
+          }
+        | {
+            /** @enum {string} */
+            key: "open_places";
+            groups: components["schemas"]["PublicGroupSummary"][];
+          }
+        | {
+            /** @enum {string} */
+            key: "events";
+            events: components["schemas"]["PublicEvent"][];
+          }
+        | {
+            /** @enum {string} */
+            key: "documents";
+            documents: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** Format: date-time */
+              publishedAt: string | null;
+            }[];
+          }
+        | {
+            /** @enum {string} */
+            key: "contacts";
+            contacts: components["schemas"]["PublicContact"][];
+          }
+      )[];
+    };
+    PublicGroupSummary: {
+      slug: string;
+      name: string;
+      /** @enum {string} */
+      kind:
+        | "section"
+        | "team"
+        | "training_group"
+        | "age_group"
+        | "committee"
+        | "board"
+        | "volunteers"
+        | "other"
+        | "collection";
+      section: string | null;
+      sport: string | null;
+      birthYearFrom: number | null;
+      birthYearTo: number | null;
+      /** @enum {string|null} */
+      genderCategory: "female" | "male" | "mixed" | "open" | null;
+      level: string | null;
+      /** @enum {string|null} */
+      places: "open" | "queue" | null;
+    };
+    PublicEvent: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      /** Format: date */
+      on: string;
+      /** Format: date-time */
+      startsAt: string | null;
+      /** Format: date-time */
+      endsAt: string | null;
+      place: string | null;
+      description: string | null;
+      priceText: string | null;
+      /** Format: date-time */
+      signUpUntil: string | null;
+    };
+    PublicContact: {
+      label: string | null;
+      role: {
+        key: string | null;
+        names: {
+          [key: string]: string;
+        } | null;
+      } | null;
+      people: components["schemas"]["PublicPerson"][];
+      email: string | null;
+      phone: string | null;
+    };
+    PublicPerson: {
+      name: string;
     };
     ClubRoleAssignmentList: {
       items: components["schemas"]["ClubRoleAssignment"][];
@@ -19828,6 +20513,8 @@ export interface components {
         | "federation_sharing"
         | "contacts_group"
         | "contacts_club"
+        | "name_publication"
+        | "contact_publication"
       )[];
       counts: {
         /** @enum {string} */
@@ -19838,7 +20525,9 @@ export interface components {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
         consented: number;
         notApplicable: number;
         total: number;
@@ -19854,7 +20543,9 @@ export interface components {
             | "marketing"
             | "federation_sharing"
             | "contacts_group"
-            | "contacts_club";
+            | "contacts_club"
+            | "name_publication"
+            | "contact_publication";
           /** @enum {string} */
           status: "given" | "missing" | "not_applicable";
         }[];
@@ -20056,6 +20747,45 @@ export interface components {
       }[];
       /** Format: uuid */
       nextCursor: string | null;
+    };
+    GroupPublicPage: {
+      /** Format: uuid */
+      groupId: string;
+      clubSlug: string;
+      slug: string;
+      siteOn: boolean;
+      shown: boolean;
+      childrens: boolean;
+      /** @enum {string} */
+      shows: "names" | "times";
+      introduction: string | null;
+      resultsHint: boolean;
+      items: {
+        /** @enum {string} */
+        key:
+          | "leaders"
+          | "squad"
+          | "results"
+          | "match_reports"
+          | "blog"
+          | "upcoming"
+          | "training_times";
+        on: boolean;
+        /** @enum {string|null} */
+        blockedBy: "club" | "squads" | "names_or_times" | null;
+      }[];
+      squad: {
+        shown: number;
+        total: number;
+      } | null;
+    };
+    UpdateGroupPublicPage: {
+      items?: (
+        "leaders" | "squad" | "results" | "match_reports" | "blog" | "upcoming" | "training_times"
+      )[];
+      /** @enum {string} */
+      shows?: "names" | "times";
+      introduction?: string | null;
     };
     ReachedMemberList: {
       items: components["schemas"]["ReachedMember"][];
@@ -20756,6 +21486,9 @@ export interface components {
           | "club.budget.manage"
           | "group.budget.read"
           | "group.budget.manage"
+          | "club.public_pages.manage"
+          | "group.public_page.manage"
+          | "club.public_marks.set"
         )[];
       }[];
     };
@@ -20825,7 +21558,9 @@ export interface components {
             | "marketing"
             | "federation_sharing"
             | "contacts_group"
-            | "contacts_club";
+            | "contacts_club"
+            | "name_publication"
+            | "contact_publication";
         })[];
         people: {
           person: components["schemas"]["PersonSummary"];
@@ -20842,11 +21577,16 @@ export interface components {
         | "marketing"
         | "federation_sharing"
         | "contacts_group"
-        | "contacts_club";
+        | "contacts_club"
+        | "name_publication"
+        | "contact_publication";
       applicable: boolean;
       consent: components["schemas"]["OpenConsent"];
       mayGive: boolean;
       mayWithdraw: boolean;
+      /** @enum {string|null} */
+      waitingFor?: "person" | "guardian" | null;
+      mayConfirm?: boolean;
     };
     OpenConsent: {
       textVersion: string;
@@ -22103,7 +22843,9 @@ export interface components {
         | "marketing"
         | "federation_sharing"
         | "contacts_group"
-        | "contacts_club";
+        | "contacts_club"
+        | "name_publication"
+        | "contact_publication";
       textVersion: string;
       /** @enum {string} */
       source: "self" | "guardian" | "club_record";
@@ -22192,6 +22934,9 @@ export interface components {
       description: string | null;
       example: string | null;
     };
+    PublicContactList: {
+      items: components["schemas"]["PublicContact"][];
+    };
     PublicDocumentList: {
       items: components["schemas"]["PublicDocument"][];
     };
@@ -22204,6 +22949,111 @@ export interface components {
       contentType: string;
       /** Format: date-time */
       publishedAt: string | null;
+    };
+    PublicEventList: {
+      items: components["schemas"]["PublicEvent"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    PublicGroupList: {
+      items: components["schemas"]["PublicGroupSummary"][];
+    };
+    PublicGroup: {
+      slug: string;
+      name: string;
+      /** @enum {string} */
+      kind:
+        | "section"
+        | "team"
+        | "training_group"
+        | "age_group"
+        | "committee"
+        | "board"
+        | "volunteers"
+        | "other"
+        | "collection";
+      section: string | null;
+      sport: string | null;
+      birthYearFrom: number | null;
+      birthYearTo: number | null;
+      /** @enum {string|null} */
+      genderCategory: "female" | "male" | "mixed" | "open" | null;
+      level: string | null;
+      /** @enum {string|null} */
+      places: "open" | "queue" | null;
+      introduction: string | null;
+      indexed: boolean;
+      hasSquad: boolean;
+      leaders:
+        | {
+            role: {
+              key: string | null;
+              names: {
+                [key: string]: string;
+              } | null;
+            };
+            people: components["schemas"]["PublicPerson"][];
+          }[]
+        | null;
+      results: components["schemas"]["PublicResult"][] | null;
+      upcoming: components["schemas"]["PublicUpcoming"][] | null;
+      trainingTimes: components["schemas"]["PublicTrainingTime"][] | null;
+      events: components["schemas"]["PublicEvent"][];
+      contacts: components["schemas"]["PublicContact"][];
+    };
+    PublicResult: {
+      /** Format: date */
+      on: string;
+      opponent: string | null;
+      /** @enum {string|null} */
+      homeAway: "home" | "away" | "neutral" | null;
+      competition: string | null;
+      score: {
+        own: number;
+        opponent: number;
+      };
+      sets: {
+        own: number;
+        opponent: number;
+      } | null;
+    };
+    PublicUpcoming: {
+      /** Format: date */
+      on: string;
+      opponent: string | null;
+      /** Format: date-time */
+      startsAt: string | null;
+      /** @enum {string|null} */
+      homeAway: "home" | "away" | "neutral" | null;
+      competition: string | null;
+      place: string | null;
+    };
+    PublicTrainingTime: {
+      weekday: number;
+      from: string;
+      to: string;
+      place: string | null;
+    };
+    PublicSquad: {
+      group: {
+        slug: string;
+        name: string;
+      };
+      indexed: boolean;
+      players: {
+        jerseyNumber: number | null;
+        name: string;
+      }[];
+    };
+    PublicPrivacyPolicy: {
+      version: number;
+      /** Format: date */
+      effectiveFrom: string;
+      sections: {
+        key: string;
+        title: string;
+        body: string;
+      }[];
     };
     RealtimeTicket: {
       ticket: string;
@@ -40379,7 +41229,9 @@ export interface operations {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
       };
       header?: never;
       path: {
@@ -52378,7 +53230,9 @@ export interface operations {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
         protected?: "only";
         sort?: "name" | "family_name" | "member_number" | "joined";
         order?: "asc" | "desc";
@@ -55159,6 +56013,1097 @@ export interface operations {
       };
     };
   };
+  PublicSiteSettings_contacts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicContactSettingList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_createContact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePublicContact"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicContactSetting"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_deleteContact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_updateContact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePublicContact"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicContactSetting"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_mark: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        item: "groups" | "events" | "results";
+        sourceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicMark"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_setMark: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        item: "groups" | "events" | "results";
+        sourceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutPublicMark"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicMark"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSiteSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePublicSite"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSiteSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_removeLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_startLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartPublicLogoUpload"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicLogoUpload"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_completeLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_turnOff: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSiteSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_turnOn: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSiteSettings"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSite"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   ClubRoles_assignments: {
     parameters: {
       query: {
@@ -57091,6 +59036,11 @@ export interface operations {
           matchPlayingTime?: boolean;
           matchNotes?: boolean;
           matchScore?: boolean;
+          /** @enum {string} */
+          publicSquads?: "none" | "adults" | "all";
+          /** @enum {string} */
+          publicPostApproval?: "team" | "club";
+          publicChildrenMonths?: number;
           attendanceLockDays?: number;
           attendanceRetentionMonths?: number;
           formerMemberRetentionMonths?: number;
@@ -57102,6 +59052,8 @@ export interface operations {
             | "federation_sharing"
             | "contacts_group"
             | "contacts_club"
+            | "name_publication"
+            | "contact_publication"
           )[];
           consentReconfirmOnNewVersion?: boolean;
           mileageRate?: number | null;
@@ -62608,7 +64560,9 @@ export interface operations {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
         cursor?: string;
         limit?: number;
       };
@@ -64526,6 +66480,162 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProgrammeList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_groupPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupPublicPage"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicSiteSettings_updateGroupPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateGroupPublicPage"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GroupPublicPage"];
         };
       };
       /** @description Invalid request */
@@ -75016,7 +77126,9 @@ export interface operations {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
       };
       cookie?: never;
     };
@@ -75106,7 +77218,9 @@ export interface operations {
           | "marketing"
           | "federation_sharing"
           | "contacts_group"
-          | "contacts_club";
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
       };
       cookie?: never;
     };
@@ -75114,6 +77228,94 @@ export interface operations {
     responses: {
       /** @description Success */
       200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Empty"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Consents_confirm: {
+    parameters: {
+      query: {
+        clubId: string;
+      };
+      header?: never;
+      path: {
+        personId: string;
+        purpose:
+          | "photo_publication"
+          | "video_publication"
+          | "streaming"
+          | "marketing"
+          | "federation_sharing"
+          | "contacts_group"
+          | "contacts_club"
+          | "name_publication"
+          | "contact_publication";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      201: {
         headers: {
           [name: string]: unknown;
         };
@@ -76155,6 +78357,55 @@ export interface operations {
       };
     };
   };
+  PublicPages_contacts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicContactList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   Documents_publicDocuments: {
     parameters: {
       query?: never;
@@ -76223,6 +78474,356 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DocumentDownload"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_events: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicEventList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_groups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicGroupList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_group: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        groupSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicGroup"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_squad: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        groupSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSquad"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_media: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+        pictureId: string;
+        size: "128" | "512";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/webp": string;
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_policy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicPrivacyPolicy"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  PublicPages_site: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicSite"];
         };
       };
       /** @description Invalid request */

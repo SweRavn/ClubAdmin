@@ -9,6 +9,7 @@ import {
   type GroupDetail,
   type GroupFunction,
   type GroupTree,
+  PUBLIC_GROUP_KINDS,
 } from "@laganda/shared";
 import { EmptyState, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -40,6 +41,7 @@ import {
   getMe,
   getMyCarpoolSettings,
   getMyGroups,
+  getMyPermissions,
   getMyWards,
   getSchedule,
 } from "../../../../server/data.ts";
@@ -79,7 +81,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
     noActivities ? null : getGroupCalendarIfAllowed(groupId, range.from, range.to),
     hasTree ? getGroupTree(groupId) : null,
   ]);
-  const [club, groups, events, me, myGroups, wards, mySchedule] = await Promise.all([
+  const [club, groups, events, me, myGroups, wards, mySchedule, permissions] = await Promise.all([
     getClub(group.clubId),
     getClubGroups(group.clubId),
     // Events (P1.6): for those who see the group's activities.
@@ -89,7 +91,16 @@ export default async function GroupPage({ params, searchParams }: Params) {
     getMyWards(),
     // My family's answers on the group's activities (P2.7c), as in "Mitt schema".
     calendar ? getSchedule(range.from, range.to).catch(() => null) : null,
+    getMyPermissions(group.clubId),
   ]);
+  // What the team shows on the club's public page (P3.11).
+  const publicPage =
+    PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) &&
+    !group.archived &&
+    (group.canManage ||
+      permissions.groups.some(
+        (g) => g.groupId === group.id && g.permissions.includes("group.public_page.manage"),
+      ));
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f).
   const carpoolDefaults = calendar ? (await getMyCarpoolSettings()).settings : null;
   const mine = new Map((mySchedule?.items ?? []).map((e) => [e.activityId, e]));
@@ -339,6 +350,17 @@ export default async function GroupPage({ params, searchParams }: Params) {
               data-testid="group-manage-link"
             >
               {t("groupAdmin.manageLink")}
+            </a>
+          </p>
+        ) : null}
+        {publicPage ? (
+          <p className="mt-2">
+            <a
+              href={`/groups/${group.id}/public-page`}
+              className={secondaryButtonClass}
+              data-testid="group-public-page"
+            >
+              {t("publicSiteAdmin.team.link")}
             </a>
           </p>
         ) : null}

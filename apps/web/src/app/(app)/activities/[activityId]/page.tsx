@@ -34,6 +34,7 @@ import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { AgendaLink } from "../../../../components/meetings.tsx";
+import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseForm } from "../../../../components/response-buttons.tsx";
@@ -473,6 +474,15 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         offered={(activity.tools ?? []).includes("repertoire")}
         canManage={activity.canManage}
       />
+
+      {activity.kind === "match" && Date.parse(activity.startsAt) < Date.now() ? (
+        <PublicMarkChoice
+          clubId={activity.clubId}
+          item="results"
+          sourceId={activity.id}
+          canManage={activity.canManage}
+        />
+      ) : null}
 
       {list || activity.canManage ? (
         <p className="flex flex-wrap gap-4">

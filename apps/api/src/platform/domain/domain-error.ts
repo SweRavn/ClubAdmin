@@ -739,6 +739,22 @@ export const DOMAIN_ERRORS = {
   /** Taken out of the club's list: no longer given. */
   badge_archived: "conflict",
   badge_date_future: "validation",
+  // Public club pages (P3.11, ADR 0077)
+  /** The club has never set up its public page: nothing to preview. */
+  public_site_off: "conflict",
+  /** The club has not allowed its teams to show this. */
+  public_item_not_allowed: "conflict",
+  /** The club shows no squads, or only those of adult teams. */
+  public_squads_not_allowed: "conflict",
+  /** A children's team shows names, or when and where it will be, never both. */
+  public_names_or_times: "conflict",
+  /** A contact's role is not one of the club's (or, for a team's contact, not a group role). */
+  public_contact_role_invalid: "validation",
+  public_contacts_full: "conflict",
+  /** Consents for publication (decision 5): this one needs no yes from a guardian. */
+  consent_confirmation_not_needed: "conflict",
+  /** Another guardian said no last: only they can say yes again. */
+  consent_withdrawn_by_guardian: "conflict",
   /** With the sheet music the caller does not see there would be too much. */
   repertoire_documents_full: "conflict",
   // Team cash desks (P3.8)

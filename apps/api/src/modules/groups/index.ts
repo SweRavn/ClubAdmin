@@ -10,6 +10,17 @@ export type {
 } from "./group-waitlist.ts";
 export { toGroupResponse } from "./groups.controller.ts";
 export { GroupsModule } from "./groups.module.ts";
+export {
+  GROUPS_MARK_SOURCE,
+  GROUPS_PUBLIC_CONTENT,
+  LEADERS_PUBLIC_CONTENT,
+  type PublicGroupRow,
+  type PublicPageGroupRow,
+  publicPageGroups,
+  PublicRoleRowSchema,
+  publicSquadCounts,
+  SQUAD_PUBLIC_CONTENT,
+} from "./groups.public.ts";
 export { GROUP_PERSON_REFERENCES } from "./groups.references.ts";
 export {
   type Group,

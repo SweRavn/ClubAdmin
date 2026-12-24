@@ -778,6 +778,14 @@ immutable `consent_texts`). Revoked, never deleted by the app
 and contact purposes do not apply to a protected person and end when the
 flag is set.
 
+The purposes `name_publication` and `contact_publication` (adults only,
+P3.11) make a name visible to everyone on the club's public page. From the
+consent age to the country pack's `publicationAge` they need both the
+person's yes and a full guardian's (`guardian_confirmed_at`,
+`guardian_confirmed_by_person_id`), and `photo_publication` does too for the
+public page. A guardian who withdrew is remembered
+(`withdrawn_by_guardian_person_id`): only that guardian can say yes again.
+
 ### Board decisions and the privacy policy (P1.8a, ADR 0037, ADR 0041)
 Settings the club's board decides (`decidedBy: board` in the settings
 registry, `packages/shared` `club-settings.ts`: former members' period,
@@ -1734,6 +1742,9 @@ each role the permissions listed here.
 | `club.activity_profiles.manage` | club | club managers, not on behalf of someone: the club's own profiles, its default and which tools are used; a group's own choice is `group.update`, its parts and the details about its members `group.members.manage` (P3.23) |
 | `group.badges.award` | group | the group's head and assistant leaders (role permission) and owners, not on behalf of someone: who in the group has which badge, giving and taking back; giving only where the profile has the tool (P3.23 C) |
 | `person.badges.read` | person (`?clubId`) | the person, guardians with `act_on_behalf`, and those with `group.badges.award` for one of the person's groups in the club (P3.23 C) |
+| `club.public_pages.manage` | club | the club's public page (P3.11): settings, preview, contacts, on and off; holders of the permission, not on behalf of someone |
+| `group.public_page.manage` | group | what a group shows on it: holders of the group permission (head coaches, team managers) and owners, not on behalf of someone; never more than the club allows |
+| `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |
@@ -1846,6 +1857,31 @@ P2.7d).
   start a direct message with someone else's child; children chat with
   children of their groups; guardians see their child's chats and who is
   in them and may join visibly. Rules in "Chat" above.
+
+### Public club pages (P3.11, ADR 0077)
+
+Migrations 0103 and 0104. What everyone on the internet may read about a club,
+at `/c/<slug>`. All tables are the club's, with row-level security.
+
+- `club_public_sites`: one per club that has set something up. On since
+  `turned_on_at` (null: off), theme, colours, the text about the club, the
+  blocks of the home page in order, which items teams may show
+  (`group_items`), whether search engines may index it, the logo.
+- `group_public_settings`: a group's address (`slug`, unique in the club, made
+  by a trigger from its name), its `items`, `shows` (`names` or `times`, for
+  children's groups) and an introduction.
+- `public_marks`: a single group, event or result shown or hidden, where
+  somebody has said something else than the item's default.
+- `public_contacts`: a role or a label, for the club or a group, with a
+  function's email and telephone. Who holds the role is looked up when read.
+- `public_pictures`: the club's logo (part B: pictures in posts), processed by
+  the worker.
+- `clubs.public_squads` (`none`, `adults`, `all`), `public_post_approval`,
+  `public_children_months`; `match_records.result`.
+- Visitors read only through the functions `app.public_*`. Who may be named is
+  decided by `app.publishable_people`, the same rule as `mayBePublished` in
+  `packages/shared` (a test compares them). A children's group:
+  `app.is_childrens_group`.
 
 ### Programmes and templates (P2.9, ADR 0054)
 

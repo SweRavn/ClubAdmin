@@ -45,6 +45,7 @@ const DEFAULT_EXPORT_ALLOWED = [
   "**/*.config.{ts,js,mjs,cjs}",
   "**/vitest.base.js",
   "apps/web/src/app/**/{page,layout,loading,error,not-found,forbidden,unauthorized,template,default,route}.tsx",
+  "apps/web/src/app/robots.ts",
   // next-intl reads its request configuration from the default export.
   "apps/web/src/i18n/request.ts",
   // Expo Router screens and the Expo config plugins are default exports.

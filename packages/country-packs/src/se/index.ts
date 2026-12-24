@@ -53,7 +53,17 @@ export const SE: CountryPack = {
     reminderFeeSource: "Lagen (1981:739) om ersättning för inkassokostnader m.m.",
   },
   // GDPR consent age in Sweden is 13 (Lag 2018:218, 2 kap. 4 §).
-  ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
+  // Publication: RF recommends a guardian's consent for pictures of children
+  // under 16 (rf.se, "Barns personuppgifter" and "Riktlinjer för bildhantering
+  // inom idrottsrörelsen", read 2026-12-24).
+  ageRules: {
+    consentAge: 13,
+    ownAccountMinAge: 13,
+    adultAge: 18,
+    childSelfBookingAge: 13,
+    publicationAge: 16,
+  },
+  childPictures: "standing_consent",
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },
   normalizeOrganizationNumber: normalizeOrganisationsnummer,

@@ -40,6 +40,7 @@ import { privacyDemoStep } from "./steps/privacy.ts";
 import { profilesDemoStep } from "./steps/profiles.ts";
 import { programmesDemoStep } from "./steps/programmes.ts";
 import { protectionDemoStep } from "./steps/protection.ts";
+import { publicPagesDemoStep } from "./steps/public-pages.ts";
 import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
@@ -95,6 +96,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   badgesDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
+  // Public club pages (P3.11): after the matches, whose results IKN shows.
+  publicPagesDemoStep,
   // Profile pictures (P3.3): a few adults.
   picturesDemoStep,
   // Watches (P3.19): the clubs follow their federations' news; before the

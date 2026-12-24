@@ -7,13 +7,15 @@
 // request after the worker handled the event.
 //
 // group.parent.changed needs no invalidation: group hierarchies are read with
-// each group resource, not cached in relationship sets.
+// each group resource, not cached in relationship sets. It does change what the
+// club's public page shows (P3.11), whose answers have a version per club here.
 
 import {
   type DomainEventType,
   pictureRulesVersionKey,
   PROTECTED_GLOBAL_VERSION_KEY,
   protectedVersionKey,
+  publicSiteVersionKey,
   relationshipVersionKey,
 } from "@laganda/shared";
 import { sql } from "drizzle-orm";
@@ -26,7 +28,7 @@ export interface CacheVersions {
   bump(keys: readonly string[]): Promise<void>;
 }
 
-const TYPES = [
+const AUTHORIZATION_TYPES = [
   "membership.changed",
   "role.changed",
   "role.updated",
@@ -37,6 +39,34 @@ const TYPES = [
   "person.merged",
   "club.pictures.changed",
 ] as const satisfies readonly DomainEventType[];
+
+/**
+ * What a club's public page shows (P3.11, ADR 0077) follows from people's
+ * consents, protection and place in the club and from what the club keeps:
+ * its cached answers go with any of these. A change of something else (a
+ * group's name) is seen when they expire, within a minute.
+ */
+const PUBLIC_PAGE_TYPES = [
+  "club.public_site.changed",
+  "consent.changed",
+  "membership.changed",
+  "role.changed",
+  "role.updated",
+  "administrator.suspended",
+  "group.owner.changed",
+  "group.parent.changed",
+  "person.protection.changed",
+  "activity.changed",
+  "event.changed",
+  "document.published",
+  "documents.deleted",
+  "club.entitlements.changed",
+  "club.privacy_policy.published",
+] as const satisfies readonly DomainEventType[];
+
+const TYPES: readonly DomainEventType[] = [
+  ...new Set<DomainEventType>([...AUTHORIZATION_TYPES, ...PUBLIC_PAGE_TYPES]),
+];
 
 /** Active guardians of the people (their relationship sets include their wards' memberships). */
 async function guardiansOf(tx: Tx, personIds: readonly string[]): Promise<string[]> {
@@ -72,8 +102,7 @@ async function holdersOfRole(tx: Tx, clubId: string, roleId: string): Promise<st
 }
 
 /** Whether an event changes what the authorization caches hold. */
-export const invalidatesAuthorization = (type: DomainEventType): boolean =>
-  (TYPES as readonly DomainEventType[]).includes(type);
+export const invalidatesAuthorization = (type: DomainEventType): boolean => TYPES.includes(type);
 
 type Payload<T extends DomainEventType> = OutboxEvent<T>["payload"];
 
@@ -93,6 +122,10 @@ export async function invalidatedKeysOf(
   const newGuardians: string[] = [];
   const keys = new Set<string>();
   for (const event of events) {
+    if ((PUBLIC_PAGE_TYPES as readonly DomainEventType[]).includes(event.type)) {
+      const { clubId } = event.payload as { clubId?: string };
+      if (clubId) keys.add(publicSiteVersionKey(clubId));
+    }
     switch (event.type) {
       case "membership.changed": {
         const { clubId, personId } = event.payload as Payload<"membership.changed">;

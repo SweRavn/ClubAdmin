@@ -66,6 +66,11 @@ import {
   purgeMemberTask,
 } from "./privacy.ts";
 import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-views.ts";
+import {
+  cleanupPublicPicturesTask,
+  deletePublicPictureObjectsTask,
+  processPublicPictureTask,
+} from "./public-pages.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
@@ -211,6 +216,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "pictures:delete_objects": pictureDeleteObjectsTask(deps.storage ?? null),
     "pictures:cleanup": pictureCleanupTask(deps.db, deps.storage ?? null),
+    "public_pages:process_picture": processPublicPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "public_pages:delete_objects": deletePublicPictureObjectsTask(deps.storage ?? null),
+    "public_pages:cleanup": cleanupPublicPicturesTask(deps.db, deps.storage ?? null),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
@@ -320,7 +332,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * and team cash desks past the country pack's period, with the notice 90
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
- * matches 180 days old (P3.22) daily at 03:26 UTC.
+ * matches 180 days old (P3.22) daily at 03:26 UTC; abandoned uploads to the
+ * public pages (P3.11) hourly at :33.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -357,6 +370,7 @@ export const crontab = [
   "47 2 * * * chat:maintenance ?fill=2d",
   "29 * * * * documents:cleanup ?max=1",
   "31 * * * * pictures:cleanup ?max=1",
+  "33 * * * * public_pages:cleanup ?max=1",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "* * * * * announcements:due ?max=1",

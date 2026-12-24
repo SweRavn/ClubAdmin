@@ -253,6 +253,19 @@ export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
   );
 }
 
+/** Decides what a team shows to everyone (P3.11): its leaders with the permission, its owners. */
+export const canManagePublicPage = (actor: Actor, group: GroupRef): boolean =>
+  !actor.onBehalfOf && (actor.holds("group.public_page.manage", group) || actor.ownsGroup(group));
+
+/**
+ * Shows or hides one thing on the public page (P3.11): who manages the
+ * club's page, or the page of one of the groups it belongs to.
+ */
+export const canMarkPublic = (actor: Actor, clubId: string, groups: readonly GroupRef[]): boolean =>
+  !actor.onBehalfOf &&
+  (actor.holds("club.public_pages.manage", clubId) ||
+    groups.some((g) => canManagePublicPage(actor, g)));
+
 /** Gives and takes back the group's badges (P3.23 part C). */
 const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
   actor.holds("group.badges.award", group) || actor.ownsGroup(group);
@@ -1464,6 +1477,28 @@ export const POLICIES: readonly Policy[] = [
       )
     );
   }),
+  // Public club pages (P3.11, ADR 0077): the club's page; a team's page, by
+  // its leaders and owners. Marking a thing needs one of them; the service
+  // asks `canMarkPublic` about the groups of the thing itself.
+  definePolicy(
+    "club.public_pages.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.public_pages.manage", resource.clubId),
+  ),
+  definePolicy("group.public_page.manage", "group", ({ actor, resource }) =>
+    canManagePublicPage(actor, resource),
+  ),
+  definePolicy(
+    "club.public_marks.set",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.public_pages.manage", resource.clubId) ||
+        actor.holdsInAnyGroup("group.public_page.manage", resource.clubId) ||
+        actor.holds("group.public_page.manage", resource.clubId) ||
+        actor.ownsAnyGroup(resource.clubId)),
+  ),
   definePolicy(
     "club.activity_profiles.manage",
     "club",

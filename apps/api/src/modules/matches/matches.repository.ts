@@ -7,6 +7,7 @@ import {
   type MatchFormationCopy,
   type MatchFormatReference,
   type MatchPosition,
+  type SideScore,
 } from "@laganda/shared";
 
 const uuidArray = (ids: readonly string[]) => `{${[...new Set(ids)].join(",")}}`;
@@ -315,17 +316,26 @@ export async function setFormat(
 }
 
 /** What follows from the events; written only when it changed. */
+export interface MatchResult extends SideScore {
+  /** Sets won, where the match is played in sets. */
+  sets: SideScore | null;
+}
+
 export async function setState(
   tx: Tx,
   id: string,
-  value: Pick<RecordRow, "status" | "clockKeeper" | "startedAt" | "finishedAt">,
+  value: Pick<RecordRow, "status" | "clockKeeper" | "startedAt" | "finishedAt"> & {
+    /** How it ended (P3.11: the public page); null while it goes on or without a score. */
+    result: MatchResult | null;
+  },
 ): Promise<void> {
+  const result = value.result && JSON.stringify(value.result);
   await tx.execute(sql`
     UPDATE public.match_records SET status = ${value.status}, clock_keeper = ${value.clockKeeper},
-      started_at = ${value.startedAt}, finished_at = ${value.finishedAt}
-    WHERE id = ${id} AND (status, clock_keeper, started_at, finished_at) IS DISTINCT FROM
+      started_at = ${value.startedAt}, finished_at = ${value.finishedAt}, result = ${result}::jsonb
+    WHERE id = ${id} AND (status, clock_keeper, started_at, finished_at, result) IS DISTINCT FROM
       (${value.status}::text, ${value.clockKeeper}::uuid, ${value.startedAt}::timestamptz,
-        ${value.finishedAt}::timestamptz)`);
+        ${value.finishedAt}::timestamptz, ${result}::jsonb)`);
 }
 
 export interface EventRow {

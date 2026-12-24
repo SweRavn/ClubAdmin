@@ -83,4 +83,5 @@ export * from "./privacy/retention.ts";
 export * from "./privacy/schemas.ts";
 export * from "./product-name.ts";
 export * from "./profiles/index.ts";
+export * from "./public-pages/index.ts";
 export { z } from "./zod.ts";

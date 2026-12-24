@@ -368,6 +368,18 @@ export const DOMAIN_EVENTS = {
   "match.note.deleted": z.object({ clubId: id, noteId: id }),
   /** Papers of a budget were asked for (P3.10): the worker renders their PDFs. */
   "budget.papers.requested": z.object({ clubId: id, paperIds: z.array(id).min(1).max(10) }),
+  /**
+   * What a club's public page shows was changed (P3.11, ADR 0077): the page's
+   * cached answers are dropped.
+   */
+  "club.public_site.changed": z.object({ clubId: id }),
+  /** A logo was uploaded: the worker checks and resizes it. */
+  "public_picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  /** Pictures of the public page are gone: their files go too. */
+  "public_pictures.deleted": z.object({
+    clubId: id,
+    pictureIds: z.array(id).min(1).max(1000),
+  }),
 } as const;
 
 export type DomainEventType = keyof typeof DOMAIN_EVENTS;

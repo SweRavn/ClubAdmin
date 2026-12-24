@@ -11,6 +11,8 @@ export {
   canManageEvent,
   canManageGroupActivities,
   canManageProgramme,
+  canManagePublicPage,
+  canMarkPublic,
   canPlaceGroupUnder,
   canPostInChat,
   canReadCashDesk,
@@ -60,6 +62,7 @@ export {
 export { MemberImportPresenter } from "./presenters/member-import.presenter.ts";
 export { PersonPresenter, type PresentablePerson } from "./presenters/person.presenter.ts";
 export { PersonProfilePresenter } from "./presenters/person-profile.presenter.ts";
+export { PublicPersonPresenter } from "./presenters/public-person.presenter.ts";
 export {
   type PresentableRegisterRow,
   type RegisterPerson,

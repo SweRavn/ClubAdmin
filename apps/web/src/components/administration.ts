@@ -34,4 +34,5 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.safeguarding.handle",
   "club.background_checks.manage",
   "club.background_checks.verify",
+  "club.public_pages.manage",
 ]);

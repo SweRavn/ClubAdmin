@@ -3,7 +3,7 @@
 // personas as actors:
 // - SVK's board decided the former-member period (24 months) and the
 //   consents asked (photo, video, contact details to the team and to the
-//   club) three months ago, so its policy is version 2; IKN's board decided
+//   club, and for the public page name and function) three months ago, so its policy is version 2; IKN's board decided
 //   photo, streaming and marketing a year ago; FIL uses the defaults.
 // - SVK published its own photo text: version 1 a year ago, version 2 last
 //   month (reconfirm off): Anna's consent for Elsa, given for version 1,
@@ -64,6 +64,8 @@ export const privacyDemoStep: DemoStep = {
           "video_publication",
           "contacts_group",
           "contacts_club",
+          "name_publication",
+          "contact_publication",
         ],
       },
     });
@@ -71,7 +73,15 @@ export const privacyDemoStep: DemoStep = {
       body: "board",
       decidedOn: env.clock.day("-1y"),
       reference: "§ 12",
-      settings: { consent_purposes: ["photo_publication", "streaming", "marketing"] },
+      settings: {
+        consent_purposes: [
+          "photo_publication",
+          "streaming",
+          "marketing",
+          "name_publication",
+          "contact_publication",
+        ],
+      },
     });
 
     // SVK's own photo text, two versions.

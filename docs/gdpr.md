@@ -49,6 +49,9 @@
 
 - Chat (Phase 2): [`dpia-chat.md`](dpia-chat.md) (children's safety in
   mixed environments, unlimited retention; ADR 0047).
+- Public club pages (P3.11): [`dpia-public-pages.md`](dpia-public-pages.md)
+  (children's names read by everyone; ADR 0077). A draft: the maintainer must
+  approve its judgement before the hosted service turns the feature on.
 
 ## Legal bases (typical, club can adjust)
 
@@ -63,6 +66,7 @@
 | Playing time and line-ups in matches (P3.22, ADR 0072) | Legitimate interest (the coach plans substitutions and gives everyone time to play); shown only to the team's coaches, never in notices, feeds or chat; a person's own export has their own minutes; the event log names a match's own rows, not people, and erasure empties the link. That a player left the pitch is kept, never why, except a red card. A club can turn it off |
 | Details about a member in a group, and the part of the group they are in (P3.23, ADR 0073) | Legitimate interest (the group's leaders plan its activities); a number, a date, yes or no, or one of the choices the club has written, never free text; the form says not to ask about health or anything sensitive; each detail is read by the group or only by its leaders, as the club decides; in the person's own export; emptied on erasure |
 | Badges a club has given a member (P3.23 C, ADR 0073) | Legitimate interest (the club shows what its members have learnt); the badge, the date and who gave it; read by the person, their guardians and their groups' leaders only, never public; in the person's own export; deleted when taken back, on erasure and when a former member's profile is purged |
+| Names on a club's public page (P3.11, ADR 0077): players in squads, and contacts | Consent for a purpose of its own (`name_publication`, `contact_publication`), asked for after the board's decision; for children a full guardian's, from the consent age also the child's own, until the country pack's publication age; withdrawn by any of them, effective at the next request. Children by first name only, never with a birth year, a portrait or coming times and places; never a protected person. The page's teams, results and events name nobody (legitimate interest). No copy is stored |
 | Coaches' notes at matches, spoken and written (P3.22, ADR 0072) | Legitimate interest (the coach plans training); read by the author, and by the team's coaches only when the author shares the note; the app says not to record anything about health when it records; encrypted on the phone and removed from it once sent, scanned before it can be played, no transcription; in the author's own export. A club can turn them off |
 | Dietary choices and allergies (P3.4, ADR 0062) | Explicit consent (art. 9(2)(a): allergies are health data, halal and kosher can reveal religion), given by the person from the consent age, by a guardian who acts for a younger child; purpose: food at the clubs' activities. Sealed (field-level encryption); shown only to the person, their guardians (`act_on_behalf`, `see_medical`), the leaders of the person's groups and the organisers of an event that serves food; exports need MFA and are audited; never in notices, logs or the member export. Withdrawing the consent deletes it |
 | Profile pictures (P3.3, ADR 0061) | Consent, given by uploading (a guardian for a child below the consent age) and withdrawn by removing the picture; shown only to those who see the person's name, never in feeds, emails, push, exports or history; metadata stripped by re-encoding on the server |
@@ -222,6 +226,9 @@ restore, through the anonymisation ledger); retention in the table above.
 
 - Default privacy settings for minors are the strictest: no public profile,
   no name in public pages or streams without guardian consent.
+- Public pages (ADR 0077): children's squads only if the club allows it
+  (default no), the team turns it on and each child's consent is complete;
+  first names only; names and coming times are alternatives; never indexed.
 - Safe communication rules (see `domain-model.md`).
 - Streaming and photos of children require explicit consent per child; the
   stream UI shows which participants lack consent.

@@ -35,6 +35,18 @@ export const pictureRulesVersionKey = (clubId: string): string => `authz:pic:v:$
 export const pictureRulesKey = (clubId: string): string => `authz:pic:1:${clubId}`;
 
 /**
+ * Public club pages (P3.11, ADR 0077): the version of what a club shows. A
+ * changed global protected flag invalidates every club's
+ * (PROTECTED_GLOBAL_VERSION_KEY).
+ */
+export const publicSiteVersionKey = (clubId: string): string => `public:${clubId}:v`;
+/** A cached public answer ({ version, globalVersion, value }) of one page. */
+export const publicSitePageKey = (clubId: string, page: string): string =>
+  `public:${clubId}:1:${page}`;
+/** The club of a public address; what it shows is asked for each time. */
+export const publicSiteSlugKey = (slug: string): string => `public:slug:${slug}`;
+
+/**
  * Valkey pub/sub channel: a club ID published here drops that club's
  * entitlements from every API instance's cache (P0.12).
  */

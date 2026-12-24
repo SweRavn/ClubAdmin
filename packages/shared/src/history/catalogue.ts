@@ -327,6 +327,16 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "badge.changed",
   "person.badge.given",
   "person.badge.taken_back",
+  // Public club pages (P3.11).
+  "public_site.turned_on",
+  "public_site.turned_off",
+  "public_site.changed",
+  "public_site.group_changed",
+  "public_site.logo_added",
+  "public_site.thing_shown",
+  "public_site.thing_hidden",
+  "public_site.contacts_changed",
+  "consent.guardian_confirmed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

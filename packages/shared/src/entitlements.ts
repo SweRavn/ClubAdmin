@@ -24,6 +24,8 @@ export const ENTITLEMENT_FEATURES = [
   "member_fees",
   // Automations and applets (P3.18, ADR 0066).
   "automations",
+  // Public club pages (P3.11, ADR 0077).
+  "public_pages",
 ] as const;
 export type EntitlementFeature = (typeof ENTITLEMENT_FEATURES)[number];
 
@@ -54,6 +56,13 @@ export function withRequirements(
   return result;
 }
 
+/**
+ * Features an installation turns on itself (FEATURE_<KEY>=true): off until
+ * whoever runs it has decided. The clubs' public pages wait for the operator's
+ * approval of docs/dpia-public-pages.md.
+ */
+export const OPT_IN_FEATURES: readonly EntitlementFeature[] = ["public_pages"];
+
 /** The environment variable that turns a feature off for the whole installation. */
 export const featureFlagName = (feature: EntitlementFeature): string =>
   `FEATURE_${feature.toUpperCase()}`;
@@ -77,6 +86,7 @@ export const BILLING_OFF_DEFAULTS: {
     payments: true,
     member_fees: true,
     automations: true,
+    public_pages: true,
   },
   limits: { members_max: null, storage_gb: null, streaming_hours: null },
 };

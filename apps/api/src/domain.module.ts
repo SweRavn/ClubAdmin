@@ -52,6 +52,7 @@ import { PluginsModule } from "./modules/plugins/index.ts";
 import { PrivacyModule } from "./modules/privacy/index.ts";
 import { ProgrammesModule } from "./modules/programmes/index.ts";
 import { ProtectionModule } from "./modules/protection/index.ts";
+import { PublicPagesModule } from "./modules/public-pages/index.ts";
 import { RepertoireModule } from "./modules/repertoire/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
@@ -105,6 +106,7 @@ const MODULES = [
   ActivityProfilesModule,
   RepertoireModule,
   BadgesModule,
+  PublicPagesModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

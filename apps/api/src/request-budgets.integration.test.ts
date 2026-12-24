@@ -15,8 +15,9 @@ import { join } from "node:path";
 import { sql } from "@laganda/db";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
-import { uuidv7 } from "@laganda/shared";
+import { publicSiteVersionKey, uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
+import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
@@ -89,7 +90,8 @@ let ids: {
 interface Case {
   /** "GET /api/v1/me/schedule" as the app writes it (path parameters in braces). */
   route: string;
-  persona: string;
+  /** null: a visitor who is not signed in (the public pages, P3.11). */
+  persona: string | null;
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   url: () => string;
   body?: () => Record<string, unknown>;
@@ -190,6 +192,13 @@ const resetWork = async () => {
     [key("smf"), ids.work, ids.sheet],
   );
 };
+
+/** The public page's cached answers are old at the next request (P3.11). */
+async function resetPublicPage(): Promise<void> {
+  const valkey = new Redis(process.env.VALKEY_URL ?? "redis://127.0.0.1:6379");
+  await valkey.incr(publicSiteVersionKey(key("svk")));
+  await valkey.quit();
+}
 
 const CASES: Case[] = [
   // Grant reports (P2.7): SVK's LOK report for this half-year, evaluated
@@ -805,6 +814,161 @@ const CASES: Case[] = [
     // Measured 25→39 pages.
     statements: 3,
     pages: 60,
+  },
+  // Public pages (P3.11), read by visitors who are not signed in. Measured as built, not
+  // from the cache: the reset makes the cached answers old.
+  {
+    // Measured 307→411 pages.
+    route: "GET /api/v1/public/clubs/{slug}/site",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/site",
+    statements: 2,
+    pages: 560,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 146→249 pages.
+    route: "GET /api/v1/public/clubs/{slug}/groups",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/groups",
+    statements: 2,
+    pages: 340,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 483→917 pages.
+    route: "GET /api/v1/public/clubs/{slug}/groups/{groupSlug}",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/groups/herr-senior",
+    statements: 2,
+    pages: 1240,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 157→295 pages.
+    route: "GET /api/v1/public/clubs/{slug}/groups/{groupSlug}/squad",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/groups/herr-senior/squad",
+    statements: 2,
+    pages: 400,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 12→20 pages.
+    route: "GET /api/v1/public/clubs/{slug}/events",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/events",
+    statements: 2,
+    pages: 30,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 27→81 pages.
+    route: "GET /api/v1/public/clubs/{slug}/contacts",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/contacts",
+    statements: 2,
+    pages: 110,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 12→19 pages.
+    route: "GET /api/v1/public/clubs/{slug}/privacy-policy",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/privacy-policy",
+    statements: 2,
+    pages: 30,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 60→104 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-site",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-site`,
+    mfa: true,
+    statements: 5,
+    pages: 150,
+  },
+  {
+    // Measured 63→107 pages.
+    route: "PATCH /api/v1/clubs/{clubId}/public-site",
+    persona: "anna",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/public-site`,
+    body: () => ({ theme: "bold" }),
+    mfa: true,
+    statements: 6,
+    pages: 150,
+  },
+  {
+    // Measured 303→637 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-site/preview",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-site/preview`,
+    mfa: true,
+    statements: 2,
+    pages: 860,
+  },
+  {
+    // Measured 9→10 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-contacts",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-contacts`,
+    mfa: true,
+    statements: 2,
+    pages: 20,
+  },
+  {
+    // Measured 59→152 pages.
+    route: "GET /api/v1/groups/{groupId}/public-page",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/public-page`,
+    mfa: true,
+    statements: 6,
+    pages: 210,
+  },
+  {
+    // Measured 84→169 pages.
+    route: "PATCH /api/v1/groups/{groupId}/public-page",
+    persona: "erik",
+    method: "PATCH",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/public-page`,
+    body: () => ({ shows: "names" }),
+    mfa: true,
+    statements: 10,
+    pages: 230,
+  },
+  {
+    // Measured 29→69 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-marks/{item}/{sourceId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-marks/groups/${key("svk-herr")}`,
+    mfa: true,
+    statements: 3,
+    pages: 100,
+  },
+  {
+    // Measured 35→78 pages.
+    route: "PUT /api/v1/clubs/{clubId}/public-marks/{item}/{sourceId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("svk")}/public-marks/groups/${key("svk-herr")}`,
+    body: () => ({ shown: true }),
+    mfa: true,
+    statements: 4,
+    pages: 110,
   },
   {
     route: "PATCH /api/v1/groups/{groupId}/works/{workId}",
@@ -2888,10 +3052,14 @@ interface Measure {
 }
 
 async function measure(c: Case): Promise<Measure> {
-  const token = await devToken(key(c.persona), {
-    sid: `budget-${c.persona}`,
-    ...(c.mfa ? { mfa: true } : {}),
-  });
+  const headers = c.persona
+    ? {
+        authorization: `Bearer ${await devToken(key(c.persona), {
+          sid: `budget-${c.persona}`,
+          ...(c.mfa ? { mfa: true } : {}),
+        })}`,
+      }
+    : {};
   const request = async () => {
     const res = await app.app
       .getHttpAdapter()
@@ -2899,7 +3067,7 @@ async function measure(c: Case): Promise<Measure> {
       .inject({
         method: c.method,
         url: c.url(),
-        headers: { authorization: `Bearer ${token}` },
+        headers,
         ...(c.body ? { payload: c.body() } : {}),
       } satisfies InjectOptions);
     expect(res.statusCode, `${c.route}: ${res.body.slice(0, 200)}`).toBeLessThan(300);
