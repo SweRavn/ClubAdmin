@@ -53,6 +53,13 @@ export const ConsentStatusSchema = z
     consent: OpenConsentSchema.nullable(),
     mayGive: z.boolean(),
     mayWithdraw: z.boolean(),
+    /**
+     * Purposes of the club's public page (P3.11): whose yes is still missing
+     * before anything is shown to everyone.
+     */
+    waitingFor: z.enum(["person", "guardian"]).nullable().optional(),
+    /** The caller is a guardian who may add that yes. */
+    mayConfirm: z.boolean().optional(),
   })
   .openapi("ConsentStatus");
 export type ConsentStatus = z.infer<typeof ConsentStatusSchema>;

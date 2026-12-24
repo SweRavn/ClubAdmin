@@ -16,6 +16,8 @@ export const DEFAULT_CONSENT_TEXT_VERSIONS: Record<ConsentPurpose, number> = {
   federation_sharing: 1,
   contacts_group: 1,
   contacts_club: 1,
+  name_publication: 1,
+  contact_publication: 1,
 };
 
 /** The message key of a default text version. */
@@ -36,7 +38,8 @@ export function parseTextVersion(
 
 /** The privacy policy template's current version (messages `privacyPolicy.v<n>.*`). */
 /** v2 (P2.1 part C) adds the chat section (child safety, reports, what is kept). */
-export const PRIVACY_POLICY_TEMPLATE_VERSION = 2;
+/** v3 (P3.11) adds the club's public page. */
+export const PRIVACY_POLICY_TEMPLATE_VERSION = 3;
 
 /** The sections of a policy template, in order (messages `privacyPolicy.v<n>.<section>.title|body`). */
 export const PRIVACY_POLICY_SECTIONS = [
@@ -50,11 +53,13 @@ export const PRIVACY_POLICY_SECTIONS = [
   "contact",
   // From template version 2 (P2.1 part C).
   "chat",
+  // From template version 3 (P3.11).
+  "public_page",
 ] as const;
 export type PrivacyPolicySection = (typeof PRIVACY_POLICY_SECTIONS)[number];
 
 /** The sections a template version has (earlier versions keep theirs). */
 export const privacyPolicySections = (templateVersion: number): readonly PrivacyPolicySection[] =>
-  templateVersion >= 2
-    ? PRIVACY_POLICY_SECTIONS
-    : PRIVACY_POLICY_SECTIONS.filter((s) => s !== "chat");
+  PRIVACY_POLICY_SECTIONS.filter(
+    (s) => !(s === "chat" && templateVersion < 2) && !(s === "public_page" && templateVersion < 3),
+  );

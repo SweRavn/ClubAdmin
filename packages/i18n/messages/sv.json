@@ -1248,7 +1248,15 @@
     "budget_lines_full": "Budgeten har för många rader.",
     "budget_category_taken": "Kontot eller källan hör redan till en annan kategori.",
     "budget_agenda_item_missing": "Mötets dagordning har ingen punkt för underlaget. Lägg till punkten först.",
-    "budget_paper_unavailable": "Det finns ingen fastställd budget eller inget avslutat räkenskapsår att göra underlaget av."
+    "budget_paper_unavailable": "Det finns ingen fastställd budget eller inget avslutat räkenskapsår att göra underlaget av.",
+    "public_site_off": "Välj först hur sidan ska se ut, så finns det något att visa.",
+    "public_item_not_allowed": "Föreningen tillåter inte att lagen visar det.",
+    "public_squads_not_allowed": "Föreningen har bestämt att det här lagets trupp inte visas.",
+    "public_names_or_times": "Ett barnlag visar antingen vilka som är med eller när och var de tränar, aldrig båda.",
+    "public_contact_role_invalid": "Välj en av föreningens roller. För ett lag: en av lagets roller.",
+    "public_contacts_full": "Listan är full. Ta bort en kontakt först.",
+    "consent_confirmation_not_needed": "Det behövs inget mer ja här.",
+    "consent_withdrawn_by_guardian": "En annan vårdnadshavare har sagt nej. Bara den personen kan säga ja igen."
   },
   "memberExport": {
     "columns": {
@@ -1283,7 +1291,9 @@
     "marketing": "Marknadsföring",
     "federation_sharing": "Delning med förbund",
     "contacts_group": "Kontaktuppgifter till laget",
-    "contacts_club": "Kontaktuppgifter till klubben"
+    "contacts_club": "Kontaktuppgifter till klubben",
+    "name_publication": "Namn på klubbens öppna webbsida",
+    "contact_publication": "Namn och uppdrag på klubbens öppna webbsida"
   },
   "memberExports": {
     "title": "Exporter av medlemsregistret",
@@ -2774,6 +2784,12 @@
     },
     "contacts_club": {
       "v1": "Alla i {club} får se det telefonnummer du delat med klubben, så att medlemmar kan nå dig. Du kan när som helst ta tillbaka samtycket; det gäller direkt."
+    },
+    "name_publication": {
+      "v1": "{club} får visa ditt namn (eller ditt barns) på klubbens öppna webbsida, där alla på internet kan läsa det: i lagets trupp tillsammans med tröjnummer, och i texter om lagets matcher och verksamhet. Av den som är under 18 år visas bara förnamnet, av vuxna hela namnet. Födelsedatum, kontaktuppgifter och porträtt visas aldrig med stöd av det här samtycket, och klubben ber sökmotorerna att inte ta med sidor med barns namn. Från 13 år säger barnet själv ja, och en vårdnadshavare också tills barnet är gammalt nog att bestämma ensamt. Du kan när som helst ta tillbaka samtycket: då försvinner namnet från sidan direkt. Det andra redan har kopierat kan klubben inte ta tillbaka."
+    },
+    "contact_publication": {
+      "v1": "{club} får visa ditt namn och ditt uppdrag på klubbens öppna webbsida, där alla på internet kan läsa det: bland klubbens kontakter och som ledare på lagets sida. Din egen e-postadress och ditt eget telefonnummer visas inte; klubben kan visa en adress som hör till uppdraget. Samtycket gäller bara vuxna och så länge du har uppdraget. Du kan när som helst ta tillbaka det: då försvinner namnet från sidan direkt. Det andra redan har kopierat kan klubben inte ta tillbaka."
     }
   },
   "privacyPolicy": {
@@ -2848,6 +2864,48 @@
       "chat": {
         "title": "Chatt",
         "body": "Om föreningen använder chatten sparas meddelanden, vem som är med i varje chatt och varför, läsmarkeringar och reaktioner. Meddelanden sparas så länge chatten finns; ett meddelande som tas bort döljs men sparas, och tidigare versioner av redigerade meddelanden sparas. Ingen vuxen kan vara ensam med ett barn i en chatt: barnets föräldrar läggs till automatiskt och kan alltid se vilka chattar barnet är med i. Den som anmäler något i en chatt är okänd för den som anmäls. Föreningens trygghetsansvariga tar emot anmälningar och läser en anmäld chatt bara när två av dem är överens, och varje läsning loggas. Meddelanden äldre än tre år visas bara för de som är med i chatten och, vid en anmälan, för de trygghetsansvariga."
+      }
+    },
+    "v3": {
+      "controller": {
+        "title": "Vem som ansvarar",
+        "body": "{club} (organisationsnummer {organizationNumber}) är personuppgiftsansvarig för uppgifterna om sina medlemmar, deras vårdnadshavare och sina ledare. {product} behandlar uppgifterna för klubbens räkning."
+      },
+      "data": {
+        "title": "Vad vi sparar",
+        "body": "Namn, födelsedatum, de kontaktuppgifter du väljer att dela med klubben, medlemskap, lag och grupper, uppdrag, svar på aktiviteter och närvaro, anmälningar till evenemang och de samtycken du ger."
+      },
+      "purposes": {
+        "title": "Varför",
+        "body": "För att driva klubben: medlemskap, lag, aktiviteter, kommunikation, årsredovisning och bidragsansökningar. Det mesta behövs för ditt medlemskap; det som är frivilligt bygger på ditt samtycke."
+      },
+      "consents": {
+        "title": "Samtycken",
+        "body": "Klubben ber om dessa samtycken: {purposes}. Du ger eller tar tillbaka vart och ett för sig, när som helst, i {product}. Barn under samtyckesåldern företräds av sina vårdnadshavare."
+      },
+      "retention": {
+        "title": "Hur länge",
+        "body": "När du lämnat klubben sparar vi dina kontaktuppgifter i {formerMemberMonths} månader, därefter finns bara ditt medlemsnummer, dina medlemsdatum och medlemstyp, dina grupper och uppdrag kvar. Svar och närvaro sparas i {attendanceMonths} månader efter aktiviteten. Granskningsloggen sparas i {auditMonths} månader och ändringshistoriken i {historyMonths} månader. Personer utan inloggning och utan koppling till någon klubb raderas efter {orphanMonths} månader."
+      },
+      "recipients": {
+        "title": "Vem som får uppgifter",
+        "body": "De förbund klubben tillhör, i den omfattning deras regler kräver, och de leverantörer av drift, e-post och pushnotiser som {product} använder. Uppgifter säljs aldrig."
+      },
+      "rights": {
+        "title": "Dina rättigheter",
+        "body": "Du får se vilka uppgifter klubben har om dig, rätta dem, ladda ner dem, få dem raderade när de inte längre behövs, invända mot behandlingen och ta tillbaka dina samtycken. Du kan klaga hos Integritetsskyddsmyndigheten."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Frågor om personuppgifter: {contact}."
+      },
+      "chat": {
+        "title": "Chatt",
+        "body": "Om föreningen använder chatten sparas meddelanden, vem som är med i varje chatt och varför, läsmarkeringar och reaktioner. Meddelanden sparas så länge chatten finns; ett meddelande som tas bort döljs men sparas, och tidigare versioner av redigerade meddelanden sparas. Ingen vuxen kan vara ensam med ett barn i en chatt: barnets föräldrar läggs till automatiskt och kan alltid se vilka chattar barnet är med i. Den som anmäler något i en chatt är okänd för den som anmäls. Föreningens trygghetsansvariga tar emot anmälningar och läser en anmäld chatt bara när två av dem är överens, och varje läsning loggas. Meddelanden äldre än tre år visas bara för de som är med i chatten och, vid en anmälan, för de trygghetsansvariga."
+      },
+      "public_page": {
+        "title": "Klubbens öppna webbsida",
+        "body": "Om klubben har slagit på sin öppna webbsida kan alla på internet läsa den. En person visas där bara med eget samtycke, ett barn bara om också en vårdnadshavare sagt ja, och av barn visas bara förnamnet. Den som har skyddad identitet visas aldrig. Tar du tillbaka samtycket försvinner uppgiften från sidan direkt. Sidan sätter inga kakor och spårar inte besökare."
       }
     }
   },
@@ -3036,7 +3094,10 @@
       "scheduled": "{name}s uppgifter raderas den {date}.",
       "cancel": "Avbryt raderingen",
       "cancelled": "Raderingen är avbruten."
-    }
+    },
+    "waitingForPerson": "Vårdnadshavaren har sagt ja. Barnet behöver också säga ja, i sin egen inloggning.",
+    "waitingForGuardian": "Barnet har sagt ja. En vårdnadshavare behöver också säga ja.",
+    "confirm": "Jag säger också ja"
   },
   "dataExport": {
     "title": "Uppgifter om {name}",
@@ -3216,7 +3277,9 @@
       "registeredByPersonId": "Anmäld av",
       "rolePreset": "Roll",
       "uses": "Använd",
-      "details": "Uppgifter"
+      "details": "Uppgifter",
+      "guardianConfirmedAt": "Vårdnadshavaren sa också ja",
+      "guardianConfirmedByPersonId": "Vårdnadshavare som också sa ja"
     }
   },
   "history": {
@@ -3331,7 +3394,11 @@
       "sequence": "Version",
       "meet_place": "Samlingsplats",
       "address": "Adress",
-      "jersey_number": "Tröjnummer"
+      "jersey_number": "Tröjnummer",
+      "public_squads": "Trupper på webbsidan",
+      "public_post_approval": "Vem som godkänner inlägg",
+      "public_children_months": "Månader som barn visas i inlägg",
+      "guardian_confirmed_at": "Vårdnadshavares ja"
     },
     "resources": {
       "person": "Person",
@@ -3662,7 +3729,16 @@
       "budget_category_changed": "{actor} ändrade en budgetkategori",
       "budget_papers_requested": "{actor} beställde budgetunderlag till ett möte",
       "budget_papers_rendered": "Ett budgetunderlag till ett möte blev klart",
-      "budget_purged": "En budget togs bort när lagens tid för att spara bokföringen hade gått ut"
+      "budget_purged": "En budget togs bort när lagens tid för att spara bokföringen hade gått ut",
+      "public_site_turned_on": "{actor} slog på föreningens öppna webbsida",
+      "public_site_turned_off": "{actor} stängde av föreningens öppna webbsida",
+      "public_site_changed": "{actor} ändrade föreningens öppna webbsida",
+      "public_site_group_changed": "{actor} ändrade vad en grupp visar på webbsidan",
+      "public_site_logo_added": "{actor} laddade upp en logotyp till webbsidan",
+      "public_site_thing_shown": "{actor} valde att visa något på webbsidan",
+      "public_site_thing_hidden": "{actor} dolde något på webbsidan",
+      "public_site_contacts_changed": "{actor} ändrade kontakterna på webbsidan",
+      "consent_guardian_confirmed": "{actor} sa ja som vårdnadshavare till ett samtycke"
     }
   },
   "groupAdmin": {
@@ -4794,6 +4870,16 @@
         "name": "Hantera budgetar",
         "description": "Kan skapa och ändra budgetar, godkänna lagens rader, föreslå och anteckna när budgeten fastställs och göra underlag till årsmötet.",
         "example": "Till exempel kan kassören göra nästa års budget från årets utfall."
+      },
+      "club_public_pages_manage": {
+        "name": "Hantera föreningens webbsida",
+        "description": "Kan slå på och av föreningens öppna webbsida, bestämma hur den ser ut och vad lagen får visa för alla.",
+        "example": "Till exempel kan den som sköter klubbens information välja färger och skriva om klubben."
+      },
+      "group_public_page_manage": {
+        "name": "Hantera lagets sida",
+        "description": "Kan välja vad laget visar på föreningens öppna webbsida, inom det föreningen tillåter.",
+        "example": "Till exempel kan en huvudtränare visa lagets resultat och träningstider."
       }
     }
   },
@@ -5891,7 +5977,8 @@
     "automations": "Automatiseringar",
     "watches": "Bevakningar",
     "cashDesks": "Lagkassor",
-    "matchFormats": "Matchuppställningar"
+    "matchFormats": "Matchuppställningar",
+    "publicSite": "Webbplats"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -8569,5 +8656,219 @@
     "page": "Sida {page} av {pages}",
     "folder": "Budgetunderlag",
     "defaultName": "Budget {years}"
+  },
+  "publicSite": {
+    "menu": "Meny",
+    "pages": {
+      "home": "Start",
+      "teams": "Lag och grupper",
+      "events": "Evenemang",
+      "documents": "Dokument",
+      "contact": "Kontakt",
+      "privacy": "Så hanterar vi personuppgifter"
+    },
+    "blocks": {
+      "groups": "Lag och grupper",
+      "open_places": "Börja hos oss",
+      "events": "Kommande evenemang",
+      "documents": "Dokument",
+      "contacts": "Kontakt"
+    },
+    "parts": {
+      "leaders": "Ledare",
+      "results": "Resultat",
+      "upcoming": "Kommande matcher",
+      "trainingTimes": "Träningstider",
+      "events": "Evenemang",
+      "contacts": "Kontakt"
+    },
+    "places": {
+      "open": "Det finns plats",
+      "queue": "Det är kö"
+    },
+    "born": "födda {years}",
+    "match": "Match",
+    "toSquad": "Se truppen",
+    "squadOf": "Truppen i {team}",
+    "signUp": "Anmäl dig senast {until}",
+    "join": "Vill du vara med?",
+    "seeAll": "Visa alla",
+    "later": "Visa senare evenemang",
+    "login": "Logga in",
+    "madeWith": "Sidan är gjord med {product}.",
+    "welcome": "Välkommen till {club}. Här kommer snart mer om oss.",
+    "nothingYet": "Här finns inget att visa just nu.",
+    "privacyIntro": "{club} ansvarar för uppgifterna på den här sidan. Den som syns här, eller barnets vårdnadshavare, kan när som helst få sitt namn borttaget: logga in och ta tillbaka samtycket, eller kontakta föreningen. Sidan använder inga kakor och räknar inga besökare.",
+    "noPolicy": "Föreningen har inte publicerat någon längre text om personuppgifter."
+  },
+  "publicSiteAdmin": {
+    "title": "Webbplats",
+    "intro": "Föreningens sida för alla på internet. Den fylls på av sig själv med det ni redan har här: lag, evenemang, resultat och kontakter. Ni väljer vad som syns.",
+    "shown": "Visas",
+    "hidden": "Visas inte",
+    "off": {
+      "title": "Sidan syns inte för någon",
+      "text": "När du slår på den kan alla på internet läsa detta:",
+      "people": "{squads, select, none {Inga spelares namn.} adults {Namn på vuxna spelare som har sagt ja, i lag som väljer att visa sin trupp.} other {Namn på spelare som har sagt ja, barn med förnamn, i lag som väljer att visa sin trupp.}} {contacts, select, yes {Namn på kontakter som har sagt ja.} other {Inga kontakter ännu.}}",
+      "button": "Visa sidan för alla"
+    },
+    "on": {
+      "title": "Sidan syns för alla",
+      "button": "Stäng sidan",
+      "hint": "Stänger du sidan försvinner den genast. Sökmotorer och andra kan ha kvar kopior."
+    },
+    "consents": {
+      "title": "Namn kräver ett ja",
+      "text": "Namn i trupper och bland kontakter visas bara för dem som har sagt ja. Innan ni kan fråga medlemmarna behöver styrelsen besluta att ni gör det. Skriv in beslutet här, så kommer frågan fram hos medlemmarna.",
+      "button": "Fråga medlemmarna",
+      "askManager": "Den som sköter föreningens inställningar kan skriva in beslutet."
+    },
+    "look": {
+      "title": "Utseende",
+      "themes": {
+        "clear": "Ren",
+        "bold": "Kraftfull",
+        "classic": "Klassisk"
+      },
+      "primary": "Föreningens färg",
+      "accent": "Andra färgen",
+      "oneColour": "Bara en färg",
+      "save": "Spara färgerna",
+      "adjusted": {
+        "primary": "Vi gjorde din färg lite mörkare i rubriker och länkar, så att texten går att läsa.",
+        "accent": "Vi gjorde din andra färg lite mörkare, så att knappar och linjer syns."
+      }
+    },
+    "logo": {
+      "title": "Logotyp",
+      "alt": "Föreningens logotyp",
+      "choose": "Välj en bild (JPEG, PNG eller WebP, högst {mb} MB)",
+      "upload": "Ladda upp",
+      "remove": "Ta bort logotypen",
+      "processing": "Bilden kontrolleras. Den syns om en liten stund.",
+      "failed": "Bilden gick inte att använda. Prova en annan."
+    },
+    "content": {
+      "title": "Innehåll",
+      "about": "Om föreningen",
+      "saveAbout": "Spara texten",
+      "order": "Delarna på startsidan, uppifrån och ned. Dra i dem eller använd pilarna. Det som är tomt visas inte.",
+      "up": "Flytta {block} uppåt",
+      "down": "Flytta {block} nedåt"
+    },
+    "blocks": {
+      "about": "Om föreningen",
+      "news": "Nyheter",
+      "events": "Evenemang",
+      "groups": "Lag och grupper",
+      "open_places": "Lediga platser",
+      "documents": "Dokument",
+      "contacts": "Kontakt"
+    },
+    "blockHints": {
+      "about": "Texten om föreningen.",
+      "news": "Nyheter.",
+      "events": "Evenemang som någon har valt att visa.",
+      "groups": "Lagens och gruppernas namn och åldrar.",
+      "open_places": "Vilka grupper som har plats eller kö, om gruppen visar det.",
+      "documents": "Dokument som är till för alla.",
+      "contacts": "Kontakterna som ni lägger in här."
+    },
+    "items": {
+      "leaders": {
+        "name": "Ledare",
+        "hint": "Namn på ledare som har sagt ja till att vara kontakt."
+      },
+      "squad": {
+        "name": "Trupp",
+        "hint": "Namn och tröjnummer på dem som har sagt ja. Barn visas med förnamn."
+      },
+      "results": {
+        "name": "Resultat",
+        "hint": "Avslutade matcher där ni har räknat målen här."
+      },
+      "upcoming": {
+        "name": "Kommande matcher",
+        "hint": "Motståndare och dag. Tid och plats visas inte för barnlag som visar namn."
+      },
+      "training_times": {
+        "name": "Träningstider",
+        "hint": "Veckans tider och platser."
+      }
+    },
+    "teams": {
+      "title": "Lagens sidor",
+      "text": "Välj vad lagen får visa. Varje lag bestämmer sedan själv vad det vill visa av det.",
+      "allowed": "Tillåtet",
+      "notAllowed": "Inte tillåtet",
+      "groups": "Lag på sidan",
+      "noGroups": "Föreningen har inga lag ännu."
+    },
+    "squads": {
+      "title": "Vilka lag får visa sin trupp?",
+      "text": "Vi rekommenderar att börja med bara vuxna. Barnlag kan visa resultat utan att visa vilka som spelar.",
+      "none": "Inga",
+      "adults": "Bara vuxna",
+      "all": "Alla, även barn",
+      "allWarning": "Ett förnamn, ett lag och en ort kan räcka för att hitta ett barn. För yngre barn måste en vårdnadshavare ha sagt ja, och när barnet är gammalt nog måste det själv också säga ja. Ingen får känna sig tvungen."
+    },
+    "contacts": {
+      "title": "Kontakter",
+      "text": "Skriv föreningens adress, inte någons privata. Väljer du en uppgift visas namnet på den som har den nu, om personen har sagt ja.",
+      "role": "Uppgift i föreningen",
+      "noRole": "Ingen, jag skriver ett eget namn",
+      "scopes": {
+        "club": "I föreningen",
+        "group": "I ett lag"
+      },
+      "label": "Eget namn, till exempel Kansli",
+      "group": "Gäller",
+      "wholeClub": "Hela föreningen",
+      "email": "E-post",
+      "phone": "Telefon",
+      "add": "Lägg till",
+      "remove": "Ta bort"
+    },
+    "search": {
+      "title": "Sökmotorer",
+      "text": "Får sidan komma med när någon söker på internet? Barnlagens trupper kommer aldrig med.",
+      "yes": "Ja",
+      "no": "Nej"
+    },
+    "preview": {
+      "title": "Så här ser sidan ut",
+      "text": "Startsidan med det som finns just nu.",
+      "none": "Välj något här, så visas sidan."
+    },
+    "mark": {
+      "title": "På föreningens webbplats",
+      "event": "Evenemanget syns för alla på internet när webbplatsen är på.",
+      "result": "Resultatet syns på lagets sida om laget visar resultat."
+    },
+    "blocked": {
+      "club": "Föreningen har inte tillåtit detta.",
+      "squads": "Föreningen låter inte det här laget visa sin trupp.",
+      "names_or_times": "Går inte ihop med valet mellan namn och tider."
+    },
+    "team": {
+      "title": "Lagets sida",
+      "link": "Lagets sida",
+      "intro": "Det laget visar för alla på internet, på föreningens webbplats.",
+      "siteOff": "Föreningens webbplats är inte på, så ingen ser detta ännu.",
+      "hidden": "Föreningen visar inte det här laget på webbplatsen.",
+      "items": "Vad vill laget visa?",
+      "shows": {
+        "title": "Namn eller tider?",
+        "text": "Ett barnlag kan visa vilka barnen är, eller när och var de tränar. Aldrig båda.",
+        "names": "Namn",
+        "times": "Tider och platser"
+      },
+      "resultsHint": "För barn under 13 råder idrotten att inte lyfta fram resultat.",
+      "squadCount": "{shown} av {total} visas.",
+      "toConsents": "Se samtycken",
+      "introduction": "Kort om laget",
+      "introductionHint": "Skriv inga barns namn här.",
+      "saveIntroduction": "Spara texten"
+    }
   }
 }

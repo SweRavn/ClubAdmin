@@ -25,6 +25,7 @@ import {
 import { Body, Controller, Param, Query, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
+import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
@@ -34,6 +35,7 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { PeopleService } from "../people/index.ts";
+import { isApplicable } from "./consent-rules.ts";
 import { type ConsentCaller, ConsentsService, type PurposeStatus } from "./consents.service.ts";
 import type { ConsentRow } from "./privacy.repository.ts";
 import { renderConsentText } from "./privacy-texts.ts";
@@ -191,6 +193,28 @@ export class ConsentsController {
   }
 
   @Endpoint({
+    method: "POST",
+    path: "people/:personId/consents/:purpose/confirm",
+    summary: "A guardian's yes beside the person's own, for the club's public page",
+    tags: ["privacy"],
+    access: { permission: "person.consents.manage", resource: "person" },
+    request: { params: ConsentPurposeParamsSchema, query: ClubQuerySchema },
+    response: EmptySchema,
+  })
+  async confirm(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ConsentPurposeParamsSchema>,
+  ): Promise<Record<string, never>> {
+    const { personId, clubId } = resourceOf(authz, "person");
+    // Only a guardian adds this yes; the person's own is a consent of its own.
+    if (callerOf(authz, personId, clubId!) !== "guardian") {
+      throw new DomainError("consent_confirmation_not_needed");
+    }
+    await this.consents.confirm(tenantContext(authz, clubId!), personId, params.purpose);
+    return {};
+  }
+
+  @Endpoint({
     method: "DELETE",
     path: "people/:personId/consents/:purpose",
     summary: "Withdraw a consent, with immediate effect",
@@ -253,14 +277,7 @@ export class ConsentsController {
               purpose,
               status: item.given.has(purpose)
                 ? ("given" as const)
-                : item.protected &&
-                    [
-                      "photo_publication",
-                      "video_publication",
-                      "streaming",
-                      "contacts_group",
-                      "contacts_club",
-                    ].includes(purpose)
+                : item.protected && !isApplicable(purpose, true)
                   ? ("not_applicable" as const)
                   : ("missing" as const),
             })),
@@ -287,6 +304,8 @@ function statusOf(s: PurposeStatus, shown: Map<string, PersonSummary>): ConsentS
       : null,
     mayGive: s.mayGive,
     mayWithdraw: s.mayWithdraw,
+    waitingFor: s.waitingFor,
+    mayConfirm: s.mayConfirm,
   };
 }
 

@@ -250,6 +250,12 @@ export const PERMISSIONS = [
   "club.budget.manage",
   "group.budget.read",
   "group.budget.manage",
+  // Public club pages (P3.11, ADR 0077): the club's page and what teams may
+  // show; a team's page. `public_marks.set` is whoever has one of them; the
+  // thing marked decides which.
+  "club.public_pages.manage",
+  "group.public_page.manage",
+  "club.public_marks.set",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

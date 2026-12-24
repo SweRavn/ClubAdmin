@@ -164,7 +164,13 @@ export default defineConfig({
         },
         // The scout troop's badges (P3.23 part C): Aron and Camilla, put back at the end.
         { name: "badges", testMatch: /badges\.spec\.ts/, dependencies: ["repertoire"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["badges"] },
+        // The clubs' public pages (P3.11): Anna and Erik, put back at the end.
+        {
+          name: "public-pages",
+          testMatch: /public-pages\.spec\.ts/,
+          dependencies: ["badges"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["public-pages"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

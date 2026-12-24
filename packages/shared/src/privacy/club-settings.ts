@@ -7,6 +7,7 @@
 // club managers. Country packs may narrow the limits (retentionLimits).
 
 import { CONSENT_PURPOSES, type ConsentPurpose, JOIN_POLICIES } from "../domain/core.ts";
+import { PUBLIC_POST_APPROVAL, PUBLIC_SQUADS } from "../public-pages/items.ts";
 import { z } from "../zod.ts";
 
 export type SettingDecidedBy = "board" | "manager";
@@ -134,6 +135,31 @@ export const CLUB_SETTINGS = {
     field: "matchScore",
     type: "boolean",
     default: true,
+    decidedBy: "manager",
+  },
+  // Public club pages (P3.11, ADR 0077): whose squads teams may show to
+  // everyone, who approves posts, and how long children are named in them.
+  public_squads: {
+    field: "publicSquads",
+    type: "enum",
+    values: PUBLIC_SQUADS,
+    default: "none",
+    decidedBy: "manager",
+  },
+  public_post_approval: {
+    field: "publicPostApproval",
+    type: "enum",
+    values: PUBLIC_POST_APPROVAL,
+    default: "team",
+    decidedBy: "manager",
+  },
+  public_children_months: {
+    field: "publicChildrenMonths",
+    type: "integer",
+    default: 12,
+    min: 1,
+    max: 36,
+    unit: "months",
     decidedBy: "manager",
   },
   privacy_contact_email: {

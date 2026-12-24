@@ -153,6 +153,11 @@ function consentRow(r: Record<string, unknown>): ConsentRow {
     source: r.source as ConsentSource,
     clubNote: (r.club_note as string | null) ?? null,
     revokedReason: (r.revoked_reason as ConsentRevokedReason | null) ?? null,
+    guardianConfirmedByPersonId: (r.guardian_confirmed_by_person_id as string | null) ?? null,
+    guardianConfirmedAt: r.guardian_confirmed_at
+      ? new Date(r.guardian_confirmed_at as string)
+      : null,
+    withdrawnByGuardianPersonId: (r.withdrawn_by_guardian_person_id as string | null) ?? null,
     createdAt: new Date(r.created_at as string),
     updatedAt: new Date(r.updated_at as string),
   };
@@ -195,10 +200,44 @@ export async function insertConsent(
     givenByPersonId: string;
     source: ConsentSource;
     clubNote: string | null;
+    guardianConfirmedByPersonId?: string | null;
+    guardianConfirmedAt?: Date | null;
+    withdrawnByGuardianPersonId?: string | null;
   },
 ): Promise<ConsentRow> {
   const [inserted] = await tx.insert(consents).values(row).returning();
   return inserted!;
+}
+
+/**
+ * The guardian whose no was the last word on the purpose (P3.11), if they are
+ * still a full guardian of the person; the newest consent carries it.
+ */
+export async function guardiansNo(
+  tx: Tx,
+  clubId: string,
+  personId: string,
+  purpose: ConsentPurpose,
+): Promise<string | null> {
+  const { rows } = await tx.execute<{ guardian: string | null }>(sql`
+    SELECT CASE WHEN EXISTS (
+        SELECT 1 FROM public.guardianships g
+        WHERE g.guardian_person_id = c.withdrawn_by_guardian_person_id
+          AND g.ward_person_id = c.person_id AND g.kind IN ('parent', 'legal_guardian')
+          AND g.status = 'active' AND g.valid_to IS NULL)
+      THEN c.withdrawn_by_guardian_person_id END AS guardian
+    FROM public.consents c
+    WHERE c.club_id = ${clubId} AND c.person_id = ${personId} AND c.purpose = ${purpose}
+    ORDER BY c.created_at DESC, c.id DESC LIMIT 1`);
+  return rows[0]?.guardian ?? null;
+}
+
+/** A guardian's yes beside the person's own; it also ends that guardian's earlier no. */
+export async function confirmConsent(tx: Tx, id: string, guardianId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.consents SET guardian_confirmed_by_person_id = ${guardianId},
+      guardian_confirmed_at = now(), withdrawn_by_guardian_person_id = NULL
+    WHERE id = ${id}`);
 }
 
 /** Revokes open consents (one purpose, the given purposes, or all); their IDs. */
@@ -213,11 +252,15 @@ export async function revokeConsents(
   },
   by: string | null,
   reason: ConsentRevokedReason,
+  /** The guardian whose no this is, for a purpose of the public page (P3.11). */
+  guardianId?: string,
 ): Promise<{ id: string; personId: string; purpose: ConsentPurpose }[]> {
   const purposes = where.purposes ? `{${where.purposes.join(",")}}` : null;
   const { rows } = await tx.execute<{ id: string; person_id: string; purpose: ConsentPurpose }>(sql`
     UPDATE public.consents
-    SET revoked_at = now(), revoked_by_person_id = ${by}, revoked_reason = ${reason}
+    SET revoked_at = now(), revoked_by_person_id = ${by}, revoked_reason = ${reason},
+      withdrawn_by_guardian_person_id =
+        coalesce(${guardianId ?? null}::uuid, withdrawn_by_guardian_person_id)
     WHERE club_id = ${where.clubId} AND revoked_at IS NULL
       AND (${where.personId ?? null}::uuid IS NULL OR person_id = ${where.personId ?? null}::uuid)
       AND (${purposes}::text[] IS NULL OR purpose = ANY (${purposes}::text[]))

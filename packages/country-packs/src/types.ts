@@ -18,7 +18,21 @@ export interface AgeRules {
    * unless a guardian chose otherwise; none: 13.
    */
   childSelfBookingAge?: number;
+  /**
+   * Age from which a person decides alone about being shown to everyone
+   * (P3.11, ADR 0077): below it a guardian must also say yes.
+   * `app.publication_ages` has the same figures (a test compares them).
+   */
+  publicationAge: number;
 }
+
+/**
+ * How pictures of children may be published (P3.11, ADR 0077):
+ * - `standing_consent`: one consent covers pictures until it is withdrawn;
+ * - `unavailable`: the country's sport asks for a consent per picture, which
+ *   is not built, so none are published.
+ */
+export type ChildPictures = "standing_consent" | "unavailable";
 
 export interface ParsedPersonalId {
   /** Canonical form, stored (encrypted) and used for the duplicate-matching hash. */
@@ -102,6 +116,7 @@ export interface CountryPack {
   /** ISO 3166-1 alpha-2. */
   code: string;
   ageRules: AgeRules;
+  childPictures: ChildPictures;
   /**
    * Clothing sizes (P2.11, ADR 0058): the months the question "are the sizes
    * still right?" is asked (season starts), and until which age.

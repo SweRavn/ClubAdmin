@@ -462,6 +462,7 @@ async function clubPart(
     const of = (query: SQL) => rows(tx, query);
     const consents = await of(sql`
       SELECT c.id, c.purpose, c.text_version, c.source, c.given_by_person_id, c.given_at,
+        c.guardian_confirmed_at, c.guardian_confirmed_by_person_id,
         c.revoked_at, c.revoked_by_person_id, c.revoked_reason, ct.texts AS club_texts
       FROM public.consents c
       LEFT JOIN public.consent_texts ct ON ct.club_id = c.club_id AND ct.purpose = c.purpose

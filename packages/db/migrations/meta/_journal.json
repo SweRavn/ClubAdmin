@@ -701,6 +701,20 @@
       "when": 1797984000000,
       "tag": "0102_club_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1798070400000,
+      "tag": "0103_public_club_pages",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1798156800000,
+      "tag": "0104_public_page_reads",
+      "breakpoints": true
     }
   ]
 }

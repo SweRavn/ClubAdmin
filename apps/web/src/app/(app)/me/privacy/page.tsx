@@ -104,10 +104,33 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
                                   })
                                 : t("privacy.notGiven")}
                           </span>
+                          {p.waitingFor ? (
+                            <span className="basis-full text-sm" data-testid="consent-waiting">
+                              {t(
+                                p.waitingFor === "guardian"
+                                  ? "privacy.waitingForGuardian"
+                                  : "privacy.waitingForPerson",
+                              )}
+                            </span>
+                          ) : null}
                           {p.consent && !p.consent.current ? (
                             <span className="text-sm text-accent">{t("privacy.newText")}</span>
                           ) : null}
                           <span className="ml-auto flex gap-2">
+                            {p.mayConfirm ? (
+                              <ActionForm action="confirm-consent" back="/me/privacy">
+                                <input type="hidden" name="personId" value={person.id} />
+                                <input type="hidden" name="clubId" value={club.clubId} />
+                                <input type="hidden" name="purpose" value={p.purpose} />
+                                <button
+                                  type="submit"
+                                  className={buttonClass}
+                                  data-testid={`confirm-${person.id}-${p.purpose}`}
+                                >
+                                  {t("privacy.confirm")}
+                                </button>
+                              </ActionForm>
+                            ) : null}
                             {p.mayGive && text ? (
                               <ActionForm action="give-consent" back="/me/privacy">
                                 <input type="hidden" name="personId" value={person.id} />

@@ -328,6 +328,46 @@ and let children's teams show results and reports without squads.
   needs an assessment (DPIA) before the hosted service turns it on:
   `docs/dpia-public-pages.md`, written in part A.
 
+## As implemented
+
+**Part A (2026-12-24, migrations 0103 and 0104).**
+
+- _The boundary is in the database._ A visitor's request runs without a
+  tenant; `app.public_*` are `SECURITY DEFINER` functions that take a club,
+  set it for themselves and give ready-made answers, or nothing when the page
+  is off. `app.public_scope`, which sets the club, is granted to nobody.
+  `app.publishable_people(club, purpose, people)` is decision 4. The preview
+  calls the same functions as somebody who manages the page.
+- _Names or times_ is a stored choice per group, `shows`. Changing it turns
+  off what no longer goes with it, and nothing comes back by itself.
+- _The second yes:_ `consents.guardian_confirmed_*`, given with
+  `POST /people/{id}/consents/{purpose}/confirm`. A guardian's withdrawal is
+  remembered on the consent; another guardian and a paper form are refused
+  until that guardian says yes again, or is no longer a full guardian, or the
+  person is an adult. The young person's own yes is kept but shows nothing
+  meanwhile.
+- _Results_ need a score of their own: `match_records.result`, written when a
+  match is ended. Matches ended before the migration are not shown.
+- _What bumps the cache at once:_ consents, protection, memberships, roles,
+  guardianships, and every setting and mark. A new result, a changed event or
+  a renamed group appears within the 60 seconds an answer lives.
+- _The web_ marks the request in the proxy, which also takes the cookies
+  away, so nothing under `/c/` can read a session. The colours are a small
+  stylesheet (`/public-theme/<two colours>.css`) and not a style element, so
+  that the settings' preview works under the member pages' CSP. `robots.txt`
+  names no site map, since nothing public lists the clubs; each club's is at
+  `/c/<slug>/sitemap.xml`.
+- _JavaScript:_ the prompt asked for at most 110 KB. The pages have no script
+  of ours, but React and Next.js alone are about 130 KB, so the budget is
+  138 KB (134.3 KB measured).
+- _Defaults that can be changed in one place:_ the registry's defaults and
+  the parts shown first (`PUBLIC_ITEMS`), `PUBLIC_CACHE_TTL_SECONDS`,
+  `publicationAge` and `childPictures` in the country packs,
+  `clubs.public_squads` (`none`), `public_children_months` (12) and
+  `public_post_approval`; the last two are used from part B.
+- _Not in part A:_ "Anmäl innehåll" in the footer and the check of names in
+  free text (part B); the second yes in the app and "Här syns du" (part C).
+
 **Alternatives considered.**
 
 - _A public audience on everything_ (announcements, activities, groups): one

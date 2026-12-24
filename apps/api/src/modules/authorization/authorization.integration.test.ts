@@ -2317,6 +2317,78 @@ describe("permission matrix", () => {
       url: () => `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
       expected: { ...ALL_NOT_FOUND, owner: 200, coach: 200, parent: 200 },
     },
+    // Public club pages (P3.11, ADR 0077): the club's page for the managers,
+    // a team's for its leaders and owners, a thing's mark for either.
+    "GET /api/v1/clubs/:clubId/public-site": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PATCH /api/v1/clubs/:clubId/public-site": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { theme: "bold" },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/on": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/on`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/off": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/off`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/public-site/preview": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/preview`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/logo/uploads": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/logo/uploads`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { contentType: "text/html", size: 1 },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/logo/uploads/:pictureId/complete": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/logo/uploads/${uuidv7()}/complete`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/public-site/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/logo`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/public-contacts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/public-contacts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: { label: "Matrix" },
+    },
+    "PATCH /api/v1/clubs/:clubId/public-contacts/:contactId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { label: "Matrix" },
+    },
+    "DELETE /api/v1/clubs/:clubId/public-contacts/:contactId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/groups/:groupId/public-page": {
+      url: () => `/api/v1/groups/${m.team.id}/public-page`,
+      expected: { ...CLUB_FORBIDDEN, owner: 200, coach: 200 },
+    },
+    "PATCH /api/v1/groups/:groupId/public-page": {
+      url: () => `/api/v1/groups/${m.team.id}/public-page`,
+      expected: { ...CLUB_FORBIDDEN, owner: 200, coach: 200 },
+      body: { introduction: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/public-marks/:item/:sourceId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-marks/groups/${m.team.id}`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/clubs/:clubId/public-marks/:item/:sourceId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-marks/groups/${m.team.id}`,
+      expected: TEAM_MANAGERS(200),
+      body: { shown: true },
+    },
     // Match documentation (P3.22, ADR 0072 decision 7): the coaches only; club
     // managers have the club's formats. The bodies give those allowed 400.
     "GET /api/v1/clubs/:clubId/match-formats": {
@@ -3023,6 +3095,12 @@ describe("permission matrix", () => {
       url: () => `/api/v1/people/${m.child.id}/consents/photo_publication?clubId=${m.clubA.id}`,
       expected: { ...ALL_NOT_FOUND, parent: 200, manager: 200, registrar: 200 },
     },
+    // Only a guardian adds the second yes (P3.11); here there is nothing to confirm.
+    "POST /api/v1/people/:personId/consents/:purpose/confirm": {
+      url: () =>
+        `/api/v1/people/${m.child.id}/consents/name_publication/confirm?clubId=${m.clubA.id}`,
+      expected: { ...ALL_NOT_FOUND, parent: 409, registrar: 409 },
+    },
     "GET /api/v1/groups/:groupId/consents": {
       url: () => `/api/v1/groups/${m.team.id}/consents`,
       expected: { ...TEAM_MANAGERS(200), registrar: 200 },
@@ -3454,6 +3532,11 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
+      `/api/v1/clubs/${m.clubA.id}/public-site`,
+      `/api/v1/clubs/${m.clubA.id}/public-site/preview`,
+      `/api/v1/clubs/${m.clubA.id}/public-contacts`,
+      `/api/v1/clubs/${m.clubA.id}/public-marks/groups/${m.team.id}`,
+      `/api/v1/groups/${m.team.id}/public-page`,
       `/api/v1/activities/${m.activityId}/match`,
       `/api/v1/activities/${m.activityId}/match/notes`,
       `/api/v1/groups/${m.team.id}/playing-time`,

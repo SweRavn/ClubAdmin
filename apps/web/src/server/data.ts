@@ -132,6 +132,7 @@ import {
   GroupMemberListSchema,
   GroupPartsSchema,
   GroupProfileSchema,
+  GroupPublicPageSchema,
   GroupSeasonListSchema,
   GroupTreeSchema,
   GroupWaitlistSchema,
@@ -215,6 +216,11 @@ import {
   ProgrammeTemplateListSchema,
   ProgrammeTemplateSchema,
   ProgrammeTimelineSchema,
+  PublicContactSettingListSchema,
+  type PublicMarkItem,
+  PublicMarkSchema,
+  PublicSiteSchema,
+  PublicSiteSettingsSchema,
   PushDeviceListSchema,
   ReachedMemberListSchema,
   RegisterFacetsSchema,
@@ -537,6 +543,31 @@ export const getAccessLog = cache((personId: string, cursor: string | null) =>
 );
 export const getClubProfileViews = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/profile-views?${query}`, ClubProfileViewsSchema),
+);
+
+// Public pages' settings (P3.11, ADR 0077).
+export const getPublicSiteSettings = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/public-site`, PublicSiteSettingsSchema),
+);
+/** The home page as it would be; null while nothing has been chosen. */
+export const getPublicSitePreview = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/public-site/preview`, PublicSiteSchema, {
+    nullOn: [404, 409],
+  }),
+);
+export const getPublicContactSettings = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/public-contacts`, PublicContactSettingListSchema),
+);
+export const getGroupPublicPage = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/public-page`, GroupPublicPageSchema),
+);
+/** Whether a single thing is shown; null for those who may not say, or when it cannot be. */
+export const getPublicMark = cache((clubId: string, item: PublicMarkItem, sourceId: string) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/public-marks/${item}/${requireId(sourceId)}`,
+    PublicMarkSchema,
+    { nullOn: [402, 403, 404, 409] },
+  ),
 );
 
 /** All of a club's groups (for the tree; clubs have tens, rarely hundreds). */

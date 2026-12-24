@@ -464,6 +464,17 @@ describe("tenant isolation of club-owned tables", () => {
         WITH b AS (INSERT INTO badges (club_id, name) VALUES (${a.id}, 'Fixture') RETURNING id)
         INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
         SELECT ${a.id}, id, ${member.id}, '2030-01-01' FROM b`);
+      // Public club pages (P3.11): the page with a logo, a mark and a contact
+      // (the groups' settings come with the page).
+      await tx.execute(sql`
+        WITH pp AS (INSERT INTO public_pictures (id, club_id, purpose, status, content_type, size,
+                 width, height)
+               VALUES (uuidv7(), ${a.id}, 'logo', 'ready', 'image/png', 1, 1, 1) RETURNING id),
+        pm AS (INSERT INTO public_marks (club_id, item, source_id, shown)
+               VALUES (${a.id}, 'groups', ${group.id}, false)),
+        pc AS (INSERT INTO public_contacts (club_id, label) VALUES (${a.id}, 'Fixture'))
+        INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
+      await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

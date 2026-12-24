@@ -10,6 +10,7 @@ import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { Footer } from "../components/footer.tsx";
 import { isTestServer } from "../server/config.ts";
 import { getMe, getSession } from "../server/data.ts";
+import { isPublicPage } from "../server/public-pages.ts";
 
 export async function generateMetadata() {
   const t = await getTranslations();
@@ -17,6 +18,8 @@ export async function generateMetadata() {
 }
 
 async function theme(): Promise<"light" | "dark" | undefined> {
+  // A club's public page (P3.11): its own colours on white, and nobody's session.
+  if (await isPublicPage()) return "light";
   if (!(await getSession())) return undefined;
   try {
     const preference = (await getMe()).preferences.theme;
@@ -27,7 +30,12 @@ async function theme(): Promise<"light" | "dark" | undefined> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [locale, t, dataTheme] = await Promise.all([getLocale(), getTranslations(), theme()]);
+  const [locale, t, dataTheme, publicPage] = await Promise.all([
+    getLocale(),
+    getTranslations(),
+    theme(),
+    isPublicPage(),
+  ]);
   // Client components get translated texts from the server, never the
   // catalogues (they stay out of the browser bundle).
   const texts = {
@@ -54,8 +62,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </p>
         ) : null}
         <ClientTextsProvider texts={texts}>{children}</ClientTextsProvider>
-        <Footer />
-        <BrowserTimeZone />
+        {/* The public pages have a footer of their own and set no cookie (ADR 0077). */}
+        {publicPage ? null : (
+          <>
+            <Footer />
+            <BrowserTimeZone />
+          </>
+        )}
       </body>
     </html>
   );

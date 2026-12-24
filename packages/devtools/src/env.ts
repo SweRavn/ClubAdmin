@@ -41,6 +41,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "USER_SIGNUP", value: "open" },
       { key: "CLUB_CREATION", value: "open" },
       {
+        key: "FEATURE_PUBLIC_PAGES",
+        value: "true",
+        comment: "The clubs' public pages; off unless set (docs/dpia-public-pages.md)",
+      },
+      {
         key: "INVITATION_TOKEN_KEY",
         value: () => hex(32),
         comment: "Derives the tokens of email invitations (API and worker, ADR 0032)",

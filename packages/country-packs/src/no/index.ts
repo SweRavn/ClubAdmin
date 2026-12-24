@@ -46,7 +46,17 @@ export const NO: CountryPack = {
     reminderFeeSource: "Inkassoforskriften § 1-1 (purregebyr, 1/20 av inkassosatsen)",
   },
   // GDPR consent age in Norway is 13 (personopplysningsloven § 5).
-  ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
+  // Publication: NIF asks for the consent of the child and the guardians
+  // under 18, for each picture separately (idrettsforbundet.no, "Retningslinjer
+  // for publisering av bilder og film av barn", read 2026-12-24).
+  ageRules: {
+    consentAge: 13,
+    ownAccountMinAge: 13,
+    adultAge: 18,
+    childSelfBookingAge: 13,
+    publicationAge: 18,
+  },
+  childPictures: "unavailable",
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },
   normalizeOrganizationNumber: normalizeOrganisasjonsnummer,

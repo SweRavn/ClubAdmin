@@ -8,6 +8,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
+import { isPublicPagePath, PUBLIC_PAGE_HEADER } from "./server/public-path.ts";
 import { contentSecurityPolicy, newNonce } from "./server/security-headers.ts";
 
 /**
@@ -49,7 +50,33 @@ const formActions = (): string[] => {
   }
 };
 
+/**
+ * A club's public page (P3.11, ADR 0077) is the same for everyone: the
+ * request's cookies are taken away before anything can read them, so no page
+ * under /c/ can know who the visitor is, and the layout is told not to ask.
+ * It loads nothing from other addresses, connects nowhere and posts nothing.
+ */
+function publicPage(request: NextRequest): NextResponse {
+  const csp = contentSecurityPolicy({
+    nonce: newNonce(),
+    development: process.env.NODE_ENV === "development",
+    formActions: [],
+    publicPage: true,
+  });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("cookie");
+  requestHeaders.delete("authorization");
+  requestHeaders.set("content-security-policy", csp);
+  requestHeaders.set(PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  requestHeaders.set(PUBLIC_PAGE_HEADER, "1");
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("content-security-policy", csp);
+  if (isTestServer()) response.headers.set("x-robots-tag", "noindex, nofollow");
+  return response;
+}
+
 export function proxy(request: NextRequest): NextResponse {
+  if (isPublicPagePath(request.nextUrl.pathname)) return publicPage(request);
   const csp = contentSecurityPolicy({
     nonce: newNonce(),
     development: process.env.NODE_ENV === "development",
@@ -61,6 +88,8 @@ export function proxy(request: NextRequest): NextResponse {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("content-security-policy", csp);
   requestHeaders.set(PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  // Only this file says that a page is public.
+  requestHeaders.delete(PUBLIC_PAGE_HEADER);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", csp);
   if (isTestServer()) response.headers.set("x-robots-tag", "noindex, nofollow");
@@ -69,6 +98,8 @@ export function proxy(request: NextRequest): NextResponse {
 
 export const config = {
   matcher: [
+    // Every request for a club's public pages, prefetches too: their cookies are taken away.
+    { source: "/c/:path*" },
     {
       // Pages only: not the API proxy, static files or prefetches.
       source: "/((?!api/|_next/static|_next/image|favicon.ico|robots.txt).*)",
