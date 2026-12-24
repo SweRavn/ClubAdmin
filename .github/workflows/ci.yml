@@ -5,6 +5,8 @@ on:
     branches: [main]
   # Other agents' branches are checked through their draft pull requests (MISTRAL.md).
   pull_request:
+  # A branch that must be tried before main (a new Zitadel, ...).
+  workflow_dispatch:
 
 permissions:
   contents: read
