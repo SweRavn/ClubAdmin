@@ -61,10 +61,10 @@
     "defaultRedirectUri": "${PUBLIC_WEB_URL}/auth/second-factor/done"
   },
   "passwordComplexity": {
-    "minLength": 10,
+    "minLength": 15,
     "hasUppercase": false,
-    "hasLowercase": true,
-    "hasNumber": true,
+    "hasLowercase": false,
+    "hasNumber": false,
     "hasSymbol": false
   },
   "lockout": {

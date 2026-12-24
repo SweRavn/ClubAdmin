@@ -40,7 +40,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   verified email before the first login (the login UI v2 asks for the
   emailed code, `EMAIL_VERIFICATION`; the API refuses unverified accounts),
   passkeys and TOTP/security keys,
-  passwords of at least 10 characters with a lower-case letter and a digit,
+  passwords of at least 15 characters and no other rules (a phrase of a few
+  words; the NCSC's recommendation, the maintainer's decision 2026-12-24,
+  [#49](https://github.com/SweRavn/ClubAdmin/issues/49)),
   lockout after 10 failed password or code attempts (organisation level only,
   [#2](https://github.com/SweRavn/ClubAdmin/issues/2)), unknown login names not
   revealed (registering with an address that has an account gives a general

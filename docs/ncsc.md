@@ -40,7 +40,7 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 | Recommendation | Who | Status | Where, or what is missing |
 |---|---|---|---|
 | Know what you run | product | met | Lockfile, images pinned by digest, an SBOM for each image (`images.yml`) |
-| Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`). Garage's image lists no packages and cannot be scanned: follow its releases |
+| Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`). Caddy, the only container the internet reaches, is built by us with the current Go and fixed libraries (`infra/docker/caddy-image`). Garage's image lists no packages and cannot be scanned: follow its releases |
 | Update quickly, exposed systems first; automate | product | partly | Critical fixes skip the seven days' wait ([security.md, "Development process"](security.md#development-process)). Images are rebuilt weekly with the distribution's fixes, and `scripts/deploy.sh` updates every service. But nothing proposes new versions until Renovate is installed: [#51][i51] |
 | Update the server itself | operator | met | Automatic security updates: "Securing the server" |
 | Only genuine, signed updates | product, operator | met | cosign signatures; `LAGANDA_VERIFY=true` requires them |
@@ -53,7 +53,7 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 | Personal accounts | product | met | One account per person; no shared logins (`docs/domain-model.md`) |
 | A second factor for administrators and exposed services | product | met | Required by the API for elevated roles and operators (`@RequireMfa`, ADR 0024) |
 | Phishing-resistant factors for the most privileged | product, operator | partly | Passkeys and security keys work ([second-factor.md](operations/second-factor.md)) but are not required. Operators should use them: "Securing the server" |
-| Passwords of at least 15 characters | product | not met | 10: [#49][i49] |
+| Passwords of at least 15 characters | product | met | No other rules, so a phrase of a few words works (`infra/zitadel/laganda.json`; decided 2026-12-24, [#49][i49]) |
 | Refuse known passwords | product | met | Breached-password check (ADR 0005) |
 | Disable unused, temporary and leavers' accounts | product, club | partly | Leaving a club ends the access. Unused accounts and roles for a limited time: [#50][i50] |
 | Disable rather than delete | product | met | Roles and memberships end, with history; deletion has a waiting period (`account.deletion.scheduled`) |
@@ -134,7 +134,7 @@ Sources: [exposure][dos1], [defences][dos2], [plan][dos3], [testing][dos4].
 | Know what is exposed | product | met | Only Caddy publishes ports ([security.md, "Networks"](security.md#networks)) |
 | Limits, indexes, uploads only when logged in | product | met | Rate limits, request budgets and timeouts ([security.md](security.md#application-hardening), ADR 0040) |
 | Fail gracefully | product | partly | The mobile app shows what it has saved; the web needs the server |
-| Filtering, CDN, web application firewall; several DNS providers | operator | not met | The provider's own filtering only: [#52][i52] |
+| Filtering, CDN, web application firewall; several DNS providers | operator | not met | The provider's own filtering only. Decided 2026-12-24: none at the start, taken up again before the first large club joins ([#52][i52]) |
 | Keep a way in for the administrator | operator | met | The provider's console; SSH is separate from the web |
 | Watch from outside | operator | met | [production.md, "Monitoring"](operations/production.md#monitoring-and-backups) |
 | A plan, tested | product, operator | partly | [incident.md](operations/incident.md); load tests every night (`load/README.md`), no attack exercise |

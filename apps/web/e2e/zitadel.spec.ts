@@ -16,7 +16,7 @@ import {
   waitForMail,
 } from "./helpers.ts";
 
-const PASSWORD = "Testlosen123";
+const PASSWORD = "ett langt testlosen";
 const email = uniqueEmail("emma");
 
 test.describe.configure({ mode: "serial" });
