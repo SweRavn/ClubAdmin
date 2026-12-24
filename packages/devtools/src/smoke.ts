@@ -4,6 +4,8 @@
 
 import { randomUUID } from "node:crypto";
 
+import { ROLES } from "@laganda/db/admin";
+
 import { exportCaddyRootCert } from "./caddy.ts";
 import { composeCapture } from "./compose.ts";
 import { loadEnv, requireEnv } from "./env.ts";
@@ -65,7 +67,7 @@ export async function smoke(): Promise<boolean> {
         sql,
       ]);
       const [roles, migrations] = out.split(",").map(Number);
-      if (roles !== 4 || !migrations)
+      if (roles !== Object.keys(ROLES).length || !migrations)
         throw new Error(`roles ${roles}, migrations ${migrations}: run pnpm dev:services`);
       return `${migrations} migration(s) applied`;
     }),
