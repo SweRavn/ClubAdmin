@@ -138,8 +138,12 @@ need_key() {
   [ -f "${APP_UPDATES_KEY_FILE:-}" ] || die "APP_UPDATES_KEY_FILE is not the signing key's file"
 }
 need_clean() {
-  [ -z "$(git -C "$CHECKOUT" status --porcelain)" ] ||
-    die "the checkout has local changes (git status): an update is always a commit"
+  local changes
+  changes="$(git -C "$CHECKOUT" status --porcelain)"
+  [ -z "$changes" ] || {
+    printf '%s\n' "$changes" >&2
+    die "the checkout has local changes: an update is always a commit"
+  }
 }
 
 work=""
