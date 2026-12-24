@@ -22,7 +22,7 @@ afterEach(() => {
 
 function config(settings: Record<string, string>) {
   Object.assign(process.env, settings);
-  return appConfig({ config: {} } as never);
+  return appConfig({ config: {}, projectRoot: "/repo/apps/mobile" } as never);
 }
 
 const updates = {
@@ -46,9 +46,21 @@ describe("app updates in the app's configuration", () => {
       enabled: true,
       url: updates.EXPO_UPDATES_URL,
       requestHeaders: { "expo-channel-name": "preview" },
-      codeSigningCertificate: updates.EXPO_UPDATES_CERTIFICATE,
+      codeSigningCertificate: "certificate.pem",
       codeSigningMetadata: { keyid: "main", alg: "rsa-v1_5-sha256" },
     });
+  });
+
+  it("find a certificate outside the repository (Expo joins its path to the app's)", () => {
+    const { codeSigningCertificate } =
+      config({
+        APP_VARIANT: "production",
+        ...updates,
+        EXPO_UPDATES_CERTIFICATE: "/home/me/app-updates/certificate.pem",
+      }).updates ?? {};
+    expect(join("/repo/apps/mobile", codeSigningCertificate ?? "")).toBe(
+      "/home/me/app-updates/certificate.pem",
+    );
   });
 
   it("are never on without a certificate", () => {
