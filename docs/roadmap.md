@@ -216,6 +216,30 @@ reached, the password is accepted and the miss is logged and counted (fail
 open), so an outage at Have I Been Pwned never stops people from
 registering or resetting a password.
 
+## Fas D — Democratic club governance
+
+From the [manifesto](../MANIFESTO.md). **To be discussed with the maintainer
+before anything is designed or built** (2026-12-24). The frame: Laganda
+influences as little as possible how a club is run. It recommends and offers
+features for open governance, forces nobody, and favours openness, above all
+about where the money goes.
+
+| ID | Work package | Depends on | State |
+|---|---|---|---|
+| D.1 | **Open costs of Laganda.** A public page with what the hosted service costs to run (servers, storage, messages, work), month by month, and how the cost is shared; on every invoice, how the club's amount was worked out. | billing (P1.13) | direction decided, below |
+| D.2 | **Where the money goes in the club.** What each section, team and age group brings in and what it costs, and which parts carry others, so that it shows when, for example, the children's teams pay for the seniors. Shown, never judged or prevented; the club chooses who sees it. | P3.10 | idea |
+| D.3 | **The open club.** The club may gather what it already has (adopted decisions, minutes, budget and outcome, offices) on one page for its members. | P3.10 | idea |
+| D.4 | **Tools for meetings and members' say,** for clubs that want them: motions, voting registers, votes, polls. The statutes and the club decide; Laganda sets no rules of its own. | P2.4 | idea |
+| D.5 | **Clubs shape Laganda.** Clubs propose and prioritise what is built next, in the open; how the project itself is governed. | D.1 | idea |
+
+**Decided 2026-12-24 for D.1:** the cost is shared by the number of active
+members, free for the smallest clubs and with a cap for the largest; the
+maintainer's own working time is a line of its own in the open costs; a surplus
+goes to a visible buffer, and the price is lowered when the buffer is full;
+only what has a cost of its own costs extra (such as domains, SMS and
+streaming), everything else is included for all; D.1 is in place before the
+first invoice, the rest after phase 3. Amounts and limits remain to be decided.
+
 ## Phase 4 — Heavy and specialised
 
 **Tournaments and match reporting.** A club sets up a tournament (a cup or

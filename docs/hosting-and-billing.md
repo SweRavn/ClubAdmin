@@ -14,6 +14,11 @@
 Both run the **same code and the same images**. Nothing in the hosted service is
 closed source (AGPL-3.0).
 
+The [manifesto](../MANIFESTO.md) sets the frame for charging: costs as low as
+possible, visible to those who share them, data never held hostage. How the
+costs are published and shared is work package D.1 in the
+[roadmap](roadmap.md).
+
 ## Configuration
 
 Everything is configured by environment variables (documented in

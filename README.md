@@ -4,9 +4,20 @@
 
 Laganda helps clubs run their members, teams, activities, communication and
 administration in one place, on the web, Android and iOS. It is inspired by
-SportAdmin, MyClub and laget.se, but free and open source
-(AGPL-3.0). It can be used as a hosted service or self-hosted by organisations
-that have the capacity to run it.
+SportAdmin, MyClub and laget.se, but open source (AGPL-3.0). It can be used
+as a hosted service or self-hosted by organisations that have the capacity to
+run it.
+
+## Why
+
+Laganda aims to be the Wikipedia of non-profit clubs: a shared tool that
+everyone may use, inspect and improve, at the lowest possible running cost. We
+call it **democratic club governance**, and it rests on **openness,
+accessibility and security**, for individuals and for clubs. Running it costs
+money and clubs share that cost, so the hosted service may send invoices; what
+it costs, and how the cost is shared, is to be open to all.
+
+Read the manifesto: [English](MANIFESTO.md), [svenska](MANIFESTO.sv.md).
 
 > **Status:** Phases 1 and 2 are built, and most of Phase 3 (money, the app
 > for everyone, activity profiles, automations). The API, the background
@@ -250,6 +261,7 @@ checklist in Swedish,
 
 | Document | Contents |
 |---|---|
+| [MANIFESTO.md](MANIFESTO.md) | Why Laganda exists and what it stands for ([svenska](MANIFESTO.sv.md)) |
 | [CLAUDE.md](CLAUDE.md) | Conventions and rules for anyone (human or AI) writing code here |
 | [docs/development.md](docs/development.md) | Daily development, logging in, tests, troubleshooting |
 | [docs/android-emulator.md](docs/android-emulator.md) | The Android emulator on Windows/WSL, the CI build |
