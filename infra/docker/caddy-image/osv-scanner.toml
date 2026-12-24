@@ -1,0 +1,21 @@
+# OSV-Scanner exceptions for Caddy (see the repository's osv-scanner.toml).
+
+[[IgnoredVulns]]
+id = "GO-2026-6810"
+ignoreUntil = 2027-03-31
+reason = "go-jose v3 (no fixed version; v4 is another module and is fixed): used by smallstep's certificate authority inside Caddy, whose tokens and keys nobody outside can send: we run no ACME server (Caddyfile.prod)."
+
+[[IgnoredVulns]]
+id = "GO-2026-6811"
+ignoreUntil = 2027-03-31
+reason = "go-jose v3 (no fixed version; v4 is another module and is fixed): used by smallstep's certificate authority inside Caddy, whose tokens and keys nobody outside can send: we run no ACME server (Caddyfile.prod)."
+
+[[IgnoredVulns]]
+id = "GO-2026-6812"
+ignoreUntil = 2027-03-31
+reason = "go-jose v3 (no fixed version; v4 is another module and is fixed): used by smallstep's certificate authority inside Caddy, whose tokens and keys nobody outside can send: we run no ACME server (Caddyfile.prod)."
+
+[[IgnoredVulns]]
+id = "GO-2026-6813"
+ignoreUntil = 2027-03-31
+reason = "go-jose v3 (no fixed version; v4 is another module and is fixed): used by smallstep's certificate authority inside Caddy, whose tokens and keys nobody outside can send: we run no ACME server (Caddyfile.prod)."

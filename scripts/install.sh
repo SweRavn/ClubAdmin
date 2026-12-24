@@ -309,8 +309,8 @@ ensure_images "$version" "$mode"
 env_set LAGANDA_VERSION "$version"
 
 # --- 4. Backing services, database, object storage, Zitadel ---------------------------
-say "Building PostgreSQL's image and starting PostgreSQL, Valkey and Garage"
-build_postgres_image || die "PostgreSQL's image could not be built (infra/backup)"
+say "Building PostgreSQL's and Caddy's images and starting PostgreSQL, Valkey and Garage"
+build_service_images || die "the images of PostgreSQL (infra/backup) and Caddy (infra/docker/caddy-image) could not be built"
 compose up --detach --wait --wait-timeout 300 postgres valkey garage
 say "Database: roles, grants and migrations"
 tools "$version" -- db:bootstrap

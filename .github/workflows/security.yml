@@ -47,6 +47,7 @@ jobs:
         with:
           scan-args: |-
             --lockfile=pnpm-lock.yaml
+            --lockfile=infra/docker/caddy-image/go.mod
 
   alerts:
     name: Alert rules (promtool)

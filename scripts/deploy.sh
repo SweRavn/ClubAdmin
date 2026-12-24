@@ -123,13 +123,23 @@ fi
 
 # The services' images too: a new version of PostgreSQL, Valkey, Garage, ClamAV
 # or Caddy (security fixes) comes with the checkout's compose files, and
-# PostgreSQL's image is built here with the distribution's fixes of the week.
+# PostgreSQL's and Caddy's images are built here with the distributions' fixes
+# of the week. The ones in use are kept as <image>-previous.
 mapfile -t services < <(compose ps --services --status running |
   grep -Ev '^(api|worker|web|tools|zitadel)$')
 say "The services' images: ${services[*]}"
-postgres_image="$(compose config --images postgres | head -n 1)"
-docker tag "$postgres_image" "$postgres_image-previous" 2>/dev/null || true
-if ! compose pull --quiet --ignore-buildable "${services[@]}" || ! build_postgres_image; then
+built_images=("$(compose config --images postgres | head -n 1)")
+[ -n "$(env_get CADDY_IMAGE)" ] || built_images+=("$(compose config --images caddy | head -n 1)")
+for image in "${built_images[@]}"; do
+  docker tag "$image" "$image-previous" 2>/dev/null || true
+done
+previous_images() {
+  local image
+  for image in "${built_images[@]}"; do
+    docker tag "$image-previous" "$image" 2>/dev/null || true
+  done
+}
+if ! compose pull --quiet --ignore-buildable "${services[@]}" || ! build_service_images; then
   back_to_previous
   fail "the services' images are not available"
 fi
@@ -156,7 +166,7 @@ fi
 say "Updating the services"
 if ! compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}"; then
   back_to_previous
-  docker tag "$postgres_image-previous" "$postgres_image" 2>/dev/null || true
+  previous_images
   compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}" || true
   fail "a service did not start with the image of $version; $previous_version keeps running (docker compose ps)"
 fi
@@ -164,7 +174,7 @@ fi
 # they did not change).
 back_to_previous() {
   git checkout --quiet --detach "$previous_commit" || true
-  docker tag "$postgres_image-previous" "$postgres_image" 2>/dev/null || true
+  previous_images
   compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}" ||
     warn "a service did not start again with the settings of $previous_version (docker compose ps)"
 }

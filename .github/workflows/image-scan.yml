@@ -4,10 +4,10 @@ name: Image scan
 # measure 2): the operating-system packages that OSV-Scanner's check of the
 # lockfile (security.yml) does not see. Daily, because new ones are published
 # for images that have not changed.
-#   Our own images (main, the newest release, PostgreSQL built from
-#   infra/backup, the login UI): serious ones with a fix fail the run.
+#   Our own images (main, the newest release, PostgreSQL and
+#   Caddy as built on the server, the login UI): serious ones with a fix fail the run.
 #   Remedy: run the Images workflow (or push a release tag) and deploy.
-#   Others' images (Caddy, Zitadel, Garage, …): a warning; the fix is a newer
+#   Others' images (Zitadel, Garage, …): a warning; the fix is a newer
 #   version from them.
 
 on:
@@ -90,12 +90,15 @@ jobs:
           done
           docker build --quiet --tag laganda/postgres:scan infra/backup
           scan "$RUNNER_TEMP/own" laganda/postgres:scan local
+          docker build --quiet --tag laganda/caddy:scan infra/docker/caddy-image
+          scan "$RUNNER_TEMP/own" laganda/caddy:scan local
 
           grep -hoE '^ +image: .*' infra/docker/compose.yml infra/docker/compose.prod.yml |
             grep -oE '[a-z0-9][a-z0-9./-]*:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}' | sort -u > "$RUNNER_TEMP/images.txt"
           while read -r image; do
             case "$image" in
               "$prefix"-*) scan "$RUNNER_TEMP/own" "$image" ;;
+              caddy:*) ;; # Development only; production runs ours, above.
               *) scan "$RUNNER_TEMP/others" "$image" ;;
             esac
           done < "$RUNNER_TEMP/images.txt"

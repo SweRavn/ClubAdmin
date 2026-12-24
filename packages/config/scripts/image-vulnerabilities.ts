@@ -32,18 +32,16 @@ interface Report {
   }[];
 }
 
-const DISTRIBUTION = /^(Alpine|Debian|Ubuntu)(:|$)/;
-
 /**
  * Is it fixed for this package? One report covers every release of the
- * distribution, and a fix in Debian 14 does not help an image on Debian 13.
+ * distribution (a fix in Debian 14 does not help an image on Debian 13) and
+ * every major version of a library (a fix in v4 is another package than v3).
  */
 const hasFix = (vulnerability: Vulnerability, pkg: { name: string; ecosystem: string }): boolean =>
   (vulnerability.affected ?? [])
     .filter(
       (affected) =>
-        !DISTRIBUTION.test(pkg.ecosystem) ||
-        (affected.package?.ecosystem === pkg.ecosystem && affected.package.name === pkg.name),
+        affected.package?.ecosystem === pkg.ecosystem && affected.package.name === pkg.name,
     )
     .some((affected) =>
       (affected.ranges ?? []).some((range) =>
@@ -74,6 +72,7 @@ export function fixableFindings(report: unknown): ImageFinding[] {
   return [...findings.values()].sort((a, b) => (b.severity ?? 0) - (a.severity ?? 0));
 }
 
+const DISTRIBUTION = /^(Alpine|Debian|Ubuntu)(:|$)/;
 export const BLOCKING_SEVERITY = 7;
 
 /** What a rebuild with the distribution's updates would remove. */

@@ -110,13 +110,22 @@ image_prefix() {
 image_ref() { printf '%s-%s:%s' "$(image_prefix)" "$1" "$2"; }
 
 # The week: a new one makes the image builds fetch the distributions' security
-# fixes again (Dockerfile, infra/backup/Dockerfile).
+# fixes again (Dockerfile, infra/backup, infra/docker/caddy-image).
 os_updates() { date -u +%G-W%V; }
 
-# PostgreSQL with pgBackRest is built on the machine (infra/backup): again
-# when its files or the week have changed.
-build_postgres_image() {
-  OS_UPDATES="$(os_updates)" compose build --quiet postgres
+# PostgreSQL with pgBackRest (infra/backup) and Caddy (infra/docker/caddy-image)
+# are built on the machine: again when their files or the week have changed.
+# An operator's own Caddy image (CADDY_IMAGE) is pulled, or used as it is when
+# it only exists here.
+build_service_images() {
+  local caddy
+  caddy="$(env_get CADDY_IMAGE)"
+  OS_UPDATES="$(os_updates)" compose build --quiet postgres || return 1
+  if [ -z "$caddy" ]; then
+    OS_UPDATES="$(os_updates)" compose build --quiet caddy
+  else
+    docker pull --quiet "$caddy" || docker image inspect "$caddy" >/dev/null 2>&1
+  fi
 }
 
 images_present() {

@@ -91,7 +91,9 @@ them run as several copies later (see [scaling](#how-laganda-scales)).
   challenge (`CADDY_TLS=dns`): build a Caddy image with your DNS provider's
   module (`xcaddy build --with github.com/caddy-dns/<provider>`), set
   `CADDY_IMAGE`, `ACME_DNS_PROVIDER` and `ACME_DNS_API_TOKEN` in `.env`
-  (no inbound port 80 needed).
+  (no inbound port 80 needed). Such an image is yours to keep updated: the
+  scripts build only our own Caddy image (`infra/docker/caddy-image`), and
+  the daily scan does not see yours.
 - Install Docker Engine with the compose plugin (2.24.4 or later), git and
   curl. Node is not needed on the machine: the `tools` image runs the
   database CLI and the configuration steps.
@@ -284,8 +286,8 @@ version takes over only once it is ready.
    or built on the machine (`--build`; also the fallback when the pull
    fails, unless `--pull`).
    The images of PostgreSQL, Valkey, Garage, ClamAV and Caddy that the new
-   version names are fetched too, and PostgreSQL's is built again with the
-   distribution's fixes of the week.
+   version names are fetched too, and PostgreSQL's and Caddy's are built
+   again with the distributions' fixes of the week.
 3. **Back up**: a differential backup in the backup sidecar (what
    `pnpm ops:backup diff` runs): a restore point just before the migration
    (`docs/operations/backup-restore.md`). An installation without backups
