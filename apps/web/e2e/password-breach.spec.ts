@@ -124,16 +124,22 @@ test("resetting to a breached password is refused, with another one it works", a
   await expect(page).not.toHaveURL(/\/password\/set/);
 });
 
+const resetLink = (mail: string) =>
+  /https?:\/\/[^\s"<>]+\/password\/set\?[^\s"<>]+/.exec(mail.replaceAll("&amp;", "&"))?.[0];
+
 test("the emailed reset link refuses a breached password by name", async ({ page, browser }) => {
   await passwordPage(page);
-  const before = await waitForMail(email);
+  const before = resetLink(await waitForMail(email));
   await page.getByText("Glömt lösenordet?").click();
   await page.waitForURL("**/password/set**");
-  await expect.poll(async () => (await waitForMail(email)) !== before).toBe(true);
-  const link = /https:\/\/[^\s"<>]+\/password\/set\?[^\s"<>]+/.exec(
-    (await waitForMail(email)).replaceAll("&amp;", "&"),
-  )?.[0];
-  expect(link).toBeTruthy();
+  // Not only a new email: "your password was changed" may arrive in between.
+  let link: string | undefined;
+  await expect
+    .poll(async () => {
+      link = resetLink(await waitForMail(email));
+      return link !== undefined && link !== before;
+    })
+    .toBe(true);
 
   // Another browser than the one that asked: the password is saved, but the
   // waiting login is not completed there (it could be somebody else's).
