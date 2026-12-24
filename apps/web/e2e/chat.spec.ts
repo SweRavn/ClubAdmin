@@ -114,3 +114,52 @@ test("an empty direct chat shows the field to write in at once (P2.7d)", async (
   await expect(page.getByTestId("chat-room")).toBeVisible();
   await expect(page.getByTestId("chat-input")).toBeInViewport();
 });
+
+test("a message that could not be sent is sent again, once, while connected (#55)", async ({
+  page,
+}) => {
+  await openChannel(page);
+  const field = page.getByTestId("chat-input");
+  const text = `Skickas igen ${Date.now()}`;
+  const sent = page.getByTestId("chat-body").filter({ hasText: text });
+  const waiting = page.getByTestId("chat-pending").filter({ hasText: text });
+  const ids: string[] = [];
+  let answer: "drop" | "refuse" | "pass" = "drop";
+  await page.route(/\/chats\/[^/]+\/messages$/, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    ids.push((route.request().postDataJSON() as { id: string }).id);
+    if (answer === "drop") {
+      // Arrives, but the answer is lost: the API must not store it twice.
+      await route.fetch();
+      return route.abort();
+    }
+    if (answer === "refuse")
+      return route.fulfill({ status: 403, json: { status: 403, title: "Forbidden" } });
+    return route.continue();
+  });
+
+  // No answer: it goes again by itself, and what is being written stays.
+  await field.fill(text);
+  await field.press("Enter");
+  await expect.poll(() => ids.length).toBe(1);
+  answer = "pass";
+  await field.fill("Nästa mening");
+  await expect(sent).toHaveCount(1);
+  await expect(waiting).toHaveCount(0);
+  await expect(field).toHaveValue("Nästa mening");
+
+  // Refused: only the button sends it again.
+  const refused = `Nekas först ${Date.now()}`;
+  answer = "refuse";
+  ids.length = 0;
+  await field.fill(refused);
+  await field.press("Enter");
+  const row = page.getByTestId("chat-pending").filter({ hasText: refused });
+  await expect(row).toContainText("Kunde inte skickas.");
+  await page.waitForTimeout(3_000);
+  expect(ids).toHaveLength(1);
+  answer = "pass";
+  await row.getByTestId("chat-retry").click();
+  await expect(page.getByTestId("chat-body").filter({ hasText: refused })).toHaveCount(1);
+  expect(new Set(ids).size).toBe(1);
+});

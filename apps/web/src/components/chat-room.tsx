@@ -10,8 +10,15 @@
 
 import type { ChatMessage, ChatPerson, RealtimeServerEvent } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
+import {
+  ApiRefusal,
+  isTemporary,
+  type OutgoingMessage,
+  retryDelayMs,
+  SEND_TIMEOUT_MS,
+} from "./chat-outbox.ts";
 import { EmojiPicker, type EmojiTexts } from "./emoji-picker.tsx";
 import { sameOriginRealtimeUrl } from "./realtime-url.ts";
 
@@ -19,7 +26,11 @@ export interface ChatRoomTexts {
   placeholder: string;
   send: string;
   sending: string;
+  /** Waiting to be sent again by itself. */
   failed: string;
+  /** Refused: sent again only with the button. */
+  refused: string;
+  retry: string;
   edited: string;
   hiddenBySender: string;
   hiddenByModerator: string;
@@ -116,7 +127,7 @@ export function ChatRoom(props: Props) {
   // Oldest first on screen.
   const [messages, setMessages] = useState<ChatMessage[]>(() => [...props.initial].reverse());
   const [cursor, setCursor] = useState(props.initialCursor);
-  const [pending, setPending] = useState<{ id: string; body: string; failed: boolean }[]>([]);
+  const [pending, setPending] = useState<OutgoingMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
@@ -126,7 +137,7 @@ export function ChatRoom(props: Props) {
   const [offline, setOffline] = useState(false);
   /** Why the last attempt failed (no personal data): shown in the banner. */
   const [offlineReason, setOfflineReason] = useState<string | null>(null);
-  /** Counts the connections opened: failed messages are resent on each. */
+  /** Counts the connections opened: waiting messages are resent on each. */
   const [connected, setConnected] = useState(0);
   const [versions, setVersions] = useState<Record<string, { body: string; writtenAt: string }[]>>(
     {},
@@ -140,7 +151,7 @@ export function ChatRoom(props: Props) {
   const newest = useRef<string | null>(props.initial[0]?.id ?? null);
 
   const call = useCallback(
-    async (path: string, init: { method?: string; body?: unknown } = {}) => {
+    async (path: string, init: { method?: string; body?: unknown; timeoutMs?: number } = {}) => {
       const response = await fetch(path, {
         method: init.method ?? "GET",
         headers: {
@@ -149,10 +160,11 @@ export function ChatRoom(props: Props) {
           ...(init.method && init.method !== "GET" ? { "x-csrf-token": csrf } : {}),
         },
         ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+        ...(init.timeoutMs ? { signal: AbortSignal.timeout(init.timeoutMs) } : {}),
       });
       if (!response.ok) {
         const problem = (await response.json().catch(() => null)) as { detail?: string } | null;
-        throw new Error(problem?.detail ?? String(response.status));
+        throw new ApiRefusal(response.status, problem?.detail);
       }
       return response.status === 204 ? null : ((await response.json()) as unknown);
     },
@@ -311,26 +323,43 @@ export function ChatRoom(props: Props) {
     [props.names, texts],
   );
 
-  const send = async (body: string, id = uuidv7(), reply = replyTo) => {
-    setPending((p) => [...p.filter((x) => x.id !== id), { id, body, failed: false }]);
-    setDraft("");
-    setReplyTo(null);
+  /** Sends a message, or sends it again; what is in the field is left alone. */
+  const deliver = async (message: OutgoingMessage) => {
+    const { id, body, replyToId } = message;
+    const update = (state: OutgoingMessage["state"], attempts = message.attempts) =>
+      setPending((p) => p.map((x) => (x.id === id ? { ...x, state, attempts } : x)));
+    update("sending");
     try {
       const sent = (await call(`${base}/messages`, {
         method: "POST",
-        body: { id, body, ...(reply ? { replyToId: reply.id } : {}) },
+        body: { id, body, ...(replyToId ? { replyToId } : {}) },
+        timeoutMs: SEND_TIMEOUT_MS,
       })) as ChatMessage;
       merge([sent]);
     } catch (error) {
       if (error instanceof Error && error.message === "chat_muted") {
         // Muted (P2.1 part B): the message is not queued for a resend.
         setPending((p) => p.filter((x) => x.id !== id));
-        setDraft(body);
+        setDraft((current) => current || body);
         setNotice(texts.muted);
         return;
       }
-      setPending((p) => p.map((x) => (x.id === id ? { ...x, failed: true } : x)));
+      update(isTemporary(error) ? "waiting" : "refused", message.attempts + 1);
     }
+  };
+
+  const send = (body: string) => {
+    const message: OutgoingMessage = {
+      id: uuidv7(),
+      body,
+      replyToId: replyTo?.id ?? null,
+      state: "sending",
+      attempts: 0,
+    };
+    setPending((p) => [...p, message]);
+    setDraft("");
+    setReplyTo(null);
+    void deliver(message);
   };
 
   const report = async (messageId: string) => {
@@ -358,10 +387,25 @@ export function ChatRoom(props: Props) {
     });
   };
 
-  // Failed messages are resent when the connection is back (same ID: never twice).
+  // What could not be sent is sent again after a pause, also while the
+  // connection is up (one failed request does not close it), and at once when
+  // the connection is back (same ID: never twice).
+  const resend = useEffectEvent((ids: string[] | null) => {
+    for (const p of pending)
+      if (p.state === "waiting" && (!ids || ids.includes(p.id))) void deliver(p);
+  });
+  const waiting = pending.filter((p) => p.state === "waiting");
+  const waitingKey = waiting.map((p) => `${p.id}:${p.attempts}`).join(" ");
   useEffect(() => {
-    if (connected === 0) return;
-    for (const p of pending.filter((x) => x.failed)) void send(p.body, p.id, null);
+    if (!waitingKey) return;
+    const timers = waitingKey.split(" ").map((entry) => {
+      const [id = "", attempts] = entry.split(":");
+      return setTimeout(() => resend([id]), retryDelayMs(Number(attempts)));
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [waitingKey]);
+  useEffect(() => {
+    if (connected > 0) resend(null);
   }, [connected]);
 
   const typingNames = Object.keys(typing)
@@ -675,7 +719,23 @@ export function ChatRoom(props: Props) {
               data-testid="chat-pending"
             >
               <p className="whitespace-pre-wrap break-words">{p.body}</p>
-              <p className="text-xs text-muted">{p.failed ? texts.failed : texts.sending}</p>
+              <p className="text-xs text-muted">
+                {p.state === "sending"
+                  ? texts.sending
+                  : p.state === "waiting"
+                    ? texts.failed
+                    : texts.refused}{" "}
+                {p.state === "sending" ? null : (
+                  <button
+                    type="button"
+                    className="underline"
+                    data-testid="chat-retry"
+                    onClick={() => void deliver(p)}
+                  >
+                    {texts.retry}
+                  </button>
+                )}
+              </p>
             </li>
           ))}
         </ol>
@@ -689,7 +749,7 @@ export function ChatRoom(props: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             const body = draft.trim();
-            if (body) void send(body);
+            if (body) send(body);
           }}
         >
           {replyTo ? (
@@ -720,7 +780,7 @@ export function ChatRoom(props: Props) {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   const body = draft.trim();
-                  if (body) void send(body);
+                  if (body) send(body);
                 }
               }}
             />

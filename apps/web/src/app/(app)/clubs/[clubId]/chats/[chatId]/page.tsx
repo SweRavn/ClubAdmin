@@ -86,6 +86,8 @@ export default async function ChatPage({ params, searchParams }: Params) {
     send: t("chat.send"),
     sending: t("chat.sending"),
     failed: t("chat.failed"),
+    refused: t("chat.refused"),
+    retry: t("chat.retry"),
     edited: t("chat.edited"),
     hiddenBySender: t("chat.hiddenBySender"),
     hiddenByModerator: t("chat.hiddenByModerator"),
