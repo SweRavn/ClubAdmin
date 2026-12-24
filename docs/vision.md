@@ -1,5 +1,9 @@
 # Vision
 
+Why Laganda exists and what it stands for: the [manifesto](../MANIFESTO.md)
+("the Wikipedia of non-profit clubs", decided 2026-12-24). This document turns
+it into goals and principles.
+
 ## Problem
 
 Swedish and other European sports clubs run on volunteers. The tools they use
@@ -52,6 +56,14 @@ A fast, secure, open-source club management system that:
 5. **Country-agnostic core, country packs and plugins at the edge.**
 6. **Open data.** Full export in documented formats. No lock-in.
 7. **Boring, maintainable technology.** One language, one database, few moving parts.
+8. **Openness is favoured, never forced.** Laganda makes it easy to show the
+   members what the club decided and where its money goes, and recommends it;
+   how a club is run is the club's own choice (except what protects people and
+   what the law requires). Openness is about the club's affairs, never about
+   people's data: where the two collide, principle 3 wins.
+9. **Cheap to run, and open about the cost.** Every feature is weighed against
+   what it costs to run, and those who share the cost can see how it is made
+   up.
 
 ## Non-goals (for now)
 

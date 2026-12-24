@@ -148,6 +148,7 @@ have settled.
 | [P3.22](prompts/P3.22-match-documentation.md) (built) | **Match documentation and playing time** (ADR 0072, decided 2026-12-22). A match gets one record and one clock that tools attach to, working without a network. First tool: playing time, where the coach chooses a sport and a formation (shipped or the club's own), sees the players at their positions and substitutes in two taps; only the coaches see it. Then spoken notes and the season summary, then the score. Filming is Phase 4. | P1.5, P2.10, P2.11 | ADR 0072 |
 | [P3.23](prompts/P3.23-activity-profiles.md) | **Activity profiles: sport, music and scouting** (ADR 0073, accepted 2026-12-23; part A built: profiles, own kinds and details, parts of a group, tools; part B built: choir, orchestra and music teaching, with a repertoire, sheet music and a concert's programme, also offline in the app; part C built: scout troop, with patrols and badges). A group chooses what it does, or has it from its section: its own words, kinds of activity, fields, parts (voices, patrols, lines) and tools. Match documentation moves in as the first tool; music gets a repertoire, scouting badges. Clubs make profiles of their own without code. | P3.20, P3.22 | ADR 0073 |
 | [P3.24](prompts/P3.24-volleyball-and-rule-cards.md) | **Volleyball at every level, beach, and the rules at hand** (ADR 0073, accepted 2026-12-23; part A built: the forms, their ways to play, rule cards and the tool "Regler"; part B built: who serves and who rests, from the score). Kidsvolley levels 1 to 3, 4 v 4 levels 4 to 7, six a side, beach and junior beach as game forms; a rule card for each, also without a network; who serves next, computed from the score. | P3.23 | ADR 0073 |
+| [P3.25](prompts/P3.25-my-training.md) (designed) | **My training ("Min träning")** (ADR 0082, decided 2026-12-24). A personal overview of one's own training: the clubs' sessions and workouts of one's own (running, walking, gym, swimming, skiing first, as modules), tracking by GPS in the app with pace, distance and a map, weights at the gym. Everything tracked can be shared with the coach, and the person chooses what, per team; coaches comment and suggest workouts; friends follow each other. Belongs to the person, not the club; routes are cut before anyone else sees them; maps from our own server. | P3.9–P3.15 | — |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
@@ -214,6 +215,30 @@ than a package inside Phase 3; when the breached-password service cannot be
 reached, the password is accepted and the miss is logged and counted (fail
 open), so an outage at Have I Been Pwned never stops people from
 registering or resetting a password.
+
+## Fas D — Democratic club governance
+
+From the [manifesto](../MANIFESTO.md). D.3–D.5 are **to be discussed
+with the maintainer before anything is designed or built** (2026-12-24). The frame: Laganda
+influences as little as possible how a club is run. It recommends and offers
+features for open governance, forces nobody, and favours openness, above all
+about where the money goes.
+
+| ID | Work package | Depends on | State |
+|---|---|---|---|
+| D.1 | **Open costs of Laganda.** A public page with what the hosted service costs to run (servers, storage, messages, work), month by month, and how the cost is shared; on every invoice, how the club's amount was worked out. | billing (P1.13) | direction decided, below |
+| [D.2](prompts/D.2-where-the-money-goes.md) (designed) | **Where the money goes in the club** (ADR 0083, decided 2026-12-24). What each section, team and age group brings in and what it costs, and which parts carry others. Every member sees it from the start; the board may limit it, and then the page says so. The club chooses how shared costs are divided, and the way is always shown. Never judged, no badges, no comparison between clubs. | P3.10 | designed |
+| D.3 | **The open club.** The club may gather what it already has (adopted decisions, minutes, budget and outcome, offices) on one page for its members. | P3.10 | idea |
+| D.4 | **Tools for meetings and members' say,** for clubs that want them: motions, voting registers, votes, polls. The statutes and the club decide; Laganda sets no rules of its own. | P2.4 | idea |
+| D.5 | **Clubs shape Laganda.** Clubs propose and prioritise what is built next, in the open; how the project itself is governed. | D.1 | idea |
+
+**Decided 2026-12-24 for D.1:** the cost is shared by the number of active
+members, free for the smallest clubs and with a cap for the largest; the
+maintainer's own working time is a line of its own in the open costs; a surplus
+goes to a visible buffer, and the price is lowered when the buffer is full;
+only what has a cost of its own costs extra (such as domains, SMS and
+streaming), everything else is included for all; D.1 is in place before the
+first invoice, the rest after phase 3. Amounts and limits remain to be decided.
 
 ## Phase 4 — Heavy and specialised
 

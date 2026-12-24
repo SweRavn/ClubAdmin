@@ -30,6 +30,7 @@ import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { subscribeToFeatures } from "../../testing/billing.ts";
 import { actor, buildClub, buildPerson, type BuiltClub } from "../../testing/builders.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
@@ -129,9 +130,16 @@ async function consent(
   );
 }
 
+/** A club whose plan has public pages (CI also runs this with billing on). */
+async function buildPublicClub(): Promise<BuiltClub> {
+  const club = await buildClub(s);
+  await subscribeToFeatures(t, [club.id], ["public_pages"]);
+  return club;
+}
+
 /** A club with its page on, everything allowed, and one children's team. */
 async function setting(overrides: { on?: boolean } = {}) {
-  const club = await buildClub(s);
+  const club = await buildPublicClub();
   await admin(
     `UPDATE clubs SET consent_purposes = ARRAY['photo_publication', 'name_publication',
        'contact_publication'] WHERE id = $1`,
@@ -464,7 +472,7 @@ describe("the database's boundary", () => {
 describe("the page", () => {
   it("off, never turned on, unknown and suspended are the same answer; the preview shows it", async () => {
     const { club } = await setting({ on: false });
-    const never = await buildClub(s);
+    const never = await buildPublicClub();
     const bodies = new Set<string>();
     for (const slug of [club.slug, never.slug, "no-such-club"]) {
       for (const path of ["site", "groups", "groups/flickor-2014", "events", "contacts"]) {
@@ -967,7 +975,7 @@ describe("settings", () => {
   });
 
   it("says what is missing and which colours were made readable", async () => {
-    const club = await buildClub(s);
+    const club = await buildPublicClub();
     const before = await ok<PublicSiteSettings>(
       club.manager,
       "GET",

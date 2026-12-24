@@ -9,6 +9,13 @@ Laganda: an open-source (AGPL-3.0), multi-tenant management system for sports
 clubs. Web (Next.js), iOS/Android (Expo), backend API (NestJS on Fastify),
 PostgreSQL. All TypeScript. See `docs/architecture.md`.
 
+What it stands for is in `MANIFESTO.md`: openness, accessibility and security,
+the lowest possible running cost, and costs that everyone can see. Weigh new
+features against its four questions; an ADR or prompt that adds a running cost
+(a service, storage, messages) says what it costs. Laganda recommends and
+shows but does not decide how a club is run: such features are the club's
+choice. Openness is about the club's affairs, never about people's data (rules 4 and 5 below).
+
 ## Non-negotiable rules
 
 1. **Tenant isolation.** Every club-owned table has a `club_id` column and a
