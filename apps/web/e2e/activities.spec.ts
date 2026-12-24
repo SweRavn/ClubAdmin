@@ -306,7 +306,10 @@ test("Anna answers for Elsa with one tap on the activity page; the note is saved
   await expect(form.getByTestId("response-attending")).toHaveAttribute("aria-pressed", "true");
   await expect(form.getByTestId("response-note")).toHaveValue("Kommer tio minuter sent");
   await form.getByTestId("response-note").fill("Kommer en kvart sent");
+  // The notice may still be the answer's: wait for this save itself.
+  const saved = page.waitForResponse((res) => res.request().method() === "POST");
   await form.getByTestId("response-save").click();
+  expect((await saved).status()).toBeLessThan(400);
   await expect(page.getByTestId("notice")).toBeVisible();
   await expect(form.getByTestId("response-note")).toHaveValue("Kommer en kvart sent");
   // Saved: the same note after a fresh load.
