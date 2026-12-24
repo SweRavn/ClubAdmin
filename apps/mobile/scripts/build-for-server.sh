@@ -17,6 +17,9 @@
 # --bundle makes the signed bundle (AAB) Google Play takes instead; the upload
 # key comes from ANDROID_UPLOAD_KEYSTORE, ANDROID_UPLOAD_KEYSTORE_PASSWORD and
 # ANDROID_UPLOAD_KEY_ALIAS (docs/operations/google-play.md).
+# With --updates-certificate the app takes updates over the air (P3.17,
+# docs/operations/production.md, "Updating the mobile app"), and what it was
+# built with is kept in .local/app-updates for scripts/publish-app-update.sh.
 # Prints the APK's path; install it with `adb install` or send it to the phone.
 set -euo pipefail
 
@@ -24,6 +27,7 @@ MOBILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 env_file="" domain="" app="" api="" auth="" client_id="" project_id=""
 variant=preview arch="arm64-v8a" out="" dry_run=false bundle=false check=true
+updates_url="" updates_certificate="${EXPO_UPDATES_CERTIFICATE:-}" settings_only=false
 
 usage() {
   cat <<'EOF'
@@ -38,6 +42,11 @@ Usage: build-for-server.sh (--env FILE | --domain DOMAIN --client-id ID --projec
   --arch A           CPU architectures, comma-separated (default arm64-v8a; emulators: x86_64)
   --bundle           the signed bundle for Google Play (.aab, all phone architectures)
   --version-code N   its number, higher than the last uploaded (default: minutes since 2026)
+  --updates-certificate FILE   the app takes updates signed for this certificate
+                     (or EXPO_UPDATES_CERTIFICATE); without it, no updates
+  --updates-url URL  the update server (default: https://UPDATES_DOMAIN/manifest from
+                     --env, or updates.DOMAIN)
+  --settings-only    write .local/app-updates/<variant>.env and stop
   --no-server-check  build although the server does not answer yet
   --out FILE         where the APK goes (default apps/mobile/build/laganda-<api host>.apk)
   --dry-run          print the settings and stop
@@ -57,6 +66,9 @@ while [ "$#" -gt 0 ]; do
     --arch) arch="${2:?}"; shift 2 ;;
     --bundle) bundle=true; shift ;;
     --version-code) export APP_VERSION_CODE="${2:?}"; shift 2 ;;
+    --updates-certificate) updates_certificate="${2:?}"; shift 2 ;;
+    --updates-url) updates_url="${2:?}"; shift 2 ;;
+    --settings-only) settings_only=true; shift ;;
     --no-server-check) check=false; shift ;;
     --out) out="${2:?}"; shift 2 ;;
     --dry-run) dry_run=true; shift ;;
@@ -84,6 +96,7 @@ if [ -n "$env_file" ]; then
   client_id="${client_id:-$(from_env AUTH_MOBILE_CLIENT_ID)}"
   project_id="${project_id:-$(from_env AUTH_PROJECT_ID)}"
   port="$(from_env CADDY_HTTPS_PORT)"
+  updates="$(from_env UPDATES_DOMAIN)"
   for key in PRODUCT_NAME APP_ID APP_SCHEME; do
     value="$(from_env "$key")"
     [ -z "$value" ] || export "$key=$value"
@@ -95,6 +108,7 @@ if [ -n "$domain" ]; then
   app="${app:-$domain}"
   api="${api:-api.$domain}"
   auth="${auth:-auth.$domain}"
+  updates="${updates:-updates.$domain}"
 fi
 [ -n "$api" ] && [ -n "$auth" ] && [ -n "$app" ] || die "the server's domains are missing (--env or --domain)"
 [ -n "$client_id" ] || die "the mobile client ID is missing (--client-id or AUTH_MOBILE_CLIENT_ID in --env)"
@@ -109,6 +123,35 @@ export MOBILE_WEB_URL="https://$app$suffix"
 export AUTH_ISSUER="https://$auth$suffix"
 export AUTH_MOBILE_CLIENT_ID="$client_id"
 export AUTH_PROJECT_ID="$project_id"
+unset EXPO_UPDATES_URL EXPO_UPDATES_CERTIFICATE
+if [ -n "$updates_certificate" ]; then
+  [ -f "$updates_certificate" ] || die "no file $updates_certificate (--updates-certificate)"
+  [ -n "$updates_url" ] || [ -n "${updates:-}" ] ||
+    die "which update server? --updates-url (this server has none: scripts/install.sh --updates)"
+  export EXPO_UPDATES_URL="${updates_url:-https://$updates$suffix/manifest}"
+  EXPO_UPDATES_CERTIFICATE="$(cd "$(dirname "$updates_certificate")" && pwd)/$(basename "$updates_certificate")"
+  export EXPO_UPDATES_CERTIFICATE
+elif [ -n "$updates_url" ] || [ "$settings_only" = true ]; then
+  die "updates need the signing certificate (--updates-certificate)"
+fi
+
+# What scripts/publish-app-update.sh must know to make updates for this app. No
+# secrets; the version of the native code is worked out from it.
+write_settings() {
+  local file="$MOBILE/../../.local/app-updates/$variant.env" key
+  mkdir -p "$(dirname "$file")"
+  for key in MOBILE_API_URL MOBILE_WEB_URL AUTH_ISSUER AUTH_AUDIENCE AUTH_MOBILE_CLIENT_ID AUTH_PROJECT_ID \
+    PRODUCT_NAME APP_ID APP_SCHEME EXPO_PROJECT_ID EXPO_OWNER GOOGLE_SERVICES_FILE \
+    MOBILE_IOS_APP_ID SOURCE_URL EXPO_UPDATES_URL EXPO_UPDATES_CERTIFICATE; do
+    [ -z "${!key:-}" ] || printf '%s=%s\n' "$key" "${!key}"
+  done >"$file"
+  printf 'Settings  %s\n' "$file"
+}
+if [ "$settings_only" = true ]; then
+  write_settings
+  exit 0
+fi
+
 kind=APK extension=apk
 if [ "$bundle" = true ]; then
   kind=Bundle extension=aab arch="armeabi-v7a,arm64-v8a,x86,x86_64"
@@ -124,6 +167,7 @@ out="${out:-$MOBILE/build/laganda-$api.$extension}"
 printf 'Variant   %s (%s)\nAPI       %s\nWeb       %s\nLogin     %s\nClient    %s\nProject   %s\nVersion   %s\n%-9s %s\n' \
   "$variant" "$arch" "$MOBILE_API_URL" "$MOBILE_WEB_URL" "$AUTH_ISSUER" "$client_id" "$project_id" \
   "${APP_VERSION_CODE:-1}" "$kind" "$out"
+printf 'Updates   %s\n' "${EXPO_UPDATES_URL:-off}"
 [ "$dry_run" = false ] || exit 0
 
 # The server answers: a build for a server that is not there wastes ten minutes.
@@ -152,3 +196,7 @@ fi
 mkdir -p "$(dirname "$out")"
 cp "$built" "$out"
 printf '\n%s\n' "$out"
+if [ -n "${EXPO_UPDATES_URL:-}" ]; then
+  write_settings
+  printf 'When you give out this build: scripts/publish-app-update.sh released %s android\n' "$variant"
+fi

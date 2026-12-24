@@ -160,7 +160,7 @@ fi
 # The database last, when the rest is known to work.
 replacing=true
 updated=()
-for service in grafana clamav caddy web worker api valkey postgres; do
+for service in grafana clamav caddy updates web worker api valkey postgres; do
   [ -n "${waiting[$service]:-}" ] || continue
   image="$(service_image "$service")"
   running="$(running_image "$service")"

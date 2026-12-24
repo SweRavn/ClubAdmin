@@ -31,7 +31,7 @@ receivers:
       - type: filter
         expr: >-
           not (attributes.attrs?.["com.docker.compose.service"] in
-          ["caddy", "zitadel", "zitadel-login", "api", "worker", "web"])
+          ["caddy", "zitadel", "zitadel-login", "api", "worker", "web", "updates"])
       # Caddy's own health check, every few seconds.
       - type: filter
         expr: 'attributes.log contains "\"logger\":\"admin.api\""'

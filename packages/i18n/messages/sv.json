@@ -465,6 +465,7 @@
     "clientApp": "App",
     "clientWeb": "Webbläsare",
     "update": "Uppdatering {id}",
+    "updating": "Uppdaterar {product} …",
     "licences": "Licenser för tredjepartskod",
     "clubs": "Föreningar",
     "outboxWaiting": "{count, plural, one {# ändring} other {# ändringar}} väntar på att skickas",

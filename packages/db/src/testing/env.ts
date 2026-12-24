@@ -21,7 +21,7 @@ export function testEnv(): TestEnv {
     );
   }
   const passwords = passwordsFromEnv();
-  for (const role of ["owner", "app", "operator", "retention"] as const) {
+  for (const role of ["owner", "app", "operator", "retention", "updates"] as const) {
     if (!passwords[role])
       throw new Error(
         `Integration tests need the ${role} role password (run \`pnpm dev:services\`).`,

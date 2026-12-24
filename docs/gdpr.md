@@ -12,6 +12,11 @@
   the device's push token, a title and body without people's names
   (or only "New notification" with lock-screen text off), the notice's ID
   and a path with IDs. Without `PUSH_PROVIDER` nothing leaves the server.
+- **App updates** (P3.17): the app asks the installation's own update server
+  for updates, as part of the service. The question holds the platform, the
+  app's version and the update it runs, nothing about the person, and neither
+  it nor the address is logged. No other company is involved, so there is no
+  sub-processor.
 - **Breached passwords** (S.1, ADR 0005): when someone chooses a password,
   the server asks Have I Been Pwned (`api.pwnedpasswords.com`) for the
   known breached passwords whose hash starts with the same five characters.

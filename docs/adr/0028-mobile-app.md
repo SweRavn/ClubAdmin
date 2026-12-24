@@ -163,3 +163,31 @@ bounds how long a revocation that did not reach Valkey can be missed.
 Suspending a compromised administrator also denies every session Zitadel
 lists for the login. The list of a person's sessions itself is still only in
 Valkey: after a restart an app session is listed again at its next request.
+
+**Amendment (2026-12-24): updates from our own server (P3.17).** The update
+server that this ADR left out is built (`apps/updates`), without EAS.
+
+- **Signed, always.** An app built with `EXPO_UPDATES_URL` must also have
+  `EXPO_UPDATES_CERTIFICATE`, or the build stops. The app refuses a manifest
+  or a rollback without a valid signature. Signing happens where the update is
+  published; the installation never has the key.
+- **The list is in PostgreSQL**, in the schema `updates`, and the files in the
+  bucket `app-updates`, named by their SHA-256. The server has a database role
+  (`laganda_updates`) that sees only what is served, and a storage key that
+  only reads. A check is one indexed query.
+- **Channels** are the variants `preview` and `production`. Both have a
+  runtime version of their own (app ID, URLs and certificate differ), so one
+  export is signed twice when it is published to preview, and promotion serves
+  the prepared one: the same files, and no key needed.
+- **Rollback** is a new signed statement, since apps only move forward in
+  time: a copy of the previous update with a new ID and time, or "back to the
+  app's own bundle".
+- **Critical updates** carry a time: an app running something older reloads
+  the next time it comes to the foreground, on a tab, with nothing being typed
+  or waiting to be sent. The way back to the app's own bundle counts as
+  critical.
+- The runtime version leaves out what does not change the native code (the
+  source link, the version code: `apps/mobile/fingerprint.config.js`).
+- The app in the stores connects to the hosted service only
+  ([#12](https://github.com/SweRavn/ClubAdmin/issues/12)). Those who run their
+  own server build their own app, with their own key, or without updates.

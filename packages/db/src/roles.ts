@@ -4,6 +4,7 @@ export const ROLES = {
   app: "laganda_app",
   operator: "laganda_operator",
   retention: "laganda_retention",
+  updates: "laganda_updates",
 } as const;
 
 export type RoleKey = keyof typeof ROLES;
@@ -14,4 +15,5 @@ export const ROLE_PASSWORD_ENV: Record<RoleKey, string> = {
   app: "DB_APP_PASSWORD",
   operator: "DB_OPERATOR_PASSWORD",
   retention: "DB_RETENTION_PASSWORD",
+  updates: "DB_UPDATES_PASSWORD",
 };

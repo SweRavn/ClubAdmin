@@ -6,6 +6,7 @@
 import { appendFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 
+import { APP_UPDATES_USAGE, appUpdates } from "./app-updates/cli.ts";
 import { compose } from "./docker.ts";
 import { loadOpsEnv, required } from "./env.ts";
 import { checkObjectLock, LOCKED_BUCKETS, objectLockExitCode } from "./object-lock.ts";
@@ -29,6 +30,7 @@ const USAGE = `Usage: pnpm ops:<command> [options]
                     erase again everyone in the deletion ledger (after any restore)
   backup full|diff|incr|monthly|files|vault
                     run a backup now in the backup sidecar
+${APP_UPDATES_USAGE}
   object-lock       check that the backup bucket, the file replica and the audit
                     stream (and the vault, if there is one) are immutable (object lock)
 
@@ -144,6 +146,8 @@ async function main(argv: string[]): Promise<number> {
       }
       return objectLockExitCode(reports);
     }
+    case "app-updates":
+      return appUpdates(env, args);
     case undefined:
     case "help":
     case "--help":

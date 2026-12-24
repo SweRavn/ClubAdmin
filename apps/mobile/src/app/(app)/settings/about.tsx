@@ -36,8 +36,9 @@ export default function About() {
           <Section title={t("common.appName")}>
             <Row>
               <Muted>{t("footer.version", { version: appVersion() })}</Muted>
+              {/* The end of the ID: its beginning is the time. */}
               {Updates.updateId ? (
-                <Muted>{t("mobile.update", { id: Updates.updateId.slice(0, 8) })}</Muted>
+                <Muted>{t("mobile.update", { id: Updates.updateId.slice(-8) })}</Muted>
               ) : null}
             </Row>
             <Row last>

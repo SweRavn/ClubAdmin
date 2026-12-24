@@ -238,8 +238,9 @@ pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
   its name and identifiers (ADR 0071).
   The build reads `AUTH_MOBILE_CLIENT_ID`, `AUTH_PROJECT_ID`,
   `AUTH_ISSUER` and `MOBILE_API_URL` from the environment (`set -a; .
-./.env.local; set +a` before building), and `EXPO_UPDATES_URL` for
-  over-the-air updates.
+./.env.local; set +a` before building), and `EXPO_UPDATES_URL` with
+  `EXPO_UPDATES_CERTIFICATE` for updates over the air (never in a
+  development build).
 - **iOS simulator:** it shares this machine's network; `pnpm dev:trust-ca
 --ios` adds Caddy's CA to the booted simulators. The names must resolve
   (see `pnpm dev:doctor`).
@@ -288,6 +289,18 @@ APP_SCHEME=laganda-dev apps/mobile/maestro/03-language.yaml`; CI runs
   bundle without development code, size budget), `pnpm licenses:check
 --mobile`, and after changing dependencies `pnpm --filter
 @laganda/mobile licenses:generate` (the About screen's licence list).
+
+### App updates (P3.17)
+`apps/updates` is not started by `pnpm dev`: development builds take no
+updates. To try it, add `UPDATES_S3_ACCESS_KEY_ID` (`GK` and 24 hex digits)
+and `UPDATES_S3_SECRET_ACCESS_KEY` (64 hex digits) to `.env.local`, run
+`pnpm dev:services` (it makes the bucket), and start `apps/updates` with
+`DATABASE_UPDATES_URL` for the role `laganda_updates`; Caddy serves it at
+`https://updates.laganda.localhost`. `APP_UPDATES_DIRECT=true` makes
+`scripts/publish-app-update.sh` use the database and storage in the
+environment. `.github/workflows/app-updates-e2e.yml` does all of it with a
+preview build, on the emulator (`E2E_LOCAL_CA=true` lets that build trust
+the local CA, for `*.laganda.localhost` only).
 
 ## Database
 

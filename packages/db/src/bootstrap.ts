@@ -37,7 +37,7 @@ export async function bootstrapRoles(
   await client.query(readFileSync(ROLES_SQL, "utf8"));
   // The application runs short queries: JIT compilation costs more than it
   // saves (about 90 ms on a page of a 10,000-member register, P1.2).
-  for (const role of [ROLES.app, ROLES.operator]) {
+  for (const role of [ROLES.app, ROLES.operator, ROLES.updates]) {
     await client.query(`ALTER ROLE ${client.escapeIdentifier(role)} SET jit = off`);
   }
   for (const [key, password] of Object.entries(passwords) as [RoleKey, string][]) {
@@ -53,7 +53,7 @@ export async function bootstrapRoles(
  */
 export async function bootstrapDatabase(client: pg.Client, database: string): Promise<void> {
   const db = client.escapeIdentifier(database);
-  const { owner, app, operator, retention } = ROLES;
+  const { owner, app, operator, retention, updates } = ROLES;
   await client.query(`REVOKE ALL ON DATABASE ${db} FROM PUBLIC`);
   await client.query(
     `GRANT CONNECT, TEMPORARY ON DATABASE ${db} TO ${owner}, ${app}, ${operator}, ${retention}`,
@@ -61,6 +61,18 @@ export async function bootstrapDatabase(client: pg.Client, database: string): Pr
   await client.query(`GRANT CREATE ON DATABASE ${db} TO ${owner}`);
   await client.query(`ALTER SCHEMA public OWNER TO ${owner}`);
   await client.query(`REVOKE CREATE ON SCHEMA public FROM PUBLIC`);
+  // The update server (P3.17). Its schema's migration may have run before the
+  // role existed; before the migration there is nothing to grant.
+  await client.query(`GRANT CONNECT ON DATABASE ${db} TO ${updates}`);
+  await client.query(`
+    DO $grants$
+    BEGIN
+      IF to_regclass('updates.releases') IS NOT NULL THEN
+        GRANT USAGE ON SCHEMA updates TO ${updates};
+        GRANT SELECT ON updates.releases TO ${updates};
+      END IF;
+    END
+    $grants$`);
 }
 
 export async function bootstrap(options: BootstrapOptions): Promise<void> {

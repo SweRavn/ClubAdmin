@@ -43,7 +43,9 @@ keytool -genkeypair -keystore laganda-upload.p12 -storetype PKCS12 \
 base64 -w0 laganda-upload.p12        # macOS: base64 -i laganda-upload.p12
 ```
 
-Keep the file and its password in the password manager. Then in GitHub:
+Keep the file and its password in the password manager. If the app is to take
+[updates over the air](production.md#updating-the-mobile-app), set that up before
+the first build: the certificate is compiled in. Then in GitHub:
 Settings → Environments → New environment `google-play`:
 
 - *Deployment branches*: only `main`. *Required reviewers*: you.

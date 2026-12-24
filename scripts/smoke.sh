@@ -73,6 +73,18 @@ object_storage() {
   }
   echo "HTTP $status from Garage"
 }
+# The update check of an app that no update is made for (P3.17).
+update_server() {
+  local status
+  status="$(public_curl "$(env_get UPDATES_DOMAIN)" /manifest -o /dev/null -w '%{http_code}' \
+    -H 'expo-protocol-version: 1' -H 'expo-platform: android' -H 'expo-channel-name: production' \
+    -H 'expo-runtime-version: smoke-test' || true)"
+  [ "$status" = 204 ] || {
+    echo "HTTP ${status:-none}"
+    return 1
+  }
+  echo "HTTP 204 (no update)"
+}
 containers() {
   local service state bad=""
   for service in "${APPS[@]}"; do
@@ -84,7 +96,7 @@ containers() {
     echo "$bad"
     return 1
   }
-  echo "api, worker and web healthy"
+  echo "${APPS[*]} healthy"
 }
 
 echo "Smoke test of $(env_get PUBLIC_WEB_URL) ($expected)"
@@ -94,5 +106,6 @@ check "API: running version" api_version
 check "Zitadel: OpenID configuration" issuer
 check "Zitadel: closed to the public" zitadel_closed
 check "object storage host" object_storage
+[ -z "$(env_get UPDATES_DOMAIN)" ] || check "app updates" update_server
 check "containers" containers
 [ "$failures" -eq 0 ] || die "$failures check(s) failed"

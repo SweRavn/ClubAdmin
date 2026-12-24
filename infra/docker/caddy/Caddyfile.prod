@@ -1,5 +1,5 @@
 # Production reverse proxy (P3.16, infra/docker/compose.prod.yml): HTTPS for
-# the four public hosts in .env. Certificates come from Let's Encrypt
+# the public hosts in .env. Certificates come from Let's Encrypt
 # (CADDY_TLS=acme, HTTP-01 or TLS-ALPN on ports 80/443), through the DNS-01
 # challenge (CADDY_TLS=dns, a Caddy image with the DNS provider's module) or,
 # on test installations without public names, from Caddy's own CA
@@ -140,4 +140,19 @@ http://:8090 {
 {$S3_DOMAIN} {
 	header -Server
 	reverse_proxy garage:3900
+}
+
+# Updates of the mobile app (P3.17, UPDATES_DOMAIN in .env); a name that
+# never exists where they are not turned on. No access log.
+{$UPDATES_DOMAIN} {
+	import common
+	@public path /manifest /assets/*
+	handle @public {
+		reverse_proxy updates:4100 {
+			import upstream
+		}
+	}
+	handle {
+		respond 404
+	}
 }

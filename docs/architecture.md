@@ -48,6 +48,7 @@ flowchart LR
 | Mobile | Expo (React Native), Expo Router, TanStack Query with persisted cache | Member/leader app, push, offline read access |
 | API | NestJS on Fastify, Zod, Drizzle | REST API (`/api/v1`), WebSocket gateway, authorization, business logic |
 | Worker | Graphile Worker (jobs stored in Postgres) | Email, push, reminders, exports, report generation, image processing, scheduled jobs |
+| App updates (optional) | `apps/updates`: Fastify, Expo Updates protocol | Signed updates of the mobile app's JavaScript (ADR 0028) |
 | Identity | Zitadel (OIDC) | Login, passkeys, MFA, social login, later eID (BankID/Freja) via OIDC broker |
 | Database | PostgreSQL 18+ (built-in `uuidv7()`), Drizzle ORM | System of record, RLS-based tenant isolation, full-text search |
 | Cache / realtime | Valkey (BSD-3 Redis fork) | Permission cache, rate limiting, WebSocket fan-out between API instances |
@@ -136,6 +137,7 @@ Planned modules (see `roadmap.md` for order):
 | `laganda_app` | API, worker | DML on application tables, subject to RLS; insert-only on audit; read-only on history; no DDL, no `BYPASSRLS`. |
 | `laganda_operator` | operator tooling | Like the app role, but every change must identify an operator (`app.actor_kind = 'operator'`), or it is rejected. |
 | `laganda_retention` | retention and erasure jobs (the worker's `DATABASE_RETENTION_URL` handle, P1.8a) | May delete or scrub history and audit rows, across clubs; the only role that may call `privacy.erase_person` and `privacy.purge_former_member`. |
+| `laganda_updates` | the app's update server (P3.17) | Reads the served rows of `updates.releases`; nothing else. |
 
 `pnpm db:bootstrap` (superuser, idempotent) creates them from
 `packages/db/sql/roles.sql` and sets passwords from `DB_*_PASSWORD`;
@@ -459,6 +461,17 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   which server features the app uses (ADR 0029). JavaScript updates through
   `expo-updates` (runtime version = native fingerprint).
 
+### App updates (`apps/updates`, P3.17)
+`GET /manifest` answers an app's question (platform, channel, runtime version
+in headers) with the one served row in `updates.releases` (one indexed
+query), byte for byte as it was signed: an update, the way back to the app's
+own bundle, or 204. `GET /assets/<sha256>` streams a file from the bucket
+`app-updates`; it never changes, so it is cached for good. Publishing is
+`scripts/publish-app-update.sh`: it builds and signs on the publisher's
+machine and hands the result to `laganda-tools app-updates`
+(`packages/ops/src/app-updates`), which checks it and writes the files before
+the row. How to use it: `operations/production.md`.
+
 ## Authorization
 
 In-process, relationship-based (ReBAC) policy engine in the `authorization`
@@ -725,7 +738,7 @@ pack's exempt VAT code).
 ## Deployment
 
 - All services ship as OCI images built in CI from one `Dockerfile`
-  (targets `api`, `worker`, `web`, `tools`), signed with cosign, with SBOMs
+  (targets `api`, `worker`, `web`, `updates`, `tools`), signed with cosign, with SBOMs
   (ADR 0070).
 - **Self-hosting:** `infra/docker/compose.yml` with `compose.prod.yml`
   brings up everything (Caddy, web, api, worker, Postgres, Valkey, Zitadel,

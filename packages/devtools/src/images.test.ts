@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The production images and compose files agree with the repository (P3.16):
-// the Dockerfile's Node is the one in .nvmrc, it has the four targets the
+// the Dockerfile's Node is the one in .nvmrc, it has the targets the
 // compose file and the CI workflow use, and every new variable of the
 // production files is documented in .env.example.
 
@@ -24,10 +24,10 @@ describe("Dockerfile", () => {
     expect(image?.[1]).toBe(nvmrc);
   });
 
-  it("has the targets api, worker, web and tools, none of them as root", () => {
+  it("has the targets api, worker, web, updates and tools, none of them as root", () => {
     const targets = [...dockerfile.matchAll(/^FROM \S+ AS (\S+)$/gm)].map((m) => m[1]);
-    expect(targets).toEqual(expect.arrayContaining(["api", "worker", "web", "tools"]));
-    for (const target of ["api", "worker", "web", "tools"]) {
+    expect(targets).toEqual(expect.arrayContaining(["api", "worker", "web", "updates", "tools"]));
+    for (const target of ["api", "worker", "web", "updates", "tools"]) {
       const stage = dockerfile.split(new RegExp(`^FROM runtime AS ${target}$`, "m"))[1] ?? "";
       const body = stage.split(/^FROM /m)[0] ?? "";
       expect(body, target).toMatch(/^USER node$/m);
@@ -38,8 +38,8 @@ describe("Dockerfile", () => {
 describe("compose.prod.yml", () => {
   const compose = read(join(dockerDir, "compose.prod.yml"));
 
-  it("uses the four images", () => {
-    for (const target of ["api", "worker", "web", "tools"]) {
+  it("uses the images", () => {
+    for (const target of ["api", "worker", "web", "updates", "tools"]) {
       expect(compose).toContain(`-${target}:\${LAGANDA_VERSION`);
     }
   });

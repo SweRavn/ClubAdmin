@@ -84,9 +84,11 @@ jobs:
 
           prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/laganda"
           release="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)"
-          for target in api worker web tools; do
+          for target in api worker web updates tools; do
             scan "$RUNNER_TEMP/own" "$prefix-$target:main"
-            [ -z "$release" ] || scan "$RUNNER_TEMP/own" "$prefix-$target:$release"
+            # A release from before P3.17 has no update server.
+            [ -z "$release" ] || ! git grep -q "^FROM runtime AS $target\$" "$release" -- Dockerfile ||
+              scan "$RUNNER_TEMP/own" "$prefix-$target:$release"
           done
           docker build --quiet --tag laganda/postgres:scan infra/backup
           scan "$RUNNER_TEMP/own" laganda/postgres:scan local

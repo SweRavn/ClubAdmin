@@ -40,7 +40,7 @@ jobs:
     name: Install the previous version, deploy this one
     runs-on: ubuntu-24.04
     # Two versions' images are built on the runner (no registry needed).
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       # The runner context is not available in a job's env: set it here.
       - name: The installation directory
@@ -105,6 +105,20 @@ jobs:
       # across both. Ends with one api container again.
       - name: Two API instances behind one Caddy (scripts/two-instances.sh)
         run: bash scripts/two-instances.sh
+
+      # P3.17: turned on afterwards, as an operator does; an update published
+      # with a throwaway key, promoted and taken back.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: App updates (scripts/install.sh --updates, scripts/test-app-updates.sh)
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          bash scripts/install.sh --updates --no-clamav --build
+          bash scripts/smoke.sh
+          bash scripts/test-app-updates.sh
 
       # Unattended, so tested: a deploy and a refresh with an image that does
       # not start must end with the one before.

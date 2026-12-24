@@ -14,6 +14,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
 import { useMe } from "../api/queries.ts";
+import { CriticalUpdates } from "../components/app-update.tsx";
 import { BiometricGate, UpdateGate } from "../components/gates.tsx";
 import { acceptLanguage, resolveLocale, resolveTimeZone } from "../i18n/locale.ts";
 import { I18nProvider } from "../i18n/provider.tsx";
@@ -61,6 +62,7 @@ function LocaleLayer() {
         <UpdateGate>
           <BiometricGate>
             <AppStack />
+            <CriticalUpdates />
           </BiometricGate>
         </UpdateGate>
       </I18nProvider>

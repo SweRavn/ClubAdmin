@@ -26,6 +26,7 @@ services:
     environment:
       WEB_UPSTREAM: ${WEB_UPSTREAM:-host.docker.internal:3000}
       API_UPSTREAM: ${API_UPSTREAM:-host.docker.internal:4000}
+      UPDATES_UPSTREAM: ${UPDATES_UPSTREAM:-host.docker.internal:4100}
     extra_hosts:
       - host.docker.internal:host-gateway
     networks:

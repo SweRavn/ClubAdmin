@@ -22,6 +22,7 @@ later phase. Backup and disaster recovery are in
 | Malicious upload | Malware in a document | Type allow list, size limits, ClamAV scan, serve from separate domain, `Content-Disposition: attachment` |
 | Payment fraud | Someone with a treasurer's session, or an email in the treasurer's name, changes the account members pay to | A second factor and a fresh login to change it, audited; confirm by phone what is asked for by email ([incident.md](operations/incident.md)) |
 | Supply-chain attack | Compromised npm package, image or open-source project | Lockfile, pinned versions and digests, seven days' wait, lifecycle scripts disabled by default, OSV scans of dependencies and images, signed images, SBOM |
+| Compromised update server | Someone who controls the server or its storage serves their own code to every phone | Updates are signed with a key the server never has, and the app refuses anything else (P3.17, ADR 0028); the server's database role and storage key can only read; what is left is that updates can be withheld |
 | New flaws used within hours | AI finds and exploits a published flaw before we update | Daily scans, critical fixes without the wait, images rebuilt weekly with the distribution's fixes and [fetched by the servers themselves](operations/production.md#automatic-security-updates), few exposed services, separated networks |
 | Recorded now, decrypted later | Backups or traffic copied today, read by a future quantum computer | AES-256 for stored data, hybrid keys for the vault and TLS ([ncsc.md](ncsc.md#quantum-safe-cryptography)) |
 | Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md); a vault the server can write but not read (ADR 0074) |
@@ -607,20 +608,33 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - Secrets in `.env`, readable by its owner only, and in the operator's
   password manager; never in the repository; rotated on staff changes.
 
+### App updates (P3.17, ADR 0028)
+- The signing key is on the publisher's computer, or in a protected GitHub
+  environment, never on the server or in the repository. Tests: a changed or
+  unsigned manifest, and one signed with another key, are refused with the
+  verification the app uses.
+- The update server is open to everyone and gets no `.env`: the role
+  `laganda_updates` reads the served rows of one table (row-level security),
+  and the storage key reads one bucket. Caddy lets through `/manifest` and
+  `/assets/*` only. Nothing is published over HTTP.
+- An SSH key for publishing from CI is limited to app update commands
+  (`publish-app-update.sh --from-ssh`, a closed list).
+- It logs counts per update ID, never addresses or anything about the phone.
+
 ### Networks
 In production (`infra/docker/compose.prod.yml`, S.3) only Caddy publishes
 ports, and the containers are on four networks:
 
 | Network | On it | Way out to the internet |
 |---|---|---|
-| `backend` | Caddy, web, API, worker, Zitadel, its login pages, Garage, the backup sidecar, the metrics services | yes |
-| `data` | PostgreSQL; API, worker, Zitadel, the backup sidecar | yes (backups) |
+| `backend` | Caddy, web, API, worker, the update server, Zitadel, its login pages, Garage, the backup sidecar, the metrics services | yes |
+| `data` | PostgreSQL; API, worker, the update server, Zitadel, the backup sidecar | yes (backups) |
 | `cache` | Valkey; web, API, worker | no |
 | `scan` | ClamAV, which opens files from strangers; worker | yes (virus signatures) |
 
 So Caddy, the login pages, the metrics and ClamAV cannot reach a database, and
 web cannot reach PostgreSQL. No container can gain privileges
-(`no-new-privileges`); the API, the worker, web, Valkey, ClamAV and Grafana
+(`no-new-privileges`); the API, the worker, web, the update server, Valkey, ClamAV and Grafana
 run as an ordinary user without any capability on a read-only file system. Development keeps one
 network. What is left: [#53](https://github.com/SweRavn/ClubAdmin/issues/53).
 

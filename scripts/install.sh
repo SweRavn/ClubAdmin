@@ -30,6 +30,9 @@ Usage: scripts/install.sh --domain <domain> --email <operator email> [options]
                       uploads cannot be scanned)
   --observability     metrics, alerts and a dashboard on this machine
                       (infra/docker/observability/README.md)
+  --updates           serve updates of the mobile app from this machine, on
+                      updates.D or --updates-domain D (docs/operations/
+                      production.md, "Updating the mobile app")
   --demo              load the demo scenario and create Zitadel users for its
                       personas (password demo-password-123). Test installations
                       only: never on a machine with real members.
@@ -52,7 +55,7 @@ EOF
 
 base="" app="" api="" auth="" s3="" email="" acme_email="" tls="" http_port="" https_port=""
 bind="" project="" version="" mode=auto smtp_url="" clamav=true demo=false checks=true observability=false
-test_server=false test_logins=""
+test_server=false test_logins="" updates=false updates_domain=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --domain) base="$2" && shift ;;
@@ -72,6 +75,8 @@ while [ "$#" -gt 0 ]; do
     --smtp-url) smtp_url="$2" && shift ;;
     --no-clamav) clamav=false ;;
     --observability) observability=true ;;
+    --updates) updates=true ;;
+    --updates-domain) updates=true updates_domain="$2" && shift ;;
     --demo) demo=true ;;
     --test-server) test_server=true ;;
     --test-login) test_logins="${test_logins:+$test_logins,}$2" && shift ;;
@@ -144,7 +149,7 @@ if [ ! -f "$ENV_FILE" ]; then
   # Secrets: generated once for this installation.
   env_set POSTGRES_PASSWORD "$(rand_alnum 32)"
   for key in DB_OWNER_PASSWORD DB_APP_PASSWORD DB_OPERATOR_PASSWORD DB_RETENTION_PASSWORD \
-    ZITADEL_DB_PASSWORD; do
+    DB_UPDATES_PASSWORD ZITADEL_DB_PASSWORD; do
     env_set "$key" "$(rand_alnum 32)"
   done
   env_set ENCRYPTION_MASTER_KEYS "k1:$(rand_b64 32)"
@@ -241,6 +246,22 @@ if [ -n "$(env_get LOG_STREAM_S3_ENDPOINT)" ]; then
   profiles="$(env_get COMPOSE_PROFILES)"
   [[ ",$profiles," == *,log-shipping,* ]] || env_set COMPOSE_PROFILES "${profiles:+$profiles,}log-shipping"
 fi
+# The app's update server (P3.17): its own database role and storage key, which
+# can only read. A rerun keeps it on.
+if [ "$updates" = true ]; then
+  api_domain="$(env_get API_DOMAIN)"
+  [ -n "$updates_domain" ] || updates_domain="$(env_get UPDATES_DOMAIN)"
+  env_set UPDATES_DOMAIN "${updates_domain:-updates.${base:-${api_domain#api.}}}"
+fi
+if [ -n "$(env_get UPDATES_DOMAIN)" ]; then
+  profiles="$(env_get COMPOSE_PROFILES)"
+  [[ ",$profiles," == *,updates,* ]] || env_set COMPOSE_PROFILES "${profiles:+$profiles,}updates"
+  env_default DB_UPDATES_PASSWORD "$(rand_alnum 32)"
+  env_default S3_BUCKET_UPDATES app-updates
+  env_default UPDATES_S3_ACCESS_KEY_ID "GK$(rand_hex 12)"
+  env_default UPDATES_S3_SECRET_ACCESS_KEY "$(rand_hex 32)"
+  include_updates
+fi
 [ "$demo" = false ] || env_set DEMO_INSTALL true
 [ "$test_server" = false ] || env_set TEST_SERVER true
 # Testers often have both servers in the same authenticator app.
@@ -283,6 +304,8 @@ env_set DATABASE_ADMIN_URL "postgresql://$(env_get POSTGRES_USER):$(env_get POST
 env_set DATABASE_URL "postgresql://laganda_app:$(env_get DB_APP_PASSWORD)@postgres:5432/$pg_db"
 env_set DATABASE_OWNER_URL "postgresql://laganda_owner:$(env_get DB_OWNER_PASSWORD)@postgres:5432/$pg_db"
 env_set DATABASE_RETENTION_URL "postgresql://laganda_retention:$(env_get DB_RETENTION_PASSWORD)@postgres:5432/$pg_db"
+[ -z "$(env_get UPDATES_DOMAIN)" ] ||
+  env_set DATABASE_UPDATES_URL "postgresql://laganda_updates:$(env_get DB_UPDATES_PASSWORD)@postgres:5432/$pg_db"
 [ -n "$(env_get SMTP_URL)" ] || warn "SMTP_URL is not set: the apps send no email (--smtp-url; Zitadel: SMTP_HOST_INTERNAL)"
 
 if [ -z "$version" ]; then version="$(env_get LAGANDA_VERSION)"; fi
@@ -301,8 +324,9 @@ if [ "$checks" = true ]; then
       fi
     done
   fi
-  for key in APP_DOMAIN API_DOMAIN AUTH_DOMAIN S3_DOMAIN; do
+  for key in APP_DOMAIN API_DOMAIN AUTH_DOMAIN S3_DOMAIN UPDATES_DOMAIN; do
     host="$(env_get "$key")"
+    [ -n "$host" ] || continue
     if ! getent hosts "$host" >/dev/null 2>&1; then
       if [ "$(env_get CADDY_TLS)" = internal ]; then
         warn "$host does not resolve here: browsers and phones need it in DNS or their hosts file"
@@ -379,13 +403,15 @@ fi
 
 # --- 5. The apps ---------------------------------------------------------------------
 say "Starting the apps"
-services=(api worker web caddy)
+services=("${APPS[@]}" caddy)
 [ "$(env_get BACKUP_ENABLED)" != true ] || services+=(backup)
 [ "$clamav" = false ] || [[ ",$(env_get COMPOSE_PROFILES)," != *,full,* ]] || services+=(clamav)
 [[ ",$(env_get COMPOSE_PROFILES)," != *,observability,* ]] || services+=(otel-collector prometheus alertmanager grafana)
 [[ ",$(env_get COMPOSE_PROFILES)," != *,log-shipping,* ]] || services+=(log-shipper)
-compose up --detach --remove-orphans api worker web
-compose up --detach --wait --wait-timeout 300 api web
+compose up --detach --remove-orphans "${APPS[@]}"
+ready=(api web)
+[ -z "$(env_get UPDATES_DOMAIN)" ] || ready+=(updates)
+compose up --detach --wait --wait-timeout 300 "${ready[@]}"
 compose up --detach "${services[@]}"
 wait_public_ready 180 || die "https://$(env_get API_DOMAIN)$suffix/health/ready did not answer (docker compose logs api caddy)"
 record install - "$version" "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo -)" ok
@@ -399,6 +425,8 @@ Laganda $version is running.
 
 First operator: $(env_get OPERATOR_EMAIL)
 EOF
+[ -z "$(env_get UPDATES_DOMAIN)" ] ||
+  echo "App updates: https://$(env_get UPDATES_DOMAIN)$suffix/manifest (docs/operations/production.md, \"Updating the mobile app\")"
 if [ -n "$operator_password" ]; then
   echo "  One-time password (shown once; change it at the first login): $operator_password"
 fi

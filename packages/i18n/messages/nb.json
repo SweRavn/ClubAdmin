@@ -465,6 +465,7 @@
     "clientApp": "App",
     "clientWeb": "Nettleser",
     "update": "Oppdatering {id}",
+    "updating": "Oppdaterer {product} …",
     "licences": "Lisenser for tredjepartskode",
     "clubs": "Klubber",
     "outboxWaiting": "{count, plural, one {# endring} other {# endringer}} venter på å bli sendt",

@@ -19,6 +19,7 @@ on:
     paths:
       - .github/workflows/android-store.yml
       - apps/mobile/app.config.ts
+      - apps/mobile/fingerprint.config.js
       - apps/mobile/plugins/**
       - apps/mobile/scripts/build-for-server.sh
       - apps/mobile/scripts/check-store-bundle.sh
@@ -82,6 +83,9 @@ jobs:
           PROJECT_ID: ${{ inputs.app == 'test' && vars.TEST_PROJECT_ID || vars.PRODUCTION_PROJECT_ID }}
           EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
           GOOGLE_SERVICES: ${{ vars.GOOGLE_SERVICES_JSON }}
+          # Updates over the air (P3.17), when they are set up (app-updates.yml).
+          UPDATES_URL: ${{ vars.APP_UPDATES_URL }}
+          UPDATES_CERTIFICATE: ${{ vars.APP_UPDATES_CERTIFICATE }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
           ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD || 'throwaway' }}
           ANDROID_UPLOAD_KEY_ALIAS: upload
@@ -96,6 +100,10 @@ jobs:
           if [ -n "$GOOGLE_SERVICES" ]; then
             printf '%s' "$GOOGLE_SERVICES" > "$RUNNER_TEMP/google-services.json"
             export GOOGLE_SERVICES_FILE="$RUNNER_TEMP/google-services.json"
+          fi
+          if [ -n "$UPDATES_URL" ] && [ "$CHECK_ONLY" != true ]; then
+            printf '%s\n' "$UPDATES_CERTIFICATE" > "$RUNNER_TEMP/certificate.pem"
+            options+=(--updates-url "$UPDATES_URL" --updates-certificate "$RUNNER_TEMP/certificate.pem")
           fi
           apps/mobile/scripts/build-for-server.sh --bundle --variant "$variant" \
             --domain "$DOMAIN" --client-id "$CLIENT_ID" --project-id "$PROJECT_ID" \
