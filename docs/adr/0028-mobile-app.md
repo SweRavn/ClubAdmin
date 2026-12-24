@@ -149,3 +149,17 @@ their sign-up forms, documents upload, channel administration (members,
 archiving), safeguarding, roles, club settings, announcement drafts,
 scheduling and statistics. The place list is read with `usage=false`
 (no use counts), a new optional parameter of `GET /clubs/:id/locations`.
+
+**Amendment (2026-12-24): the deny list is kept in PostgreSQL.** Valkey
+keeps nothing over a restart, so a restart forgot the list and let revoked
+phones in again; so did an unreachable Valkey. The truth is now the table
+`revoked_app_sessions` (the session's handle and its expiry after 90 days,
+no person). A revocation writes its row before Valkey, in the transaction
+of its audit event when a person ends their own session. Valkey holds a
+copy, one hash with a marker that says it is complete; the check is still
+one round trip. Without the marker, or without Valkey, PostgreSQL answers
+and the copy is loaded again. The copy expires after ten minutes, which
+bounds how long a revocation that did not reach Valkey can be missed.
+Suspending a compromised administrator also denies every session Zitadel
+lists for the login. The list of a person's sessions itself is still only in
+Valkey: after a restart an app session is listed again at its next request.

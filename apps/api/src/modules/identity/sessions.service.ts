@@ -6,8 +6,9 @@
 // sessions are registered here on their first request (touchMobile). The app
 // holds its own tokens, and ending the Zitadel session does not invalidate
 // its refresh token (checked against Zitadel in apps/web/e2e), so revoking
-// also puts the session on a deny list: the AuthGuard refuses every token of
-// that Zitadel session from then on, refreshed or not (ADR 0028).
+// also puts the session on a deny list (revoked-sessions.ts): the AuthGuard
+// refuses every token of that Zitadel session from then on, refreshed or not
+// (ADR 0028).
 
 import { type ActorContext, audit, type Database } from "@laganda/db";
 import { productName } from "@laganda/i18n";
@@ -26,6 +27,7 @@ import type { FastifyRequest } from "fastify";
 
 import { mobileSessionHandle } from "../../platform/http/session-handle.ts";
 import type { ValkeyClient } from "../../platform/infra/valkey.ts";
+import { insertRevokedSessions, RevokedSessions } from "./revoked-sessions.ts";
 
 export interface ZitadelSessions {
   /** Ends a Zitadel session; ignores sessions that are already gone. */
@@ -33,9 +35,13 @@ export interface ZitadelSessions {
   /**
    * Ends every Zitadel session of a user (a suspended administrator, P1.15
    * A3), also those the app never saw; tokens issued through them stop
-   * working. Returns how many were ended.
+   * working. `beforeEnding` gets the IDs of each batch first. Returns how
+   * many were ended.
    */
-  endAllOf(userId: string): Promise<number>;
+  endAllOf(
+    userId: string,
+    beforeEnding: (sessionIds: readonly string[]) => Promise<void>,
+  ): Promise<number>;
 }
 
 /** Zitadel session API v2 with the laganda-api machine user (IAM_LOGIN_CLIENT). */
@@ -53,7 +59,7 @@ export function zitadelSessions(baseUrl: string, token: string): ZitadelSessions
       if (!res.ok && res.status !== 404)
         throw new Error(`Zitadel session delete failed: HTTP ${res.status}`);
     },
-    async endAllOf(userId) {
+    async endAllOf(userId, beforeEnding) {
       const base = baseUrl.replace(/\/$/, "");
       const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
       let ended = 0;
@@ -71,6 +77,7 @@ export function zitadelSessions(baseUrl: string, token: string): ZitadelSessions
         const body = (await res.json()) as { sessions?: { id?: string }[] };
         const ids = (body.sessions ?? []).flatMap((x) => (x.id ? [x.id] : []));
         if (ids.length === 0) break;
+        await beforeEnding(ids);
         for (const id of ids) await this.end(id);
         ended += ids.length;
       }
@@ -104,10 +111,6 @@ export function zitadelUsers(baseUrl: string, token: string): ZitadelUsers {
 /** How often a mobile session's lastSeenAt is written (per API instance and session). */
 const TOUCH_INTERVAL_MS = 5 * 60_000;
 const TOUCHED_MAX = 50_000;
-/** Revoked mobile sessions, by handle: their tokens are refused (deny list). */
-const revokedKey = (handle: string) => `api:revoked-session:${handle}`;
-/** As long as the session's refresh tokens can live (Zitadel: 90 days at most). */
-const REVOKED_TTL_SECONDS = 90 * 86_400;
 /**
  * How long one API instance trusts a "not revoked" answer. A revocation
  * reaches the other instances at once through REVOKED_CHANNEL; this bounds
@@ -155,6 +158,7 @@ export class SessionsService {
   private readonly notRevoked = new Map<string, number>();
 
   private readonly devices: SessionDevices | undefined;
+  private readonly revoked: RevokedSessions;
   private subscriber: NonNullable<ValkeyClient> | undefined;
 
   constructor(
@@ -162,11 +166,14 @@ export class SessionsService {
     valkey: ValkeyClient,
     zitadel: ZitadelSessions | undefined,
     devices?: SessionDevices,
+    /** Names this database's deny list in Valkey (databaseName). */
+    revokedNamespace = "default",
   ) {
     this.db = db;
     this.valkey = valkey;
     this.zitadel = zitadel;
     this.devices = devices;
+    this.revoked = new RevokedSessions(db, valkey, revokedNamespace);
   }
 
   /** Listens for revocations made on other API instances (forgets their "not revoked"). */
@@ -221,30 +228,32 @@ export class SessionsService {
     return sessions.sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
   }
 
-  /** Revokes one of the acting person's sessions by its handle (audited). Returns false if there is no such session. */
+  /**
+   * Revokes one of the acting person's sessions by its handle (audited).
+   * Returns false if there is no such session. The database first: when a
+   * later step fails, the session is still listed and can be revoked again.
+   */
   async revoke(context: ActorContext & { personId: string }, handle: string): Promise<boolean> {
     const personId = context.personId;
     if (!this.valkey) return false;
     const raw = await this.valkey.hget(personSessionsKey(personId), handle);
     if (!raw) return false;
     const metadata = StoredSessionMetadataSchema.safeParse(JSON.parse(raw));
-    const tx = this.valkey.multi().hdel(personSessionsKey(personId), handle);
-    if (metadata.success && metadata.data.storageId) tx.del(sessionKey(metadata.data.storageId));
-    if (metadata.success && metadata.data.client === "mobile") {
-      tx.set(revokedKey(handle), "1", "EX", REVOKED_TTL_SECONDS);
-    }
-    await tx.exec();
+    const mobile = metadata.success && metadata.data.client === "mobile";
+    await this.db.withActor(context, async (tx) => {
+      if (mobile) await insertRevokedSessions(tx, [handle]);
+      await audit.record(tx, { action: "session.revoked", resourceType: "session" });
+    });
+    const multi = this.valkey.multi().hdel(personSessionsKey(personId), handle);
+    if (metadata.success && metadata.data.storageId) multi.del(sessionKey(metadata.data.storageId));
+    if (mobile) this.revoked.addTo(multi, [handle]);
+    await multi.exec();
     await this.announceRevoked([handle]);
     if (metadata.success && metadata.data.idpSessionId && !metadata.data.devAuth && this.zitadel) {
       await this.zitadel.end(metadata.data.idpSessionId);
     }
     // The phone of an ended app session gets no more push notifications.
-    if (metadata.success && metadata.data.client === "mobile" && this.devices) {
-      await this.devices.removeForSession(context, handle);
-    }
-    await this.db.withActor(context, (tx) =>
-      audit.record(tx, { action: "session.revoked", resourceType: "session" }),
-    );
+    if (mobile && this.devices) await this.devices.removeForSession(context, handle);
     return true;
   }
 
@@ -257,20 +266,22 @@ export class SessionsService {
   async revokeAllOf(personId: string): Promise<number> {
     if (!this.valkey) return 0;
     const entries = await this.valkey.hgetall(personSessionsKey(personId));
-    const tx = this.valkey.multi().del(personSessionsKey(personId));
+    const multi = this.valkey.multi().del(personSessionsKey(personId));
+    const mobile: string[] = [];
     const idpSessions: string[] = [];
     for (const [handle, value] of Object.entries(entries)) {
       const metadata = StoredSessionMetadataSchema.safeParse(JSON.parse(value));
       if (!metadata.success) continue;
-      if (metadata.data.storageId) tx.del(sessionKey(metadata.data.storageId));
-      if (metadata.data.client === "mobile") {
-        tx.set(revokedKey(handle), "1", "EX", REVOKED_TTL_SECONDS);
-      }
+      if (metadata.data.storageId) multi.del(sessionKey(metadata.data.storageId));
+      if (metadata.data.client === "mobile") mobile.push(handle);
       if (metadata.data.idpSessionId && !metadata.data.devAuth) {
         idpSessions.push(metadata.data.idpSessionId);
       }
     }
-    await tx.exec();
+    // The database first: when Valkey fails here, the next try finds them again.
+    await this.revoked.store(mobile);
+    this.revoked.addTo(multi, mobile);
+    await multi.exec();
     await this.announceRevoked(Object.keys(entries));
     if (this.zitadel) {
       for (const id of idpSessions) await this.zitadel.end(id);
@@ -281,27 +292,31 @@ export class SessionsService {
   /**
    * A suspended administrator (P1.15 A3, `compromised`): every app session
    * and device as revokeAllOf, and every Zitadel session of the login, so
-   * that a still-valid session cannot simply log in again.
+   * that a still-valid session cannot simply log in again. Those are
+   * deny-listed too: the sessions list is only in Valkey, and may have lost
+   * an app session that Zitadel still knows.
    */
   async revokeEverywhere(personId: string, idpSubject: string | null): Promise<void> {
     await this.revokeAllOf(personId);
-    if (this.zitadel && idpSubject) await this.zitadel.endAllOf(idpSubject);
+    if (!this.zitadel || !idpSubject) return;
+    await this.zitadel.endAllOf(idpSubject, async (sessionIds) => {
+      const handles = sessionIds.map(mobileSessionHandle);
+      await this.revoked.store(handles);
+      await this.revoked.add(handles);
+      await this.announceRevoked(handles);
+    });
   }
 
   /**
    * Whether a mobile app session was revoked (its tokens must be refused).
-   * Fails open when Valkey is unreachable, like the rate limits.
+   * Without an answer from Valkey the database is asked (revoked-sessions.ts);
+   * NOT_REVOKED_CACHE_MS limits what that costs.
    */
   async isRevoked(idpSessionId: string): Promise<boolean> {
-    if (!this.valkey) return false;
     const handle = mobileSessionHandle(idpSessionId);
     const now = Date.now();
     if ((this.notRevoked.get(handle) ?? 0) > now) return false;
-    try {
-      if ((await this.valkey.exists(revokedKey(handle))) === 1) return true;
-    } catch {
-      return false;
-    }
+    if (await this.revoked.has(handle)) return true;
     if (this.notRevoked.size >= TOUCHED_MAX) this.notRevoked.clear();
     this.notRevoked.set(handle, now + NOT_REVOKED_CACHE_MS);
     return false;
@@ -328,7 +343,7 @@ export class SessionsService {
     const key = personSessionsKey(personId);
     void (async () => {
       const [revoked, raw] = await Promise.all([
-        valkey.exists(revokedKey(handle)),
+        this.revoked.inValkey(valkey, handle),
         valkey.hget(key, handle),
       ]);
       if (revoked) return;

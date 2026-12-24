@@ -2769,7 +2769,7 @@ const NOT_HERE: Record<string, string> = {
   "PUT /api/v1/me/push-devices": "needs a push provider; one upsert by token hash",
   "DELETE /api/v1/me/push-devices/{deviceId}": "one delete by primary key",
   "PUT /api/v1/me/notification-settings": "one account row",
-  "DELETE /api/v1/me/sessions/{sessionId}": "Valkey only, plus an audit row",
+  "DELETE /api/v1/me/sessions/{sessionId}": "Valkey, plus an audit row and the revocation",
   "PUT /api/v1/activities/{activityId}/attendance": "leaders after a session; attendance tests",
   "DELETE /api/v1/activities/{activityId}/responses/{personId}": "as the PUT",
   "PUT /api/v1/events/{eventId}/registrations/{personId}": "sign-up under a lock; events tests",

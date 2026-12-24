@@ -33,6 +33,7 @@ import { DevPersonasService } from "./dev-personas.service.ts";
 import { IdentityService } from "./identity.service.ts";
 import { MeController } from "./me.controller.ts";
 import { RequestLimits } from "./request-limits.ts";
+import { databaseName } from "./revoked-sessions.ts";
 import { SessionsService, zitadelSessions } from "./sessions.service.ts";
 import { TokenVerifier } from "./token-verifier.ts";
 
@@ -112,6 +113,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
                 ? zitadelSessions(zitadelUrl, c.ZITADEL_API_TOKEN)
                 : undefined,
               notifications,
+              databaseName(c.DATABASE_URL),
             );
           },
         },

@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Platform operators and the time-limited support access clubs grant them
 // (docs/domain-model.md, "Platform tables"). Operators have no access to club
-// data without a grant (ADR 0006, ADR 0023).
+// data without a grant (ADR 0006, ADR 0023). Also the revoked sessions of the
+// mobile app (ADR 0028).
 
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 import { clubRef, personRef } from "./clubs.ts";
 import { id, timestamps, tz, validity, validPeriod } from "./columns.ts";
@@ -50,5 +60,26 @@ export const supportAccessGrants = pgTable(
       .where(sql`${t.revokedAt} IS NULL`),
     index("support_access_grants_club_idx").on(t.clubId, t.expiresAt),
     check("support_access_grants_expiry", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);
+
+/**
+ * Revoked sessions of the mobile app: the truth behind the API's deny list in
+ * Valkey. Written once, deleted by the worker after expiry; names nobody.
+ */
+export const revokedAppSessions = pgTable(
+  "revoked_app_sessions",
+  {
+    id: id(),
+    /** A hash of the identity provider's session ID, as in the sessions list. */
+    handle: text().notNull(),
+    expiresAt: timestamp(tz).notNull(),
+    createdAt: timestamp(tz).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("revoked_app_sessions_handle_key").on(t.handle),
+    check("revoked_app_sessions_handle", sql`${t.handle} ~ '^m-[A-Za-z0-9_-]{22}$'`),
+    check("revoked_app_sessions_expiry", sql`${t.expiresAt} > ${t.createdAt}`),
+    index("revoked_app_sessions_expires_idx").on(t.expiresAt),
   ],
 );

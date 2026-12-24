@@ -18,6 +18,7 @@ import type { InjectOptions } from "fastify";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { mobileSessionHandle } from "../../platform/http/session-handle.ts";
 import { actor, buildFamily, buildPerson } from "../../testing/builders.ts";
 import {
   devToken,
@@ -452,6 +453,65 @@ describe("sessions", () => {
         .statusCode,
     ).toBe(200);
     expect(await valkey.hlen(personSessionsKey(personId))).toBe(0);
+  });
+
+  it("refuses a revoked app session after Valkey was emptied, and while it is unreachable", async () => {
+    const [sid, otherSid] = [uuidv7(), uuidv7()];
+    const user = {
+      sub: uuidv7(),
+      email: `r-${uuidv7().slice(-8)}@example.test`,
+      clientId: TEST_MOBILE_CLIENT,
+    };
+    const phone = withTokens(await issuer.issue({ ...user, sid }));
+    const otherPhone = withTokens(await issuer.issue({ ...user, sid: otherSid }));
+    const me = (headers: Record<string, string>) =>
+      inject({ method: "GET", url: "/api/v1/me", headers });
+    const { personId } = (await me(phone)).json<{ personId: string }>();
+    const handle = mobileSessionHandle(sid);
+    await expect.poll(() => valkey.hexists(personSessionsKey(personId), handle)).toBe(1);
+    const revoke = await inject({
+      method: "DELETE",
+      url: `/api/v1/me/sessions/${handle}`,
+      headers: phone,
+    });
+    expect(revoke.statusCode).toBe(204);
+
+    // As after a restart of Valkey: the deny list there is gone (both the
+    // key of today and the one per session from before the table).
+    await valkey.del(`api:revoked-sessions:${t.name}`, `api:revoked-session:${handle}`);
+    const refused = await me(phone);
+    expect(refused.statusCode).toBe(401);
+    expect(refused.json()).toMatchObject({ detail: "session_revoked" });
+    expect((await me(otherPhone)).statusCode).toBe(200);
+    // Restored from the database.
+    await expect
+      .poll(() => valkey.hmget(`api:revoked-sessions:${t.name}`, "loaded", handle))
+      .toEqual(["1", "1"]);
+
+    const offline = await createTestApp(
+      {
+        ...NO_RATE_LIMITS,
+        DATABASE_URL: t.url("app"),
+        VALKEY_URL: "redis://127.0.0.1:1",
+        AUTH_ISSUER: issuer.issuer,
+        AUTH_AUDIENCE: TEST_AUDIENCE,
+        AUTH_JWKS_URL: issuer.jwksUrl,
+        AUTH_MOBILE_CLIENT_ID: TEST_MOBILE_CLIENT,
+      },
+      [],
+    );
+    try {
+      const get = (headers: Record<string, string>) =>
+        offline.app
+          .getHttpAdapter()
+          .getInstance()
+          .inject({ method: "GET", url: "/api/v1/me", headers });
+      expect((await get(phone)).json()).toMatchObject({ detail: "session_revoked" });
+      expect((await get(otherPhone)).statusCode).toBe(200);
+    } finally {
+      await offline.close();
+    }
+    await valkey.del(personSessionsKey(personId), `api:revoked-sessions:${t.name}`);
   });
 
   it("does not list web or unknown clients as mobile sessions", async () => {

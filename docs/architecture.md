@@ -320,7 +320,10 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   the app's refresh token stops working; its access token may live out its 10
   minutes. A revoked app session is refused at once on every API instance: the
   instance that revokes it announces the handle on the Valkey channel
-  `api:sessions-revoked`, which clears the short per-instance cache.
+  `api:sessions-revoked`, which clears the short per-instance cache. The
+  list of revoked app sessions is the table `revoked_app_sessions`; Valkey
+  has a copy, loaded again when it is lost
+  (`apps/api/src/modules/identity/revoked-sessions.ts`).
 - **Rate limits** (`docs/security.md`): per client IP for requests without a
   valid login (`@fastify/rate-limit`), per account in the `AuthGuard` once the
   token is verified (with a much higher per-IP backstop), and per club and

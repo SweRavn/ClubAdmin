@@ -557,7 +557,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   for the per-account counter (fixed window: `INCR`, `PEXPIRE NX`, `PTTL` in
   one transaction), about 0.12 ms median and 0.22 ms p95 locally; bulk reads
   two more; mobile requests one more for the session deny list, at most
-  every 10 seconds per session and instance. The pipeline benchmark
+  every 10 seconds per session and instance (one lookup by index in
+  PostgreSQL instead while Valkey lacks the list). The pipeline benchmark
   (`/health/live`, not rate limited) is unchanged: p95 0.44 ms.
 - Mobile (P0.10, ADR 0028):
   - `pnpm --filter @laganda/mobile bundle:check` bundles the production

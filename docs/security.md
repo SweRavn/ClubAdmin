@@ -73,7 +73,11 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   the Zitadel session. Ending a Zitadel session does not invalidate the
   mobile app's refresh token, so a revoked app session goes on a deny list
   and the API refuses all its tokens, refreshed ones included, within
-  seconds (ADR 0028).
+  seconds (ADR 0028). The list is the table `revoked_app_sessions` (a hash
+  of the session ID, no person), written before the revocation is
+  confirmed. Valkey holds a copy for the check on each request. When Valkey
+  is unreachable or was emptied, PostgreSQL answers, so a revoked session
+  stays refused.
 - Mobile app: authorization code with PKCE in the system browser; the
   refresh token in the OS secure store (Keychain/Keystore, this device only),
   access tokens in memory; the cached data encrypted per account with a key

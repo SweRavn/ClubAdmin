@@ -407,7 +407,7 @@ export function dutyRemindersTask(deps: NotificationTaskDependencies): Task {
   };
 }
 
-/** What retention deletes (each on its own index: created_at, created_at, account/last seen). */
+/** What retention deletes (each on its own index: created_at, created_at, account/last seen, expires_at). */
 export function retentionQueries(at: Date) {
   const before = (days: number) => new Date(at.getTime() - days * DAY_MS).toISOString();
   return {
@@ -418,10 +418,13 @@ export function retentionQueries(at: Date) {
     devices: sql`
         DELETE FROM public.push_devices
         WHERE last_seen_at < ${before(90)}::timestamptz OR disabled_at < ${before(7)}::timestamptz`,
+    // Revoked app sessions (ADR 0028) whose refresh tokens have ended.
+    revokedSessions: sql`
+        DELETE FROM public.revoked_app_sessions WHERE expires_at <= ${at.toISOString()}::timestamptz`,
   };
 }
 
-/** Retention (decision 9): notices 90 days, deliveries 30 days, devices 90 days after last seen. */
+/** Retention (decision 9): notices 90 days, deliveries 30 days, devices 90 days after last seen; revoked app sessions at their expiry. */
 export function notificationsRetentionTask(db: Database, now?: () => Date): Task {
   return async (_payload, helpers) => {
     const at = now?.() ?? new Date();
@@ -430,10 +433,12 @@ export function notificationsRetentionTask(db: Database, now?: () => Date): Task
       const deliveries = await tx.execute(queries.deliveries);
       const notices = await tx.execute(queries.notices);
       const devices = await tx.execute(queries.devices);
+      const revokedSessions = await tx.execute(queries.revokedSessions);
       return {
         deliveries: deliveries.rowCount ?? 0,
         notices: notices.rowCount ?? 0,
         devices: devices.rowCount ?? 0,
+        revokedSessions: revokedSessions.rowCount ?? 0,
       };
     });
     helpers.logger.info("notification retention", result);

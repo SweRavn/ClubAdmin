@@ -1248,7 +1248,10 @@ columns and only while the viewer may see the field on the current record.
 tooling), `support_access_grants` (club-owned: `operator_person_id`,
 `granted_by_person_id`, `reason`, `expires_at`, `revoked_at`; time-limited,
 club-approved access for support, P0.7), `subscriptions`, `plans`,
-`invoices` (billing module, optional), `feature_flags`.
+`invoices` (billing module, optional), `feature_flags`,
+`revoked_app_sessions` (`handle`, a hash of the login session's ID,
+`expires_at`; no person or account; read by the system only, deleted by the
+worker's `notifications:retention` after 90 days, ADR 0028).
 
 ## Access in the database (ADR 0023)
 

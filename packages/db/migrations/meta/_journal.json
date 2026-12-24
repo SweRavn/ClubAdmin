@@ -666,6 +666,13 @@
       "when": 1797292800000,
       "tag": "0094_backup_vault",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797379200000,
+      "tag": "0095_revoked_app_sessions",
+      "breakpoints": true
     }
   ]
 }
