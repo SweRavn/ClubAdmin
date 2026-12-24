@@ -4,7 +4,8 @@ name: App updates (Maestro)
 # update that changes a text is published and must be on the screen, with its
 # ID in Settings, About, after the app has started again; then it is taken
 # back. A build of its own (some 40 minutes), so only when something it
-# depends on changes, and before an update is published (app-updates.yml).
+# depends on changes, or by hand. Publishing is done from the
+# maintainer's computer, never from GitHub (docs/operations/production.md).
 
 on:
   push:
@@ -21,7 +22,6 @@ on:
       - packages/ops/src/app-updates/**
       - scripts/publish-app-update.sh
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
