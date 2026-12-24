@@ -40,8 +40,19 @@ same_valkey() {
   bash "$here/smoke.sh" "$version"
 }
 
+say "Each service's own image, not that of one it depends on"
+for service in "${APPS[@]}" caddy postgres valkey; do
+  for _ in 1 2 3; do
+    [ "$(image_id "$(service_image "$service")")" = "$(running_image "$service")" ] ||
+      die "$service does not run $(service_image "$service")"
+  done
+done
+
 say "refresh.sh with nothing wrong"
+apps="$(for service in "${APPS[@]}"; do compose ps --quiet "$service"; done)"
 expect 0 bash "$here/refresh.sh"
+[ "$apps" = "$(for service in "${APPS[@]}"; do compose ps --quiet "$service"; done)" ] ||
+  die "an app started again although its image is the same"
 before="$(running_image valkey)"
 
 say "refresh.sh with an image that does not start"
