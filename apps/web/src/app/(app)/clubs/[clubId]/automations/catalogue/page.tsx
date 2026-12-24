@@ -19,6 +19,7 @@ import {
   localized,
   triggerName,
 } from "../../../../../../components/automations.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getAppletCatalogue,
   getAutomations,
@@ -75,7 +76,7 @@ export default async function CataloguePage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="automation-catalogue">
       <div>
-        <h1 className="text-2xl font-semibold">{t("automations.catalogue.title")}</h1>
+        <PageHeading helpTopic="automations.club">{t("automations.catalogue.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.catalogue.intro")}</p>
       </div>
       <AutomationsNav clubId={club.id} current="catalogue" />

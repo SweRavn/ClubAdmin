@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupArchivePreview } from "../../../../../server/data.ts";
 
 type Props = {
@@ -32,9 +33,9 @@ export default async function ArchiveGroupPage({ params, searchParams }: Props) 
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.archive">
           {t("groupAdmin.archiveTitle", { group: group.name })}
-        </h1>
+        </PageHeading>
         <FormError code={query.error} />
       </div>
       {preview.activeChildren > 0 ? (

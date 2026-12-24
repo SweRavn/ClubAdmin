@@ -7,6 +7,7 @@ import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   permissionDescription,
   permissionName,
@@ -43,9 +44,9 @@ export default async function PermissionHoldersPage({ params, searchParams }: Pr
           {t("rolesAdmin.title")}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">
+      <PageHeading helpTopic="roles.holders">
         {t("rolesAdmin.holdersTitle", { permission: permissionName(t, permission) })}
-      </h1>
+      </PageHeading>
       <p>{permissionDescription(t, permission)}</p>
       {page.items.length === 0 ? (
         <p>{t("rolesAdmin.holdersNone")}</p>

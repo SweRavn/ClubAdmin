@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { membersOfGroup } from "../../../../../components/group-membership.ts";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getMe, getMyGroups, getMyWards, getOpenGroups } from "../../../../../server/data.ts";
 
 type Props = {
@@ -38,7 +39,7 @@ export default async function OpenGroupsPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6" data-testid="open-groups">
-      <h1 className="text-2xl font-semibold">{t("waitlist.openGroups")}</h1>
+      <PageHeading helpTopic="joining.find">{t("waitlist.openGroups")}</PageHeading>
       <FormError code={query.error} />
       {items.length === 0 ? (
         <p className="text-muted">{t("waitlist.noOpenGroups")}</p>

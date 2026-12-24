@@ -1707,6 +1707,46 @@ and duties (`background_check_required`); duty shifts carry
 (60 and 14 days) and `background_check.follow_up` (weekly, counts only)
 from the API's daily job `background_checks:reminders`.
 
+### Facility booking (P3.15 part A, ADR 0079)
+
+Migrations 0109 and 0110, module `bookings`. `locations` stays the register
+of places; one becomes bookable when it gets a `booking_places` row.
+
+- `booking_places`: a location's units (1–24), slots of 15 or 30 minutes, how
+  far ahead and how late one may ask, the buffer around outside renters'
+  times, free cancellation, who books directly (`direct_for`,
+  `direct_weekdays`) and whether members may rent (`members_may_rent`).
+- `booking_spaces`: what people book, a name and its `units`. Two spaces
+  collide exactly when they share a unit. Archived, never deleted.
+- `booking_hours`: opening hours per ISO weekday, and dates that differ, in
+  the club's local time. A weekday without a row is closed.
+- `booking_requests`: who wants a space (`renter_kind` `group`, `person`, or
+  `none` for a blocked time), for what (`purpose`, `note`), and the answer to
+  all its times as one (`requested`, `approved`, `partly_approved`,
+  `declined`, `expired`, `cancelled`).
+- `bookings`: one row per time of a request. A weekly series keeps its local
+  time over a change to or from daylight saving time.
+- `booking_occupancies`: the units of confirmed bookings, derived and without
+  history. An exclusion constraint makes a double booking impossible; whoever
+  loses gets `409 space_taken`.
+
+A group's request is confirmed at once where the place allows it and the
+space is free; otherwise it waits, also when it collides. Whoever decides
+approves all, approves the free times, or declines with a reason. The API
+job `bookings:due` expires requests whose first time has come, and reminds
+those who decide after three days and the day before. `series_id`,
+`programme_id` and `activity_id` are for activities that book their place
+(part C), and are not written yet.
+
+Endpoints: `GET|PUT /clubs/:clubId/locations/:locationId/booking-setup`
+(a PUT without `confirm` previews), `GET /clubs/:clubId/booking-places`,
+`GET /clubs/:clubId/booking-places/:placeId/calendar?from&to` (at most 31
+days), `POST /clubs/:clubId/booking-checks` (writes nothing),
+`GET|POST /groups/:groupId/booking-requests`,
+`GET|POST /clubs/:clubId/booking-requests`, `GET /me/booking-requests`,
+`GET /booking-requests/:id`, `POST /booking-requests/:id/decision`,
+`POST /booking-requests/:id/cancellation`, `POST /bookings/:id/cancellation`.
+
 ## Permissions (implemented policies)
 
 The authorization module (ADR 0006, ADR 0025) has one policy per permission
@@ -1761,6 +1801,13 @@ each role the permissions listed here.
 | `activity.manage` | activity | those who manage every one of its groups (as `group.activities.manage`) |
 | `club.activities.read` | club | the club calendar and double bookings: club managers, registrars, the board roles |
 | `club.locations.manage` | club | club managers |
+| `club.facilities.manage` | club | role permission (template: club managers), not on behalf of someone: which places can be booked, their spaces, opening hours and rules (P3.15) |
+| `club.bookings.decide` | club | role permission (template: club managers), not on behalf of someone: blocking times and booking at once (P3.15) |
+| `club.bookings.read` | club | derived: `club.bookings.decide` or `club.activities.read`: all requests; a private renter's name only with `club.bookings.decide` or `club.fees.read` (P3.15) |
+| `club.bookings.rent` | club | derived: the club's members and those who decide, not on behalf of someone; the service requires an adult and a place where members may rent (P3.15) |
+| `booking_request.read` | booking request (`:bookingRequestId`) | the renter (the person, or those who plan the group's activities) and holders of `club.bookings.read` (P3.15) |
+| `booking_request.decide` | booking request | `club.bookings.decide`, not on behalf of someone; never a leader for their own group (P3.15) |
+| `booking_request.cancel` | booking request (`:bookingRequestId`, or that of `:bookingId`) | the renter, and `club.bookings.decide` (P3.15) |
 | `activity.respond` | activity | members of one of its groups and guardians with `sign_up` of one (P1.5); the controller limits whom (the caller, those wards), the service the roster |
 | `activity.responses.read` | activity | the leaders' list of answers: those who manage one of its groups and `other_leader`; not physios, members or guardians |
 | `activity.attendance.manage` | activity | taking attendance: as `activity.responses.read`, club managers and registrars; after the lock only club managers and registrars (corrections) |

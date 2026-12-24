@@ -18,6 +18,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { InvitationGroupPicker } from "../../../../../components/invitation-group-picker.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
 import { INVITATION_SECRET_COOKIE } from "../../../../../server/cookies.ts";
 import {
@@ -67,7 +68,7 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("invitations.title")}</h1>
+      <PageHeading helpTopic="members.invite">{t("invitations.title")}</PageHeading>
       <FormError code={query.error} />
       {query.sent ? <Notice>{t("invitations.sent")}</Notice> : null}
       {secret ? (

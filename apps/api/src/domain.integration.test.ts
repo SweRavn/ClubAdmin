@@ -14,6 +14,8 @@ const c = useCoreDatabase();
 
 /** Club-owned tables the app role may not update at all. */
 const IMMUTABLE = [
+  // The units of confirmed bookings (P3.15): written and removed, never changed.
+  "booking_occupancies",
   // A match's event log (P3.22).
   "match_events",
   "club_privacy_policies",
@@ -268,6 +270,25 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO expense_claim_lines (club_id, claim_id, description, quantity,
           unit_amount_minor, amount_minor)
         SELECT ${a.id}, id, 'Fixture', 4, 250, 1000 FROM c`);
+      // Facility booking (P3.15): a bookable place with a space and hours, and
+      // the member's rental with a confirmed time and its unit.
+      await tx.execute(sql`
+        WITH l AS (INSERT INTO locations (club_id, name) VALUES (${a.id}, 'Fixture hall') RETURNING id),
+        p AS (INSERT INTO booking_places (club_id, location_id, unit_count)
+              SELECT ${a.id}, id, 1 FROM l RETURNING id),
+        s AS (INSERT INTO booking_spaces (club_id, place_id, name, units)
+              SELECT ${a.id}, id, 'Fixture', '{1}' FROM p RETURNING id),
+        h AS (INSERT INTO booking_hours (club_id, place_id, weekday, opens, closes)
+              SELECT ${a.id}, id, 1, '07:00', '22:00' FROM p),
+        r AS (INSERT INTO booking_requests (club_id, place_id, space_id, renter_kind, renter_person_id,
+                purpose, status, first_starts_at, last_ends_at)
+              SELECT ${a.id}, p.id, s.id, 'person', ${member.id}, 'party', 'approved',
+                '2030-05-01T10:00Z', '2030-05-01T12:00Z' FROM p, s RETURNING id),
+        b AS (INSERT INTO bookings (club_id, request_id, place_id, space_id, starts_at, ends_at, status)
+              SELECT ${a.id}, r.id, p.id, s.id, '2030-05-01T10:00Z', '2030-05-01T12:00Z', 'confirmed'
+              FROM r, p, s RETURNING id)
+        INSERT INTO booking_occupancies (club_id, booking_id, place_id, unit, during)
+        SELECT ${a.id}, b.id, p.id, 1, '[2030-05-01T10:00Z,2030-05-01T12:00Z)' FROM b, p`);
       // Volunteer duties (P2.6): a type, a shift of the group with the member
       // on it and a swap offered, a quota, the settings and unavailability.
       await tx.execute(sql`

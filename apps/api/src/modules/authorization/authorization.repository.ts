@@ -676,6 +676,39 @@ export async function loadCashDeskScope(
   };
 }
 
+/** A booking request's club and renter (P3.15) by its ID or one of its bookings, or null. */
+export async function loadBookingRequestScope(
+  tx: Tx,
+  by: { requestId: string } | { bookingId: string },
+): Promise<{
+  requestId: string;
+  clubId: string;
+  groupId: string | null;
+  renterPersonId: string | null;
+} | null> {
+  const { rows } = await tx.execute<{
+    id: string;
+    club_id: string;
+    group_id: string | null;
+    renter_person_id: string | null;
+  }>(sql`
+    SELECT id, club_id, group_id, renter_person_id FROM public.booking_requests
+    WHERE id = ${
+      "requestId" in by
+        ? sql`${by.requestId}::uuid`
+        : sql`(SELECT request_id FROM public.bookings WHERE id = ${by.bookingId}::uuid)`
+    }`);
+  const row = rows[0];
+  return row
+    ? {
+        requestId: row.id,
+        clubId: row.club_id,
+        groupId: row.group_id,
+        renterPersonId: row.renter_person_id,
+      }
+    : null;
+}
+
 /** A payment's request and people (P3.6), or null when it is not in the club. */
 export async function loadPaymentScope(
   tx: Tx,

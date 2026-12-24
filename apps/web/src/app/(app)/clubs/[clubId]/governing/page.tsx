@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getDocumentSeries, getFolder } from "../../../../../server/data.ts";
 
 type Props = {
@@ -26,7 +27,7 @@ export default async function GoverningPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("governing.title")}</h1>
+        <PageHeading helpTopic="governing.documents">{t("governing.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("governing.intro")}</p>
       </div>
       <FormError code={query.error} />

@@ -20,6 +20,7 @@ import {
 import { money } from "../../../../../../components/billing.tsx";
 import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeePlans, getFeeRunPreview, getFeeRuns } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -59,7 +60,7 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
   const base = `/clubs/${club.id}/fees/runs`;
   return (
     <div className="space-y-6" data-testid="fee-runs">
-      <h1 className="text-2xl font-semibold">{t("fees.runsTitle")}</h1>
+      <PageHeading helpTopic="fees.runs">{t("fees.runsTitle")}</PageHeading>
       <FeesNav clubId={club.id} current="runs" manage />
       <FormError code={query.error ?? (preview && !preview.ok ? preview.code : undefined)} />
       {query.sent ? <Notice>{t("fees.runSent")}</Notice> : null}

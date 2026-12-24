@@ -14,6 +14,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { profileReferenceOf } from "../../../../../components/activity-profiles.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getActivityProfiles, getGroup } from "../../../../../server/data.ts";
 
 type Props = {
@@ -46,9 +47,9 @@ export default async function GroupProfilePage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="group-profile">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.profile">
           {t("profiles.group.choose", { group: group.name })}
-        </h1>
+        </PageHeading>
         <p data-testid="group-profile-now">
           {t("profiles.group.now", { name: profileName(t, profile) })}
           {from ? ` (${from})` : ""}

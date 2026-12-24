@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { clockText, matchPlayerName } from "../../../../../components/match-log.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getPlayingTime, requireId } from "../../../../../server/data.ts";
 
 type Props = {
@@ -48,7 +49,7 @@ export default async function PlayingTimePage({ params, searchParams }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("matches.season.title")}</h1>
+      <PageHeading helpTopic="matches.playing-time">{t("matches.season.title")}</PageHeading>
       <form method="get" className="flex flex-wrap items-end gap-3" data-testid="season-period">
         {(["from", "to"] as const).map((name) => (
           <label key={name} className="space-y-1">

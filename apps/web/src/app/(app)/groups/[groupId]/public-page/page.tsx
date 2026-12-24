@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import { getGroupPublicPage } from "../../../../../server/data.ts";
 import { isAvailableGroupItem } from "../../../../../server/public-items.ts";
@@ -37,7 +38,7 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
   return (
     <div className="max-w-2xl space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("team.title")}</h1>
+        <PageHeading helpTopic="public-site.team">{t("team.title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("team.intro")}</p>
         <FormError code={query.error} />
         <p data-testid="team-page-state">

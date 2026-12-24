@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AnnouncementComposer } from "../../../../../../components/announcements.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getClub,
   getClubGroups,
@@ -53,7 +54,7 @@ export default async function NewAnnouncementPage({ params, searchParams }: Prop
             {group ? group.name : club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("announcements.new")}</h1>
+        <PageHeading helpTopic="announcements.write">{t("announcements.new")}</PageHeading>
       </div>
       <FormError code={query.error} />
       <AnnouncementComposer

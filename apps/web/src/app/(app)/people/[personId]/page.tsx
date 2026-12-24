@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A person's profile as the viewer may see it: the API leaves out fields the
 // relationship does not include (docs/domain-model.md, "Field visibility").
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { GUARDIANSHIP_KINDS, MEMBERSHIP_TYPES, PICTURE_REMOVAL_REASONS } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
@@ -17,6 +18,7 @@ import { GuardianRow, RightsFields } from "../../../../components/family.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../components/live-search.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PersonBadges } from "../../../../components/person-badges.tsx";
 import { PersonConsents } from "../../../../components/person-consents.tsx";
 import { PersonClubRoles } from "../../../../components/person-roles.tsx";
@@ -158,9 +160,9 @@ export default async function PersonPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-8" data-testid="person-profile">
-      <h1 className="text-2xl font-semibold">
+      <PageHeading helpTopic="members.profile">
         <PersonName avatar="lg" person={profile.person} protectedLabel={protectedLabel} />
-      </h1>
+      </PageHeading>
       {profile.club ? (
         <HistoryLink
           clubId={profile.club.clubId}
@@ -216,7 +218,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
       ) : null}
       {profile.person.protected ? (
         <p className="text-sm">
-          <a href="/help/protected-identity" className="underline">
+          <a href={helpAddress(locale, "protected-identity")} className="underline">
             {t("protection.help")}
           </a>
         </p>

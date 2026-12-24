@@ -8,6 +8,7 @@ import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Markdown } from "../../../../../../components/markdown.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getAutomationMessage } from "../../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string; messageId: string }> };
@@ -32,9 +33,13 @@ export default async function AutomationMessagePage({ params }: Props) {
         <p className="text-sm text-muted">
           {t("automations.message.from", { club: message.club.name })} · {sent}
         </p>
-        <h1 className="text-2xl font-semibold" data-testid="automation-message-title">
+        <PageHeading
+          helpTopic="announcements.read"
+          className="text-2xl font-semibold"
+          data-testid="automation-message-title"
+        >
           {message.title}
-        </h1>
+        </PageHeading>
         {message.about ? (
           <p className="text-sm text-muted" data-testid="automation-message-about">
             {t("automations.message.about")}{" "}

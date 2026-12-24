@@ -648,6 +648,9 @@ importers:
       '@laganda/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@laganda/help':
+        specifier: workspace:*
+        version: link:../../packages/help
       '@laganda/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -926,6 +929,31 @@ importers:
       '@laganda/server-kit':
         specifier: workspace:*
         version: link:../server-kit
+      '@laganda/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@laganda/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.12.0(jiti@2.7.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.4(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@20.0.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/help:
+    dependencies:
+      '@laganda/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@laganda/shared':
         specifier: workspace:*
         version: link:../shared

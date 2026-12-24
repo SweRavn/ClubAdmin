@@ -7,6 +7,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   NewTemplateForm,
   ProgrammeList,
@@ -47,7 +48,7 @@ export default async function ClubProgrammesPage({ params, searchParams }: Props
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("programmes.title")}</h1>
+        <PageHeading helpTopic="programmes.plan">{t("programmes.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("programmes.intro")}</p>
       </div>
       {typeof query.saved === "string" ? (

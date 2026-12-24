@@ -19,6 +19,7 @@ import {
 import { Agenda, agendaItemOf } from "../../../../components/agenda.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { SeriesFields } from "../../../../components/series-fields.tsx";
 import {
@@ -117,9 +118,13 @@ export default async function SeriesPage({ params, searchParams }: Props) {
           </span>
         ))}
       </p>
-      <h1 className="text-2xl font-semibold" data-testid="series-title-heading">
+      <PageHeading
+        helpTopic="activities.series"
+        className="text-2xl font-semibold"
+        data-testid="series-title-heading"
+      >
         {series.title}
-      </h1>
+      </PageHeading>
       <HistoryLink clubId={series.clubId} href={`/activity-series/${series.id}/history`} />
       {series.canManage ? (
         <p>

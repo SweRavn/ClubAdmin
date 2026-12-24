@@ -19,6 +19,7 @@ import {
 } from "../../../../../../../components/action-form.tsx";
 import { amount } from "../../../../../../../components/cash-desks.tsx";
 import { FormError } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { parseAmount } from "../../../../../../../server/accounting-actions.ts";
 import {
   getGroup,
@@ -79,7 +80,9 @@ export default async function NewContributionPage({ params, searchParams }: Prop
         </a>
       </p>
       <div>
-        <h1 className="text-2xl font-semibold">{t("cashDesks.contributions.ask")}</h1>
+        <PageHeading helpTopic="cash-desks.contributions">
+          {t("cashDesks.contributions.ask")}
+        </PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("cashDesks.contributions.intro")}</p>
       </div>
       <FormError code={query.error} />

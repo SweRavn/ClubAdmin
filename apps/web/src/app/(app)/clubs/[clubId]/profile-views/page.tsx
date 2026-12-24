@@ -13,6 +13,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { ProfileViewList } from "../../../../../components/protection.tsx";
 import { getClub, getClubProfileViews, getMyClubs } from "../../../../../server/data.ts";
 
@@ -42,7 +43,7 @@ export default async function ProfileViewsPage({ params, searchParams }: Props) 
   if (log.nextCursor) next.set("cursor", log.nextCursor);
   return (
     <div className="space-y-6" data-testid="profile-views">
-      <h1 className="text-2xl font-semibold">{t("protection.profileViews")}</h1>
+      <PageHeading helpTopic="protection.views">{t("protection.profileViews")}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("protection.modeSaved")}</Notice> : null}
       <section

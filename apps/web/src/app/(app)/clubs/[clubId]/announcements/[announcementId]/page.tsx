@@ -13,6 +13,7 @@ import { AnnouncementComposer } from "../../../../../../components/announcements
 import { AudienceText } from "../../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { Markdown } from "../../../../../../components/markdown.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getAnnouncement,
   getAnnouncementRecipients,
@@ -86,7 +87,7 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
             {from}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{a.title}</h1>
+        <PageHeading helpTopic="announcements.read">{a.title}</PageHeading>
         <p className="text-sm text-muted" data-testid="announcement-meta">
           {a.sender ? personLabel(a.sender) : t("announcements.unknownSender")}
           {a.sentAt ? ` · ${time(a.sentAt)}` : ""}

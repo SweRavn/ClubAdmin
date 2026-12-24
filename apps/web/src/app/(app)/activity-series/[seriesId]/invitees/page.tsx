@@ -17,6 +17,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getInvitees, getSeries, getSeriesInvitees } from "../../../../../server/data.ts";
 
 type Props = {
@@ -54,7 +55,7 @@ export default async function SeriesInviteesPage({ params, searchParams }: Props
           {series.title}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("seriesInvitees.title")}</h1>
+      <PageHeading helpTopic="activities.callup">{t("seriesInvitees.title")}</PageHeading>
       {query.saved ? <Notice>{t("invitees.saved")}</Notice> : null}
       <FormError code={query.error} />
 

@@ -416,6 +416,18 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   ESLint rule `laganda/no-jsx-literal-strings` forbids user-facing text in
   JSX, and `laganda/person-names-in-presenters` forbids name fields in the
   web app outside `PersonName`.
+- **Help** (P3.14, `packages/help`): Markdown pages in sv, en and nb, public on
+  `/help/<locale>/<page>` and as JSON beside it (`….json`, `index.json`, with an
+  ETag) for the app. They are the same for everyone: `isHelpPath`
+  (`src/server/help-path.ts`) makes `getSession` answer null there, the
+  language comes from the address and no cookie is set. The start page puts
+  the reader's own guides first in the browser, from the permissions the BFF
+  gives it. The HTML is not cached by shared caches (the CSP nonce is new each
+  time); the JSON is. Search runs in the browser over the index. Every page has
+  a "?" beside its heading (`PageHeading helpTopic`), a native popover without
+  JavaScript; `HELP_TOPICS` maps topics to page and section, and
+  `src/help-topics.test.ts` fails for a page with neither a topic nor a reason in
+  `help-exclusions.ts`. How to write help: [development.md](development.md#help-texts).
 
 ## Mobile app (`apps/mobile`, P0.10)
 
@@ -584,6 +596,8 @@ health, OpenAPI, database/Valkey clients); business modules go in
   `.ts` import extensions, run directly by Node's type stripping (Node 24) and
   bundled by the web/mobile toolchains. They may only use erasable TypeScript
   syntax (no enums, namespaces or parameter properties; `erasableSyntaxOnly`).
+  The exception is `packages/help`: its Markdown is built to `dist/help.json`,
+  also by the web app itself when it starts in development or is built.
 - Import Zod as `import { z } from "@laganda/shared"` (it is extended for
   OpenAPI metadata).
 
@@ -628,6 +642,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `joining:retention` | daily 04:53 UTC | Deletes decided join requests and unusable invitations 12 months after their last change, club by club (`docs/gdpr.md`) |
 | `attendance:retention` | daily 05:07 UTC | Deletes answers and attendance of activities that ended more than the club's `attendance_retention_months` ago (at least 12), club by club, through `app.purge_expired_attendance()` (the app roles cannot delete attendance otherwise; #18) |
 | `matches:notes_retention` | daily 03:26 UTC | Deletes match notes 180 days after the match with their recordings, and gives up uploads that never arrived after 14 days (P3.22, ADR 0072) |
+| `bookings:retention` | daily 04:57 UTC | Deletes requests for premises that never became bookings 12 months after their last time, and private renters' after 24 months, club by club (P3.15, ADR 0079) |
 | `calendar:retention` | daily 05:13 UTC | Revokes calendar subscriptions no calendar app fetched for 12 months (`unused`, the owner is told through `calendar.feed.revoked`) and deletes revoked ones 30 days later (P1.11, `docs/gdpr.md`) |
 | `privacy:anonymize_profile_views` | per change (outbox: membership, role, assignment) | When the person no longer has any relationship to the club, its profile view log stops naming them and the anonymisation ledger records it (P1.12) |
 | `privacy:profile_views` | daily 05:19 UTC | The same check for everyone the club logs still name (catch-up), rows 24 months after the last view, anonymisation ledger entries after 13 months |
@@ -640,6 +655,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `notifications:response_reminders`, `notifications:event_reminders` | every 15 minutes | Answer reminders to those who have not answered; sign-up reminders before an event's deadline, club by club |
 | `notifications:response_requests` | every 5 minutes | The answer request a chosen time before each session (P1.14): once, to those who take part and have not answered (via those who may answer), club by club over `activities_request_idx` |
 | `activities:extend_series` | daily 02:23 UTC | **Run by the API process**: extends series without an end date (or ending later) to 13 months ahead, each in its own transaction (P1.14, ADR 0034) |
+| `bookings:due` | every 15 minutes | **Run by the API process**: expires booking requests whose first time has come, and reminds those who decide after 3 days and the day before, each in its own transaction (P3.15, ADR 0079) |
 | `notifications:push_receipts` | every 15 minutes | Reads Expo's receipts; disables unregistered devices |
 | `notifications:retention` | daily 05:37 UTC | Deletes notices after 90 days, deliveries after 30, devices 90 days after last use |
 | `clubs:apply_decisions` | daily 00:17 UTC | Applies board decisions whose effective date has come (in the club's time zone) and publishes the club's next privacy policy (P1.8a) |

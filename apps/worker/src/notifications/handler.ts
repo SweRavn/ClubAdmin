@@ -30,6 +30,7 @@ import {
   type ActivityFacts,
   activityFacts,
   activityParams,
+  bookingRequestFacts,
   dutyShiftFacts,
   eventAudience,
   eventFacts,
@@ -205,6 +206,11 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "duty.changed",
       "expense_claim.submitted",
       "expense_claim.decided",
+      // Facility booking (P3.15): to decide, waiting, answered, taken away.
+      "booking_request.created",
+      "booking_request.waiting",
+      "booking_request.answered",
+      "booking.cancelled",
       // Grant reports (P2.7 part C): a deadline near.
       "grant.deadline.near",
       // Bookkeeping (P3.5): a reopening requested or ended.
@@ -1270,6 +1276,75 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               about: [],
               params: { status: claim.status },
               dedupeKey: `expense.decided:${claimId}`,
+            },
+          ]);
+          return;
+        }
+        // Facility booking (P3.15, ADR 0079): a request to decide, or one that
+        // still waits: those who decide, but not whoever asked. Place and time
+        // only: never who rents.
+        case "booking_request.created":
+        case "booking_request.waiting": {
+          const reminder =
+            event.type === "booking_request.waiting"
+              ? DOMAIN_EVENTS["booking_request.waiting"].parse(event.payload).reminder
+              : null;
+          const { clubId, requestId } = DOMAIN_EVENTS["booking_request.created"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const request = await bookingRequestFacts(tx, requestId);
+          if (request?.status !== "requested") return;
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.bookings.decide"),
+          );
+          await notify(
+            tx,
+            rows
+              .filter((r) => r.person_id !== request.requestedBy)
+              .map((r) => ({
+                recipientPersonId: r.person_id,
+                clubId,
+                type: reminder ? ("booking.waiting" as const) : ("booking.requested" as const),
+                subjectType: "booking_request",
+                subjectId: requestId,
+                about: [],
+                params: { ...request.params, ...(reminder ? { kind: reminder } : {}) },
+                dedupeKey: `booking:${requestId}:${reminder ?? "requested"}:${r.person_id}`,
+              })),
+          );
+          return;
+        }
+        // The answer (decided or expired) and times taken away: whoever asked
+        // for the group, or the person renting.
+        case "booking_request.answered":
+        case "booking.cancelled": {
+          const bookingIds =
+            event.type === "booking.cancelled"
+              ? DOMAIN_EVENTS["booking.cancelled"].parse(event.payload).bookingIds
+              : null;
+          const { clubId, requestId } = DOMAIN_EVENTS["booking_request.answered"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const request = await bookingRequestFacts(tx, requestId, bookingIds);
+          const recipient = request?.renter ?? request?.requestedBy;
+          if (!request || !recipient) return;
+          const kind = bookingIds ? "cancelled" : "answered";
+          await notify(tx, [
+            {
+              recipientPersonId: recipient,
+              clubId,
+              type: request.renter ? (`rental.${kind}` as const) : (`booking.${kind}` as const),
+              subjectType: "booking_request",
+              subjectId: requestId,
+              about: [],
+              params: {
+                ...request.params,
+                status: request.status,
+                count: bookingIds ? bookingIds.length : request.confirmed,
+              },
+              dedupeKey: `booking:${requestId}:${kind}:${event.idempotencyKey}`,
             },
           ]);
           return;

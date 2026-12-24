@@ -3,6 +3,7 @@
 // slot, places to replace, the preview, then everything at once.
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import {
   choicesOf,
   layoutRequest,
@@ -60,9 +61,9 @@ export default async function ApplyTemplatePage({ params, searchParams }: Props)
             {template.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="programmes.plan">
           {t("programmes.layOutTitle", { name: template.name })}
-        </h1>
+        </PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("programmes.layOutIntro")}</p>
       </div>
       <ProgrammeLayout

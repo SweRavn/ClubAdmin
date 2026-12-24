@@ -17,6 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   currentPath,
   getClub,
@@ -76,7 +77,7 @@ export default async function GrantsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="grants-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("grants.title")}</h1>
+        <PageHeading helpTopic="grants.report">{t("grants.title")}</PageHeading>
         <p className="text-muted">{t("grants.intro")}</p>
       </div>
       <FormError code={query.error} />

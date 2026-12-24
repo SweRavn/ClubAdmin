@@ -216,6 +216,19 @@ export interface CashDeskResource {
   status: "active" | "closed";
 }
 
+/**
+ * A booking request (P3.15, ADR 0079) by :bookingRequestId, or the request of
+ * :bookingId: whose it is.
+ */
+export interface BookingRequestResource {
+  kind: "booking_request";
+  clubId: string;
+  requestId: string;
+  /** The group that rents, with its ancestors; null for a person or a blocked time. */
+  group: GroupRef | null;
+  renterPersonId: string | null;
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -235,6 +248,7 @@ export interface Resources {
   payment: PaymentResource;
   invoice: InvoiceResource;
   cash_desk: CashDeskResource;
+  booking_request: BookingRequestResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

@@ -34,5 +34,8 @@ export const isCheckViolation = (error: unknown, constraint?: string) =>
   matches(error, "23514", constraint);
 export const isForeignKeyViolation = (error: unknown, constraint?: string) =>
   matches(error, "23503", constraint);
+/** An exclusion constraint: two rows that may not overlap (a double booking, ADR 0079). */
+export const isExclusionViolation = (error: unknown, constraint?: string) =>
+  matches(error, "23P01", constraint);
 /** Row-level security refused a write (42501, "new row violates row-level security policy"). */
 export const isRlsViolation = (error: unknown) => matches(error, "42501");

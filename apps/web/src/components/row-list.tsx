@@ -6,7 +6,7 @@
 // hidden rows stay disabled and the page's own "Add" submit button (in
 // `fallback`) brings the form back with one more row.
 
-import { type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 
 export function RowList({
   rows,
@@ -65,7 +65,9 @@ export function RowList({
           </button>
         ) : null
       ) : (
-        fallback
+        // By itself, not among the siblings: a part of the page that arrives
+        // later than the list has no key, and React would warn about it.
+        <Fragment>{fallback}</Fragment>
       )}
     </div>
   );

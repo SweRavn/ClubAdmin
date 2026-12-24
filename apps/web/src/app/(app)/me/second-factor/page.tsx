@@ -4,6 +4,7 @@
 // asked for the second factor.
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { oidcConfigured, webConfig } from "../../../../server/config.ts";
 import { getMe } from "../../../../server/data.ts";
 import { safeReturnTo } from "../../../../server/return-to.ts";
@@ -26,7 +27,7 @@ export default async function SecondFactorPage({
   const button = "inline-block rounded-md border border-border px-3 py-2";
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("secondFactor.title")}</h1>
+      <PageHeading helpTopic="account.second-factor">{t("secondFactor.title")}</PageHeading>
       <p data-testid="second-factor-state">{me.mfa ? t("account.mfa.on") : t("account.mfa.off")}</p>
       <p>{t("secondFactor.intro")}</p>
       {oidcConfigured(webConfig()) ? (

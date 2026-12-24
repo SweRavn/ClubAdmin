@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMyBackgroundChecks, getMyClubs } from "../../../../server/data.ts";
 
 export async function generateMetadata() {
@@ -27,7 +28,9 @@ export default async function MyBackgroundChecksPage() {
   return (
     <div className="max-w-2xl space-y-6" data-testid="my-background-checks">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("backgroundChecks.mineTitle")}</h1>
+        <PageHeading helpTopic="safeguarding.my-check">
+          {t("backgroundChecks.mineTitle")}
+        </PageHeading>
         <p className="text-muted">{t("backgroundChecks.mineIntro")}</p>
       </div>
       {shown.length === 0 ? <p>{t("backgroundChecks.mineNone")}</p> : null}

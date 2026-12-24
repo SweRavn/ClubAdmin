@@ -14,6 +14,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
   "ops.*": "backup and restore bookkeeping written by the backup tooling; no personal data",
   "public.schedule_entries":
     "the calendars' read model, derived from activities and activity_groups (which have history) in the same transaction",
+  "public.booking_occupancies":
+    "the units of confirmed bookings (P3.15, ADR 0079), derived from bookings (which have history) in the same transaction",
   "public.group_ancestors":
     "the closure of the group tree (P3.20, ADR 0069), derived from groups.parent_group_id (which has history) by a trigger in the same transaction",
   "public.register_sort_keys":

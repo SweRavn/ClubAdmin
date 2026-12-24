@@ -13,6 +13,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupSizes } from "../../../../../server/data.ts";
 
 type Props = {
@@ -46,7 +47,7 @@ export default async function GroupSizesPage({ params, searchParams }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("sizes.groupTitle")}</h1>
+      <PageHeading helpTopic="sizes.group">{t("sizes.groupTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("sizes.groupIntro")}</p>
       {query.saved ? <Notice>{t("sizes.numberSaved")}</Notice> : null}
       <FormError code={query.error} />

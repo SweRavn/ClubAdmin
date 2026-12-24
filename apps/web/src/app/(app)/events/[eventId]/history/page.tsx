@@ -14,6 +14,7 @@ export default async function EventHistoryPage({ params, searchParams }: Props) 
   const event = await getEvent(eventId);
   return (
     <HistoryView
+      helpTopic="history.record"
       title={event.title}
       back={{ href: `/events/${event.id}`, label: event.title }}
       apiPath={`events/${event.id}`}

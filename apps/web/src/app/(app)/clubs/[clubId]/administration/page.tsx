@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ADMINISTRATION_PERMISSIONS } from "../../../../../components/administration.ts";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getEntitlements, getMyClubs, getWatchUnreadCount } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
@@ -140,6 +141,15 @@ export default async function AdministrationPage({ params }: Props) {
           show: has("club.locations.manage", "club.locations.create"),
         },
         {
+          key: "facilities",
+          kind: "manage",
+          href: `${base}/facilities`,
+          label: t("administration.facilities"),
+          show:
+            entitlements?.features.facility_booking === true &&
+            has("club.facilities.manage", "club.bookings.decide"),
+        },
+        {
           key: "duties",
           kind: "manage",
           href: `${base}/duties`,
@@ -181,7 +191,7 @@ export default async function AdministrationPage({ params }: Props) {
           kind: "manage",
           href: `${base}/public-site`,
           label: t("administration.publicSite"),
-          show: has("club.public_pages.manage"),
+          show: entitlements?.features.public_pages === true && has("club.public_pages.manage"),
         },
         {
           key: "grants",
@@ -301,7 +311,7 @@ export default async function AdministrationPage({ params }: Props) {
 
   return (
     <div className="space-y-6" data-testid="administration">
-      <h1 className="text-2xl font-semibold">{t("administration.title")}</h1>
+      <PageHeading helpTopic="club.administration">{t("administration.title")}</PageHeading>
       <p className="text-muted">{t("administration.intro")}</p>
       <p className="flex flex-wrap gap-3 text-sm" data-testid="administration-legend">
         <KindBadge kind="manage" label={t("administration.kindManage")} />

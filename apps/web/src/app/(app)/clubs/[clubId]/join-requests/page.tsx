@@ -11,6 +11,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubJoinRequests, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
@@ -31,7 +32,7 @@ export default async function JoinRequestsPage({ params, searchParams }: Props) 
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("joinRequests.title")}</h1>
+      <PageHeading helpTopic="members.applications">{t("joinRequests.title")}</PageHeading>
       {query.decided ? <Notice>{t("joinRequests.decided")}</Notice> : null}
       <FormError code={query.error} />
       {requests.items.length === 0 ? (

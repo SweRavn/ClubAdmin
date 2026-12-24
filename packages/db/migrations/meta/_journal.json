@@ -715,6 +715,20 @@
       "when": 1798156800000,
       "tag": "0104_public_page_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798588800000,
+      "tag": "0109_facility_booking",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1798675200000,
+      "tag": "0110_facility_permissions",
+      "breakpoints": true
     }
   ]
 }

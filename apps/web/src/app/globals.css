@@ -17,3 +17,72 @@
     background-color: var(--ca-protected-soft);
   }
 }
+
+/* What does nothing without JavaScript (the help's search) is not shown then. */
+@media (scripting: none) {
+  .needs-script {
+    display: none;
+  }
+}
+
+/*
+ * The "?" of the help (P3.14, help-button.tsx): the browser's own popover. A
+ * sheet at the bottom of a narrow screen; on a wide one below its button,
+ * or in the middle where the browser cannot place it by the button. Without
+ * popovers in the browser the text stands where it is written.
+ */
+.ca-help {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  anchor-scope: --ca-help;
+}
+.ca-help-button {
+  anchor-name: --ca-help;
+}
+@supports selector(:popover-open) {
+  .ca-help-text {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 80dvh;
+    margin: 0;
+    padding: 1.25rem;
+    overflow: auto;
+    border-width: 1px 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.25);
+  }
+  .ca-help-text:popover-open {
+    display: block;
+  }
+  .ca-help-text::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  @media (width >= 40rem) {
+    .ca-help-text {
+      inset: 0;
+      width: 22rem;
+      height: fit-content;
+      margin: auto;
+      border-width: 1px;
+      border-radius: 0.5rem;
+    }
+    .ca-help-text::backdrop {
+      background: transparent;
+    }
+    @supports (anchor-scope: --ca-help) {
+      .ca-help-text {
+        inset: auto;
+        margin: 0.25rem 0;
+        position-anchor: --ca-help;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks:
+          flip-inline,
+          flip-block,
+          flip-block flip-inline;
+      }
+    }
+  }
+}

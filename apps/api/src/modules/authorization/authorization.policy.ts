@@ -106,6 +106,30 @@ export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): b
   );
 }
 
+/** Reads every booking request of the club (P3.15): those who decide, and club.activities.read. */
+export const canReadBookings = (actor: Actor, clubId: string): boolean =>
+  !actor.onBehalfOf &&
+  (actor.holds("club.bookings.decide", clubId) || actor.holds("club.activities.read", clubId));
+
+/** The renter's side of a booking request: the person, or whoever plans the group's activities. */
+export const isBookingRenter = (
+  actor: Actor,
+  request: Pick<Resources["booking_request"], "group" | "renterPersonId">,
+): boolean =>
+  !actor.onBehalfOf &&
+  ((request.renterPersonId !== null && actor.isSelf(request.renterPersonId)) ||
+    (request.group !== null && canManageGroupActivities(actor, request.group)));
+
+export const canReadBookingRequest = (
+  actor: Actor,
+  request: Resources["booking_request"],
+): boolean => isBookingRenter(actor, request) || canReadBookings(actor, request.clubId);
+
+/** Who rents privately, by name (ADR 0079 decision 11): those who decide, and who follow the fees. */
+export const seesPrivateRenters = (actor: Actor, clubId: string): boolean =>
+  !actor.onBehalfOf &&
+  (actor.holds("club.bookings.decide", clubId) || actor.holds("club.fees.read", clubId));
+
 /** The match tools the actor may use in a group (P3.22): the clock with any other. */
 export function matchToolsOf(actor: Actor, group: GroupRef): MatchToolKey[] {
   const own = MATCH_TOOL_KEYS.filter((key) => {
@@ -1498,6 +1522,46 @@ export const POLICIES: readonly Policy[] = [
         actor.holdsInAnyGroup("group.public_page.manage", resource.clubId) ||
         actor.holds("group.public_page.manage", resource.clubId) ||
         actor.ownsAnyGroup(resource.clubId)),
+  ),
+  // Facility booking (P3.15, ADR 0079): deciding is a permission of its own;
+  // planning a group's activities asks, and never decides.
+  definePolicy(
+    "club.facilities.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.facilities.manage", resource.clubId),
+  ),
+  definePolicy(
+    "club.bookings.decide",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.bookings.decide", resource.clubId),
+  ),
+  definePolicy("club.bookings.read", "club", ({ actor, resource }) =>
+    canReadBookings(actor, resource.clubId),
+  ),
+  definePolicy(
+    "club.bookings.rent",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.isClubMember(resource.clubId) || actor.holds("club.bookings.decide", resource.clubId)),
+  ),
+  definePolicy("booking_request.read", "booking_request", ({ actor, resource }) =>
+    canReadBookingRequest(actor, resource),
+  ),
+  definePolicy(
+    "booking_request.decide",
+    "booking_request",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.bookings.decide", resource.clubId),
+  ),
+  definePolicy(
+    "booking_request.cancel",
+    "booking_request",
+    ({ actor, resource }) =>
+      isBookingRenter(actor, resource) ||
+      (!actor.onBehalfOf && actor.holds("club.bookings.decide", resource.clubId)),
   ),
   definePolicy(
     "club.activity_profiles.manage",

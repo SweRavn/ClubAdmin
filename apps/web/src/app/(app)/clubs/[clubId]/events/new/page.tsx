@@ -10,6 +10,7 @@ import { ActionForm, buttonClass } from "../../../../../../components/action-for
 import { CallUpList } from "../../../../../../components/call-up-list.tsx";
 import { EventFields, EventSessions } from "../../../../../../components/event-fields.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   formDraft,
   getClub,
@@ -56,7 +57,7 @@ export default async function NewEventPage({ params, searchParams }: Props) {
           {t("events.title")}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("events.newTitle")}</h1>
+      <PageHeading helpTopic="events.plan">{t("events.newTitle")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm
         action="create-event"

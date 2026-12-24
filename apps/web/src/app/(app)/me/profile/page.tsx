@@ -16,6 +16,7 @@ import {
 import { CarpoolDefaults } from "../../../../components/carpool-defaults.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
 import {
@@ -54,7 +55,7 @@ export default async function ProfilePage({ searchParams }: Props) {
   return (
     <div className="max-w-lg space-y-8">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("profileForm.title")}</h1>
+        <PageHeading helpTopic="account.profile">{t("profileForm.title")}</PageHeading>
         <FormError code={params.error} />
         {saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
         {saved === "email" ? <Notice>{t("contact.emailSaved")}</Notice> : null}

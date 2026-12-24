@@ -56,7 +56,8 @@
     "governing": "Styrdokument",
     "carpools": "Mina samåkningar",
     "expenses": "Utlägg",
-    "breadcrumbs": "Brödsmulor"
+    "breadcrumbs": "Brödsmulor",
+    "facilities": "Lokaler"
   },
   "clubSwitcher": {
     "label": "Förening: {club}",
@@ -75,7 +76,8 @@
     "notifications": "Notiser",
     "privacy": "Integritet",
     "calendar": "Kalenderprenumerationer",
-    "protection": "Integritet och skydd"
+    "protection": "Integritet och skydd",
+    "help": "Hjälp"
   },
   "viewingAs": {
     "label": "Visar som",
@@ -89,7 +91,8 @@
     "source": "Källkod",
     "version": "Version {version}",
     "licence": "Fri programvara under AGPL-3.0",
-    "privacy": "Integritet"
+    "privacy": "Integritet",
+    "help": "Hjälp"
   },
   "devBanner": "Utvecklingsinloggning: inloggad som {name}",
   "login": {
@@ -1256,7 +1259,21 @@
     "public_contact_role_invalid": "Välj en av föreningens roller. För ett lag: en av lagets roller.",
     "public_contacts_full": "Listan är full. Ta bort en kontakt först.",
     "consent_confirmation_not_needed": "Det behövs inget mer ja här.",
-    "consent_withdrawn_by_guardian": "En annan vårdnadshavare har sagt nej. Bara den personen kan säga ja igen."
+    "consent_withdrawn_by_guardian": "En annan vårdnadshavare har sagt nej. Bara den personen kan säga ja igen.",
+    "space_taken": "Ytan är upptagen vid minst en av tiderna.",
+    "booking_place_off": "Platsen går inte att boka just nu.",
+    "booking_past": "Tiden har redan varit. Välj en senare tid.",
+    "booking_step": "Bokningar på den här platsen börjar och slutar på jämna kvartar eller halvtimmar.",
+    "booking_lead_time": "Det är för kort tid kvar till starten för att boka den här platsen.",
+    "booking_horizon": "Platsen går inte att boka så långt fram.",
+    "booking_outside_hours": "Platsen är stängd då. Välj en tid när den är öppen.",
+    "booking_too_many_times": "Du kan be om högst 60 tider på en gång.",
+    "booking_rent_off": "Medlemmar kan inte hyra den här platsen för egen del.",
+    "booking_adults_only": "Bara vuxna kan hyra för egen del.",
+    "booking_not_allowed": "Bara den som beslutar om bokningar kan spärra tider.",
+    "booking_request_decided": "Förfrågan är redan besvarad. Ladda om sidan.",
+    "booking_ended": "Det finns inget kvar att avboka.",
+    "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället."
   },
   "memberExport": {
     "columns": {
@@ -2688,6 +2705,34 @@
         "title": "Påminnelse om lagbidrag",
         "body": "Ett lagbidrag till ett lag i {club} är inte betalt. Se Avgifter och betalningar."
       }
+    },
+    "booking": {
+      "requested": {
+        "title": "Ny bokningsförfrågan: {place}",
+        "body": "{when}{total, plural, one {} other { och # tider totalt}}. {club}"
+      },
+      "waiting": {
+        "title": "En bokningsförfrågan väntar på svar: {place}",
+        "body": "{when}. Den går ut om ingen svarar innan tiden börjar. {club}"
+      },
+      "answered": {
+        "title": "{status, select, approved {Bokat: {place}} partly_approved {Delvis bokat: {place}} expired {Inget svar i tid: {place}} other {Bokningen blev inte av: {place}}}",
+        "body": "{when}. {count} av {total} tider är bokade. {club}"
+      },
+      "cancelled": {
+        "title": "Avbokat: {place}",
+        "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
+      }
+    },
+    "rental": {
+      "answered": {
+        "title": "{status, select, approved {Bokat: {place}} partly_approved {Delvis bokat: {place}} expired {Inget svar i tid: {place}} other {Bokningen blev inte av: {place}}}",
+        "body": "{when}. {count} av {total} tider är bokade. {club}"
+      },
+      "cancelled": {
+        "title": "Avbokat: {place}",
+        "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3173,7 +3218,8 @@
       "tasks": "Uppgifter",
       "matchPlayingTimes": "Speltid i matcher",
       "matchNotes": "Dina anteckningar från matcher",
-      "badges": "Märken"
+      "badges": "Märken",
+      "bookingRequests": "Bokningar av lokaler"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3279,7 +3325,12 @@
       "uses": "Använd",
       "details": "Uppgifter",
       "guardianConfirmedAt": "Vårdnadshavaren sa också ja",
-      "guardianConfirmedByPersonId": "Vårdnadshavare som också sa ja"
+      "guardianConfirmedByPersonId": "Vårdnadshavare som också sa ja",
+      "placeName": "Plats",
+      "spaceName": "Yta",
+      "renterKind": "För vem",
+      "reason": "Motivering",
+      "times": "Tider"
     }
   },
   "history": {
@@ -3738,7 +3789,17 @@
       "public_site_thing_shown": "{actor} valde att visa något på webbsidan",
       "public_site_thing_hidden": "{actor} dolde något på webbsidan",
       "public_site_contacts_changed": "{actor} ändrade kontakterna på webbsidan",
-      "consent_guardian_confirmed": "{actor} sa ja som vårdnadshavare till ett samtycke"
+      "consent_guardian_confirmed": "{actor} sa ja som vårdnadshavare till ett samtycke",
+      "booking_place_enabled": "{actor} gjorde en plats bokningsbar",
+      "booking_place_changed": "{actor} ändrade hur en plats bokas",
+      "booking_request_created": "{actor} bad om att få boka en lokal",
+      "booking_request_approved": "{actor} godkände en bokning",
+      "booking_request_partly_approved": "{actor} godkände en del av tiderna i en bokning",
+      "booking_request_declined": "{actor} avslog en förfrågan om en lokal",
+      "booking_request_expired": "En förfrågan om en lokal gick ut utan svar",
+      "booking_request_cancelled": "{actor} avbokade en lokal",
+      "booking_cancelled": "{actor} avbokade en tid i en lokal",
+      "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning"
     }
   },
   "groupAdmin": {
@@ -4069,11 +4130,6 @@
     "filter": "Filtrera",
     "viewsLogged": "Profilvisningar loggas: personen kan se vem som öppnat profilen.",
     "help": "Vad betyder det?",
-    "helpTitle": "Skyddad identitet",
-    "helpWhat": "En överstruken kamera bredvid ett namn betyder att personen har skyddad identitet. En del familjer har skyddade personuppgifter, till exempel för att någon är hotad: då får det inte spridas var de är och vilka de är med.",
-    "helpRules": "Fotografera eller filma inte personen, publicera eller dela inte bilder, namn eller resultat, och berätta inte för andra var och när personen tränar eller spelar.",
-    "helpLeaders": "Som ledare ser du personen så att du kan leda din grupp. Andra i föreningen ser personen inte. Fråga föreningens administratörer om du är osäker.",
-    "helpView": "Den som öppnar profilen för en person med skyddad identitet loggas: personen och vårdnadshavarna kan se vem som gjorde det.",
     "openOnWeb": "Öppna på webben",
     "cancel": "Avbryt"
   },
@@ -4135,7 +4191,8 @@
       "finance": "ekonomi",
       "sponsors": "sponsorer",
       "accounting": "bokföring",
-      "payments": "betalningar"
+      "payments": "betalningar",
+      "facility_booking": "lokalbokning"
     },
     "scheduled": "Byter till {plan} den {date}.",
     "undo": "Ångra ändringen",
@@ -4880,6 +4937,16 @@
         "name": "Hantera lagets sida",
         "description": "Kan välja vad laget visar på föreningens öppna webbsida, inom det föreningen tillåter.",
         "example": "Till exempel kan en huvudtränare visa lagets resultat och träningstider."
+      },
+      "club_facilities_manage": {
+        "name": "Hantera bokningsbara lokaler",
+        "description": "Kan bestämma vilka platser som bokas, hur de delas upp, när de är öppna och vilka regler som gäller.",
+        "example": "Till exempel kan den som har rollen dela upp idrottshallen i tre planer."
+      },
+      "club_bookings_decide": {
+        "name": "Besluta om bokningar",
+        "description": "Kan godkänna och avslå förfrågningar om lokaler, boka direkt, spärra tider och avboka andras tider.",
+        "example": "Till exempel kan vaktmästaren godkänna att ett lag får hallen på tisdagar."
       }
     }
   },
@@ -4962,18 +5029,6 @@
     "myRolesNone": "Du har inga roller i {club}.",
     "inGroups": "i {count, plural, one {en grupp} other {# grupper}}",
     "groupRole": "Roll i gruppen",
-    "helpTitle": "Så fungerar roller",
-    "helpIntro": "{product} bestämmer vilka behörigheter som finns. Föreningen bestämmer vilka roller den har och vad varje roll får göra.",
-    "helpPermission": "Behörighet",
-    "helpPermissionText": "Något man får göra, till exempel se medlemsregistret eller planera gruppens aktiviteter.",
-    "helpRole": "Roll",
-    "helpRoleText": "Ett namn på en samling behörigheter, till exempel Kassör eller Huvudtränare.",
-    "helpPerson": "Person",
-    "helpPersonText": "Får rollen i hela föreningen eller i en grupp, och får då göra det rollen tillåter.",
-    "helpGroups": "En grupproll gäller i gruppen där den ges, inte i dess undergrupper. Ge rollen i varje grupp där personen ska ha den. Gruppansvariga har dock alltid sina rättigheter även i undergrupperna.",
-    "helpManagers": "Föreningsansvariga ser alltid vilka medlemmar som har skyddad identitet, men inte deras uppgifter, om de inte också har en roll som ger det. Det behövs för att kunna hitta alla medlemmar och ge dem roller.",
-    "helpSelf": "Den som administrerar roller kan ge vilken roll som helst, även till sig själv. Det syns på rollsidan och berättas för de andra administratörerna och ordföranden.",
-    "helpEffect": "En ändring gäller direkt: nästa gång någon med rollen öppnar en sida avgörs det av de nya behörigheterna. De som förlorar en behörighet får en notis.",
     "template": "Mallen för {type}",
     "templateHint": "Föreningstypens roller. Mallen ändrar aldrig föreningens roller av sig själv; lägg till en roll härifrån om ni saknar den.",
     "templateStatus": {
@@ -5259,31 +5314,9 @@
     }
   },
   "chatHelp": {
-    "title": "Så fungerar chatten",
-    "intro": "I chatten kan du prata med ditt lag och dina ledare. Här står vad som gäller, så att alla känner sig trygga.",
     "children": {
       "title": "Om du är barn",
       "body": "Du kan chatta med dina lagkompisar och göra egna kanaler med dem.\nOm en ledare eller en annan vuxen skriver till dig, kommer dina föräldrar alltid med i samma chatt. Ingen vuxen får vara ensam med dig i chatten.\nDina föräldrar kan se vilka chattar du är med i. Om de går med syns det för alla i chatten.\nOm något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmäler får inte veta att det var du. Du kan också alltid prata med en förälder eller ledare du litar på."
-    },
-    "parents": {
-      "title": "För föräldrar",
-      "body": "Du ser vilka chattar ditt barn är med i och vilka som är med, på familjesidan. Meddelandena läser du bara om du går med i chatten – då ser alla där att du gick med. När en ledare eller en annan vuxen är i en chatt med barn läggs barnens föräldrar till automatiskt, med hela historiken."
-    },
-    "leaders": {
-      "title": "För ledare",
-      "body": "Skriv till spelare i lagets kanaler. Skriver du direkt till ett barn läggs barnets föräldrar till i chatten. Andra vuxna kan inte starta en chatt med någon annans barn. Kräver föreningen ett utdrag ur belastningsregistret behöver du ha ett giltigt för att skriva till barn."
-    },
-    "reports": {
-      "title": "Anmäla",
-      "body": "Alla kan anmäla ett meddelande eller en hel chatt med ett tryck. Anmälan går till föreningens trygghetsansvariga, aldrig till den som anmäls."
-    },
-    "officers": {
-      "title": "För trygghetsansvariga",
-      "body": "Du ser vem som anmält, varför och vilket meddelande – inte chatten. För att läsa chatten ber du om det och en annan trygghetsansvarig bekräftar; därefter kan ni båda läsa i ett dygn och varje läsning loggas. Föreningen behöver därför minst två trygghetsansvariga. Du kan dölja meddelanden, stänga av någon från att skriva i föreningens chattar en tid och avsluta ärendet; den det gäller får veta det."
-    },
-    "kept": {
-      "title": "Vad som sparas",
-      "body": "Meddelanden sparas så länge chatten finns. Tar du bort ett meddelande döljs det men finns kvar, och tidigare versioner av redigerade meddelanden sparas – det är föreningens underlag om något händer. Notiser om nya meddelanden visar aldrig texten eller vem som skrev. Meddelanden äldre än tre år visas bara för dem som är med i chatten."
     }
   },
   "documents": {
@@ -5934,7 +5967,11 @@
     "match_time_order": "Tiden måste ligga mellan klockans händelser före och efter.",
     "profile_member_text": "Fri text om en person finns inte. Välj en annan typ.",
     "profile_two_choices": "Skriv minst två val, ett per rad.",
-    "name_used_twice": "Det finns redan en med det namnet."
+    "name_used_twice": "Det finns redan en med det namnet.",
+    "booking_units": "Välj minst en del för varje yta.",
+    "booking_space_name": "Ytorna behöver olika namn.",
+    "booking_hours": "Stängningen måste vara efter öppningen.",
+    "booking_end": "Slutet måste vara efter starten."
   },
   "administration": {
     "nav": "Administration",
@@ -5978,7 +6015,8 @@
     "watches": "Bevakningar",
     "cashDesks": "Lagkassor",
     "matchFormats": "Matchuppställningar",
-    "publicSite": "Webbplats"
+    "publicSite": "Webbplats",
+    "facilities": "Lokaler"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -8869,6 +8907,280 @@
       "introduction": "Kort om laget",
       "introductionHint": "Skriv inga barns namn här.",
       "saveIntroduction": "Spara texten"
+    }
+  },
+  "facilities": {
+    "title": "Lokaler",
+    "intro": "Här ser du när föreningens lokaler är bokade och kan be om en tid.",
+    "none": "Föreningen har inga lokaler att boka.",
+    "noneManage": "Gör en plats bokningsbar under Platser.",
+    "off": "Lokalbokning ingår inte för föreningen.",
+    "toLocations": "Till Platser",
+    "place": "Plats",
+    "places": "Platser",
+    "requests": "Förfrågningar",
+    "requestsWaiting": "Förfrågningar ({count} väntar)",
+    "mine": "Mina bokningar",
+    "mineIntro": "Tiderna du har bett om för egen del.",
+    "mineNone": "Du har inte bett om någon tid.",
+    "groupTitle": "Lokalbokningar",
+    "groupNone": "Gruppen har inte bett om någon tid.",
+    "bookForGroup": "Boka en lokal",
+    "settings": "Inställningar för {place}",
+    "setUp": "Bokning av platsen",
+    "day": "Dag",
+    "week": "Vecka",
+    "view": "Visa",
+    "show": "Visa",
+    "date": "Datum",
+    "earlierDay": "Dagen före",
+    "laterDay": "Dagen efter",
+    "earlierWeek": "Veckan före",
+    "laterWeek": "Veckan efter",
+    "closed": "Stängt",
+    "open": "Öppet {opens}–{closes}",
+    "time": "Tid",
+    "free": "Ledigt",
+    "bookAt": "Boka {space} klockan {time}",
+    "nothingBooked": "Inget bokat.",
+    "rented": "Uthyrt",
+    "blocked": "Spärrad tid",
+    "waitingTitle": "Väntar på svar",
+    "unbookedTitle": "Aktiviteter utan bokning",
+    "unbookedHint": "De här aktiviteterna är planerade på platsen men har ingen bokad tid, så tiden kan bokas av någon annan.",
+    "activity": "Aktivitet",
+    "book": "Boka en tid",
+    "bookHint": "Kontrollera först om tiden är ledig. Inget bokas förrän du skickar.",
+    "who": "För",
+    "whoMe": "Mig själv",
+    "whoNone": "Ingen: spärra tiden",
+    "space": "Yta",
+    "start": "Från",
+    "end": "Till",
+    "endHint": "Välj 00:00 om tiden slutar vid midnatt.",
+    "until": "Varje vecka till och med (valfritt)",
+    "check": "Se om tiden är ledig",
+    "allFree": "{count, plural, one {Tiden är ledig.} other {Alla # tider är lediga.}}",
+    "someTaken": "{taken, plural, one {# tid} other {# tider}} av {count} är upptagna.",
+    "takenBy": "Upptaget: {who} ({space})",
+    "suggestions": "Närmaste lediga tider",
+    "suggestion": "{space} {start}–{end}",
+    "purpose": "Vad ska ni göra?",
+    "purposeHint": "Alla i föreningen ser vad tiden är till för.",
+    "note": "Meddelande (valfritt)",
+    "noteHint": "Läses bara av dig, de som svarar och de som sköter gruppen.",
+    "onlyFree": "Be bara om de lediga tiderna",
+    "send": "Skicka förfrågan",
+    "sendHint": "Du får ett meddelande när någon har svarat.",
+    "bookNow": "Boka",
+    "blockNow": "Spärra tiden",
+    "directHint": "Tiden bokas direkt.",
+    "status": "Status",
+    "allStatuses": "Alla",
+    "noRequests": "Inga förfrågningar.",
+    "more": "Visa fler",
+    "times": "{count, plural, one {# tid} other {# tider}}",
+    "timesBooked": "{confirmed} av {count} tider bokade",
+    "requestTitle": "Bokning av {place}",
+    "askedBy": "Bad om tiden",
+    "reason": "Svar",
+    "reasonLabel": "Motivering (behövs för att avslå)",
+    "created": "Förfrågan är skickad.",
+    "booked": "Tiden är bokad.",
+    "answered": "Svaret är skickat.",
+    "cancelledNotice": "Tiden är avbokad.",
+    "decide": "Svara",
+    "approve": "Godkänn",
+    "approveAll": "Godkänn alla tider",
+    "approveFree": "Godkänn de lediga ({count})",
+    "decline": "Avslå",
+    "cancelTime": "Avboka",
+    "cancelTimeAt": "Avboka {when}",
+    "cancelAll": "Avboka alla kommande tider",
+    "withdraw": "Dra tillbaka förfrågan",
+    "cancelConfirm": "Tiden blir ledig för andra. Det går inte att ångra.",
+    "freeUntil": "Fri avbokning till {when}",
+    "freePassed": "Tiden för fri avbokning har gått ut.",
+    "toCalendar": "Visa i kalendern",
+    "purposes": {
+      "training": "Träning",
+      "match": "Match",
+      "event": "Evenemang",
+      "meeting": "Möte",
+      "party": "Fest eller kalas",
+      "cleaning": "Städning",
+      "maintenance": "Underhåll",
+      "other": "Annat"
+    },
+    "statuses": {
+      "requested": "Väntar på svar",
+      "approved": "Bokad",
+      "partly_approved": "Delvis bokad",
+      "declined": "Avslagen",
+      "expired": "Inget svar i tid",
+      "cancelled": "Avbokad",
+      "confirmed": "Bokad"
+    },
+    "setup": {
+      "title": "Bokning av {place}",
+      "intro": "Bestäm hur platsen delas upp, när den är öppen och vem som får boka.",
+      "saved": "Inställningarna är sparade.",
+      "active": "Platsen kan bokas",
+      "parts": "Delar",
+      "partsHint": "Den minsta biten som bokas för sig, till exempel tre planer i en hall. En plats som inte delas har en del.",
+      "unitCount": "Antal delar",
+      "changeUnits": "Ändra antal",
+      "spaces": "Ytor som bokas",
+      "spacesHint": "Ge varje yta ett namn och kryssa i vilka delar den består av. Två ytor som delar minst en del kan inte bokas samtidigt.",
+      "spaceName": "Namn",
+      "unit": "Del {number}",
+      "upcoming": "{count, plural, one {# kommande tid} other {# kommande tider}}: delarna kan inte ändras",
+      "addSpace": "Lägg till yta",
+      "removeSpace": "Ta bort ytan",
+      "whole": "Hela platsen",
+      "half": "Halva {number}",
+      "examples": "Så krockar ytorna",
+      "example": "När {space} är bokad är också {others} upptagna.",
+      "exampleNone": "{space} krockar inte med någon annan yta.",
+      "hours": "Öppettider",
+      "hoursHint": "Lämna en dag tom om platsen är stängd. Stänger den vid midnatt väljer du 00:00.",
+      "opens": "Öppnar",
+      "closes": "Stänger",
+      "opensOn": "Öppnar {day}",
+      "closesOn": "Stänger {day}",
+      "dates": "Dagar som avviker",
+      "datesHint": "Till exempel helgdagar. Lämna tiderna tomma om det är stängt.",
+      "addDate": "Lägg till dag",
+      "removeDate": "Ta bort dagen",
+      "rules": "Regler",
+      "slotMinutes": "Tider börjar och slutar var",
+      "minutes": "{count} minuter",
+      "maxDaysAhead": "Så många dagar fram kan man boka",
+      "minHoursBefore": "Senast så många timmar före start",
+      "bufferMinutes": "Minuter mellan en uthyrning och nästa bokning",
+      "freeCancelDays": "Fri avbokning till så många dagar före",
+      "direct": "Föreningens grupper bokar direkt när ytan är ledig",
+      "directDays": "På de här dagarna",
+      "membersMayRent": "Vuxna medlemmar får be om att hyra för egen del",
+      "save": "Spara",
+      "saveAnyway": "Spara ändå",
+      "effects": "Inget är sparat än",
+      "effectActivities": "{count, plural, one {# kommande aktivitet} other {# kommande aktiviteter}} på platsen har ingen bokad tid. De står kvar, men tiden kan bokas av andra tills någon bokar den.",
+      "effectSpaces": "{count, plural, one {# yta} other {# ytor}} med {times, plural, one {# kommande tid} other {# kommande tider}} går inte längre att boka. Tiderna som redan är bokade gäller fortfarande."
+    },
+    "purposeLabel": "Ändamål",
+    "message": "Meddelande"
+  },
+  "help": {
+    "title": "Hjälp",
+    "intro": "Korta svar på hur du gör, sorterade efter vad du har hand om.",
+    "home": "Till {product}",
+    "languages": "Språk",
+    "search": {
+      "label": "Sök i hjälpen",
+      "count": "{count, plural, =0 {Inget svar hittades} one {# svar} other {# svar}}",
+      "none": "Prova ett annat ord, eller läs i någon av guiderna nedan.",
+      "askClub": "Du kan också fråga din förening. Kontakterna står på föreningens sida:",
+      "askAnyone": "Du kan också fråga någon som är ansvarig i din förening.",
+      "failed": "Sökningen fungerar inte just nu. Alla svar finns i guiderna nedan."
+    },
+    "forYou": "För dig",
+    "moreGuides": "Fler guider",
+    "guidesTitle": "Guider",
+    "contents": "På den här sidan",
+    "note": "Tänk på",
+    "permissions": "{count, plural, one {För att göra det här behöver du få:} other {För att göra det här behöver du få något av:}}",
+    "permissionsWho": "Fråga den i din förening som får ”{permission}”.",
+    "related": "Läs också",
+    "updated": "Senast ändrad {date}",
+    "back": "All hjälp",
+    "more": "Läs mer",
+    "close": "Stäng",
+    "button": {
+      "page": "Hjälp om den här sidan",
+      "about": "Hjälp: {about}"
+    },
+    "guides": {
+      "member": {
+        "title": "För dig som är medlem eller förälder",
+        "text": "Svara på aktiviteter, prata med laget och sköta familjens uppgifter."
+      },
+      "young": {
+        "title": "För dig som är ung",
+        "text": "Det viktigaste om du har en egen inloggning."
+      },
+      "leader": {
+        "title": "För dig som är ledare",
+        "text": "Planera, ta närvaro och hålla kontakt med gruppen."
+      },
+      "registrar": {
+        "title": "För dig som sköter medlemsregistret",
+        "text": "Ansökningar, medlemmar och uppgifter som ska stämma."
+      },
+      "treasurer": {
+        "title": "För dig som sköter ekonomin",
+        "text": "Avgifter, betalningar och bokföring."
+      },
+      "board": {
+        "title": "För dig i styrelsen",
+        "text": "Möten, protokoll och föreningens dokument."
+      },
+      "safeguarding": {
+        "title": "För dig som arbetar med trygghet",
+        "text": "Anmälningar, utdrag och skyddade personer."
+      },
+      "administrator": {
+        "title": "För dig som är föreningsansvarig",
+        "text": "Roller, inställningar och vem som får göra vad."
+      },
+      "start": {
+        "title": "Kom igång med er förening",
+        "text": "Från en tom förening till det första laget."
+      }
+    }
+  },
+  "helpTopics": {
+    "activities": {
+      "answer": "Svara om du eller ditt barn kommer. Du kan ändra svaret tills svarstiden går ut."
+    },
+    "attendance": {
+      "take": "Markera vilka som är här och spara. De som har svarat är redan ifyllda efter sitt svar, men listan räknas först när du har sparat."
+    },
+    "bookings": {
+      "calendar": "Här ser du när lokalerna är tagna och kan be om en tid. En aktivitet bokar inte sin plats av sig själv.",
+      "group": "Här ser du vad gruppen har bett om och bokat. Välj ”Boka en lokal” för att be om en ny tid.",
+      "mine": "Här finns tiderna du har bett om för egen del, i alla dina föreningar. Öppna en för att se svaret eller avboka.",
+      "request": "Här ser du vilka tider det gäller och vad svaret blev. Den som har bett om tiden kan avboka den här.",
+      "requests": "Öppna en förfrågan för att godkänna eller avslå den. De som väntar på svar visas först.",
+      "setup": "Dela upp platsen i ytor och bestäm när den är öppen. Då kan grupperna be om tider, och samma yta kan aldrig bokas av två samtidigt."
+    },
+    "chat": {
+      "child": "Här ser du vilka chattar ditt barn är med i. Meddelandena läser du bara om du går med, och då ser alla i chatten det.",
+      "create": "Välj ett namn och vem som ska se kanalen. Är en vuxen med i en kanal med barn läggs barnens föräldrar till av sig själva.",
+      "mine": "Här finns alla chattar du är med i, från alla dina grupper och föreningar.",
+      "room": "Alla som är med i chatten ser det du skriver. Är barn med kan deras föräldrar se vilka som är med och gå med själva."
+    },
+    "protection": {
+      "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
+      "members": "De här medlemmarna har skyddad identitet. Andra medlemmar ser dem inte, och ingen får sprida var de är.",
+      "mine": "Med skyddad identitet ser andra medlemmar dig inte. Slå på det om du har skyddade personuppgifter eller ett annat gott skäl."
+    },
+    "public-site": {
+      "club": "Här bestämmer du vad alla på internet får se om föreningen. Bara den som har sagt ja visas med namn.",
+      "team": "Välj vad laget visar för alla på internet, av det som föreningen tillåter. Ett barnlag visar namn eller tider, aldrig båda."
+    },
+    "roles": {
+      "club": "En roll är en samling behörigheter med ett namn. Ge rollen till en person, så får personen göra det rollen tillåter.",
+      "edit": "Bocka för vad rollen får göra. Ändringen gäller direkt för alla som har rollen.",
+      "holders": "Här ser du vem som har vilken roll i hela föreningen, och här ger du och tar tillbaka roller.",
+      "mine": "Dina roller avgör vad du får göra i föreningen och i dina grupper. Saknar du något? Fråga den som sköter rollerna."
+    },
+    "safeguarding": {
+      "case": "För att läsa chatten ber du om det, och en annan trygghetsansvarig bekräftar. Varje läsning loggas.",
+      "cases": "Här finns anmälningar från föreningens chattar. Du ser vem som anmälde och varför, men inte själva chatten."
+    },
+    "schedule": {
+      "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
     }
   }
 }

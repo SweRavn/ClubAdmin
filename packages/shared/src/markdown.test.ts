@@ -125,3 +125,74 @@ describe("markdown", () => {
     expect(settingMarkerValue("privacy_contact_email", "")).toBeNull();
   });
 });
+
+describe("the help pages' additions", () => {
+  const help = { help: true } as const;
+
+  it("parses links between help pages and to their sections", () => {
+    const children = [{ type: "text", text: "så här" }];
+    const link = (href: string) => parseInline(`[så här](${href})`, help)[0];
+    expect(link("help:chat")).toEqual({ type: "help", page: "chat", section: null, children });
+    expect(link("help:take-attendance#guests")).toEqual({
+      type: "help",
+      page: "take-attendance",
+      section: "guests",
+      children,
+    });
+    expect(link("help:#guests")).toEqual({
+      type: "help",
+      page: null,
+      section: "guests",
+      children,
+    });
+    // Nothing but an ID: no address, no path, no other scheme.
+    for (const href of ["help:", "help:../me", "help://evil.example", "help:Chat", "/me"]) {
+      expect(link(href), href).toEqual({ type: "text", text: "så här" });
+    }
+  });
+
+  it("parses section names, notes and pictures", () => {
+    expect(
+      parseMarkdown(
+        "## Efteråt {#after}\n> Rad ett\n> **rad** två\n![Listan](shot:attendance-list)\nText",
+        help,
+      ),
+    ).toEqual([
+      {
+        type: "heading",
+        level: 2,
+        section: "after",
+        children: [{ type: "text", text: "Efteråt" }],
+      },
+      {
+        type: "note",
+        children: [
+          { type: "text", text: "Rad ett" },
+          { type: "break" },
+          { type: "strong", children: [{ type: "text", text: "rad" }] },
+          { type: "text", text: " två" },
+        ],
+      },
+      { type: "picture", id: "attendance-list", alt: "Listan" },
+      { type: "paragraph", children: [{ type: "text", text: "Text" }] },
+    ]);
+    expect(parseMarkdown("# Utan namn", help)).toMatchObject([{ level: 1, section: null }]);
+  });
+
+  it("are plain text everywhere else", () => {
+    expect(parseMarkdown("## A {#b}\n\n> x\n\n[y](help:chat)")).toEqual([
+      { type: "heading", level: 2, children: [{ type: "text", text: "A {#b}" }] },
+      { type: "paragraph", children: [{ type: "text", text: "> x" }] },
+      { type: "paragraph", children: [{ type: "text", text: "y" }] },
+    ]);
+    expect(parseMarkdown("![z](shot:a)")).toEqual([
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", text: "!" },
+          { type: "text", text: "z" },
+        ],
+      },
+    ]);
+  });
+});

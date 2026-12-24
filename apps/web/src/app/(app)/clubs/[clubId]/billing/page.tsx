@@ -18,6 +18,7 @@ import {
 import { day, InvoiceTable, lastDay, money, period } from "../../../../../components/billing.tsx";
 import { CopyButton } from "../../../../../components/copy-button.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getBillingAccount,
   getClub,
@@ -83,7 +84,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-8" data-testid="billing-page">
-      <h1 className="text-2xl font-semibold">{t("billing.title")}</h1>
+      <PageHeading helpTopic="club.billing">{t("billing.title")}</PageHeading>
       <FormError code={query.error} />
       {saved ? <Notice>{t(enumKey("billing.saved", saved))}</Notice> : null}
       {one(query.card) === "saved" ? <Notice>{t("billing.cardSaved")}</Notice> : null}

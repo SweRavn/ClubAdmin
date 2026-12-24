@@ -20,6 +20,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { DragRows } from "../../../../../components/drag-rows.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PublicFrame, PublicHome } from "../../../../../components/public-site.tsx";
 import { roleName } from "../../../../../components/roles.ts";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
@@ -79,7 +80,7 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <PageHeading helpTopic="public-site.club">{t("title")}</PageHeading>
         <p className="max-w-prose text-muted">{t("intro")}</p>
         <FormError code={query.error} />
         {query.decided ? <Notice>{tAll("privacy.decisionRecorded")}</Notice> : null}

@@ -13,6 +13,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getAdultGuardians } from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -29,7 +30,7 @@ export default async function AdultPage({ searchParams }: Props) {
   ]);
   return (
     <div className="space-y-6" data-testid="adult-decision">
-      <h1 className="text-2xl font-semibold">{t("family.adult.title")}</h1>
+      <PageHeading helpTopic="family.adult">{t("family.adult.title")}</PageHeading>
       <FormError code={query.error} />
       {query.decided ? <Notice>{t("family.adult.saved")}</Notice> : null}
       <p>{t("family.adult.intro")}</p>

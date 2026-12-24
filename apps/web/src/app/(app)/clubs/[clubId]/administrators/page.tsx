@@ -17,6 +17,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { AdministratorsBanner } from "../../../../../components/administrators-banner.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
 import {
   getAdministrators,
@@ -67,7 +68,7 @@ export default async function AdministratorsPage({ params, searchParams }: Props
   return (
     <div className="space-y-8" data-testid="administrators-page">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("administrators.title")}</h1>
+        <PageHeading helpTopic="club.administrators">{t("administrators.title")}</PageHeading>
         <p>{t("administrators.intro")}</p>
         <a href={`/clubs/${club.id}/roles`} className="text-sm text-accent underline">
           {t("administrators.rolesLink")}

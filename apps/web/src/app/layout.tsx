@@ -9,7 +9,8 @@ import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
 import { Footer } from "../components/footer.tsx";
 import { isTestServer } from "../server/config.ts";
-import { getMe, getSession } from "../server/data.ts";
+import { currentPath, getMe, getSession } from "../server/data.ts";
+import { isHelpPath } from "../server/help-path.ts";
 import { isPublicPage } from "../server/public-pages.ts";
 
 export async function generateMetadata() {
@@ -66,7 +67,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {publicPage ? null : (
           <>
             <Footer />
-            <BrowserTimeZone />
+            {/* It sets a cookie, which the help does without (P3.14). */}
+            {isHelpPath(await currentPath()) ? null : <BrowserTimeZone />}
           </>
         )}
       </body>

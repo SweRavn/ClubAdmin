@@ -15,6 +15,7 @@ export {
   canMarkPublic,
   canPlaceGroupUnder,
   canPostInChat,
+  canReadBookings,
   canReadCashDesk,
   canReadChat,
   canReadDocuments,
@@ -26,6 +27,7 @@ export {
   canRespondInGroup,
   canSendAnnouncements,
   clubPermissions,
+  isBookingRenter,
   matchToolsOf,
   parentRefOf,
   paysFor,
@@ -34,6 +36,7 @@ export {
   profileAccess,
   registerAccess,
   seesClubContact,
+  seesPrivateRenters,
 } from "./authorization.policy.ts";
 export { AuthorizationService } from "./authorization.service.ts";
 export { AuthorizationCache } from "./authorization-cache.ts";
@@ -42,6 +45,7 @@ export { PersonVisibility, type Visibility } from "./person-visibility.service.t
 export type {
   ActivityResource,
   AnnouncementResource,
+  BookingRequestResource,
   CashDeskResource,
   ChatResource,
   ClubResource,

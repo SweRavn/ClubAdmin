@@ -306,7 +306,9 @@ export type EnumNamespace =
   | "cashDesks.receiptStates"
   | "cashDesks.holdings"
   | "cashDesks.shareStates"
-  | "cashDesks.contributionStatuses";
+  | "cashDesks.contributionStatuses"
+  | "facilities.purposes"
+  | "facilities.statuses";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

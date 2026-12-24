@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { AdministratorsBanner } from "../../../../components/administrators-banner.tsx";
 import { ClubTime } from "../../../../components/club-time.tsx";
 import { Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import {
   getAdministrators,
   getClub,
@@ -59,9 +60,13 @@ export default async function ClubPage({ params, searchParams }: Params) {
             className="rounded-md"
           />
         ) : null}
-        <h1 className="text-2xl font-semibold" data-testid="club-name">
+        <PageHeading
+          helpTopic="club.home"
+          className="text-2xl font-semibold"
+          data-testid="club-name"
+        >
           {club.name}
-        </h1>
+        </PageHeading>
       </div>
 
       {query.welcome ? <Notice>{t("club.welcome")}</Notice> : null}

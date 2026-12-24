@@ -11,6 +11,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getNotificationSettings, getPushDevices } from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -31,7 +32,9 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
   const push = settings.channels.includes("push");
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">{t("notifications.settings.title")}</h1>
+      <PageHeading helpTopic="notifications.settings">
+        {t("notifications.settings.title")}
+      </PageHeading>
       <p className="text-sm text-muted">{t("notifications.settings.intro")}</p>
       {query.saved ? <Notice>{t("notifications.settings.saved")}</Notice> : null}
       {query.deleted ? <Notice>{t("notifications.settings.deviceRemoved")}</Notice> : null}

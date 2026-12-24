@@ -10,6 +10,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { ErasureBlockers } from "../../../../../../components/erasure-blockers.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getMyWards, getWardErasure, requireId } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -38,7 +39,9 @@ export default async function EraseWardPage({ params, searchParams }: Props) {
   const when = date(new Date(Date.now() + preview.graceDays * 86_400_000).toISOString());
   return (
     <div className="max-w-2xl space-y-6" data-testid="erase-ward">
-      <h1 className="text-2xl font-semibold">{t("privacy.wardErasure.title", { name })}</h1>
+      <PageHeading helpTopic="privacy.delete">
+        {t("privacy.wardErasure.title", { name })}
+      </PageHeading>
       <FormError code={query.error} />
       {query.cancelled ? <Notice>{t("privacy.wardErasure.cancelled")}</Notice> : null}
       {preview.hasLogin ? (

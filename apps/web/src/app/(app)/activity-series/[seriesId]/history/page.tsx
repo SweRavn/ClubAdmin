@@ -14,6 +14,7 @@ export default async function SeriesHistoryPage({ params, searchParams }: Props)
   const club = await getClub(series.clubId);
   return (
     <HistoryView
+      helpTopic="history.record"
       title={series.title}
       back={{ href: `/activity-series/${series.id}`, label: series.title }}
       apiPath={`activity-series/${series.id}`}

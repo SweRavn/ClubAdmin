@@ -17,6 +17,7 @@ import { AnnouncementsService } from "./modules/announcements/index.ts";
 import { PublicPersonPresenter } from "./modules/authorization/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
 import { BadgesService } from "./modules/badges/index.ts";
+import { BookingsService } from "./modules/bookings/index.ts";
 import { CarpoolsService } from "./modules/carpools/index.ts";
 import { ChatService, SafeguardingService } from "./modules/chat/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
@@ -113,6 +114,7 @@ export interface CoreServices {
   yearAdoption: YearAdoptionService;
   carpools: CarpoolsService;
   expenses: ExpensesService;
+  bookings: BookingsService;
   duties: DutiesService;
   /** Programmes and templates (P2.9). */
   programmes: ProgrammesService;
@@ -230,6 +232,7 @@ export function createCoreServices(
     carpools,
     programmes: new ProgrammesService(db, { clubs, activities, duties, events, carpools }),
     // Seed and tests: every feature is entitled (the API checks the plan).
+    bookings: new BookingsService(db, { activities, clubs, people }),
     expenses: new ExpensesService(db, {
       carpools,
       clubs,

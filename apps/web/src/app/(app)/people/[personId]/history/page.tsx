@@ -20,6 +20,7 @@ export default async function PersonHistoryPage({ params, searchParams }: Props)
   const back = `/people/${requireId(personId)}?clubId=${clubId}`;
   return (
     <HistoryView
+      helpTopic="history.record"
       title={personLabel(profile.person)}
       back={{ href: back, label: personLabel(profile.person) }}
       apiPath={`people/${personId}`}

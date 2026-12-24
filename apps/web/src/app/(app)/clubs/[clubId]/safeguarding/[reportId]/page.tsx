@@ -18,6 +18,7 @@ import {
 import { chatLabels, chatPersonLabel } from "../../../../../../components/chat-parts.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { HistoryError } from "../../../../../../components/history-list.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getClub,
   getSafeguardingMessages,
@@ -49,7 +50,7 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
   if (!found.page) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">{t("safeguarding.case")}</h1>
+        <PageHeading helpTopic="safeguarding.case">{t("safeguarding.case")}</PageHeading>
         <HistoryError code={found.error ?? "error"} />
       </div>
     );
@@ -74,11 +75,14 @@ export default async function SafeguardingCasePage({ params, searchParams }: Pro
             {t("safeguarding.title")}
           </a>
         </p>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">
+        <PageHeading
+          helpTopic="safeguarding.case"
+          className="flex flex-wrap items-center gap-2 text-2xl font-semibold"
+        >
           {t(enumKey("chat.reportReasons", r.reason))}
           <RoleBadge label={t(enumKey("safeguarding.statuses", r.status))} />
           {r.hasChildren ? <RoleBadge label={t("safeguarding.children")} /> : null}
-        </h1>
+        </PageHeading>
       </div>
       <FormError code={query.error} />
       <dl className="grid max-w-prose grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

@@ -13,6 +13,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { buttonClass, secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { money } from "../../../../components/billing.tsx";
 import { date, invoiceStateText, payable } from "../../../../components/fees.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { requestStateText, requestTitle } from "../../../../components/payments.tsx";
 import { getMyFees, getMyPayments } from "../../../../server/data.ts";
 
@@ -41,7 +42,7 @@ export default async function MyPaymentsPage({ searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="my-payments">
       <div>
-        <h1 className="text-2xl font-semibold">{t("payments.title")}</h1>
+        <PageHeading helpTopic="payments.mine">{t("payments.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("payments.intro")}</p>
       </div>
       {page.items.length === 0 && fees.items.length === 0 ? (

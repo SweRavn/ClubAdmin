@@ -13,6 +13,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { UploadForm } from "../../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { WorkFields } from "../../../../../../components/repertoire.tsx";
 import {
   getFolder,
@@ -63,7 +64,7 @@ export default async function WorkPage({ params, searchParams }: Props) {
           {t("profiles.toolNames.repertoire")}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{work.title}</h1>
+      <PageHeading helpTopic="repertoire.works">{work.title}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("repertoire.saved")}</Notice> : null}
       {query.uploaded ? <Notice>{t("repertoire.uploaded")}</Notice> : null}

@@ -108,5 +108,8 @@ export const config = {
         { type: "header", key: "purpose", value: "prefetch" },
       ],
     },
+    // Public pages always: the server must know that the page is public
+    // before anything asks for the session (src/server/help-path.ts).
+    "/help/:path*",
   ],
 };

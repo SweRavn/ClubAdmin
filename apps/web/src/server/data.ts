@@ -41,6 +41,14 @@ import {
   BadgeListSchema,
   BalanceSheetSchema,
   BillingAccountResponseSchema,
+  BookingCalendarSchema,
+  type BookingCheck,
+  type BookingCheckInput,
+  BookingCheckSchema,
+  BookingPlaceListSchema,
+  BookingRequestPageSchema,
+  BookingRequestSchema,
+  BookingSetupSchema,
   CalendarFeedListSchema,
   CarpoolAgeSchema,
   CarpoolSchema,
@@ -274,6 +282,7 @@ import { cache } from "react";
 import { apiFetch } from "./api.ts";
 import { SESSION_COOKIE } from "./cookies.ts";
 import { type FormDraft, loadFormDraft } from "./form-drafts.ts";
+import { isHelpPath } from "./help-path.ts";
 import { freshSession, loadSession, type Session } from "./sessions.ts";
 import { isValkeyUnavailable, UNAVAILABLE_PATH } from "./valkey.ts";
 
@@ -285,6 +294,8 @@ export const currentPath = cache(
 );
 
 export const getSession = cache(async (): Promise<Session | null> => {
+  // Public pages are the same for everyone (P3.14): the session cookie is not even read.
+  if (isHelpPath(await currentPath())) return null;
   try {
     const loaded = await loadSession((await cookies()).get(SESSION_COOKIE)?.value);
     return loaded ? await freshSession(loaded) : null;
@@ -2099,3 +2110,58 @@ export const getPersonBadges = cache((personId: string, clubId: string) =>
     { nullOn: [403, 404] },
   ),
 );
+
+/** The club's places that can be booked (P3.15), with what the viewer may do; null when the feature is off. */
+export const getBookingPlaces = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/booking-places`, BookingPlaceListSchema, {
+    nullOn: [403],
+  }),
+);
+export const getBookingCalendar = cache(
+  (clubId: string, placeId: string, from: string, to: string) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/booking-places/${requireId(placeId)}/calendar?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+      BookingCalendarSchema,
+    ),
+);
+export const getBookingSetup = cache((clubId: string, locationId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/locations/${requireId(locationId)}/booking-setup`,
+    BookingSetupSchema,
+  ),
+);
+export const getClubBookingRequests = cache((clubId: string, query: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/booking-requests${query}`, BookingRequestPageSchema),
+);
+export const getGroupBookingRequests = cache((groupId: string, query: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/booking-requests${query}`,
+    BookingRequestPageSchema,
+  ),
+);
+export const getMyBookingRequests = cache((query: string) =>
+  required(`/api/v1/me/booking-requests${query}`, BookingRequestPageSchema),
+);
+export const getBookingRequest = cache((requestId: string) =>
+  required(`/api/v1/booking-requests/${requireId(requestId)}`, BookingRequestSchema),
+);
+/** Whether a time is free (nothing is written), or the code of why it cannot be asked for. */
+export async function checkBooking(
+  clubId: string,
+  input: BookingCheckInput,
+): Promise<{ check: BookingCheck } | { error: string }> {
+  const session = await requireSession();
+  const res = await apiFetch(`/api/v1/clubs/${requireId(clubId)}/booking-checks`, session.record, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (res.ok) return { check: BookingCheckSchema.parse(await res.json()) };
+  const body = (await res.json().catch(() => null)) as { detail?: unknown } | null;
+  return {
+    error:
+      typeof body?.detail === "string" && /^[a-z_]+$/.test(body.detail)
+        ? body.detail
+        : "invalid_input",
+  };
+}

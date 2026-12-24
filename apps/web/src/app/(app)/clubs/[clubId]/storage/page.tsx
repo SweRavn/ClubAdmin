@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { formatSize } from "../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getStorage } from "../../../../../server/data.ts";
 
 type Props = {
@@ -40,7 +41,7 @@ export default async function StoragePage({ params, searchParams }: Props) {
             {t("documents.title")}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("documents.storage.title")}</h1>
+        <PageHeading helpTopic="documents.storage">{t("documents.storage.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("documents.storage.intro")}</p>
       </div>
       <FormError code={query.error} />

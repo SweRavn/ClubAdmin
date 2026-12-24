@@ -418,6 +418,18 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 - Rate limits per address: 120 page requests and 600 pictures a minute.
 - Withdrawals and the protected flag take effect at the next request, on every
   instance; if the cache's invalidation is lost, within 60 seconds.
+### Facility booking (P3.15, ADR 0079)
+- **A space is never let twice.** The units of confirmed bookings are held
+  apart by an exclusion constraint in the database, whatever the code does;
+  of two approvals at the same moment one gets `409 space_taken`.
+- **Deciding is a permission of its own** (`club.bookings.decide`), never on
+  behalf of someone. A leader asks for their group and cannot approve it.
+- **Who rents privately** is named, through the presenter, only to those who
+  decide, those who read the fees and the renter. The calendar, the checks
+  and "what is in the way" say "Uthyrd" to everyone else. Notes are read by
+  the renter and those who decide. Notices and events carry IDs, place and
+  time.
+- Only adults rent, for themselves.
 
 ### Data protection
 - TLS 1.3 to everyone who can (Caddy; 1.2 for older clients), with
@@ -495,6 +507,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   inline styles, no Trusted Types); the production build is checked in CI
   (ADR 0027). No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
+- The help (`/help/...`, P3.14) is public and the same for everyone: the
+  server reads no session or other cookie there and sets none (`getSession`
+  answers null), so nothing about a person can end up in a page or a cache.
 - "Viewing as" a ward is session state in the BFF; the browser cannot send
   `X-On-Behalf-Of` itself (the BFF drops it and sets it from the session).
 - User content (rich text) sanitised server-side with an allow list.

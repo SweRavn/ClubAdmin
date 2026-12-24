@@ -9,6 +9,7 @@ import { Suspense } from "react";
 
 import { LOGOUT_FORM } from "../../../components/app-frame.tsx";
 import { InProgress } from "../../../components/joining-panels.tsx";
+import { PageHeading } from "../../../components/page-heading.tsx";
 import { getMe } from "../../../server/data.ts";
 
 export async function generateMetadata() {
@@ -19,7 +20,7 @@ export default async function AccountPage() {
   const [t, me] = await Promise.all([getTranslations(), getMe()]);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("account.title")}</h1>
+      <PageHeading helpTopic="account.overview">{t("account.title")}</PageHeading>
       <p data-testid="me-name">{t("account.loggedInAs", { name: personLabel(me.person) })}</p>
       <p data-testid="me-mfa">{me.mfa ? t("account.mfa.on") : t("account.mfa.off")}</p>
       <ul className="list-inside list-disc">

@@ -12,6 +12,7 @@ import { ActionForm, buttonClass } from "../../../../../../components/action-for
 import { money } from "../../../../../../components/billing.tsx";
 import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeeSettings, getReminderPreview } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -40,7 +41,7 @@ export default async function FeeRemindersPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="fee-reminders">
       <div>
-        <h1 className="text-2xl font-semibold">{t("fees.remindersTitle")}</h1>
+        <PageHeading helpTopic="fees.reminders">{t("fees.remindersTitle")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">
           {t("fees.remindersIntro", { days: settings.reminderSteps.join(", ") })}
         </p>

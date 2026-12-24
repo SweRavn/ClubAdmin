@@ -18,6 +18,7 @@ import {
 } from "../../../../../../../components/action-form.tsx";
 import { amount, calendarDate } from "../../../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import {
   getCashDeskContribution,
   getGroup,
@@ -70,7 +71,7 @@ export default async function ContributionPage({ params, searchParams }: Props) 
         </a>
       </p>
       <div>
-        <h1 className="text-2xl font-semibold">{c.title}</h1>
+        <PageHeading helpTopic="cash-desks.contributions">{c.title}</PageHeading>
         <p className="text-sm text-muted">
           {amount(locale, c.amountMinor, c.currency)} ·{" "}
           {t("cashDesks.contributions.due", { date: calendarDate(locale, c.dueDate) })} ·{" "}

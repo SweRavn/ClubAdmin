@@ -320,6 +320,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 560, 340, 1,240, 400; from the cache: none |
   | The same: events, contacts, privacy policy | 2, 2, 2 | budget 30, 110, 30 |
   | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 860, 210 |
+  | Places that can be booked, a week of a hall's calendar, checking 55 dates (P3.15) | 3, 3, 2 | budget 40, 220, 420 |
+  | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
+  | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
   | Adding, changing or archiving a work (P3.23 B) | 9, 10, 5 | budget 190, 150, 110 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |

@@ -11,6 +11,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { money } from "../../../../../components/billing.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubPayments } from "../../../../../server/data.ts";
 
 type Props = {
@@ -49,7 +50,7 @@ export default async function ClubPaymentsPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="club-payments">
       <div>
-        <h1 className="text-2xl font-semibold">{t("payments.clubTitle")}</h1>
+        <PageHeading helpTopic="payments.club">{t("payments.clubTitle")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("payments.clubIntro")}</p>
       </div>
       <FormError code={query.error} />

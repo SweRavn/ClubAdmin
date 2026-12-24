@@ -15,6 +15,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../../components/live-search.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { RoleMatrixKeys } from "../../../../../../components/role-matrix-keys.tsx";
 import { roleName } from "../../../../../../components/roles.ts";
 import {
@@ -78,7 +79,7 @@ export default async function RoleMatrixPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="role-matrix-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("roleMatrix.title")}</h1>
+        <PageHeading helpTopic="roles.holders">{t("roleMatrix.title")}</PageHeading>
         <p className="text-muted">
           {canManage ? t("roleMatrix.introManage") : t("roleMatrix.introRead")}
         </p>

@@ -8,6 +8,7 @@ import { formatDateTime, personLabel, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubWaitlists, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
@@ -39,7 +40,7 @@ export default async function ClubWaitlistsPage({ params, searchParams }: Props)
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("waitlist.clubTitle")}</h1>
+        <PageHeading helpTopic="waitlists.manage">{t("waitlist.clubTitle")}</PageHeading>
       </div>
 
       {cursor === null ? (

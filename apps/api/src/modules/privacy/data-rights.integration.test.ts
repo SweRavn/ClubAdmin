@@ -242,6 +242,21 @@ describe("download my data", () => {
         WITH b AS (INSERT INTO badges (club_id, name) VALUES (${club.id}, 'Knopar') RETURNING id)
         INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
         SELECT ${club.id}, id, ${vera.id}, '2026-05-01' FROM b`);
+      // Facility booking (P3.15): what Vera rents, and what the manager does.
+      await tx.execute(sql`
+        WITH l AS (INSERT INTO locations (club_id, name) VALUES (${club.id}, 'Hallen') RETURNING id),
+        p AS (INSERT INTO booking_places (club_id, location_id, unit_count)
+              SELECT ${club.id}, id, 1 FROM l RETURNING id),
+        s AS (INSERT INTO booking_spaces (club_id, place_id, name, units)
+              SELECT ${club.id}, id, 'Plan A', '{1}' FROM p RETURNING id, place_id),
+        r AS (INSERT INTO booking_requests (club_id, place_id, space_id, renter_kind,
+                renter_person_id, requested_by_person_id, purpose, note, first_starts_at, last_ends_at)
+              SELECT ${club.id}, place_id, id, 'person', who, who, 'party', note,
+                '2030-05-04T11:00:00Z', '2030-05-04T13:00:00Z'
+              FROM s, (VALUES (${vera.id}::uuid, 'Kalas'), (${manager}::uuid, 'Inte Veras')) x(who, note)
+              RETURNING id, place_id, space_id)
+        INSERT INTO bookings (club_id, request_id, place_id, space_id, starts_at, ends_at)
+        SELECT ${club.id}, id, place_id, space_id, '2030-05-04T11:00:00Z', '2030-05-04T13:00:00Z' FROM r`);
       // Chat: Vera's message (edited once) and another member's; a report
       // with the safeguarding officer's note, never in the file.
       const chat = await one<{ id: string }>(sql`
@@ -396,6 +411,14 @@ describe("download my data", () => {
     ]);
     expect(own.badges).toEqual([
       expect.objectContaining({ name: "Knopar", awardedOn: "2026-05-01" }),
+    ]);
+    expect(own.bookingRequests).toEqual([
+      expect.objectContaining({
+        placeName: "Hallen",
+        spaceName: "Plan A",
+        note: "Kalas",
+        times: [expect.objectContaining({ status: "requested" })],
+      }),
     ]);
 
     expect(own.chatMessages).toEqual([

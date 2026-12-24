@@ -18,6 +18,7 @@ import {
   UploadForm,
 } from "../../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubGroups, getClubRolesIfAllowed, getFolder } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -59,7 +60,7 @@ export default async function FolderPage({ params, searchParams }: Props) {
             </span>
           ))}
         </nav>
-        <h1 className="text-2xl font-semibold">{folder.name}</h1>
+        <PageHeading helpTopic="documents.manage">{folder.name}</PageHeading>
         <AudienceText entries={content.audience} roles={roles?.items ?? null} />
       </div>
       <FormError code={query.error} />

@@ -26,12 +26,14 @@ import { Notice } from "../../../../components/form-error.tsx";
 import { membersOfGroup } from "../../../../components/group-membership.ts";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { LazyGroupRoster } from "../../../../components/lazy-group-roster.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { RosterEntry } from "../../../../components/roster-entry.tsx";
 import { SubscribeCalendar } from "../../../../components/subscribe-calendar.tsx";
 import {
   getCarpoolSummaries,
   getClub,
   getClubGroups,
+  getEntitlements,
   getGroup,
   getGroupCalendarIfAllowed,
   getGroupChatsIfAllowed,
@@ -100,7 +102,9 @@ export default async function GroupPage({ params, searchParams }: Params) {
     (group.canManage ||
       permissions.groups.some(
         (g) => g.groupId === group.id && g.permissions.includes("group.public_page.manage"),
-      ));
+      )) &&
+    // Off for the installation, or not in the club's plan: no link to a page that is not there.
+    (await getEntitlements(group.clubId))?.features.public_pages === true;
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f).
   const carpoolDefaults = calendar ? (await getMyCarpoolSettings()).settings : null;
   const mine = new Map((mySchedule?.items ?? []).map((e) => [e.activityId, e]));
@@ -197,14 +201,15 @@ export default async function GroupPage({ params, searchParams }: Params) {
             </>
           ) : null}
         </p>
-        <h1
+        <PageHeading
+          helpTopic="groups.home"
           className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold"
           data-testid="group-name"
         >
           {group.name}
           <RoleBadge label={t(enumKey("kinds", group.kind))} />
           {group.archived ? <RoleBadge label={t("groups.archived")} /> : null}
-        </h1>
+        </PageHeading>
         <HistoryLink clubId={group.clubId} href={`/groups/${group.id}/history`} />
         <p className="mt-1 text-sm">
           <a
@@ -586,6 +591,14 @@ export default async function GroupPage({ params, searchParams }: Params) {
                       data-testid="new-series"
                     >
                       {t("series.newTitle")}
+                    </a>
+                    {/* Facility booking (P3.15): the group's times at the club's places. */}
+                    <a
+                      href={`/groups/${group.id}/bookings`}
+                      className={secondaryButtonClass}
+                      data-testid="group-bookings"
+                    >
+                      {t("facilities.groupTitle")}
                     </a>
                   </>
                 ) : null}
