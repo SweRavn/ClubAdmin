@@ -680,6 +680,27 @@
       "when": 1797465600000,
       "tag": "0096_app_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797811200000,
+      "tag": "0100_accounting_period_sums",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797897600000,
+      "tag": "0101_accounting_period_sums_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797984000000,
+      "tag": "0102_club_budgets",
+      "breakpoints": true
     }
   ]
 }

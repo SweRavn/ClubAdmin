@@ -1127,6 +1127,19 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "transfers between desks and the club: in the desks' ledgers (cash_desk.transferred)",
   "public.cash_desk_reconciliations":
     "reconciliations of a desk: on the desk's page (cash_desk.reconciled)",
+  // Club budgets (P3.10): every change in the audit log (budget.*); the
+  // record history keeps the lines' earlier amounts for the auditor.
+  "public.budget_settings":
+    "who adopts the club's budget (no personal data): on the budget pages (budget.settings.changed)",
+  "public.budget_categories":
+    "the club's budget categories (no personal data): on the categories page (budget.category.*)",
+  "public.budgets": "the club's budgets (no personal data): on the budget pages (budget.*)",
+  "public.budget_versions":
+    "a budget's versions, never changed once adopted: on the budget's page (budget.version.*)",
+  "public.budget_lines":
+    "budgeted amounts (no personal data): in the budget's editor (budget.lines.changed)",
+  "public.budget_papers":
+    "PDFs made for a meeting (figures and IDs): on the budget's page (budget.papers.*)",
   // Automations (P3.18): the catalogue and a club's installations, every
   // change in the audit log (applet.*, automation.*).
   "public.applets":

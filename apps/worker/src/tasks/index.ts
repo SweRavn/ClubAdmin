@@ -39,6 +39,7 @@ import { attendanceRetentionTask } from "./attendance.ts";
 import { auditStreamTask } from "./audit-stream.ts";
 import { automationsRetentionTask, automationsTimedTask } from "./automations.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
+import { budgetPapersTask, checkPeriodSumsTask } from "./budgets.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
@@ -166,6 +167,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
+    "accounting:check_period_sums": checkPeriodSumsTask(deps.db),
+    "budgets:papers": budgetPapersTask(deps.db, deps.storage ?? null),
     "accounting:retention": accountingRetentionTask(deps.privacy?.retentionDb ?? null),
     // Payments (P3.6): seven years after the calendar year, through the retention role.
     "payments:retention": paymentsRetentionTask(deps.privacy?.retentionDb ?? null),
@@ -345,6 +348,7 @@ export const crontab = [
   "43 5 * * * audit:retention ?fill=2d",
   "*/5 * * * * waitlists:offers ?max=1",
   "41 * * * * accounting:expire_reopenings ?max=1",
+  "11 2 * * * accounting:check_period_sums ?max=1",
   "37 3 * * * accounting:retention ?fill=2d",
   "53 5 * * * payments:retention ?fill=2d",
   "13 5 * * * calendar:retention ?fill=2d",

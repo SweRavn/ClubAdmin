@@ -2,6 +2,7 @@
 // Country pack interfaces (ADR 0015). The core never branches on country
 // codes; it asks the club's pack. Packs are pure functions and data.
 import type { AccountingRules } from "./accounting.ts";
+import type { BudgetRules } from "./budgets.ts";
 import type { CashDeskRules } from "./cash-desks.ts";
 import type { InvoicingRules } from "./invoicing.ts";
 
@@ -76,7 +77,12 @@ export interface AgendaTemplateDefault {
   key: string;
   meetingKind: MeetingKind;
   name: string;
-  items: readonly { title: string; durationMinutes?: number }[];
+  items: readonly {
+    title: string;
+    durationMinutes?: number;
+    /** What the item is for (P3.10): generated papers are attached to it. */
+    key?: "budget" | "annual_report";
+  }[];
 }
 
 /**
@@ -148,6 +154,8 @@ export interface CountryPack {
   invoicing?: InvoicingRules;
   /** Team cash desks (P3.8): the default categories. None: the club adds its own. */
   cashDesks?: CashDeskRules;
+  /** Club budgets (P3.10): the adopting body and the default categories. */
+  budgets: BudgetRules;
 }
 
 export interface DutyRules {

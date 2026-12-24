@@ -52,6 +52,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "when a person last looked at a club's or group's documents (P2.2): a bookmark rewritten on every visit, IDs and times only",
   "public.member_import_rows":
     "staging rows of a member import (the file's values), deleted seven days after the import ends; the people created from them have history",
+  "public.accounting_period_sums":
+    "monthly sums of the books (P3.10): derived from the posted vouchers, which have history, and rebuilt from them; IDs, months and amounts only",
   "public.club_plugin_secrets":
     "a plugin's encrypted secrets per club (P2.7): only that one was set or changed matters, which the audit log records by name",
 };

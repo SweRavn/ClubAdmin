@@ -101,6 +101,7 @@ export class MeetingsController {
         title: i.title,
         presenter: (i.presenterPersonId && persons.get(i.presenterPersonId)) || null,
         durationMinutes: i.durationMinutes,
+        key: i.key,
         minutes: i.minutes,
         decisions: agenda.decisions.get(i.id) ?? [],
         papers: agenda.papers.get(i.id) ?? [],

@@ -25,6 +25,7 @@ import {
 import { mailHandler, type MailHandlerOptions } from "./mail.ts";
 import { notificationsHandler, type NotificationsOptions } from "./notifications/handler.ts";
 import { automationsHandler } from "./tasks/automations.ts";
+import { budgetsHandler } from "./tasks/budgets.ts";
 import { cashDesksHandler } from "./tasks/cash-desks.ts";
 import { chatHandler } from "./tasks/chat.ts";
 import { documentsHandler } from "./tasks/documents.ts";
@@ -82,6 +83,7 @@ export function createOutboxHandlers(deps: {
     feesDocumentsHandler(),
     automationsHandler(),
     cashDesksHandler(),
+    budgetsHandler(),
   ];
   if (deps.mail) handlers.push(mailHandler(deps.mail));
   if (deps.notifications) handlers.push(notificationsHandler(deps.notifications));

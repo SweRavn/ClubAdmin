@@ -17,6 +17,8 @@ import {
 import { audit, type Database, outbox, sql, type Tx } from "@laganda/db";
 import type { Task } from "graphile-worker";
 
+import { purgeBudget } from "./budgets.ts";
+
 const JOB = "accounting:expire_reopenings";
 
 export async function expireReopenings(db: Database): Promise<number> {
@@ -68,6 +70,7 @@ export function expireReopeningsTask(db: Database): Task {
 //   cannot stop it); on the date the whole year goes in one transaction
 //   (app.purge_fiscal_year): vouchers, lines, attachments' links, series,
 //   opening balances, adoptions and reopenings.
+// - Budgets (P3.10, ADR 0076) the same time after their period, whole.
 // - The documents attached to what was deleted (receipts) are deleted as
 //   ADR 0049 deletes files (rows marked deleted, objects removed by
 //   documents:delete_objects) when nothing else links them.
@@ -114,6 +117,7 @@ export interface AccountingRetentionResult {
   cashDeskEntries: number;
   desksDeleted: number;
   documents: number;
+  budgets: number;
 }
 
 /**
@@ -135,6 +139,7 @@ async function deleteUnlinkedDocuments(
       AND NOT EXISTS (SELECT 1 FROM public.cash_desk_entry_receipts r WHERE r.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.notice_attachments n WHERE n.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.meeting_minutes m WHERE m.document_id = d.id)
+      AND NOT EXISTS (SELECT 1 FROM public.budget_papers p WHERE p.document_id = d.id)
       AND NOT EXISTS (SELECT 1 FROM public.agenda_item_documents i WHERE i.document_id = d.id)
       AND NOT EXISTS (
         SELECT 1 FROM public.accounting_year_adoptions y
@@ -306,6 +311,40 @@ async function purgeFiscalYears(
   }
 }
 
+/** Budgets are kept as long as the books of their period (P3.10, ADR 0076), with or without books. */
+async function purgeBudgets(
+  retentionDb: Database,
+  today: string,
+  result: AccountingRetentionResult,
+): Promise<void> {
+  // No country keeps books shorter than five years.
+  const endsBy = `${Number(today.slice(0, 4)) - 5}${today.slice(4)}`;
+  let after: { endsOn: string; id: string } | null = null;
+  for (;;) {
+    const { rows: budgets } = await retentionDb.withSystem(RETENTION, {}, (tx) =>
+      tx.execute<{ id: string; club_id: string; ends_on: string; country: string }>(sql`
+        SELECT b.id, b.club_id, b.ends_on::text, c.country
+        FROM public.budgets b JOIN public.clubs c ON c.id = b.club_id
+        WHERE b.ends_on < ${endsBy}::date
+          AND (${after?.endsOn ?? null}::date IS NULL
+            OR (b.ends_on, b.id) > (${after?.endsOn ?? null}::date, ${after?.id ?? null}::uuid))
+        ORDER BY b.ends_on, b.id LIMIT ${BATCH}`),
+    );
+    if (budgets.length === 0) return;
+    const last = budgets.at(-1)!;
+    after = { endsOn: last.ends_on, id: last.id };
+    for (const budget of budgets) {
+      const purgeOn = fiscalYearPurgeDate(budget.country, budget.ends_on);
+      if (purgeOn === null || purgeOn > today) continue;
+      await retentionDb.withSystem(RETENTION, { clubId: budget.club_id }, async (tx) => {
+        const documentIds = await purgeBudget(tx, budget.id);
+        result.documents += await deleteUnlinkedDocuments(tx, budget.club_id, documentIds);
+        result.budgets++;
+      });
+    }
+  }
+}
+
 export async function runAccountingRetention(
   retentionDb: Database,
   now: Date,
@@ -319,10 +358,12 @@ export async function runAccountingRetention(
     cashDeskEntries: 0,
     desksDeleted: 0,
     documents: 0,
+    budgets: 0,
   };
   // Cash desks first: their cutoff follows the fiscal years still there.
   await purgeCashDesks(retentionDb, today, result);
   await purgeFiscalYears(retentionDb, today, result);
+  await purgeBudgets(retentionDb, today, result);
   return result;
 }
 

@@ -1233,7 +1233,22 @@
     "badges_full": "Foreningen har allerede så mange merker som får plass i listen.",
     "badge_name_taken": "Det finnes allerede et merke med det navnet.",
     "badge_archived": "Det merket brukes ikke lenger. Last inn siden på nytt og prøv igjen.",
-    "badge_date_future": "Datoen kan ikke være i fremtiden."
+    "badge_date_future": "Datoen kan ikke være i fremtiden.",
+    "budget_period_taken": "Klubben har allerede et budsjett for den perioden.",
+    "budget_period_locked": "Perioden kan bare endres mens budsjettets første versjon er et utkast.",
+    "budget_books_required": "Et budsjett på kontoer krever at klubben fører regnskapet sitt her.",
+    "budget_start_unavailable": "Det finnes ikke noe slikt å starte fra. Begynn med et tomt budsjett.",
+    "budget_not_draft": "Bare et utkast kan endres. Lag en ny versjon.",
+    "budget_draft_exists": "Det finnes allerede et utkast. Fortsett med det.",
+    "budget_not_proposed": "Foreslå versjonen før den vedtas.",
+    "budget_empty": "Budsjettet har ingen beløp ennå.",
+    "budget_line_invalid": "En linje passer ikke i budsjettet. Last inn siden på nytt og prøv igjen.",
+    "budget_months_invalid": "Månedenes beløp må til sammen bli like mye som linjens beløp.",
+    "budget_group_locked": "Gruppens linjer er godkjent. Be den som styrer budsjettet om å låse dem opp.",
+    "budget_lines_full": "Budsjettet har for mange linjer.",
+    "budget_category_taken": "Kontoen eller kilden hører allerede til en annen kategori.",
+    "budget_agenda_item_missing": "Møtets sakliste har ingen sak for dokumentet. Legg til saken først.",
+    "budget_paper_unavailable": "Det finnes ikke noe vedtatt budsjett eller avsluttet regnskapsår å lage dokumentet av."
   },
   "memberExport": {
     "columns": {
@@ -3631,7 +3646,23 @@
       "person_badge_given": "{actor} delte ut et merke",
       "person_badge_taken_back": "{actor} tok tilbake et merke",
       "match_rule_note_changed": "{actor} endret klubbens tillegg til reglene",
-      "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har"
+      "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har",
+      "budget_created": "{actor} opprettet et budsjett",
+      "budget_changed": "{actor} endret et budsjett",
+      "budget_deleted": "{actor} slettet et budsjettutkast",
+      "budget_version_created": "{actor} laget en ny versjon av et budsjett",
+      "budget_version_proposed": "{actor} foreslo et budsjett",
+      "budget_version_adopted": "{actor} noterte at et budsjett ble vedtatt",
+      "budget_version_deleted": "{actor} slettet et utkast til et budsjett",
+      "budget_lines_changed": "{actor} endret beløp i et budsjett",
+      "budget_lines_locked": "{actor} godkjente en gruppes linjer i et budsjett",
+      "budget_lines_unlocked": "{actor} låste opp en gruppes linjer i et budsjett",
+      "budget_settings_changed": "{actor} endret hvem som vedtar klubbens budsjett",
+      "budget_category_created": "{actor} la til en budsjettkategori",
+      "budget_category_changed": "{actor} endret en budsjettkategori",
+      "budget_papers_requested": "{actor} bestilte budsjettdokumenter til et møte",
+      "budget_papers_rendered": "Et budsjettdokument til et møte ble ferdig",
+      "budget_purged": "Et budsjett ble slettet da lovens tid for å oppbevare regnskapet var ute"
     }
   },
   "groupAdmin": {
@@ -4753,6 +4784,16 @@
         "name": "Dele ut merker",
         "description": "Kan se hvilke merker gruppens medlemmer har, dele dem ut og ta tilbake et som ble feil.",
         "example": "For eksempel kan en speiderleder gi fire speidere et merke på en gang."
+      },
+      "club_budget_read": {
+        "name": "Se budsjetter",
+        "description": "Kan se alle klubbens budsjetter og hvordan det går mot dem.",
+        "example": "For eksempel kan et styremedlem se hvor mye av årets budsjett som er brukt."
+      },
+      "club_budget_manage": {
+        "name": "Administrere budsjetter",
+        "description": "Kan opprette og endre budsjetter, godkjenne lagenes linjer, foreslå og notere når budsjettet vedtas, og lage dokumentene til årsmøtet.",
+        "example": "For eksempel kan kassereren lage neste års budsjett fra årets resultat."
       }
     }
   },
@@ -8484,5 +8525,49 @@
     "addNamed": "Legg til {form}",
     "backToAll": "Vis alle regler",
     "searchButton": "Søk"
+  },
+  "budgetPapers": {
+    "kind": {
+      "proposal": "Forslag til budsjett",
+      "followUp": "Budsjett og regnskap",
+      "incomeStatement": "Resultatregnskap",
+      "balanceSheet": "Balanse"
+    },
+    "period": "Periode: {from} – {to}",
+    "madeOn": "Laget {date}",
+    "amountsIn": "Beløp i {currency}",
+    "version": "Versjon {number}",
+    "throughDate": "Regnskap til og med {date}",
+    "wholeClub": "Hele klubben",
+    "clubItself": "Klubben selv",
+    "income": "Inntekter",
+    "costs": "Kostnader",
+    "incomeTotal": "Sum inntekter",
+    "costsTotal": "Sum kostnader",
+    "result": "Resultat",
+    "columns": {
+      "item": "Post",
+      "budget": "Budsjett",
+      "outcome": "Regnskap",
+      "difference": "Avvik",
+      "previous": "Året før",
+      "current": "I år",
+      "opening": "Inngående",
+      "closing": "Utgående"
+    },
+    "assets": "Eiendeler",
+    "equityAndLiabilities": "Egenkapital og gjeld",
+    "equity": "Egenkapital",
+    "liabilities": "Gjeld",
+    "resultForYear": "Årets resultat",
+    "assetsTotal": "Sum eiendeler",
+    "equityAndLiabilitiesTotal": "Sum egenkapital og gjeld",
+    "unassigned": "Uten kategori",
+    "noLines": "Ingen beløp",
+    "unknown": "–",
+    "summaryNote": "Klubbens egen sammenstilling fra {product}, ikke et formelt årsregnskap.",
+    "page": "Side {page} av {pages}",
+    "folder": "Budsjettdokumenter",
+    "defaultName": "Budsjett {years}"
   }
 }

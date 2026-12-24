@@ -774,6 +774,36 @@ export const DOMAIN_ERRORS = {
   cash_desk_share_paid: "conflict",
   /** Desks in another currency, a closed desk or held money a desk does not have. */
   cash_desk_transfer_invalid: "validation",
+  // Club budgets (P3.10).
+  /** The club already has a budget for exactly this period. */
+  budget_period_taken: "conflict",
+  /** The period changes only while the budget's first version is a draft. */
+  budget_period_locked: "conflict",
+  /** A budget on accounts needs the club's books. */
+  budget_books_required: "conflict",
+  /** The outcome or the version to start from is not there, or has another kind of lines. */
+  budget_start_unavailable: "validation",
+  /** Only a draft can change or be deleted. */
+  budget_not_draft: "conflict",
+  /** One draft at a time. */
+  budget_draft_exists: "conflict",
+  /** A version is proposed before it is adopted. */
+  budget_not_proposed: "conflict",
+  /** Nothing is budgeted: no lines. */
+  budget_empty: "conflict",
+  /** A line's group, cost centre, account or category is not the club's or does not fit the budget. */
+  budget_line_invalid: "validation",
+  /** The months do not match the period or do not add up to the amount. */
+  budget_months_invalid: "validation",
+  /** The treasurer has accepted the group's lines. */
+  budget_group_locked: "conflict",
+  budget_lines_full: "conflict",
+  /** Each of the modules' figures and each account belongs to one active category. */
+  budget_category_taken: "conflict",
+  /** The meeting has no agenda item for the paper. */
+  budget_agenda_item_missing: "conflict",
+  /** There is no adopted budget or closed year to make the paper of. */
+  budget_paper_unavailable: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

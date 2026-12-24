@@ -29,10 +29,16 @@ const day = z.iso.date();
 
 // --- Templates ----------------------------------------------------------------
 
+/** Items generated papers belong to (P3.10). The enum may grow (ADR 0029). */
+export const AGENDA_ITEM_KEYS = ["budget", "annual_report"] as const;
+export type AgendaItemKey = (typeof AGENDA_ITEM_KEYS)[number];
+
 export const AgendaTemplateItemSchema = z
   .object({
     title: title(200),
     durationMinutes: z.number().int().min(1).max(600).nullish(),
+    /** What the item is for: generated papers are attached to it (P3.10). */
+    key: z.enum(AGENDA_ITEM_KEYS).nullish(),
   })
   .strict()
   .openapi("AgendaTemplateItem");
@@ -117,6 +123,8 @@ export const AgendaItemSchema = z
     /** None: no presenter, or hidden (protected identity). */
     presenter: PersonSummarySchema.nullable(),
     durationMinutes: z.number().int().nullable(),
+    /** What the item is for, from its template (P3.10). */
+    key: z.enum(AGENDA_ITEM_KEYS).nullable(),
     /** The minutes written for the item (Markdown). */
     minutes: z.string().nullable(),
     decisions: z.array(z.object({ id: z.uuid(), text: z.string() })),
@@ -149,6 +157,8 @@ export const PutAgendaSchema = z
             title: title(200),
             presenterPersonId: z.uuid().nullish(),
             durationMinutes: z.number().int().min(1).max(600).nullish(),
+            /** From the template's item; left out: kept as it is. */
+            key: z.enum(AGENDA_ITEM_KEYS).nullish(),
             minutes: z.string().max(50_000).nullish(),
             decisions: z.array(title(5000)).max(100).optional(),
             paperIds: z.array(z.uuid()).max(20).optional(),

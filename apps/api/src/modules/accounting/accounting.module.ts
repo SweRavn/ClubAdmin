@@ -69,6 +69,6 @@ import { YearAdoptionService } from "./year-adoption.service.ts";
       useFactory: (db: OptionalDatabase) => new AccountingReportsService(requireDatabase(db)),
     },
   ],
-  exports: [AccountingService, ExchangeRatesService],
+  exports: [AccountingService, AccountingReportsService, ExchangeRatesService],
 })
 export class AccountingModule {}
