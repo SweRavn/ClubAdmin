@@ -318,24 +318,35 @@ describe("the database's boundary", () => {
         ),
       ),
     );
-    for (const c of cases) {
-      await admin(
-        "INSERT INTO people (id, given_name, family_name, birth_date) VALUES ($1, 'Ada', 'Bok', $2)",
-        [c.id, c.age === null ? null : bornAt(c.age)],
-      );
-      await admin("INSERT INTO club_profiles (club_id, person_id) VALUES ($1, $2)", [
-        club.id,
-        c.id,
-      ]);
-      await admin(
-        `INSERT INTO club_memberships (club_id, person_id, status, membership_type)
-         VALUES ($1, $2, 'active', 'active')`,
-        [club.id, c.id],
-      );
-      for (const purpose of ["name_publication", "contact_publication"]) {
-        await consent(club.id, c.id, purpose, c);
-      }
-    }
+    // One statement per table: hundreds of single ones take half a minute in CI.
+    const given = JSON.stringify(
+      cases.map((c) => ({ ...c, born: c.age === null ? null : bornAt(c.age) })),
+    );
+    const from = `FROM jsonb_to_recordset($1::jsonb)
+      AS c (id uuid, born date, source text, confirmed boolean, blocked boolean)`;
+    await admin(
+      `INSERT INTO people (id, given_name, family_name, birth_date)
+       SELECT c.id, 'Ada', 'Bok', c.born ${from}`,
+      [given],
+    );
+    await admin(`INSERT INTO club_profiles (club_id, person_id) SELECT $2::uuid, c.id ${from}`, [
+      given,
+      club.id,
+    ]);
+    await admin(
+      `INSERT INTO club_memberships (club_id, person_id, status, membership_type)
+       SELECT $2::uuid, c.id, 'active', 'active' ${from}`,
+      [given, club.id],
+    );
+    await admin(
+      `INSERT INTO consents (club_id, person_id, purpose, text_version, given_by_person_id, source,
+         guardian_confirmed_by_person_id, guardian_confirmed_at, withdrawn_by_guardian_person_id)
+       SELECT $2::uuid, c.id, p.purpose, 'default:1', c.id, c.source,
+         CASE WHEN c.confirmed THEN c.id END, CASE WHEN c.confirmed THEN now() END,
+         CASE WHEN c.blocked THEN c.id END
+       ${from} CROSS JOIN (VALUES ('name_publication'), ('contact_publication')) p (purpose)`,
+      [given, club.id],
+    );
     for (const { country, rules: ageRules } of rules) {
       await admin("UPDATE clubs SET country = $2 WHERE id = $1", [club.id, country]);
       for (const purpose of ["name_publication", "contact_publication"] as const) {
