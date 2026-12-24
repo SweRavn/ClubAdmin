@@ -431,8 +431,18 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     await api("POST", "/admin/v1/policies/label/_activate", {});
   }
 
+  // Nobody creates an organisation of their own: Zitadel's older login pages,
+  // which its emails lead to, offer it to everyone unless it is turned off.
+  const restrictions = await api<{
+    allowedLanguages?: string[];
+    disallowPublicOrgRegistration?: boolean;
+  }>("GET", "/admin/v1/restrictions");
+  if (!restrictions.disallowPublicOrgRegistration) {
+    await api("PUT", "/admin/v1/restrictions", { disallowPublicOrgRegistration: true });
+    changed("registration of organisations: closed");
+  }
+
   // Languages and login texts.
-  const restrictions = await api<{ allowedLanguages?: string[] }>("GET", "/admin/v1/restrictions");
   if (
     JSON.stringify(restrictions.allowedLanguages ?? []) !==
     JSON.stringify(desired.languages.allowed)

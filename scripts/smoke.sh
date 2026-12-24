@@ -45,6 +45,23 @@ issuer() {
   }
   env_get AUTH_ISSUER
 }
+# What must not be open to the public (Caddyfile.prod, infra/zitadel).
+zitadel_closed() {
+  local host path status
+  host="$(env_get AUTH_DOMAIN)"
+  for path in /saml/v2/metadata /scim/v2/x/Users /idps/callback /debug/healthz; do
+    status="$(public_curl "$host" "$path" -o /dev/null -w '%{http_code}' || true)"
+    [ "$status" = 404 ] || {
+      echo "$path answers HTTP ${status:-none}"
+      return 1
+    }
+  done
+  if public_curl "$host" /ui/login/register/org | grep -q 'name="orgname"'; then
+    echo "anyone can register an organisation"
+    return 1
+  fi
+  echo "unused parts and registration of organisations"
+}
 # Garage answers anonymous requests with an S3 error (403), which shows
 # that Caddy reaches it.
 object_storage() {
@@ -75,6 +92,7 @@ check "web app: /login" web_login
 check "API: /health/ready" api_ready
 check "API: running version" api_version
 check "Zitadel: OpenID configuration" issuer
+check "Zitadel: closed to the public" zitadel_closed
 check "object storage host" object_storage
 check "containers" containers
 [ "$failures" -eq 0 ] || die "$failures check(s) failed"

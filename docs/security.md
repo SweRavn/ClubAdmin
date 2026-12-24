@@ -51,6 +51,10 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   upstream's source at a pinned commit plus our message files; built, signed
   and licence-checked in CI, pinned by digest). New
   passwords that have appeared in a known data breach are refused.
+- Only what we use of Zitadel is open to the public: Caddy answers 404 for
+  SAML, SCIM, logins through others and the debug pages, and nobody can
+  register an organisation of their own (`pnpm auth:configure` turns off the
+  form of Zitadel's older login pages). `scripts/smoke.sh` checks both.
 - Breached passwords (S.1, ADR 0005): before Zitadel stores a new password
   (registration, change, reset, set by an administrator) it calls the API
   (an Actions v2 target; signed payload, a route Caddy serves on the Docker

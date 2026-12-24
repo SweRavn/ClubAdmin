@@ -93,6 +93,12 @@
 			import upstream
 		}
 	}
+	# Parts of Zitadel we do not use: SAML, provisioning (SCIM), logins through
+	# others, and its own health and metrics pages.
+	@unused path /saml/* /scim/* /idps/* /debug/*
+	handle @unused {
+		respond 404
+	}
 	handle {
 		reverse_proxy h2c://zitadel:8080 {
 			import upstream
