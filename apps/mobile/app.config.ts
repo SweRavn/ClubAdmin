@@ -5,6 +5,8 @@
 // infra/zitadel/laganda.json). Server URLs come from the environment at
 // build time and default to the local Caddy domains (docs/development.md).
 
+import { relative, resolve } from "node:path";
+
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 // The file itself, not the package: Expo reads this configuration without a bundler.
@@ -49,6 +51,7 @@ export function variantOf(value: string | undefined): AppVariant {
 function updatesOf(
   variant: AppVariant,
   env: NodeJS.ProcessEnv,
+  projectRoot: string,
 ): NonNullable<ExpoConfig["updates"]> {
   const url = env.EXPO_UPDATES_URL;
   const always = { checkAutomatically: "ON_LOAD", fallbackToCacheTimeout: 0 } as const;
@@ -63,12 +66,13 @@ function updatesOf(
     ...always,
     // The channel: a preview build never gets a production update.
     requestHeaders: { "expo-channel-name": variant },
-    codeSigningCertificate: certificate,
+    // Expo joins it to the app's directory, an absolute path too.
+    codeSigningCertificate: relative(projectRoot, resolve(projectRoot, certificate)),
     codeSigningMetadata: { keyid: "main", alg: "rsa-v1_5-sha256" },
   };
 }
 
-export default ({ config }: ConfigContext): ExpoConfig => {
+export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   const env = process.env;
   const variant = variantOf(env.APP_VARIANT);
   const added = VARIANTS[variant];
@@ -157,7 +161,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     // Over-the-air updates (ADR 0028): JavaScript updates reach only builds
     // with the same native code (runtime version from the native fingerprint).
     runtimeVersion: { policy: "fingerprint" },
-    updates: updatesOf(variant, env),
+    updates: updatesOf(variant, env, projectRoot),
     plugins: [
       "expo-router",
       "expo-localization",
