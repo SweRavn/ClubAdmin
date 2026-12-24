@@ -88,6 +88,7 @@ packages/
   db/         Drizzle schema, migrations, RLS policies
   api-client/ Generated typed client from OpenAPI
   i18n/       Message catalogues (sv, en, nb, ...)
+  help/       Help pages (Markdown), their build, search and the help topics
   ui/         Shared UI primitives (web)
   config/     Shared eslint/tsconfig/prettier, licence and commit checks
   country-packs/  Country-specific rules (se, no, ...)
@@ -203,6 +204,10 @@ only run if listed in `onlyBuiltDependencies`.
   is saved with one tap, never with a separate "Save"; only actions that
   lead to another resource navigate. Use the shared `ActionForm`; forms
   still work without JavaScript.
+- Help (P3.14): a new or changed web page comes with its help topic
+  (`<PageHeading helpTopic="...">`), the topic's short text and, when it is new,
+  its help page in sv, en and nb (`docs/development.md`, "Help texts"); a page
+  without a topic fails the web app's tests.
 - Packages under `packages/` are TypeScript source (no build step) with `.ts`
   import extensions and erasable syntax only; apps are compiled with SWC.
 - Backend modules live in `apps/api/src/modules/<module>/` with

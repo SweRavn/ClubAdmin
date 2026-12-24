@@ -28,6 +28,7 @@ import {
   PdfLink,
 } from "../../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { getFeeInvoice } from "../../../../../../../server/data.ts";
 
 type Props = {
@@ -73,11 +74,11 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
         <a href={base} className="text-sm underline">
           {t("fees.backToInvoices")}
         </a>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="fees.invoices">
           {t(invoice.kind === "invoice" ? "fees.invoiceTitle" : "fees.creditNoteTitle", {
             number: invoice.number,
           })}
-        </h1>
+        </PageHeading>
         <p className="text-muted">
           {t("fees.payer")} <PersonName person={invoice.payer} protectedLabel={protectedLabel} /> ·{" "}
           {t("fees.issued", { date: date(locale, invoice.issueDate) })} ·{" "}

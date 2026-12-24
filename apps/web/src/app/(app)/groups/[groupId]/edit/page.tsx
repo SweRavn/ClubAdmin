@@ -12,6 +12,7 @@ import {
 import { DetailFields } from "../../../../../components/activity-profiles.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { GroupFields } from "../../../../../components/group-fields.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { formDraft, getClubGroups, getGroup, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
@@ -45,7 +46,7 @@ export default async function EditGroupPage({ params, searchParams }: Props) {
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("groupForm.editTitle")}</h1>
+        <PageHeading helpTopic="groups.edit">{t("groupForm.editTitle")}</PageHeading>
         <FormError code={query.error} />
       </div>
       {group.archived ? (

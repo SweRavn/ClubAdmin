@@ -19,6 +19,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { CopyButton } from "../../../../components/copy-button.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { CALENDAR_URL_COOKIE } from "../../../../server/cookies.ts";
 import { getCalendarFeeds, getSchedule, requireSession } from "../../../../server/data.ts";
 
@@ -68,7 +69,7 @@ export default async function CalendarSubscriptionsPage({ searchParams }: Props)
   return (
     <div className="space-y-8" data-testid="calendar-feeds">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("calendar.ui.title")}</h1>
+        <PageHeading helpTopic="calendar.subscribe">{t("calendar.ui.title")}</PageHeading>
         <p className="text-muted">{t("calendar.ui.intro")}</p>
         <FormError code={query.error} />
         {query.updated ? <Notice>{t("calendar.ui.updated")}</Notice> : null}

@@ -14,6 +14,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubGroups, getClubSizes, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
@@ -55,7 +56,7 @@ export default async function ClubSizesPage({ params, searchParams }: Props) {
   const exportUrl = `/api/v1/clubs/${clubId}/sizes/export${groupId ? `?groupId=${groupId}` : ""}`;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("sizes.clubTitle")}</h1>
+      <PageHeading helpTopic="sizes.club">{t("sizes.clubTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("sizes.clubIntro")}</p>
       {query.saved ? <Notice>{t("sizes.saved")}</Notice> : null}
       <FormError code={query.error} />

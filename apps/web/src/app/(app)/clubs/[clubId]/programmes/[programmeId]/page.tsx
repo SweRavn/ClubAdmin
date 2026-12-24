@@ -15,6 +15,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClub, getProgramme, getProgrammeTimeline } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -71,9 +72,13 @@ export default async function ProgrammePage({ params, searchParams }: Props) {
             </span>
           ))}
         </p>
-        <h1 className="text-2xl font-semibold" data-testid="programme-title">
+        <PageHeading
+          helpTopic="programmes.plan"
+          className="text-2xl font-semibold"
+          data-testid="programme-title"
+        >
           {programme.title}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">
           {programme.edition ? `${t("programmes.edition")} ${programme.edition} · ` : ""}
           {programme.firstDay === programme.lastDay

@@ -4,6 +4,7 @@
 // Saving goes through a preview: the change in sentences and who loses
 // what (names through the person presenter, others counted). Copy, reset
 // to the template and delete (with a replacement) for administrators.
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/ui";
 import { notFound } from "next/navigation";
@@ -16,6 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { RoleNameFields } from "../../../../../../components/role-name-fields.tsx";
 import {
   areaName,
@@ -88,13 +90,13 @@ export default async function RolePage({ params, searchParams }: Props) {
             {t("rolesAdmin.title")}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("rolesAdmin.editTitle", { name })}</h1>
+        <PageHeading helpTopic="roles.edit">{t("rolesAdmin.editTitle", { name })}</PageHeading>
         <p className="text-sm text-muted">
           {role.scope === "club" ? t("rolesAdmin.clubRolesHint") : t("rolesAdmin.groupRolesHint")}{" "}
           {t("rolesAdmin.holders", { count: role.holderCount })}
           {role.locked ? ` · ${t("rolesAdmin.lockedHint")}` : ""}
         </p>
-        <a href="/help/roles" className="text-sm text-accent underline">
+        <a href={helpAddress(locale, "roles")} className="text-sm text-accent underline">
           {t("rolesAdmin.helpLink")}
         </a>
       </div>

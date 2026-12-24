@@ -11,6 +11,7 @@ import { ActionForm, secondaryButtonClass } from "../../../../../components/acti
 import { chatLabels, chatPersonLabel } from "../../../../../components/chat-parts.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
 import { HistoryError } from "../../../../../components/history-list.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getClub,
   getSafeguardingMutes,
@@ -50,7 +51,7 @@ export default async function SafeguardingPage({ params, searchParams }: Props) 
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("safeguarding.title")}</h1>
+        <PageHeading helpTopic="safeguarding.cases">{t("safeguarding.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("safeguarding.intro")}</p>
       </div>
       <FormError code={query.error} />

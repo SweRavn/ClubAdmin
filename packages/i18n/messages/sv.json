@@ -76,7 +76,8 @@
     "notifications": "Notiser",
     "privacy": "Integritet",
     "calendar": "Kalenderprenumerationer",
-    "protection": "Integritet och skydd"
+    "protection": "Integritet och skydd",
+    "help": "Hjälp"
   },
   "viewingAs": {
     "label": "Visar som",
@@ -90,7 +91,8 @@
     "source": "Källkod",
     "version": "Version {version}",
     "licence": "Fri programvara under AGPL-3.0",
-    "privacy": "Integritet"
+    "privacy": "Integritet",
+    "help": "Hjälp"
   },
   "devBanner": "Utvecklingsinloggning: inloggad som {name}",
   "login": {
@@ -4128,11 +4130,6 @@
     "filter": "Filtrera",
     "viewsLogged": "Profilvisningar loggas: personen kan se vem som öppnat profilen.",
     "help": "Vad betyder det?",
-    "helpTitle": "Skyddad identitet",
-    "helpWhat": "En överstruken kamera bredvid ett namn betyder att personen har skyddad identitet. En del familjer har skyddade personuppgifter, till exempel för att någon är hotad: då får det inte spridas var de är och vilka de är med.",
-    "helpRules": "Fotografera eller filma inte personen, publicera eller dela inte bilder, namn eller resultat, och berätta inte för andra var och när personen tränar eller spelar.",
-    "helpLeaders": "Som ledare ser du personen så att du kan leda din grupp. Andra i föreningen ser personen inte. Fråga föreningens administratörer om du är osäker.",
-    "helpView": "Den som öppnar profilen för en person med skyddad identitet loggas: personen och vårdnadshavarna kan se vem som gjorde det.",
     "openOnWeb": "Öppna på webben",
     "cancel": "Avbryt"
   },
@@ -5032,18 +5029,6 @@
     "myRolesNone": "Du har inga roller i {club}.",
     "inGroups": "i {count, plural, one {en grupp} other {# grupper}}",
     "groupRole": "Roll i gruppen",
-    "helpTitle": "Så fungerar roller",
-    "helpIntro": "{product} bestämmer vilka behörigheter som finns. Föreningen bestämmer vilka roller den har och vad varje roll får göra.",
-    "helpPermission": "Behörighet",
-    "helpPermissionText": "Något man får göra, till exempel se medlemsregistret eller planera gruppens aktiviteter.",
-    "helpRole": "Roll",
-    "helpRoleText": "Ett namn på en samling behörigheter, till exempel Kassör eller Huvudtränare.",
-    "helpPerson": "Person",
-    "helpPersonText": "Får rollen i hela föreningen eller i en grupp, och får då göra det rollen tillåter.",
-    "helpGroups": "En grupproll gäller i gruppen där den ges, inte i dess undergrupper. Ge rollen i varje grupp där personen ska ha den. Gruppansvariga har dock alltid sina rättigheter även i undergrupperna.",
-    "helpManagers": "Föreningsansvariga ser alltid vilka medlemmar som har skyddad identitet, men inte deras uppgifter, om de inte också har en roll som ger det. Det behövs för att kunna hitta alla medlemmar och ge dem roller.",
-    "helpSelf": "Den som administrerar roller kan ge vilken roll som helst, även till sig själv. Det syns på rollsidan och berättas för de andra administratörerna och ordföranden.",
-    "helpEffect": "En ändring gäller direkt: nästa gång någon med rollen öppnar en sida avgörs det av de nya behörigheterna. De som förlorar en behörighet får en notis.",
     "template": "Mallen för {type}",
     "templateHint": "Föreningstypens roller. Mallen ändrar aldrig föreningens roller av sig själv; lägg till en roll härifrån om ni saknar den.",
     "templateStatus": {
@@ -5329,31 +5314,9 @@
     }
   },
   "chatHelp": {
-    "title": "Så fungerar chatten",
-    "intro": "I chatten kan du prata med ditt lag och dina ledare. Här står vad som gäller, så att alla känner sig trygga.",
     "children": {
       "title": "Om du är barn",
       "body": "Du kan chatta med dina lagkompisar och göra egna kanaler med dem.\nOm en ledare eller en annan vuxen skriver till dig, kommer dina föräldrar alltid med i samma chatt. Ingen vuxen får vara ensam med dig i chatten.\nDina föräldrar kan se vilka chattar du är med i. Om de går med syns det för alla i chatten.\nOm något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmäler får inte veta att det var du. Du kan också alltid prata med en förälder eller ledare du litar på."
-    },
-    "parents": {
-      "title": "För föräldrar",
-      "body": "Du ser vilka chattar ditt barn är med i och vilka som är med, på familjesidan. Meddelandena läser du bara om du går med i chatten – då ser alla där att du gick med. När en ledare eller en annan vuxen är i en chatt med barn läggs barnens föräldrar till automatiskt, med hela historiken."
-    },
-    "leaders": {
-      "title": "För ledare",
-      "body": "Skriv till spelare i lagets kanaler. Skriver du direkt till ett barn läggs barnets föräldrar till i chatten. Andra vuxna kan inte starta en chatt med någon annans barn. Kräver föreningen ett utdrag ur belastningsregistret behöver du ha ett giltigt för att skriva till barn."
-    },
-    "reports": {
-      "title": "Anmäla",
-      "body": "Alla kan anmäla ett meddelande eller en hel chatt med ett tryck. Anmälan går till föreningens trygghetsansvariga, aldrig till den som anmäls."
-    },
-    "officers": {
-      "title": "För trygghetsansvariga",
-      "body": "Du ser vem som anmält, varför och vilket meddelande – inte chatten. För att läsa chatten ber du om det och en annan trygghetsansvarig bekräftar; därefter kan ni båda läsa i ett dygn och varje läsning loggas. Föreningen behöver därför minst två trygghetsansvariga. Du kan dölja meddelanden, stänga av någon från att skriva i föreningens chattar en tid och avsluta ärendet; den det gäller får veta det."
-    },
-    "kept": {
-      "title": "Vad som sparas",
-      "body": "Meddelanden sparas så länge chatten finns. Tar du bort ett meddelande döljs det men finns kvar, och tidigare versioner av redigerade meddelanden sparas – det är föreningens underlag om något händer. Notiser om nya meddelanden visar aldrig texten eller vem som skrev. Meddelanden äldre än tre år visas bara för dem som är med i chatten."
     }
   },
   "documents": {
@@ -9107,5 +9070,117 @@
     },
     "purposeLabel": "Ändamål",
     "message": "Meddelande"
+  },
+  "help": {
+    "title": "Hjälp",
+    "intro": "Korta svar på hur du gör, sorterade efter vad du har hand om.",
+    "home": "Till {product}",
+    "languages": "Språk",
+    "search": {
+      "label": "Sök i hjälpen",
+      "count": "{count, plural, =0 {Inget svar hittades} one {# svar} other {# svar}}",
+      "none": "Prova ett annat ord, eller läs i någon av guiderna nedan.",
+      "askClub": "Du kan också fråga din förening. Kontakterna står på föreningens sida:",
+      "askAnyone": "Du kan också fråga någon som är ansvarig i din förening.",
+      "failed": "Sökningen fungerar inte just nu. Alla svar finns i guiderna nedan."
+    },
+    "forYou": "För dig",
+    "moreGuides": "Fler guider",
+    "guidesTitle": "Guider",
+    "contents": "På den här sidan",
+    "note": "Tänk på",
+    "permissions": "{count, plural, one {För att göra det här behöver du få:} other {För att göra det här behöver du få något av:}}",
+    "permissionsWho": "Fråga den i din förening som får ”{permission}”.",
+    "related": "Läs också",
+    "updated": "Senast ändrad {date}",
+    "back": "All hjälp",
+    "more": "Läs mer",
+    "close": "Stäng",
+    "button": {
+      "page": "Hjälp om den här sidan",
+      "about": "Hjälp: {about}"
+    },
+    "guides": {
+      "member": {
+        "title": "För dig som är medlem eller förälder",
+        "text": "Svara på aktiviteter, prata med laget och sköta familjens uppgifter."
+      },
+      "young": {
+        "title": "För dig som är ung",
+        "text": "Det viktigaste om du har en egen inloggning."
+      },
+      "leader": {
+        "title": "För dig som är ledare",
+        "text": "Planera, ta närvaro och hålla kontakt med gruppen."
+      },
+      "registrar": {
+        "title": "För dig som sköter medlemsregistret",
+        "text": "Ansökningar, medlemmar och uppgifter som ska stämma."
+      },
+      "treasurer": {
+        "title": "För dig som sköter ekonomin",
+        "text": "Avgifter, betalningar och bokföring."
+      },
+      "board": {
+        "title": "För dig i styrelsen",
+        "text": "Möten, protokoll och föreningens dokument."
+      },
+      "safeguarding": {
+        "title": "För dig som arbetar med trygghet",
+        "text": "Anmälningar, utdrag och skyddade personer."
+      },
+      "administrator": {
+        "title": "För dig som är föreningsansvarig",
+        "text": "Roller, inställningar och vem som får göra vad."
+      },
+      "start": {
+        "title": "Kom igång med er förening",
+        "text": "Från en tom förening till det första laget."
+      }
+    }
+  },
+  "helpTopics": {
+    "activities": {
+      "answer": "Svara om du eller ditt barn kommer. Du kan ändra svaret tills svarstiden går ut."
+    },
+    "attendance": {
+      "take": "Markera vilka som är här och spara. De som har svarat är redan ifyllda efter sitt svar, men listan räknas först när du har sparat."
+    },
+    "bookings": {
+      "calendar": "Här ser du när lokalerna är tagna och kan be om en tid. En aktivitet bokar inte sin plats av sig själv.",
+      "group": "Här ser du vad gruppen har bett om och bokat. Välj ”Boka en lokal” för att be om en ny tid.",
+      "mine": "Här finns tiderna du har bett om för egen del, i alla dina föreningar. Öppna en för att se svaret eller avboka.",
+      "request": "Här ser du vilka tider det gäller och vad svaret blev. Den som har bett om tiden kan avboka den här.",
+      "requests": "Öppna en förfrågan för att godkänna eller avslå den. De som väntar på svar visas först.",
+      "setup": "Dela upp platsen i ytor och bestäm när den är öppen. Då kan grupperna be om tider, och samma yta kan aldrig bokas av två samtidigt."
+    },
+    "chat": {
+      "child": "Här ser du vilka chattar ditt barn är med i. Meddelandena läser du bara om du går med, och då ser alla i chatten det.",
+      "create": "Välj ett namn och vem som ska se kanalen. Är en vuxen med i en kanal med barn läggs barnens föräldrar till av sig själva.",
+      "mine": "Här finns alla chattar du är med i, från alla dina grupper och föreningar.",
+      "room": "Alla som är med i chatten ser det du skriver. Är barn med kan deras föräldrar se vilka som är med och gå med själva."
+    },
+    "protection": {
+      "badge": "Den överstrukna kameran visar vem som har skyddad identitet. Fotografera inte personen och berätta inte för andra var personen är.",
+      "members": "De här medlemmarna har skyddad identitet. Andra medlemmar ser dem inte, och ingen får sprida var de är.",
+      "mine": "Med skyddad identitet ser andra medlemmar dig inte. Slå på det om du har skyddade personuppgifter eller ett annat gott skäl."
+    },
+    "public-site": {
+      "club": "Här bestämmer du vad alla på internet får se om föreningen. Bara den som har sagt ja visas med namn.",
+      "team": "Välj vad laget visar för alla på internet, av det som föreningen tillåter. Ett barnlag visar namn eller tider, aldrig båda."
+    },
+    "roles": {
+      "club": "En roll är en samling behörigheter med ett namn. Ge rollen till en person, så får personen göra det rollen tillåter.",
+      "edit": "Bocka för vad rollen får göra. Ändringen gäller direkt för alla som har rollen.",
+      "holders": "Här ser du vem som har vilken roll i hela föreningen, och här ger du och tar tillbaka roller.",
+      "mine": "Dina roller avgör vad du får göra i föreningen och i dina grupper. Saknar du något? Fråga den som sköter rollerna."
+    },
+    "safeguarding": {
+      "case": "För att läsa chatten ber du om det, och en annan trygghetsansvarig bekräftar. Varje läsning loggas.",
+      "cases": "Här finns anmälningar från föreningens chattar. Du ser vem som anmälde och varför, men inte själva chatten."
+    },
+    "schedule": {
+      "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
+    }
   }
 }

@@ -16,6 +16,7 @@ import {
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMyWaitlists } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -62,7 +63,7 @@ export default async function MyWaitlistsPage({ searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="my-waitlists">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("waitlist.myTitle")}</h1>
+        <PageHeading helpTopic="waitlists.mine">{t("waitlist.myTitle")}</PageHeading>
         <FormError code={query.error} />
         {NOTICES.map((n) =>
           query.updated === n ? <Notice key={n}>{t(`waitlist.notices.${n}`)}</Notice> : null,

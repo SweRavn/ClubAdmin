@@ -12,6 +12,7 @@ import { ActionForm, buttonClass, inputClass } from "../../../../../../component
 import { money } from "../../../../../../components/billing.tsx";
 import { feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getFeeSettings } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -37,7 +38,7 @@ export default async function FeeSettingsPage({ params, searchParams }: Props) {
   const s = await getFeeSettings(club.id);
   return (
     <div className="space-y-6" data-testid="fee-settings">
-      <h1 className="text-2xl font-semibold">{t("fees.settingsTitle")}</h1>
+      <PageHeading helpTopic="fees.settings">{t("fees.settingsTitle")}</PageHeading>
       <FeesNav clubId={club.id} current="settings" manage />
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("fees.settingsSaved")}</Notice> : null}

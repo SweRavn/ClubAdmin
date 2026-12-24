@@ -18,6 +18,7 @@ import {
 import { ClubTime } from "../../../../components/club-time.tsx";
 import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { AgendaLink } from "../../../../components/meetings.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getAgenda } from "../../../../server/data.ts";
 
 async function EventAgendaLink({ eventId }: { eventId: string }) {
@@ -81,9 +82,13 @@ export default async function EventPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold" data-testid="event-title">
+        <PageHeading
+          helpTopic="events.register"
+          className="text-2xl font-semibold"
+          data-testid="event-title"
+        >
           {event.title}
-        </h1>
+        </PageHeading>
         <HistoryLink clubId={event.clubId} href={`/events/${event.id}/history`} />
         <p className="text-muted">
           {time(event.startsAt)} – {time(event.endsAt)}

@@ -4,6 +4,7 @@ import { isUuid } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { BookingRequestList } from "../../../../components/facilities.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMyBookingRequests } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -19,7 +20,7 @@ export default async function MyBookingsPage({ searchParams }: Props) {
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("facilities.mine")}</h1>
+        <PageHeading helpTopic="bookings.mine">{t("facilities.mine")}</PageHeading>
         <p className="text-sm text-muted">{t("facilities.mineIntro")}</p>
       </div>
       <BookingRequestList

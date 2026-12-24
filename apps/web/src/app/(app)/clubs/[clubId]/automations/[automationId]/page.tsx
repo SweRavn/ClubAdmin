@@ -27,6 +27,7 @@ import {
   RunLog,
 } from "../../../../../../components/automations.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getAutomation,
   getAutomationPreview,
@@ -82,9 +83,13 @@ export default async function AutomationPage({ params, searchParams }: Props) {
       </p>
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold" data-testid="automation-title">
+          <PageHeading
+            helpTopic="automations.club"
+            className="text-2xl font-semibold"
+            data-testid="automation-title"
+          >
             {automationSentence(t, a.trigger, a.name)}
-          </h1>
+          </PageHeading>
           <p className="text-sm text-muted">
             <AutomationState automation={a} />
             {a.runAs ? (

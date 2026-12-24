@@ -76,7 +76,8 @@
     "notifications": "Varsler",
     "privacy": "Personvern",
     "calendar": "Kalenderabonnementer",
-    "protection": "Personvern og beskyttelse"
+    "protection": "Personvern og beskyttelse",
+    "help": "Hjelp"
   },
   "viewingAs": {
     "label": "Viser som",
@@ -90,7 +91,8 @@
     "source": "Kildekode",
     "version": "Versjon {version}",
     "licence": "Fri programvare under AGPL-3.0",
-    "privacy": "Personvern"
+    "privacy": "Personvern",
+    "help": "Hjelp"
   },
   "devBanner": "Utviklingsinnlogging: logget inn som {name}",
   "login": {
@@ -4128,11 +4130,6 @@
     "filter": "Filtrer",
     "viewsLogged": "Profilvisninger logges: personen kan se hvem som har åpnet profilen.",
     "help": "Hva betyr dette?",
-    "helpTitle": "Beskyttet identitet",
-    "helpWhat": "Et overstrøket kamera ved et navn betyr at personen har beskyttet identitet. Noen familier har beskyttede personopplysninger, for eksempel fordi noen er truet: da må det ikke spres hvor de er og hvem de er sammen med.",
-    "helpRules": "Ikke fotografer eller film personen, ikke publiser eller del bilder, navn eller resultater, og ikke fortell andre hvor og når personen trener eller spiller.",
-    "helpLeaders": "Som leder ser du personen så du kan lede gruppen din. Andre i klubben ser ikke personen. Spør klubbens administratorer hvis du er usikker.",
-    "helpView": "Den som åpner profilen til en person med beskyttet identitet logges: personen og de foresatte kan se hvem som gjorde det.",
     "openOnWeb": "Åpne på nettet",
     "cancel": "Avbryt"
   },
@@ -5032,18 +5029,6 @@
     "myRolesNone": "Du har ingen roller i {club}.",
     "inGroups": "i {count, plural, one {en gruppe} other {# grupper}}",
     "groupRole": "Rolle i gruppen",
-    "helpTitle": "Slik fungerer roller",
-    "helpIntro": "{product} bestemmer hvilke tillatelser som finnes. Klubben bestemmer hvilke roller den har og hva hver rolle får gjøre.",
-    "helpPermission": "Tillatelse",
-    "helpPermissionText": "Noe man får gjøre, for eksempel se medlemsregisteret eller planlegge gruppens aktiviteter.",
-    "helpRole": "Rolle",
-    "helpRoleText": "Et navn på en samling tillatelser, for eksempel Kasserer eller Hovedtrener.",
-    "helpPerson": "Person",
-    "helpPersonText": "Får rollen i hele klubben eller i en gruppe, og får da gjøre det rollen tillater.",
-    "helpGroups": "En grupperolle gjelder i gruppen der den gis, ikke i undergruppene. Gi rollen i hver gruppe der personen skal ha den. Gruppeansvarlige har likevel alltid rettighetene sine også i undergruppene.",
-    "helpManagers": "Klubbansvarlige ser alltid hvilke medlemmer som har beskyttet identitet, men ikke opplysningene deres, med mindre de også har en rolle som gir det. Det trengs for å finne alle medlemmer og gi dem roller.",
-    "helpSelf": "Den som administrerer roller kan gi hvilken som helst rolle, også til seg selv. Det vises på rollesiden, og de andre administratorene og lederen får beskjed.",
-    "helpEffect": "En endring gjelder med en gang: neste gang noen med rollen åpner en side, avgjør de nye tillatelsene. De som mister en tillatelse får en varsling.",
     "template": "Malen for {type}",
     "templateHint": "Klubbtypens roller. Malen endrer aldri klubbens roller av seg selv; legg til en rolle herfra hvis dere mangler den.",
     "templateStatus": {
@@ -5329,31 +5314,9 @@
     }
   },
   "chatHelp": {
-    "title": "Slik fungerer chatten",
-    "intro": "I chatten kan du snakke med laget ditt og lederne dine. Her står det hva som gjelder, slik at alle føler seg trygge.",
     "children": {
       "title": "Hvis du er barn",
       "body": "Du kan chatte med lagkameratene dine og lage egne kanaler med dem.\nHvis en leder eller en annen voksen skriver til deg, blir foreldrene dine alltid med i samme chat. Ingen voksen får være alene med deg i chatten.\nForeldrene dine kan se hvilke chatter du er med i. Hvis de blir med, ser alle i chatten det.\nHvis noe føles feil, skummelt eller slemt: trykk på «Meld». Den du melder får ikke vite at det var deg. Du kan også alltid snakke med en forelder eller leder du stoler på."
-    },
-    "parents": {
-      "title": "For foreldre",
-      "body": "På familiesiden ser du hvilke chatter barnet ditt er med i og hvem som er med. Meldingene leser du bare hvis du blir med i chatten – da ser alle der at du ble med. Når en leder eller en annen voksen er i en chat med barn, legges barnas foreldre til automatisk, med hele historikken."
-    },
-    "leaders": {
-      "title": "For ledere",
-      "body": "Skriv til spillere i lagets kanaler. Skriver du direkte til et barn, legges barnets foreldre til i chatten. Andre voksne kan ikke starte en chat med andres barn. Krever klubben politiattest, må du ha en gyldig for å skrive til barn."
-    },
-    "reports": {
-      "title": "Melde",
-      "body": "Alle kan melde en melding eller en hel chat med ett trykk. Meldingen går til klubbens trygghetsansvarlige, aldri til den som meldes."
-    },
-    "officers": {
-      "title": "For trygghetsansvarlige",
-      "body": "Du ser hvem som meldte, hvorfor og hvilken melding – ikke chatten. For å lese chatten ber du om det, og en annen trygghetsansvarlig bekrefter; deretter kan dere begge lese i et døgn, og hver lesing logges. Klubben trenger derfor minst to trygghetsansvarlige. Du kan skjule meldinger, stenge noen ute fra å skrive i klubbens chatter en tid og avslutte saken; den det gjelder får vite det."
-    },
-    "kept": {
-      "title": "Hva som lagres",
-      "body": "Meldinger lagres så lenge chatten finnes. En melding du sletter skjules, men lagres, og tidligere versjoner av redigerte meldinger lagres – det er klubbens dokumentasjon hvis noe skjer. Varsler om nye meldinger viser aldri teksten eller hvem som skrev. Meldinger eldre enn tre år vises bare for dem som er med i chatten."
     }
   },
   "documents": {
@@ -9107,5 +9070,117 @@
     },
     "purposeLabel": "Formål",
     "message": "Melding"
+  },
+  "help": {
+    "title": "Hjelp",
+    "intro": "Korte svar på hvordan du gjør ting, sortert etter hva du har ansvar for.",
+    "home": "Til {product}",
+    "languages": "Språk",
+    "search": {
+      "label": "Søk i hjelpen",
+      "count": "{count, plural, =0 {Fant ingen svar} one {# svar} other {# svar}}",
+      "none": "Prøv et annet ord, eller les i en av guidene under.",
+      "askClub": "Du kan også spørre klubben din. Kontaktene står på klubbens side:",
+      "askAnyone": "Du kan også spørre en som er ansvarlig i klubben din.",
+      "failed": "Søket virker ikke akkurat nå. Alle svar finnes i guidene under."
+    },
+    "forYou": "For deg",
+    "moreGuides": "Flere guider",
+    "guidesTitle": "Guider",
+    "contents": "På denne siden",
+    "note": "Husk",
+    "permissions": "{count, plural, one {For å gjøre dette må du ha tillatelsen:} other {For å gjøre dette må du ha en av disse tillatelsene:}}",
+    "permissionsWho": "Spør den i klubben din som har «{permission}».",
+    "related": "Les også",
+    "updated": "Sist endret {date}",
+    "back": "All hjelp",
+    "more": "Les mer",
+    "close": "Lukk",
+    "button": {
+      "page": "Hjelp om denne siden",
+      "about": "Hjelp: {about}"
+    },
+    "guides": {
+      "member": {
+        "title": "For deg som er medlem eller forelder",
+        "text": "Svare på aktiviteter, snakke med laget og holde familiens opplysninger i orden."
+      },
+      "young": {
+        "title": "For deg som er ung",
+        "text": "Det viktigste hvis du har egen innlogging."
+      },
+      "leader": {
+        "title": "For deg som er leder",
+        "text": "Planlegge, registrere oppmøte og holde kontakt med gruppen."
+      },
+      "registrar": {
+        "title": "For deg som har ansvar for medlemsregisteret",
+        "text": "Søknader, medlemmer og opplysninger som skal stemme."
+      },
+      "treasurer": {
+        "title": "For deg som har ansvar for økonomien",
+        "text": "Kontingenter, betalinger og regnskap."
+      },
+      "board": {
+        "title": "For deg i styret",
+        "text": "Møter, protokoller og klubbens dokumenter."
+      },
+      "safeguarding": {
+        "title": "For deg som jobber med trygghet",
+        "text": "Meldinger, politiattester og beskyttede personer."
+      },
+      "administrator": {
+        "title": "For deg som er klubbansvarlig",
+        "text": "Roller, innstillinger og hvem som får gjøre hva."
+      },
+      "start": {
+        "title": "Kom i gang med klubben",
+        "text": "Fra en tom klubb til det første laget."
+      }
+    }
+  },
+  "helpTopics": {
+    "activities": {
+      "answer": "Svar om du eller barnet ditt kommer. Du kan endre svaret til svarfristen er ute."
+    },
+    "attendance": {
+      "take": "Merk av hvem som er her, og lagre. De som har svart, er allerede fylt ut etter svaret sitt, men listen teller først når du har lagret."
+    },
+    "bookings": {
+      "calendar": "Her ser du når lokalene er opptatt, og du kan be om en tid. En aktivitet booker ikke stedet sitt av seg selv.",
+      "group": "Her ser du hva gruppen har bedt om og booket. Velg «Book et lokale» for å be om en ny tid.",
+      "mine": "Her er tidene du har bedt om for egen del, i alle klubbene dine. Åpne en for å se svaret eller avbestille.",
+      "request": "Her ser du hvilke tider det gjelder, og hva svaret ble. Den som har bedt om tiden, kan avbestille den her.",
+      "requests": "Åpne en forespørsel for å godkjenne eller avslå den. De som venter på svar, vises først.",
+      "setup": "Del opp stedet i flater og bestem når det er åpent. Da kan gruppene be om tider, og den samme flaten kan aldri bookes av to samtidig."
+    },
+    "chat": {
+      "child": "Her ser du hvilke chatter barnet ditt er med i. Meldingene leser du bare hvis du blir med, og da ser alle i chatten det.",
+      "create": "Velg et navn og hvem som skal se kanalen. Er en voksen med i en kanal med barn, legges barnas foreldre til automatisk.",
+      "mine": "Her er alle chattene du er med i, fra alle gruppene og klubbene dine.",
+      "room": "Alle som er med i chatten, ser det du skriver. Er barn med, kan foreldrene deres se hvem som er med, og bli med selv."
+    },
+    "protection": {
+      "badge": "Det overstrøkne kameraet viser hvem som har beskyttet identitet. Ikke fotografer personen, og ikke fortell andre hvor personen er.",
+      "members": "Disse medlemmene har beskyttet identitet. Andre medlemmer ser dem ikke, og ingen får spre hvor de er.",
+      "mine": "Med beskyttet identitet ser andre medlemmer deg ikke. Slå det på hvis du har beskyttede personopplysninger eller en annen god grunn."
+    },
+    "public-site": {
+      "club": "Her bestemmer du hva alle på internett får se om klubben. Bare den som har sagt ja, vises med navn.",
+      "team": "Velg hva laget viser for alle på internett, av det klubben tillater. Et barnelag viser navn eller tider, aldri begge."
+    },
+    "roles": {
+      "club": "En rolle er en samling tillatelser med et navn. Gi rollen til en person, så får personen gjøre det rollen tillater.",
+      "edit": "Kryss av for hva rollen får gjøre. Endringen gjelder med en gang for alle som har rollen.",
+      "holders": "Her ser du hvem som har hvilken rolle i hele klubben, og her gir du og tar tilbake roller.",
+      "mine": "Rollene dine avgjør hva du får gjøre i klubben og i gruppene dine. Mangler du noe? Spør den som har ansvar for rollene."
+    },
+    "safeguarding": {
+      "case": "For å lese chatten ber du om det, og en annen trygghetsansvarlig bekrefter. Hver lesing logges.",
+      "cases": "Her er meldingene fra klubbens chatter. Du ser hvem som meldte og hvorfor, men ikke selve chatten."
+    },
+    "schedule": {
+      "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
+    }
   }
 }

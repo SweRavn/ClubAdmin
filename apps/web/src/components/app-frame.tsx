@@ -4,6 +4,7 @@
 // "viewing as" banners. Data comes from /me, /me/clubs and /me/wards, read in
 // parallel.
 
+import { helpHome } from "@laganda/help";
 import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -233,6 +234,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       href: "/me/protection",
     },
     { kind: "link", key: "sessions", label: t("userMenu.sessions"), href: "/me/sessions" },
+    { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
     { kind: "separator", key: "sep" },
     { kind: "submit", key: "logout", label: t("userMenu.logout"), form: LOGOUT_FORM },
   ];

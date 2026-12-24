@@ -17,6 +17,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { PaymentWaiter } from "../../../../../../components/payment-waiter.tsx";
 import {
   PaymentReceipt,
@@ -59,7 +60,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
         <a href="/me/payments" className="text-sm underline">
           {t("payments.backToList")}
         </a>
-        <h1 className="text-2xl font-semibold">{requestTitle(t, r)}</h1>
+        <PageHeading helpTopic="payments.mine">{requestTitle(t, r)}</PageHeading>
         <p className="text-muted">
           {t("payments.forPerson", { person: "" })}
           <PersonName person={r.person} protectedLabel={protectedLabel} /> · {r.clubName}

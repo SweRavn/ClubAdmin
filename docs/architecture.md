@@ -416,6 +416,18 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   ESLint rule `laganda/no-jsx-literal-strings` forbids user-facing text in
   JSX, and `laganda/person-names-in-presenters` forbids name fields in the
   web app outside `PersonName`.
+- **Help** (P3.14, `packages/help`): Markdown pages in sv, en and nb, public on
+  `/help/<locale>/<page>` and as JSON beside it (`….json`, `index.json`, with an
+  ETag) for the app. They are the same for everyone: `isHelpPath`
+  (`src/server/help-path.ts`) makes `getSession` answer null there, the
+  language comes from the address and no cookie is set. The start page puts
+  the reader's own guides first in the browser, from the permissions the BFF
+  gives it. The HTML is not cached by shared caches (the CSP nonce is new each
+  time); the JSON is. Search runs in the browser over the index. Every page has
+  a "?" beside its heading (`PageHeading helpTopic`), a native popover without
+  JavaScript; `HELP_TOPICS` maps topics to page and section, and
+  `src/help-topics.test.ts` fails for a page with neither a topic nor a reason in
+  `help-exclusions.ts`. How to write help: [development.md](development.md#help-texts).
 
 ## Mobile app (`apps/mobile`, P0.10)
 
@@ -584,6 +596,8 @@ health, OpenAPI, database/Valkey clients); business modules go in
   `.ts` import extensions, run directly by Node's type stripping (Node 24) and
   bundled by the web/mobile toolchains. They may only use erasable TypeScript
   syntax (no enums, namespaces or parameter properties; `erasableSyntaxOnly`).
+  The exception is `packages/help`: its Markdown is built to `dist/help.json`,
+  also by the web app itself when it starts in development or is built.
 - Import Zod as `import { z } from "@laganda/shared"` (it is extended for
   OpenAPI metadata).
 

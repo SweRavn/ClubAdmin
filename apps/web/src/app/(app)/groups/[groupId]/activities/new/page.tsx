@@ -10,6 +10,7 @@ import { ActivityFields } from "../../../../../../components/activity-fields.tsx
 import { weekRange } from "../../../../../../components/agenda.tsx";
 import { CallUpList } from "../../../../../../components/call-up-list.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getClub,
   getClubGroups,
@@ -56,7 +57,7 @@ export default async function NewActivityPage({ params, searchParams }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("activities.newTitle")}</h1>
+      <PageHeading helpTopic="activities.create">{t("activities.newTitle")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm action="create-activity" guard className="space-y-4" testId="new-activity-form">
         <input type="hidden" name="groupId" value={group.id} />

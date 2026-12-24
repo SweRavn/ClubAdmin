@@ -5,6 +5,7 @@ import { isUuid } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { BookingRequestList } from "../../../../../components/facilities.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupBookingRequests } from "../../../../../server/data.ts";
 
 type Props = {
@@ -25,7 +26,7 @@ export default async function GroupBookingsPage({ params, searchParams }: Props)
   ]);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("facilities.groupTitle")}</h1>
+      <PageHeading helpTopic="bookings.group">{t("facilities.groupTitle")}</PageHeading>
       {group.archived ? null : (
         <p>
           <a

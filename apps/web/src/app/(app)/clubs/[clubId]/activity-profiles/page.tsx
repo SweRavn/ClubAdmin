@@ -15,6 +15,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { ProfileFacts, profileReferenceOf } from "../../../../../components/activity-profiles.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getActivityProfiles } from "../../../../../server/data.ts";
 
 type Props = {
@@ -166,7 +167,7 @@ export default async function ActivityProfilesPage({ params, searchParams }: Pro
   return (
     <div className="space-y-6" data-testid="activity-profiles">
       <div>
-        <h1 className="text-2xl font-semibold">{t("profiles.admin.title")}</h1>
+        <PageHeading helpTopic="groups.profile">{t("profiles.admin.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("profiles.admin.intro")}</p>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("profiles.admin.clubDefaultHint")}</p>
       </div>

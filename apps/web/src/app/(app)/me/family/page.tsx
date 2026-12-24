@@ -19,6 +19,7 @@ import {
   PendingInvitations,
 } from "../../../../components/family.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { ProtectionControls } from "../../../../components/protection.tsx";
 import {
@@ -80,7 +81,7 @@ export default async function FamilyPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-8" data-testid="family">
-      <h1 className="text-2xl font-semibold">{t("family.title")}</h1>
+      <PageHeading helpTopic="family.mine">{t("family.title")}</PageHeading>
       <FormError code={query.error} />
       {notice ? (
         <Notice>

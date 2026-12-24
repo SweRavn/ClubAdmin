@@ -14,6 +14,7 @@ import {
 } from "../../../../../../../components/action-form.tsx";
 import { collisionsOf } from "../../../../../../../components/booking-grid.ts";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { RowList } from "../../../../../../../components/row-list.tsx";
 import { formDraft, getBookingSetup, getClub } from "../../../../../../../server/data.ts";
 import type { FormDraft } from "../../../../../../../server/form-drafts.ts";
@@ -271,9 +272,9 @@ export default async function BookingSetupPage({ params, searchParams }: Props) 
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="bookings.setup">
           {t("facilities.setup.title", { place: setup.location.name })}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">{t("facilities.setup.intro")}</p>
         <p className="text-sm">
           <a href={`/clubs/${club.id}/facilities`} className="underline">

@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { RuleCardView, wantedForm } from "../../../../../../components/match-rules.tsx";
 import { matchFormatAccess } from "../../../../../../components/matches.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getMatchFormats, getRuleNote } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -35,7 +36,7 @@ export default async function ClubRulesPage({ params, searchParams }: Props) {
             {t("matches.admin.title")}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("matchRules.title")}</h1>
+        <PageHeading helpTopic="matches.rules">{t("matchRules.title")}</PageHeading>
       </div>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("matchRules.savedNote")}</Notice> : null}

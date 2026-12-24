@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { money } from "../../../../../components/billing.tsx";
 import { feeAccess, FeesNav } from "../../../../../components/fees.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getFeeSummary } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
@@ -36,7 +37,7 @@ export default async function ClubFeesPage({ params }: Props) {
   return (
     <div className="space-y-6" data-testid="club-fees">
       <div>
-        <h1 className="text-2xl font-semibold">{t("fees.clubTitle")}</h1>
+        <PageHeading helpTopic="fees.overview">{t("fees.clubTitle")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("fees.clubIntro")}</p>
       </div>
       <FeesNav

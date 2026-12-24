@@ -10,6 +10,7 @@ import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { money } from "../../../../../components/billing.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getMoneySummary } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ groupId: string }> };
@@ -33,9 +34,9 @@ export default async function MoneySummaryPage({ params }: Props) {
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.sections">
           {t("sections.moneyHeading", { group: group.name })}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">
           {t(group.kind === "collection" ? "sections.moneyCollectionHint" : "sections.moneyHint")}
         </p>

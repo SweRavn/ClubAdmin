@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import { BookingRequestList } from "../../../../../../components/facilities.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClub, getClubBookingRequests } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -36,7 +37,7 @@ export default async function BookingRequestsPage({ params, searchParams }: Prop
   const path = `/clubs/${club.id}/facilities/requests`;
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("facilities.requests")}</h1>
+      <PageHeading helpTopic="bookings.requests">{t("facilities.requests")}</PageHeading>
       <form method="get" className="flex flex-wrap items-end gap-3">
         <label className="block text-sm">
           {t("facilities.status")}

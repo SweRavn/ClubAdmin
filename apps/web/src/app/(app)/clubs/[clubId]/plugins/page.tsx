@@ -12,6 +12,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { pluginName } from "../../../../../components/plugins.ts";
 import { getClub, getClubPlugins, getMyClubs } from "../../../../../server/data.ts";
 import { FILE_AS_TEXT } from "../../../../../server/file-fields.ts";
@@ -42,7 +43,7 @@ export default async function PluginsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="plugins-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("plugins.title")}</h1>
+        <PageHeading helpTopic="club.plugins">{t("plugins.title")}</PageHeading>
         <p className="text-muted">{t("plugins.intro")}</p>
       </div>
       <FormError code={query.error} />

@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { EventList } from "../../../../../components/event-list.tsx";
 import { Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubEvents, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
@@ -36,7 +37,7 @@ export default async function ClubEventsPage({ params, searchParams }: Props) {
         </a>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t("events.title")}</h1>
+        <PageHeading helpTopic="events.club">{t("events.title")}</PageHeading>
         {canCreate ? (
           <a
             href={`/clubs/${club.id}/events/new`}

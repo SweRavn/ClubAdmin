@@ -16,6 +16,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupParts } from "../../../../../server/data.ts";
 
 type Props = {
@@ -99,7 +100,7 @@ export default async function GroupPartsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="group-parts">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+        <PageHeading helpTopic="groups.parts">{title}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("profiles.parts.intro")}</p>
       </div>
       <FormError code={query.error} />

@@ -28,6 +28,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../../components/club-time.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
 import {
   getClub,
@@ -75,7 +76,7 @@ export default async function MemberImportPage({ params, searchParams }: Props) 
           </>
         ) : null}
       </p>
-      <h1 className="text-2xl font-semibold">{t("memberImport.title")}</h1>
+      <PageHeading helpTopic="members.import">{t("memberImport.title")}</PageHeading>
       <FormError code={query.error} />
       {mfaMissing ? (
         <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">

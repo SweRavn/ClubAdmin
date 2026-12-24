@@ -37,6 +37,7 @@ import {
   ReceiptState,
 } from "../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   currentPath,
   getCashDeskEntries,
@@ -88,7 +89,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
     return (
       <div className="space-y-4" data-testid="group-cash-desk">
         {header}
-        <h1 className="text-2xl font-semibold">{t("cashDesks.groupTitle")}</h1>
+        <PageHeading helpTopic="cash-desks.group">{t("cashDesks.groupTitle")}</PageHeading>
         <p className="text-muted" data-testid="group-cash-desk-none">
           {t("cashDesks.noDesk")}
           {access.manage ? (
@@ -154,7 +155,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
     <div className="space-y-6" data-testid="group-cash-desk" data-desk-id={desk.id}>
       {header}
       <div>
-        <h1 className="text-2xl font-semibold">{t("cashDesks.groupTitle")}</h1>
+        <PageHeading helpTopic="cash-desks.group">{t("cashDesks.groupTitle")}</PageHeading>
         <p className="text-sm text-muted">
           {t(enumKey("cashDesks.holdings", desk.holding))}
           {desk.assetAccountNumber

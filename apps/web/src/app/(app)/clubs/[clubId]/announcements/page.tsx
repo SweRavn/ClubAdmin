@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { buttonClass } from "../../../../../components/action-form.tsx";
 import { AnnouncementRow } from "../../../../../components/announcements.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getAnnouncementArchive, getClub } from "../../../../../server/data.ts";
 
 type Props = {
@@ -33,7 +34,7 @@ export default async function ClubAnnouncementsPage({ params, searchParams }: Pr
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("announcements.archive")}</h1>
+        <PageHeading helpTopic="announcements.write">{t("announcements.archive")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("announcements.archiveIntro")}</p>
       </div>
       <FormError code={query.error} />

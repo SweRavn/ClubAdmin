@@ -5,6 +5,7 @@ import { enumKey } from "@laganda/i18n";
 import { UI_LOCALES } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { TimeZoneSelect } from "../../../../components/time-zone-select.tsx";
 import { getMe, requireSession } from "../../../../server/data.ts";
 
@@ -27,7 +28,7 @@ export default async function PreferencesPage({ searchParams }: Props) {
   const { locale, timeZone } = me.preferences;
   return (
     <div className="max-w-lg space-y-4">
-      <h1 className="text-2xl font-semibold">{t("preferences.title")}</h1>
+      <PageHeading helpTopic="account.language">{t("preferences.title")}</PageHeading>
       {params.saved ? (
         <p role="status" className="rounded-md bg-accent-soft px-3 py-2">
           {t("preferences.saved")}

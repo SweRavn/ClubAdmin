@@ -11,6 +11,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getDataExports, getMe, getMyConsents, getMyWards } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -41,7 +42,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
   const children = wards.wards.filter((w) => isFullGuardianshipKind(w.kind));
   return (
     <div className="max-w-3xl space-y-8">
-      <h1 className="text-2xl font-semibold">{t("privacy.title")}</h1>
+      <PageHeading helpTopic="privacy.mine">{t("privacy.title")}</PageHeading>
       <p className="text-sm text-muted">{t("privacy.intro")}</p>
       {query.consent === "given" ? <Notice>{t("privacy.consentGiven")}</Notice> : null}
       {query.consent === "withdrawn" ? <Notice>{t("privacy.consentWithdrawn")}</Notice> : null}

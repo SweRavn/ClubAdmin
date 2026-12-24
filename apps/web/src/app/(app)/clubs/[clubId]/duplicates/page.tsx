@@ -11,6 +11,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubDuplicates, getMyClubs } from "../../../../../server/data.ts";
 
 type Props = {
@@ -33,7 +34,7 @@ export default async function ClubDuplicatesPage({ params, searchParams }: Props
   const protectedLabel = t("protected.tooltip");
   return (
     <div className="space-y-6" data-testid="club-duplicates">
-      <h1 className="text-2xl font-semibold">{t("family.clubDuplicates.title")}</h1>
+      <PageHeading helpTopic="members.duplicates">{t("family.clubDuplicates.title")}</PageHeading>
       <FormError code={query.error} />
       {query.merged ? <Notice>{t("family.notices.merged")}</Notice> : null}
       <p className="text-sm text-muted">{t("family.clubDuplicates.intro")}</p>

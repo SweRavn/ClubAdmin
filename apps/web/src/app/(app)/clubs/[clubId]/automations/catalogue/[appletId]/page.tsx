@@ -17,6 +17,7 @@ import {
   ManifestView,
 } from "../../../../../../../components/automations.tsx";
 import { FormError } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { getAutomations, getClubApplet } from "../../../../../../../server/data.ts";
 
 type Props = {
@@ -53,7 +54,7 @@ export default async function CatalogueAppletPage({ params, searchParams }: Prop
         </a>
       </p>
       <div>
-        <h1 className="text-2xl font-semibold">{name}</h1>
+        <PageHeading helpTopic="automations.club">{name}</PageHeading>
         <p className="mt-1 max-w-prose">{localized(applet.description, locale)}</p>
         <p className="text-sm text-muted">
           {applet.publisher

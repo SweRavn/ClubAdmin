@@ -6,6 +6,7 @@
 // assembles the minutes into a governing document. Presenters and assignees
 // come from the PersonPresenter (ADR 0022); the pickers list the meeting's
 // group (a board meeting) or the club's adult members (the annual meeting).
+import type { HelpTopicId } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { type Agenda, type PersonSummary, TASK_ASSIGNMENT_STATUSES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
@@ -14,6 +15,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { FormError, Notice } from "./form-error.tsx";
 import { Markdown } from "./markdown.tsx";
+import { PageHeading } from "./page-heading.tsx";
 
 /** The link to a meeting's agenda and minutes (activity and event pages). */
 export async function AgendaLink({ href }: { href: string }) {
@@ -28,6 +30,7 @@ export async function AgendaLink({ href }: { href: string }) {
 }
 
 export async function MeetingAgenda({
+  helpTopic,
   agenda,
   clubId,
   people,
@@ -35,6 +38,7 @@ export async function MeetingAgenda({
   series,
   query,
 }: {
+  helpTopic: HelpTopicId;
   agenda: Agenda;
   clubId: string;
   /** Who may present or be responsible (empty: the editor keeps who is set). */
@@ -74,9 +78,9 @@ export async function MeetingAgenda({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic={helpTopic}>
           {t("meetings.agenda")} · {agenda.meeting.title}
-        </h1>
+        </PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("meetings.intro")}</p>
         {agenda.minutesDocumentId ? (
           <p className="mt-1 text-sm">

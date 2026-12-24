@@ -14,6 +14,7 @@ export default async function GroupHistoryPage({ params, searchParams }: Props) 
   const club = await getClub(group.clubId);
   return (
     <HistoryView
+      helpTopic="history.record"
       title={group.name}
       back={{ href: `/groups/${group.id}`, label: group.name }}
       apiPath={`groups/${group.id}`}

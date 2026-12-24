@@ -14,6 +14,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getClub,
   getClubGroups,
@@ -89,9 +90,13 @@ export default async function TemplatePage({ params, searchParams }: Props) {
           {" · "}
           {template.groupId ? t("programmes.groupTemplate") : t("programmes.clubTemplate")}
         </p>
-        <h1 className="text-2xl font-semibold" data-testid="programme-template-name">
+        <PageHeading
+          helpTopic="programmes.plan"
+          className="text-2xl font-semibold"
+          data-testid="programme-template-name"
+        >
           {template.name}
-        </h1>
+        </PageHeading>
         {template.description ? (
           <p className="max-w-prose text-muted">{template.description}</p>
         ) : null}

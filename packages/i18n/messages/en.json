@@ -76,7 +76,8 @@
     "notifications": "Notifications",
     "privacy": "Privacy",
     "calendar": "Calendar subscriptions",
-    "protection": "Privacy and protection"
+    "protection": "Privacy and protection",
+    "help": "Help"
   },
   "viewingAs": {
     "label": "Viewing as",
@@ -90,7 +91,8 @@
     "source": "Source code",
     "version": "Version {version}",
     "licence": "Free software under AGPL-3.0",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "help": "Help"
   },
   "devBanner": "Development login: logged in as {name}",
   "login": {
@@ -4128,11 +4130,6 @@
     "filter": "Filter",
     "viewsLogged": "Views of profiles are logged: the person can see who opened their profile.",
     "help": "What does this mean?",
-    "helpTitle": "Protected identity",
-    "helpWhat": "A crossed-out camera next to a name means that the person has protected identity. Some families have protected personal data, for example because someone is at risk: then where they are and who they are with must not spread.",
-    "helpRules": "Do not photograph or film the person, do not publish or share pictures, names or results, and do not tell others where and when they train or play.",
-    "helpLeaders": "As a leader you see the person so you can run your group. Others in the club do not see them. If you are unsure, ask the club's managers.",
-    "helpView": "Opening the profile of a person with protected identity is logged: the person and their guardians can see who did.",
     "openOnWeb": "Open on the web",
     "cancel": "Cancel"
   },
@@ -5032,18 +5029,6 @@
     "myRolesNone": "You have no roles in {club}.",
     "inGroups": "in {count, plural, one {one group} other {# groups}}",
     "groupRole": "Role in the group",
-    "helpTitle": "How roles work",
-    "helpIntro": "{product} decides which permissions exist. The club decides which roles it has and what each role may do.",
-    "helpPermission": "Permission",
-    "helpPermissionText": "Something one may do, for example see the member register or plan the group's activities.",
-    "helpRole": "Role",
-    "helpRoleText": "A name for a set of permissions, for example Treasurer or Head coach.",
-    "helpPerson": "Person",
-    "helpPersonText": "Gets the role in the whole club or in a group, and may then do what the role allows.",
-    "helpGroups": "A group role applies in the group where it is given, not in its subgroups. Give the role in every group where the person should have it. Group owners always keep their rights in the subgroups too.",
-    "helpManagers": "Club managers always see which members have protected identity, but not their details, unless they also hold a role that gives them. That is needed to find every member and give them roles.",
-    "helpSelf": "Whoever administers roles may give any role, also to themselves. It shows on the roles page and the other administrators and the chair are told.",
-    "helpEffect": "A change applies at once: the next time someone with the role opens a page, the new permissions decide. Those who lose a permission get a notice.",
     "template": "The template of {type}",
     "templateHint": "The club type's roles. The template never changes the club's roles by itself; add a role from here if you are missing it.",
     "templateStatus": {
@@ -5329,31 +5314,9 @@
     }
   },
   "chatHelp": {
-    "title": "How chat works",
-    "intro": "In chat you can talk with your team and your leaders. Here is what applies, so that everyone feels safe.",
     "children": {
       "title": "If you are a child",
       "body": "You can chat with your teammates and make your own channels with them.\nIf a leader or another adult writes to you, your parents always join the same chat. No adult may be alone with you in a chat.\nYour parents can see which chats you are in. If they join, everyone in the chat sees it.\nIf something feels wrong, scary or mean: tap “Report”. The person you report will not know it was you. You can also always talk to a parent or leader you trust."
-    },
-    "parents": {
-      "title": "For parents",
-      "body": "On the family page you see which chats your child is in and who is in them. You read the messages only if you join the chat – everyone there then sees that you joined. When a leader or another adult is in a chat with children, the children's parents are added automatically, with the whole history."
-    },
-    "leaders": {
-      "title": "For leaders",
-      "body": "Write to players in the team's channels. If you write directly to a child, the child's parents are added to the chat. Other adults cannot start a chat with someone else's child. If the club requires a criminal record check, you need a valid one to write to children."
-    },
-    "reports": {
-      "title": "Reporting",
-      "body": "Anyone can report a message or a whole chat with one tap. The report goes to the club's safeguarding officers, never to the person reported."
-    },
-    "officers": {
-      "title": "For safeguarding officers",
-      "body": "You see who reported, why and which message – not the chat. To read the chat you ask and another safeguarding officer confirms; then you may both read for a day and every read is logged. The club therefore needs at least two safeguarding officers. You can hide messages, mute someone in the club's chats for a time and close the case; the person concerned is told."
-    },
-    "kept": {
-      "title": "What is kept",
-      "body": "Messages are kept as long as the chat exists. A message you delete is hidden but kept, and earlier versions of edited messages are kept – the club's record if something happens. Notifications of new messages never show the text or who wrote it. Messages older than three years are shown only to those in the chat."
     }
   },
   "documents": {
@@ -9107,5 +9070,117 @@
     },
     "purposeLabel": "Purpose",
     "message": "Message"
+  },
+  "help": {
+    "title": "Help",
+    "intro": "Short answers on how to do things, sorted by what you look after.",
+    "home": "To {product}",
+    "languages": "Language",
+    "search": {
+      "label": "Search the help",
+      "count": "{count, plural, =0 {No answer found} one {# answer} other {# answers}}",
+      "none": "Try another word, or read one of the guides below.",
+      "askClub": "You can also ask your club. The contacts are on the club's page:",
+      "askAnyone": "You can also ask someone who is responsible in your club.",
+      "failed": "Search is not working right now. All answers are in the guides below."
+    },
+    "forYou": "For you",
+    "moreGuides": "More guides",
+    "guidesTitle": "Guides",
+    "contents": "On this page",
+    "note": "Keep in mind",
+    "permissions": "{count, plural, one {To do this you need the permission:} other {To do this you need one of these permissions:}}",
+    "permissionsWho": "Ask whoever in your club has “{permission}”.",
+    "related": "Read also",
+    "updated": "Last changed {date}",
+    "back": "All help",
+    "more": "Read more",
+    "close": "Close",
+    "button": {
+      "page": "Help on this page",
+      "about": "Help: {about}"
+    },
+    "guides": {
+      "member": {
+        "title": "For members and parents",
+        "text": "Answer activities, talk with the team and keep the family's details up to date."
+      },
+      "young": {
+        "title": "For young members",
+        "text": "The most important things if you have your own login."
+      },
+      "leader": {
+        "title": "For leaders",
+        "text": "Plan, take attendance and keep in touch with the group."
+      },
+      "registrar": {
+        "title": "For those who keep the member register",
+        "text": "Applications, members and details that must be right."
+      },
+      "treasurer": {
+        "title": "For those who look after the money",
+        "text": "Fees, payments and bookkeeping."
+      },
+      "board": {
+        "title": "For the board",
+        "text": "Meetings, minutes and the club's documents."
+      },
+      "safeguarding": {
+        "title": "For those who work with safeguarding",
+        "text": "Reports, record checks and protected people."
+      },
+      "administrator": {
+        "title": "For club managers",
+        "text": "Roles, settings and who may do what."
+      },
+      "start": {
+        "title": "Get started with your club",
+        "text": "From an empty club to the first team."
+      }
+    }
+  },
+  "helpTopics": {
+    "activities": {
+      "answer": "Answer whether you or your child is coming. You can change the answer until the deadline."
+    },
+    "attendance": {
+      "take": "Mark who is here and save. Those who have answered are already filled in from their answer, but the list counts only when you have saved it."
+    },
+    "bookings": {
+      "calendar": "Here you see when the facilities are taken, and you can ask for a time. An activity does not book its place by itself.",
+      "group": "Here you see what the group has asked for and booked. Choose “Book a place” to ask for a new time.",
+      "mine": "Here are the times you have asked for for yourself, in all your clubs. Open one to see the answer or cancel.",
+      "request": "Here you see which times it is about and what the answer was. Whoever asked for the time can cancel it here.",
+      "requests": "Open a request to approve or decline it. Those waiting for an answer are shown first.",
+      "setup": "Divide the place into spaces and decide when it is open. Then the groups can ask for times, and the same space can never be booked by two at once."
+    },
+    "chat": {
+      "child": "Here you see which chats your child is in. You read the messages only if you join, and then everyone in the chat sees it.",
+      "create": "Choose a name and who can see the channel. If an adult is in a channel with children, the children's parents are added automatically.",
+      "mine": "Here are all the chats you are in, from all your groups and clubs.",
+      "room": "Everyone in the chat sees what you write. If children are in it, their parents can see who is there and join themselves."
+    },
+    "protection": {
+      "badge": "The crossed-out camera shows who has protected identity. Do not photograph the person, and do not tell others where they are.",
+      "members": "These members have protected identity. Other members do not see them, and nobody may spread where they are.",
+      "mine": "With protected identity, other members do not see you. Turn it on if your personal data is protected or you have another good reason."
+    },
+    "public-site": {
+      "club": "Here you decide what everyone on the internet may see about the club. Only those who have said yes are shown by name.",
+      "team": "Choose what the team shows to everyone on the internet, among what the club allows. A children's team shows names or times, never both."
+    },
+    "roles": {
+      "club": "A role is a set of permissions with a name. Give the role to a person, and they may do what the role allows.",
+      "edit": "Tick what the role may do. The change applies at once to everyone who has the role.",
+      "holders": "Here you see who has which role in the whole club, and here you give and take back roles.",
+      "mine": "Your roles decide what you may do in the club and in your groups. Is something missing? Ask whoever looks after the roles."
+    },
+    "safeguarding": {
+      "case": "To read the chat you ask for it, and another safeguarding officer confirms. Every read is logged.",
+      "cases": "Here are the reports from the club's chats. You see who reported and why, but not the chat itself."
+    },
+    "schedule": {
+      "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
+    }
   }
 }

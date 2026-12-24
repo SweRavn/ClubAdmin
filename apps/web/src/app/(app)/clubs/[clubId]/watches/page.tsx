@@ -17,6 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { sourceName, watchAccess, WatchesNav } from "../../../../../components/watches.tsx";
 import { getClubGroups, getWatches, getWatchItems } from "../../../../../server/data.ts";
 
@@ -68,7 +69,7 @@ export default async function WatchesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="watches">
       <div>
-        <h1 className="text-2xl font-semibold">{t("watches.title")}</h1>
+        <PageHeading helpTopic="watches.club">{t("watches.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("watches.intro")}</p>
       </div>
       <WatchesNav clubId={clubId} current="inbox" />

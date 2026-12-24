@@ -13,6 +13,7 @@ import {
   profileReferenceOf,
 } from "../../../../../../components/activity-profiles.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getActivityProfiles } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -51,9 +52,9 @@ export default async function EditActivityProfilePage({ params, searchParams }: 
         </a>
       </p>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.profile">
           {t(editing ? "profiles.admin.editTitle" : "profiles.admin.newTitle")}
-        </h1>
+        </PageHeading>
         {profile && !editing ? (
           <p className="text-sm text-muted">
             {t("profiles.admin.copyOf", {

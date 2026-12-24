@@ -15,6 +15,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { dateAndSpan, takenByKey } from "../../../../components/facilities.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getBookingRequest } from "../../../../server/data.ts";
 
 type Props = {
@@ -85,11 +86,11 @@ export default async function BookingRequestPage({ params, searchParams }: Props
   return (
     <div className="max-w-2xl space-y-6" data-testid="booking-request-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="bookings.request">
           {t("facilities.requestTitle", {
             place: `${request.place.name} · ${request.space.name}`,
           })}
-        </h1>
+        </PageHeading>
         <p className="flex flex-wrap items-center gap-3 text-sm">
           <strong data-testid="booking-status">
             {t(enumKey("facilities.statuses", request.status))}

@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getCarpoolStats,
   getGroup,
@@ -45,7 +46,7 @@ export default async function GroupCarpoolStatsPage({ params, searchParams }: Pr
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("carpool.stats")}</h1>
+      <PageHeading helpTopic="carpools.group">{t("carpool.stats")}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("carpool.saved")}</Notice> : null}
       <form method="get" className="flex flex-wrap items-end gap-3">

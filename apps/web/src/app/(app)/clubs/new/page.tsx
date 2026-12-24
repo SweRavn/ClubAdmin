@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
 import { FormError } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { roleName } from "../../../../components/roles.ts";
 import { getClubTypes, getMyProfile } from "../../../../server/data.ts";
 
@@ -36,9 +37,9 @@ export default async function NewClubPage({ searchParams }: Props) {
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   return (
     <div className="max-w-lg space-y-4">
-      <h1 className="text-2xl font-semibold">
+      <PageHeading helpTopic="club.create">
         {request ? t("createClubForm.requestTitle") : t("createClubForm.title")}
-      </h1>
+      </PageHeading>
       {request ? <p className="text-muted">{t("createClubForm.requestIntro")}</p> : null}
       <FormError code={params.error} />
       <ActionForm action="create-club" className="space-y-4" testId="create-club-form">

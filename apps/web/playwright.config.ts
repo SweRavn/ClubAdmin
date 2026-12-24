@@ -42,11 +42,13 @@ export default defineConfig({
           testMatch: /(dev-auth|app-shell)\.spec\.ts/,
           dependencies: ["zitadel"],
         },
+        // The public help and the "?" (P3.14): reads only.
+        { name: "help", testMatch: /help\.spec\.ts/, dependencies: ["dev-auth"] },
         // Reads the seeded inboxes before other specs create notices (P1.7).
         {
           name: "notifications",
           testMatch: /notifications\.spec\.ts/,
-          dependencies: ["dev-auth"],
+          dependencies: ["help"],
         },
         // Changes the demo data: after the specs that read it.
         { name: "joining", testMatch: /joining\.spec\.ts/, dependencies: ["notifications"] },

@@ -20,6 +20,7 @@ import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 
 /** The register's sort options: given name first by default (P1.6b). */
 const SORT_LABELS = {
@@ -106,7 +107,9 @@ export default async function MembersPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t("members.title", { club: club.name })}</h1>
+        <PageHeading helpTopic="members.register">
+          {t("members.title", { club: club.name })}
+        </PageHeading>
         {permissions.includes("club.guardians.manage") ? (
           <a
             href={`/clubs/${club.id}/duplicates`}

@@ -11,6 +11,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import { money } from "../../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClub, getClubPayment, getMyClubs } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -47,7 +48,7 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
         <a href={`/clubs/${club.id}/payments`} className="text-sm underline">
           {t("payments.backToClub")}
         </a>
-        <h1 className="text-2xl font-semibold">{p.description}</h1>
+        <PageHeading helpTopic="payments.club">{p.description}</PageHeading>
       </div>
       {query.refunded ? <Notice>{t("payments.refunded")}</Notice> : null}
       <FormError code={query.error} />

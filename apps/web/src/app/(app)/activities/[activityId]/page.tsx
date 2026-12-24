@@ -34,6 +34,7 @@ import { ActivityDuties } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { AgendaLink } from "../../../../components/meetings.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
@@ -122,14 +123,15 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           </span>
         ))}
       </p>
-      <h1
+      <PageHeading
+        helpTopic="activities.answer"
         className={`flex flex-wrap items-center gap-2 text-2xl font-semibold ${cancelled ? "line-through" : ""}`}
         data-testid="activity-heading"
       >
         {activity.title}
         <RoleBadge label={activityKindName(t, activity)} />
         {cancelled ? <RoleBadge tone="accent" label={t("activities.cancelled")} /> : null}
-      </h1>
+      </PageHeading>
       <HistoryLink clubId={activity.clubId} href={`/activities/${activity.id}/history`} />
       {documents ? (
         <a

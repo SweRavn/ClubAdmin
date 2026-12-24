@@ -21,6 +21,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getClub,
   getGroup,
@@ -92,7 +93,9 @@ export default async function GroupWaitlistPage({ params, searchParams }: Props)
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("waitlist.title", { group: group.name })}</h1>
+        <PageHeading helpTopic="waitlists.manage">
+          {t("waitlist.title", { group: group.name })}
+        </PageHeading>
         <FormError code={query.error} />
         {NOTICES.map((n) =>
           query.updated === n ? <Notice key={n}>{t(`waitlist.notices.${n}`)}</Notice> : null,

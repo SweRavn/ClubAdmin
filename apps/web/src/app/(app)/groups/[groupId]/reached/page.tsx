@@ -9,6 +9,7 @@ import { PersonName, RoleBadge } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getReachedMembers } from "../../../../../server/data.ts";
 
 type Props = {
@@ -35,9 +36,9 @@ export default async function ReachedMembersPage({ params, searchParams }: Props
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.sections">
           {t("sections.reachedHeading", { group: group.name })}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">{t("sections.reachedHint")}</p>
       </div>
       {page.items.length === 0 ? (

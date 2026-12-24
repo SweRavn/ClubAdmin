@@ -4,6 +4,7 @@
 import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getSessions, requireSession } from "../../../../server/data.ts";
 
 export async function generateMetadata() {
@@ -20,7 +21,7 @@ export default async function SessionsPage() {
   ]);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("sessions.title")}</h1>
+      <PageHeading helpTopic="account.sessions">{t("sessions.title")}</PageHeading>
       {sessions.length === 0 ? <p className="text-muted">{t("sessions.empty")}</p> : null}
       <ul
         data-testid="sessions"

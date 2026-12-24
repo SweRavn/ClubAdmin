@@ -15,6 +15,7 @@ import {
   WeekCalendar,
 } from "../../../../../components/facilities.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getBookingCalendar, getBookingPlaces, getClub } from "../../../../../server/data.ts";
 
 type Props = {
@@ -53,7 +54,7 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
   if (!places || !place) {
     return (
       <div className="space-y-4" data-testid="facilities">
-        <h1 className="text-2xl font-semibold">{t("facilities.title")}</h1>
+        <PageHeading helpTopic="bookings.calendar">{t("facilities.title")}</PageHeading>
         <p className="text-muted">{places ? t("facilities.none") : t("facilities.off")}</p>
         {places?.canManage ? (
           <p>
@@ -99,7 +100,7 @@ export default async function FacilitiesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="facilities">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("facilities.title")}</h1>
+        <PageHeading helpTopic="bookings.calendar">{t("facilities.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("facilities.intro")}</p>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {places.canRead ? (

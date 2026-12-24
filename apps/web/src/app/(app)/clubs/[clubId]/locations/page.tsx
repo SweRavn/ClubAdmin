@@ -15,6 +15,7 @@ import {
 import { weekRange } from "../../../../../components/agenda.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getCarpoolSettings,
   getClub,
@@ -103,7 +104,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("locations.title")}</h1>
+      <PageHeading helpTopic="club.locations">{t("locations.title")}</PageHeading>
       {query.added ? <Notice>{t("locations.added")}</Notice> : null}
       {query.updated ? <Notice>{t("locations.updated")}</Notice> : null}
       {query.saved ? <Notice>{t("locations.updated")}</Notice> : null}

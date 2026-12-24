@@ -4,6 +4,7 @@
 // locked or sensitive; who may do what; roles administrators gave
 // themselves; a new role. Read with club.roles.read, changed with
 // club.roles.manage (and a second factor).
+import { helpAddress } from "@laganda/help";
 import { PersonName } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -15,6 +16,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { AdministratorsBanner } from "../../../../../components/administrators-banner.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { RoleNameFields } from "../../../../../components/role-name-fields.tsx";
 import {
   byPermissionName,
@@ -97,9 +99,9 @@ export default async function RolesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8" data-testid="roles-page">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">{t("rolesAdmin.title")}</h1>
+        <PageHeading helpTopic="roles.club">{t("rolesAdmin.title")}</PageHeading>
         <p>{t("rolesAdmin.intro")}</p>
-        <a href="/help/roles" className="text-sm text-accent underline">
+        <a href={helpAddress(locale, "roles")} className="text-sm text-accent underline">
           {t("rolesAdmin.helpLink")}
         </a>
       </div>

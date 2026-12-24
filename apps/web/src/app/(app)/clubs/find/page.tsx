@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../components/action-form.tsx";
 import { FormError } from "../../../../components/form-error.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../components/live-search.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMe, getMyWards, searchClubs } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -29,7 +30,7 @@ export default async function FindClubPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("findClub.title")}</h1>
+      <PageHeading helpTopic="joining.find">{t("findClub.title")}</PageHeading>
       <FormError code={params.error} />
       <form method="get" action="/clubs/find" role="search" className="flex max-w-lg gap-2">
         <LiveSearch

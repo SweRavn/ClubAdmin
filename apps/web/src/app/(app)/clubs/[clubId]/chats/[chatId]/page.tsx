@@ -3,6 +3,7 @@
 // in it and why (everyone sees it: openness), the children's banner, and
 // what the viewer may do: join (visibly), accept or decline an offer, leave,
 // push setting, and for managers rename, archive and add or remove members.
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { CHAT_PUSH_SETTINGS, CHAT_REPORT_REASONS, type ChatMember } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
@@ -20,6 +21,7 @@ import {
 } from "../../../../../../components/chat-parts.tsx";
 import { ChatRoom, type ChatRoomTexts } from "../../../../../../components/chat-room.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getChat,
   getChatMessages,
@@ -151,7 +153,8 @@ export default async function ChatPage({ params, searchParams }: Params) {
           <p className="text-sm text-muted">
             {[chat.clubName, ...chat.groups.map((g) => g.name)].join(" · ")}
           </p>
-          <h1
+          <PageHeading
+            helpTopic="chat.room"
             className="flex flex-wrap items-center gap-2 text-2xl font-semibold"
             data-testid="chat-title"
           >
@@ -160,7 +163,7 @@ export default async function ChatPage({ params, searchParams }: Params) {
               <RoleBadge label={t(`chat.visibilityShort.${chat.visibility}`)} />
             ) : null}
             {chat.archived ? <RoleBadge label={t("chat.archived")} /> : null}
-          </h1>
+          </PageHeading>
           {chat.description ? <p className="text-sm text-muted">{chat.description}</p> : null}
         </div>
         <FormError code={query.error} />
@@ -174,7 +177,11 @@ export default async function ChatPage({ params, searchParams }: Params) {
               ? t("chat.childBannerJoined", { names: guardiansIn.map(label).join(", ") })
               : t("chat.childBannerNone")}{" "}
             <span className="text-muted">{t("chat.leaderRule")}</span>{" "}
-            <a href="/help/chat" className="underline" data-testid="chat-help-link">
+            <a
+              href={helpAddress(locale, "chat")}
+              className="underline"
+              data-testid="chat-help-link"
+            >
               {t("chat.safety")}
             </a>
           </p>

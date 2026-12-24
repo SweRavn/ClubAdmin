@@ -507,6 +507,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   inline styles, no Trusted Types); the production build is checked in CI
   (ADR 0027). No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
+- The help (`/help/...`, P3.14) is public and the same for everyone: the
+  server reads no session or other cookie there and sets none (`getSession`
+  answers null), so nothing about a person can end up in a page or a cache.
 - "Viewing as" a ward is session state in the BFF; the browser cannot send
   `X-On-Behalf-Of` itself (the BFF drops it and sets it from the session).
 - User content (rich text) sanitised server-side with an allow list.

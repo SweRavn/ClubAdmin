@@ -282,6 +282,7 @@ import { cache } from "react";
 import { apiFetch } from "./api.ts";
 import { SESSION_COOKIE } from "./cookies.ts";
 import { type FormDraft, loadFormDraft } from "./form-drafts.ts";
+import { isHelpPath } from "./help-path.ts";
 import { freshSession, loadSession, type Session } from "./sessions.ts";
 import { isValkeyUnavailable, UNAVAILABLE_PATH } from "./valkey.ts";
 
@@ -293,6 +294,8 @@ export const currentPath = cache(
 );
 
 export const getSession = cache(async (): Promise<Session | null> => {
+  // Public pages are the same for everyone (P3.14): the session cookie is not even read.
+  if (isHelpPath(await currentPath())) return null;
   try {
     const loaded = await loadSession((await cookies()).get(SESSION_COOKIE)?.value);
     return loaded ? await freshSession(loaded) : null;

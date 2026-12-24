@@ -11,6 +11,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   NewTemplateForm,
   ProgrammeList,
@@ -43,7 +44,7 @@ export default async function GroupProgrammesPage({ params, searchParams }: Prop
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("programmes.title")}</h1>
+        <PageHeading helpTopic="programmes.plan">{t("programmes.title")}</PageHeading>
       </div>
       <FormError code={query.error} />
       {typeof query.saved === "string" ? (
