@@ -609,15 +609,15 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   password manager; never in the repository; rotated on staff changes.
 
 ### App updates (P3.17, ADR 0028)
-- The signing key is on the publisher's computer, or in a protected GitHub
-  environment, never on the server or in the repository. Tests: a changed or
+- The signing key is on the maintainer's computer only (decided 2026-12-24),
+  never on the server, in the repository or in GitHub's secrets. Tests: a changed or
   unsigned manifest, and one signed with another key, are refused with the
   verification the app uses.
 - The update server is open to everyone and gets no `.env`: the role
   `laganda_updates` reads the served rows of one table (row-level security),
   and the storage key reads one bucket. Caddy lets through `/manifest` and
   `/assets/*` only. Nothing is published over HTTP.
-- An SSH key for publishing from CI is limited to app update commands
+- An SSH key for publishing can be limited to app update commands
   (`publish-app-update.sh --from-ssh`, a closed list).
 - It logs counts per update ID, never addresses or anything about the phone.
 

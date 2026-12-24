@@ -601,35 +601,23 @@ scripts/publish-app-update.sh rollback production                   # take the l
   `.local/app-updates/production.env` exists. Promotion therefore needs no
   key.
 
-### From GitHub
-`.github/workflows/app-updates.yml` publishes every release tag to `preview`
-once Maestro has passed for the commit. Promotion and rollback are started by
-hand: Actions → **App updates** → Run workflow. It does nothing until
-`APP_UPDATES_SERVER` is set. The commit message of the tagged commit can
-carry `App-Update: critical` and `App-Update-Needs-Server: yes` (held back
-until the server runs the tag) on lines of their own.
+### Not from GitHub
+Updates are signed and published from the maintainer's own computer only
+(decided 2026-12-24): with the key in GitHub, whoever controls the
+repository's workflows could send code to every member's phone. So no
+workflow publishes, and before you publish you look for yourself that CI and
+**App updates (Maestro)** are green for the commit.
 
-- **Repository variables** (not an environment's): `APP_UPDATES_SERVER`,
-  `APP_UPDATES_URL` (`https://updates.<domain>/manifest`),
-  `APP_UPDATES_CERTIFICATE` (the PEM text), `APP_UPDATES_KNOWN_HOSTS`
-  (`ssh-keyscan <server>`, compared with the server's own keys), and those of
-  [google-play.md](google-play.md): `PRODUCTION_*`, `TEST_*`,
-  `EXPO_PROJECT_ID`, `GOOGLE_SERVICES_JSON`. The store build uses the same,
-  so that updates fit the apps in the store.
-- **Environments** `app-updates-preview` (only tags `v*` and `main`) and
-  `app-updates-production` (only `main`, with yourself as required reviewer),
-  each with the secrets `APP_UPDATES_KEY` (the signing key **without** a
-  passphrase) and `APP_UPDATES_SSH_KEY`.
-- **The SSH key** is made for this only, and can run app update commands and
-  nothing else. In `~/.ssh/authorized_keys` on the server:
+- The store build (`android-store.yml`) needs what is not secret, as
+  **repository variables**: `APP_UPDATES_URL`
+  (`https://updates.<domain>/manifest`) and `APP_UPDATES_CERTIFICATE` (the PEM
+  text). Then updates fit the apps in the store.
+- To let a computer publish without a full login on the server, give it an
+  **SSH key** of its own that runs app update commands and nothing else. In
+  `~/.ssh/authorized_keys` on the server:
   ```
   command="/opt/laganda/scripts/publish-app-update.sh --from-ssh",restrict ssh-ed25519 AAAA… app-updates
   ```
-
-With the signing key in GitHub, whoever controls the repository's workflows
-can sign updates. The reviewer is a safeguard against mistakes, not against
-that. To avoid it, leave the variables unset and publish from your own
-computer.
 
 ### Changing the key, and turning it off
 The certificate is part of the native app, so a new key needs a new store
