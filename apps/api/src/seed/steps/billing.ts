@@ -21,7 +21,7 @@ const PLANS = [
     name: "Free",
     kind: "base",
     priceMinor: 0,
-    features: ["chat", "calendar_feeds"],
+    features: ["chat", "calendar_feeds", "public_pages"],
     limits: { members_max: 50, storage_gb: 1, streaming_hours: 0 },
   },
   {
@@ -39,6 +39,7 @@ const PLANS = [
       "payments",
       "member_fees",
       "automations",
+      "public_pages",
     ],
     limits: { members_max: 1000, storage_gb: 50, streaming_hours: 0 },
   },

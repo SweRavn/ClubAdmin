@@ -154,6 +154,7 @@ beforeAll(async () => {
       "payments",
       "member_fees",
       "automations",
+      "public_pages",
     ],
   );
   await dispatchPending();
