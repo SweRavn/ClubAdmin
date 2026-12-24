@@ -89,7 +89,7 @@ export async function scanQrCode(page: Page): Promise<string> {
 
 async function zitadel<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = process.env.ZITADEL_PAT;
-  if (!token) throw new Error("ZITADEL_PAT is needed to enrol a second factor");
+  if (!token) throw new Error("ZITADEL_PAT is needed (Zitadel's API)");
   const res = await fetch(`${AUTH_URL}${path}`, {
     method,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -119,6 +119,13 @@ export async function enrolTotp(loginName: string): Promise<string> {
   const { secret } = await zitadel<{ secret: string }>("POST", `/v2/users/${userId}/totp`, {});
   await zitadel("POST", `/v2/users/${userId}/totp/verify`, { code: totp(secret) });
   return secret;
+}
+
+/** Sets the password as an administrator who requires a change at the next login. */
+export async function requirePasswordChange(loginName: string, password: string): Promise<void> {
+  await zitadel("POST", `/v2/users/${await userIdOf(loginName)}/password`, {
+    newPassword: { password, changeRequired: true },
+  });
 }
 
 /** Creates a human user with a verified email and a password (as an admin would). */

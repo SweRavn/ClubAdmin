@@ -131,3 +131,18 @@ rather than leaving password change and reset unchecked.
   with a general error, so our image (`patch.mjs`) recognises the message's
   start (`password_breached`) and shows its own text (sv, nb, en) at
   registration, reset and change.
+
+**Amendment (2026-12-24): Zitadel v4.23.2.** The server and our login image
+move from v4.19.5 together. Actions v2 (targets, signature, deny list) and
+the token settings are unchanged. What people notice in the login pages:
+- **Links in emails.** A link for a new password or a confirmed address
+  returns to the waiting login only in the browser that asked for it, within
+  an hour. Elsewhere the step is completed, but the person ends up on our
+  start page and logs in there. (Upstream's fix for GHSA-96c5-qgp8-vc5r.)
+- **Reset with the code typed in.** Every refusal now has the same text, so
+  that it does not tell whether an address has an account. Our image words
+  it so that it also names the breached-password check. The emailed link,
+  registration and change still show the check's own text.
+- **The change page** (`/password/change`) works only for someone who must
+  change the password, and after the second factor. We do not link to it:
+  people change their password with "Glömt lösenordet?".
