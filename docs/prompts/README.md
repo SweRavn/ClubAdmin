@@ -134,3 +134,9 @@ roles that get a new permission, and every club can change its roles.
 | [S.1 Security before launch](S.1-security-before-launch.md) | P0.6, P0.11, P1.1 |
 | [S.2 Before the first production server](S.2-before-the-first-server.md) | S.1, P3.16 |
 | [S.3 Laganda against the NCSC's recommendations](S.3-ncsc-recommendations.md) | S.2 |
+
+## Fas D — Democratic club governance
+
+| Prompt | Depends on |
+|---|---|
+| [D.2 Where the money goes in the club](D.2-where-the-money-goes.md) | P3.10 |

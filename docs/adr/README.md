@@ -86,3 +86,4 @@ Never rewrite an accepted ADR; supersede it with a new one.
 | [0079](0079-facility-booking.md) | Facility booking: places made of units, requests decided as one, confirmed slots that the database keeps from overlapping, activities book their place through hooks | Accepted (P3.15) |
 | [0081](0081-invoices-to-customers.md) | Invoices to customers: companies and others outside the club as payers in the fees module, lines from other modules, sent with the PDF by email | Accepted (P3.12, P3.15) |
 | [0082](0082-my-training.md) | My training: workouts owned by the person and not by a club, forms of training as modules, shared per team and with mutual friends only, routes cut before anyone else sees them, own maps | Accepted (P3.25) |
+| [0083](0083-where-the-money-goes.md) | Where the money goes: what each part of the club brings in and costs, shown to the members unless the board limits it, never judged | Accepted (D.2) |

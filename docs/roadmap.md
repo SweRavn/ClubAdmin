@@ -218,8 +218,8 @@ registering or resetting a password.
 
 ## Fas D — Democratic club governance
 
-From the [manifesto](../MANIFESTO.md). **To be discussed with the maintainer
-before anything is designed or built** (2026-12-24). The frame: Laganda
+From the [manifesto](../MANIFESTO.md). D.3–D.5 are **to be discussed
+with the maintainer before anything is designed or built** (2026-12-24). The frame: Laganda
 influences as little as possible how a club is run. It recommends and offers
 features for open governance, forces nobody, and favours openness, above all
 about where the money goes.
@@ -227,7 +227,7 @@ about where the money goes.
 | ID | Work package | Depends on | State |
 |---|---|---|---|
 | D.1 | **Open costs of Laganda.** A public page with what the hosted service costs to run (servers, storage, messages, work), month by month, and how the cost is shared; on every invoice, how the club's amount was worked out. | billing (P1.13) | direction decided, below |
-| D.2 | **Where the money goes in the club.** What each section, team and age group brings in and what it costs, and which parts carry others, so that it shows when, for example, the children's teams pay for the seniors. Shown, never judged or prevented; the club chooses who sees it. | P3.10 | idea |
+| [D.2](prompts/D.2-where-the-money-goes.md) (designed) | **Where the money goes in the club** (ADR 0083, decided 2026-12-24). What each section, team and age group brings in and what it costs, and which parts carry others. Every member sees it from the start; the board may limit it, and then the page says so. The club chooses how shared costs are divided, and the way is always shown. Never judged, no badges, no comparison between clubs. | P3.10 | designed |
 | D.3 | **The open club.** The club may gather what it already has (adopted decisions, minutes, budget and outcome, offices) on one page for its members. | P3.10 | idea |
 | D.4 | **Tools for meetings and members' say,** for clubs that want them: motions, voting registers, votes, polls. The statutes and the club decide; Laganda sets no rules of its own. | P2.4 | idea |
 | D.5 | **Clubs shape Laganda.** Clubs propose and prioritise what is built next, in the open; how the project itself is governed. | D.1 | idea |
