@@ -25,7 +25,7 @@ later phase. Backup and disaster recovery are in
 | New flaws used within hours | AI finds and exploits a published flaw before we update | Daily scans, critical fixes without the wait, images rebuilt weekly with the distribution's fixes, few exposed services, separated networks |
 | Recorded now, decrypted later | Backups or traffic copied today, read by a future quantum computer | AES-256 for stored data, hybrid keys for the vault and TLS ([ncsc.md](ncsc.md#quantum-safe-cryptography)) |
 | Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md); a vault the server can write but not read (ADR 0074) |
-| Denial of service | Login flooding, scraping | Rate limiting in Valkey, proof-of-work challenges, request size limits, timeouts, the hosting provider's filtering; no CDN ([#52](https://github.com/SweRavn/ClubAdmin/issues/52)) |
+| Denial of service | Login flooding, scraping | Rate limiting in Valkey, proof-of-work challenges, request size limits, timeouts, the hosting provider's filtering; no CDN at the start ([how to switch one on](operations/production.md#overload-protection)) |
 
 [ncsc.md](ncsc.md) compares all of this with the recommendations of the
 Swedish National Cyber Security Centre: what is met, and what is not.

@@ -134,7 +134,7 @@ Sources: [exposure][dos1], [defences][dos2], [plan][dos3], [testing][dos4].
 | Know what is exposed | product | met | Only Caddy publishes ports ([security.md, "Networks"](security.md#networks)) |
 | Limits, indexes, uploads only when logged in | product | met | Rate limits, request budgets and timeouts ([security.md](security.md#application-hardening), ADR 0040) |
 | Fail gracefully | product | partly | The mobile app shows what it has saved; the web needs the server |
-| Filtering, CDN, web application firewall; several DNS providers | operator | not met | The provider's own filtering only. Decided 2026-12-24: none at the start, taken up again before the first large club joins ([#52][i52]) |
+| Filtering, CDN, web application firewall; several DNS providers | operator | not met | The provider's own filtering only. Decided 2026-12-24: none at the start, taken up again before the first large club joins. How to switch one on: [production.md, "Overload protection"](operations/production.md#overload-protection) |
 | Keep a way in for the administrator | operator | met | The provider's console; SSH is separate from the web |
 | Watch from outside | operator | met | [production.md, "Monitoring"](operations/production.md#monitoring-and-backups) |
 | A plan, tested | product, operator | partly | [incident.md](operations/incident.md); load tests every night (`load/README.md`), no attack exercise |
@@ -217,6 +217,5 @@ Sources: [for organisations][ai1], [technical measures][ai2].
 [i49]: https://github.com/SweRavn/ClubAdmin/issues/49
 [i50]: https://github.com/SweRavn/ClubAdmin/issues/50
 [i51]: https://github.com/SweRavn/ClubAdmin/issues/51
-[i52]: https://github.com/SweRavn/ClubAdmin/issues/52
 [i53]: https://github.com/SweRavn/ClubAdmin/issues/53
 [i54]: https://github.com/SweRavn/ClubAdmin/issues/54

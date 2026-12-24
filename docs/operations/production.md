@@ -505,6 +505,34 @@ also brings the services' and the distributions' fixes), look at the
 **Every year:** practise an incident, remove accounts and keys nobody uses,
 and read [docs/ncsc.md](../ncsc.md) again.
 
+### Overload protection
+
+There is no CDN at the start (decided 2026-12-24, issue 52): the application
+limits requests by address, account and club, and the hosting provider filters
+the largest attacks. Switch one on when an attack gets through, or before the
+first large club joins. A CDN that ends TLS sees everything members send:
+choose one in the EU and sign a data processing agreement first.
+
+1. In the CDN, add the hosts `app.`, `api.`, `auth.` and `s3.` with this
+   server as the origin over HTTPS. Turn caching off for all of them but
+   `/_next/static/*`, and let WebSockets through on `app.` and `api.`. It must
+   set `X-Forwarded-For` to the visitor's address.
+2. Certificates: Caddy's need to reach it. With a CDN in front, use the
+   DNS challenge (`--tls dns`) or the CDN's certificate for origins.
+3. Set `CADDY_TRUSTED_PROXIES` in `.env` to the CDN's published address
+   ranges, separated by spaces, and run `scripts/install.sh` again. Without it
+   every visitor has the CDN's address and they share one rate limit.
+4. Log in through the CDN and look up the address with the query in
+   [incident.md](incident.md) (`LagandaManyFailedLogins`): it must be your
+   own, not the CDN's.
+5. Point the DNS at the CDN, with a short lifetime (300 s) the first days.
+6. In the provider's firewall, let ports 80 and 443 in **only from the CDN's
+   ranges**: an attacker who knows the server's own address goes around it
+   otherwise. Best is a new address for the server, never published.
+
+Back again: open the firewall, point the DNS at the server, empty
+`CADDY_TRUSTED_PROXIES`.
+
 ## Monitoring and backups
 - **Readiness**: `GET /health/ready` (API) from an outside uptime monitor
   every minute; alert after two failures.

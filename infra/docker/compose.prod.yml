@@ -157,6 +157,7 @@ services:
       # image with the provider's module, CADDY_IMAGE) or internal (Caddy's
       # own CA: test installations without public names).
       CADDY_TLS: ${CADDY_TLS:-acme}
+      CADDY_TRUSTED_PROXIES: ${CADDY_TRUSTED_PROXIES:-127.0.0.1/32}
       ACME_EMAIL: ${ACME_EMAIL:-}
       ACME_DNS_PROVIDER: ${ACME_DNS_PROVIDER:-}
       ACME_DNS_API_TOKEN: ${ACME_DNS_API_TOKEN:-}

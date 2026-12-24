@@ -10,11 +10,20 @@
 	http_port {$CADDY_HTTP_PORT}
 	https_port {$CADDY_HTTPS_PORT}
 	import /etc/caddy/tls/{$CADDY_TLS}.caddy
+	# Behind a CDN: its address ranges, whose X-Forwarded-For is believed
+	# (docs/operations/production.md, "Overload protection"). Otherwise only
+	# this machine, which is nobody.
+	servers {
+		trusted_proxies static {$CADDY_TRUSTED_PROXIES}
+		trusted_proxies_strict
+	}
 }
 
 # While an app restarts (scripts/deploy.sh), requests wait for it instead of
-# failing at once.
+# failing at once. The apps get one address, the visitor's: rate limits count
+# by it.
 (upstream) {
+	header_up X-Forwarded-For {client_ip}
 	lb_try_duration 30s
 	lb_try_interval 250ms
 }
