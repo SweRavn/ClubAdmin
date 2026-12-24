@@ -150,6 +150,29 @@ test("Anna leaves a half-filled new event, is asked, and later continues the dra
   await expect(page.getByTestId("draft-banner")).toHaveCount(0);
 });
 
+test("what was typed is kept as a draft when the session is gone at the save", async ({ page }) => {
+  const url = `/clubs/${CLUBS.svk}/events/new`;
+  await loginAs(page, PERSONAS.anna, { returnTo: url });
+  const form = page.getByTestId("new-event-form");
+  await form.getByTestId("event-audience-club").check();
+  const inNineDays = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  await form.getByTestId("event-startDate").fill(inNineDays);
+  await form.getByTestId("event-startTime").fill("18:00");
+  await form.getByTestId("event-title").fill("Vinterfest");
+  // Stored a moment after the last key.
+  await expect
+    .poll(() => page.evaluate(() => JSON.stringify(Object.values({ ...window.localStorage }))))
+    .toContain("Vinterfest");
+  await page.context().clearCookies();
+  await page.getByTestId("event-create").click();
+  await expect(page).toHaveURL(/\/login/);
+  await loginAs(page, PERSONAS.anna, { returnTo: url });
+  await page.getByTestId("draft-resume").click();
+  await expect(form.getByTestId("event-title")).toHaveValue("Vinterfest");
+  await page.goto(url);
+  await page.getByTestId("draft-discard").click();
+});
+
 test("a new event that ends before it starts says so next to the end, keeping what was typed (P2.7c)", async ({
   page,
 }) => {

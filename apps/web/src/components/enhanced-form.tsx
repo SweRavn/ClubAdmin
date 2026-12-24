@@ -103,13 +103,13 @@ export function EnhancedForm({
         ({ res, body } = await post(await solveInBrowser(body.challenge)));
       }
       if (!res.ok || !body) return fallback();
-      const failed =
-        typeof body.redirect === "string" &&
-        ["error", "draft"].some((key) =>
-          new URL(body.redirect as string, window.location.origin).searchParams.has(key),
-        );
+      const answered =
+        typeof body.redirect === "string" ? new URL(body.redirect, window.location.origin) : null;
+      const failed = ["error", "draft"].some((key) => answered?.searchParams.has(key));
       if (failed) unsaved.onFailed();
-      else unsaved.onSaved();
+      // The session was gone: nothing was saved, and the draft is there after
+      // the login.
+      else if (answered?.pathname !== "/login") unsaved.onSaved();
       if (typeof body.external === "string") {
         window.location.assign(body.external);
         return;
