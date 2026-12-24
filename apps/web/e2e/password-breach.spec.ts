@@ -154,7 +154,8 @@ test("the emailed reset link refuses a breached password by name", async ({ page
     await tab.waitForURL(
       (url) => url.hostname === new URL(test.info().project.use.baseURL!).hostname,
     );
-    expect(new URL(tab.url()).pathname).toBe("/");
+    // The start page sends a visitor who is not logged in on to /login.
+    await expect(tab).toHaveURL((url) => url.pathname === "/login");
   } finally {
     await other.close();
   }
