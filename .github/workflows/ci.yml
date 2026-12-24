@@ -202,6 +202,11 @@ jobs:
             apps/web/.lighthouseci/
           retention-days: 7
 
+      # What the page showed when a browser test failed (demo data only).
+      - name: The pages of failed browser tests
+        if: failure()
+        run: find apps/web/test-results -name error-context.md -exec cat {} + 2>/dev/null || true
+
       - name: Doctor
         if: always()
         run: pnpm dev:doctor || true
