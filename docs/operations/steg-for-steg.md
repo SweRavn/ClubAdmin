@@ -37,6 +37,10 @@ Guide: [production.md, "The test server"](production.md#4-the-test-server).
 - [ ] Logga in en gång som operatör och kör `scripts/install.sh` igen, så får
       kontot sin operatörsroll.
 - [ ] Kör `scripts/smoke.sh`.
+- [ ] Slå på de automatiska säkerhetsuppdateringarna: installera `cosign`
+      ([production.md, "Securing the server"](production.md#securing-the-server),
+      punkt 4) och kör `sudo scripts/auto-updates.sh on`. Testservern
+      uppdateras på måndagar, den skarpa på onsdagar.
 - [ ] Spara `.env` i lösenordshanteraren.
 
 ## 3. Tvåstegsverifiering med riktiga telefoner
@@ -61,6 +65,10 @@ Checklista: [second-factor.md](second-factor.md).
 - [ ] Säkra servern: [production.md, "Securing the
       server"](production.md#securing-the-server), punkt 1–7. Gör det på
       testservern också.
+- [ ] Slå på de automatiska säkerhetsuppdateringarna här också, med ett larm
+      hos en tjänst utanför servern som säger till om de slutar fungera:
+      `sudo scripts/auto-updates.sh on --ping-url <adress>`
+      ([production.md](production.md#automatic-security-updates)).
 - [ ] Installera med `--observability`, så att säkerhetslarmen fungerar, och
       koppla larmen till något du ser på telefonen.
 - [ ] Slå på Renovate, Dependabot och skyddet av `main` på GitHub

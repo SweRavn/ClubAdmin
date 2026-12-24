@@ -88,6 +88,18 @@ RUN $PNPM_INSTALL --prod --filter "@laganda/api..." --filter "@laganda/ops..."
 
 # --- Runtime base: no pnpm, no build tools, not root ------------------------
 FROM ${NODE_IMAGE} AS runtime
+# The distribution's security fixes since the base image was made. OS_UPDATES
+# (the week, set by CI and scripts/deploy.sh --build) makes the layer new.
+ARG OS_UPDATES=
+# Error-Mode=any: without it an unreachable archive is only a warning, and the
+# image would be built without the fixes.
+RUN echo "Security updates: ${OS_UPDATES:-when built}" && \
+    apt-get -o APT::Update::Error-Mode=any update -q && \
+    apt-get upgrade -y -q && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
+# The base image bundles npm, corepack and yarn, which the apps never run
+# (and whose licences are not on our allow list); leave them out.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
+      /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 ARG APP_VERSION=0.0.0
 ARG GIT_COMMIT=unknown
 ARG SOURCE_URL=https://github.com/SweRavn/ClubAdmin
@@ -104,18 +116,6 @@ LABEL org.opencontainers.image.source=${SOURCE_URL} \
       org.opencontainers.image.created=${CREATED} \
       org.opencontainers.image.licenses=AGPL-3.0-only \
       org.opencontainers.image.vendor=Laganda
-# The distribution's security fixes since the base image was made. OS_UPDATES
-# (the week, set by CI and scripts/deploy.sh --build) makes the layer new.
-ARG OS_UPDATES=
-# Error-Mode=any: without it an unreachable archive is only a warning, and the
-# image would be built without the fixes.
-RUN echo "Security updates: ${OS_UPDATES:-when built}" && \
-    apt-get -o APT::Update::Error-Mode=any update -q && \
-    apt-get upgrade -y -q && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
-# The base image bundles npm, corepack and yarn, which the apps never run
-# (and whose licences are not on our allow list); leave them out.
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
-      /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 WORKDIR /app
 COPY infra/docker/healthcheck.mjs /usr/local/lib/laganda/healthcheck.mjs
 

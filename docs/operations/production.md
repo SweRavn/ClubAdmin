@@ -22,13 +22,14 @@ The order to do things in, as a checklist in Swedish:
 1. [What runs where](#what-runs-where)
 2. [Installing on one machine](#installing-on-one-machine)
 3. [Updating: fetch, back up, migrate, switch](#updating-fetch-back-up-migrate-switch)
-4. [Testing from a real phone](#testing-from-a-real-phone)
-5. [App updates: JavaScript or native](#app-updates-javascript-or-native)
-6. [Securing the server](#securing-the-server)
-7. [Monitoring and backups](#monitoring-and-backups)
-8. [How Laganda scales](#how-laganda-scales)
-9. [Growing to several machines](#growing-to-several-machines)
-10. [Load testing](#load-testing)
+4. [Automatic security updates](#automatic-security-updates)
+5. [Testing from a real phone](#testing-from-a-real-phone)
+6. [App updates: JavaScript or native](#app-updates-javascript-or-native)
+7. [Securing the server](#securing-the-server)
+8. [Monitoring and backups](#monitoring-and-backups)
+9. [How Laganda scales](#how-laganda-scales)
+10. [Growing to several machines](#growing-to-several-machines)
+11. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -279,7 +280,9 @@ version takes over only once it is ready.
 1. **Fetch the version.** Refuses if the checkout has local changes.
    `git fetch --tags` and a detached checkout of the tag (production
    deploys tags; `main`, optionally `--commit <sha>`, only on a test
-   machine). Refuses to skip a **required stop** (below).
+   machine). Refuses to skip a **required stop** (below), and to run while
+   another install, deploy or refresh does (`.local/deploy.lock`). The images
+   in use are kept as `<image>-previous`.
 2. **Pull or build the images** of the new version while the old one
    keeps serving: present already, pulled from GHCR (signature verified
    with `cosign` when it is installed; `LAGANDA_VERIFY=true` requires it),
@@ -288,9 +291,9 @@ version takes over only once it is ready.
    The services' images that the new version names are fetched too, and
    those of PostgreSQL, Caddy, Valkey, ClamAV and Grafana are built again
    with the distributions' fixes of the week (`build_service_images` in
-   `scripts/lib/common.sh`). Valkey, ClamAV and Grafana keep the image they
-   had when none of its packages is new.
-3. **Back up**: a differential backup in the backup sidecar (what
+   `scripts/lib/common.sh`). A service keeps the image it had when nothing in
+   it is new.
+3. **Back up** (after one that is already running): a differential backup in the backup sidecar (what
    `pnpm ops:backup diff` runs): a restore point just before the migration
    (`docs/operations/backup-restore.md`). An installation without backups
    must pass `--no-backup` explicitly.
@@ -318,18 +321,20 @@ version takes over only once it is ready.
    machine the switch is a restart of a few seconds; Caddy holds requests
    for up to 30 seconds while an app restarts (`lb_try_duration`) instead
    of failing them.
-6. **If it fails**, the previous images start again (they run on the new
-   schema, step 4) and the checkout returns to the previous version. The
+6. **If it fails**, or is interrupted, the services and apps go back to the
+   images they had (the apps run on the new schema, step 4), also when the
+   version is the same, and the checkout returns to the previous version. The
    database is not rolled back. Only for a damaging migration: restore to
    the time before step 3, `pnpm ops:restore --time <ISO>` (it replays the
    deletion ledger, so erased people stay erased).
 7. **Record**: `LAGANDA_VERSION` in `.env` names the running version,
-   and `deployments.log` gets a line per run.
+   and `deployments.log` gets a line per run. Then `scripts/smoke.sh`: what
+   it finds is a warning, not a reason to go back.
 
 `deployments.log` (in the checkout, git-ignored) has one tab-separated
 line per installation or deployment:
 `time  action  from  to  commit  result  detail`, where action is
-`install` or `deploy` and result `ok`, `failed` (nothing changed, or
+`install`, `deploy` or `refresh` and result `ok`, `failed` (nothing changed, or
 neither version started) or `rolled_back` (the new version was not ready;
 the previous one runs again on the migrated database).
 
@@ -341,15 +346,70 @@ reads the list from the version it deploys and refuses to jump over a
 listed version: deploy that one first. Test machines on `main` are not
 checked.
 
-The old images stay on the machine for a fallback; remove old ones now and
-then (`docker image prune -a` removes every image no container uses).
+The old images stay on the machine for a fallback. Remove a version you will
+not go back to by name (`docker image ls`, `docker image rm …`), not with
+`docker image prune -a`: that also takes the `-previous` images and the tools
+image of the version that runs.
+
+## Automatic security updates
+Between releases, `scripts/refresh.sh` gives the version that runs the
+distributions' security fixes, and systemd runs it every week:
+
+```sh
+sudo scripts/auto-updates.sh on --ping-url https://…   # off, status, hold, release
+```
+
+It never changes the version, the checkout or the database's schema. It:
+
+1. stops if another run has the lock, if updates are on hold, if there is
+   less than 8 GB of free disk, or if `scripts/smoke.sh` already fails;
+2. builds the images of PostgreSQL, Caddy, Valkey, ClamAV and Grafana again,
+   and fetches the apps' images that CI rebuilds every Monday from the same
+   release (`vX.Y.Z-YYYYMMDD`, by digest, with a valid signature). Nothing
+   has started again so far;
+3. replaces what has changed, one service at a time and PostgreSQL last (not
+   during a backup), with a health check and the smoke test after each. A
+   service that fails goes back to its old image, and the run stops.
+
+Each replaced service is away for some seconds, and a new Valkey logs people
+out of the web. That is why it happens early in the morning.
+
+**The test server goes first**: Monday 08:20 UTC, and production Wednesday
+04:50 UTC, with app images that are at least two days old. If something is
+wrong on the test server, run `scripts/auto-updates.sh hold` in production.
+Let the test server run the same release as production for this: `main` has
+no rebuilt app images, and gets them with `scripts/deploy.sh main`.
+
+**Know when it stops working.** `--ping-url` is the address of a check at an
+outside service that expects a call every week and writes to you when it gets
+none, or a failure (any service with healthchecks.io's protocol; one can also
+be self-hosted, but not on this server). Set its period to a week and the
+grace time to a day. It is told only that a run started and its exit status:
+
+| Status | Meaning | Do |
+|---|---|---|
+| 0 | Up to date and healthy | Nothing |
+| 1 | Healthy, but not everything could be updated | Read the message |
+| 10 | A service failed and runs its old image again | Read its log; the next run tries again |
+| 20 | Not healthy | Look at once: [incident.md](incident.md) |
+| 75 | On hold, or another run had the lock | Nothing, or `release` |
+
+The messages: `journalctl -u laganda-refresh`; a line per run in
+`deployments.log`. It needs `cosign` ("Securing the server") and Docker's
+`buildx` plugin.
+
+**Still by hand**: new releases (they may migrate the database), and new
+versions of PostgreSQL, Zitadel, Valkey, Caddy, Garage and Grafana, which come
+with a release; and Docker itself.
 
 **Compatibility in CI** (`.github/workflows/production.yml`): every pull
 request and push to `main` installs the previous version (the newest
 release tag before the change, or while there is none, the merge base or
 parent commit) with `scripts/install.sh --demo`, deploys the commit with
 `scripts/deploy.sh main --commit`, runs `scripts/smoke.sh`, and starts the
-previous version's apps on the new schema: a migration that breaks the
+previous version's apps on the new schema (and `scripts/test-rollback.sh`
+tries the weekly update and the way back with an image that does not start):
+a migration that breaks the
 previous version fails CI. While the previous version predates
 `scripts/install.sh`, the job installs and deploys the commit itself and
 skips the compatibility step.
@@ -491,7 +551,8 @@ The operator's part of the NCSC's recommendations ([docs/ncsc.md](../ncsc.md)).
    not stop ports that Docker publishes; only Caddy publishes any.
 4. **Signed images only**: install
    [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) and
-   run `LAGANDA_VERIFY=true scripts/deploy.sh …`.
+   run `LAGANDA_VERIFY=true scripts/deploy.sh …`. Then turn on the
+   [automatic security updates](#automatic-security-updates).
 5. **The clock**: `timedatectl` says "System clock synchronized: yes".
 6. **Your own accounts**: a second factor, best a security key or passkey, at
    the hosting provider, the domain registrar, the DNS, the email provider,
@@ -501,7 +562,8 @@ The operator's part of the NCSC's recommendations ([docs/ncsc.md](../ncsc.md)).
    [incident.md](incident.md).
 
 **Every month:** deploy the latest release even if you need nothing in it (it
-also brings the services' and the distributions' fixes), look at the
+also brings new versions of the services), look at
+`scripts/auto-updates.sh status` and the
 **Image scan** workflow, and run `pnpm ops:verify-backup`.
 
 **Every year:** practise an incident, remove accounts and keys nobody uses,

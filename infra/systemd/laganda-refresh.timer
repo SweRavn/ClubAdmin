@@ -1,0 +1,11 @@
+# Installed by scripts/auto-updates.sh, which fills in @...@.
+[Unit]
+Description=Laganda: the week's security fixes, once a week
+
+[Timer]
+OnCalendar=@WHEN@
+# After the machine was off at that time: when it is on again.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

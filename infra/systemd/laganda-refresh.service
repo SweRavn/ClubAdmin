@@ -1,0 +1,20 @@
+# Installed by scripts/auto-updates.sh, which fills in @...@.
+[Unit]
+Description=Laganda: the week's security fixes (scripts/refresh.sh)
+Documentation=https://github.com/SweRavn/ClubAdmin/blob/main/docs/operations/production.md
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# The owner of the installation: git and .env stay theirs.
+User=@USER@
+WorkingDirectory=@ROOT@
+# Never an image without a valid signature.
+Environment=LAGANDA_VERIFY=true
+ExecStart=/usr/bin/env bash @ROOT@/scripts/auto-updates.sh run --min-age @MIN_AGE@
+TimeoutStartSec=90min
+# Time to go back when it is stopped.
+TimeoutStopSec=10min
+Nice=10

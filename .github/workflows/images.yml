@@ -5,6 +5,9 @@ name: Images
 # GitHub's OIDC token) and given an SBOM and provenance attestation. The
 # npm packages in each SBOM go through the licence policy.
 #   tags: vX.Y.Z and sha-<12 hex> for a tag; sha-<12 hex> and main for main
+# Every week main and the newest release are built again with the base images'
+# security fixes; the release as vX.Y.Z-YYYYMMDD, which never changes and which
+# scripts/refresh.sh fetches (vX.Y.Z itself stays what was released).
 # Installations pull them with scripts/deploy.sh (docs/operations/production.md).
 
 on:
@@ -24,8 +27,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    name: What to build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      builds: ${{ steps.plan.outputs.builds }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The release tags.
+          fetch-depth: 0
+      - id: plan
+        run: |
+          set -euo pipefail
+          sha="sha-${GITHUB_SHA::12}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            builds="$(jq -nc --arg c "$GITHUB_SHA" --arg v "$GITHUB_REF_NAME" --arg s "$sha" \
+              '[{commit: $c, version: $v, tags: [$v, $s]}]')"
+          else
+            builds="$(jq -nc --arg c "$GITHUB_SHA" --arg s "$sha" \
+              '[{commit: $c, version: $s, tags: [$s, "main"]}]')"
+          fi
+          release="$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
+          if [ "$GITHUB_EVENT_NAME" != push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ -n "$release" ]; then
+            builds="$(jq -c --arg c "$(git rev-parse "$release^{commit}")" --arg v "$release" \
+              --arg t "$release-$(date -u +%Y%m%d)" \
+              '. + [{commit: $c, version: $v, tags: [$t]}]' <<<"$builds")"
+          fi
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
+          jq . <<<"$builds"
+
   images:
     name: Build, sign and push the images
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ${{ fromJSON(needs.plan.outputs.builds) }}
     runs-on: ubuntu-24.04
     # The four targets share the build stage: one job builds them in turn.
     timeout-minutes: 45
@@ -38,6 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ matrix.build.commit }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -54,19 +95,23 @@ jobs:
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Build and push (SBOM and provenance attached)
+        env:
+          COMMIT: ${{ matrix.build.commit }}
+          VERSION: ${{ matrix.build.version }}
+          TAGS: ${{ join(matrix.build.tags, ' ') }}
         run: |
           set -euo pipefail
           prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/laganda"
-          sha="sha-${GITHUB_SHA::12}"
-          if [ "$GITHUB_REF_TYPE" = tag ]; then version="$GITHUB_REF_NAME"; extra="$sha"; else version="$sha"; extra="main"; fi
           mkdir -p "$RUNNER_TEMP/images"
           for target in api worker web tools; do
+            names=()
+            for tag in $TAGS; do names+=(--tag "$prefix-$target:$tag"); done
             docker buildx build --target "$target" \
-              --build-arg "APP_VERSION=$version" --build-arg "GIT_COMMIT=$GITHUB_SHA" \
+              --build-arg "APP_VERSION=$VERSION" --build-arg "GIT_COMMIT=$COMMIT" \
               --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
               --build-arg "OS_UPDATES=$(date -u +%G-W%V)" \
               --build-arg "SOURCE_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-              --tag "$prefix-$target:$version" --tag "$prefix-$target:$extra" \
+              "${names[@]}" \
               --sbom=true --provenance=mode=max \
               --cache-from type=gha,scope=laganda-images \
               --cache-to type=gha,scope=laganda-images,mode=max \
@@ -74,7 +119,7 @@ jobs:
               --push .
             digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/images/$target.json")"
             echo "$prefix-$target@$digest" >> "$RUNNER_TEMP/images/refs.txt"
-            echo "- \`$prefix-$target:$version\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- \`$prefix-$target:${TAGS%% *}\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
           done
 
       - name: Sign the images (cosign, keyless)
@@ -99,6 +144,6 @@ jobs:
       - name: Keep the SBOMs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sboms
+          name: sboms-${{ matrix.build.tags[0] }}
           path: ${{ runner.temp }}/images/*.spdx.json
           retention-days: 90
