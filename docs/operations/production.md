@@ -44,7 +44,7 @@ The order to do things in, as a checklist in Swedish:
 | `zitadel-login` | Zitadel's login pages (login UI v2, our image with Swedish texts; Caddy serves it at `https://auth.…/ui/v2/login`) | none |
 | `garage` | S3 object storage: documents, pictures, exports | **files** |
 | `backup` | Scheduled backups to another provider's bucket, deletion ledger | — |
-| `clamav` | Virus scanning of uploads (the worker requires it in production) | signatures |
+| `clamav` | Virus scanning of uploads (the worker requires it in production); up to 3 GB of memory while it loads new signatures | signatures |
 | `tools` | One-off commands: migrations, Zitadel configuration, first operator, demo seed (never running) | — |
 
 **Images.** `api`, `worker`, `web` and `tools` are targets of the root
@@ -285,16 +285,18 @@ version takes over only once it is ready.
    with `cosign` when it is installed; `LAGANDA_VERIFY=true` requires it),
    or built on the machine (`--build`; also the fallback when the pull
    fails, unless `--pull`).
-   The images of PostgreSQL, Valkey, Garage, ClamAV and Caddy that the new
-   version names are fetched too, and PostgreSQL's and Caddy's are built
-   again with the distributions' fixes of the week.
+   The services' images that the new version names are fetched too, and
+   those of PostgreSQL, Caddy, Valkey, ClamAV and Grafana are built again
+   with the distributions' fixes of the week (`build_service_images` in
+   `scripts/lib/common.sh`). Valkey, ClamAV and Grafana keep the image they
+   had when none of its packages is new.
 3. **Back up**: a differential backup in the backup sidecar (what
    `pnpm ops:backup diff` runs): a restore point just before the migration
    (`docs/operations/backup-restore.md`). An installation without backups
    must pass `--no-backup` explicitly.
    Then the services whose image or settings changed start again. For
-   PostgreSQL that means a few seconds without the service; a new Valkey logs
-   people out of the web.
+   PostgreSQL that means a few seconds without the service; a new Valkey (or
+   a security fix in its image) logs people out of the web.
 4. **Migrate**: `db:migrate` of the new version's `tools` image, once, as
    `laganda_owner`, then `db:status`:
    - each file runs in its own transaction: a failing file is rolled back

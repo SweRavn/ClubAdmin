@@ -14,9 +14,10 @@
 # start with (setuid programs, file capabilities).
 #
 # Networks (docs/security.md, "Networks"): `backend` is what Caddy and the
-# apps share; PostgreSQL and ClamAV are only on `data`, Valkey only on `cache`
-# (which has no way out). So Caddy, the login UI and the observability
-# services cannot reach the databases, and web cannot reach PostgreSQL.
+# apps share; PostgreSQL is only on `data`, Valkey only on `cache` (which has no
+# way out), ClamAV only on `scan`, with the worker. So Caddy, the login UI and
+# the observability services cannot reach the databases, and web cannot reach
+# PostgreSQL.
 x-logging: &logging
   security_opt: ["no-new-privileges:true"]
   logging:
@@ -86,8 +87,21 @@ services:
       resources:
         limits: { cpus: "1", memory: 1g }
 
+  # Valkey, ClamAV and Grafana: the official images with the distribution's
+  # security fixes, built on the machine like Caddy (services-image).
   valkey:
     <<: *logging
+    image: laganda/valkey:9.1.2
+    build:
+      context: ./services-image
+      target: valkey
+      args:
+        OS_UPDATES: ${OS_UPDATES:-}
+    # It writes nothing, and must not have a volume on /data: it would load an
+    # old dump it finds there.
+    user: valkey:valkey
+    cap_drop: [ALL]
+    read_only: true
     networks: !override [cache]
     deploy:
       resources:
@@ -123,10 +137,38 @@ services:
 
   clamav:
     <<: *logging
-    networks: !override [data]
+    image: laganda/clamav:1.5.4
+    build:
+      context: ./services-image
+      target: clamav
+      args:
+        OS_UPDATES: ${OS_UPDATES:-}
+    # It opens files from strangers: only the worker is on its network.
+    networks: !override [scan]
+    # As the image's user clamav, with the image's own start script for that.
+    user: "100:101"
+    entrypoint: ["/init-unprivileged"]
+    cap_drop: [ALL]
+    read_only: true
+    # /tmp: the files being scanned, and what is unpacked from archives. When
+    # it is full the scan fails and is tried again; it never says "clean".
+    tmpfs:
+      - /tmp:size=512m,uid=100,gid=101,mode=0700,noexec,nosuid,nodev
+      - /var/log/clamav:size=16m,uid=100,gid=101,mode=0700,noexec,nosuid,nodev
+    # The start script lives on when clamd has died: end it, so that Docker
+    # starts the container again. (Not while clamd loads its signatures: the
+    # socket is not there yet.)
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "clamdcheck.sh || { [ -S /tmp/clamd.sock ] && ! nc -z localhost 3310 && kill 1; exit 1; }",
+        ]
     deploy:
       resources:
-        limits: { cpus: "1", memory: 2g }
+        # About 1 GB, and twice that while new signatures are loaded beside the
+        # old ones; /tmp counts too.
+        limits: { cpus: "1", memory: 3g, pids: 100 }
 
   caddy:
     <<: *logging
@@ -209,7 +251,7 @@ services:
 
   worker:
     <<: *app
-    networks: [backend, data, cache]
+    networks: [backend, data, cache, scan]
     image: ${LAGANDA_IMAGE_PREFIX:-ghcr.io/sweravn/laganda}-worker:${LAGANDA_VERSION:?set LAGANDA_VERSION}
     environment:
       <<: *app-environment
@@ -347,7 +389,17 @@ services:
         limits: { cpus: "0.25", memory: 128m }
 
   grafana:
-    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    image: laganda/grafana:13.4.0
+    build:
+      context: ./services-image
+      target: grafana
+      args:
+        OS_UPDATES: ${OS_UPDATES:-}
+    user: "472:0"
+    cap_drop: [ALL]
+    read_only: true
+    # The sockets of its plugins; without it no query works.
+    tmpfs: ["/tmp:size=16m,mode=1777,noexec,nosuid,nodev"]
     profiles: [observability]
     restart: unless-stopped
     environment:
@@ -367,12 +419,14 @@ services:
     networks: [backend]
     deploy:
       resources:
-        limits: { cpus: "0.5", memory: 256m }
+        limits: { cpus: "0.5", memory: 512m }
 
 networks:
   data:
   cache:
     internal: true
+  # With a way out: ClamAV fetches its signatures.
+  scan:
 
 volumes:
   log-shipper-data:

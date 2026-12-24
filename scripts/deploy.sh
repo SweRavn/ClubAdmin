@@ -122,17 +122,14 @@ if ! (ensure_images "$version" "$mode"); then
 fi
 
 # The services' images too: a new version of PostgreSQL, Valkey, Garage, ClamAV
-# or Caddy (security fixes) comes with the checkout's compose files, and
-# PostgreSQL's and Caddy's images are built here with the distributions' fixes
-# of the week. The ones in use are kept as <image>-previous.
+# or Caddy (security fixes) comes with the checkout's compose files, and all
+# but Garage's are built here with the distributions' fixes of the week
+# (build_service_images). The ones in use are kept as <image>-previous.
 mapfile -t services < <(compose ps --services --status running |
   grep -Ev '^(api|worker|web|tools|zitadel)$')
 say "The services' images: ${services[*]}"
-built_images=("$(compose config --images postgres | head -n 1)")
-[ -n "$(env_get CADDY_IMAGE)" ] || built_images+=("$(compose config --images caddy | head -n 1)")
-for image in "${built_images[@]}"; do
-  docker tag "$image" "$image-previous" 2>/dev/null || true
-done
+built_images=()
+for service in $(built_services); do built_images+=("$(service_image "$service")"); done
 previous_images() {
   local image
   for image in "${built_images[@]}"; do
@@ -161,7 +158,7 @@ fi
 
 # --- 3b. The services: only those whose image or settings changed start again ----------------
 # A few seconds for PostgreSQL; Valkey holds the sessions in memory, so a new
-# version of it logs people out of the web. Never a new major version of
+# version of it, or of a package in its image, logs people out of the web. Never a new major version of
 # PostgreSQL this way: that needs a migration of its data directory.
 say "Updating the services"
 if ! compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}"; then

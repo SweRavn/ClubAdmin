@@ -110,22 +110,56 @@ image_prefix() {
 image_ref() { printf '%s-%s:%s' "$(image_prefix)" "$1" "$2"; }
 
 # The week: a new one makes the image builds fetch the distributions' security
-# fixes again (Dockerfile, infra/backup, infra/docker/caddy-image).
+# fixes again (Dockerfile, infra/backup, infra/docker/caddy-image,
+# infra/docker/services-image).
 os_updates() { date -u +%G-W%V; }
 
-# PostgreSQL with pgBackRest (infra/backup) and Caddy (infra/docker/caddy-image)
-# are built on the machine: again when their files or the week have changed.
-# An operator's own Caddy image (CADDY_IMAGE) is pulled, or used as it is when
-# it only exists here.
+# The services whose images are built on the machine, of those this
+# installation runs: PostgreSQL with pgBackRest (infra/backup), Caddy
+# (infra/docker/caddy-image), and Valkey, ClamAV and Grafana
+# (infra/docker/services-image). An operator's own Caddy image (CADDY_IMAGE)
+# is not built.
+built_services() {
+  local profiles
+  profiles=",$(env_get COMPOSE_PROFILES),"
+  printf '%s\n' postgres valkey
+  [ -n "$(env_get CADDY_IMAGE)" ] || echo caddy
+  [[ "$profiles" != *,full,* ]] || echo clamav
+  [[ "$profiles" != *,observability,* ]] || echo grafana
+}
+
+service_image() { compose config --images "$1" | head -n 1; }
+
+# What an image of services-image consists of: its settings, the official
+# image's layers (all but the last, the updates) and the packages.
+image_contents() {
+  docker image inspect --format '{{json .Config}}' "$1" || return 1
+  docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' "$1" |
+    sed '/^$/d' | sed '$d' || return 1
+  docker run --rm --network none --user 0 --entrypoint cat "$1" /lib/apk/db/installed
+}
+
+# Builds them: again when their files or the week have changed. The ones in
+# use are kept as <image>-previous. Valkey's, ClamAV's and Grafana's stay what
+# they were when no package is new, so that they do not start again for
+# nothing (Valkey holds the web's sessions).
 build_service_images() {
-  local caddy
+  local service image old new caddy
   caddy="$(env_get CADDY_IMAGE)"
-  OS_UPDATES="$(os_updates)" compose build --quiet postgres || return 1
-  if [ -z "$caddy" ]; then
-    OS_UPDATES="$(os_updates)" compose build --quiet caddy
-  else
-    docker pull --quiet "$caddy" || docker image inspect "$caddy" >/dev/null 2>&1
+  if [ -n "$caddy" ]; then
+    docker pull --quiet "$caddy" || docker image inspect "$caddy" >/dev/null 2>&1 || return 1
   fi
+  for service in $(built_services); do
+    image="$(service_image "$service")"
+    # The tag keeps the image: Docker drops one without a name.
+    docker tag "$image" "$image-previous" 2>/dev/null || true
+    OS_UPDATES="$(os_updates)" compose build --quiet "$service" || return 1
+    case "$service" in valkey | clamav | grafana) ;; *) continue ;; esac
+    if old="$(image_contents "$image-previous" 2>/dev/null)" &&
+      new="$(image_contents "$image")" && [ "$old" = "$new" ]; then
+      docker tag "$image-previous" "$image" || return 1
+    fi
+  done
 }
 
 images_present() {

@@ -609,18 +609,19 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 
 ### Networks
 In production (`infra/docker/compose.prod.yml`, S.3) only Caddy publishes
-ports, and the containers are on three networks:
+ports, and the containers are on four networks:
 
 | Network | On it | Way out to the internet |
 |---|---|---|
 | `backend` | Caddy, web, API, worker, Zitadel, its login pages, Garage, the backup sidecar, the metrics services | yes |
-| `data` | PostgreSQL, ClamAV; API, worker, Zitadel, the backup sidecar | yes (backups, virus signatures) |
+| `data` | PostgreSQL; API, worker, Zitadel, the backup sidecar | yes (backups) |
 | `cache` | Valkey; web, API, worker | no |
+| `scan` | ClamAV, which opens files from strangers; worker | yes (virus signatures) |
 
-So Caddy, the login pages and the metrics cannot reach a database, and web
-cannot reach PostgreSQL. No container can gain privileges
-(`no-new-privileges`); the API, the worker and web run as an ordinary user
-without any capability on a read-only file system. Development keeps one
+So Caddy, the login pages, the metrics and ClamAV cannot reach a database, and
+web cannot reach PostgreSQL. No container can gain privileges
+(`no-new-privileges`); the API, the worker, web, Valkey, ClamAV and Grafana
+run as an ordinary user without any capability on a read-only file system. Development keeps one
 network. What is left: [#53](https://github.com/SweRavn/ClubAdmin/issues/53).
 
 ### Audit

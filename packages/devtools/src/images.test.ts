@@ -44,6 +44,24 @@ describe("compose.prod.yml", () => {
     }
   });
 
+  it("runs Valkey, ClamAV and Grafana as built from services-image, the versions of development", () => {
+    const targets = new Map(
+      [
+        ...read(join(dockerDir, "services-image/Dockerfile")).matchAll(
+          /^FROM ((\S+?):([0-9.]+)\S*@sha256:[0-9a-f]{64}) AS (\S+)$/gm,
+        ),
+      ].map((m) => [m[4]!, { image: m[1]!, version: m[3]! }]),
+    );
+    expect([...targets.keys()].sort()).toEqual(["clamav", "grafana", "valkey"]);
+    for (const [target, { version }] of targets) {
+      expect(compose).toContain(`image: laganda/${target}:${version}\n`);
+    }
+    const development = read(join(dockerDir, "compose.yml"));
+    for (const target of ["valkey", "clamav"]) {
+      expect(development).toContain(`image: ${targets.get(target)!.image}\n`);
+    }
+  });
+
   it("publishes no ports but Caddy's (others on 127.0.0.1 only)", () => {
     const services = compose.split(/^ {2}(?=[a-z-]+:$)/m);
     const published = (s: string) =>

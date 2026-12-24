@@ -40,8 +40,8 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 | Recommendation | Who | Status | Where, or what is missing |
 |---|---|---|---|
 | Know what you run | product | met | Lockfile, images pinned by digest, an SBOM for each image (`images.yml`) |
-| Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`). Caddy, the only container the internet reaches, is built by us with the current Go and fixed libraries (`infra/docker/caddy-image`). Garage's image lists no packages and cannot be scanned: follow its releases |
-| Update quickly, exposed systems first; automate | product | partly | Critical fixes skip the seven days' wait ([security.md, "Development process"](security.md#development-process)). Images are rebuilt weekly with the distribution's fixes, and `scripts/deploy.sh` updates every service. But nothing proposes new versions until Renovate is installed: [#51][i51] |
+| Watch for vulnerabilities | product | met | Dependencies on every push and weekly (`security.yml`); operating-system packages and other suppliers' images daily (`image-scan.yml`). Caddy, the only container the internet reaches, is built by us with the current Go and fixed libraries (`infra/docker/caddy-image`); Valkey, ClamAV and Grafana are the official images with the distribution's fixes (`infra/docker/services-image`). A serious flaw with a fix in any image we build fails the scan. Garage's image lists no packages and cannot be scanned: follow its releases |
+| Update quickly, exposed systems first; automate | product | partly | Critical fixes skip the seven days' wait ([security.md, "Development process"](security.md#development-process)). Images are rebuilt weekly with the distribution's fixes, and `scripts/deploy.sh` updates every service (those built on the server only then: deploy regularly, also without a new version). But nothing proposes new versions until Renovate is installed: [#51][i51] |
 | Update the server itself | operator | met | Automatic security updates: "Securing the server" |
 | Only genuine, signed updates | product, operator | met | cosign signatures; `LAGANDA_VERIFY=true` requires them |
 | Look for intrusion after a late update | operator | met | [incident.md](operations/incident.md), "After a serious vulnerability" |
@@ -100,7 +100,7 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 
 | Recommendation | Who | Status | Where, or what is missing |
 |---|---|---|---|
-| Allow only known programs to run | product, operator | partly | Only signed images pinned by digest, with read-only file systems for the apps. No allow list on the server itself: **decision**, it runs nothing but Docker |
+| Allow only known programs to run | product, operator | partly | Only signed images pinned by digest, with read-only file systems for the apps, Valkey, ClamAV and Grafana. No allow list on the server itself: **decision**, it runs nothing but Docker |
 
 ### 9. Replace old software and hardware ([source][m9])
 
