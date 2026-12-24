@@ -98,7 +98,7 @@
         "confirmPassword": "Feltet må fylles ut"
       },
       "errors": {
-        "couldNotSetPassword": "Kunne ikke lagre passordet",
+        "couldNotSetPassword": "Passordet kunne ikke lagres. Kontroller koden eller velg et annet passord. Et passord som har vært med i en kjent datalekkasje, godtas ikke.",
         "couldNotResetPassword": "Kunne ikke tilbakestille passordet",
         "couldNotVerifyPassword": "Kunne ikke kontrollere passordet"
       }
@@ -120,8 +120,7 @@
       "errors": {
         "currentPasswordInvalid": "Det nåværende passordet er feil.",
         "couldNotChangePassword": "Kunne ikke bytte passord",
-        "couldNotVerifyPassword": "Kunne ikke kontrollere passordet",
-        "unknownError": "Ukjent feil"
+        "couldNotVerifyPassword": "Kunne ikke kontrollere passordet"
       }
     },
     "complexity": {
@@ -154,6 +153,7 @@
       "passwordVerificationMissing": "Passordet er ikke kontrollert.",
       "passwordVerificationTooOld": "Det er for lenge siden passordet ble kontrollert. Skriv det inn på nytt.",
       "passwordResetNotAllowed": "Det er ikke mulig å tilbakestille passordet. Kontakt administratoren.",
+      "localAuthenticationNotAllowed": "Det er ikke mulig å logge inn med passord her. Kontakt administratoren.",
       "breachedPassword": "Passordet har vært med i en kjent datalekkasje. Velg et annet passord."
     }
   },
@@ -242,6 +242,7 @@
       "emailDescription": "Skriv inn koden du fikk på e-post.",
       "noCodeReceived": "Har du ikke fått noen kode?",
       "resendCode": "Send koden på nytt",
+      "resendCodeIn": "Send koden på nytt ({seconds} s)",
       "submit": "Fortsett",
       "labels": {
         "code": "Kode"
@@ -256,6 +257,11 @@
       "smsDescription": "Oppgi telefonnummeret ditt for å få en kode på SMS.",
       "emailDescription": "Oppgi e-postadressen din for å få en kode på e-post.",
       "totpRegisterDescription": "Skann QR-koden eller åpne adressen manuelt.",
+      "emailAddDescription": "Bruk en engangskode som sendes til den bekreftede e-postadressen din, som andre faktor.",
+      "smsAddDescription": "Bruk en engangskode som sendes til det bekreftede telefonnummeret ditt, som andre faktor.",
+      "add": "Legg til",
+      "emailAdded": "Kode på e-post er lagt til.",
+      "smsAdded": "Kode på SMS er lagt til.",
       "submit": "Fortsett",
       "labels": {
         "code": "Kode"
@@ -266,7 +272,13 @@
     },
     "errors": {
       "couldNotRequestChallenge": "Kunne ikke be om en engangskode",
-      "couldNotVerifyCode": "Koden stemmer ikke. Vent på neste kode i appen og prøv igjen. Hjelper det ikke: la telefonen stille klokken automatisk."
+      "couldNotVerifyCode": "Koden stemmer ikke. Vent på neste kode i appen og prøv igjen. Hjelper det ikke: la telefonen stille klokken automatisk.",
+      "couldNotGetSession": "Kunne ikke laste inn økten. Logg inn på nytt.",
+      "invalidMethod": "Denne andre faktoren støttes ikke.",
+      "couldNotAddEmail": "Kunne ikke legge til kode på e-post.",
+      "couldNotAddSms": "Kunne ikke legge til kode på SMS.",
+      "emailNotVerified": "Bekreft e-postadressen din før du legger til kode på e-post.",
+      "phoneNotVerified": "Bekreft telefonnummeret ditt før du legger til kode på SMS."
     }
   },
   "passkey": {
@@ -297,7 +309,15 @@
         "link": "Om tilgangsnøkler"
       },
       "skip": "Hopp over",
-      "submit": "Fortsett"
+      "submit": "Fortsett",
+      "errors": {
+        "couldNotRegister": "Kunne ikke begynne å legge til tilgangsnøkkelen",
+        "linkInvalid": "Lenken er allerede brukt eller har utløpt. Be om en ny.",
+        "registrationCancelled": "Tilgangsnøkkelen ble ikke lagt til: det ble avbrutt eller ikke tillatt. Trykk på Fortsett for å prøve igjen.",
+        "alreadyRegistered": "Enheten har allerede en tilgangsnøkkel for denne kontoen.",
+        "registrationFailed": "Det oppstod en feil da tilgangsnøkkelen skulle legges til",
+        "couldNotVerify": "Kunne ikke kontrollere tilgangsnøkkelen"
+      }
     }
   },
   "u2f": {
@@ -361,6 +381,7 @@
       "userNotFound": "Brukeren finnes ikke",
       "couldNotLinkIDP": "Kunne ikke koble identitetsleverandøren til kontoen",
       "couldNotRegisterUser": "Kunne ikke opprette kontoen",
+      "sessionMismatch": "Registreringen ble startet i en annen nettleser. Logg inn hos identitetsleverandøren på nytt.",
       "breachedPassword": "Passordet har vært med i en kjent datalekkasje. Velg et annet passord."
     }
   },
@@ -417,8 +438,6 @@
       "couldNotLoadAuthenticators": "Kunne ikke laste inn innloggingsmetodene",
       "couldNotCreateSession": "Kunne ikke opprette en økt",
       "noHostFound": "Fant ingen vert",
-      "userAlreadyVerified": "Brukeren er allerede bekreftet.",
-      "couldNotResendInvite": "Kunne ikke sende invitasjonen på nytt",
       "inviteSendFailed": "Kunne ikke sende invitasjonen",
       "emailSendFailed": "Kunne ikke sende bekreftelses-e-posten",
       "contextMissing": "Det oppstod en feil. Prøv igjen."
@@ -471,9 +490,19 @@
     "noDeviceRequest": "Fant ingen forespørsel fra enheten.",
     "unknownContext": "Vi vet ikke hvem du er. Oppgi e-postadressen din først.",
     "sessionExpired": "Økten er utløpt eller krever at du logger inn på nytt. Logg inn på nytt.",
+    "sessionResolution": {
+      "cookieMissing": "Innloggingen som skulle fortsette, finnes ikke i denne nettleseren. Start innloggingen på nytt.",
+      "cookieInvalid": "Økten i nettleseren er ikke lenger gyldig. Start innloggingen på nytt.",
+      "entryNotFound": "Innloggingen for denne kontoen finnes ikke lenger. Logg inn på nytt.",
+      "sessionNotFound": "Innloggingen er avsluttet eller utløpt. Logg inn på nytt.",
+      "lookupFailed": "Kunne ikke kontrollere innloggingen. Prøv igjen.",
+      "restart": "Start innloggingen på nytt"
+    },
     "failedLoading": "Kunne ikke laste inn opplysningene. Prøv igjen.",
     "tryagain": "Prøv igjen",
     "couldNotContinueSession": "Kunne ikke fortsette økten – brukeropplysninger mangler",
-    "couldNotClearSession": "Kunne ikke avslutte økten. Prøv igjen."
+    "couldNotClearSession": "Kunne ikke avslutte økten. Prøv igjen.",
+    "secondFactorRequired": "Bekreft med den andre faktoren din før du legger til en ny innloggingsmetode.",
+    "authenticatorNotAllowed": "Organisasjonen din tillater ikke denne innloggingsmetoden."
   }
 }

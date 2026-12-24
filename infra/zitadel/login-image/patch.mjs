@@ -37,8 +37,8 @@ const replaceOnce = (file, from, to) => {
 };
 // Starts the message our API forwards through Zitadel (Actions v2):
 // PASSWORD_BREACHED in packages/shared/src/domain/password-check.ts.
-const refused = `String(error?.message).includes("password_breached")`;
-const serverActions = join(login, "src/lib/server");
+const refused = `String((error as Error)?.message).includes("password_breached")`;
+const serverActions = join(login, "src/lib/actions");
 replaceOnce(
   join(serverActions, "register.ts"),
   `  }).catch((error) => {
@@ -59,20 +59,25 @@ replaceOnce(
 
   if (!addResponse) {`,
 );
-// Password reset (the emailed code).
+// Password reset with the user's ID (the emailed link). With only a login name
+// (the code typed in) upstream answers every failure alike, so that nobody
+// learns whether an address has an account: couldNotSetPassword, whose text
+// therefore names both reasons (below).
 replaceOnce(
   join(serverActions, "password.ts"),
-  `  return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code });`,
-  `  return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code }).catch((error) => {
-    if (${refused}) return { error: t("errors.breachedPassword") };
-    throw error;
-  });`,
+  `    return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code });`,
+  `    return setUserPassword({ serviceConfig, userId, password: command.password, code: command.code }).catch((error) => {
+      if (${refused}) return { error: t("errors.breachedPassword") };
+      throw error;
+    });`,
 );
-// Password change (the current password).
+// Password change (the current password; only when the password must be changed).
 replaceOnce(
   join(serverActions, "password.ts"),
-  `  return setPassword({ serviceConfig, payload }).catch((error) => {`,
-  `  return setPassword({ serviceConfig, payload }).catch((error) => {
+  `    await setPassword({ serviceConfig, payload });
+  } catch (error) {`,
+  `    await setPassword({ serviceConfig, payload });
+  } catch (error) {
     if (${refused}) return { error: t("errors.breachedPassword") };`,
 );
 
@@ -89,10 +94,10 @@ replaceOnce(
 );
 replaceOnce(
   join(login, "src/components/totp-register.tsx"),
-  `    return verifyTOTP(values.code, loginName, organization)
+  `    return runAction(() => verifyTOTP(values.code, loginName, organization))
       .then(async () => {`,
   `    setError("");
-    return verifyTOTP(values.code, loginName, organization)
+    return runAction(() => verifyTOTP(values.code, loginName, organization))
       .then(async (verified) => {
         if (verified && "error" in verified && verified.error) {
           setError(String(verified.error));
@@ -108,6 +113,11 @@ for (const section of ["register", "password"]) {
   englishTexts[section].errors.breachedPassword =
     "This password has appeared in a known data breach. Choose another password.";
 }
+if (!englishTexts.password.set?.errors?.couldNotSetPassword) {
+  throw new Error("en.json: no password.set.errors");
+}
+englishTexts.password.set.errors.couldNotSetPassword =
+  "The password could not be saved. Check the code or choose another password. A password that has appeared in a known data breach is not accepted.";
 if (!englishTexts.otp?.errors?.couldNotVerifyCode) throw new Error("en.json: no otp.errors");
 englishTexts.otp.errors.couldNotVerifyCode =
   "The code is not right. Wait for the next code in the app and try again. If that does not help, let the phone set its clock automatically.";

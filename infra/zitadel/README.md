@@ -56,4 +56,5 @@ To update Zitadel: change `ZITADEL_VERSION` and `ZITADEL_COMMIT` in the
 Dockerfile together with Zitadel's image in `compose.yml`; `patch.mjs`
 fails if upstream's message tree, language list or password actions changed (add the new
 messages to `locales/`). Once merged, the workflow's summary gives the new
-tag and digest for `compose.yml`.
+tag and digest for `compose.yml`. Release the new server and the new login
+image together: security fixes are often in the login pages only.

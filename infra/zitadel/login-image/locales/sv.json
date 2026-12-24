@@ -98,7 +98,7 @@
         "confirmPassword": "Fältet måste fyllas i"
       },
       "errors": {
-        "couldNotSetPassword": "Kunde inte spara lösenordet",
+        "couldNotSetPassword": "Lösenordet kunde inte sparas. Kontrollera koden eller välj ett annat lösenord. Ett lösenord som har förekommit i en känd dataläcka godtas inte.",
         "couldNotResetPassword": "Kunde inte återställa lösenordet",
         "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet"
       }
@@ -120,8 +120,7 @@
       "errors": {
         "currentPasswordInvalid": "Det nuvarande lösenordet är fel.",
         "couldNotChangePassword": "Kunde inte byta lösenord",
-        "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet",
-        "unknownError": "Okänt fel"
+        "couldNotVerifyPassword": "Kunde inte kontrollera lösenordet"
       }
     },
     "complexity": {
@@ -154,6 +153,7 @@
       "passwordVerificationMissing": "Lösenordet har inte kontrollerats.",
       "passwordVerificationTooOld": "Det är för länge sedan lösenordet kontrollerades. Ange det igen.",
       "passwordResetNotAllowed": "Det går inte att återställa lösenordet. Kontakta administratören.",
+      "localAuthenticationNotAllowed": "Det går inte att logga in med lösenord här. Kontakta administratören.",
       "breachedPassword": "Lösenordet har förekommit i en känd dataläcka. Välj ett annat lösenord."
     }
   },
@@ -242,6 +242,7 @@
       "emailDescription": "Ange koden du fick med e-post.",
       "noCodeReceived": "Har du inte fått någon kod?",
       "resendCode": "Skicka koden igen",
+      "resendCodeIn": "Skicka koden igen ({seconds} s)",
       "submit": "Fortsätt",
       "labels": {
         "code": "Kod"
@@ -256,6 +257,11 @@
       "smsDescription": "Ange ditt telefonnummer för att få en kod i ett sms.",
       "emailDescription": "Ange din e-postadress för att få en kod med e-post.",
       "totpRegisterDescription": "Skanna QR-koden eller öppna adressen manuellt.",
+      "emailAddDescription": "Använd en engångskod som skickas till din bekräftade e-postadress som andra faktor.",
+      "smsAddDescription": "Använd en engångskod som skickas till ditt bekräftade telefonnummer som andra faktor.",
+      "add": "Lägg till",
+      "emailAdded": "Kod med e-post har lagts till.",
+      "smsAdded": "Kod med sms har lagts till.",
       "submit": "Fortsätt",
       "labels": {
         "code": "Kod"
@@ -266,7 +272,13 @@
     },
     "errors": {
       "couldNotRequestChallenge": "Kunde inte begära en engångskod",
-      "couldNotVerifyCode": "Koden stämmer inte. Vänta på nästa kod i appen och försök igen. Hjälper det inte: låt telefonen ställa klockan automatiskt."
+      "couldNotVerifyCode": "Koden stämmer inte. Vänta på nästa kod i appen och försök igen. Hjälper det inte: låt telefonen ställa klockan automatiskt.",
+      "couldNotGetSession": "Kunde inte läsa in sessionen. Logga in igen.",
+      "invalidMethod": "Den här andra faktorn stöds inte.",
+      "couldNotAddEmail": "Kunde inte lägga till kod med e-post.",
+      "couldNotAddSms": "Kunde inte lägga till kod med sms.",
+      "emailNotVerified": "Bekräfta din e-postadress innan du lägger till kod med e-post.",
+      "phoneNotVerified": "Bekräfta ditt telefonnummer innan du lägger till kod med sms."
     }
   },
   "passkey": {
@@ -297,7 +309,15 @@
         "link": "Om nycklar"
       },
       "skip": "Hoppa över",
-      "submit": "Fortsätt"
+      "submit": "Fortsätt",
+      "errors": {
+        "couldNotRegister": "Kunde inte börja lägga till nyckeln",
+        "linkInvalid": "Länken har redan använts eller har gått ut. Begär en ny.",
+        "registrationCancelled": "Nyckeln lades inte till: det avbröts eller tilläts inte. Tryck på Fortsätt för att försöka igen.",
+        "alreadyRegistered": "Enheten har redan en nyckel för det här kontot.",
+        "registrationFailed": "Ett fel inträffade när nyckeln skulle läggas till",
+        "couldNotVerify": "Kunde inte kontrollera nyckeln"
+      }
     }
   },
   "u2f": {
@@ -361,6 +381,7 @@
       "userNotFound": "Användaren finns inte",
       "couldNotLinkIDP": "Kunde inte koppla identitetsleverantören till kontot",
       "couldNotRegisterUser": "Kunde inte skapa kontot",
+      "sessionMismatch": "Registreringen påbörjades i en annan webbläsare. Logga in hos identitetsleverantören igen.",
       "breachedPassword": "Lösenordet har förekommit i en känd dataläcka. Välj ett annat lösenord."
     }
   },
@@ -417,8 +438,6 @@
       "couldNotLoadAuthenticators": "Kunde inte läsa in inloggningsmetoderna",
       "couldNotCreateSession": "Kunde inte skapa en session",
       "noHostFound": "Ingen värd hittades",
-      "userAlreadyVerified": "Användaren är redan bekräftad.",
-      "couldNotResendInvite": "Kunde inte skicka inbjudan igen",
       "inviteSendFailed": "Kunde inte skicka inbjudan",
       "emailSendFailed": "Kunde inte skicka bekräftelsemeddelandet",
       "contextMissing": "Ett fel inträffade. Försök igen."
@@ -471,9 +490,19 @@
     "noDeviceRequest": "Ingen begäran från enheten hittades.",
     "unknownContext": "Vi vet inte vem du är. Ange din e-postadress först.",
     "sessionExpired": "Sessionen har gått ut eller kräver att du loggar in igen. Logga in igen.",
+    "sessionResolution": {
+      "cookieMissing": "Inloggningen som skulle fortsätta finns inte i den här webbläsaren. Börja om inloggningen.",
+      "cookieInvalid": "Webbläsarens session gäller inte längre. Börja om inloggningen.",
+      "entryNotFound": "Inloggningen för det här kontot finns inte längre. Logga in igen.",
+      "sessionNotFound": "Inloggningen har avslutats eller gått ut. Logga in igen.",
+      "lookupFailed": "Kunde inte kontrollera inloggningen. Försök igen.",
+      "restart": "Börja om inloggningen"
+    },
     "failedLoading": "Kunde inte läsa in uppgifterna. Försök igen.",
     "tryagain": "Försök igen",
     "couldNotContinueSession": "Kunde inte fortsätta sessionen – användaruppgifter saknas",
-    "couldNotClearSession": "Kunde inte avsluta sessionen. Försök igen."
+    "couldNotClearSession": "Kunde inte avsluta sessionen. Försök igen.",
+    "secondFactorRequired": "Bekräfta med din andra faktor innan du lägger till en ny inloggningsmetod.",
+    "authenticatorNotAllowed": "Din organisation tillåter inte den här inloggningsmetoden."
   }
 }

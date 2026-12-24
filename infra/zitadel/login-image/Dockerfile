@@ -15,8 +15,8 @@
 FROM node:24.22.0-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f AS build
 
 # The tag and the commit it must point at (a moved tag fails the build).
-ARG ZITADEL_VERSION=v4.19.5
-ARG ZITADEL_COMMIT=a618740b578627b7b9acbbb111a6948882d6f5dc
+ARG ZITADEL_VERSION=v4.23.2
+ARG ZITADEL_COMMIT=b1aad4be89f27701400946460578f998db486d6e
 
 RUN apk add --no-cache git
 WORKDIR /src
@@ -43,7 +43,7 @@ RUN cd apps/login && NEXT_TELEMETRY_DISABLED=1 pnpm run build
 
 # --- Runtime (as upstream's apps/login/Dockerfile) -----------------------------------
 FROM node:24.22.0-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f
-ARG ZITADEL_VERSION=v4.19.5
+ARG ZITADEL_VERSION=v4.23.2
 LABEL org.opencontainers.image.title="laganda-login" \
       org.opencontainers.image.description="Zitadel login UI v2 ${ZITADEL_VERSION} with Swedish texts" \
       org.opencontainers.image.licenses="MIT"

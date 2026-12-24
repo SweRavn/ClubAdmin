@@ -136,7 +136,7 @@ services:
     networks: [backend]
 
   zitadel:
-    image: ghcr.io/zitadel/zitadel:v4.19.5@sha256:a586456a208e0db4c633db0ba43c427c24b37846138b8b13ff16ad8e003a18d3
+    image: ghcr.io/zitadel/zitadel:v4.23.2@sha256:4faf6b9c782592d2292f608baa730b9f93d24bba0104d0eb77475e7f6be95323
     restart: unless-stopped
     user: "0"
     command: start-from-init --masterkeyFromEnv
