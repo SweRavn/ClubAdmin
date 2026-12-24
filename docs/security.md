@@ -681,8 +681,10 @@ What to do, whom to call and templates:
 [operations/incident.md](operations/incident.md). In short:
 
 1. Detect: alerts on many exports, many refused requests, row-security
-   violations and changed operators (`infra/docker/observability/alerts.yml`);
-   not yet on failed logins ([#48](https://github.com/SweRavn/ClubAdmin/issues/48)).
+   violations, changed operators, many failed logins, locked accounts and
+   second factors removed from accounts with elevated roles
+   (`infra/docker/observability/alerts.yml`). The logs are copied to a locked
+   bucket at another provider (the `log-shipping` profile).
 2. Contain: revoke sessions/keys, block accounts, put affected clubs in
    read-only mode if needed.
 3. Assess what data and which clubs are affected (audit log).

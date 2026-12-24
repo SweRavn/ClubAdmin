@@ -67,6 +67,30 @@ the data as taken.
 (`/ops/suspicious-networks`) or block it in the provider's firewall. Many
 addresses: an overload attack.
 
+**`LagandaManyFailedLogins`, `LagandaAccountsLocked`.** Someone guesses
+passwords or tries stolen lists. Zitadel locks an account after ten wrong
+passwords. Its event log has the addresses the logins came from; block the
+ones that stand out in the provider's firewall:
+
+```sql
+-- in the database "zitadel", as its superuser
+SELECT payload->'user_agent'->>'ip' AS address, count(*)
+FROM eventstore.events2
+WHERE event_type = 'session.added' AND created_at > now() - interval '1 hour'
+GROUP BY 1 ORDER BY 2 DESC LIMIT 20;
+```
+
+Call the people whose accounts were locked, and unlock them in Zitadel's
+console.
+
+**`LagandaSecondFactorRemoved`.** The API's log line "second factor removed"
+has the Zitadel user's ID (`accounts.idp_subject`; `elevated: unknown` is one
+of Zitadel's own administrators). Call the person. If it was not them, end
+their sessions, lock the account and continue as for a break-in.
+
+**`LagandaLogsNotShipped`.** `docker compose logs log-shipper` names the
+reason, most often the key or the bucket. If someone stopped it: a break-in.
+
 **A break-in.** [Runbook 4](../../infra/backup/runbooks/04-breach.md):
 evidence, a clean server, new secrets, a restore from before the intrusion.
 

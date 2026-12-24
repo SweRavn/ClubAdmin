@@ -5,7 +5,8 @@ import { PASSWORD_CHECK_PATH } from "@laganda/shared";
 import { expect, it } from "vitest";
 
 import { createTestApp } from "../../testing/test-app.ts";
-import { startRangeStub, zitadelSignature } from "./testing.ts";
+import { zitadelSignature } from "../../testing/zitadel.ts";
+import { startRangeStub } from "./testing.ts";
 
 it("caches range answers in Valkey: the range API is asked once per prefix", async () => {
   const password = `Breached1-${randomBytes(8).toString("hex")}`;

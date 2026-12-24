@@ -38,6 +38,7 @@ export * from "./domain/grants.ts";
 export * from "./domain/groups-admin.ts";
 export * from "./domain/imports.ts";
 export * from "./domain/joining.ts";
+export * from "./domain/login-events.ts";
 export * from "./domain/matches.ts";
 export * from "./domain/meetings.ts";
 export * from "./domain/members.ts";

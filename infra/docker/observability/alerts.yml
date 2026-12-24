@@ -125,6 +125,52 @@ groups:
           summary: "{{ $value | humanize }} refused requests in ten minutes"
           runbook: docs/operations/incident.md
 
+      # Logins happen in Zitadel, which tells the API about these (login-events).
+      # Many wrong passwords or codes: someone guesses, or tries stolen lists.
+      - alert: LagandaManyFailedLogins
+        expr: |
+          sum(increase(laganda_login_events_total{event=~"password_failed|second_factor_failed"}[15m])) > 100
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | humanize }} failed logins in 15 minutes"
+          runbook: docs/operations/incident.md
+
+      - alert: LagandaAccountsLocked
+        expr: sum(increase(laganda_login_events_total{event="locked"}[1h])) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | humanize }} accounts locked in an hour after failed logins"
+          runbook: docs/operations/incident.md
+
+      # `unknown`: a Zitadel user without an account here, as its own administrators.
+      - alert: LagandaSecondFactorRemoved
+        expr: |
+          sum((laganda_login_events_total{event="second_factor_removed",elevated!="no"}
+              unless laganda_login_events_total{event="second_factor_removed",elevated!="no"} offset 10m)
+            or increase(laganda_login_events_total{event="second_factor_removed",elevated!="no"}[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: A second factor was removed from an account with an elevated role
+          runbook: docs/operations/incident.md
+
+      # The copy of the logs outside this machine stopped (an attacker's first
+      # step), or the bucket refuses them. Silent where it was never on.
+      - alert: LagandaLogsNotShipped
+        expr: |
+          (up{job="log-shipper"} == 0 and max_over_time(up{job="log-shipper"}[7d]) == 1)
+          or
+          (otelcol_exporter_queue_size{job="log-shipper"} > 0
+           and rate(otelcol_exporter_sent_log_records[30m]) == 0)
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: The logs are not copied off the machine (docker compose logs log-shipper)
+          runbook: docs/operations/incident.md
+
       - alert: LagandaDiskFilling
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
         for: 15m

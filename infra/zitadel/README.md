@@ -25,7 +25,8 @@ ZITADEL_URL=https://auth.example.org ZITADEL_PAT=... PUBLIC_WEB_URL=https://club
 ```
 
 Set the printed `AUTH_*` values and `ZITADEL_API_TOKEN` in the API's and web
-app's environment, `ZITADEL_PASSWORD_CHECK_KEY` in the API's, and
+app's environment, `ZITADEL_PASSWORD_CHECK_KEY` and
+`ZITADEL_LOGIN_EVENTS_KEY` in the API's, and
 `ZITADEL_LOGIN_TOKEN` in the `zitadel-login` container's.
 Rerunning keeps existing client secrets and tokens when they are passed in
 (`AUTH_WEB_CLIENT_SECRET`, `ZITADEL_API_TOKEN`, `ZITADEL_LOGIN_TOKEN`) and

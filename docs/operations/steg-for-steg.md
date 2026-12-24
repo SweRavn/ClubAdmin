@@ -72,6 +72,9 @@ Guide: [infra/backup/README.md](../../infra/backup/README.md).
 
 - [ ] Tre låsta lagringsytor hos en annan leverantör än Hetzner: kopior, filer
       och granskningslogg. `pnpm ops:object-lock` ska godkänna dem.
+- [ ] En låst lagringsyta till för serverns loggar, med en nyckel som bara får
+      skriva: ["The logs outside the
+      machine"](../../infra/docker/observability/README.md#the-logs-outside-the-machine).
 - [ ] Valvet ([avsnittet "The vault"](../../infra/backup/README.md#the-vault)):
       en egen låst lagringsyta och en nyckel som bara får skriva.
 - [ ] Skapa valvets två nyckelpar på **din egen dator** och förvara dem på

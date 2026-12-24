@@ -11,10 +11,12 @@ import {
 } from "@opentelemetry/sdk-metrics";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { verifyZitadelSignature } from "../../platform/zitadel/signature.ts";
 import { createTestApp, type TestApp } from "../../testing/test-app.ts";
+import { zitadelSignature } from "../../testing/zitadel.ts";
 import { breachedSuffixes } from "./password-check.service.ts";
-import { type RangeStub, sha1, startRangeStub, zitadelSignature } from "./testing.ts";
-import { newPasswords, verifyZitadelSignature } from "./zitadel-target.ts";
+import { type RangeStub, sha1, startRangeStub } from "./testing.ts";
+import { newPasswords } from "./zitadel-target.ts";
 
 const KEY = "signing-key-of-the-target";
 const secret = (label: string) => `${label}-${randomBytes(8).toString("hex")}`;

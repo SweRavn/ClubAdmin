@@ -532,7 +532,9 @@ and read [docs/ncsc.md](../ncsc.md) again.
 - **Database**: `pg_stat_statements` is on: the slowest statements show
   where to add an index before adding machines.
 - **Logs**: JSON with IDs only (no personal data, CLAUDE.md rule 5);
-  Docker's log rotation keeps them bounded.
+  Docker's log rotation keeps them bounded. Copy them off the machine, where
+  an intruder cannot erase them: `infra/docker/observability/README.md`,
+  "The logs outside the machine".
 
 ## How Laganda scales
 

@@ -17,7 +17,8 @@ import type { FastifyBaseLogger } from "fastify";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { VALKEY_CLIENT, type ValkeyClient } from "../../platform/infra/valkey.ts";
-import { newPasswords, verifyZitadelSignature } from "./zitadel-target.ts";
+import { verifyZitadelSignature } from "../../platform/zitadel/signature.ts";
+import { newPasswords } from "./zitadel-target.ts";
 
 /** The whole request to the range API. */
 const TIMEOUT_MS = 2_000;

@@ -9,8 +9,8 @@ import { Controller, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { SIGNATURE_HEADER } from "../../platform/zitadel/signature.ts";
 import { PasswordCheckService } from "./password-check.service.ts";
-import { SIGNATURE_HEADER } from "./zitadel-target.ts";
 
 /** Zitadel's way for a target to refuse: 200 with the status and message for its caller. */
 const TargetAnswerSchema = z.object({

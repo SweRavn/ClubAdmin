@@ -24,6 +24,8 @@ x-logging: &logging
     options:
       max-size: 10m
       max-file: "5"
+      # Which service wrote a line, for the log shipper.
+      labels: com.docker.compose.service
 
 # The app containers read the installation's .env, minus the secrets only
 # the database, Zitadel, Garage, the backups and the tools need.
@@ -63,6 +65,7 @@ x-app-environment: &app-environment
   BACKUP_CIPHER_PASS: ""
   BACKUP_S3_SECRET_ACCESS_KEY: ""
   BACKUP_VAULT_S3_SECRET_ACCESS_KEY: ""
+  LOG_STREAM_S3_SECRET_ACCESS_KEY: ""
   FILES_SOURCE_S3_SECRET_ACCESS_KEY: ""
   FILES_REPLICA_S3_SECRET_ACCESS_KEY: ""
   ACME_DNS_API_TOKEN: ""
@@ -276,6 +279,35 @@ services:
       resources:
         limits: { cpus: "0.5", memory: 256m }
 
+  # The logs, cleaned of personal data, in a bucket at another provider
+  # (observability/log-shipper.yaml, README.md there). It reads the files as
+  # root, without any other right: they belong to root and the syslog user.
+  log-shipper:
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    profiles: [log-shipping]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    user: "0"
+    cap_drop: [ALL]
+    cap_add: [DAC_READ_SEARCH]
+    read_only: true
+    environment:
+      LOG_STREAM_S3_ENDPOINT: ${LOG_STREAM_S3_ENDPOINT:-}
+      LOG_STREAM_S3_REGION: ${LOG_STREAM_S3_REGION:-}
+      LOG_STREAM_S3_BUCKET: ${LOG_STREAM_S3_BUCKET:-}
+      LOG_STREAM_S3_ACCESS_KEY_ID: ${LOG_STREAM_S3_ACCESS_KEY_ID:-}
+      LOG_STREAM_S3_SECRET_ACCESS_KEY: ${LOG_STREAM_S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - ./observability/log-shipper.yaml:/etc/otelcol/config.yaml:ro
+      - /var/lib/docker/containers:/logs/containers:ro
+      - /var/log:/logs/machine:ro
+      - log-shipper-data:/var/lib/otelcol
+    <<: *logging
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 256m }
+
   prometheus:
     image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     profiles: [observability]
@@ -342,6 +374,7 @@ networks:
     internal: true
 
 volumes:
+  log-shipper-data:
   prometheus-data:
   alertmanager-data:
   grafana-data:

@@ -122,5 +122,22 @@
       "/zitadel.management.v1.ManagementService/SetHumanPassword",
       "/zitadel.admin.v1.AdminService/SetUpOrg"
     ]
+  },
+  "loginEvents": {
+    "name": "laganda-login-events",
+    "endpoint": "http://caddy:8090/internal/zitadel/login-events",
+    "timeout": "10s",
+    "events": [
+      "user.human.password.check.failed",
+      "user.human.mfa.otp.check.failed",
+      "user.human.mfa.otp.sms.check.failed",
+      "user.human.mfa.otp.email.check.failed",
+      "user.human.mfa.u2f.token.check.failed",
+      "user.human.passwordless.token.check.failed",
+      "user.locked",
+      "user.human.mfa.otp.removed",
+      "user.human.mfa.u2f.token.removed",
+      "user.human.passwordless.token.removed"
+    ]
   }
 }

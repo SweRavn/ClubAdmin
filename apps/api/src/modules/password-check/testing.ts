@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Test helpers: a stand-in for the range API and Zitadel's signature.
+// Test helper: a stand-in for the range API.
 
-import { createHash, createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
 export const sha1 = (text: string) => createHash("sha1").update(text).digest("hex").toUpperCase();
-
-export const zitadelSignature = (
-  body: string,
-  key: string,
-  timestamp = Math.floor(Date.now() / 1000),
-) => `t=${timestamp},v1=${createHmac("sha256", key).update(`${timestamp}.${body}`).digest("hex")}`;
 
 export interface RangeStub {
   url: string;

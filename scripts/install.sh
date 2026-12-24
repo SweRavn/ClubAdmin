@@ -132,7 +132,7 @@ if [ ! -f "$ENV_FILE" ]; then
   # Dummies of .env.example that auth:configure must not take for real values.
   for key in AUTH_AUDIENCE AUTH_PROJECT_ID AUTH_WEB_CLIENT_ID AUTH_WEB_CLIENT_SECRET \
     AUTH_MOBILE_CLIENT_ID ZITADEL_API_TOKEN ZITADEL_LOGIN_TOKEN \
-    ZITADEL_PASSWORD_CHECK_KEY SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
+    ZITADEL_PASSWORD_CHECK_KEY ZITADEL_LOGIN_EVENTS_KEY SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
     BACKUP_S3_SECRET_ACCESS_KEY FILES_SOURCE_S3_ACCESS_KEY_ID FILES_SOURCE_S3_SECRET_ACCESS_KEY \
     FILES_REPLICA_S3_ACCESS_KEY_ID FILES_REPLICA_S3_SECRET_ACCESS_KEY \
     OPS_FILES_REPLICA_S3_ENDPOINT AUDIT_STREAM_S3_ENDPOINT AUDIT_STREAM_S3_ACCESS_KEY_ID \
@@ -231,6 +231,13 @@ if [ "$observability" = true ]; then
   env_default OTEL_EXPORTER_OTLP_ENDPOINT http://otel-collector:4318
   env_default GRAFANA_ADMIN_PASSWORD "$(rand_alnum 24)"
   mkdir -p "$ROOT/.local/alertmanager"
+fi
+if [ -n "$(env_get LOG_STREAM_S3_ENDPOINT)" ]; then
+  for key in REGION BUCKET ACCESS_KEY_ID SECRET_ACCESS_KEY; do
+    [ -n "$(env_get "LOG_STREAM_S3_$key")" ] || die "LOG_STREAM_S3_ENDPOINT is set in .env, but not LOG_STREAM_S3_$key"
+  done
+  profiles="$(env_get COMPOSE_PROFILES)"
+  [[ ",$profiles," == *,log-shipping,* ]] || env_set COMPOSE_PROFILES "${profiles:+$profiles,}log-shipping"
 fi
 [ "$demo" = false ] || env_set DEMO_INSTALL true
 [ "$test_server" = false ] || env_set TEST_SERVER true
@@ -367,6 +374,7 @@ services=(api worker web caddy)
 [ "$(env_get BACKUP_ENABLED)" != true ] || services+=(backup)
 [ "$clamav" = false ] || [[ ",$(env_get COMPOSE_PROFILES)," != *,full,* ]] || services+=(clamav)
 [[ ",$(env_get COMPOSE_PROFILES)," != *,observability,* ]] || services+=(otel-collector prometheus alertmanager grafana)
+[[ ",$(env_get COMPOSE_PROFILES)," != *,log-shipping,* ]] || services+=(log-shipper)
 compose up --detach --remove-orphans api worker web
 compose up --detach --wait --wait-timeout 300 api web
 compose up --detach "${services[@]}"

@@ -111,7 +111,7 @@ by the CI check when added.
 | imgproxy | MIT | |
 | ClamAV | GPL-2.0-only | Fine as a separate daemon (`clamd` over a socket). **Never link `libclamav`** into our code |
 | MediaMTX (streaming, self-host) | MIT | |
-| OpenTelemetry Collector, Prometheus, Alertmanager | Apache-2.0 | The `observability` compose profile (`infra/docker/observability`) |
+| OpenTelemetry Collector, Prometheus, Alertmanager | Apache-2.0 | The `observability` and `log-shipping` compose profiles (`infra/docker/observability`) |
 | Grafana, Loki, Tempo | AGPL-3.0 | |
 | GlitchTip (error tracking) | MIT | Preferred for self-hosting. Sentry *server* is FSL (not open source); Sentry *SDKs* are MIT and work with GlitchTip |
 

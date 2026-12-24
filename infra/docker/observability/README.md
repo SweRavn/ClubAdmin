@@ -56,6 +56,8 @@ ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user
 | `LagandaPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
 | `LagandaDiskFilling` / `LagandaDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
 | Security (S.3; what to do: `docs/operations/incident.md`) | a row-security violation; the operators changed; more than 30 exports an hour; more than 500 refused requests in 10 minutes and over 20 % of the traffic | critical / warning |
+| Logins (S.3; from Zitadel through the API) | more than 100 wrong passwords or codes in 15 minutes; more than 5 accounts locked in an hour; a second factor removed from an account with a club-wide role, an operator's or one of Zitadel's own | warning |
+| `LagandaLogsNotShipped` | the log shipper stopped, or the bucket refuses the logs, for 30 minutes | warning |
 | Backups (`infra/backup/prometheus-alerts.yml`) | no database backup for 24 hours, a failed backup or restore verification, … | critical / warning |
 
 The budgets are those of `docs/performance.md`. The p95 comes from the API's
@@ -64,6 +66,33 @@ URLs; in Prometheus `laganda_http_server_duration_milliseconds`). The
 readiness check runs inside the stack; an uptime monitor outside the
 machine is still needed for the machine itself
 (`docs/operations/production.md`, "Monitoring and backups").
+
+## The logs outside the machine
+
+Someone who takes over the server can erase its logs. The `log-shipping`
+profile (`log-shipper.yaml`) copies them within about a minute to a bucket
+at another provider: Caddy's, Zitadel's, its login UI's, the API's, the
+worker's and web's, and the machine's own login log (`/var/log/auth.log`:
+SSH and sudo). PostgreSQL's are left out, since its error lines can quote
+rows.
+
+The containers' lines are cleaned on the way: email addresses, personal
+identity numbers, IP addresses and everything of a URL but its first part are
+removed. The machine's login log keeps its addresses.
+
+1. Create a bucket at the backup provider **with object lock** (compliance
+   mode, 365 days) and a lifecycle rule that removes objects and non-current
+   versions after that.
+2. Create a key that has only `s3:PutObject` and `s3:AbortMultipartUpload`
+   there. Check that it is refused reading and deleting. Read with another
+   key, which is never on the server.
+3. Set `LOG_STREAM_S3_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY_ID` and
+   `_SECRET_ACCESS_KEY` in `.env` and run `scripts/install.sh` again.
+4. Look in the bucket after two minutes: `<service>/<year>/<month>/<day>/<hour>/`,
+   gzipped text (`zcat`). Hours are in UTC.
+
+While the bucket does not answer, up to 200 MB waits on the disk and is sent
+later. Debian without rsyslog has no `auth.log`: `apt install rsyslog`.
 
 ## An external service instead
 

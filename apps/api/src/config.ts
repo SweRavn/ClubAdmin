@@ -72,6 +72,8 @@ export const apiConfigSchema = z
     PASSWORD_BREACH_RANGE_URL: z.url().default("https://api.pwnedpasswords.com"),
     /** Signs Zitadel's calls to /internal/zitadel/password-check (pnpm auth:configure). */
     ZITADEL_PASSWORD_CHECK_KEY: z.string().optional(),
+    /** Signs Zitadel's calls to /internal/zitadel/login-events (pnpm auth:configure). */
+    ZITADEL_LOGIN_EVENTS_KEY: z.string().optional(),
     /** The Riksbank's SWEA API for exchange rates (P3.5); the key is optional (higher limits). */
     RIKSBANK_API_URL: z.url().default("https://api.riksbank.se/swea/v1"),
     RIKSBANK_API_KEY: z.string().min(1).optional(),

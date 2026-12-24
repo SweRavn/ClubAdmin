@@ -28,11 +28,11 @@ Source: [10 rekommenderade säkerhetsåtgärder][ten].
 |---|---|---|---|
 | Log who did what, when and from where | product | met | Audit events and record history ([security.md, "Audit"](security.md#audit)); IP addresses only as keyed hashes |
 | Log changed permissions, privileged acts, access to sensitive data | product | met | `packages/shared/src/audit-actions.ts` (`role.*`, `platform.operator.*`, `*.viewed`, `*.exported`) |
-| Log successful and failed logins | product | partly | In Zitadel's event log, without alerts: [#48][i48] |
-| Protect the logs from change; a separate log service | product, operator | partly | Audit events are append-only and streamed to an object-locked bucket ([backup-restore.md, "Audit stream"](operations/backup-restore.md#audit-stream)). Container and SSH logs stay on the machine: [#48][i48] |
+| Log successful and failed logins | product | met | In Zitadel's event log; failures, lockouts and removed second factors are also counted by the API for the alerts (`login-events`) |
+| Protect the logs from change; a separate log service | product, operator | partly | Audit events are append-only and streamed to an object-locked bucket ([backup-restore.md, "Audit stream"](operations/backup-restore.md#audit-stream)). The containers' and SSH's logs go to another such bucket once the operator sets it up ([README, "The logs outside the machine"](../infra/docker/observability/README.md#the-logs-outside-the-machine)) |
 | Room for the logs | product | met | Log rotation in `compose.prod.yml`; disk alerts in `alerts.yml` |
 | The same time everywhere | operator | met | Ubuntu and Debian synchronise the clock; containers use the machine's. Check: "Securing the server" |
-| Alert on the unusual | product, operator | partly | Alerts on row-security violations, operator changes, many exports and many refusals (`infra/docker/observability/alerts.yml`, tested in CI). They need the observability profile. Failed logins: [#48][i48] |
+| Alert on the unusual | product, operator | partly | Alerts on row-security violations, operator changes, many exports, many refusals, many failed logins, locked accounts and removed second factors (`infra/docker/observability/alerts.yml`, tested in CI). They need the observability profile |
 | Report crimes to the police | operator | met | [incident.md](operations/incident.md) |
 
 ### 2. Install security updates quickly ([source][m2])
@@ -214,7 +214,6 @@ Sources: [for organisations][ai1], [technical measures][ai2].
 [ai2]: https://www.ncsc.se/siteassets/publikationer/skydd-mot-ai-forstarkta-angrepp-teknikska-och-operativa-atgarder.pdf
 [anon]: https://www.ncsc.se/sv/cybersakerhet/anonymiseringsnatverk/rad-och-rekommendationer/
 [ants]: https://www.ncsc.se/sv/cybersakerhet/cert-se/ants/
-[i48]: https://github.com/SweRavn/ClubAdmin/issues/48
 [i49]: https://github.com/SweRavn/ClubAdmin/issues/49
 [i50]: https://github.com/SweRavn/ClubAdmin/issues/50
 [i51]: https://github.com/SweRavn/ClubAdmin/issues/51

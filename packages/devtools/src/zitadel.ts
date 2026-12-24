@@ -51,6 +51,8 @@ export interface DesiredConfig {
    * through Caddy's internal port) and the requests that set a password.
    */
   passwordCheck: { name: string; endpoint: string; timeout: string; methods: string[] };
+  /** Failed logins, lockouts and removed second factors: our API counts them for the alerts. */
+  loginEvents: { name: string; endpoint: string; timeout: string; events: string[] };
 }
 
 /** Values written to .env.local (development) or printed for operators. */
@@ -64,6 +66,8 @@ export interface ConfigureOutputs {
   ZITADEL_LOGIN_TOKEN?: string;
   /** Signs Zitadel's calls to the API's breached-password check. */
   ZITADEL_PASSWORD_CHECK_KEY: string;
+  /** Signs Zitadel's login events to the API. */
+  ZITADEL_LOGIN_EVENTS_KEY: string;
 }
 
 export interface ConfigureOptions {
@@ -507,6 +511,7 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     options.passwordBreachCheck ?? "on",
     changed,
   );
+  const loginEventsKey = await configureLoginEvents(api, desired.loginEvents, changed);
 
   return {
     changes,
@@ -518,6 +523,7 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
       ZITADEL_API_TOKEN: apiToken,
       ...(loginToken ? { ZITADEL_LOGIN_TOKEN: loginToken } : {}),
       ZITADEL_PASSWORD_CHECK_KEY: passwordCheckKey,
+      ZITADEL_LOGIN_EVENTS_KEY: loginEventsKey,
     },
   };
 }
@@ -531,44 +537,56 @@ interface Target {
   signingKey: string;
 }
 
-/** The target our API serves, by name. */
-const findPasswordCheckTarget = async (api: Api, name: string) =>
+/** What calls a target: a request before Zitadel runs it, or an event after it happened. */
+type Condition = { request: { method: string } } | { event: { event: string } };
+
+interface TargetConfig {
+  name: string;
+  endpoint: string;
+  timeout: string;
+  /** Zitadel stops the request when the target refuses it. */
+  interruptOnError: boolean;
+  /** The conditions that call it, by name, and how a name is written. */
+  names: string[];
+  condition: (name: string) => Condition;
+}
+
+/** A target our API serves, by name. */
+const findTarget = async (api: Api, name: string) =>
   (
     await api<{ targets?: Target[] }>("POST", "/v2/actions/targets/search", {
       filters: [{ targetNameFilter: { targetName: name, method: "TEXT_FILTER_METHOD_EQUALS" } }],
     })
   ).targets?.[0];
 
-/** The requests that call the target now. */
-const passwordCheckMethods = async (api: Api, targetId: string): Promise<string[]> => {
+/** The requests and events that call the target now. */
+const calledFor = async (api: Api, targetId: string): Promise<string[]> => {
   const { executions = [] } = await api<{
-    executions?: { condition?: { request?: { method?: string } }; targets?: string[] }[];
+    executions?: {
+      condition?: { request?: { method?: string }; event?: { event?: string } };
+      targets?: string[];
+    }[];
   }>("POST", "/v2/actions/executions/search", {
     filters: [{ targetFilter: { targetId } }],
     pagination: { limit: 200 },
   });
-  return executions.flatMap((e) => e.condition?.request?.method ?? []);
+  return executions.flatMap((e) => e.condition?.request?.method ?? e.condition?.event?.event ?? []);
 };
 
-/**
- * The breached-password check (S.1 part A, ADR 0005): a target and an
- * execution per request that sets a password; returns the signing key. A
- * webhook: Zitadel stops the request when the target refuses it, and never
- * takes a changed request from it.
- */
-export async function configurePasswordCheck(
+/** A webhook target and an execution per name; returns its signing key. */
+async function configureTarget(
   api: Api,
-  desired: DesiredConfig["passwordCheck"],
-  state: "on" | "off",
+  desired: TargetConfig,
+  label: string,
   changed: (message: string) => void,
 ): Promise<string> {
   const spec = {
     name: desired.name,
     endpoint: desired.endpoint,
     timeout: desired.timeout,
-    restWebhook: { interruptOnError: true },
+    restWebhook: { interruptOnError: desired.interruptOnError },
   };
-  let target = await findPasswordCheckTarget(api, desired.name);
+  let target = await findTarget(api, desired.name);
   if (!target) {
     const created = await api<{ id: string; signingKey: string }>(
       "POST",
@@ -576,29 +594,68 @@ export async function configurePasswordCheck(
       spec,
     );
     target = { ...spec, ...created };
-    changed("password check: target created");
+    changed(`${label}: target created`);
   } else if (
     target.endpoint !== spec.endpoint ||
     target.timeout !== spec.timeout ||
-    target.restWebhook?.interruptOnError !== true
+    (target.restWebhook?.interruptOnError ?? false) !== desired.interruptOnError
   ) {
     await api("POST", `/v2/actions/targets/${target.id}`, spec);
-    changed("password check: target updated");
+    changed(`${label}: target updated`);
   }
 
-  const current = new Set(await passwordCheckMethods(api, target.id));
-  const wanted = new Set(state === "on" ? desired.methods : []);
-  const setTargets = (method: string, targets: string[]) =>
-    api("PUT", "/v2/actions/executions", { condition: { request: { method } }, targets });
-  const added = [...wanted].filter((method) => !current.has(method));
-  const removed = [...current].filter((method) => !wanted.has(method));
-  for (const method of added) await setTargets(method, [target.id]);
-  for (const method of removed) await setTargets(method, []);
-  if (added.length + removed.length > 0) {
-    changed(`password check: ${state} (${wanted.size} requests)`);
-  }
+  const current = new Set(await calledFor(api, target.id));
+  const wanted = new Set(desired.names);
+  const setTargets = (name: string, targets: string[]) =>
+    api("PUT", "/v2/actions/executions", { condition: desired.condition(name), targets });
+  const added = [...wanted].filter((name) => !current.has(name));
+  const removed = [...current].filter((name) => !wanted.has(name));
+  for (const name of added) await setTargets(name, [target.id]);
+  for (const name of removed) await setTargets(name, []);
+  if (added.length + removed.length > 0) changed(`${label}: called for ${wanted.size}`);
   return target.signingKey;
 }
+
+/**
+ * The breached-password check (S.1 part A, ADR 0005): called for the requests
+ * that set a password; returns the signing key. A webhook: Zitadel stops the
+ * request when the target refuses it, and never takes a changed request from it.
+ */
+export const configurePasswordCheck = (
+  api: Api,
+  desired: DesiredConfig["passwordCheck"],
+  state: "on" | "off",
+  changed: (message: string) => void,
+): Promise<string> =>
+  configureTarget(
+    api,
+    {
+      ...desired,
+      interruptOnError: true,
+      names: state === "on" ? desired.methods : [],
+      condition: (method) => ({ request: { method } }),
+    },
+    `password check (${state})`,
+    changed,
+  );
+
+/** The login events behind the security alerts (S.3): called after they happened. */
+export const configureLoginEvents = (
+  api: Api,
+  desired: DesiredConfig["loginEvents"],
+  changed: (message: string) => void,
+): Promise<string> =>
+  configureTarget(
+    api,
+    {
+      ...desired,
+      interruptOnError: false,
+      names: desired.events,
+      condition: (event) => ({ event: { event } }),
+    },
+    "login events",
+    changed,
+  );
 
 /** The breached-password check as Zitadel has it now (`pnpm dev:doctor`). */
 export async function readPasswordCheck(options: {
@@ -610,10 +667,10 @@ export async function readPasswordCheck(options: {
   const raw = JSON.parse(
     readFileSync(join(zitadelConfigDir, "laganda.json"), "utf8"),
   ) as DesiredConfig;
-  const target = await findPasswordCheckTarget(api, raw.passwordCheck.name);
+  const target = await findTarget(api, raw.passwordCheck.name);
   if (!target) return { methods: 0, signingKey: undefined };
   return {
-    methods: (await passwordCheckMethods(api, target.id)).length,
+    methods: (await calledFor(api, target.id)).length,
     signingKey: target.signingKey,
   };
 }

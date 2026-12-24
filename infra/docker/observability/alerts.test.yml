@@ -77,3 +77,76 @@ tests:
         values: "0+2000x40"
     alert_rule_test:
       - { eval_time: 30m, alertname: LagandaManyRefusals, exp_alerts: [] }
+  # Failed logins: a burst alerts, the ordinary mistakes of a day do not. A
+  # second factor removed from a member's own account is no alarm.
+  - interval: 1m
+    input_series:
+      - series: 'laganda_login_events_total{event="password_failed"}'
+        values: "0+1x60 60+20x30"
+      - series: 'laganda_login_events_total{event="locked"}'
+        values: "0+0x60 0+1x30"
+      - series: 'laganda_login_events_total{event="second_factor_removed",elevated="no"}'
+        values: "_x20 1x70"
+      - series: 'laganda_login_events_total{event="second_factor_removed",elevated="yes"}'
+        values: "_x60 1x30"
+    alert_rule_test:
+      - { eval_time: 59m, alertname: LagandaManyFailedLogins, exp_alerts: [] }
+      - { eval_time: 59m, alertname: LagandaAccountsLocked, exp_alerts: [] }
+      - { eval_time: 25m, alertname: LagandaSecondFactorRemoved, exp_alerts: [] }
+      - eval_time: 80m
+        alertname: LagandaManyFailedLogins
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "300 failed logins in 15 minutes"
+              runbook: docs/operations/incident.md
+      - eval_time: 65m
+        alertname: LagandaSecondFactorRemoved
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: A second factor was removed from an account with an elevated role
+              runbook: docs/operations/incident.md
+      - eval_time: 80m
+        alertname: LagandaAccountsLocked
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "19 accounts locked in an hour after failed logins"
+              runbook: docs/operations/incident.md
+  # The log shipper: silent where it was never on, not where it stopped.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="log-shipper",instance="log-shipper:8888"}'
+        values: "0x90"
+    alert_rule_test:
+      - { eval_time: 80m, alertname: LagandaLogsNotShipped, exp_alerts: [] }
+  - interval: 1m
+    input_series:
+      - series: 'up{job="log-shipper",instance="log-shipper:8888"}'
+        values: "1x30 0x60"
+    alert_rule_test:
+      - { eval_time: 40m, alertname: LagandaLogsNotShipped, exp_alerts: [] }
+      - eval_time: 70m
+        alertname: LagandaLogsNotShipped
+        exp_alerts:
+          - exp_labels: { severity: warning, job: log-shipper, instance: "log-shipper:8888" }
+            exp_annotations:
+              summary: The logs are not copied off the machine (docker compose logs log-shipper)
+              runbook: docs/operations/incident.md
+  - interval: 1m
+    input_series:
+      - series: 'up{job="log-shipper"}'
+        values: "1x90"
+      - series: 'otelcol_exporter_queue_size{job="log-shipper",exporter="awss3"}'
+        values: "5x90"
+      - series: 'otelcol_exporter_sent_log_records{job="log-shipper",exporter="awss3"}'
+        values: "10x90"
+    alert_rule_test:
+      - eval_time: 70m
+        alertname: LagandaLogsNotShipped
+        exp_alerts:
+          - exp_labels: { severity: warning, job: log-shipper, exporter: awss3 }
+            exp_annotations:
+              summary: The logs are not copied off the machine (docker compose logs log-shipper)
+              runbook: docs/operations/incident.md

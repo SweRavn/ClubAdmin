@@ -34,6 +34,7 @@ import { GrantsModule } from "./modules/grants/index.ts";
 import { GroupsModule } from "./modules/groups/index.ts";
 import { GuardianshipsModule } from "./modules/guardianships/index.ts";
 import { JoiningModule } from "./modules/joining/index.ts";
+import { LoginEventsModule } from "./modules/login-events/index.ts";
 import { MatchesModule } from "./modules/matches/index.ts";
 import { MeetingsModule } from "./modules/meetings/index.ts";
 import { MembersModule } from "./modules/members/index.ts";
@@ -61,6 +62,7 @@ const MODULES = [
   AccountsModule,
   AntiAbuseModule,
   PasswordCheckModule,
+  LoginEventsModule,
   ClubsModule,
   ClubsApiModule,
   OnboardingModule,
