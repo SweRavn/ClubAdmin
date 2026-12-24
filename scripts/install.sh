@@ -169,6 +169,8 @@ if [ ! -f "$ENV_FILE" ]; then
   env_set DEV_AUTH false
   env_set LOG_LEVEL info
   env_set CLUB_CREATION operators_only
+  # Until the operator has approved docs/dpia-public-pages.md.
+  env_set FEATURE_PUBLIC_PAGES false
   env_set WATCH_FETCH_PRIVATE_HOSTS ""
   env_set OPENAPI_ENABLED false
   env_set PUSH_PROVIDER expo

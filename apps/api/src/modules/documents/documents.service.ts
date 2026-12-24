@@ -678,6 +678,101 @@ export class DocumentsService {
     return id;
   }
 
+  // --- Files the system makes (P3.10) -------------------------------------------
+
+  /** The club's storage limit, asked for before the transaction that stores a file. */
+  storageLimit(clubId: string): Promise<number> {
+    return this.clubLimitBytes(clubId);
+  }
+
+  /** A top-level club folder for files the system makes; a taken name gets a number. */
+  async createGeneratedFolderInTx(
+    tx: Tx,
+    clubId: string,
+    input: { name: string; audience: AudienceInput; by: string },
+  ): Promise<string> {
+    const audienceId = await this.newAudience(tx, clubId, input.audience);
+    for (let n = 1; n <= 50; n++) {
+      const id = await repo.insertFolder(tx, {
+        clubId,
+        groupId: null,
+        parentId: null,
+        name: n === 1 ? input.name : `${input.name} ${n}`,
+        audienceId,
+        createdBy: input.by,
+      });
+      if (!id) continue;
+      await audit.record(tx, {
+        action: "document.folder.created",
+        resourceType: "document_folder",
+        resourceId: id,
+      });
+      return id;
+    }
+    throw new DomainError("folder_name_taken");
+  }
+
+  /**
+   * A file the system makes itself (P3.10: a budget's papers), in the
+   * caller's tenant transaction. It gets a version waiting for its content:
+   * the worker stores the object under `objectKey` and marks the version
+   * clean. No upload link, and no scan: nobody else's bytes are in it. The
+   * folder is one of the club's own for files and decides who reads it.
+   */
+  async storeGeneratedInTx(
+    tx: Tx,
+    clubId: string,
+    input: {
+      folderId: string;
+      name: string;
+      fileName: string;
+      by: string;
+      /** From `storageLimit`. */
+      limitBytes: number;
+      /** What it takes at most until it is made. */
+      reserveBytes: number;
+    },
+  ): Promise<{ documentId: string; versionId: string; objectKey: string }> {
+    if (!this.storage) throw new DomainError("documents_storage_unavailable");
+    const contentType = documentContentType(input.fileName);
+    if (!contentType) throw new DomainError("document_type_not_allowed");
+    const folder = await repo.lockFolder(tx, input.folderId);
+    if (!folder || folder.groupId) throw new DomainError("not_found");
+    if (folder.purpose === "series") throw new DomainError("folder_series");
+    if (folder.purpose === "receipts") throw new DomainError("folder_receipts");
+    await this.reserve(tx, clubId, null, input.reserveBytes, input.limitBytes);
+    const documentId = uuidv7();
+    const versionId = uuidv7();
+    const objectKey = `documents/${clubId}/${documentId}/${versionId}`;
+    await repo.insertDocument(tx, {
+      id: documentId,
+      clubId,
+      folderId: input.folderId,
+      groupId: null,
+      name: input.name,
+      createdBy: input.by,
+    });
+    await repo.insertVersion(tx, {
+      id: versionId,
+      clubId,
+      documentId,
+      groupId: null,
+      objectKey,
+      fileName: input.fileName,
+      size: input.reserveBytes,
+      contentType,
+      uploadedBy: input.by,
+      notify: false,
+    });
+    await repo.markUploaded(tx, versionId);
+    await audit.record(tx, {
+      action: "document.created",
+      resourceType: "document",
+      resourceId: documentId,
+    });
+    return { documentId, versionId, objectKey };
+  }
+
   /** A receipt's upload into a desk's receipt folder (JPEG, PNG or PDF). */
   async startReceiptUpload(
     context: TenantContext,

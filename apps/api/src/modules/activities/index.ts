@@ -2,6 +2,12 @@
 // Public interface of the activities module (P1.4, ADR 0034).
 export { toLocationResponse } from "./activities.controller.ts";
 export { ActivitiesModule } from "./activities.module.ts";
+export {
+  type PublicTrainingRow,
+  type PublicUpcomingRow,
+  TRAINING_TIMES_PUBLIC_CONTENT,
+  UPCOMING_PUBLIC_CONTENT,
+} from "./activities.public.ts";
 export { ACTIVITY_PERSON_REFERENCES } from "./activities.references.ts";
 export {
   ActivitiesService,

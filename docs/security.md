@@ -395,6 +395,30 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   hash, `PASSWORD_BREACH_RANGE_URL`), `api.riksbank.se` (exchange rates).
   Email, push, payments and backups go to the hosts the operator configures.
 
+### Public club pages (P3.11, ADR 0077)
+
+- The only personal data the product gives to somebody who has not logged in.
+  A visitor's request has an anonymous actor and **no tenant**: row-level
+  security gives it nothing, and it reads through `SECURITY DEFINER`
+  functions (`app.public_*`, migration 0104) that answer with ready-made JSON
+  for clubs whose page is on. The helper that sets the tenant inside them is
+  granted to no role. `app.publishable_people` decides who may be named and
+  never returns a child's family name.
+- Answers are closed schemas without person IDs. A test walks every public
+  answer of the demo data for IDs, birth dates, children's family names and
+  login addresses; another asks the database directly as a visitor.
+- A page that is off answers exactly as one that does not exist.
+- **The web's proxy** takes `Cookie` and `Authorization` away from requests to
+  `/c/*` before anything else sees them, sets a header the browser cannot set
+  itself, and answers with a CSP that allows images from the site only, no
+  connections and no forms. No cookie is set.
+- The club's texts are shown as text or as the shared Markdown subset; its
+  colours are parsed and computed, never written through; its logo is
+  re-encoded by the worker and never an SVG.
+- Rate limits per address: 120 page requests and 600 pictures a minute.
+- Withdrawals and the protected flag take effect at the next request, on every
+  instance; if the cache's invalidation is lost, within 60 seconds.
+
 ### Data protection
 - TLS 1.3 to everyone who can (Caddy; 1.2 for older clients), with
   quantum-safe key exchange (X25519MLKEM768) where the client supports it, and

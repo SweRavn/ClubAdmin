@@ -1233,7 +1233,30 @@
     "badges_full": "Foreningen har allerede så mange merker som får plass i listen.",
     "badge_name_taken": "Det finnes allerede et merke med det navnet.",
     "badge_archived": "Det merket brukes ikke lenger. Last inn siden på nytt og prøv igjen.",
-    "badge_date_future": "Datoen kan ikke være i fremtiden."
+    "badge_date_future": "Datoen kan ikke være i fremtiden.",
+    "budget_period_taken": "Klubben har allerede et budsjett for den perioden.",
+    "budget_period_locked": "Perioden kan bare endres mens budsjettets første versjon er et utkast.",
+    "budget_books_required": "Et budsjett på kontoer krever at klubben fører regnskapet sitt her.",
+    "budget_start_unavailable": "Det finnes ikke noe slikt å starte fra. Begynn med et tomt budsjett.",
+    "budget_not_draft": "Bare et utkast kan endres. Lag en ny versjon.",
+    "budget_draft_exists": "Det finnes allerede et utkast. Fortsett med det.",
+    "budget_not_proposed": "Foreslå versjonen før den vedtas.",
+    "budget_empty": "Budsjettet har ingen beløp ennå.",
+    "budget_line_invalid": "En linje passer ikke i budsjettet. Last inn siden på nytt og prøv igjen.",
+    "budget_months_invalid": "Månedenes beløp må til sammen bli like mye som linjens beløp.",
+    "budget_group_locked": "Gruppens linjer er godkjent. Be den som styrer budsjettet om å låse dem opp.",
+    "budget_lines_full": "Budsjettet har for mange linjer.",
+    "budget_category_taken": "Kontoen eller kilden hører allerede til en annen kategori.",
+    "budget_agenda_item_missing": "Møtets sakliste har ingen sak for dokumentet. Legg til saken først.",
+    "budget_paper_unavailable": "Det finnes ikke noe vedtatt budsjett eller avsluttet regnskapsår å lage dokumentet av.",
+    "public_site_off": "Velg først hvordan siden skal se ut, så er det noe å vise.",
+    "public_item_not_allowed": "Foreningen tillater ikke at lagene viser det.",
+    "public_squads_not_allowed": "Foreningen har bestemt at dette lagets tropp ikke vises.",
+    "public_names_or_times": "Et barnelag viser enten hvem som er med eller når og hvor de trener, aldri begge deler.",
+    "public_contact_role_invalid": "Velg en av foreningens roller. For et lag: en av lagets roller.",
+    "public_contacts_full": "Listen er full. Fjern en kontakt først.",
+    "consent_confirmation_not_needed": "Det trengs ikke noe mer ja her.",
+    "consent_withdrawn_by_guardian": "En annen foresatt har sagt nei. Bare den personen kan si ja igjen."
   },
   "memberExport": {
     "columns": {
@@ -1268,7 +1291,9 @@
     "marketing": "Markedsføring",
     "federation_sharing": "Deling med forbund",
     "contacts_group": "Kontaktopplysninger til laget",
-    "contacts_club": "Kontaktopplysninger til klubben"
+    "contacts_club": "Kontaktopplysninger til klubben",
+    "name_publication": "Navn på klubbens åpne nettside",
+    "contact_publication": "Navn og verv på klubbens åpne nettside"
   },
   "memberExports": {
     "title": "Eksporter av medlemsregisteret",
@@ -2759,6 +2784,12 @@
     },
     "contacts_club": {
       "v1": "Alle i {club} kan se telefonnummeret du har delt med klubben, slik at medlemmer kan nå deg. Du kan når som helst trekke tilbake samtykket; det gjelder straks."
+    },
+    "name_publication": {
+      "v1": "{club} kan vise navnet ditt (eller barnets) på klubbens åpne nettside, der alle på internett kan lese det: i lagets tropp sammen med draktnummer, og i tekster om lagets kamper og aktiviteter. Av den som er under 18 år vises bare fornavnet, av voksne hele navnet. Fødselsdato, kontaktopplysninger og portrett vises aldri på grunnlag av dette samtykket, og klubben ber søkemotorene om ikke å ta med sider med barns navn. Fra 13 år sier barnet selv ja, og en foresatt også til barnet er gammelt nok til å bestemme alene. Du kan når som helst trekke samtykket tilbake: da forsvinner navnet fra siden med en gang. Det andre allerede har kopiert, kan klubben ikke ta tilbake."
+    },
+    "contact_publication": {
+      "v1": "{club} kan vise navnet og vervet ditt på klubbens åpne nettside, der alle på internett kan lese det: blant klubbens kontakter og som leder på lagets side. Din egen e-postadresse og ditt eget telefonnummer vises ikke; klubben kan vise en adresse som hører til vervet. Samtykket gjelder bare voksne og så lenge du har vervet. Du kan når som helst trekke det tilbake: da forsvinner navnet fra siden med en gang. Det andre allerede har kopiert, kan klubben ikke ta tilbake."
     }
   },
   "privacyPolicy": {
@@ -2833,6 +2864,48 @@
       "chat": {
         "title": "Chat",
         "body": "Hvis klubben bruker chat, lagres meldinger, hvem som er med i hver chat og hvorfor, lesemerker og reaksjoner. Meldinger lagres så lenge chatten finnes; en slettet melding skjules men lagres, og tidligere versjoner av redigerte meldinger lagres. Ingen voksen kan være alene med et barn i en chat: barnets foreldre legges til automatisk og kan alltid se hvilke chatter barnet er med i. Den som melder noe i en chat er ukjent for den som meldes. Klubbens trygghetsansvarlige mottar meldinger og leser en meldt chat bare når to av dem er enige, og hver lesing logges. Meldinger eldre enn tre år vises bare for dem som er med i chatten og, ved en melding, for de trygghetsansvarlige."
+      }
+    },
+    "v3": {
+      "controller": {
+        "title": "Hvem som er ansvarlig",
+        "body": "{club} (organisasjonsnummer {organizationNumber}) er behandlingsansvarlig for opplysningene om sine medlemmer, deres foresatte og sine ledere. {product} behandler opplysningene på vegne av klubben."
+      },
+      "data": {
+        "title": "Hva vi lagrer",
+        "body": "Navn, fødselsdatoer, kontaktopplysningene du velger å dele med klubben, medlemskap, lag og grupper, verv, svar på aktiviteter og oppmøte, påmeldinger til arrangementer og samtykkene du gir."
+      },
+      "purposes": {
+        "title": "Hvorfor",
+        "body": "For å drive klubben: medlemskap, lag, aktiviteter, kommunikasjon, årsrapporter og tilskuddsrapporter. Det meste trengs for medlemskapet ditt; det som er frivillig, bygger på samtykket ditt."
+      },
+      "consents": {
+        "title": "Samtykker",
+        "body": "Klubben ber om disse samtykkene: {purposes}. Du gir eller trekker tilbake hvert enkelt, når som helst, i {product}. Barn under samtykkealderen representeres av foresatte."
+      },
+      "retention": {
+        "title": "Hvor lenge",
+        "body": "Når du har forlatt klubben, lagrer vi kontaktopplysningene dine i {formerMemberMonths} måneder; deretter er bare medlemsnummer, medlemsdatoer og medlemstype, grupper og verv igjen. Svar og oppmøte lagres i {attendanceMonths} måneder etter aktiviteten. Revisjonsloggen lagres i {auditMonths} måneder og endringshistorikken i {historyMonths} måneder. Personer uten pålogging og uten tilknytning til noen klubb slettes etter {orphanMonths} måneder."
+      },
+      "recipients": {
+        "title": "Hvem som mottar opplysninger",
+        "body": "Forbundene klubben tilhører, i den grad reglene deres krever, og leverandørene av drift, e-post og push-varsler som {product} bruker. Opplysninger selges aldri."
+      },
+      "rights": {
+        "title": "Dine rettigheter",
+        "body": "Du kan se hvilke opplysninger klubben har om deg, rette dem, laste dem ned, få dem slettet når de ikke lenger trengs, protestere mot behandlingen og trekke tilbake samtykkene dine. Du kan klage til Datatilsynet."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Spørsmål om personvern: {contact}."
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "Hvis klubben bruker chat, lagres meldinger, hvem som er med i hver chat og hvorfor, lesemerker og reaksjoner. Meldinger lagres så lenge chatten finnes; en slettet melding skjules men lagres, og tidligere versjoner av redigerte meldinger lagres. Ingen voksen kan være alene med et barn i en chat: barnets foreldre legges til automatisk og kan alltid se hvilke chatter barnet er med i. Den som melder noe i en chat er ukjent for den som meldes. Klubbens trygghetsansvarlige mottar meldinger og leser en meldt chat bare når to av dem er enige, og hver lesing logges. Meldinger eldre enn tre år vises bare for dem som er med i chatten og, ved en melding, for de trygghetsansvarlige."
+      },
+      "public_page": {
+        "title": "Klubbens åpne nettside",
+        "body": "Hvis klubben har slått på den åpne nettsiden sin, kan alle på internett lese den. En person vises der bare med eget samtykke, et barn bare hvis også en foresatt har sagt ja, og av barn vises bare fornavnet. Den som har skjermet identitet, vises aldri. Trekker du samtykket tilbake, forsvinner opplysningen fra siden med en gang. Siden setter ingen informasjonskapsler og sporer ikke besøkende."
       }
     }
   },
@@ -3021,7 +3094,10 @@
       "scheduled": "Opplysningene til {name} slettes {date}.",
       "cancel": "Avbryt slettingen",
       "cancelled": "Slettingen er avbrutt."
-    }
+    },
+    "waitingForPerson": "Den foresatte har sagt ja. Barnet må også si ja, med sin egen innlogging.",
+    "waitingForGuardian": "Barnet har sagt ja. En foresatt må også si ja.",
+    "confirm": "Jeg sier også ja"
   },
   "dataExport": {
     "title": "Opplysninger om {name}",
@@ -3201,7 +3277,9 @@
       "registeredByPersonId": "Påmeldt av",
       "rolePreset": "Rolle",
       "uses": "Brukt",
-      "details": "Opplysninger"
+      "details": "Opplysninger",
+      "guardianConfirmedAt": "Den foresatte sa også ja",
+      "guardianConfirmedByPersonId": "Foresatt som også sa ja"
     }
   },
   "history": {
@@ -3316,7 +3394,11 @@
       "sequence": "Versjon",
       "meet_place": "Oppmøtested",
       "address": "Adresse",
-      "jersey_number": "Draktnummer"
+      "jersey_number": "Draktnummer",
+      "public_squads": "Tropper på nettsiden",
+      "public_post_approval": "Hvem som godkjenner innlegg",
+      "public_children_months": "Måneder barn vises i innlegg",
+      "guardian_confirmed_at": "Foresattes ja"
     },
     "resources": {
       "person": "Person",
@@ -3631,7 +3713,32 @@
       "person_badge_given": "{actor} delte ut et merke",
       "person_badge_taken_back": "{actor} tok tilbake et merke",
       "match_rule_note_changed": "{actor} endret klubbens tillegg til reglene",
-      "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har"
+      "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har",
+      "budget_created": "{actor} opprettet et budsjett",
+      "budget_changed": "{actor} endret et budsjett",
+      "budget_deleted": "{actor} slettet et budsjettutkast",
+      "budget_version_created": "{actor} laget en ny versjon av et budsjett",
+      "budget_version_proposed": "{actor} foreslo et budsjett",
+      "budget_version_adopted": "{actor} noterte at et budsjett ble vedtatt",
+      "budget_version_deleted": "{actor} slettet et utkast til et budsjett",
+      "budget_lines_changed": "{actor} endret beløp i et budsjett",
+      "budget_lines_locked": "{actor} godkjente en gruppes linjer i et budsjett",
+      "budget_lines_unlocked": "{actor} låste opp en gruppes linjer i et budsjett",
+      "budget_settings_changed": "{actor} endret hvem som vedtar klubbens budsjett",
+      "budget_category_created": "{actor} la til en budsjettkategori",
+      "budget_category_changed": "{actor} endret en budsjettkategori",
+      "budget_papers_requested": "{actor} bestilte budsjettdokumenter til et møte",
+      "budget_papers_rendered": "Et budsjettdokument til et møte ble ferdig",
+      "budget_purged": "Et budsjett ble slettet da lovens tid for å oppbevare regnskapet var ute",
+      "public_site_turned_on": "{actor} slo på foreningens åpne nettside",
+      "public_site_turned_off": "{actor} slo av foreningens åpne nettside",
+      "public_site_changed": "{actor} endret foreningens åpne nettside",
+      "public_site_group_changed": "{actor} endret hva en gruppe viser på nettsiden",
+      "public_site_logo_added": "{actor} lastet opp en logo til nettsiden",
+      "public_site_thing_shown": "{actor} valgte å vise noe på nettsiden",
+      "public_site_thing_hidden": "{actor} skjulte noe på nettsiden",
+      "public_site_contacts_changed": "{actor} endret kontaktene på nettsiden",
+      "consent_guardian_confirmed": "{actor} sa ja til et samtykke som foresatt"
     }
   },
   "groupAdmin": {
@@ -4753,6 +4860,26 @@
         "name": "Dele ut merker",
         "description": "Kan se hvilke merker gruppens medlemmer har, dele dem ut og ta tilbake et som ble feil.",
         "example": "For eksempel kan en speiderleder gi fire speidere et merke på en gang."
+      },
+      "club_budget_read": {
+        "name": "Se budsjetter",
+        "description": "Kan se alle klubbens budsjetter og hvordan det går mot dem.",
+        "example": "For eksempel kan et styremedlem se hvor mye av årets budsjett som er brukt."
+      },
+      "club_budget_manage": {
+        "name": "Administrere budsjetter",
+        "description": "Kan opprette og endre budsjetter, godkjenne lagenes linjer, foreslå og notere når budsjettet vedtas, og lage dokumentene til årsmøtet.",
+        "example": "For eksempel kan kassereren lage neste års budsjett fra årets resultat."
+      },
+      "club_public_pages_manage": {
+        "name": "Administrere foreningens nettside",
+        "description": "Kan slå foreningens åpne nettside av og på, og bestemme hvordan den ser ut og hva lagene kan vise for alle.",
+        "example": "For eksempel kan den som har ansvar for informasjon velge farger og skrive om klubben."
+      },
+      "group_public_page_manage": {
+        "name": "Administrere lagets side",
+        "description": "Kan velge hva laget viser på foreningens åpne nettside, innenfor det foreningen tillater.",
+        "example": "For eksempel kan en hovedtrener vise lagets resultater og treningstider."
       }
     }
   },
@@ -5850,7 +5977,8 @@
     "automations": "Automatiseringer",
     "watches": "Overvåking",
     "cashDesks": "Lagkasser",
-    "matchFormats": "Kampoppstillinger"
+    "matchFormats": "Kampoppstillinger",
+    "publicSite": "Nettside"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -8484,5 +8612,263 @@
     "addNamed": "Legg til {form}",
     "backToAll": "Vis alle regler",
     "searchButton": "Søk"
+  },
+  "budgetPapers": {
+    "kind": {
+      "proposal": "Forslag til budsjett",
+      "followUp": "Budsjett og regnskap",
+      "incomeStatement": "Resultatregnskap",
+      "balanceSheet": "Balanse"
+    },
+    "period": "Periode: {from} – {to}",
+    "madeOn": "Laget {date}",
+    "amountsIn": "Beløp i {currency}",
+    "version": "Versjon {number}",
+    "throughDate": "Regnskap til og med {date}",
+    "wholeClub": "Hele klubben",
+    "clubItself": "Klubben selv",
+    "income": "Inntekter",
+    "costs": "Kostnader",
+    "incomeTotal": "Sum inntekter",
+    "costsTotal": "Sum kostnader",
+    "result": "Resultat",
+    "columns": {
+      "item": "Post",
+      "budget": "Budsjett",
+      "outcome": "Regnskap",
+      "difference": "Avvik",
+      "previous": "Året før",
+      "current": "I år",
+      "opening": "Inngående",
+      "closing": "Utgående"
+    },
+    "assets": "Eiendeler",
+    "equityAndLiabilities": "Egenkapital og gjeld",
+    "equity": "Egenkapital",
+    "liabilities": "Gjeld",
+    "resultForYear": "Årets resultat",
+    "assetsTotal": "Sum eiendeler",
+    "equityAndLiabilitiesTotal": "Sum egenkapital og gjeld",
+    "unassigned": "Uten kategori",
+    "noLines": "Ingen beløp",
+    "unknown": "–",
+    "summaryNote": "Klubbens egen sammenstilling fra {product}, ikke et formelt årsregnskap.",
+    "page": "Side {page} av {pages}",
+    "folder": "Budsjettdokumenter",
+    "defaultName": "Budsjett {years}"
+  },
+  "publicSite": {
+    "menu": "Meny",
+    "pages": {
+      "home": "Forside",
+      "teams": "Lag og grupper",
+      "events": "Arrangementer",
+      "documents": "Dokumenter",
+      "contact": "Kontakt",
+      "privacy": "Slik behandler vi personopplysninger"
+    },
+    "blocks": {
+      "groups": "Lag og grupper",
+      "open_places": "Begynn hos oss",
+      "events": "Kommende arrangementer",
+      "documents": "Dokumenter",
+      "contacts": "Kontakt"
+    },
+    "parts": {
+      "leaders": "Ledere",
+      "results": "Resultater",
+      "upcoming": "Kommende kamper",
+      "trainingTimes": "Treningstider",
+      "events": "Arrangementer",
+      "contacts": "Kontakt"
+    },
+    "places": {
+      "open": "Det er ledig plass",
+      "queue": "Det er venteliste"
+    },
+    "born": "født {years}",
+    "match": "Kamp",
+    "toSquad": "Se troppen",
+    "squadOf": "Troppen i {team}",
+    "signUp": "Meld deg på innen {until}",
+    "join": "Vil du være med?",
+    "seeAll": "Vis alle",
+    "later": "Vis senere arrangementer",
+    "login": "Logg inn",
+    "madeWith": "Siden er laget med {product}.",
+    "welcome": "Velkommen til {club}. Her kommer det snart mer om oss.",
+    "nothingYet": "Her er det ingenting å vise akkurat nå.",
+    "privacyIntro": "{club} har ansvaret for opplysningene på denne siden. Den som vises her, eller barnets foresatte, kan når som helst få fjernet navnet: logg inn og trekk samtykket tilbake, eller kontakt klubben. Siden bruker ingen informasjonskapsler og teller ingen besøkende.",
+    "noPolicy": "Klubben har ikke publisert noen lengre tekst om personopplysninger."
+  },
+  "publicSiteAdmin": {
+    "title": "Nettside",
+    "intro": "Klubbens side for alle på internett. Den fylles av seg selv med det dere allerede har her: lag, arrangementer, resultater og kontakter. Dere velger hva som vises.",
+    "shown": "Vises",
+    "hidden": "Vises ikke",
+    "off": {
+      "title": "Ingen kan se siden",
+      "text": "Når du slår den på, kan alle på internett lese dette:",
+      "people": "{squads, select, none {Ingen spilleres navn.} adults {Navn på voksne spillere som har sagt ja, i lag som velger å vise troppen sin.} other {Navn på spillere som har sagt ja, barn med fornavn, i lag som velger å vise troppen sin.}} {contacts, select, yes {Navn på kontakter som har sagt ja.} other {Ingen kontakter ennå.}}",
+      "button": "Vis siden for alle"
+    },
+    "on": {
+      "title": "Alle kan se siden",
+      "button": "Steng siden",
+      "hint": "Stenger du siden, forsvinner den med en gang. Søkemotorer og andre kan fortsatt ha kopier."
+    },
+    "consents": {
+      "title": "Navn krever et ja",
+      "text": "Navn i tropper og blant kontakter vises bare for dem som har sagt ja. Før dere kan spørre medlemmene, må styret vedta at dere gjør det. Skriv inn vedtaket her, så får medlemmene spørsmålet.",
+      "button": "Spør medlemmene",
+      "askManager": "Den som styrer klubbens innstillinger, kan skrive inn vedtaket."
+    },
+    "look": {
+      "title": "Utseende",
+      "themes": {
+        "clear": "Ren",
+        "bold": "Kraftig",
+        "classic": "Klassisk"
+      },
+      "primary": "Klubbens farge",
+      "accent": "Andre farge",
+      "oneColour": "Bare én farge",
+      "save": "Lagre fargene",
+      "adjusted": {
+        "primary": "Vi gjorde fargen din litt mørkere i overskrifter og lenker, så teksten kan leses.",
+        "accent": "Vi gjorde den andre fargen din litt mørkere, så knapper og linjer synes."
+      }
+    },
+    "logo": {
+      "title": "Logo",
+      "alt": "Klubbens logo",
+      "choose": "Velg et bilde (JPEG, PNG eller WebP, høyst {mb} MB)",
+      "upload": "Last opp",
+      "remove": "Fjern logoen",
+      "processing": "Bildet kontrolleres. Det vises om litt.",
+      "failed": "Bildet kunne ikke brukes. Prøv et annet."
+    },
+    "content": {
+      "title": "Innhold",
+      "about": "Om klubben",
+      "saveAbout": "Lagre teksten",
+      "order": "Delene på forsiden, ovenfra og ned. Dra i dem eller bruk pilene. Det som er tomt, vises ikke.",
+      "up": "Flytt {block} opp",
+      "down": "Flytt {block} ned"
+    },
+    "blocks": {
+      "about": "Om klubben",
+      "news": "Nyheter",
+      "events": "Arrangementer",
+      "groups": "Lag og grupper",
+      "open_places": "Ledige plasser",
+      "documents": "Dokumenter",
+      "contacts": "Kontakt"
+    },
+    "blockHints": {
+      "about": "Teksten om klubben.",
+      "news": "Nyheter.",
+      "events": "Arrangementer som noen har valgt å vise.",
+      "groups": "Navn og aldre på lag og grupper.",
+      "open_places": "Hvilke grupper som har plass eller venteliste, om gruppen viser det.",
+      "documents": "Dokumenter som er for alle.",
+      "contacts": "Kontaktene dere legger inn her."
+    },
+    "items": {
+      "leaders": {
+        "name": "Ledere",
+        "hint": "Navn på ledere som har sagt ja til å være kontakt."
+      },
+      "squad": {
+        "name": "Tropp",
+        "hint": "Navn og draktnummer på dem som har sagt ja. Barn vises med fornavn."
+      },
+      "results": {
+        "name": "Resultater",
+        "hint": "Avsluttede kamper der dere har ført resultatet her."
+      },
+      "upcoming": {
+        "name": "Kommende kamper",
+        "hint": "Motstander og dag. Tid og sted vises ikke for barnelag som viser navn."
+      },
+      "training_times": {
+        "name": "Treningstider",
+        "hint": "Ukens tider og steder."
+      }
+    },
+    "teams": {
+      "title": "Lagenes sider",
+      "text": "Velg hva lagene får vise. Hvert lag bestemmer så selv hva det vil vise av det.",
+      "allowed": "Tillatt",
+      "notAllowed": "Ikke tillatt",
+      "groups": "Lag på siden",
+      "noGroups": "Klubben har ingen lag ennå."
+    },
+    "squads": {
+      "title": "Hvilke lag får vise troppen sin?",
+      "text": "Vi anbefaler å begynne med bare voksne. Barnelag kan vise resultater uten å vise hvem som spiller.",
+      "none": "Ingen",
+      "adults": "Bare voksne",
+      "all": "Alle, også barn",
+      "allWarning": "Et fornavn, et lag og et sted kan være nok til å finne et barn. For yngre barn må en foresatt ha sagt ja, og når barnet er gammelt nok, må det også selv si ja. Ingen skal føle seg tvunget."
+    },
+    "contacts": {
+      "title": "Kontakter",
+      "text": "Bruk klubbens adresse, ikke noens private. Velger du en rolle, vises navnet på den som har den nå, om personen har sagt ja.",
+      "role": "Rolle i klubben",
+      "noRole": "Ingen, jeg skriver et eget navn",
+      "scopes": {
+        "club": "I klubben",
+        "group": "I et lag"
+      },
+      "label": "Eget navn, for eksempel Kontor",
+      "group": "Gjelder",
+      "wholeClub": "Hele klubben",
+      "email": "E-post",
+      "phone": "Telefon",
+      "add": "Legg til",
+      "remove": "Fjern"
+    },
+    "search": {
+      "title": "Søkemotorer",
+      "text": "Får siden komme med når noen søker på internett? Barnelagenes tropper kommer aldri med.",
+      "yes": "Ja",
+      "no": "Nei"
+    },
+    "preview": {
+      "title": "Slik ser siden ut",
+      "text": "Forsiden med det som finnes akkurat nå.",
+      "none": "Velg noe her, så vises siden."
+    },
+    "mark": {
+      "title": "På klubbens nettside",
+      "event": "Arrangementet kan ses av alle på internett når nettsiden er på.",
+      "result": "Resultatet vises på lagets side om laget viser resultater."
+    },
+    "blocked": {
+      "club": "Klubben har ikke tillatt dette.",
+      "squads": "Klubben lar ikke dette laget vise troppen sin.",
+      "names_or_times": "Går ikke sammen med valget mellom navn og tider."
+    },
+    "team": {
+      "title": "Lagets side",
+      "link": "Lagets side",
+      "intro": "Det laget viser for alle på internett, på klubbens nettside.",
+      "siteOff": "Klubbens nettside er ikke på, så ingen ser dette ennå.",
+      "hidden": "Klubben viser ikke dette laget på nettsiden.",
+      "items": "Hva vil laget vise?",
+      "shows": {
+        "title": "Navn eller tider?",
+        "text": "Et barnelag kan vise hvem barna er, eller når og hvor de trener. Aldri begge.",
+        "names": "Navn",
+        "times": "Tider og steder"
+      },
+      "resultsHint": "For barn under 13 er idrettens råd å ikke løfte fram resultater.",
+      "squadCount": "{shown} av {total} vises.",
+      "toConsents": "Se samtykker",
+      "introduction": "Kort om laget",
+      "introductionHint": "Ikke skriv noen barns navn her.",
+      "saveIntroduction": "Lagre teksten"
+    }
   }
 }

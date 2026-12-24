@@ -76,7 +76,11 @@ describe("packs", () => {
       ownAccountMinAge: 13,
       adultAge: 18,
       childSelfBookingAge: 13,
+      publicationAge: 16,
     });
+    // P3.11: Norway asks for a consent per picture of a child, from both.
+    expect(NO.ageRules.publicationAge).toBe(18);
+    expect([SE.childPictures, NO.childPictures]).toEqual(["standing_consent", "unavailable"]);
     expect(NO.localeDefaults).toEqual({
       locale: "nb-NO",
       timeZone: "Europe/Oslo",

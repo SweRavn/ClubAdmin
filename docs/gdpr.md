@@ -49,6 +49,9 @@
 
 - Chat (Phase 2): [`dpia-chat.md`](dpia-chat.md) (children's safety in
   mixed environments, unlimited retention; ADR 0047).
+- Public club pages (P3.11): [`dpia-public-pages.md`](dpia-public-pages.md)
+  (children's names read by everyone; ADR 0077). A draft: the maintainer must
+  approve its judgement before the hosted service turns the feature on.
 
 ## Legal bases (typical, club can adjust)
 
@@ -63,6 +66,7 @@
 | Playing time and line-ups in matches (P3.22, ADR 0072) | Legitimate interest (the coach plans substitutions and gives everyone time to play); shown only to the team's coaches, never in notices, feeds or chat; a person's own export has their own minutes; the event log names a match's own rows, not people, and erasure empties the link. That a player left the pitch is kept, never why, except a red card. A club can turn it off |
 | Details about a member in a group, and the part of the group they are in (P3.23, ADR 0073) | Legitimate interest (the group's leaders plan its activities); a number, a date, yes or no, or one of the choices the club has written, never free text; the form says not to ask about health or anything sensitive; each detail is read by the group or only by its leaders, as the club decides; in the person's own export; emptied on erasure |
 | Badges a club has given a member (P3.23 C, ADR 0073) | Legitimate interest (the club shows what its members have learnt); the badge, the date and who gave it; read by the person, their guardians and their groups' leaders only, never public; in the person's own export; deleted when taken back, on erasure and when a former member's profile is purged |
+| Names on a club's public page (P3.11, ADR 0077): players in squads, and contacts | Consent for a purpose of its own (`name_publication`, `contact_publication`), asked for after the board's decision; for children a full guardian's, from the consent age also the child's own, until the country pack's publication age; withdrawn by any of them, effective at the next request. Children by first name only, never with a birth year, a portrait or coming times and places; never a protected person. The page's teams, results and events name nobody (legitimate interest). No copy is stored |
 | Coaches' notes at matches, spoken and written (P3.22, ADR 0072) | Legitimate interest (the coach plans training); read by the author, and by the team's coaches only when the author shares the note; the app says not to record anything about health when it records; encrypted on the phone and removed from it once sent, scanned before it can be played, no transcription; in the author's own export. A club can turn them off |
 | Dietary choices and allergies (P3.4, ADR 0062) | Explicit consent (art. 9(2)(a): allergies are health data, halal and kosher can reveal religion), given by the person from the consent age, by a guardian who acts for a younger child; purpose: food at the clubs' activities. Sealed (field-level encryption); shown only to the person, their guardians (`act_on_behalf`, `see_medical`), the leaders of the person's groups and the organisers of an event that serves food; exports need MFA and are audited; never in notices, logs or the member export. Withdrawing the consent deletes it |
 | Profile pictures (P3.3, ADR 0061) | Consent, given by uploading (a guardian for a child below the consent age) and withdrawn by removing the picture; shown only to those who see the person's name, never in feeds, emails, push, exports or history; metadata stripped by re-encoding on the server |
@@ -171,6 +175,7 @@ what). The club's privacy notice says so.
 | Payment requests, attempts, refunds and receipts (P3.6; retention: `payments:retention`, daily) | Seven years after the end of the calendar year in which the request ended (paid, cancelled or refunded); never while open, nor while a fee invoice or a team cash desk's share refers to it. Kept on erasure |
 | Member fee invoices, credit notes, their lines, payments and reminders with their PDFs (P3.7; retention: `fees:retention`, daily) | Seven years after the end of the calendar year in which the invoice was settled (paid or credited; Bokföringslagen); never while open. Kept on erasure |
 | Team cash desks (P3.8; retention: `accounting:retention`, daily): entries, receipts, contributions, shares, transfers and reconciliations | The country pack's accounting period, as the club's books: a day in one of the club's fiscal years follows that year, otherwise its calendar year (Sweden seven years after the end of the calendar year, Norway five years); then the rows dated through it are deleted, an entry a later entry reverses with that entry, open contributions never; a closed desk once nothing of it is left. The desk's receipts cannot be deleted through the documents module; retention deletes them as files with their entries (ADR 0049). Kept on erasure. The record history keeps the deleted rows for its own period |
+| Club budgets (P3.10, ADR 0076; retention: `accounting:retention`, daily): amounts per group, no personal data but who made, proposed and recorded a version | As the books of their period (Sweden seven years after the end of the calendar year it ended in, Norway five years), then deleted with their papers unless a meeting's agenda has them; a draft when the club deletes it. Kept on erasure |
 | Chat messages (retention: `chat_messages`, planned) | Until room deleted, or club rule (e.g. 2 years) |
 | Grant reports (P2.7: a period's evaluation with person IDs and reason codes, the totals, who locked it; no names, no personal identity numbers) | Kept by the club as the documentation the grant rules require (LOK: the club keeps its basis for the application); a retention rule per scheme is planned (`grant_reports`). An erased person's ID stays in a report but no longer leads to a name. Locking and exports stay in the audit log |
 | Background-check verification metadata (P2.8: type, country, issued, verified, by whom, how, until when; never the document, a picture, a code or a negative outcome; retention: `background_checks`) | Kept until someone with `club.background_checks.manage` deletes it (audited, no automatic deletion). Trygghet → Registerutdrag lists a record for deletion 12 months after the person last held a role that needs a check; a newer record supersedes the older one (kept until deleted as well). Erasure deletes a person's records and requests |
@@ -221,6 +226,9 @@ restore, through the anonymisation ledger); retention in the table above.
 
 - Default privacy settings for minors are the strictest: no public profile,
   no name in public pages or streams without guardian consent.
+- Public pages (ADR 0077): children's squads only if the club allows it
+  (default no), the team turns it on and each child's consent is complete;
+  first names only; names and coming times are alternatives; never indexed.
 - Safe communication rules (see `domain-model.md`).
 - Streaming and photos of children require explicit consent per child; the
   stream UI shows which participants lack consent.

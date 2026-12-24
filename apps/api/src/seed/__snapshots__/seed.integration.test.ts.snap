@@ -102,8 +102,10 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         ],
       },
       "consents": [
+        "oskar: name_publication by oskar",
         "oskar: photo_publication by oskar",
         "maja: photo_publication by erik",
+        "ahmed: contact_publication by ahmed",
       ],
       "country": "SE",
       "employments": [
@@ -260,9 +262,14 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
         ],
       },
       "consents": [
+        "anna: contact_publication by anna",
         "anna: contacts_group by anna",
+        "elsa: name_publication by anna",
         "elsa: photo_publication by anna",
+        "maja: name_publication by erik",
         "maja: photo_publication by erik",
+        "johan: contact_publication by johan",
+        "johan: name_publication by johan",
         "generated: photo_publication by johan",
       ],
       "country": "SE",

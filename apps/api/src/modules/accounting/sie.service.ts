@@ -102,7 +102,7 @@ export class SieService {
       }
       const objects = await repo.objects(tx);
       const sums = await reports.accountSums(tx, {
-        yearId: year.id,
+        year,
         from: year.startsOn,
         to: year.endsOn,
       });

@@ -306,10 +306,37 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "cash_desk.purged",
   // Sections and collections (P3.20): "moved: group" alone would add a verb.
   "group.moved",
+  // Club budgets (P3.10): "adopted: version" says too little.
+  "budget.created",
+  "budget.changed",
+  "budget.deleted",
+  "budget.version.created",
+  "budget.version.proposed",
+  "budget.version.adopted",
+  "budget.version.deleted",
+  "budget.lines.changed",
+  "budget.lines.locked",
+  "budget.lines.unlocked",
+  "budget.settings.changed",
+  "budget.category.created",
+  "budget.category.changed",
+  "budget.papers.requested",
+  "budget.papers.rendered",
+  "budget.purged",
   "badge.created",
   "badge.changed",
   "person.badge.given",
   "person.badge.taken_back",
+  // Public club pages (P3.11).
+  "public_site.turned_on",
+  "public_site.turned_off",
+  "public_site.changed",
+  "public_site.group_changed",
+  "public_site.logo_added",
+  "public_site.thing_shown",
+  "public_site.thing_hidden",
+  "public_site.contacts_changed",
+  "consent.guardian_confirmed",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

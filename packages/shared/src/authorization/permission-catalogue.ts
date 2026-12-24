@@ -302,6 +302,14 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.activity_profiles.manage": role("club", "activities"),
   "group.badges.award": role("group", "groups"),
   "person.badges.read": derived("group.badges.award"),
+  // Club budgets (P3.10): a group's budget follows keeping or reading its desk.
+  "club.budget.read": role("club", "finance", true),
+  "club.budget.manage": role("club", "finance", true),
+  "group.budget.read": derived("group.cash_desk.read"),
+  "group.budget.manage": derived("group.cash_desk.manage"),
+  "club.public_pages.manage": role("club", "club"),
+  "group.public_page.manage": role("group", "groups"),
+  "club.public_marks.set": derived("group.public_page.manage"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -405,6 +413,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   club_manager: {
     scope: "club",
     permissions: [
+      "club.public_pages.manage",
       "club.settings.update",
       "club.sizes.read",
       "club.roles.manage",
@@ -496,11 +505,18 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.watches.read",
       "club.watches.manage",
       "club.cash_desks.read",
+      "club.budget.read",
     ],
   },
   vice_chair: {
     scope: "club",
-    permissions: [...BOARD, "club.accounting.read", "club.watches.read", "club.cash_desks.read"],
+    permissions: [
+      ...BOARD,
+      "club.accounting.read",
+      "club.watches.read",
+      "club.cash_desks.read",
+      "club.budget.read",
+    ],
   },
   treasurer: {
     scope: "club",
@@ -524,6 +540,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.watches.read",
       "club.cash_desks.read",
       "club.cash_desks.manage",
+      "club.budget.read",
+      "club.budget.manage",
       // Installs automations within their own area (issue #39): installing
       // needs every permission the applet's triggers and actions need.
       "club.automations.manage",
@@ -543,7 +561,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   },
   board_member: {
     scope: "club",
-    permissions: [...BOARD, "club.accounting.read", "club.watches.read"],
+    permissions: [...BOARD, "club.accounting.read", "club.watches.read", "club.budget.read"],
   },
   deputy_board_member: { scope: "club", permissions: [...BOARD, "club.watches.read"] },
   // P3.5: the auditor reads the books and signs reopenings of adopted years
@@ -555,6 +573,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.accounting.sign_reopening",
       "club.accounting.audit",
       "club.cash_desks.read",
+      "club.budget.read",
     ],
   },
   nomination_committee: { scope: "club", permissions: [] },
@@ -565,7 +584,12 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
   },
   communications: {
     scope: "club",
-    permissions: ["club.announcements.send", "club.watches.read", "club.watches.manage"],
+    permissions: [
+      "club.announcements.send",
+      "club.watches.read",
+      "club.watches.manage",
+      "club.public_pages.manage",
+    ],
   },
   staff: { scope: "club", permissions: [] },
   // Children create channels too (P2.1, ADR 0047: visible to their guardians and leaders).
@@ -574,6 +598,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "group",
     permissions: [
       ...PLANNER,
+      "group.public_page.manage",
       "group.playing_time.manage",
       "group.match_score.record",
       "group.badges.award",
@@ -611,6 +636,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "group",
     permissions: [
       ...PLANNER,
+      "group.public_page.manage",
       "group.match_score.record",
       "group.channels.create",
       "group.documents.manage",
@@ -681,6 +707,8 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.match_score.record",
   // P3.23: owners see and give the group's badges, and appoint leaders who do.
   "group.badges.award",
+  // P3.11: owners decide what their group shows, and appoint leaders who do.
+  "group.public_page.manage",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

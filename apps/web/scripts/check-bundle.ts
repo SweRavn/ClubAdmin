@@ -13,6 +13,13 @@
 import { gzipSync } from "node:zlib";
 
 export const BUDGET_BYTES = 150 * 1024;
+/**
+ * A club's public page (P3.11) has no script of ours. React and Next.js alone
+ * are about 130 KB (measured 134.3 KB in all, 2026-12-24).
+ */
+export const PUBLIC_BUDGET_BYTES = 138 * 1024;
+export const budgetFor = (path: string): number =>
+  path.startsWith("/c/") ? PUBLIC_BUDGET_BYTES : BUDGET_BYTES;
 
 const compressed = (text: string) => gzipSync(Buffer.from(text), { level: 6 }).length;
 
@@ -53,14 +60,15 @@ if (import.meta.main) {
   for (const path of paths) {
     const { files, inline } = await initialJavaScript(baseUrl, cookie, path);
     const total = [...files.values()].reduce((a, b) => a + b, 0) + inline;
+    const budget = budgetFor(path);
     const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
     console.log(
-      `${path}: ${kb(total)} (${files.size} files, inline ${kb(inline)}) of ${kb(BUDGET_BYTES)}`,
+      `${path}: ${kb(total)} (${files.size} files, inline ${kb(inline)}) of ${kb(budget)}`,
     );
     for (const [file, size] of [...files].sort((a, b) => b[1] - a[1]).slice(0, 5)) {
       console.log(`  ${kb(size).padStart(9)}  ${file}`);
     }
-    if (total > BUDGET_BYTES) failed = true;
+    if (total > budget) failed = true;
   }
   if (failed) {
     console.error("Initial JavaScript over budget (docs/performance.md).");

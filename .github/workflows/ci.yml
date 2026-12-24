@@ -177,7 +177,7 @@ jobs:
           set -a; . ./.env.local; set +a
           E2E_PRODUCTION=1 pnpm --filter @laganda/web test:e2e
 
-      - name: Initial JavaScript budget (150 KB compressed)
+      - name: Initial JavaScript budget (150 KB compressed; 138 KB for public pages)
         working-directory: apps/web
         run: |
           set -a; . ../../.env.local; set +a
@@ -185,7 +185,8 @@ jobs:
           pnpm bundle:check https://laganda.localhost "$(node scripts/test-session.ts 0199a000-0000-7000-8000-000000000005)" \
             / /login /me /clubs/0199a000-0000-7000-8001-000000000002 \
             /clubs/0199a000-0000-7000-8001-000000000002/groups /groups/0199a000-0000-7000-8002-000000000007 \
-            "/people/0199a000-0000-7000-8000-000000000005?clubId=0199a000-0000-7000-8001-000000000002"
+            "/people/0199a000-0000-7000-8000-000000000005?clubId=0199a000-0000-7000-8001-000000000002" \
+            /c/strandvikens-vk /c/strandvikens-vk/teams/herr-senior/squad
 
       - name: Lighthouse CI (LCP, TBT, CLS, script size, accessibility)
         working-directory: apps/web

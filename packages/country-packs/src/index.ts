@@ -22,6 +22,7 @@ export {
   retentionPurgeDate,
   sectionOf,
 } from "./accounting.ts";
+export type { BudgetCategoryDefault, BudgetCategorySource, BudgetRules } from "./budgets.ts";
 export type { CashDeskCategoryDefault, CashDeskRules } from "./cash-desks.ts";
 export type { BankAccountKind, InvoicingRules, ReminderStep } from "./invoicing.ts";
 export {

@@ -15,8 +15,9 @@ import { join } from "node:path";
 import { sql } from "@laganda/db";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
-import { uuidv7 } from "@laganda/shared";
+import { publicSiteVersionKey, uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
+import { Redis } from "ioredis";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
@@ -89,7 +90,8 @@ let ids: {
 interface Case {
   /** "GET /api/v1/me/schedule" as the app writes it (path parameters in braces). */
   route: string;
-  persona: string;
+  /** null: a visitor who is not signed in (the public pages, P3.11). */
+  persona: string | null;
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   url: () => string;
   body?: () => Record<string, unknown>;
@@ -191,6 +193,13 @@ const resetWork = async () => {
   );
 };
 
+/** The public page's cached answers are old at the next request (P3.11). */
+async function resetPublicPage(): Promise<void> {
+  const valkey = new Redis(process.env.VALKEY_URL ?? "redis://127.0.0.1:6379");
+  await valkey.incr(publicSiteVersionKey(key("svk")));
+  await valkey.quit();
+}
+
 const CASES: Case[] = [
   // Grant reports (P2.7): SVK's LOK report for this half-year, evaluated
   // again (a draft): the club's held sessions by its date index, who was
@@ -265,6 +274,83 @@ const CASES: Case[] = [
     // the club's role assignments and permissions, the people: 3 statements, 76→80 pages.
     statements: 3,
     pages: 120,
+  },
+  // Club budgets (P3.10, ADR 0076): SVK's budget for its open year, followed
+  // in the books' monthly sums, and IK Norrbacka's, followed in what the
+  // modules report (made before its books were turned on), read by whole
+  // months through each module's club and date index.
+  {
+    route: "GET /api/v1/clubs/{clubId}/budgets",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/budgets`,
+    // a page with their versions: 1 statement, 2→2 pages.
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/budget-categories",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/budget-categories`,
+    // 1 statement, 1→1 pages.
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/lines",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/budget-versions/${clubBudgets.svk}/lines`,
+    // the version and a page of its lines: 2 statements, 3→3 pages.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/follow-up",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/budget-versions/${clubBudgets.svk}/follow-up`,
+    // version, budget, tree, lines, accounts and the year's monthly sums: 12 statements, 28→29 pages.
+    statements: 12,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/follow-up (no books)",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/budget-versions/${clubBudgets.ikn}/follow-up`,
+    // as above with each module's sums instead of the books': 12 statements, 72→45 pages.
+    statements: 12,
+    pages: 140,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/budget",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/budget`,
+    // the group, the budget of today, its follow-up and the drafts: 17 statements, 102→101 pages.
+    statements: 17,
+    pages: 200,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/budget-versions/{versionId}/lines",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/budget-versions/${clubBudgets.iknDraft}/lines`,
+    // 6 statements, 30→54 pages.
+    statements: 6,
+    pages: 90,
+  },
+  {
+    route: "PUT /api/v1/groups/{groupId}/budget-versions/{versionId}/lines",
+    persona: "peter",
+    method: "PUT",
+    url: () => `/api/v1/groups/${key("ikn-p2012")}/budget-versions/${clubBudgets.iknDraft}/lines`,
+    body: () => ({ lines: [{ categoryId: clubBudgets.category, amountMinor: 100_000 }] }),
+    // one upsert for all lines, the audit event: 9 statements, 60→87 pages.
+    statements: 9,
+    pages: 140,
   },
   // "Väntar på min signatur": Mikael (SVK's auditor) is asked to sign.
   {
@@ -728,6 +814,161 @@ const CASES: Case[] = [
     // Measured 25→39 pages.
     statements: 3,
     pages: 60,
+  },
+  // Public pages (P3.11), read by visitors who are not signed in. Measured as built, not
+  // from the cache: the reset makes the cached answers old.
+  {
+    // Measured 307→411 pages.
+    route: "GET /api/v1/public/clubs/{slug}/site",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/site",
+    statements: 2,
+    pages: 560,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 146→249 pages.
+    route: "GET /api/v1/public/clubs/{slug}/groups",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/groups",
+    statements: 2,
+    pages: 340,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 483→917 pages.
+    route: "GET /api/v1/public/clubs/{slug}/groups/{groupSlug}",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/groups/herr-senior",
+    statements: 2,
+    pages: 1240,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 157→295 pages.
+    route: "GET /api/v1/public/clubs/{slug}/groups/{groupSlug}/squad",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/groups/herr-senior/squad",
+    statements: 2,
+    pages: 400,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 12→20 pages.
+    route: "GET /api/v1/public/clubs/{slug}/events",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/events",
+    statements: 2,
+    pages: 30,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 27→81 pages.
+    route: "GET /api/v1/public/clubs/{slug}/contacts",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/contacts",
+    statements: 2,
+    pages: 110,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 12→19 pages.
+    route: "GET /api/v1/public/clubs/{slug}/privacy-policy",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/clubs/strandvikens-vk/privacy-policy",
+    statements: 2,
+    pages: 30,
+    reset: resetPublicPage,
+  },
+  {
+    // Measured 60→104 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-site",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-site`,
+    mfa: true,
+    statements: 5,
+    pages: 150,
+  },
+  {
+    // Measured 63→107 pages.
+    route: "PATCH /api/v1/clubs/{clubId}/public-site",
+    persona: "anna",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/public-site`,
+    body: () => ({ theme: "bold" }),
+    mfa: true,
+    statements: 6,
+    pages: 150,
+  },
+  {
+    // Measured 303→637 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-site/preview",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-site/preview`,
+    mfa: true,
+    statements: 2,
+    pages: 860,
+  },
+  {
+    // Measured 9→10 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-contacts",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-contacts`,
+    mfa: true,
+    statements: 2,
+    pages: 20,
+  },
+  {
+    // Measured 59→152 pages.
+    route: "GET /api/v1/groups/{groupId}/public-page",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/public-page`,
+    mfa: true,
+    statements: 6,
+    pages: 210,
+  },
+  {
+    // Measured 84→169 pages.
+    route: "PATCH /api/v1/groups/{groupId}/public-page",
+    persona: "erik",
+    method: "PATCH",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/public-page`,
+    body: () => ({ shows: "names" }),
+    mfa: true,
+    statements: 10,
+    pages: 230,
+  },
+  {
+    // Measured 29→69 pages.
+    route: "GET /api/v1/clubs/{clubId}/public-marks/{item}/{sourceId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/public-marks/groups/${key("svk-herr")}`,
+    mfa: true,
+    statements: 3,
+    pages: 100,
+  },
+  {
+    // Measured 35→78 pages.
+    route: "PUT /api/v1/clubs/{clubId}/public-marks/{item}/{sourceId}",
+    persona: "anna",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("svk")}/public-marks/groups/${key("svk-herr")}`,
+    body: () => ({ shown: true }),
+    mfa: true,
+    statements: 4,
+    pages: 110,
   },
   {
     route: "PATCH /api/v1/groups/{groupId}/works/{workId}",
@@ -2298,7 +2539,8 @@ const CASES: Case[] = [
       date: budgetDay(0),
       text: "Till föreningen",
     }),
-    statements: 32,
+    // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
+    statements: 35,
     pages: 500,
   },
   {
@@ -2453,7 +2695,8 @@ const CASES: Case[] = [
       text: "Cupavgift",
       payee: "Vårcupen",
     }),
-    statements: 36,
+    // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
+    statements: 39,
     pages: 480,
   },
   {
@@ -2464,7 +2707,8 @@ const CASES: Case[] = [
       `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}/entries/${cashDesk.fresh}/reversal`,
     body: () => ({ reason: "Fel belopp" }),
     reset: () => freshCashDeskEntry(),
-    statements: 40,
+    // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
+    statements: 43,
     pages: 520,
   },
   {
@@ -2808,10 +3052,14 @@ interface Measure {
 }
 
 async function measure(c: Case): Promise<Measure> {
-  const token = await devToken(key(c.persona), {
-    sid: `budget-${c.persona}`,
-    ...(c.mfa ? { mfa: true } : {}),
-  });
+  const headers = c.persona
+    ? {
+        authorization: `Bearer ${await devToken(key(c.persona), {
+          sid: `budget-${c.persona}`,
+          ...(c.mfa ? { mfa: true } : {}),
+        })}`,
+      }
+    : {};
   const request = async () => {
     const res = await app.app
       .getHttpAdapter()
@@ -2819,7 +3067,7 @@ async function measure(c: Case): Promise<Measure> {
       .inject({
         method: c.method,
         url: c.url(),
-        headers: { authorization: `Bearer ${token}` },
+        headers,
         ...(c.body ? { payload: c.body() } : {}),
       } satisfies InjectOptions);
     expect(res.statusCode, `${c.route}: ${res.body.slice(0, 200)}`).toBeLessThan(300);
@@ -3219,6 +3467,68 @@ async function addCashDeskData(desks: number, perDesk: number, old: number): Pro
   );
 }
 
+/** Versions of the budgets the cases read (P3.10): two adopted, one draft. */
+const clubBudgets = { svk: "", ikn: "", iknDraft: "", category: "" };
+
+async function addClubBudgets(): Promise<void> {
+  const year = new Date().getUTCFullYear();
+  const make = async (club: string, persona: string, startsOn: string, endsOn: string) => {
+    const url = `/api/v1/clubs/${key(club)}`;
+    const made = await asPersona<{ versions: { id: string }[] }>(
+      persona,
+      "POST",
+      `${url}/budgets`,
+      {
+        startsOn,
+        endsOn,
+      },
+    );
+    return { url, id: made.versions[0]!.id };
+  };
+  const adopt = async (persona: string, url: string, id: string) => {
+    await asPersona(persona, "POST", `${url}/budget-versions/${id}/proposal`, {});
+    await asPersona(
+      persona,
+      "POST",
+      `${url}/budget-versions/${id}/adoption`,
+      { adoptedOn: `${year}-01-01` },
+      true,
+    );
+  };
+  const { rows: accounts } = await t.query<{ id: string }>(
+    "admin",
+    `SELECT id FROM accounting_accounts WHERE club_id = $1 AND kind IN ('income', 'expense')
+       AND active AND number NOT LIKE '89%' ORDER BY number LIMIT 20`,
+    [key("svk")],
+  );
+  const svk = await make("svk", "sara", `${year}-01-01`, `${year}-12-31`);
+  await asPersona("sara", "PUT", `${svk.url}/budget-versions/${svk.id}/lines`, {
+    lines: accounts.map((x) => ({ accountId: x.id, amountMinor: 1_000_000 })),
+  });
+  await adopt("sara", svk.url, svk.id);
+  clubBudgets.svk = svk.id;
+  const ikn = await make("ikn", "peter", `${year}-01-01`, `${year}-12-31`);
+  const { items } = await asPersona<{ items: { id: string }[] }>(
+    "peter",
+    "GET",
+    `${ikn.url}/budget-categories`,
+  );
+  clubBudgets.category = items[0]!.id;
+  const lines = items.flatMap((c) =>
+    [null, key("ikn-p2012")].map((groupId) => ({
+      groupId,
+      categoryId: c.id,
+      amountMinor: 1_000_000,
+    })),
+  );
+  await asPersona("peter", "PUT", `${ikn.url}/budget-versions/${ikn.id}/lines`, { lines });
+  await adopt("peter", ikn.url, ikn.id);
+  clubBudgets.ikn = ikn.id;
+  const next = await make("ikn", "peter", `${year + 1}-01-01`, `${year + 1}-12-31`);
+  await asPersona("peter", "PUT", `${next.url}/budget-versions/${next.id}/lines`, { lines });
+  clubBudgets.iknDraft = next.id;
+}
+
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 /** All of them; with BUDGET_ONLY only the routes that contain its text (while working on one). */
 const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
@@ -3409,6 +3719,8 @@ beforeAll(async () => {
     ...NO_RATE_LIMITS,
   });
   await addWatchData(1, 150, 60);
+  // Before IKN's books: its budget follows the modules.
+  await addClubBudgets();
   await addCashDesk();
   await addCashDeskData(20, 20, 20);
   await addCollection();

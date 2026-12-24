@@ -253,6 +253,19 @@ export function canRespondInGroup(actor: Actor, group: GroupRef): boolean {
   );
 }
 
+/** Decides what a team shows to everyone (P3.11): its leaders with the permission, its owners. */
+export const canManagePublicPage = (actor: Actor, group: GroupRef): boolean =>
+  !actor.onBehalfOf && (actor.holds("group.public_page.manage", group) || actor.ownsGroup(group));
+
+/**
+ * Shows or hides one thing on the public page (P3.11): who manages the
+ * club's page, or the page of one of the groups it belongs to.
+ */
+export const canMarkPublic = (actor: Actor, clubId: string, groups: readonly GroupRef[]): boolean =>
+  !actor.onBehalfOf &&
+  (actor.holds("club.public_pages.manage", clubId) ||
+    groups.some((g) => canManagePublicPage(actor, g)));
+
 /** Gives and takes back the group's badges (P3.23 part C). */
 const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
   actor.holds("group.badges.award", group) || actor.ownsGroup(group);
@@ -1402,6 +1415,47 @@ export const POLICIES: readonly Policy[] = [
   ),
   // Badges (P3.23 part C): the group's leaders and owners give them; a
   // person's are read by them, the person and the person's guardians.
+  // Club budgets (P3.10, ADR 0076). A group's budget follows its cash desk:
+  // its keepers fill in its lines, its readers follow it up, and a section's
+  // also below it. A collection holds no money: its sum is for those who
+  // read every group's.
+  definePolicy(
+    "club.budget.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.budget.read", resource.clubId) ||
+        actor.holds("club.budget.manage", resource.clubId)),
+  ),
+  definePolicy(
+    "club.budget.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.budget.manage", resource.clubId),
+  ),
+  definePolicy(
+    "group.budget.read",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.budget.read", resource.clubId) ||
+        actor.holds("club.budget.manage", resource.clubId) ||
+        actor.holds("club.cash_desks.read", resource.clubId) ||
+        actor.holds("club.cash_desks.manage", resource.clubId) ||
+        (resource.groupKind !== "collection" &&
+          (actor.holds("group.cash_desk.read", resource) ||
+            actor.holds("group.cash_desk.manage", resource)))),
+  ),
+  definePolicy(
+    "group.budget.manage",
+    "group",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.groupKind !== "collection" &&
+      (actor.holds("club.budget.manage", resource.clubId) ||
+        actor.holds("club.cash_desks.manage", resource.clubId) ||
+        actor.holds("group.cash_desk.manage", resource)),
+  ),
   definePolicy(
     "group.badges.award",
     "group",
@@ -1423,6 +1477,28 @@ export const POLICIES: readonly Policy[] = [
       )
     );
   }),
+  // Public club pages (P3.11, ADR 0077): the club's page; a team's page, by
+  // its leaders and owners. Marking a thing needs one of them; the service
+  // asks `canMarkPublic` about the groups of the thing itself.
+  definePolicy(
+    "club.public_pages.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.public_pages.manage", resource.clubId),
+  ),
+  definePolicy("group.public_page.manage", "group", ({ actor, resource }) =>
+    canManagePublicPage(actor, resource),
+  ),
+  definePolicy(
+    "club.public_marks.set",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.public_pages.manage", resource.clubId) ||
+        actor.holdsInAnyGroup("group.public_page.manage", resource.clubId) ||
+        actor.holds("group.public_page.manage", resource.clubId) ||
+        actor.ownsAnyGroup(resource.clubId)),
+  ),
   definePolicy(
     "club.activity_profiles.manage",
     "club",

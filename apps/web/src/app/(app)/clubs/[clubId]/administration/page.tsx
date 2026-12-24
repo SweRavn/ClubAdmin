@@ -175,6 +175,14 @@ export default async function AdministrationPage({ params }: Props) {
                 : String(unreadWatches)
               : null,
         },
+        // The club's page for everyone (P3.11).
+        {
+          key: "public-site",
+          kind: "manage",
+          href: `${base}/public-site`,
+          label: t("administration.publicSite"),
+          show: has("club.public_pages.manage"),
+        },
         {
           key: "grants",
           kind: "manage",

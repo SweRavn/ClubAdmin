@@ -233,6 +233,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 - WebSocket invalidation events instead of polling.
 - Images resized and served in modern formats (AVIF/WebP) via an image proxy
   (imgproxy) and CDN; lazy loaded.
+- The clubs' public pages (`/c/*`, P3.11) have no client JavaScript of ours:
+  only React's and Next.js's own, 134 KB when built, with a budget of 138 KB
+  (`scripts/check-bundle.ts`), and the same LCP budget as the member pages. The API's answer is cached in Valkey for 60
+  seconds per club and page, made by one request at a time, so many visitors
+  at once cost no SQL.
 - Route-level code splitting; heavy admin features (finance, reports) never in
   the member bundle.
 
@@ -295,12 +300,15 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The operators' watch sources (P3.19) | 1 | budget 50 |
   | The treasurer's cash desk overview, a desk's reconciliations, the categories (P3.8) | 7, 2, 1 | budget 40, 15, 10 |
   | A group's cash desk, the families' summary, a desk's entries (P3.8) | 8, 6, 7 | budget 50, 40, 70 |
-  | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 36, 40, 10 | budget 480, 520, 90 |
+  | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 39, 43, 10 | budget 480, 520, 90 |
   | A receipt's upload, its uploaded mark, its download link (P3.8) | 8, 6, 5 | budget 120, 95, 45 |
   | A desk's contributions, one contribution's shares, a contribution's preview (P3.8) | 3, 4, 8 | budget 55, 35, 130 |
   | Reminding the unpaid shares, cancelling a whole contribution (P3.8) | 9, 25 | budget 100, 360 |
-  | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 32, 8 | budget 450, 50, 500, 120 |
+  | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 35, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
+  | The club's budgets, its budget categories, a version's lines (P3.10) | 1, 1, 2 | budget 20, 20, 20 |
+  | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 12, 12 | budget 70, 140 |
+  | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
   | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 200, 115 |
@@ -309,6 +317,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | A choir's works, a concert's programme, changing it, opening sheet music (P3.23 B) | 5, 5, 12, 6 | budget 120, 110, 380, 90 |
   | A troop's badges, giving one, taking it back, a person's (P3.23 C) | 6, 11, 5, 3 | budget 260, 480, 190, 60 |
+  | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 560, 340, 1,240, 400; from the cache: none |
+  | The same: events, contacts, privacy policy | 2, 2, 2 | budget 30, 110, 30 |
+  | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 860, 210 |
   | Adding, changing or archiving a work (P3.23 B) | 9, 10, 5 | budget 190, 150, 110 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |

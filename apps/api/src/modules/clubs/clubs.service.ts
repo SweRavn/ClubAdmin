@@ -137,6 +137,23 @@ export class ClubsService {
     });
   }
 
+  /** The club's rules for its public page (P3.11), with the page's other settings. */
+  updatePublicPageRulesInTx(
+    tx: Tx,
+    context: TenantContext,
+    patch: Pick<
+      UpdateClubSettingsInput,
+      "publicSquads" | "publicPostApproval" | "publicChildrenMonths"
+    >,
+  ): Promise<Club> {
+    return this.writeSettingsInTx(
+      tx,
+      context,
+      definedOnly(parseInput(UpdateClubSettingsSchema, patch)),
+      null,
+    );
+  }
+
   /**
    * Writes settings a recorded decision set (P1.8a), validated by the
    * caller against the registry; audited with the decision as the reason.
@@ -186,6 +203,10 @@ export class ClubsService {
         // Whose pictures members see (P3.3): the cached picture rules are read again.
         if (changed.includes("hideMinorPictures")) {
           await outbox.publish(tx, "club.pictures.changed", { clubId: context.clubId });
+        }
+        // What teams may show to everyone (P3.11): the public page is made again.
+        if (changed.includes("publicSquads")) {
+          await outbox.publish(tx, "club.public_site.changed", { clubId: context.clubId });
         }
       }
       return this.getClubInTx(tx, context.clubId);

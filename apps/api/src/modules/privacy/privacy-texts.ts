@@ -63,6 +63,29 @@ export interface PolicyValues {
   orphanMonths: number;
 }
 
+/** The values of a published version's texts: its own settings and the installation's periods. */
+export function policyValues(
+  club: { name: string; organizationNumber: string | null; email: string | null },
+  settings: Record<string, unknown>,
+  config: {
+    AUDIT_RETENTION_MONTHS: number;
+    HISTORY_RETENTION_MONTHS: number;
+    ORPHAN_RETENTION_MONTHS: number;
+  },
+): PolicyValues {
+  return {
+    club: club.name,
+    organizationNumber: club.organizationNumber ?? "",
+    contact: (settings.privacy_contact_email as string | null) ?? club.email ?? "",
+    formerMemberMonths: Number(settings.former_member_retention_months),
+    attendanceMonths: Number(settings.attendance_retention_months),
+    purposes: (settings.consent_purposes as ConsentPurpose[] | undefined) ?? [],
+    auditMonths: config.AUDIT_RETENTION_MONTHS,
+    historyMonths: config.HISTORY_RETENTION_MONTHS,
+    orphanMonths: config.ORPHAN_RETENTION_MONTHS,
+  };
+}
+
 /** The sections of a policy template version, rendered. */
 export function renderPolicy(
   locale: Locale,

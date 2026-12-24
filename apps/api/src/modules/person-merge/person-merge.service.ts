@@ -21,6 +21,7 @@ import { ADMINISTRATOR_PERSON_REFERENCES } from "../administrators/index.ts";
 import { ANNOUNCEMENT_PERSON_REFERENCES } from "../announcements/index.ts";
 import { AUTOMATION_PERSON_REFERENCES } from "../automations/index.ts";
 import { BADGES_PERSON_REFERENCES } from "../badges/index.ts";
+import { BUDGET_PERSON_REFERENCES } from "../budgets/index.ts";
 import { CALENDAR_PERSON_REFERENCES } from "../calendar/index.ts";
 import { CARPOOL_PERSON_REFERENCES } from "../carpools/index.ts";
 import { CASH_DESK_PERSON_REFERENCES } from "../cash-desks/index.ts";
@@ -47,6 +48,7 @@ import { PICTURES_PERSON_REFERENCES } from "../person-pictures/index.ts";
 import { PLUGIN_PERSON_REFERENCES } from "../plugins/index.ts";
 import { PRIVACY_PERSON_REFERENCES } from "../privacy/index.ts";
 import { PROGRAMME_PERSON_REFERENCES } from "../programmes/index.ts";
+import { PUBLIC_PAGES_PERSON_REFERENCES } from "../public-pages/index.ts";
 import { ROLE_PERSON_REFERENCES } from "../roles/index.ts";
 import { SIZES_PERSON_REFERENCES } from "../sizes/index.ts";
 import { WATCH_PERSON_REFERENCES } from "../watches/index.ts";
@@ -81,10 +83,12 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...SIZES_PERSON_REFERENCES,
   ...DIETARY_PERSON_REFERENCES,
   ...PICTURES_PERSON_REFERENCES,
+  ...PUBLIC_PAGES_PERSON_REFERENCES,
   ...ACCOUNTING_PERSON_REFERENCES,
   ...PAYMENT_PERSON_REFERENCES,
   ...FEES_PERSON_REFERENCES,
   ...CASH_DESK_PERSON_REFERENCES,
+  ...BUDGET_PERSON_REFERENCES,
   ...MATCH_PERSON_REFERENCES,
   ...BADGES_PERSON_REFERENCES,
 ];

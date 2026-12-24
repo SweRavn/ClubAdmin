@@ -1150,6 +1150,89 @@ export async function supersedeAdoption(tx: Tx, yearId: string): Promise<void> {
       AND superseded_at IS NULL`);
 }
 
+// --- P3.10: budgets -----------------------------------------------------------------------
+
+/** The income and cost accounts by number, without the closing's result account. */
+export async function resultAccounts(
+  tx: Tx,
+  transfer: string | null,
+): Promise<
+  { id: string; number: string; name: string; kind: "income" | "cost"; active: boolean }[]
+> {
+  const { rows } = await tx.execute<{
+    id: string;
+    number: string;
+    name: string;
+    kind: "income" | "cost";
+    active: boolean;
+  }>(sql`
+    SELECT a.id, a.number, a.name, a.active,
+      CASE a.kind WHEN 'income' THEN 'income' ELSE 'cost' END AS kind
+    FROM public.accounting_accounts a
+    WHERE a.club_id = app.current_club_id() AND a.kind IN ('income', 'expense')
+      AND a.number IS DISTINCT FROM ${transfer}
+    ORDER BY a.number`);
+  return rows;
+}
+
+/** Group → its cost centre (accounting_objects_group_unique). */
+export async function centresOfGroups(
+  tx: Tx,
+  groupIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (groupIds.length === 0) return new Map();
+  const { rows } = await tx.execute<{ group_id: string; id: string }>(sql`
+    SELECT o.group_id, o.id FROM public.accounting_objects o
+    WHERE o.group_id = ANY (${`{${groupIds.join(",")}}`}::uuid[])
+      AND o.club_id = app.current_club_id() AND o.dimension = 'cost_centre'`);
+  return new Map(rows.map((r) => [r.group_id, r.id]));
+}
+
+export interface CostCentreNode {
+  id: string;
+  parentId: string | null;
+  groupId: string | null;
+  code: string;
+  name: string;
+}
+
+/** The cost centres under the roots, themselves included (accounting_objects_parent_idx), or all. */
+export async function costCentreTree(
+  tx: Tx,
+  roots: readonly string[] | null,
+): Promise<CostCentreNode[]> {
+  const { rows } = await tx.execute<{
+    id: string;
+    parent_id: string | null;
+    group_id: string | null;
+    code: string;
+    name: string;
+  }>(
+    roots
+      ? sql`
+        WITH RECURSIVE tree AS (
+          SELECT unnest(${`{${roots.join(",")}}`}::uuid[]) AS id
+          UNION
+          SELECT c.id FROM public.accounting_objects c JOIN tree ON c.parent_id = tree.id)
+        SELECT o.id, o.parent_id, o.group_id, o.code, o.name
+        FROM public.accounting_objects o JOIN tree ON tree.id = o.id
+        WHERE o.club_id = app.current_club_id() AND o.dimension = 'cost_centre'
+        ORDER BY o.code, o.id`
+      : sql`
+        SELECT o.id, o.parent_id, o.group_id, o.code, o.name
+        FROM public.accounting_objects o
+        WHERE o.club_id = app.current_club_id() AND o.dimension = 'cost_centre'
+        ORDER BY o.code, o.id`,
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    parentId: r.parent_id,
+    groupId: r.group_id,
+    code: r.code,
+    name: r.name,
+  }));
+}
+
 // --- P3.20: money of a section or collection ----------------------------------------------
 
 export interface GroupCentreSums {
@@ -1164,8 +1247,8 @@ export interface GroupCentreSums {
  * The groups' own cost centres with the year's posted income (credit
  * balance of income accounts) and costs (debit balance of expense
  * accounts), each line once. From the groups' centres
- * (accounting_objects_group_unique) to their lines
- * (accounting_voucher_lines_cost_centre_idx), never the whole books.
+ * (accounting_objects_group_unique) to their monthly sums
+ * (accounting_period_sums_cost_centre_idx, P3.10), never the vouchers.
  */
 export async function groupCentreSums(
   tx: Tx,
@@ -1181,14 +1264,12 @@ export async function groupCentreSums(
     cost: string;
   }>(sql`
     SELECT o.group_id, o.id, o.code,
-      coalesce(sum(-l.amount_minor) FILTER (WHERE a.kind = 'income'), 0)::text AS income,
-      coalesce(sum(l.amount_minor) FILTER (WHERE a.kind = 'expense'), 0)::text AS cost
+      coalesce(sum(s.credit_minor - s.debit_minor) FILTER (WHERE a.kind = 'income'), 0)::text AS income,
+      coalesce(sum(s.debit_minor - s.credit_minor) FILTER (WHERE a.kind = 'expense'), 0)::text AS cost
     FROM public.accounting_objects o
-    LEFT JOIN public.accounting_voucher_lines l ON l.cost_centre_id = o.id
-      AND EXISTS (SELECT 1 FROM public.accounting_vouchers v
-                  WHERE v.id = l.voucher_id AND v.fiscal_year_id = ${yearId}::uuid
-                    AND v.status = 'posted')
-    LEFT JOIN public.accounting_accounts a ON a.id = l.account_id
+    LEFT JOIN public.accounting_period_sums s
+      ON s.cost_centre_id = o.id AND s.fiscal_year_id = ${yearId}::uuid
+    LEFT JOIN public.accounting_accounts a ON a.id = s.account_id
     WHERE o.group_id = ANY (${`{${groupIds.join(",")}}`}::uuid[])
       AND o.club_id = app.current_club_id() AND o.dimension = 'cost_centre'
     GROUP BY o.group_id, o.id, o.code`);

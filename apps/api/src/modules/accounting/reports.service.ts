@@ -166,7 +166,7 @@ export class AccountingReportsService {
     return this.db.withTenant(context, async (tx) => {
       const { year, from, to } = await this.period(tx, query.fiscalYearId, query.from, query.to);
       const sums = await reports.accountSums(tx, {
-        yearId: year.id,
+        year,
         from,
         to,
         costCentreId: query.costCentreId,
@@ -193,99 +193,105 @@ export class AccountingReportsService {
   }
 
   incomeStatement(context: TenantContext, query: ReportQuery): Promise<IncomeStatement> {
-    return this.db.withTenant(context, async (tx) => {
-      const settings = await this.settings(tx);
-      const { year, from, to } = await this.period(tx, query.fiscalYearId, query.from, query.to);
-      const club = await repo.clubInfo(tx);
-      const language = club.defaultLocale.slice(0, 2);
-      const layout = this.layout(club.country).incomeStatement;
-      // The closing's result account is not part of the statement (it moves the result away).
-      const transfer = settings.postingRules.result_transfer ?? null;
-      const dims = { costCentreId: query.costCentreId, projectId: query.projectId };
-      const current = await reports.accountSums(tx, { yearId: year.id, from, to, ...dims });
+    return this.db.withTenant(context, (tx) => this.incomeStatementInTx(tx, query));
+  }
 
-      const previous = (await repo.years(tx)).find((y) => y.endsOn === addDays(year.startsOn, -1));
-      let comparison: { from: string; to: string } | null = null;
-      let earlier: reports.AccountSums[] = [];
-      if (previous) {
-        const cFrom = [addMonths(from, -12), previous.startsOn].sort().at(-1) ?? previous.startsOn;
-        const cTo = [addMonths(to, -12), previous.endsOn].sort()[0] ?? previous.endsOn;
-        if (cFrom <= cTo) {
-          comparison = { from: cFrom, to: cTo };
-          earlier = await reports.accountSums(tx, {
-            yearId: previous.id,
-            from: cFrom,
-            to: cTo,
-            ...dims,
-          });
-        }
+  /** The same in the caller's tenant transaction (P3.10: the annual meeting's papers). */
+  async incomeStatementInTx(tx: Tx, query: ReportQuery): Promise<IncomeStatement> {
+    const settings = await this.settings(tx);
+    const { year, from, to } = await this.period(tx, query.fiscalYearId, query.from, query.to);
+    const club = await repo.clubInfo(tx);
+    const language = club.defaultLocale.slice(0, 2);
+    const layout = this.layout(club.country).incomeStatement;
+    // The closing's result account is not part of the statement (it moves the result away).
+    const transfer = settings.postingRules.result_transfer ?? null;
+    const dims = { costCentreId: query.costCentreId, projectId: query.projectId };
+    const current = await reports.accountSums(tx, { year, from, to, ...dims });
+
+    const previous = (await repo.years(tx)).find((y) => y.endsOn === addDays(year.startsOn, -1));
+    let comparison: { from: string; to: string } | null = null;
+    let earlier: reports.AccountSums[] = [];
+    if (previous) {
+      const cFrom = [addMonths(from, -12), previous.startsOn].sort().at(-1) ?? previous.startsOn;
+      const cTo = [addMonths(to, -12), previous.endsOn].sort()[0] ?? previous.endsOn;
+      if (cFrom <= cTo) {
+        comparison = { from: cFrom, to: cTo };
+        earlier = await reports.accountSums(tx, {
+          year: previous,
+          from: cFrom,
+          to: cTo,
+          ...dims,
+        });
       }
-      const amounts = (sums: reports.AccountSums[]) =>
-        sums
-          .filter((s) => !SHEET_KINDS.has(s.kind) && s.number !== transfer)
-          .map((s) => ({ ...s, amountMinor: s.creditMinor - s.debitMinor }));
-      const sections = this.sections(
-        layout,
-        amounts(current),
-        comparison ? amounts(earlier) : null,
-        language,
-      );
-      return {
-        fiscalYearId: year.id,
-        from,
-        to,
-        currency: year.currency,
-        comparison,
-        sections,
-        resultMinor: sections.reduce((sum, s) => sum + s.totalMinor, 0),
-        comparisonResultMinor: comparison
-          ? sections.reduce((sum, s) => sum + (s.comparisonMinor ?? 0), 0)
-          : null,
-      };
-    });
+    }
+    const amounts = (sums: reports.AccountSums[]) =>
+      sums
+        .filter((s) => !SHEET_KINDS.has(s.kind) && s.number !== transfer)
+        .map((s) => ({ ...s, amountMinor: s.creditMinor - s.debitMinor }));
+    const sections = this.sections(
+      layout,
+      amounts(current),
+      comparison ? amounts(earlier) : null,
+      language,
+    );
+    return {
+      fiscalYearId: year.id,
+      from,
+      to,
+      currency: year.currency,
+      comparison,
+      sections,
+      resultMinor: sections.reduce((sum, s) => sum + s.totalMinor, 0),
+      comparisonResultMinor: comparison
+        ? sections.reduce((sum, s) => sum + (s.comparisonMinor ?? 0), 0)
+        : null,
+    };
   }
 
   balanceSheet(context: TenantContext, query: BalanceSheetQuery): Promise<BalanceSheet> {
-    return this.db.withTenant(context, async (tx) => {
-      await this.settings(tx);
-      const { year, to } = await this.period(tx, query.fiscalYearId, undefined, query.date);
-      const club = await repo.clubInfo(tx);
-      const language = club.defaultLocale.slice(0, 2);
-      const layout = this.layout(club.country).balanceSheet;
-      const sums = await reports.accountSums(tx, { yearId: year.id, from: year.startsOn, to });
-      const sheet = sums.filter((s) => SHEET_KINDS.has(s.kind));
-      // Assets as debit balances, equity and liabilities as credit balances.
-      const sign = (s: reports.AccountSums) => (s.kind === "asset" ? 1 : -1);
-      const closing = sheet.map((s) => ({
-        ...s,
-        amountMinor: sign(s) * (s.beforeMinor + s.debitMinor - s.creditMinor),
-      }));
-      const opening = sheet.map((s) => ({ ...s, amountMinor: sign(s) * s.beforeMinor }));
-      const kinds = new Map(sheet.map((s) => [s.accountId, s.kind]));
-      const sections = this.sections(layout, closing, opening, language).map((section) => {
-        const side =
-          layout.find((l) => l.key === section.key)?.side ??
-          (section.accounts.some((a) => kinds.get(a.account.id) === "asset")
-            ? "assets"
-            : "equity_liabilities");
-        return { ...section, side };
-      });
-      const yearResultMinor = -sums
-        .filter((s) => !SHEET_KINDS.has(s.kind))
-        .reduce((sum, s) => sum + s.beforeMinor + s.debitMinor - s.creditMinor, 0);
-      const side = (which: "assets" | "equity_liabilities") =>
-        sections.filter((s) => s.side === which).reduce((sum, s) => sum + s.totalMinor, 0);
-      return {
-        fiscalYearId: year.id,
-        date: to,
-        currency: year.currency,
-        comparisonDate: year.startsOn,
-        sections,
-        yearResultMinor,
-        assetsMinor: side("assets"),
-        equityLiabilitiesMinor: side("equity_liabilities") + yearResultMinor,
-      };
+    return this.db.withTenant(context, (tx) => this.balanceSheetInTx(tx, query));
+  }
+
+  /** The same in the caller's tenant transaction (P3.10: the annual meeting's papers). */
+  async balanceSheetInTx(tx: Tx, query: BalanceSheetQuery): Promise<BalanceSheet> {
+    await this.settings(tx);
+    const { year, to } = await this.period(tx, query.fiscalYearId, undefined, query.date);
+    const club = await repo.clubInfo(tx);
+    const language = club.defaultLocale.slice(0, 2);
+    const layout = this.layout(club.country).balanceSheet;
+    const sums = await reports.accountSums(tx, { year, from: year.startsOn, to });
+    const sheet = sums.filter((s) => SHEET_KINDS.has(s.kind));
+    // Assets as debit balances, equity and liabilities as credit balances.
+    const sign = (s: reports.AccountSums) => (s.kind === "asset" ? 1 : -1);
+    const closing = sheet.map((s) => ({
+      ...s,
+      amountMinor: sign(s) * (s.beforeMinor + s.debitMinor - s.creditMinor),
+    }));
+    const opening = sheet.map((s) => ({ ...s, amountMinor: sign(s) * s.beforeMinor }));
+    const kinds = new Map(sheet.map((s) => [s.accountId, s.kind]));
+    const sections = this.sections(layout, closing, opening, language).map((section) => {
+      const side =
+        layout.find((l) => l.key === section.key)?.side ??
+        (section.accounts.some((a) => kinds.get(a.account.id) === "asset")
+          ? "assets"
+          : "equity_liabilities");
+      return { ...section, side };
     });
+    const yearResultMinor = -sums
+      .filter((s) => !SHEET_KINDS.has(s.kind))
+      .reduce((sum, s) => sum + s.beforeMinor + s.debitMinor - s.creditMinor, 0);
+    const side = (which: "assets" | "equity_liabilities") =>
+      sections.filter((s) => s.side === which).reduce((sum, s) => sum + s.totalMinor, 0);
+    return {
+      fiscalYearId: year.id,
+      date: to,
+      currency: year.currency,
+      comparisonDate: year.startsOn,
+      sections,
+      yearResultMinor,
+      assetsMinor: side("assets"),
+      equityLiabilitiesMinor: side("equity_liabilities") + yearResultMinor,
+    };
   }
 
   vat(context: TenantContext, query: VatQuery): Promise<VatReport> {
