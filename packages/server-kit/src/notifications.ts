@@ -263,6 +263,9 @@ export function noticeLink(input: NoticeInput): string {
     // Member fees (P3.7): the invoice in "Avgifter och betalningar".
     case "fee_invoice":
       return input.clubId && id ? `/me/fees/${input.clubId}/${id}` : "/me/fees";
+    // Facility booking (P3.15): the request's page, for both sides.
+    case "booking_request":
+      return id ? `/booking-requests/${id}` : "/";
     // Automations (P3.18): the message's page; the club's automations.
     case "automation_message":
       return input.clubId && id ? `/me/messages/${input.clubId}/${id}` : "/";
@@ -301,6 +304,8 @@ export function renderNotice(locale: Locale, input: NoticeInput): NoticeText {
     kind: str(p.kind),
     count: str(p.count ?? ""),
     imported: str(p.imported ?? ""),
+    /** Facility booking (P3.15): how many times a request is for. */
+    total: str(p.total ?? ""),
     reason: "",
     /** A waiting-list closed reason: a code (P1.10a), never free text. */
     closedReason: str(p.closedReason),

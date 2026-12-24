@@ -310,6 +310,17 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.public_pages.manage": role("club", "club"),
   "group.public_page.manage": role("group", "groups"),
   "club.public_marks.set": derived("group.public_page.manage"),
+  // Facility booking (P3.15, ADR 0079): requests are also read with
+  // club.activities.read; asking for oneself is any member's (the API checks
+  // the age and that the place allows it), a group's follows
+  // group.activities.manage.
+  "club.facilities.manage": role("club", "activities"),
+  "club.bookings.decide": role("club", "activities"),
+  "club.bookings.read": derived("club.bookings.decide"),
+  "club.bookings.rent": builtIn,
+  "booking_request.read": derived("club.bookings.decide"),
+  "booking_request.decide": derived("club.bookings.decide"),
+  "booking_request.cancel": derived("club.bookings.decide"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -473,6 +484,8 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.fees.read",
       "club.match_formats.manage",
       "club.activity_profiles.manage",
+      "club.facilities.manage",
+      "club.bookings.decide",
     ],
   },
   registrar: {

@@ -39,6 +39,7 @@ import { attendanceRetentionTask } from "./attendance.ts";
 import { auditStreamTask } from "./audit-stream.ts";
 import { automationsRetentionTask, automationsTimedTask } from "./automations.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
+import { bookingRetentionTask } from "./bookings.ts";
 import { budgetPapersTask, checkPeriodSumsTask } from "./budgets.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
@@ -169,6 +170,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "ops:backup_metrics": backupMetricsTask(deps.db),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
+    "bookings:retention": bookingRetentionTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
@@ -333,7 +335,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
  * matches 180 days old (P3.22) daily at 03:26 UTC; abandoned uploads to the
- * public pages (P3.11) hourly at :33.
+ * public pages (P3.11) hourly at :33; facility bookings past
+ * their time (P3.15) daily at 04:57 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -342,6 +345,7 @@ export const crontab = [
   "*/5 * * * * ops:backup_metrics ?max=1",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
+  "57 4 * * * bookings:retention ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
   "*/10 * * * * members:expire_exports ?max=1",
   "17 * * * * members:purge_imports ?max=1",

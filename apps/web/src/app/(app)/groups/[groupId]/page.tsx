@@ -587,6 +587,14 @@ export default async function GroupPage({ params, searchParams }: Params) {
                     >
                       {t("series.newTitle")}
                     </a>
+                    {/* Facility booking (P3.15): the group's times at the club's places. */}
+                    <a
+                      href={`/groups/${group.id}/bookings`}
+                      className={secondaryButtonClass}
+                      data-testid="group-bookings"
+                    >
+                      {t("facilities.groupTitle")}
+                    </a>
                   </>
                 ) : null}
               </div>

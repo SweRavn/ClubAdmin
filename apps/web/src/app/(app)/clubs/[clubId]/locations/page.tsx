@@ -179,6 +179,18 @@ export default async function LocationsPage({ params, searchParams }: Props) {
                 {t("activities.map")}
               </a>
             ) : null}
+            {/* Facility booking (P3.15): how the place is booked. */}
+            {permissions.includes("club.facilities.manage") && !l.archived ? (
+              <p className="mt-1 text-sm">
+                <a
+                  href={`/clubs/${club.id}/facilities/${l.id}/settings`}
+                  className="underline"
+                  data-testid="location-booking"
+                >
+                  {t("facilities.setUp")}
+                </a>
+              </p>
+            ) : null}
             {manages || l.canEdit ? (
               <>
                 <details className="mt-2">

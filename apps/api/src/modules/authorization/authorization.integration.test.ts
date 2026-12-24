@@ -52,6 +52,10 @@ const PhoneBody = z.object({ phone: z.string() });
 let treasurerRoleA = "";
 /** Team T's cash desk (P3.8), sharing its summary with the families. */
 let cashDeskId = "";
+let bookingPlaceId = "";
+let bookingSpaceId = "";
+let bookingRequestId = "";
+let bookingId = "";
 /** A date `offset` days from today, as the matrix scenario's series uses (P1.14 rows). */
 const matrixDay = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -155,8 +159,42 @@ beforeAll(async () => {
       "member_fees",
       "automations",
       "public_pages",
+      "facility_booking",
     ],
   );
+  // Facility booking (P3.15): a place and a request of the team, withdrawn.
+  const { setup } = await s.bookings.updateSetup(m.clubA.ctx, m.locationId, {
+    active: true,
+    unitCount: 1,
+    slotMinutes: 30,
+    maxDaysAhead: 400,
+    minHoursBefore: 0,
+    bufferMinutes: 0,
+    freeCancelDays: 7,
+    directFor: "none",
+    directWeekdays: [],
+    membersMayRent: true,
+    spaces: [{ name: "Hela", units: [1] }],
+    hours: { weekly: [], dates: [] },
+    confirm: true,
+  });
+  bookingPlaceId = setup.placeId!;
+  bookingSpaceId = setup.spaces[0]!.id;
+  const booking = await s.bookings.requestForGroup(
+    m.clubA.ctx,
+    m.team.id,
+    {
+      spaceId: bookingSpaceId,
+      purpose: "training",
+      date: "2030-05-01",
+      startTime: "18:00",
+      endTime: "19:00",
+    },
+    { decide: true },
+  );
+  bookingRequestId = booking.request.id;
+  bookingId = booking.bookings[0]!.id;
+  await s.bookings.cancel(m.clubA.ctx, bookingRequestId, { decide: true });
   await dispatchPending();
 });
 afterAll(async () => {
@@ -244,6 +282,12 @@ describe("permission matrix", () => {
     coach: status,
   });
   /** Those who manage team T's activities get `status`, other insiders 403. */
+  const BOOKING_TIME = (date: string) => ({
+    spaceId: bookingSpaceId,
+    date,
+    startTime: "18:00",
+    endTime: "19:00",
+  });
   const TEAM_MANAGERS = (status: number) => ({
     ...CLUB_FORBIDDEN,
     manager: status,
@@ -2285,6 +2329,77 @@ describe("permission matrix", () => {
       expected: TEAM_MANAGERS(409),
       body: { items: [] },
     },
+    // Facility booking (P3.15, ADR 0079): everyone in the club sees places
+    // and times; a group's planners ask; those who decide decide, and a
+    // coach never does. The bodies give those allowed 400 (the setup) or 409
+    // (a past date, a request that is withdrawn).
+    "GET /api/v1/clubs/:clubId/locations/:locationId/booking-setup": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/locations/:locationId/booking-setup": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/booking-places": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-places`,
+      expected: INSIDERS,
+    },
+    "GET /api/v1/clubs/:clubId/booking-places/:placeId/calendar": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/booking-places/${bookingPlaceId}/calendar?from=2030-05-01&to=2030-05-07`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/clubs/:clubId/booking-checks": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-checks`,
+      expected: INSIDERS,
+      body: () => BOOKING_TIME("2030-05-01"),
+    },
+    "POST /api/v1/groups/:groupId/booking-requests": {
+      url: () => `/api/v1/groups/${m.team.id}/booking-requests`,
+      expected: TEAM_MANAGERS(409),
+      body: () => ({ ...BOOKING_TIME("2020-05-01"), purpose: "training" }),
+    },
+    "GET /api/v1/groups/:groupId/booking-requests": {
+      url: () => `/api/v1/groups/${m.team.id}/booking-requests`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/clubs/:clubId/booking-requests": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-requests`,
+      expected: {
+        ...CLUB_FORBIDDEN,
+        manager: 409,
+        registrar: 409,
+        owner: 409,
+        coach: 409,
+        member: 409,
+      },
+      body: () => ({ ...BOOKING_TIME("2020-05-01"), renter: "me", purpose: "party" }),
+    },
+    "GET /api/v1/clubs/:clubId/booking-requests": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-requests`,
+      expected: ADMINS(200),
+    },
+    "GET /api/v1/booking-requests/:bookingRequestId": {
+      url: () => `/api/v1/booking-requests/${bookingRequestId}`,
+      expected: { ...ALL_NOT_FOUND, manager: 200, registrar: 200, owner: 200, coach: 200 },
+    },
+    "POST /api/v1/booking-requests/:bookingRequestId/decision": {
+      url: () => `/api/v1/booking-requests/${bookingRequestId}/decision`,
+      expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 403, coach: 403 },
+      body: { decision: "approve" },
+    },
+    "POST /api/v1/booking-requests/:bookingRequestId/cancellation": {
+      url: () => `/api/v1/booking-requests/${bookingRequestId}/cancellation`,
+      expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 409, coach: 409 },
+      body: {},
+    },
+    "POST /api/v1/bookings/:bookingId/cancellation": {
+      url: () => `/api/v1/bookings/${bookingId}/cancellation`,
+      expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 409, coach: 409 },
+      body: {},
+    },
     // Badges (P3.23 part C): the list for the club, who has which for the
     // group's leaders and owners, one person's for them and the family.
     "GET /api/v1/clubs/:clubId/badges": {
@@ -3530,6 +3645,12 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/match-formats/volleyball/rules`,
       `/api/v1/groups/${m.team.id}/works`,
       `/api/v1/activities/${m.activityId}/works`,
+      `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      `/api/v1/clubs/${m.clubA.id}/booking-places`,
+      `/api/v1/clubs/${m.clubA.id}/booking-places/${bookingPlaceId}/calendar?from=2030-05-01&to=2030-05-07`,
+      `/api/v1/clubs/${m.clubA.id}/booking-requests`,
+      `/api/v1/groups/${m.team.id}/booking-requests`,
+      `/api/v1/booking-requests/${bookingRequestId}`,
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
@@ -3614,6 +3735,8 @@ describe("reads", () => {
       // Following the club's fees (P3.7).
       "club.fees.read",
       "club.activity_profiles.read",
+      "club.bookings.read",
+      "club.bookings.rent",
       "club.background_checks.manage",
       "club.background_checks.read",
       "club.background_checks.verify",
@@ -3629,6 +3752,7 @@ describe("reads", () => {
       "club.chats.direct",
       "club.documents.read",
       "club.activity_profiles.read",
+      "club.bookings.rent",
     ]);
     expect(member?.club).toMatchObject({ defaultLocale: "sv-SE", timeZone: "Europe/Stockholm" });
   });

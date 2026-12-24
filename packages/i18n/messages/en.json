@@ -56,7 +56,8 @@
     "governing": "Governing documents",
     "carpools": "My car pools",
     "expenses": "Expenses",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "facilities": "Facilities"
   },
   "clubSwitcher": {
     "label": "Club: {club}",
@@ -1256,7 +1257,21 @@
     "public_contact_role_invalid": "Choose one of the club's roles. For a team: one of the team's roles.",
     "public_contacts_full": "The list is full. Remove a contact first.",
     "consent_confirmation_not_needed": "No further yes is needed here.",
-    "consent_withdrawn_by_guardian": "Another guardian has said no. Only that person can say yes again."
+    "consent_withdrawn_by_guardian": "Another guardian has said no. Only that person can say yes again.",
+    "space_taken": "The space is taken at one of the times or more.",
+    "booking_place_off": "The place cannot be booked right now.",
+    "booking_past": "The time has already passed. Choose a later one.",
+    "booking_step": "Bookings at this place start and end on whole quarters or half hours.",
+    "booking_lead_time": "It is too close to the start to book this place.",
+    "booking_horizon": "The place cannot be booked that far ahead.",
+    "booking_outside_hours": "The place is closed then. Choose a time when it is open.",
+    "booking_too_many_times": "You can ask for at most 60 times at once.",
+    "booking_rent_off": "Members cannot rent this place for themselves.",
+    "booking_adults_only": "Only adults can rent for themselves.",
+    "booking_not_allowed": "Only those who decide on bookings can block times.",
+    "booking_request_decided": "The request has already been answered. Reload the page.",
+    "booking_ended": "There is nothing left to cancel.",
+    "booking_space_in_use": "The space has coming times, so its parts cannot change. Add a new space instead."
   },
   "memberExport": {
     "columns": {
@@ -2688,6 +2703,34 @@
         "title": "Team contribution reminder",
         "body": "A contribution to a team in {club} has not been paid. See Fees and payments."
       }
+    },
+    "booking": {
+      "requested": {
+        "title": "New booking request: {place}",
+        "body": "{when}{total, plural, one {} other {, # times in all}}. {club}"
+      },
+      "waiting": {
+        "title": "A booking request is waiting for an answer: {place}",
+        "body": "{when}. It expires if nobody answers before the time starts. {club}"
+      },
+      "answered": {
+        "title": "{status, select, approved {Booked: {place}} partly_approved {Partly booked: {place}} expired {No answer in time: {place}} other {Not booked: {place}}}",
+        "body": "{when}. {count} of {total} times are booked. {club}"
+      },
+      "cancelled": {
+        "title": "Cancelled: {place}",
+        "body": "{when}{count, plural, one {} other {, # times in all}}. {club}"
+      }
+    },
+    "rental": {
+      "answered": {
+        "title": "{status, select, approved {Booked: {place}} partly_approved {Partly booked: {place}} expired {No answer in time: {place}} other {Not booked: {place}}}",
+        "body": "{when}. {count} of {total} times are booked. {club}"
+      },
+      "cancelled": {
+        "title": "Cancelled: {place}",
+        "body": "{when}{count, plural, one {} other {, # times in all}}. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3173,7 +3216,8 @@
       "tasks": "Tasks",
       "matchPlayingTimes": "Playing time in matches",
       "matchNotes": "Your notes at matches",
-      "badges": "Badges"
+      "badges": "Badges",
+      "bookingRequests": "Bookings of places"
     },
     "fields": {
       "givenName": "Given name",
@@ -3279,7 +3323,12 @@
       "uses": "Used",
       "details": "Details",
       "guardianConfirmedAt": "The guardian said yes too",
-      "guardianConfirmedByPersonId": "Guardian who also said yes"
+      "guardianConfirmedByPersonId": "Guardian who also said yes",
+      "placeName": "Place",
+      "spaceName": "Space",
+      "renterKind": "For whom",
+      "reason": "Reason",
+      "times": "Times"
     }
   },
   "history": {
@@ -3738,7 +3787,17 @@
       "public_site_thing_shown": "{actor} chose to show something on the website",
       "public_site_thing_hidden": "{actor} hid something on the website",
       "public_site_contacts_changed": "{actor} changed the contacts on the website",
-      "consent_guardian_confirmed": "{actor} said yes to a consent as a guardian"
+      "consent_guardian_confirmed": "{actor} said yes to a consent as a guardian",
+      "booking_place_enabled": "{actor} made a place bookable",
+      "booking_place_changed": "{actor} changed how a place is booked",
+      "booking_request_created": "{actor} asked to book a place",
+      "booking_request_approved": "{actor} approved a booking",
+      "booking_request_partly_approved": "{actor} approved some of the times of a booking",
+      "booking_request_declined": "{actor} declined a request for a place",
+      "booking_request_expired": "A request for a place expired without an answer",
+      "booking_request_cancelled": "{actor} cancelled a booking of a place",
+      "booking_cancelled": "{actor} cancelled a time at a place",
+      "booking_cancelled_late": "{actor} cancelled a time at a place after free cancellation had ended"
     }
   },
   "groupAdmin": {
@@ -4135,7 +4194,8 @@
       "finance": "finance",
       "sponsors": "sponsors",
       "accounting": "bookkeeping",
-      "payments": "payments"
+      "payments": "payments",
+      "facility_booking": "facility booking"
     },
     "scheduled": "Changes to {plan} on {date}.",
     "undo": "Undo the change",
@@ -4880,6 +4940,16 @@
         "name": "Manage the team's page",
         "description": "Can choose what the team shows on the club's public website, within what the club allows.",
         "example": "For example, a head coach can show the team's results and training times."
+      },
+      "club_facilities_manage": {
+        "name": "Manage bookable places",
+        "description": "Can decide which places are booked, how they are divided, when they are open and which rules apply.",
+        "example": "For example, the holder can divide the sports hall into three courts."
+      },
+      "club_bookings_decide": {
+        "name": "Decide on bookings",
+        "description": "Can approve and decline requests for places, book at once, block times and cancel others’ times.",
+        "example": "For example, the caretaker can approve that a team gets the hall on Tuesdays."
       }
     }
   },
@@ -5934,7 +6004,11 @@
     "match_time_order": "The time must be between the clock's events before and after.",
     "profile_member_text": "There is no free text about a person. Choose another type.",
     "profile_two_choices": "Write at least two choices, one per line.",
-    "name_used_twice": "There is already one with that name."
+    "name_used_twice": "There is already one with that name.",
+    "booking_units": "Choose at least one part for each space.",
+    "booking_space_name": "The spaces need different names.",
+    "booking_hours": "Closing must be after opening.",
+    "booking_end": "The end must be after the start."
   },
   "administration": {
     "nav": "Administration",
@@ -5978,7 +6052,8 @@
     "watches": "Watches",
     "cashDesks": "Team cash desks",
     "matchFormats": "Match formations",
-    "publicSite": "Website"
+    "publicSite": "Website",
+    "facilities": "Facilities"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -8870,5 +8945,167 @@
       "introductionHint": "Do not write any children's names here.",
       "saveIntroduction": "Save the text"
     }
+  },
+  "facilities": {
+    "title": "Facilities",
+    "intro": "See when the club’s places are booked, and ask for a time.",
+    "none": "The club has no places to book.",
+    "noneManage": "Make a place bookable under Locations.",
+    "off": "Facility booking is not included for the club.",
+    "toLocations": "To Locations",
+    "place": "Place",
+    "places": "Places",
+    "requests": "Requests",
+    "requestsWaiting": "Requests ({count} waiting)",
+    "mine": "My bookings",
+    "mineIntro": "The times you have asked for yourself.",
+    "mineNone": "You have not asked for any time.",
+    "groupTitle": "Bookings of places",
+    "groupNone": "The group has not asked for any time.",
+    "bookForGroup": "Book a place",
+    "settings": "Settings for {place}",
+    "setUp": "Booking of the place",
+    "day": "Day",
+    "week": "Week",
+    "view": "View",
+    "show": "Show",
+    "date": "Date",
+    "earlierDay": "The day before",
+    "laterDay": "The day after",
+    "earlierWeek": "The week before",
+    "laterWeek": "The week after",
+    "closed": "Closed",
+    "open": "Open {opens}–{closes}",
+    "time": "Time",
+    "free": "Free",
+    "bookAt": "Book {space} at {time}",
+    "nothingBooked": "Nothing booked.",
+    "rented": "Let",
+    "blocked": "Blocked time",
+    "waitingTitle": "Waiting for an answer",
+    "unbookedTitle": "Activities without a booking",
+    "unbookedHint": "These activities are planned at the place but have no booked time, so somebody else can book it.",
+    "activity": "Activity",
+    "book": "Book a time",
+    "bookHint": "First check whether the time is free. Nothing is booked until you send it.",
+    "who": "For",
+    "whoMe": "Myself",
+    "whoNone": "Nobody: block the time",
+    "space": "Space",
+    "start": "From",
+    "end": "To",
+    "endHint": "Choose 00:00 if it ends at midnight.",
+    "until": "Every week until (optional)",
+    "check": "See if the time is free",
+    "allFree": "{count, plural, one {The time is free.} other {All # times are free.}}",
+    "someTaken": "{taken, plural, one {# time} other {# times}} of {count} are taken.",
+    "takenBy": "Taken: {who} ({space})",
+    "suggestions": "Nearest free times",
+    "suggestion": "{space} {start}–{end}",
+    "purpose": "What is it for?",
+    "purposeHint": "Everyone in the club sees what the time is for.",
+    "note": "Message (optional)",
+    "noteHint": "Read only by you, those who answer and those who run the group.",
+    "onlyFree": "Ask only for the free times",
+    "send": "Send the request",
+    "sendHint": "You are told when somebody has answered.",
+    "bookNow": "Book",
+    "blockNow": "Block the time",
+    "directHint": "The time is booked at once.",
+    "status": "Status",
+    "allStatuses": "All",
+    "noRequests": "No requests.",
+    "more": "Show more",
+    "times": "{count, plural, one {# time} other {# times}}",
+    "timesBooked": "{confirmed} of {count} times booked",
+    "requestTitle": "Booking of {place}",
+    "askedBy": "Asked for it",
+    "reason": "Answer",
+    "reasonLabel": "Reason (needed to decline)",
+    "created": "The request is sent.",
+    "booked": "The time is booked.",
+    "answered": "The answer is sent.",
+    "cancelledNotice": "The time is cancelled.",
+    "decide": "Answer",
+    "approve": "Approve",
+    "approveAll": "Approve every time",
+    "approveFree": "Approve the free ones ({count})",
+    "decline": "Decline",
+    "cancelTime": "Cancel",
+    "cancelTimeAt": "Cancel {when}",
+    "cancelAll": "Cancel all coming times",
+    "withdraw": "Withdraw the request",
+    "cancelConfirm": "The time becomes free for others. This cannot be undone.",
+    "freeUntil": "Free cancellation until {when}",
+    "freePassed": "Free cancellation has ended.",
+    "toCalendar": "Show in the calendar",
+    "purposes": {
+      "training": "Training",
+      "match": "Match",
+      "event": "Event",
+      "meeting": "Meeting",
+      "party": "Party",
+      "cleaning": "Cleaning",
+      "maintenance": "Maintenance",
+      "other": "Other"
+    },
+    "statuses": {
+      "requested": "Waiting for an answer",
+      "approved": "Booked",
+      "partly_approved": "Partly booked",
+      "declined": "Declined",
+      "expired": "No answer in time",
+      "cancelled": "Cancelled",
+      "confirmed": "Booked"
+    },
+    "setup": {
+      "title": "Booking of {place}",
+      "intro": "Decide how the place is divided, when it is open and who may book.",
+      "saved": "The settings are saved.",
+      "active": "The place can be booked",
+      "parts": "Parts",
+      "partsHint": "The smallest piece that is booked on its own, such as three courts in a hall. A place that is not divided has one part.",
+      "unitCount": "Number of parts",
+      "changeUnits": "Change the number",
+      "spaces": "Spaces that are booked",
+      "spacesHint": "Name each space and tick the parts it consists of. Two spaces that share a part cannot be booked at the same time.",
+      "spaceName": "Name",
+      "unit": "Part {number}",
+      "upcoming": "{count, plural, one {# coming time} other {# coming times}}: the parts cannot change",
+      "addSpace": "Add a space",
+      "removeSpace": "Remove the space",
+      "whole": "The whole place",
+      "half": "Half {number}",
+      "examples": "How the spaces collide",
+      "example": "When {space} is booked, {others} are taken too.",
+      "exampleNone": "{space} does not collide with any other space.",
+      "hours": "Opening hours",
+      "hoursHint": "Leave a day empty if the place is closed. If it closes at midnight, choose 00:00.",
+      "opens": "Opens",
+      "closes": "Closes",
+      "opensOn": "Opens {day}",
+      "closesOn": "Closes {day}",
+      "dates": "Days that differ",
+      "datesHint": "For example holidays. Leave the times empty if it is closed.",
+      "addDate": "Add a day",
+      "removeDate": "Remove the day",
+      "rules": "Rules",
+      "slotMinutes": "Times start and end every",
+      "minutes": "{count} minutes",
+      "maxDaysAhead": "How many days ahead one can book",
+      "minHoursBefore": "At the latest this many hours before the start",
+      "bufferMinutes": "Minutes between a rental and the next booking",
+      "freeCancelDays": "Free cancellation until this many days before",
+      "direct": "The club’s groups book at once when the space is free",
+      "directDays": "On these days",
+      "membersMayRent": "Adult members may ask to rent for themselves",
+      "save": "Save",
+      "saveAnyway": "Save anyway",
+      "effects": "Nothing is saved yet",
+      "effectActivities": "{count, plural, one {# coming activity} other {# coming activities}} at the place have no booked time. They stay, but others can book the time until somebody books it.",
+      "effectSpaces": "{count, plural, one {# space} other {# spaces}} with {times, plural, one {# coming time} other {# coming times}} can no longer be booked. The times already booked still apply."
+    },
+    "purposeLabel": "Purpose",
+    "message": "Message"
   }
 }

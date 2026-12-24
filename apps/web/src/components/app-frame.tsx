@@ -142,6 +142,17 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         current: pathname.startsWith(`/clubs/${club.id}/governing`),
       });
     }
+    // The club's places that are booked (P3.15): when they are taken, and asking for a time.
+    if (club.mine?.permissions.includes("club.bookings.rent")) {
+      nav.push({
+        key: "facilities",
+        href: `/clubs/${club.id}/facilities`,
+        label: t("nav.facilities"),
+        current:
+          pathname.startsWith(`/clubs/${club.id}/facilities`) ||
+          pathname.startsWith("/booking-requests/"),
+      });
+    }
     // Expense claims to attest (P2.5): the club's and groups' attesters.
     if (club.mine?.permissions.includes("club.expenses.read")) {
       nav.push({

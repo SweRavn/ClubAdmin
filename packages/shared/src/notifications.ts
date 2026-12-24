@@ -168,6 +168,15 @@ export const NOTIFICATION_TYPES = {
   // a claim decided (to the claimant). Fixed texts, never an amount or name.
   "expense.submitted": { category: "carpool" },
   "expense.decided": { category: "carpool" },
+  // Facility booking (P3.15, ADR 0079): a request to decide and a reminder of
+  // it, the answer, and a time taken away; to a group's leader or to the
+  // person renting (always by e-mail). Place and time, never a name.
+  "booking.requested": { category: "club_admin", immediate: true },
+  "booking.waiting": { category: "club_admin", immediate: true },
+  "booking.answered": { category: "leader" },
+  "booking.cancelled": { category: "leader" },
+  "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
+  "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
   "document.signature_requested": { category: "documents", immediate: true },
   // Volunteer duties (P2.6): the reminder the day before, a planner's
   // assignment, swaps (asked of the holder, done, declined). Fixed texts,

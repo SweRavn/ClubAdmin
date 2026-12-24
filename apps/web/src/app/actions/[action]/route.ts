@@ -175,7 +175,10 @@ export async function POST(
   }
   if (!res) return problem("bad-request");
   if (res.ok) {
-    if (keepValues) await clearFormDraft(session.id, name);
+    if (keepValues) {
+      if (action.unfinished?.(body)) await saveFormDraft(session.id, name, form);
+      else await clearFormDraft(session.id, name);
+    }
     // A payment provider's hosted page (P1.13): only to an allowed origin.
     const external = externalRedirect(body);
     if (external) {

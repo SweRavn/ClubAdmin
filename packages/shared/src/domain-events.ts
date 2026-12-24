@@ -188,6 +188,21 @@ export const DOMAIN_EVENTS = {
   "expense_claim.submitted": z.object({ clubId: id, claimId: id }),
   /** A claim was approved or rejected (P2.5): the claimant is told. */
   "expense_claim.decided": z.object({ clubId: id, claimId: id }),
+  // Facility booking (P3.15, ADR 0079): a request to decide, still waiting
+  // (after three days and the day before its first time), answered (decided
+  // or expired), and times cancelled by someone else than the renter's side.
+  "booking_request.created": z.object({ clubId: id, requestId: id }),
+  "booking_request.waiting": z.object({
+    clubId: id,
+    requestId: id,
+    reminder: z.enum(["waiting", "soon"]),
+  }),
+  "booking_request.answered": z.object({ clubId: id, requestId: id }),
+  "booking.cancelled": z.object({
+    clubId: id,
+    requestId: id,
+    bookingIds: z.array(id).min(1).max(60),
+  }),
   /** An announcement was sent (P2.3): the worker resolves its audience into notices. */
   "announcement.sent": z.object({ clubId: id, announcementId: id }),
   /** An announcement was withdrawn or deleted (P2.3): what is not delivered yet is not. */

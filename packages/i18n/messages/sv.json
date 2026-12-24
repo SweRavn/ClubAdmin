@@ -56,7 +56,8 @@
     "governing": "Styrdokument",
     "carpools": "Mina samåkningar",
     "expenses": "Utlägg",
-    "breadcrumbs": "Brödsmulor"
+    "breadcrumbs": "Brödsmulor",
+    "facilities": "Lokaler"
   },
   "clubSwitcher": {
     "label": "Förening: {club}",
@@ -1256,7 +1257,21 @@
     "public_contact_role_invalid": "Välj en av föreningens roller. För ett lag: en av lagets roller.",
     "public_contacts_full": "Listan är full. Ta bort en kontakt först.",
     "consent_confirmation_not_needed": "Det behövs inget mer ja här.",
-    "consent_withdrawn_by_guardian": "En annan vårdnadshavare har sagt nej. Bara den personen kan säga ja igen."
+    "consent_withdrawn_by_guardian": "En annan vårdnadshavare har sagt nej. Bara den personen kan säga ja igen.",
+    "space_taken": "Ytan är upptagen vid minst en av tiderna.",
+    "booking_place_off": "Platsen går inte att boka just nu.",
+    "booking_past": "Tiden har redan varit. Välj en senare tid.",
+    "booking_step": "Bokningar på den här platsen börjar och slutar på jämna kvartar eller halvtimmar.",
+    "booking_lead_time": "Det är för kort tid kvar till starten för att boka den här platsen.",
+    "booking_horizon": "Platsen går inte att boka så långt fram.",
+    "booking_outside_hours": "Platsen är stängd då. Välj en tid när den är öppen.",
+    "booking_too_many_times": "Du kan be om högst 60 tider på en gång.",
+    "booking_rent_off": "Medlemmar kan inte hyra den här platsen för egen del.",
+    "booking_adults_only": "Bara vuxna kan hyra för egen del.",
+    "booking_not_allowed": "Bara den som beslutar om bokningar kan spärra tider.",
+    "booking_request_decided": "Förfrågan är redan besvarad. Ladda om sidan.",
+    "booking_ended": "Det finns inget kvar att avboka.",
+    "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället."
   },
   "memberExport": {
     "columns": {
@@ -2688,6 +2703,34 @@
         "title": "Påminnelse om lagbidrag",
         "body": "Ett lagbidrag till ett lag i {club} är inte betalt. Se Avgifter och betalningar."
       }
+    },
+    "booking": {
+      "requested": {
+        "title": "Ny bokningsförfrågan: {place}",
+        "body": "{when}{total, plural, one {} other { och # tider totalt}}. {club}"
+      },
+      "waiting": {
+        "title": "En bokningsförfrågan väntar på svar: {place}",
+        "body": "{when}. Den går ut om ingen svarar innan tiden börjar. {club}"
+      },
+      "answered": {
+        "title": "{status, select, approved {Bokat: {place}} partly_approved {Delvis bokat: {place}} expired {Inget svar i tid: {place}} other {Bokningen blev inte av: {place}}}",
+        "body": "{when}. {count} av {total} tider är bokade. {club}"
+      },
+      "cancelled": {
+        "title": "Avbokat: {place}",
+        "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
+      }
+    },
+    "rental": {
+      "answered": {
+        "title": "{status, select, approved {Bokat: {place}} partly_approved {Delvis bokat: {place}} expired {Inget svar i tid: {place}} other {Bokningen blev inte av: {place}}}",
+        "body": "{when}. {count} av {total} tider är bokade. {club}"
+      },
+      "cancelled": {
+        "title": "Avbokat: {place}",
+        "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3173,7 +3216,8 @@
       "tasks": "Uppgifter",
       "matchPlayingTimes": "Speltid i matcher",
       "matchNotes": "Dina anteckningar från matcher",
-      "badges": "Märken"
+      "badges": "Märken",
+      "bookingRequests": "Bokningar av lokaler"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3279,7 +3323,12 @@
       "uses": "Använd",
       "details": "Uppgifter",
       "guardianConfirmedAt": "Vårdnadshavaren sa också ja",
-      "guardianConfirmedByPersonId": "Vårdnadshavare som också sa ja"
+      "guardianConfirmedByPersonId": "Vårdnadshavare som också sa ja",
+      "placeName": "Plats",
+      "spaceName": "Yta",
+      "renterKind": "För vem",
+      "reason": "Motivering",
+      "times": "Tider"
     }
   },
   "history": {
@@ -3738,7 +3787,17 @@
       "public_site_thing_shown": "{actor} valde att visa något på webbsidan",
       "public_site_thing_hidden": "{actor} dolde något på webbsidan",
       "public_site_contacts_changed": "{actor} ändrade kontakterna på webbsidan",
-      "consent_guardian_confirmed": "{actor} sa ja som vårdnadshavare till ett samtycke"
+      "consent_guardian_confirmed": "{actor} sa ja som vårdnadshavare till ett samtycke",
+      "booking_place_enabled": "{actor} gjorde en plats bokningsbar",
+      "booking_place_changed": "{actor} ändrade hur en plats bokas",
+      "booking_request_created": "{actor} bad om att få boka en lokal",
+      "booking_request_approved": "{actor} godkände en bokning",
+      "booking_request_partly_approved": "{actor} godkände en del av tiderna i en bokning",
+      "booking_request_declined": "{actor} avslog en förfrågan om en lokal",
+      "booking_request_expired": "En förfrågan om en lokal gick ut utan svar",
+      "booking_request_cancelled": "{actor} avbokade en lokal",
+      "booking_cancelled": "{actor} avbokade en tid i en lokal",
+      "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning"
     }
   },
   "groupAdmin": {
@@ -4135,7 +4194,8 @@
       "finance": "ekonomi",
       "sponsors": "sponsorer",
       "accounting": "bokföring",
-      "payments": "betalningar"
+      "payments": "betalningar",
+      "facility_booking": "lokalbokning"
     },
     "scheduled": "Byter till {plan} den {date}.",
     "undo": "Ångra ändringen",
@@ -4880,6 +4940,16 @@
         "name": "Hantera lagets sida",
         "description": "Kan välja vad laget visar på föreningens öppna webbsida, inom det föreningen tillåter.",
         "example": "Till exempel kan en huvudtränare visa lagets resultat och träningstider."
+      },
+      "club_facilities_manage": {
+        "name": "Hantera bokningsbara lokaler",
+        "description": "Kan bestämma vilka platser som bokas, hur de delas upp, när de är öppna och vilka regler som gäller.",
+        "example": "Till exempel kan den som har rollen dela upp idrottshallen i tre planer."
+      },
+      "club_bookings_decide": {
+        "name": "Besluta om bokningar",
+        "description": "Kan godkänna och avslå förfrågningar om lokaler, boka direkt, spärra tider och avboka andras tider.",
+        "example": "Till exempel kan vaktmästaren godkänna att ett lag får hallen på tisdagar."
       }
     }
   },
@@ -5934,7 +6004,11 @@
     "match_time_order": "Tiden måste ligga mellan klockans händelser före och efter.",
     "profile_member_text": "Fri text om en person finns inte. Välj en annan typ.",
     "profile_two_choices": "Skriv minst två val, ett per rad.",
-    "name_used_twice": "Det finns redan en med det namnet."
+    "name_used_twice": "Det finns redan en med det namnet.",
+    "booking_units": "Välj minst en del för varje yta.",
+    "booking_space_name": "Ytorna behöver olika namn.",
+    "booking_hours": "Stängningen måste vara efter öppningen.",
+    "booking_end": "Slutet måste vara efter starten."
   },
   "administration": {
     "nav": "Administration",
@@ -5978,7 +6052,8 @@
     "watches": "Bevakningar",
     "cashDesks": "Lagkassor",
     "matchFormats": "Matchuppställningar",
-    "publicSite": "Webbplats"
+    "publicSite": "Webbplats",
+    "facilities": "Lokaler"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -8870,5 +8945,167 @@
       "introductionHint": "Skriv inga barns namn här.",
       "saveIntroduction": "Spara texten"
     }
+  },
+  "facilities": {
+    "title": "Lokaler",
+    "intro": "Här ser du när föreningens lokaler är bokade och kan be om en tid.",
+    "none": "Föreningen har inga lokaler att boka.",
+    "noneManage": "Gör en plats bokningsbar under Platser.",
+    "off": "Lokalbokning ingår inte för föreningen.",
+    "toLocations": "Till Platser",
+    "place": "Plats",
+    "places": "Platser",
+    "requests": "Förfrågningar",
+    "requestsWaiting": "Förfrågningar ({count} väntar)",
+    "mine": "Mina bokningar",
+    "mineIntro": "Tiderna du har bett om för egen del.",
+    "mineNone": "Du har inte bett om någon tid.",
+    "groupTitle": "Lokalbokningar",
+    "groupNone": "Gruppen har inte bett om någon tid.",
+    "bookForGroup": "Boka en lokal",
+    "settings": "Inställningar för {place}",
+    "setUp": "Bokning av platsen",
+    "day": "Dag",
+    "week": "Vecka",
+    "view": "Visa",
+    "show": "Visa",
+    "date": "Datum",
+    "earlierDay": "Dagen före",
+    "laterDay": "Dagen efter",
+    "earlierWeek": "Veckan före",
+    "laterWeek": "Veckan efter",
+    "closed": "Stängt",
+    "open": "Öppet {opens}–{closes}",
+    "time": "Tid",
+    "free": "Ledigt",
+    "bookAt": "Boka {space} klockan {time}",
+    "nothingBooked": "Inget bokat.",
+    "rented": "Uthyrt",
+    "blocked": "Spärrad tid",
+    "waitingTitle": "Väntar på svar",
+    "unbookedTitle": "Aktiviteter utan bokning",
+    "unbookedHint": "De här aktiviteterna är planerade på platsen men har ingen bokad tid, så tiden kan bokas av någon annan.",
+    "activity": "Aktivitet",
+    "book": "Boka en tid",
+    "bookHint": "Kontrollera först om tiden är ledig. Inget bokas förrän du skickar.",
+    "who": "För",
+    "whoMe": "Mig själv",
+    "whoNone": "Ingen: spärra tiden",
+    "space": "Yta",
+    "start": "Från",
+    "end": "Till",
+    "endHint": "Välj 00:00 om tiden slutar vid midnatt.",
+    "until": "Varje vecka till och med (valfritt)",
+    "check": "Se om tiden är ledig",
+    "allFree": "{count, plural, one {Tiden är ledig.} other {Alla # tider är lediga.}}",
+    "someTaken": "{taken, plural, one {# tid} other {# tider}} av {count} är upptagna.",
+    "takenBy": "Upptaget: {who} ({space})",
+    "suggestions": "Närmaste lediga tider",
+    "suggestion": "{space} {start}–{end}",
+    "purpose": "Vad ska ni göra?",
+    "purposeHint": "Alla i föreningen ser vad tiden är till för.",
+    "note": "Meddelande (valfritt)",
+    "noteHint": "Läses bara av dig, de som svarar och de som sköter gruppen.",
+    "onlyFree": "Be bara om de lediga tiderna",
+    "send": "Skicka förfrågan",
+    "sendHint": "Du får ett meddelande när någon har svarat.",
+    "bookNow": "Boka",
+    "blockNow": "Spärra tiden",
+    "directHint": "Tiden bokas direkt.",
+    "status": "Status",
+    "allStatuses": "Alla",
+    "noRequests": "Inga förfrågningar.",
+    "more": "Visa fler",
+    "times": "{count, plural, one {# tid} other {# tider}}",
+    "timesBooked": "{confirmed} av {count} tider bokade",
+    "requestTitle": "Bokning av {place}",
+    "askedBy": "Bad om tiden",
+    "reason": "Svar",
+    "reasonLabel": "Motivering (behövs för att avslå)",
+    "created": "Förfrågan är skickad.",
+    "booked": "Tiden är bokad.",
+    "answered": "Svaret är skickat.",
+    "cancelledNotice": "Tiden är avbokad.",
+    "decide": "Svara",
+    "approve": "Godkänn",
+    "approveAll": "Godkänn alla tider",
+    "approveFree": "Godkänn de lediga ({count})",
+    "decline": "Avslå",
+    "cancelTime": "Avboka",
+    "cancelTimeAt": "Avboka {when}",
+    "cancelAll": "Avboka alla kommande tider",
+    "withdraw": "Dra tillbaka förfrågan",
+    "cancelConfirm": "Tiden blir ledig för andra. Det går inte att ångra.",
+    "freeUntil": "Fri avbokning till {when}",
+    "freePassed": "Tiden för fri avbokning har gått ut.",
+    "toCalendar": "Visa i kalendern",
+    "purposes": {
+      "training": "Träning",
+      "match": "Match",
+      "event": "Evenemang",
+      "meeting": "Möte",
+      "party": "Fest eller kalas",
+      "cleaning": "Städning",
+      "maintenance": "Underhåll",
+      "other": "Annat"
+    },
+    "statuses": {
+      "requested": "Väntar på svar",
+      "approved": "Bokad",
+      "partly_approved": "Delvis bokad",
+      "declined": "Avslagen",
+      "expired": "Inget svar i tid",
+      "cancelled": "Avbokad",
+      "confirmed": "Bokad"
+    },
+    "setup": {
+      "title": "Bokning av {place}",
+      "intro": "Bestäm hur platsen delas upp, när den är öppen och vem som får boka.",
+      "saved": "Inställningarna är sparade.",
+      "active": "Platsen kan bokas",
+      "parts": "Delar",
+      "partsHint": "Den minsta biten som bokas för sig, till exempel tre planer i en hall. En plats som inte delas har en del.",
+      "unitCount": "Antal delar",
+      "changeUnits": "Ändra antal",
+      "spaces": "Ytor som bokas",
+      "spacesHint": "Ge varje yta ett namn och kryssa i vilka delar den består av. Två ytor som delar minst en del kan inte bokas samtidigt.",
+      "spaceName": "Namn",
+      "unit": "Del {number}",
+      "upcoming": "{count, plural, one {# kommande tid} other {# kommande tider}}: delarna kan inte ändras",
+      "addSpace": "Lägg till yta",
+      "removeSpace": "Ta bort ytan",
+      "whole": "Hela platsen",
+      "half": "Halva {number}",
+      "examples": "Så krockar ytorna",
+      "example": "När {space} är bokad är också {others} upptagna.",
+      "exampleNone": "{space} krockar inte med någon annan yta.",
+      "hours": "Öppettider",
+      "hoursHint": "Lämna en dag tom om platsen är stängd. Stänger den vid midnatt väljer du 00:00.",
+      "opens": "Öppnar",
+      "closes": "Stänger",
+      "opensOn": "Öppnar {day}",
+      "closesOn": "Stänger {day}",
+      "dates": "Dagar som avviker",
+      "datesHint": "Till exempel helgdagar. Lämna tiderna tomma om det är stängt.",
+      "addDate": "Lägg till dag",
+      "removeDate": "Ta bort dagen",
+      "rules": "Regler",
+      "slotMinutes": "Tider börjar och slutar var",
+      "minutes": "{count} minuter",
+      "maxDaysAhead": "Så många dagar fram kan man boka",
+      "minHoursBefore": "Senast så många timmar före start",
+      "bufferMinutes": "Minuter mellan en uthyrning och nästa bokning",
+      "freeCancelDays": "Fri avbokning till så många dagar före",
+      "direct": "Föreningens grupper bokar direkt när ytan är ledig",
+      "directDays": "På de här dagarna",
+      "membersMayRent": "Vuxna medlemmar får be om att hyra för egen del",
+      "save": "Spara",
+      "saveAnyway": "Spara ändå",
+      "effects": "Inget är sparat än",
+      "effectActivities": "{count, plural, one {# kommande aktivitet} other {# kommande aktiviteter}} på platsen har ingen bokad tid. De står kvar, men tiden kan bokas av andra tills någon bokar den.",
+      "effectSpaces": "{count, plural, one {# yta} other {# ytor}} med {times, plural, one {# kommande tid} other {# kommande tider}} går inte längre att boka. Tiderna som redan är bokade gäller fortfarande."
+    },
+    "purposeLabel": "Ändamål",
+    "message": "Meddelande"
   }
 }

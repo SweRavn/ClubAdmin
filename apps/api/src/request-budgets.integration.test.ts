@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { loadDemoData } from "./seed/demodata.ts";
 import { seed } from "./seed/runner.ts";
+import { DEMO_BOOKING_IDS } from "./seed/steps/bookings.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
 import { DEMO_MATCH_IDS } from "./seed/steps/matches.ts";
@@ -49,6 +50,8 @@ let divided: { id: string; name: string; membershipIds: string[] }[] = [];
 /** The concert's programme as seeded (P3.23 part B). */
 let concertOrder: { workId: string; note: string | null }[] = [];
 let detailed = "";
+/** When the seeding was done (forgetBookingHistory). */
+let measuringSince = "";
 let ids: {
   activity: string;
   series: string;
@@ -117,6 +120,20 @@ const range = () => {
 /** An instant some days from now, for a query string. */
 const daysFromNow = (days: number) =>
   encodeURIComponent(new Date(Date.now() + days * 86_400_000).toISOString());
+
+/** Facility booking (P3.15): a local date some days from now, and 57 Saturday mornings of a court. */
+const bookingDay = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const bookingSeries = () => {
+  const first = 7 + ((6 - new Date().getUTCDay() + 7) % 7);
+  return {
+    spaceId: DEMO_BOOKING_IDS.court1,
+    date: bookingDay(first),
+    repeatUntil: bookingDay(first + 54 * 7),
+    startTime: "07:00",
+    endTime: "08:00",
+  };
+};
 
 /** Billing (P1.13, BILLING_ENABLED only): the club's billing page and the operator console. */
 const BILLING_CASES: Case[] = [
@@ -970,6 +987,112 @@ const CASES: Case[] = [
     statements: 4,
     pages: 110,
   },
+  // Facility booking (P3.15, ADR 0079) on Strandvikens sporthall.
+  {
+    route: "GET /api/v1/clubs/{clubId}/booking-places",
+    persona: "mats",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/booking-places`,
+    // Measured 10→14 pages.
+    statements: 3,
+    pages: 40,
+  },
+  {
+    // A month of the hall.
+    route: "GET /api/v1/clubs/{clubId}/booking-places/{placeId}/calendar",
+    persona: "mats",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("svk")}/booking-places/${DEMO_BOOKING_IDS.hall}/calendar?from=${bookingDay(7)}&to=${bookingDay(37)}`,
+    // Measured 68→153 pages.
+    statements: 3,
+    pages: 220,
+  },
+  {
+    // A weekly series over a year: a fixed number of statements.
+    route: "POST /api/v1/clubs/{clubId}/booking-checks",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/booking-checks`,
+    body: () => bookingSeries(),
+    // One index probe per date and unit: about 240→330 pages.
+    statements: 2,
+    pages: 420,
+  },
+  {
+    // The same series, confirmed at once.
+    route: "POST /api/v1/groups/{groupId}/booking-requests",
+    persona: "mats",
+    method: "POST",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/booking-requests`,
+    body: () => ({ ...bookingSeries(), purpose: "training", note: "budget" }),
+    // Measured 8400→9000 (55 bookings and 110 taken units with their history) pages.
+    statements: 16,
+    pages: 11000,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM booking_requests WHERE note = 'budget'");
+      await forgetBookingHistory();
+    },
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/booking-requests",
+    persona: "mats",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/booking-requests?status=approved&limit=50`,
+    // Measured 178→190 pages.
+    statements: 1,
+    pages: 260,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/booking-requests",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/booking-requests?limit=50`,
+    // Measured 192→240 pages.
+    statements: 2,
+    pages: 320,
+  },
+  {
+    route: "GET /api/v1/me/booking-requests",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/booking-requests",
+    // Measured 56→84 pages.
+    statements: 1,
+    pages: 120,
+  },
+  {
+    // Ten times, two of them taken.
+    route: "GET /api/v1/booking-requests/{bookingRequestId}",
+    persona: "mats",
+    method: "GET",
+    url: () => `/api/v1/booking-requests/${DEMO_BOOKING_IDS.sundays}`,
+    // Measured 187→261 pages.
+    statements: 7,
+    pages: 340,
+  },
+  {
+    route: "POST /api/v1/booking-requests/{bookingRequestId}/decision",
+    persona: "mats",
+    method: "POST",
+    url: () => `/api/v1/booking-requests/${DEMO_BOOKING_IDS.sundays}/decision`,
+    body: () => ({ decision: "approve_free" }),
+    // Measured 1800→2070 pages.
+    statements: 18,
+    pages: 2700,
+    reset: async () => {
+      await t.query(
+        "admin",
+        `WITH gone AS (DELETE FROM booking_occupancies WHERE booking_id IN
+             (SELECT id FROM bookings WHERE request_id = $1)),
+           b AS (UPDATE bookings SET status = 'requested' WHERE request_id = $1)
+         UPDATE booking_requests SET status = 'requested', decided_at = NULL,
+           decided_by_person_id = NULL WHERE id = $1`,
+        [DEMO_BOOKING_IDS.sundays],
+      );
+      await forgetBookingHistory();
+    },
+  },
   {
     route: "PATCH /api/v1/groups/{groupId}/works/{workId}",
     persona: "britt",
@@ -1557,9 +1680,10 @@ const CASES: Case[] = [
     mfa: true,
     url: () => `/api/v1/clubs/${key("svk")}/roles/${ids.role}/preview`,
     body: () => ({ permissions: ["club.members.read"] }),
-    // The role, its holders and their other roles: measured 4 statements, 50→63 pages.
+    // The role, its holders and their other roles: measured 4 statements, 50→63 pages;
+    // 95→101 with the permissions of facility booking (P3.15).
     statements: 4,
-    pages: 100,
+    pages: 120,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/roles",
@@ -1626,7 +1750,8 @@ const CASES: Case[] = [
     // at the same time, SVK's newest rows lie on more heap pages, at most one
     // per row: bounded by the page size, not by the data.
     statements: 4,
-    pages: 140,
+    // P3.15: 110→143 (the hall's bookings are among the latest rows).
+    pages: 180,
     mfa: true,
   },
   {
@@ -3535,6 +3660,44 @@ const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ??
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
 
+/** The history of the booking cases' writes: SVK's own history is measured too. */
+const forgetBookingHistory = () =>
+  t.query(
+    "admin",
+    `DELETE FROM history.record_changes
+     WHERE table_name IN ('public.booking_requests', 'public.bookings') AND changed_at > $1`,
+    [measuringSince],
+  );
+
+/**
+ * Facility booking (P3.15): six hours of a court on each of the past days
+ * `from`..`to`. Without triggers: the club's history is measured by itself.
+ */
+async function addBookings(from: number, to: number): Promise<void> {
+  const [club, hall, court] = [key("svk"), DEMO_BOOKING_IDS.hall, DEMO_BOOKING_IDS.court2];
+  await t.query(
+    "admin",
+    `BEGIN; SET LOCAL session_replication_role = replica;
+     WITH times AS (
+       SELECT uuidv7() AS request, uuidv7() AS booking,
+         date_trunc('day', now()) - d * interval '1 day' + h * interval '1 hour' AS at
+       FROM generate_series(${from}, ${to}) d, generate_series(8, 13) h),
+     r AS (
+       INSERT INTO booking_requests (id, club_id, place_id, space_id, renter_kind, group_id,
+         purpose, status, first_starts_at, last_ends_at)
+       SELECT request, '${club}', '${hall}', '${court}', 'group', '${key("svk-f2017")}',
+         'training', 'approved', at, at + interval '1 hour' FROM times),
+     o AS (
+       INSERT INTO booking_occupancies (club_id, booking_id, place_id, unit, during)
+       SELECT '${club}', booking, '${hall}', u, tstzrange(at, at + interval '1 hour')
+       FROM times, unnest(ARRAY[3, 4]) u)
+     INSERT INTO bookings (id, club_id, request_id, place_id, space_id, starts_at, ends_at, status)
+     SELECT booking, '${club}', request, '${hall}', '${court}', at, at + interval '1 hour',
+       'confirmed' FROM times;
+     COMMIT`,
+  );
+}
+
 beforeAll(async () => {
   t = await createTestDatabase();
   await t.query("admin", "CREATE EXTENSION IF NOT EXISTS pg_stat_statements");
@@ -3724,12 +3887,15 @@ beforeAll(async () => {
   await addCashDesk();
   await addCashDeskData(20, 20, 20);
   await addCollection();
+  await addBookings(1, 60);
+  measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) before.set(c.route, await measure(c));
   // About 30 times the people, activities, answers and notices.
   await seed(env, { scenario: "load", size: LOAD_CLUBS });
   await addWatchData(2, 3000, 60);
   await addCashDeskData(600, 30, 600);
+  await addBookings(61, 1800);
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
   // clubs', whose history they would fill.
   await t.query(

@@ -140,6 +140,13 @@ export default async function AdministrationPage({ params }: Props) {
           show: has("club.locations.manage", "club.locations.create"),
         },
         {
+          key: "facilities",
+          kind: "manage",
+          href: `${base}/facilities`,
+          label: t("administration.facilities"),
+          show: has("club.facilities.manage", "club.bookings.decide"),
+        },
+        {
           key: "duties",
           kind: "manage",
           href: `${base}/duties`,

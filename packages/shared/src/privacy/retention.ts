@@ -167,6 +167,20 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   },
   { key: "chat_messages", period: { value: 24, unit: "months" }, status: "planned" },
   {
+    // Facility booking (P3.15): requests that never became bookings; the
+    // bookings of private renters.
+    key: "booking_requests",
+    period: { value: 12, unit: "months" },
+    task: "bookings:retention",
+    status: "implemented",
+  },
+  {
+    key: "private_rentals",
+    period: { value: 24, unit: "months" },
+    task: "bookings:retention",
+    status: "implemented",
+  },
+  {
     // Background checks (P2.8): kept until someone who follows up deletes
     // them; listed for deletion 12 months after the person last held a role
     // that needs one (no automatic deletion).

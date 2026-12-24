@@ -755,6 +755,27 @@ export const DOMAIN_ERRORS = {
   consent_confirmation_not_needed: "conflict",
   /** Another guardian said no last: only they can say yes again. */
   consent_withdrawn_by_guardian: "conflict",
+  // Facility booking (P3.15, ADR 0079)
+  /** The space is booked at one of the times (also a lost race). */
+  space_taken: "conflict",
+  /** The place is not booked here (turned off, or archived), or the space is no longer used. */
+  booking_place_off: "conflict",
+  booking_past: "conflict",
+  booking_step: "validation",
+  booking_lead_time: "conflict",
+  booking_horizon: "conflict",
+  booking_outside_hours: "conflict",
+  booking_too_many_times: "validation",
+  /** Members do not rent this place for themselves. */
+  booking_rent_off: "conflict",
+  booking_adults_only: "conflict",
+  /** Only those who decide block times. */
+  booking_not_allowed: "forbidden",
+  booking_request_decided: "conflict",
+  /** Nothing left to cancel. */
+  booking_ended: "conflict",
+  /** The units of a space with coming times cannot change: add a new space. */
+  booking_space_in_use: "conflict",
   /** With the sheet music the caller does not see there would be too much. */
   repertoire_documents_full: "conflict",
   // Team cash desks (P3.8)

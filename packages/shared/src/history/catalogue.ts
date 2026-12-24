@@ -174,7 +174,7 @@ const CATEGORY_RULES: readonly [AuditCategory, readonly string[]][] = [
   ],
   ["roles", ["club.role.", "club.manager.", "group.owner.", "role."]],
   ["attendance", ["attendance.", "activity.response."]],
-  ["activities", ["activity.", "location."]],
+  ["activities", ["activity.", "location.", "booking_place.", "booking_request.", "booking."]],
   ["events", ["event."]],
   ["families", ["guardianship.", "person.merged", "person.merge."]],
   ["groups", ["group."]],
@@ -337,6 +337,17 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "public_site.thing_hidden",
   "public_site.contacts_changed",
   "consent.guardian_confirmed",
+  // Facility booking (P3.15): "created: booking request" says too little.
+  "booking_place.enabled",
+  "booking_place.changed",
+  "booking_request.created",
+  "booking_request.approved",
+  "booking_request.partly_approved",
+  "booking_request.declined",
+  "booking_request.expired",
+  "booking_request.cancelled",
+  "booking.cancelled",
+  "booking.cancelled_late",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

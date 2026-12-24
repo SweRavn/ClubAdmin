@@ -628,6 +628,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `joining:retention` | daily 04:53 UTC | Deletes decided join requests and unusable invitations 12 months after their last change, club by club (`docs/gdpr.md`) |
 | `attendance:retention` | daily 05:07 UTC | Deletes answers and attendance of activities that ended more than the club's `attendance_retention_months` ago (at least 12), club by club, through `app.purge_expired_attendance()` (the app roles cannot delete attendance otherwise; #18) |
 | `matches:notes_retention` | daily 03:26 UTC | Deletes match notes 180 days after the match with their recordings, and gives up uploads that never arrived after 14 days (P3.22, ADR 0072) |
+| `bookings:retention` | daily 04:57 UTC | Deletes requests for premises that never became bookings 12 months after their last time, and private renters' after 24 months, club by club (P3.15, ADR 0079) |
 | `calendar:retention` | daily 05:13 UTC | Revokes calendar subscriptions no calendar app fetched for 12 months (`unused`, the owner is told through `calendar.feed.revoked`) and deletes revoked ones 30 days later (P1.11, `docs/gdpr.md`) |
 | `privacy:anonymize_profile_views` | per change (outbox: membership, role, assignment) | When the person no longer has any relationship to the club, its profile view log stops naming them and the anonymisation ledger records it (P1.12) |
 | `privacy:profile_views` | daily 05:19 UTC | The same check for everyone the club logs still name (catch-up), rows 24 months after the last view, anonymisation ledger entries after 13 months |
@@ -640,6 +641,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `notifications:response_reminders`, `notifications:event_reminders` | every 15 minutes | Answer reminders to those who have not answered; sign-up reminders before an event's deadline, club by club |
 | `notifications:response_requests` | every 5 minutes | The answer request a chosen time before each session (P1.14): once, to those who take part and have not answered (via those who may answer), club by club over `activities_request_idx` |
 | `activities:extend_series` | daily 02:23 UTC | **Run by the API process**: extends series without an end date (or ending later) to 13 months ahead, each in its own transaction (P1.14, ADR 0034) |
+| `bookings:due` | every 15 minutes | **Run by the API process**: expires booking requests whose first time has come, and reminds those who decide after 3 days and the day before, each in its own transaction (P3.15, ADR 0079) |
 | `notifications:push_receipts` | every 15 minutes | Reads Expo's receipts; disables unregistered devices |
 | `notifications:retention` | daily 05:37 UTC | Deletes notices after 90 days, deliveries after 30, devices 90 days after last use |
 | `clubs:apply_decisions` | daily 00:17 UTC | Applies board decisions whose effective date has come (in the club's time zone) and publishes the club's next privacy policy (P1.8a) |

@@ -26,6 +26,8 @@ export const ENTITLEMENT_FEATURES = [
   "automations",
   // Public club pages (P3.11, ADR 0077).
   "public_pages",
+  // Facility booking (P3.15, ADR 0079).
+  "facility_booking",
 ] as const;
 export type EntitlementFeature = (typeof ENTITLEMENT_FEATURES)[number];
 
@@ -87,6 +89,7 @@ export const BILLING_OFF_DEFAULTS: {
     member_fees: true,
     automations: true,
     public_pages: true,
+    facility_booking: true,
   },
   limits: { members_max: null, storage_gb: null, streaming_hours: null },
 };

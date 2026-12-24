@@ -11,6 +11,7 @@ import {
   type ActorContext,
   audit,
   type Database,
+  isForeignKeyViolation,
   isUniqueViolation,
   outbox,
   type TenantContext,
@@ -231,7 +232,13 @@ export class ActivitiesService {
       }
       const usage = await repo.locationUsage(tx, context.clubId, [locationId]);
       if ((usage.get(locationId) ?? 0) > 0) throw new DomainError("location_in_use");
-      await repo.deleteLocation(tx, locationId);
+      try {
+        await repo.deleteLocation(tx, locationId);
+      } catch (error) {
+        // Other modules point at places too (facility booking, P3.15).
+        if (isForeignKeyViolation(error)) throw new DomainError("location_in_use");
+        throw error;
+      }
       await audit.record(tx, {
         action: "location.deleted",
         resourceType: "location",

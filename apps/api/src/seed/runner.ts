@@ -18,6 +18,7 @@ import { automationsDemoStep } from "./steps/automations.ts";
 import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
 import { badgesDemoStep } from "./steps/badges.ts";
 import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
+import { bookingsDemoStep } from "./steps/bookings.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
 import { callUpsDemoStep } from "./steps/callups.ts";
 import { carpoolsDemoStep } from "./steps/carpools.ts";
@@ -98,6 +99,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   matchesDemoStep,
   // Public club pages (P3.11): after the matches, whose results IKN shows.
   publicPagesDemoStep,
+  // Facility booking (P3.15): SVK's sports hall.
+  bookingsDemoStep,
   // Profile pictures (P3.3): a few adults.
   picturesDemoStep,
   // Watches (P3.19): the clubs follow their federations' news; before the

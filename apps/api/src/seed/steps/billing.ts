@@ -40,6 +40,7 @@ const PLANS = [
       "member_fees",
       "automations",
       "public_pages",
+      "facility_booking",
     ],
     limits: { members_max: 1000, storage_gb: 50, streaming_hours: 0 },
   },

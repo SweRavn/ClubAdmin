@@ -981,6 +981,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "a mileage claim and its decision: in Mina utlägg and the attesters' queue, in the audit log (expense.claim.*)",
   "public.expense_claim_lines":
     "a claim's drives and amounts: shown with the claim, created with it (expense.claim.submitted)",
+  // Facility booking (P3.15, ADR 0079): on the requests' and the setup's
+  // pages, and in the audit log.
+  "public.booking_places": "how a place is booked: on its setup page (booking_place.*)",
+  "public.booking_spaces": "a place's spaces and their units: on its setup page (booking_place.*)",
+  "public.booking_hours": "a place's opening hours: on its setup page (booking_place.*)",
+  "public.booking_requests":
+    "who asked for a space and the answer, with a note only the two sides read: on the request's page (booking_request.*)",
+  "public.bookings": "the times of a request: on the request's page (booking.*, booking_request.*)",
   // Volunteer duties (P2.6): the catalogue, quotas and settings on their
   // pages, every change in the audit log (duty.*); swaps and unavailability
   // are the person's own, shown where they are made.

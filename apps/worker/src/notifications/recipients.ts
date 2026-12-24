@@ -296,3 +296,58 @@ export async function dutyShiftFacts(
     ? { title: r.title, startsAt: new Date(r.starts_at).toISOString(), timeZone: r.time_zone }
     : null;
 }
+
+/**
+ * A booking request (P3.15) for its notices: the place, the first time (of
+ * the bookings the notice is about, else of the request) and who is told.
+ * No name, no note.
+ */
+export async function bookingRequestFacts(
+  tx: Tx,
+  requestId: string,
+  bookingIds: readonly string[] | null = null,
+): Promise<{
+  status: string;
+  confirmed: number;
+  renter: string | null;
+  requestedBy: string | null;
+  params: { place: string; startsAt: string; timeZone: string; total: number };
+} | null> {
+  const { rows } = await tx.execute<{
+    status: string;
+    place: string;
+    starts_at: Date;
+    time_zone: string;
+    total: number;
+    confirmed: number;
+    renter_person_id: string | null;
+    requested_by_person_id: string | null;
+  }>(sql`
+    SELECT r.status, l.name || ' · ' || s.name AS place, c.time_zone, r.renter_person_id,
+      r.requested_by_person_id, n.total, n.confirmed, coalesce(n.first, r.first_starts_at) AS starts_at
+    FROM public.booking_requests r
+    JOIN public.clubs c ON c.id = r.club_id
+    JOIN public.booking_places p ON p.id = r.place_id
+    JOIN public.locations l ON l.id = p.location_id
+    JOIN public.booking_spaces s ON s.id = r.space_id
+    CROSS JOIN LATERAL (
+      SELECT count(*)::int AS total, (count(*) FILTER (WHERE b.status = 'confirmed'))::int AS confirmed,
+        min(b.starts_at) FILTER (WHERE b.id = ANY (${`{${(bookingIds ?? []).join(",")}}`}::uuid[])) AS first
+      FROM public.bookings b WHERE b.request_id = r.id) n
+    WHERE r.id = ${requestId}::uuid`);
+  const r = rows[0];
+  return r
+    ? {
+        status: r.status,
+        confirmed: r.confirmed,
+        renter: r.renter_person_id,
+        requestedBy: r.requested_by_person_id,
+        params: {
+          place: r.place,
+          startsAt: new Date(r.starts_at).toISOString(),
+          timeZone: r.time_zone,
+          total: r.total,
+        },
+      }
+    : null;
+}

@@ -20,6 +20,7 @@ import {
 import type { ActivitiesService } from "../../modules/activities/index.ts";
 import type { AutomationsRunner } from "../../modules/automations/index.ts";
 import type { BackgroundChecksService } from "../../modules/background-checks/index.ts";
+import type { BookingsService } from "../../modules/bookings/index.ts";
 import type { CashDesksService } from "../../modules/cash-desks/index.ts";
 import type { EventsService } from "../../modules/events/index.ts";
 import type { GrantsService } from "../../modules/grants/index.ts";
@@ -71,6 +72,21 @@ export function activityTasks(activities: ActivitiesService): TaskList {
     "activities:extend_series": async () => {
       for (const due of await activities.seriesToExtend(SERIES_PER_RUN)) {
         await activities.extendSeries(due.clubId, due.id);
+      }
+    },
+  };
+}
+
+/** Booking requests handled per run; the next run takes the rest. */
+const BOOKING_REQUESTS_PER_RUN = 500;
+
+export function bookingTasks(bookings: BookingsService): TaskList {
+  return {
+    // Facility booking (P3.15, ADR 0079): requests nobody decided in time
+    // expire, and those who decide are reminded; each in its own transaction.
+    "bookings:due": async () => {
+      for (const due of await bookings.dueRequests(BOOKING_REQUESTS_PER_RUN)) {
+        await bookings.handleDue(due.clubId, due.id);
       }
     },
   };
@@ -165,6 +181,7 @@ export const API_CRONTAB = [
   "* * * * * automations:run ?max=1",
   "*/10 * * * * privacy:erase ?max=1",
   "*/15 * * * * watches:fetch ?max=1",
+  "*/15 * * * * bookings:due ?max=1",
   "23 2 * * * activities:extend_series ?max=1",
   "41 6 * * * grants:deadline_reminders ?max=1",
   "53 6 * * * background_checks:reminders ?max=1",
@@ -187,6 +204,7 @@ export function startApiJobs(options: {
   imports: MemberImportsService;
   events: EventsService;
   activities: ActivitiesService;
+  bookings: BookingsService;
   grants: GrantsService;
   checks: BackgroundChecksService;
   payments: PaymentsService;
@@ -206,6 +224,7 @@ export function startApiJobs(options: {
       ...memberImportTasks(options.imports),
       ...eventTasks(options.events),
       ...activityTasks(options.activities),
+      ...bookingTasks(options.bookings),
       ...grantTasks(options.grants),
       ...backgroundCheckTasks(options.checks),
       ...paymentTasks(options.payments),

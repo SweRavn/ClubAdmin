@@ -14,6 +14,7 @@ import { AutomationsModule } from "./modules/automations/index.ts";
 import { BackgroundChecksModule } from "./modules/background-checks/index.ts";
 import { BackupsModule } from "./modules/backups/index.ts";
 import { BadgesModule } from "./modules/badges/index.ts";
+import { BookingsModule } from "./modules/bookings/index.ts";
 import { BudgetsModule } from "./modules/budgets/index.ts";
 import { CalendarModule } from "./modules/calendar/index.ts";
 import { CarpoolsModule } from "./modules/carpools/index.ts";
@@ -90,6 +91,7 @@ const MODULES = [
   MeetingsModule,
   CarpoolsModule,
   ExpensesModule,
+  BookingsModule,
   DutiesModule,
   PluginsModule,
   GrantsModule,
