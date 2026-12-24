@@ -56,7 +56,7 @@ zitadel_closed() {
       return 1
     }
   done
-  if public_curl "$host" /ui/login/register/org | grep -q 'name="orgname"'; then
+  if grep -q 'name="orgname"' <<<"$(public_curl "$host" /ui/login/register/org)"; then
     echo "anyone can register an organisation"
     return 1
   fi

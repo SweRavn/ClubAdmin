@@ -38,7 +38,23 @@ if [ -z "${LAGANDA_DEPLOY_COPY:-}" ]; then
   LAGANDA_DEPLOY_COPY="$copy" LAGANDA_ROOT="${LAGANDA_ROOT:-$(dirname "$here")}" \
     exec bash "$copy/deploy.sh" "$@"
 fi
-trap 'rm -rf "$LAGANDA_DEPLOY_COPY"' EXIT
+# Also when the run is cut off (Ctrl-C, a restart of the machine).
+# "changing": back_to_previous has something to undo.
+stage=start
+on_exit() {
+  local code=$?
+  trap '' INT TERM HUP
+  if [ "$stage" = changing ]; then
+    warn "interrupted: going back to $previous_version"
+    back_to_previous
+    record deploy "$previous_version" "$version" "$commit" failed "interrupted"
+  fi
+  rm -rf "$LAGANDA_DEPLOY_COPY"
+  exit "$code"
+}
+trap on_exit EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
 
 # shellcheck source=lib/common.sh
 . "$LAGANDA_DEPLOY_COPY/lib/common.sh"
@@ -68,9 +84,12 @@ done
 [ -z "$commit_arg" ] || [ "$target" = main ] || die "--commit goes with main"
 cd "$ROOT"
 
+take_lock || die "another install, deploy or refresh is running (.local/deploy.lock)"
 previous_version="$(env_get LAGANDA_VERSION)"
-previous_commit="$(git rev-parse HEAD)"
 [ -n "$previous_version" ] || die "LAGANDA_VERSION is not set in .env: install first"
+# The version that runs, not what is checked out: a run that was cut off may
+# have left the next version's files.
+previous_commit="$(commit_of_version "$previous_version" || git rev-parse HEAD)"
 
 fail() {
   record deploy "$previous_version" "${version:-$target}" "${commit:--}" failed "$1"
@@ -112,8 +131,42 @@ if [ "$target" != main ] && [[ "$previous_version" =~ ^v[0-9] ]]; then
 fi
 
 say "Deploying $version (${commit:0:12}) over $previous_version (${previous_commit:0:12})"
-git checkout --quiet --detach "$commit" || fail "git checkout $commit failed"
-back_to_previous() { git checkout --quiet --detach "$previous_commit" || true; }
+settle_images
+kept=()
+for service in $(built_services); do kept+=("$(service_image "$service")"); done
+for image in "${TARGETS[@]}"; do kept+=("$(image_ref "$image" "$version")"); done
+mapfile -t services < <(compose ps --services --status running |
+  grep -Ev '^(api|worker|web|tools|zitadel)$')
+
+# Undoes what was done so far: the checkout and the images' names; from
+# services_changed on, the services; from apps_changed on, the apps.
+services_changed=false
+apps_changed=false
+back_to_previous() {
+  stage=undone
+  git checkout --quiet --detach "$previous_commit" || true
+  restore_images
+  if [ "$services_changed" = true ]; then
+    compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}" ||
+      warn "a service did not start again with the settings of $previous_version (docker compose ps)"
+    # Caddy reads its files only when it starts.
+    if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/caddy; then
+      compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy ||
+        warn "Caddy did not start again"
+    fi
+    compose up --detach --no-deps --wait --wait-timeout 300 zitadel ||
+      warn "Zitadel did not start again with the settings of $previous_version"
+  fi
+  [ "$apps_changed" = false ] ||
+    LAGANDA_VERSION="$previous_version" compose up --detach --no-deps --wait --wait-timeout 180 "${APPS[@]}"
+}
+
+stage=changing
+keep_images "${kept[@]}"
+git checkout --quiet --detach "$commit" || {
+  back_to_previous
+  fail "git checkout $commit failed"
+}
 
 # --- 2. Images (the old version keeps serving) --------------------------------------------
 if ! (ensure_images "$version" "$mode"); then
@@ -125,17 +178,7 @@ fi
 # or Caddy (security fixes) comes with the checkout's compose files, and all
 # but Garage's are built here with the distributions' fixes of the week
 # (build_service_images). The ones in use are kept as <image>-previous.
-mapfile -t services < <(compose ps --services --status running |
-  grep -Ev '^(api|worker|web|tools|zitadel)$')
 say "The services' images: ${services[*]}"
-built_images=()
-for service in $(built_services); do built_images+=("$(service_image "$service")"); done
-previous_images() {
-  local image
-  for image in "${built_images[@]}"; do
-    docker tag "$image-previous" "$image" 2>/dev/null || true
-  done
-}
 if ! compose pull --quiet --ignore-buildable "${services[@]}" || ! build_service_images; then
   back_to_previous
   fail "the services' images are not available"
@@ -147,6 +190,10 @@ if [ "$backup" = true ]; then
     back_to_previous
     fail "backups are not configured (BACKUP_ENABLED): configure them, or deploy with --no-backup"
   }
+  wait_for_backup 1800 || {
+    back_to_previous
+    fail "a backup has been running for half an hour: deploy when it is done"
+  }
   say "Backup before the migration (pnpm ops:backup diff)"
   if ! compose exec -T backup laganda-backup backup diff; then
     back_to_previous
@@ -155,26 +202,23 @@ if [ "$backup" = true ]; then
 else
   warn "no backup before the migration (--no-backup)"
 fi
+# Never replace PostgreSQL under a backup or the vault.
+wait_for_backup 1800 || {
+  back_to_previous
+  fail "a backup has been running for half an hour: deploy when it is done"
+}
 
 # --- 3b. The services: only those whose image or settings changed start again ----------------
 # A few seconds for PostgreSQL; Valkey holds the sessions in memory, so a new
-# version of it, or of a package in its image, logs people out of the web. Never a new major version of
-# PostgreSQL this way: that needs a migration of its data directory.
+# version of it, or of a package in its image, logs people out of the web.
+# Never a new major version of PostgreSQL this way: that needs a migration of
+# its data directory.
 say "Updating the services"
+services_changed=true
 if ! compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}"; then
   back_to_previous
-  previous_images
-  compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}" || true
   fail "a service did not start with the image of $version; $previous_version keeps running (docker compose ps)"
 fi
-# From here on, going back also takes the services back (nothing happens when
-# they did not change).
-back_to_previous() {
-  git checkout --quiet --detach "$previous_commit" || true
-  previous_images
-  compose up --detach --no-deps --wait --wait-timeout 300 "${services[@]}" ||
-    warn "a service did not start again with the settings of $previous_version (docker compose ps)"
-}
 
 # --- 4. Migrate once, with the new version's migrations ----------------------------------
 say "Migrating the database ($version)"
@@ -198,14 +242,12 @@ if ! git diff --quiet "$previous_commit" "$commit" -- infra/docker/caddy; then
   say "Restarting Caddy with its new configuration"
   compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy || {
     back_to_previous
-    compose up --detach --no-deps --force-recreate --wait --wait-timeout 120 caddy || true
     fail "Caddy did not start with the configuration of $version; $previous_version keeps running"
   }
 fi
 # Zitadel starts again only if its settings in compose.yml changed.
 if ! compose up --detach --no-deps --wait --wait-timeout 300 zitadel; then
   back_to_previous
-  compose up --detach --no-deps --wait --wait-timeout 300 zitadel || true
   fail "Zitadel did not start with the settings of $version; $previous_version keeps running"
 fi
 say "Applying Zitadel's configuration (infra/zitadel)"
@@ -217,6 +259,7 @@ fi
 # --- 5. Switch ---------------------------------------------------------------------------
 say "Starting $version"
 switched=true
+apps_changed=true
 LAGANDA_VERSION="$version" compose up --detach --no-deps "${APPS[@]}" || switched=false
 if [ "$switched" = true ]; then
   LAGANDA_VERSION="$version" compose up --detach --no-deps --wait --wait-timeout \
@@ -228,9 +271,7 @@ if [ "$switched" = false ]; then
   # --- 6. Fall back: the previous images run on the new schema (expand/contract).
   warn "$version did not become ready; starting $previous_version again"
   LAGANDA_VERSION="$version" compose logs --no-color --tail 50 "${APPS[@]}" >&2 || true
-  back_to_previous
-  if LAGANDA_VERSION="$previous_version" compose up --detach --no-deps --wait --wait-timeout 180 \
-    "${APPS[@]}" && wait_public_ready 60; then
+  if back_to_previous && wait_public_ready 60; then
     record deploy "$previous_version" "$version" "$commit" rolled_back "not ready; $previous_version runs again"
     die "$version was not ready: $previous_version runs again (the database keeps the new migrations)"
   fi
@@ -240,5 +281,10 @@ fi
 
 # --- 7. Record -----------------------------------------------------------------------------
 env_set LAGANDA_VERSION "$version"
+stage=finished
 record deploy "$previous_version" "$version" "$commit" ok
 say "$version is running (previous: $previous_version; its images are kept for a fallback)"
+# More than the API: the web app, the login and the storage. Only a warning:
+# what fails here may have failed before too.
+bash "$ROOT/scripts/smoke.sh" "$version" ||
+  warn "$version runs, but the smoke test failed: see above"

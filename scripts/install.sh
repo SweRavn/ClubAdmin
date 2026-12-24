@@ -103,6 +103,8 @@ printf '%s\n%s\n' 2.24.4 "${compose_version#v}" | sort -V -C ||
 command -v git >/dev/null || die "git is not installed"
 command -v curl >/dev/null || die "curl is not installed"
 
+take_lock || die "another install, deploy or refresh is running (.local/deploy.lock)"
+
 # --- Test server (ADR 0075) ------------------------------------------------------------
 [ "$demo" = false ] || [ "$test_server" = false ] ||
   die "--demo has a password everybody knows: use --test-server alone on the internet"
@@ -317,7 +319,14 @@ env_set LAGANDA_VERSION "$version"
 
 # --- 4. Backing services, database, object storage, Zitadel ---------------------------
 say "Building the services' images and starting PostgreSQL, Valkey and Garage"
-build_service_images || die "the services' images (infra/backup, infra/docker/caddy-image, infra/docker/services-image) could not be built"
+settle_images
+kept=()
+for service in $(built_services); do kept+=("$(service_image "$service")"); done
+keep_images "${kept[@]}"
+build_service_images || {
+  restore_images
+  false
+} || die "the services' images (infra/backup, infra/docker/caddy-image, infra/docker/services-image) could not be built"
 compose up --detach --wait --wait-timeout 300 postgres valkey garage
 say "Database: roles, grants and migrations"
 tools "$version" -- db:bootstrap

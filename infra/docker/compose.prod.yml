@@ -74,6 +74,10 @@ x-app-environment: &app-environment
 services:
   postgres:
     <<: *logging
+    build:
+      # What it was built from (build_service_images, scripts/lib/common.sh).
+      labels:
+        eu.laganda.inputs: ${BUILD_INPUTS:-}
     networks: !override [data]
     shm_size: 256mb
     deploy:
@@ -97,6 +101,8 @@ services:
       target: valkey
       args:
         OS_UPDATES: ${OS_UPDATES:-}
+      labels:
+        eu.laganda.inputs: ${BUILD_INPUTS:-}
     # It writes nothing, and must not have a volume on /data: it would load an
     # old dump it finds there.
     user: valkey:valkey
@@ -143,6 +149,8 @@ services:
       target: clamav
       args:
         OS_UPDATES: ${OS_UPDATES:-}
+      labels:
+        eu.laganda.inputs: ${BUILD_INPUTS:-}
     # It opens files from strangers: only the worker is on its network.
     networks: !override [scan]
     # As the image's user clamav, with the image's own start script for that.
@@ -179,6 +187,8 @@ services:
       context: ./caddy-image
       args:
         OS_UPDATES: ${OS_UPDATES:-}
+      labels:
+        eu.laganda.inputs: ${BUILD_INPUTS:-}
     # The same port inside and outside, so the public URLs (with a port on a
     # test installation) also work inside the Docker network.
     ports:
@@ -395,6 +405,8 @@ services:
       target: grafana
       args:
         OS_UPDATES: ${OS_UPDATES:-}
+      labels:
+        eu.laganda.inputs: ${BUILD_INPUTS:-}
     user: "472:0"
     cap_drop: [ALL]
     read_only: true

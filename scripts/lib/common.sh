@@ -35,6 +35,14 @@ env_get() {
   printf '%s' "$line"
 }
 
+# Puts a new .env in place: private (mode 600), and still its owner's when root
+# runs the script.
+replace_env() {
+  chmod 600 "$1"
+  chown --reference="$ENV_FILE" "$1" 2>/dev/null || true
+  mv "$1" "$ENV_FILE"
+}
+
 # Sets KEY=VALUE in .env: replaces the first line of KEY (and drops later
 # ones) or appends it. The file stays private (mode 600).
 env_set() {
@@ -46,8 +54,7 @@ env_set() {
     { print }
     END { if (!done) print k "=" v }
   ' "$ENV_FILE" >"$tmp"
-  chmod 600 "$tmp"
-  mv "$tmp" "$ENV_FILE"
+  replace_env "$tmp"
 }
 
 # Sets KEY only if .env has no non-empty value for it (never changes a secret).
@@ -59,8 +66,34 @@ env_unset() {
   local tmp
   tmp="$(mktemp "$ENV_FILE.XXXXXX")"
   K="$1" awk 'index($0, ENVIRON["K"] "=") != 1' "$ENV_FILE" >"$tmp"
-  chmod 600 "$tmp"
-  mv "$tmp" "$ENV_FILE"
+  replace_env "$tmp"
+}
+
+# --- One at a time -----------------------------------------------------------------
+
+# Waits up to SECONDS (default 0) for the lock that install.sh, deploy.sh and
+# refresh.sh share, and keeps it until the script ends. Fails if another has it.
+take_lock() {
+  mkdir -p "$ROOT/.local"
+  exec {LAGANDA_LOCK}>>"$ROOT/.local/deploy.lock" || return 1
+  flock --wait "${1:-0}" "$LAGANDA_LOCK"
+}
+
+# Is a backup, a file replication or the vault running? (Not what
+# backup_runs says: a backup that was killed is "running" there for ever.)
+backup_running() {
+  [ "$(env_get BACKUP_ENABLED)" = true ] || return 1
+  compose exec -T backup sh -c \
+    'ps -o args | grep -Ev "grep|crond|laganda-backup serve" | grep -Eq "pgbackrest|rclone|laganda-(backup|vault)"' \
+    2>/dev/null
+}
+
+wait_for_backup() {
+  local deadline=$((SECONDS + ${1:-900}))
+  while backup_running; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 10
+  done
 }
 
 # --- Docker compose ------------------------------------------------------------------
@@ -101,6 +134,13 @@ version_of_commit() {
   if [ -n "$tag" ]; then printf '%s' "$tag"; else printf 'sha-%s' "$(git -C "$ROOT" rev-parse --short=12 "$commit")"; fi
 }
 
+# The commit of an image tag (the reverse), if the checkout has it.
+commit_of_version() {
+  local ref="refs/tags/$1"
+  [[ "$1" != sha-* ]] || ref="${1#sha-}"
+  git -C "$ROOT" rev-parse --verify --quiet "$ref^{commit}"
+}
+
 image_prefix() {
   local prefix
   prefix="$(env_get LAGANDA_IMAGE_PREFIX)"
@@ -109,10 +149,11 @@ image_prefix() {
 
 image_ref() { printf '%s-%s:%s' "$(image_prefix)" "$1" "$2"; }
 
-# The week: a new one makes the image builds fetch the distributions' security
-# fixes again (Dockerfile, infra/backup, infra/docker/caddy-image,
-# infra/docker/services-image).
-os_updates() { date -u +%G-W%V; }
+# A new value makes the image builds fetch the distributions' security fixes
+# again (Dockerfile, infra/backup, infra/docker/caddy-image,
+# infra/docker/services-image): the week, or what LAGANDA_OS_UPDATES says
+# (refresh.sh: the day).
+os_updates() { printf '%s' "${LAGANDA_OS_UPDATES:-$(date -u +%G-W%V)}"; }
 
 # The services whose images are built on the machine, of those this
 # installation runs: PostgreSQL with pgBackRest (infra/backup), Caddy
@@ -129,20 +170,72 @@ built_services() {
 }
 
 service_image() { compose config --images "$1" | head -n 1; }
+image_id() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null; }
 
-# What an image of services-image consists of: its settings, the official
-# image's layers (all but the last, the updates) and the packages.
+# The image a service's container runs ("" when it does not run).
+running_image() {
+  local container
+  container="$(compose ps --quiet "$1" 2>/dev/null | head -n 1)"
+  [ -z "$container" ] || docker inspect --format '{{.Image}}' "$container"
+}
+
+# The files a service's image is built from, as one hash (a label of the image).
+build_inputs() {
+  local dir
+  case "$1" in
+    postgres) dir=infra/backup ;;
+    caddy) dir=infra/docker/caddy-image ;;
+    *) dir=infra/docker/services-image ;;
+  esac
+  git -C "$ROOT" rev-parse --verify --quiet "HEAD:$dir" || echo unknown
+}
+
+# What an image built here consists of: its settings (with the label of
+# build_inputs, which pins the official image) and the packages.
 image_contents() {
   docker image inspect --format '{{json .Config}}' "$1" || return 1
-  docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' "$1" |
-    sed '/^$/d' | sed '$d' || return 1
   docker run --rm --network none --user 0 --entrypoint cat "$1" /lib/apk/db/installed
 }
 
-# Builds them: again when their files or the week have changed. The ones in
-# use are kept as <image>-previous. Valkey's, ClamAV's and Grafana's stay what
-# they were when no package is new, so that they do not start again for
-# nothing (Valkey holds the web's sessions).
+# --- The way back: <image>-previous ---
+# A name always leads to the image that runs, or to one that is about to:
+# scripts keep the images in use as <image>-previous before they build or pull
+# under the same names, and give the names back when something fails.
+KEPT_IMAGES=()
+keep_images() {
+  local image
+  KEPT_IMAGES=()
+  for image in "$@"; do
+    # The tag keeps the image: Docker drops one without a name.
+    if docker tag "$image" "$image-previous" 2>/dev/null; then KEPT_IMAGES+=("$image"); fi
+  done
+}
+restore_images() {
+  local image
+  for image in "${KEPT_IMAGES[@]}"; do
+    docker tag "$image-previous" "$image" || warn "could not bring back $image"
+  done
+}
+
+# A run that was cut off (a power failure) may have left a new image under a
+# name whose container still runs the one before: give the name back.
+settle_images() {
+  local service image running
+  for service in $(built_services) "${APPS[@]}"; do
+    image="$(service_image "$service")"
+    running="$(running_image "$service")"
+    if [ -n "$running" ] && [ "$(image_id "$image")" != "$running" ] &&
+      [ "$(image_id "$image-previous")" = "$running" ]; then
+      warn "$service runs $image-previous: an earlier run was interrupted; using that image"
+      docker tag "$image-previous" "$image"
+    fi
+  done
+}
+
+# Builds the services' images: again when their files or os_updates have
+# changed. After keep_images: one whose files and packages are all the same
+# as before is put back, so that its service does not start again for nothing
+# (Valkey holds the web's sessions). Changes no container.
 build_service_images() {
   local service image old new caddy
   caddy="$(env_get CADDY_IMAGE)"
@@ -151,12 +244,11 @@ build_service_images() {
   fi
   for service in $(built_services); do
     image="$(service_image "$service")"
-    # The tag keeps the image: Docker drops one without a name.
-    docker tag "$image" "$image-previous" 2>/dev/null || true
-    OS_UPDATES="$(os_updates)" compose build --quiet "$service" || return 1
-    case "$service" in valkey | clamav | grafana) ;; *) continue ;; esac
-    if old="$(image_contents "$image-previous" 2>/dev/null)" &&
-      new="$(image_contents "$image")" && [ "$old" = "$new" ]; then
+    OS_UPDATES="$(os_updates)" BUILD_INPUTS="$(build_inputs "$service")" \
+      compose build --quiet "$service" || return 1
+    [[ " ${KEPT_IMAGES[*]} " = *" $image "* ]] || continue
+    if old="$(image_contents "$image-previous")" && new="$(image_contents "$image")" &&
+      [ "$old" = "$new" ]; then
       docker tag "$image-previous" "$image" || return 1
     fi
   done
@@ -169,26 +261,38 @@ images_present() {
   done
 }
 
-# Verifies a pulled image's signature (keyless, made by CI's images workflow)
-# when cosign is installed. LAGANDA_VERIFY=false skips it; =true requires it.
+# Verifies the signature of IMAGE@DIGEST (keyless, made by CI's images workflow
+# on main or a release tag) when cosign is installed. LAGANDA_VERIFY=false
+# skips it; =true requires it.
 verify_signature() {
   local ref="$1" identity
+  [ "${LAGANDA_VERIFY:-auto}" != false ] || return 0
   if ! command -v cosign >/dev/null 2>&1; then
-    [ "${LAGANDA_VERIFY:-auto}" = true ] && die "cosign is not installed (LAGANDA_VERIFY=true)"
+    [ "${LAGANDA_VERIFY:-auto}" != true ] || die "cosign is not installed (LAGANDA_VERIFY=true)"
+    warn "cosign is not installed: the signature of $ref is not checked"
     return 0
   fi
-  [ "${LAGANDA_VERIFY:-auto}" = false ] && return 0
-  identity="${LAGANDA_SIGNER_IDENTITY:-^https://github\.com/SweRavn/ClubAdmin/\.github/workflows/images\.yml@}"
+  identity="${LAGANDA_SIGNER_IDENTITY:-^https://github\.com/SweRavn/ClubAdmin/\.github/workflows/images\.yml@refs/(heads/main|tags/v[0-9].*)$}"
   cosign verify --certificate-identity-regexp "$identity" \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
 }
 
+# The digest a tag has in the registry; fails when there is no such tag.
+remote_digest() { docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$1" 2>/dev/null; }
+
+# Pulls the four images with TAG and names them VERSION (default the same).
+# What gets a name here is exactly what was verified: the digest is.
 pull_images() {
-  local version="$1" target ref
+  local tag="$1" version="${2:-$1}" target name digest digests=()
   for target in "${TARGETS[@]}"; do
-    ref="$(image_ref "$target" "$version")"
-    docker pull --quiet "$ref" >/dev/null 2>&1 || return 1
-    verify_signature "$ref" || die "the signature of $ref does not verify"
+    name="$(image_ref "$target" "$tag")"
+    digest="$(remote_digest "$name")" && [[ "$digest" = sha256:* ]] || return 1
+    verify_signature "${name%:*}@$digest" || die "the signature of $name ($digest) does not verify"
+    docker pull --quiet "${name%:*}@$digest" >/dev/null 2>&1 || return 1
+    digests+=("${name%:*}@$digest")
+  done
+  for target in "${!TARGETS[@]}"; do
+    docker tag "${digests[$target]}" "$(image_ref "${TARGETS[$target]}" "$version")" || return 1
   done
 }
 
