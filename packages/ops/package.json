@@ -2,9 +2,12 @@
   "name": "@laganda/ops",
   "version": "0.0.0",
   "private": true,
-  "description": "Operator tooling: backup verification, restores, deletion-ledger replay, object lock check (docs/operations/backup-restore.md)",
+  "description": "Operator tooling: backup verification, restores, deletion-ledger replay, object lock check (docs/operations/backup-restore.md), app updates (docs/operations/production.md)",
   "license": "AGPL-3.0-only",
   "type": "module",
+  "exports": {
+    "./app-updates": "./src/app-updates/index.ts"
+  },
   "bin": {
     "laganda-ops": "./src/cli.ts"
   },
@@ -14,6 +17,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@expo/code-signing-certificates": "catalog:",
     "@laganda/config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
@@ -23,6 +27,7 @@
   "dependencies": {
     "@laganda/db": "workspace:*",
     "@laganda/devtools": "workspace:*",
-    "@laganda/server-kit": "workspace:*"
+    "@laganda/server-kit": "workspace:*",
+    "@laganda/shared": "workspace:*"
   }
 }

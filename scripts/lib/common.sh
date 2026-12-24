@@ -69,6 +69,15 @@ env_unset() {
   replace_env "$tmp"
 }
 
+# The app's update server (P3.17) is one of the apps where install.sh
+# --updates has turned it on.
+include_updates() {
+  [ -n "$(env_get UPDATES_DOMAIN)" ] && [[ " ${APPS[*]} " != *" updates "* ]] || return 0
+  TARGETS+=(updates)
+  APPS+=(updates)
+}
+include_updates
+
 # --- One at a time -----------------------------------------------------------------
 
 # Waits up to SECONDS (default 0) for the lock that install.sh, deploy.sh and
@@ -292,7 +301,7 @@ verify_signature() {
 # The digest a tag has in the registry; fails when there is no such tag.
 remote_digest() { docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$1" 2>/dev/null; }
 
-# Pulls the four images with TAG and names them VERSION (default the same).
+# Pulls the images with TAG and names them VERSION (default the same).
 # What gets a name here is exactly what was verified: the digest is.
 pull_images() {
   local tag="$1" version="${2:-$1}" target name digest digests=()
@@ -308,7 +317,7 @@ pull_images() {
   done
 }
 
-# Builds the four images from the checkout at ROOT (which must be VERSION's
+# Builds the images from the checkout at ROOT (which must be VERSION's
 # commit). LAGANDA_BUILD_ARGS adds docker build options (a proxy's CA:
 # --secret id=build_ca,src=/path/ca.pem).
 build_images() {

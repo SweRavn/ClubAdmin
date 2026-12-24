@@ -27,7 +27,7 @@ private keys, a key to the vault's bucket that may read, and the copy of
    `.env` and stop the apps and Zitadel:
 
    ```sh
-   docker compose … stop api worker web zitadel zitadel-login
+   docker compose … stop api worker web updates zitadel zitadel-login
    ```
 
 4. Read the run into a directory on the new server's disk, from your machine

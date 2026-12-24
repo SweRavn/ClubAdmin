@@ -1,0 +1,173 @@
+name: App updates (Maestro)
+
+# P3.17: a preview build that takes updates from the update server here; an
+# update that changes a text is published and must be on the screen, with its
+# ID in Settings, About, after the app has started again; then it is taken
+# back. A build of its own (some 40 minutes), so only when something it
+# depends on changes, and before an update is published (app-updates.yml).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/app-updates-e2e.yml
+      - apps/mobile/app.config.ts
+      - apps/mobile/fingerprint.config.js
+      - apps/mobile/package.json
+      - apps/mobile/plugins/**
+      - apps/mobile/maestro/41-app-update.yaml
+      - apps/mobile/scripts/ci-android-updates-e2e.sh
+      - apps/updates/**
+      - packages/ops/src/app-updates/**
+      - scripts/publish-app-update.sh
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-updates-e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+jobs:
+  android:
+    name: An update reaches the app (Android, Maestro)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack (pnpm version from package.json)
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Gradle
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.config.ts') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Start services and seed the demo scenario
+        run: |
+          pnpm dev:services
+          pnpm db:reset
+          echo "127.0.0.1 laganda.localhost auth.laganda.localhost api.laganda.localhost mail.laganda.localhost s3.laganda.localhost updates.laganda.localhost" | sudo tee -a /etc/hosts
+
+      - name: The update server's storage key and a signing key for this run
+        run: |
+          set -euo pipefail
+          {
+            echo "UPDATES_S3_ACCESS_KEY_ID=GK$(openssl rand -hex 12)"
+            echo "UPDATES_S3_SECRET_ACCESS_KEY=$(openssl rand -hex 32)"
+          } >> .env.local
+          port="$(grep -E '^GARAGE_ADMIN_PORT=' .env.local | cut -d= -f2-)"
+          GARAGE_ADMIN_URL="http://127.0.0.1:${port:-3903}" node packages/devtools/src/cli.ts garage-setup
+          keys="$RUNNER_TEMP/app-updates"
+          mkdir -p "$keys/settings"
+          (cd apps/mobile && EXPO_NO_TELEMETRY=1 pnpm exec expo-updates codesigning:generate \
+            --key-output-directory "$keys/private" --certificate-output-directory "$keys/public" \
+            --certificate-validity-duration-years 1 --certificate-common-name "CI")
+          {
+            for key in AUTH_ISSUER AUTH_MOBILE_CLIENT_ID AUTH_PROJECT_ID; do
+              grep -E "^$key=" .env.local
+            done
+            echo "MOBILE_API_URL=https://api.laganda.localhost"
+            echo "EXPO_UPDATES_URL=https://updates.laganda.localhost/manifest"
+            echo "EXPO_UPDATES_CERTIFICATE=$keys/public/certificate.pem"
+            echo "E2E_LOCAL_CA=true"
+          } > "$keys/settings/preview.env"
+          echo "APP_UPDATES_SETTINGS=$keys/settings" >> "$GITHUB_ENV"
+          echo "APP_UPDATES_KEY_FILE=$keys/private/private-key.pem" >> "$GITHUB_ENV"
+
+      - name: Start the API, the worker and the update server
+        run: |
+          set -a; . ./.env.local; set +a
+          for app in api worker updates; do pnpm --filter "@laganda/$app" build; done
+          (cd apps/api && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd apps/worker && nohup node --enable-source-maps --import ./dist/instrumentation.js ./dist/main.js > "$RUNNER_TEMP/worker.log" 2>&1 &)
+          (cd apps/updates && UPDATES_HOST=0.0.0.0 \
+            DATABASE_UPDATES_URL="postgresql://laganda_updates:$DB_UPDATES_PASSWORD@127.0.0.1:${POSTGRES_PORT:-5432}/$POSTGRES_DB" \
+            nohup node --enable-source-maps ./dist/main.js > "$RUNNER_TEMP/updates.log" 2>&1 &)
+          timeout 120 sh -c "until curl -sf -o /dev/null http://127.0.0.1:4000/health/ready; do sleep 2; done"
+          timeout 60 sh -c "until curl -sf -o /dev/null http://127.0.0.1:4100/health/ready; do sleep 2; done"
+
+      # As in ci.yml, job "mobile", but the preview variant with updates on.
+      - name: Build the Android app (preview variant)
+        working-directory: apps/mobile
+        run: |
+          set -a; . "$APP_UPDATES_SETTINGS/preview.env"; set +a
+          export APP_VARIANT=preview
+          pnpm exec expo prebuild --platform android --no-install --clean
+          cd android
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g/' gradle.properties
+          cat > "$RUNNER_TEMP/pin-ranges.gradle" <<'GRADLE'
+          allprojects {
+            configurations.configureEach {
+              resolutionStrategy {
+                force "org.bouncycastle:bcprov-jdk15to18:1.81"
+                cacheDynamicVersionsFor 30, "days"
+              }
+            }
+          }
+          GRADLE
+          ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon --console=plain \
+            --init-script "$RUNNER_TEMP/pin-ranges.gradle" \
+            -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease
+          echo "APK=$PWD/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | MAESTRO_VERSION=2.11.0 bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve *.laganda.localhost for the emulator (to its loopback, forwarded by adb)
+        run: |
+          sudo apt-get install -y --no-install-recommends dnsmasq-base
+          sudo dnsmasq --no-resolv --listen-address=127.0.0.1 --bind-interfaces \
+            --address=/laganda.localhost/127.0.0.1 --server=1.1.1.1 --server=8.8.8.8
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Publish, see the update in the app, take it back
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          MAESTRO_OUT: ${{ runner.temp }}/maestro
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 127.0.0.1
+          script: docker compose --project-name laganda cp zitadel:/zitadel/bootstrap/admin.pat "$RUNNER_TEMP/admin.pat" && ZITADEL_PAT="$(cat "$RUNNER_TEMP/admin.pat")" bash apps/mobile/scripts/ci-android-updates-e2e.sh
+
+      - name: Maestro reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maestro-app-updates
+          path: ${{ runner.temp }}/maestro/
+          retention-days: 7
+
+      - name: Service logs
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/updates.log" "$RUNNER_TEMP/api.log" || true

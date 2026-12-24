@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1.12
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Laganda's images (P3.16, docs/operations/production.md): one file, four
+# Laganda's images (P3.16, docs/operations/production.md): one file, five
 # targets.
 #
 #   api     NestJS API          node --import ./dist/instrumentation.js ./dist/main.js
 #   worker  Graphile Worker     same, in apps/worker
 #   web     Next.js web app     next start
+#   updates The mobile app's update server (P3.17, optional)
 #   tools   database CLI (db:bootstrap, db:migrate, db:status), the demo
 #           seed, Zitadel configuration and the first operator
 #           (infra/docker/tools.sh lists the commands)
@@ -61,11 +62,13 @@ ENV PNPM_INSTALL="pnpm install --frozen-lockfile --offline --store-dir /pnpm/sto
 
 # --- Build: the API and the worker with SWC, the web app with Next.js --------
 FROM source AS build-deps
-RUN $PNPM_INSTALL --filter "@laganda/api..." --filter "@laganda/worker..." --filter "@laganda/web..."
+RUN $PNPM_INSTALL --filter "@laganda/api..." --filter "@laganda/worker..." --filter "@laganda/web..." \
+    --filter "@laganda/updates..."
 
 FROM build-deps AS build-server
 RUN pnpm --filter @laganda/api run build \
- && pnpm --filter @laganda/worker run build
+ && pnpm --filter @laganda/worker run build \
+ && pnpm --filter @laganda/updates run build
 
 # The web app reads its settings at run time (src/server/config.ts, the CSP
 # in src/proxy.ts); nothing installation-specific is compiled in.
@@ -82,6 +85,9 @@ RUN $PNPM_INSTALL --prod --filter "@laganda/worker..."
 
 FROM source AS deps-web
 RUN $PNPM_INSTALL --prod --filter "@laganda/web..."
+
+FROM source AS deps-updates
+RUN $PNPM_INSTALL --prod --filter "@laganda/updates..."
 
 FROM source AS deps-tools
 RUN $PNPM_INSTALL --prod --filter "@laganda/api..." --filter "@laganda/ops..."
@@ -161,6 +167,20 @@ EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
   CMD ["node", "/usr/local/lib/laganda/healthcheck.mjs", "http://127.0.0.1:3000/login"]
 CMD ["node", "node_modules/next/dist/bin/next", "start", "--port", "3000", "--hostname", "0.0.0.0"]
+
+# --- updates -----------------------------------------------------------------
+FROM runtime AS updates
+LABEL org.opencontainers.image.title="Laganda updates" \
+      org.opencontainers.image.description="Update server of the mobile app"
+COPY --from=deps-updates /app /app
+COPY --from=build-server /app/apps/updates/dist /app/apps/updates/dist
+USER node
+WORKDIR /app/apps/updates
+ENV UPDATES_HOST=0.0.0.0 UPDATES_PORT=4100
+EXPOSE 4100
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["node", "/usr/local/lib/laganda/healthcheck.mjs", "http://127.0.0.1:4100/health/ready"]
+CMD ["node", "--enable-source-maps", "./dist/main.js"]
 
 # --- tools -------------------------------------------------------------------
 FROM runtime AS tools

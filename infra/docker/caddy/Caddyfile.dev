@@ -95,6 +95,12 @@ mail.{$APP_DOMAIN} {
 	reverse_proxy mailpit:8025
 }
 
+# The app's update server when it runs on the host (P3.17,
+# docs/development.md, "App updates").
+updates.{$APP_DOMAIN} {
+	reverse_proxy {$UPDATES_UPSTREAM}
+}
+
 # Garage's S3 API over HTTPS, for pgBackRest in the backup containers
 # (pnpm dev:services --backup). Path-style requests keep the host name.
 s3.{$APP_DOMAIN} {

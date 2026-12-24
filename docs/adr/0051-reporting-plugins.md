@@ -318,3 +318,62 @@ The first two are `plugins/se-rf-news` (`se.rf.news`, Riksidrottsförbundet's
 news archive, read from the JSON state the page embeds) and
 `plugins/no-nif-news` (`no.nif.news`, Norges idrettsforbund's news listing,
 read from its server-rendered markup), bundled with the API.
+
+## Amendment (accepted 2026-12-24 for P3.15, plugin API 1.3.0): integrations
+
+**Status:** accepted, not built; "no real municipality's system yet" is decided. So far
+a plugin answers when it is asked. An integration also **keeps something in
+step** with a system outside: a municipality's booking system first, the
+federations' registers later. The contract grows without breaking 1.0–1.2
+plugins.
+
+1. **A connection per club.** `integration_connections` (club, plugin,
+   status, cursor, next and last sync, failures, a code for the last error).
+   Turning on a plugin with an `integration` section creates it; it is `active`
+   only after the plugin's `check(ctx)` has accepted the credentials. The
+   club sees the state on **Tillägg** and can pause, sync now and disconnect.
+   Disconnecting deletes secrets, state and cursor and keeps the bookings.
+2. **Credentials are the club's own,** in the existing encrypted secrets.
+   `ctx.state` is stored in plain text, so tokens the plugin obtains go in the
+   new **`ctx.secretState`** (encrypted as secrets, no history, emptied when
+   the secrets change). Sign-in with redirects (OAuth's authorization code)
+   waits until a real system needs it.
+3. **The club's own host.** Such systems often run per customer. A manifest
+   may declare one setting as `hostSetting` with the allowed suffixes
+   (`*.vendor.example`); the club fills in the name and it joins the
+   restricted client's list. **All integration calls** go through the checks
+   of the hardened fetcher (public addresses only, connecting to the address
+   that was checked, ADR 0067), extended for methods and bodies. A suffix of
+   a public registry (`*.com`) is refused at start.
+4. **Scheduled syncs.** `sync(ctx, { cursor })` returns a page of changes and
+   the next cursor. The API process runs due connections
+   (`integrations:sync`, every five minutes; at most one run per connection
+   and a few per plugin), because the plugins live there. Each page is
+   validated and applied by the owning module in one transaction together
+   with the cursor. The manifest says how often (15 minutes at the least),
+   with a spread. Failures back off to a day; after ten in a row the
+   connection is paused and the holders of `club.plugins.manage` are told.
+5. **Changes outward** are rows in `integration_operations` with IDs only and
+   an idempotency key, written in the caller's transaction and carried out
+   afterwards. A request never waits for the outside system. An answer that
+   never came is asked for again with the same key.
+6. **Webhooks are hints** (as payments' callbacks, ADR 0064):
+   `POST /api/v1/integrations/hooks/{token}`, the token random per connection
+   and stored hashed, rate limited, always 204. The body is not read; it only
+   moves the next sync to now. A lost webhook delays, never loses.
+7. **What it may reach** is still the closed list. New fields:
+   `bookingParty` (the club's name, organisation number and contact email,
+   and the group's name) and `bookingPurpose` (the kind of activity). No
+   person is given to a booking system. What comes **in** is untrusted: the
+   host keeps times, spaces and statuses, and drops names and free text.
+8. **`booking-system`**, the first integration capability: `spaces`, `sync`
+   (busy times and what became of our requests), `request` and `cancel`. ADR
+   0079 says what the host does with it.
+9. **Proved against a fake.** `plugins/fake-booking`
+   (`dev.laganda.fake-booking`, never in production) talks HTTP to a small fake
+   system in the tests: slow, refusing, rate limiting, repeating, losing
+   answers and changing its mind. The conformance suite checks that `sync`
+   can be repeated, that the same key books once, and that tokens never reach
+   `state` or the log. Plugins remain reviewed code run in process; the
+   transport for others' code is still
+   [#23](https://github.com/SweRavn/ClubAdmin/issues/23).

@@ -1,4 +1,4 @@
-# Build context of the root Dockerfile (images api, worker, web, tools).
+# Build context of the root Dockerfile (images api, worker, web, updates, tools).
 # Only what the images build from: sources, manifests, the lockfile.
 
 # Dependencies and build output (installed and built inside the image)

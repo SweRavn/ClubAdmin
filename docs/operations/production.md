@@ -25,11 +25,12 @@ The order to do things in, as a checklist in Swedish:
 4. [Automatic security updates](#automatic-security-updates)
 5. [Testing from a real phone](#testing-from-a-real-phone)
 6. [App updates: JavaScript or native](#app-updates-javascript-or-native)
-7. [Securing the server](#securing-the-server)
-8. [Monitoring and backups](#monitoring-and-backups)
-9. [How Laganda scales](#how-laganda-scales)
-10. [Growing to several machines](#growing-to-several-machines)
-11. [Load testing](#load-testing)
+7. [Updating the mobile app](#updating-the-mobile-app)
+8. [Securing the server](#securing-the-server)
+9. [Monitoring and backups](#monitoring-and-backups)
+10. [How Laganda scales](#how-laganda-scales)
+11. [Growing to several machines](#growing-to-several-machines)
+12. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -46,9 +47,10 @@ The order to do things in, as a checklist in Swedish:
 | `garage` | S3 object storage: documents, pictures, exports | **files** |
 | `backup` | Scheduled backups to another provider's bucket, deletion ledger | — |
 | `clamav` | Virus scanning of uploads (the worker requires it in production); up to 3 GB of memory while it loads new signatures | signatures |
+| `updates` | Updates of the mobile app, only when turned on ([below](#updating-the-mobile-app)) | none |
 | `tools` | One-off commands: migrations, Zitadel configuration, first operator, demo seed (never running) | — |
 
-**Images.** `api`, `worker`, `web` and `tools` are targets of the root
+**Images.** `api`, `worker`, `web`, `updates` and `tools` are targets of the root
 `Dockerfile`: Node from `.nvmrc` on Debian slim, non-root (`node`), only
 the production dependencies of each app's tree, labelled with the version
 and commit (OCI labels; the API reports them at `/api/v1/meta/version`).
@@ -79,7 +81,8 @@ them run as several copies later (see [scaling](#how-laganda-scales)).
 - **Domain**: four DNS records pointing at the machine, for example
   `app.example.se`, `api.example.se`, `auth.example.se` and `s3.example.se`
   (the last serves the pre-signed links browsers download files and
-  profile pictures from). A phone trusts only publicly issued
+  profile pictures from), and `updates.example.se` if the mobile app is to be
+  [updated from here](#updating-the-mobile-app). A phone trusts only publicly issued
   certificates, so the hosts must be real names.
   The web app can also be on the domain itself (`--app-domain example.se`).
   **More domains** that should lead to the web app (a `www.` name, other
@@ -110,7 +113,7 @@ scripts/install.sh --domain example.se --email you@example.se \
 ```
 `scripts/install.sh` (idempotent: run it again to finish or repair an
 installation):
-1. checks the machine: Docker and compose, the ports, the DNS of the four
+1. checks the machine: Docker and compose, the ports, the DNS of the
    hosts, free disk;
 2. writes `.env` from `.env.example` with generated secrets (database
    passwords, `ENCRYPTION_MASTER_KEYS`, `BLIND_INDEX_KEY`,
@@ -449,10 +452,11 @@ scheme in Zitadel) and build with `--env`.
 (`expo prebuild --platform ios`, then build and install from Xcode, or
 TestFlight), or EAS Build.
 
-**Updates without reinstalling**: see the next section.
+**Updates without reinstalling**: see the next two sections.
 
-Whether a store app can choose its server is open
-([#12](https://github.com/SweRavn/ClubAdmin/issues/12)).
+The app in the stores connects to the hosted service only
+([#12](https://github.com/SweRavn/ClubAdmin/issues/12)): an installation of
+your own needs an app of its own, built as above.
 
 ## App updates: JavaScript or native
 
@@ -468,7 +472,7 @@ the update server's URL and signing certificate. The **JavaScript layer**
 is the bundle that runs on top: every screen, the logic, the API client,
 the texts and the images it imports.
 
-An over-the-air update replaces only the JavaScript layer *(P3.17)*. The
+An over-the-air update replaces only the JavaScript layer. The
 app's runtime version is a fingerprint of the native layer
 (`runtimeVersion: { policy: "fingerprint" }`), so an update reaches only
 the builds whose native layer is exactly the one the update was made
@@ -502,9 +506,8 @@ the native layer changes:
 - the update server's URL or its signing certificate (they are compiled
   in), and the API URL of a build made for one server.
 
-How to tell: `npx expo-updates fingerprint:generate --platform android` (or the publish
-script, *(P3.17)*) computes the runtime version; if it differs from the
-released build's, the change needs a new build. When a change needs both,
+How to tell: `scripts/publish-app-update.sh` works out the runtime version and
+warns when no registered build has it: then the change needs a new build. When a change needs both,
 ship the native build first and let the JavaScript update follow for
 those who have it; older builds keep their bundle until they update from
 the store, and `GET /api/v1/meta/client` (`MOBILE_MIN_VERSION`) can ask
@@ -514,10 +517,136 @@ The stores allow this: Apple and Google permit JavaScript updates that fix
 and improve the app without changing its main purpose; new features that
 change what the app is still go through review.
 
-Releasing an update *(P3.17)*: `scripts/publish-app-update.sh preview`
-(signed with our key, served from our own update server), test on a
-`preview` build, promote to `production`; `rollback` withdraws it. Apps
-download in the background and use the update at their next start.
+How an update is released: the next section.
+
+## Updating the mobile app
+
+Off until the operator turns it on: without a key and a certificate the app
+is built without updates, and an installation runs no update server. When it
+is on (P3.17, ADR 0028), the `updates` service answers the apps on
+`https://updates.<domain>`: it reads the list of updates in PostgreSQL
+(schema `updates`) and hands out the files from the bucket `app-updates`.
+It cannot change either, and has no way in for publishing.
+
+Every update is signed on the publisher's machine, and the app refuses one
+that is not signed with the key it was built for. Whoever takes over the
+update server can stop updates, not run code in the apps.
+
+### Turning it on
+1. **Server:** a DNS record for `updates.<domain>`, then
+   ```sh
+   scripts/install.sh --updates      # or --updates-domain <name>
+   ```
+2. **The key**, once, on your own computer:
+   ```sh
+   cd apps/mobile
+   pnpm exec expo-updates codesigning:generate \
+     --key-output-directory ~/app-updates/private \
+     --certificate-output-directory ~/app-updates/public \
+     --certificate-validity-duration-years 30 \
+     --certificate-common-name "App updates"
+   openssl pkcs8 -topk8 -v2 aes-256-cbc -in ~/app-updates/private/private-key.pem \
+     -out ~/app-updates/signing-key.pem    # asks for a passphrase
+   ```
+   Keep `signing-key.pem` and its passphrase in the password manager and
+   delete the `private` directory. The key never goes to the server or into
+   the repository. If it is lost, apps already installed can get no more
+   updates over the air. `public/certificate.pem` is not secret. Apps refuse
+   updates once the certificate has expired, hence the long validity.
+3. **Apps built for updates.** Add the certificate to the build command
+   ([above](#testing-from-a-real-phone)), for each variant you use:
+   ```sh
+   apps/mobile/scripts/build-for-server.sh --env /path/to/.env --variant production \
+     --bundle --updates-certificate ~/app-updates/public/certificate.pem
+   ```
+   It writes `.local/app-updates/<variant>.env`: what the app was built with,
+   which publishing needs. Apps installed before this get no updates.
+4. **When you give out a build**, register it from the same commit, for each
+   platform. Publishing then warns when no installed app can take an update:
+   ```sh
+   scripts/publish-app-update.sh released production android
+   ```
+
+### Publishing
+From a checkout without local changes, with `pnpm install` done:
+
+```sh
+export APP_UPDATES_SERVER=you@example.se:/opt/laganda    # not needed on the server itself
+export APP_UPDATES_KEY_FILE=~/app-updates/signing-key.pem
+read -rs APP_UPDATES_KEY_PASSPHRASE && export APP_UPDATES_KEY_PASSPHRASE
+
+scripts/publish-app-update.sh preview "Fixes the attendance list"   # test it in a preview build
+scripts/publish-app-update.sh promote production                    # the same files, to everyone
+scripts/publish-app-update.sh list
+scripts/publish-app-update.sh rollback production                   # take the latest back
+```
+
+- An app looks for an update when it starts, downloads it in the background
+  and uses it at the next start. Settings → About shows the end of the ID of
+  the update it runs.
+- **`--critical`**: the app changes the next time it comes to the foreground,
+  but only from one of the tabs, with nothing being typed and nothing waiting
+  to be sent. Otherwise it waits. For serious faults only.
+- **`--needs-server v1.4.0`**: for an update that uses something new in the
+  API. It is held back until the server runs that version;
+  `scripts/deploy.sh` then lists what waits, and you promote it.
+- **Rollback** serves the update before again, or, if there is none, sends
+  apps back to the bundle they were built with (`--embedded` does so
+  directly). It needs the key: apps only accept a signed instruction. An app
+  goes back to its own bundle at the next foreground, as with a critical
+  update.
+- `production` instead of `preview` publishes straight to everyone. For
+  emergencies.
+- `preview` prepares the update for production as well, if
+  `.local/app-updates/production.env` exists. Promotion therefore needs no
+  key.
+
+### From GitHub
+`.github/workflows/app-updates.yml` publishes every release tag to `preview`
+once Maestro has passed for the commit. Promotion and rollback are started by
+hand: Actions → **App updates** → Run workflow. It does nothing until
+`APP_UPDATES_SERVER` is set. The commit message of the tagged commit can
+carry `App-Update: critical` and `App-Update-Needs-Server: yes` (held back
+until the server runs the tag) on lines of their own.
+
+- **Repository variables** (not an environment's): `APP_UPDATES_SERVER`,
+  `APP_UPDATES_URL` (`https://updates.<domain>/manifest`),
+  `APP_UPDATES_CERTIFICATE` (the PEM text), `APP_UPDATES_KNOWN_HOSTS`
+  (`ssh-keyscan <server>`, compared with the server's own keys), and those of
+  [google-play.md](google-play.md): `PRODUCTION_*`, `TEST_*`,
+  `EXPO_PROJECT_ID`, `GOOGLE_SERVICES_JSON`. The store build uses the same,
+  so that updates fit the apps in the store.
+- **Environments** `app-updates-preview` (only tags `v*` and `main`) and
+  `app-updates-production` (only `main`, with yourself as required reviewer),
+  each with the secrets `APP_UPDATES_KEY` (the signing key **without** a
+  passphrase) and `APP_UPDATES_SSH_KEY`.
+- **The SSH key** is made for this only, and can run app update commands and
+  nothing else. In `~/.ssh/authorized_keys` on the server:
+  ```
+  command="/opt/laganda/scripts/publish-app-update.sh --from-ssh",restrict ssh-ed25519 AAAA… app-updates
+  ```
+
+With the signing key in GitHub, whoever controls the repository's workflows
+can sign updates. The reviewer is a safeguard against mistakes, not against
+that. To avoid it, leave the variables unset and publish from your own
+computer.
+
+### Changing the key, and turning it off
+The certificate is part of the native app, so a new key needs a new store
+release: make a key as above, build with the new certificate, release and
+register. The new build has a runtime version of its own, so the updates do
+not mix. Installed apps keep needing the old key: to reach them, publish from
+the old release's commit with the old key and settings (`--settings DIR`)
+until most have moved. **If the key has leaked**, do this at once, take the
+update server's DNS record away meanwhile, and raise `MOBILE_MIN_VERSION`.
+
+To turn the server off: remove `UPDATES_DOMAIN` and, in `COMPOSE_PROFILES`,
+`updates` from `.env`, remove the container (`docker compose … rm -sf
+updates`) and run `scripts/install.sh` again. Apps go on with what they have.
+
+The database backup holds the list, but the `app-updates` bucket is not
+backed up: its files can be built again from git. After a restore, publish
+the latest update again. Until then apps keep what they have.
 
 ## Securing the server
 The operator's part of the NCSC's recommendations ([docs/ncsc.md](../ncsc.md)).

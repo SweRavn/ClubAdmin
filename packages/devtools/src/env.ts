@@ -117,6 +117,11 @@ export const ENV_TEMPLATE: EnvSection[] = [
       { key: "DB_OPERATOR_PASSWORD", value: () => alphanumeric(32) },
       { key: "DB_RETENTION_PASSWORD", value: () => alphanumeric(32) },
       {
+        key: "DB_UPDATES_PASSWORD",
+        value: () => alphanumeric(32),
+        comment: "The app's update server (apps/updates): reads the served updates only",
+      },
+      {
         key: "DATABASE_URL",
         value:
           "postgresql://laganda_app:${DB_APP_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_DB}",

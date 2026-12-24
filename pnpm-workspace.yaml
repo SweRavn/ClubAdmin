@@ -20,6 +20,9 @@ catalog:
   "@asteasolutions/zod-to-openapi": ^9.0.0
   "@axe-core/playwright": ^4.11.0
   "@eslint/js": ^10.0.0
+  # Tests only: how expo-updates makes and reads code signatures (P3.17); the
+  # versions the Expo CLI uses.
+  "@expo/code-signing-certificates": 0.0.6
   "@fastify/cors": ^11.0.0
   "@fastify/helmet": ^13.0.0
   "@fastify/rate-limit": ^11.0.0
@@ -85,6 +88,7 @@ catalog:
   react-dom: ^19.2.0
   reflect-metadata: ^0.2.2
   rxjs: ^7.8.0
+  structured-headers: 0.4.1
   tailwindcss: ^4.1.0
   turbo: ^2.11.0
   typescript: ~6.0.2

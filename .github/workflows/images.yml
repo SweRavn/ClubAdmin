@@ -1,6 +1,6 @@
 name: Images
 
-# The production images (P3.16, Dockerfile: api, worker, web, tools), built
+# The production images (P3.16, Dockerfile: api, worker, web, updates, tools), built
 # on main and on release tags, pushed to GHCR, signed with cosign (keyless,
 # GitHub's OIDC token) and given an SBOM and provenance attestation. The
 # npm packages in each SBOM go through the licence policy.
@@ -67,7 +67,7 @@ jobs:
       matrix:
         build: ${{ fromJSON(needs.plan.outputs.builds) }}
     runs-on: ubuntu-24.04
-    # The four targets share the build stage: one job builds them in turn.
+    # The targets share the build stage: one job builds them in turn.
     timeout-minutes: 45
     permissions:
       contents: read
@@ -103,7 +103,9 @@ jobs:
           set -euo pipefail
           prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/laganda"
           mkdir -p "$RUNNER_TEMP/images"
-          for target in api worker web tools; do
+          for target in api worker web updates tools; do
+            # A release from before P3.17 has no update server.
+            grep -q "^FROM runtime AS $target\$" Dockerfile || continue
             names=()
             for tag in $TAGS; do names+=(--tag "$prefix-$target:$tag"); done
             docker buildx build --target "$target" \

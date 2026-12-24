@@ -1,0 +1,35 @@
+{
+  "name": "@laganda/updates",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The mobile app's update server (Expo Updates protocol). Built in P3.17.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "swc src -d dist --strip-leading-paths --config-file ../api/.swcrc --ignore \"**/*.test.ts\" --ignore \"src/testing/**\"",
+    "start": "node --enable-source-maps ./dist/main.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
+  },
+  "devDependencies": {
+    "@expo/code-signing-certificates": "catalog:",
+    "@laganda/config": "workspace:*",
+    "@laganda/ops": "workspace:*",
+    "@swc/cli": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/node": "catalog:",
+    "chokidar": "catalog:",
+    "eslint": "catalog:",
+    "structured-headers": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@laganda/db": "workspace:*",
+    "@laganda/server-kit": "workspace:*",
+    "@laganda/shared": "workspace:*",
+    "fastify": "catalog:"
+  }
+}

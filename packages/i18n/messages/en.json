@@ -465,6 +465,7 @@
     "clientApp": "App",
     "clientWeb": "Browser",
     "update": "Update {id}",
+    "updating": "Updating {product} …",
     "licences": "Third-party licences",
     "clubs": "Clubs",
     "outboxWaiting": "{count, plural, one {# change} other {# changes}} waiting to send",

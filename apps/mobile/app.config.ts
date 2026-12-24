@@ -41,6 +41,33 @@ export function variantOf(value: string | undefined): AppVariant {
   return value === "preview" || value === "production" ? value : "development";
 }
 
+/**
+ * Updates from our own server (P3.17, docs/operations/production.md): on when
+ * the build has its address, and then only with the certificate that the
+ * signature of every update is checked against. Never in development builds.
+ */
+function updatesOf(
+  variant: AppVariant,
+  env: NodeJS.ProcessEnv,
+): NonNullable<ExpoConfig["updates"]> {
+  const url = env.EXPO_UPDATES_URL;
+  const always = { checkAutomatically: "ON_LOAD", fallbackToCacheTimeout: 0 } as const;
+  if (!url || variant === "development") return { enabled: false, ...always };
+  const certificate = env.EXPO_UPDATES_CERTIFICATE;
+  if (!certificate) {
+    throw new Error("EXPO_UPDATES_URL needs EXPO_UPDATES_CERTIFICATE (the signing certificate)");
+  }
+  return {
+    enabled: true,
+    url,
+    ...always,
+    // The channel: a preview build never gets a production update.
+    requestHeaders: { "expo-channel-name": variant },
+    codeSigningCertificate: certificate,
+    codeSigningMetadata: { keyid: "main", alg: "rsa-v1_5-sha256" },
+  };
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const env = process.env;
   const variant = variantOf(env.APP_VARIANT);
@@ -55,8 +82,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     throw new Error("PRODUCT_NAME: letters, digits, spaces and . & -, at most 40 characters");
   }
   const name = `${productName}${added.name}`;
-  const updatesUrl = env.EXPO_UPDATES_URL;
   const apiUrl = env.MOBILE_API_URL ?? "https://api.laganda.localhost";
+  // CI's Maestro test of the updates (P3.17) runs a preview build against the
+  // local services. A build for a real server never trusts another CA.
+  const localCa = variant === "preview" && env.E2E_LOCAL_CA === "true";
+  if (localCa && !new URL(apiUrl).hostname.endsWith(".laganda.localhost")) {
+    throw new Error("E2E_LOCAL_CA: only for the local services");
+  }
   // Invitation links (P3.2): the web's /join/<token> opens the app (Android
   // App Links, iOS Universal Links; the web serves the association files,
   // apps/web/src/server/app-links.ts). The scheme (<scheme>://join/<token>)
@@ -125,12 +157,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     // Over-the-air updates (ADR 0028): JavaScript updates reach only builds
     // with the same native code (runtime version from the native fingerprint).
     runtimeVersion: { policy: "fingerprint" },
-    updates: {
-      enabled: Boolean(updatesUrl),
-      ...(updatesUrl ? { url: updatesUrl } : {}),
-      checkAutomatically: "ON_LOAD",
-      fallbackToCacheTimeout: 0,
-    },
+    updates: updatesOf(variant, env),
     plugins: [
       "expo-router",
       "expo-localization",
@@ -153,7 +180,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // nothing is recorded or played in the background.
       ["expo-audio", { microphonePermission: MICROPHONE, enableBackgroundPlayback: false }],
       // Development builds trust Caddy's local CA (never preview or production).
-      ["./plugins/with-development-ca.ts", { enabled: variant === "development" }],
+      ["./plugins/with-development-ca.ts", { enabled: variant === "development" || localCa }],
       // A fixed version for dependencies requested by a range (CI's Android build).
       "./plugins/with-pinned-android-dependencies.ts",
       // Android's sampling memory checker crashes Hermes at some starts.

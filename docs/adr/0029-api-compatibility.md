@@ -51,9 +51,9 @@ every API change either breaks installed apps or forces an app-store update.
   capability is added with the endpoint or behaviour it announces and never
   removed or renamed within `/api/v1`.
 - **New app, older server:** the app assumes only the capabilities the server
-  lists. Whether the store app can connect to self-hosted servers at all is
-  not decided ([#12](https://github.com/SweRavn/ClubAdmin/issues/12)); this
-  policy works either way.
+  lists. The app in the stores connects to the hosted service only
+  ([#12](https://github.com/SweRavn/ClubAdmin/issues/12)); an app built for a
+  self-hosted server can still be newer than that server.
 
 **Consequences.** Some response shapes keep deprecated fields for a year.
 Renames cost an extra field. Every API pull request runs the oasdiff check

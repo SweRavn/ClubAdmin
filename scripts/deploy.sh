@@ -136,7 +136,7 @@ kept=()
 for service in $(built_services); do kept+=("$(service_image "$service")"); done
 for image in "${TARGETS[@]}"; do kept+=("$(image_ref "$image" "$version")"); done
 mapfile -t services < <(compose ps --services --status running |
-  grep -Ev '^(api|worker|web|tools|zitadel)$')
+  grep -Ev '^(api|worker|web|updates|tools|zitadel)$')
 
 # Undoes what was done so far: the checkout and the images' names; from
 # services_changed on, the services; from apps_changed on, the apps.
@@ -288,3 +288,7 @@ say "$version is running (previous: $previous_version; its images are kept for a
 # what fails here may have failed before too.
 bash "$ROOT/scripts/smoke.sh" "$version" ||
   warn "$version runs, but the smoke test failed: see above"
+# App updates published with --needs-server (P3.17) that this version can serve.
+if [ -n "$(env_get UPDATES_DOMAIN)" ]; then
+  tools "$version" -- app-updates waiting || warn "could not list the app updates that wait for $version"
+fi

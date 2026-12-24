@@ -73,6 +73,7 @@ PostgreSQL. All TypeScript. See `docs/architecture.md`.
 apps/
   api/        NestJS (Fastify) REST API + WebSocket gateway
   worker/     Background jobs (Graphile Worker)
+  updates/    Update server for the mobile app (Expo Updates protocol; optional)
   web/        Next.js web app (members, admins, public club pages)
   mobile/     Expo (React Native) app for iOS and Android
 packages/

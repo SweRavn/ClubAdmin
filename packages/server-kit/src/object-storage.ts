@@ -5,6 +5,7 @@
 // Garage, SeaweedFS and the hosted providers all accept.
 
 import { createHash, createHmac } from "node:crypto";
+import type { ReadableStream } from "node:stream/web";
 
 import { z } from "@laganda/shared";
 
@@ -247,6 +248,13 @@ const unescapeXml = (text: string) =>
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&");
 
+/** An object being read. */
+export interface StoredObject {
+  body: ReadableStream;
+  size: number | null;
+  contentType: string;
+}
+
 /** One bucket of S3-compatible object storage. */
 export class ObjectStorage {
   readonly config: ObjectStorageConfig;
@@ -389,6 +397,24 @@ export class ObjectStorage {
       chunks.push(Buffer.from(chunk as Uint8Array));
     }
     return Buffer.concat(chunks);
+  }
+
+  /** The object as a stream, or null if it does not exist (the app updates' files, P3.17). */
+  async openObject(key: string): Promise<StoredObject | null> {
+    const url = this.objectUrl(key);
+    const headers = signedHeaders(this.config, "GET", url, undefined, undefined);
+    const response = await fetch(url, { headers });
+    if (response.ok && response.body) {
+      const length = response.headers.get("content-length");
+      return {
+        body: response.body as ReadableStream,
+        size: length === null ? null : Number(length),
+        contentType: response.headers.get("content-type") ?? "application/octet-stream",
+      };
+    }
+    await response.body?.cancel();
+    if (response.status === 404) return null;
+    throw new ObjectStorageError("get", response.status);
   }
 
   /** Deletes the object; deleting a missing object succeeds. */

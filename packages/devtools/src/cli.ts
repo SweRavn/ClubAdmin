@@ -176,12 +176,25 @@ function installationEnv(): Map<string, string> {
 /** Garage for an installation (scripts/install.sh): layout, the application's key, the files bucket. */
 async function garageSetup(): Promise<boolean> {
   const env = installationEnv();
+  // The update server's key (install.sh --updates, P3.17): it can only read.
+  const updatesKey = env.get("UPDATES_S3_ACCESS_KEY_ID");
+  const updatesBucket = env.get("S3_BUCKET_UPDATES") ?? "app-updates";
   const changes = await setupGarage({
     adminUrl: env.get("GARAGE_ADMIN_URL") ?? "http://garage:3903",
     adminToken: requireEnv(env, "GARAGE_ADMIN_TOKEN"),
     accessKeyId: requireEnv(env, "S3_ACCESS_KEY_ID"),
     secretAccessKey: requireEnv(env, "S3_SECRET_ACCESS_KEY"),
-    buckets: [requireEnv(env, "S3_BUCKET_FILES")],
+    buckets: [requireEnv(env, "S3_BUCKET_FILES"), ...(updatesKey ? [updatesBucket] : [])],
+    keys: updatesKey
+      ? [
+          {
+            accessKeyId: updatesKey,
+            secretAccessKey: requireEnv(env, "UPDATES_S3_SECRET_ACCESS_KEY"),
+            name: "laganda-updates",
+            grants: [{ bucket: updatesBucket, write: false }],
+          },
+        ]
+      : [],
   });
   console.log(
     changes.length === 0 ? "Garage: up to date" : changes.map((c) => `Garage: ${c}`).join("\n"),

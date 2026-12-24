@@ -1,0 +1,42 @@
+# About shows which update the app runs and that update's texts (P3.17,
+# scripts/ci-android-updates-e2e.sh). Logged in already; the app has just started.
+# env: TEXT (only in the published update), UPDATE (the end of its ID),
+# UPDATED (true: it runs it; false: it does not, any more)
+appId: ${APP_ID}
+name: The update the app runs
+---
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 60000
+- tapOn:
+    id: "tab-more"
+- extendedWaitUntil:
+    visible:
+      id: "home-screen"
+    timeout: 20000
+- tapOn:
+    id: "open-settings"
+- scrollUntilVisible:
+    element:
+      id: "open-about"
+- tapOn:
+    id: "open-about"
+- extendedWaitUntil:
+    visible:
+      id: "about-screen"
+    timeout: 20000
+- runFlow:
+    when:
+      true: ${UPDATED == "true"}
+    commands:
+      - assertVisible: ".*${TEXT}.*"
+      - assertVisible: ".*${UPDATE}.*"
+- runFlow:
+    when:
+      true: ${UPDATED != "true"}
+    commands:
+      - assertVisible:
+          id: "source-link"
+      - assertNotVisible: ".*${TEXT}.*"
+      - assertNotVisible: ".*${UPDATE}.*"
