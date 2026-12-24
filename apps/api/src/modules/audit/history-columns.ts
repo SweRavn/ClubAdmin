@@ -1141,6 +1141,7 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the sources a club follows and their keywords: on the sources page (watch.subscribed, watch.changed, watch.unsubscribed)",
   "public.club_watch_item_states":
     "read and handled marks on news items (no personal data beyond who marked): shown in the inbox (watch.item.forwarded)",
+  "updates.*": "the published updates of the mobile app, no club data (P3.17)",
 };
 
 const byTable = new Map(HISTORY_POLICY.map((p) => [p.table, p]));
