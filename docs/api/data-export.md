@@ -134,7 +134,7 @@ announcements, meetings and programmes created. Sections and collections
 of groups (P3.20) hold no personal data beyond the group memberships
 above.
 
-Not yet in the file ([#45](https://github.com/SweRavn/ClubAdmin/issues/45)):
+Not yet in the file ([#45](https://github.com/SweRavn/Laganda/issues/45)):
 which announcements the subject read and which documents they viewed,
 their chat memberships, reactions and muted chats, and the events they
 were invited to. Until then a club answers an access request for these

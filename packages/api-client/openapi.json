@@ -46027,7 +46027,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "example": "https://github.com/SweRavn/ClubAdmin/tree/c366744"
+            "example": "https://github.com/SweRavn/Laganda/tree/c366744"
           },
           "license": {
             "type": "string",

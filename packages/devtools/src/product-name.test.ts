@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The product and the code have one name (ADR 0071): the old one stands only
 // in records of what was decided or built (ADRs, finished prompts), in the
-// GitHub repository's name and where the rename itself is described.
+// addresses of the API's problem types, which stay as they are (ADR 0029), and
+// where the rename itself is described.
 
 import { execFileSync } from "node:child_process";
 
@@ -28,8 +29,7 @@ describe("the old name", () => {
       .split("\n")
       .filter(Boolean)
       .filter((line) => !ABOUT_THE_RENAME.has(line.slice(0, line.indexOf(":"))))
-      // The repository, and directories named after it.
-      .map((line) => line.replace(/(?<=\/|cd )ClubAdmin\b/g, ""))
+      .map((line) => line.replaceAll("SweRavn/ClubAdmin/blob/main/docs/api/problems.md", ""))
       .filter((line) => /clubadmin/i.test(line));
     expect(found).toEqual([]);
   });

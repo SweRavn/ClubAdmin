@@ -293,7 +293,7 @@ verify_signature() {
     warn "cosign is not installed: the signature of $ref is not checked"
     return 0
   fi
-  identity="${LAGANDA_SIGNER_IDENTITY:-^https://github\.com/SweRavn/ClubAdmin/\.github/workflows/images\.yml@refs/(heads/main|tags/v[0-9].*)$}"
+  identity="${LAGANDA_SIGNER_IDENTITY:-^https://github\.com/SweRavn/Laganda/\.github/workflows/images\.yml@refs/(heads/main|tags/v[0-9].*)$}"
   cosign verify --certificate-identity-regexp "$identity" \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com "$ref" >/dev/null
 }

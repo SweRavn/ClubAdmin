@@ -30,9 +30,9 @@ describe("portInUse / isListening", () => {
 
 describe("isWindowsMountPath", () => {
   it("detects Windows drives mounted in WSL", () => {
-    expect(isWindowsMountPath("/mnt/c/Users/robert/Documents/ClubAdmin")).toBe(true);
+    expect(isWindowsMountPath("/mnt/c/Users/robert/Documents/Laganda")).toBe(true);
     expect(isWindowsMountPath("/mnt/d")).toBe(true);
-    expect(isWindowsMountPath("/home/robert/ClubAdmin")).toBe(false);
+    expect(isWindowsMountPath("/home/robert/Laganda")).toBe(false);
     expect(isWindowsMountPath("/mnt/wsl/shared")).toBe(false);
   });
 });

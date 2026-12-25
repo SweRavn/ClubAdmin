@@ -105,7 +105,7 @@ them run as several copies later (see [scaling](#how-laganda-scales)).
 ### 2. Install
 ```sh
 sudo mkdir -p /opt/laganda && sudo chown "$USER" /opt/laganda
-git clone https://github.com/SweRavn/ClubAdmin.git /opt/laganda
+git clone https://github.com/SweRavn/Laganda.git /opt/laganda
 cd /opt/laganda
 git checkout v0.9.0          # the release to install
 scripts/install.sh --domain example.se --email you@example.se \
@@ -455,7 +455,7 @@ TestFlight), or EAS Build.
 **Updates without reinstalling**: see the next two sections.
 
 The app in the stores connects to the hosted service only
-([#12](https://github.com/SweRavn/ClubAdmin/issues/12)): an installation of
+([#12](https://github.com/SweRavn/Laganda/issues/12)): an installation of
 your own needs an app of its own, built as above.
 
 ## App updates: JavaScript or native

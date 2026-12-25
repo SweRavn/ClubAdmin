@@ -86,7 +86,7 @@ export async function doctor(): Promise<boolean> {
       name: "Repository location",
       status: "warn",
       detail: `${repoRoot} is on the Windows drive: installs are slow and file watching does not work`,
-      fix: "clone the repository inside WSL instead, e.g. `git clone … ~/ClubAdmin`",
+      fix: "clone the repository inside WSL instead, e.g. `git clone … ~/Laganda`",
     });
   }
 

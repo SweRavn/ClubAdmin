@@ -6,7 +6,7 @@ with content type `application/problem+json`:
 
 ```json
 {
-  "type": "https://github.com/SweRavn/ClubAdmin/blob/main/docs/api/problems.md#validation",
+  "type": "https://github.com/SweRavn/Laganda/blob/main/docs/api/problems.md#validation",
   "title": "The request contains invalid data",
   "status": 400,
   "instance": "/api/v1/groups",

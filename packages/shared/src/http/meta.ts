@@ -11,7 +11,7 @@ export const VersionResponseSchema = z
 /** AGPL-3.0 section 13: where to get the exact source of the running version. */
 export const SourceResponseSchema = z
   .object({
-    url: z.url().openapi({ example: "https://github.com/SweRavn/ClubAdmin/tree/c366744" }),
+    url: z.url().openapi({ example: "https://github.com/SweRavn/Laganda/tree/c366744" }),
     license: z.literal("AGPL-3.0-only"),
     commit: z.string(),
   })

@@ -32,7 +32,7 @@ const schema = z
     LOAD_TEST: envBoolean(false),
     DEV_AUTH_KEY: z.string().min(32).optional(),
     /** Where this installation's code is published (AGPL); vulnerabilities are reported there. */
-    SOURCE_URL: z.url().default("https://github.com/SweRavn/ClubAdmin"),
+    SOURCE_URL: z.url().default("https://github.com/SweRavn/Laganda"),
     /** Shown where only the operators can help (a refused club creation, S.1). */
     OPERATOR_CONTACT_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
     /** Login attempts (/auth/*) per client IP and minute. */

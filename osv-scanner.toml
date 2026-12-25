@@ -1,7 +1,7 @@
 # OSV-Scanner exceptions (Security workflow). Each entry: a known
 # vulnerability without a usable fix, why it does not affect Laganda, and
 # a date by which it is looked at again. Tracked in
-# https://github.com/SweRavn/ClubAdmin/issues/13.
+# https://github.com/SweRavn/Laganda/issues/13.
 
 [[IgnoredVulns]]
 id = "GHSA-86w9-cpqp-85rv"

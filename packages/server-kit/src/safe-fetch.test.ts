@@ -313,7 +313,7 @@ describe("safeFetch", () => {
     expect(res.headers["set-cookie"]).toBeUndefined();
     expect(JSON.parse(res.body.toString())).toEqual({
       host: `feeds.test:${port}`,
-      ua: "Laganda feed fetcher (+https://github.com/SweRavn/ClubAdmin)",
+      ua: "Laganda feed fetcher (+https://github.com/SweRavn/Laganda)",
       method: "GET",
     });
   });

@@ -1,7 +1,7 @@
 # Installed by scripts/auto-updates.sh, which fills in @...@.
 [Unit]
 Description=Laganda: the week's security fixes (scripts/refresh.sh)
-Documentation=https://github.com/SweRavn/ClubAdmin/blob/main/docs/operations/production.md
+Documentation=https://github.com/SweRavn/Laganda/blob/main/docs/operations/production.md
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target

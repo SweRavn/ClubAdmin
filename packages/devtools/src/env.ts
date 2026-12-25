@@ -87,7 +87,7 @@ export const ENV_TEMPLATE: EnvSection[] = [
         comment: "Caddy runs in Docker and reaches the API on the host through the Docker gateway",
       },
       { key: "CORS_ORIGINS", value: "${PUBLIC_WEB_URL}" },
-      { key: "SOURCE_URL", value: "https://github.com/SweRavn/ClubAdmin" },
+      { key: "SOURCE_URL", value: "https://github.com/SweRavn/Laganda" },
       { key: "OPENAPI_ENABLED", value: "true" },
       { key: "WORKER_CONCURRENCY", value: "5" },
       {

@@ -112,7 +112,7 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
     authClientId: env.AUTH_MOBILE_CLIENT_ID ?? "",
     authProjectId: env.AUTH_PROJECT_ID ?? env.AUTH_AUDIENCE ?? "",
     devAuth: variant === "development" && env.DEV_AUTH !== "false",
-    sourceUrl: env.SOURCE_URL ?? "https://github.com/SweRavn/ClubAdmin",
+    sourceUrl: env.SOURCE_URL ?? "https://github.com/SweRavn/Laganda",
     productName,
   };
   return {

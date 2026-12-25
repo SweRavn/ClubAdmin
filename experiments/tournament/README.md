@@ -106,7 +106,7 @@ data in `./data`), then open http://localhost:8080. Test:
 2. On the server, with Docker:
 
    ```
-   git clone https://github.com/SweRavn/ClubAdmin.git && cd ClubAdmin/experiments/tournament/server
+   git clone https://github.com/SweRavn/Laganda.git && cd Laganda/experiments/tournament/server
    echo TOURNAMENT_DOMAIN=turnering.example.se > .env
    docker compose up -d --build
    ```

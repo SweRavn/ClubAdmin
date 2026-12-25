@@ -36,7 +36,7 @@ still valid; otherwise new ones are generated. (`scripts/install.sh` and
 Login UI: Zitadel's login UI v2 (the `zitadel-login` container under
 `https://<auth domain>/ui/v2/login`, `"loginVersion": "v2"`), from our own
 image because upstream's has no Swedish (ADR 0005). Norwegian waits for
-Zitadel ([#3](https://github.com/SweRavn/ClubAdmin/issues/3)).
+Zitadel ([#3](https://github.com/SweRavn/Laganda/issues/3)).
 `ZITADEL_LOGIN_IMAGE` replaces the image, e.g. with a local build:
 
 ```
