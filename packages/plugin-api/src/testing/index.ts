@@ -364,12 +364,24 @@ export async function checkConformance(
       if (started.status === "paid" && started.paidAmountMinor !== input.amountMinor) {
         problems.push(`start[${i}]: paid an amount other than asked`);
       }
+      // 1.4.0: an attempt is found by the reference known before the call; another is unknown.
+      const never = await call(
+        `status[${i}].never`,
+        () => payments.status(ctx, payments.reference(`${input.paymentId.slice(0, -1)}f`)),
+        PaymentStateSchema,
+      );
+      if (never && never.status !== "unknown") {
+        problems.push(`status[${i}]: an attempt never started is not unknown`);
+      }
       const state = await call(
         `status[${i}]`,
-        () => payments.status(ctx, started.reference),
+        () => payments.status(ctx, payments.reference(input.paymentId)),
         PaymentStateSchema,
         false,
       );
+      if (state?.status === "unknown") {
+        problems.push(`status[${i}]: not found by its reference`);
+      }
       if (!state || state.status !== "paid") continue;
       if (state.paidAmountMinor !== input.amountMinor) {
         problems.push(`status[${i}]: paid an amount other than asked`);
@@ -394,12 +406,24 @@ export async function checkConformance(
       const part = Math.max(1, Math.floor(input.amountMinor / 3));
       const first = await refund(`${input.paymentId.slice(0, -1)}a`, part);
       if (first && first.status !== "failed") {
-        await call(
+        const refundId = `${input.paymentId.slice(0, -1)}a`;
+        const now = await call(
           `refundStatus[${i}]`,
-          () => payments.refundStatus(ctx, first.reference),
+          () => payments.refundStatus(ctx, payments.reference(refundId)),
           RefundStateSchema,
           false,
         );
+        if (now?.status === "unknown") {
+          problems.push(`refundStatus[${i}]: not found by its reference`);
+        }
+        const other = await call(
+          `refundStatus[${i}].never`,
+          () => payments.refundStatus(ctx, payments.reference(`${refundId.slice(0, -1)}e`)),
+          RefundStateSchema,
+        );
+        if (other && other.status !== "unknown") {
+          problems.push(`refundStatus[${i}]: a refund never asked for is not unknown`);
+        }
       }
       const tooMuch = await refund(`${input.paymentId.slice(0, -1)}b`, input.amountMinor);
       if (tooMuch && tooMuch.status === "refunded") {

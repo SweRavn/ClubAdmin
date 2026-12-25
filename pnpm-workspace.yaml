@@ -56,6 +56,9 @@ catalog:
   "@types/react": ^19.2.0
   "@types/react-dom": ^19.2.0
   "@types/ws": ^8.18.0
+  # Coverage in the nightly workflow (scripts/coverage.ts); must equal the
+  # installed vitest exactly (its peer), so update the two together.
+  "@vitest/coverage-v8": 5.0.4
   # Needed by `swc --watch` (optional peer dependency of @swc/cli)
   chokidar: ^5.0.0
   dependency-cruiser: ^18.0.0

@@ -2,7 +2,8 @@
 // Form actions of the payment pages (P3.6, ADR 0064): paying a request with
 // the chosen method (Swish with the payer's number, used for the call and
 // never stored), asking about a pending payment again, and a treasurer's
-// refund (the API asks for a second factor). Each turns a posted form into
+// refund (the API asks for a second factor), or word about how a payment or
+// refund without an answer ended. Each turns a posted form into
 // one API call and a redirect, as the other actions.
 
 import { isUuid, MEMBER_PAYMENT_METHODS, swishPhone } from "@laganda/shared";
@@ -53,6 +54,37 @@ export const PAYMENT_ACTIONS: Record<string, FormAction> = {
       return clubId && paymentId
         ? { path: `/api/v1/clubs/${clubId}/payments/${paymentId}/refresh`, method: "POST" }
         : null;
+    },
+    done: (form) => back(form),
+  },
+  "settle-payment": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const paymentId = id(form, "paymentId");
+      const outcome = text(form, "outcome");
+      if (!clubId || !paymentId || (outcome !== "paid" && outcome !== "not_paid")) return null;
+      const reference = text(form, "paymentReference");
+      return {
+        path: `/api/v1/clubs/${clubId}/payments/${paymentId}/settle`,
+        method: "POST",
+        body: { outcome, ...(reference ? { paymentReference: reference } : {}) },
+      };
+    },
+    done: (form) => back(form),
+  },
+  "settle-refund": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const paymentId = id(form, "paymentId");
+      const refundId = id(form, "refundId");
+      const outcome = text(form, "outcome");
+      if (!clubId || !paymentId || !refundId) return null;
+      if (outcome !== "refunded" && outcome !== "not_refunded") return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/payments/${paymentId}/refunds/${refundId}/settle`,
+        method: "POST",
+        body: { outcome },
+      };
     },
     done: (form) => back(form),
   },

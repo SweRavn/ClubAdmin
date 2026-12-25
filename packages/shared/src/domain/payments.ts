@@ -43,9 +43,19 @@ export type RefundStatus = (typeof REFUND_STATUSES)[number];
 export const MEMBER_PAYMENT_METHODS = ["swish", "fake"] as const;
 export type MemberPaymentMethod = (typeof MEMBER_PAYMENT_METHODS)[number];
 
-/** A pending payment is asked about again this often, and given up after this long. */
+/**
+ * A pending payment is asked about again this often. After the longest wait
+ * it is cancelled at the provider; only the provider's answer ends it.
+ */
 export const PAYMENT_PENDING_POLL_SECONDS = 2;
 export const PAYMENT_PENDING_MAX_MINUTES = 10;
+/**
+ * A refund the provider does not know, and never said it had, did not reach
+ * it: decided after this long (a payment after PAYMENT_PENDING_MAX_MINUTES).
+ */
+export const REFUND_UNKNOWN_MINUTES = 60;
+/** Without an answer for this long, the treasurers are told and may end it by hand. */
+export const PAYMENT_ATTENTION_MINUTES = 30;
 
 /** A Swedish mobile number as the Swish app has it: 07… or +467… (digits, spaces and hyphens allowed). */
 export const PAYER_PHONE_PATTERN = /^(\+46|0046|0)7[\d\s-]{8,12}$/;
@@ -88,6 +98,30 @@ export const RefundPaymentSchema = z
   .openapi("RefundPaymentRequest");
 export type RefundPaymentInput = z.input<typeof RefundPaymentSchema>;
 
+/**
+ * A treasurer's word about a payment the provider has not answered about
+ * (`needsAttention`), after looking in the club's own Swish or bank account.
+ */
+export const SettlePaymentSchema = z
+  .object({
+    outcome: z.enum(["paid", "not_paid"]),
+    /** The payment's reference from the bank or the provider, for the receipt. */
+    paymentReference: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9-]{1,64}$/)
+      .nullish(),
+  })
+  .strict()
+  .openapi("SettlePaymentRequest");
+export type SettlePaymentInput = z.input<typeof SettlePaymentSchema>;
+
+export const SettleRefundSchema = z
+  .object({ outcome: z.enum(["refunded", "not_refunded"]) })
+  .strict()
+  .openapi("SettleRefundRequest");
+export type SettleRefundInput = z.input<typeof SettleRefundSchema>;
+
 export const ClubPaymentsQuerySchema = z.object({
   status: z.enum(MEMBER_PAYMENT_STATUSES).optional(),
   method: z.enum(MEMBER_PAYMENT_METHODS).optional(),
@@ -114,7 +148,7 @@ export const PaymentSchema = z
     currency,
     createdAt: time,
     paidAt: time.nullable(),
-    /** Why it was declined or failed (a code with a text in the app). */
+    /** Why it was declined or failed, or why it still waits (a code with a text in the app). */
     errorCode: z.string().nullable(),
     /**
      * While pending, for the one who started it: the link that opens the
@@ -195,6 +229,10 @@ export const RefundSchema = z
     reason: z.string(),
     by: PersonSummarySchema.nullable(),
     createdAt: time,
+    /** Why it failed, or why it still waits. */
+    errorCode: z.string().nullable(),
+    /** The provider has not answered: a treasurer should look, and may end it by hand. */
+    needsAttention: z.boolean(),
   })
   .openapi("PaymentRefund");
 export type Refund = z.infer<typeof RefundSchema>;
@@ -205,6 +243,8 @@ export const ClubPaymentSchema = PaymentSchema.extend({
   paidBy: PersonSummarySchema.nullable(),
   /** The voucher it was posted on, when the club keeps its books here. */
   voucherId: z.uuid().nullable(),
+  /** The provider's answer is missing or does not fit: a treasurer should look, and may end it. */
+  needsAttention: z.boolean(),
   refunds: z.array(RefundSchema),
 }).openapi("ClubPayment");
 export type ClubPayment = z.infer<typeof ClubPaymentSchema>;

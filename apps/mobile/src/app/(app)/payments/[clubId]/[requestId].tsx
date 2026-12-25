@@ -116,6 +116,9 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
       : pay.error
         ? t("joinErrors.failed")
         : null;
+  // Why it still waits, or failed: the host's own codes in words (a provider's are left out).
+  const reasonKey = payment?.errorCode ? enumKey("payments.reason", payment.errorCode) : null;
+  const reason = reasonKey && reasonKey !== "common.other" ? t(reasonKey) : null;
   const start = (method: PaymentRequest["methods"][number]) =>
     pay.mutate(
       { action: "start", method },
@@ -145,6 +148,7 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
       </View>
       {pending ? (
         <View style={{ gap: theme.space(2) }}>
+          {reason ? <Body testID="payment-reason">{reason}</Body> : null}
           <Muted testID="payment-waiting">
             {gaveUp ? t("payments.stillWaiting") : t("payments.waitingHint")}
           </Muted>
@@ -166,6 +170,7 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
       ) : null}
       {r.canPay ? (
         <View style={{ gap: theme.space(2) }}>
+          {reason ? <Muted testID="payment-reason">{reason}</Muted> : null}
           {r.methods.length === 0 ? (
             <Muted testID="payment-no-methods">{t("payments.noMethods")}</Muted>
           ) : (

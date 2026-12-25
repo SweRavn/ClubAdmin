@@ -225,6 +225,7 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       // Payments (P3.6): the receipt, a refund.
       "payment.paid",
       "payment.refunded",
+      "payment.needs_attention",
       // Member fees (P3.7): an invoice or credit note, a reminder, a notice before the due date.
       "invoice.issued",
       "invoice.reminded",
@@ -1039,6 +1040,30 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               dedupeKey: refundId ? `payment.refunded:${refundId}` : `payment.receipt:${paymentId}`,
             },
           ]);
+          return;
+        }
+        // No answer from the provider, or one that does not fit: the treasurers.
+        case "payment.needs_attention": {
+          const { clubId, paymentId, refundId } = DOMAIN_EVENTS["payment.needs_attention"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.payments.manage"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type: "payment.needs_attention" as const,
+              subjectType: "club_payment",
+              subjectId: paymentId,
+              about: [],
+              params: {},
+              dedupeKey: `payment.needs_attention:${refundId ?? paymentId}`,
+            })),
+          );
           return;
         }
         // Member fees (P3.7): to the payer (a guardian pays a child's fees,

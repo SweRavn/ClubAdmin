@@ -32,3 +32,9 @@ blocks administration on the phone (P3.2).
 app (P3.2). A person without a second factor still cannot manage roles,
 on any client. Zitadel's own policy decides which factors it asks for;
 the API keeps deciding what each endpoint needs.
+
+**Amendment (2026-12-25): the web too.** A refused download on the web (the
+member register, "download my data") leads to "Logga in igen"
+(`/auth/login/start?reauthenticate=1`, also `prompt=login` and `max_age=0`)
+and back to its page, which then starts the download. The app has no download
+of the register.

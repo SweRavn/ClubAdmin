@@ -54,9 +54,12 @@ async function api(
   personId: string,
   method: Method,
   url: string,
-  options: { body?: unknown; mfa?: boolean } = {},
+  options: { body?: unknown; mfa?: boolean; authAgeSeconds?: number } = {},
 ) {
-  const token = await devToken(personId, { mfa: options.mfa ?? false });
+  const token = await devToken(personId, {
+    mfa: options.mfa ?? false,
+    authAgeSeconds: options.authAgeSeconds ?? 0,
+  });
   return app.app
     .getHttpAdapter()
     .getInstance()
@@ -490,6 +493,21 @@ describe("exports", () => {
     expect(link.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(link.searchParams.get("X-Amz-Signature")).toMatch(/^[0-9a-f]{64}$/);
     expect(await auditActionsOf(t, created.id)).toContain("members.export.downloaded");
+
+    // The file is the whole register: only with a login of the last 15 minutes (SEC-004).
+    const downloads = async () =>
+      (await auditActionsOf(t, created.id)).filter((a) => a === "members.export.downloaded").length;
+    const before = await downloads();
+    const old = await api(club.manager.id, "GET", url, { mfa: true, authAgeSeconds: 16 * 60 });
+    expect(old.statusCode).toBe(403);
+    expect(old.json()).toMatchObject({
+      type: expect.stringContaining("#reauthentication-required") as unknown,
+      detail: "recent_auth_required",
+    });
+    expect(old.body).not.toContain("s3.laganda.test");
+    expect(await downloads()).toBe(before);
+    const recent = await api(club.manager.id, "GET", url, { mfa: true, authAgeSeconds: 14 * 60 });
+    expect(recent.statusCode).toBe(200);
 
     expect((await api(registrar.id, "GET", url, { mfa: true })).statusCode).toBe(404);
     await t.query(

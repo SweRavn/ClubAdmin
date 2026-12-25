@@ -86,6 +86,12 @@ export function zitadelSessions(baseUrl: string, token: string): ZitadelSessions
   };
 }
 
+/** How long Zitadel may take to answer a call from a job. */
+const ZITADEL_TIMEOUT_MS = 10_000;
+
+/** The deny list's handle of a deleted login: every session of its Zitadel user. */
+const loginHandle = (idpSubject: string) => mobileSessionHandle(`user:${idpSubject}`);
+
 export interface ZitadelUsers {
   /** Deletes a Zitadel user; ignores users that are already gone. */
   delete(userId: string): Promise<void>;
@@ -100,7 +106,11 @@ export function zitadelUsers(baseUrl: string, token: string): ZitadelUsers {
     async delete(userId) {
       const res = await fetch(
         `${baseUrl.replace(/\/$/, "")}/v2/users/${encodeURIComponent(userId)}`,
-        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(ZITADEL_TIMEOUT_MS),
+        },
       );
       if (!res.ok && res.status !== 404)
         throw new Error(`Zitadel user delete failed: HTTP ${res.status}`);
@@ -287,6 +297,23 @@ export class SessionsService {
       for (const id of idpSessions) await this.zitadel.end(id);
     }
     return Object.keys(entries).length;
+  }
+
+  /**
+   * The login of an erased person (P1.8b), before the erasure takes it off
+   * the account: from then on its tokens must not make a new person, neither
+   * while the Zitadel user waits to be deleted nor while a token issued just
+   * before that is still valid (SEC-003). Kept as long as a session can live.
+   */
+  async denyLogin(idpSubject: string): Promise<void> {
+    const handles = [loginHandle(idpSubject)];
+    await this.revoked.store(handles);
+    await this.revoked.add(handles);
+  }
+
+  /** Whether the login belongs to an erased person (asked before an account is created). */
+  isLoginDenied(idpSubject: string): Promise<boolean> {
+    return this.revoked.has(loginHandle(idpSubject));
   }
 
   /**

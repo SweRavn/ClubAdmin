@@ -17,8 +17,14 @@ import {
   CHALLENGE_MAX_BITS,
   devAuthViolation,
   ERASURE_GRACE_DAYS,
+  isPrivateUrl,
   z,
 } from "@laganda/shared";
+
+/** The dummy values of .env.example: known to everybody, so never a secret or an ID in production. */
+const PLACEHOLDER = /change-me|^0{6,}$|A{43}=/i;
+const CONFIGURE_LOGIN =
+  "run scripts/install.sh again (or pnpm auth:configure) to set it, see docs/operations/production.md";
 
 export const apiConfigSchema = z
   .object({
@@ -54,9 +60,17 @@ export const apiConfigSchema = z
     ENCRYPTION_MASTER_KEYS: z.string().optional(),
     /** Key for blind indexes (matching encrypted values), base64, 32 bytes. */
     BLIND_INDEX_KEY: z.string().optional(),
-    /** OIDC issuer (Zitadel). Without it only DEV_AUTH tokens are accepted. */
+    /**
+     * OIDC issuer (Zitadel). Without it only DEV_AUTH tokens are accepted.
+     * Required in production, as are AUTH_AUDIENCE and ZITADEL_API_TOKEN
+     * (not under LOAD_TEST, whose logins are DEV_AUTH's).
+     */
     AUTH_ISSUER: z.url().optional(),
-    /** Required audience of access tokens: the Zitadel project ID (pnpm auth:configure). */
+    /**
+     * Required audience of access tokens: the Zitadel project ID (pnpm
+     * auth:configure). Always needed with AUTH_ISSUER: without it, a token
+     * issued to any other application of the same Zitadel would be accepted.
+     */
     AUTH_AUDIENCE: z.string().optional(),
     /** Client ID of the mobile app in Zitadel (pnpm auth:configure): its sessions are listed in /me/sessions. */
     AUTH_MOBILE_CLIENT_ID: z.string().optional(),
@@ -64,7 +78,11 @@ export const apiConfigSchema = z
     AUTH_JWKS_URL: z.url().optional(),
     /** Zitadel API base URL for session revocation; defaults to AUTH_ISSUER. */
     ZITADEL_API_URL: z.url().optional(),
-    /** Token of the laganda-api machine user (pnpm auth:configure), to end Zitadel sessions. */
+    /**
+     * Token of the laganda-api machine user (pnpm auth:configure): ends
+     * Zitadel sessions, and deletes the Zitadel user of a deleted account
+     * (without it, no such erasure finishes).
+     */
     ZITADEL_API_TOKEN: z.string().optional(),
     /** Refuse new passwords from known data breaches (S.1, ADR 0005); off for air-gapped installations. */
     PASSWORD_BREACH_CHECK: z.enum(["on", "off"]).default("on"),
@@ -246,7 +264,46 @@ export const apiConfigSchema = z
         message: "required when DEV_AUTH=true",
       });
     }
+    if (config.AUTH_ISSUER && !config.AUTH_AUDIENCE) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AUTH_AUDIENCE"],
+        message: `required with AUTH_ISSUER (the Zitadel project's ID): ${CONFIGURE_LOGIN}`,
+      });
+    }
     if (config.NODE_ENV === "production") {
+      if (!config.LOAD_TEST) {
+        for (const key of ["AUTH_ISSUER", "AUTH_AUDIENCE", "ZITADEL_API_TOKEN"] as const) {
+          if (!config[key] && !(key === "AUTH_AUDIENCE" && config.AUTH_ISSUER)) {
+            ctx.addIssue({
+              code: "custom",
+              path: [key],
+              message: `required in production: ${CONFIGURE_LOGIN}`,
+            });
+          }
+        }
+        if (
+          config.AUTH_ISSUER &&
+          isPrivateUrl(config.AUTH_ISSUER) &&
+          !isPrivateUrl(config.PUBLIC_WEB_URL)
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["AUTH_ISSUER"],
+            message:
+              "is not a public address, but PUBLIC_WEB_URL is: set it to https://AUTH_DOMAIN",
+          });
+        }
+      }
+      for (const [key, value] of Object.entries(config)) {
+        if (typeof value === "string" && PLACEHOLDER.test(value)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [key],
+            message: "still has its dummy value from .env.example: set a real one",
+          });
+        }
+      }
       for (const key of [
         "DATABASE_URL",
         "VALKEY_URL",

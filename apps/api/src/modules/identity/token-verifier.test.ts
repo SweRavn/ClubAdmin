@@ -65,6 +65,14 @@ describe("TokenVerifier", () => {
     await expect(verifier.verify(a.accessToken, other.idToken)).rejects.toBeInstanceOf(TokenError);
   });
 
+  it("does not run with an issuer and no audience (SEC-001)", () => {
+    for (const audience of [undefined, ""]) {
+      expect(
+        () => new TokenVerifier({ issuer: issuer.issuer, audience, jwksUrl: issuer.jwksUrl }),
+      ).toThrow(/AUTH_AUDIENCE/);
+    }
+  });
+
   it("refuses wrong audience, issuer, expiry and garbage, without echoing the token", async () => {
     const wrongAudience = new TokenVerifier({
       issuer: issuer.issuer,

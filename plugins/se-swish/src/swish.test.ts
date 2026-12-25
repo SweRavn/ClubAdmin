@@ -199,16 +199,77 @@ describe("se.swish.handel against recorded answers", () => {
     expect(sent).toEqual([]);
   });
 
-  it("throws when Swish is unavailable or refuses the certificate (the host retries)", async () => {
-    for (const status of [401, 503]) {
+  it("throws when a status question has no usable answer (the host asks again)", async () => {
+    for (const status of [200, 401, 403, 408, 429, 500, 503]) {
       const ctx = testContext({
         config: CONFIG,
         secrets: SECRETS,
         network: seSwish.manifest.network,
         http: () => Promise.resolve({ status, headers: {}, body: "" }),
       });
-      await expect(pay.status(ctx, instructionId(PAYMENT_ID))).rejects.toThrow();
+      const reference = instructionId(PAYMENT_ID);
+      await expect(pay.status(ctx, reference)).rejects.toThrow();
+      await expect(pay.cancel!(ctx, reference)).rejects.toThrow();
+      await expect(pay.refundStatus(ctx, reference)).rejects.toThrow();
     }
+  });
+
+  /** A Swish that gives these answers in turn. */
+  const answers = (...given: { status: number; body?: unknown }[]) =>
+    testContext({
+      config: CONFIG,
+      secrets: SECRETS,
+      network: seSwish.manifest.network,
+      http: () => {
+        const { status, body } = given.shift()!;
+        return Promise.resolve({ status, headers: {}, body: body ? JSON.stringify(body) : "" });
+      },
+    });
+  const reference = instructionId(PAYMENT_ID);
+  const refund = {
+    refundId: PAYMENT_ID,
+    paymentReference: "P1",
+    providerReference: reference,
+    amountMinor: 100,
+    currency: "SEK",
+    message: "x",
+    callbackUrl: "https://example.org",
+  };
+
+  it("keeps refused, unknown and undecided apart (FIN-001)", async () => {
+    expect(pay.reference(PAYMENT_ID)).toBe(reference);
+    expect(await pay.status(answers({ status: 404 }), reference)).toMatchObject({
+      status: "unknown",
+    });
+    expect(await pay.refundStatus(answers({ status: 404 }), reference)).toMatchObject({
+      status: "unknown",
+    });
+    const ds24 = { status: 200, body: { status: "ERROR", errorCode: "DS24" } };
+    expect(await pay.status(answers(ds24), reference)).toMatchObject({
+      status: "pending",
+      errorCode: "swish.ds24",
+    });
+    expect(await pay.refundStatus(answers(ds24), reference)).toMatchObject({ status: "pending" });
+    expect(await pay.start(answers({ status: 403 }), input())).toMatchObject({
+      status: "error",
+      errorCode: "swish.not_authorised",
+    });
+    for (const status of [429, 500, 504]) {
+      await expect(pay.start(answers({ status }), input())).rejects.toThrow();
+      await expect(pay.refund(answers({ status }), refund)).rejects.toThrow();
+    }
+  });
+
+  it("reads the status when the ID was used already: an earlier request arrived (RP09)", async () => {
+    const used = { status: 422, body: [{ errorCode: "RP09" }] };
+    const paid = { status: "PAID", amount: 150, paymentReference: "P1" };
+    expect(await pay.start(answers(used, { status: 200, body: paid }), input())).toMatchObject({
+      status: "paid",
+      paidAmountMinor: 15_000,
+    });
+    expect(
+      await pay.refund(answers(used, { status: 200, body: { status: "PAID" } }), refund),
+    ).toMatchObject({ status: "refunded" });
   });
 
   it("uses the live host by default", async () => {

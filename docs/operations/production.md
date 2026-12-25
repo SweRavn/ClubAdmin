@@ -727,6 +727,18 @@ Back again: open the firewall, point the DNS at the server, empty
   `status` (their side, or a firewall in between), `signature` or
   `not_configured` (run `scripts/deploy.sh` or `auth:configure` again: the
   key in `.env` is not Zitadel's).
+- **Erasures**: `LagandaErasureStuck` means that somebody's data has been
+  erased here while their login remains in Zitadel, or that an erasure cannot
+  run at all. The API's warning has the request's ID and a code:
+  `idp_unavailable` (`ZITADEL_API_TOKEN` is missing) or `idp_failed`
+  (Zitadel is down, or refuses the token): run `scripts/install.sh` again,
+  which renews it; `erasure_unavailable`: `DATABASE_RETENTION_URL` is
+  missing. Nothing else is needed: the next run, within ten minutes, goes on.
+- **Payments without an answer** are the club's: whoever manages its payments
+  gets a notice after 30 minutes and can settle the payment under
+  *Payments* after looking in the club's Swish. If several clubs ask at once,
+  check that the machine reaches the provider: its firewall may stop every
+  call.
 - **Disk**: PostgreSQL's WAL and Garage grow with backups on; alert at
   80 %.
 - **Traces and metrics**: the apps export OpenTelemetry (OTLP) when

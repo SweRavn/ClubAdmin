@@ -61,3 +61,13 @@ includes them. Applicants see only their own position and the count.
   name, as chosen; leaving or withdrawing shows their past messages' author as
   "a member with protected identity"; removing protection adds them to no
   rooms. The tables come with chat.
+
+**Amendment (2026-12-25): everybody in a file or email, not only its subject.**
+The protection that counts is always the global flag or the club's, for each
+person named.
+- **Register export:** each guardian by their own protection. A protected
+  guardian is left out with their contact details, and marked `[SKYDDAD]`
+  when the export was ordered with protected people.
+- **Notice emails and digests** ("Gäller: …"): a protected person is named
+  only to themselves, their active family and whoever holds
+  `club.people.protected`; a leader's notice never names them.

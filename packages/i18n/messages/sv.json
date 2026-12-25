@@ -830,7 +830,8 @@
     "export_not_available": "Exporten kan inte längre laddas ner.",
     "export_storage_unavailable": "Exporter är inte tillgängliga i den här installationen.",
     "invalid_end_date": "Slutdatumet får inte ligga i framtiden eller före medlemskapets början.",
-    "reauthentication_required": "Det här kräver en färsk inloggning: logga ut och in igen och försök sedan en gång till.",
+    "reauthentication_required": "Det här kräver en färsk inloggning. Logga in igen, så fortsätter du där du var.",
+    "loginAgain": "Logga in igen",
     "membership_status_invalid": "Medlemskapet kan inte ändras på det sättet.",
     "birth_date_in_future": "Födelsedatumet kan inte ligga i framtiden.",
     "rights_not_allowed": "De rättigheterna kan inte ges här (att agera för någon bara för släktingar, valt av en vårdnadshavare eller en vuxen).",
@@ -1151,6 +1152,7 @@
     "payment_not_paid": "Bara en genomförd betalning kan återbetalas.",
     "refund_too_large": "Återbetalningen är större än det som återstår av betalningen.",
     "payment_provider_unavailable": "Betaltjänsten svarar inte just nu. Försök igen om en stund.",
+    "payment_answer_expected": "Betaltjänsten kan fortfarande svara. Efter en halvtimme utan svar kan du avsluta betalningen själv.",
     "payment_phone_invalid": "Ange ett svenskt mobilnummer, till exempel 070-123 45 67.",
     "refund_amount_invalid": "Ange ett belopp, till exempel 150 eller 75,50.",
     "fees_unavailable": "Föreningens land har inga regler för fakturor ännu, så föreningen kan inte fakturera.",
@@ -1346,6 +1348,10 @@
     "contacts_club": "Kontaktuppgifter till klubben",
     "name_publication": "Namn på klubbens öppna webbsida",
     "contact_publication": "Namn och uppdrag på klubbens öppna webbsida"
+  },
+  "downloads": {
+    "starting": "Filen hämtas nu. Händer det inget?",
+    "link": "Hämta filen"
   },
   "memberExports": {
     "title": "Exporter av medlemsregistret",
@@ -2705,6 +2711,10 @@
       "refunded": {
         "title": "Du har fått pengar tillbaka",
         "body": "{club} har gjort en återbetalning. Se Mina betalningar."
+      },
+      "needs_attention": {
+        "title": "En betalning behöver ses över",
+        "body": "Betaltjänsten har inte gett ett säkert svar om en betalning eller återbetalning i {club}. Öppna den för att se vad du kan göra."
       }
     },
     "fee": {
@@ -3758,6 +3768,8 @@
       "payment_failed": "En betalning misslyckades",
       "payment_refunded": "{actor} återbetalade en betalning",
       "payment_refund_failed": "En återbetalning misslyckades",
+      "payment_needs_attention": "En betalning behövde ses över av kassören",
+      "payment_settled": "{actor} avgjorde en betalning som betaltjänsten inte svarat om",
       "fee_exemption_granted": "{actor} befriade en person från en avgift",
       "invoice_run_sent": "{actor} skickade fakturor",
       "invoice_issued": "{actor} utfärdade en faktura",
@@ -6992,6 +7004,36 @@
       "pending": "Pågår",
       "refunded": "Återbetald",
       "failed": "Misslyckades"
+    },
+    "reason": {
+      "payment": {
+        "no_answer": "Vi har inte fått något svar från betaltjänsten än. Betala inte igen: vi fortsätter att fråga, och har pengarna dragits registreras betalningen när svaret kommer. Dröjer det mer än en halvtimme får föreningens kassör veta det och kan hjälpa dig.",
+        "amount_mismatch": "Betaltjänsten säger att ett annat belopp har betalats. Betala inte igen: föreningens kassör har fått veta det och reder ut det.",
+        "paid_late": "Betaltjänsten säger att pengarna kom efter att betalningen hade avslutats. Föreningens kassör har fått veta det och reder ut det.",
+        "not_received": "Betalningen nådde aldrig betaltjänsten. Inga pengar har dragits.",
+        "settled_unpaid": "Kassören har kontrollerat att betalningen inte blev av.",
+        "provider_unavailable": "Betaltjänsten gick inte att nå. Inga pengar har dragits.",
+        "refund_failed": "Betaltjänsten kunde inte göra återbetalningen."
+      }
+    },
+    "attention": {
+      "title": "Behöver ses över",
+      "no_answer": "Betaltjänsten har inte svarat om betalningen blev av. Vi fortsätter att fråga, och den som ska betala kan inte försöka igen under tiden. Titta i föreningens Swish eller på bankkontot. Du kan avsluta betalningen här när du vet hur det gick.",
+      "amount_mismatch": "Betaltjänsten säger att ett annat belopp än avgiften har betalats, så betalningen är inte bokförd. Kontrollera beloppet i föreningens Swish eller på bankkontot. Godkänn den som betald, eller betala tillbaka pengarna där och ange att den inte blev av.",
+      "paid_late": "Pengarna kom efter att betalningen hade avslutats, och den är inte bokförd. Kontrollera i föreningens Swish om avgiften har betalats två gånger, och betala i så fall tillbaka där.",
+      "check": "Fråga betaltjänsten igen",
+      "paid": "Pengarna har kommit in",
+      "not_paid": "Betalningen blev inte av",
+      "handled": "Jag har hanterat det",
+      "reference": "Betalningsreferens (frivilligt)",
+      "referenceHint": "Den står på betalningen i Swish eller i banken och visas på kvittot.",
+      "paidHint": "Betalningen registreras som betald med hela avgiften och den som betalade får ett kvitto.",
+      "not_paidHint": "Avgiften blir öppen igen, så att den går att betala på nytt.",
+      "refund": "Betaltjänsten har inte svarat om återbetalningen blev av. Beloppet räknas som återbetalt tills vi vet. Titta i föreningens Swish eller på bankkontot innan du svarar.",
+      "refunded_late": "En återbetalning som hade avslutats har gjorts ändå, så för mycket kan ha betalats tillbaka. Kontrollera i föreningens Swish.",
+      "refunded": "Återbetalningen är gjord",
+      "not_refunded": "Återbetalningen blev inte av",
+      "refundWaiting": "Betaltjänsten har inte svarat än. Gör inte om återbetalningen: beloppet räknas som återbetalt tills svaret kommer."
     },
     "more": "Visa fler",
     "backToClub": "Tillbaka till Betalningar",

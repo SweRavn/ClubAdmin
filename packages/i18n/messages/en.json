@@ -830,7 +830,8 @@
     "export_not_available": "This export can no longer be downloaded.",
     "export_storage_unavailable": "Exports are not available on this installation.",
     "invalid_end_date": "The end date cannot be in the future or before the membership started.",
-    "reauthentication_required": "This needs a recent login: log out and log in again, then try once more.",
+    "reauthentication_required": "This needs a recent login. Log in again to go on where you were.",
+    "loginAgain": "Log in again",
     "membership_status_invalid": "This membership cannot be changed that way.",
     "birth_date_in_future": "The birth date cannot be in the future.",
     "rights_not_allowed": "Those rights cannot be given here (acting on behalf only for relatives, chosen by a guardian or an adult).",
@@ -1151,6 +1152,7 @@
     "payment_not_paid": "Only a completed payment can be refunded.",
     "refund_too_large": "The refund is larger than what remains of the payment.",
     "payment_provider_unavailable": "The payment service is not answering right now. Try again in a while.",
+    "payment_answer_expected": "The payment service may still answer. After half an hour without an answer you can end the payment yourself.",
     "payment_phone_invalid": "Enter a Swedish mobile number, for example 070-123 45 67.",
     "refund_amount_invalid": "Enter an amount, for example 150 or 75.50.",
     "fees_unavailable": "The club's country has no invoicing rules yet, so the club cannot send invoices.",
@@ -1346,6 +1348,10 @@
     "contacts_club": "Contact details to the club",
     "name_publication": "Name on the club's public website",
     "contact_publication": "Name and function on the club's public website"
+  },
+  "downloads": {
+    "starting": "Your download starts now. Nothing happening?",
+    "link": "Download the file"
   },
   "memberExports": {
     "title": "Exports of the member register",
@@ -2705,6 +2711,10 @@
       "refunded": {
         "title": "You have been refunded",
         "body": "{club} has made a refund. See My payments."
+      },
+      "needs_attention": {
+        "title": "A payment needs a look",
+        "body": "The payment service has not given a certain answer about a payment or a refund in {club}. Open it to see what you can do."
       }
     },
     "fee": {
@@ -3758,6 +3768,8 @@
       "payment_failed": "A payment failed",
       "payment_refunded": "{actor} refunded a payment",
       "payment_refund_failed": "A refund failed",
+      "payment_needs_attention": "A payment needed a look from the treasurer",
+      "payment_settled": "{actor} settled a payment the payment service had not answered about",
       "fee_exemption_granted": "{actor} exempted a person from a fee",
       "invoice_run_sent": "{actor} sent invoices",
       "invoice_issued": "{actor} issued an invoice",
@@ -6992,6 +7004,36 @@
       "pending": "Under way",
       "refunded": "Refunded",
       "failed": "Failed"
+    },
+    "reason": {
+      "payment": {
+        "no_answer": "We have no answer from the payment service yet. Do not pay again: we keep asking, and if the money was taken the payment is registered when the answer comes. If it takes more than half an hour, the club's treasurer is told and can help you.",
+        "amount_mismatch": "The payment service says that another amount was paid. Do not pay again: the club's treasurer has been told and will sort it out.",
+        "paid_late": "The payment service says that the money came after the payment had been ended. The club's treasurer has been told and will sort it out.",
+        "not_received": "The payment never reached the payment service. No money was taken.",
+        "settled_unpaid": "The treasurer has checked that the payment did not go through.",
+        "provider_unavailable": "The payment service could not be reached. No money was taken.",
+        "refund_failed": "The payment service could not make the refund."
+      }
+    },
+    "attention": {
+      "title": "Needs a look",
+      "no_answer": "The payment service has not said whether the payment went through. We keep asking, and the payer cannot try again meanwhile. Look in the club's Swish or bank account. You can end the payment here when you know how it went.",
+      "amount_mismatch": "The payment service says that another amount than the fee was paid, so the payment is not in the books. Check the amount in the club's Swish or bank account. Accept it as paid, or pay the money back there and say that it did not go through.",
+      "paid_late": "The money came after the payment had been ended, and it is not in the books. Check in the club's Swish whether the fee was paid twice, and if so pay it back there.",
+      "check": "Ask the payment service again",
+      "paid": "The money has arrived",
+      "not_paid": "The payment did not go through",
+      "handled": "I have dealt with it",
+      "reference": "Payment reference (optional)",
+      "referenceHint": "It is shown with the payment in Swish or at the bank, and appears on the receipt.",
+      "paidHint": "The payment is registered as paid with the whole fee, and the payer gets a receipt.",
+      "not_paidHint": "The fee is open again, so that it can be paid.",
+      "refund": "The payment service has not said whether the refund was made. The amount counts as refunded until we know. Look in the club's Swish or bank account before you answer.",
+      "refunded_late": "A refund that had been ended was made all the same, so too much may have been paid back. Check in the club's Swish.",
+      "refunded": "The refund was made",
+      "not_refunded": "The refund was not made",
+      "refundWaiting": "The payment service has not answered yet. Do not make the refund again: the amount counts as refunded until the answer comes."
     },
     "more": "Show more",
     "backToClub": "Back to Payments",

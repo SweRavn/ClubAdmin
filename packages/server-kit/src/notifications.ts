@@ -260,6 +260,9 @@ export function noticeLink(input: NoticeInput): string {
     // Payments (P3.6): the request's page with its receipt.
     case "payment_request":
       return input.clubId && id ? `/me/payments/${input.clubId}/${id}` : "/me/payments";
+    // The club's payment, for its treasurers.
+    case "club_payment":
+      return input.clubId && id ? `/clubs/${input.clubId}/payments/${id}` : "/";
     // Member fees (P3.7): the invoice in "Avgifter och betalningar".
     case "fee_invoice":
       return input.clubId && id ? `/me/fees/${input.clubId}/${id}` : "/me/fees";

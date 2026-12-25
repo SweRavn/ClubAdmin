@@ -799,6 +799,78 @@ describe("member exports (P1.2)", () => {
     expect(text).toMatch(/Nadia Skyddad,\d+,,2024-03-01,SKYDDAD/);
   });
 
+  it("leaves out or marks each guardian by their own protection, global or in the club (SEC-002)", async () => {
+    const { club, manager, anna } = await clubWithMembers();
+    const other = (await clubWithMembers()).club;
+    // How each guardian is protected, and whether they are a member as well.
+    const guardians = {
+      Open: { global: false, inClub: null },
+      Global: { global: true, inClub: null },
+      Club: { global: false, inClub: true },
+      Both: { global: true, inClub: true },
+      Member: { global: false, inClub: true },
+      Elsewhere: { global: false, inClub: null },
+    };
+    for (const [name, g] of Object.entries(guardians)) {
+      const id = uuidv7();
+      await t.query(
+        "admin",
+        `INSERT INTO people (id, given_name, family_name, birth_date, phone, protected_identity)
+         VALUES ($1, $2, 'Vuxen', '1985-01-01', '+46701110000', $3)`,
+        [id, name, g.global],
+      );
+      await t.query(
+        "admin",
+        `INSERT INTO guardianships (guardian_person_id, ward_person_id, kind, status, rights)
+         VALUES ($1, $2, 'relative', 'active', '{receive_messages}')`,
+        [id, anna],
+      );
+      // Protected in another club only: not in this one.
+      if (g.inClub !== null || name === "Elsewhere") {
+        await t.query(
+          "admin",
+          `INSERT INTO club_profiles (club_id, person_id, protected_identity_club) VALUES ($1, $2, true)`,
+          [name === "Elsewhere" ? other : club, id],
+        );
+      }
+      if (name === "Member") {
+        await t.query(
+          "admin",
+          `INSERT INTO club_memberships (club_id, person_id, status) VALUES ($1, $2, 'active')`,
+          [club, id],
+        );
+      }
+    }
+    const lines = async (includeProtected: boolean) => {
+      const id = await requestExport(club, manager, includeProtected);
+      await t.query(
+        "admin",
+        "UPDATE member_exports SET columns = '{name,guardians}' WHERE id = $1",
+        [id],
+      );
+      await runMemberExport(t.db, storage, id, club);
+      const text = await (await fetchFile(`exports/${club}/${id}.csv`)).text();
+      // The cells with "; " are quoted.
+      return text.replaceAll(`"`, "").trimEnd().split("\r\n");
+    };
+    const without = await lines(false);
+    expect(without.find((l) => l.startsWith("Anna Berg"))).toBe(
+      "Anna Berg,Open Vuxen (+46701110000); Elsewhere Vuxen (+46701110000)",
+    );
+    expect(without.join()).not.toMatch(/Global|Club|Both|Member Vuxen/);
+
+    const all = await lines(true);
+    // Anna's own cell stays empty: she is not protected, some of her guardians are.
+    expect(all.find((l) => l.startsWith("Anna Berg"))).toBe(
+      "Anna Berg,Open Vuxen (+46701110000); " +
+        ["Global", "Club", "Both", "Member"]
+          .map((n) => `${n} Vuxen (+46701110000) [SKYDDAD]; `)
+          .join("") +
+        "Elsewhere Vuxen (+46701110000),",
+    );
+    expect(all.find((l) => l.startsWith("Member Vuxen"))).toBe("Member Vuxen,,SKYDDAD");
+  });
+
   it("refuses requesters who lost the role, and deletes files after 24 hours", async () => {
     const { club, manager, anna } = await clubWithMembers();
     const refused = await requestExport(club, anna, false);

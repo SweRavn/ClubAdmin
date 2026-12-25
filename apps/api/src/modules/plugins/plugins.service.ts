@@ -54,10 +54,30 @@ import * as repo from "./plugins.repository.ts";
 /** A request as the host sends it: a client certificate resolved from the club's secrets (mTLS). */
 export type HostHttpRequest = Omit<PluginHttpRequest, "clientCertificate"> & {
   tls?: { cert: string; key: string; ca?: string };
+  /** Aborted when the call into the plugin has ended (its timeout included). */
+  signal?: AbortSignal;
 };
 type Send = (url: string, init: HostHttpRequest) => Promise<PluginHttpResponse>;
 
 const SEND_TIMEOUT_MS = 8_000;
+
+/** The request never left this server: the connection was not made. */
+export class RequestNotSentError extends Error {
+  override readonly name = "RequestNotSentError";
+}
+
+/**
+ * A plugin call's result, and whether a request that can change something at
+ * the provider may have left this server. `sent: false` is certain: such a
+ * request is counted before it is sent, and none can be sent once the call
+ * has ended. Only then does the host end a payment or refund without an
+ * answer.
+ */
+export type PluginRunResult<T> = PluginCallResult<T> & {
+  sent: boolean;
+  /** When the plugin was last turned on or off or its settings changed (not its secrets). */
+  configuredAt: Date;
+};
 
 /** HTTPS with a client certificate (node:https; fetch has no client certificates). */
 export function tlsSend(url: string, init: HostHttpRequest): Promise<PluginHttpResponse> {
@@ -72,6 +92,7 @@ export function tlsSend(url: string, init: HostHttpRequest): Promise<PluginHttpR
         key: tls.key,
         ...(tls.ca ? { ca: tls.ca } : {}),
         timeout: SEND_TIMEOUT_MS,
+        ...(init.signal ? { signal: init.signal } : {}),
       },
       (response) => {
         const chunks: Buffer[] = [];
@@ -91,8 +112,17 @@ export function tlsSend(url: string, init: HostHttpRequest): Promise<PluginHttpR
         response.on("error", reject);
       },
     );
+    // Nothing of the request is written before the TLS handshake is done, so
+    // an error before that means it was not sent. A reused connection is open.
+    let connected = false;
+    request.on("socket", (socket) => {
+      if (socket.connecting) socket.once("secureConnect", () => (connected = true));
+      else connected = true;
+    });
     request.on("timeout", () => request.destroy(new Error("timeout")));
-    request.on("error", reject);
+    request.on("error", (error) =>
+      reject(connected ? error : new RequestNotSentError("not connected", { cause: error })),
+    );
     if (init.body !== undefined) request.write(init.body);
     request.end();
   });
@@ -105,7 +135,10 @@ const fetchSend: Send = async (url, init) => {
     method: init.method ?? "GET",
     headers: init.headers ?? {},
     ...(init.body === undefined ? {} : { body: init.body }),
-    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    signal: AbortSignal.any([
+      AbortSignal.timeout(SEND_TIMEOUT_MS),
+      ...(init.signal ? [init.signal] : []),
+    ]),
     redirect: "error",
   });
   return {
@@ -341,13 +374,17 @@ export class PluginsService {
    * transaction; the call itself runs outside it (each state access is its
    * own short transaction), validated against `schema` and contained. A
    * background job (deadline reminders) calls as `{ system, clubId }`.
+   * With `evenIfDisabled`, also a plugin the club has turned off: money
+   * under way is followed to its end. Throws a DomainError only before the
+   * plugin is called.
    */
   async run<T>(
     context: PluginCaller,
     pluginId: string,
     call: (plugin: Plugin, ctx: PluginContext) => Promise<unknown>,
     schema: z.ZodType<T>,
-  ): Promise<PluginCallResult<T>> {
+    options: { evenIfDisabled?: boolean } = {},
+  ): Promise<PluginRunResult<T>> {
     const plugin = this.registry.get(pluginId);
     if (!plugin) throw new DomainError("plugin_not_installed");
     const settings = await this.inClub(context, async (tx) => {
@@ -356,7 +393,7 @@ export class PluginsService {
       const enabled = row
         ? row.enabled
         : enabledByDefault(plugin) && servesCountry(plugin, club.country);
-      if (!enabled) throw new DomainError("plugin_disabled");
+      if (!enabled && !(options.evenIfDisabled && row)) throw new DomainError("plugin_disabled");
       // On by default (P2.8): the club's row, which the plugin's state refers to.
       if (!row) await repo.ensureClubPlugin(tx, pluginId);
       const secrets: Record<string, string> = {};
@@ -367,7 +404,12 @@ export class PluginsService {
           secretAad(context.clubId, pluginId, s.name),
         );
       }
-      return { club, config: row?.config ?? {}, secrets };
+      return {
+        club,
+        config: row?.config ?? {},
+        secrets,
+        configuredAt: row?.updatedAt ?? this.now(),
+      };
     });
     const state = {
       get: (key: string) =>
@@ -377,6 +419,19 @@ export class PluginsService {
       delete: (key: string) => this.inClub(context, (tx) => repo.stateDelete(tx, pluginId, key)),
     };
     const refused: string[] = [];
+    const ended = new AbortController();
+    let mayHaveLeft = 0;
+    const send: Send = async (url, init) => {
+      if (ended.signal.aborted) throw new RequestNotSentError("the call has ended");
+      const changes = (init.method ?? "GET") !== "GET";
+      if (changes) mayHaveLeft += 1;
+      try {
+        return await this.send(url, { ...init, signal: ended.signal });
+      } catch (error) {
+        if (changes && error instanceof RequestNotSentError) mayHaveLeft -= 1;
+        throw error;
+      }
+    };
     const ctx: PluginContext = {
       club: {
         id: context.clubId,
@@ -394,7 +449,7 @@ export class PluginsService {
         plugin.manifest.network,
         (url, init) => {
           const { clientCertificate, ...rest } = init;
-          if (!clientCertificate) return this.send(url, rest);
+          if (!clientCertificate) return send(url, rest);
           // mTLS (plugin API 1.1.0): the PEM certificate and key from the club's secrets.
           const cert = settings.secrets[clientCertificate.certSecret];
           const key = settings.secrets[clientCertificate.keySecret];
@@ -402,13 +457,16 @@ export class PluginsService {
             ? settings.secrets[clientCertificate.caSecret]
             : undefined;
           if (!cert || !key) return Promise.reject(new Error("client certificate not set"));
-          return this.send(url, { ...rest, tls: { cert, key, ...(ca ? { ca } : {}) } });
+          return send(url, { ...rest, tls: { cert, key, ...(ca ? { ca } : {}) } });
         },
         (host) => refused.push(host),
       ),
       state,
     };
-    const result = await callPlugin(() => call(plugin, ctx), schema, this.timeoutMs);
+    const called = await callPlugin(() => call(plugin, ctx), schema, this.timeoutMs);
+    // A plugin that goes on after its timeout can send nothing more.
+    const result = { ...called, sent: mayHaveLeft > 0, configuredAt: settings.configuredAt };
+    ended.abort();
     if (!result.ok || refused.length) {
       this.logger?.warn(
         {

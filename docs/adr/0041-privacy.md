@@ -153,3 +153,22 @@ Gateway (Apache-2.0) with keys that have exactly the documented rights, and
 proves that deletion and loosening the lock are refused. A key with every
 right could loosen a bucket's default lock (seen in the trial), which is why
 the narrow rights are part of the protection, not a nicety.
+
+**Amendment (2026-12-25): an erasure is done when the login is gone.**
+
+- An erasure is `done` only after the login in Zitadel has been deleted (one
+  that no longer exists there counts as deleted). Until then it stays
+  `running` with an `error_code`: `idp_unavailable` (no `ZITADEL_API_TOKEN`)
+  or `idp_failed` (Zitadel did not answer or refused);
+  `erasure_unavailable` is a missing `DATABASE_RETENTION_URL`. It is tried
+  again at every run, without a limit, and never holds up other erasures.
+- The operator sees it: a warning in the log with the request's ID and code,
+  the counter `laganda.erasure.runs{outcome}` and the alert
+  `LagandaErasureStuck`. In production the API does not start without
+  `ZITADEL_API_TOKEN`.
+- **Logging in between the two steps** makes no new person: the subject is
+  denied before the database erasure (Valkey, 90 days, longer than any
+  token), and its first request answers `401 account_deleted`.
+- **A ward who got a login of their own during the grace period** is not
+  erased with the guardian's account, and a ward erasure is stopped
+  (`blocked`): the account is theirs to delete.
