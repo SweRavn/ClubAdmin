@@ -1,0 +1,67 @@
+# A team's budget in the app (P3.10): Sara keeps SVK F2017's cash desk. She
+# opens F2017 → Budget, sees the adopted budget with its outcome, opens next
+# year's draft, changes the amount for cups and saves; the field then shows
+# the saved amount.
+appId: ${APP_ID}
+name: Follow and fill in the team's budget
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000007
+- openLink: ${APP_SCHEME}://groups/0199a000-0000-7000-8002-000000000001
+- scrollUntilVisible:
+    element:
+      id: "group-budget"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "group-budget"
+- extendedWaitUntil:
+    visible:
+      id: "budget-name"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "budget-total-cost"
+    direction: DOWN
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "budget-draft"
+    direction: UP
+    timeout: 20000
+    visibilityPercentage: 100
+- tapOn:
+    id: "budget-draft"
+- extendedWaitUntil:
+    visible:
+      id: "budget-lines-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "field-budget-4140"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "field-budget-4140"
+- eraseText: 10
+- inputText: "7500"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "budget-lines-save"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "budget-lines-save"
+- extendedWaitUntil:
+    visible:
+      id: "budget-lines-saved"
+    timeout: 20000

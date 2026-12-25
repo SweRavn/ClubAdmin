@@ -1303,7 +1303,8 @@
     "training_item_archived": "Den er arkivert. Velg «Bruk igjen» før du endrer den.",
     "training_parts_invalid": "En øvelse har ingen deler, og en økt har ingen bilder eller filmer.",
     "training_exercise_unknown": "En av øvelsene kan ikke brukes lenger. Last inn siden på nytt og prøv igjen.",
-    "training_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og last det opp på nytt."
+    "training_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og last det opp på nytt.",
+    "budget_paper_kind_required": "Velg minst ett underlag."
   },
   "memberExport": {
     "columns": {
@@ -6099,7 +6100,8 @@
     "cashDesks": "Lagkasser",
     "matchFormats": "Kampoppstillinger",
     "publicSite": "Nettside",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "budget": "Budsjett"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -9451,6 +9453,199 @@
       "library": "Søk blant øvelser og treningsøkter som klubbens ledere har skrevet. Åpne en for å lese, kopiere eller skrive den ut.",
       "write": "Skriv og lagre. Bare du ser utkastet til du velger «Vis for klubbens ledere».",
       "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant."
+    }
+  },
+  "budgets": {
+    "app": {
+      "figures": "{outcome} av {budget}",
+      "fill": "Fyll ut {name}",
+      "lines": "Lagets linjer",
+      "addLine": "Legg til en linje",
+      "months": "Fordelt på måneder. Endrer du beløpet, beholder månedene andelene sine."
+    },
+    "title": "Budsjett",
+    "intro": "Foreningens budsjett for året og hvordan det går. Lagene fyller ut linjene sine i et utkast, og når møtet har vedtatt budsjettet, følger dere resultatet her.",
+    "unavailable": "Budsjett er ikke med i foreningens abonnement.",
+    "tabs": {
+      "overview": "Budsjetter",
+      "categories": "Kategorier"
+    },
+    "empty": "Foreningen har ikke noe budsjett ennå.",
+    "more": "Vis eldre",
+    "saved": "Lagret.",
+    "deleted": "Utkastet er slettet.",
+    "createdNotice": "Utkastet er opprettet. Åpne en gruppe for å fylle ut linjene.",
+    "adoptedNotice": "Budsjettet er vedtatt. Nå kan dere følge resultatet.",
+    "papersNotice": "Underlaget lages nå og legges på møtets saksliste. Last inn siden på nytt om litt.",
+    "version": "Versjon {number}",
+    "statuses": {
+      "draft": "utkast",
+      "proposed": "forslag",
+      "adopted": "vedtatt",
+      "superseded": "erstattet av en senere versjon, vedtatt"
+    },
+    "bodies": {
+      "annual_meeting": "årsmøtet",
+      "extraordinary_meeting": "et ekstraordinært årsmøte",
+      "board": "styret"
+    },
+    "methods": {
+      "cash": "Når avgifter betales",
+      "accrual": "Når avgifter faktureres"
+    },
+    "income": "Inntekter",
+    "cost": "Kostnader",
+    "total": {
+      "income": "Sum inntekter",
+      "cost": "Sum kostnader"
+    },
+    "result": "Resultat",
+    "sum": "Inntekter {income} − kostnader {cost} = resultat {result}",
+    "amount": "Beløp",
+    "amountsIn": "Beløp i {currency}, uten øre.",
+    "percent": "{percent} %",
+    "clubItself": "Foreningen selv",
+    "wholeClub": "Hele foreningen",
+    "wholeClubHelp": "Slik ser budsjettet ut når alle grupper er summert. Møtets underlag viser de samme tallene.",
+    "units": "Foreningen og gruppene",
+    "unitsHelp": "Åpne en gruppe for å fylle ut eller se over linjene. En seksjons sum har med gruppene under den.",
+    "unitsRead": "Åpne en gruppe for å se linjene. En seksjons sum har med gruppene under den.",
+    "noLines": "Ingen beløp ennå",
+    "locked": "Godkjent",
+    "lock": "Godkjenn gruppens linjer",
+    "lockHelp": "Når linjene er godkjent, kan laget ikke endre dem lenger.",
+    "unlock": "Lås opp for laget",
+    "unlockHelp": "Linjene er godkjent. Lås dem opp hvis laget trenger å endre noe.",
+    "lockedHelp": "Linjene er godkjent og kan ikke endres her. Be den som har ansvar for budsjettet om å låse dem opp hvis noe er feil.",
+    "linesHelp": "Skriv beløpene for hele perioden, også kostnader uten minustegn. Tøm et felt for å fjerne linjen.",
+    "newRow": "Legg til en linje …",
+    "monthsOpen": "Fordel på måneder",
+    "monthsSet": "Fordelt på måneder",
+    "monthsHelp": "Tomme måneder betyr at beløpet fordeles jevnt over perioden. Endrer du bare beløpet, beholder månedene andelene sine.",
+    "save": "Lagre",
+    "adoptedBy": "Vedtatt av {body} {date}.",
+    "recordedBy": "Registrert av {name}.",
+    "meetingLink": "Møtets saksliste",
+    "meetingDecision": "Møtets vedtak",
+    "followUp": "Budsjett og resultat",
+    "fromBooks": "Resultatet kommer fra regnskapet. Velg en konto for å se bilagene.",
+    "fromModulesCash": "Resultatet kommer fra avgifter, lagkasser, utlegg og påmeldinger, når pengene er betalt. En strek betyr at {product} ikke kjenner resultatet.",
+    "fromModulesAccrual": "Resultatet kommer fra avgifter, lagkasser, utlegg og påmeldinger; avgifter regnes når de faktureres. En strek betyr at {product} ikke kjenner resultatet.",
+    "plannedThrough": "Planlagt hittil: til og med {date}.",
+    "unassigned": "Uten kategori",
+    "groups": "Grupper",
+    "groupsHelp": "Åpne en gruppe for å se budsjett og resultat, med gruppene under den.",
+    "nodeFigures": "Inntekter {income} av {incomeBudget} · kostnader {cost} av {costBudget}",
+    "columns": {
+      "item": "Post",
+      "group": "Gruppe",
+      "budget": "Budsjett",
+      "outcome": "Resultat",
+      "difference": "Differanse",
+      "used": "Brukt",
+      "toDate": "Planlagt hittil",
+      "first": "Første budsjett"
+    },
+    "groupTitle": "Budsjett for {group}",
+    "drafts": "Fyll ut lagets linjer",
+    "draftsHelp": "Foreningens neste budsjett er et utkast. Skriv hva laget regner med å få inn og betale, så regnes det med i foreningens budsjett.",
+    "noneAdopted": "Det finnes ikke noe vedtatt budsjett å følge ennå.",
+    "create": {
+      "title": "Nytt budsjett",
+      "intro": "Du får et utkast for neste periode som mangler budsjett. Ingenting gjelder før det er vedtatt.",
+      "startFrom": "Start fra",
+      "fromOutcome": "Fjorårets resultat",
+      "fromEmpty": "Et tomt budsjett",
+      "fromVersion": "{name}, versjon {number}",
+      "more": "Velg periode og navn",
+      "name": "Navn",
+      "startsOn": "Fra og med",
+      "endsOn": "Til og med",
+      "periodHelp": "Hele kalendermåneder, høyst atten. La stå tomt for regnskapsåret eller sesongen.",
+      "byCategory": "Budsjetter på kategorier i stedet for kontoer",
+      "method": "Når regnes avgiftene?",
+      "submit": "Opprett utkast"
+    },
+    "settings": {
+      "title": "Hvem vedtar budsjettet?"
+    },
+    "propose": {
+      "title": "Foreslå budsjettet",
+      "help": "Da kan ingen endre linjene lenger, og versjonen kan tas opp på møtet. Lag som ikke har fylt ut noe, er med uten beløp.",
+      "note": "Kommentar til forslaget (valgfritt)",
+      "submit": "Foreslå"
+    },
+    "delete": {
+      "title": "Slett utkastet",
+      "help": "Alle linjer i utkastet forsvinner. Vedtatte versjoner påvirkes ikke.",
+      "submit": "Slett"
+    },
+    "adopt": {
+      "title": "Vedta budsjettet",
+      "help": "Registrer vedtaket når møtet har gjort det. Har møtet sakslisten her, kan du vedta budsjettet der, så skrives vedtaket inn i protokollen samtidig.",
+      "body": "Vedtatt av",
+      "adoptedOn": "Vedtaksdato",
+      "meeting": "Møte (valgfritt)",
+      "noMeeting": "Ikke noe møte her",
+      "submit": "Vedta budsjettet"
+    },
+    "revise": {
+      "title": "Endre budsjettet",
+      "help": "En vedtatt versjon endres aldri. Lag en ny versjon, så vises den første ved siden av i oppfølgingen.",
+      "submit": "Lag en ny versjon"
+    },
+    "papers": {
+      "title": "Underlag til møtet",
+      "help": "PDF-filer med budsjettet eller resultatet, som legges på møtets saksliste.",
+      "make": "Lag underlag",
+      "meeting": "Møte",
+      "chooseMeeting": "Velg møte",
+      "which": "Hva skal med?",
+      "kinds": {
+        "proposal": "Forslaget til budsjett",
+        "follow_up": "Budsjett og resultat for perioden før",
+        "income_statement": "Resultatregnskap for det avsluttede året",
+        "balance_sheet": "Balanse for det avsluttede året"
+      },
+      "includeTeams": "Vis linjene til hvert lag",
+      "submit": "Lag underlaget",
+      "open": "last ned PDF",
+      "making": "lages nå"
+    },
+    "meeting": {
+      "notProposed": "Budsjettet er fortsatt et utkast. Foreslå det før møtet, så kan det vedtas her.",
+      "notYet": "Når møtet er holdt, {date}, vedtar du budsjettet her.",
+      "adoptHelp": "Vedtaket skrives inn på saken i sakslisten, og budsjettet blir vedtatt. Det kan ikke endres etterpå.",
+      "decision": "Møtets vedtak",
+      "decisionText": "Møtet vedtar {name} etter forslaget.",
+      "noDecision": "Vedtaket er ikke skrevet ennå"
+    },
+    "compare": {
+      "title": "Sammenlign versjoner",
+      "link": "Sammenlign versjonene",
+      "with": "Sammenlign med versjon {number}",
+      "change": "Endring",
+      "units": "Per gruppe",
+      "unitsHelp": "Hver gruppes egne inntekter minus kostnader."
+    },
+    "categories": {
+      "title": "Budsjettkategorier",
+      "intro": "Kategoriene brukes når budsjettet ikke lages på regnskapets kontoer. Velg hva hver kategori summerer; den samme tingen kan bare være med i én kategori.",
+      "empty": "Kategoriene kommer med foreningens første budsjett.",
+      "sources": "Summerer",
+      "noSource": "Summerer ikke noe selv",
+      "accounts": "Kontoer i regnskapet (skill med komma)",
+      "accountList": "kontoer {numbers}"
+    },
+    "sources": {
+      "fees_membership": "Medlemskontingent",
+      "fees_training": "Treningsavgifter",
+      "fees_other": "Andre avgifter",
+      "event_fees": "Påmeldingsavgifter til arrangementer",
+      "cash_desk_income": "Lagkassenes inntekter",
+      "cash_desk_costs": "Lagkassenes utgifter",
+      "claims": "Godkjente utlegg og kjøregodtgjørelse",
+      "buyouts": "Frikjøpte vakter"
     }
   }
 }

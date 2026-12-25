@@ -26,6 +26,12 @@ describe("when nothing can be lost", () => {
     expect(nothingToLose(calm)).toBe(true);
   });
 
+  it("on a team's budget, but not while filling in its lines", () => {
+    const route = "/budget/0199a000-0000-7000-8002-000000000001";
+    expect(nothingToLose({ ...calm, route })).toBe(true);
+    expect(nothingToLose({ ...calm, route: `${route}/lines` })).toBe(false);
+  });
+
   it.each([
     ["a screen with a form", { route: "/activities/1" }],
     ["a match being recorded", { route: "/match/1" }],

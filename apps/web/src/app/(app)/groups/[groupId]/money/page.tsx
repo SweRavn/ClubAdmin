@@ -37,6 +37,17 @@ export default async function MoneySummaryPage({ params }: Props) {
         <PageHeading helpTopic="groups.sections">
           {t("sections.moneyHeading", { group: group.name })}
         </PageHeading>
+        {group.canReadBudget ? (
+          <p className="text-sm">
+            <a
+              href={`/groups/${group.id}/budget`}
+              className="text-accent underline"
+              data-testid="money-budget-link"
+            >
+              {t("budgets.title")}
+            </a>
+          </p>
+        ) : null}
         <p className="text-sm text-muted">
           {t(group.kind === "collection" ? "sections.moneyCollectionHint" : "sections.moneyHint")}
         </p>

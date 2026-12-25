@@ -22,6 +22,7 @@ import type {
   BudgetLinePage,
   BudgetPaperContent,
   BudgetPaperList,
+  BudgetSheet,
   BudgetVersion,
   BudgetVersionList,
   FiscalYearList,
@@ -689,6 +690,235 @@ describe("a club without books", () => {
     );
     expect(events).toHaveLength(2);
     expect(ok<BudgetPaperList>(await api(x.chair.id, "GET", url)).items).toHaveLength(3);
+  });
+});
+
+describe("event fees and the meeting's decision", () => {
+  let x: Club;
+  let budget: Budget;
+  let version: string;
+
+  beforeAll(async () => {
+    x = await build(["finance", "documents"]);
+    budget = ok<Budget>(
+      await api(x.treasurer.id, "POST", `${x.url}/budgets`, {
+        startsOn: `${LAST}-01-01`,
+        endsOn: `${LAST}-12-31`,
+      }),
+      201,
+    );
+    version = budget.versions[0]!.id;
+  });
+
+  const event = async (audience: "club" | "groups", groupIds: string[]) =>
+    (
+      await s.events.createEvent(x.club.ctx, {
+        title: "Årsmöte",
+        audience,
+        ...(audience === "groups" ? { groupIds } : {}),
+        startsAt: `${LAST}-03-10T17:00:00Z`,
+        endsAt: `${LAST}-03-10T19:00:00Z`,
+        publish: true,
+      })
+    ).event.id;
+
+  it("event fees count in the month paid, less refunds; other payments do not", async () => {
+    let receipt = 0;
+    const pay = async (eventId: string, amount: number, paidAt: string, purpose: string) => {
+      const [request] = await admin<{ id: string }>(
+        `INSERT INTO payment_requests (club_id, purpose, resource_id, event_id, person_id, amount_minor, currency, description, status, paid_at)
+         VALUES ($1, $5, uuidv7(), $2, $3, $4, 'SEK', 'x', 'paid', $6) RETURNING id`,
+        [x.club.id, eventId, x.keeper.id, amount, purpose, paidAt],
+      );
+      return (
+        await admin<{ id: string }>(
+          `INSERT INTO payments (club_id, request_id, provider, method, status, amount_minor, currency, callback_token_hash, paid_at, receipt_number)
+           VALUES ($1, $2::uuid, 'test.fake', 'fake', 'paid', $3, 'SEK', repeat(md5($2::uuid::text), 2), $4, $5) RETURNING id`,
+          [x.club.id, request!.id, amount, paidAt, ++receipt],
+        )
+      )[0]!.id;
+    };
+    const cup = await event("groups", [x.team]);
+    const both = await event("groups", [x.team, x.other]);
+    const forAll = await event("club", []);
+    // Half past midnight on the first of July in Sweden: July's.
+    const paid = await pay(cup, 30_000, `${LAST}-06-30T22:30:00Z`, "event_registration");
+    await pay(both, 7_000, `${LAST}-02-10T12:00:00Z`, "event_registration");
+    await pay(forAll, 2_000, `${LAST}-02-11T12:00:00Z`, "event_registration");
+    // The year before in Sweden's time as well; and an invoice's payment.
+    await pay(cup, 1_000, `${LAST - 1}-12-31T22:30:00Z`, "event_registration");
+    await pay(cup, 500, `${LAST}-04-01T12:00:00Z`, "invoice");
+    await admin(
+      `INSERT INTO payment_refunds (club_id, payment_id, amount_minor, status, reason, refunded_at)
+       VALUES ($1, $2, 10000, 'refunded', 'x', '${LAST}-08-05T12:00:00Z'),
+         ($1, $2, 3000, 'pending', 'x', NULL)`,
+      [x.club.id, paid],
+    );
+    const followUp = async (query = "") =>
+      ok<BudgetFollowUp>(
+        await api(x.chair.id, "GET", `${x.url}/budget-versions/${version}/follow-up${query}`),
+      ).totals.income.outcomeMinor;
+    expect(await followUp()).toBe(29_000);
+    // Only the event of one group is that group's.
+    expect(await followUp(`?groupId=${x.team}`)).toBe(20_000);
+    expect(await followUp(`?groupId=${x.other}`)).toBe(0);
+    const next = ok<Budget>(
+      await api(x.treasurer.id, "POST", `${x.url}/budgets`, {
+        startsOn: `${YEAR}-01-01`,
+        endsOn: `${YEAR}-12-31`,
+        startFrom: { kind: "outcome" },
+      }),
+      201,
+    );
+    const filled = ok<BudgetLinePage>(
+      await api(x.chair.id, "GET", `${x.url}/budget-versions/${next.versions[0]!.id}/lines`),
+    ).items.find((l) => l.groupId === x.team)!;
+    expect(filled.amountMinor).toBe(20_000);
+    expect(filled.months).toEqual([0, 0, 0, 0, 0, 0, 30_000, -10_000, 0, 0, 0, 0]);
+  });
+
+  it("shows the editor's tree with each amount once and one unit's lines", async () => {
+    const categories = ok<BudgetCategoryList>(
+      await api(x.chair.id, "GET", `${x.url}/budget-categories`),
+    ).items;
+    const income = categories.find((c) => c.kind === "income")!.id;
+    const cost = categories.find((c) => c.kind === "cost")!.id;
+    ok(
+      await api(x.treasurer.id, "PUT", `${x.url}/budget-versions/${version}/lines`, {
+        lines: [
+          { categoryId: income, amountMinor: 100_000 },
+          { groupId: x.section, categoryId: cost, amountMinor: 3_000 },
+          { groupId: x.team, categoryId: cost, amountMinor: 2_000 },
+          { groupId: x.team, categoryId: income, amountMinor: 5_000 },
+        ],
+      }),
+    );
+    const sheet = async (query = "") =>
+      ok<BudgetSheet>(
+        await api(x.chair.id, "GET", `${x.url}/budget-versions/${version}/sheet${query}`),
+      );
+    const all = await sheet();
+    expect(all.lines).toEqual([]);
+    expect(all.totals).toEqual({ incomeMinor: 105_000, costMinor: 5_000 });
+    expect(all.items.find((i) => i.categoryId === cost)!.amountMinor).toBe(5_000);
+    const unit = (id: string | null) => all.units.find((u) => u.id === id)!;
+    expect(all.units[0]).toMatchObject({ id: null, own: { incomeMinor: 100_000, costMinor: 0 } });
+    expect(unit(x.section)).toMatchObject({
+      parentId: null,
+      own: { incomeMinor: 0, costMinor: 3_000 },
+      total: { incomeMinor: 5_000, costMinor: 5_000 },
+    });
+    expect(unit(x.team)).toMatchObject({ parentId: x.section, lineCount: 2, locked: false });
+    // A team without lines is there to fill in.
+    expect(unit(x.other)).toMatchObject({ lineCount: 0 });
+    expect((await sheet("?unit=club")).lines).toHaveLength(1);
+    expect((await sheet(`?unit=${x.team}`)).lines.every((l) => l.groupId === x.team)).toBe(true);
+    const url = `${x.url}/budget-versions/${version}/sheet`;
+    expect((await api(x.chair.id, "GET", `${url}?unit=${x.club.id}`)).statusCode).toBe(404);
+    expect((await api(x.keeper.id, "GET", url)).statusCode).toBe(403);
+  });
+
+  it("the meeting's decision and the adoption are recorded together, and stay linked", async () => {
+    const meeting = await event("club", []);
+    const agendaUrl = `/events/${meeting}/agenda`;
+    const agenda = ok<Agenda>(
+      await api(x.club.manager.id, "PUT", agendaUrl, {
+        items: [
+          { title: "Val av ordförande", decisions: ["Anna väljs."] },
+          { title: "Budget", key: "budget", decisions: ["Föredras."] },
+        ],
+      }),
+    );
+    const item = agenda.items[1]!;
+    ok(await api(x.treasurer.id, "POST", `${x.url}/budget-versions/${version}/proposal`, {}));
+    const adopt = (personId: string, body: object) =>
+      api(
+        personId,
+        "POST",
+        `${x.url}/budget-versions/${version}/adoption`,
+        { adoptedOn: `${LAST}-03-10`, ...body },
+        { mfa: true },
+      );
+    const text = "Årsmötet fastställer budgeten.";
+    // An item of another meeting; no meeting; a meeting the treasurer may not edit.
+    const other = await event("club", []);
+    expect(
+      refused(
+        await adopt(x.treasurer.id, {
+          meeting: { kind: "event", id: other },
+          decision: { agendaItemId: item.id, text },
+        }),
+      ),
+    ).toEqual([400, "adoption_reference_unknown"]);
+    expect(
+      (await adopt(x.treasurer.id, { decision: { agendaItemId: item.id, text } })).statusCode,
+    ).toBe(400);
+    const teams = await event("groups", [x.team]);
+    expect(
+      (
+        await adopt(x.treasurer.id, {
+          meeting: { kind: "event", id: teams },
+          decision: { agendaItemId: item.id, text },
+        })
+      ).statusCode,
+    ).toBeGreaterThanOrEqual(403);
+
+    const adopted = ok<BudgetVersion>(
+      await adopt(x.treasurer.id, {
+        meeting: { kind: "event", id: meeting },
+        decision: { agendaItemId: item.id, text },
+      }),
+    );
+    const read = async () => ok<Agenda>(await api(x.club.manager.id, "GET", agendaUrl)).items[1]!;
+    const after = await read();
+    expect(after.decisions.map((d) => d.text)).toEqual(["Föredras.", text]);
+    expect(adopted).toMatchObject({
+      status: "adopted",
+      adoptedByBody: "annual_meeting",
+      meeting: { kind: "event", id: meeting },
+      decisionId: after.decisions[1]!.id,
+    });
+    expect(await auditActionsOf(t, meeting)).toContain("meeting.agenda.updated");
+
+    // The secretary writes on: the decision is the same one, the link stays.
+    ok(
+      await api(x.club.manager.id, "PUT", agendaUrl, {
+        items: [
+          {
+            id: item.id,
+            title: "Budget",
+            minutes: "Sara föredrog budgeten.",
+            decisions: [text, "Avgifterna är oförändrade."],
+          },
+        ],
+      }),
+    );
+    const versions = async () =>
+      ok<BudgetVersionList>(await api(x.chair.id, "GET", `${x.url}/budgets/${budget.id}/versions`))
+        .items[0]!;
+    expect((await versions()).decisionId).toBe(adopted.decisionId);
+
+    // An adoption can also name a decision that is there already.
+    const second = ok<BudgetVersion>(
+      await api(x.treasurer.id, "POST", `${x.url}/budgets/${budget.id}/versions`, {}),
+      201,
+    ).id;
+    ok(await api(x.treasurer.id, "POST", `${x.url}/budget-versions/${second}/proposal`, {}));
+    const [, extra] = ok<Agenda>(await api(x.club.manager.id, "GET", agendaUrl)).items[0]!
+      .decisions;
+    const linked = ok<BudgetVersion>(
+      await api(
+        x.treasurer.id,
+        "POST",
+        `${x.url}/budget-versions/${second}/adoption`,
+        { adoptedOn: `${LAST}-03-10`, decisionId: extra!.id },
+        { mfa: true },
+      ),
+    );
+    expect(linked).toMatchObject({
+      decisionId: extra!.id,
+      meeting: { kind: "event", id: meeting },
+    });
   });
 });
 

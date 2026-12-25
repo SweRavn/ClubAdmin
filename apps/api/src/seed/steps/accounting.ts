@@ -145,8 +145,15 @@ export const accountingDemoStep: DemoStep = {
             title: "Ansvarsfrihet",
             decisions: ["Årsmötet beviljar styrelsen ansvarsfrihet."],
           },
+          {
+            title: "Verksamhetsplan och budget",
+            key: "budget",
+            minutes: "Sara gick igenom styrelsens förslag till budget.",
+            decisions: [`Årsmötet fastställer budgeten för ${year}.`],
+          },
         ],
       });
+      core.ids.set("svk-annual-meeting", meeting.event.id);
       const agenda = await s.meetings.agenda(anna, key);
       const item = agenda.items.find((x) => x.title === "Resultat- och balansräkning");
       const decision = item ? agenda.decisions.get(item.id)?.[0] : undefined;
@@ -200,8 +207,17 @@ export const accountingDemoStep: DemoStep = {
     plan.push(["Matchställ", "5430", "1930", 892_000, "svk-f2017"]);
     const dates = spread(plan.length + 2);
     for (const [i, [text, debit, credit, amount, group]] of plan.entries()) {
-      const extra = group ? { costCentreId: centres.get(group) ?? null } : {};
-      await post(sara, series.id, dates[i]!, text, pair(svk(debit), svk(credit), amount, extra));
+      // The cost centre is on the income or the cost, not on the bank (as the budgets read it).
+      const costCentreId = group ? (centres.get(group) ?? null) : null;
+      const lines = pair(svk(debit), svk(credit), amount);
+      const own = svk(debit === "1930" ? credit : debit);
+      await post(
+        sara,
+        series.id,
+        dates[i]!,
+        text,
+        lines.map((l) => (costCentreId && l.accountId === own ? { ...l, costCentreId } : l)),
+      );
     }
     // A cup in Denmark, paid in DKK (rate by hand, 1.55 SEK per DKK).
     await post(sara, series.id, dates[plan.length]!, "Cup i Odense, anmälan", [

@@ -563,6 +563,37 @@ describe("with the API", () => {
     expect(fil.desk).toMatchObject({ balanceMinor: 120_000, currency: "NOK" });
   });
 
+  // P3.10: SVK's budget in two versions and next year's draft; IKN's proposal; FIL has none.
+  it("has budgets: SVK's adopted and revised, F2017's lines in next year's draft, IKN's proposal", async () => {
+    type Budgets = { items: { id: string; name: string; versions: { status: string }[] }[] };
+    const year = new Date().getUTCFullYear();
+    const of = async (viewer: string, club: string) =>
+      (await get(viewer, `/api/v1/clubs/${id(club)}/budgets`)).json<Budgets>().items;
+    const svk = await of("mikael", "svk");
+    expect(svk.map((b) => [b.name, b.versions.map((v) => v.status)])).toEqual([
+      [`Budget ${year + 1}`, ["draft"]],
+      [`Budget ${year}`, ["adopted", "superseded"]],
+    ]);
+    const team = await get("erik", `/api/v1/groups/${id("svk-f2017")}/budget`);
+    expect(team.statusCode).toBe(200);
+    const view = team.json<{
+      followUp: { firstAdopted: unknown; totals: { income: Record<string, number> } };
+      canManage: boolean;
+    }>();
+    expect(view.canManage).toBe(false);
+    expect(view.followUp.firstAdopted).not.toBeNull();
+    expect(view.followUp.totals.income).toMatchObject({
+      budgetMinor: 7_600_000,
+      firstAdoptedMinor: 7_400_000,
+    });
+    expect(view.followUp.totals.income.outcomeMinor).toBeGreaterThan(0);
+    const ikn = await of("peter", "ikn");
+    expect(ikn.map((b) => [b.name, b.versions.map((v) => v.status)])).toEqual([
+      [`Budget ${year + 1}`, ["proposed"]],
+    ]);
+    expect(await of("kari", "fil")).toEqual([]);
+  });
+
   // P3.20: SVK's sections and collection; IKN keeps its sport sections, the other clubs stay flat.
   it("has sections: Volleybollsektionen with its teams, a channel and a desk; the collection Ungdomslag", async () => {
     const { rows } = await first.query<{ id: string; name: string }>(

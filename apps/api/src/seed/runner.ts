@@ -19,6 +19,7 @@ import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
 import { badgesDemoStep } from "./steps/badges.ts";
 import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
 import { bookingsDemoStep } from "./steps/bookings.ts";
+import { budgetsDemoStep } from "./steps/budgets.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
 import { callUpsDemoStep } from "./steps/callups.ts";
 import { carpoolsDemoStep } from "./steps/carpools.ts";
@@ -81,6 +82,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   cashDesksDemoStep,
   // Sections and collections (P3.20): after the cash desks (F2017's desk).
   sectionsDemoStep,
+  // Club budgets (P3.10): after the books, the desks and the sections.
+  budgetsDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,

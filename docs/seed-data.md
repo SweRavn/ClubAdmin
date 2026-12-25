@@ -698,6 +698,19 @@ schedule (Ola left two years ago).
   (the section's cash desk and its money summary) and as Erik (the channel
   and announcements, but not the roster), and the section in the app's
   group list.
+- **Budgets** (P3.10, ADR 0076, `apps/api/src/seed/steps/budgets.ts`, after
+  the sections): SVK's "Budget <this year>" on accounts, version 1 adopted by
+  the annual meeting (linked to its decision) and version 2 by the board in
+  the autumn, with lines for the club, Volleybollsektionen, Volleyboll ungdom,
+  F2017, Minivolley and Herr senior; the vouchers of the accounting step are
+  the outcome (this year's carry the cost centre on their income and cost
+  lines). "Budget <next year>" is a draft where only F2017's lines are filled
+  in. IKN keeps no books: "Budget <next year>" by categories is proposed, on
+  the agenda of its annual meeting on 12 March, with the proposal as a paper
+  when the seed has file storage. FIL has none (the empty state). Try
+  `/clubs/<svk>/budget` as Sara (treasurer) and Mikael (auditor),
+  `/groups/<f2017>/budget` as Sara (fills in) and Erik (reads), also in the
+  app, and `/clubs/<ikn>/budget` as Peter.
 - **Watches** (P3.19 part A, `apps/api/src/seed/steps/watches.ts`, items from
   `docs/demodata/feeds`): the watch catalogue is loaded from the country
   packs (the RF and NIF news plugins). Sara made SVK follow

@@ -206,6 +206,8 @@ export class GroupsController {
         !authz.actor.onBehalfOf &&
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
+      canReadBudget: permits(authz.actor, "group.budget.read", resource),
+      canManageBudget: permits(authz.actor, "group.budget.manage", resource),
       canManagePlayingTime:
         profile.tools.includes("playing_time") &&
         permits(authz.actor, "group.playing_time.manage", resource),

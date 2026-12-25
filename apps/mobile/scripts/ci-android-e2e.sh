@@ -118,6 +118,9 @@ flows watches maestro/31-watches.yaml
 flows cash-desk maestro/32-cash-desk.yaml
 flows cash-desk-contribution maestro/33-cash-desk-contribution.yaml
 
+# The team's budget (P3.10): Sara follows it and fills in next year's.
+flows budget maestro/42-budget.yaml
+
 # Sections and collections (P3.20): Erik opens SVK's section from the group
 # list, its groups and channel; its roster stays hidden from him.
 flows sections maestro/34-section.yaml

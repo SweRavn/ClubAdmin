@@ -181,7 +181,10 @@ export default defineConfig({
           testMatch: /training-library\.spec\.ts/,
           dependencies: ["bookings"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["training-library"] },
+        // Budgets (P3.10): Sara fills in SVK's draft and adopts it on the annual meeting's
+        // agenda; Mikael follows it up, Erik reads F2017's.
+        { name: "budgets", testMatch: /budgets\.spec\.ts/, dependencies: ["training-library"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["budgets"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

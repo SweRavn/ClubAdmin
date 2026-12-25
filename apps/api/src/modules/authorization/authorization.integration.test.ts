@@ -2259,6 +2259,10 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { adoptedOn: "2026-01-15" },
     },
+    "GET /api/v1/clubs/:clubId/budget-versions/:versionId/sheet": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/sheet`,
+      expected: CLUB_FORBIDDEN,
+    },
     "GET /api/v1/clubs/:clubId/budget-versions/:versionId/lines": {
       url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/lines`,
       expected: CLUB_FORBIDDEN,
