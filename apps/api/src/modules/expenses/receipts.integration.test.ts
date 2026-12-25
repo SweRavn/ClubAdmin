@@ -28,6 +28,45 @@ const c = useConcurrencyTest(S3);
 const PDF = Buffer.from("%PDF-1.4\n%synthetic receipt\n%%EOF\n");
 
 describe("a purchase claim's receipt", () => {
+  // The app sends a key with every photo (the outbox may send it again).
+  it("sent again with its key continues with the same document", async () => {
+    const x = await moneyClub(c);
+    const start = async (by: string, index = 0) => {
+      const res = await c.api(by, "POST", `${x.url}/expense-claims/receipt-uploads`, {
+        body: {
+          fileName: "kvitto.pdf",
+          size: PDF.length,
+          upload: { idempotencyKey: "0199a000-0000-7000-8000-0000000c1a1b", index },
+        },
+      });
+      expect(res.statusCode, res.body).toBe(201);
+      return res.json<{
+        documentId: string;
+        versionId: string;
+        uploadUrl: string;
+        headers: Record<string, string>;
+      }>();
+    };
+    const first = await start(x.keeper.id);
+    const again = await start(x.keeper.id);
+    expect(again).toMatchObject({ documentId: first.documentId, versionId: first.versionId });
+    // Another photo of the claim, and somebody else's, are documents of their own.
+    expect((await start(x.keeper.id, 1)).documentId).not.toBe(first.documentId);
+    expect((await start(x.coach.id)).documentId).not.toBe(first.documentId);
+    const put = await fetch(again.uploadUrl, {
+      method: "PUT",
+      headers: again.headers,
+      body: new Uint8Array(PDF),
+    });
+    expect(put.status).toBe(200);
+    const uploaded = `${x.url}/expense-claims/receipts/${again.documentId}/versions/${again.versionId}/uploaded`;
+    expect((await c.api(x.keeper.id, "POST", uploaded)).statusCode).toBe(204);
+    // A finished upload is never written over: a new version of the same document.
+    const after = await start(x.keeper.id);
+    expect(after.documentId).toBe(first.documentId);
+    expect(after.versionId).not.toBe(first.versionId);
+  });
+
   it("is uploaded, attached once, and read by those who attest or pay", async () => {
     const x = await moneyClub(c);
     const started = await c.api(x.keeper.id, "POST", `${x.url}/expense-claims/receipt-uploads`, {

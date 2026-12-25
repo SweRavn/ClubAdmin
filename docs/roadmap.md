@@ -128,8 +128,9 @@ built since is under "Status"):
 | P3.22 | Match documentation and playing time | Built | – |
 | P3.23 | Activity profiles: sport, music, scouting | Built | – |
 | P3.24 | Volleyball at every level, rule cards | Built | – |
-| P3.25 | My training | Designed | All of it; last in the phase |
+| P3.25 | My training | Designed, with part F (follow a route) | All of it; last in the phase |
 | P3.26 | Operator console and the care of the database | Part A built ([ADR 0084](adr/0084-operator-console.md)) | Parts B–F; B and C before the first real club |
+| P3.27 | Service providers | Designed ([ADR 0085](adr/0085-service-providers.md)) | All of it, after the first clubs have run for some months; the size of the fee and who sends the invoices are open until part C |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -182,8 +183,9 @@ have settled.
 | [P3.22](prompts/P3.22-match-documentation.md) (built) | **Match documentation and playing time** (ADR 0072, decided 2026-12-22). A match gets one record and one clock that tools attach to, working without a network. First tool: playing time, where the coach chooses a sport and a formation (shipped or the club's own), sees the players at their positions and substitutes in two taps; only the coaches see it. Then spoken notes and the season summary, then the score. Filming is Phase 4. | P1.5, P2.10, P2.11 | ADR 0072 |
 | [P3.23](prompts/P3.23-activity-profiles.md) (built) | **Activity profiles: sport, music and scouting** (ADR 0073, accepted 2026-12-23; part A built: profiles, own kinds and details, parts of a group, tools; part B built: choir, orchestra and music teaching, with a repertoire, sheet music and a concert's programme, also offline in the app; part C built: scout troop, with patrols and badges). A group chooses what it does, or has it from its section: its own words, kinds of activity, fields, parts (voices, patrols, lines) and tools. Match documentation moves in as the first tool; music gets a repertoire, scouting badges. Clubs make profiles of their own without code. | P3.20, P3.22 | ADR 0073 |
 | [P3.24](prompts/P3.24-volleyball-and-rule-cards.md) (built) | **Volleyball at every level, beach, and the rules at hand** (ADR 0073, accepted 2026-12-23; part A built: the forms, their ways to play, rule cards and the tool "Regler"; part B built: who serves and who rests, from the score). Kidsvolley levels 1 to 3, 4 v 4 levels 4 to 7, six a side, beach and junior beach as game forms; a rule card for each, also without a network; who serves next, computed from the score. | P3.23 | ADR 0073 |
-| [P3.25](prompts/P3.25-my-training.md) (designed) | **My training ("Min träning")** (ADR 0082, decided 2026-12-24). A personal overview of one's own training: the clubs' sessions and workouts of one's own (running, walking, gym, swimming, skiing first, as modules), tracking by GPS in the app with pace, distance and a map, weights at the gym. Everything tracked can be shared with the coach, and the person chooses what, per team; coaches comment and suggest workouts; friends follow each other. Belongs to the person, not the club; routes are cut before anyone else sees them; maps from our own server. | P3.9–P3.15 | — |
+| [P3.25](prompts/P3.25-my-training.md) (designed) | **My training ("Min träning")** (ADR 0082, decided 2026-12-24). A personal overview of one's own training: the clubs' sessions and workouts of one's own (running, walking, gym, swimming, skiing first, as modules), tracking by GPS in the app with pace, distance and a map, weights at the gym. Everything tracked can be shared with the coach, and the person chooses what, per team; coaches comment and suggest workouts; friends follow each other. Belongs to the person, not the club; others see a run as a closed loop without start and end; maps from our own server. Decided 2026-12-25 (part F): a run saved as a route that others can follow without a network, with what is worth seeing and pictures. | P3.9–P3.15 | ADR 0082 |
 | [P3.26](prompts/P3.26-operator-console.md) (part A built) | **The operator console and the care of the database** (ADR 0084, decided 2026-12-25). `/ops` grows into one place to run Laganda: what is wrong and what needs a decision, prepared actions for clubs in trouble, support cases with access the club gives, messages to every club, updates of the server and the app, jobs and automations, billing. First the database: covered indexes removed, missing ones added, statistics every night and a weekly report without personal data. | P1.13, P3.16, P3.17 | ADR 0084 |
+| [P3.27](prompts/P3.27-service-providers.md) (designed) | **Service providers** (ADR 0085, decided 2026-12-25). Companies register, are approved by an operator and are asked for quotes by the clubs in the areas they serve; each kind of service is a module, travel (buses) first, clothes and printing later. A provider sees numbers, never members; the club decides on a quote and is invoiced by the company, which pays Laganda a small fee (its size is open) that both can see and that never affects the order. Seen only by those who may ask for services. | P2.5, P3.26 (part B); the fee: D.1 | ADR 0085 |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
@@ -226,8 +228,15 @@ own places, and integration plugins are proved against a fake outside
 system before any real one (P3.15). The proposals in ADR 0078, ADR 0079,
 ADR 0081 and the prompts, marked "chosen here", were confirmed the same day.
 
+**Decided 2026-12-25 (P3.25, P3.27, S.4):** a run that starts and stops at the
+same place is shown to others as a closed loop, without start and end;
+adults may show routes to other adults in the area, last and without a name; service
+providers begin with transport, invoice the club themselves and pay Laganda a
+fee afterwards; the app gets a switch to the test server for named testers.
+
 **Open decisions for Phase 3** (each settled in its ADR before its
-prompt): none left; the
+prompt): the size of the providers' fee and who sends the invoices, before P3.27
+part C; the
 product's new name is Laganda (ADR 0071).
 
 ## Fas S — Security before launch
@@ -244,6 +253,7 @@ already name, so it adds no new features.
 | [S.1](prompts/S.1-security-before-launch.md) (built) | **Security before launch.** Breached passwords refused at registration, password change and reset through the Have I Been Pwned range API (k-anonymity, only five characters of the hash leave the system; [#1](https://github.com/SweRavn/Laganda/issues/1)); a privacy-friendly challenge (proof of work, no third-party CAPTCHA) on suspicious sign-up and joining traffic and a per-email-domain limit on club creation on the hosted service ([#15](https://github.com/SweRavn/Laganda/issues/15)); ransomware protection completed: object lock on the file replica, the audit stream to separate append-only storage, the deletion ledger exported to the locked target and checked by `ops:verify-backup`, `ops:object-lock` and the CI drill ([#21](https://github.com/SweRavn/Laganda/issues/21)). | P0.6, P0.11, P1.1 | ADR 0005, 0018 and 0041 amended |
 | [S.2](prompts/S.2-before-the-first-server.md) (built) | **Before the first production server.** A backup vault the server can only write (ADR 0074); a test server beside production with real logins; the second factor tried with the authenticator apps; the app on Google Play's internal test track. | S.1, P3.16 | ADR 0074, ADR 0075 |
 | [S.3](prompts/S.3-ncsc-recommendations.md) (built) | **The NCSC's recommendations.** Read the Swedish National Cyber Security Centre's recommendations, compare each with Laganda and list what remains to be done. | S.2 | [ncsc.md](ncsc.md); #48–#54 |
+| [S.4](prompts/S.4-app-against-the-test-server.md) (planned: next, when the current packages are done) | **The app against the test server** (ADR 0086, decided 2026-12-25). Named testers, given the right by an operator in production, get a row in the app's settings that changes to the test server, whose address is built in. Logins, cache and unsent things apart, a band on every screen, nothing of production's sent there. The Preview app stays for testing new versions of the app. | S.2, P3.17 | ADR 0086 |
 
 **Decided 2026-12-13:** security gets its own phase before launch rather
 than a package inside Phase 3; when the breached-password service cannot be

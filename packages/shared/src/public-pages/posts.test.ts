@@ -215,6 +215,12 @@ describe("names typed by hand (decision 9)", () => {
   });
 });
 
+it("does not read a mention's ID as a phone number", () => {
+  const mention = mentionToken("01a2adba-b3b3-7b19-918a-095800841eba");
+  expect(contactDetails(`${mention} gjorde mål`)).toEqual({ emails: [], phones: [] });
+  expect(contactDetails(`${mention} 070-123 45 67`).phones).toEqual(["01234567"]);
+});
+
 it("finds contact details, not scores or dates", () => {
   expect(
     contactDetails("Ring 070-123 45 67 eller +46 70 123 45 67, mejla Elsa.L@Example.com."),
