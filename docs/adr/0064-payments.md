@@ -181,3 +181,8 @@ with the same instruction ID is refused as already used (RP09) and creates
 nothing; `GET` answers 404 for an ID it has not created; a refund's DS24
 means that the outcome is not known. If the last two are wrong, payments
 wait longer for the treasurer; none is booked wrongly.
+
+Known gaps: expense payouts still end as failed without an answer, today only
+with the fake provider ([#60](https://github.com/SweRavn/Laganda/issues/60)),
+and the payments and plugins modules have no logger in production
+([#59](https://github.com/SweRavn/Laganda/issues/59)).
