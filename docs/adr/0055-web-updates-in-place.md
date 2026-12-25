@@ -61,8 +61,23 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    in place, another page navigates (rule 2). A review
    rejects a form that reloads the page for a change on the same page, and
    a single choice that needs a separate "Save".
+8. **Pages arrive whole** (issue #56, 2026-12-25). No `loading.tsx` and no
+   `<Suspense>` around what the server renders: React streams such a part
+   hidden and a script moves it into place, so without JavaScript the page
+   stayed at "Laddar…", its forms out of reach, which broke rule 5. It also
+   answered 200 for a page that does not exist or that redirects, as the
+   status was sent before the page had been read. A page reads
+   its data in parallel and is sent when it is ready. Links are ordinary
+   `<a href>`: until the next page answers, the current one stays and the
+   browser shows its own progress, so there is no loading indicator of our
+   own. A component loaded on demand in the browser (the emoji panel) may
+   still have a fallback. What remains: where a page itself answers 403 or
+   404 (`forbidden()`, `notFound()`), Next.js leaves the text to the
+   browser, so without JavaScript that page is empty, with the right
+   status. `e2e/no-javascript.spec.ts` opens pages and sends
+   a form with JavaScript off, and a unit test keeps the boundaries out.
 
-8. **Nothing typed is lost while the page starts or a form is sent**
+9. **Nothing typed is lost while the page starts or a form is sent**
    (2026-12-25). A form that is sent before the page's scripts have started
    would load the page again and empty its other forms. A small script in the
    HTML (`early-submits.tsx`, with the page's CSP nonce) holds the send until

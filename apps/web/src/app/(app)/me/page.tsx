@@ -5,7 +5,6 @@
 
 import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { LOGOUT_FORM } from "../../../components/app-frame.tsx";
 import { InProgress } from "../../../components/joining-panels.tsx";
@@ -93,9 +92,7 @@ export default async function AccountPage() {
           </a>
         </li>
       </ul>
-      <Suspense fallback={null}>
-        <InProgress />
-      </Suspense>
+      <InProgress />
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">{t("joinCode.title")}</h2>
         <form method="get" action="/join" className="flex flex-wrap items-end gap-2">

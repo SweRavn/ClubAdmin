@@ -582,11 +582,18 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     (Peter, a manager hand-over waiting). Its largest paint was that
     section, about 1.6 s: the page sat in the `(app)/loading.tsx` Suspense
     boundary, and React 19.2 holds back a streamed boundary's reveal for
-    about 300 ms after the shell's first paint. The home page now has no
-    loading boundary (the other sections keep theirs, `route-loading.tsx`)
-    and fetches "In progress" with the rest of the page, so everything paints
-    at once (about 1.28 s). Content above the fold must not sit in a Suspense
-    boundary that streams after the shell.
+    about 300 ms after the shell's first paint. The home page then lost its
+    loading boundary and fetches "In progress" with the rest of the page, so
+    everything paints at once (about 1.28 s). Since issue #56 no page has a
+    loading skeleton or a streamed part (ADR 0055, rule 8). On the
+    production build of 2026-12-25, on the same machine before and after
+    (Lighthouse's mobile profile, medians of three): the largest paint fell
+    from 1.67–1.76 s to 1.36–1.42 s on "Min profil", the register, the
+    budget and SVK F2017's page, as the content comes with the first paint
+    instead of after it, and the layout shift when the skeleton was replaced
+    (up to 0.07) is gone. The first paint comes 30–90 ms later, since it now
+    is the page and not the skeleton. A group page has the least margin to
+    the budget (1.40–1.50 s in three measurements).
     P2.7d: Home became the schedule (answers, rides, the weeks). In CI its
     LCP rose to about 1.6 s with FCP at 1.25 s: the largest paint was the
     schedule's "open for sign-up" line, streamed in a Suspense boundary and
