@@ -1,8 +1,8 @@
 # 0086 — The app against the test server: a right given in production, an address built in
 
-**Status:** Proposed (2026-12-25, S.4; not built). Points marked _chosen here_
-are the design's own. Builds on ADR 0028 (the app), 0029 (compatibility), 0075
-(the test server) and 0084 (operators).
+**Status:** Accepted (2026-12-25, S.4; not built). The maintainer accepted the
+proposals, points marked _chosen here_ among them. Builds on ADR 0028 (the
+app), 0029 (compatibility), 0075 (the test server) and 0084 (operators).
 
 **Context.** The maintainer wants to use the same app against production and
 the test server, and to give certain users the right to change. The app is

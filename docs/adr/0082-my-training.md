@@ -2,10 +2,11 @@
 
 **Status:** Accepted (2026-12-24: the maintainer accepted the proposals, and
 decided that everything tracked can be shared with a coach, by the person's own
-choice; points marked _chosen here_ are the design's own). Not built. Builds
-on ADR 0022 (person visibility), ADR 0023 (global tables), ADR 0041 (privacy),
-ADR 0047 (children and adults), ADR 0073 (tools) and ADR 0078 (the training
-library). Amended 2026-12-25 (proposed): following a route, at the end.
+choice; points marked _chosen here_ are the design's own). Not built. Builds on
+ADR 0022 (person visibility), ADR 0023 (global tables), ADR 0041 (privacy), ADR
+0047 (children and adults), ADR 0073 (tools) and ADR 0078 (the training
+library). Amended 2026-12-25 (accepted): how a route is shown to others, and
+following a route, at the end.
 
 **Context.** The maintainer wants a tool, "Min träning": one overview of a
 person's training, with the sessions of every club they are in and workouts
@@ -92,17 +93,17 @@ Pulse and how one felt are health data, and many users are children.
      code; a route is never shared.
 7. **Routes are the most private thing.**
    - A route is the person's own until they share it, with leaders (4) or with
-     friends, workout by workout. For everyone else its start and end are cut (at least 200 m, a distance the
-     server picks per person and keeps, so that many runs do not give the
-     point away), and so is everything within the hidden places the person
-     has set. The server cuts; the raw route never reaches anyone else.
-     Whoever starts and ends in the same place gets the same treatment at
-     both ends.
+     friends, workout by workout. The server makes the line that others see;
+     the raw route never reaches anyone else. A run that starts and stops at
+     the same place is shown as a closed loop that says nothing about where it
+     began; of other runs the ends are left out; the hidden places the person
+     has set are left out of all. How: decision 14 (changed 2026-12-25; before
+     that the ends of every route were cut).
    - **A child's route is never shared with friends.** The child and their
      guardians see it, and leaders only as in 4.
    - No heatmap, no segments and no statistics made of people's routes.
-   - The points are encrypted at field level, never logged, never in the
-     record history, and removed with the workout.
+   - The points are encrypted at field level, never logged, never in the record
+     history, and removed with the workout.
 8. **Position only while a workout is running.** The person starts the
    tracking and sees that it runs all the time (Android: a notification;
    iOS: the system's marker). We ask for the position "while using the app",
@@ -153,35 +154,68 @@ Pulse and how one felt are health data, and many users are children.
 - *An app of its own:* a second app to publish and log in to; the club's
   sessions and the coach are the point of having it here.
 
-**Amendment (2026-12-25, proposed; P3.25 part F): following a route.** The
-maintainer wants a run to be saved as a route that others can follow, with
-Laganda helping them find the way, and to share what is worth seeing and
-pictures from the workout. Nothing above is loosened: ends are cut for everyone
-else, coaches too; hidden places; a child's map never to friends, and to
-leaders only with a guardian's yes until 18; position only between start and
-stop.
+**Amendment (2026-12-25, accepted by the maintainer; P3.25 parts D and F): the
+line others see, and following a route.** The maintainer wants a run to be
+saved as a route that others can follow, with Laganda helping them find the
+way, and to share what is worth seeing and pictures from the workout. They also
+decided how a run is shown: when it starts and stops at the same place, as a
+closed loop, with start and end not published at all, instead of cutting parts
+away (14). Unchanged: a child's map never to friends, and to leaders only with
+a guardian's yes until 18; position only between start and stop.
 
 13. **A route is a copy without a runner.** `saved_routes` holds a line, its
     length and climb, a form, a title and the points of 17. No date, time,
     pace, pulse or link to the workout, not even for the database's own reader:
     the row has an owner and nothing about which run it came from. It is made
     from one's own workout or a GPX file.
-14. **Cut before it is copied.** The owner's private route is whole. When it is
-    shared, the server makes the shared line from the cut one, with the hidden
-    places taken out, and its length, climb and turns are counted **from the
-    cut line**. A route that starts at a parking place also loses its ends: the
-    server cannot know whose door it is.
-    - **A circle round the door is not enough.** With a fixed distance, three
-      routes in different directions show where the middle is. Researchers
-      found up to 85 % of the places hidden this way, helped by the distances
-      that were shown ([KU Leuven,
-      2022](https://lepoch.at/files/epz-inference-attacks-ccs22.pdf)). This
-      sharpens decision 7 for all sharing, from part D on: the hidden area is
-      not centred on the door, its shape is irregular and is kept for that
-      place, everything within 200 m of the door is inside, and no figure is
-      shown that includes the hidden part. A test tries to find the door. Some
-      risk remains, and the screen says so: "Den som känner dig kan ändå
-      gissa."
+14. **The line others see.** One function on the server makes it, for every map
+    shown to anybody but the owner (and a child's guardians): coach, friends,
+    team, link, area; for the picture, the data, the answer from the API and
+    any file. The owner sees first exactly what others will see.
+    - **Why.** Researchers found up to 85 % of the places that a training
+      service hid behind a circle, from the points where lines went into it,
+      the streets and the distances that were shown ([KU Leuven,
+      2022](https://lepoch.at/files/epz-inference-attacks-ccs22.pdf)). A cut
+      line points at what was cut. A closed loop has no such point: the door
+      can be anywhere along it.
+    - **A loop:** start and stop at most `LOOP_CLOSE_M` apart. The line is
+      closed, the join smoothed, and there is no start, stop, marker or
+      direction of running. The points are laid out anew at equal distances, so
+      that no cluster shows where somebody stood and waited for the GPS. The
+      first point in the data is drawn by lot along the whole loop, and so is
+      the direction; both are kept for the route, so that asking again gives
+      the same answer. Points carry no time.
+    - **The same way out and home** (from the door to where the loop begins, a
+      "lollipop") would point straight at the door. What is run both ways at
+      the start and the end, within `SAME_WAY_M`, is left out, and only the
+      loop remains. That is what "do not publish start and end at all" means
+      here.
+    - **No loop:** a run from A to B, or out and back the same way (less than
+      `LOOP_MIN_M` of loop is left). Only here are the ends left out by an
+      area: everything within 200 m of the end is inside, but the area is
+      irregular, not centred on it, and the same each time for that place.
+    - **Figures beside a map come from the shown line:** distance, climb, pace,
+      and splits counted from another place drawn by lot, which is not told, so
+      that a split cannot be placed on the map. No climb or pulse per split and
+      no curves: a pulse that begins low shows where one began. Whoever does
+      not get the map gets the ordinary figures.
+    - **What remains, honestly.** One loop says "somewhere along here". Several
+      loops from the same home meet there, and where they meet can be the home.
+      We do not cut for that by ourselves. Instead the person's own **hidden
+      places** (off until set) apply to loops too: the part inside the
+      irregular area is replaced by a bridge, along other ways in the map file
+      or a soft curve at the edge, so that the loop stays closed without a gap.
+      A bridge can be recognised by someone who looks closely; it tells of an
+      area, not a door. When a second loop from the same place is shared, the
+      owner is asked once: "Flera av dina rundor möts här. Vill du dölja
+      platsen?" What has been seen before cannot be taken back. A slower
+      kilometre may hint at a beginning. The screen says: "Den som känner dig
+      kan ändå gissa."
+    - **For a child** the rules for who sees the map are the same as before;
+      the guardian sees the line the leader will see, and is asked about hiding
+      the home, before saying yes.
+    - `LOOP_CLOSE_M` (100), `SAME_WAY_M` (25) and `LOOP_MIN_M` (500) are named
+      constants with first values, tried on real runs in part D.
 15. **Who can follow.** The owner chooses, one route at a time, off from the
     start:
 
@@ -211,15 +245,18 @@ stop.
     other company is asked.
     - _Distance left and off the route_ come from the line alone: the nearest
       point, looked for near where one last was, so that a route that crosses
-      itself or goes back the same way works. "Du har lämnat rutten" comes
-      after several positions in a row, with their accuracy counted in.
+      itself or goes back the same way works. **A loop** is joined at its
+      nearest point and followed in either direction; the phone sees which from
+      the first steps, and the distance left counts round to where the follower
+      joined. "Du har lämnat rutten" comes after several positions in a row,
+      with their accuracy counted in.
     - _The next turn_ is worked out once, by the worker, when the route is
       saved: where the line bends, compared with the roads and paths in our map
       file, whose layer has kinds
       ([Protomaps](https://docs.protomaps.com/basemaps/layers)). A bend where
       no other way meets is not a turn; a fork is said even when one keeps
-      straight on.
-      The owner can remove or add a turn.
+      straight on. A loop gets its turns for both directions. The owner can
+      remove or add a turn.
     - _What is uncertain and must be tried:_ map tiles are made for drawing.
       They cut and simplify the lines, and many paths have no name, or are not
       there. Where the map does not help, the app says "Håll vänster" from the
@@ -238,8 +275,9 @@ stop.
       go, and turn round when it is closed.
 17. **Worth seeing.** A point on the route with a kind from a list (view,
     water, toilet, something to see, take care, other), at most 280 characters
-    and three pictures. It lies on the shared line, so it can never stand in
-    the cut part. Those who follow get it when they pass, if they want.
+    and three pictures. It lies on the line others see, so it can never stand
+    in a part that is left out. Those who follow get it when they pass, if they
+    want.
 18. **Pictures from a workout** are the person's own, at most ten (_chosen
     here_), and shared by a choice of their own, never with the numbers by
     default.

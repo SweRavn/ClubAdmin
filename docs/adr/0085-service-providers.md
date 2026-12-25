@@ -1,10 +1,11 @@
 # 0085 — Service providers: companies beside the clubs, asked for quotes, never shown a member
 
-**Status:** Proposed (2026-12-25, P3.27; not built). The questions at the end
-of the prompt are the maintainer's to answer; points marked _chosen here_ are
-the design's own. Builds on ADR 0022 (protected identity), 0023 (global
-tables), 0031 and 0045 (entitlements, billing), 0048 (transport), 0058 (sizes),
-0077 (public projections), 0079 (hooks) and 0084 (operators).
+**Status:** Accepted (2026-12-25, P3.27; not built). The maintainer accepted
+the proposals, points marked _chosen here_ among them. **Open:** the size of
+the fee (13), and which company or association sends the invoices; both are
+decided with them before part C. Builds on ADR 0022 (protected identity), 0023
+(global tables), 0031 and 0045 (entitlements, billing), 0048 (transport), 0058
+(sizes), 0077 (public projections), 0079 (hooks) and 0084 (operators).
 
 **Context.** The maintainer wants companies to be able to register in Laganda
 and offer services to the clubs, each kind of service as a module, travel first
@@ -139,20 +140,25 @@ platforms may apply.
     | Risk | an unpaid small invoice; someone goes round us | a bankrupt provider with the club's money on the way |
     | Fits | ADR 0045 (invoices) | against ADR 0064: Laganda never holds the clubs' money |
 
-    **Recommended: (a).** Going round it is accepted: the fee is to be so low
-    that it is not worth the trouble, and we do not police it.
-13. **How it is counted.** A percentage of the accepted price without VAT, with
-    a highest amount per order, the same for all within a kind, copied to the
-    quote when it is sent. Nothing on a cancelled or disputed order, and no fee
-    for being listed or for answering. Collected monthly, or quarterly when it
-    is small. Invoices use the service's own ledger (ADR 0045), which learns to
-    have a provider as payer the way ADR 0081 taught the fees module. An unpaid
-    invoice hides the provider from new requests; orders made are untouched.
+    **Decided: (a).** Going round it is accepted: the fee is to be so low that
+    it is not worth the trouble, and we do not police it.
+13. **How it is counted, and what is open.** The size is **not decided** (the
+    maintainer, 2026-12-25). It is a setting for each kind of service, made by
+    an operator, with no value from the start; without it there is no fee, no
+    line about one and no invoice. Nothing in the code or the texts names a
+    figure. The form we build for is a percentage of the accepted price without
+    VAT, with an optional highest amount per order, the same for all within a
+    kind, copied to the quote when it is sent. Nothing on a cancelled or
+    disputed order, and no fee for being listed or for answering. Collected
+    monthly, or quarterly when it is small. Invoices use the service's own
+    ledger (ADR 0045), which learns to have a provider as payer the way ADR
+    0081 taught the fees module. An unpaid invoice hides the provider from new
+    requests; orders made are untouched.
 14. **Seen by both, before anyone decides.** The provider sees the fee while
-    writing the quote, the club beside the price: "12 000 kr. Av det betalar
-    bolaget 360 kr till Laganda." (The figures are an example.) The club pays
-    nothing extra to Laganda, and we do not pretend that the fee is free for
-    it: the page says that the company has probably counted it in.
+    writing the quote, the club beside the price: "{pris}. Av det betalar
+    bolaget {avgift} till Laganda." The club pays nothing extra to Laganda, and
+    we do not pretend that the fee is free for it: the page says that the
+    company has probably counted it in.
 15. **How this fits D.1.** The cost of Laganda is shared by active members.
     Fees from providers are **not** a part of that sharing but an income with a
     line of its own in the open costs: first against what the services

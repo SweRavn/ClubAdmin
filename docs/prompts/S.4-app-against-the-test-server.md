@@ -2,7 +2,8 @@
 
 **Phase:** Security **Depends on:** S.2, P3.17
 
-> Designed 2026-12-25 (ADR 0086, **proposed**). Small: two parts.
+> Designed 2026-12-25 and decided the same day (ADR 0086). Small: two
+> parts. Built as soon as the current packages are done.
 
 ## Context
 Read first: `CLAUDE.md`, **ADR 0086**, ADR 0028, ADR 0075, ADR 0084,
@@ -108,11 +109,9 @@ Any other server, typed addresses, push in test mode, copying data between the
 servers, a switch on the web (it has two addresses), choosing the app's
 version.
 
-## Questions for the maintainer
-1. **Build it, or is the separate test app enough?** The "Laganda Preview" app
-   already exists and works today. _Recommended:_ use Preview now, and build
-   this small switch before more people start to test: it shows whether the app
-   that everyone has works with the next server, and needs no extra app.
-2. **Is it all right that notices (push) do not work against the test server in
-   the ordinary app?** _Recommended:_ yes. They are tested in Preview, so that
-   nobody can send false notices to testers through the test server.
+## Decided by the maintainer (2026-12-25)
+1. The switch is built, small, as soon as the current packages are done. Until
+   then testers use "Laganda Preview", which stays for testing new versions of
+   the app.
+2. No push notices from the test server in the ordinary app; they are tested in
+   Preview.
