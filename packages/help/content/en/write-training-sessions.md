@@ -6,11 +6,11 @@ guides: leader 40
 permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: training library, session plan, drill, warm-up, practice
-related: take-attendance
-updated: 2026-12-24
+related: choose-training-plan, take-attendance
+updated: 2026-12-25
 ---
 
-The training library is on the web, not in the app yet. It is for you who plan activities for a group in the club. Choose the club and open “Training library”.
+The training library is on the web. In the app you read [the plan for each training](help:choose-training-plan) and can write a simple exercise. The library is for you who plan activities for a group in the club. Choose the club and open “Training library”.
 
 ## Write an exercise {#exercise}
 

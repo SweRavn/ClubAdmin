@@ -39,6 +39,6 @@
       }
     ],
     "fields": [],
-    "tools": ["playing_time", "score", "notes"]
+    "tools": ["playing_time", "score", "notes", "training_plans"]
   }
 }

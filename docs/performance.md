@@ -323,9 +323,10 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Places that can be booked, a week of a hall's calendar, checking 55 dates (P3.15) | 3, 3, 2 | budget 40, 220, 420 |
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
-  | The training library: a page, a session with its exercises (P3.13) | 1, 5 | budget 20, 35 |
-  | Writing a session, saving, showing, archiving, copying (P3.13) | 10, 11, 9, 3, 13 | budget 190, 150, 110, 75, 400 |
+  | The training library: a page, a session with its exercises (P3.13) | 1, 4 | budget 20, 35 |
+  | Writing a session, saving, showing, archiving, copying (P3.13) | 9, 10, 8, 3, 11 | budget 190, 150, 110, 75, 400 |
   | A picture for an exercise: the upload link, uploaded (P3.13) | 2, 3 | budget 50, 75 |
+  | An activity's training plan, choosing it, a series' plan, choosing it (P3.13 B) | 6, 11, 6, 12 | budget 195, 355, 220, 390 |
   | Adding, changing or archiving a work (P3.23 B) | 9, 10, 5 | budget 190, 150, 110 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |

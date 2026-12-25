@@ -186,11 +186,10 @@ export class TrainingLibraryService {
       const item = await repo.findItem(tx, context.tenant.clubId, me, itemId);
       const [source] = item ? await repo.versions(tx, [item.versionId]) : [];
       if (!source) throw new DomainError("not_found");
-      const pictures = await repo.pictures(tx, [source.id]);
       const blocks = await repo.blocks(tx, [source.id]);
       const copy: Parts = {
         content: { ...source.content, ...(title ? { title } : {}) },
-        pictures: pictures.map(({ id, alt }) => ({ id, alt })),
+        pictures: source.pictures.map(({ id, alt }) => ({ id, alt })),
         blocks: blocks.map(({ minutes, text, exerciseVersionId }) => ({
           minutes,
           text,
@@ -248,20 +247,14 @@ export class TrainingLibraryService {
   /**
    * Versions whole, with their blocks' exercises and pictures, in the order
    * asked: three statements however many they are. Whoever calls it has
-   * checked that the caller may read them (an activity's plan, part B).
+   * checked that the caller may read them (an activity's plan).
    */
   async versionsInTx(tx: Tx, versionIds: readonly string[]): Promise<TrainingVersion[]> {
     const rows = new Map((await repo.versions(tx, versionIds)).map((v) => [v.id, v]));
     const sessions = [...rows.values()].filter((v) => v.kind === "session").map((v) => v.id);
     const blocks = await repo.blocks(tx, sessions);
-    const pictures = await repo.pictures(tx, [
-      ...rows.keys(),
-      ...blocks.flatMap((b) => b.exerciseVersionId ?? []),
-    ]);
-    const picturesOf = (versionId: string) =>
-      pictures
-        .filter((p) => p.versionId === versionId)
-        .map(({ versionId: _, ...p }) => ({ ...p, images: this.images(p) }));
+    const withImages = (pictures: readonly repo.PictureRow[]) =>
+      pictures.map((p) => ({ ...p, images: this.images(p) }));
     return versionIds.flatMap((id) => {
       const version = rows.get(id);
       if (!version) return [];
@@ -269,7 +262,7 @@ export class TrainingLibraryService {
         {
           ...version,
           createdAt: version.createdAt.toISOString(),
-          pictures: picturesOf(id),
+          pictures: withImages(version.pictures),
           blocks: blocks
             .filter((b) => b.versionId === id)
             .map((b) => ({
@@ -281,7 +274,7 @@ export class TrainingLibraryService {
                       itemId: b.exerciseItemId,
                       versionId: b.exerciseVersionId,
                       content: b.exerciseContent,
-                      pictures: picturesOf(b.exerciseVersionId),
+                      pictures: withImages(b.exercisePictures),
                       credits: b.exerciseCredits ?? [],
                       newerVersionId: b.newerVersionId,
                     }
@@ -292,8 +285,38 @@ export class TrainingLibraryService {
     });
   }
 
+  /**
+   * The versions are put on an activity or a series: the caller may read
+   * their items, and those that are the caller's drafts are shown to the
+   * club's leaders, with the drafts in them.
+   */
+  async useInPlanInTx(
+    tx: Tx,
+    context: TenantContext,
+    versionIds: readonly string[],
+  ): Promise<void> {
+    const wanted = new Set(versionIds);
+    if (wanted.size === 0) return;
+    const usable = await repo.lockUsableInPlan(
+      tx,
+      context.clubId,
+      actorPersonId(context),
+      versionIds,
+    );
+    if (usable.length < wanted.size) throw new DomainError("training_plan_unknown");
+    const shown = new Set<string>();
+    for (const { versionId, itemId, status } of usable) {
+      if (status === "draft" && !shown.has(itemId)) {
+        shown.add(itemId);
+        await repo.show(tx, itemId);
+        await this.recordInTx(tx, "training_item.shown", itemId, ["status"]);
+      }
+      if (status === "draft") await this.showDraftsInTx(tx, versionId);
+    }
+  }
+
   /** Links signed at the start of the day, so that a browser keeps the image all day. */
-  private images(picture: repo.PictureRow | Omit<repo.PictureRow, "versionId">) {
+  private images(picture: repo.PictureRow) {
     const storage = this.storage;
     if (!storage || picture.status !== "ready") return null;
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
@@ -378,8 +401,8 @@ export class TrainingLibraryService {
     }
     const added = new Set(pictures.map((p) => p.id));
     if (added.size > 0) {
-      const had = before ? await repo.pictures(tx, [before]) : [];
-      for (const p of had) added.delete(p.id);
+      const [had] = before ? await repo.versions(tx, [before]) : [];
+      for (const p of had?.pictures ?? []) added.delete(p.id);
       const own = await repo.ownPictures(tx, clubId, me, [...added]);
       if ([...added].some((id) => !own.has(id))) throw new DomainError("training_picture_unknown");
     }

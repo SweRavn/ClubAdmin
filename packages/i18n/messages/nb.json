@@ -1304,6 +1304,8 @@
     "training_parts_invalid": "En øvelse har ingen deler, og en økt har ingen bilder eller filmer.",
     "training_exercise_unknown": "En av øvelsene kan ikke brukes lenger. Last inn siden på nytt og prøv igjen.",
     "training_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og last det opp på nytt.",
+    "training_plan_unknown": "Øvelsen eller økten kan ikke velges lenger. Last inn siden på nytt og prøv igjen.",
+    "training_plans_off": "Treningsplaner er slått av for gruppen.",
     "budget_paper_kind_required": "Velg minst ett underlag."
   },
   "memberExport": {
@@ -3871,7 +3873,9 @@
       "duty_buyout_marked": "{actor} registrerte et betalt frikjøp av dugnad",
       "fee_credit_kept": "Et beløp ble spart som tilgode for en betaler",
       "fee_credit_used": "Et tilgodebeløp ble brukt på en faktura",
-      "fee_credit_refunded": "{actor} betalte tilbake et tilgodebeløp"
+      "fee_credit_refunded": "{actor} betalte tilbake et tilgodebeløp",
+      "activity_training_plans_changed": "{actor} endret treningsplanen for en aktivitet",
+      "activity_series_training_plans_changed": "{actor} endret treningsplanen for en aktivitetsserie"
     }
   },
   "groupAdmin": {
@@ -8411,7 +8415,8 @@
       "notes": "Kampnotater",
       "repertoire": "Repertoar",
       "badges": "Merker",
-      "rules": "Regler"
+      "rules": "Regler",
+      "training_plans": "Treningsplaner"
     },
     "toolIntros": {
       "playing_time": "Treneren stiller opp laget, bytter spillere og ser hvor lenge hver har spilt.",
@@ -8419,7 +8424,8 @@
       "notes": "Hver trener skriver eller leser inn egne notater under kampen.",
       "repertoire": "Verk med notene sine, og rekkefølgen på hver konsert.",
       "badges": "Foreningens egne merker, og hvem som har hvilke.",
-      "rules": "Korte regler for spilleformen, også uten nett."
+      "rules": "Korte regler for spilleformen, også uten nett.",
+      "training_plans": "Lederne velger øvelser og økter fra treningsbanken til hver aktivitet."
     },
     "bases": {
       "training": "Trening",
@@ -8767,7 +8773,56 @@
     "credits": "Bygger på",
     "creditLine": "{title} av {credit}, {licence}",
     "creditChanged": "endret",
-    "noInstructions": "Ingen beskrivelse ennå."
+    "noInstructions": "Ingen beskrivelse ennå.",
+    "note": "Merknad",
+    "plan": {
+      "title": "Treningsplan",
+      "leadersOnly": "Bare gruppens ledere ser planen.",
+      "none": "Ingen plan er valgt.",
+      "noneThisTime": "Ingen plan denne gangen.",
+      "fromSeries": "Planen kommer fra serien.",
+      "own": "Planen gjelder bare denne gangen.",
+      "open": "Åpne planen",
+      "choose": "Velg plan",
+      "change": "Endre planen",
+      "changeHint": "Det du endrer, gjelder bare denne gangen. Serien beholder planen sin.",
+      "changeSeries": "Endre planen for hele serien",
+      "followSeries": "Bruk seriens plan igjen",
+      "backToActivity": "Til aktiviteten",
+      "backToSeries": "Til serien",
+      "noteFor": "Merknad til {title}",
+      "saveNotes": "Lagre merknadene",
+      "remove": "Fjern {title} fra planen",
+      "newer": "{title} er endret siden planen ble laget.",
+      "add": "Legg til fra treningsbanken",
+      "addHint": "Hvis du legger til et eget utkast, vises det for klubbens ledere.",
+      "search": "Søk blant økter og øvelser",
+      "nothingFound": "Fant ingen økter eller øvelser.",
+      "full": "En plan kan ha høyst {max, number} deler.",
+      "library": "Åpne treningsbanken",
+      "seriesIntro": "Alle gangene i serien får planen, unntatt de som har en egen. Du kan bytte plan fra en bestemt dato.",
+      "now": "Nå",
+      "from": "Fra {date}",
+      "noneFrom": "Ingen plan",
+      "editFrom": "Plan fra {date}",
+      "changeFrom": "Endre planen fra {date}",
+      "pickDate": "Bytt plan fra en dato",
+      "date": "Fra og med",
+      "pick": "Fortsett",
+      "dropChange": "Fjern byttet {date}",
+      "needsNetwork": "Du trenger nett for å endre planen.",
+      "offlinePicture": "Bildet vises når du har nett.",
+      "showExercise": "Vis {title}",
+      "write": "Skriv en øvelse",
+      "writeHint": "Øvelsen legges til i planen og vises for klubbens ledere. Mer kan skrives på nettet.",
+      "photo": "Foto eller tegning",
+      "photoHelp": "Ikke vis noen som kan kjennes igjen.",
+      "photoTake": "Ta et bilde",
+      "photoChoose": "Velg et bilde",
+      "photoRemove": "Fjern bildet",
+      "photoFailed": "Øvelsen er lagret, men bildet kunne ikke lastes opp. Legg det til på nettet.",
+      "saveExercise": "Lagre og legg til"
+    }
   },
   "matchRules": {
     "title": "Regler",
@@ -9461,7 +9516,8 @@
     "training": {
       "library": "Søk blant øvelser og treningsøkter som klubbens ledere har skrevet. Åpne en for å lese, kopiere eller skrive den ut.",
       "write": "Skriv og lagre. Bare du ser utkastet til du velger «Vis for klubbens ledere».",
-      "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant."
+      "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant.",
+      "plan": "Bare lederne ser planen. Velg øvelser og økter fra treningsbanken. En endring på en aktivitet gjelder bare den, ikke hele serien."
     }
   },
   "budgets": {

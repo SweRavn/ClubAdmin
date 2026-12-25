@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The training library (P3.13, ADR 0078): exercises and session plans. An
 // item is saved as versions that never change; a session plan's blocks, an
-// activity's plan (part B) and a snapshot for other clubs (part C) point at
+// activity's plan and a snapshot for other clubs (part C) point at
 // or copy a version. Leaders read it, members do not. Texts are the shared
 // Markdown subset; there are no people's names in an item.
 
@@ -40,6 +40,10 @@ export const TRAINING_PICTURES_MAX = 8;
 export const TRAINING_VIDEOS_MAX = 5;
 export const TRAINING_BLOCKS_MAX = 30;
 export const TRAINING_CREDITS_MAX = 50;
+/** An activity's plan is one or a few items in order. */
+export const TRAINING_PLANS_MAX = 5;
+/** How many coming changes of plan a series can have. */
+export const TRAINING_PLAN_PERIODS_MAX = 60;
 /** An item's or a block's longest time. */
 export const TRAINING_MINUTES_MAX = 600;
 
@@ -189,6 +193,15 @@ export const TrainingVersionSchema = z
   })
   .openapi("TrainingVersion");
 export type TrainingVersion = z.infer<typeof TrainingVersionSchema>;
+/** How long a version is planned to be: a session's parts, an exercise's own time. */
+export const trainingVersionMinutes = (version: {
+  kind: TrainingItemKind;
+  content: { minutes: number | null };
+  blocks: readonly { minutes: number }[];
+}): number =>
+  version.kind === "session"
+    ? version.blocks.reduce((sum, b) => sum + b.minutes, 0)
+    : (version.content.minutes ?? 0);
 
 export const TrainingItemSummarySchema = z
   .object({
@@ -331,3 +344,78 @@ export const StartTrainingPictureSchema = z
   .strict()
   .openapi("StartTrainingPicture");
 export type StartTrainingPictureInput = z.input<typeof StartTrainingPictureSchema>;
+
+// --- Plans on activities and series (part B) ------------------------------------
+
+const planNote = optional(line(500));
+/** One plan of an activity, whole: it is read in the hall, also without a network. */
+export const ActivityTrainingPlanSchema = z
+  .object({
+    version: TrainingVersionSchema,
+    /** What to think of this time. */
+    note: z.string().nullable(),
+    /** The item has been changed since: a leader may choose this version instead. */
+    newerVersionId: z.uuid().nullable(),
+  })
+  .openapi("ActivityTrainingPlan");
+export type ActivityTrainingPlan = z.infer<typeof ActivityTrainingPlanSchema>;
+export const ActivityTrainingPlansSchema = z
+  .object({
+    /**
+     * Whose plan this is: the activity's own (empty: none this time) or its
+     * series'; null when neither has one.
+     */
+    source: z.enum(["activity", "series"]).nullable(),
+    /** The series has a plan for the day, which the activity's own replaces. */
+    seriesHasPlan: z.boolean(),
+    items: z.array(ActivityTrainingPlanSchema),
+  })
+  .openapi("ActivityTrainingPlans");
+export type ActivityTrainingPlans = z.infer<typeof ActivityTrainingPlansSchema>;
+
+const planItems = z
+  .array(z.object({ versionId: z.uuid(), note: planNote }).strict())
+  .max(TRAINING_PLANS_MAX);
+export const PutActivityTrainingPlansSchema = z
+  .object({
+    /** The whole list in order. Empty: none this time; null: as the series says. */
+    items: planItems.nullable(),
+  })
+  .strict()
+  .openapi("PutActivityTrainingPlans");
+export type PutActivityTrainingPlansInput = z.input<typeof PutActivityTrainingPlansSchema>;
+
+/** What a series' page shows of a plan. */
+export const SeriesTrainingPlanSchema = z
+  .object({
+    itemId: z.uuid(),
+    versionId: z.uuid(),
+    kind: z.enum(TRAINING_ITEM_KINDS),
+    title: z.string(),
+    minutes: z.int().nullable(),
+    note: z.string().nullable(),
+    newerVersionId: z.uuid().nullable(),
+  })
+  .openapi("SeriesTrainingPlan");
+export type SeriesTrainingPlan = z.infer<typeof SeriesTrainingPlanSchema>;
+export const SeriesTrainingPlansSchema = z
+  .object({
+    /** The tool is on for one of the series' groups. */
+    offered: z.boolean(),
+    /** The plan now and the coming ones, each from its date until the next. Empty items: none. */
+    periods: z.array(
+      z.object({ fromDate: z.iso.date(), items: z.array(SeriesTrainingPlanSchema) }),
+    ),
+  })
+  .openapi("SeriesTrainingPlans");
+export type SeriesTrainingPlans = z.infer<typeof SeriesTrainingPlansSchema>;
+export const PutSeriesTrainingPlansSchema = z
+  .object({
+    /** From this day until the series' next plan; not in the past. */
+    fromDate: z.iso.date(),
+    /** The whole list in order. Empty: none from then on; null: no change at this date. */
+    items: planItems.nullable(),
+  })
+  .strict()
+  .openapi("PutSeriesTrainingPlans");
+export type PutSeriesTrainingPlansInput = z.input<typeof PutSeriesTrainingPlansSchema>;

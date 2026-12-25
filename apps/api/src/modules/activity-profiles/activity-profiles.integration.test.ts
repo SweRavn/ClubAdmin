@@ -360,7 +360,7 @@ describe("tools", () => {
 
     await x.tool("playing_time", { key: "football" }, false);
     expect(await tools()).not.toContain("playing_time");
-    expect((await x.profile()).tools).toEqual(["score", "notes"]);
+    expect((await x.profile()).tools).toEqual(["score", "notes", "training_plans"]);
     expect((await call(x.coach, "GET", `/groups/${x.team.id}/playing-time`)).statusCode).toBe(403);
     await x.choose(x.team.id, { key: "floorball" });
     expect(await tools()).toContain("playing_time");

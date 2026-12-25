@@ -157,6 +157,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "canPlan": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -4606,6 +4609,518 @@
         ],
         "additionalProperties": false
       },
+      "ActivityTrainingPlans": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "activity",
+              "series",
+              null
+            ]
+          },
+          "seriesHasPlan": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityTrainingPlan"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "seriesHasPlan",
+          "items"
+        ]
+      },
+      "ActivityTrainingPlan": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/TrainingVersion"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "newerVersionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "version",
+          "note",
+          "newerVersionId"
+        ]
+      },
+      "TrainingVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exercise",
+              "session"
+            ]
+          },
+          "number": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TrainingContent"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingPicture"
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingBlock"
+            }
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingCredit"
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "id",
+          "itemId",
+          "kind",
+          "number",
+          "createdAt",
+          "content",
+          "pictures",
+          "blocks",
+          "credits"
+        ]
+      },
+      "TrainingContent": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "sv",
+              "en",
+              "nb",
+              "nn",
+              "da",
+              "fi",
+              "is",
+              "de",
+              "fr",
+              "es"
+            ]
+          },
+          "profileKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2000,
+            "default": null
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 5000,
+            "default": null
+          },
+          "variations": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 3000,
+            "default": null
+          },
+          "coachingPoints": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 3000,
+            "default": null
+          },
+          "ageFrom": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 120,
+            "default": null
+          },
+          "ageTo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 120,
+            "default": null
+          },
+          "playersFrom": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 200,
+            "default": null
+          },
+          "playersTo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 200,
+            "default": null
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 600,
+            "default": null
+          },
+          "equipment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300,
+            "default": null
+          },
+          "area": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 300,
+            "default": null
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "warm_up",
+                "technique",
+                "game",
+                "strength",
+                "cool_down"
+              ]
+            },
+            "maxItems": 5,
+            "default": []
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingVideo"
+            },
+            "maxItems": 5,
+            "default": []
+          }
+        },
+        "required": [
+          "title",
+          "language"
+        ]
+      },
+      "TrainingVideo": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200,
+            "default": null
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingPicture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "alt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "processing",
+              "ready",
+              "failed"
+            ]
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "images": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "small": {
+                "type": "string",
+                "format": "uri"
+              },
+              "large": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "small",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "alt",
+          "status",
+          "width",
+          "height",
+          "images"
+        ]
+      },
+      "TrainingBlock": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "integer"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/TrainingBlockExercise"
+          }
+        },
+        "required": [
+          "minutes",
+          "text",
+          "exercise"
+        ]
+      },
+      "TrainingBlockExercise": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "itemId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TrainingContent"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingPicture"
+            }
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingCredit"
+            },
+            "maxItems": 50
+          },
+          "newerVersionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "itemId",
+          "versionId",
+          "content",
+          "pictures",
+          "credits",
+          "newerVersionId"
+        ]
+      },
+      "TrainingCredit": {
+        "type": "object",
+        "properties": {
+          "sharedVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string",
+            "enum": [
+              "cc-by-4.0",
+              "cc-by-sa-4.0",
+              "view-only"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "changed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sharedVersionId",
+          "title",
+          "credit",
+          "licence",
+          "url",
+          "changed"
+        ]
+      },
+      "PutActivityTrainingPlans": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "versionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "default": null
+                }
+              },
+              "required": [
+                "versionId"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
       "ActivityWorks": {
         "type": "object",
         "properties": {
@@ -4941,6 +5456,9 @@
             "type": "integer"
           },
           "canManage": {
+            "type": "boolean"
+          },
+          "canPlan": {
             "type": "boolean"
           }
         },
@@ -5463,6 +5981,134 @@
         },
         "required": [
           "activityId"
+        ],
+        "additionalProperties": false
+      },
+      "SeriesTrainingPlans": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "boolean"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeriesTrainingPlan"
+                  }
+                }
+              },
+              "required": [
+                "fromDate",
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "offered",
+          "periods"
+        ]
+      },
+      "SeriesTrainingPlan": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exercise",
+              "session"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "newerVersionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "itemId",
+          "versionId",
+          "kind",
+          "title",
+          "minutes",
+          "note",
+          "newerVersionId"
+        ]
+      },
+      "PutSeriesTrainingPlans": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "versionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "default": null
+                }
+              },
+              "required": [
+                "versionId"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "fromDate",
+          "items"
         ],
         "additionalProperties": false
       },
@@ -10506,7 +11152,8 @@
                 "notes",
                 "rules",
                 "repertoire",
-                "badges"
+                "badges",
+                "training_plans"
               ]
             }
           }
@@ -35413,424 +36060,6 @@
           }
         ]
       },
-      "TrainingVersion": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "itemId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "exercise",
-              "session"
-            ]
-          },
-          "number": {
-            "type": "integer"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "content": {
-            "$ref": "#/components/schemas/TrainingContent"
-          },
-          "pictures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainingPicture"
-            }
-          },
-          "blocks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainingBlock"
-            }
-          },
-          "credits": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainingCredit"
-            },
-            "maxItems": 50
-          }
-        },
-        "required": [
-          "id",
-          "itemId",
-          "kind",
-          "number",
-          "createdAt",
-          "content",
-          "pictures",
-          "blocks",
-          "credits"
-        ]
-      },
-      "TrainingContent": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "language": {
-            "type": "string",
-            "enum": [
-              "sv",
-              "en",
-              "nb",
-              "nn",
-              "da",
-              "fi",
-              "is",
-              "de",
-              "fr",
-              "es"
-            ]
-          },
-          "profileKey": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "default": null
-          },
-          "purpose": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 2000,
-            "default": null
-          },
-          "instructions": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 5000,
-            "default": null
-          },
-          "variations": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 3000,
-            "default": null
-          },
-          "coachingPoints": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 3000,
-            "default": null
-          },
-          "ageFrom": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "maximum": 120,
-            "default": null
-          },
-          "ageTo": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "maximum": 120,
-            "default": null
-          },
-          "playersFrom": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 1,
-            "maximum": 200,
-            "default": null
-          },
-          "playersTo": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 1,
-            "maximum": 200,
-            "default": null
-          },
-          "minutes": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 1,
-            "maximum": 600,
-            "default": null
-          },
-          "equipment": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 300,
-            "default": null
-          },
-          "area": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 300,
-            "default": null
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "warm_up",
-                "technique",
-                "game",
-                "strength",
-                "cool_down"
-              ]
-            },
-            "maxItems": 5,
-            "default": []
-          },
-          "videos": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainingVideo"
-            },
-            "maxItems": 5,
-            "default": []
-          }
-        },
-        "required": [
-          "title",
-          "language"
-        ]
-      },
-      "TrainingVideo": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "maxLength": 500,
-            "format": "uri"
-          },
-          "caption": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 200,
-            "default": null
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "additionalProperties": false
-      },
-      "TrainingPicture": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "alt": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "uploading",
-              "processing",
-              "ready",
-              "failed"
-            ]
-          },
-          "width": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "height": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "images": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "small": {
-                "type": "string",
-                "format": "uri"
-              },
-              "large": {
-                "type": "string",
-                "format": "uri"
-              }
-            },
-            "required": [
-              "small",
-              "large"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "alt",
-          "status",
-          "width",
-          "height",
-          "images"
-        ]
-      },
-      "TrainingBlock": {
-        "type": "object",
-        "properties": {
-          "minutes": {
-            "type": "integer"
-          },
-          "text": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "exercise": {
-            "$ref": "#/components/schemas/TrainingBlockExercise"
-          }
-        },
-        "required": [
-          "minutes",
-          "text",
-          "exercise"
-        ]
-      },
-      "TrainingBlockExercise": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "itemId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "versionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "content": {
-            "$ref": "#/components/schemas/TrainingContent"
-          },
-          "pictures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainingPicture"
-            }
-          },
-          "credits": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TrainingCredit"
-            },
-            "maxItems": 50
-          },
-          "newerVersionId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "itemId",
-          "versionId",
-          "content",
-          "pictures",
-          "credits",
-          "newerVersionId"
-        ]
-      },
-      "TrainingCredit": {
-        "type": "object",
-        "properties": {
-          "sharedVersionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "credit": {
-            "type": "string"
-          },
-          "licence": {
-            "type": "string",
-            "enum": [
-              "cc-by-4.0",
-              "cc-by-sa-4.0",
-              "view-only"
-            ]
-          },
-          "url": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uri"
-          },
-          "changed": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "sharedVersionId",
-          "title",
-          "credit",
-          "licence",
-          "url",
-          "changed"
-        ]
-      },
       "CreateTrainingItem": {
         "type": "object",
         "properties": {
@@ -41919,7 +42148,8 @@
                       "booking_request.cancel",
                       "club.training_library.read",
                       "club.training_library.contribute",
-                      "club.training_library.manage"
+                      "club.training_library.manage",
+                      "activity.training_plans.manage"
                     ]
                   }
                 }
@@ -52066,6 +52296,210 @@
         }
       }
     },
+    "/api/v1/activities/{activityId}/training-plans": {
+      "get": {
+        "operationId": "TrainingPlans_getActivityPlans",
+        "summary": "The activity's training plan, its own or its series', whole; for its leaders",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `activity.training_plans.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "activityId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityTrainingPlans"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "TrainingPlans_putActivityPlans",
+        "summary": "Choose the activity's own training plan, in order; its series keeps its plan",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `activity.training_plans.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "activityId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutActivityTrainingPlans"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityTrainingPlans"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/activities/{activityId}/works": {
       "get": {
         "operationId": "Repertoire_getActivityWorks",
@@ -53084,6 +53518,210 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ActivitySeriesChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activity-series/{seriesId}/training-plans": {
+      "get": {
+        "operationId": "TrainingPlans_getSeriesPlans",
+        "summary": "The series' training plan now and the coming ones, each from its date",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `activity.training_plans.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "seriesId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesTrainingPlans"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "TrainingPlans_putSeriesPlans",
+        "summary": "Choose the series' training plan from a date on",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `activity.training_plans.manage` on the activity. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "seriesId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutSeriesTrainingPlans"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesTrainingPlans"
                 }
               }
             }
@@ -105028,7 +105666,8 @@
                 "notes",
                 "rules",
                 "repertoire",
-                "badges"
+                "badges",
+                "training_plans"
               ]
             },
             "required": true,

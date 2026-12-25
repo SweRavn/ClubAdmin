@@ -53,6 +53,13 @@ export const ACTIVITY_TOOLS = {
     settings: noSettings,
     families: ["general", "scouting"],
   },
+  /** Exercises and session plans from the training library on activities and series (P3.13). */
+  training_plans: {
+    attachesTo: "activity",
+    permission: "group.activities.manage",
+    settings: noSettings,
+    families: ["general", "sport", "music", "scouting"],
+  },
 } as const satisfies Record<string, ActivityTool>;
 export type ActivityToolKey = keyof typeof ACTIVITY_TOOLS;
 export const ACTIVITY_TOOL_KEYS = Object.keys(ACTIVITY_TOOLS) as [

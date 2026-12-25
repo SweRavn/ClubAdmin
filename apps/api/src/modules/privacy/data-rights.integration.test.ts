@@ -577,7 +577,18 @@ describe("account deletion", () => {
       number: "5805-6201",
       holder: "Elsa Testsson",
     });
-    // What several migrations add to the erasure (P3.15's booking, P3.9's claims).
+    // What several migrations add to the erasure (P3.15's booking, P3.9's claims,
+    // P3.13's training library).
+    await t.query(
+      "admin",
+      `WITH x AS (SELECT uuidv7() AS i, uuidv7() AS v),
+        i AS (INSERT INTO training_items (id, club_id, kind, status, shown_at, current_version_id,
+                title, language, created_by_person_id)
+              SELECT i, $1, 'exercise', 'club', now(), v, 'Kull', 'sv', $2::uuid FROM x)
+       INSERT INTO training_item_versions (id, club_id, item_id, number, content, created_by_person_id)
+       SELECT v, $1, i, 1, '{"title": "Kull"}', $2 FROM x`,
+      [club.id, family.guardian.id],
+    );
     await t.query(
       "admin",
       `WITH l AS (INSERT INTO locations (club_id, name) VALUES ($1, 'Hallen') RETURNING id),
@@ -644,6 +655,14 @@ describe("account deletion", () => {
       [family.guardian.id],
     );
     expect(accounts).toEqual([]);
+    const { rows: exercises } = await t.query(
+      "admin",
+      `SELECT i.created_by_person_id AS author, v.created_by_person_id AS "savedBy"
+       FROM training_items i JOIN training_item_versions v ON v.item_id = i.id
+       WHERE i.club_id = $1 AND i.title = 'Kull' AND i.shown_at IS NOT NULL`,
+      [club.id],
+    );
+    expect(exercises).toEqual([{ author: null, savedBy: null }]);
     const { rows: written } = await t.query<{ kept: number; found: number }>(
       "admin",
       `SELECT (SELECT count(*) FROM booking_requests WHERE renter_person_id = $1 AND note IS NULL)::int

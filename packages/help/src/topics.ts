@@ -41,6 +41,7 @@ export const HELP_TOPICS = {
   "schedule.mine": { page: "answer-activity", section: null },
   "training.item": { page: "write-training-sessions", section: "share" },
   "training.library": { page: "write-training-sessions", section: null },
+  "training.plan": { page: "choose-training-plan", section: null },
   "training.write": { page: "write-training-sessions", section: "exercise" },
 } as const satisfies Record<string, { page: string; section: string | null }>;
 

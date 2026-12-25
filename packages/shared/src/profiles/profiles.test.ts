@@ -31,7 +31,7 @@ describe("shipped profiles", () => {
       words: { member: null, leader: null, part: null },
       kinds: [],
       fields: [],
-      tools: ["playing_time", "score", "notes"],
+      tools: ["playing_time", "score", "notes", "training_plans"],
     });
   });
 });

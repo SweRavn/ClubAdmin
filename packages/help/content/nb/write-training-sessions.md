@@ -6,11 +6,11 @@ guides: leader 40
 permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: treningsbank, treningsplan, øvelsesbank, oppvarming, økt
-related: take-attendance
-updated: 2026-12-24
+related: choose-training-plan, take-attendance
+updated: 2026-12-25
 ---
 
-Treningsbanken finnes på nettet, ikke i appen ennå. Den er for deg som planlegger aktiviteter for en gruppe i klubben. Velg klubben og åpne «Treningsbank».
+Treningsbanken finnes på nettet. I appen leser du [planen til hver trening](help:choose-training-plan) og kan skrive en enkel øvelse. Banken er for deg som planlegger aktiviteter for en gruppe i klubben. Velg klubben og åpne «Treningsbank».
 
 ## Skriv en øvelse {#exercise}
 

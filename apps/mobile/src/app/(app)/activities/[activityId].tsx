@@ -41,6 +41,7 @@ import { ActivityProgramme } from "../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseNote, useAnswer } from "../../../components/response-buttons.tsx";
 import { RoleBadge } from "../../../components/role-badge.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
+import { ActivityPlan } from "../../../components/training-plan.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { useSession } from "../../../state/session.tsx";
 import { useTheme } from "../../../theme.ts";
@@ -258,6 +259,7 @@ function Activity({ activityId }: { activityId: string }) {
         offered={(a?.tools ?? []).includes("repertoire")}
         canManage={a?.canManage === true && !cancelled}
       />
+      {a?.canPlan ? <ActivityPlan activity={a} /> : null}
 
       <Section title={t("activities.when")}>
         <Row last>
