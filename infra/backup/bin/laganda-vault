@@ -129,7 +129,7 @@ put_files() {
   rclone --config /dev/null --s3-no-check-bucket lsf --recursive --files-only --fast-list \
     --use-server-modtime --format pst --separator $'\t' \
     --exclude '/exports/**' --exclude '/imports/**' --exclude '/data-exports/**' \
-    --exclude '/uploads/pictures/**' --exclude '/uploads/training-pictures/**' --exclude '/public-uploads/**' "$source" >"$WORK/listing"
+    --exclude '/uploads/pictures/**' --exclude '/uploads/training-pictures/**' --exclude '/uploads/hosting/**' --exclude '/public-uploads/**' "$source" >"$WORK/listing"
   local path size time name
   while IFS=$'\t' read -r path size time; do
     name=$(printf '%s\t%s\t%s' "$path" "$size" "$time" | sha256sum | cut -d' ' -f1)

@@ -663,6 +663,13 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
 - `suspicious_networks` (S.1, global, operators only): address ranges whose
   sign-up and joining requests always meet a challenge (`network`, `note`,
   `expires_at`; deleted when they end).
+- `hosting_organizations` (global, at most one row): who runs the
+  installation, shown at the bottom of every web page: `name`, `url` (https
+  only), `text_sv`/`text_en`/`text_nb` (plain text, at most 300 characters; a
+  missing language falls back to English, Swedish, Norwegian), the logo
+  (`logo_id`, `logo_width`, `logo_height`) and an upload not shown yet
+  (`upload_*`). Operators only, with a second factor (`ops.hosting.manage`);
+  read through the public `GET /api/v1/meta/hosting`. No personal data.
 - The app (P3.2 part B, #17) finds clubs, asks to join, applies to waiting
   lists, accepts invitations by code or link and answers hand-overs; an
   invitation link (`/join/<token>`) opens the app where the web serves the
@@ -1888,7 +1895,7 @@ each role the permissions listed here.
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |
-| `person.profile.update` | person | the person, guardians with `act_on_behalf` |
+| `person.profile.update` | person | the person, guardians with `act_on_behalf`: the profile, the contact details and the name (`PATCH /people/{id}/name`; the audit event says that the name changed, never to what). The installer's name for the first operator (`OPERATOR_GIVEN_NAME`) is asked for on the start page until it is changed |
 | `person.protection.set` | person | global flag: the person, guardians with `act_on_behalf` (the service requires a parent or legal guardian); club flag (`?clubId`): club managers, with MFA |
 | `person.guardians.read` | person (`:personId`) | the ward, any active guardian of the ward (relatives see names only, no invitations) |
 | `person.guardians.manage` | person (`:personId`, or the ward of `:guardianshipId`/`:invitationId`) | full guardians with `act_on_behalf`, the ward themselves (the service allows relatives and contact persons only, from `consent_age`); never a relative, never on behalf of someone |
@@ -1914,6 +1921,7 @@ each role the permissions listed here.
 | `group.attendance.read` | group | a group's attendance summary: its leaders and owners (also of parent groups), club managers, registrars |
 | `ops.backup.read` | platform (the installation, no IDs) | platform operators (in a self-hosted installation its administrators), with MFA: `GET /api/v1/ops/backup-status` |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
+| `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |
 | `club.watches.read` | club | the board roles and communications: the club's watch inbox, marking items read (P3.19) |
 | `club.watches.manage` | club | club manager, chair, secretary, communications, not on behalf of someone: the sources and keywords, marking items handled, forwarding as an announcement draft (with the announcement permission) |

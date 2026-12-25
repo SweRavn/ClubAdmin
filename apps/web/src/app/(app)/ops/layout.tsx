@@ -3,7 +3,8 @@
 // operators acting as operators with a second factor; everyone else gets the
 // forbidden page. Club name and country only, never member data. Billing
 // shows only with BILLING_ENABLED; the installed plugins (P2.7); the
-// watched sources (P3.19); suspicious networks (S.1).
+// watched sources (P3.19); suspicious networks (S.1); the hosting
+// organisation shown at the bottom of every page.
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -20,7 +21,7 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
   if (!types) forbidden();
   return (
     <div className="space-y-6" data-testid="ops">
-      <nav className="flex gap-4 border-b border-border pb-2 text-sm">
+      <nav className="flex flex-wrap gap-x-4 gap-y-2 border-b border-border pb-2 text-sm">
         <a href="/ops/club-types" className="font-medium underline">
           {t("clubTypes.title")}
         </a>
@@ -35,6 +36,9 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         </a>
         <a href="/ops/suspicious-networks" className="font-medium underline">
           {t("suspiciousNetworks.title")}
+        </a>
+        <a href="/ops/hosting" className="font-medium underline">
+          {t("hostingOrganization.title")}
         </a>
         {billing ? (
           <a href="/ops/billing" className="font-medium underline">

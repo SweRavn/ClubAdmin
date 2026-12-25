@@ -31,6 +31,7 @@ import { chatHandler } from "./tasks/chat.ts";
 import { documentsHandler } from "./tasks/documents.ts";
 import { feesDocumentsHandler } from "./tasks/fees.ts";
 import { grantsHandler } from "./tasks/grants.ts";
+import { hostingHandler } from "./tasks/hosting.ts";
 import { matchNotesHandler } from "./tasks/match-notes.ts";
 import { paymentReceiptsHandler } from "./tasks/payments.ts";
 import { picturesHandler } from "./tasks/pictures.ts";
@@ -83,6 +84,7 @@ export function createOutboxHandlers(deps: {
     picturesHandler(),
     publicPagesHandler(),
     trainingPicturesHandler(),
+    hostingHandler(),
     matchNotesHandler(),
     grantsHandler(),
     feesDocumentsHandler(),

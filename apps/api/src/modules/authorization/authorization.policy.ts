@@ -1462,6 +1462,8 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("ops.anti_abuse.manage", "platform", ({ actor }) => actor.isOperator(), {
     mfa: true,
   }),
+  // The hosting organisation at the bottom of every web page.
+  definePolicy("ops.hosting.manage", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
   // Team cash desks (P3.8): the group's keepers and readers, every desk for
   // the club's readers and the treasurer; the families' summary when the
   // desk shares it. Owners of a group derive nothing (a club gives it).

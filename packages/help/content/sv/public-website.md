@@ -41,7 +41,7 @@ Bara den som har sagt ja visas med namn, i en trupp, som ledare eller som kontak
 
 1. Styrelsen beslutar att föreningen ska fråga medlemmarna.
 2. Den som får ”Ändra föreningens inställningar” skriver in beslutet på samma sida och väljer ”Fråga medlemmarna”.
-3. Var och en svarar under ”Integritet” i kontomenyn.
+3. Var och en svarar under ”Integritet och skydd” i kontomenyn.
 
 - **Barn under 13 år:** en vårdnadshavare säger ja.
 - **Från 13 år:** både den unga och en vårdnadshavare säger ja. Det gäller tills den unga fyller 16 i Sverige och 18 i Norge. Därefter svarar den unga själv. Den som svarar sist väljer ”Jag säger också ja” på webben.
@@ -65,7 +65,7 @@ Ett resultat visas när matchen är avslutad och ni har räknat målen i {produc
 
 ## Ta bort någon {#remove}
 
-Den som vill bort öppnar ”Integritet” och väljer ”Ta tillbaka” vid ”Namn på klubbens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på klubbens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
+Den som vill bort öppnar ”Integritet och skydd” och väljer ”Ta tillbaka” vid ”Namn på klubbens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på klubbens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
 
 Under ”Här syns du” på samma sida står var någon nämns i ett inlägg eller är med på en bild. Där tar man bort det själv.
 

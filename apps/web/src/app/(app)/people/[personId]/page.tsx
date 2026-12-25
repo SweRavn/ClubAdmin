@@ -18,6 +18,7 @@ import { GuardianRow, RightsFields } from "../../../../components/family.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../components/live-search.tsx";
+import { NameForm } from "../../../../components/name-form.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PersonBadges } from "../../../../components/person-badges.tsx";
 import { PersonConsents } from "../../../../components/person-consents.tsx";
@@ -235,6 +236,14 @@ export default async function PersonPage({ params, searchParams }: Props) {
       ) : (
         <p className="text-muted">{t("person.limited")}</p>
       )}
+      {/* The same people change the name: the person, or a guardian acting for them. */}
+      {profile.contactEditable === "self" ? (
+        <details className="space-y-3" data-testid="edit-name" open={query.saved === "name"}>
+          <summary className="cursor-pointer font-medium">{t("profileForm.nameTitle")}</summary>
+          {query.saved === "name" ? <Notice>{t("profileForm.nameSaved")}</Notice> : null}
+          <NameForm person={profile.person} own={personId === me.personId} />
+        </details>
+      ) : null}
       {/* Changing phone and address (P2.7d): the person or a guardian acting
           for them, or the club's registrars (second factor). */}
       {profile.contactEditable ? (

@@ -41,7 +41,7 @@ Bare den som har sagt ja, vises med navn, i en tropp, som leder eller som kontak
 
 1. Styret vedtar at klubben skal spørre medlemmene.
 2. Den som har tillatelsen «Endre klubbens innstillinger», skriver inn vedtaket på samme side og velger «Spør medlemmene».
-3. Hver enkelt svarer under «Personvern» i kontomenyen.
+3. Hver enkelt svarer under «Personvern og beskyttelse» i kontomenyen.
 
 - **Barn under 13 år:** en foresatt sier ja.
 - **Fra 13 år:** både den unge og en foresatt sier ja. Det gjelder til den unge fyller 16 i Sverige og 18 i Norge. Deretter svarer den unge selv. Den som svarer sist, velger «Jeg sier også ja» på nettet.
@@ -65,7 +65,7 @@ Et resultat vises når kampen er avsluttet og dere har ført resultatet i {produ
 
 ## Fjern noen {#remove}
 
-Den som vil bort, åpner «Personvern» og velger «Trekk tilbake» ved «Navn på klubbens åpne nettside». Kontakter og ledere gjør det ved «Navn og verv på klubbens åpne nettside». En foresatt kan gjøre det for barnet sitt. Navnet er borte neste gang noen åpner siden. Det går også i appen.
+Den som vil bort, åpner «Personvern og beskyttelse» og velger «Trekk tilbake» ved «Navn på klubbens åpne nettside». Kontakter og ledere gjør det ved «Navn og verv på klubbens åpne nettside». En foresatt kan gjøre det for barnet sitt. Navnet er borte neste gang noen åpner siden. Det går også i appen.
 
 Under «Her vises du» på samme side står det hvor noen er nevnt i et innlegg eller er med på et bilde. Der kan man fjerne det selv.
 

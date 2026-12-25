@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// My privacy (P1.8a): the consents of me and my children per club, with
+// "Integritet och skydd", everything about one's own data on one page: my
+// privacy (P1.8a): the consents of me and my children per club, with
 // the club's text; my assignments and leaving a club; the clubs' privacy
 // policies. P1.8b: "download my data" for me and my children, and deleting
-// my account. Every change is a plain form (works without JavaScript).
+// my account. P1.12 (ADR 0022): my protected identity and who has viewed my
+// profile; children's protection is on the family page. Every change is a
+// plain form (works without JavaScript).
 
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { isFullGuardianshipKind } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
@@ -13,8 +17,16 @@ import { ActionForm, buttonClass } from "../../../../components/action-form.tsx"
 import { Appearances } from "../../../../components/appearances.tsx";
 import { DownloadNow } from "../../../../components/download-now.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { HelpButton } from "../../../../components/help-button.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
-import { getDataExports, getMe, getMyConsents, getMyWards } from "../../../../server/data.ts";
+import { ProtectionControls } from "../../../../components/protection.tsx";
+import {
+  getDataExports,
+  getMe,
+  getMyConsents,
+  getMyWards,
+  getPerson,
+} from "../../../../server/data.ts";
 import { downloadAgain, idParam } from "../../../../server/return-to.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -41,6 +53,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
     getDataExports(),
     getMyWards(),
   ]);
+  const profile = await getPerson(me.personId, null);
   const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
   const [failed, download] = [idParam(query.export), idParam(query.download)];
   const children = wards.wards.filter((w) => isFullGuardianshipKind(w.kind));
@@ -48,6 +61,30 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
     <div className="max-w-3xl space-y-8">
       <PageHeading helpTopic="privacy.mine">{t("privacy.title")}</PageHeading>
       <p className="text-sm text-muted">{t("privacy.intro")}</p>
+      <nav aria-label={t("privacy.onThisPage")}>
+        <ul className="flex flex-wrap gap-x-4 text-sm" data-testid="privacy-sections">
+          {(
+            [
+              ["consents", t("privacy.consents")],
+              ["protected-identity", t("protection.name")],
+              ["access-log", t("protection.accessLog")],
+              ["exports", t("privacy.exports.title")],
+              ["deletion", t("privacy.deletion.title")],
+            ] as const
+          ).map(([id, label]) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                className="inline-flex min-h-11 items-center text-accent underline"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {query.protection === "on" ? <Notice>{t("protection.turnedOn")}</Notice> : null}
+      {query.protection === "off" ? <Notice>{t("protection.turnedOff")}</Notice> : null}
       {query.consent === "given" ? <Notice>{t("privacy.consentGiven")}</Notice> : null}
       {query.consent === "withdrawn" ? <Notice>{t("privacy.consentWithdrawn")}</Notice> : null}
       {query.left ? <Notice>{t("privacy.left")}</Notice> : null}
@@ -205,6 +242,44 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
         cursor={typeof query.appearances === "string" ? query.appearances : null}
         removed={query.appearance === "removed"}
       />
+
+      <section
+        className="space-y-2"
+        aria-labelledby="protected-identity"
+        data-testid="protection-section"
+      >
+        <div className="flex items-center gap-1">
+          <h2 id="protected-identity" className="text-xl font-semibold">
+            {t("protection.name")}
+          </h2>
+          <HelpButton topic="protection.mine" about={t("protection.name")} />
+        </div>
+        {profile.protection ? (
+          <ProtectionControls personId={me.personId} protection={profile.protection} />
+        ) : null}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <a href={helpAddress(locale, "protected-identity")} className="text-accent underline">
+            {t("protection.help")}
+          </a>
+          <a href="/me/family" className="text-accent underline">
+            {t("family.title")}
+          </a>
+        </p>
+      </section>
+
+      <section className="space-y-2" aria-labelledby="access-log">
+        <h2 id="access-log" className="text-xl font-semibold">
+          {t("protection.accessLog")}
+        </h2>
+        <p className="text-sm text-muted">{t("protection.accessLogIntro")}</p>
+        <a
+          href={`/people/${me.personId}/access-log`}
+          className="text-accent underline"
+          data-testid="my-access-log"
+        >
+          {t("protection.accessLogOpen")}
+        </a>
+      </section>
 
       <section className="space-y-3" aria-labelledby="exports" id="exports" data-testid="exports">
         <h2 id="exports-title" className="text-xl font-semibold">

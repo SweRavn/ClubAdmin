@@ -62,6 +62,7 @@ import { BUDGET_ACTIONS } from "./budget-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
+import { HOSTING_ACTIONS } from "./hosting-actions.ts";
 import { MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { PAYOUT_ACTIONS } from "./payout-actions.ts";
@@ -85,6 +86,11 @@ const id = (form: FormData, name: string): string | null => {
   return isUuid(value) ? value : null;
 };
 const optional = (value: string) => (value === "" ? undefined : value);
+/** A person's name from a form, or null when a part is missing. */
+const nameFields = (form: FormData): Record<string, string> | null => {
+  const fields = ["givenName", "familyName"].map((field) => [field, text(form, field)] as const);
+  return fields.every(([, value]) => value !== "") ? Object.fromEntries(fields) : null;
+};
 const back = (form: FormData, fallback = "/") => safeReturnTo(text(form, "back"), fallback);
 const withParam = (path: string, key: string, value: string) =>
   `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
@@ -4185,6 +4191,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
+  ...HOSTING_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
   ...PUBLIC_POST_ACTIONS,
   ...CASH_DESK_ACTIONS,
@@ -4240,6 +4247,16 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     },
     done: (form) => withParam(back(form), "saved", "contact"),
   },
+  "update-name": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      const body = nameFields(form);
+      return personId && body
+        ? { path: `/api/v1/people/${personId}/name`, method: "PATCH", body }
+        : null;
+    },
+    done: (form) => withParam(back(form), "saved", "name"),
+  },
   "request-email-change": {
     call: (form) => {
       const email = text(form, "email");
@@ -4264,7 +4281,10 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
     call: (form) => ({
       path: "/api/v1/me/profile",
       method: "PUT",
-      body: { birthDate: text(form, "birthDate") },
+      body: {
+        birthDate: text(form, "birthDate"),
+        ...nameFields(form),
+      },
     }),
     done: (form) => back(form),
   },

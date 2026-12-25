@@ -217,6 +217,7 @@ import {
   NotificationSettingsResponseSchema,
   OpenGroupsSchema,
   OperatorSubscriptionPageSchema,
+  OpsHostingOrganizationSchema,
   OpsWatchSourcePageSchema,
   parseChallengeSolution,
   PaymentPageSchema,
@@ -274,7 +275,6 @@ import {
   SeriesTrainingPlansSchema,
   SessionListSchema,
   SizesListSchema,
-  SourceResponseSchema,
   StorageSchema,
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
@@ -1027,7 +1027,7 @@ export const lookupInvitation = cache(
   },
 );
 
-/** Public metadata for the footer; null if the API cannot be reached (the page still renders). */
+/** Public metadata for the About page; null if the API cannot be reached (the page still renders). */
 async function publicMeta<S extends z.ZodType>(
   path: string,
   schema: S,
@@ -1039,7 +1039,6 @@ async function publicMeta<S extends z.ZodType>(
     return null;
   }
 }
-export const getSource = cache(() => publicMeta("/api/v1/meta/source", SourceResponseSchema));
 export const getVersion = cache(() => publicMeta("/api/v1/meta/version", VersionResponseSchema));
 
 // History and audit (P1.9, ADR 0042): read only when their page is opened.
@@ -1741,6 +1740,11 @@ export const getSuspiciousNetworks = cache((cursor: string | null) =>
     SuspiciousNetworkPageSchema,
     { nullOn: [403, 404] },
   ),
+);
+
+/** The hosting organisation as its operators' page edits it; null when not allowed. */
+export const getOpsHosting = cache(() =>
+  apiGet("/api/v1/ops/hosting", OpsHostingOrganizationSchema, { nullOn: [403, 404] }),
 );
 export const getOpsWatchSources = cache((cursor: string | null) =>
   apiGet(

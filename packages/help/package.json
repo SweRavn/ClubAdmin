@@ -13,6 +13,10 @@
     "./built": {
       "types": "./src/built.d.ts",
       "default": "./dist/help.json"
+    },
+    "./manifesto": {
+      "types": "./src/manifesto-built.d.ts",
+      "default": "./dist/manifesto.json"
     }
   },
   "scripts": {

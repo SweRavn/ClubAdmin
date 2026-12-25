@@ -411,6 +411,10 @@ export const AUDIT_ACTIONS = [
   // Anti-abuse (S.1): the operators' suspicious address ranges (never the address itself).
   "suspicious_network.added",
   "suspicious_network.removed",
+  // The hosting organisation shown on every web page (operators).
+  "hosting_organization.updated",
+  "hosting_logo.added",
+  "hosting_logo.removed",
   // Match documentation (P3.22, ADR 0072).
   "match.documented",
   "match.setup_changed",

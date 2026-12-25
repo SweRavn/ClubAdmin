@@ -21,10 +21,11 @@
   "memberImport",
   "notify",
   "privacyPolicy",
-  "profileForm",
   "safeguarding",
   "series",
   "time",
   "timeZones",
-  "facilities"
+  "facilities",
+  "aboutPage",
+  "hostingOrganization"
 ]

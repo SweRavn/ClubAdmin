@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest --maxWorkers=2",
-    "licenses:generate": "node scripts/generate-licenses.mts",
+    "licenses:generate": "node ../../packages/config/scripts/write-licenses.ts src/licenses.json @laganda/mobile",
     "bundle:check": "node scripts/check-bundle.mts"
   },
   "dependencies": {

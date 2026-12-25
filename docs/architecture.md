@@ -82,6 +82,7 @@ Built so far (P0.5, `apps/api/src/modules/`, no HTTP endpoints yet; wired in
 | `memberships` | `club_memberships`, `group_memberships` | Join an open club, add, leave, group functions, "my clubs and groups"; group administration (P1.10a): adding and ending members with the capacity check, the candidate search (`app.register_entries`), owner eligibility, and archiving a group with its people in one transaction (through the groups service's `…InTx` methods) |
 | `guardianships` | `guardianships`, `guardian_invitations` | Add child, invite and accept co-guardian, rights, ending rules |
 | `authorization` | `platform_operators`, `support_access_grants` (reads all relationship tables) | Relationship sets, policies, resource loaders, `PersonVisibility`, `PersonPresenter`, profile field filtering (P0.7, ADR 0025) |
+| `hosting` | `hosting_organizations` | Who runs the installation, in the footer of every web page: `GET /meta/hosting` (public, kept in memory for 30 seconds) and the logo; the operators' settings under `/ops/hosting`. The logo goes through the content-picture pipeline (worker `hosting:process_logo`) |
 | `person-profiles` | — | `GET /people/:personId`: person, club profile and guardians, filtered per relationship |
 | `members` | `member_exports`, `member_imports`, `member_import_rows` (reads the register view `app.register_entries`) | The member register: search, filters, facets, field sets per register access (`RegisterPresenter`), membership changes through `memberships`, exports (P1.2); adding members by hand and importing them from CSV through `people`, `memberships`, `groups`, `guardianships` and `accounts` (P1.3b, ADR 0033) |
 
@@ -388,8 +389,18 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   person in Valkey, `web:last-club:<personId>`), main navigation (Home,
   Groups; Members only with `club.members.read`), "Viewing as" switcher for
   guardians with `act_on_behalf`, user menu (profile, account, language and
-  time zone, sessions, log out), footer with the "Source code" link
-  (`/api/v1/meta/source`, AGPL-3.0 section 13) and the version.
+  time zone, sessions, privacy and protection, About, log out), footer with
+  the hosting organisation, the manifesto's first sentence and links to About,
+  the help, the privacy page and the "Source code" (`/api/v1/meta/source`,
+  AGPL-3.0 section 13). The web server keeps the footer's data for half a
+  minute (`src/server/installation.ts`), so it adds no request to a page view.
+- **About** (`/about`, `/about/licences`, open to everyone): the version and
+  commit with a link to exactly that source, the licence, the third-party
+  licences (`src/licenses.json`, `licenses:generate`), who runs the service,
+  and the manifesto, built from `MANIFESTO*.md` by `packages/help`.
+- **Privacy and protection** is one page (`/me/privacy`): consents, protected
+  identity, who has viewed the profile, data export and deletion;
+  `/me/protection` leads there. The app has the same screen.
 - **Viewing as:** the chosen ward is stored in the BFF session
   (`viewingAs`); the BFF sends it as `X-On-Behalf-Of` on every API call
   except the person's own account (`/me`, `/me/wards`, `/me/sessions`,

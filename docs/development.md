@@ -351,7 +351,9 @@ APP_SCHEME=laganda-dev apps/mobile/maestro/03-language.yaml`; CI runs
 - **Checks:** `pnpm --filter @laganda/mobile bundle:check` (production
   bundle without development code, size budget), `pnpm licenses:check
 --mobile`, and after changing dependencies `pnpm --filter
-@laganda/mobile licenses:generate` (the About screen's licence list).
+@laganda/mobile licenses:generate` (the About screen's licence list; the
+  web's About page has its own: `pnpm --filter @laganda/web licenses:generate`
+  after changing dependencies of the web, the API or the worker).
 
 ### App updates (P3.17)
 `apps/updates` is not started by `pnpm dev`: development builds take no
