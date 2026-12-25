@@ -15,6 +15,16 @@ name: Buy out a duty and pay it
     visible:
       id: "tasks-screen"
     timeout: 20000
+# He is in two clubs, and the duties shown first are the other one's.
+- scrollUntilVisible:
+    element:
+      text: "Strandvikens Volleybollklubb"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    text: "Strandvikens Volleybollklubb"
 - scrollUntilVisible:
     element:
       id: "duty-buyout-open"
