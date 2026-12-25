@@ -332,12 +332,22 @@ const CASES: Case[] = [
     pages: 20,
   },
   {
+    route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/sheet",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/budget-versions/${clubBudgets.svk}/sheet?unit=club`,
+    // version, budget, lines, accounts, cost centres and groups: 7 statements, 14→15 pages.
+    statements: 7,
+    pages: 40,
+  },
+  {
     route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/follow-up",
     persona: "sara",
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/budget-versions/${clubBudgets.svk}/follow-up`,
-    // version, budget, tree, lines, accounts and the year's monthly sums: 12 statements, 28→29 pages.
-    statements: 12,
+    // version, budget, tree, lines, accounts and the year's monthly sums, beside
+    // the first adopted version's lines: 13 statements, 32→33 pages.
+    statements: 13,
     pages: 70,
   },
   {
@@ -1070,13 +1080,14 @@ const CASES: Case[] = [
     reset: resetPublicPage,
   },
   {
-    // Measured 12→20 pages.
+    // Measured 30→31 pages: the page's state is checked in each function, which
+    // looks the club up; a small clubs table is read whole, a large one by its index.
     route: "GET /api/v1/public/clubs/{slug}/events",
     persona: null,
     method: "GET",
     url: () => "/api/v1/public/clubs/strandvikens-vk/events",
     statements: 2,
-    pages: 30,
+    pages: 45,
     reset: resetPublicPage,
   },
   {
@@ -1090,13 +1101,13 @@ const CASES: Case[] = [
     reset: resetPublicPage,
   },
   {
-    // Measured 12→19 pages.
+    // Measured 33→33 pages, for the same reason.
     route: "GET /api/v1/public/clubs/{slug}/privacy-policy",
     persona: null,
     method: "GET",
     url: () => "/api/v1/public/clubs/strandvikens-vk/privacy-policy",
     statements: 2,
-    pages: 30,
+    pages: 45,
     reset: resetPublicPage,
   },
   {
@@ -2929,7 +2940,8 @@ const CASES: Case[] = [
     persona: "ahmed",
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/cash-desk/summary`,
-    statements: 6,
+    // version, budget, lines, accounts, cost centres and groups: 7 statements, 14→15 pages.
+    statements: 7,
     pages: 40,
   },
   // Sections and collections (P3.20): IK Norrbacka's football section (P2012
@@ -3029,8 +3041,9 @@ const CASES: Case[] = [
     body: () => ({ reason: "Fel belopp" }),
     reset: () => freshCashDeskEntry(),
     // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
+    // Measured 499→523 pages, nearly all of them the indexes and the history of two vouchers' rows.
     statements: 43,
-    pages: 520,
+    pages: 600,
   },
   {
     route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries/{entryId}/receipts",
@@ -3535,7 +3548,10 @@ async function measure(c: Case): Promise<Measure> {
     expect(res.statusCode, `${c.route}: ${res.body.slice(0, 200)}`).toBeLessThan(300);
   };
   // Warm: the connection's catalogue cache, the relationship set and the protected sets.
-  for (let i = 0; i < 2; i++) {
+  // The public pages read through PL/pgSQL functions, whose statements PostgreSQL plans
+  // anew on a connection's first five calls: the catalogue pages that reads are counted
+  // with the function's own, and vary from run to run.
+  for (let i = 0; i < (c.persona ? 2 : 6); i++) {
     await c.reset?.();
     await request();
   }
@@ -3963,7 +3979,21 @@ async function addClubBudgets(): Promise<void> {
        AND active AND number NOT LIKE '89%' ORDER BY number LIMIT 20`,
     [key("svk")],
   );
-  const svk = await make("svk", "sara", `${year}-01-01`, `${year}-12-31`);
+  // The seed's budget of this year, revised with twenty accounts for the club.
+  const url = `/api/v1/clubs/${key("svk")}`;
+  const { items: seeded } = await asPersona<{ items: { id: string; startsOn: string }[] }>(
+    "sara",
+    "GET",
+    `${url}/budgets`,
+  );
+  const thisYear = seeded.find((b) => b.startsOn === `${year}-01-01`)!;
+  const revision = await asPersona<{ id: string }>(
+    "sara",
+    "POST",
+    `${url}/budgets/${thisYear.id}/versions`,
+    {},
+  );
+  const svk = { url, id: revision.id };
   await asPersona("sara", "PUT", `${svk.url}/budget-versions/${svk.id}/lines`, {
     lines: accounts.map((x) => ({ accountId: x.id, amountMinor: 1_000_000 })),
   });
@@ -3986,7 +4016,8 @@ async function addClubBudgets(): Promise<void> {
   await asPersona("peter", "PUT", `${ikn.url}/budget-versions/${ikn.id}/lines`, { lines });
   await adopt("peter", ikn.url, ikn.id);
   clubBudgets.ikn = ikn.id;
-  const next = await make("ikn", "peter", `${year + 1}-01-01`, `${year + 1}-12-31`);
+  // The seed has next year's, proposed.
+  const next = await make("ikn", "peter", `${year + 2}-01-01`, `${year + 2}-12-31`);
   await asPersona("peter", "PUT", `${next.url}/budget-versions/${next.id}/lines`, { lines });
   clubBudgets.iknDraft = next.id;
 }

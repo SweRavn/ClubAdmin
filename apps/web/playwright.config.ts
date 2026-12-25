@@ -172,8 +172,9 @@ export default defineConfig({
           testMatch: /public-pages\.spec\.ts/,
           dependencies: ["badges"],
         },
-        // Facility booking (P3.15): Erik asks for SVK's hall, Mats answers; Anna
-        // rents a court and Maja sees no name. Cancelled again at the end.
+        // Facility booking (P3.15): Erik asks for SVK's hall, Sara answers (Mats
+        // was suspended above); Anna rents a court and Maja sees no name.
+        // Cancelled again at the end.
         { name: "bookings", testMatch: /bookings\.spec\.ts/, dependencies: ["public-pages"] },
         // The training library (P3.13): Erik writes and archives, Johan copies.
         {
@@ -187,7 +188,10 @@ export default defineConfig({
           testMatch: /training-plans\.spec\.ts/,
           dependencies: ["training-library"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["training-plans"] },
+        // Budgets (P3.10): Sara fills in SVK's draft and adopts it on the annual meeting's
+        // agenda; Mikael follows it up, Erik reads F2017's.
+        { name: "budgets", testMatch: /budgets\.spec\.ts/, dependencies: ["training-plans"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["budgets"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

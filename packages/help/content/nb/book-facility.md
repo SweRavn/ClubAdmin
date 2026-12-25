@@ -27,7 +27,7 @@ Vil dere ha samme tid hver uke? Fyll ut den siste dagen under «Hver uke til og 
 - For en gruppe: du som har tillatelsen «Planlegge gruppens aktiviteter».
 - For deg selv, for eksempel en bursdag: voksne medlemmer, i de lokalene der klubben tillater det.
 
-Alle i klubben ser hvilken gruppe som har en tid, og hva den er til. Leier du for egen del, står det «Utleid». Navnet ser bare de som styrer med bookinger eller kontingenter.
+Alle i klubben ser hvilken gruppe som har en tid, og hva den er til. Leier du for egen del, står det bare «Utleid». Navnet ditt og hva tiden er til, ser bare de som styrer med bookinger eller kontingenter.
 
 ## Svaret {#answer}
 

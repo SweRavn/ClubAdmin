@@ -61,8 +61,9 @@ clubs do not own a hall: the municipality does, in a system of its own.
     per renter and month. A cancelled, invoiced booking gives a credit note.
 11. **Who sees what.** Everyone who may see the club's places sees free and
     busy times and the group's name. A private renter or a customer is
-    "Uthyrd" to all but those who decide or read bookings. No attendee ever
-    appears (CLAUDE.md rule 4).
+    "Uthyrt" to all but those who decide or read bookings; what the time is for
+    is hidden in the same way (decided 2026-12-25). No attendee ever appears
+    (CLAUDE.md rule 4).
 12. **A place in someone else's system** has the same spaces, requests and
     calendar. The difference is who decides: the owner's system, through its
     plugin. What that system says is busy is stored as busy, without names or

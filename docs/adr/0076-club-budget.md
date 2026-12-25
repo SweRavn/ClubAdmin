@@ -104,6 +104,31 @@ of vouchers. The books' reports summed voucher lines when read (#43).
 - The drill-down is the ledger (with books) or the module's own list; the
   budget's pages link to them (part C).
 
+**As implemented: the screens (part C, budget half).**
+
+- `GET …/budget-versions/{id}/sheet?unit=` gives the editor one group (or the
+  club itself) with its lines and every group's total: reading a version's
+  lines page by page and adding them up on each page view would grow with the
+  number of teams.
+- Adoption takes either a decision already written on the meeting's item
+  (`decisionId`) or a new one (`decision`: the item and the text), which is
+  written in the same transaction and needs the right to edit that agenda.
+  Saving an agenda keeps the ID of a decision whose text is unchanged, so the
+  link survives later edits of the minutes. "Fastställ budget" is shown on an
+  item from the template's budget row (key `budget`), from the meeting's day.
+- "Fill from last year" is a choice when the draft is made (last year's
+  outcome, its budget, or empty). An existing draft is not refilled, which
+  would overwrite what teams have written.
+- The preview of the papers is the version's own table for the whole club; the
+  PDF has the same figures.
+- With books the follow-up links each account to the ledger, filtered by the
+  group's cost centre; without books to the module's own list where it has one.
+- A group's detail says `canReadBudget` and `canManageBudget`. The app
+  prefetches the budget and its drafts' lines with the group. A team's lines
+  are filled in there per whole period; changing an amount keeps the months'
+  shares. Saving needs coverage: a draft may be locked meanwhile, and an
+  outbox write that is refused later would be lost work.
+
 **Alternatives.** Summing voucher lines when read: simpler, but the cost
 follows the year's vouchers. Writing the sums in the posting code: misses
 other paths and an older API during a deploy, and takes shared locks early.

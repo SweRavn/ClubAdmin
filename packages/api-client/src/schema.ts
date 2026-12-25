@@ -3126,6 +3126,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/budget-versions/{versionId}/sheet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A version as its editor shows it: the tree of groups and cost centres with their sums, and one unit's lines
+     * @description Requires permission `club.budget.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["Budgets_sheet"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/budgets": {
     parameters: {
       query?: never;
@@ -16679,6 +16699,11 @@ export interface components {
       meeting?: components["schemas"]["BudgetMeeting"];
       /** Format: uuid */
       decisionId?: string | null;
+      decision?: {
+        /** Format: uuid */
+        agendaItemId: string;
+        text: string;
+      };
     };
     BudgetFollowUp: {
       /** Format: uuid */
@@ -16829,10 +16854,18 @@ export interface components {
     ProposeBudget: {
       note?: string;
     };
-    BudgetPage: {
-      items: components["schemas"]["Budget"][];
-      /** Format: uuid */
-      nextCursor: string | null;
+    BudgetSheet: {
+      budget: components["schemas"]["Budget"];
+      version: components["schemas"]["BudgetVersionRef"];
+      items: (components["schemas"]["BudgetItem"] & {
+        amountMinor: number;
+      })[];
+      units: components["schemas"]["BudgetUnit"][];
+      totals: {
+        incomeMinor: number;
+        costMinor: number;
+      };
+      lines: components["schemas"]["BudgetLine"][];
     };
     Budget: {
       /** Format: uuid */
@@ -16854,6 +16887,32 @@ export interface components {
       versions: components["schemas"]["BudgetVersionRef"][];
       /** Format: date-time */
       createdAt: string;
+    };
+    BudgetUnit: {
+      /** Format: uuid */
+      id: string | null;
+      /** Format: uuid */
+      parentId: string | null;
+      /** Format: uuid */
+      groupId: string | null;
+      /** Format: uuid */
+      costCentreId: string | null;
+      name: string;
+      locked: boolean;
+      lineCount: number;
+      own: {
+        incomeMinor: number;
+        costMinor: number;
+      };
+      total: {
+        incomeMinor: number;
+        costMinor: number;
+      };
+    };
+    BudgetPage: {
+      items: components["schemas"]["Budget"][];
+      /** Format: uuid */
+      nextCursor: string | null;
     };
     CreateBudget: {
       name?: string;
@@ -21939,6 +21998,8 @@ export interface components {
       canReadFees?: boolean;
       canReadCashDesk?: boolean;
       canManageCashDesk?: boolean;
+      canReadBudget?: boolean;
+      canManageBudget?: boolean;
       canManagePlayingTime?: boolean;
       canGiveBadges?: boolean;
       canSetJerseyNumbers?: boolean;
@@ -39953,6 +40014,85 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BudgetVersion"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Budgets_sheet: {
+    parameters: {
+      query?: {
+        unit?: string | "club";
+      };
+      header?: never;
+      path: {
+        clubId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BudgetSheet"];
         };
       };
       /** @description Invalid request */

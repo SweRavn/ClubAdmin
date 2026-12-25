@@ -16718,6 +16718,25 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "decision": {
+            "type": "object",
+            "properties": {
+              "agendaItemId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 5000
+              }
+            },
+            "required": [
+              "agendaItemId",
+              "text"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -17352,26 +17371,71 @@
         },
         "additionalProperties": false
       },
-      "BudgetPage": {
+      "BudgetSheet": {
         "type": "object",
         "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "version": {
+            "$ref": "#/components/schemas/BudgetVersionRef"
+          },
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Budget"
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/BudgetItem"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "amountMinor": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "amountMinor"
+                  ]
+                }
+              ]
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetUnit"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "incomeMinor": {
+                "type": "integer"
+              },
+              "costMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "incomeMinor",
+              "costMinor"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetLine"
+            }
           }
         },
         "required": [
+          "budget",
+          "version",
           "items",
-          "nextCursor"
+          "units",
+          "totals",
+          "lines"
         ]
       },
       "Budget": {
@@ -17446,6 +17510,111 @@
           "fiscalYearId",
           "versions",
           "createdAt"
+        ]
+      },
+      "BudgetUnit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "costCentreId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "lineCount": {
+            "type": "integer"
+          },
+          "own": {
+            "type": "object",
+            "properties": {
+              "incomeMinor": {
+                "type": "integer"
+              },
+              "costMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "incomeMinor",
+              "costMinor"
+            ]
+          },
+          "total": {
+            "type": "object",
+            "properties": {
+              "incomeMinor": {
+                "type": "integer"
+              },
+              "costMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "incomeMinor",
+              "costMinor"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "parentId",
+          "groupId",
+          "costCentreId",
+          "name",
+          "locked",
+          "lineCount",
+          "own",
+          "total"
+        ]
+      },
+      "BudgetPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Budget"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "CreateBudget": {
@@ -37507,6 +37676,12 @@
                 "type": "boolean"
               },
               "canManageCashDesk": {
+                "type": "boolean"
+              },
+              "canReadBudget": {
+                "type": "boolean"
+              },
+              "canManageBudget": {
                 "type": "boolean"
               },
               "canManagePlayingTime": {
@@ -69352,6 +69527,132 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BudgetVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/budget-versions/{versionId}/sheet": {
+      "get": {
+        "operationId": "Budgets_sheet",
+        "summary": "A version as its editor shows it: the tree of groups and cost centres with their sums, and one unit's lines",
+        "tags": [
+          "budgets"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.budget.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "versionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "club"
+                  ]
+                }
+              ]
+            },
+            "required": false,
+            "name": "unit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetSheet"
                 }
               }
             }

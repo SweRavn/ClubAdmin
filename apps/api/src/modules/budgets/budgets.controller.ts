@@ -28,6 +28,10 @@ import {
   BudgetSchema,
   type BudgetSettings,
   BudgetSettingsSchema,
+  type BudgetSheet,
+  type BudgetSheetQuery,
+  BudgetSheetQuerySchema,
+  BudgetSheetSchema,
   type BudgetVersion,
   type BudgetVersionList,
   BudgetVersionListSchema,
@@ -70,6 +74,7 @@ import { Body, Controller, Param, Query } from "@nestjs/common";
 
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
+  AuthorizationService,
   CurrentAuthorization,
   permits,
   PersonPresenter,
@@ -141,8 +146,15 @@ export class BudgetsController {
   private readonly budgets: BudgetsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
+  private readonly authorization: AuthorizationService;
 
-  constructor(budgets: BudgetsService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    budgets: BudgetsService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+    authorization: AuthorizationService,
+  ) {
+    this.authorization = authorization;
     this.budgets = budgets;
     this.people = people;
     this.presenter = presenter;
@@ -380,12 +392,40 @@ export class BudgetsController {
     @Param() params: VersionParams,
     @Body() body: AdoptBudgetInput,
   ): Promise<BudgetVersion> {
+    // Writing the decision edits the meeting's agenda.
+    if (body.decision && body.meeting)
+      await this.authorization.requireMeetingEdit(authz, body.meeting);
     const row = await this.budgets.adopt(
       tenantContext(authz, params.clubId),
       params.versionId,
       body,
     );
     return this.toVersion(authz, params.clubId, row);
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/budget-versions/:versionId/sheet",
+    summary:
+      "A version as its editor shows it: the tree of groups and cost centres with their sums, and one unit's lines",
+    tags: TAGS,
+    access: { permission: "club.budget.read", resource: "club" },
+    request: { params: VersionParamsSchema, query: BudgetSheetQuerySchema },
+    response: BudgetSheetSchema,
+  })
+  @RequiresEntitlement("finance")
+  async sheet(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: VersionParams,
+    @Query() query: BudgetSheetQuery,
+  ): Promise<BudgetSheet> {
+    const view = await this.budgets.sheet(
+      tenantContext(authz, params.clubId),
+      params.versionId,
+      query.unit ?? null,
+    );
+    const { id, number, status, adoptedOn } = view.version;
+    return { ...view, budget: toBudget(view.budget), version: { id, number, status, adoptedOn } };
   }
 
   // --- Lines ---------------------------------------------------------------------------------------

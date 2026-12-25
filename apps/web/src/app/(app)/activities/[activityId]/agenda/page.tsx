@@ -51,6 +51,7 @@ export default async function ActivityAgendaPage({ params, searchParams }: Props
       series={[...(groupSeries?.items ?? []), ...(clubSeries?.items ?? [])]
         .filter((s) => s.seriesKind === "board_minutes" || s.seriesKind === "other")
         .map((s) => ({ id: s.id, name: s.name }))}
+      startsAt={activity.startsAt}
       query={query}
     />
   );

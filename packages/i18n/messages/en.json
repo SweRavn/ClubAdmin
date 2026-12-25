@@ -1305,7 +1305,8 @@
     "training_exercise_unknown": "One of the exercises can no longer be used. Reload the page and try again.",
     "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
     "training_plan_unknown": "The exercise or session can no longer be chosen. Reload the page and try again.",
-    "training_plans_off": "Training plans are turned off for the group."
+    "training_plans_off": "Training plans are turned off for the group.",
+    "budget_paper_kind_required": "Choose at least one paper."
   },
   "memberExport": {
     "columns": {
@@ -6103,7 +6104,8 @@
     "cashDesks": "Team cash desks",
     "matchFormats": "Match formations",
     "publicSite": "Website",
-    "facilities": "Facilities"
+    "facilities": "Facilities",
+    "budget": "Budget"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -9287,6 +9289,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "What is it for?",
     "purposeHint": "Everyone in the club sees what the time is for.",
+    "purposeHintOwn": "Only those who handle bookings or fees see what the time is for. Others see “Let”.",
     "note": "Message (optional)",
     "noteHint": "Read only by you, those who answer and those who run the group.",
     "onlyFree": "Ask only for the free times",
@@ -9474,6 +9477,14 @@
       "requests": "Open a request to approve or decline it. Those waiting for an answer are shown first.",
       "setup": "Divide the place into spaces and decide when it is open. Then the groups can ask for times, and the same space can never be booked by two at once."
     },
+    "budgets": {
+      "club": "Choose what the draft starts from. The budget applies only once the meeting has adopted it.",
+      "version": "Open the club or a group to see its lines. They can be changed while the budget is a draft; then it is proposed and adopted.",
+      "categories": "The categories are used when the budget is not made on the books' accounts. Here you choose what each category adds up.",
+      "follow": "The outcome is compared with the adopted budget. A dash means that the outcome is not known, not zero.",
+      "compare": "Here you see, line by line, what differs between two versions of the same budget.",
+      "group": "Fill in the team's lines while the club's budget is a draft. Once it is adopted you follow the outcome here."
+    },
     "chat": {
       "child": "Here you see which chats your child is in. You read the messages only if you join, and then everyone in the chat sees it.",
       "create": "Choose a name and who can see the channel. If an adult is in a channel with children, the children's parents are added automatically.",
@@ -9507,6 +9518,199 @@
       "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
       "item": "This is how other leaders see it. Copy it if you want to make a version of your own.",
       "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series."
+    }
+  },
+  "budgets": {
+    "app": {
+      "figures": "{outcome} of {budget}",
+      "fill": "Fill in {name}",
+      "lines": "The team's lines",
+      "addLine": "Add a line",
+      "months": "Split by month. If you change the amount, the months keep their shares."
+    },
+    "title": "Budget",
+    "intro": "The club's budget for the year and how it is going. The teams fill in their lines in a draft, and once the meeting has adopted the budget you follow the outcome here.",
+    "unavailable": "Budgets are not part of the club's plan.",
+    "tabs": {
+      "overview": "Budgets",
+      "categories": "Categories"
+    },
+    "empty": "The club has no budget yet.",
+    "more": "Show older",
+    "saved": "Saved.",
+    "deleted": "The draft is deleted.",
+    "createdNotice": "The draft is made. Open a group to fill in its lines.",
+    "adoptedNotice": "The budget is adopted. You can now follow the outcome.",
+    "papersNotice": "The papers are being made and put on the meeting's agenda. Reload the page in a while.",
+    "version": "Version {number}",
+    "statuses": {
+      "draft": "draft",
+      "proposed": "proposal",
+      "adopted": "adopted",
+      "superseded": "replaced by a later version, adopted"
+    },
+    "bodies": {
+      "annual_meeting": "the annual meeting",
+      "extraordinary_meeting": "an extraordinary meeting",
+      "board": "the board"
+    },
+    "methods": {
+      "cash": "When fees are paid",
+      "accrual": "When fees are invoiced"
+    },
+    "income": "Income",
+    "cost": "Costs",
+    "total": {
+      "income": "Total income",
+      "cost": "Total costs"
+    },
+    "result": "Result",
+    "sum": "Income {income} − costs {cost} = result {result}",
+    "amount": "Amount",
+    "amountsIn": "Amounts in whole {currency}.",
+    "percent": "{percent}%",
+    "clubItself": "The club itself",
+    "wholeClub": "The whole club",
+    "wholeClubHelp": "This is the budget with every group added up. The meeting's papers show the same figures.",
+    "units": "The club and its groups",
+    "unitsHelp": "Open a group to fill in or check its lines. A section's sum includes the groups below it.",
+    "unitsRead": "Open a group to see its lines. A section's sum includes the groups below it.",
+    "noLines": "No amounts yet",
+    "locked": "Accepted",
+    "lock": "Accept the group's lines",
+    "lockHelp": "Once the lines are accepted the team can no longer change them.",
+    "unlock": "Unlock for the team",
+    "unlockHelp": "The lines are accepted. Unlock them if the team needs to change something.",
+    "lockedHelp": "The lines are accepted and cannot be changed here. Ask whoever keeps the budget to unlock them if something is wrong.",
+    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Empty a field to remove the line.",
+    "newRow": "Add a line …",
+    "monthsOpen": "Split by month",
+    "monthsSet": "Split by month (set)",
+    "monthsHelp": "Empty months mean the amount is spread evenly over the period. If you only change the amount, the months keep their shares.",
+    "save": "Save",
+    "adoptedBy": "Adopted by {body} on {date}.",
+    "recordedBy": "Recorded by {name}.",
+    "meetingLink": "The meeting's agenda",
+    "meetingDecision": "The meeting's decision",
+    "followUp": "Budget and outcome",
+    "fromBooks": "The outcome comes from the books. Choose an account to see its vouchers.",
+    "fromModulesCash": "The outcome comes from fees, team cash desks, expenses and registrations, once the money is paid. A dash means {product} does not know the outcome.",
+    "fromModulesAccrual": "The outcome comes from fees, team cash desks, expenses and registrations; fees count when invoiced. A dash means {product} does not know the outcome.",
+    "plannedThrough": "Planned so far: through {date}.",
+    "unassigned": "No category",
+    "groups": "Groups",
+    "groupsHelp": "Open a group to see its budget and outcome, with the groups below it.",
+    "nodeFigures": "Income {income} of {incomeBudget} · costs {cost} of {costBudget}",
+    "columns": {
+      "item": "Item",
+      "group": "Group",
+      "budget": "Budget",
+      "outcome": "Outcome",
+      "difference": "Difference",
+      "used": "Used",
+      "toDate": "Planned so far",
+      "first": "First budget"
+    },
+    "groupTitle": "Budget for {group}",
+    "drafts": "Fill in the team's lines",
+    "draftsHelp": "The club's next budget is a draft. Enter what the team expects to receive and pay, and it is added to the club's budget.",
+    "noneAdopted": "There is no adopted budget to follow yet.",
+    "create": {
+      "title": "New budget",
+      "intro": "You get a draft for the next period without a budget. Nothing applies until it is adopted.",
+      "startFrom": "Start from",
+      "fromOutcome": "Last year's outcome",
+      "fromEmpty": "An empty budget",
+      "fromVersion": "{name}, version {number}",
+      "more": "Choose the period and name",
+      "name": "Name",
+      "startsOn": "From",
+      "endsOn": "Through",
+      "periodHelp": "Whole calendar months, at most eighteen. Leave empty for the fiscal year or the season.",
+      "byCategory": "Budget by category instead of account",
+      "method": "When do fees count?",
+      "submit": "Make a draft"
+    },
+    "settings": {
+      "title": "Who adopts the budget?"
+    },
+    "propose": {
+      "title": "Propose the budget",
+      "help": "Then nobody can change the lines, and the version can be taken up at the meeting. Teams that have filled in nothing are included without amounts.",
+      "note": "Comment on the proposal (optional)",
+      "submit": "Propose"
+    },
+    "delete": {
+      "title": "Delete the draft",
+      "help": "Every line in the draft is removed. Adopted versions are not affected.",
+      "submit": "Delete"
+    },
+    "adopt": {
+      "title": "Adopt the budget",
+      "help": "Record the decision once the meeting has made it. If the meeting has its agenda here you can adopt the budget there, and the decision is written in the minutes at the same time.",
+      "body": "Decided by",
+      "adoptedOn": "Date of the decision",
+      "meeting": "Meeting (optional)",
+      "noMeeting": "No meeting here",
+      "submit": "Adopt the budget"
+    },
+    "revise": {
+      "title": "Change the budget",
+      "help": "An adopted version is never changed. Make a new version; the first one is shown beside it in the follow-up.",
+      "submit": "Make a new version"
+    },
+    "papers": {
+      "title": "Papers for the meeting",
+      "help": "PDF files with the budget or the outcome, put on the meeting's agenda.",
+      "make": "Make papers",
+      "meeting": "Meeting",
+      "chooseMeeting": "Choose a meeting",
+      "which": "What to include?",
+      "kinds": {
+        "proposal": "The proposed budget",
+        "follow_up": "Budget and outcome of the period before",
+        "income_statement": "Income statement of the closed year",
+        "balance_sheet": "Balance sheet of the closed year"
+      },
+      "includeTeams": "Show each team's lines",
+      "submit": "Make the papers",
+      "open": "download the PDF",
+      "making": "being made"
+    },
+    "meeting": {
+      "notProposed": "The budget is still a draft. Propose it before the meeting and it can be adopted here.",
+      "notYet": "Once the meeting has been held, {date}, you adopt the budget here.",
+      "adoptHelp": "The decision is written on the item in the agenda and the budget is adopted. It cannot be changed afterwards.",
+      "decision": "The meeting's decision",
+      "decisionText": "The meeting adopts {name} as proposed.",
+      "noDecision": "The decision is not written yet"
+    },
+    "compare": {
+      "title": "Compare versions",
+      "link": "Compare the versions",
+      "with": "Compare with version {number}",
+      "change": "Change",
+      "units": "Per group",
+      "unitsHelp": "Each group's own income minus costs."
+    },
+    "categories": {
+      "title": "Budget categories",
+      "intro": "The categories are used when the budget is not on the accounts of the books. Choose what each one adds up; the same thing can only be in one category.",
+      "empty": "The categories come with the club's first budget.",
+      "sources": "Adds up",
+      "noSource": "Adds up nothing by itself",
+      "accounts": "Accounts in the books (separate with commas)",
+      "accountList": "accounts {numbers}"
+    },
+    "sources": {
+      "fees_membership": "Membership fees",
+      "fees_training": "Training fees",
+      "fees_other": "Other fees",
+      "event_fees": "Registration fees for events",
+      "cash_desk_income": "The team cash desks' income",
+      "cash_desk_costs": "The team cash desks' costs",
+      "claims": "Approved expenses and mileage",
+      "buyouts": "Shifts bought out"
     }
   }
 }

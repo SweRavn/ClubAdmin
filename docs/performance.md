@@ -306,8 +306,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Reminding the unpaid shares, cancelling a whole contribution (P3.8) | 9, 25 | budget 100, 360 |
   | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 35, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
-  | The club's budgets, its budget categories, a version's lines (P3.10) | 1, 1, 2 | budget 20, 20, 20 |
-  | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 12, 12 | budget 70, 140 |
+  | The club's budgets, its budget categories, a version's lines, the editor's sheet (P3.10) | 1, 1, 2, 7 | budget 20, 20, 20, 40 |
+  | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 13, 12 | budget 70, 140 |
   | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |

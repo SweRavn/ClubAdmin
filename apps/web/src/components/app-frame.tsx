@@ -288,7 +288,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          {/* On a narrow screen the last of these goes to a row of its own. */}
+          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
             <a
               href="/me/notifications"
               aria-label={t("notifications.bell", { count: unread ?? 0 })}

@@ -5,11 +5,10 @@ Data protection impact assessment (GDPR Art. 35) for the clubs' public pages
 shown); updated before part B (posts and pictures) and part C (the app) are
 turned on.
 
-**Status: a draft, not approved.** The judgements in sections 3, 4 and 7 are
-the design's own. **The maintainer has to read and approve them before the
-hosted service turns the feature on**; until then it stays off,
-which is the default (`FEATURE_PUBLIC_PAGES` is `false` unless set). When that is done, the date and who decided are
-written in section 9.
+**Status: approved by the maintainer on 2026-12-25 for part A** (section 9).
+The hosted service still keeps the feature off (`FEATURE_PUBLIC_PAGES` is
+`false` unless set) until the other points in section 7 are done. What parts B
+and C add to this document is approved before those parts are turned on there.
 
 **Who it is for.** Each club is the controller of what its page shows; the
 hosted-service operator is the processor (`gdpr.md`). The operator provides
@@ -98,7 +97,7 @@ Likelihood and severity before the measures (L: low, M: medium, H: high).
 | R9 | Results are off until the team turns them on; for teams with children under 13 the settings say what the sports confederation advises. |
 | R10 | The form says not to write children's names. **Not checked by the product in part A**; the check of names typed by hand comes with part B. |
 
-## 7. Residual risk and conclusion (to be approved)
+## 7. Residual risk and conclusion
 
 R1, R4 and R6 remain. A first name, a team, a club and a town can be enough
 for a person who already knows the child, and what has been read cannot be
@@ -106,13 +105,12 @@ taken back. For clubs that keep the default (no children's squads) the
 design's judgement is that the residual risk is low. For clubs that choose
 "Alla, även barn" it is medium: reduced, and carried by each family's own
 informed choice. The design's judgement is that it is not high and that prior
-consultation (Art. 36) is not required. **This is the point the maintainer
-should look at most closely**, preferably with legal advice, and may answer by
-leaving out the choice `all` on the hosted service.
+consultation (Art. 36) is not required. The maintainer
+approved this without conditions (section 9).
 
 **Before the hosted service turns the feature on:**
 
-1. The maintainer's approval of this document (section 9).
+1. The maintainer's approval of this document (done for part A, section 9).
 2. A lawyer's reading of the consent texts, in Swedish and Norwegian.
 3. For Norwegian clubs: a check of the age used (18, the stricter of NIF's
    figures).
@@ -132,9 +130,10 @@ and the check of names in free text.
 
 | | |
 |---|---|
-| Approved by | |
-| Date | |
-| Conditions | |
+| Approved by | The maintainer, as operator of the hosted service |
+| Date | 2026-12-25 |
+| Covers | Part A as on `main` (`fcb63a0`): the site and who may be shown |
+| Conditions | None beyond points 2 to 4 in section 7 |
 
 ## 10. The club's part
 

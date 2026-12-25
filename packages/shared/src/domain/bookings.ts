@@ -273,6 +273,7 @@ export const BookingCalendarSchema = z
         endsAt: instant,
         /** confirmed, or requested (only for those who read or made the request). */
         status: z.string(),
+        /** `private`: a person rents, and the reader may not read the request. */
         purpose: z.string(),
         takenBy: TakenBySchema,
       }),

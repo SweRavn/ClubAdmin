@@ -223,6 +223,9 @@ export const GroupDetailSchema = GroupSchema.extend({
    */
   canReadCashDesk: z.boolean().optional(),
   canManageCashDesk: z.boolean().optional(),
+  /** The viewer follows up the group's budget (group.budget.read), and fills in its lines (P3.10). */
+  canReadBudget: z.boolean().optional(),
+  canManageBudget: z.boolean().optional(),
   /** The viewer documents the team's matches and sees playing time (group.playing_time.manage, P3.22). */
   canManagePlayingTime: z.boolean().optional(),
   /** The viewer gives the group's badges (group.badges.award; the profile has the tool, P3.23). */

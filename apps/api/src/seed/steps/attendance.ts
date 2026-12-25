@@ -13,6 +13,7 @@ import type { TenantContext } from "@laganda/db";
 import type { AttendanceStatus } from "@laganda/shared";
 
 import { AttendanceService } from "../../modules/activities/index.ts";
+import { concurrently } from "../concurrently.ts";
 import type { DemoStep } from "../environment.ts";
 
 const DAY_MS = 86_400_000;
@@ -70,7 +71,7 @@ export const attendanceDemoStep: DemoStep = {
     const f2017 = await coming("svk", "svk-f2017");
     const generatedF2017 = core.generated.get("svk-f2017") ?? [];
     // Activities apart, a few at a time (each answer is its own transaction).
-    await inBatches([...f2017.entries()], async ([i, activity]) => {
+    await concurrently(f2017.entries(), async ([i, activity]) => {
       await s.attendance.respond(as("sara", "svk"), activity.id, id("alva"), {
         status: "attending",
       });
@@ -152,7 +153,7 @@ export const attendanceDemoStep: DemoStep = {
       const past = (await calendar(team.club, team.group, -10 * 7 * DAY_MS, -HOUR_MS)).filter(
         (a) => a.status === "scheduled",
       );
-      await inBatches([...past.entries()], async ([i, activity]) => {
+      await concurrently(past.entries(), async ([i, activity]) => {
         const taken = new Date(activity.endsAt.getTime() + 10 * 60_000);
         const service = at(taken);
         const ctx = as(team.leader, team.club, taken);
@@ -205,13 +206,3 @@ export const attendanceDemoStep: DemoStep = {
     }
   },
 };
-
-/**
- * Runs `fn` over the items a few at a time (P2.7c: the demo seed within its
- * budget): the activities are independent, each in its own transactions.
- */
-async function inBatches<T>(items: readonly T[], fn: (item: T) => Promise<void>, size = 4) {
-  for (let i = 0; i < items.length; i += size) {
-    await Promise.all(items.slice(i, i + size).map(fn));
-  }
-}
