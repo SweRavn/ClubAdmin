@@ -44,12 +44,16 @@ describe("the registry", () => {
     }
   });
 
-  it("what a later part builds cannot be chosen yet", () => {
-    expect(UpdatePublicSiteSchema.safeParse({ groupItems: ["blog"] }).success).toBe(false);
+  it("everything in the registry can be chosen", () => {
+    const groupItems = ["blog", "match_reports"];
+    expect(UpdatePublicSiteSchema.safeParse({ groupItems }).success).toBe(true);
+    expect(UpdateGroupPublicPageSchema.safeParse({ items: groupItems }).success).toBe(true);
     expect(
       UpdatePublicSiteSchema.safeParse({ blocks: [{ key: "news", shown: true }] }).success,
+    ).toBe(true);
+    expect(
+      UpdatePublicSiteSchema.safeParse({ blocks: [{ key: "html", shown: true }] }).success,
     ).toBe(false);
-    expect(UpdateGroupPublicPageSchema.safeParse({ items: ["match_reports"] }).success).toBe(false);
   });
 });
 

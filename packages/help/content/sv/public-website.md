@@ -6,8 +6,8 @@ guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hemsida, webbsida, publik, trupp, logotyp, samtycke, ta bort namn
-related: protected-identity, roles
-updated: 2026-12-24
+related: write-for-website, protected-identity, roles
+updated: 2026-12-25
 ---
 
 Webbplatsen kan läsas av alla på internet, utan inloggning. Den är avstängd tills någon i föreningen slår på den.
@@ -30,6 +30,7 @@ Sidan fylls på med det som redan finns i {product}. Under ”Innehåll” välj
 - **Lag och grupper** visas om du inte väljer bort dem under ”Lag på sidan”.
 - **Evenemang** visas bara om någon har valt ”Visas” på evenemangets sida.
 - **Dokument** visas bara om de är till för ”Alla (publik, även utan inloggning)”.
+- **Nyheter** är det du och lagen skriver. [Så skriver du för webbplatsen](help:write-for-website).
 - **Kontakter** lägger du in själv. Skriv föreningens adress, inte någons privata.
 
 Under ”Lagens sidor” väljer du vad lagen får visa. Sedan bestämmer varje lag själv.
@@ -66,6 +67,8 @@ Ett resultat visas när matchen är avslutad och ni har räknat målen i {produc
 
 Den som vill bort öppnar ”Integritet” och väljer ”Ta tillbaka” vid ”Namn på klubbens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på klubbens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
 
-Namn som någon har skrivit i en text försvinner inte av sig själva. Ändra texten.
+Under ”Här syns du” på samma sida står var någon nämns i ett inlägg eller är med på en bild. Där tar man bort det själv.
+
+Namn som någon har skrivit i texten om föreningen eller om laget försvinner inte av sig själva. Ändra texten.
 
 Sökmotorer och andra kan ha kvar kopior. Dem kan föreningen inte ta tillbaka.

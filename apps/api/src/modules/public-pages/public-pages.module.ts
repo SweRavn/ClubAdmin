@@ -6,8 +6,13 @@ import { OBJECT_STORAGE, type OptionalObjectStorage } from "../../platform/infra
 import { VALKEY_CLIENT, type ValkeyClient } from "../../platform/infra/valkey.ts";
 import { AuthorizationModule, PublicPersonPresenter } from "../authorization/index.ts";
 import { ClubsModule, ClubsService } from "../clubs/index.ts";
+import { DocumentsModule, DocumentsService } from "../documents/index.ts";
 import { EntitlementsService } from "../entitlements/index.ts";
+import { PeopleModule } from "../people/index.ts";
 import { ClubRolesModule, ClubRolesService } from "../roles/index.ts";
+import { AppearancesService } from "./appearances.service.ts";
+import { PublicPostsController } from "./posts.controller.ts";
+import { PublicPostsService } from "./posts.service.ts";
 import { PublicPagesCache } from "./public-pages.cache.ts";
 import { PublicPagesController } from "./public-pages.controller.ts";
 import { PublicPagesService } from "./public-pages.service.ts";
@@ -16,8 +21,8 @@ import { PublicSiteSettingsController } from "./public-site-settings.controller.
 import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
 
 @Module({
-  imports: [AuthorizationModule, ClubsModule, ClubRolesModule],
-  controllers: [PublicPagesController, PublicSiteSettingsController],
+  imports: [AuthorizationModule, PeopleModule, DocumentsModule, ClubsModule, ClubRolesModule],
+  controllers: [PublicPagesController, PublicSiteSettingsController, PublicPostsController],
   providers: [
     {
       provide: PublicPagesService,
@@ -44,6 +49,21 @@ import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
         roles: ClubRolesService,
         storage: OptionalObjectStorage,
       ) => new PublicSiteSettingsService(requireDatabase(db), { clubs, roles, storage }),
+    },
+    {
+      provide: PublicPostsService,
+      inject: [DATABASE, DocumentsService, OBJECT_STORAGE],
+      useFactory: (
+        db: OptionalDatabase,
+        documents: DocumentsService,
+        storage: OptionalObjectStorage,
+      ) => new PublicPostsService(requireDatabase(db), { documents, storage }),
+    },
+    {
+      provide: AppearancesService,
+      inject: [DATABASE, PublicPostsService],
+      useFactory: (db: OptionalDatabase, posts: PublicPostsService) =>
+        new AppearancesService(requireDatabase(db), posts),
     },
   ],
   exports: [PublicPagesService, PublicSiteSettingsService],

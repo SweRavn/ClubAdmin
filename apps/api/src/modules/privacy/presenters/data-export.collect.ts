@@ -888,6 +888,34 @@ async function clubPart(
           WHERE l.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
           ORDER BY l.created_at`),
       },
+      // The club's public page (P3.11 part B): what they wrote, and the posts
+      // and pictures they are in. A mention stays a token: only their own.
+      {
+        key: "publicPosts",
+        rows: await of(sql`
+          SELECT p.id, g.name AS group_name, p.kind, p.title, p.body, p.pending, p.status,
+            p.returned_message, p.submitted_at, p.published_at, p.created_at
+          FROM public.public_posts p LEFT JOIN public.groups g ON g.id = p.group_id
+          WHERE p.club_id = ${clubId} AND p.author_person_id = ${subjectId}
+          ORDER BY p.created_at`),
+      },
+      {
+        key: "publicAppearances",
+        rows: await of(sql`
+          SELECT x.id, x.kind, p.title, g.name AS group_name, p.status, p.published_at, x.alt, x.visibility
+          FROM (
+            SELECT m.id, 'mention' AS kind, m.post_id, NULL AS alt, NULL AS visibility
+            FROM public.public_post_mentions m
+            WHERE m.club_id = ${clubId} AND m.person_id = ${subjectId}
+            UNION ALL
+            SELECT k.id, 'picture', pp.post_id, pp.alt, pp.visibility
+            FROM public.public_picture_people k JOIN public.public_pictures pp ON pp.id = k.picture_id
+            WHERE k.club_id = ${clubId} AND k.person_id = ${subjectId}
+          ) x
+          JOIN public.public_posts p ON p.id = x.post_id
+          LEFT JOIN public.groups g ON g.id = p.group_id
+          ORDER BY x.id`),
+      },
       // Facility booking (P3.15): what they rent for themselves, and what they
       // asked for on behalf of a group.
       {

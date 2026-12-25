@@ -698,11 +698,13 @@ export async function markUploaded(tx: Tx, versionId: string): Promise<boolean> 
 
 /**
  * The bytes the club's stored files use, and the group's (versions not yet
- * refused, their objects not deleted; uploads in progress count).
+ * refused, their objects not deleted; uploads in progress count), with the
+ * pictures of its public page (P3.11).
  */
 export async function storageUsage(tx: Tx, clubId: string): Promise<{ club: number }> {
   const { rows } = await tx.execute<{ used: string }>(sql`
-    SELECT coalesce(sum(v.size), 0)::text AS used FROM public.document_versions v
+    SELECT (coalesce(sum(v.size), 0) + app.public_pictures_bytes(${clubId}::uuid))::text AS used
+    FROM public.document_versions v
     WHERE v.club_id = ${clubId}::uuid AND v.object_deleted_at IS NULL`);
   return { club: Number(rows[0]?.used ?? 0) };
 }

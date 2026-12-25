@@ -5,8 +5,9 @@
 //   side of 128 and 512 px, transparency kept and metadata dropped. The
 //   upload is deleted either way. A ready logo replaces the earlier one
 //   unless a newer one is already shown.
+//   A post's picture takes its own way (public-posts.ts).
 // - public_pages:delete_objects (outbox: pictures were deleted): their files.
-// - public_pages:cleanup (hourly): uploads never completed are marked failed;
+// - public_pages:cleanup (hourly): logo uploads never completed are marked failed;
 //   failed ones go after a week.
 // The handler also removes the marks of deleted activities and events.
 // IDs only in logs.
@@ -18,14 +19,17 @@ import {
   DOMAIN_EVENTS,
   pictureUploadKey,
   PUBLIC_LOGO_SIZES,
+  PUBLIC_POST_PICTURE_SIZES,
   type PublicLogoSize,
   publicPictureKey,
+  publicUploadKey,
   z,
 } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 import sharp from "sharp";
 
 import { matchesType } from "./documents.ts";
+import { addCheck, processPostPicture } from "./public-posts.ts";
 
 /** Against decompression bombs. */
 const MAX_INPUT_PIXELS = 50_000_000;
@@ -38,6 +42,7 @@ export function publicPagesHandler(): OutboxHandler {
     types: [
       "public_picture.uploaded",
       "public_pictures.deleted",
+      "public_post.submitted",
       "activity.changed",
       "event.changed",
     ],
@@ -58,6 +63,9 @@ export function publicPagesHandler(): OutboxHandler {
               ${JSON.stringify({ pictureIds })}::json, max_attempts := 10)`);
           return;
         }
+        case "public_post.submitted":
+          await addCheck(tx, DOMAIN_EVENTS["public_post.submitted"].parse(event.payload));
+          return;
         case "activity.changed": {
           const p = DOMAIN_EVENTS["activity.changed"].parse(event.payload);
           if (p.change === "deleted") await removeMark(tx, p.clubId, "results", p.activityId);
@@ -108,11 +116,11 @@ export async function renderLogo(
 }
 
 async function deleteImages(storage: ObjectStorage, pictureId: string): Promise<void> {
-  for (const size of PUBLIC_LOGO_SIZES)
+  for (const size of [...PUBLIC_LOGO_SIZES, ...PUBLIC_POST_PICTURE_SIZES])
     await storage.deleteObject(publicPictureKey(pictureId, size));
 }
 
-export type LogoOutcome = "ready" | "infected" | "failed" | "stale" | "skipped";
+export type LogoOutcome = "ready" | "infected" | "failed" | "stale" | "skipped" | "removed";
 
 interface Deps {
   db: Database;
@@ -120,19 +128,26 @@ interface Deps {
   scanner: VirusScanner | null;
 }
 
-/** Processes one uploaded logo and shows it. */
+/** Processes one uploaded picture: a logo is shown at once, a post's is judged. */
 export async function processPublicPicture(
   { db, storage, scanner }: Deps,
   { clubId, pictureId }: { clubId: string; pictureId: string },
 ): Promise<LogoOutcome> {
   const { rows } = await db.withSystem("public_pages:process_picture", { clubId }, (tx) =>
-    tx.execute<{ content_type: string; size: number }>(sql`
-      SELECT content_type, size FROM public.public_pictures
+    tx.execute<{ content_type: string; size: number; purpose: string }>(sql`
+      SELECT content_type, size, purpose FROM public.public_pictures
       WHERE club_id = ${clubId}::uuid AND id = ${pictureId}::uuid AND status = 'processing'`),
   );
   const row = rows[0];
-  if (!row) return "skipped";
+  if (!row) {
+    // A post's picture that was taken away: an upload that came late goes too.
+    await storage?.deleteObject(publicUploadKey(pictureId));
+    return "skipped";
+  }
   if (!storage) throw new Error("public_pages:process_picture needs object storage (S3_*)");
+  if (row.purpose === "post") {
+    return processPostPicture({ db, storage, scanner }, { clubId, pictureId });
+  }
   const uploadKey = pictureUploadKey(pictureId);
   const data = await storage.getObject(uploadKey, { maxBytes: row.size });
   let outcome: "ready" | "infected" | "failed" = "failed";
@@ -234,6 +249,7 @@ export async function deletePublicPictureObjects(
   for (const pictureId of pictureIds) {
     await deleteImages(storage, pictureId);
     await storage.deleteObject(pictureUploadKey(pictureId));
+    await storage.deleteObject(publicUploadKey(pictureId));
   }
 }
 
@@ -260,7 +276,7 @@ export async function cleanupPublicPictures(
   const { rows } = await db.withSystem("public_pages:cleanup", {}, (tx) =>
     tx.execute<{ id: string; club_id: string; status: string }>(sql`
       SELECT id, club_id, status FROM public.public_pictures
-      WHERE status <> 'ready'
+      WHERE purpose = 'logo' AND status <> 'ready'
         AND (status = 'uploading' AND created_at < now() - ${ABANDONED_AFTER}::interval
           OR status = 'failed' AND created_at < now() - ${FAILED_KEPT}::interval)
       ORDER BY created_at LIMIT ${CLEANUP_BATCH}`),

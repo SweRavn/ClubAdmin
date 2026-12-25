@@ -631,6 +631,15 @@ schedule (Ola left two years ago).
   preview in Norwegian in `classic`. Try the settings as Anna
   (`/clubs/<svk>/public-site`) and the team's as Erik
   (`/groups/<svk-f2017>/public-page`).
+  Posts (part B): Erik's match report about F2017's match against Kustens VK
+  with a drawing, naming Elsa and Maja and calling Alva "en spelare"; Anna's
+  news "Prova på volleyboll i höst"; and Johan's post in Herr senior, whose
+  members may write, waiting for somebody who may publish (Anna or Sara). In
+  IK Norrbacka Oskar's post waits for Ahmed, who sees that its picture cannot
+  be shown (Oskar has said yes, no guardian has), and a visitor has reported
+  the picture of Ahmed's match report, so it is hidden until Karin has looked.
+  Read them as a visitor at `/c/strandvikens-vk/news`, and decide on
+  `/clubs/<club>/public-site` or the team's page.
 - **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
   Strandvikens sporthall can be booked as the whole hall, two halves and
   three courts (six units), open 07–22. Groups book directly except on

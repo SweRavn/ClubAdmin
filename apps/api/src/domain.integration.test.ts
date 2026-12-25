@@ -496,6 +496,21 @@ describe("tenant isolation of club-owned tables", () => {
         pc AS (INSERT INTO public_contacts (club_id, label) VALUES (${a.id}, 'Fixture'))
         INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
       await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
+      // Its news (part B), with somebody written about, a picture and a report.
+      await tx.execute(sql`
+        WITH p AS (INSERT INTO public_posts (id, club_id, kind, title, body)
+               VALUES (uuidv7(), ${a.id}, 'news', 'Fixture', 'Fixture') RETURNING id),
+        who AS (SELECT person_id FROM club_profiles WHERE club_id = ${a.id} LIMIT 1),
+        m AS (INSERT INTO public_post_mentions (club_id, post_id, token, person_id)
+              SELECT ${a.id}, p.id, person_id, person_id FROM p, who),
+        k AS (INSERT INTO public_pictures (id, club_id, purpose, post_id, content_type, size,
+                 recognisable, alt)
+              SELECT uuidv7(), ${a.id}, 'post', id, 'image/png', 1, 'picked', 'Fixture' FROM p
+              RETURNING id, post_id),
+        x AS (INSERT INTO public_picture_people (club_id, picture_id, person_id)
+              SELECT ${a.id}, k.id, person_id FROM k, who)
+        INSERT INTO public_reports (club_id, post_id, picture_id, reason)
+        SELECT ${a.id}, post_id, id, 'other' FROM k`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

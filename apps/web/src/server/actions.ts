@@ -63,6 +63,7 @@ import { FEE_ACTIONS } from "./fee-actions.ts";
 import { MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
+import { PUBLIC_POST_ACTIONS } from "./public-post-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
@@ -4127,6 +4128,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
+  ...PUBLIC_POST_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...MATCH_ACTIONS,
   ...PROFILE_ACTIONS,

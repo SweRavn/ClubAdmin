@@ -6,8 +6,8 @@ guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: home page, web page, public, squad, logo, consent, remove a name
-related: protected-identity, roles
-updated: 2026-12-24
+related: write-for-website, protected-identity, roles
+updated: 2026-12-25
 ---
 
 The website can be read by everyone on the internet, without logging in. It is off until someone in the club turns it on.
@@ -30,6 +30,7 @@ The page fills itself with what is already in {product}. Under “Content” you
 - **Teams and groups** are shown unless you hide them under “Teams on the page”.
 - **Events** are shown only if someone has chosen “Shown” on the event's page.
 - **Documents** are shown only if they are for “Everyone (public, also without signing in)”.
+- **News** is what you and the teams write. [How to write for the website](help:write-for-website).
 - **Contacts** you add yourself. Use the club's address, not somebody's private one.
 
 Under “The teams' pages” you choose what the teams may show. Then each team decides for itself.
@@ -66,6 +67,8 @@ A result is shown when the match has ended and you kept the score in {product}. 
 
 Whoever wants to be removed opens “Privacy” and chooses “Withdraw” at “Name on the club's public website”. Contacts and leaders do it at “Name and function on the club's public website”. A guardian can do it for their child. The name is gone the next time someone opens the page. It also works in the app.
 
-Names that someone has written in a text do not go away by themselves. Change the text.
+“Where you are shown” on the same page says where someone is mentioned in a post or is in a picture. It can be removed there, by themselves.
+
+Names that someone has written in the text about the club or the team do not go away by themselves. Change the text.
 
 Search engines and others may still have copies. The club cannot take those back.

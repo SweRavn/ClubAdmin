@@ -14,6 +14,7 @@ import { AudienceText } from "../../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { Markdown } from "../../../../../../components/markdown.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { ShowOnWebsiteLink } from "../../../../../../components/write-post-link.tsx";
 import {
   getAnnouncement,
   getAnnouncementRecipients,
@@ -101,6 +102,9 @@ export default async function AnnouncementPage({ params, searchParams }: Props) 
       <article className="max-w-prose">
         <Markdown source={a.body} testId="announcement-body" />
       </article>
+      {manage && a.status === "sent" ? (
+        <ShowOnWebsiteLink clubId={clubId} groupId={a.groupId} announcementId={a.id} />
+      ) : null}
       {manage ? (
         <section
           aria-labelledby="announcement-manage"

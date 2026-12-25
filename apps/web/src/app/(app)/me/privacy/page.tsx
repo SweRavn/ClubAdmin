@@ -10,6 +10,7 @@ import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
+import { Appearances } from "../../../../components/appearances.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getDataExports, getMe, getMyConsents, getMyWards } from "../../../../server/data.ts";
@@ -189,6 +190,12 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
           </div>
         ))}
       </section>
+
+      <Appearances
+        meId={me.personId}
+        cursor={typeof query.appearances === "string" ? query.appearances : null}
+        removed={query.appearance === "removed"}
+      />
 
       <section className="space-y-3" aria-labelledby="exports" id="exports" data-testid="exports">
         <h2 id="exports-title" className="text-xl font-semibold">

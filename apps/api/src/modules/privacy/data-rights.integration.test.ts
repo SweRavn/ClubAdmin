@@ -242,6 +242,21 @@ describe("download my data", () => {
         WITH b AS (INSERT INTO badges (club_id, name) VALUES (${club.id}, 'Knopar') RETURNING id)
         INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
         SELECT ${club.id}, id, ${vera.id}, '2026-05-01' FROM b`);
+      // The public page (P3.11 part B): what Vera wrote, a post about her with
+      // a picture of her, and one that is neither.
+      await tx.execute(sql`
+        WITH p AS (INSERT INTO public_posts (id, club_id, kind, title, body, author_person_id)
+              SELECT uuidv7(), ${club.id}, 'news', title, 'Text', who
+              FROM (VALUES ('Av Vera', ${vera.id}::uuid), ('Om Vera', ${manager}), ('Annat', ${manager})) x(title, who)
+              RETURNING id, title),
+        m AS (INSERT INTO public_post_mentions (club_id, post_id, token, person_id)
+              SELECT ${club.id}, id, ${vera.id}, ${vera.id} FROM p WHERE title = 'Om Vera'),
+        k AS (INSERT INTO public_pictures (id, club_id, purpose, post_id, content_type, size,
+                recognisable, alt)
+              SELECT uuidv7(), ${club.id}, 'post', id, 'image/png', 1, 'picked', 'Vera skjuter' FROM p
+              WHERE title = 'Om Vera' RETURNING id)
+        INSERT INTO public_picture_people (club_id, picture_id, person_id)
+        SELECT ${club.id}, id, ${vera.id} FROM k`);
       // Facility booking (P3.15): what Vera rents, and what the manager does.
       await tx.execute(sql`
         WITH l AS (INSERT INTO locations (club_id, name) VALUES (${club.id}, 'Hallen') RETURNING id),
@@ -412,6 +427,16 @@ describe("download my data", () => {
     expect(own.badges).toEqual([
       expect.objectContaining({ name: "Knopar", awardedOn: "2026-05-01" }),
     ]);
+    expect(own.publicPosts).toEqual([
+      expect.objectContaining({ title: "Av Vera", body: "Text", status: "draft" }),
+    ]);
+    expect(own.publicAppearances).toHaveLength(2);
+    expect(own.publicAppearances).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "mention", title: "Om Vera" }),
+        expect.objectContaining({ kind: "picture", title: "Om Vera", alt: "Vera skjuter" }),
+      ]),
+    );
     expect(own.bookingRequests).toEqual([
       expect.objectContaining({
         placeName: "Hallen",

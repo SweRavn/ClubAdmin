@@ -23,6 +23,7 @@ import {
   canReadEvent,
   canReadGroupActivities,
   canReadProgramme,
+  canReadPublicPost,
   policyFor,
   seesCalledUp,
 } from "./authorization.policy.ts";
@@ -46,6 +47,7 @@ import {
   loadPersonInClub,
   loadProgrammeScope,
   loadProgrammeTemplateScope,
+  loadPublicPostScope,
   loadRelationshipSet,
   loadSuspensionScope,
 } from "./authorization.repository.ts";
@@ -69,6 +71,7 @@ import type {
   PersonResource,
   ProgrammeResource,
   ProgrammeTemplateResource,
+  PublicPostResource,
   Resource,
   ResourceKind,
   SuspensionResource,
@@ -269,6 +272,10 @@ export class AuthorizationService {
     if (resource.kind === "booking_request") {
       return canReadBookingRequest(actor, resource) ? "forbidden" : "not-found";
     }
+    // Posts one may not read do not exist (P3.11 part B).
+    if (resource.kind === "public_post") {
+      return canReadPublicPost(actor, resource) ? "forbidden" : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -320,6 +327,8 @@ export class AuthorizationService {
         return this.cashDeskResource(request);
       case "booking_request":
         return this.bookingRequestResource(authorization, request);
+      case "public_post":
+        return this.publicPostResource(authorization, request);
     }
   }
 
@@ -391,6 +400,29 @@ export class AuthorizationService {
         clubId,
         requestId: scope.requestId,
         renterPersonId: scope.renterPersonId,
+        group: groupId
+          ? { clubId, groupId, ...leadingRef(await loadGroupScope(tx, groupId)) }
+          : null,
+      };
+    });
+  }
+
+  /** A post on a club's public page (P3.11 part B) by :postId, with its team. */
+  private publicPostResource(
+    authorization: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<PublicPostResource> {
+    const postId = param(request, "postId");
+    if (!postId || !isUuid(postId)) throw new ProblemError("not-found");
+    return this.db.withActor(authorization.context, async (tx) => {
+      const scope = await loadPublicPostScope(tx, postId);
+      if (!scope) throw new ProblemError("not-found");
+      const { clubId, groupId, authorPersonId } = scope;
+      return {
+        kind: "public_post" as const,
+        clubId,
+        postId,
+        authorPersonId,
         group: groupId
           ? { clubId, groupId, ...leadingRef(await loadGroupScope(tx, groupId)) }
           : null,

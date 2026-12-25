@@ -39,6 +39,7 @@ import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseForm } from "../../../../components/response-buttons.tsx";
+import { WriteReportLink } from "../../../../components/write-post-link.tsx";
 import {
   getActivity,
   getActivityDutyShifts,
@@ -483,6 +484,16 @@ export default async function ActivityPage({ params, searchParams }: Props) {
           item="results"
           sourceId={activity.id}
           canManage={activity.canManage}
+        />
+      ) : null}
+      {activity.kind === "match" &&
+      activity.status !== "cancelled" &&
+      Date.parse(activity.startsAt) < Date.now() &&
+      Date.parse(activity.startsAt) > Date.now() - 30 * 86_400_000 ? (
+        <WriteReportLink
+          clubId={activity.clubId}
+          groupIds={activity.groups.map((g) => g.id)}
+          activityId={activity.id}
         />
       ) : null}
 

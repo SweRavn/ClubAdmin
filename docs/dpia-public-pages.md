@@ -147,3 +147,73 @@ and the check of names in free text.
 | Reviewed by | |
 | Adopted (date, decision) | |
 | Next review (at most three years) | |
+
+## 11. Part B: posts and pictures
+
+**Status: approved by the maintainer on 2026-12-25**, with the judgements marked
+**J1** to **J6**; the rest describes what was built. The hosted service keeps the
+feature off until points 2 to 4 in section 7 are done.
+
+**What is processed.** Match reports, blog posts and news: a title, a text and at
+most ten pictures. The page shows the names of those who said yes (children:
+first name), never who is in a picture or who wrote the post. Kept inside the
+club: the writer, who is in each picture, who approved it, reports. New data
+subjects: those who write (from 13), and opponents and spectators in pictures,
+who have no account.
+
+**Legal basis.**
+
+- **J1.** Pictures where somebody can be recognised: consent of everybody in it
+  (`photo_publication`, complete for their age as in section 3), asked of the
+  register at every request. For opponents and spectators the club has to have
+  their yes: somebody who may publish confirms it for each picture, and the
+  product cannot check it.
+- **J2.** The text of a post, and reports: the club's legitimate interest. A name
+  in the text only with `name_publication`.
+
+**Necessity.** Clubs publish reports with pictures today, in channels where nobody
+asks those in them; here the question is part of sending. Who is in a picture is
+stored because a withdrawal could not find the picture otherwise. Faces are not
+recognised by machine, not even counted.
+
+**Retention.** Children's names and pictures in posts: 12 months after publishing
+(the club may choose 1 to 36; **J3**). A picture held back, and a post
+withdrawn or never published: 30 days. A removed picture: its files at once.
+Reports: 90 days, with nothing about who sent them.
+
+**Risks and measures.** Likelihood and severity before the measures.
+
+| # | Risk | L | S | Measures |
+|---|---|---|---|---|
+| R10 | A child's name typed in a free text | M | M | In posts and picture descriptions, the name of a member who may not be shown, contact details and personal identity numbers stop the text until somebody has read it. The club's own text, a team's introduction and events are still not checked. |
+| R11 | A picture shows somebody who has not said yes, because the writer did not see them or answered wrongly | M | H | "Vem går att känna igen?" must be answered; one no holds the picture back; "Även andra" always waits for somebody who may publish; those picked and the guardians get a notice with a way to remove it; anyone can report without an account, and the picture is hidden at once. |
+| R12 | A picture gives away a place, a time or a protected person through its metadata, file name or description | L | H | Made again from its pixels without metadata, the upload deleted; random file names; the description checked. A picture with a protected person in it is never shown. |
+| R13 | A child writes something they regret, or is made fun of for it | M | M | Always read by an adult who may publish; the guardians get a notice; the writer is not named on the page; the child or a guardian takes it away with one tap; no comments and no likes. |
+| R14 | That something is stopped tells the writer that somebody is protected | M | H | One text for every reason, and never a name: a no and a protected person look the same. On the page nothing shows that a picture is missing. |
+| R15 | Pictures of children are copied and altered or misused | M | H | Children's posts and all pictures are `noindex`; they are taken away after 12 months; known collectors are refused. This makes it harder and does not prevent it. |
+| R16 | Reports are used to have others' pictures taken away | M | L | At most five pictures a day in a club, never one that a leader has restored. A report of a post hides nothing. |
+
+**Rights.** "Här syns du" lists the names, posts and pictures one is in, also for a
+guardian, with one tap to take each away. Posts written, mentions and pictures
+are in "Download my data"; erasure and merging cover them.
+
+**Residual risk.**
+
+- **J4.** R11 remains: a person answers who is in a picture, and can be wrong. The
+  notices and the reports find it afterwards, not before.
+- **J5.** R15 remains: what is on the internet can be copied and altered. The
+  design's judgement is that the risk is medium for pictures where children can
+  be recognised, low otherwise, not high, and that prior consultation (Art. 36)
+  is not required.
+- **J6.** Swedish clubs may show pictures of children on a standing consent;
+  Norwegian clubs show none with children picked in them until a consent per
+  picture exists ([#58](https://github.com/SweRavn/Laganda/issues/58)). The hosted service can choose the Norwegian rule for Sweden
+  too (`childPictures: unavailable` in the country pack, and
+  `app.child_pictures_shown`).
+
+| | |
+|---|---|
+| Part B approved by | The maintainer, as operator of the hosted service |
+| Date | 2026-12-25 |
+| Covers | The judgements J1 to J6 |
+| Conditions | None beyond points 2 to 4 in section 7 |

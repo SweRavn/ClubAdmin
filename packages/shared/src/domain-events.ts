@@ -390,6 +390,24 @@ export const DOMAIN_EVENTS = {
   "club.public_site.changed": z.object({ clubId: id }),
   /** A logo was uploaded: the worker checks and resizes it. */
   "public_picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  /**
+   * Posts on the public pages (P3.11 part B). Sent in, approved or changed:
+   * the worker checks the text and the pictures, and publishes or says why it
+   * waits. Running it again changes nothing.
+   */
+  "public_post.submitted": z.object({ clubId: id, postId: id }),
+  /** It waits for somebody who may publish: they are told (never the text or a name). */
+  "public_post.waiting": z.object({ clubId: id, postId: id }),
+  /** Everyone can read it: the writer is told. */
+  "public_post.published": z.object({ clubId: id, postId: id }),
+  /** People are shown in it who were not: they, or their guardians, are told once. */
+  "public_post.shown": z.object({ clubId: id, postId: id }),
+  /** Sent back with a message. */
+  "public_post.returned": z.object({ clubId: id, postId: id }),
+  /** A picture is not shown: its writer is told, never why in more than general words. */
+  "public_picture.held": z.object({ clubId: id, postId: id, pictureId: id }),
+  /** A visitor reported a post or a picture in it: those who publish are told. */
+  "public_post.reported": z.object({ clubId: id, postId: id, reportId: id }),
   /** Pictures of the public page are gone: their files go too. */
   "public_pictures.deleted": z.object({
     clubId: id,

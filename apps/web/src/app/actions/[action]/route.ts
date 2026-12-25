@@ -160,10 +160,11 @@ export async function POST(
   let res: Response | null = null;
   let body: unknown = null;
   for (const one of calls) {
+    const sent = one.bodyFrom ? one.bodyFrom(body) : one.body;
     res = await apiFetch(one.path, session.record, {
       method: one.method,
-      ...(one.body !== undefined
-        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(one.body) }
+      ...(sent !== undefined
+        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(sent) }
         : {}),
       forwardedFor: request.headers.get("x-forwarded-for"),
       challenge,

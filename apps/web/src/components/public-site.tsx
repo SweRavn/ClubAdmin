@@ -16,14 +16,13 @@ import { formatDateTime } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import type { PublicLinks } from "../server/public-path.ts";
 import { themeClass, themeHref } from "../server/public-theme.ts";
 import { Markdown } from "./markdown.tsx";
+import { PublicPostCards } from "./public-posts.tsx";
 import { roleName } from "./roles.ts";
 
-/** An address within the club's pages ("teams/f2017"). */
-export type PublicLinks = (page?: string, query?: Record<string, string>) => string;
-
-const PAGES = ["teams", "events", "documents", "contact"] as const;
+const PAGES = ["news", "teams", "events", "documents", "contact"] as const;
 
 /** How the three themes differ: the header, the headings and the shapes; never the content. */
 const LOOK = {
@@ -170,6 +169,16 @@ export async function PublicFrame({
           <a href={links("privacy")} className="text-accent underline">
             {t("publicSite.pages.privacy")}
           </a>
+          {site.pages.includes("news") ? (
+            <a
+              href={links("report")}
+              rel="nofollow"
+              className="text-accent underline print:hidden"
+              data-testid="public-report"
+            >
+              {t("publicSite.report.link")}
+            </a>
+          ) : null}
           <a
             href={site.joinPath}
             rel="nofollow"
@@ -394,6 +403,17 @@ export async function PublicGroupParts({
           </a>
         </p>
       ) : null}
+      {group.posts.length > 0
+        ? part(
+            "posts",
+            <PublicPostCards
+              posts={group.posts}
+              links={links}
+              site={site}
+              card={lookOf(site).card}
+            />,
+          )
+        : null}
       {group.leaders?.some((l) => l.people.length > 0)
         ? part(
             "leaders",
@@ -519,7 +539,17 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
             <PublicHeading site={site} id={`block-${block.key}`}>
               {t(`publicSite.blocks.${block.key}`)}
             </PublicHeading>
-            {block.key === "groups" ? (
+            {block.key === "news" ? (
+              <>
+                <PublicPostCards
+                  posts={block.posts}
+                  links={links}
+                  site={site}
+                  card={lookOf(site).card}
+                />
+                {more("news")}
+              </>
+            ) : block.key === "groups" ? (
               <PublicGroupCards site={site} groups={block.groups} links={links} />
             ) : block.key === "open_places" ? (
               <>
