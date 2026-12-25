@@ -5,7 +5,7 @@ decided that everything tracked can be shared with a coach, by the person's own
 choice; points marked _chosen here_ are the design's own). Not built. Builds
 on ADR 0022 (person visibility), ADR 0023 (global tables), ADR 0041 (privacy),
 ADR 0047 (children and adults), ADR 0073 (tools) and ADR 0078 (the training
-library).
+library). Amended 2026-12-25 (proposed): following a route, at the end.
 
 **Context.** The maintainer wants a tool, "Min träning": one overview of a
 person's training, with the sessions of every club they are in and workouts
@@ -152,3 +152,127 @@ Pulse and how one felt are health data, and many users are children.
   everyone's routes.
 - *An app of its own:* a second app to publish and log in to; the club's
   sessions and the coach are the point of having it here.
+
+**Amendment (2026-12-25, proposed; P3.25 part F): following a route.** The
+maintainer wants a run to be saved as a route that others can follow, with
+Laganda helping them find the way, and to share what is worth seeing and
+pictures from the workout. Nothing above is loosened: ends are cut for everyone
+else, coaches too; hidden places; a child's map never to friends, and to
+leaders only with a guardian's yes until 18; position only between start and
+stop.
+
+13. **A route is a copy without a runner.** `saved_routes` holds a line, its
+    length and climb, a form, a title and the points of 17. No date, time,
+    pace, pulse or link to the workout, not even for the database's own reader:
+    the row has an owner and nothing about which run it came from. It is made
+    from one's own workout or a GPX file.
+14. **Cut before it is copied.** The owner's private route is whole. When it is
+    shared, the server makes the shared line from the cut one, with the hidden
+    places taken out, and its length, climb and turns are counted **from the
+    cut line**. A route that starts at a parking place also loses its ends: the
+    server cannot know whose door it is.
+    - **A circle round the door is not enough.** With a fixed distance, three
+      routes in different directions show where the middle is. Researchers
+      found up to 85 % of the places hidden this way, helped by the distances
+      that were shown ([KU Leuven,
+      2022](https://lepoch.at/files/epz-inference-attacks-ccs22.pdf)). This
+      sharpens decision 7 for all sharing, from part D on: the hidden area is
+      not centred on the door, its shape is irregular and is kept for that
+      place, everything within 200 m of the door is inside, and no figure is
+      shown that includes the hidden part. A test tries to find the door. Some
+      risk remains, and the screen says so: "Den som känner dig kan ändå
+      gissa."
+15. **Who can follow.** The owner chooses, one route at a time, off from the
+    start:
+
+    | Reach | Who may share | Who sees it |
+    |---|---|---|
+    | Friends | adults | friends |
+    | A team I am in | adults; a child only to its leaders, with a guardian's yes until 18 | its members, or for a child's route its leaders only |
+    | A link | adults | logged-in adults who have it; can be withdrawn |
+    | The area | adults | adults who look for routes near them |
+
+    - An adult's route to a team with children counts as writing to children:
+      only the team's leaders may share it, with the background check of
+      decision 5, and the guardians see it. A stranger's route never reaches a
+      child: it would lead them to a place chosen by somebody unknown.
+    - A leader who sees a child's route cannot save it or pass it on.
+    - A person with protected identity shares no route (decision 6).
+    - Friends and team see who shared it, through the presenter, if the owner
+      wants the name on it. By link and in the area **no name** is shown
+      (_chosen here_: it would show names to strangers and need rules of its
+      own).
+    - Withdrawing works at the next request. A copy saved in a phone goes away
+      when it next has a network; what somebody remembers or has photographed
+      does not. Others' routes cannot be exported.
+    - Nobody is told who has followed a route, and there are no times to
+      compare: that would be the segments we have refused.
+16. **Finding the way happens in the phone.** No position leaves it and no
+    other company is asked.
+    - _Distance left and off the route_ come from the line alone: the nearest
+      point, looked for near where one last was, so that a route that crosses
+      itself or goes back the same way works. "Du har lämnat rutten" comes
+      after several positions in a row, with their accuracy counted in.
+    - _The next turn_ is worked out once, by the worker, when the route is
+      saved: where the line bends, compared with the roads and paths in our map
+      file, whose layer has kinds
+      ([Protomaps](https://docs.protomaps.com/basemaps/layers)). A bend where
+      no other way meets is not a turn; a fork is said even when one keeps
+      straight on.
+      The owner can remove or add a turn.
+    - _What is uncertain and must be tried:_ map tiles are made for drawing.
+      They cut and simplify the lines, and many paths have no name, or are not
+      there. Where the map does not help, the app says "Håll vänster" from the
+      bend alone, or only shows the line. We do not promise more than a line, a
+      warning and good guesses until part F's trial has measured it.
+    - _Without a network:_ the route is saved with its strip of map. MapLibre's
+      documentation says that its offline packs do not work with our kind of
+      map file
+      ([Android](https://maplibre.org/maplibre-native/android/examples/data/PMTiles/)),
+      so the worker cuts out a small file per route and the phone opens that.
+      Whether the React Native library opens a local one is part B's and F's
+      trial.
+    - _Signals:_ vibration and a short text, also with a locked screen. A voice
+      comes later if the trial shows that it works in the pocket.
+    - The app says each time: a route is somebody's suggestion. Look where you
+      go, and turn round when it is closed.
+17. **Worth seeing.** A point on the route with a kind from a list (view,
+    water, toilet, something to see, take care, other), at most 280 characters
+    and three pictures. It lies on the shared line, so it can never stand in
+    the cut part. Those who follow get it when they pass, if they want.
+18. **Pictures from a workout** are the person's own, at most ten (_chosen
+    here_), and shared by a choice of their own, never with the numbers by
+    default.
+    - Made anew by the phone and again by the worker (ADR 0061), which leaves
+      place, time and camera behind. Where a picture was taken is known only if
+      the person makes it a point.
+    - Before sharing: "Vem går att känna igen?" as in ADR 0077, decision 14.
+      _Ingen_: may go anywhere the route may. _Vänner eller laget_: each picked
+      adult is asked, and the picture waits until all have said yes; it then
+      stays among friends or in the team. _Någon annan_, or a child: hide the
+      face or do not share. No face recognition.
+    - **Children's pictures from workouts are not shared** in the first version
+      (_chosen here_); the child and the guardians see them. A team that wants
+      to show pictures has the club's own posts, with their consents.
+19. **Reports.** Everything shared has "Anmäl". A picture is hidden at once;
+    the person in it removes it for good. A leader can take a route out of
+    their team. The rest goes to the operators (`ops.shared_content.review`,
+    ADR 0078), since no club owns it. Both sides get the reason.
+
+**The manifesto's four questions.** _Easier for the club, and it decides?_ The
+club is not involved; a leader may suggest a route. _Everyone?_ A line, a
+distance and a vibration are enough on a cheap phone. _As well protected?_ Only
+with 14 and 15; the area is the riskiest step and comes last. _Cheap?_ See
+below.
+
+**Running cost.** No charge per use: no routing or map company. A strip of map
+per saved route and up to 30 small pictures; how much is measured in the trial.
+The cost that grows is people's: looking at reports once routes are shown to
+the area.
+
+**Alternatives.** *A routing service of our own* (Valhalla, OSRM): real turn
+instructions and new routes on request, but a second large service that runs
+all the time; taken up again if the trial fails and people miss it. *Another
+company's navigation:* learns where people run. *Opening the route in another
+app by GPX:* exists for one's own routes and is enough for whoever wants a
+watch.
