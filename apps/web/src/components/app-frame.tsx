@@ -9,7 +9,7 @@ import { ClubSwitcher, formatDateTime, Menu, type MenuItem, personLabel } from "
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { getCurrentClub } from "../server/context.ts";
+import { getMenuClub } from "../server/context.ts";
 import {
   currentPath,
   getMe,
@@ -20,10 +20,12 @@ import {
 } from "../server/data.ts";
 import { ActionForm } from "./action-form.tsx";
 import { ADMINISTRATION_PERMISSIONS } from "./administration.ts";
+import { FunctionSearch } from "./function-search/box.tsx";
 import { wardEntries } from "./ward-labels.ts";
 
 export const LOGOUT_FORM = "logout-form";
 export const VIEWING_AS_FORM = "viewing-as-form";
+const ALL_CLUBS_FORM = "all-clubs-form";
 
 /** The club pages that belong to "Administration" (the tab is current there). */
 const ADMINISTRATION_PATH =
@@ -38,14 +40,17 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     getMe(),
     getMyClubs(),
     getMyWards(),
-    getCurrentClub(),
+    getMenuClub(),
     currentPath(),
     getUnreadCount(),
   ]);
   const csrf = session.record.csrf;
   const pathname = new URL(path, "https://internal.invalid").pathname;
-  // Pages about the person across clubs (P2.7b): the selector shows "all clubs", not the last one.
-  const personalPage = pathname === "/" || /^\/(schedule|me)(\/|$)/.test(pathname);
+  // My clubs, and my children's that I am not in myself.
+  const choices = [
+    ...clubs.clubs.map((c) => c.club),
+    ...wards.wards.flatMap((w) => w.clubs ?? []),
+  ].filter((c, i, every) => every.findIndex((other) => other.id === c.id) === i);
   const actingFor = wards.wards.filter((w) => w.rights.includes("act_on_behalf"));
   const viewingAs = actingFor.find((w) => w.person.id === session.record.viewingAs) ?? null;
   const myName = personLabel(me.person);
@@ -96,9 +101,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       current: pathname.startsWith("/me/documents"),
     },
   ];
-  // "Alla föreningar" (P2.7c): the personal pages cover every club, so the
-  // navigation shows only them; the club's pages come with a chosen club.
-  if (club && !personalPage) {
+  // The chosen club's pages, on every page (context.ts): no page may take
+  // them away. Only "Alla föreningar" in the switcher does.
+  if (club) {
     nav.push({
       key: "groups",
       href: `/clubs/${club.id}/groups`,
@@ -257,22 +262,32 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           <a href="/" className="font-semibold">
             {t("common.appName")}
           </a>
-          {clubs.clubs.length > 0 ? (
+          {choices.length > 0 ? (
             <ClubSwitcher
-              clubs={clubs.clubs.map((c) => ({
-                id: c.club.id,
-                name: c.club.name,
-                href: `/clubs/${c.club.id}`,
-              }))}
-              currentId={personalPage ? null : club?.mine ? club.id : null}
-              label={t("clubSwitcher.label", {
-                club: personalPage ? t("clubSwitcher.all") : (club?.name ?? t("clubSwitcher.none")),
-              })}
-              placeholder={personalPage ? t("clubSwitcher.all") : t("clubSwitcher.choose")}
+              clubs={choices.map((c) => ({ id: c.id, name: c.name, href: `/clubs/${c.id}` }))}
+              currentId={club?.id ?? null}
+              label={t("clubSwitcher.label", { club: club?.name ?? t("clubSwitcher.all") })}
+              placeholder={club?.name ?? t("clubSwitcher.all")}
               prefix={t("clubSwitcher.prefix")}
-              all={{ label: t("clubSwitcher.all"), href: "/" }}
+              all={{ label: t("clubSwitcher.all"), form: ALL_CLUBS_FORM }}
             />
           ) : null}
+          <FunctionSearch
+            clubId={club?.id ?? null}
+            locale={locale}
+            texts={{
+              label: t("functionSearch.label"),
+              placeholder: t("functionSearch.placeholder"),
+              functions: t("functionSearch.functions"),
+              help: t("functionSearch.help"),
+              loading: t("functionSearch.loading"),
+              failed: t("functionSearch.failed"),
+              none: t("functionSearch.none"),
+              count: [0, 1, 2].map((count) =>
+                t("functionSearch.count", { count }).replace("2", "#"),
+              ) as [string, string, string],
+            }}
+          />
           {/* Its own row, wrapping when the items do not fit (P2.7b): never wider than the page. */}
           <nav aria-label={t("nav.label")} className="order-last w-full">
             <ul className="flex flex-wrap gap-1">
@@ -416,6 +431,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         </div>
       ) : null}
       <form id={LOGOUT_FORM} method="post" action="/auth/logout" hidden>
+        <input type="hidden" name="csrf" value={csrf} />
+      </form>
+      <form id={ALL_CLUBS_FORM} method="post" action="/me/current-club" hidden>
         <input type="hidden" name="csrf" value={csrf} />
       </form>
       <form id={VIEWING_AS_FORM} method="post" action="/me/viewing-as" hidden>

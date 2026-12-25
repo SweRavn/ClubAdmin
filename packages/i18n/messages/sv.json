@@ -61,8 +61,6 @@
   },
   "clubSwitcher": {
     "label": "Förening: {club}",
-    "choose": "Välj förening",
-    "none": "Ingen förening",
     "prefix": "Förening:",
     "all": "Alla föreningar"
   },
@@ -9849,6 +9847,9 @@
     },
     "duties": {
       "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
+    },
+    "search": {
+      "functions": "Skriv vad du vill göra, så kommer du direkt dit. Tryck på / eller Ctrl+K för att börja söka."
     }
   },
   "budgets": {
@@ -10247,6 +10248,651 @@
       },
       "removed": "Borttaget.",
       "more": "Visa fler"
+    }
+  },
+  "functionSearch": {
+    "label": "Sök funktioner",
+    "placeholder": "Vad vill du göra?",
+    "submit": "Sök",
+    "title": "Sök funktioner och hjälp",
+    "intro": "Skriv vad du vill göra, till exempel ”bjud in”, ”betala” eller ”närvaro F2015”. Du ser bara det du får göra i den förening du har valt.",
+    "functions": "Funktioner",
+    "help": "Hjälp",
+    "loading": "Hämtar …",
+    "failed": "Sökningen kunde inte hämtas. Tryck på Enter för att söka på en egen sida.",
+    "none": "Inget hittades. Prova ett annat ord.",
+    "count": "{count, plural, =0 {Inga träffar} one {# träff} other {# träffar}}",
+    "mine": "För dig",
+    "chooseGroup": "Välj grupp",
+    "chooseClub": "Välj förening",
+    "chooseTitle": "{name}: var?",
+    "operator": "Drift",
+    "all": "Allt du kan göra här",
+    "items": {
+      "home": {
+        "title": "Mitt schema och startsidan",
+        "words": "hem kalender vecka träningar matcher kommer svara kallelse"
+      },
+      "myAccount": {
+        "title": "Min sida: allt om mitt konto",
+        "words": "konto inställningar användare"
+      },
+      "myProfile": {
+        "title": "Ändra mina uppgifter",
+        "words": "profil namn byta telefon mobilnummer adress kontaktuppgifter personuppgifter flytta"
+      },
+      "myPicture": {
+        "title": "Byta min profilbild",
+        "words": "foto porträtt ladda upp bild"
+      },
+      "myEmail": {
+        "title": "Byta min e-postadress",
+        "words": "mejl epost mail inloggning"
+      },
+      "myLanguage": {
+        "title": "Byta språk och tidszon",
+        "words": "svenska engelska norska inställningar mörkt ljust tema"
+      },
+      "myInbox": {
+        "title": "Läsa mina notiser",
+        "words": "aviseringar meddelanden klocka nyheter"
+      },
+      "myNotificationSettings": {
+        "title": "Välja vilka notiser jag får",
+        "words": "aviseringar mejl push stänga av sammanfattning"
+      },
+      "myCalendar": {
+        "title": "Prenumerera på min kalender",
+        "words": "ical ics google outlook apple telefon synka länk"
+      },
+      "myPrivacy": {
+        "title": "Integritet: mina uppgifter och samtycken",
+        "words": "gdpr personuppgifter samtycke bild dataskydd"
+      },
+      "myExport": {
+        "title": "Ladda ner mina uppgifter",
+        "words": "gdpr registerutdrag export kopia"
+      },
+      "myDeletion": {
+        "title": "Ta bort mitt konto",
+        "words": "radera avsluta säga upp gdpr"
+      },
+      "myProtection": {
+        "title": "Skyddade personuppgifter och vem som sett min profil",
+        "words": "skyddad identitet sekretess hemlig dölja"
+      },
+      "mySessions": {
+        "title": "Se var jag är inloggad",
+        "words": "sessioner enheter logga ut överallt säkerhet"
+      },
+      "mySecondFactor": {
+        "title": "Säkrare inloggning i två steg",
+        "words": "tvåfaktor mfa kod lösenord passkey authenticator"
+      },
+      "myRoles": {
+        "title": "Mina roller och vad jag får göra",
+        "words": "behörighet rättigheter uppdrag"
+      },
+      "myFamily": {
+        "title": "Mina barn och min familj",
+        "words": "barn förälder vårdnadshavare förmyndare lägga till"
+      },
+      "myAdult": {
+        "title": "Låta någon följa min aktivitet som vuxen",
+        "words": "familj förälder myndig 18 dela"
+      },
+      "myChats": {
+        "title": "Chatta",
+        "words": "mina kanaler meddelande skriva prata"
+      },
+      "myAnnouncements": {
+        "title": "Läsa anslagstavlan",
+        "words": "anslag nyheter information"
+      },
+      "myTasks": {
+        "title": "Mina uppgifter och arbetspass",
+        "words": "att göra uppdrag pass kiosk städa bemanning"
+      },
+      "myCarpools": {
+        "title": "Mina samåkningar",
+        "words": "skjuts bil åka med plats köra"
+      },
+      "myExpenses": {
+        "title": "Begära ersättning för utlägg och resor",
+        "words": "utlägg kvitto milersättning köp reseräkning betala tillbaka"
+      },
+      "myPayoutAccount": {
+        "title": "Ange konto för mina utbetalningar",
+        "words": "bankkonto clearing kontonummer swish"
+      },
+      "myDocuments": {
+        "title": "Mina dokument",
+        "words": "filer senaste"
+      },
+      "myPayments": {
+        "title": "Betala avgifter och se mina fakturor",
+        "words": "betalning medlemsavgift träningsavgift faktura swish kort skuld"
+      },
+      "myBookings": {
+        "title": "Mina bokningar av lokaler",
+        "words": "hall plan hyra boka avboka"
+      },
+      "mySizes": {
+        "title": "Ange klädstorlekar",
+        "words": "kläder tröja skor matchställ"
+      },
+      "myDietary": {
+        "title": "Ange matallergier och specialkost",
+        "words": "allergi kost vegetarian mat"
+      },
+      "myBackgroundChecks": {
+        "title": "Visa mitt registerutdrag",
+        "words": "belastningsregister polisen kontroll"
+      },
+      "myWaitlists": {
+        "title": "Mina ansökningar och köplatser",
+        "words": "väntelista kö anmälan"
+      },
+      "myLeave": {
+        "title": "Lämna föreningen",
+        "words": "gå ur sluta säga upp medlemskap avsluta"
+      },
+      "findClub": {
+        "title": "Hitta en förening att gå med i",
+        "words": "söka klubb bli medlem ansöka anmäla"
+      },
+      "joinCode": {
+        "title": "Gå med med en inbjudningskod",
+        "words": "inbjudan kod länk"
+      },
+      "createClub": {
+        "title": "Skapa en ny förening",
+        "words": "starta klubb registrera"
+      },
+      "clubHome": {
+        "title": "Föreningens startsida och kontaktuppgifter",
+        "words": "om klubben kontakt telefon adress styrelse"
+      },
+      "clubGroups": {
+        "title": "Se föreningens grupper och lag",
+        "words": "träningsgrupp lista sektioner"
+      },
+      "clubEvents": {
+        "title": "Se och anmäla sig till evenemang",
+        "words": "cup läger årsmöte anmälan händelse"
+      },
+      "clubDocuments": {
+        "title": "Föreningens dokument",
+        "words": "filer mappar ladda upp arkiv"
+      },
+      "clubGoverning": {
+        "title": "Stadgar, protokoll och andra styrdokument",
+        "words": "policy årsmöte styrelsemöte verksamhetsplan organisation"
+      },
+      "clubFacilities": {
+        "title": "Boka en lokal eller plan",
+        "words": "hall hyra bokning tid ledig bana"
+      },
+      "clubPrivacy": {
+        "title": "Hur föreningen hanterar personuppgifter",
+        "words": "integritetspolicy gdpr dataskydd"
+      },
+      "clubCalendar": {
+        "title": "Hela föreningens kalender",
+        "words": "schema alla grupper aktiviteter översikt"
+      },
+      "clubProgrammes": {
+        "title": "Program och mallar för läger och cuper",
+        "words": "schema tävling dagordning"
+      },
+      "clubTraining": {
+        "title": "Hitta övningar i träningsbiblioteket",
+        "words": "övningsbank träningspass drill"
+      },
+      "clubTrainingNew": {
+        "title": "Skriva en ny övning eller ett träningspass",
+        "words": "drill skapa"
+      },
+      "clubEventNew": {
+        "title": "Skapa ett evenemang",
+        "words": "cup läger tävling årsmöte fest ny"
+      },
+      "clubAnnouncements": {
+        "title": "Föreningens anslag och utkast",
+        "words": "utskick nyhetsbrev skickade arkiv"
+      },
+      "clubAnnouncementNew": {
+        "title": "Skriva ett anslag till hela föreningen",
+        "words": "skicka information mejl nyhet utskick meddelande alla medlemmar"
+      },
+      "clubChannelNew": {
+        "title": "Skapa en chattkanal i föreningen",
+        "words": "chatt kanal ny"
+      },
+      "clubGroupNew": {
+        "title": "Skapa en grupp eller ett lag",
+        "words": "ny träningsgrupp sektion lägga till"
+      },
+      "clubMatchFormats": {
+        "title": "Matchformer och laguppställningar",
+        "words": "spelform uppställning formation regler idrott sport"
+      },
+      "clubMembers": {
+        "title": "Söka i medlemsregistret",
+        "words": "medlemmar hitta person lista"
+      },
+      "clubMemberNew": {
+        "title": "Lägga till en medlem",
+        "words": "ny registrera skriva in person"
+      },
+      "clubMemberImport": {
+        "title": "Importera medlemmar från en fil",
+        "words": "excel csv flytta register läsa in"
+      },
+      "clubMemberExport": {
+        "title": "Exportera medlemsregistret",
+        "words": "excel csv ladda ner lista"
+      },
+      "clubInvitations": {
+        "title": "Bjuda in medlemmar och ledare",
+        "words": "inbjudan länk kod mejl skicka värva"
+      },
+      "clubJoinRequests": {
+        "title": "Svara på ansökningar om medlemskap",
+        "words": "godkänna avslå nya medlemmar"
+      },
+      "clubWaitlists": {
+        "title": "Föreningens väntelistor",
+        "words": "kö köplats erbjuda plats"
+      },
+      "clubDuplicates": {
+        "title": "Slå ihop dubbletter av personer",
+        "words": "dubblett samma person två gånger sammanfoga"
+      },
+      "clubSizes": {
+        "title": "Lista över klädstorlekar",
+        "words": "kläder beställa tröjor matchställ"
+      },
+      "clubRoleMatrix": {
+        "title": "Ge någon en roll i föreningen",
+        "words": "behörighet rollmatris styrelse kassör sekreterare ordförande tilldela rättigheter"
+      },
+      "clubRoles": {
+        "title": "Roller och vad de får göra",
+        "words": "behörighet rättigheter skapa roll ändra organisation"
+      },
+      "clubRoleHolders": {
+        "title": "Se vem som får göra vad",
+        "words": "behörighet rättigheter"
+      },
+      "administrators": {
+        "title": "Föreningens administratörer",
+        "words": "admin ansvarig minst två"
+      },
+      "clubManagers": {
+        "title": "Lägga till eller byta föreningsansvarig",
+        "words": "överlåta lämna över admin administratör"
+      },
+      "administration": {
+        "title": "Administration: allt på ett ställe",
+        "words": "admin inställningar sköta föreningen"
+      },
+      "clubSettings": {
+        "title": "Föreningens inställningar",
+        "words": "namn språk tidszon adress telefon e-post organisationsnummer landspaket land"
+      },
+      "clubProfiles": {
+        "title": "Välja vad föreningen sysslar med",
+        "words": "verksamhet idrott sport kör scouter aktivitetsprofil verktyg"
+      },
+      "clubProfileNew": {
+        "title": "Skapa en egen verksamhetsprofil",
+        "words": "aktivitetsprofil egna ord fält"
+      },
+      "clubBadges": {
+        "title": "Föreningens märken",
+        "words": "scoutmärke utmärkelse"
+      },
+      "clubLocations": {
+        "title": "Lägga till och ändra platser",
+        "words": "plats hall plan adress karta anläggning"
+      },
+      "clubBookingRequests": {
+        "title": "Svara på bokningsförfrågningar",
+        "words": "boka lokal hyra godkänna"
+      },
+      "clubDuties": {
+        "title": "Arbetspass och bemanning",
+        "words": "kiosk sekretariat arbetsplikt"
+      },
+      "clubPlugins": {
+        "title": "Tillägg och landspaket",
+        "words": "plugin integration koppling land swish"
+      },
+      "clubAutomations": {
+        "title": "Automatiska utskick och händelser",
+        "words": "automatisering välkomstbrev påminnelse regel"
+      },
+      "clubAutomationCatalogue": {
+        "title": "Välja en färdig automation",
+        "words": "mall katalog"
+      },
+      "clubApplets": {
+        "title": "Föreningens egna automationer",
+        "words": "applet egen"
+      },
+      "clubAppletNew": {
+        "title": "Bygga en egen automation",
+        "words": "applet skapa regel"
+      },
+      "clubWatches": {
+        "title": "Nyheter från förbunden",
+        "words": "bevakning bidrag stiftelser rss"
+      },
+      "clubWatchSources": {
+        "title": "Välja vilka nyhetskällor som bevakas",
+        "words": "bevakning förbund rss källa"
+      },
+      "clubPublicSite": {
+        "title": "Föreningens hemsida, logotyp och färger",
+        "words": "webbplats publik sida logga klubbmärke tema utseende"
+      },
+      "clubPublicPosts": {
+        "title": "Nyheter på hemsidan",
+        "words": "publicera webbplats artikel granska"
+      },
+      "clubPublicPostNew": {
+        "title": "Skriva en nyhet på hemsidan",
+        "words": "publicera webbplats artikel"
+      },
+      "clubStorage": {
+        "title": "Föreningens lagringsutrymme",
+        "words": "filer plats fullt"
+      },
+      "clubAccounting": {
+        "title": "Bokföring",
+        "words": "bokslut kontoplan räkenskapsår ekonomi sie moms"
+      },
+      "clubVouchers": {
+        "title": "Verifikationer",
+        "words": "bokföring verifikat"
+      },
+      "clubVoucherNew": {
+        "title": "Bokföra en verifikation",
+        "words": "verifikat ny kvitto kontera"
+      },
+      "clubAccountingReports": {
+        "title": "Resultatrapport, balans och huvudbok",
+        "words": "ekonomisk rapport balansräkning moms sie"
+      },
+      "clubBudget": {
+        "title": "Föreningens budget",
+        "words": "ekonomi plan prognos"
+      },
+      "clubBudgetCompare": {
+        "title": "Jämföra budgetar",
+        "words": "ekonomi skillnad år"
+      },
+      "clubBudgetCategories": {
+        "title": "Budgetens poster",
+        "words": "kategorier konton"
+      },
+      "clubFees": {
+        "title": "Medlemsavgifter och träningsavgifter",
+        "words": "avgift obetalda översikt"
+      },
+      "clubFeePlans": {
+        "title": "Bestämma avgifternas belopp",
+        "words": "pris avgiftsplan medlemsavgift familjerabatt"
+      },
+      "clubFeeRuns": {
+        "title": "Skicka fakturor till medlemmarna",
+        "words": "fakturera avisering utskick avgifter"
+      },
+      "clubInvoices": {
+        "title": "Medlemmarnas fakturor",
+        "words": "obetald betald registrera betalning kreditera"
+      },
+      "clubFeeReminders": {
+        "title": "Påminna om obetalda avgifter",
+        "words": "påminnelse betalningspåminnelse krav"
+      },
+      "clubFeeCredits": {
+        "title": "Medlemmarnas tillgodohavanden",
+        "words": "kredit till godo"
+      },
+      "clubFeeSettings": {
+        "title": "Inställningar för fakturor och avgifter",
+        "words": "betalningsvillkor bankgiro förfallodag"
+      },
+      "clubPayments": {
+        "title": "Inbetalningar till föreningen",
+        "words": "betalning återbetala swish kort"
+      },
+      "clubExpenses": {
+        "title": "Attestera utlägg och reseersättningar",
+        "words": "godkänna kvitto milersättning"
+      },
+      "clubPayouts": {
+        "title": "Utbetalningar",
+        "words": "utlägg betala ut bankfil"
+      },
+      "clubPayoutNew": {
+        "title": "Betala ut godkända utlägg",
+        "words": "utbetalning bankfil ny"
+      },
+      "clubCashDesks": {
+        "title": "Lagkassor",
+        "words": "lagkassa lagets pengar"
+      },
+      "clubCashDeskCategories": {
+        "title": "Lagkassornas kategorier",
+        "words": "lagkassa konto"
+      },
+      "clubGrants": {
+        "title": "Rapportera aktivitetsbidrag",
+        "words": "lok-stöd lokstöd närvarokort bidrag kommun"
+      },
+      "clubBilling": {
+        "title": "Föreningens abonnemang på {product}",
+        "words": "betala licens plan uppgradera pris"
+      },
+      "clubAudit": {
+        "title": "Logg över vem som gjort vad",
+        "words": "granskning händelselogg säkerhet"
+      },
+      "clubHistory": {
+        "title": "Alla ändringar i föreningen",
+        "words": "historik ändringslogg ångra tidigare"
+      },
+      "clubProtected": {
+        "title": "Medlemmar med skyddade personuppgifter",
+        "words": "skyddad identitet sekretess"
+      },
+      "clubProfileViews": {
+        "title": "Se vem som öppnat medlemmars profiler",
+        "words": "visningar åtkomst logg"
+      },
+      "clubSafeguarding": {
+        "title": "Trygghetsärenden",
+        "words": "anmälan kränkning mobbning barn skydd"
+      },
+      "clubBackgroundChecks": {
+        "title": "Följa upp registerutdrag",
+        "words": "belastningsregister ledare polisen kontroll"
+      },
+      "groupHome": {
+        "title": "Öppna en grupp eller ett lag",
+        "words": "gå till laget sida"
+      },
+      "groupActivityNew": {
+        "title": "Lägga in en ny träning eller match",
+        "words": "aktivitet skapa kalla kallelse boka tävling möte"
+      },
+      "groupSeriesNew": {
+        "title": "Lägga in återkommande träningar",
+        "words": "serie varje vecka upprepa schema terminen"
+      },
+      "groupAttendance": {
+        "title": "Se gruppens närvaro",
+        "words": "närvarolista frånvaro statistik"
+      },
+      "groupMembers": {
+        "title": "Lägga till och ta bort medlemmar i en grupp",
+        "words": "spelare ledare tränare laget trupp"
+      },
+      "groupGuest": {
+        "title": "Lägga till en gäst i en grupp",
+        "words": "gästspelare låna spelare provträna"
+      },
+      "groupEdit": {
+        "title": "Ändra en grupps uppgifter",
+        "words": "namn ålder antal platser redigera laget"
+      },
+      "groupMove": {
+        "title": "Flytta en grupp till en annan sektion",
+        "words": "organisation"
+      },
+      "groupArchive": {
+        "title": "Arkivera en grupp",
+        "words": "ta bort radera avsluta lägga ner lag"
+      },
+      "groupProfile": {
+        "title": "Välja vad en grupp sysslar med",
+        "words": "idrott sport aktivitetsprofil"
+      },
+      "groupParts": {
+        "title": "Dela in gruppen i delar",
+        "words": "patruller stämmor kedjor lag"
+      },
+      "groupMemberDetails": {
+        "title": "Uppgifter om medlemmarna i en grupp",
+        "words": "position roll fält"
+      },
+      "groupWaitlist": {
+        "title": "En grupps väntelista",
+        "words": "kö erbjuda plats intresseanmälan"
+      },
+      "groupAnnouncements": {
+        "title": "Skriva ett anslag till en grupp",
+        "words": "skicka information till laget mejl föräldrar meddelande"
+      },
+      "groupChannelNew": {
+        "title": "Skapa en chattkanal för en grupp",
+        "words": "chatt kanal laget ny"
+      },
+      "groupDocuments": {
+        "title": "En grupps dokument",
+        "words": "filer mappar ladda upp laget"
+      },
+      "groupBookings": {
+        "title": "Boka lokal för en grupps träningar",
+        "words": "hall plan bokning"
+      },
+      "groupCarpools": {
+        "title": "En grupps samåkning",
+        "words": "skjuts bil statistik"
+      },
+      "groupDuties": {
+        "title": "Fördela arbetspass i en grupp",
+        "words": "kiosk bemanning föräldrar uppgifter"
+      },
+      "groupProgrammes": {
+        "title": "En grupps program",
+        "words": "läger cup körschema"
+      },
+      "groupSizes": {
+        "title": "Klädstorlekar och tröjnummer i en grupp",
+        "words": "kläder matchställ nummer"
+      },
+      "groupDietary": {
+        "title": "Matallergier i en grupp",
+        "words": "specialkost kost mat läger"
+      },
+      "groupConsents": {
+        "title": "Se vilka som får vara med på bild",
+        "words": "samtycke foto gdpr"
+      },
+      "groupFees": {
+        "title": "Se vilka i gruppen som betalat",
+        "words": "avgifter obetalda"
+      },
+      "groupCashDesk": {
+        "title": "En grupps lagkassa",
+        "words": "lagets pengar kassa inkomster utgifter"
+      },
+      "groupBudget": {
+        "title": "En grupps budget",
+        "words": "lagets ekonomi"
+      },
+      "groupMoney": {
+        "title": "Sektionens ekonomi",
+        "words": "pengar kassor summa"
+      },
+      "groupReached": {
+        "title": "Alla medlemmar i en sektion",
+        "words": "når personer samling"
+      },
+      "groupCollection": {
+        "title": "Välja vilka grupper som ingår i en samling",
+        "words": "samlingsgrupp"
+      },
+      "groupPlayingTime": {
+        "title": "Speltid under säsongen",
+        "words": "match byten minuter statistik"
+      },
+      "groupRules": {
+        "title": "Matchregler för laget",
+        "words": "spelform regelkort domare"
+      },
+      "groupWorks": {
+        "title": "Repertoar och noter",
+        "words": "kör orkester musik stycke"
+      },
+      "groupBadges": {
+        "title": "Dela ut märken",
+        "words": "scoutmärke utmärkelse"
+      },
+      "groupPublicPage": {
+        "title": "Lagets sida på hemsidan",
+        "words": "publik webbplats visa trupp"
+      },
+      "groupPublicPosts": {
+        "title": "Lagets inlägg på hemsidan",
+        "words": "matchreferat blogg webbplats"
+      },
+      "groupPublicPostNew": {
+        "title": "Skriva ett inlägg eller matchreferat",
+        "words": "blogg hemsida publicera"
+      },
+      "groupHistory": {
+        "title": "Ändringar i en grupp",
+        "words": "historik logg tidigare"
+      },
+      "opsClubTypes": {
+        "title": "Driftens konsol: föreningstyper",
+        "words": "operatör installation"
+      },
+      "opsPlugins": {
+        "title": "Installerade tillägg",
+        "words": "operatör drift plugin"
+      },
+      "opsApplets": {
+        "title": "Granska delade automationer",
+        "words": "operatör drift applet"
+      },
+      "opsSources": {
+        "title": "Nyhetskällor för alla föreningar",
+        "words": "operatör drift bevakning"
+      },
+      "opsNetworks": {
+        "title": "Misstänkta nätverk",
+        "words": "operatör drift säkerhet spärr"
+      },
+      "opsBilling": {
+        "title": "Föreningarnas abonnemang",
+        "words": "operatör drift fakturering"
+      }
     }
   }
 }

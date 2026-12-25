@@ -1823,6 +1823,14 @@ export function clubPermissions(actor: Actor, clubId: string): Permission[] {
   ).map((p) => p.permission);
 }
 
+/** What the actor may do in a group, for showing functions; the API still checks each request. */
+export function groupPermissions(actor: Actor, resource: Resources["group"]): Permission[] {
+  return POLICIES.filter(
+    (p): p is Policy<"group"> =>
+      p.resource === "group" && (p as Policy<"group">).allows({ actor, resource }),
+  ).map((p) => p.permission);
+}
+
 /** Permissions without exactly one policy (the startup check refuses to start). */
 export function policyGaps(): string[] {
   const gaps: string[] = PERMISSIONS.filter(

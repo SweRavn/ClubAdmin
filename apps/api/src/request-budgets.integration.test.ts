@@ -1964,6 +1964,16 @@ const CASES: Case[] = [
     statements: 1,
     pages: 260,
   },
+  // What the caller may do per group (the function search, once when its box
+  // is first used): the club's groups by name, their profiles, their scopes.
+  {
+    route: "GET /api/v1/me/group-permissions",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/group-permissions?clubId=${key("svk")}&limit=200`,
+    statements: 3,
+    pages: 400,
+  },
   {
     route: "GET /api/v1/club-types",
     persona: "anna",

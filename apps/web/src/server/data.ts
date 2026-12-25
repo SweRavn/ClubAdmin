@@ -198,6 +198,7 @@ import {
   MyDutiesSchema,
   MyEventsSchema,
   MyFeesSchema,
+  MyGroupPermissionsSchema,
   MyGroupsSchema,
   MyHandoversSchema,
   MyJoinRequestsSchema,
@@ -714,6 +715,13 @@ export const getPermissionCatalogue = cache(() =>
 );
 export const getMyPermissions = cache((clubId: string) =>
   required(`/api/v1/me/permissions?clubId=${requireId(clubId)}`, MyPermissionsSchema),
+);
+/** What I may do in each group of a club, 200 at a time (the function search). */
+export const getMyGroupPermissions = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/me/group-permissions?clubId=${requireId(clubId)}&limit=200${cursor ? `&cursor=${cursor}` : ""}`,
+    MyGroupPermissionsSchema,
+  ),
 );
 export const getPermissionHolders = cache(
   (clubId: string, permission: string, cursor: string | null) =>

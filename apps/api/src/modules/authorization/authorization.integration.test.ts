@@ -3710,6 +3710,10 @@ describe("permission matrix", () => {
       url: () => `/api/v1/me/permissions?clubId=${m.clubA.id}`,
       expected: INSIDERS,
     },
+    "GET /api/v1/me/group-permissions": {
+      url: () => `/api/v1/me/group-permissions?clubId=${m.clubA.id}`,
+      expected: INSIDERS,
+    },
     "GET /api/v1/groups/:groupId/assignable-roles": {
       url: () => `/api/v1/groups/${m.team.id}/assignable-roles`,
       expected: { ...CLUB_FORBIDDEN, manager: 200, owner: 200 },

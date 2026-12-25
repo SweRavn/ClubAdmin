@@ -201,6 +201,21 @@ found, thresholds or operators' addresses.
 `![Alt text](shot:<id>)` is a place for a picture. It is left out until there
 is a screenshot with that ID (P3.14 part D).
 
+## A new web page
+
+Besides its help topic, a page says two things about itself, and a test fails
+until it does:
+
+- **In the function search:** an entry in `FUNCTIONS`
+  (`apps/web/src/server/function-catalogue.ts`: address, permissions, feature)
+  with `functionSearch.items.<key>` in sv, en and nb. The title says what one
+  does ("Bjuda in medlemmar"), `words` what else people would write. A page
+  about one thing that needs another ID goes to `NOT_FUNCTIONS` with the reason.
+- **Whose menu it has:** a page whose address has an ID but neither
+  `/clubs/:id` nor `/groups/:id` gets a line in `CLUB_OF_PAGE`
+  (`apps/web/src/server/club-of-page.ts`) that finds its club, or in `CHOSEN`
+  with the reason why it belongs to none. Never decide the menu's club in a page.
+
 ## API and worker
 
 `pnpm dev` also starts the API (port 4000) and the worker in watch mode; they

@@ -7,6 +7,8 @@
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { ROLE_PERMISSIONS } from "../authorization/permission-catalogue.ts";
 import { z } from "../zod.ts";
+import { GROUP_KINDS } from "./core.ts";
+import { PageQuerySchema } from "./responses.ts";
 
 export const ROLE_SCOPES = ["club", "group"] as const;
 export const RoleScopeSchema = z.enum(ROLE_SCOPES);
@@ -249,6 +251,26 @@ export const MyPermissionsSchema = z
   })
   .openapi("MyPermissions");
 export type MyPermissions = z.infer<typeof MyPermissionsSchema>;
+
+/** GET /me/group-permissions: which groups of a club I may do something in (the function search). */
+export const MyGroupPermissionsQuerySchema = PageQuerySchema.extend({ clubId: z.uuid() });
+export const MyGroupPermissionsSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        groupId: z.uuid(),
+        name: z.string(),
+        kind: z.enum(GROUP_KINDS),
+        /** What the caller may do in the group, through any role, ownership or section above. */
+        permissions: z.array(z.string()),
+        /** The tools of the group's activity profile that are in use (P3.23). */
+        tools: z.array(z.string()),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("MyGroupPermissions");
+export type MyGroupPermissions = z.infer<typeof MyGroupPermissionsSchema>;
 
 /** Group roles the caller may give in a group (no escalation, P1.15 A2). */
 export const AssignableRolesSchema = z

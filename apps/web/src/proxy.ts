@@ -79,6 +79,13 @@ function publicPage(request: NextRequest): NextResponse {
 
 export function proxy(request: NextRequest): NextResponse {
   if (isPublicPagePath(request.nextUrl.pathname)) return publicPage(request);
+  // A browser guessing what is opened next (from the address bar): a page
+  // here belongs to one moment and opening it chooses its club, so nothing
+  // is prepared. The browser then asks as usual when the page is opened.
+  if (
+    /\bprefetch\b/.test(request.headers.get("sec-purpose") ?? request.headers.get("purpose") ?? "")
+  )
+    return new NextResponse(null, { status: 503, headers: { "cache-control": "no-store" } });
   const csp = contentSecurityPolicy({
     nonce: newNonce(),
     development: process.env.NODE_ENV === "development",
@@ -102,14 +109,9 @@ export const config = {
   matcher: [
     // Every request for a club's public pages, prefetches too: their cookies are taken away.
     { source: "/c/:path*" },
-    {
-      // Pages only: not the API proxy, static files or prefetches.
-      source: "/((?!api/|_next/static|_next/image|favicon.ico|robots.txt).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
+    // Pages only: not the API proxy or static files. No request is left out: one without
+    // the path header would be shown as the start page, with its menu.
+    "/((?!api/|_next/static|_next/image|favicon.ico|robots.txt).*)",
     // Public pages always: the server must know that the page is public
     // before anything asks for the session (src/server/help-path.ts).
     "/help/:path*",

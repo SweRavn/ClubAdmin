@@ -44,6 +44,12 @@ export default defineConfig({
         },
         // The public help and the "?" (P3.14): reads only.
         { name: "help", testMatch: /help\.spec\.ts/, dependencies: ["dev-auth"] },
+        // The search in the top bar: reads only.
+        {
+          name: "function-search",
+          testMatch: /function-search\.spec\.ts/,
+          dependencies: ["dev-auth"],
+        },
         // Reads the seeded inboxes before other specs create notices (P1.7).
         {
           name: "notifications",

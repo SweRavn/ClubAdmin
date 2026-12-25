@@ -30,6 +30,7 @@ export {
   canSendAnnouncements,
   canWritePublicPosts,
   clubPermissions,
+  groupPermissions,
   isBookingRenter,
   matchToolsOf,
   parentRefOf,

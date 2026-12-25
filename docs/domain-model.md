@@ -1970,7 +1970,9 @@ caller or a ward with `act_on_behalf`) and accepting an invitation; looking
 up an invitation by its link or code is public. Appointing, removing and
 handing over managers use `club.roles.manage`. `GET /me/clubs` lists, per club, the
 club-level permissions the caller holds (for navigation; permissions that need
-a second factor are listed without one, the endpoints still ask for it).
+a second factor are listed without one, the endpoints still ask for it);
+`GET /me/group-permissions?clubId=` lists the same per group of the club the
+caller may see, with the tools the group uses (for the function search).
 A guardian acting for a ward (`X-On-Behalf-Of`) is evaluated as the ward,
 with the ward's memberships only (never their roles, ownerships, leader
 functions or employments); history and audit record both.

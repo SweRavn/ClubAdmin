@@ -10971,6 +10971,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/group-permissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** What I may do in each open group of a club, by the groups' names (menus and search) */
+    get: operations["Groups_myGroupPermissions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/groups": {
     parameters: {
       query?: never;
@@ -24311,6 +24328,28 @@ export interface components {
       payer: components["schemas"]["PersonSummary"];
       amountMinor: number;
       currency: string;
+    };
+    MyGroupPermissions: {
+      items: {
+        /** Format: uuid */
+        groupId: string;
+        name: string;
+        /** @enum {string} */
+        kind:
+          | "section"
+          | "team"
+          | "training_group"
+          | "age_group"
+          | "committee"
+          | "board"
+          | "volunteers"
+          | "other"
+          | "collection";
+        permissions: string[];
+        tools: string[];
+      }[];
+      /** Format: uuid */
+      nextCursor: string | null;
     };
     MyGroups: {
       groups: {
@@ -78650,6 +78689,75 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyFees"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  Groups_myGroupPermissions: {
+    parameters: {
+      query: {
+        cursor?: string;
+        limit?: number;
+        clubId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyGroupPermissions"];
         };
       };
       /** @description Invalid request */

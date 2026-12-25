@@ -5,15 +5,19 @@ export async function ErrorPage({
   title,
   text,
   testId,
+  framed = false,
 }: {
   title: string;
   text: string;
   testId: string;
+  /** Inside the app's frame, which has the page's <main> and the menu. */
+  framed?: boolean;
 }) {
   const t = await getTranslations();
+  const Outer = framed ? "div" : "main";
   return (
-    <main
-      id="main"
+    <Outer
+      id={framed ? undefined : "main"}
       className="mx-auto w-full max-w-xl flex-1 space-y-4 px-4 py-16 text-center"
       data-testid={testId}
     >
@@ -24,6 +28,6 @@ export async function ErrorPage({
           {t("common.backHome")}
         </a>
       </p>
-    </main>
+    </Outer>
   );
 }

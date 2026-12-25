@@ -6,7 +6,15 @@ import type { ReactNode } from "react";
 
 export type MenuItem =
   | { kind: "link"; key: string; label: string; href: string; current?: boolean }
-  | { kind: "submit"; key: string; label: string; form: string; name?: string; value?: string }
+  | {
+      kind: "submit";
+      key: string;
+      label: string;
+      form: string;
+      name?: string;
+      value?: string;
+      current?: boolean;
+    }
   | { kind: "separator"; key: string };
 
 export interface MenuProps {

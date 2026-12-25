@@ -61,8 +61,6 @@
   },
   "clubSwitcher": {
     "label": "Club: {club}",
-    "choose": "Choose club",
-    "none": "No club",
     "prefix": "Club:",
     "all": "All clubs"
   },
@@ -9849,6 +9847,9 @@
     },
     "duties": {
       "plan": "Here you plan the group’s shifts and how many each player does. You also decide whether they can be bought out, and at what price."
+    },
+    "search": {
+      "functions": "Write what you want to do and go straight there. Press / or Ctrl+K to start searching."
     }
   },
   "budgets": {
@@ -10247,6 +10248,651 @@
       },
       "removed": "Removed.",
       "more": "Show more"
+    }
+  },
+  "functionSearch": {
+    "label": "Search functions",
+    "placeholder": "What do you want to do?",
+    "submit": "Search",
+    "title": "Search functions and help",
+    "intro": "Write what you want to do, for example “invite”, “pay” or “attendance F2015”. You see only what you may do in the club you have chosen.",
+    "functions": "Functions",
+    "help": "Help",
+    "loading": "Loading …",
+    "failed": "The search could not be loaded. Press Enter to search on a page of its own.",
+    "none": "Nothing was found. Try another word.",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "mine": "For you",
+    "chooseGroup": "Choose a group",
+    "chooseClub": "Choose a club",
+    "chooseTitle": "{name}: where?",
+    "operator": "Operation",
+    "all": "Everything you can do here",
+    "items": {
+      "home": {
+        "title": "My schedule and the start page",
+        "words": "home calendar week training matches answer coming call-up"
+      },
+      "myAccount": {
+        "title": "My account: everything about it",
+        "words": "account settings user"
+      },
+      "myProfile": {
+        "title": "Change my details",
+        "words": "profile name rename phone mobile number address contact personal details move"
+      },
+      "myPicture": {
+        "title": "Change my profile picture",
+        "words": "photo portrait upload image"
+      },
+      "myEmail": {
+        "title": "Change my email address",
+        "words": "e-mail login"
+      },
+      "myLanguage": {
+        "title": "Change language and time zone",
+        "words": "swedish english norwegian settings dark light theme"
+      },
+      "myInbox": {
+        "title": "Read my notifications",
+        "words": "alerts messages bell news"
+      },
+      "myNotificationSettings": {
+        "title": "Choose which notifications I get",
+        "words": "alerts email push turn off mute digest"
+      },
+      "myCalendar": {
+        "title": "Subscribe to my calendar",
+        "words": "ical ics google outlook apple phone sync link"
+      },
+      "myPrivacy": {
+        "title": "Privacy: my data and consents",
+        "words": "gdpr personal data consent photo protection"
+      },
+      "myExport": {
+        "title": "Download my data",
+        "words": "gdpr export copy access request"
+      },
+      "myDeletion": {
+        "title": "Delete my account",
+        "words": "remove close erase gdpr"
+      },
+      "myProtection": {
+        "title": "Protected identity and who has seen my profile",
+        "words": "secrecy hidden hide secret"
+      },
+      "mySessions": {
+        "title": "See where I am logged in",
+        "words": "sessions devices log out everywhere security"
+      },
+      "mySecondFactor": {
+        "title": "Safer login in two steps",
+        "words": "two-factor 2fa mfa code password passkey authenticator"
+      },
+      "myRoles": {
+        "title": "My roles and what I may do",
+        "words": "permissions rights access"
+      },
+      "myFamily": {
+        "title": "My children and family",
+        "words": "child parent guardian add"
+      },
+      "myAdult": {
+        "title": "Let someone follow me as an adult",
+        "words": "family parent of age 18 share"
+      },
+      "myChats": {
+        "title": "Chat",
+        "words": "my channels message write talk"
+      },
+      "myAnnouncements": {
+        "title": "Read the noticeboard",
+        "words": "announcements news information"
+      },
+      "myTasks": {
+        "title": "My tasks and duties",
+        "words": "to do shifts kiosk cleaning volunteering"
+      },
+      "myCarpools": {
+        "title": "My car pools",
+        "words": "lift ride seat drive"
+      },
+      "myExpenses": {
+        "title": "Claim expenses and mileage",
+        "words": "receipt purchase reimbursement travel refund"
+      },
+      "myPayoutAccount": {
+        "title": "Set the account for my payouts",
+        "words": "bank account number"
+      },
+      "myDocuments": {
+        "title": "My documents",
+        "words": "files latest"
+      },
+      "myPayments": {
+        "title": "Pay fees and see my invoices",
+        "words": "payment membership fee training fee invoice card debt"
+      },
+      "myBookings": {
+        "title": "My bookings of facilities",
+        "words": "hall pitch rent cancel"
+      },
+      "mySizes": {
+        "title": "Enter clothing sizes",
+        "words": "clothes shirt shoes kit"
+      },
+      "myDietary": {
+        "title": "Enter food allergies and diet",
+        "words": "allergy dietary vegetarian food"
+      },
+      "myBackgroundChecks": {
+        "title": "Show my background check",
+        "words": "police record criminal"
+      },
+      "myWaitlists": {
+        "title": "My applications and places in the queue",
+        "words": "waiting list"
+      },
+      "myLeave": {
+        "title": "Leave the club",
+        "words": "quit stop end membership resign"
+      },
+      "findClub": {
+        "title": "Find a club to join",
+        "words": "search become member apply sign up"
+      },
+      "joinCode": {
+        "title": "Join with an invitation code",
+        "words": "invite link"
+      },
+      "createClub": {
+        "title": "Create a new club",
+        "words": "start register association"
+      },
+      "clubHome": {
+        "title": "The club’s home page and contact details",
+        "words": "about contact phone address board"
+      },
+      "clubGroups": {
+        "title": "See the club’s groups and teams",
+        "words": "list sections squads"
+      },
+      "clubEvents": {
+        "title": "See and sign up for events",
+        "words": "cup camp annual meeting registration"
+      },
+      "clubDocuments": {
+        "title": "The club’s documents",
+        "words": "files folders upload archive"
+      },
+      "clubGoverning": {
+        "title": "Statutes, minutes and other governing documents",
+        "words": "bylaws policy annual board meeting plan organisation"
+      },
+      "clubFacilities": {
+        "title": "Book a hall or a pitch",
+        "words": "facility rent booking free time court"
+      },
+      "clubPrivacy": {
+        "title": "How the club handles personal data",
+        "words": "privacy policy notice gdpr"
+      },
+      "clubCalendar": {
+        "title": "The whole club’s calendar",
+        "words": "schedule all groups activities overview"
+      },
+      "clubProgrammes": {
+        "title": "Programmes and templates for camps and cups",
+        "words": "schedule competition running order"
+      },
+      "clubTraining": {
+        "title": "Find exercises in the training library",
+        "words": "drills sessions bank"
+      },
+      "clubTrainingNew": {
+        "title": "Write a new exercise or session",
+        "words": "drill create"
+      },
+      "clubEventNew": {
+        "title": "Create an event",
+        "words": "cup camp competition annual meeting party new"
+      },
+      "clubAnnouncements": {
+        "title": "The club’s announcements and drafts",
+        "words": "newsletter sent archive"
+      },
+      "clubAnnouncementNew": {
+        "title": "Write an announcement to the whole club",
+        "words": "send information email news message all members"
+      },
+      "clubChannelNew": {
+        "title": "Create a chat channel in the club",
+        "words": "new"
+      },
+      "clubGroupNew": {
+        "title": "Create a group or a team",
+        "words": "new squad section add"
+      },
+      "clubMatchFormats": {
+        "title": "Match formats and line-ups",
+        "words": "formation rules sport"
+      },
+      "clubMembers": {
+        "title": "Search the member register",
+        "words": "members find person list"
+      },
+      "clubMemberNew": {
+        "title": "Add a member",
+        "words": "new register enrol person"
+      },
+      "clubMemberImport": {
+        "title": "Import members from a file",
+        "words": "excel csv move register load"
+      },
+      "clubMemberExport": {
+        "title": "Export the member register",
+        "words": "excel csv download list"
+      },
+      "clubInvitations": {
+        "title": "Invite members and leaders",
+        "words": "invitation link code email send recruit"
+      },
+      "clubJoinRequests": {
+        "title": "Answer membership applications",
+        "words": "approve decline new members"
+      },
+      "clubWaitlists": {
+        "title": "The club’s waiting lists",
+        "words": "queue offer place"
+      },
+      "clubDuplicates": {
+        "title": "Merge duplicate people",
+        "words": "same person twice combine"
+      },
+      "clubSizes": {
+        "title": "List of clothing sizes",
+        "words": "clothes order shirts kit"
+      },
+      "clubRoleMatrix": {
+        "title": "Give someone a role in the club",
+        "words": "permission role matrix board treasurer secretary chair assign rights"
+      },
+      "clubRoles": {
+        "title": "Roles and what they may do",
+        "words": "permissions rights create role change organisation"
+      },
+      "clubRoleHolders": {
+        "title": "See who may do what",
+        "words": "permission rights"
+      },
+      "administrators": {
+        "title": "The club’s administrators",
+        "words": "admin responsible at least two"
+      },
+      "clubManagers": {
+        "title": "Add or change a club manager",
+        "words": "hand over transfer admin administrator"
+      },
+      "administration": {
+        "title": "Administration: everything in one place",
+        "words": "admin settings run the club"
+      },
+      "clubSettings": {
+        "title": "The club’s settings",
+        "words": "name language time zone address phone email organisation number country"
+      },
+      "clubProfiles": {
+        "title": "Choose what the club does",
+        "words": "activity sport choir scouts profile tools"
+      },
+      "clubProfileNew": {
+        "title": "Create an activity profile of your own",
+        "words": "own words fields"
+      },
+      "clubBadges": {
+        "title": "The club’s badges",
+        "words": "scout award"
+      },
+      "clubLocations": {
+        "title": "Add and change places",
+        "words": "location venue hall pitch address map"
+      },
+      "clubBookingRequests": {
+        "title": "Answer booking requests",
+        "words": "facility rent approve"
+      },
+      "clubDuties": {
+        "title": "Duties and volunteering",
+        "words": "kiosk shifts staffing"
+      },
+      "clubPlugins": {
+        "title": "Add-ons and country packs",
+        "words": "plugin integration connect country"
+      },
+      "clubAutomations": {
+        "title": "Automatic messages and events",
+        "words": "automation welcome letter reminder rule"
+      },
+      "clubAutomationCatalogue": {
+        "title": "Choose a ready-made automation",
+        "words": "template catalogue"
+      },
+      "clubApplets": {
+        "title": "The club’s own automations",
+        "words": "applet"
+      },
+      "clubAppletNew": {
+        "title": "Build an automation",
+        "words": "applet create rule"
+      },
+      "clubWatches": {
+        "title": "News from the federations",
+        "words": "watch grants foundations rss"
+      },
+      "clubWatchSources": {
+        "title": "Choose which news sources are watched",
+        "words": "federation rss source"
+      },
+      "clubPublicSite": {
+        "title": "The club’s website, logo and colours",
+        "words": "public page crest theme look"
+      },
+      "clubPublicPosts": {
+        "title": "News on the website",
+        "words": "publish article review"
+      },
+      "clubPublicPostNew": {
+        "title": "Write a news item on the website",
+        "words": "publish article"
+      },
+      "clubStorage": {
+        "title": "The club’s storage space",
+        "words": "files room full"
+      },
+      "clubAccounting": {
+        "title": "Bookkeeping",
+        "words": "accounting closing chart of accounts financial year vat"
+      },
+      "clubVouchers": {
+        "title": "Vouchers",
+        "words": "bookkeeping entries"
+      },
+      "clubVoucherNew": {
+        "title": "Enter a voucher",
+        "words": "bookkeeping new receipt post"
+      },
+      "clubAccountingReports": {
+        "title": "Income statement, balance sheet and ledger",
+        "words": "financial report vat"
+      },
+      "clubBudget": {
+        "title": "The club’s budget",
+        "words": "finance plan forecast"
+      },
+      "clubBudgetCompare": {
+        "title": "Compare budgets",
+        "words": "finance difference year"
+      },
+      "clubBudgetCategories": {
+        "title": "The budget’s categories",
+        "words": "lines accounts"
+      },
+      "clubFees": {
+        "title": "Membership and training fees",
+        "words": "unpaid overview"
+      },
+      "clubFeePlans": {
+        "title": "Set the amounts of the fees",
+        "words": "price fee plan membership family discount"
+      },
+      "clubFeeRuns": {
+        "title": "Send invoices to the members",
+        "words": "bill invoicing fees"
+      },
+      "clubInvoices": {
+        "title": "The members’ invoices",
+        "words": "unpaid paid register payment credit"
+      },
+      "clubFeeReminders": {
+        "title": "Remind about unpaid fees",
+        "words": "reminder overdue"
+      },
+      "clubFeeCredits": {
+        "title": "The members’ credits",
+        "words": "balance"
+      },
+      "clubFeeSettings": {
+        "title": "Settings for invoices and fees",
+        "words": "terms bank giro due date"
+      },
+      "clubPayments": {
+        "title": "Payments to the club",
+        "words": "refund card"
+      },
+      "clubExpenses": {
+        "title": "Approve expense claims",
+        "words": "attest receipt mileage"
+      },
+      "clubPayouts": {
+        "title": "Payouts",
+        "words": "expenses pay out bank file"
+      },
+      "clubPayoutNew": {
+        "title": "Pay out approved expenses",
+        "words": "payout bank file new"
+      },
+      "clubCashDesks": {
+        "title": "Team cash desks",
+        "words": "team money fund"
+      },
+      "clubCashDeskCategories": {
+        "title": "The categories of the cash desks",
+        "words": "account"
+      },
+      "clubGrants": {
+        "title": "Report activity grants",
+        "words": "subsidy funding attendance municipality"
+      },
+      "clubBilling": {
+        "title": "The club’s subscription to {product}",
+        "words": "pay licence plan upgrade price"
+      },
+      "clubAudit": {
+        "title": "Log of who did what",
+        "words": "audit events security"
+      },
+      "clubHistory": {
+        "title": "All changes in the club",
+        "words": "history change log undo earlier"
+      },
+      "clubProtected": {
+        "title": "Members with protected identity",
+        "words": "secrecy hidden"
+      },
+      "clubProfileViews": {
+        "title": "See who opened members’ profiles",
+        "words": "views access log"
+      },
+      "clubSafeguarding": {
+        "title": "Safeguarding cases",
+        "words": "report abuse bullying child protection"
+      },
+      "clubBackgroundChecks": {
+        "title": "Follow up background checks",
+        "words": "police record leaders"
+      },
+      "groupHome": {
+        "title": "Open a group or a team",
+        "words": "go to page"
+      },
+      "groupActivityNew": {
+        "title": "Add a new training or match",
+        "words": "activity create call up competition meeting"
+      },
+      "groupSeriesNew": {
+        "title": "Add recurring training",
+        "words": "series every week repeat schedule term"
+      },
+      "groupAttendance": {
+        "title": "See the group’s attendance",
+        "words": "absence list statistics"
+      },
+      "groupMembers": {
+        "title": "Add and remove members of a group",
+        "words": "players leaders coach team squad"
+      },
+      "groupGuest": {
+        "title": "Add a guest to a group",
+        "words": "guest player borrow trial"
+      },
+      "groupEdit": {
+        "title": "Change a group’s details",
+        "words": "name age places edit team"
+      },
+      "groupMove": {
+        "title": "Move a group to another section",
+        "words": "organisation"
+      },
+      "groupArchive": {
+        "title": "Archive a group",
+        "words": "remove delete close team"
+      },
+      "groupProfile": {
+        "title": "Choose what a group does",
+        "words": "sport activity profile"
+      },
+      "groupParts": {
+        "title": "Divide the group into parts",
+        "words": "patrols voices lines"
+      },
+      "groupMemberDetails": {
+        "title": "Details about the members of a group",
+        "words": "position field"
+      },
+      "groupWaitlist": {
+        "title": "A group’s waiting list",
+        "words": "queue offer place"
+      },
+      "groupAnnouncements": {
+        "title": "Write an announcement to a group",
+        "words": "send information team email parents message"
+      },
+      "groupChannelNew": {
+        "title": "Create a chat channel for a group",
+        "words": "team new"
+      },
+      "groupDocuments": {
+        "title": "A group’s documents",
+        "words": "files folders upload team"
+      },
+      "groupBookings": {
+        "title": "Book a hall for a group",
+        "words": "facility pitch booking"
+      },
+      "groupCarpools": {
+        "title": "A group’s car pools",
+        "words": "lift ride statistics"
+      },
+      "groupDuties": {
+        "title": "Share out duties in a group",
+        "words": "kiosk shifts parents volunteering"
+      },
+      "groupProgrammes": {
+        "title": "A group’s programmes",
+        "words": "camp cup running order"
+      },
+      "groupSizes": {
+        "title": "Clothing sizes and shirt numbers in a group",
+        "words": "clothes kit jersey"
+      },
+      "groupDietary": {
+        "title": "Food allergies in a group",
+        "words": "diet food camp"
+      },
+      "groupConsents": {
+        "title": "See who may be in photos",
+        "words": "consent picture gdpr"
+      },
+      "groupFees": {
+        "title": "See who in the group has paid",
+        "words": "fees unpaid"
+      },
+      "groupCashDesk": {
+        "title": "A group’s cash desk",
+        "words": "team money income costs"
+      },
+      "groupBudget": {
+        "title": "A group’s budget",
+        "words": "team finance"
+      },
+      "groupMoney": {
+        "title": "The section’s money",
+        "words": "finance desks sum"
+      },
+      "groupReached": {
+        "title": "All members of a section",
+        "words": "reached people collection"
+      },
+      "groupCollection": {
+        "title": "Choose the groups in a collection",
+        "words": "grouping"
+      },
+      "groupPlayingTime": {
+        "title": "Playing time this season",
+        "words": "match substitutions minutes statistics"
+      },
+      "groupRules": {
+        "title": "Match rules for the team",
+        "words": "format rule card referee"
+      },
+      "groupWorks": {
+        "title": "Repertoire and sheet music",
+        "words": "choir orchestra piece"
+      },
+      "groupBadges": {
+        "title": "Award badges",
+        "words": "scout"
+      },
+      "groupPublicPage": {
+        "title": "The team’s page on the website",
+        "words": "public show squad"
+      },
+      "groupPublicPosts": {
+        "title": "The team’s posts on the website",
+        "words": "match report blog"
+      },
+      "groupPublicPostNew": {
+        "title": "Write a post or a match report",
+        "words": "blog website publish"
+      },
+      "groupHistory": {
+        "title": "Changes in a group",
+        "words": "history log earlier"
+      },
+      "opsClubTypes": {
+        "title": "Operator console: club types",
+        "words": "installation"
+      },
+      "opsPlugins": {
+        "title": "Installed add-ons",
+        "words": "operator plugin"
+      },
+      "opsApplets": {
+        "title": "Review shared automations",
+        "words": "operator applet"
+      },
+      "opsSources": {
+        "title": "News sources for all clubs",
+        "words": "operator watch"
+      },
+      "opsNetworks": {
+        "title": "Suspicious networks",
+        "words": "operator security block"
+      },
+      "opsBilling": {
+        "title": "The clubs’ subscriptions",
+        "words": "operator billing"
+      }
     }
   }
 }

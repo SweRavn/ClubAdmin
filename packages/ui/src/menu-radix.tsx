@@ -59,6 +59,7 @@ export function RadixMenu({ label, trigger, items, testId }: MenuProps) {
                   form={item.form}
                   name={item.name}
                   value={item.value}
+                  aria-current={item.current ? "true" : undefined}
                   className={itemClass}
                 >
                   {item.label}
