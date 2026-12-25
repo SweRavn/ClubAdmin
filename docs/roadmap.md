@@ -129,6 +129,7 @@ built since is under "Status"):
 | P3.23 | Activity profiles: sport, music, scouting | Built | – |
 | P3.24 | Volleyball at every level, rule cards | Built | – |
 | P3.25 | My training | Designed | All of it; last in the phase |
+| P3.26 | Operator console and the care of the database | Planned, for the maintainer to decide ([ADR 0084](adr/0084-operator-console.md)) | All of it; part A (the database) first, B and C before the first real club |
 
 Phases 0–2 and [Fas S](#fas-s--security-before-launch) are built;
 [Fas D](#fas-d--democratic-club-governance) follows Phase 3, apart from D.1,
@@ -182,6 +183,7 @@ have settled.
 | [P3.23](prompts/P3.23-activity-profiles.md) (built) | **Activity profiles: sport, music and scouting** (ADR 0073, accepted 2026-12-23; part A built: profiles, own kinds and details, parts of a group, tools; part B built: choir, orchestra and music teaching, with a repertoire, sheet music and a concert's programme, also offline in the app; part C built: scout troop, with patrols and badges). A group chooses what it does, or has it from its section: its own words, kinds of activity, fields, parts (voices, patrols, lines) and tools. Match documentation moves in as the first tool; music gets a repertoire, scouting badges. Clubs make profiles of their own without code. | P3.20, P3.22 | ADR 0073 |
 | [P3.24](prompts/P3.24-volleyball-and-rule-cards.md) (built) | **Volleyball at every level, beach, and the rules at hand** (ADR 0073, accepted 2026-12-23; part A built: the forms, their ways to play, rule cards and the tool "Regler"; part B built: who serves and who rests, from the score). Kidsvolley levels 1 to 3, 4 v 4 levels 4 to 7, six a side, beach and junior beach as game forms; a rule card for each, also without a network; who serves next, computed from the score. | P3.23 | ADR 0073 |
 | [P3.25](prompts/P3.25-my-training.md) (designed) | **My training ("Min träning")** (ADR 0082, decided 2026-12-24). A personal overview of one's own training: the clubs' sessions and workouts of one's own (running, walking, gym, swimming, skiing first, as modules), tracking by GPS in the app with pace, distance and a map, weights at the gym. Everything tracked can be shared with the coach, and the person chooses what, per team; coaches comment and suggest workouts; friends follow each other. Belongs to the person, not the club; routes are cut before anyone else sees them; maps from our own server. | P3.9–P3.15 | — |
+| [P3.26](prompts/P3.26-operator-console.md) (planned) | **The operator console and the care of the database** (ADR 0084, proposed 2026-12-25). `/ops` grows into one place to run Laganda: what is wrong and what needs a decision, prepared actions for clubs in trouble, support cases with access the club gives, messages to every club, updates of the server and the app, jobs and automations, billing. First the database: covered indexes removed, missing ones added, statistics every night and a weekly report without personal data. | P1.13, P3.16, P3.17 | ADR 0084 |
 
 **Licences for shared training plans (P3.13).** When a leader shares an
 exercise or a session plan outside the club, the licence says what others
