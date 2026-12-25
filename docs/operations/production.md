@@ -964,8 +964,8 @@ data, but not how many people one machine serves at once (ADR 0070):
   place of an event, an offer accepted twice, two payments for one
   request) asserting that nothing is overbooked or counted twice.
 
-**A measured run** on a test machine of the reference size (4 vCPU / 8 GB,
-for example Hetzner CPX31 or CX32), with a domain under `.test` (or no
+**A measured run** on a test machine of the reference size (4 vCPU / 8 GB),
+with a domain under `.test` (or no
 public DNS at all) so that load-test mode is allowed:
 
 ```sh

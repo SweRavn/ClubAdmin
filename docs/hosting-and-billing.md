@@ -181,8 +181,7 @@ See ADR 0045.
 
 ## Hosted service: suggested setup
 
-- EU providers only. Example: application and database at one EU provider
-  (e.g. Hetzner, UpCloud, Scaleway, or Swedish Elastx/Safespring), backups at a
+- EU providers only. Example: application and database at one EU provider, backups at a
   **different** provider in another EU country.
 - Start: 2 app nodes, managed or replicated PostgreSQL (primary + streaming
   replica), Valkey, object storage, CDN. Docker Compose per node, deployments

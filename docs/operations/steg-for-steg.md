@@ -5,10 +5,10 @@ test. Här står ordningen; detaljerna finns i guiderna som länkas.
 
 ## 0. Innan du börjar
 
-- [ ] Två servrar hos Hetzner med Ubuntu 24.04: den skarpa med minst 4 vCPU,
+- [ ] Två servrar i EU med Ubuntu 24.04: den skarpa med minst 4 vCPU,
       8 GB minne och 80 GB disk, testservern med minst 2 vCPU och 4 GB.
 - [ ] En SSH-nyckel, skapad på din egen dator och inlagd när servern skapas:
-      `ssh-keygen -t ed25519 -f ~/.ssh/laganda_hetzner -C "laganda-prod"`
+      `ssh-keygen -t ed25519 -f ~/.ssh/laganda_server -C "laganda-prod"`
 - [ ] Brandvägg: bara 22 (SSH), 80 och 443 öppna in.
 - [ ] En e-postleverantör, med SMTP-adress, användare och lösenord.
 - [ ] En lösenordshanterare för `.env`, nycklar och engångslösenord.
@@ -78,7 +78,7 @@ Checklista: [second-factor.md](second-factor.md).
 
 Guide: [infra/backup/README.md](../../infra/backup/README.md).
 
-- [ ] Tre låsta lagringsytor hos en annan leverantör än Hetzner: kopior, filer
+- [ ] Tre låsta lagringsytor hos en annan leverantör än servrarnas: kopior, filer
       och granskningslogg. `pnpm ops:object-lock` ska godkänna dem.
 - [ ] En låst lagringsyta till för serverns loggar, med en nyckel som bara får
       skriva: ["The logs outside the

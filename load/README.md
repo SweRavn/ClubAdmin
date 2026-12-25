@@ -80,5 +80,5 @@ raw numbers in `summary.json`, the samples in `resources.tsv` and
 `load-test`): the production stack built from the commit, `load --size 10`,
 a quarter of the rates for three minutes, budgets doubled (GitHub's runner
 is not the reference machine; the numbers show regressions). The published
-numbers come from a run on the reference machine (4 vCPU / 8 GB at
-Hetzner), in `docs/performance.md`.
+numbers come from a run on the reference machine (4 vCPU / 8 GB,
+rented), in `docs/performance.md`.
