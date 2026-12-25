@@ -71,7 +71,10 @@ system, and the catalogue must not grow by hundreds of hand-written sentences.
     cost does not grow). No actor or table indexes: filters by kind of
     record or person acting need a period of at most 90 days and run inside
     the club index's range. The audit log is small (one event per action)
-    and gets its filter indexes.
+    and gets its filter indexes. Since P3.13 the index ends with the table's
+    name (`record_changes_club_table_idx`, replacing it): the view names the
+    tables it shows, and rows of the others are passed over in the index
+    instead of being read (5,000 hidden changes: 438 pages became 77).
   - Capture stays synchronous in the writing transaction (ADR 0017: the
     history is complete by construction); it is not made asynchronous.
   - The panels are pages of their own, opened by a link: the detail pages

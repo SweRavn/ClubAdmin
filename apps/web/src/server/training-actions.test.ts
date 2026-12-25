@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { describe, expect, it } from "vitest";
+
+import { FORM_ACTIONS } from "./actions.ts";
+import { trainingItemOf } from "./training-actions.ts";
+
+const id = (n: number) => `0199a000-0000-7000-8000-00000000000${n}`;
+const [CLUB, ITEM, VERSION, A, B, C] = [1, 2, 3, 4, 5, 6].map(id) as [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+];
+const form = (entries: Record<string, string | string[]>) => {
+  const f = new FormData();
+  for (const [name, value] of Object.entries(entries)) {
+    for (const v of [value].flat()) f.append(name, v);
+  }
+  return f;
+};
+
+describe("an exercise as typed", () => {
+  const base = { kind: "exercise", title: " Kull ", language: "nb" };
+  it("is read whole, empty fields as nothing and a removed picture left out", () => {
+    const typed = trainingItemOf(
+      form({
+        ...base,
+        instructions: "Ett\r\n\r\nTvå",
+        ageFrom: "8",
+        tag: ["game", "unknown"],
+        "video.0.url": "",
+        "video.1.url": "https://example.org/film",
+        picture: [A, B],
+        [`alt.${B}`]: "Två lag",
+        removePicture: A,
+      }),
+    );
+    expect(typed).toEqual({
+      body: expect.objectContaining({
+        title: "Kull",
+        language: "nb",
+        profileKey: null,
+        instructions: "Ett\n\nTvå",
+        ageFrom: 8,
+        ageTo: null,
+        tags: ["game"],
+        videos: [{ url: "https://example.org/film", caption: null }],
+        pictures: [{ id: B, alt: "Två lag" }],
+      }) as unknown,
+    });
+  });
+
+  it("says what is wrong per field", () => {
+    const typed = trainingItemOf(
+      form({
+        kind: "exercise",
+        title: "",
+        ageFrom: "12",
+        ageTo: "9",
+        minutes: "700",
+        "video.0.url": "http://example.org",
+      }),
+    );
+    expect(typed).toEqual({
+      fields: {
+        title: "required",
+        ageTo: "too_small",
+        minutes: "invalid",
+        "video.0.url": "invalid_format",
+      },
+    });
+  });
+});
+
+describe("a session's blocks", () => {
+  const base = {
+    kind: "session",
+    title: "Tisdag",
+    "exercise.0": A,
+    "minutes.0": "10",
+    "text.0": "",
+    "exercise.1": "",
+    "minutes.1": "5",
+    "text.1": "Vila",
+    "exercise.2": B,
+    "newer.2": C,
+    "minutes.2": "20",
+    "text.2": "Två lag",
+  };
+  const blocks = (extra: Record<string, string>) => {
+    const typed = trainingItemOf(form({ ...base, ...extra }));
+    if (!("body" in typed)) return typed.fields;
+    return typed.body.blocks!.map((b) => [b.exerciseVersionId ?? b.text, b.minutes]);
+  };
+  it("are moved, taken out, renewed and added by the button used", () => {
+    expect(blocks({})).toEqual([
+      [A, 10],
+      ["Vila", 5],
+      [B, 20],
+    ]);
+    expect(blocks({ up: "1" })).toEqual([
+      ["Vila", 5],
+      [A, 10],
+      [B, 20],
+    ]);
+    expect(blocks({ dragged: "0", dropped: "2" })).toEqual([
+      ["Vila", 5],
+      [B, 20],
+      [A, 10],
+    ]);
+    // What is taken out may be wrong.
+    expect(blocks({ remove: "1", "minutes.1": "" })).toEqual([
+      [A, 10],
+      [B, 20],
+    ]);
+    expect(blocks({ useNewer: "2" })).toContainEqual([C, 20]);
+    expect(blocks({ add: `${C}:15` })).toHaveLength(4);
+    expect(blocks({ newText: "Samling", newMinutes: "3" })).toContainEqual(["Samling", 3]);
+  });
+  it("need minutes, and a text without an exercise", () => {
+    expect(blocks({ "minutes.0": "", "text.1": "" })).toEqual({
+      "minutes.0": "required",
+      "text.1": "required",
+    });
+  });
+});
+
+describe("the actions", () => {
+  it("save only onto the version that was opened", () => {
+    const save = (ifVersion: string) =>
+      FORM_ACTIONS["training-save"]!.call(
+        form({ clubId: CLUB, itemId: ITEM, ifVersion, kind: "exercise", title: "Kull" }),
+      );
+    expect(save("")).toEqual({ invalid: "item_changed" });
+    expect(save(VERSION)).toMatchObject({
+      method: "PUT",
+      path: `/api/v1/clubs/${CLUB}/training-items/${ITEM}`,
+      body: { ifVersion: VERSION, title: "Kull" },
+    });
+  });
+  it("open what was made in the editor", () => {
+    const made = FORM_ACTIONS["training-copy"]!.done(form({ clubId: CLUB, itemId: ITEM }), {
+      id: A,
+    });
+    expect(made).toBe(`/clubs/${CLUB}/training/${A}/edit?saved=1`);
+  });
+});

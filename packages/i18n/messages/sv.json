@@ -1298,7 +1298,12 @@
     "duty_buyout_too_late": "Det är för nära passet för att köpa loss det.",
     "duty_buyout_open": "Passet håller på att köpas loss eller bytas.",
     "duty_buyout_price_above_cap": "Priset är högre än föreningens högsta pris.",
-    "fee_credit_used": "Tillgodobeloppet är redan använt eller återbetalt."
+    "fee_credit_used": "Tillgodobeloppet är redan använt eller återbetalt.",
+    "item_changed": "Någon annan har sparat sedan du öppnade sidan. Kopiera det du har skrivit, ladda om sidan och försök igen.",
+    "training_item_archived": "Den är arkiverad. Välj \"Använd igen\" innan du ändrar den.",
+    "training_parts_invalid": "En övning har inga delar, och ett pass har inga bilder eller filmer.",
+    "training_exercise_unknown": "En av övningarna går inte att använda längre. Ladda om sidan och försök igen.",
+    "training_picture_unknown": "En av bilderna går inte att använda. Ta bort den och ladda upp den igen."
   },
   "memberExport": {
     "columns": {
@@ -3264,7 +3269,8 @@
       "feeCredits": "Tillgodo från fakturor",
       "dutyBuyouts": "Friköpta arbetspass",
       "expensePayouts": "Utbetalningar av utlägg",
-      "payoutAccount": "Konto för utbetalningar"
+      "payoutAccount": "Konto för utbetalningar",
+      "trainingItems": "Övningar och träningspass"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3808,6 +3814,9 @@
       "badge_changed": "{actor} ändrade ett märke",
       "person_badge_given": "{actor} delade ut ett märke",
       "person_badge_taken_back": "{actor} tog tillbaka ett märke",
+      "training_item_shown": "{actor} visade en övning eller ett pass för föreningens ledare",
+      "training_item_archived": "{actor} arkiverade en övning eller ett pass",
+      "training_item_deleted": "{actor} tog bort ett utkast till en övning eller ett pass",
       "match_rule_note_changed": "{actor} ändrade klubbens tillägg till reglerna",
       "group_match_formats_changed": "{actor} valde vilka spelformer gruppen har",
       "budget_created": "{actor} skapade en budget",
@@ -5014,6 +5023,11 @@
         "name": "Betala ut utlägg",
         "description": "Kan betala ut attesterade utlägg, se kontonumren i en utbetalning och markera den som betald. Aldrig sina egna. Kräver tvåstegsverifiering.",
         "example": "Kan till exempel ladda ner en betalfil till banken med veckans utlägg."
+      },
+      "club_training_library_manage": {
+        "name": "Sköta träningsbanken",
+        "description": "Kan ändra och arkivera alla övningar och träningspass i föreningens bank, också andras.",
+        "example": "Till exempel kan den som har rollen rätta en övning som en tidigare ledare skrev."
       }
     }
   },
@@ -8596,6 +8610,163 @@
     "manageOnWeb": "Lägg till och ändra föreningens märken på webben.",
     "everyoneIn": "Alla i {name}"
   },
+  "training": {
+    "title": "Träningsbank",
+    "intro": "Övningar och träningspass som föreningens ledare har skrivit. Kopiera det du vill använda och gör det till ditt.",
+    "new_exercise": "Ny övning",
+    "new_session": "Nytt träningspass",
+    "empty": "Banken är tom.",
+    "firstExercise": "Skriv din första övning",
+    "noMatches": "Inget passar sökningen.",
+    "search": "Sök på titel eller syfte",
+    "filter": "Filtrera",
+    "more": "Visa fler",
+    "all": "Alla",
+    "clear": "Rensa filtren",
+    "filters": {
+      "kind": "Typ",
+      "status": "Visa",
+      "language": "Språk",
+      "profile": "Verksamhet",
+      "tag": "Moment",
+      "age": "Ålder",
+      "players": "Antal deltagare",
+      "maxMinutes": "Högst antal minuter"
+    },
+    "statusFilter": {
+      "current": "Används",
+      "draft": "Mina utkast",
+      "archived": "Arkiverade"
+    },
+    "kinds": {
+      "exercise": "Övning",
+      "session": "Träningspass"
+    },
+    "statuses": {
+      "draft": "Utkast",
+      "club": "Visas för föreningens ledare",
+      "archived": "Arkiverad"
+    },
+    "draftHint": "Bara du ser utkastet.",
+    "archivedHint": "Finns inte längre i banken. Pass som har övningen behåller den.",
+    "tags": {
+      "warm_up": "Uppvärmning",
+      "technique": "Teknik",
+      "game": "Spel",
+      "strength": "Styrka",
+      "cool_down": "Nedvarvning"
+    },
+    "languages": {
+      "sv": "Svenska",
+      "en": "Engelska",
+      "nb": "Norska (bokmål)",
+      "nn": "Norska (nynorsk)",
+      "da": "Danska",
+      "fi": "Finska",
+      "is": "Isländska",
+      "de": "Tyska",
+      "fr": "Franska",
+      "es": "Spanska"
+    },
+    "fields": {
+      "title": "Titel",
+      "language": "Språk",
+      "profile": "Verksamhet",
+      "anyProfile": "Passar alla",
+      "purpose": "Syfte",
+      "instructions": "Så här gör ni",
+      "variations": "Varianter",
+      "coachingPoints": "Att tänka på för ledaren",
+      "ages": "Ålder",
+      "ageFrom": "Ålder från",
+      "ageTo": "Ålder till",
+      "players": "Deltagare",
+      "playersFrom": "Deltagare från",
+      "playersTo": "Deltagare till",
+      "minutes": "Minuter",
+      "plannedMinutes": "Passets längd i minuter",
+      "equipment": "Utrustning",
+      "area": "Yta",
+      "tags": "Moment"
+    },
+    "markdownHint": "Skriv **fetstil** med två stjärnor. Börja rader med - eller 1. för en lista.",
+    "noNames": "Skriv inga namn på barn.",
+    "years": {
+      "range": "{from, number}–{to, number} år",
+      "from": "från {from, number} år",
+      "to": "upp till {to, number} år"
+    },
+    "people": {
+      "range": "{from, number}–{to, number} deltagare",
+      "from": "minst {from, number} deltagare",
+      "to": "högst {to, number} deltagare"
+    },
+    "minutesShort": "{minutes, number} min",
+    "minutesUnit": "min",
+    "pictures": "Bilder",
+    "alt": "Beskriv bilden för den som inte ser den",
+    "altMissing": "Bild utan beskrivning",
+    "pictureUpload": "Lägg till bilden",
+    "pictureChoose": "Välj en teckning eller ett foto",
+    "pictureHelp": "JPEG, PNG eller WebP, högst {mb} MB. Visa inga personer som går att känna igen.",
+    "pictureProcessing": "Bilden kontrolleras. Den visas om en liten stund.",
+    "pictureFailed": "Bilden kunde inte användas. Ta bort den och prova en annan.",
+    "pictureRemove": "Ta bort bild {number, number}",
+    "pictureNumber": "Bild {number, number}",
+    "picturesFull": "En övning kan ha högst {max, number} bilder.",
+    "openPicture": "Öppna bilden i full storlek",
+    "videos": "Filmer",
+    "videoUrl": "Länk till en film",
+    "videoCaption": "Vad filmen visar",
+    "video": "Film ({host})",
+    "videoHint": "Länken öppnas på en annan webbplats. Töm fältet för att ta bort den.",
+    "blocks": "Passets delar",
+    "noBlocks": "Inga delar än.",
+    "planned": "{minutes, number} minuter planerade",
+    "plannedOf": "{minutes, number} av {length, number} minuter planerade",
+    "blockMinutes": "Minuter för {title}",
+    "blockText": "Anteckning till {title}",
+    "freeBlock": "Egen del",
+    "up": "Flytta upp {title}",
+    "down": "Flytta ner {title}",
+    "remove": "Ta bort {title} ur passet",
+    "newer": "Övningen har ändrats sedan den lades in.",
+    "useNewer": "Använd den nya versionen",
+    "addExercise": "Lägg till en övning",
+    "findExercise": "Sök bland övningarna",
+    "add": "Lägg till",
+    "addNamed": "Lägg till {title}",
+    "noExercises": "Inga övningar hittades.",
+    "addText": "Lägg till en egen del",
+    "newText": "Vad ni gör",
+    "newMinutes": "Minuter",
+    "blocksFull": "Ett pass kan ha högst {max, number} delar.",
+    "create": "Spara utkast",
+    "createHint": "Du kan lägga till bilder när övningen är sparad.",
+    "createSessionHint": "Du lägger till övningarna i nästa steg.",
+    "save": "Spara",
+    "saved": "Sparat.",
+    "edit": "Ändra",
+    "back": "Till träningsbanken",
+    "read": "Visa som den läses",
+    "show": "Visa för föreningens ledare",
+    "showHint": "Alla som planerar aktiviteter i föreningen kan då läsa och kopiera.",
+    "showSessionHint": "Alla som planerar aktiviteter i föreningen kan då läsa och kopiera passet och dina utkast i det.",
+    "copy": "Kopiera till ett eget utkast",
+    "archive": "Arkivera",
+    "delete": "Ta bort utkastet",
+    "restore": "Använd igen",
+    "print": "Skriv ut",
+    "removed": "Borttaget ur banken.",
+    "reload": "Ladda om sidan",
+    "usedIn": "Används i",
+    "author": "Skrevs av {name}",
+    "updated": "Ändrades {date}",
+    "credits": "Bygger på",
+    "creditLine": "{title} av {credit}, {licence}",
+    "creditChanged": "ändrad",
+    "noInstructions": "Ingen beskrivning än."
+  },
   "matchRules": {
     "title": "Regler",
     "intro": "Kort om reglerna, med våra egna ord. De officiella reglerna gäller.",
@@ -9275,6 +9446,11 @@
     },
     "schedule": {
       "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
+    },
+    "training": {
+      "library": "Sök bland övningar och träningspass som föreningens ledare har skrivit. Öppna en för att läsa, kopiera eller skriva ut den.",
+      "write": "Skriv och spara. Bara du ser utkastet tills du väljer ”Visa för föreningens ledare”.",
+      "item": "Så här ser den ut för andra ledare. Kopiera den om du vill göra en egen variant."
     }
   }
 }

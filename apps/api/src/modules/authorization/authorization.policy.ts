@@ -294,6 +294,11 @@ export const canMarkPublic = (actor: Actor, clubId: string, groups: readonly Gro
 const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
   actor.holds("group.badges.award", group) || actor.ownsGroup(group);
 
+/** Plans some group's activities, or manages the training library (P3.13). */
+const usesTrainingLibrary = (actor: Actor, clubId: string): boolean =>
+  !actor.onBehalfOf &&
+  (actor.holds("club.training_library.manage", clubId) || actor.managesAnyGroupActivities(clubId));
+
 /**
  * Who reads a group's roster: holders of `group.members.read`
  * (administrators), owners; for active groups also everyone in the group,
@@ -1581,6 +1586,20 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       isBookingRenter(actor, resource) ||
       (!actor.onBehalfOf && actor.holds("club.bookings.decide", resource.clubId)),
+  ),
+  // The training library (P3.13, ADR 0078): whoever plans some group's
+  // activities reads and writes; never members, players or guardians.
+  definePolicy("club.training_library.read", "club", ({ actor, resource }) =>
+    usesTrainingLibrary(actor, resource.clubId),
+  ),
+  definePolicy("club.training_library.contribute", "club", ({ actor, resource }) =>
+    usesTrainingLibrary(actor, resource.clubId),
+  ),
+  definePolicy(
+    "club.training_library.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.training_library.manage", resource.clubId),
   ),
   definePolicy(
     "club.activity_profiles.manage",

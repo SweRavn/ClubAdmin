@@ -80,6 +80,11 @@ let ids: {
   work: string;
   /** "Naturen", which nobody in Spejarna has (P3.23 part C). */
   badge: string;
+  /** Erik's session, "Fingerslag i trianglar" with a second version, and his upload (P3.13). */
+  session: string;
+  exercise: string;
+  exerciseVersion: string;
+  trainingPicture: string;
   sheetVersion: string;
   majaRequest: string;
   alvaPayment: string;
@@ -780,6 +785,139 @@ const CASES: Case[] = [
            (SELECT id FROM repertoire_works WHERE title = 'Budget')`,
       );
       await t.query("admin", "DELETE FROM repertoire_works WHERE title = 'Budget'");
+    },
+  },
+  // The training library (P3.13): SVK's seven items and Erik's draft, by the
+  // club's index; a session with its six exercises; writing, copying, showing.
+  {
+    route: "GET /api/v1/clubs/{clubId}/training-items",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items?q=boll&limit=20`,
+    // Measured 2→6 pages.
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}`,
+    // Measured 8→19 pages.
+    statements: 5,
+    pages: 35,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-items",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items`,
+    body: () => ({
+      kind: "session",
+      title: "Budget",
+      language: "sv",
+      blocks: [{ minutes: 10, exerciseVersionId: ids.exerciseVersion }],
+    }),
+    // Measured 90→126 pages.
+    statements: 10,
+    pages: 190,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
+    },
+  },
+  {
+    route: "PUT /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.exercise}`,
+    body: () => ({
+      ifVersion: ids.exerciseVersion,
+      title: "Fingerslag i trianglar",
+      language: "sv",
+    }),
+    // Measured 71→99 pages.
+    statements: 11,
+    pages: 150,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_items SET current_version_id = $2 WHERE id = $1", [
+        ids.exercise,
+        ids.exerciseVersion,
+      ]);
+      await t.query("admin", "DELETE FROM training_item_versions WHERE item_id = $1 AND id <> $2", [
+        ids.exercise,
+        ids.exerciseVersion,
+      ]);
+    },
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}`,
+    body: () => ({ status: "club" }),
+    // Measured 52→75 pages.
+    statements: 9,
+    pages: 110,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_items SET status = 'archived' WHERE id = $1", [
+        ids.session,
+      ]);
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    route: "DELETE /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.exercise}`,
+    // Measured 40→48 pages.
+    statements: 3,
+    pages: 75,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_items SET status = 'club' WHERE id = $1", [
+        ids.exercise,
+      ]);
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-items/{itemId}/copies",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/copies`,
+    body: () => ({ title: "Budget" }),
+    // Measured 220→279 pages.
+    statements: 13,
+    pages: 400,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-pictures",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-pictures`,
+    body: () => ({ contentType: "image/png", size: 1000 }),
+    // Measured 28→31 pages.
+    statements: 2,
+    pages: 50,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_pictures WHERE size = 1000");
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-pictures/{pictureId}/uploaded",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-pictures/${ids.trainingPicture}/uploaded`,
+    // Measured 47→48 pages.
+    statements: 3,
+    pages: 75,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_pictures SET status = 'uploading' WHERE id = $1", [
+        ids.trainingPicture,
+      ]);
     },
   },
   // Badges (P3.23 part C): Spejarna's fifteen people and what they have, by the
@@ -1751,7 +1889,7 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/history`,
     // P2.9: 4 statements, 87→103 pages (SVK's history holds its programme now).
     // 2026-12-21: 73→104 locally, up to 78→122 in CI. The page of 51 changes is
-    // read through record_changes_club_keyset_idx; with the load clubs writing
+    // read through record_changes_club_table_idx; with the load clubs writing
     // at the same time, SVK's newest rows lie on more heap pages, at most one
     // per row: bounded by the page size, not by the data.
     statements: 4,
@@ -3921,6 +4059,14 @@ const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ??
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
 
+/**
+ * The audit events of the training cases. SVK's audit log is measured too: it
+ * reads names only when an event on its page is about something with a name,
+ * so these on the first page would change its number of statements (2 to 4).
+ */
+const forgetTrainingEvents = () =>
+  t.query("admin", "DELETE FROM audit.events WHERE resource_type = 'training_item'");
+
 /** The history of the booking cases' writes: SVK's own history is measured too. */
 const forgetBookingHistory = () =>
   t.query(
@@ -4105,7 +4251,26 @@ beforeAll(async () => {
     "SELECT id FROM badges WHERE club_id = $1 AND name = 'Naturen'",
     [key("sjs")],
   );
-  ids = { ...rows[0]!, ...sheets.rows[0]!, badge: badge.rows[0]!.id, picture: picture.rows[0]!.id };
+  const training = await t.query<
+    Pick<typeof ids, "session" | "exercise" | "exerciseVersion" | "trainingPicture">
+  >(
+    "admin",
+    `WITH p AS (INSERT INTO training_pictures (club_id, content_type, size, uploaded_by_person_id)
+       VALUES ($1, 'image/png', 2000, $2) RETURNING id)
+     SELECT s.id AS session, e.id AS exercise, e.current_version_id AS "exerciseVersion",
+       p.id AS "trainingPicture"
+     FROM p, training_items s, training_items e
+     WHERE s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
+       AND e.title = 'Fingerslag i trianglar'`,
+    [key("svk"), key("erik")],
+  );
+  ids = {
+    ...rows[0]!,
+    ...sheets.rows[0]!,
+    ...training.rows[0]!,
+    badge: badge.rows[0]!.id,
+    picture: picture.rows[0]!.id,
+  };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
     for (const setting of [
@@ -4171,6 +4336,19 @@ beforeAll(async () => {
      SELECT b.club_id, b.id, m.person_id, current_date
      FROM b JOIN club_memberships m ON m.club_id = b.club_id AND m.status = 'active'
      ON CONFLICT DO NOTHING`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // The training library (P3.13): fifty exercises in every load club
+  // (not the demo clubs, as above).
+  await t.query(
+    "admin",
+    `WITH i AS (
+       INSERT INTO training_items (club_id, kind, status, shown_at, current_version_id, title, language)
+       SELECT c.id, 'exercise', 'club', now(), uuidv7(), 'Budget boll ' || n, 'sv'
+       FROM clubs c, generate_series(1, 50) n WHERE NOT c.id = ANY ($1::uuid[])
+       RETURNING id, club_id, current_version_id)
+     INSERT INTO training_item_versions (id, club_id, item_id, number, content)
+     SELECT current_version_id, club_id, id, 1, '{"title": "Budget"}' FROM i`,
     [data.clubs.map((c) => c.id)],
   );
   // VACUUM as well: a measurement must not depend on whether autovacuum has

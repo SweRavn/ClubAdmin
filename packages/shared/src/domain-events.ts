@@ -391,6 +391,12 @@ export const DOMAIN_EVENTS = {
     personId: id,
     reason: z.enum(["offensive", "not_a_portrait", "shows_others"]),
   }),
+  /**
+   * The training library's pictures (P3.13): one is uploaded and waits for
+   * the worker; some were deleted, and their stored images go.
+   */
+  "training.picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  "training.pictures.deleted": z.object({ pictureIds: z.array(id).min(1).max(1000) }),
   /** A note's recording is uploaded (P3.22): the worker scans it before anyone can listen. */
   "match.note.uploaded": z.object({ clubId: id, noteId: id }),
   /** A note with a recording is gone, however (written by a trigger): the recording goes too. */

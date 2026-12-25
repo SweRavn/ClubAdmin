@@ -144,6 +144,10 @@ export function withFallback(locale: Locale): Catalogue {
 
 /** Namespaces whose keys are the values of an API enum (roles, group kinds, ...). */
 export type EnumNamespace =
+  | "training.kinds"
+  | "training.statuses"
+  | "training.tags"
+  | "training.languages"
   | "matchRules.texts"
   | "matchRules.groups"
   | "matchRules.headings"

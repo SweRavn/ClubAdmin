@@ -60,6 +60,7 @@ export * from "./domain/schemas.ts";
 export * from "./domain/sections.ts";
 export * from "./domain/sizes.ts";
 export * from "./domain/suspicious-networks.ts";
+export * from "./domain/training.ts";
 export * from "./domain/waitlists.ts";
 export * from "./domain/watches.ts";
 export * from "./domain/zoned-time.ts";

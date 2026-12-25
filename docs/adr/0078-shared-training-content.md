@@ -1,8 +1,9 @@
 # 0078 — Shared training content: snapshots with a licence, never a window into another club
 
-**Status:** Accepted (2026-12-24, P3.13; not built). The licences were decided
+**Status:** Accepted (2026-12-24, P3.13). The licences were decided
 2026-11-30 and "video only as links" 2026-12-24; the points
-marked _chosen here_ were confirmed the same day. Builds on ADR 0023 (global tables), ADR 0061
+marked _chosen here_ were confirmed the same day. Part A (the club's own library) is built;
+nothing is shared outside a club yet. Builds on ADR 0023 (global tables), ADR 0061
 (processed pictures), ADR 0066 (the applet catalogue, the first content clubs
 share) and ADR 0073 (tools).
 

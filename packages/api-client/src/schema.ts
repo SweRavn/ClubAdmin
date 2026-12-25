@@ -8116,6 +8116,122 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/clubs/{clubId}/training-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The club's exercises and session plans, and the caller's drafts, the newest first
+     * @description Requires permission `club.training_library.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["TrainingLibrary_list"];
+    put?: never;
+    /**
+     * Write an exercise or a session plan; a draft until it is shown to the club's leaders
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["TrainingLibrary_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/training-items/{itemId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * An exercise or a session plan with its pictures, blocks and credits
+     * @description Requires permission `club.training_library.read` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    get: operations["TrainingLibrary_get"];
+    /**
+     * Save the item as a new version; plans that have the earlier one keep it
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    put: operations["TrainingLibrary_put"];
+    post?: never;
+    /**
+     * Archive the item; a draft that nothing uses is deleted
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    delete: operations["TrainingLibrary_remove"];
+    options?: never;
+    head?: never;
+    /**
+     * Show a draft to the club's leaders, or take an archived item back into use
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    patch: operations["TrainingLibrary_patch"];
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/training-items/{itemId}/copies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Copy the item to a draft of the caller's
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["TrainingLibrary_copy"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/training-pictures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start uploading a drawing or a photo for an exercise
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["TrainingLibrary_startPicture"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/clubs/{clubId}/training-pictures/{pictureId}/uploaded": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * The picture is uploaded: check it and make its images
+     * @description Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.
+     */
+    post: operations["TrainingLibrary_pictureUploaded"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/clubs/{clubId}/waitlists": {
     parameters: {
       query?: never;
@@ -21193,6 +21309,268 @@ export interface components {
       profile: components["schemas"]["ProfileReference"];
       enabled: boolean | null;
     };
+    TrainingItemList: {
+      items: components["schemas"]["TrainingItemSummary"][];
+      /** Format: uuid */
+      nextCursor: string | null;
+    };
+    TrainingItemSummary: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      kind: "exercise" | "session";
+      /** @enum {string} */
+      status: "draft" | "club" | "archived";
+      /** Format: uuid */
+      versionId: string;
+      title: string;
+      language: string;
+      profileKey: string | null;
+      ageFrom: number | null;
+      ageTo: number | null;
+      playersFrom: number | null;
+      playersTo: number | null;
+      minutes: number | null;
+      tags: string[];
+      own: boolean;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    TrainingItem: components["schemas"]["TrainingItemSummary"] & {
+      version: components["schemas"]["TrainingVersion"];
+      author: components["schemas"]["PersonSummary"] & (Record<string, never> | null);
+      canEdit: boolean;
+      usedIn: {
+        /** Format: uuid */
+        id: string;
+        title: string;
+      }[];
+    };
+    TrainingVersion: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      itemId: string;
+      /** @enum {string} */
+      kind: "exercise" | "session";
+      number: number;
+      /** Format: date-time */
+      createdAt: string;
+      content: components["schemas"]["TrainingContent"];
+      pictures: components["schemas"]["TrainingPicture"][];
+      blocks: components["schemas"]["TrainingBlock"][];
+      credits: components["schemas"]["TrainingCredit"][];
+    };
+    TrainingContent: {
+      title: string;
+      /** @enum {string} */
+      language: "sv" | "en" | "nb" | "nn" | "da" | "fi" | "is" | "de" | "fr" | "es";
+      /** @default null */
+      profileKey: string | null;
+      /** @default null */
+      purpose: string | null;
+      /** @default null */
+      instructions: string | null;
+      /** @default null */
+      variations: string | null;
+      /** @default null */
+      coachingPoints: string | null;
+      /** @default null */
+      ageFrom: number | null;
+      /** @default null */
+      ageTo: number | null;
+      /** @default null */
+      playersFrom: number | null;
+      /** @default null */
+      playersTo: number | null;
+      /** @default null */
+      minutes: number | null;
+      /** @default null */
+      equipment: string | null;
+      /** @default null */
+      area: string | null;
+      /** @default [] */
+      tags: ("warm_up" | "technique" | "game" | "strength" | "cool_down")[];
+      /** @default [] */
+      videos: components["schemas"]["TrainingVideo"][];
+    };
+    TrainingVideo: {
+      /** Format: uri */
+      url: string;
+      /** @default null */
+      caption: string | null;
+    };
+    TrainingPicture: {
+      /** Format: uuid */
+      id: string;
+      alt: string | null;
+      /** @enum {string} */
+      status: "uploading" | "processing" | "ready" | "failed";
+      width: number | null;
+      height: number | null;
+      images: {
+        /** Format: uri */
+        small: string;
+        /** Format: uri */
+        large: string;
+      } | null;
+    };
+    TrainingBlock: {
+      minutes: number;
+      text: string | null;
+      exercise: components["schemas"]["TrainingBlockExercise"];
+    };
+    TrainingBlockExercise: {
+      /** Format: uuid */
+      itemId: string | null;
+      /** Format: uuid */
+      versionId: string;
+      content: components["schemas"]["TrainingContent"];
+      pictures: components["schemas"]["TrainingPicture"][];
+      credits: components["schemas"]["TrainingCredit"][];
+      /** Format: uuid */
+      newerVersionId: string | null;
+    } | null;
+    TrainingCredit: {
+      /** Format: uuid */
+      sharedVersionId: string;
+      title: string;
+      credit: string;
+      /** @enum {string} */
+      licence: "cc-by-4.0" | "cc-by-sa-4.0" | "view-only";
+      /** Format: uri */
+      url: string | null;
+      changed: boolean;
+    };
+    CreateTrainingItem: {
+      /** @enum {string} */
+      kind: "exercise" | "session";
+      title: string;
+      /** @enum {string} */
+      language: "sv" | "en" | "nb" | "nn" | "da" | "fi" | "is" | "de" | "fr" | "es";
+      /** @default null */
+      profileKey: string | null;
+      /** @default null */
+      purpose: string | null;
+      /** @default null */
+      instructions: string | null;
+      /** @default null */
+      variations: string | null;
+      /** @default null */
+      coachingPoints: string | null;
+      /** @default null */
+      ageFrom: number | null;
+      /** @default null */
+      ageTo: number | null;
+      /** @default null */
+      playersFrom: number | null;
+      /** @default null */
+      playersTo: number | null;
+      /** @default null */
+      minutes: number | null;
+      /** @default null */
+      equipment: string | null;
+      /** @default null */
+      area: string | null;
+      /** @default [] */
+      tags: ("warm_up" | "technique" | "game" | "strength" | "cool_down")[];
+      /** @default [] */
+      videos: components["schemas"]["TrainingVideo"][];
+      /** @default [] */
+      pictures: {
+        /** Format: uuid */
+        id: string;
+        /** @default null */
+        alt: string | null;
+      }[];
+      /** @default [] */
+      blocks: {
+        minutes: number;
+        /** @default null */
+        text: string | null;
+        /**
+         * Format: uuid
+         * @default null
+         */
+        exerciseVersionId: string | null;
+      }[];
+    };
+    PatchTrainingItem: {
+      /** @enum {string} */
+      status: "club";
+    };
+    PutTrainingItem: {
+      /** Format: uuid */
+      ifVersion: string;
+      title: string;
+      /** @enum {string} */
+      language: "sv" | "en" | "nb" | "nn" | "da" | "fi" | "is" | "de" | "fr" | "es";
+      /** @default null */
+      profileKey: string | null;
+      /** @default null */
+      purpose: string | null;
+      /** @default null */
+      instructions: string | null;
+      /** @default null */
+      variations: string | null;
+      /** @default null */
+      coachingPoints: string | null;
+      /** @default null */
+      ageFrom: number | null;
+      /** @default null */
+      ageTo: number | null;
+      /** @default null */
+      playersFrom: number | null;
+      /** @default null */
+      playersTo: number | null;
+      /** @default null */
+      minutes: number | null;
+      /** @default null */
+      equipment: string | null;
+      /** @default null */
+      area: string | null;
+      /** @default [] */
+      tags: ("warm_up" | "technique" | "game" | "strength" | "cool_down")[];
+      /** @default [] */
+      videos: components["schemas"]["TrainingVideo"][];
+      /** @default [] */
+      pictures: {
+        /** Format: uuid */
+        id: string;
+        /** @default null */
+        alt: string | null;
+      }[];
+      /** @default [] */
+      blocks: {
+        minutes: number;
+        /** @default null */
+        text: string | null;
+        /**
+         * Format: uuid
+         * @default null
+         */
+        exerciseVersionId: string | null;
+      }[];
+    };
+    CopyTrainingItem: {
+      title?: string;
+    };
+    PictureUploadStarted: {
+      /** Format: uuid */
+      pictureId: string;
+      /** Format: uri */
+      uploadUrl: string;
+      headers: {
+        [key: string]: string;
+      };
+      /** Format: date-time */
+      uploadExpiresAt: string;
+    };
+    StartTrainingPicture: {
+      /** @enum {string} */
+      contentType: "image/jpeg" | "image/png" | "image/webp";
+      size: number;
+    };
     ClubWaitlists: {
       groups: {
         /** Format: uuid */
@@ -22776,6 +23154,9 @@ export interface components {
           | "booking_request.read"
           | "booking_request.decide"
           | "booking_request.cancel"
+          | "club.training_library.read"
+          | "club.training_library.contribute"
+          | "club.training_library.manage"
         )[];
       }[];
     };
@@ -24259,17 +24640,6 @@ export interface components {
         createdAt: string;
       } | null;
       hiddenInClub: boolean;
-    };
-    PictureUploadStarted: {
-      /** Format: uuid */
-      pictureId: string;
-      /** Format: uri */
-      uploadUrl: string;
-      headers: {
-        [key: string]: string;
-      };
-      /** Format: date-time */
-      uploadExpiresAt: string;
     };
     StartPictureUpload: {
       /** Format: uuid */
@@ -63855,6 +64225,725 @@ export interface operations {
         "application/json": components["schemas"]["PutClubTool"];
       };
     };
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_list: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        status?: "draft" | "club" | "archived";
+        kind?: "exercise" | "session";
+        q?: string;
+        language?: string;
+        profileKey?: string;
+        tag?: "warm_up" | "technique" | "game" | "strength" | "cool_down";
+        ageFrom?: number | null;
+        ageTo?: number | null;
+        players?: number;
+        maxMinutes?: number;
+      };
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItemList"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTrainingItem"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PutTrainingItem"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PatchTrainingItem"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_copy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CopyTrainingItem"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingItem"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_startPicture: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartTrainingPicture"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PictureUploadStarted"];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not logged in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not found, or not visible to the caller */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unexpected error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TrainingLibrary_pictureUploaded: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        clubId: string;
+        pictureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Done */
       204: {

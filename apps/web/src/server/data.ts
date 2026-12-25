@@ -255,6 +255,8 @@ import {
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
+  TrainingItemListSchema,
+  TrainingItemSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnreadCountSchema,
@@ -2096,6 +2098,16 @@ export const getRuleNote = cache((clubId: string, format: string) =>
 /** The club's badges (P3.23 part C); those who manage them see the archived ones too. */
 export const getClubBadges = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/badges`, BadgeListSchema),
+);
+/** The training library (P3.13); `query` is the filters and cursor. */
+export const getTrainingItems = cache((clubId: string, query: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/training-items?${query}`, TrainingItemListSchema),
+);
+export const getTrainingItem = cache((clubId: string, itemId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/training-items/${requireId(itemId)}`,
+    TrainingItemSchema,
+  ),
 );
 /** Who in the group has which; null for those who do not give them. */
 export const getGroupBadges = cache((groupId: string) =>

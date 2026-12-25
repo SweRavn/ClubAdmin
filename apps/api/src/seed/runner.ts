@@ -45,6 +45,7 @@ import { publicPagesDemoStep } from "./steps/public-pages.ts";
 import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
+import { trainingLibraryDemoStep } from "./steps/training-library.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
 import { SeedClock } from "./time.ts";
 
@@ -95,6 +96,8 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   repertoireDemoStep,
   // The scout troop's patrols and badges (P3.23 part C).
   badgesDemoStep,
+  // SVK's exercises and a session plan (P3.13).
+  trainingLibraryDemoStep,
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
   // Public club pages (P3.11): after the matches, whose results IKN shows.

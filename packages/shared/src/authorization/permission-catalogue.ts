@@ -323,6 +323,10 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "booking_request.read": derived("club.bookings.decide"),
   "booking_request.decide": derived("club.bookings.decide"),
   "booking_request.cancel": derived("club.bookings.decide"),
+  // The training library (P3.13): reading and writing follow planning activities.
+  "club.training_library.read": derived("group.activities.manage"),
+  "club.training_library.contribute": derived("group.activities.manage"),
+  "club.training_library.manage": role("club", "activities"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
@@ -488,6 +492,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.activity_profiles.manage",
       "club.facilities.manage",
       "club.bookings.decide",
+      "club.training_library.manage",
     ],
   },
   registrar: {

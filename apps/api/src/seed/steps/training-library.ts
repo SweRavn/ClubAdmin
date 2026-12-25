@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The training library (P3.13, ADR 0078; docs/seed-data.md): Erik has
+// written six exercises for Strandvikens Volleybollklubb and a session of
+// them, "Volleyboll 9 år — hösttermin", that the club's leaders see, and an
+// exercise that is still his draft. "Fingerslag i trianglar" has a drawing
+// (docs/demodata/training/, made for the demo) when the seed has object
+// storage, and a link to a film.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { sql } from "@laganda/db";
+import {
+  type CreateTrainingItemInput,
+  TRAINING_PICTURE_SIZES,
+  trainingPictureObjectKey,
+  type TrainingPictureSize,
+} from "@laganda/shared";
+
+import { demoDataDir } from "../demodata.ts";
+import type { DemoStep, SeedEnvironment } from "../environment.ts";
+
+/** Titles the request budgets and the e2e tests find. */
+export const DEMO_TRAINING = {
+  session: "Volleyboll 9 år — hösttermin",
+  exercise: "Fingerslag i trianglar",
+  draft: "Hoppserve steg för steg",
+} as const;
+
+const EXERCISES: (Partial<CreateTrainingItemInput> & { title: string; planned?: number })[] = [
+  {
+    title: "Kull med boll",
+    planned: 10,
+    purpose: "Bli varm och vänja sig vid bollen.",
+    instructions:
+      "Två spelare är kullare och har varsin boll. De kullar genom att röra vid någon med bollen, utan att kasta. Den som blir kullad tar över bollen.",
+    variations: "- Fler kullare\n- Alla måste studsa en egen boll",
+    minutes: 10,
+    playersFrom: 6,
+    playersTo: 20,
+    area: "Halva planen",
+    equipment: "2 bollar",
+    tags: ["warm_up", "game"],
+  },
+  {
+    title: DEMO_TRAINING.exercise,
+    planned: 15,
+    purpose: "Fingerslag med riktning och förflyttning efter slaget.",
+    instructions:
+      "Tre spelare står i en triangel med tre meter mellan sig.\n\n1. Slå fingerslag till nästa spelare.\n2. Följ bollen och ta den platsen.\n3. Räkna hur många slag ni klarar i rad.",
+    variations: "- Kasta och fånga först\n- Byt håll på signal\n- Lägg till ett bagger",
+    coachingPoints: "- Händerna i **trekant** över pannan\n- Böj benen före slaget",
+    minutes: 15,
+    playersFrom: 3,
+    playersTo: 18,
+    area: "En triangel med tre meters sida per lag",
+    equipment: "1 boll per tre spelare",
+    tags: ["technique"],
+    videos: [{ url: "https://www.youtube.com/watch?v=fingerslag", caption: "Så ser det ut" }],
+  },
+  {
+    title: "Bagger mot vägg",
+    planned: 10,
+    purpose: "Känna rätt träffyta på underarmarna.",
+    instructions: "Stå två meter från väggen. Slå bagger mot väggen och räkna slagen.",
+    variations: "- Varannan bagger, varannat fingerslag",
+    coachingPoints: "- Raka armar\n- Lyft med benen, inte med armarna",
+    minutes: 10,
+    playersFrom: 1,
+    equipment: "1 boll per spelare",
+    tags: ["technique"],
+  },
+  {
+    title: "Underhandsserve till mattor",
+    planned: 15,
+    purpose: "Serva över nätet mot ett mål.",
+    instructions: "Lägg ut fyra mattor på andra sidan nätet. Varje träff ger laget en poäng.",
+    variations: "- Serva närmare nätet\n- Olika poäng för olika mattor",
+    minutes: 15,
+    playersFrom: 4,
+    playersTo: 16,
+    equipment: "Nät, 4 mattor, många bollar",
+    tags: ["technique", "game"],
+  },
+  {
+    title: "Kidsvolley nivå 2, tre mot tre",
+    planned: 20,
+    purpose: "Spela match med det vi har övat på.",
+    instructions: "Spela tre mot tre på små planer. Byt motståndare var femte minut.",
+    minutes: 20,
+    playersFrom: 6,
+    playersTo: 24,
+    area: "Små planer med lågt nät",
+    tags: ["game"],
+  },
+  {
+    title: "Lugn stretch i ring",
+    planned: 5,
+    purpose: "Varva ner och prata om vad som gick bra.",
+    instructions: "Sitt i ring. Alla visar varsin övning och säger en sak som gick bra i dag.",
+    minutes: 5,
+    tags: ["cool_down"],
+  },
+];
+
+const COMMON = { language: "sv", profileKey: "volleyball", ageFrom: 8, ageTo: 10 } as const;
+
+/** The drawing as the worker would have made it (the seed runs no worker). */
+async function drawing(env: SeedEnvironment, clubId: string, personId: string) {
+  const storage = env.storage;
+  if (!storage) return [];
+  const images = (Object.entries(TRAINING_PICTURE_SIZES) as [TrainingPictureSize, number][]).map(
+    ([size, px]) => ({
+      size,
+      data: readFileSync(join(demoDataDir(), "training", `triangle-${px}.webp`)),
+    }),
+  );
+  const id = await env.db.withSystem("seed:training-library", { clubId }, async (tx) => {
+    const { rows } = await tx.execute<{ id: string }>(sql`
+      INSERT INTO public.training_pictures
+        (club_id, content_type, size, status, width, height, uploaded_by_person_id)
+      VALUES (${clubId}, 'image/webp', ${images.at(-1)!.data.length}, 'ready', 1600, 1000, ${personId})
+      RETURNING id`);
+    return rows[0]!.id;
+  });
+  for (const { size, data } of images)
+    await storage.putObject(trainingPictureObjectKey(id, size), data, "image/webp");
+  return [{ id, alt: "Tre spelare i en triangel. Pilar visar bollens väg och vart man springer." }];
+}
+
+export const trainingLibraryDemoStep: DemoStep = {
+  name: "training-library",
+  async run(env, _data, core) {
+    const id = (key: string) => {
+      const found = core.ids.get(key);
+      if (!found) throw new Error(`training library seed: unknown key ${key}`);
+      return found;
+    };
+    const library = env.services.trainingLibrary;
+    const erik = {
+      tenant: {
+        actorKind: "person" as const,
+        personId: id("erik"),
+        clubId: id("svk"),
+        requestId: "seed:training-library",
+      },
+      manages: false,
+    };
+    const pictures = await drawing(env, id("svk"), id("erik"));
+    const blocks: { minutes: number; text?: string; exerciseVersionId?: string }[] = [];
+    for (const { planned, ...exercise } of EXERCISES) {
+      const { version } = await library.create(erik, {
+        kind: "exercise",
+        ...COMMON,
+        ...exercise,
+        ...(exercise.title === DEMO_TRAINING.exercise ? { pictures } : {}),
+      });
+      blocks.push({ minutes: planned ?? 10, exerciseVersionId: version.id });
+    }
+    blocks.splice(4, 0, { minutes: 5, text: "Vattenpaus. Dela in lagen till spelet." });
+    // Shown to the club's leaders, and its exercises with it.
+    const session = await library.create(erik, {
+      kind: "session",
+      ...COMMON,
+      title: DEMO_TRAINING.session,
+      purpose: "En vanlig tisdag i höst: teknik i små grupper och mycket spel.",
+      minutes: 90,
+      playersFrom: 6,
+      playersTo: 18,
+      tags: ["technique", "game"],
+      blocks,
+    });
+    await library.show(erik, session.id);
+    await library.create(erik, {
+      kind: "exercise",
+      ...COMMON,
+      ageFrom: 12,
+      ageTo: null,
+      title: DEMO_TRAINING.draft,
+      instructions: "Börja med ansatsen utan boll.",
+      tags: ["technique"],
+    });
+  },
+};

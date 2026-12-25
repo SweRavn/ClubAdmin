@@ -744,6 +744,16 @@ async function clubPart(
           WHERE a.club_id = ${clubId} AND a.person_id = ${subjectId}
           ORDER BY a.awarded_on, a.id`),
       },
+      // Exercises and session plans they wrote for the club's leaders, each
+      // version of theirs (P3.13).
+      {
+        key: "trainingItems",
+        rows: await of(sql`
+          SELECT v.item_id AS id, i.kind, i.status, v.number AS version, v.content, v.created_at
+          FROM public.training_item_versions v JOIN public.training_items i ON i.id = v.item_id
+          WHERE v.club_id = ${clubId} AND v.created_by_person_id = ${subjectId}
+          ORDER BY v.created_at, v.id`),
+      },
       // Profile pictures the club has of the person (P3.3): the club's own;
       // the common one is in the platform's part.
       {

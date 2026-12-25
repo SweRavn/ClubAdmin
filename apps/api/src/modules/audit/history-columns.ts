@@ -1142,6 +1142,15 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "the public contacts, roles and functions (no people): on the settings page (public_site.contacts_changed)",
   "public.public_pictures":
     "the public page's pictures (type and size): on the settings page (public_site.logo_added)",
+  // The training library (P3.13, ADR 0078).
+  "public.training_items":
+    "the club's exercises and session plans (texts, the author's ID): on their pages (training_item.*)",
+  "public.training_item_versions":
+    "each saved version of an exercise or a plan (never changed): its item's page shows the latest",
+  "public.training_session_blocks": "a session plan's blocks (never changed): on the plan's page",
+  "public.training_pictures": "an exercise's pictures (their state and size): on the item's page",
+  "public.training_version_pictures":
+    "which pictures a version has (never changed): on the item's page",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",

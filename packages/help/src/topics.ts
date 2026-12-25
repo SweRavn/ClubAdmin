@@ -33,6 +33,9 @@ export const HELP_TOPICS = {
   "safeguarding.case": { page: "chat", section: "officers" },
   "safeguarding.cases": { page: "chat", section: "officers" },
   "schedule.mine": { page: "answer-activity", section: null },
+  "training.item": { page: "write-training-sessions", section: "share" },
+  "training.library": { page: "write-training-sessions", section: null },
+  "training.write": { page: "write-training-sessions", section: "exercise" },
 } as const satisfies Record<string, { page: string; section: string | null }>;
 
 /** The sets the remaining texts are written in (P3.14 part E). */

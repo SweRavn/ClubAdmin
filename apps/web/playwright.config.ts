@@ -175,7 +175,13 @@ export default defineConfig({
         // Facility booking (P3.15): Erik asks for SVK's hall, Mats answers; Anna
         // rents a court and Maja sees no name. Cancelled again at the end.
         { name: "bookings", testMatch: /bookings\.spec\.ts/, dependencies: ["public-pages"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["bookings"] },
+        // The training library (P3.13): Erik writes and archives, Johan copies.
+        {
+          name: "training-library",
+          testMatch: /training-library\.spec\.ts/,
+          dependencies: ["bookings"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["training-library"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

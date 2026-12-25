@@ -20,6 +20,7 @@ export async function ActionForm({
   guard,
   draft,
   multipart,
+  id,
 }: {
   action: string;
   children: ReactNode;
@@ -39,6 +40,8 @@ export async function ActionForm({
   draft?: string;
   /** The form has file fields (sent as multipart/form-data). */
   multipart?: boolean;
+  /** For buttons outside the form (`form="<id>"`). */
+  id?: string;
 }) {
   const [session, path, t, tAll] = await Promise.all([
     requireSession(),
@@ -67,6 +70,7 @@ export async function ActionForm({
       className={className}
       testId={testId}
       multipart={multipart}
+      id={id}
       fieldErrors={fieldErrors.length > 0 ? fieldErrors : undefined}
       guard={
         guarded

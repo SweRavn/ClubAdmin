@@ -65,6 +65,7 @@ import {
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
+import { TrainingLibraryService } from "./modules/training-library/index.ts";
 import type { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { BUNDLED_PLUGINS, bundledPlugins } from "./plugins.ts";
 
@@ -89,6 +90,7 @@ export interface CoreServices {
   groupParts: GroupPartsService;
   repertoire: RepertoireService;
   badges: BadgesService;
+  trainingLibrary: TrainingLibraryService;
   memberships: MembershipsService;
   guardianships: GuardianshipsService;
   joinRequests: JoinRequestsService;
@@ -303,6 +305,7 @@ export function createCoreServices(
     activityProfiles,
     groupParts,
     badges: new BadgesService(db, { members: groupParts, profiles: activityProfiles }),
+    trainingLibrary: new TrainingLibraryService(db, { storage: options.storage ?? null }),
     repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
     matches,
     matchNotes: new MatchNotesService(db, {

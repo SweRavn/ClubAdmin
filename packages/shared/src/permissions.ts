@@ -269,6 +269,12 @@ export const PERMISSIONS = [
   "booking_request.read",
   "booking_request.decide",
   "booking_request.cancel",
+  // The training library (P3.13, ADR 0078): read and written by those who
+  // plan some group's activities (derived); changing and archiving
+  // everybody's items is the club managers'.
+  "club.training_library.read",
+  "club.training_library.contribute",
+  "club.training_library.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

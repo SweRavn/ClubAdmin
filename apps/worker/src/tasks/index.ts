@@ -81,6 +81,11 @@ import {
 } from "./public-pages.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
+import {
+  cleanupTrainingPicturesTask,
+  deleteTrainingPictureObjectsTask,
+  processTrainingPictureTask,
+} from "./training-pictures.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
 import { watchesRetentionTask } from "./watches.ts";
 
@@ -239,6 +244,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "public_pages:delete_objects": deletePublicPictureObjectsTask(deps.storage ?? null),
     "public_pages:cleanup": cleanupPublicPicturesTask(deps.db, deps.storage ?? null),
+    "training:process_picture": processTrainingPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "training:delete_picture_objects": deleteTrainingPictureObjectsTask(deps.storage ?? null),
+    "training:cleanup_pictures": cleanupTrainingPicturesTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
@@ -391,6 +403,7 @@ export const crontab = [
   "29 * * * * documents:cleanup ?max=1",
   "31 * * * * pictures:cleanup ?max=1",
   "33 * * * * public_pages:cleanup ?max=1",
+  "19 3 * * * training:cleanup_pictures ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "33 3 * * * documents:unattached_receipts ?fill=2d",

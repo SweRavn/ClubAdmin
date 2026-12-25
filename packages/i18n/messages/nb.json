@@ -1298,7 +1298,12 @@
     "duty_buyout_too_late": "Det er for nær vakten til å kjøpe den fri.",
     "duty_buyout_open": "Vakten er i ferd med å kjøpes fri eller byttes.",
     "duty_buyout_price_above_cap": "Prisen er høyere enn klubbens høyeste pris.",
-    "fee_credit_used": "Tilgodebeløpet er allerede brukt eller refundert."
+    "fee_credit_used": "Tilgodebeløpet er allerede brukt eller refundert.",
+    "item_changed": "Noen andre har lagret siden du åpnet siden. Kopier det du har skrevet, last inn siden på nytt og prøv igjen.",
+    "training_item_archived": "Den er arkivert. Velg «Bruk igjen» før du endrer den.",
+    "training_parts_invalid": "En øvelse har ingen deler, og en økt har ingen bilder eller filmer.",
+    "training_exercise_unknown": "En av øvelsene kan ikke brukes lenger. Last inn siden på nytt og prøv igjen.",
+    "training_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og last det opp på nytt."
   },
   "memberExport": {
     "columns": {
@@ -3264,7 +3269,8 @@
       "feeCredits": "Tilgode fra fakturaer",
       "dutyBuyouts": "Frikjøpt dugnad",
       "expensePayouts": "Utbetalinger av utlegg",
-      "payoutAccount": "Konto for utbetalinger"
+      "payoutAccount": "Konto for utbetalinger",
+      "trainingItems": "Øvelser og treningsøkter"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3808,6 +3814,9 @@
       "badge_changed": "{actor} endret et merke",
       "person_badge_given": "{actor} delte ut et merke",
       "person_badge_taken_back": "{actor} tok tilbake et merke",
+      "training_item_shown": "{actor} viste en øvelse eller en økt for klubbens ledere",
+      "training_item_archived": "{actor} arkiverte en øvelse eller en økt",
+      "training_item_deleted": "{actor} slettet et utkast til en øvelse eller en økt",
       "match_rule_note_changed": "{actor} endret klubbens tillegg til reglene",
       "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har",
       "budget_created": "{actor} opprettet et budsjett",
@@ -5014,6 +5023,11 @@
         "name": "Betale ut utlegg",
         "description": "Kan betale ut attesterte utlegg, se kontonumrene i en utbetaling og markere den som betalt. Aldri sine egne. Krever totrinnsbekreftelse.",
         "example": "Kan for eksempel laste ned en betalingsfil til banken med ukens utlegg."
+      },
+      "club_training_library_manage": {
+        "name": "Administrere treningsbanken",
+        "description": "Kan endre og arkivere alle øvelser og treningsøkter i klubbens bank, også andres.",
+        "example": "For eksempel kan den som har rollen, rette en øvelse som en tidligere leder skrev."
       }
     }
   },
@@ -8596,6 +8610,163 @@
     "manageOnWeb": "Legg til og endre foreningens merker på nettet.",
     "everyoneIn": "Alle i {name}"
   },
+  "training": {
+    "title": "Treningsbank",
+    "intro": "Øvelser og treningsøkter som klubbens ledere har skrevet. Kopier det du vil bruke, og gjør det til ditt.",
+    "new_exercise": "Ny øvelse",
+    "new_session": "Ny treningsøkt",
+    "empty": "Banken er tom.",
+    "firstExercise": "Skriv din første øvelse",
+    "noMatches": "Ingenting passer til søket.",
+    "search": "Søk på tittel eller formål",
+    "filter": "Filtrer",
+    "more": "Vis flere",
+    "all": "Alle",
+    "clear": "Nullstill filtrene",
+    "filters": {
+      "kind": "Type",
+      "status": "Vis",
+      "language": "Språk",
+      "profile": "Aktivitet",
+      "tag": "Del av treningen",
+      "age": "Alder",
+      "players": "Antall deltakere",
+      "maxMinutes": "Høyst antall minutter"
+    },
+    "statusFilter": {
+      "current": "I bruk",
+      "draft": "Mine utkast",
+      "archived": "Arkiverte"
+    },
+    "kinds": {
+      "exercise": "Øvelse",
+      "session": "Treningsøkt"
+    },
+    "statuses": {
+      "draft": "Utkast",
+      "club": "Vises for klubbens ledere",
+      "archived": "Arkivert"
+    },
+    "draftHint": "Bare du ser utkastet.",
+    "archivedHint": "Finnes ikke lenger i banken. Økter som har øvelsen, beholder den.",
+    "tags": {
+      "warm_up": "Oppvarming",
+      "technique": "Teknikk",
+      "game": "Spill",
+      "strength": "Styrke",
+      "cool_down": "Nedtrapping"
+    },
+    "languages": {
+      "sv": "Svensk",
+      "en": "Engelsk",
+      "nb": "Norsk (bokmål)",
+      "nn": "Norsk (nynorsk)",
+      "da": "Dansk",
+      "fi": "Finsk",
+      "is": "Islandsk",
+      "de": "Tysk",
+      "fr": "Fransk",
+      "es": "Spansk"
+    },
+    "fields": {
+      "title": "Tittel",
+      "language": "Språk",
+      "profile": "Aktivitet",
+      "anyProfile": "Passer for alle",
+      "purpose": "Formål",
+      "instructions": "Slik gjør dere",
+      "variations": "Varianter",
+      "coachingPoints": "Tips til lederen",
+      "ages": "Alder",
+      "ageFrom": "Alder fra",
+      "ageTo": "Alder til",
+      "players": "Deltakere",
+      "playersFrom": "Deltakere fra",
+      "playersTo": "Deltakere til",
+      "minutes": "Minutter",
+      "plannedMinutes": "Øktens lengde i minutter",
+      "equipment": "Utstyr",
+      "area": "Område",
+      "tags": "Del av treningen"
+    },
+    "markdownHint": "Skriv **fet skrift** med to stjerner. Begynn linjer med - eller 1. for en liste.",
+    "noNames": "Ikke skriv navn på barn.",
+    "years": {
+      "range": "{from, number}–{to, number} år",
+      "from": "fra {from, number} år",
+      "to": "opptil {to, number} år"
+    },
+    "people": {
+      "range": "{from, number}–{to, number} deltakere",
+      "from": "minst {from, number} deltakere",
+      "to": "høyst {to, number} deltakere"
+    },
+    "minutesShort": "{minutes, number} min",
+    "minutesUnit": "min",
+    "pictures": "Bilder",
+    "alt": "Beskriv bildet for den som ikke ser det",
+    "altMissing": "Bilde uten beskrivelse",
+    "pictureUpload": "Legg til bildet",
+    "pictureChoose": "Velg en tegning eller et bilde",
+    "pictureHelp": "JPEG, PNG eller WebP, høyst {mb} MB. Ikke vis personer som kan kjennes igjen.",
+    "pictureProcessing": "Bildet kontrolleres. Det vises om en liten stund.",
+    "pictureFailed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
+    "pictureRemove": "Fjern bilde {number, number}",
+    "pictureNumber": "Bilde {number, number}",
+    "picturesFull": "En øvelse kan ha høyst {max, number} bilder.",
+    "openPicture": "Åpne bildet i full størrelse",
+    "videos": "Filmer",
+    "videoUrl": "Lenke til en film",
+    "videoCaption": "Hva filmen viser",
+    "video": "Film ({host})",
+    "videoHint": "Lenken åpnes på et annet nettsted. Tøm feltet for å fjerne den.",
+    "blocks": "Øktens deler",
+    "noBlocks": "Ingen deler ennå.",
+    "planned": "{minutes, number} minutter planlagt",
+    "plannedOf": "{minutes, number} av {length, number} minutter planlagt",
+    "blockMinutes": "Minutter for {title}",
+    "blockText": "Notat til {title}",
+    "freeBlock": "Egen del",
+    "up": "Flytt opp {title}",
+    "down": "Flytt ned {title}",
+    "remove": "Fjern {title} fra økten",
+    "newer": "Øvelsen er endret siden den ble lagt inn.",
+    "useNewer": "Bruk den nye versjonen",
+    "addExercise": "Legg til en øvelse",
+    "findExercise": "Søk blant øvelsene",
+    "add": "Legg til",
+    "addNamed": "Legg til {title}",
+    "noExercises": "Ingen øvelser funnet.",
+    "addText": "Legg til en egen del",
+    "newText": "Hva dere gjør",
+    "newMinutes": "Minutter",
+    "blocksFull": "En økt kan ha høyst {max, number} deler.",
+    "create": "Lagre utkast",
+    "createHint": "Du kan legge til bilder når øvelsen er lagret.",
+    "createSessionHint": "Du legger til øvelsene i neste steg.",
+    "save": "Lagre",
+    "saved": "Lagret.",
+    "edit": "Endre",
+    "back": "Til treningsbanken",
+    "read": "Vis slik den leses",
+    "show": "Vis for klubbens ledere",
+    "showHint": "Alle som planlegger aktiviteter i klubben, kan da lese og kopiere.",
+    "showSessionHint": "Alle som planlegger aktiviteter i klubben, kan da lese og kopiere økten og utkastene dine i den.",
+    "copy": "Kopier til et eget utkast",
+    "archive": "Arkiver",
+    "delete": "Slett utkastet",
+    "restore": "Bruk igjen",
+    "print": "Skriv ut",
+    "removed": "Fjernet fra banken.",
+    "reload": "Last inn siden på nytt",
+    "usedIn": "Brukes i",
+    "author": "Skrevet av {name}",
+    "updated": "Endret {date}",
+    "credits": "Bygger på",
+    "creditLine": "{title} av {credit}, {licence}",
+    "creditChanged": "endret",
+    "noInstructions": "Ingen beskrivelse ennå."
+  },
   "matchRules": {
     "title": "Regler",
     "intro": "Kort om reglene, med våre egne ord. De offisielle reglene gjelder.",
@@ -9275,6 +9446,11 @@
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
+    },
+    "training": {
+      "library": "Søk blant øvelser og treningsøkter som klubbens ledere har skrevet. Åpne en for å lese, kopiere eller skrive den ut.",
+      "write": "Skriv og lagre. Bare du ser utkastet til du velger «Vis for klubbens ledere».",
+      "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant."
     }
   }
 }

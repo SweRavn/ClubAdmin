@@ -18,6 +18,10 @@ const IMMUTABLE = [
   "booking_occupancies",
   // A match's event log (P3.22).
   "match_events",
+  // What an exercise said, version by version (P3.13).
+  "training_item_versions",
+  "training_session_blocks",
+  "training_version_pictures",
   "club_privacy_policies",
   "club_setting_decisions",
   "consent_texts",
@@ -531,6 +535,21 @@ describe("tenant isolation of club-owned tables", () => {
         pc AS (INSERT INTO public_contacts (club_id, label) VALUES (${a.id}, 'Fixture'))
         INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
       await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
+      // The training library (P3.13): an exercise with a drawing, in a session.
+      await tx.execute(sql`
+        WITH ids AS (SELECT uuidv7() AS e, uuidv7() AS ev, uuidv7() AS s, uuidv7() AS sv),
+        i AS (INSERT INTO training_items (id, club_id, kind, current_version_id, title, language)
+              SELECT e, ${a.id}::uuid, 'exercise', ev, 'Fixture', 'sv' FROM ids
+              UNION ALL SELECT s, ${a.id}::uuid, 'session', sv, 'Fixture', 'sv' FROM ids RETURNING id),
+        v AS (INSERT INTO training_item_versions (id, club_id, item_id, number, content)
+              SELECT ev, ${a.id}::uuid, e, 1, '{}'::jsonb FROM ids
+              UNION ALL SELECT sv, ${a.id}::uuid, s, 1, '{}'::jsonb FROM ids RETURNING id),
+        p AS (INSERT INTO training_pictures (club_id, content_type, size)
+              VALUES (${a.id}, 'image/png', 1) RETURNING id),
+        vp AS (INSERT INTO training_version_pictures (club_id, version_id, picture_id, sort_order)
+               SELECT ${a.id}, ev, p.id, 0 FROM ids, p)
+        INSERT INTO training_session_blocks (club_id, version_id, sort_order, minutes, exercise_version_id)
+        SELECT ${a.id}, sv, 0, 10, ev FROM ids`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

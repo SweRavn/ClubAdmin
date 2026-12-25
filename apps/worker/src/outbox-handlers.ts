@@ -37,6 +37,7 @@ import { picturesHandler } from "./tasks/pictures.ts";
 import { privacyHandler } from "./tasks/privacy.ts";
 import { profileViewsHandler } from "./tasks/profile-views.ts";
 import { publicPagesHandler } from "./tasks/public-pages.ts";
+import { trainingPicturesHandler } from "./tasks/training-pictures.ts";
 
 /** Version counters in Valkey (INCR is safe to repeat: a newer version only forces a reload). */
 export function valkeyCacheVersions(valkey: Redis): CacheVersions {
@@ -81,6 +82,7 @@ export function createOutboxHandlers(deps: {
     documentsHandler(),
     picturesHandler(),
     publicPagesHandler(),
+    trainingPicturesHandler(),
     matchNotesHandler(),
     grantsHandler(),
     feesDocumentsHandler(),

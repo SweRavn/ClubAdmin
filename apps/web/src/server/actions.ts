@@ -66,6 +66,7 @@ import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
+import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
@@ -4131,6 +4132,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...MATCH_ACTIONS,
   ...PROFILE_ACTIONS,
   ...BOOKING_ACTIONS,
+  ...TRAINING_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

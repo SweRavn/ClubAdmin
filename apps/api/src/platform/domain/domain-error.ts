@@ -824,6 +824,17 @@ export const DOMAIN_ERRORS = {
   booking_space_in_use: "conflict",
   /** With the sheet music the caller does not see there would be too much. */
   repertoire_documents_full: "conflict",
+  // The training library (P3.13)
+  /** Somebody saved it since the caller opened it. */
+  item_changed: "conflict",
+  /** Archived: taken back into use before it is changed. */
+  training_item_archived: "conflict",
+  /** Pictures and videos in a session, or blocks in an exercise. */
+  training_parts_invalid: "validation",
+  /** Not an exercise the caller may put in the session. */
+  training_exercise_unknown: "validation",
+  /** Not a picture the caller uploaded for this, or one that failed. */
+  training_picture_unknown: "validation",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

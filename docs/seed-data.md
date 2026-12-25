@@ -337,7 +337,14 @@ schedule (Ola left two years ago).
   the object storage when the seed has S3 settings, so downloads work in
   the demo. Open `/me/documents` as Erik or `/clubs/<ikn>/documents` as
   Göran.
-- SVK training plan "Volleyboll 9 år — hösttermin" shared publicly; IKN copies it.
+- **Training library** (P3.13 part A, `apps/api/src/seed/steps/training-library.ts`):
+  Erik has written six exercises for SVK and the session "Volleyboll 9 år —
+  hösttermin" of them (80 of 90 minutes, with a break), shown to the club's
+  leaders, and "Hoppserve steg för steg", still his draft. "Fingerslag i
+  trianglar" has a film link and a drawing made for the demo
+  (`docs/demodata/training/`, written only when the seed has object storage).
+  Open `/clubs/<svk>/training` as Erik, or as Johan, who does not see the
+  draft. Sharing it publicly and IKN's copy come with part C.
 - Club documents: statutes (stadgar), last annual meeting minutes, a board
   meeting with agenda.
 - Two sponsor banners for SVK.

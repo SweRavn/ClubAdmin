@@ -366,6 +366,9 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "fee.credit.kept",
   "fee.credit.used",
   "fee.credit.refunded",
+  "training_item.shown",
+  "training_item.archived",
+  "training_item.deleted",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

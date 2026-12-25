@@ -2481,6 +2481,49 @@ describe("permission matrix", () => {
       expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 409, coach: 409 },
       body: {},
     },
+    // The training library (P3.13): those who plan a group's activities. The
+    // item does not exist here; whose items one reads is in the module's test.
+    "GET /api/v1/clubs/:clubId/training-items": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/clubs/:clubId/training-items": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items`,
+      expected: TEAM_MANAGERS(201),
+      body: { kind: "exercise", title: "Matrix", language: "sv" },
+    },
+    "GET /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "PUT /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+      body: { ifVersion: uuidv7(), title: "Matrix", language: "sv" },
+    },
+    "PATCH /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+      body: { status: "club" },
+    },
+    "DELETE /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "POST /api/v1/clubs/:clubId/training-items/:itemId/copies": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}/copies`,
+      expected: TEAM_MANAGERS(404),
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/training-pictures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-pictures`,
+      expected: TEAM_MANAGERS(201),
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/clubs/:clubId/training-pictures/:pictureId/uploaded": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-pictures/${uuidv7()}/uploaded`,
+      expected: TEAM_MANAGERS(404),
+    },
     // Badges (P3.23 part C): the list for the club, who has which for the
     // group's leaders and owners, one person's for them and the family.
     "GET /api/v1/clubs/:clubId/badges": {
@@ -3732,6 +3775,8 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/booking-requests`,
       `/api/v1/groups/${m.team.id}/booking-requests`,
       `/api/v1/booking-requests/${bookingRequestId}`,
+      `/api/v1/clubs/${m.clubA.id}/training-items`,
+      `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,

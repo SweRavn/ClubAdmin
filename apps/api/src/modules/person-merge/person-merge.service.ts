@@ -52,6 +52,7 @@ import { PROGRAMME_PERSON_REFERENCES } from "../programmes/index.ts";
 import { PUBLIC_PAGES_PERSON_REFERENCES } from "../public-pages/index.ts";
 import { ROLE_PERSON_REFERENCES } from "../roles/index.ts";
 import { SIZES_PERSON_REFERENCES } from "../sizes/index.ts";
+import { TRAINING_PERSON_REFERENCES } from "../training-library/index.ts";
 import { WATCH_PERSON_REFERENCES } from "../watches/index.ts";
 import * as repo from "./person-merge.repository.ts";
 
@@ -93,6 +94,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...BUDGET_PERSON_REFERENCES,
   ...MATCH_PERSON_REFERENCES,
   ...BADGES_PERSON_REFERENCES,
+  ...TRAINING_PERSON_REFERENCES,
 ];
 
 export type PersonMerge = repo.MergeRow;

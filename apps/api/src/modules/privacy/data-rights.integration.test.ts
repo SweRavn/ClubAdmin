@@ -276,6 +276,14 @@ describe("download my data", () => {
               RETURNING id, place_id, space_id)
         INSERT INTO bookings (club_id, request_id, place_id, space_id, starts_at, ends_at)
         SELECT ${club.id}, id, place_id, space_id, '2030-05-04T11:00:00Z', '2030-05-04T13:00:00Z' FROM r`);
+      // An exercise Vera wrote (P3.13).
+      await tx.execute(sql`
+        WITH x AS (SELECT uuidv7() AS i, uuidv7() AS v),
+        i AS (INSERT INTO training_items (id, club_id, kind, current_version_id, title, language,
+                created_by_person_id)
+              SELECT i, ${club.id}, 'exercise', v, 'Kull', 'sv', ${vera.id}::uuid FROM x)
+        INSERT INTO training_item_versions (id, club_id, item_id, number, content, created_by_person_id)
+        SELECT v, ${club.id}, i, 1, '{"title": "Kull"}', ${vera.id} FROM x`);
       // Chat: Vera's message (edited once) and another member's; a report
       // with the safeguarding officer's note, never in the file.
       const chat = await one<{ id: string }>(sql`
@@ -438,6 +446,9 @@ describe("download my data", () => {
         note: "Kalas",
         times: [expect.objectContaining({ status: "requested" })],
       }),
+    ]);
+    expect(own.trainingItems).toEqual([
+      expect.objectContaining({ status: "draft", version: 1, content: { title: "Kull" } }),
     ]);
 
     expect(own.chatMessages).toEqual([

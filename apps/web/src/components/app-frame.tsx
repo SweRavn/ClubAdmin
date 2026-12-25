@@ -154,6 +154,15 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           pathname.startsWith("/booking-requests/"),
       });
     }
+    // The training library (P3.13): those who plan a group's activities.
+    if (club.mine?.permissions.includes("club.training_library.read")) {
+      nav.push({
+        key: "training",
+        href: `/clubs/${club.id}/training`,
+        label: t("training.title"),
+        current: pathname.startsWith(`/clubs/${club.id}/training`),
+      });
+    }
     // Expense claims to attest (P2.5): the club's and groups' attesters.
     if (club.mine?.permissions.includes("club.expenses.read")) {
       nav.push({
@@ -241,7 +250,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="border-b border-border bg-surface">
+      <header className="border-b border-border bg-surface print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
           <a href="/" className="font-semibold">
             {t("common.appName")}

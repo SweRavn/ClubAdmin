@@ -57,6 +57,7 @@ describe("worker", () => {
       "documents:cleanup",
       "pictures:cleanup",
       "public_pages:cleanup",
+      "training:cleanup_pictures",
       "matches:notes_retention",
       "documents:deletion_dates",
       "documents:unattached_receipts",

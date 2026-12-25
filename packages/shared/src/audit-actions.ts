@@ -509,6 +509,10 @@ export const AUDIT_ACTIONS = [
   "fee.credit.kept",
   "fee.credit.used",
   "fee.credit.refunded",
+  // The training library (P3.13); ordinary saves are kept as versions.
+  "training_item.shown",
+  "training_item.archived",
+  "training_item.deleted",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

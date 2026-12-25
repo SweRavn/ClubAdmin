@@ -1298,7 +1298,12 @@
     "duty_buyout_too_late": "It is too close to the shift to buy it out.",
     "duty_buyout_open": "The shift is being bought out or swapped.",
     "duty_buyout_price_above_cap": "The price is above the club's highest price.",
-    "fee_credit_used": "The credit has already been used or refunded."
+    "fee_credit_used": "The credit has already been used or refunded.",
+    "item_changed": "Someone else has saved since you opened the page. Copy what you have written, reload the page and try again.",
+    "training_item_archived": "It is archived. Choose \"Use again\" before you change it.",
+    "training_parts_invalid": "An exercise has no parts, and a session has no pictures or films.",
+    "training_exercise_unknown": "One of the exercises can no longer be used. Reload the page and try again.",
+    "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again."
   },
   "memberExport": {
     "columns": {
@@ -3264,7 +3269,8 @@
       "feeCredits": "Credits from invoices",
       "dutyBuyouts": "Duties bought out",
       "expensePayouts": "Payouts of claims",
-      "payoutAccount": "Account for payouts"
+      "payoutAccount": "Account for payouts",
+      "trainingItems": "Exercises and training sessions"
     },
     "fields": {
       "givenName": "Given name",
@@ -3808,6 +3814,9 @@
       "badge_changed": "{actor} changed a badge",
       "person_badge_given": "{actor} gave a badge",
       "person_badge_taken_back": "{actor} took back a badge",
+      "training_item_shown": "{actor} showed an exercise or a session to the club's leaders",
+      "training_item_archived": "{actor} archived an exercise or a session",
+      "training_item_deleted": "{actor} deleted a draft of an exercise or a session",
       "match_rule_note_changed": "{actor} changed the club's notes on some rules",
       "group_match_formats_changed": "{actor} chose how the group plays",
       "budget_created": "{actor} created a budget",
@@ -5014,6 +5023,11 @@
         "name": "Pay expense claims",
         "description": "Can pay approved claims, see the account numbers in a payout and mark it as paid. Never their own. Requires two-step verification.",
         "example": "For example, can download a payment file for the bank with the week's claims."
+      },
+      "club_training_library_manage": {
+        "name": "Manage the training library",
+        "description": "Can change and archive every exercise and training session in the club's library, also other people's.",
+        "example": "For example, someone with the role can correct an exercise that a former leader wrote."
       }
     }
   },
@@ -8596,6 +8610,163 @@
     "manageOnWeb": "Add and change the club's badges on the web.",
     "everyoneIn": "Everyone in {name}"
   },
+  "training": {
+    "title": "Training library",
+    "intro": "Exercises and training sessions written by the club's leaders. Copy what you want to use and make it your own.",
+    "new_exercise": "New exercise",
+    "new_session": "New training session",
+    "empty": "The library is empty.",
+    "firstExercise": "Write your first exercise",
+    "noMatches": "Nothing matches the search.",
+    "search": "Search the title or purpose",
+    "filter": "Filter",
+    "more": "Show more",
+    "all": "All",
+    "clear": "Clear the filters",
+    "filters": {
+      "kind": "Type",
+      "status": "Show",
+      "language": "Language",
+      "profile": "Activity",
+      "tag": "Part of training",
+      "age": "Age",
+      "players": "Number of participants",
+      "maxMinutes": "At most this many minutes"
+    },
+    "statusFilter": {
+      "current": "In use",
+      "draft": "My drafts",
+      "archived": "Archived"
+    },
+    "kinds": {
+      "exercise": "Exercise",
+      "session": "Training session"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "club": "Shown to the club's leaders",
+      "archived": "Archived"
+    },
+    "draftHint": "Only you see the draft.",
+    "archivedHint": "No longer in the library. Sessions that have the exercise keep it.",
+    "tags": {
+      "warm_up": "Warm-up",
+      "technique": "Technique",
+      "game": "Game",
+      "strength": "Strength",
+      "cool_down": "Cool-down"
+    },
+    "languages": {
+      "sv": "Swedish",
+      "en": "English",
+      "nb": "Norwegian (Bokmål)",
+      "nn": "Norwegian (Nynorsk)",
+      "da": "Danish",
+      "fi": "Finnish",
+      "is": "Icelandic",
+      "de": "German",
+      "fr": "French",
+      "es": "Spanish"
+    },
+    "fields": {
+      "title": "Title",
+      "language": "Language",
+      "profile": "Activity",
+      "anyProfile": "Suits all",
+      "purpose": "Purpose",
+      "instructions": "How to do it",
+      "variations": "Variations",
+      "coachingPoints": "Coaching points",
+      "ages": "Age",
+      "ageFrom": "Age from",
+      "ageTo": "Age to",
+      "players": "Participants",
+      "playersFrom": "Participants from",
+      "playersTo": "Participants to",
+      "minutes": "Minutes",
+      "plannedMinutes": "Length of the session in minutes",
+      "equipment": "Equipment",
+      "area": "Area",
+      "tags": "Part of training"
+    },
+    "markdownHint": "Write **bold** with two asterisks. Start lines with - or 1. for a list.",
+    "noNames": "Do not write the names of children.",
+    "years": {
+      "range": "{from, number}–{to, number} years",
+      "from": "from {from, number} years",
+      "to": "up to {to, number} years"
+    },
+    "people": {
+      "range": "{from, number}–{to, number} participants",
+      "from": "at least {from, number} participants",
+      "to": "at most {to, number} participants"
+    },
+    "minutesShort": "{minutes, number} min",
+    "minutesUnit": "min",
+    "pictures": "Pictures",
+    "alt": "Describe the picture for those who cannot see it",
+    "altMissing": "Picture without a description",
+    "pictureUpload": "Add the picture",
+    "pictureChoose": "Choose a drawing or a photo",
+    "pictureHelp": "JPEG, PNG or WebP, at most {mb} MB. Do not show anyone who can be recognised.",
+    "pictureProcessing": "The picture is being checked. It appears in a moment.",
+    "pictureFailed": "The picture could not be used. Remove it and try another.",
+    "pictureRemove": "Remove picture {number, number}",
+    "pictureNumber": "Picture {number, number}",
+    "picturesFull": "An exercise can have at most {max, number} pictures.",
+    "openPicture": "Open the picture in full size",
+    "videos": "Films",
+    "videoUrl": "Link to a film",
+    "videoCaption": "What the film shows",
+    "video": "Film ({host})",
+    "videoHint": "The link opens on another website. Empty the field to remove it.",
+    "blocks": "Parts of the session",
+    "noBlocks": "No parts yet.",
+    "planned": "{minutes, number} minutes planned",
+    "plannedOf": "{minutes, number} of {length, number} minutes planned",
+    "blockMinutes": "Minutes for {title}",
+    "blockText": "Note for {title}",
+    "freeBlock": "Part of your own",
+    "up": "Move {title} up",
+    "down": "Move {title} down",
+    "remove": "Remove {title} from the session",
+    "newer": "The exercise has changed since it was added.",
+    "useNewer": "Use the new version",
+    "addExercise": "Add an exercise",
+    "findExercise": "Search the exercises",
+    "add": "Add",
+    "addNamed": "Add {title}",
+    "noExercises": "No exercises found.",
+    "addText": "Add a part of your own",
+    "newText": "What you do",
+    "newMinutes": "Minutes",
+    "blocksFull": "A session can have at most {max, number} parts.",
+    "create": "Save draft",
+    "createHint": "You can add pictures when the exercise is saved.",
+    "createSessionHint": "You add the exercises in the next step.",
+    "save": "Save",
+    "saved": "Saved.",
+    "edit": "Change",
+    "back": "To the training library",
+    "read": "Show it as it is read",
+    "show": "Show to the club's leaders",
+    "showHint": "Everyone who plans activities in the club can then read and copy it.",
+    "showSessionHint": "Everyone who plans activities in the club can then read and copy the session and your drafts in it.",
+    "copy": "Copy to a draft of your own",
+    "archive": "Archive",
+    "delete": "Delete the draft",
+    "restore": "Use again",
+    "print": "Print",
+    "removed": "Removed from the library.",
+    "reload": "Reload the page",
+    "usedIn": "Used in",
+    "author": "Written by {name}",
+    "updated": "Changed {date}",
+    "credits": "Based on",
+    "creditLine": "{title} by {credit}, {licence}",
+    "creditChanged": "changed",
+    "noInstructions": "No description yet."
+  },
   "matchRules": {
     "title": "Rules",
     "intro": "The rules in short, in our own words. The official rules decide.",
@@ -9275,6 +9446,11 @@
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
+    },
+    "training": {
+      "library": "Search the exercises and training sessions that the club's leaders have written. Open one to read, copy or print it.",
+      "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
+      "item": "This is how other leaders see it. Copy it if you want to make a version of your own."
     }
   }
 }

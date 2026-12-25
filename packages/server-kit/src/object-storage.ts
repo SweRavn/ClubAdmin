@@ -162,6 +162,8 @@ export const FILE_EXPIRY_RULES = [
   { id: "billing-invoices", prefix: "billing/", days: 2922 },
   // P3.3: uploaded profile pictures the worker never processed.
   { id: "picture-uploads", prefix: "uploads/pictures/", days: 2 },
+  // P3.13: and drawings for exercises.
+  { id: "training-picture-uploads", prefix: "uploads/training-pictures/", days: 2 },
 ] as const;
 
 /** S3_* settings (api and worker); without S3_ENDPOINT there is no object storage. */
