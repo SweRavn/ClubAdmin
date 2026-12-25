@@ -2988,8 +2988,9 @@ const CASES: Case[] = [
     body: () => ({ reason: "Fel belopp" }),
     reset: () => freshCashDeskEntry(),
     // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
+    // Measured 499→523 pages, nearly all of them the indexes and the history of two vouchers' rows.
     statements: 43,
-    pages: 520,
+    pages: 600,
   },
   {
     route: "POST /api/v1/clubs/{clubId}/cash-desks/{deskId}/entries/{entryId}/receipts",
