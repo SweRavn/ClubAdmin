@@ -128,6 +128,11 @@ export default async function ClubPaymentsPage({ params, searchParams }: Props) 
                   <td className="p-2">{t(enumKey("payments.methods", p.method))}</td>
                   <td className="p-2" data-testid="club-payment-status">
                     {t(enumKey("payments.attempt", p.status))}
+                    {p.needsAttention || p.refunds.some((r) => r.needsAttention) ? (
+                      <span className="block font-medium" data-testid="club-payment-attention">
+                        {t("payments.attention.title")}
+                      </span>
+                    ) : null}
                   </td>
                 </tr>
               ))}

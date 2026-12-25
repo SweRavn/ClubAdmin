@@ -132,3 +132,52 @@ posted until currency conversion of payments is built.
   The VAT line says exempt, or refers to the invoice that shows the VAT.
 - Retention deletes a request's buy-out and receipts with it, but not while
   a cash desk entry refers to the buy-out.
+
+## Amendment (2026-12-25): only a certain answer ends a payment
+
+A call to the provider that timed out, was cut off or got a 5xx was read as
+"refused". The payment could still go through: the payer was asked to pay
+again, and a refund whose answer was lost could be made twice. Decisions:
+
+1. **What ends an attempt or a refund.** The provider's own answer (paid,
+   declined, cancelled, refused); the certainty that the request never left
+   this server; or a "not found" for our reference as in point 3. Everything
+   else leaves it `pending` under its first reference: a new attempt is
+   refused, and a refund counts as given back. The contract tells `refused`,
+   `unknown` (the provider does not have it) and "could not be asked" (the
+   call throws) apart (plugin API 1.4.0, ADR 0051).
+2. **It is asked about for as long as it is pending**, by a callback, by the
+   payer or treasurer looking at it, and by `payments:refresh`: every 20
+   seconds for ten minutes, every other minute the first hour, every quarter
+   the first day, hourly for two weeks, then daily (`next_check_at`). The
+   request is never sent twice, so no answer can be about a second one.
+3. **A request that never arrived** ends (`payment.not_received`) when the
+   provider answers "not found" more than ten minutes after it was made (an
+   hour for a refund), has never said that it had it, and the club's
+   settings for the provider have not changed since (another agreement would
+   not know it). It cannot then be paid: the host sends a request once, stops
+   it when the call's time is up (nothing of it leaves the server after
+   that), and the payer has nothing to approve. As a safeguard it is still
+   asked about for 30 days. If the money came all the same it is booked when
+   the fee is still open, otherwise the treasurers are told
+   (`payment.paid_late`).
+4. **Another amount than asked for** leaves the payment pending
+   (`payment.amount_mismatch`), and the treasurers are told at once.
+5. **Nobody is locked out.** After 30 minutes without a certain answer
+   whoever holds `club.payments.manage` gets a notice
+   (`payment.needs_attention`), once per payment or refund. With a second
+   factor they can then settle it by hand after looking in the club's Swish
+   or bank (`POST /clubs/{clubId}/payments/{paymentId}/settle` and
+   `…/refunds/{refundId}/settle`): paid (booked with a receipt) or not (the
+   fee can be paid again). Audited. The payer is told not to pay again, that
+   we keep asking, and that the treasurer hears of it.
+6. **Once, under a row lock.** Callbacks, the job and a person asking at the
+   same time book one payment and one voucher.
+
+The behaviour of Swish this rests on could not be read in its documentation
+from the build environment and is an **assumption**, to be confirmed in
+Swish's test environment before the first club goes live: a repeated `PUT`
+with the same instruction ID is refused as already used (RP09) and creates
+nothing; `GET` answers 404 for an ID it has not created; a refund's DS24
+means that the outcome is not known. If the last two are wrong, payments
+wait longer for the treasurer; none is booked wrongly.

@@ -131,6 +131,9 @@ export const DOMAIN_EVENTS = {
   // Payments (P3.6): a payment was paid (the receipt) or refunded (to the payer).
   "payment.paid": z.object({ clubId: id, paymentId: id }),
   "payment.refunded": z.object({ clubId: id, paymentId: id, refundId: id }),
+  // The provider has not answered about a payment or a refund, or its answer
+  // does not fit (another amount): to the treasurers, once.
+  "payment.needs_attention": z.object({ clubId: id, paymentId: id, refundId: id.nullable() }),
   // Member fees (P3.7): invoices were issued (to their payers, by a run or
   // one by one) and an invoice was paid in full.
   "invoice.issued": z.object({ clubId: id, invoiceIds: z.array(id).min(1).max(1000) }),

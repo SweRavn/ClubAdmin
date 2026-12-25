@@ -366,7 +366,7 @@ describe("the endpoints", () => {
     // production, the fake payment provider (P3.6); the news sources of RF
     // and NIF (P3.19).
     const installed = res.json<InstalledPluginList>();
-    expect(installed.pluginApi).toBe("1.3.0");
+    expect(installed.pluginApi).toBe("1.4.0");
     expect(installed.items.map((p) => [p.id, p.regions])).toEqual([
       ["dev.laganda.fake-payments", ["SE", "NO"]],
       ["no.nif.news", ["NO"]],

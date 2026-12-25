@@ -252,6 +252,8 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "payment.failed",
   "payment.refunded",
   "payment.refund_failed",
+  "payment.needs_attention",
+  "payment.settled",
   // Member fees (P3.7).
   "fee_exemption.granted",
   "invoice_run.sent",

@@ -217,6 +217,8 @@ export const AUDIT_ACTIONS = [
   "payment.failed",
   "payment.refunded",
   "payment.refund_failed",
+  "payment.needs_attention",
+  "payment.settled",
   "payment_request.cancelled",
   "payment_request.changed",
   // Member fees (P3.7, ADR 0065): IDs and amounts only; an exemption's

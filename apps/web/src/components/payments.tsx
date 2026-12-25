@@ -31,6 +31,20 @@ export function requestTitle(
     : r.description;
 }
 
+/**
+ * Why a payment waits or failed: the host's own codes in words, others (a
+ * provider's) as they are.
+ */
+export async function PaymentReason({ code }: { code: string }) {
+  const t = await getTranslations();
+  const key = enumKey("payments.reason", code);
+  return (
+    <p className="max-w-prose text-sm text-muted" data-testid="payment-error-code" data-code={code}>
+      {key === "common.other" ? code : t(key)}
+    </p>
+  );
+}
+
 export async function PaymentReceipt({ receipt }: { receipt: Receipt }) {
   const [t, locale, timeZone] = await Promise.all([getTranslations(), getLocale(), getTimeZone()]);
   const protectedLabel = t("protected.tooltip");

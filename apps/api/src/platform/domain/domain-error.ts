@@ -681,6 +681,8 @@ export const DOMAIN_ERRORS = {
   refund_too_large: "validation",
   /** The provider could not be reached or refused the call; try again. */
   payment_provider_unavailable: "unavailable",
+  /** The provider may still answer: a treasurer ends a payment by hand only after a while. */
+  payment_answer_expected: "conflict",
   // Member fees (P3.7, ADR 0065)
   /** The club's country pack has no invoicing rules: the club cannot invoice. */
   fees_unavailable: "conflict",

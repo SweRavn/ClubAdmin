@@ -15,11 +15,12 @@ import type { TLSSocket } from "node:tls";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { tlsSend } from "./plugins.service.ts";
+import { RequestNotSentError, tlsSend } from "./plugins.service.ts";
 
 let dir: string;
 let server: Server;
 let url: string;
+let waited: Promise<void>;
 const pem = (name: string) => readFileSync(join(dir, name), "utf8");
 
 function openssl(...args: string[]) {
@@ -84,6 +85,8 @@ beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "laganda-mtls-"));
   execFileSync("sh", ["-c", "printf 'subjectAltName=DNS:localhost' > san.cnf"], { cwd: dir });
   makeCertificates();
+  let arrived = () => {};
+  waited = new Promise((resolve) => (arrived = resolve));
   server = createServer(
     {
       key: pem("server.key"),
@@ -97,6 +100,8 @@ beforeAll(async () => {
       let body = "";
       req.on("data", (chunk: Buffer) => (body += chunk.toString()));
       req.on("end", () => {
+        if (req.url!.endsWith("?hang-up")) return req.socket.destroy();
+        if (req.url!.endsWith("?wait")) return arrived();
         res.writeHead(201, { "content-type": "application/json", paymentrequesttoken: "abc" });
         res.end(JSON.stringify({ method: req.method, client: peer.subject.CN, body }));
       });
@@ -137,5 +142,35 @@ describe("tlsSend (mTLS)", () => {
     await expect(
       tlsSend(url, { tls: { cert: pem("client.crt"), key: pem("client.key") } }),
     ).rejects.toThrow();
+  });
+
+  it("says that a request was not sent only when no connection was made (FIN-001)", async () => {
+    const tls = { cert: pem("client.crt"), key: pem("client.key"), ca: pem("ca.crt") };
+    // Nobody listens there; and a server whose certificate is not trusted.
+    await expect(
+      tlsSend("https://127.0.0.1:1/", { method: "PUT", body: "{}", tls }),
+    ).rejects.toBeInstanceOf(RequestNotSentError);
+    await expect(
+      tlsSend(url, { method: "PUT", body: "{}", tls: { cert: tls.cert, key: tls.key } }),
+    ).rejects.toBeInstanceOf(RequestNotSentError);
+    // Taken by the server, which then hangs up; and one the caller gives up on.
+    const hangUp = `${url}?hang-up`;
+    const taken = await tlsSend(hangUp, { method: "PUT", body: "{}", tls }).catch(
+      (e: unknown) => e,
+    );
+    expect(taken).toBeInstanceOf(Error);
+    expect(taken).not.toBeInstanceOf(RequestNotSentError);
+    const ended = new AbortController();
+    const waiting = tlsSend(`${url}?wait`, {
+      method: "PUT",
+      body: "{}",
+      tls,
+      signal: ended.signal,
+    });
+    await waited;
+    ended.abort();
+    const abandoned = await waiting.catch((e: unknown) => e);
+    expect(abandoned).toBeInstanceOf(Error);
+    expect(abandoned).not.toBeInstanceOf(RequestNotSentError);
   });
 });

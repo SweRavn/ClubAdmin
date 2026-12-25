@@ -290,12 +290,15 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
 - **Endpoint access** in `@Endpoint`: `{ public: true }`, `{ authenticated:
   true }` (the person's own data) or `{ permission, resource }` (checked by
   the authorization module, below). `@RequireMfa()` answers `403 mfa-required` without a second factor;
-  `@RecentAuth(minutes)` answers `403 reauthentication-required`.
+  `@RecentAuth(minutes)` answers `403 reauthentication-required`; the web
+  then leads through a new login (`reauthenticate=1`) and the app through its
+  step-up (ADR 0060).
 - **Provisioning:** the first request with an unknown subject creates person
   and account from the ID token's verified email and names. An email that
   already belongs to another account (in any letter case) is refused with
   `409 conflict` / `email_taken`: accounts are never merged by email. A
   verified email that changed in Zitadel is taken over on the next login.
+  An erased account's subject is refused (`401`, `account_deleted`).
   With a "give own login" invitation (`X-Laganda-Invitation`, ADR 0020) the
   new login is linked to the invited person instead. At most 10 first logins
   per client IP and minute (Valkey, shared by all instances; refused while
@@ -665,7 +668,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `privacy:protection_changed` | per protection change (outbox handler `privacy`) | Ends a protected person's photo, video, streaming and contact consents |
 | `audit:retention` | daily 05:43 UTC | As `laganda_retention`: deletes audit events older than `AUDIT_RETENTION_MONTHS` in batches of 10,000 |
 | `privacy:export` | per request (insert trigger on `data_exports`) | **Run by the API process** (ADR 0033): writes a "download my data" ZIP (`data.json`, `index.html`, the person's own files under `files/`) to `data-exports/<id>.zip` in parts, then the notice `privacy.export.ready` (P1.8b, ADR 0041) |
-| `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `laganda_retention`, then revokes sessions and deletes the Zitadel user) |
+| `privacy:erase` | every 10 minutes | **Run by the API process**: runs account deletions and ward erasures whose grace period has passed (checks the blockers again, leaves every club, ends guardianships, deletes export files, `privacy.erase_person` as `laganda_retention`, then revokes sessions and deletes the Zitadel user; done only when that user is gone, tried again until then) |
 | `automations:timed` | every 15 minutes | Date triggers ("N days before or after" an invoice's due date or a check's expiry) and weekly or monthly schedules, club by club in its time zone from the date column's index; inserts one run per installation and occurrence (P3.18, ADR 0066) |
 | `automations:run` | per inserted run, and every minute for runs whose wait has passed | **Run by the API process**: carries out a run through the owning modules' services as the installer, after checking the entitlement and the installer's permissions (else pauses the installation) |
 | `watches:fetch` | every 15 minutes (API crontab) | **Run by the API process** (the plugin registry): fetches the sources a club follows whose next fetch has passed, each hourly, each in its own transaction; feeds through the hardened fetcher (`@laganda/server-kit/safe-fetch`) with a conditional GET, plugin sources through `PluginsService.fetchNews`; stores new items and raises `watch.item.new` per matching club; backs off and marks failing and dead sources (P3.19, ADR 0067) |
@@ -681,7 +684,8 @@ The privacy jobs need `DATABASE_RETENTION_URL` (`laganda_retention`, one
 connection); without it the worker logs a warning at start and the jobs
 log an error and do nothing. The API's job runner opens its own retention
 connection for `privacy:erase` and the export's record history (P1.8b);
-without it erasures wait with `error_code = erasure_unavailable`.
+without it erasures wait with `error_code = erasure_unavailable`, and
+without an answer from Zitadel with `idp_unavailable` or `idp_failed`.
 
 The API loads the official applets (`applets/`) and the country packs'
 watch catalogue (for installed news-source plugins) when it starts.

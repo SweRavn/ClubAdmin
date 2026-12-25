@@ -29,6 +29,8 @@ import {
   PaymentRequestSchema,
   type PersonSummary,
   RefundPaymentSchema,
+  SettlePaymentSchema,
+  SettleRefundSchema,
   StartPaymentSchema,
   z,
 } from "@laganda/shared";
@@ -49,11 +51,17 @@ import { EventsService } from "../events/index.ts";
 import { RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
 import type { MyRequestRow, PaymentRow, RefundRow, RequestRow } from "./payments.repository.ts";
-import { type ClubPaymentView, PaymentsService, type RequestView } from "./payments.service.ts";
+import {
+  type ClubPaymentView,
+  needsAttention,
+  PaymentsService,
+  type RequestView,
+} from "./payments.service.ts";
 
 const TAGS = ["payments"];
 const RequestParamsSchema = ClubParamsSchema.extend({ requestId: z.uuid() });
 const PaymentParamsSchema = ClubParamsSchema.extend({ paymentId: z.uuid() });
+const RefundParamsSchema = PaymentParamsSchema.extend({ refundId: z.uuid() });
 const EventParamsSchema = ClubParamsSchema.extend({ eventId: z.uuid() });
 const CallbackParamsSchema = z.object({ token: z.string().min(1).max(200) });
 
@@ -330,6 +338,54 @@ export class PaymentsController {
   }
 
   @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/payments/:paymentId/settle",
+    summary: "Ends a payment the provider has not answered about, by a treasurer who has looked",
+    tags: TAGS,
+    access: { permission: "club.payments.manage", resource: "club" },
+    request: { params: PaymentParamsSchema, body: SettlePaymentSchema },
+    response: ClubPaymentSchema,
+    status: 200,
+  })
+  @RequiresEntitlement("payments")
+  @RequireMfa()
+  async settlePayment(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof PaymentParamsSchema>,
+    @Body() body: z.input<typeof SettlePaymentSchema>,
+  ): Promise<ClubPayment> {
+    const context = tenantContext(authz, params.clubId);
+    const view = await this.payments.settlePayment(context, params.paymentId, body);
+    return this.oneClubPayment(authz, params.clubId, view);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/payments/:paymentId/refunds/:refundId/settle",
+    summary: "Ends a refund the provider has not answered about, by a treasurer who has looked",
+    tags: TAGS,
+    access: { permission: "club.payments.manage", resource: "club" },
+    request: { params: RefundParamsSchema, body: SettleRefundSchema },
+    response: ClubPaymentSchema,
+    status: 200,
+  })
+  @RequiresEntitlement("payments")
+  @RequireMfa()
+  async settleRefund(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof RefundParamsSchema>,
+    @Body() body: z.input<typeof SettleRefundSchema>,
+  ): Promise<ClubPayment> {
+    const view = await this.payments.settleRefund(
+      tenantContext(authz, params.clubId),
+      params.paymentId,
+      params.refundId,
+      body,
+    );
+    return this.oneClubPayment(authz, params.clubId, view);
+  }
+
+  @Endpoint({
     method: "GET",
     path: "clubs/:clubId/events/:eventId/payments",
     summary: "Where each place's fee stands, for the event's organisers",
@@ -483,6 +539,7 @@ export class PaymentsController {
         person,
         paidBy: p.paidByPersonId ? (people.get(p.paidByPersonId) ?? null) : null,
         voucherId: p.voucherId,
+        needsAttention: needsAttention(p),
         refunds: p.refunds.map((f: RefundRow) => ({
           id: f.id,
           paymentId: f.paymentId,
@@ -491,6 +548,8 @@ export class PaymentsController {
           reason: f.reason,
           by: f.byPersonId ? (people.get(f.byPersonId) ?? null) : null,
           createdAt: iso(f.createdAt),
+          errorCode: f.errorCode,
+          needsAttention: needsAttention(f),
         })),
       },
     ];

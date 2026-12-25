@@ -79,7 +79,7 @@ describe("dev.laganda.fake-payments", () => {
     });
     expect((await refund("r3", 5_000)).status).toBe("refunded");
     expect((await pay.refundStatus(ctx, "r3")).status).toBe("refunded");
-    expect((await pay.refundStatus(ctx, "r2")).status).toBe("failed");
+    expect((await pay.refundStatus(ctx, "r2")).status).toBe("unknown");
   });
 
   it("cancels a pending payment", async () => {

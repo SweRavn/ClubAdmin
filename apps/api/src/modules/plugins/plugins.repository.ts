@@ -22,12 +22,21 @@ export async function clubPlugins(tx: Tx): Promise<ClubPluginRow[]> {
   return rows.map((r) => ({ pluginId: r.plugin_id, enabled: r.enabled, config: r.config }));
 }
 
-export async function clubPlugin(tx: Tx, pluginId: string): Promise<ClubPluginRow | null> {
-  const { rows } = await tx.execute<{ enabled: boolean; config: ClubPluginRow["config"] }>(sql`
-    SELECT enabled, config FROM public.club_plugins
+export async function clubPlugin(
+  tx: Tx,
+  pluginId: string,
+): Promise<(ClubPluginRow & { updatedAt: Date }) | null> {
+  const { rows } = await tx.execute<{
+    enabled: boolean;
+    config: ClubPluginRow["config"];
+    updated_at: Date | string;
+  }>(sql`
+    SELECT enabled, config, updated_at FROM public.club_plugins
     WHERE club_id = app.current_club_id() AND plugin_id = ${pluginId}`);
   const row = rows[0];
-  return row ? { pluginId, enabled: row.enabled, config: row.config } : null;
+  return row
+    ? { pluginId, enabled: row.enabled, config: row.config, updatedAt: new Date(row.updated_at) }
+    : null;
 }
 
 export async function upsertClubPlugin(
@@ -40,7 +49,10 @@ export async function upsertClubPlugin(
     INSERT INTO public.club_plugins (club_id, plugin_id, enabled, config)
     VALUES (app.current_club_id(), ${pluginId}, ${enabled}, ${JSON.stringify(config)}::jsonb)
     ON CONFLICT (club_id, plugin_id)
-    DO UPDATE SET enabled = excluded.enabled, config = excluded.config`);
+    DO UPDATE SET enabled = excluded.enabled, config = excluded.config
+    -- updated_at then says when the settings changed (PluginRunResult.configuredAt).
+    WHERE (club_plugins.enabled, club_plugins.config)
+      IS DISTINCT FROM (excluded.enabled, excluded.config)`);
 }
 
 /** The club's row of a plugin that is on by default (P2.8), if it has none yet. */

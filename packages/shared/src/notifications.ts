@@ -206,6 +206,9 @@ export const NOTIFICATION_TYPES = {
   // name in push.
   "payment.receipt": { category: "account", mandatoryEmail: true, immediate: true },
   "payment.refunded": { category: "account", mandatoryEmail: true, immediate: true },
+  // A payment or refund without an answer from the provider: to those who
+  // refund (the treasurers), who can look in Swish. Fixed text.
+  "payment.needs_attention": { category: "club_admin", immediate: true },
   // Member fees (P3.7): an invoice, a credit note and a reminder to the
   // payer (a guardian for a child), always by e-mail too. Fixed texts with a
   // link, never an amount or a name.

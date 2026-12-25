@@ -388,3 +388,18 @@ phone and personal identity number (a declared data field,
 only and neither stores nor logs it. The conformance suite checks that a
 repeated start pays once. Only the fake provider has it; `se-swish` gets it
 when a club with a payout agreement can test it.
+
+## Amendment (2026-12-25, plugin API 1.4.0): answers about payments
+
+- `PaymentState` and `RefundState` have the status **`unknown`**: the
+  provider answered that it does not have the reference. `failed`, `error`
+  and `declined` are only for what the provider has refused for good. When
+  the provider could not be asked, or gave no usable answer (a timeout, 5xx,
+  429), the call **throws**. The conformance suite checks it.
+- `Payments.reference(hostId)` is new and required: the provider's reference
+  for our ID, without a call, so that one whose answer was lost can be asked
+  about. A payment plugin therefore needs 1.4.0; no plugin outside this
+  repository exists yet.
+- The host tells a request that never left (refused address, connection or
+  TLS handshake) from one that did, and stops every request of a call when
+  the call ends or its time is up.
