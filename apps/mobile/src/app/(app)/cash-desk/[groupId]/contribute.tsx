@@ -20,6 +20,7 @@ import {
 import { useGroup } from "../../../../api/queries.ts";
 import {
   parseAmountInput,
+  todayDate,
   useCalendarDate,
   useCashMoney,
 } from "../../../../components/cash-desks.tsx";
@@ -81,7 +82,8 @@ function Contribute({
   const [key] = useState(() => randomUUID());
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [dueDate, setDueDate] = useState("");
+  // Two weeks to pay, unless changed.
+  const [dueDate, setDueDate] = useState(() => todayDate(new Date(Date.now() + 14 * 86_400_000)));
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [preview, setPreview] = useState<CashDeskContributionPreview | null>(null);
   const [local, setLocal] = useState<Record<string, string>>({});

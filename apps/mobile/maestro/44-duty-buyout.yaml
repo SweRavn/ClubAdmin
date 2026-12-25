@@ -1,0 +1,58 @@
+# Buying out a duty in the app (P3.9): F2017 has two shifts per player, 250 kr
+# to buy one out. Erik already has one not paid for Maja; in Mina uppgifter
+# he buys the other with "Köp loss" (the price is on the choice), and the
+# payment opens. He pays it with the fake provider (no real money) and the
+# receipt is shown.
+appId: ${APP_ID}
+name: Buy out a duty and pay it
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- openLink: ${APP_SCHEME}://tasks
+- extendedWaitUntil:
+    visible:
+      id: "tasks-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "duty-buyout-open"
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Köp loss"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    text: "Köp loss"
+- scrollUntilVisible:
+    element:
+      id: "duty-buyout-confirm"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "duty-buyout-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "payment-request-screen"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "pay-fake"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "pay-fake"
+- scrollUntilVisible:
+    element:
+      id: "payment-receipt"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    text: ".*250,00.*"

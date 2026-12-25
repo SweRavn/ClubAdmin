@@ -5,16 +5,20 @@
 // state is in the testID of the element that carries its text (Maestro).
 
 import { enumKey } from "@laganda/i18n";
+import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useFormatter, useTranslations } from "use-intl";
+import { useFormatter, useLocale, useTranslations } from "use-intl";
 
-import type {
-  CashDeskContribution,
-  CashDeskContributionSummary,
-  CashDeskEntry,
+import {
+  type CashDeskContribution,
+  type CashDeskContributionSummary,
+  type CashDeskEntry,
+  useCashDeskSummary,
 } from "../api/cash-desks.ts";
 import { PersonName } from "./person-name.tsx";
-import { Body, Muted, Row } from "./ui.tsx";
+import { Body, Muted, Row, Section } from "./ui.tsx";
+
+export { todayDate } from "./today.ts";
 
 /**
  * An amount as people write it ("1 234,50", "1234.5") in minor units (two
@@ -26,12 +30,6 @@ export function parseAmountInput(value: string): number | null {
   const [whole = "0", fraction = ""] = cleaned.split(".");
   const minor = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   return minor > 0 ? minor : null;
-}
-
-/** Today in the phone's time zone, as YYYY-MM-DD. */
-export function todayDate(now = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 export type EntryKind = "deposit" | "cost";
@@ -192,9 +190,12 @@ export function ContributionRow({
 export function ShareRow({
   share,
   last,
+  children,
 }: {
   share: CashDeskContribution["shareList"][number];
   last: boolean;
+  /** The keepers' "Makulera", on an unpaid share. */
+  children?: ReactNode;
 }) {
   const t = useTranslations();
   return (
@@ -206,6 +207,46 @@ export function ShareRow({
       {share.cancellationReason ? (
         <Muted>{t("cashDesks.contributions.reason", { reason: share.cancellationReason })}</Muted>
       ) : null}
+      {children}
     </Row>
+  );
+}
+
+/** The desk's summary for the group's families, when it is shared with them (P3.9). */
+export function CashDeskSummarySection({ clubId, groupId }: { clubId: string; groupId: string }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const money = useCashMoney();
+  const date = useCalendarDate();
+  const summary = useCashDeskSummary(clubId, groupId, true).data;
+  if (!summary) return null;
+  const { currency } = summary;
+  return (
+    <Section title={t("cashDesks.groupTitle")} testID="cash-desk-summary">
+      <Row last={summary.totals.length === 0}>
+        <Body style={{ fontWeight: "600" }} testID="cash-desk-summary-balance">
+          {`${t("cashDesks.balance")}: ${money(summary.balanceMinor, currency)}`}
+        </Body>
+        <Muted>
+          {t("cashDesks.periodTitle", {
+            from: date(summary.period.from),
+            to: date(summary.period.to),
+          })}
+        </Muted>
+      </Row>
+      {(["income", "cost"] as const).map((kind) => {
+        const totals = summary.totals.filter((x) => x.kind === kind);
+        return totals.length === 0 ? null : (
+          <Row key={kind} last={kind === "cost"}>
+            <Body>{t(kind === "income" ? "cashDesks.income" : "cashDesks.costs")}</Body>
+            {totals.map((x) => (
+              <Muted key={x.categoryId ?? "none"}>
+                {`${categoryLabel(x.names, locale)}: ${money(x.totalMinor, currency)}`}
+              </Muted>
+            ))}
+          </Row>
+        );
+      })}
+    </Section>
   );
 }

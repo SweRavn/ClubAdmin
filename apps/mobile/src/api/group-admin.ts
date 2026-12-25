@@ -175,6 +175,8 @@ export function useDecideExpenseClaim(clubId: string) {
       claimId: string;
       decision: "approve" | "reject";
       reason?: string;
+      /** The team's cash desk bears the cost when the claim is paid (P3.9). */
+      chargeCashDesk?: boolean;
     }) =>
       data(
         await api.POST("/api/v1/clubs/{clubId}/expense-claims/{claimId}/decision", {
@@ -182,6 +184,7 @@ export function useDecideExpenseClaim(clubId: string) {
           body: {
             decision: input.decision,
             ...(input.reason ? { reason: input.reason } : {}),
+            ...(input.chargeCashDesk === undefined ? {} : { chargeCashDesk: input.chargeCashDesk }),
           },
         }),
       ),

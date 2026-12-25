@@ -175,7 +175,11 @@ export default defineConfig({
         // Facility booking (P3.15): Erik asks for SVK's hall, Mats answers; Anna
         // rents a court and Maja sees no name. Cancelled again at the end.
         { name: "bookings", testMatch: /bookings\.spec\.ts/, dependencies: ["public-pages"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["bookings"] },
+        // Claims paid out and shifts bought out (P3.9): Erik's purchase claim approved and
+        // paid in Sara's batch, Peter pays Anna by hand, Anna buys out Elsa's second
+        // shift, Mikael's credit is used by a run.
+        { name: "payouts", testMatch: /payouts\.spec\.ts/, dependencies: ["bookings"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["payouts"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

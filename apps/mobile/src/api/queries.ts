@@ -2046,6 +2046,19 @@ export function usePaymentRequest(clubId: string, requestId: string) {
   });
 }
 
+/** A short-lived link to the PDF receipt of a payment, or of its latest refund (P3.9). */
+export function usePaymentReceipt(clubId: string, requestId: string) {
+  const { api } = useSession();
+  return useMutation({
+    mutationFn: async (kind: "payment" | "refund") =>
+      data(
+        await api.GET("/api/v1/clubs/{clubId}/payment-requests/{requestId}/receipt", {
+          params: { path: { clubId, requestId }, query: { kind } },
+        }),
+      ),
+  });
+}
+
 /** Starts a payment (`start`) or asks about a pending one (`refresh`). */
 export function usePayment(clubId: string, requestId: string) {
   const { api } = useSession();

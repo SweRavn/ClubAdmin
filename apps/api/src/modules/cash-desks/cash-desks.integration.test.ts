@@ -306,6 +306,10 @@ describe("desks and entries", () => {
     expect(page.json<CashDeskEntryPage>().items.map((e) => e.label)).toEqual(["L-3", "L-2", "L-1"]);
     const missing = await api(x.coach.id, "GET", `${url}/${d.id}/entries?missingReceipt=true`);
     expect(missing.json<CashDeskEntryPage>().items).toEqual([]);
+    // One entry, from its voucher (P3.9).
+    const second = page.json<CashDeskEntryPage>().items[1]!;
+    const one = await api(x.coach.id, "GET", `${url}/${d.id}/entries?entryId=${second.id}`);
+    expect(one.json<CashDeskEntryPage>().items.map((e) => e.id)).toEqual([second.id]);
     expect(
       (
         await api(x.coach.id, "POST", `${url}/${d.id}/entries`, {

@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A contribution (P3.8): amount, due date, how many have paid, each share
-// paid or open, and "Påminn" for the keepers (those who have not paid, at
-// most once a day). Cancelling is on the web.
+// paid or open, and for the keepers "Påminn" (those who have not paid, at
+// most once a day) and "Makulera": one family's unpaid share with a reason,
+// or all that is unpaid (P3.9).
 
 import { enumKey } from "@laganda/i18n";
 import { Stack } from "expo-router";
+import { useState } from "react";
 import { useTranslations } from "use-intl";
 
 import {
+  useCancelContribution,
   useCashDeskContribution,
   useGroupCashDesk,
   useRemind,
@@ -15,10 +18,18 @@ import {
 import { useGroup } from "../../../../../api/queries.ts";
 import { ShareRow, useCalendarDate, useCashMoney } from "../../../../../components/cash-desks.tsx";
 import { ErrorView } from "../../../../../components/error-view.tsx";
-import { FormError, formErrorsOf, useOnline } from "../../../../../components/form.tsx";
+import { FormError, formErrorsOf, TextField, useOnline } from "../../../../../components/form.tsx";
 import { useIdParam } from "../../../../../components/route-id.ts";
 import { ActionError } from "../../../../../components/step-up.tsx";
-import { Body, Button, Loading, Muted, Screen, Section } from "../../../../../components/ui.tsx";
+import {
+  Body,
+  Button,
+  LinkButton,
+  Loading,
+  Muted,
+  Screen,
+  Section,
+} from "../../../../../components/ui.tsx";
 import NotFound from "../../../../+not-found.tsx";
 
 export default function ContributionScreen() {
@@ -79,6 +90,15 @@ function Contribution({
   const online = useOnline();
   const contribution = useCashDeskContribution(clubId, deskId, contributionId);
   const remind = useRemind(clubId, deskId, contributionId);
+  const cancel = useCancelContribution(clubId, deskId, contributionId);
+  // The share (or "all") whose cancellation is being confirmed.
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const ask = (what: string | null) => {
+    cancel.reset();
+    setReason("");
+    setCancelling(what);
+  };
   if (!contribution.data) {
     if (contribution.isError)
       return (
@@ -90,6 +110,7 @@ function Contribution({
   }
   const c = contribution.data;
   const shares = c.shareList;
+  const mayCancel = keeper && c.status === "open";
   return (
     <Screen
       testID="contribution-screen"
@@ -137,11 +158,69 @@ function Contribution({
       ) : null}
       <Section title={t("cashDesks.app.shares")} testID="contribution-shares">
         {shares.map((s, i) => (
-          <ShareRow key={s.id} share={s} last={i === shares.length - 1} />
+          <ShareRow key={s.id} share={s} last={i === shares.length - 1}>
+            {mayCancel && s.status === "open" ? (
+              cancelling === s.id ? (
+                <>
+                  <TextField
+                    label={t("cashDesks.contributions.cancelReason")}
+                    name="share-reason"
+                    value={reason}
+                    onChange={setReason}
+                    maxLength={500}
+                  />
+                  <FormError errors={formErrorsOf(cancel.error)} />
+                  <Button
+                    label={t("cashDesks.contributions.cancelShare")}
+                    kind="danger"
+                    disabled={!online || cancel.isPending || reason.trim() === ""}
+                    busy={cancel.isPending}
+                    onPress={() =>
+                      cancel.mutate(
+                        { shareId: s.id, reason: reason.trim() },
+                        { onSuccess: () => setCancelling(null) },
+                      )
+                    }
+                    testID="share-cancel-confirm"
+                  />
+                  <LinkButton label={t("mobile.cancel")} onPress={() => ask(null)} />
+                </>
+              ) : (
+                <LinkButton
+                  label={t("cashDesks.contributions.cancelShare")}
+                  onPress={() => ask(s.id)}
+                  testID={`share-cancel-${s.id}`}
+                />
+              )
+            ) : null}
+          </ShareRow>
         ))}
       </Section>
       {c.hidden > 0 ? (
         <Muted>{t("cashDesks.contributions.hidden", { count: c.hidden })}</Muted>
+      ) : null}
+      {mayCancel ? (
+        cancelling === "all" ? (
+          <>
+            <Muted>{t("cashDesks.contributions.cancelAllHelp")}</Muted>
+            <FormError errors={formErrorsOf(cancel.error)} />
+            <Button
+              label={t("cashDesks.contributions.cancelAll")}
+              kind="danger"
+              disabled={!online || cancel.isPending}
+              busy={cancel.isPending}
+              onPress={() => cancel.mutate({}, { onSuccess: () => setCancelling(null) })}
+              testID="contribution-cancel-confirm"
+            />
+            <LinkButton label={t("mobile.cancel")} onPress={() => ask(null)} />
+          </>
+        ) : (
+          <LinkButton
+            label={t("cashDesks.contributions.cancelAll")}
+            onPress={() => ask("all")}
+            testID="contribution-cancel"
+          />
+        )
       ) : null}
     </Screen>
   );

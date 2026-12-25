@@ -179,6 +179,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   published in batches of 1,000. The app shows the desk from its cache
   (prefetched from the group's page) and records an entry through the
   outbox without waiting for the receipt's upload.
+- Paying claims and buying out duties (P3.9): a batch locks its claims in
+  ID order and writes its items in one statement; what is left to buy out is
+  read under the quota's row lock from the `(group_id, season_id)` index. In
+  the app "Mina utlägg" is prefetched with "Mina uppgifter", a purchase claim
+  goes through the outbox, and its photos are uploaded without anyone
+  waiting.
 - Sections and collections (P3.20, ADR 0069): who a section reaches is an
   index range from the section in the closure table `group_ancestors`
   (`(club_id, ancestor_id, depth)`), kept by a trigger in the move's
@@ -306,6 +312,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Reminding the unpaid shares, cancelling a whole contribution (P3.8) | 9, 25 | budget 100, 360 |
   | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 35, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
+  | My claims, what I can claim, filing a purchase claim, my payout account (P3.9) | 2, 5, 8, 3 | budget 130, 100, 220, 40 |
+  | A payout batch's preview, the batches, one batch (P3.9) | 5, 2, 5 | budget 70, 15, 55 |
+  | A batch's payment file, its payment list (P3.9) | 8, 6 | budget 70, 80 |
+  | A group's bought-out shifts, its quota overview with them (P3.9) | 3, 7 | budget 90, 140 |
+  | A claim's receipt upload, buying out a shift, undoing it, marking one by hand (P3.9) | 9, 17, 12, 41 | budget 160, 210, 170, 650 |
+  | The link to a payment's PDF receipt (P3.9) | 3 | budget 10 |
   | The club's budgets, its budget categories, a version's lines (P3.10) | 1, 1, 2 | budget 20, 20, 20 |
   | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 12, 12 | budget 70, 140 |
   | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |

@@ -60,6 +60,8 @@ export default async function MyTasksPage({ searchParams }: Props) {
       </div>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("governing.saved")}</Notice> : null}
+      {query.boughtOut ? <Notice>{t("duties.buyout.done")}</Notice> : null}
+      {query.buyoutCancelled ? <Notice>{t("duties.buyout.cancelledNotice")}</Notice> : null}
       <nav className="flex gap-4 text-sm">
         <a href="/me/tasks" className={status === "open" ? "font-semibold" : "underline"}>
           {t("tasks.open")}

@@ -92,7 +92,9 @@ describe("cash desk receipts", () => {
       headers: { "idempotency-key": write.key },
       body: { ...write.entry, idempotencyKey: write.key },
     });
-    expect(calls[1]?.init).toMatchObject({ body: { fileName: "kvitto.jpg", size: 1234 } });
+    expect(calls[1]?.init).toMatchObject({
+      body: { fileName: "kvitto.jpg", size: 1234, upload: { idempotencyKey: write.key, index: 0 } },
+    });
     expect(calls[3]?.init).toMatchObject({
       params: { path: { clubId: CLUB, deskId: DESK, entryId: ENTRY } },
       body: { documentIds: [DOCUMENT] },

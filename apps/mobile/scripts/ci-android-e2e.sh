@@ -118,6 +118,12 @@ flows watches maestro/31-watches.yaml
 flows cash-desk maestro/32-cash-desk.yaml
 flows cash-desk-contribution maestro/33-cash-desk-contribution.yaml
 
+# Claims and buy-outs (P3.9): Erik claims a purchase with a receipt from the
+# photos, buys out one of Maja's shifts and pays; Sara cancels one share of
+# a new contribution. The first alone, for its addMedia file.
+flows expense-claim maestro/43-expense-claim.yaml
+flows buy-outs maestro/44-duty-buyout.yaml maestro/45-cancel-contribution-share.yaml
+
 # Sections and collections (P3.20): Erik opens SVK's section from the group
 # list, its groups and channel; its roster stays hidden from him.
 flows sections maestro/34-section.yaml

@@ -222,6 +222,13 @@ export default async function AdministrationPage({ params }: Props) {
           show: has("club.fees.read", "club.fees.manage"),
         },
         {
+          key: "payouts",
+          kind: has("club.expenses.pay") ? "manage" : "view",
+          href: `${base}/payouts`,
+          label: t("payouts.title"),
+          show: has("club.payout_batches.read"),
+        },
+        {
           key: "match-formats",
           kind: "manage",
           href: `${base}/match-formats`,

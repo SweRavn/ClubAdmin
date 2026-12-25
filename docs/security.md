@@ -341,6 +341,32 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   totals only. A cancelled share's reason is shown only to those who keep
   the desk. Logs and audit events carry IDs and amounts only.
 
+### Paying claims and buying out duties (P3.9, ADR 0048 and 0050)
+- Nobody decides, batches or marks paid their own claim: the service
+  refuses it, and a database constraint does for who made a batch and who
+  marked a claim paid. `club.expenses.pay` needs MFA and is never used on
+  behalf of someone.
+- A payout account is sealed with the club's data key. After it is saved
+  only its last digits are shown, also to its owner on the web and in the
+  app; in full it is only in the owner's data export and in a batch's
+  payment file and payment list, whose every download and view is audited.
+  Changing it needs a second factor and is told to the owner by email. A
+  keyed fingerprint stops the file and the list of a batch made before the
+  account changed.
+- Account numbers and holders are never in logs, notices, audit events,
+  CSV exports, reports or the vouchers.
+- A claim's receipts are uploaded, scanned and served as the cash desks'
+  receipts are, and read only by the claimant, those who attest the claim
+  and those who pay. Uploads that no claim or entry used within 48 hours
+  are deleted (`documents:unattached_receipts`). The app re-draws a photo,
+  so EXIF and location never leave the phone; an unsent claim and its
+  photos wait in the app's own files.
+- The payment file is written for the ISO 20022 schema pain.001.001.03 but
+  is not checked against the published schema files: a club is told, on the
+  screen and in the help, to try a small file with its bank first.
+- A buy-out's amount is the one the family was shown, compared by the
+  server. The planners' list shows people through the presenter.
+
 ### Automations (P3.18, ADR 0066)
 - Applets are declarations, never code: a manifest is checked against the
   shared schema and the trigger, condition and action catalogues, and one

@@ -160,7 +160,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         key: "expenses",
         href: `/clubs/${club.id}/expenses`,
         label: t("nav.expenses"),
-        current: pathname.startsWith(`/clubs/${club.id}/expenses`),
+        current:
+          pathname.startsWith(`/clubs/${club.id}/expenses`) ||
+          pathname.startsWith(`/clubs/${club.id}/payouts`),
       });
     }
     if (club.mine?.permissions.includes("club.join_requests.manage")) {

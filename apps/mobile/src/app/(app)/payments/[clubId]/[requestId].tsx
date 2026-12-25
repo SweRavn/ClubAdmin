@@ -14,13 +14,27 @@ import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
-import { type PaymentRequest, usePayment, usePaymentRequest } from "../../../../api/queries.ts";
+import {
+  type PaymentRequest,
+  usePayment,
+  usePaymentReceipt,
+  usePaymentRequest,
+} from "../../../../api/queries.ts";
 import { useOnline } from "../../../../components/banners.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { useMoney, usePaymentStateText, usePaymentTitle } from "../../../../components/payments.ts";
 import { PersonName } from "../../../../components/person-name.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
-import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../../components/ui.tsx";
+import {
+  Body,
+  Button,
+  LinkButton,
+  Loading,
+  Muted,
+  Row,
+  Screen,
+  Section,
+} from "../../../../components/ui.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
 
@@ -43,6 +57,12 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
   const online = useOnline();
   const request = usePaymentRequest(clubId, requestId);
   const pay = usePayment(clubId, requestId);
+  const pdf = usePaymentReceipt(clubId, requestId);
+  const openPdf = (kind: "payment" | "refund") => {
+    if (online && !pdf.isPending) {
+      pdf.mutate(kind, { onSuccess: (link) => void Linking.openURL(link.url) });
+    }
+  };
   const r = request.data;
   const payment = r?.payment ?? null;
   const pending = payment?.status === "pending";
@@ -180,6 +200,23 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
           <Row last>
             <Muted>{`${t("payments.reference")}: ${r.receipt.providerReference}`}</Muted>
           </Row>
+          {r.receipt.pdfAvailable ? (
+            <LinkButton
+              label={t("payments.receiptPdf")}
+              onPress={() => openPdf("payment")}
+              testID="payment-receipt-pdf"
+            />
+          ) : (
+            <Muted>{t("payments.receiptPdfPending")}</Muted>
+          )}
+          {payment && payment.refundedMinor > 0 ? (
+            <LinkButton
+              label={t("payments.refundReceiptPdf")}
+              onPress={() => openPdf("refund")}
+              testID="payment-refund-pdf"
+            />
+          ) : null}
+          {pdf.error ? <Muted>{t("joinErrors.failed")}</Muted> : null}
         </Section>
       ) : null}
     </Screen>

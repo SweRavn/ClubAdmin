@@ -563,6 +563,53 @@ describe("with the API", () => {
     expect(fil.desk).toMatchObject({ balanceMinor: 120_000, currency: "NOK" });
   });
 
+  // P3.9: claims paid out, duties bought out and a credit.
+  it("has payouts: UB-1 sent in SVK, Anna's claim waiting in IKN, FIL's paid; buy-outs and a credit", async () => {
+    type Batches = {
+      items: { id: string; label: string; status: string; totalMinor: number; currency: string }[];
+    };
+    const batches = async (viewer: string, club: string) =>
+      (await get(viewer, `/api/v1/clubs/${id(club)}/payout-batches`)).json<Batches>().items;
+    expect(await batches("sara", "svk")).toMatchObject([
+      { label: "UB-1", status: "sent", totalMinor: 82_900, currency: "SEK" },
+    ]);
+    expect(await batches("kari", "fil")).toMatchObject([
+      { label: "UB-1", status: "paid", totalMinor: 34_900, currency: "NOK" },
+    ]);
+    expect(await batches("peter", "ikn")).toEqual([]);
+    const waiting = (
+      await get("peter", `/api/v1/clubs/${id("ikn")}/expense-claims?status=approved`)
+    ).json<{ items: { claimant: { id: string } | null }[] }>().items;
+    expect(waiting.map((c) => c.claimant?.id)).toEqual([id("anna")]);
+
+    // Made-up accounts, sealed: only the last digits are kept readable.
+    const accounts = await first.query<{ digits: string; sealed: boolean }>(
+      "admin",
+      `SELECT last_digits AS digits, number_encrypted NOT LIKE '%1200048%' AS sealed
+       FROM expense_payout_accounts WHERE club_id = $1`,
+      [id("ikn")],
+    );
+    expect(accounts.rows).toEqual([{ digits: "0048", sealed: true }]);
+
+    const quotas = async (viewer: string) =>
+      (await get(viewer, `/api/v1/me/duties?clubId=${id("svk")}`)).json<{
+        quotas: { player: { id: string } | null; boughtOut: number; buyouts: unknown[] }[];
+      }>().quotas;
+    expect((await quotas("anna")).find((q) => q.player?.id === id("elsa"))).toMatchObject({
+      boughtOut: 1,
+    });
+    expect((await quotas("erik")).find((q) => q.player?.id === id("maja"))).toMatchObject({
+      boughtOut: 0,
+      buyouts: [{ status: "open", amountMinor: 25_000 }],
+    });
+    const credits = (await get("sara", `/api/v1/clubs/${id("svk")}/fee-credits`)).json<{
+      items: { payer: { id: string } | null; remainingMinor: number; source: string }[];
+    }>().items;
+    expect(credits).toMatchObject([
+      { payer: { id: id("mikael") }, remainingMinor: 5_000, source: "overpayment" },
+    ]);
+  });
+
   // P3.20: SVK's sections and collection; IKN keeps its sport sections, the other clubs stay flat.
   it("has sections: Volleybollsektionen with its teams, a channel and a desk; the collection Ungdomslag", async () => {
     const { rows } = await first.query<{ id: string; name: string }>(

@@ -1298,7 +1298,9 @@
     "duty_buyout_too_late": "Det er for nær vakten til å kjøpe den fri.",
     "duty_buyout_open": "Vakten er i ferd med å kjøpes fri eller byttes.",
     "duty_buyout_price_above_cap": "Prisen er høyere enn klubbens høyeste pris.",
-    "fee_credit_used": "Tilgodebeløpet er allerede brukt eller refundert."
+    "fee_credit_used": "Tilgodebeløpet er allerede brukt eller refundert.",
+    "payout_nothing_chosen": "Velg minst ett utlegg å betale ut.",
+    "claim_receipt_needed": "Legg ved en kvittering, eller skriv hvorfor den mangler."
   },
   "memberExport": {
     "columns": {
@@ -5805,7 +5807,7 @@
   },
   "expenses": {
     "mine": "Mine utlegg",
-    "mineIntro": "Krev kilometergodtgjørelse for kjøringene dine og se vedtakene.",
+    "mineIntro": "Be om å få tilbake det du har kjøpt eller kjørt for klubben, og følg utleggene dine til pengene er utbetalt.",
     "submitted": "Utlegget er sendt til attestering.",
     "new": "Ny kilometergodtgjørelse",
     "notInPlan": "Klubbens plan omfatter ikke utlegg.",
@@ -5838,7 +5840,77 @@
     "exportHint": "Attesterte krav i perioden som CSV; de merkes som eksportert.",
     "from": "Fra",
     "to": "Til",
-    "download": "Last ned CSV"
+    "download": "Last ned CSV",
+    "chooseClub": "Velg klubb for å lage et nytt utlegg",
+    "forClub": "Klubben",
+    "paidOn": "Utbetalt {date}",
+    "vatOf": "herav mva. {amount}",
+    "receiptLink": "Kvittering {number}",
+    "receiptScanning": "Kvitteringen kontrolleres",
+    "noReceipt": "Ingen kvittering: {explanation}",
+    "kinds": {
+      "mileage": "Kjøregodtgjørelse",
+      "purchase": "Innkjøp"
+    },
+    "purchase": {
+      "title": "Nytt utlegg",
+      "intro": "For noe du har kjøpt og betalt selv. Legg ved et bilde av kvitteringen, eller en PDF. Mangler kvitteringen, skriver du hvorfor.",
+      "line": "Linje {number}",
+      "what": "Hva du kjøpte",
+      "amount": "Beløp ({currency})",
+      "vat": "Herav mva. (hvis det står på kvitteringen)",
+      "date": "Kjøpt den",
+      "category": "Kostnadskategori",
+      "for": "Hvem kjøpet var for",
+      "club": "Klubben, ikke en bestemt gruppe",
+      "more": "Flere linjer",
+      "receipts": "Kvitteringer (JPEG, PNG eller PDF)",
+      "explanation": "Hvorfor kvittering mangler"
+    },
+    "account": {
+      "title": "Konto for utbetalinger",
+      "intro": "Hit betaler klubben utleggene dine. Etter at du har lagret, vises bare de siste sifrene. Lagring krever totrinnsbekreftelse, og du får en e-post når kontoen endres.",
+      "kind": "Type konto",
+      "kinds": {
+        "se_account": "Bankkonto",
+        "bankgiro": "Bankgiro",
+        "plusgiro": "Plusgiro",
+        "no_account": "Kontonummer",
+        "iban": "IBAN"
+      },
+      "number": "Nummer",
+      "numberHint": "En svensk bankkonto skrives med clearingnummer først.",
+      "holder": "Kontohaverens navn",
+      "holderHint": "Slik banken har det. Navnet står i betalingen til banken.",
+      "save": "Lagre kontoen",
+      "change": "Bytt eller fjern kontoen",
+      "remove": "Fjern kontoen",
+      "changed": "lagret {date}",
+      "saved": "Kontoen er lagret.",
+      "removed": "Kontoen er fjernet."
+    },
+    "desk": {
+      "charge": "Belast lagkassen",
+      "charged": "Lagkassen bærer kostnaden når utlegget betales ut."
+    },
+    "ownAttest": "Dette er ditt eget utlegg. Noen andre må attestere det.",
+    "ownPay": "Dette er ditt eget utlegg. Noen andre må betale det ut.",
+    "inBatch": "Inngår i en utbetaling",
+    "markedPaid": "Utlegget er markert som utbetalt.",
+    "pay": {
+      "title": "Allerede betalt på en annen måte",
+      "date": "Betalt den",
+      "from": "Hvordan pengene gikk",
+      "bank": "Via banken",
+      "cash": "Kontant",
+      "note": "Merknad",
+      "submit": "Marker som utbetalt"
+    },
+    "app": {
+      "addLine": "Legg til en linje",
+      "removeLine": "Fjern linjen",
+      "accountOnWeb": "Kontoen klubben betaler til, oppgir du på nettet, under Mine utlegg."
+    }
   },
   "duties": {
     "title": "Dugnad",
@@ -5921,7 +5993,46 @@
     "who": "Hvem",
     "addTypes": "Legg til typer dugnadsvakter",
     "needsCheck": "Vakten krever gyldig politiattest, som klubben ikke har sett fra deg.",
-    "missingCheck": "Mangler gyldig politiattest"
+    "missingCheck": "Mangler gyldig politiattest",
+    "buyout": {
+      "title": "Kjøp fri",
+      "boughtOut": "{count, plural, one {# frikjøpt} other {# frikjøpte}}",
+      "waiting": "{count, plural, one {# vakt} other {# vakter}} å kjøpe fri, {amount}: ikke betalt",
+      "cancel": "Angre frikjøpet",
+      "intro": "Kan dere ikke ta vaktene? {name} kan kjøpes fri for {price} per vakt. Vakten teller når den er betalt.",
+      "what": "Hva dere kjøper fri",
+      "shares": "{count, plural, one {# vakt} other {# vakter}}, {amount}",
+      "shift": "{title}, {amount}",
+      "untilDays": "{days, plural, =0 {En vakt kan kjøpes fri helt til den begynner.} one {En vakt kan kjøpes fri til og med dagen før.} other {En vakt kan kjøpes fri til og med # dager før.}}",
+      "confirm": "Kjøp fri og gå til betalingen",
+      "done": "Frikjøpet er lagret. Betal det under Avgifter og betalinger.",
+      "cancelledNotice": "Frikjøpet er angret.",
+      "default": "Vanlig pris for å kjøpe fri en vakt",
+      "cap": "Høyeste pris",
+      "typeHint": "Hver gruppe velger selv om vakter kan kjøpes fri, og til hvilken pris. Tomt: ikke noe forslag og ingen høyeste pris.",
+      "price": "Pris for å kjøpe fri en vakt ({currency})",
+      "days": "Senest så mange dager før vakten",
+      "toDesk": "Pengene går til lagkassen",
+      "quotaHint": "Uten pris kan ikke vakter i gruppen kjøpes fri.",
+      "column": "Frikjøpte",
+      "listTitle": "Frikjøpte vakter",
+      "none": "Ingen har kjøpt fri noen vakter denne sesongen.",
+      "statuses": {
+        "open": "ikke betalt",
+        "paid": "betalt",
+        "cancelled": "angret",
+        "refunded": "refundert"
+      },
+      "byHand": "ført inn for hånd",
+      "markTitle": "Før inn et frikjøp som er betalt på en annen måte",
+      "markHint": "For eksempel kontant til deg. Har spilleren et ubetalt frikjøp, angre det først.",
+      "count": "Antall vakter",
+      "amount": "Betalt ({currency})",
+      "paidOn": "Betalt den",
+      "received": "Hvordan pengene kom",
+      "mark": "Lagre frikjøpet",
+      "marked": "Frikjøpet er lagret."
+    }
   },
   "plugins": {
     "title": "Tillegg",
@@ -6888,7 +6999,10 @@
         "swish": "Swish",
         "fake": "Testbetaling (ingen ekte penger)"
       }
-    }
+    },
+    "receiptPdf": "Kvittering som PDF",
+    "receiptPdfPending": "Kvitteringen som PDF lages og er her om litt.",
+    "refundReceiptPdf": "Kvittering på refusjonen"
   },
   "fees": {
     "pdf": {
@@ -6948,7 +7062,8 @@
       "plans": "Avgifter",
       "runs": "Fakturering",
       "reminders": "Purringer",
-      "settings": "Innstillinger"
+      "settings": "Innstillinger",
+      "credits": "Til gode"
     },
     "summary": {
       "amount": "Beløp",
@@ -7138,7 +7253,28 @@
     "payerIs": "Fakturaene går til",
     "payerNone": "Ingen kan betale barnets avgifter ennå.",
     "payerChoose": "Endre betaler",
-    "referenceLabel": "Referanse"
+    "referenceLabel": "Referanse",
+    "credits": {
+      "title": "Til gode",
+      "mineHint": "Trekkes fra på neste faktura fra klubben.",
+      "intro": "Penger som betalere har stående i klubben. De trekkes fra automatisk ved neste fakturering.",
+      "empty": "Ingen betaler har noe til gode.",
+      "sources": {
+        "overpayment": "Betalt for mye",
+        "credit_note": "Kreditnota"
+      },
+      "payerLeft": "Betaler ikke lenger for noen i klubben. Betal pengene tilbake.",
+      "refundTitle": "Betalt tilbake i stedet",
+      "refundedOn": "Betalt tilbake den",
+      "refundSubmit": "Lagre tilbakebetalingen",
+      "refunded": "Tilbakebetalingen er lagret.",
+      "used": "herav til gode {amount}",
+      "overpayment": "Hvis det er for mye",
+      "keep": "Spar resten som til gode",
+      "refundLater": "Betal resten tilbake",
+      "save": "Spar som til gode",
+      "saveHint": "Det som allerede er betalt, trekkes fra på neste faktura i stedet for å betales tilbake."
+    }
   },
   "automations": {
     "title": "Automatiseringer",
@@ -9275,6 +9411,99 @@
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
+    },
+    "payouts": {
+      "club": "Her betaler klubben ut attesterte utlegg, flere om gangen.",
+      "new": "Velg hvilke attesterte utlegg som skal betales ut nå, og hvordan. Dine egne må noen andre betale.",
+      "batch": "Betal i banken først, og marker deretter utbetalingen som betalt. Prøv en liten fil første gang."
+    },
+    "expenses": {
+      "account": "Klubben betaler utleggene dine til kontoen. Bare de som betaler ut, ser hele nummeret, og hver gang logges.",
+      "claim": "Send inn det du har kjøpt eller kjørt for klubben. Noen andre attesterer det før pengene betales ut.",
+      "attest": "Kontroller utlegg og kvitteringer, og attester eller avslå. Dine egne må noen andre ta."
+    },
+    "fees": {
+      "credits": "Når noen betaler for mye, spares pengene her og trekkes fra på neste faktura."
+    },
+    "duties": {
+      "plan": "Her planlegger du gruppens vakter og hvor mange hver spiller skal ta. Du bestemmer også om de kan kjøpes fri, og til hvilken pris."
     }
+  },
+  "payouts": {
+    "title": "Utbetalinger",
+    "intro": "Attesterte utlegg betales ut samlet: en betalingsfil til banken, eller en liste å betale etter i nettbanken.",
+    "new": "Ny utbetaling",
+    "approvedClaims": "Vis attesterte utlegg",
+    "empty": "Ingen utbetalinger ennå.",
+    "payments": "{count, plural, one {# betaling} other {# betalinger}}",
+    "payOn": "betales {date}",
+    "statuses": {
+      "draft": "Ikke sendt",
+      "sent": "Venter på banken",
+      "paid": "Betalt",
+      "cancelled": "Avbrutt"
+    },
+    "itemStatuses": {
+      "pending": "Ikke betalt",
+      "paid": "Betalt",
+      "failed": "Mislyktes",
+      "cancelled": "Avbrutt"
+    },
+    "methods": {
+      "bank_file": "Betalingsfil til banken",
+      "manual": "Betal manuelt i nettbanken",
+      "swish": "Swish"
+    },
+    "notes": {
+      "no_account": "Har ikke oppgitt noen konto. Be personen fylle den inn under Mine utlegg.",
+      "no_phone": "Mangler mobilnummer for Swish.",
+      "no_personal_id": "Mangler personnummer, som Swish krever.",
+      "account_changed": "Kontoen er endret etter at utlegget ble attestert. Spør personen, gjerne på telefon, om endringen stemmer.",
+      "taxable": "Kjøregodtgjørelsen er høyere enn den skattefrie. Forskjellen er skattepliktig og må innberettes av klubben."
+    },
+    "back": "Tilbake til Utbetalinger",
+    "newIntro": "Utlegg som er attestert og ikke utbetalt. Alle utlegg for samme person blir én betaling. Fjern haken for det som skal vente.",
+    "method": "Slik betales det",
+    "payOnLabel": "Dag banken skal betale",
+    "group": "Gruppe",
+    "kind": "Type",
+    "all": "Alle",
+    "decidedBefore": "Attestert før",
+    "show": "Vis",
+    "ownClaims": "{count, plural, one {Ett av utleggene er ditt eget} other {# av utleggene er dine egne}} og er ikke med her. Ingen betaler ut sine egne utlegg: noen andre må gjøre det.",
+    "nothing": "Det finnes ingen utlegg å betale ut.",
+    "previewTotal": "{count, plural, one {# betaling} other {# betalinger}}, totalt {total}",
+    "approvedOn": "attestert {date}",
+    "moreThanFits": "Det finnes flere utlegg enn én utbetaling rommer. Lag en til etter denne.",
+    "tryFirst": "Prøv først med en liten fil, for eksempel ett enkelt lite utlegg, og se at banken din tar imot den. Filen følger bankenes format (pain.001), men vi har ikke kunnet prøve den mot hver bank.",
+    "create": "Opprett utbetalingen",
+    "created": "Utbetalingen er opprettet. Ingen penger er sendt ennå.",
+    "batchTitle": "Utbetaling {label}",
+    "madeBy": "laget av",
+    "ownInBatch": "Ett av utleggene er ditt eget, så noen andre må betale denne utbetalingen.",
+    "steps": "Betal ut",
+    "fileHelp": "Last ned filen, les den inn i nettbanken og godkjenn betalingen der. Filen inneholder fullstendige kontonumre: slett den når banken har fått den.",
+    "downloadFile": "Last ned betalingsfilen",
+    "openList": "Vis listen å betale etter",
+    "start": "Start utbetalingene",
+    "started": "Utbetalingene er startet. Statusen oppdateres når svarene kommer.",
+    "paidHelp": "Når banken har betalt: marker det her. Da ser medlemmene at pengene er utbetalt, og utbetalingen bokføres hvis klubben har regnskapet sitt her.",
+    "paidOnLabel": "Dagen banken betalte",
+    "markPaid": "Marker som betalt",
+    "paidNotice": "Utbetalingen er markert som betalt.",
+    "items": "Betalinger",
+    "account": "konto •••• {digits}",
+    "noAccount": "ingen konto",
+    "accountLabel": "Konto",
+    "cancelTitle": "Avbryt utbetalingen",
+    "cancelHelp": "Bare hvis banken ikke har betalt. Utleggene kan da betales ut på nytt.",
+    "cancelReason": "Grunn",
+    "cancel": "Avbryt",
+    "cancelledNotice": "Utbetalingen er avbrutt. Utleggene kan betales ut på nytt.",
+    "listTitle": "Liste å betale etter",
+    "listIntro": "Betal én om gangen i nettbanken, med meldingen under. Listen viser fullstendige kontonumre, og hver visning logges.",
+    "backToBatch": "Tilbake til utbetalingen",
+    "to": "Til",
+    "message": "Melding"
   }
 }

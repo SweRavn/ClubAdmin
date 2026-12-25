@@ -234,7 +234,15 @@ export async function PdfLink({ invoice, href }: { invoice: FeeInvoice; href: st
   );
 }
 
-const FEE_TABS = ["overview", "invoices", "plans", "runs", "reminders", "settings"] as const;
+const FEE_TABS = [
+  "overview",
+  "invoices",
+  "credits",
+  "plans",
+  "runs",
+  "reminders",
+  "settings",
+] as const;
 export type FeeTab = (typeof FEE_TABS)[number];
 const MANAGE_TABS: ReadonlySet<FeeTab> = new Set(["plans", "runs", "reminders", "settings"]);
 

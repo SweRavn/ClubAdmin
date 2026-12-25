@@ -70457,6 +70457,15 @@
               "format": "uuid"
             },
             "required": false,
+            "name": "entryId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
             "name": "cursor",
             "in": "query"
           },

@@ -4,14 +4,20 @@
 // identity), signing up oneself counting for a child in the shift's group,
 // cancelling one's own sign-up, and in "Mina uppgifter" the family's
 // quotas, open shifts and swaps (take an offer, answer a request, withdraw
-// one's own). Planning shifts happens on the web. Cache first: the cached
+// one's own), and "Köp loss" for a player's shifts where the group offers it
+// (P3.9): the price is on each choice, and the payment opens after. The
+// quota and its price are set on the web. Cache first: the cached
 // lists show at once.
 
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
+import { randomUUID } from "expo-crypto";
+import { router } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
+import { useBuyOut, useCancelBuyout } from "../api/expenses.ts";
 import {
   type DutyShift,
   type MyDuties,
@@ -22,7 +28,8 @@ import {
   useMyWards,
 } from "../api/queries.ts";
 import { useTheme } from "../theme.ts";
-import { FormError, formErrorsOf } from "./form.tsx";
+import { Choice, FormError, formErrorsOf, useOnline } from "./form.tsx";
+import { useMoney } from "./payments.ts";
 import { RoleBadge } from "./role-badge.tsx";
 import { Body, Button, Muted, Row, Section } from "./ui.tsx";
 
@@ -187,7 +194,11 @@ export function MyDutiesSections({ duties }: { duties: MyDuties }) {
                   planned: q.planned,
                   quota: q.shiftsPerPlayer,
                 })}
+                {(q.boughtOut ?? 0) > 0
+                  ? `, ${t("duties.buyout.boughtOut", { count: q.boughtOut })}`
+                  : ""}
               </Muted>
+              <BuyOut quota={q} clubId={duties.clubId} />
             </Row>
           ))
         )}
@@ -251,6 +262,149 @@ export function MyDutiesSections({ duties }: { duties: MyDuties }) {
         shifts={duties.openShifts}
         empty={t("duties.noOpenShifts")}
       />
+    </>
+  );
+}
+
+type Quota = MyDuties["quotas"][number];
+
+/** "Köp loss" for one player: what waits to be paid, then the choices with their prices. */
+function BuyOut({ quota, clubId }: { quota: Quota; clubId: string }) {
+  const t = useTranslations();
+  const theme = useTheme();
+  const online = useOnline();
+  const money = useMoney();
+  const buy = useBuyOut();
+  const cancel = useCancelBuyout();
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState("1");
+  // One key while the form is open: a second tap never buys twice.
+  const [key, setKey] = useState("");
+  // What an app update finds in the phone's cache may lack them.
+  const waiting = (quota.buyouts ?? []).filter((b) => b.status === "open");
+  const { buyout, player } = quota;
+  const shares = buyout ? Math.min(buyout.sharesLeft, 10) : 0;
+  const options = buyout
+    ? [
+        ...Array.from({ length: shares }, (_, i) => ({
+          value: String(i + 1),
+          label: t("duties.buyout.shares", {
+            count: i + 1,
+            amount: money((i + 1) * buyout.priceMinor, buyout.currency),
+          }),
+          amountMinor: (i + 1) * buyout.priceMinor,
+          what: { shares: i + 1 },
+        })),
+        ...buyout.shifts.map((s) => ({
+          value: s.assignmentId,
+          label: t("duties.buyout.shift", {
+            title: s.title,
+            amount: money(s.priceMinor, buyout.currency),
+          }),
+          amountMinor: s.priceMinor,
+          what: { assignmentId: s.assignmentId },
+        })),
+      ]
+    : [];
+  const chosen = options.find((o) => o.value === choice) ?? options[0];
+  return (
+    <>
+      {waiting.map((b) => (
+        <View key={b.id} style={{ gap: theme.space(1) }} testID="duty-buyout-open">
+          <Muted>
+            {t("duties.buyout.waiting", {
+              count: b.shares,
+              amount: money(b.amountMinor, b.currency),
+            })}
+          </Muted>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(2) }}>
+            {b.paymentRequestId ? (
+              <Button
+                label={t("payments.pay")}
+                onPress={() => router.push(`/payments/${clubId}/${b.paymentRequestId}`)}
+                testID="duty-buyout-pay"
+              />
+            ) : null}
+            <Button
+              label={t("duties.buyout.cancel")}
+              kind="secondary"
+              disabled={!online}
+              busy={cancel.isPending && cancel.variables.buyoutId === b.id}
+              onPress={() => cancel.mutate({ clubId, buyoutId: b.id })}
+              testID="duty-buyout-cancel"
+            />
+          </View>
+        </View>
+      ))}
+      <FormError errors={formErrorsOf(cancel.error)} />
+      {buyout && player && chosen ? (
+        open ? (
+          <View style={{ gap: theme.space(2) }} testID="duty-buyout-form">
+            <Muted>
+              {t("duties.buyout.intro", {
+                name: personLabel(player),
+                price: money(buyout.priceMinor, buyout.currency),
+              })}
+            </Muted>
+            <Choice
+              label={t("duties.buyout.what")}
+              name="duty-buyout-choice"
+              value={chosen.value}
+              onChange={setChoice}
+              options={options}
+            />
+            {buyout.shifts.length > 0 ? (
+              <Muted>{t("duties.buyout.untilDays", { days: buyout.untilDays })}</Muted>
+            ) : null}
+            <FormError errors={formErrorsOf(buy.error)} />
+            {online ? null : <Muted>{t("mobile.needsConnection")}</Muted>}
+            <Button
+              label={t("duties.buyout.confirm")}
+              busy={buy.isPending}
+              disabled={!online || buy.isPending}
+              onPress={() =>
+                buy.mutate(
+                  {
+                    clubId,
+                    groupId: quota.groupId,
+                    seasonId: quota.seasonId,
+                    countsForPersonId: player.id,
+                    ...chosen.what,
+                    amountMinor: chosen.amountMinor,
+                    idempotencyKey: key,
+                  },
+                  {
+                    onSuccess: (made) => {
+                      setOpen(false);
+                      if (made.paymentRequestId) {
+                        router.push(`/payments/${clubId}/${made.paymentRequestId}`);
+                      }
+                    },
+                  },
+                )
+              }
+              testID="duty-buyout-confirm"
+            />
+            <Button
+              label={t("mobile.cancel")}
+              kind="secondary"
+              onPress={() => setOpen(false)}
+              testID="duty-buyout-close"
+            />
+          </View>
+        ) : (
+          <Button
+            label={t("duties.buyout.title")}
+            kind="secondary"
+            onPress={() => {
+              buy.reset();
+              setKey(randomUUID());
+              setOpen(true);
+            }}
+            testID={`duty-buyout-${player.id}`}
+          />
+        )
+      ) : null}
     </>
   );
 }
