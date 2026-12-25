@@ -108,7 +108,7 @@ drill's storage.
 ## Self-hosting: any S3-compatible target
 
 1. Create a bucket at a provider other than the one running Laganda (any
-   S3-compatible storage, for example Scaleway, OVH, Hetzner, UpCloud, or
+   S3-compatible storage, or
    Garage at another site; Laganda depends on no particular provider,
    ADR 0011). Set the provider's region: there is no default. Turn on versioning, and object
    lock if the provider has it (below).

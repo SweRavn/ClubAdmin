@@ -404,6 +404,16 @@ zitadel_token() {
   export ZITADEL_PAT ZITADEL_URL
 }
 
+# Waits until Zitadel answers through Caddy (SECONDS max). The first time Caddy
+# has no certificate yet and ends the connection ("tlsv1 alert internal error").
+wait_public_issuer() {
+  local deadline=$((SECONDS + ${1:-120}))
+  until public_get "$(env_get AUTH_DOMAIN)" /.well-known/openid-configuration >/dev/null 2>&1; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 3
+  done
+}
+
 # Applies infra/zitadel with version $1's tools (idempotent; needs
 # zitadel_token first), keeps the generated values in .env and starts the
 # login UI v2 with its token.

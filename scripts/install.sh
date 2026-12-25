@@ -377,6 +377,9 @@ if [ "$(env_get CADDY_TLS)" = internal ]; then
   env_set LAGANDA_NODE_EXTRA_CA_CERTS /etc/laganda/ca.crt
 fi
 
+say "Waiting for the login server's certificate"
+wait_public_issuer 180 ||
+  warn "https://$(env_get AUTH_DOMAIN)$suffix does not answer yet: trying anyway (docker compose logs caddy zitadel)"
 zitadel_token "$auth_url" || die "could not read Zitadel's configuration token"
 zitadel_env=(-e ZITADEL_PAT -e ZITADEL_URL)
 
