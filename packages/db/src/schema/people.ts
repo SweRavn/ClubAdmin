@@ -94,6 +94,9 @@ export const people = pgTable(
     index("people_duplicate_idx").on(t.birthDate, sql`lower(${t.familyName})`),
     index("people_created_by_idx").on(t.createdByPersonId),
     // Protected sets per club (PersonVisibility, ADR 0022): few rows.
+    index("people_protected_identity_set_by_idx")
+      .on(t.protectedIdentitySetByPersonId)
+      .where(sql`${t.protectedIdentitySetByPersonId} IS NOT NULL`),
     index("people_protected_idx")
       .on(t.id)
       .where(sql`${t.protectedIdentity}`),
@@ -209,12 +212,12 @@ export const guardianships = pgTable(
     uniqueIndex("guardianships_open_unique")
       .on(t.guardianPersonId, t.wardPersonId)
       .where(sql`${t.validTo} IS NULL`),
-    index("guardianships_guardian_idx")
-      .on(t.guardianPersonId)
-      .where(sql`${t.validTo} IS NULL`),
     index("guardianships_ward_idx")
       .on(t.wardPersonId)
       .where(sql`${t.validTo} IS NULL`),
+    // Ended ones too: erasure and merging (P3.26).
+    index("guardianships_guardian_all_idx").on(t.guardianPersonId, t.validTo),
+    index("guardianships_ward_all_idx").on(t.wardPersonId, t.validTo),
   ],
 );
 

@@ -317,7 +317,7 @@ const INSTALLATION_SELECT = sql`
   JOIN LATERAL (SELECT id, version FROM public.applet_versions
                 WHERE applet_id = a.id ORDER BY id DESC LIMIT 1) latest ON true`;
 
-/** A club's installations (automation_installations_club_idx). */
+/** A club's installations (automation_installations_club_id_unique). */
 export async function installations(tx: Tx, clubId: string): Promise<InstallationRow[]> {
   const { rows } = await tx.execute<InstallationDb>(sql`
     ${INSTALLATION_SELECT} WHERE i.club_id = ${clubId}::uuid ORDER BY i.id LIMIT 200`);

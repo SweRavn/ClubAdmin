@@ -123,6 +123,9 @@ export const groupWaitlistEntries = pgTable(
       t.queuedAt,
     ),
     index("group_waitlist_entries_person_idx").on(t.personId),
+    index("group_waitlist_entries_join_request_idx")
+      .on(t.joinRequestId)
+      .where(sql`${t.joinRequestId} IS NOT NULL`),
   ],
 );
 

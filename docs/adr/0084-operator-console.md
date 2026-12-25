@@ -1,7 +1,7 @@
 # 0084 — The operator console: prepared actions, and never a way round the clubs
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-25). Not built
-(P3.26). Builds on ADR 0025
+**Status:** Accepted (the maintainer's decisions of 2026-12-25). Part A of P3.26
+(the database, point 9) is built, the rest is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 

@@ -276,7 +276,7 @@ const toBudget = (r: BudgetSql): BudgetRow => ({
   versions: r.versions,
 });
 
-/** Newest first, keyset by ID (budgets_club_idx). */
+/** Newest first, keyset by ID (budgets_club_id_unique). */
 export async function budgets(
   tx: Tx,
   p: { cursor: string | null; limit: number },
