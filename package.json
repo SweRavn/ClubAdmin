@@ -31,6 +31,7 @@
     "test": "turbo run test",
     "test:integration": "turbo run test:integration test:integration:alone",
     "test:e2e": "turbo run test:e2e",
+    "test:coverage": "node packages/config/scripts/coverage.ts",
     "licenses:check": "node packages/config/scripts/check-licenses.ts",
     "commits:check": "node packages/config/scripts/check-commits.ts",
     "db:bootstrap": "node packages/db/src/cli.ts bootstrap",
@@ -55,10 +56,12 @@
   "devDependencies": {
     "@laganda/config": "workspace:*",
     "@laganda/devtools": "workspace:*",
+    "@vitest/coverage-v8": "catalog:",
     "dependency-cruiser": "catalog:",
     "eslint": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

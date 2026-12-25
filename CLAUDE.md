@@ -111,6 +111,7 @@ pnpm lint             # ESLint (incl. SPDX header rule) + Prettier check
 pnpm lint:fix         # autofix ESLint issues and format with Prettier
 pnpm typecheck
 pnpm test             # unit tests (Vitest)
+pnpm test:coverage    # line and branch coverage, no threshold (nightly; docs/development.md)
 pnpm licenses:check   # dependency licences against packages/config/licenses.json
 pnpm licenses:check --mobile   # stricter check for the mobile bundle
 pnpm commits:check    # DCO sign-off + Conventional Commits for origin/main..HEAD

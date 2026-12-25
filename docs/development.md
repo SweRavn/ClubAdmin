@@ -263,6 +263,14 @@ runs the same. History reads use their own small pool (`HISTORY_POOL_MAX`,
 `HISTORY_STATEMENT_TIMEOUT_MS`) and may point at a replica with
 `HISTORY_DATABASE_URL` (`.env.example`).
 
+**Coverage.** `pnpm test:coverage` measures line and branch coverage of the
+unit and integration tests, per package and in total (`--unit` without the
+local services; `--package apps/api` for one). The Nightly workflow's job
+"Test coverage" shows the table in its summary and keeps the reports as an
+artifact. It is a measurement: there is no threshold, and the ordinary CI
+does not run it. Each package counts its own files, also those no test loads;
+the passes that measure time and request budgets are left out.
+
 After changing an endpoint, run `pnpm api:client` and commit the regenerated
 `packages/api-client` files (a test fails otherwise). `pnpm test:integration`
 runs the tests that need the local services.
