@@ -6,7 +6,7 @@ guides: leader 40
 permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: training library, session plan, drill, warm-up, practice
-related: choose-training-plan, take-attendance
+related: share-training-sessions, choose-training-plan, take-attendance
 updated: 2026-12-25
 ---
 
@@ -37,6 +37,8 @@ If an exercise is changed later, the session is not affected. You are told that 
 Only you see a draft. Choose “Show to the club's leaders” when it is ready. Everyone who plans activities in the club can then read and copy it. If you show a session, they can also read your draft exercises in it.
 
 Members, players and parents do not see the training library.
+
+To share with other clubs, see [the guide about that](help:share-training-sessions).
 
 ## Use what somebody else has written {#copy}
 

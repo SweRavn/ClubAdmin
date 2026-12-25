@@ -65,7 +65,11 @@ import {
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
-import { TrainingLibraryService, TrainingPlansService } from "./modules/training-library/index.ts";
+import {
+  TrainingLibraryService,
+  TrainingPlansService,
+  TrainingSharingService,
+} from "./modules/training-library/index.ts";
 import type { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { BUNDLED_PLUGINS, bundledPlugins } from "./plugins.ts";
 
@@ -91,6 +95,8 @@ export interface CoreServices {
   repertoire: RepertoireService;
   badges: BadgesService;
   trainingLibrary: TrainingLibraryService;
+  /** What clubs share of it with each other (P3.13 part C). */
+  trainingSharing: TrainingSharingService;
   /** Training plans on activities and series (P3.13). */
   trainingPlans: TrainingPlansService;
   memberships: MembershipsService;
@@ -212,7 +218,11 @@ export function createCoreServices(
     clubs,
   });
   const activities = new ActivitiesService(db, clubs, activityProfiles);
-  const trainingLibrary = new TrainingLibraryService(db, { storage: options.storage ?? null });
+  const trainingLibrary = new TrainingLibraryService(db, {
+    storage: options.storage ?? null,
+    webUrl: options.webUrl ?? "https://laganda.localhost",
+  });
+  const trainingSharing = new TrainingSharingService(db, { library: trainingLibrary, clubs });
   const trainingPlans = new TrainingPlansService(db, {
     activities,
     library: trainingLibrary,
@@ -315,6 +325,7 @@ export function createCoreServices(
     groupParts,
     badges: new BadgesService(db, { members: groupParts, profiles: activityProfiles }),
     trainingLibrary,
+    trainingSharing,
     trainingPlans,
     repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
     matches,

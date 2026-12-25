@@ -1308,6 +1308,13 @@
     "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
     "training_plan_unknown": "The exercise or session can no longer be chosen. Reload the page and try again.",
     "training_plans_off": "Training plans are turned off for the group.",
+    "licence_forbids_copy": "It may be shown but not copied.",
+    "licence_requires_share_alike": "It builds on something whose changes are shared alike. It can only be shared on the same terms.",
+    "training_share_alt_missing": "A picture has no description. Describe all pictures, also in the session's exercises, and try again.",
+    "training_share_picture_not_ready": "A picture is not ready yet or could not be used. Wait a moment or remove it, and try again.",
+    "training_share_part_not_allowed": "One of the exercises may not be copied or is no longer shared. Replace it before you share the session.",
+    "training_share_hidden": "Whoever runs the service has hidden it. It cannot be shared again.",
+    "training_share_limit": "The club has shared as much as it can in a day. Try again tomorrow.",
     "budget_paper_kind_required": "Choose at least one paper.",
     "payout_nothing_chosen": "Choose at least one claim to pay out.",
     "claim_receipt_needed": "Add a receipt, or say why there is none."
@@ -3834,6 +3841,8 @@
       "training_item_shown": "{actor} showed an exercise or a session to the club's leaders",
       "training_item_archived": "{actor} archived an exercise or a session",
       "training_item_deleted": "{actor} deleted a draft of an exercise or a session",
+      "training_item_shared": "{actor} shared an exercise or a session with other clubs",
+      "training_item_withdrawn": "{actor} stopped sharing an exercise or a session with other clubs",
       "match_rule_note_changed": "{actor} changed the club's notes on some rules",
       "group_match_formats_changed": "{actor} chose how the group plays",
       "budget_created": "{actor} created a budget",
@@ -5047,6 +5056,11 @@
         "name": "Manage the training library",
         "description": "Can change and archive every exercise and training session in the club's library, also other people's.",
         "example": "For example, someone with the role can correct an exercise that a former leader wrote."
+      },
+      "club_training_library_share": {
+        "name": "Share the training library with other clubs",
+        "description": "Can share the club's exercises and training sessions with all clubs, choose what others may do with them, and stop sharing.",
+        "example": "For example, the head coach can let other clubs copy a good training session."
       }
     }
   },
@@ -8951,6 +8965,70 @@
     "credits": "Based on",
     "creditLine": "{title} by {credit}, {licence}",
     "creditChanged": "changed",
+    "source": "Source",
+    "openLicence": "Read the terms",
+    "licences": {
+      "cc_by": "Free to use and change, name the source",
+      "cc_by_sa": "Free to use and change, share changes alike",
+      "view_only": "May be shown, not copied"
+    },
+    "licenceShort": {
+      "cc_by": "CC BY 4.0",
+      "cc_by_sa": "CC BY-SA 4.0",
+      "view_only": "may not be copied"
+    },
+    "licenceMeaning": {
+      "cc_by": "Others may copy it, change it and share it on. They must say who made it. The terms cannot be taken back.",
+      "cc_by_sa": "Others may copy it, change it and share it on. They must say who made it, and share what they make of it on the same terms. The terms cannot be taken back.",
+      "view_only": "Others can read it and put it in a training plan, but not copy or change it."
+    },
+    "gonePart": "The exercise is no longer there",
+    "goneHint": "It is no longer shared with other clubs. Remove the part or choose another exercise.",
+    "tabs": {
+      "label": "Whose exercises and sessions",
+      "own": "The club's",
+      "shared": "From other clubs"
+    },
+    "lookAtOthers": "Look at what other clubs share",
+    "shared": {
+      "title": "From other clubs",
+      "intro": "Exercises and training sessions that clubs on {product} have shared. Copy what you want to change, or choose it directly in a training plan.",
+      "by": "Shared by {club}",
+      "empty": "No club has shared anything yet.",
+      "searchOn": "Nothing matches among the most recently shared. Search older ones.",
+      "older": "Search older ones",
+      "back": "Back to what others share",
+      "copy": "Copy to a draft of your own",
+      "copyHint": "The copy is yours. It says whom it builds on.",
+      "noCopy": "{club} has chosen that it may be shown but not copied. You can put it in a training plan or a training session.",
+      "open": "Open the exercise",
+      "updated": "Shared {date}"
+    },
+    "share": {
+      "title": "Share with other clubs",
+      "open": "Share with other clubs",
+      "whoTitle": "Who sees it?",
+      "who": "All leaders and members of all clubs on {product}. It is visible as soon as you have shared it.",
+      "credit": "{club} is named as the source. Your name is not shown.",
+      "later": "Others do not see what you change afterwards until you share again.",
+      "parts": "The club's own exercises in the session are shared too, each on its own.",
+      "licenceTitle": "What may others do?",
+      "alikeOnly": "It builds on something whose changes are shared alike. That is why there is only one choice.",
+      "confirmTitle": "Check and share",
+      "previewHint": "This is how others see it.",
+      "rights": "The club has the right to share the text and the pictures.",
+      "noPeople": "There are no children's names and no pictures of people who can be recognised.",
+      "submit": "Share",
+      "done": "Shared with other clubs.",
+      "status": "Shared with other clubs since {date}: {licence}.",
+      "withdrawnStatus": "No longer shared with other clubs.",
+      "hiddenStatus": "Whoever runs {product} has hidden it. It cannot be shared again.",
+      "changedSince": "You have changed it since then. Others see the earlier version.",
+      "again": "Share again or change the terms",
+      "withdraw": "Stop sharing",
+      "withdrawHint": "Copies that others have made stay.",
+      "withdrawSession": "Copies that others have made stay. The session's exercises are still shared until you stop sharing each of them."
+    },
     "noInstructions": "No description yet.",
     "note": "Note",
     "plan": {
@@ -8999,7 +9077,10 @@
       "photoChoose": "Choose a picture",
       "photoRemove": "Remove the picture",
       "photoFailed": "The exercise is saved, but the picture could not be uploaded. Add it on the web.",
-      "saveExercise": "Save and add"
+      "saveExercise": "Save and add",
+      "gone": "{count, plural, one {A part of the plan is} other {# parts of the plan are}} no longer shared with other clubs and cannot be shown.",
+      "source": "Show",
+      "searchOlder": "Search older ones"
     }
   },
   "matchRules": {
@@ -9695,7 +9776,9 @@
       "library": "Search the exercises and training sessions that the club's leaders have written. Open one to read, copy or print it.",
       "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
       "item": "This is how other leaders see it. Copy it if you want to make a version of your own.",
-      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series."
+      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series.",
+      "share": "Choose what other clubs may do with the exercise or session, check it and share. They see it as it is now.",
+      "shared": "Read what other clubs have shared. Copy what you want to change."
     },
     "payouts": {
       "club": "This is where the club pays out approved claims, several at a time.",

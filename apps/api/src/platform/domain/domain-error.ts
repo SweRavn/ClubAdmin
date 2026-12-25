@@ -841,6 +841,20 @@ export const DOMAIN_ERRORS = {
   training_plan_unknown: "validation",
   /** The groups' profiles do not offer training plans, or the club has turned them off. */
   training_plans_off: "conflict",
+  /** The sharing club lets others read it, not copy it (ADR 0078 decision 5). */
+  licence_forbids_copy: "conflict",
+  /** Built on something share-alike: shared under the same licence only. */
+  licence_requires_share_alike: "conflict",
+  /** A picture without a text for those who do not see it cannot be shared. */
+  training_share_alt_missing: "conflict",
+  /** A picture that is being checked, or that failed. */
+  training_share_picture_not_ready: "conflict",
+  /** The session has another club's exercise that may only be read, or that is gone. */
+  training_share_part_not_allowed: "conflict",
+  /** An operator has hidden it: the club cannot share it again. */
+  training_share_hidden: "conflict",
+  /** The club has shared as much as it can in a day. */
+  training_share_limit: "rate-limited",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

@@ -6,7 +6,7 @@ guides: leader 40
 permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: treningsbank, treningsplan, øvelsesbank, oppvarming, økt
-related: choose-training-plan, take-attendance
+related: share-training-sessions, choose-training-plan, take-attendance
 updated: 2026-12-25
 ---
 
@@ -37,6 +37,8 @@ Endres en øvelse senere, påvirkes ikke økten. Du får vite at det finnes en n
 Bare du ser et utkast. Velg «Vis for klubbens ledere» når det er klart. Da kan alle som planlegger aktiviteter i klubben, lese og kopiere det. Viser du en økt, kan de også lese utkastene dine til øvelser som er med i den.
 
 Medlemmer, spillere og foreldre ser ikke treningsbanken.
+
+Vil du dele med andre klubber, finnes det i [en egen guide](help:share-training-sessions).
 
 ## Bruk det noen andre har skrevet {#copy}
 

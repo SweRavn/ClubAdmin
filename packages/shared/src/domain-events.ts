@@ -399,6 +399,18 @@ export const DOMAIN_EVENTS = {
    * the worker; some were deleted, and their stored images go.
    */
   "training.picture.uploaded": z.object({ clubId: id, pictureId: id }),
+  /**
+   * Pictures were copied to or from a shared snapshot (P3.13 part C): the
+   * worker copies their images from one's keys to the other's.
+   */
+  "training.pictures.copied": z.object({
+    clubId: id,
+    to: z.enum(["shared", "club"]),
+    pictures: z
+      .array(z.object({ from: id, id }))
+      .min(1)
+      .max(300),
+  }),
   "training.pictures.deleted": z.object({ pictureIds: z.array(id).min(1).max(1000) }),
   /** A note's recording is uploaded (P3.22): the worker scans it before anyone can listen. */
   "match.note.uploaded": z.object({ clubId: id, noteId: id }),

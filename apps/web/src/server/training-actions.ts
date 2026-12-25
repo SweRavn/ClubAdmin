@@ -4,13 +4,16 @@
 // the values.
 
 import {
+  type CopySharedTrainingItemInput,
   type CreateTrainingItemInput,
   isUuid,
   type PutActivityTrainingPlansInput,
   type PutSeriesTrainingPlansInput,
   type PutTrainingItemInput,
+  type ShareTrainingItemInput,
   TRAINING_ITEM_KINDS,
   TRAINING_LANGUAGES,
+  TRAINING_LICENCES,
   TRAINING_MINUTES_MAX,
   TRAINING_TAGS,
   TRAINING_VIDEOS_MAX,
@@ -55,7 +58,7 @@ export function trainingBody(item: TrainingItem): Body {
     blocks: item.version.blocks.map((b) => ({
       minutes: b.minutes,
       text: b.text,
-      exerciseVersionId: b.exercise?.versionId ?? null,
+      exerciseVersionId: b.exercise?.versionId ?? b.goneVersionId ?? null,
     })),
   };
 }
@@ -305,4 +308,46 @@ export const TRAINING_ACTIONS: Record<string, FormAction> = {
     done: (form) => `${library(form)}?removed=1`,
   },
   "training-copy": { call: itemCall("POST", "/copies", {}), done: openNew },
+  // Between clubs (part C).
+  "training-copy-shared": {
+    call: (form) => {
+      const [clubId, sharedVersionId] = [id(form, "clubId"), id(form, "sharedVersionId")];
+      if (!clubId || !sharedVersionId) return null;
+      return {
+        path: `${api(clubId)}/from-shared`,
+        method: "POST",
+        body: { sharedVersionId } satisfies CopySharedTrainingItemInput,
+      };
+    },
+    done: openNew,
+  },
+  "training-share": {
+    call: (form) => {
+      const [clubId, itemId] = [id(form, "clubId"), id(form, "itemId")];
+      const ifVersion = id(form, "ifVersion");
+      if (!clubId || !itemId || !ifVersion) return null;
+      const licence = oneOf(TRAINING_LICENCES, text(form, "licence"));
+      const fields: Record<string, string> = {};
+      if (!licence) fields.licence = "required";
+      for (const name of ["confirmRights", "confirmNoPeople"])
+        if (!form.has(name)) fields[name] = "required";
+      if (!licence || Object.keys(fields).length > 0) return { invalid: "invalid_input", fields };
+      return {
+        path: `${api(clubId)}/${itemId}/publication`,
+        method: "POST",
+        body: {
+          ifVersion,
+          reach: "clubs",
+          licence,
+          confirmRights: true,
+          confirmNoPeople: true,
+        } satisfies ShareTrainingItemInput,
+      };
+    },
+    done: (form) => `${library(form)}/${text(form, "itemId")}?shared=1`,
+  },
+  "training-withdraw": {
+    call: itemCall("DELETE", "/publication"),
+    done: (form) => saved(form, `${library(form)}/${text(form, "itemId")}`),
+  },
 };

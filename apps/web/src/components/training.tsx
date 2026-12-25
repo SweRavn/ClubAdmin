@@ -13,6 +13,8 @@ import {
   type TrainingContent,
   type TrainingCredit,
   type TrainingItemKind,
+  trainingLicenceKey,
+  trainingLicenceUrl,
   type TrainingPicture,
   type TrainingVersion,
   videoHost,
@@ -105,19 +107,31 @@ function Pictures({ pictures, t }: { pictures: readonly TrainingPicture[]; t: T 
   );
 }
 
-/** Where a copy comes from (ADR 0078 decision 6). */
-export function TrainingCredits({ credits, t }: { credits: readonly TrainingCredit[]; t: T }) {
+export const licenceShort = (t: T, licence: string): string =>
+  t(enumKey("training.licenceShort", trainingLicenceKey(licence)));
+
+/** Where a copy comes from (ADR 0078 decision 6); of a `shared` one, also whose it is. */
+export function TrainingCredits({
+  credits,
+  shared = false,
+  t,
+}: {
+  credits: readonly TrainingCredit[];
+  shared?: boolean;
+  t: T;
+}) {
   if (credits.length === 0) return null;
   return (
     <div className="text-sm" data-testid="training-credits">
-      <p className="font-medium">{t("training.credits")}</p>
+      <p className="font-medium">{t(shared ? "training.source" : "training.credits")}</p>
       <ul>
         {credits.map((c) => {
           const line = t("training.creditLine", {
             title: c.title,
             credit: c.credit,
-            licence: c.licence.toUpperCase(),
+            licence: licenceShort(t, c.licence),
           });
+          const terms = trainingLicenceUrl(c.licence);
           return (
             <li key={c.sharedVersionId}>
               {c.url ? (
@@ -128,6 +142,19 @@ export function TrainingCredits({ credits, t }: { credits: readonly TrainingCred
                 line
               )}
               {c.changed ? `, ${t("training.creditChanged")}` : null}
+              {terms ? (
+                <>
+                  {" · "}
+                  <a
+                    href={terms}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted underline print:hidden"
+                  >
+                    {t("training.openLicence")}
+                  </a>
+                </>
+              ) : null}
             </li>
           );
         })}
@@ -201,6 +228,11 @@ export const plannedText = (t: T, version: TrainingVersion): string => {
   return length ? t("training.plannedOf", { minutes, length }) : t("training.planned", { minutes });
 };
 
+/** A part's name: its exercise's, also when that is gone. */
+const partTitle = (t: T, block: TrainingBlock): string =>
+  block.exercise?.content.title ??
+  t(block.goneVersionId ? "training.gonePart" : "training.freeBlock");
+
 /** A version whole: an exercise, or a session with its exercises in order. */
 export async function TrainingVersionView({
   version,
@@ -230,13 +262,16 @@ export async function TrainingVersionView({
               {version.blocks.map((block, i) => (
                 <li key={i} className="space-y-2 px-3 py-3" data-testid="training-block">
                   <Part className="font-semibold">
-                    {`${i + 1}. ${block.exercise?.content.title ?? t("training.freeBlock")} `}
+                    {`${i + 1}. ${partTitle(t, block)} `}
                     <span className="text-sm font-normal text-muted">
                       {t("training.minutesShort", { minutes: block.minutes })}
                     </span>
                   </Part>
                   {block.text ? (
                     <p className="max-w-prose whitespace-pre-line">{block.text}</p>
+                  ) : null}
+                  {block.goneVersionId ? (
+                    <p className="text-sm text-muted">{t("training.goneHint")}</p>
                   ) : null}
                   {block.exercise ? (
                     <>
@@ -245,7 +280,11 @@ export async function TrainingVersionView({
                         pictures={block.exercise.pictures}
                         t={t}
                       />
-                      <TrainingCredits credits={block.exercise.credits} t={t} />
+                      <TrainingCredits
+                        credits={block.exercise.credits}
+                        shared={Boolean(block.exercise.shared)}
+                        t={t}
+                      />
                     </>
                   ) : null}
                 </li>
@@ -254,7 +293,7 @@ export async function TrainingVersionView({
           )}
         </section>
       ) : null}
-      <TrainingCredits credits={version.credits} t={t} />
+      <TrainingCredits credits={version.credits} shared={Boolean(version.shared)} t={t} />
     </div>
   );
 }
@@ -529,7 +568,7 @@ export async function TrainingBlockFields({ blocks }: { blocks: readonly Trainin
       {blocks.map((block, i) => (
         <BlockRow
           // A moved row takes its values along.
-          key={`${block.exercise?.versionId ?? block.text ?? ""}.${i}`}
+          key={`${block.exercise?.versionId ?? block.goneVersionId ?? block.text ?? ""}.${i}`}
           block={block}
           index={i}
           last={i === blocks.length - 1}
@@ -552,27 +591,33 @@ function BlockRow({
   t: T;
 }) {
   const { exercise } = block;
-  const title = exercise?.content.title ?? t("training.freeBlock");
+  const title = partTitle(t, block);
+  const versionId = exercise?.versionId ?? block.goneVersionId;
   return (
     <li
       draggable
       className="flex flex-wrap items-start gap-3 bg-raised px-3 py-2"
       data-testid="training-block-row"
     >
-      <input type="hidden" name={`exercise.${index}`} value={exercise?.versionId ?? ""} />
+      <input type="hidden" name={`exercise.${index}`} value={versionId ?? ""} />
       <span className="w-6 shrink-0 text-right tabular-nums text-muted">{index + 1}</span>
       <div className="min-w-48 flex-1 space-y-1">
         <p className="font-medium">{title}</p>
         <textarea
           name={`text.${index}`}
-          rows={exercise ? 1 : 2}
+          rows={versionId ? 1 : 2}
           maxLength={2000}
-          required={!exercise}
+          required={!versionId}
           defaultValue={block.text ?? ""}
           aria-label={t("training.blockText", { title })}
-          placeholder={exercise ? t("training.note") : undefined}
+          placeholder={versionId ? t("training.note") : undefined}
           className={inputClass}
         />
+        {block.goneVersionId ? (
+          <p className="text-sm" data-testid="block-gone">
+            {t("training.goneHint")}
+          </p>
+        ) : null}
         {exercise?.newerVersionId ? (
           <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="block-newer">
             {t("training.newer")}

@@ -4,6 +4,9 @@
 // activity's plan and a snapshot for other clubs (part C) point at
 // or copy a version. Leaders read it, members do not. Texts are the shared
 // Markdown subset; there are no people's names in an item.
+//
+// Version IDs in blocks and plans are the club's own versions or versions
+// other clubs have shared: an app needs no difference between them.
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { SHIPPED_PROFILES } from "../profiles/profile.ts";
@@ -32,9 +35,32 @@ export const TRAINING_LANGUAGES = [
   "fr",
   "es",
 ] as const;
-/** What a club may let others do with an item (ADR 0078 decision 4; used from part C). */
+/** What a club may let others do with an item (ADR 0078 decision 4). */
 export const TRAINING_LICENCES = ["cc-by-4.0", "cc-by-sa-4.0", "view-only"] as const;
 export type TrainingLicence = (typeof TRAINING_LICENCES)[number];
+/** The licence as the last part of a message key, which has no dots. */
+export const trainingLicenceKey = (licence: string): string =>
+  licence.replace(/-4\.0$/, "").replaceAll("-", "_");
+/** The Creative Commons terms, in the readers' own words on their page. */
+export const trainingLicenceUrl = (licence: TrainingLicence): string | null =>
+  licence === "view-only"
+    ? null
+    : `https://creativecommons.org/licenses/${licence.slice(3, -4)}/4.0/`;
+/** May others copy and change it, and share what they made of it. */
+export const allowsCopies = (licence: TrainingLicence): boolean => licence !== "view-only";
+/**
+ * The licences that something built on these sources may be shared under:
+ * share-alike demands its own (ADR 0078 decision 5).
+ */
+export const licencesFor = (
+  credits: readonly { licence: TrainingLicence }[],
+): readonly TrainingLicence[] =>
+  credits.some((c) => c.licence === "cc-by-sa-4.0") ? ["cc-by-sa-4.0"] : TRAINING_LICENCES;
+/** Who sees a shared item: `clubs` is everyone signed in here; `public` also the internet. */
+export const TRAINING_REACHES = ["clubs", "public"] as const;
+export type TrainingReach = (typeof TRAINING_REACHES)[number];
+export const SHARED_TRAINING_STATUSES = ["listed", "withdrawn", "hidden"] as const;
+export type SharedTrainingStatus = (typeof SHARED_TRAINING_STATUSES)[number];
 
 export const TRAINING_PICTURES_MAX = 8;
 export const TRAINING_VIDEOS_MAX = 5;
@@ -56,6 +82,11 @@ export const trainingPictureObjectKey = (pictureId: string, size: TrainingPictur
   `training-pictures/${pictureId}/${TRAINING_PICTURE_SIZES[size]}.webp`;
 export const trainingPictureUploadKey = (pictureId: string): string =>
   `uploads/training-pictures/${pictureId}`;
+/** A shared snapshot's own copy of a picture. */
+export const sharedTrainingPictureObjectKey = (
+  pictureId: string,
+  size: TrainingPictureSize,
+): string => `shared-training-pictures/${pictureId}/${TRAINING_PICTURE_SIZES[size]}.webp`;
 
 // --- Content: what a version says -----------------------------------------------
 
@@ -124,7 +155,7 @@ export type TrainingContent = z.infer<typeof TrainingContentSchema>;
  */
 export const TrainingCreditSchema = z
   .object({
-    /** The snapshot it was copied from (part C). */
+    /** The snapshot it was copied from. */
     sharedVersionId: z.uuid(),
     title: z.string(),
     /** Who is credited: the sharing club's name, never a person's. */
@@ -137,6 +168,17 @@ export const TrainingCreditSchema = z
   .openapi("TrainingCredit");
 export type TrainingCredit = z.infer<typeof TrainingCreditSchema>;
 export const TrainingCreditsSchema = z.array(TrainingCreditSchema).max(TRAINING_CREDITS_MAX);
+
+/** The snapshot a version is, when another club has shared it (or the club itself). */
+export const SharedTrainingSourceSchema = z
+  .object({
+    itemId: z.uuid(),
+    /** The sharing club's name. */
+    publisher: z.string(),
+    licence: z.enum(TRAINING_LICENCES),
+  })
+  .openapi("SharedTrainingSource");
+export type SharedTrainingSource = z.infer<typeof SharedTrainingSourceSchema>;
 
 // --- Reading ------------------------------------------------------------------
 
@@ -157,7 +199,7 @@ export type TrainingPicture = z.infer<typeof TrainingPictureSchema>;
 /** The exercise of a block, whole, as it was when it was put there. */
 export const TrainingBlockExerciseSchema = z
   .object({
-    /** The club's own item; null: another club's snapshot (part C). */
+    /** The club's own item; null: a shared snapshot, see `shared`. */
     itemId: z.uuid().nullable(),
     versionId: z.uuid(),
     content: TrainingContentSchema,
@@ -165,6 +207,8 @@ export const TrainingBlockExerciseSchema = z
     credits: TrainingCreditsSchema,
     /** The item has been changed since: this version can replace it. */
     newerVersionId: z.uuid().nullable(),
+    /** Present for a snapshot; its own credit is last in `credits`. */
+    shared: SharedTrainingSourceSchema.optional(),
   })
   .openapi("TrainingBlockExercise");
 export type TrainingBlockExercise = z.infer<typeof TrainingBlockExerciseSchema>;
@@ -174,6 +218,8 @@ export const TrainingBlockSchema = z
     /** A free block's text, or what to think of with the exercise this time. */
     text: z.string().nullable(),
     exercise: TrainingBlockExerciseSchema.nullable(),
+    /** The shared exercise that was here is no longer shared; saved again, the part keeps it. */
+    goneVersionId: z.uuid().optional(),
   })
   .openapi("TrainingBlock");
 export type TrainingBlock = z.infer<typeof TrainingBlockSchema>;
@@ -190,6 +236,8 @@ export const TrainingVersionSchema = z
     pictures: z.array(TrainingPictureSchema),
     blocks: z.array(TrainingBlockSchema),
     credits: TrainingCreditsSchema,
+    /** Present for a snapshot (`itemId` is then the shared item's). */
+    shared: SharedTrainingSourceSchema.optional(),
   })
   .openapi("TrainingVersion");
 export type TrainingVersion = z.infer<typeof TrainingVersionSchema>;
@@ -230,6 +278,21 @@ export const TrainingItemListSchema = z
   .openapi("TrainingItemList");
 export type TrainingItemList = z.infer<typeof TrainingItemListSchema>;
 
+/** That an item is shared outside the club, and which of its versions was shared last. */
+export const TrainingPublicationSchema = z
+  .object({
+    sharedItemId: z.uuid(),
+    /** `withdrawn`: the club took it back; `hidden`: an operator did. */
+    status: z.enum(SHARED_TRAINING_STATUSES),
+    reach: z.enum(TRAINING_REACHES),
+    licence: z.enum(TRAINING_LICENCES),
+    /** The item's own version: another than the latest means that others see an earlier text. */
+    versionId: z.uuid(),
+    sharedAt: z.iso.datetime(),
+  })
+  .openapi("TrainingPublication");
+export type TrainingPublication = z.infer<typeof TrainingPublicationSchema>;
+
 export const TrainingItemSchema = TrainingItemSummarySchema.extend({
   version: TrainingVersionSchema,
   /** Who wrote it; null when the caller may not see them, or when they are erased. */
@@ -238,6 +301,10 @@ export const TrainingItemSchema = TrainingItemSummarySchema.extend({
   canEdit: z.boolean(),
   /** The session plans that have it now, those the caller may read. */
   usedIn: z.array(z.object({ id: z.uuid(), title: z.string() })),
+  /** The caller may share it outside the club and take it back. */
+  canShare: z.boolean().optional(),
+  /** Absent: never shared outside the club. */
+  publication: TrainingPublicationSchema.optional(),
 }).openapi("TrainingItem");
 export type TrainingItem = z.infer<typeof TrainingItemSchema>;
 
@@ -266,6 +333,7 @@ export const TrainingBlockInputSchema = z
   .object({
     minutes: whole(1, TRAINING_MINUTES_MAX),
     text: optional(line(2000)),
+    /** The club's own exercise or a shared one. */
     exerciseVersionId: optional(z.uuid()),
   })
   .strict()
@@ -345,6 +413,69 @@ export const StartTrainingPictureSchema = z
   .openapi("StartTrainingPicture");
 export type StartTrainingPictureInput = z.input<typeof StartTrainingPictureSchema>;
 
+// --- Sharing between clubs (part C) ----------------------------------------------
+
+/** In the list of what clubs have shared; no person is ever in it. */
+export const SharedTrainingItemSummarySchema = z
+  .object({
+    id: z.uuid(),
+    kind: z.enum(TRAINING_ITEM_KINDS),
+    /** The latest shared version: what a plan, a session or a copy is made from. */
+    versionId: z.uuid(),
+    /** The sharing club's name when it was shared. */
+    publisher: z.string(),
+    licence: z.enum(TRAINING_LICENCES),
+    title: z.string(),
+    language: z.string(),
+    profileKey: z.string().nullable(),
+    ageFrom: z.int().nullable(),
+    ageTo: z.int().nullable(),
+    playersFrom: z.int().nullable(),
+    playersTo: z.int().nullable(),
+    minutes: z.int().nullable(),
+    tags: z.array(z.string()),
+    updatedAt: z.iso.datetime(),
+  })
+  .openapi("SharedTrainingItemSummary");
+export type SharedTrainingItemSummary = z.infer<typeof SharedTrainingItemSummarySchema>;
+export const SharedTrainingItemListSchema = z
+  .object({
+    items: z.array(SharedTrainingItemSummarySchema),
+    /** Older items; a page can be short, or empty, although there are more to look through. */
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("SharedTrainingItemList");
+export type SharedTrainingItemList = z.infer<typeof SharedTrainingItemListSchema>;
+export const SharedTrainingItemSchema = SharedTrainingItemSummarySchema.extend({
+  version: TrainingVersionSchema,
+}).openapi("SharedTrainingItem");
+export type SharedTrainingItem = z.infer<typeof SharedTrainingItemSchema>;
+export const SharedTrainingItemsQuerySchema = TrainingItemsQuerySchema.omit({ status: true });
+export type SharedTrainingItemsQuery = z.infer<typeof SharedTrainingItemsQuerySchema>;
+export const SharedTrainingItemParamsSchema = z.object({ sharedItemId: z.uuid() });
+
+/** Shares the item as it is now, for as long as the club wants; the licence lasts. */
+export const ShareTrainingItemSchema = z
+  .object({
+    /** The version the sharer has read: another one now gives 409 `item_changed`. */
+    ifVersion: z.uuid(),
+    /** `public` comes with the public pages (P3.13 part D). */
+    reach: z.literal("clubs"),
+    licence: z.enum(TRAINING_LICENCES),
+    /** The text and the pictures are the club's to share. */
+    confirmRights: z.literal(true),
+    /** Nobody can be recognised in the pictures. */
+    confirmNoPeople: z.literal(true),
+  })
+  .strict()
+  .openapi("ShareTrainingItem");
+export type ShareTrainingItemInput = z.input<typeof ShareTrainingItemSchema>;
+export const CopySharedTrainingItemSchema = z
+  .object({ sharedVersionId: z.uuid(), title: line(120).optional() })
+  .strict()
+  .openapi("CopySharedTrainingItem");
+export type CopySharedTrainingItemInput = z.input<typeof CopySharedTrainingItemSchema>;
+
 // --- Plans on activities and series (part B) ------------------------------------
 
 const planNote = optional(line(500));
@@ -369,6 +500,8 @@ export const ActivityTrainingPlansSchema = z
     /** The series has a plan for the day, which the activity's own replaces. */
     seriesHasPlan: z.boolean(),
     items: z.array(ActivityTrainingPlanSchema),
+    /** So many parts are not here, because the club that shared them took them back. */
+    gone: z.int().optional(),
   })
   .openapi("ActivityTrainingPlans");
 export type ActivityTrainingPlans = z.infer<typeof ActivityTrainingPlansSchema>;
@@ -388,6 +521,7 @@ export type PutActivityTrainingPlansInput = z.input<typeof PutActivityTrainingPl
 /** What a series' page shows of a plan. */
 export const SeriesTrainingPlanSchema = z
   .object({
+    /** The club's item, or the shared one when the version is another club's. */
     itemId: z.uuid(),
     versionId: z.uuid(),
     kind: z.enum(TRAINING_ITEM_KINDS),
@@ -404,7 +538,12 @@ export const SeriesTrainingPlansSchema = z
     offered: z.boolean(),
     /** The plan now and the coming ones, each from its date until the next. Empty items: none. */
     periods: z.array(
-      z.object({ fromDate: z.iso.date(), items: z.array(SeriesTrainingPlanSchema) }),
+      z.object({
+        fromDate: z.iso.date(),
+        items: z.array(SeriesTrainingPlanSchema),
+        /** As for an activity: parts that are no longer shared. */
+        gone: z.int().optional(),
+      }),
     ),
   })
   .openapi("SeriesTrainingPlans");

@@ -275,6 +275,8 @@ export const PERMISSIONS = [
   "club.training_library.read",
   "club.training_library.contribute",
   "club.training_library.manage",
+  // Sharing outside the club (part C): club managers and head coaches.
+  "club.training_library.share",
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",

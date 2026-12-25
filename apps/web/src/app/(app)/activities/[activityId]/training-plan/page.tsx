@@ -8,11 +8,16 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
-import { type Query, stringOf } from "../../../../../components/history-filters.tsx";
+import type { Query } from "../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { PrintButton } from "../../../../../components/print-button.tsx";
 import { trainingFacts, TrainingVersionView } from "../../../../../components/training.tsx";
-import { PlanEditor, planLength, planSource } from "../../../../../components/training-plans.tsx";
+import {
+  PlanEditor,
+  PlanGone,
+  planLength,
+  planSource,
+} from "../../../../../components/training-plans.tsx";
 import { getActivity, getActivityTrainingPlans } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ activityId: string }>; searchParams: Promise<Query> };
@@ -30,7 +35,7 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
   if (!plans) notFound();
   const offered = (activity.tools ?? []).includes("training_plans");
   const source = planSource(t, plans);
-  const open = plans.items.length === 0 || Boolean(query.edit ?? query.q);
+  const open = plans.items.length === 0 || Boolean(query.edit ?? query.q ?? query.source);
   return (
     <article className="space-y-6" data-testid="training-plan-page">
       <p className="text-sm print:hidden">
@@ -59,6 +64,7 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
       </div>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("training.saved")}</Notice> : null}
+      <PlanGone count={plans.gone} />
       {plans.items.length > 0 ? (
         <PrintButton
           label={t("training.print")}
@@ -102,7 +108,7 @@ export default async function ActivityTrainingPlanPage({ params, searchParams }:
               }))}
               fields={{ activityId }}
               keep={{ edit: "1" }}
-              q={stringOf(query.q)}
+              query={query}
             />
             {plans.source === "activity" && plans.seriesHasPlan ? (
               <ActionForm action="training-plan-save">

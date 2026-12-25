@@ -1308,6 +1308,13 @@
     "training_picture_unknown": "En av bilderna går inte att använda. Ta bort den och ladda upp den igen.",
     "training_plan_unknown": "Övningen eller passet går inte att välja längre. Ladda om sidan och försök igen.",
     "training_plans_off": "Träningsplaner är avstängda för gruppen.",
+    "licence_forbids_copy": "Den får visas men inte kopieras.",
+    "licence_requires_share_alike": "Den bygger på något där ändringar delas lika. Den kan bara delas på samma villkor.",
+    "training_share_alt_missing": "En bild saknar beskrivning. Beskriv alla bilder, även i passets övningar, och försök igen.",
+    "training_share_picture_not_ready": "En bild är inte klar än eller kunde inte användas. Vänta en stund eller ta bort den, och försök igen.",
+    "training_share_part_not_allowed": "En av övningarna får inte kopieras eller delas inte längre. Byt ut den innan du delar passet.",
+    "training_share_hidden": "Den som driver tjänsten har dolt den. Den kan inte delas igen.",
+    "training_share_limit": "Föreningen har delat så mycket som går på ett dygn. Försök igen i morgon.",
     "budget_paper_kind_required": "Välj minst ett underlag.",
     "payout_nothing_chosen": "Välj minst ett utlägg att betala ut.",
     "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas."
@@ -3834,6 +3841,8 @@
       "training_item_shown": "{actor} visade en övning eller ett pass för föreningens ledare",
       "training_item_archived": "{actor} arkiverade en övning eller ett pass",
       "training_item_deleted": "{actor} tog bort ett utkast till en övning eller ett pass",
+      "training_item_shared": "{actor} delade en övning eller ett pass med andra föreningar",
+      "training_item_withdrawn": "{actor} slutade dela en övning eller ett pass med andra föreningar",
       "match_rule_note_changed": "{actor} ändrade klubbens tillägg till reglerna",
       "group_match_formats_changed": "{actor} valde vilka spelformer gruppen har",
       "budget_created": "{actor} skapade en budget",
@@ -5047,6 +5056,11 @@
         "name": "Sköta träningsbanken",
         "description": "Kan ändra och arkivera alla övningar och träningspass i föreningens bank, också andras.",
         "example": "Till exempel kan den som har rollen rätta en övning som en tidigare ledare skrev."
+      },
+      "club_training_library_share": {
+        "name": "Dela träningsbanken med andra föreningar",
+        "description": "Kan dela föreningens övningar och träningspass med alla föreningar, välja vad andra får göra med dem och sluta dela.",
+        "example": "Till exempel kan huvudtränaren låta andra föreningar kopiera ett bra träningspass."
       }
     }
   },
@@ -8951,6 +8965,70 @@
     "credits": "Bygger på",
     "creditLine": "{title} av {credit}, {licence}",
     "creditChanged": "ändrad",
+    "source": "Upphov",
+    "openLicence": "Läs villkoren",
+    "licences": {
+      "cc_by": "Fri att använda och ändra, ange upphovet",
+      "cc_by_sa": "Fri att använda och ändra, ändringar delas lika",
+      "view_only": "Får visas, inte kopieras"
+    },
+    "licenceShort": {
+      "cc_by": "CC BY 4.0",
+      "cc_by_sa": "CC BY-SA 4.0",
+      "view_only": "får inte kopieras"
+    },
+    "licenceMeaning": {
+      "cc_by": "Andra får kopiera, ändra och dela vidare. De måste skriva vem som gjorde den. Villkoren kan inte tas tillbaka.",
+      "cc_by_sa": "Andra får kopiera, ändra och dela vidare. De måste skriva vem som gjorde den och dela det de gör av den på samma villkor. Villkoren kan inte tas tillbaka.",
+      "view_only": "Andra kan läsa den och lägga den i en träningsplan, men inte kopiera eller ändra den."
+    },
+    "gonePart": "Övningen finns inte längre",
+    "goneHint": "Den delas inte längre med andra föreningar. Ta bort delen eller välj en annan övning.",
+    "tabs": {
+      "label": "Vems övningar och pass",
+      "own": "Föreningens",
+      "shared": "Från andra föreningar"
+    },
+    "lookAtOthers": "Titta i andra föreningars bank",
+    "shared": {
+      "title": "Från andra föreningar",
+      "intro": "Övningar och träningspass som föreningar på {product} har delat. Kopiera det du vill ändra, eller välj det direkt i en träningsplan.",
+      "by": "Delas av {club}",
+      "empty": "Ingen förening har delat något än.",
+      "searchOn": "Inget passar bland de senast delade. Sök bland äldre.",
+      "older": "Sök bland äldre",
+      "back": "Till det som andra delar",
+      "copy": "Kopiera till ett eget utkast",
+      "copyHint": "Kopian är din. Den visar vem den bygger på.",
+      "noCopy": "{club} har valt att den får visas men inte kopieras. Du kan lägga den i en träningsplan eller ett träningspass.",
+      "open": "Öppna övningen",
+      "updated": "Delades {date}"
+    },
+    "share": {
+      "title": "Dela med andra föreningar",
+      "open": "Dela med andra föreningar",
+      "whoTitle": "Vem ser den?",
+      "who": "Alla ledare och medlemmar i alla föreningar på {product}. Den syns direkt när du har delat.",
+      "credit": "{club} står som upphov. Ditt namn visas inte.",
+      "later": "Det du ändrar efteråt syns inte för andra förrän du delar igen.",
+      "parts": "Föreningens egna övningar i passet delas också, var och en för sig.",
+      "licenceTitle": "Vad får andra göra?",
+      "alikeOnly": "Den bygger på något där ändringar delas lika. Därför finns bara ett val.",
+      "confirmTitle": "Kontrollera och dela",
+      "previewHint": "Så här ser andra den.",
+      "rights": "Föreningen har rätt att dela text och bilder.",
+      "noPeople": "Det finns inga namn på barn och inga bilder på personer som går att känna igen.",
+      "submit": "Dela",
+      "done": "Delad med andra föreningar.",
+      "status": "Delas med andra föreningar sedan {date}: {licence}.",
+      "withdrawnStatus": "Delas inte längre med andra föreningar.",
+      "hiddenStatus": "Den som driver {product} har dolt den. Den kan inte delas igen.",
+      "changedSince": "Du har ändrat den sedan dess. Andra ser den förra versionen.",
+      "again": "Dela igen eller ändra villkor",
+      "withdraw": "Sluta dela",
+      "withdrawHint": "Andras kopior finns kvar.",
+      "withdrawSession": "Andras kopior finns kvar. Passets övningar fortsätter att delas tills du slutar dela dem var för sig."
+    },
     "noInstructions": "Ingen beskrivning än.",
     "note": "Anteckning",
     "plan": {
@@ -8999,7 +9077,10 @@
       "photoChoose": "Välj en bild",
       "photoRemove": "Ta bort bilden",
       "photoFailed": "Övningen är sparad, men bilden gick inte att ladda upp. Lägg till den på webben.",
-      "saveExercise": "Spara och lägg till"
+      "saveExercise": "Spara och lägg till",
+      "gone": "{count, plural, one {En del av planen delas} other {# delar av planen delas}} inte längre med andra föreningar och kan inte visas.",
+      "source": "Visa",
+      "searchOlder": "Sök bland äldre"
     }
   },
   "matchRules": {
@@ -9695,7 +9776,9 @@
       "library": "Sök bland övningar och träningspass som föreningens ledare har skrivit. Öppna en för att läsa, kopiera eller skriva ut den.",
       "write": "Skriv och spara. Bara du ser utkastet tills du väljer ”Visa för föreningens ledare”.",
       "item": "Så här ser den ut för andra ledare. Kopiera den om du vill göra en egen variant.",
-      "plan": "Bara ledarna ser planen. Välj övningar och pass ur träningsbanken. En ändring på en aktivitet gäller bara den, inte hela serien."
+      "plan": "Bara ledarna ser planen. Välj övningar och pass ur träningsbanken. En ändring på en aktivitet gäller bara den, inte hela serien.",
+      "share": "Välj vad andra föreningar får göra med övningen eller passet, kontrollera och dela. De ser den som den är nu.",
+      "shared": "Läs vad andra föreningar har delat. Kopiera det du vill ändra."
     },
     "payouts": {
       "club": "Här betalar föreningen ut attesterade utlägg, flera på en gång.",

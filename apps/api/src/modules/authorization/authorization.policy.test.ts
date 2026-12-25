@@ -2486,6 +2486,14 @@ const CASES: Record<Permission, Case[]> = {
       allowed: false,
     },
   ],
+  "club.training_library.share": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: true },
+    { name: "assistant coach", actor: assistantCoach, resource: clubR, allowed: false },
+    { name: "player", actor: teammate, resource: clubR, allowed: false },
+    { name: "parent acting on behalf", actor: onBehalf, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "club.training_library.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },
     { name: "head coach", actor: coach, resource: clubR, allowed: false },

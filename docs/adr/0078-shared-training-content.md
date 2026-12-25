@@ -3,8 +3,8 @@
 **Status:** Accepted (2026-12-24, P3.13). The licences were decided
 2026-11-30 and "video only as links" 2026-12-24; the points
 marked _chosen here_ were confirmed the same day. Part A (the club's own library) and
-part B (plans on activities and series) are built; nothing is shared outside
-a club yet. Builds on ADR 0023 (global tables), ADR 0061
+part B (plans on activities and series) and part C (sharing between clubs)
+are built; public pages, reports and the operators' queue (part D) are not. Builds on ADR 0023 (global tables), ADR 0061
 (processed pictures), ADR 0066 (the applet catalogue, the first content clubs
 share) and ADR 0073 (tools).
 
@@ -80,8 +80,8 @@ copying a row: row-level security, copyright, and pictures of children.
 11. **The author leaves, the content stays.** Items belong to the club. The
     creator is kept as a person ID, seen only in the club through the
     presenter, and is cleared at erasure. Snapshots contain no person ID.
-    When a club is deleted its snapshots under CC stay with the club's name as
-    credit; view-only ones are removed.
+    A club row is never deleted today; should that change, snapshots under CC
+    stay with the club's name as credit, and view-only ones are removed.
 
 12. **Plans on activities and series** (part B). A plan is one to five
     versions in order, each with a note, on an activity
@@ -107,6 +107,38 @@ copying a row: row-level security, copyright, and pictures of children.
     - The app keeps the plans of the coming week and the pictures of today's
       and tomorrow's as files in its cache directory, at most 60 MB and 60
       days, wiped with the account's cache (as sheet music, ADR 0073).
+
+13. **How sharing between clubs works** (part C).
+    - A block of a session and a row of a plan has either a version of the
+      club's own or a shared version, in a column each. Clients send and read
+      one ID and need not know which.
+    - Sharing a session shares each of its own exercises as a shared item of
+      its own, under the session's licence, or `cc-by-sa-4.0` where the
+      exercise builds on share-alike content. One that is free already keeps
+      its licence. Taking the session back leaves its exercises shared; each
+      is taken back for itself.
+    - A view-only exercise may be used in a session within the club, as a
+      reference. Such a session cannot be shared
+      (`training_share_part_not_allowed`).
+    - **What a withdrawn item leaves.** Versions under a Creative Commons
+      licence stay readable for the plans, sessions and shared sessions that
+      have them; nobody finds, copies or chooses them any more. A view-only
+      version is gone, and the plan or the part says so. A hidden one is
+      gone whatever its licence.
+    - Sharing the same version under the same licence again offers it as it
+      was, without a new version. An exercise that comes along in a session in
+      an older version does not replace the newer one that is offered.
+    - Pictures must have a text alternative and be ready. The worker copies
+      them (`training:copy_pictures`), to a snapshot and from it to a copy.
+    - Saving a copy marks its credits as changed.
+    - A club can share 150 versions a day.
+    - Who shared and withdrew something is in the club's audit log, not in the
+      global tables.
+    - The search over all clubs reads the newest 1,000 items at a time and
+      says where to go on, since no index can serve it under row-level
+      security. A page can be empty with more behind it.
+    - `reach` is stored as `clubs` or `public`; the API takes only `clubs`
+      until there are public pages.
 
 **Consequences.**
 

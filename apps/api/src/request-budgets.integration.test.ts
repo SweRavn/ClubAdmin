@@ -92,6 +92,10 @@ let ids: {
   exercise: string;
   exerciseVersion: string;
   trainingPicture: string;
+  /** The session as SVK has shared it (part C). */
+  sessionVersion: string;
+  sharedItem: string;
+  sharedVersion: string;
   /** The next training of F2017's series, which has a plan from the series (P3.13 part B). */
   planned: string;
   sheetVersion: string;
@@ -937,6 +941,90 @@ const CASES: Case[] = [
       await t.query("admin", "UPDATE training_pictures SET status = 'uploading' WHERE id = $1", [
         ids.trainingPicture,
       ]);
+    },
+  },
+  // Shared between clubs (part C): the newest page by the list's index, SVK's
+  // session with its six exercises, a copy of it, and sharing it with them.
+  {
+    route: "GET /api/v1/shared-training-items",
+    persona: "ahmed",
+    method: "GET",
+    url: () => "/api/v1/shared-training-items?limit=20",
+    // Measured 1→4 pages.
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "GET /api/v1/shared-training-items/{sharedItemId}",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/shared-training-items/${ids.sharedItem}`,
+    // Measured 27→51 pages.
+    statements: 3,
+    pages: 75,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-items/from-shared",
+    persona: "ahmed",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/training-items/from-shared`,
+    body: () => ({ sharedVersionId: ids.sharedVersion, title: "Budget" }),
+    // Measured 322→402 pages.
+    statements: 11,
+    pages: 600,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    // Under another licence: everything is written anew.
+    route: "POST /api/v1/clubs/{clubId}/training-items/{itemId}/publication",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/publication`,
+    body: () => ({
+      ifVersion: ids.sessionVersion,
+      reach: "clubs",
+      licence: "cc-by-sa-4.0",
+      confirmRights: true,
+      confirmNoPeople: true,
+    }),
+    // Measured 281→558 pages.
+    statements: 19,
+    pages: 835,
+    reset: async () => {
+      // The showing case above leaves it archived.
+      await t.query("admin", "UPDATE training_items SET status = 'club' WHERE id = $1", [
+        ids.session,
+      ]);
+      await t.query(
+        "admin",
+        "UPDATE shared_training_items SET current_version_id = $2, licence = 'cc-by-4.0' WHERE id = $1",
+        [ids.sharedItem, ids.sharedVersion],
+      );
+      await t.query(
+        "admin",
+        `WITH gone AS (DELETE FROM training_publications p USING shared_training_versions v
+           WHERE v.id = p.shared_version_id AND v.licence = 'cc-by-sa-4.0' RETURNING v.id)
+         DELETE FROM shared_training_versions WHERE id IN (SELECT id FROM gone)`,
+      );
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    route: "DELETE /api/v1/clubs/{clubId}/training-items/{itemId}/publication",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/publication`,
+    // Measured 41→45 pages.
+    statements: 3,
+    pages: 70,
+    reset: async () => {
+      await t.query("admin", "UPDATE shared_training_items SET status = 'listed' WHERE id = $1", [
+        ids.sharedItem,
+      ]);
+      await forgetTrainingEvents();
     },
   },
   // Plans (P3.13 part B): F2017's next training with the session its series has,
@@ -4449,17 +4537,28 @@ beforeAll(async () => {
     [key("sjs")],
   );
   const training = await t.query<
-    Pick<typeof ids, "session" | "exercise" | "exerciseVersion" | "trainingPicture" | "planned">
+    Pick<
+      typeof ids,
+      | "session"
+      | "sessionVersion"
+      | "sharedItem"
+      | "sharedVersion"
+      | "exercise"
+      | "exerciseVersion"
+      | "trainingPicture"
+      | "planned"
+    >
   >(
     "admin",
     `WITH p AS (INSERT INTO training_pictures (club_id, content_type, size, uploaded_by_person_id)
        VALUES ($1, 'image/png', 2000, $2) RETURNING id)
-     SELECT s.id AS session, e.id AS exercise, e.current_version_id AS "exerciseVersion",
+     SELECT s.id AS session, s.current_version_id AS "sessionVersion",
+       tp.shared_item_id AS "sharedItem", tp.shared_version_id AS "sharedVersion", e.id AS exercise, e.current_version_id AS "exerciseVersion",
        p.id AS "trainingPicture",
        (SELECT a.id FROM activities a WHERE a.series_id = $3 AND a.starts_at > now() + interval '1 day'
         ORDER BY a.starts_at LIMIT 1) AS planned
-     FROM p, training_items s, training_items e
-     WHERE s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
+     FROM p, training_items s, training_items e, training_publications tp
+     WHERE tp.version_id = s.current_version_id AND s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
        AND e.title = 'Fingerslag i trianglar'`,
     [key("svk"), key("erik"), DEMO_ACTIVITY_IDS.svkF2017Series],
   );
@@ -4548,6 +4647,20 @@ beforeAll(async () => {
        RETURNING id, club_id, current_version_id)
      INSERT INTO training_item_versions (id, club_id, item_id, number, content)
      SELECT current_version_id, club_id, id, 1, '{"title": "Budget"}' FROM i`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // What the load clubs have shared (part C), older and newer than SVK's.
+  await t.query(
+    "admin",
+    `WITH n AS (
+       SELECT c.id AS club, uuidv7(CASE WHEN n % 2 = 0 THEN interval '-1 year' ELSE interval '1 hour' END) AS id,
+         uuidv7() AS version, n
+       FROM clubs c, generate_series(1, 200) n WHERE NOT c.id = ANY ($1::uuid[])),
+     v AS (INSERT INTO shared_training_versions (id, item_id, number, licence, content, checksum)
+       SELECT version, id, 1, 'cc-by-4.0', '{"title": "Budget"}', repeat('a', 64) FROM n)
+     INSERT INTO shared_training_items (id, publisher_club_id, publisher_name, kind, reach,
+       current_version_id, licence, title, language)
+     SELECT id, club, 'Budget', 'exercise', 'clubs', version, 'cc-by-4.0', 'Budget boll ' || n, 'sv' FROM n`,
     [data.clubs.map((c) => c.id)],
   );
   // VACUUM as well: a measurement must not depend on whether autovacuum has

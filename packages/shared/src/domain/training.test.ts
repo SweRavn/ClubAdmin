@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
-import { CreateTrainingItemSchema, TrainingItemsQuerySchema, videoHost } from "./training.ts";
+import {
+  CreateTrainingItemSchema,
+  licencesFor,
+  ShareTrainingItemSchema,
+  TRAINING_LICENCES,
+  TrainingItemsQuerySchema,
+  trainingLicenceKey,
+  trainingLicenceUrl,
+  videoHost,
+} from "./training.ts";
 
 const EXERCISE = { kind: "exercise", title: "Kull", language: "sv" };
 const valid = (input: object) =>
@@ -43,5 +52,38 @@ describe("a training item", () => {
       players: 12,
       tag: "game",
     });
+  });
+});
+
+describe("sharing a training item", () => {
+  it("under a share-alike source allows only the same licence", () => {
+    const from = (...licences: (typeof TRAINING_LICENCES)[number][]) =>
+      licencesFor(licences.map((licence) => ({ licence })));
+    expect(from()).toEqual(TRAINING_LICENCES);
+    expect(from("cc-by-4.0")).toEqual(TRAINING_LICENCES);
+    expect(from("cc-by-4.0", "cc-by-sa-4.0")).toEqual(["cc-by-sa-4.0"]);
+  });
+  it("names each licence for the texts, and links to the terms of Creative Commons", () => {
+    expect(TRAINING_LICENCES.map(trainingLicenceKey)).toEqual(["cc_by", "cc_by_sa", "view_only"]);
+    expect(TRAINING_LICENCES.map(trainingLicenceUrl)).toEqual([
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://creativecommons.org/licenses/by-sa/4.0/",
+      null,
+    ]);
+  });
+  it("needs both confirmations, and is with clubs only until there are public pages", () => {
+    const share = (change: object = {}) =>
+      ShareTrainingItemSchema.safeParse({
+        ifVersion: "0199a000-0000-7000-8000-000000000001",
+        reach: "clubs",
+        licence: "cc-by-4.0",
+        confirmRights: true,
+        confirmNoPeople: true,
+        ...change,
+      }).success;
+    expect(share()).toBe(true);
+    expect(share({ confirmRights: false })).toBe(false);
+    expect(share({ confirmNoPeople: undefined })).toBe(false);
+    expect(share({ reach: "public" })).toBe(false);
   });
 });

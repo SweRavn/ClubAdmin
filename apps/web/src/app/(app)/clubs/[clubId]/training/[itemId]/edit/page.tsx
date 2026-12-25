@@ -21,22 +21,16 @@ import {
 } from "../../../../../../../components/action-form.tsx";
 import { EnhancedForm } from "../../../../../../../components/enhanced-form.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
-import { type Query, stringOf } from "../../../../../../../components/history-filters.tsx";
-import { LiveFilters } from "../../../../../../../components/live-filters.tsx";
-import { LiveSearch, SubmitWithoutScript } from "../../../../../../../components/live-search.tsx";
+import type { Query } from "../../../../../../../components/history-filters.tsx";
 import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import {
   plannedText,
   TrainingBlockFields,
-  trainingFacts,
   TrainingFields,
   TrainingPictureFields,
 } from "../../../../../../../components/training.tsx";
-import {
-  getTrainingItem,
-  getTrainingItems,
-  requireSession,
-} from "../../../../../../../server/data.ts";
+import { TrainingPicker } from "../../../../../../../components/training-picker.tsx";
+import { getTrainingItem, requireSession } from "../../../../../../../server/data.ts";
 import { NEW_BLOCK_MINUTES } from "../../../../../../../server/training-actions.ts";
 
 type Props = {
@@ -61,18 +55,7 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
   const path = `/clubs/${clubId}/training/${itemId}`;
   if (!item.canEdit || item.status === "archived") redirect(path);
   const { version } = item;
-  const q = stringOf(query.q);
-  const found =
-    item.kind === "session" && version.blocks.length < TRAINING_BLOCKS_MAX
-      ? await getTrainingItems(
-          clubId,
-          new URLSearchParams({
-            kind: "exercise",
-            limit: "10",
-            ...(q.length >= 2 ? { q } : {}),
-          }).toString(),
-        )
-      : null;
+  const picks = item.kind === "session" && version.blocks.length < TRAINING_BLOCKS_MAX;
   const changed = query.error === "item_changed";
   return (
     <div className="max-w-3xl space-y-6" data-testid="training-editor">
@@ -112,7 +95,7 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
               <p className="text-sm text-muted">{t("training.noBlocks")}</p>
             ) : null}
             <TrainingBlockFields blocks={version.blocks} />
-            {found ? (
+            {picks ? (
               // Empty again when the part has been added.
               <fieldset key={version.blocks.length} className="flex flex-wrap items-end gap-2">
                 <legend className="text-sm font-medium">{t("training.addText")}</legend>
@@ -150,54 +133,18 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
           {t("training.save")}
         </button>
       </ActionForm>
-      {found ? (
+      {picks ? (
         <section className="space-y-3" data-testid="training-add-exercise">
           <h2 className="text-lg font-semibold">{t("training.addExercise")}</h2>
-          <LiveFilters>
-            <LiveSearch
-              name="q"
-              defaultValue={q}
-              label={t("training.findExercise")}
-              resultsId="training-exercises"
-              testId="training-exercise-search"
-              className={inputClass}
-            />
-            <SubmitWithoutScript>
-              <button type="submit" className={secondaryButtonClass}>
-                {t("training.filter")}
-              </button>
-            </SubmitWithoutScript>
-          </LiveFilters>
-          <ul
-            id="training-exercises"
-            className="divide-y divide-border rounded-lg border border-border bg-raised"
-          >
-            {found.items.map((exercise) => (
-              <li
-                key={exercise.id}
-                className="flex flex-wrap items-center gap-3 px-3 py-2"
-                data-testid="training-exercise-choice"
-              >
-                <span className="min-w-48 flex-1">
-                  {exercise.title}
-                  <span className="block text-sm text-muted">{trainingFacts(t, exercise)}</span>
-                </span>
-                <button
-                  type="submit"
-                  form={FORM}
-                  name="add"
-                  value={`${exercise.versionId}:${exercise.minutes ?? NEW_BLOCK_MINUTES}`}
-                  className={secondaryButtonClass}
-                  aria-label={t("training.addNamed", { title: exercise.title })}
-                >
-                  {t("training.add")}
-                </button>
-              </li>
-            ))}
-            {found.items.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-muted">{t("training.noExercises")}</li>
-            ) : null}
-          </ul>
+          <TrainingPicker
+            clubId={clubId}
+            form={FORM}
+            name="training-exercise"
+            kind="exercise"
+            query={query}
+            valueOf={({ versionId, minutes }) => `${versionId}:${minutes ?? NEW_BLOCK_MINUTES}`}
+            labels={{ search: t("training.findExercise"), none: t("training.noExercises") }}
+          />
         </section>
       ) : null}
       {item.kind === "exercise" ? (

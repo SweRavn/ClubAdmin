@@ -270,6 +270,8 @@ import {
   SeriesSchema,
   SeriesTrainingPlansSchema,
   SessionListSchema,
+  SharedTrainingItemListSchema,
+  SharedTrainingItemSchema,
   SizesListSchema,
   SourceResponseSchema,
   StorageSchema,
@@ -2248,6 +2250,13 @@ export const getClubBadges = cache((clubId: string) =>
 /** The training library (P3.13); `query` is the filters and cursor. */
 export const getTrainingItems = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/training-items?${query}`, TrainingItemListSchema),
+);
+/** What clubs share with each other (P3.13 part C). */
+export const getSharedTrainingItems = cache((query: string) =>
+  required(`/api/v1/shared-training-items?${query}`, SharedTrainingItemListSchema),
+);
+export const getSharedTrainingItem = cache((sharedItemId: string) =>
+  required(`/api/v1/shared-training-items/${requireId(sharedItemId)}`, SharedTrainingItemSchema),
 );
 /** An activity's training plan, whole; null: not for the viewer. */
 export const getActivityTrainingPlans = cache((activityId: string) =>

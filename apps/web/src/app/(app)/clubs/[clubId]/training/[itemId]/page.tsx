@@ -2,6 +2,7 @@
 // An exercise or a session as it is read (P3.13), with what the viewer may
 // do with it. Printed without the buttons and the frame.
 import { enumKey } from "@laganda/i18n";
+import { trainingLicenceKey } from "@laganda/shared";
 import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
@@ -36,8 +37,11 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
   ]);
   const item = await getTrainingItem(clubId, itemId);
   const path = `/clubs/${clubId}/training`;
+  const { publication } = item;
+  const mayShare = item.canShare && item.status !== "archived" && publication?.status !== "hidden";
+  const sharing = mayShare || publication !== undefined;
   const action = (
-    name: "training-show" | "training-remove" | "training-copy",
+    name: "training-show" | "training-remove" | "training-copy" | "training-withdraw",
     label: string,
     primary = false,
   ) => (
@@ -71,6 +75,7 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
       </div>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("training.saved")}</Notice> : null}
+      {query.shared ? <Notice>{t("training.share.done")}</Notice> : null}
       <div className="flex flex-wrap items-start gap-2 print:hidden">
         {item.canEdit && item.status !== "archived" ? (
           <a
@@ -100,6 +105,62 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
           </p>
           {action("training-show", t("training.show"), true)}
         </div>
+      ) : null}
+      {sharing ? (
+        <section
+          className="space-y-2 rounded-lg border border-border p-3 text-sm print:hidden"
+          aria-label={t("training.share.title")}
+          data-testid="training-publication"
+        >
+          {publication ? (
+            <p data-testid="training-publication-status">
+              {publication.status === "listed"
+                ? t("training.share.status", {
+                    date: formatDateTime(publication.sharedAt, {
+                      locale,
+                      timeZone,
+                      dateStyle: "medium",
+                    }),
+                    licence: t(
+                      enumKey("training.licences", trainingLicenceKey(publication.licence)),
+                    ),
+                  })
+                : t(
+                    publication.status === "hidden"
+                      ? "training.share.hiddenStatus"
+                      : "training.share.withdrawnStatus",
+                  )}
+            </p>
+          ) : null}
+          {publication?.status === "listed" && publication.versionId !== item.versionId ? (
+            <p>{t("training.share.changedSince")}</p>
+          ) : null}
+          {mayShare ? (
+            <div className="flex flex-wrap items-start gap-2">
+              <a
+                href={`${path}/${itemId}/share`}
+                className={secondaryButtonClass}
+                data-testid="training-share-open"
+              >
+                {t(
+                  publication?.status === "listed" ? "training.share.again" : "training.share.open",
+                )}
+              </a>
+              {publication?.status === "listed"
+                ? action("training-withdraw", t("training.share.withdraw"))
+                : null}
+            </div>
+          ) : null}
+          {mayShare && publication?.status === "listed" ? (
+            <p className="max-w-prose text-muted">
+              {t(
+                item.kind === "session"
+                  ? "training.share.withdrawSession"
+                  : "training.share.withdrawHint",
+              )}
+            </p>
+          ) : null}
+        </section>
       ) : null}
       <TrainingVersionView version={item.version} />
       {item.usedIn.length > 0 ? (

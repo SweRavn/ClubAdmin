@@ -13,12 +13,12 @@ import {
 } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
-import { getActivityTrainingPlans, getTrainingItems } from "../server/data.ts";
+import { getActivityTrainingPlans } from "../server/data.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { DragRows } from "./drag-rows.tsx";
-import { LiveFilters } from "./live-filters.tsx";
-import { LiveSearch, SubmitWithoutScript } from "./live-search.tsx";
-import { RowButtons, trainingFacts } from "./training.tsx";
+import type { Query } from "./history-filters.tsx";
+import { RowButtons } from "./training.tsx";
+import { TrainingPicker } from "./training-picker.tsx";
 
 type T = Awaited<ReturnType<typeof getTranslations<never>>>;
 
@@ -42,7 +42,20 @@ export function planLength(
 export function planSource(t: T, plans: ActivityTrainingPlans): string | null {
   if (plans.source === "series") return t("training.plan.fromSeries");
   if (plans.source !== "activity" || !plans.seriesHasPlan) return null;
-  return t(plans.items.length > 0 ? "training.plan.own" : "training.plan.noneThisTime");
+  return t(
+    plans.items.length > 0 || plans.gone ? "training.plan.own" : "training.plan.noneThisTime",
+  );
+}
+
+/** What other clubs shared and have taken back since it was chosen (part C). */
+export async function PlanGone({ count = 0 }: { count?: number | undefined }) {
+  if (count === 0) return null;
+  const t = await getTranslations();
+  return (
+    <p className="max-w-prose text-sm" data-testid="training-plan-gone">
+      {t("training.plan.gone", { count })}
+    </p>
+  );
 }
 
 /** The plan on the activity's page, for its leaders. */
@@ -51,7 +64,7 @@ export async function ActivityPlanSummary({ activity }: { activity: ActivityDeta
   const offered = (activity.tools ?? []).includes("training_plans");
   const [t, plans] = await Promise.all([getTranslations(), getActivityTrainingPlans(activity.id)]);
   // What was chosen before the tool was turned off can still be read.
-  if (!plans || (plans.items.length === 0 && !offered)) return null;
+  if (!plans || (plans.items.length === 0 && !plans.gone && !offered)) return null;
   const page = `/activities/${activity.id}/training-plan`;
   const length = planLength(t, plans, activity);
   const source = planSource(t, plans);
@@ -77,6 +90,7 @@ export async function ActivityPlanSummary({ activity }: { activity: ActivityDeta
       ) : plans.source === null ? (
         <p className="text-sm text-muted">{t("training.plan.none")}</p>
       ) : null}
+      <PlanGone count={plans.gone} />
       {source ? <p className="text-sm text-muted">{source}</p> : null}
       <p>
         <a
@@ -100,30 +114,23 @@ export interface PlanEditorItem {
   newerVersionId: string | null;
 }
 
-/** The editor of a plan; `fields` say whose it is, `keep` what the search leaves in the URL. */
+/** The editor of a plan; `fields` say whose it is, `keep` what the search leaves in the URL,
+ * `query` the page's. */
 export async function PlanEditor({
   clubId,
   items,
   fields,
   keep,
-  q,
+  query,
 }: {
   clubId: string;
   items: readonly PlanEditorItem[];
   fields: Record<string, string>;
   keep: Record<string, string>;
-  q: string;
+  query: Query;
 }) {
   const full = items.length >= TRAINING_PLANS_MAX;
-  const [t, found] = await Promise.all([
-    getTranslations(),
-    full
-      ? null
-      : getTrainingItems(
-          clubId,
-          new URLSearchParams({ limit: "10", ...(q.length >= 2 ? { q } : {}) }).toString(),
-        ),
-  ]);
+  const t = await getTranslations();
   const form = "training-plan-form";
   const hidden = Object.entries(fields).map(([name, value]) => (
     <input key={name} type="hidden" name={name} value={value} />
@@ -157,65 +164,20 @@ export async function PlanEditor({
           </button>
         ) : null}
       </ActionForm>
-      {found ? (
+      {full ? (
+        <p className="text-sm text-muted">{t("training.plan.full", { max: TRAINING_PLANS_MAX })}</p>
+      ) : (
         <section className="space-y-3">
           <h3 className="font-semibold">{t("training.plan.add")}</h3>
-          <LiveFilters>
-            {Object.entries(keep).map(([name, value]) => (
-              <input key={name} type="hidden" name={name} value={value} />
-            ))}
-            <LiveSearch
-              name="q"
-              defaultValue={q}
-              label={t("training.plan.search")}
-              resultsId="training-plan-choices"
-              testId="training-plan-search"
-              className={inputClass}
-            />
-            <SubmitWithoutScript>
-              <button type="submit" className={secondaryButtonClass}>
-                {t("training.filter")}
-              </button>
-            </SubmitWithoutScript>
-          </LiveFilters>
-          <ul
-            id="training-plan-choices"
-            className="divide-y divide-border rounded-lg border border-border bg-raised"
-          >
-            {found.items.map((choice) => (
-              <li
-                key={choice.id}
-                className="flex flex-wrap items-center gap-3 px-3 py-2"
-                data-testid="training-plan-choice"
-              >
-                <span className="min-w-48 flex-1">
-                  {choice.title}
-                  <span className="block text-sm text-muted">
-                    {[
-                      t(enumKey("training.kinds", choice.kind)),
-                      choice.status === "draft" ? t("training.statuses.draft") : null,
-                      trainingFacts(t, choice),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-                <button
-                  type="submit"
-                  form={form}
-                  name="add"
-                  value={choice.versionId}
-                  className={secondaryButtonClass}
-                  aria-label={t("training.addNamed", { title: choice.title })}
-                >
-                  {t("training.add")}
-                </button>
-              </li>
-            ))}
-            {found.items.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-muted">{t("training.plan.nothingFound")}</li>
-            ) : null}
-          </ul>
+          <TrainingPicker
+            clubId={clubId}
+            form={form}
+            name="training-plan"
+            query={query}
+            keep={keep}
+            valueOf={(choice) => choice.versionId}
+            labels={{ search: t("training.plan.search"), none: t("training.plan.nothingFound") }}
+          />
           <p className="text-sm text-muted">{t("training.plan.addHint")}</p>
           <p className="text-sm">
             <a href={`/clubs/${clubId}/training`} className="text-accent underline">
@@ -223,8 +185,6 @@ export async function PlanEditor({
             </a>
           </p>
         </section>
-      ) : (
-        <p className="text-sm text-muted">{t("training.plan.full", { max: TRAINING_PLANS_MAX })}</p>
       )}
     </div>
   );

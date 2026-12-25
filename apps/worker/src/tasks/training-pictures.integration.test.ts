@@ -8,12 +8,18 @@ import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { loadEnvFiles } from "@laganda/server-kit";
 import { ObjectStorage, objectStorageConfig } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
-import { trainingPictureObjectKey, trainingPictureUploadKey, uuidv7 } from "@laganda/shared";
+import {
+  sharedTrainingPictureObjectKey,
+  trainingPictureObjectKey,
+  trainingPictureUploadKey,
+  uuidv7,
+} from "@laganda/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   cleanupTrainingPictures,
+  copyTrainingPictures,
   deleteTrainingPictureObjects,
   processTrainingPicture,
 } from "./training-pictures.ts";
@@ -157,5 +163,55 @@ describe("training pictures", () => {
     expect(events.map((e) => e.payload.pictureIds)).toEqual([[unused]]);
     await deleteTrainingPictureObjects(storage, [unused]);
     expect(await exists(trainingPictureObjectKey(unused, "large"))).toBe(false);
+  });
+
+  it("are copied to a shared snapshot and from it to another club's copy", async () => {
+    const source = await uploaded(await drawing());
+    const [item, version, shared, copy] = [uuidv7(), uuidv7(), uuidv7(), uuidv7()];
+    const snapshot = await t.connect("admin");
+    try {
+      await snapshot.query("BEGIN");
+      await snapshot.query(
+        `INSERT INTO shared_training_items (id, publisher_club_id, publisher_name, kind, reach,
+           current_version_id, licence, title, language)
+         VALUES ($1, $2, 'Bank IF', 'exercise', 'clubs', $3, 'cc-by-4.0', 'Kull', 'sv')`,
+        [item, clubId, version],
+      );
+      await snapshot.query(
+        `INSERT INTO shared_training_versions (id, item_id, number, licence, content, checksum)
+         VALUES ($2, $1, 1, 'cc-by-4.0', '{}', repeat('a', 64))`,
+        [item, version],
+      );
+      await snapshot.query(
+        `INSERT INTO shared_training_pictures (id, version_id, sort_order, alt, width, height)
+         VALUES ($1, $2, 0, 'En triangel', 1000, 400)`,
+        [shared, version],
+      );
+      await snapshot.query("COMMIT");
+    } finally {
+      await snapshot.end();
+    }
+    await admin(
+      `INSERT INTO training_pictures (id, club_id, content_type, size, status)
+       VALUES ($1, $2, 'image/webp', 1, 'processing')`,
+      [copy, clubId],
+    );
+    const statusOf = async () =>
+      (await admin("SELECT status FROM shared_training_pictures WHERE id = $1", [shared]))[0];
+    const deps = { db: t.db, storage };
+    const toShared = { clubId, to: "shared" as const, pictures: [{ from: source, id: shared }] };
+    const toClub = { clubId, to: "club" as const, pictures: [{ from: shared, id: copy }] };
+    // The source has no images yet: the job fails, and is tried again later.
+    await expect(copyTrainingPictures(deps, toShared)).rejects.toThrow(/not stored yet/);
+    expect(await statusOf()).toEqual({ status: "processing" });
+    await process_(source);
+    await copyTrainingPictures(deps, toShared);
+    expect(await statusOf()).toEqual({ status: "ready" });
+    await copyTrainingPictures(deps, toClub);
+    expect(await rowOf(copy)).toEqual({ status: "ready", width: 1000, height: 400 });
+    // Each has its own: the club's original can go.
+    await deleteTrainingPictureObjects(storage, [source]);
+    expect(await exists(sharedTrainingPictureObjectKey(shared, "small"))).toBe(true);
+    expect(await exists(trainingPictureObjectKey(copy, "large"))).toBe(true);
   });
 });

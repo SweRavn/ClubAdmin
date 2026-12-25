@@ -4,7 +4,7 @@
 // with a tap. Pictures come from the phone; a film is a link that opens
 // elsewhere, and nothing of it is fetched before the tap.
 import { enumKey, profileName } from "@laganda/i18n";
-import { trainingVersionMinutes, videoHost } from "@laganda/shared";
+import { trainingLicenceKey, trainingVersionMinutes, videoHost } from "@laganda/shared";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -46,7 +46,9 @@ export function usePlanTexts() {
     source(plans: ActivityTrainingPlans): string | null {
       if (plans.source === "series") return t("training.plan.fromSeries");
       if (plans.source !== "activity" || !plans.seriesHasPlan) return null;
-      return t(plans.items.length > 0 ? "training.plan.own" : "training.plan.noneThisTime");
+      return t(
+        plans.items.length > 0 || plans.gone ? "training.plan.own" : "training.plan.noneThisTime",
+      );
     },
   };
 }
@@ -76,6 +78,12 @@ export function useTrainingFacts() {
       .join(" · ");
 }
 
+/** What other clubs shared and have taken back since it was chosen (P3.13 part C). */
+export function PlanGone({ count = 0 }: { count?: number | undefined }) {
+  const t = useTranslations();
+  return count > 0 ? <Body>{t("training.plan.gone", { count })}</Body> : null;
+}
+
 /** The plan on the activity's page, for its leaders. */
 export function ActivityPlan({ activity }: { activity: Activity }) {
   const t = useTranslations();
@@ -83,18 +91,21 @@ export function ActivityPlan({ activity }: { activity: Activity }) {
   const plans = useTrainingPlans(activity.id);
   const offered = plansOffered(activity);
   // What was chosen before the tool was turned off can still be read.
-  if (!plans.data || (plans.data.items.length === 0 && !offered)) return null;
-  const { items } = plans.data;
+  if (!plans.data || (plans.data.items.length === 0 && !plans.data.gone && !offered)) return null;
+  const { items, gone = 0 } = plans.data;
   const source = texts.source(plans.data);
   return (
     <Section title={t("training.plan.title")} testID="activity-training-plan">
-      {items.length === 0 && !source ? <Muted>{t("training.plan.none")}</Muted> : null}
+      {items.length === 0 && !source && gone === 0 ? (
+        <Muted>{t("training.plan.none")}</Muted>
+      ) : null}
       {items.map(({ version, note }, i) => (
         <Row key={`${version.id}.${i}`} last={i === items.length - 1}>
           <Body style={{ fontWeight: "600" }}>{version.content.title}</Body>
           {note ? <Body>{note}</Body> : null}
         </Row>
       ))}
+      <PlanGone count={gone} />
       {[items.length > 0 ? texts.length(plans.data, activity) : null, source].map((text) =>
         text ? <Muted key={text}>{text}</Muted> : null,
       )}
@@ -163,14 +174,15 @@ function PlanPicture({ picture, kept }: { picture: TrainingPicture; kept: Kept }
   );
 }
 
-function Credits({ credits }: { credits: Version["credits"] }) {
+/** What it builds on; of what another club `shared`, also whose it is. */
+function Credits({ credits, shared }: { credits: Version["credits"]; shared: boolean }) {
   const t = useTranslations();
   if (credits.length === 0) return null;
   return (
     <View>
-      <Muted>{t("training.credits")}</Muted>
+      <Muted>{t(shared ? "training.source" : "training.credits")}</Muted>
       {credits.map((c) => {
-        const licence = c.licence.toUpperCase();
+        const licence = t(enumKey("training.licenceShort", trainingLicenceKey(c.licence)));
         const line = t("training.creditLine", { title: c.title, credit: c.credit, licence });
         return (
           <Muted key={c.sharedVersionId}>
@@ -252,7 +264,8 @@ function Block({
   const size = useLargeText();
   const [open, setOpen] = useState(false);
   const { exercise } = block;
-  const title = exercise?.content.title ?? t("training.freeBlock");
+  const title =
+    exercise?.content.title ?? t(block.goneVersionId ? "training.gonePart" : "training.freeBlock");
   const minutes = t("training.minutesShort", { minutes: block.minutes });
   const head = (
     <View style={{ flexDirection: "row", gap: theme.space(2), alignItems: "center" }}>
@@ -290,7 +303,7 @@ function Block({
       {exercise && open ? (
         <>
           <ExerciseBody content={exercise.content} pictures={exercise.pictures} kept={kept} />
-          <Credits credits={exercise.credits} />
+          <Credits credits={exercise.credits} shared={Boolean(exercise.shared)} />
         </>
       ) : null}
     </View>
@@ -342,7 +355,7 @@ export function PlanItem({
           ))}
         </View>
       ) : null}
-      <Credits credits={version.credits} />
+      <Credits credits={version.credits} shared={Boolean(version.shared)} />
     </View>
   );
 }

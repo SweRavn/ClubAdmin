@@ -1308,6 +1308,13 @@
     "training_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og last det opp på nytt.",
     "training_plan_unknown": "Øvelsen eller økten kan ikke velges lenger. Last inn siden på nytt og prøv igjen.",
     "training_plans_off": "Treningsplaner er slått av for gruppen.",
+    "licence_forbids_copy": "Den kan vises, men ikke kopieres.",
+    "licence_requires_share_alike": "Den bygger på noe der endringer deles likt. Den kan bare deles på samme vilkår.",
+    "training_share_alt_missing": "Et bilde mangler beskrivelse. Beskriv alle bilder, også i øvelsene i økten, og prøv igjen.",
+    "training_share_picture_not_ready": "Et bilde er ikke klart ennå eller kunne ikke brukes. Vent litt eller fjern det, og prøv igjen.",
+    "training_share_part_not_allowed": "En av øvelsene kan ikke kopieres eller deles ikke lenger. Bytt den ut før du deler økten.",
+    "training_share_hidden": "Den som driver tjenesten, har skjult den. Den kan ikke deles igjen.",
+    "training_share_limit": "Klubben har delt så mye som mulig på ett døgn. Prøv igjen i morgen.",
     "budget_paper_kind_required": "Velg minst ett underlag.",
     "payout_nothing_chosen": "Velg minst ett utlegg å betale ut.",
     "claim_receipt_needed": "Legg ved en kvittering, eller skriv hvorfor den mangler."
@@ -3834,6 +3841,8 @@
       "training_item_shown": "{actor} viste en øvelse eller en økt for klubbens ledere",
       "training_item_archived": "{actor} arkiverte en øvelse eller en økt",
       "training_item_deleted": "{actor} slettet et utkast til en øvelse eller en økt",
+      "training_item_shared": "{actor} delte en øvelse eller en økt med andre klubber",
+      "training_item_withdrawn": "{actor} sluttet å dele en øvelse eller en økt med andre klubber",
       "match_rule_note_changed": "{actor} endret klubbens tillegg til reglene",
       "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har",
       "budget_created": "{actor} opprettet et budsjett",
@@ -5047,6 +5056,11 @@
         "name": "Administrere treningsbanken",
         "description": "Kan endre og arkivere alle øvelser og treningsøkter i klubbens bank, også andres.",
         "example": "For eksempel kan den som har rollen, rette en øvelse som en tidligere leder skrev."
+      },
+      "club_training_library_share": {
+        "name": "Dele treningsbanken med andre klubber",
+        "description": "Kan dele klubbens øvelser og treningsøkter med alle klubber, velge hva andre kan gjøre med dem, og slutte å dele.",
+        "example": "For eksempel kan hovedtreneren la andre klubber kopiere en god treningsøkt."
       }
     }
   },
@@ -8951,6 +8965,70 @@
     "credits": "Bygger på",
     "creditLine": "{title} av {credit}, {licence}",
     "creditChanged": "endret",
+    "source": "Opphav",
+    "openLicence": "Les vilkårene",
+    "licences": {
+      "cc_by": "Fri å bruke og endre, oppgi opphavet",
+      "cc_by_sa": "Fri å bruke og endre, endringer deles likt",
+      "view_only": "Kan vises, ikke kopieres"
+    },
+    "licenceShort": {
+      "cc_by": "CC BY 4.0",
+      "cc_by_sa": "CC BY-SA 4.0",
+      "view_only": "kan ikke kopieres"
+    },
+    "licenceMeaning": {
+      "cc_by": "Andre kan kopiere, endre og dele videre. De må skrive hvem som laget den. Vilkårene kan ikke trekkes tilbake.",
+      "cc_by_sa": "Andre kan kopiere, endre og dele videre. De må skrive hvem som laget den, og dele det de lager av den på samme vilkår. Vilkårene kan ikke trekkes tilbake.",
+      "view_only": "Andre kan lese den og legge den i en treningsplan, men ikke kopiere eller endre den."
+    },
+    "gonePart": "Øvelsen finnes ikke lenger",
+    "goneHint": "Den deles ikke lenger med andre klubber. Fjern delen eller velg en annen øvelse.",
+    "tabs": {
+      "label": "Hvem sine øvelser og økter",
+      "own": "Klubbens",
+      "shared": "Fra andre klubber"
+    },
+    "lookAtOthers": "Se i andre klubbers bank",
+    "shared": {
+      "title": "Fra andre klubber",
+      "intro": "Øvelser og treningsøkter som klubber på {product} har delt. Kopier det du vil endre, eller velg det direkte i en treningsplan.",
+      "by": "Deles av {club}",
+      "empty": "Ingen klubb har delt noe ennå.",
+      "searchOn": "Ingenting passer blant de sist delte. Søk blant eldre.",
+      "older": "Søk blant eldre",
+      "back": "Til det som andre deler",
+      "copy": "Kopier til et eget utkast",
+      "copyHint": "Kopien er din. Den viser hvem den bygger på.",
+      "noCopy": "{club} har valgt at den kan vises, men ikke kopieres. Du kan legge den i en treningsplan eller en treningsøkt.",
+      "open": "Åpne øvelsen",
+      "updated": "Delt {date}"
+    },
+    "share": {
+      "title": "Del med andre klubber",
+      "open": "Del med andre klubber",
+      "whoTitle": "Hvem ser den?",
+      "who": "Alle ledere og medlemmer i alle klubber på {product}. Den vises med en gang du har delt.",
+      "credit": "{club} står som opphav. Navnet ditt vises ikke.",
+      "later": "Det du endrer etterpå, vises ikke for andre før du deler igjen.",
+      "parts": "Klubbens egne øvelser i økten deles også, hver for seg.",
+      "licenceTitle": "Hva kan andre gjøre?",
+      "alikeOnly": "Den bygger på noe der endringer deles likt. Derfor er det bare ett valg.",
+      "confirmTitle": "Kontroller og del",
+      "previewHint": "Slik ser andre den.",
+      "rights": "Klubben har rett til å dele tekst og bilder.",
+      "noPeople": "Det finnes ingen navn på barn og ingen bilder av personer som kan kjennes igjen.",
+      "submit": "Del",
+      "done": "Delt med andre klubber.",
+      "status": "Deles med andre klubber siden {date}: {licence}.",
+      "withdrawnStatus": "Deles ikke lenger med andre klubber.",
+      "hiddenStatus": "Den som driver {product}, har skjult den. Den kan ikke deles igjen.",
+      "changedSince": "Du har endret den siden da. Andre ser den forrige versjonen.",
+      "again": "Del igjen eller endre vilkår",
+      "withdraw": "Slutt å dele",
+      "withdrawHint": "Kopiene andre har laget, blir værende.",
+      "withdrawSession": "Kopiene andre har laget, blir værende. Øvelsene i økten deles fortsatt til du slutter å dele dem hver for seg."
+    },
     "noInstructions": "Ingen beskrivelse ennå.",
     "note": "Merknad",
     "plan": {
@@ -8999,7 +9077,10 @@
       "photoChoose": "Velg et bilde",
       "photoRemove": "Fjern bildet",
       "photoFailed": "Øvelsen er lagret, men bildet kunne ikke lastes opp. Legg det til på nettet.",
-      "saveExercise": "Lagre og legg til"
+      "saveExercise": "Lagre og legg til",
+      "gone": "{count, plural, one {En del av planen deles} other {# deler av planen deles}} ikke lenger med andre klubber og kan ikke vises.",
+      "source": "Vis",
+      "searchOlder": "Søk blant eldre"
     }
   },
   "matchRules": {
@@ -9695,7 +9776,9 @@
       "library": "Søk blant øvelser og treningsøkter som klubbens ledere har skrevet. Åpne en for å lese, kopiere eller skrive den ut.",
       "write": "Skriv og lagre. Bare du ser utkastet til du velger «Vis for klubbens ledere».",
       "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant.",
-      "plan": "Bare lederne ser planen. Velg øvelser og økter fra treningsbanken. En endring på en aktivitet gjelder bare den, ikke hele serien."
+      "plan": "Bare lederne ser planen. Velg øvelser og økter fra treningsbanken. En endring på en aktivitet gjelder bare den, ikke hele serien.",
+      "share": "Velg hva andre klubber kan gjøre med øvelsen eller økten, kontroller og del. De ser den slik den er nå.",
+      "shared": "Les hva andre klubber har delt. Kopier det du vil endre."
     },
     "payouts": {
       "club": "Her betaler klubben ut attesterte utlegg, flere om gangen.",

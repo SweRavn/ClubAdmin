@@ -460,6 +460,27 @@ transaction: the new series gets the plan in effect on its first day and the
 later changes. Only those with `activity.training_plans.manage` read a plan;
 nothing about it is in notices or calendar feeds.
 
+**Shared between clubs** (part C, migration 0121). Three global tables with
+snapshots, and one that belongs to the club. No person is stored in them.
+- `shared_training_items`: what a club shares, one per exercise or session,
+  with the club's name when it shared (`publisher_name`), licence, `reach`
+  (`clubs`; `public` comes with part D), status (`listed`, `withdrawn`,
+  `hidden`) and the filter columns of the current version.
+- `shared_training_versions`: what was shared each time, with licence, credits
+  and a checksum. Never changed. A session's `blocks` name the exercises'
+  shared versions, each with its own licence and credit.
+- `shared_training_pictures`: the snapshot's pictures under keys of their own,
+  copied by the worker.
+- `training_publications` (`club_id`): which version of the club's item each
+  shared version was made from. The only link between the two; other clubs
+  cannot read it.
+Everyone signed in reads what is listed (`app.can_read_shared_training`). A
+withdrawn version under a Creative Commons licence stays readable where it is
+used already; the API offers it to nobody else. `shared_version_id` in
+`training_session_blocks`, `activity_training_plans` and
+`series_training_plans` points at a shared version instead of the club's own.
+A copy is an item of the club's own whose `credits` say where it came from.
+
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The
 built-in template's group roles are today's functions: `member`
@@ -1880,6 +1901,7 @@ each role the permissions listed here.
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
+| `club.training_library.share` | club | those who hold it in the club or in one of its groups (templates: club managers, head coaches; group owners appoint head coaches, but owning a group does not give it), not on behalf of someone: share the club's items with other clubs and stop sharing them (P3.13 part C). What is shared is read by everyone signed in |
 | `activity.training_plans.manage` | activity | whoever manages the activities of at least one of its groups, not on behalf of someone: read and choose the training plan, also the series' (P3.13 part B) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |

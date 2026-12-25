@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FORM_ACTIONS } from "./actions.ts";
-import { trainingItemOf } from "./training-actions.ts";
+import { trainingBody, trainingItemOf } from "./training-actions.ts";
 
 const id = (n: number) => `0199a000-0000-7000-8000-00000000000${n}`;
 const [CLUB, ITEM, VERSION, A, B, C] = [1, 2, 3, 4, 5, 6].map(id) as [
@@ -145,6 +145,52 @@ describe("the actions", () => {
       id: A,
     });
     expect(made).toBe(`/clubs/${CLUB}/training/${A}/edit?saved=1`);
+  });
+  it("share only with a licence and both confirmations", () => {
+    const share = (extra: Record<string, string>) =>
+      FORM_ACTIONS["training-share"]!.call(
+        form({ clubId: CLUB, itemId: ITEM, ifVersion: VERSION, ...extra }),
+      );
+    expect(share({ licence: "cc-by-nc", confirmRights: "1" })).toEqual({
+      invalid: "invalid_input",
+      fields: { licence: "required", confirmNoPeople: "required" },
+    });
+    expect(share({ licence: "view-only", confirmRights: "1", confirmNoPeople: "1" })).toEqual({
+      path: `/api/v1/clubs/${CLUB}/training-items/${ITEM}/publication`,
+      method: "POST",
+      body: {
+        ifVersion: VERSION,
+        reach: "clubs",
+        licence: "view-only",
+        confirmRights: true,
+        confirmNoPeople: true,
+      },
+    });
+  });
+  it("copy what another club shares, and stop sharing", () => {
+    expect(
+      FORM_ACTIONS["training-copy-shared"]!.call(form({ clubId: CLUB, sharedVersionId: A })),
+    ).toEqual({
+      path: `/api/v1/clubs/${CLUB}/training-items/from-shared`,
+      method: "POST",
+      body: { sharedVersionId: A },
+    });
+    expect(
+      FORM_ACTIONS["training-withdraw"]!.call(form({ clubId: CLUB, itemId: ITEM })),
+    ).toMatchObject({
+      path: `/api/v1/clubs/${CLUB}/training-items/${ITEM}/publication`,
+      method: "DELETE",
+    });
+  });
+  it("keep a part whose exercise is gone when something else is saved", () => {
+    const item = {
+      version: {
+        content: {},
+        pictures: [],
+        blocks: [{ minutes: 5, text: null, exercise: null, goneVersionId: A }],
+      },
+    } as unknown as Parameters<typeof trainingBody>[0];
+    expect(trainingBody(item).blocks).toEqual([{ minutes: 5, text: null, exerciseVersionId: A }]);
   });
   describe("on a plan", () => {
     const plan = (extra: Record<string, string>, owner = { activityId: ITEM } as object) =>

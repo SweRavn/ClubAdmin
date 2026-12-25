@@ -4631,6 +4631,9 @@
             "items": {
               "$ref": "#/components/schemas/ActivityTrainingPlan"
             }
+          },
+          "gone": {
+            "type": "integer"
           }
         },
         "required": [
@@ -4711,6 +4714,9 @@
               "$ref": "#/components/schemas/TrainingCredit"
             },
             "maxItems": 50
+          },
+          "shared": {
+            "$ref": "#/components/schemas/SharedTrainingSource"
           }
         },
         "required": [
@@ -4984,6 +4990,10 @@
           },
           "exercise": {
             "$ref": "#/components/schemas/TrainingBlockExercise"
+          },
+          "goneVersionId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -5031,6 +5041,9 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "shared": {
+            "$ref": "#/components/schemas/SharedTrainingSource"
           }
         },
         "required": [
@@ -5081,6 +5094,31 @@
           "licence",
           "url",
           "changed"
+        ]
+      },
+      "SharedTrainingSource": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string",
+            "enum": [
+              "cc-by-4.0",
+              "cc-by-sa-4.0",
+              "view-only"
+            ]
+          }
+        },
+        "required": [
+          "itemId",
+          "publisher",
+          "licence"
         ]
       },
       "PutActivityTrainingPlans": {
@@ -6004,6 +6042,9 @@
                   "items": {
                     "$ref": "#/components/schemas/SeriesTrainingPlan"
                   }
+                },
+                "gone": {
+                  "type": "integer"
                 }
               },
               "required": [
@@ -36103,6 +36144,12 @@
                     "title"
                   ]
                 }
+              },
+              "canShare": {
+                "type": "boolean"
+              },
+              "publication": {
+                "$ref": "#/components/schemas/TrainingPublication"
               }
             },
             "required": [
@@ -36112,6 +36159,54 @@
               "usedIn"
             ]
           }
+        ]
+      },
+      "TrainingPublication": {
+        "type": "object",
+        "properties": {
+          "sharedItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "withdrawn",
+              "hidden"
+            ]
+          },
+          "reach": {
+            "type": "string",
+            "enum": [
+              "clubs",
+              "public"
+            ]
+          },
+          "licence": {
+            "type": "string",
+            "enum": [
+              "cc-by-4.0",
+              "cc-by-sa-4.0",
+              "view-only"
+            ]
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sharedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sharedItemId",
+          "status",
+          "reach",
+          "licence",
+          "versionId",
+          "sharedAt"
         ]
       },
       "CreateTrainingItem": {
@@ -36595,6 +36690,67 @@
             "maxLength": 120
           }
         },
+        "additionalProperties": false
+      },
+      "ShareTrainingItem": {
+        "type": "object",
+        "properties": {
+          "ifVersion": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reach": {
+            "type": "string",
+            "enum": [
+              "clubs"
+            ]
+          },
+          "licence": {
+            "type": "string",
+            "enum": [
+              "cc-by-4.0",
+              "cc-by-sa-4.0",
+              "view-only"
+            ]
+          },
+          "confirmRights": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "confirmNoPeople": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ifVersion",
+          "reach",
+          "licence",
+          "confirmRights",
+          "confirmNoPeople"
+        ],
+        "additionalProperties": false
+      },
+      "CopySharedTrainingItem": {
+        "type": "object",
+        "properties": {
+          "sharedVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "sharedVersionId"
+        ],
         "additionalProperties": false
       },
       "PictureUploadStarted": {
@@ -42203,6 +42359,7 @@
                       "club.training_library.read",
                       "club.training_library.contribute",
                       "club.training_library.manage",
+                      "club.training_library.share",
                       "activity.training_plans.manage"
                     ]
                   }
@@ -48369,6 +48526,146 @@
           "ticket",
           "url",
           "expiresAt"
+        ]
+      },
+      "SharedTrainingItemList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedTrainingItemSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "SharedTrainingItemSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exercise",
+              "session"
+            ]
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string",
+            "enum": [
+              "cc-by-4.0",
+              "cc-by-sa-4.0",
+              "view-only"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "profileKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ageFrom": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ageTo": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "playersFrom": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "playersTo": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "versionId",
+          "publisher",
+          "licence",
+          "title",
+          "language",
+          "profileKey",
+          "ageFrom",
+          "ageTo",
+          "playersFrom",
+          "playersTo",
+          "minutes",
+          "tags",
+          "updatedAt"
+        ]
+      },
+      "SharedTrainingItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SharedTrainingItemSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "version": {
+                "$ref": "#/components/schemas/TrainingVersion"
+              }
+            },
+            "required": [
+              "version"
+            ]
+          }
         ]
       },
       "HealthResponse": {
@@ -106948,6 +107245,329 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/training-items/{itemId}/publication": {
+      "delete": {
+        "operationId": "TrainingSharing_withdraw",
+        "summary": "Stop sharing the item outside the club; copies that others have made stay",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.training_library.share` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "TrainingSharing_share",
+        "summary": "Share the item outside the club as it is now, under a licence",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.training_library.share` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "itemId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareTrainingItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/training-items/from-shared": {
+      "post": {
+        "operationId": "TrainingSharing_copy",
+        "summary": "Copy a shared item to a draft of the caller's; its licence must allow it",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.training_library.contribute` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopySharedTrainingItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/training-pictures": {
       "post": {
         "operationId": "TrainingLibrary_startPicture",
@@ -133486,6 +134106,292 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RealtimeTicket"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shared-training-items": {
+      "get": {
+        "operationId": "TrainingSharing_list",
+        "summary": "Exercises and session plans that clubs have shared, the newest first",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exercise",
+                "session"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "required": false,
+            "name": "language",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "required": false,
+            "name": "profileKey",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "warm_up",
+                "technique",
+                "game",
+                "strength",
+                "cool_down"
+              ]
+            },
+            "required": false,
+            "name": "tag",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 120
+            },
+            "required": false,
+            "name": "ageFrom",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 120
+            },
+            "required": false,
+            "name": "ageTo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "required": false,
+            "name": "players",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "required": false,
+            "name": "maxMinutes",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTrainingItemList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shared-training-items/{sharedItemId}": {
+      "get": {
+        "operationId": "TrainingSharing_get",
+        "summary": "A shared exercise or session plan as it was shared last",
+        "tags": [
+          "training-library"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "sharedItemId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedTrainingItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }

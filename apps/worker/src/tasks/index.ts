@@ -85,6 +85,7 @@ import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import {
   cleanupTrainingPicturesTask,
+  copyTrainingPicturesTask,
   deleteTrainingPictureObjectsTask,
   processTrainingPictureTask,
 } from "./training-pictures.ts";
@@ -253,6 +254,10 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       db: deps.db,
       storage: deps.storage ?? null,
       scanner: deps.scanner ?? null,
+    }),
+    "training:copy_pictures": copyTrainingPicturesTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
     }),
     "training:delete_picture_objects": deleteTrainingPictureObjectsTask(deps.storage ?? null),
     "training:cleanup_pictures": cleanupTrainingPicturesTask(deps.db),

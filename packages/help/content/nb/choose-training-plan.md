@@ -22,6 +22,8 @@ En plan kan ha flere deler. Flytt dem med pilene. Øverst ser du hvor mange minu
 
 Legger du til et eget utkast, vises det for klubbens ledere, slik at de andre lederne kan lese planen.
 
+Under «Vis» kan du velge «Fra andre klubber» og legge til noe som en annen klubb har [delt](help:share-training-sessions), uten å kopiere det.
+
 ## Planlegg en hel serie {#series}
 
 Åpne serien og velg «Treningsplan». Alle gangene får planen. Under «Bytt plan fra en dato» velger du når neste plan skal begynne å gjelde.
@@ -33,6 +35,8 @@ Deler du serien med «Endre denne og følgende økter», følger planen med til 
 ## Når en øvelse er endret {#newer}
 
 Planen endres ikke av seg selv. Du ser at øvelsen eller økten er endret, og velger «Bruk den nye versjonen» hvis du vil ha den.
+
+Har en annen klubb sluttet å dele noe i planen, kan det stå at en del ikke lenger kan vises. Velg noe annet i stedet. Delen som mangler, fjernes når du lagrer planen.
 
 ## Les planen i appen {#app}
 

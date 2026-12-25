@@ -22,6 +22,8 @@ const IMMUTABLE = [
   "training_item_versions",
   "training_session_blocks",
   "training_version_pictures",
+  // What of it was shared with other clubs, and when (part C).
+  "training_publications",
   "club_privacy_policies",
   "club_setting_decisions",
   "consent_texts",
@@ -559,6 +561,21 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO series_training_plans (club_id, series_id, from_date, sort_order, version_id)
         SELECT ${a.id}, s.id, '2030-01-01', 0, v.id FROM v,
           (SELECT id FROM activity_series WHERE club_id = ${a.id} LIMIT 1) s`);
+      // It is shared with other clubs (part C). The version's policy reads the
+      // item: a statement of its own.
+      const { rows: shared } = await tx.execute<{ item: string; version: string }>(sql`
+        INSERT INTO shared_training_items (publisher_club_id, publisher_name, kind, reach,
+          current_version_id, licence, title, language)
+        VALUES (${a.id}, 'Fixture', 'exercise', 'clubs', uuidv7(), 'cc-by-4.0', 'Fixture', 'sv')
+        RETURNING id AS item, current_version_id AS version`);
+      await tx.execute(sql`
+        INSERT INTO shared_training_versions (id, item_id, number, licence, content, checksum)
+        VALUES (${shared[0]!.version}, ${shared[0]!.item}, 1, 'cc-by-4.0', '{}', repeat('a', 64))`);
+      await tx.execute(sql`
+        INSERT INTO training_publications (club_id, item_id, version_id, shared_item_id,
+          shared_version_id)
+        SELECT ${a.id}, id, current_version_id, ${shared[0]!.item}, ${shared[0]!.version}
+        FROM training_items WHERE club_id = ${a.id} AND kind = 'exercise' LIMIT 1`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

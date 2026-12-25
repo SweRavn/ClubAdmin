@@ -515,6 +515,8 @@ export const AUDIT_ACTIONS = [
   "training_item.shown",
   "training_item.archived",
   "training_item.deleted",
+  "training_item.shared",
+  "training_item.withdrawn",
   "activity.training_plans.changed",
   "activity.series.training_plans_changed",
 ] as const;

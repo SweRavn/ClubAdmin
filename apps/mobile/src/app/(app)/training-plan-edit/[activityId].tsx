@@ -21,6 +21,7 @@ import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf, TextField, useOnline } from "../../../components/form.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
 import {
+  PlanGone,
   plansOffered,
   usePlanTexts,
   useTrainingFacts,
@@ -95,7 +96,8 @@ function Editor({ activityId }: { activityId: string }) {
       {online ? null : <Muted testID="needs-connection">{t("training.plan.needsNetwork")}</Muted>}
       <FormError errors={formErrorsOf(save.error)} />
       <Section title={activity.data.title}>
-        {items.length === 0 ? (
+        <PlanGone count={plans.data.gone} />
+        {items.length === 0 && !plans.data.gone ? (
           <Muted>{texts.source(plans.data) ?? t("training.plan.none")}</Muted>
         ) : null}
         {items.map(({ version, note, newerVersionId }, i) => {

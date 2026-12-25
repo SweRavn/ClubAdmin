@@ -3,6 +3,8 @@
 // - An activity shows its own plan, otherwise its series' for the day.
 // - A plan is versions from the library: saving an item changes no plan
 //   until a leader chooses the newer version.
+// - A version another club has shared is a reference (ADR 0078 decision 5):
+//   if it can no longer be read, the plan says so.
 // - Only leaders read plans (`activity.training_plans.manage`): titles are
 //   never in notices, calendar feeds or what members get.
 // - Choosing an own draft shows it to the club's leaders, as putting it in a
@@ -137,8 +139,9 @@ export class TrainingPlansService {
         ? "series"
         : null;
     const plans = rows.flatMap(({ versionId, ...row }) =>
-      row.source === source && versionId ? [{ ...row, versionId }] : [],
+      row.source === source && versionId && !row.gone ? [{ ...row, versionId }] : [],
     );
+    const gone = rows.filter((r) => r.source === source && r.gone).length;
     const versions = new Map(
       (
         await this.deps.library.versionsInTx(
@@ -154,6 +157,7 @@ export class TrainingPlansService {
         const version = versions.get(versionId);
         return version ? [{ version, note, newerVersionId }] : [];
       }),
+      ...(gone > 0 ? { gone } : {}),
     };
   }
 
@@ -167,7 +171,11 @@ export class TrainingPlansService {
     const periods: SeriesTrainingPlans["periods"] = [];
     for (const { fromDate, ...row } of rows) {
       if (periods.at(-1)?.fromDate !== fromDate) periods.push({ fromDate, items: [] });
-      if (row.versionId) periods.at(-1)!.items.push(row);
+      const period = periods.at(-1)!;
+      if (!row.versionId) continue;
+      const { gone, ...item } = row;
+      if (gone) period.gone = (period.gone ?? 0) + 1;
+      else period.items.push(item);
     }
     return { offered: await this.offeredInTx(tx, groupIds), periods };
   }
