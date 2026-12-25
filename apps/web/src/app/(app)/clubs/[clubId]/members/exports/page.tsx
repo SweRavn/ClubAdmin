@@ -11,11 +11,13 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../../components/club-time.tsx";
+import { DownloadNow } from "../../../../../../components/download-now.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
 import { getClub, getMemberExports, getMyClubs } from "../../../../../../server/data.ts";
 import { registerParams } from "../../../../../../server/register-query.ts";
+import { downloadAgain, idParam } from "../../../../../../server/return-to.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -35,6 +37,8 @@ export default async function MemberExportsPage({ params, searchParams }: Props)
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   if (!permissions.includes("club.members.export")) forbidden();
   const exports = await getMemberExports(club.id);
+  const page = `/clubs/${club.id}/members/exports`;
+  const [failed, download] = [idParam(search.export), idParam(search.download)];
   const { sort: _sort, order: _order, ...filter } = registerParams(search, "full");
 
   return (
@@ -47,7 +51,8 @@ export default async function MemberExportsPage({ params, searchParams }: Props)
       <PageHeading helpTopic="members.export">{t("memberExports.title")}</PageHeading>
       <p>{t("memberExports.intro")}</p>
       {search.requested ? <Notice>{t("memberExports.requested")}</Notice> : null}
-      <FormError code={search.error} />
+      <FormError code={search.error} returnTo={failed ? downloadAgain(page, failed) : undefined} />
+      {download && !search.error ? <DownloadNow href={`${page}/${download}/download`} /> : null}
 
       {exports === null ? (
         <p role="alert" className="rounded-md bg-protected-soft px-3 py-2">

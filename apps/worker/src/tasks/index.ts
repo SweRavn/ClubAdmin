@@ -81,6 +81,11 @@ import {
   deletePublicPictureObjectsTask,
   processPublicPictureTask,
 } from "./public-pages.ts";
+import {
+  checkPublicPostTask,
+  duePublicPostsTask,
+  publicPagesRetentionTask,
+} from "./public-posts.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import {
@@ -248,6 +253,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       scanner: deps.scanner ?? null,
     }),
     "public_pages:delete_objects": deletePublicPictureObjectsTask(deps.storage ?? null),
+    "public_posts:check": checkPublicPostTask(deps.db),
+    "public_posts:due": duePublicPostsTask(deps.db),
+    "public_pages:retention": publicPagesRetentionTask(deps.db),
     "public_pages:cleanup": cleanupPublicPicturesTask(deps.db, deps.storage ?? null),
     "training:process_picture": processTrainingPictureTask({
       db: deps.db,
@@ -412,6 +420,8 @@ export const crontab = [
   "31 * * * * pictures:cleanup ?max=1",
   "33 * * * * public_pages:cleanup ?max=1",
   "19 3 * * * training:cleanup_pictures ?fill=2d",
+  "* * * * * public_posts:due ?max=1",
+  "52 2 * * * public_pages:retention ?max=1",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "33 3 * * * documents:unattached_receipts ?fill=2d",

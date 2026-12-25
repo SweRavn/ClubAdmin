@@ -32,3 +32,11 @@ endpoint (a network call, no `amr`).
 token and forwards both; the mobile app (P0.10) does the same. Validation
 stays local (two signature checks, < 1 ms with a warm key cache). If Zitadel
 later puts these claims into access tokens, the header becomes optional.
+
+**Amendment (2026-12-25): no issuer without an audience.** Without an audience
+the API would accept any token from the same Zitadel, also one meant for
+another application. The verifier therefore refuses to be made with an issuer
+and no audience, in every environment, and the configuration says so at
+start. In production `AUTH_ISSUER`, `AUTH_AUDIENCE` and `ZITADEL_API_TOKEN`
+are required and placeholder values from `.env.example` are refused, except on
+a load-test stack (`LOAD_TEST`).

@@ -31,6 +31,8 @@ import {
 } from "../../testing/oidc.ts";
 import { type CoreServices, createCoreServices } from "../../testing/services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "../../testing/test-app.ts";
+import { databaseName } from "./revoked-sessions.ts";
+import { SessionsService } from "./sessions.service.ts";
 
 let t: TestDatabase;
 let s: CoreServices;
@@ -133,6 +135,27 @@ describe("authentication", () => {
       [me.personId],
     );
     expect(rows[0]?.n).toBe(1);
+  });
+
+  it("makes no new person of an erased person's login (SEC-003)", async () => {
+    const email = `erased-${uuidv7().slice(-8)}@example.test`;
+    const sub = uuidv7();
+    const tokens = await issuer.issue({ sub, email });
+    // What the erasure does before it takes the login off the account.
+    await app.app.get(SessionsService).denyLogin(sub);
+    const me = (headers: Record<string, string>) =>
+      inject({ method: "GET", url: "/api/v1/me", headers });
+    const refused = await me(withTokens(tokens));
+    expect(refused.statusCode).toBe(401);
+    expect(refused.json()).toMatchObject({ detail: "account_deleted" });
+    expect(await accountsOf(email)).toBe(0);
+    // Also with Valkey emptied: the database remembers it.
+    await valkey.del(`api:revoked-sessions:${databaseName(t.url("app"))}`);
+    expect((await me(withTokens(tokens))).statusCode).toBe(401);
+    // Signing up again with the same address is a new user in Zitadel.
+    const anew = await issuer.issue({ sub: uuidv7(), email });
+    expect((await me(withTokens(anew))).statusCode).toBe(200);
+    expect(await accountsOf(email)).toBe(1);
   });
 
   it("reads and changes the account preferences", async () => {

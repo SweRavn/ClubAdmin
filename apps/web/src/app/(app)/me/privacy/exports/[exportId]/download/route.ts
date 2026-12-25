@@ -46,5 +46,6 @@ export async function GET(
       : typeof body?.detail === "string" && /^[a-z_]+$/.test(body.detail)
         ? body.detail
         : "failed";
-  return redirectTo(`${back}?error=${code}#exports`);
+  const again = code === "reauthentication_required" ? `&export=${exportId}` : "";
+  return redirectTo(`${back}?error=${code}${again}#exports`);
 }

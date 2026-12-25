@@ -314,6 +314,7 @@ export class PublicSiteSettingsService {
       childrens: group.childrens,
       shows,
       introduction: own?.introduction ?? null,
+      memberPosts: own?.memberPosts ?? false,
       resultsHint: group.young,
       items: PUBLIC_GROUP_ITEMS.filter((key) => PUBLIC_ITEMS[key].available).map((key) => ({
         key,
@@ -367,8 +368,9 @@ export class PublicSiteSettingsService {
         items,
         shows,
         introduction: data.introduction === undefined ? own.introduction : data.introduction,
+        memberPosts: data.memberPosts ?? own.memberPosts,
       };
-      const changed = (["items", "shows", "introduction"] as const).filter(
+      const changed = (["items", "shows", "introduction", "memberPosts"] as const).filter(
         (key) => JSON.stringify(next[key]) !== JSON.stringify(own[key]),
       );
       if (changed.length > 0) {

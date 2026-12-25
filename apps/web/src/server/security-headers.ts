@@ -23,6 +23,8 @@ export interface CspOptions {
   mediaSources?: readonly string[];
   /** A club's public page (P3.11): images from this site only, no connections, no forms. */
   publicPage?: boolean;
+  /** Its one form, "Anmäl innehåll" (part B): it posts to this site. */
+  publicForm?: boolean;
 }
 
 export function contentSecurityPolicy({
@@ -33,6 +35,7 @@ export function contentSecurityPolicy({
   imageSources = [],
   mediaSources = [],
   publicPage = false,
+  publicForm = false,
 }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -60,7 +63,7 @@ export function contentSecurityPolicy({
     directives["img-src"] = ["'self'"];
     directives["media-src"] = ["'none'"];
     directives["connect-src"] = development ? ["'self'", "ws:", "wss:"] : ["'none'"];
-    directives["form-action"] = ["'none'"];
+    directives["form-action"] = [publicForm ? "'self'" : "'none'"];
     directives["worker-src"] = ["'none'"];
     directives["manifest-src"] = ["'none'"];
   }

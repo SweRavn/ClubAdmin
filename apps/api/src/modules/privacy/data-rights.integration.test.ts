@@ -48,6 +48,7 @@ const obligations: OutstandingObligationsProvider[] = [
 ];
 const revoked: string[] = [];
 const deletedUsers: string[] = [];
+const denied: string[] = [];
 
 beforeAll(async () => {
   t = await createTestDatabase();
@@ -76,6 +77,10 @@ beforeAll(async () => {
       revokeAllOf: (personId) => {
         revoked.push(personId);
         return Promise.resolve(1);
+      },
+      denyLogin: (subject) => {
+        denied.push(subject);
+        return Promise.resolve();
       },
     },
     zitadelUsers: {
@@ -261,6 +266,21 @@ describe("download my data", () => {
         WITH b AS (INSERT INTO badges (club_id, name) VALUES (${club.id}, 'Knopar') RETURNING id)
         INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
         SELECT ${club.id}, id, ${vera.id}, '2026-05-01' FROM b`);
+      // The public page (P3.11 part B): what Vera wrote, a post about her with
+      // a picture of her, and one that is neither.
+      await tx.execute(sql`
+        WITH p AS (INSERT INTO public_posts (id, club_id, kind, title, body, author_person_id)
+              SELECT uuidv7(), ${club.id}, 'news', title, 'Text', who
+              FROM (VALUES ('Av Vera', ${vera.id}::uuid), ('Om Vera', ${manager}), ('Annat', ${manager})) x(title, who)
+              RETURNING id, title),
+        m AS (INSERT INTO public_post_mentions (club_id, post_id, token, person_id)
+              SELECT ${club.id}, id, ${vera.id}, ${vera.id} FROM p WHERE title = 'Om Vera'),
+        k AS (INSERT INTO public_pictures (id, club_id, purpose, post_id, content_type, size,
+                recognisable, alt)
+              SELECT uuidv7(), ${club.id}, 'post', id, 'image/png', 1, 'picked', 'Vera skjuter' FROM p
+              WHERE title = 'Om Vera' RETURNING id)
+        INSERT INTO public_picture_people (club_id, picture_id, person_id)
+        SELECT ${club.id}, id, ${vera.id} FROM k`);
       // Facility booking (P3.15): what Vera rents, and what the manager does.
       await tx.execute(sql`
         WITH l AS (INSERT INTO locations (club_id, name) VALUES (${club.id}, 'Hallen') RETURNING id),
@@ -439,6 +459,16 @@ describe("download my data", () => {
     expect(own.badges).toEqual([
       expect.objectContaining({ name: "Knopar", awardedOn: "2026-05-01" }),
     ]);
+    expect(own.publicPosts).toEqual([
+      expect.objectContaining({ title: "Av Vera", body: "Text", status: "draft" }),
+    ]);
+    expect(own.publicAppearances).toHaveLength(2);
+    expect(own.publicAppearances).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "mention", title: "Om Vera" }),
+        expect.objectContaining({ kind: "picture", title: "Om Vera", alt: "Vera skjuter" }),
+      ]),
+    );
     expect(own.bookingRequests).toEqual([
       expect.objectContaining({
         placeName: "Hallen",
@@ -682,6 +712,7 @@ describe("account deletion", () => {
     expect(ledger.map((l) => l.reason)).toEqual(["account_deleted", "ward_erased"]);
     expect(revoked).toContain(family.guardian.id);
     expect(deletedUsers).toEqual(["zitadel-user-1"]);
+    expect(denied).toEqual(["zitadel-user-1"]);
     const { rows: done } = await t.query<{ status: string; pending_idp_subject: string | null }>(
       "admin",
       "SELECT status, pending_idp_subject FROM erasure_requests WHERE person_id = $1 AND status <> 'cancelled'",
@@ -693,6 +724,111 @@ describe("account deletion", () => {
 
     // Running again changes nothing.
     expect(await runDueErasures(erasureDeps)).toBe(0);
+  });
+
+  it("is not done while the login remains in Zitadel, and never gives up (SEC-003)", async () => {
+    const p = await buildPerson(s);
+    const subject = `zitadel-${p.id}`;
+    await t.query("admin", "UPDATE accounts SET idp_subject = $1 WHERE person_id = $2", [
+      subject,
+      p.id,
+    ]);
+    await s.erasure.scheduleDeletion(actor(p.id), []);
+    await graceOver(p.id);
+    const state = async () => {
+      const { rows } = await t.query<{
+        status: string;
+        error_code: string | null;
+        waiting: boolean;
+        done: boolean;
+      }>(
+        "admin",
+        `SELECT status, error_code, pending_idp_subject IS NOT NULL AS waiting,
+                done_at IS NOT NULL AS done
+           FROM erasure_requests WHERE person_id = $1`,
+        [p.id],
+      );
+      return rows[0];
+    };
+    const warnings: object[] = [];
+    const logger = { warn: (details: object) => void warnings.push(details) };
+    // No client for Zitadel: the database is erased, the request is not done.
+    const deps = { ...erasureDeps, logger };
+    const { zitadelUsers: _none, ...without } = deps;
+    expect(await runDueErasures(without)).toBe(0);
+    const { rows: people } = await t.query<{ given_name: string }>(
+      "admin",
+      "SELECT given_name FROM people WHERE id = $1",
+      [p.id],
+    );
+    expect(people[0]!.given_name).toBe("");
+    expect(await state()).toEqual({
+      status: "running",
+      error_code: "idp_unavailable",
+      waiting: true,
+      done: false,
+    });
+    expect(warnings).toEqual([
+      expect.objectContaining({ code: "idp_unavailable", attempts: 1 }) as unknown,
+    ]);
+    expect(JSON.stringify(warnings)).not.toContain(subject);
+
+    // Zitadel is down for hours: tried again every time, long past ten tries.
+    const down = {
+      ...deps,
+      zitadelUsers: { delete: () => Promise.reject(new Error("HTTP 503")) },
+    };
+    for (let i = 0; i < 12; i++) expect(await runDueErasures(down)).toBe(0);
+    expect(await state()).toMatchObject({ status: "running", error_code: "idp_failed" });
+
+    // It never keeps a new request waiting, however few are taken at a time.
+    const other = await buildPerson(s);
+    await s.erasure.scheduleDeletion(actor(other.id), []);
+    await graceOver(other.id);
+    expect(await runDueErasures(down, 1)).toBe(1);
+
+    expect(await runDueErasures(deps)).toBe(1);
+    expect(deletedUsers).toContain(subject);
+    expect(await state()).toEqual({
+      status: "done",
+      error_code: null,
+      waiting: false,
+      done: true,
+    });
+  });
+
+  it("keeps a ward who got a login of their own during the grace period", async () => {
+    const family = await buildFamily(s, { club: await buildClub(s) });
+    const { child: solo } = await s.guardianships.addChild(actor(family.guardian.id), {
+      givenName: "Solo",
+      familyName: "Barn",
+      birthDate: "2012-05-05",
+    });
+    const login = (personId: string) =>
+      t.query(
+        "admin",
+        "INSERT INTO accounts (person_id, email, email_verified_at, idp_subject) VALUES ($1, $2, now(), $3)",
+        [personId, `own-${personId}@example.test`, `own-${personId}`],
+      );
+    await s.erasure.scheduleDeletion(actor(family.guardian.id), [solo.id]);
+    await s.erasure.scheduleWardErasure(actor(family.coGuardian.id), family.child.id);
+    await login(solo.id);
+    await login(family.child.id);
+    await graceOver(family.guardian.id);
+    await graceOver(family.child.id);
+    expect(await runDueErasures(erasureDeps)).toBe(1);
+    const { rows } = await t.query<{ id: string }>(
+      "admin",
+      "SELECT id FROM people WHERE id = ANY ($1) AND anonymized_at IS NOT NULL",
+      [[family.guardian.id, solo.id, family.child.id]],
+    );
+    expect(rows).toEqual([{ id: family.guardian.id }]);
+    const { rows: stopped } = await t.query(
+      "admin",
+      "SELECT status, error_code FROM erasure_requests WHERE person_id = $1",
+      [family.child.id],
+    );
+    expect(stopped).toEqual([{ status: "failed", error_code: "blocked" }]);
   });
 
   it("stops when a role was given during the grace period", async () => {

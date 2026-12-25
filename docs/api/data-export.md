@@ -97,6 +97,8 @@ with two entries:
 | `pictures` | The club's own profile pictures of the subject (P3.3): status, type, size, who uploaded, `current`, `file` |
 | `chatMessages` | Chat messages the subject wrote (P2.1), hidden ones too: chat, text, reply to, edited, hidden and by whom (`sender` or `moderator`, never the moderator), `earlierVersions` (the texts before each edit) |
 | `documents` | Document versions the subject uploaded (P2.2): document, folder, version, file name, size, type, scan status, uploaded, deleted, `file` |
+| `publicPosts` | Posts for the club's public page the subject wrote (P3.11): group, kind, title, text (mentioned people as `@{token}`), a change that waits, status, the message when returned, sent in, published |
+| `publicAppearances` | Posts that mention the subject and pictures they are in (P3.11): `kind` (`mention`, `picture`), the post's title, group and status, the picture's text and whether it is shown |
 | `documentSignatures` | Signatures asked of the subject (P2.4): document, version, role, who asked, level, provider, the signed SHA-256, signed |
 | `carpoolOffers` | Cars the subject offered (P2.7c): activity, direction, seats, `seatsBooked`, departure place and time, distance, the driver's note |
 | `carpoolBookings` | Seats booked for or by the subject: the car (driver, direction, activity), passenger, booked by, status, confirmed (by a guardian), cancelled |

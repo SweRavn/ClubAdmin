@@ -346,9 +346,13 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Choosing a group's profile, dividing it, a member's details (P3.23) | 6, 11, 5 | budget 130, 750, 130 |
   | A choir's works, a concert's programme, changing it, opening sheet music (P3.23 B) | 5, 5, 12, 6 | budget 120, 110, 380, 90 |
   | A troop's badges, giving one, taking it back, a person's (P3.23 C) | 6, 11, 5, 3 | budget 260, 480, 190, 60 |
-  | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 560, 340, 1,240, 400; from the cache: none |
+  | A club's public page, uncached: home, groups, a group, its squad (P3.11) | 2, 2, 2, 2 | budget 670, 340, 760, 400; from the cache: none |
   | The same: events, contacts, privacy policy | 2, 2, 2 | budget 30, 110, 30 |
-  | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 860, 210 |
+  | Setting up the club's page, its preview, a group's page (P3.11) | 5, 2, 6 | budget 150, 1100, 210 |
+  | A club's posts, one post, whether a picture may be shown, uncached (P3.11 B) | 2, 2, 2 | budget 390, 260, 155; from the cache: none |
+  | A team's posts, the club's, one as its writer sees it (P3.11 B) | 7, 6, 8 | budget 260, 70, 190 |
+  | Where one's family is shown, "Här syns du" (P3.11 B) | 2 | budget 1050 |
+  | Writing a post, sending it in, approving it (P3.11 B) | 13, 13, 15 | budget 300, 330, 420 |
   | Places that can be booked, a week of a hall's calendar, checking 55 dates (P3.15) | 3, 3, 2 | budget 40, 220, 420 |
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
@@ -582,11 +586,18 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
     (Peter, a manager hand-over waiting). Its largest paint was that
     section, about 1.6 s: the page sat in the `(app)/loading.tsx` Suspense
     boundary, and React 19.2 holds back a streamed boundary's reveal for
-    about 300 ms after the shell's first paint. The home page now has no
-    loading boundary (the other sections keep theirs, `route-loading.tsx`)
-    and fetches "In progress" with the rest of the page, so everything paints
-    at once (about 1.28 s). Content above the fold must not sit in a Suspense
-    boundary that streams after the shell.
+    about 300 ms after the shell's first paint. The home page then lost its
+    loading boundary and fetches "In progress" with the rest of the page, so
+    everything paints at once (about 1.28 s). Since issue #56 no page has a
+    loading skeleton or a streamed part (ADR 0055, rule 8). On the
+    production build of 2026-12-25, on the same machine before and after
+    (Lighthouse's mobile profile, medians of three): the largest paint fell
+    from 1.67–1.76 s to 1.36–1.42 s on "Min profil", the register, the
+    budget and SVK F2017's page, as the content comes with the first paint
+    instead of after it, and the layout shift when the skeleton was replaced
+    (up to 0.07) is gone. The first paint comes 30–90 ms later, since it now
+    is the page and not the skeleton. A group page has the least margin to
+    the budget (1.40–1.50 s in three measurements).
     P2.7d: Home became the schedule (answers, rides, the weeks). In CI its
     LCP rose to about 1.6 s with FCP at 1.25 s: the largest paint was the
     schedule's "open for sign-up" line, streamed in a Suspense boundary and

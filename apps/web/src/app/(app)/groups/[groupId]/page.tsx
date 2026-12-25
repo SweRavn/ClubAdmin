@@ -13,7 +13,6 @@ import {
 } from "@laganda/shared";
 import { EmptyState, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { DetailRows, detailText, withValues } from "../../../../components/activity-profiles.tsx";
@@ -31,6 +30,7 @@ import { RosterEntry } from "../../../../components/roster-entry.tsx";
 import { SubscribeCalendar } from "../../../../components/subscribe-calendar.tsx";
 import {
   getCarpoolSummaries,
+  getCashDeskSummary,
   getClub,
   getClubGroups,
   getEntitlements,
@@ -39,6 +39,7 @@ import {
   getGroupChatsIfAllowed,
   getGroupEvents,
   getGroupMembers,
+  getGroupPosts,
   getGroupTree,
   getMe,
   getMyCarpoolSettings,
@@ -94,17 +95,25 @@ export default async function GroupPage({ params, searchParams }: Params) {
     // My family's answers on the group's activities (P2.7c), as in "Mitt schema".
     calendar ? getSchedule(range.from, range.to).catch(() => null) : null,
     getMyPermissions(group.clubId),
+    // Read by the sections below: fetched with the rest, so that the page
+    // arrives whole without waiting for them in turn (ADR 0055, rule 8).
+    getGroupChatsIfAllowed(group.clubId, group.id),
+    group.canReadCashDesk ? null : getCashDeskSummary(group.clubId, group.id),
   ]);
   // What the team shows on the club's public page (P3.11).
-  const publicPage =
+  const mayHavePage =
     PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) &&
     !group.archived &&
+    // Off for the installation, or not in the club's plan: no link to a page that is not there.
+    (await getEntitlements(group.clubId))?.features.public_pages === true;
+  const publicPage =
+    mayHavePage &&
     (group.canManage ||
       permissions.groups.some(
         (g) => g.groupId === group.id && g.permissions.includes("group.public_page.manage"),
-      )) &&
-    // Off for the installation, or not in the club's plan: no link to a page that is not there.
-    (await getEntitlements(group.clubId))?.features.public_pages === true;
+      ));
+  // Match reports and posts (part B): for those the team lets write.
+  const posts = mayHavePage ? await getGroupPosts(group.id, "limit=1") : null;
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f).
   const carpoolDefaults = calendar ? (await getMyCarpoolSettings()).settings : null;
   const mine = new Map((mySchedule?.items ?? []).map((e) => [e.activityId, e]));
@@ -381,6 +390,17 @@ export default async function GroupPage({ params, searchParams }: Params) {
             </a>
           </p>
         ) : null}
+        {posts && (posts.kinds.length > 0 || posts.items.length > 0) ? (
+          <p className="mt-2">
+            <a
+              href={`/groups/${group.id}/public-posts`}
+              className={secondaryButtonClass}
+              data-testid="group-public-posts"
+            >
+              {t("publicSiteAdmin.team.posts.title")}
+            </a>
+          </p>
+        ) : null}
         {group.canManage ? (
           <p className="mt-2 flex flex-wrap gap-2">
             <a
@@ -465,16 +485,10 @@ export default async function GroupPage({ params, searchParams }: Params) {
           ) : null}
         </dl>
       </div>
-      {/* The team cash desk's summary for the families when shared (P3.8), streamed. */}
-      {group.canReadCashDesk ? null : (
-        <Suspense fallback={null}>
-          <CashDeskSummary clubId={group.clubId} groupId={group.id} />
-        </Suspense>
-      )}
-      {/* Chat (P2.1): streamed, so the page does not wait for the channels. */}
-      <Suspense fallback={null}>
-        <GroupChannels clubId={group.clubId} groupId={group.id} archived={group.archived} />
-      </Suspense>
+      {/* The team cash desk's summary for the families when shared (P3.8). */}
+      {group.canReadCashDesk ? null : <CashDeskSummary clubId={group.clubId} groupId={group.id} />}
+      {/* Chat (P2.1). */}
+      <GroupChannels clubId={group.clubId} groupId={group.id} archived={group.archived} />
 
       {events && (events.items.length > 0 || calendar?.canManage) ? (
         <section aria-labelledby="group-events" className="space-y-3">

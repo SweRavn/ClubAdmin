@@ -12,6 +12,12 @@
 //   after a callback (unsigned, so only a hint) and while it is pending.
 // - A pending request is cancelled with a JSON Patch; a paid one is
 //   refunded with PUT …/v2/refunds/{id} and read with GET …/v1/refunds/{id}.
+// What counts as an answer (ADR 0064, "Unanswered calls"): Swish's published
+// error codes and statuses. A 404 for our own ID is "unknown"; a timeout, a
+// 5xx, a 429 or a body that is not Swish's says nothing and throws; DS24
+// ("Swish timed out waiting for the banks") is an outcome Swish itself does
+// not know, so it stays pending. RP09 (the ID exists) means that an earlier
+// PUT with the ID arrived: its status is read instead.
 // The plugin gets no names: the message is the host's label (an event's
 // title), the payer's phone number only for the call that starts a payment
 // on the web.
@@ -81,13 +87,33 @@ const parse = (body: string): unknown => {
 };
 
 /** The first error code of a 4xx answer (Swish answers 422 with `[{ errorCode, errorMessage }]`). */
-const firstError = (res: PluginHttpResponse): string => {
+const firstCode = (res: PluginHttpResponse): unknown => {
   const body = parse(res.body);
-  const first = Array.isArray(body) ? (body[0] as { errorCode?: unknown } | undefined) : null;
-  return errorKey(first?.errorCode);
+  return Array.isArray(body)
+    ? (body[0] as { errorCode?: unknown } | undefined)?.errorCode
+    : undefined;
 };
+const firstError = (res: PluginHttpResponse): string => errorKey(firstCode(res));
 
-/** A call to Swish with the club's certificate; anything but an answer Swish gives throws. */
+/** Swish does not know how it ended: the banks did not answer it in time. */
+const UNDECIDED = "DS24";
+/** The instruction ID is used already: an earlier request with it arrived. */
+const ID_EXISTS = "RP09";
+
+/** Statuses that say nothing about the request: try or ask again. */
+const temporary = (status: number) =>
+  status >= 500 || status === 408 || status === 409 || status === 425 || status === 429;
+
+/** An answer that is not Swish's: nothing is known. */
+function noAnswer(ctx: PluginContext, status: number): never {
+  ctx.log.warn("swish.no_answer", { status });
+  throw new Error(`Swish gave no usable answer (${status})`);
+}
+
+/**
+ * A call to Swish with the club's certificate. A temporary status throws;
+ * every other is for the caller, who knows what it was asking for.
+ */
 async function call(
   ctx: PluginContext,
   method: NonNullable<PluginHttpRequest["method"]>,
@@ -105,11 +131,15 @@ async function call(
       ...(ctx.secrets.rootCa ? { caSecret: "rootCa" } : {}),
     },
   });
-  if (res.status >= 500 || res.status === 401 || res.status === 403) {
-    ctx.log.warn("swish.unavailable", { status: res.status });
-    throw new Error(`Swish answered ${res.status}`);
-  }
+  if (temporary(res.status)) noAnswer(ctx, res.status);
   return res;
+}
+
+/** A refused PUT: Swish did not take the instruction. Only a 4xx is one. */
+function refusal(ctx: PluginContext, res: PluginHttpResponse): string {
+  if (res.status === 401 || res.status === 403) return "swish.not_authorised";
+  if (res.status < 400 || res.status >= 500) noAnswer(ctx, res.status);
+  return firstError(res);
 }
 
 const state = (
@@ -133,8 +163,8 @@ interface SwishPayment {
   errorCode?: string | null;
 }
 
-/** Swish's view of a payment request as the host's. */
-function paymentState(reference: string, p: SwishPayment): PaymentState {
+/** Swish's view of a payment request as the host's; an unknown status is no answer. */
+function paymentState(ctx: PluginContext, reference: string, p: SwishPayment): PaymentState {
   switch (p.status) {
     case "CREATED":
       return state(reference, "pending");
@@ -151,8 +181,45 @@ function paymentState(reference: string, p: SwishPayment): PaymentState {
       });
     case "CANCELLED":
       return state(reference, "cancelled", { errorCode: "swish.cancelled" });
+    case "ERROR":
+      return p.errorCode?.toUpperCase() === UNDECIDED
+        ? state(reference, "pending", { errorCode: errorKey(p.errorCode) })
+        : state(reference, "error", { errorCode: errorKey(p.errorCode) });
     default:
-      return state(reference, "error", { errorCode: errorKey(p.errorCode) });
+      return noAnswer(ctx, 200);
+  }
+}
+
+/** The payment request as Swish has it now. */
+async function paymentNow(ctx: PluginContext, reference: string): Promise<PaymentState> {
+  const res = await call(ctx, "GET", `/v1/paymentrequests/${reference}`);
+  if (res.status === 404) return state(reference, "unknown", { errorCode: "swish.unknown" });
+  if (res.status !== 200) return noAnswer(ctx, res.status);
+  return paymentState(ctx, reference, parse(res.body) ?? {});
+}
+
+/** The refund as Swish has it now. */
+async function refundNow(ctx: PluginContext, reference: string): Promise<RefundState> {
+  const res = await call(ctx, "GET", `/v1/refunds/${reference}`);
+  if (res.status === 404) return { reference, status: "unknown", errorCode: "swish.unknown" };
+  if (res.status !== 200) return noAnswer(ctx, res.status);
+  const r = (parse(res.body) ?? {}) as { status?: string; errorCode?: string | null };
+  switch (r.status) {
+    case "PAID":
+      return { reference, status: "refunded", errorCode: null };
+    case "CREATED":
+    case "INITIATED":
+    case "VALIDATED":
+    case "DEBITED":
+      return { reference, status: "pending", errorCode: null };
+    case "ERROR":
+      return {
+        reference,
+        status: r.errorCode?.toUpperCase() === UNDECIDED ? "pending" : "failed",
+        errorCode: errorKey(r.errorCode),
+      };
+    default:
+      return noAnswer(ctx, 200);
   }
 }
 
@@ -167,7 +234,7 @@ export const seSwish = definePlugin({
     version: "1.0.0",
     publisher: "Laganda",
     licence: "AGPL-3.0-only",
-    pluginApi: "^1.1.0",
+    pluginApi: "^1.4.0",
     capabilities: ["payments"],
     regions: ["SE"],
     data: ["payerPhone"],
@@ -193,6 +260,7 @@ export const seSwish = definePlugin({
   },
   payments: {
     method: "swish",
+    reference: instructionId,
     start: async (ctx, input) => {
       const id = instructionId(input.paymentId);
       if (input.currency !== "SEK") return state(id, "error", { errorCode: "swish.currency" });
@@ -207,18 +275,14 @@ export const seSwish = definePlugin({
         // E-commerce (the web): the payer's number; m-commerce (the app): none, a token.
         ...(input.payerPhone ? { payerAlias: input.payerPhone } : {}),
       });
-      if (res.status !== 201) return state(id, "error", { errorCode: firstError(res) });
+      if (firstCode(res) === ID_EXISTS) return paymentNow(ctx, id);
+      if (res.status !== 201) return state(id, "error", { errorCode: refusal(ctx, res) });
       const token = header(res, "paymentrequesttoken");
       return state(id, "pending", {
         appSwitchUrl: token ? `swish://paymentrequest?token=${encodeURIComponent(token)}` : null,
       });
     },
-    status: async (ctx, reference) => {
-      const res = await call(ctx, "GET", `/v1/paymentrequests/${reference}`);
-      if (res.status === 404) return state(reference, "error", { errorCode: "swish.unknown" });
-      if (res.status !== 200) return state(reference, "error", { errorCode: firstError(res) });
-      return paymentState(reference, parse(res.body) ?? {});
-    },
+    status: paymentNow,
     cancel: async (ctx, reference) => {
       const res = await call(
         ctx,
@@ -227,12 +291,9 @@ export const seSwish = definePlugin({
         [{ op: "replace", path: "/status", value: "cancelled" }],
         "application/json-patch+json",
       );
-      if (res.status === 200) return paymentState(reference, parse(res.body) ?? {});
+      if (res.status === 200) return paymentState(ctx, reference, parse(res.body) ?? {});
       // Too late to cancel (paid or ended meanwhile): what Swish says now.
-      const now = await call(ctx, "GET", `/v1/paymentrequests/${reference}`);
-      return now.status === 200
-        ? paymentState(reference, parse(now.body) ?? {})
-        : state(reference, "error", { errorCode: "swish.unknown" });
+      return paymentNow(ctx, reference);
     },
     refund: async (ctx, input): Promise<RefundState> => {
       const id = instructionId(input.refundId);
@@ -246,24 +307,11 @@ export const seSwish = definePlugin({
         currency: "SEK",
         message: swishMessage(input.message),
       });
+      if (firstCode(res) === ID_EXISTS) return refundNow(ctx, id);
       if (res.status !== 201)
-        return { reference: id, status: "failed", errorCode: firstError(res) };
+        return { reference: id, status: "failed", errorCode: refusal(ctx, res) };
       return { reference: id, status: "pending", errorCode: null };
     },
-    refundStatus: async (ctx, reference): Promise<RefundState> => {
-      const res = await call(ctx, "GET", `/v1/refunds/${reference}`);
-      if (res.status !== 200) return { reference, status: "failed", errorCode: "swish.unknown" };
-      const r = (parse(res.body) ?? {}) as { status?: string; errorCode?: string | null };
-      switch (r.status) {
-        case "PAID":
-          return { reference, status: "refunded", errorCode: null };
-        case "CREATED":
-        case "VALIDATED":
-        case "DEBITED":
-          return { reference, status: "pending", errorCode: null };
-        default:
-          return { reference, status: "failed", errorCode: errorKey(r.errorCode) };
-      }
-    },
+    refundStatus: refundNow,
   },
 });

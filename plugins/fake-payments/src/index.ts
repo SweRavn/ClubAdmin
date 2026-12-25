@@ -67,7 +67,7 @@ export const fakePayments = definePlugin({
     version: "1.1.0",
     publisher: "Laganda",
     licence: "AGPL-3.0-only",
-    pluginApi: "^1.3.0",
+    pluginApi: "^1.4.0",
     capabilities: ["payments", "payouts"],
     regions: ["SE", "NO"],
     data: ["payerPhone", "payeeIdentity"],
@@ -75,6 +75,7 @@ export const fakePayments = definePlugin({
   },
   payments: {
     method: "fake",
+    reference: (hostId) => hostId,
     start: async (ctx, input) => {
       if (input.amountMinor <= 0)
         return state(input.paymentId, "error", { errorCode: "fake.amount" });
@@ -89,7 +90,7 @@ export const fakePayments = definePlugin({
     },
     status: async (ctx, reference) => {
       const attempt = await attemptOf(ctx, reference);
-      if (!attempt) return state(reference, "error", { errorCode: "fake.unknown" });
+      if (!attempt) return state(reference, "unknown", { errorCode: "fake.unknown" });
       if (attempt.cancelled) return state(reference, "cancelled", { errorCode: "fake.cancelled" });
       if (attempt.declined) return state(reference, "declined", { errorCode: "fake.declined" });
       return state(reference, "paid", {
@@ -99,7 +100,7 @@ export const fakePayments = definePlugin({
     },
     cancel: async (ctx, reference) => {
       const attempt = await attemptOf(ctx, reference);
-      if (!attempt) return state(reference, "error", { errorCode: "fake.unknown" });
+      if (!attempt) return state(reference, "unknown", { errorCode: "fake.unknown" });
       await ctx.state.set(attemptKey(reference), { ...attempt, cancelled: true });
       return state(reference, "cancelled", { errorCode: "fake.cancelled" });
     },
@@ -122,7 +123,7 @@ export const fakePayments = definePlugin({
       const refund = await ctx.state.get(refundKey(reference));
       return typeof refund === "number"
         ? { reference, status: "refunded", errorCode: null }
-        : { reference, status: "failed", errorCode: "fake.unknown" };
+        : { reference, status: "unknown", errorCode: "fake.unknown" };
     },
   },
   payouts: {

@@ -312,6 +312,14 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.public_pages.manage": role("club", "club"),
   "group.public_page.manage": role("group", "groups"),
   "club.public_marks.set": derived("group.public_page.manage"),
+  "club.public_posts.publish": role("club", "club"),
+  "group.public_posts.publish": role("group", "groups"),
+  // Keeping the score, or being in a team that lets its members write.
+  "group.public_posts.write": builtIn,
+  "public_post.read": builtIn,
+  "public_post.write": builtIn,
+  "public_post.approve": derived("group.public_posts.publish"),
+  "public_post.withdraw": builtIn,
   // Facility booking (P3.15, ADR 0079): requests are also read with
   // club.activities.read; asking for oneself is any member's (the API checks
   // the age and that the place allows it), a group's follows
@@ -432,6 +440,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       "club.public_pages.manage",
+      "club.public_posts.publish",
       "club.settings.update",
       "club.sizes.read",
       "club.roles.manage",
@@ -516,6 +525,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     permissions: [
       ...BOARD,
       "club.managers.claim",
+      "club.public_posts.publish",
       "club.roles.read",
       "club.channels.create",
       "club.announcements.send",
@@ -573,6 +583,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
     scope: "club",
     permissions: [
       ...BOARD,
+      "club.public_posts.publish",
       "club.documents.manage",
       "club.announcements.send",
       "club.governing_documents.manage",
@@ -611,6 +622,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.watches.read",
       "club.watches.manage",
       "club.public_pages.manage",
+      "club.public_posts.publish",
     ],
   },
   staff: { scope: "club", permissions: [] },
@@ -623,6 +635,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.public_page.manage",
       "group.playing_time.manage",
       "group.match_score.record",
+      "group.public_posts.publish",
       "group.badges.award",
       "group.channels.create",
       "group.channels.manage",
@@ -644,6 +657,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       ...PLANNER,
       "group.playing_time.manage",
       "group.match_score.record",
+      "group.public_posts.publish",
       "group.badges.award",
       "group.channels.create",
       "group.documents.manage",
@@ -660,6 +674,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       ...PLANNER,
       "group.public_page.manage",
       "group.match_score.record",
+      "group.public_posts.publish",
       "group.channels.create",
       "group.documents.manage",
       "group.announcements.send",
@@ -731,6 +746,7 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.badges.award",
   // P3.11: owners decide what their group shows, and appoint leaders who do.
   "group.public_page.manage",
+  "group.public_posts.publish",
 ];
 /**
  * Not powers over others: taking part, counting as a leader, and creating

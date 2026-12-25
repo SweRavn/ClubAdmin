@@ -2,11 +2,13 @@
 import "./globals.css";
 import "../i18n/types.ts";
 
+import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { BrowserTimeZone } from "../components/browser-time-zone.tsx";
 import { ClientTextsProvider } from "../components/client-texts.tsx";
+import { EarlySubmits } from "../components/early-submits.tsx";
 import { Footer } from "../components/footer.tsx";
 import { isTestServer } from "../server/config.ts";
 import { currentPath, getMe, getSession } from "../server/data.ts";
@@ -37,6 +39,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     theme(),
     isPublicPage(),
   ]);
+  // The request's own policy, from proxy.ts.
+  const nonce = /'nonce-([^']+)'/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   // Client components get translated texts from the server, never the
   // catalogues (they stay out of the browser bundle).
   const texts = {
@@ -48,6 +52,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} data-theme={dataTheme}>
       <body className="flex min-h-dvh flex-col bg-bg text-fg antialiased">
+        {/* A public page has no form that posts (ADR 0077). */}
+        {publicPage ? null : <EarlySubmits nonce={nonce} />}
         <a
           href="#main"
           className="sr-only rounded-md bg-accent px-3 py-2 text-accent-fg focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"

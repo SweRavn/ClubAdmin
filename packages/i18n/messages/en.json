@@ -830,7 +830,8 @@
     "export_not_available": "This export can no longer be downloaded.",
     "export_storage_unavailable": "Exports are not available on this installation.",
     "invalid_end_date": "The end date cannot be in the future or before the membership started.",
-    "reauthentication_required": "This needs a recent login: log out and log in again, then try once more.",
+    "reauthentication_required": "This needs a recent login. Log in again to go on where you were.",
+    "loginAgain": "Log in again",
     "membership_status_invalid": "This membership cannot be changed that way.",
     "birth_date_in_future": "The birth date cannot be in the future.",
     "rights_not_allowed": "Those rights cannot be given here (acting on behalf only for relatives, chosen by a guardian or an adult).",
@@ -1087,7 +1088,7 @@
     "event_session": "The call-up of an event session is changed on the event.",
     "not_callable": "That person cannot be called up here.",
     "jersey_number_taken": "Someone else in the team already has that number.",
-    "pictures_storage_unavailable": "Pictures cannot be uploaded right now. Please try again later.",
+    "pictures_storage_unavailable": "Pictures cannot be uploaded right now.",
     "picture_type_not_allowed": "Upload a JPEG, PNG or WebP image.",
     "picture_too_large": "The picture is too large (at most 10 MB).",
     "picture_child_needs_guardian": "A guardian sets and removes a child's picture.",
@@ -1151,6 +1152,7 @@
     "payment_not_paid": "Only a completed payment can be refunded.",
     "refund_too_large": "The refund is larger than what remains of the payment.",
     "payment_provider_unavailable": "The payment service is not answering right now. Try again in a while.",
+    "payment_answer_expected": "The payment service may still answer. After half an hour without an answer you can end the payment yourself.",
     "payment_phone_invalid": "Enter a Swedish mobile number, for example 070-123 45 67.",
     "refund_amount_invalid": "Enter an amount, for example 150 or 75.50.",
     "fees_unavailable": "The club's country has no invoicing rules yet, so the club cannot send invoices.",
@@ -1308,7 +1310,19 @@
     "training_plans_off": "Training plans are turned off for the group.",
     "budget_paper_kind_required": "Choose at least one paper.",
     "payout_nothing_chosen": "Choose at least one claim to pay out.",
-    "claim_receipt_needed": "Add a receipt, or say why there is none."
+    "claim_receipt_needed": "Add a receipt, or say why there is none.",
+    "own_post_approval": "Somebody else needs to read what you have written yourself.",
+    "public_post_adult_needed": "An adult in the team or the club needs to approve it.",
+    "public_post_club_approves": "The club approves every post itself.",
+    "public_post_not_waiting": "The post is no longer waiting. Reload the page.",
+    "public_post_not_draft": "The post has been taken away. Write a new one.",
+    "public_post_limit": "You have written many posts today. Try again tomorrow.",
+    "public_pictures_full": "A post can have at most ten pictures. Remove one first.",
+    "match_report_exists": "The match already has a report on the website.",
+    "match_report_match": "Choose a match that the team plays.",
+    "picture_answer_required": "Say who can be recognised in the picture. Choose at least one person if it is somebody in the team.",
+    "alt_text_required": "Describe the picture in a few words, for those who cannot see it.",
+    "public_post_changed": "The post has changed since you opened it. Read it again."
   },
   "memberExport": {
     "columns": {
@@ -1346,6 +1360,10 @@
     "contacts_club": "Contact details to the club",
     "name_publication": "Name on the club's public website",
     "contact_publication": "Name and function on the club's public website"
+  },
+  "downloads": {
+    "starting": "Your download starts now. Nothing happening?",
+    "link": "Download the file"
   },
   "memberExports": {
     "title": "Exports of the member register",
@@ -2705,6 +2723,10 @@
       "refunded": {
         "title": "You have been refunded",
         "body": "{club} has made a refund. See My payments."
+      },
+      "needs_attention": {
+        "title": "A payment needs a look",
+        "body": "The payment service has not given a certain answer about a payment or a refund in {club}. Open it to see what you can do."
       }
     },
     "fee": {
@@ -2784,6 +2806,36 @@
         "title": "Cancelled: {place}",
         "body": "{when}{count, plural, one {} other {, # times in all}}. {club}"
       }
+    },
+    "public_post": {
+      "waiting": {
+        "title": "Something for the website is waiting for you",
+        "body": "Read it before everyone can see it. {club}"
+      },
+      "reported": {
+        "title": "Somebody has reported something on the website",
+        "body": "Look at it and decide whether it should stay. {club}"
+      },
+      "published": {
+        "title": "Your post is published",
+        "body": "Everyone can now read it on the website. {club}"
+      },
+      "returned": {
+        "title": "Your post needs a change",
+        "body": "You have an answer. Change it and send it again. {club}"
+      }
+    },
+    "public_picture": {
+      "held": {
+        "title": "A picture in your post is not shown",
+        "body": "Open the post to see what you can do. {club}"
+      }
+    },
+    "public_page": {
+      "shown": {
+        "title": "You or your child are shown on a website",
+        "body": "See where, and take it away if you like. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2801,7 +2853,8 @@
     "announcements": "Announcements",
     "carpool": "Car pooling",
     "duties": "Duties",
-    "club": "From the club"
+    "club": "From the club",
+    "website": "The website"
   },
   "notifications": {
     "title": "Notifications",
@@ -3275,7 +3328,9 @@
       "dutyBuyouts": "Duties bought out",
       "expensePayouts": "Payouts of claims",
       "payoutAccount": "Account for payouts",
-      "trainingItems": "Exercises and training sessions"
+      "trainingItems": "Exercises and training sessions",
+      "publicPosts": "Posts on the website",
+      "publicAppearances": "Where the person is shown on the website"
     },
     "fields": {
       "givenName": "Given name",
@@ -3758,6 +3813,8 @@
       "payment_failed": "A payment failed",
       "payment_refunded": "{actor} refunded a payment",
       "payment_refund_failed": "A refund failed",
+      "payment_needs_attention": "A payment needed a look from the treasurer",
+      "payment_settled": "{actor} settled a payment the payment service had not answered about",
       "fee_exemption_granted": "{actor} exempted a person from a fee",
       "invoice_run_sent": "{actor} sent invoices",
       "invoice_issued": "{actor} issued an invoice",
@@ -3877,7 +3934,21 @@
       "fee_credit_used": "A credit was used for an invoice",
       "fee_credit_refunded": "{actor} refunded a credit",
       "activity_training_plans_changed": "{actor} changed an activity's training plan",
-      "activity_series_training_plans_changed": "{actor} changed an activity series' training plan"
+      "activity_series_training_plans_changed": "{actor} changed an activity series' training plan",
+      "public_post_submitted": "{actor} sent in a post for the website",
+      "public_post_published": "A post was published on the website",
+      "public_post_approved": "{actor} approved a post for the website",
+      "public_post_returned": "{actor} sent a post back to its writer",
+      "public_post_withdrawn": "{actor} took a post away from the website",
+      "public_post_reported": "A visitor reported a post on the website",
+      "public_post_reports_handled": "{actor} dealt with a report about a post",
+      "public_post_mention_removed": "{actor} took a name out of a post",
+      "public_picture_added": "{actor} added a picture to a post",
+      "public_picture_held": "A picture in a post was held back",
+      "public_picture_reviewed": "{actor} approved a picture in a post",
+      "public_picture_face_hidden": "{actor} hid a face in a picture",
+      "public_picture_reported": "A visitor reported a picture on the website",
+      "public_picture_removed": "{actor} removed a picture from a post"
     }
   },
   "groupAdmin": {
@@ -5035,6 +5106,16 @@
         "name": "Manage the training library",
         "description": "Can change and archive every exercise and training session in the club's library, also other people's.",
         "example": "For example, someone with the role can correct an exercise that a former leader wrote."
+      },
+      "club_public_posts_publish": {
+        "name": "Publish on the club’s website",
+        "description": "Can write news, and read and approve what the teams want to show everyone on the internet.",
+        "example": "For example, whoever looks after the club’s information can write news about the annual meeting."
+      },
+      "group_public_posts_publish": {
+        "name": "Publish for the team on the website",
+        "description": "Can write match reports and posts that everyone on the internet can read, and approve what others in the team have written.",
+        "example": "For example, a coach can publish a short report with a picture after the match."
       }
     }
   },
@@ -6216,7 +6297,8 @@
     "matchFormats": "Match formations",
     "publicSite": "Website",
     "facilities": "Facilities",
-    "budget": "Budget"
+    "budget": "Budget",
+    "publicPosts": "News and posts"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6992,6 +7074,36 @@
       "pending": "Under way",
       "refunded": "Refunded",
       "failed": "Failed"
+    },
+    "reason": {
+      "payment": {
+        "no_answer": "We have no answer from the payment service yet. Do not pay again: we keep asking, and if the money was taken the payment is registered when the answer comes. If it takes more than half an hour, the club's treasurer is told and can help you.",
+        "amount_mismatch": "The payment service says that another amount was paid. Do not pay again: the club's treasurer has been told and will sort it out.",
+        "paid_late": "The payment service says that the money came after the payment had been ended. The club's treasurer has been told and will sort it out.",
+        "not_received": "The payment never reached the payment service. No money was taken.",
+        "settled_unpaid": "The treasurer has checked that the payment did not go through.",
+        "provider_unavailable": "The payment service could not be reached. No money was taken.",
+        "refund_failed": "The payment service could not make the refund."
+      }
+    },
+    "attention": {
+      "title": "Needs a look",
+      "no_answer": "The payment service has not said whether the payment went through. We keep asking, and the payer cannot try again meanwhile. Look in the club's Swish or bank account. You can end the payment here when you know how it went.",
+      "amount_mismatch": "The payment service says that another amount than the fee was paid, so the payment is not in the books. Check the amount in the club's Swish or bank account. Accept it as paid, or pay the money back there and say that it did not go through.",
+      "paid_late": "The money came after the payment had been ended, and it is not in the books. Check in the club's Swish whether the fee was paid twice, and if so pay it back there.",
+      "check": "Ask the payment service again",
+      "paid": "The money has arrived",
+      "not_paid": "The payment did not go through",
+      "handled": "I have dealt with it",
+      "reference": "Payment reference (optional)",
+      "referenceHint": "It is shown with the payment in Swish or at the bank, and appears on the receipt.",
+      "paidHint": "The payment is registered as paid with the whole fee, and the payer gets a receipt.",
+      "not_paidHint": "The fee is open again, so that it can be paid.",
+      "refund": "The payment service has not said whether the refund was made. The amount counts as refunded until we know. Look in the club's Swish or bank account before you answer.",
+      "refunded_late": "A refund that had been ended was made all the same, so too much may have been paid back. Check in the club's Swish.",
+      "refunded": "The refund was made",
+      "not_refunded": "The refund was not made",
+      "refundWaiting": "The payment service has not answered yet. Do not make the refund again: the amount counts as refunded until the answer comes."
     },
     "more": "Show more",
     "backToClub": "Back to Payments",
@@ -9161,14 +9273,16 @@
       "events": "Events",
       "documents": "Documents",
       "contact": "Contact",
-      "privacy": "How we handle personal data"
+      "privacy": "How we handle personal data",
+      "news": "News"
     },
     "blocks": {
       "groups": "Teams and groups",
       "open_places": "Join us",
       "events": "Coming events",
       "documents": "Documents",
-      "contacts": "Contact"
+      "contacts": "Contact",
+      "news": "News"
     },
     "parts": {
       "leaders": "Leaders",
@@ -9176,7 +9290,8 @@
       "upcoming": "Coming matches",
       "trainingTimes": "Training times",
       "events": "Events",
-      "contacts": "Contact"
+      "contacts": "Contact",
+      "posts": "Latest"
     },
     "places": {
       "open": "There is room",
@@ -9195,7 +9310,45 @@
     "welcome": "Welcome to {club}. More about us is coming soon.",
     "nothingYet": "There is nothing to show here right now.",
     "privacyIntro": "{club} is responsible for what is on this page. Anyone named here, or the child's guardian, can have the name removed at any time: log in and withdraw the consent, or contact the club. The page uses no cookies and counts no visitors.",
-    "noPolicy": "The club has not published a longer text about personal data."
+    "noPolicy": "The club has not published a longer text about personal data.",
+    "post": {
+      "someone": "a player"
+    },
+    "kinds": {
+      "match_report": "Match report",
+      "blog": "Post",
+      "news": "News"
+    },
+    "older": "Show older",
+    "by": "By {name}",
+    "sets": "in sets",
+    "report": {
+      "link": "Report content",
+      "title": "Report content",
+      "intro": "Is there something that should not be shown here? Tell the club. You do not have to say who you are, and we keep nothing about you.",
+      "pictureHidden": "A picture that is reported is hidden at once, until somebody in the club has looked at it.",
+      "choose": "Which post is it about?",
+      "other": "Is it about something else on the page? Write to the club, the address is under Contact.",
+      "about": "What is it about?",
+      "wholePost": "The text",
+      "picture": "The picture: {alt}",
+      "reason": "Why?",
+      "reasons": {
+        "me_or_my_child": "It is about me or my child",
+        "offensive": "It is offensive",
+        "wrong": "It is wrong",
+        "other": "Something else"
+      },
+      "message": "Would you like to tell more? (Not needed)",
+      "messageHint": "Do not write anything sensitive.",
+      "send": "Send",
+      "sentHidden": "Thank you. The picture is hidden, and somebody in the club will look at it.",
+      "sent": "Thank you. Somebody in the club will read what you wrote.",
+      "gone": "What you reported is no longer on the page.",
+      "tooMany": "Too many reports came from here. Try again in a while, or write to the club.",
+      "failed": "It could not be sent. Try again in a while.",
+      "back": "Back to the post"
+    }
   },
   "publicSiteAdmin": {
     "title": "Website",
@@ -9290,6 +9443,14 @@
       "training_times": {
         "name": "Training times",
         "hint": "The week's times and places."
+      },
+      "match_reports": {
+        "name": "Match reports",
+        "hint": "Texts and pictures from matches. Names and pictures are shown only with a yes."
+      },
+      "blog": {
+        "name": "Posts",
+        "hint": "What the team itself tells. What young people write is always read by an adult first."
       }
     },
     "teams": {
@@ -9364,7 +9525,24 @@
       "toConsents": "See consents",
       "introduction": "About the team",
       "introductionHint": "Do not write any children's names here.",
-      "saveIntroduction": "Save the text"
+      "saveIntroduction": "Save the text",
+      "posts": {
+        "title": "Match reports and posts",
+        "link": "Write or read posts",
+        "members": "May the players and members of the team write?",
+        "membersHint": "A leader always reads what they write before it is published.",
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "posts": {
+      "title": "News and posts",
+      "text": "Write news, and read what waits to be published.",
+      "open": "Open news and posts",
+      "approval": "Who reads the teams' posts first?",
+      "approvalText": "The team's leaders can publish directly, or the club reads everything first. What young people write is always read by an adult, whatever you choose.",
+      "team": "The team's leaders",
+      "club": "The club"
     }
   },
   "facilities": {
@@ -9634,7 +9812,8 @@
     },
     "public-site": {
       "club": "Here you decide what everyone on the internet may see about the club. Only those who have said yes are shown by name.",
-      "team": "Choose what the team shows to everyone on the internet, among what the club allows. A children's team shows names or times, never both."
+      "team": "Choose what the team shows to everyone on the internet, among what the club allows. A children's team shows names or times, never both.",
+      "posts": "Everyone on the internet can read what you publish. Names and pictures are shown only for those who have said yes, and what young people write is always read by an adult first."
     },
     "roles": {
       "club": "A role is a set of permissions with a name. Give the role to a person, and they may do what the role allows.",
@@ -9941,5 +10120,133 @@
     "backToBatch": "Back to the payout",
     "to": "To",
     "message": "Message"
+  },
+  "publicPosts": {
+    "title": "Posts on the website",
+    "groupIntro": "Match reports and posts from {group}. Everyone on the internet can read what is published.",
+    "clubIntro": "The club's news and what the teams write. Everyone on the internet can read what is published.",
+    "new": {
+      "match_report": "Write a match report",
+      "blog": "Write a post",
+      "news": "Write news"
+    },
+    "notAllowed": "You can read the posts here, but not write new ones.",
+    "nothingOn": "The club or the team has not turned posts on.",
+    "chooseMatch": "Which match?",
+    "noMatches": "The team has not played a match in the last 30 days.",
+    "waiting": "Waiting for somebody to read",
+    "waitingNone": "Nothing is waiting right now.",
+    "all": "All posts",
+    "mine": "Your posts",
+    "none": "There are no posts here yet.",
+    "older": "Show older",
+    "reportedCount": "{count, plural, one {# report} other {# reports}}",
+    "statuses": {
+      "draft": "Draft",
+      "submitted": "Sent, published shortly",
+      "waiting": "Waiting",
+      "published": "Published",
+      "returned": "Sent back",
+      "withdrawn": "Removed"
+    },
+    "reasons": {
+      "needs_approval": "A leader needs to read it first.",
+      "minor_author": "An adult leader always reads what young people write before it is published.",
+      "name_in_text": "The text has a name or contact details that perhaps may not be shown. Somebody else who may publish needs to read it.",
+      "match_not_over": "It is published when the match is over.",
+      "club_approves": "The club reads everything before it is published."
+    },
+    "returned": "Sent back: {message}",
+    "pending": "You see a change that is not published yet. The website still has the earlier text.",
+    "seeOnSite": "See it on the website",
+    "by": "Written by {name}",
+    "heading": "Title",
+    "headingHint": "Do not write children's names in the title.",
+    "text": "Text",
+    "textHint": "Write @ before the name of somebody in the team. The name is shown only if the person has said yes, otherwise it says “a player”. **Two stars** make the text bold, and a dash first on the line makes a list.",
+    "textHintClub": "Do not write children's names. **Two stars** make the text bold, and a dash first on the line makes a list.",
+    "mention": "Mention somebody",
+    "removedPerson": "somebody",
+    "save": "Save",
+    "saveAndGoOn": "Save and go on",
+    "saved": "Saved.",
+    "publish": "Publish",
+    "sendIn": "Send for approval",
+    "publishHint": "What you have written is saved, and everyone on the internet sees the post within a minute or so.",
+    "sendInHint": "What you have written is saved, and a leader reads the post before it is published.",
+    "pictures": {
+      "title": "Pictures",
+      "none": "No pictures.",
+      "add": "Add a picture",
+      "choose": "Choose a picture (JPEG, PNG or WebP, at most {mb} MB)",
+      "who": "Who can be recognised?",
+      "nobody": "Nobody",
+      "picked": "These in the team:",
+      "others": "Others, for example opponents or spectators",
+      "whoHint": "The picture is shown only when everyone who can be recognised has said yes.",
+      "alt": "Describe the picture for those who cannot see it",
+      "altHint": "Do not write names.",
+      "upload": "Upload",
+      "change": "Change who is shown and the description",
+      "save": "Save",
+      "remove": "Remove the picture",
+      "checking": "The picture is being checked. It usually takes a few seconds.",
+      "failed": "The picture could not be used. Remove it and try another.",
+      "shown": "The picture is shown when the post is published.",
+      "hidden": "The picture is hidden, because a visitor has reported it.",
+      "held": {
+        "not_ready": "The picture is being checked. It usually takes a few seconds.",
+        "cannot_be_shown": "The picture cannot be shown as it is. Hide faces or choose another picture.",
+        "not_available_in_country": "Pictures where children can be recognised cannot be shown in your country yet. Hide faces or choose another picture.",
+        "others_recognisable": "Somebody who may publish needs to look at the picture first.",
+        "needs_approval": "The picture is shown when somebody has read the post."
+      },
+      "hide": "Hide a face",
+      "hideHint": "Add a box and drag it over the face. With the keyboard, the arrows move the box, and Shift with the arrows changes its size. When you save, the face is removed from the picture for good.",
+      "addBox": "Add a box",
+      "box": "Box {n}",
+      "removeBox": "Remove box {n}",
+      "saveBoxes": "Hide what is under the boxes"
+    },
+    "review": {
+      "title": "Read and decide",
+      "text": "Read the text and look at the pictures before you publish. A name with @ is shown only if the person has said yes. Otherwise it says “a player”.",
+      "confirm": "I know that the others in the picture have said yes, or that they cannot be recognised: {alt}",
+      "message": "What needs to change?",
+      "sendBack": "Send back",
+      "show": "Show the picture"
+    },
+    "reports": {
+      "title": "Reported by visitors",
+      "picture": "The picture was hidden at once. Show it again or remove it above.",
+      "keep": "The post is fine",
+      "someoneElse": "Somebody else who may publish decides whether it stays, since you wrote it."
+    },
+    "withdraw": {
+      "title": "Remove the post",
+      "text": "The post and its pictures disappear at once, and it cannot be undone. Search engines and others may still have copies.",
+      "button": "Remove"
+    },
+    "fromAnnouncement": "Also show on the website",
+    "fromAnnouncementHint": "You can rewrite the text before it is published.",
+    "appearances": {
+      "title": "Where you are shown",
+      "intro": "What everyone on the internet can see about you, and about children you are the guardian of. What you remove disappears at once.",
+      "none": "Neither you nor your children are shown on a website here.",
+      "kinds": {
+        "mention": "The name in a text",
+        "picture": "In a picture",
+        "author": "Wrote the post"
+      },
+      "squad": "The name in the team's squad. Withdraw your yes to showing names above, and it disappears.",
+      "notShown": "Not shown to anyone right now",
+      "remove": {
+        "mention": "Remove the name",
+        "picture": "Remove the picture",
+        "author": "Remove the post"
+      },
+      "removed": "Removed.",
+      "more": "Show more"
+    }
   }
 }

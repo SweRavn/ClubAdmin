@@ -28,6 +28,22 @@ tests:
               runbook: docs/operations/incident.md
       # Over: nothing new for ten minutes.
       - { eval_time: 40m, alertname: LagandaRowSecurityViolation, exp_alerts: [] }
+  # An erasure tried in vain every ten minutes; one that finishes is no alert.
+  - interval: 1m
+    input_series:
+      - series: 'laganda_erasure_runs_total{outcome="idp_unavailable"}'
+        values: "0x9 1x9 2x9 3x9 4x9 5x9 6x9"
+      - series: 'laganda_erasure_runs_total{outcome="done"}'
+        values: "0+1x60"
+    alert_rule_test:
+      - { eval_time: 5m, alertname: LagandaErasureStuck, exp_alerts: [] }
+      - eval_time: 60m
+        alertname: LagandaErasureStuck
+        exp_alerts:
+          - exp_labels: { severity: warning, outcome: idp_unavailable }
+            exp_annotations:
+              summary: "An account deletion does not finish (idp_unavailable)"
+              runbook: docs/operations/production.md
   # A later event, and exports: 60 an hour alerts, 6 an hour does not.
   - interval: 1m
     input_series:

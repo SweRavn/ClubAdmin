@@ -264,6 +264,9 @@ export interface PaymentRow {
   paidByPersonId: string | null;
   voucherId: string | null;
   lastCheckedAt: Date | null;
+  nextCheckAt: Date | null;
+  acknowledgedAt: Date | null;
+  attentionAt: Date | null;
   createdAt: Date;
 }
 
@@ -286,13 +289,17 @@ type RawPayment = {
   paid_by_person_id: string | null;
   voucher_id: string | null;
   last_checked_at: Date | null;
+  next_check_at: Date | null;
+  acknowledged_at: Date | null;
+  attention_at: Date | null;
   created_at: Date;
 };
 
 const paymentColumns = sql.raw(`p.id, p.club_id, p.request_id, p.provider, p.method,
   p.provider_reference, p.payment_reference, p.status, p.amount_minor, p.currency,
   p.app_switch_url, p.paid_at, p.error_code, p.receipt_number, p.started_by_person_id,
-  p.paid_by_person_id, p.voucher_id, p.last_checked_at, p.created_at`);
+  p.paid_by_person_id, p.voucher_id, p.last_checked_at, p.next_check_at, p.acknowledged_at,
+  p.attention_at, p.created_at`);
 
 const toPayment = (r: RawPayment): PaymentRow => ({
   id: r.id,
@@ -313,6 +320,9 @@ const toPayment = (r: RawPayment): PaymentRow => ({
   paidByPersonId: r.paid_by_person_id,
   voucherId: r.voucher_id,
   lastCheckedAt: iso(r.last_checked_at),
+  nextCheckAt: iso(r.next_check_at),
+  acknowledgedAt: iso(r.acknowledged_at),
+  attentionAt: iso(r.attention_at),
   createdAt: new Date(r.created_at),
 });
 
@@ -324,18 +334,20 @@ export async function insertPayment(
     requestId: string;
     provider: string;
     method: MemberPaymentMethod;
+    providerReference: string;
     amountMinor: number;
     currency: string;
     callbackTokenHash: string;
+    nextCheckAt: Date;
     startedByPersonId: string | null;
   },
 ): Promise<void> {
   await tx.execute(sql`
-    INSERT INTO public.payments (id, club_id, request_id, provider, method, amount_minor,
-      currency, callback_token_hash, started_by_person_id)
+    INSERT INTO public.payments (id, club_id, request_id, provider, method, provider_reference,
+      amount_minor, currency, callback_token_hash, next_check_at, started_by_person_id)
     VALUES (${row.id}::uuid, ${row.clubId}::uuid, ${row.requestId}::uuid, ${row.provider},
-      ${row.method}, ${row.amountMinor}, ${row.currency}, ${row.callbackTokenHash},
-      ${row.startedByPersonId}::uuid)`);
+      ${row.method}, ${row.providerReference}, ${row.amountMinor}, ${row.currency},
+      ${row.callbackTokenHash}, ${row.nextCheckAt}, ${row.startedByPersonId}::uuid)`);
 }
 
 export async function payment(tx: Tx, id: string, forUpdate = false): Promise<PaymentRow | null> {
@@ -379,6 +391,9 @@ export async function updatePayment(
     paidByPersonId?: string | null;
     voucherId?: string | null;
     lastCheckedAt?: Date | null;
+    nextCheckAt?: Date | null;
+    acknowledgedAt?: Date | null;
+    attentionAt?: Date | null;
   },
 ): Promise<void> {
   const keep = <K extends keyof typeof next>(key: K, column: string, cast: string) =>
@@ -394,7 +409,10 @@ export async function updatePayment(
       receipt_number = ${keep("receiptNumber", "receipt_number", "integer")},
       paid_by_person_id = ${keep("paidByPersonId", "paid_by_person_id", "uuid")},
       voucher_id = ${keep("voucherId", "voucher_id", "uuid")},
-      last_checked_at = ${keep("lastCheckedAt", "last_checked_at", "timestamptz")}
+      last_checked_at = ${keep("lastCheckedAt", "last_checked_at", "timestamptz")},
+      next_check_at = ${keep("nextCheckAt", "next_check_at", "timestamptz")},
+      acknowledged_at = ${keep("acknowledgedAt", "acknowledged_at", "timestamptz")},
+      attention_at = ${keep("attentionAt", "attention_at", "timestamptz")}
     WHERE id = ${id}::uuid`);
 }
 
@@ -418,16 +436,16 @@ export async function paymentByTokenHash(
   return rows[0] ? { id: rows[0].id, clubId: rows[0].club_id } : null;
 }
 
-/** Pending attempts not checked since `before`, oldest first (a system read across clubs). */
-export async function duePending(
+/** Attempts to ask the provider about now, longest due first (a system read across clubs). */
+export async function duePayments(
   tx: Tx,
-  before: Date,
+  now: Date,
   limit: number,
 ): Promise<{ id: string; clubId: string }[]> {
   const { rows } = await tx.execute<{ id: string; club_id: string }>(sql`
     SELECT id, club_id FROM public.payments
-    WHERE status = 'pending' AND coalesce(last_checked_at, created_at) < ${before}
-    ORDER BY created_at LIMIT ${limit}`);
+    WHERE next_check_at <= ${now}
+    ORDER BY next_check_at LIMIT ${limit}`);
   return rows.map((r) => ({ id: r.id, clubId: r.club_id }));
 }
 
@@ -479,6 +497,9 @@ export interface RefundRow {
   byPersonId: string | null;
   refundedAt: Date | null;
   voucherId: string | null;
+  nextCheckAt: Date | null;
+  acknowledgedAt: Date | null;
+  attentionAt: Date | null;
   createdAt: Date;
 }
 
@@ -494,12 +515,15 @@ type RawRefund = {
   by_person_id: string | null;
   refunded_at: Date | null;
   voucher_id: string | null;
+  next_check_at: Date | null;
+  acknowledged_at: Date | null;
+  attention_at: Date | null;
   created_at: Date;
 };
 
 const refundColumns = sql.raw(`f.id, f.club_id, f.payment_id, f.amount_minor, f.status,
   f.provider_reference, f.reason, f.error_code, f.by_person_id, f.refunded_at, f.voucher_id,
-  f.created_at`);
+  f.next_check_at, f.acknowledged_at, f.attention_at, f.created_at`);
 
 const toRefund = (r: RawRefund): RefundRow => ({
   id: r.id,
@@ -513,6 +537,9 @@ const toRefund = (r: RawRefund): RefundRow => ({
   byPersonId: r.by_person_id,
   refundedAt: iso(r.refunded_at),
   voucherId: r.voucher_id,
+  nextCheckAt: iso(r.next_check_at),
+  acknowledgedAt: iso(r.acknowledged_at),
+  attentionAt: iso(r.attention_at),
   createdAt: new Date(r.created_at),
 });
 
@@ -522,15 +549,30 @@ export async function insertRefund(
     id: string;
     clubId: string;
     paymentId: string;
+    providerReference: string;
+    callbackTokenHash: string;
+    nextCheckAt: Date;
     amountMinor: number;
     reason: string;
     byPersonId: string | null;
   },
 ): Promise<void> {
   await tx.execute(sql`
-    INSERT INTO public.payment_refunds (id, club_id, payment_id, amount_minor, reason, by_person_id)
-    VALUES (${row.id}::uuid, ${row.clubId}::uuid, ${row.paymentId}::uuid, ${row.amountMinor},
-      ${row.reason}, ${row.byPersonId}::uuid)`);
+    INSERT INTO public.payment_refunds (id, club_id, payment_id, provider_reference,
+      callback_token_hash, next_check_at, amount_minor, reason, by_person_id)
+    VALUES (${row.id}::uuid, ${row.clubId}::uuid, ${row.paymentId}::uuid, ${row.providerReference},
+      ${row.callbackTokenHash}, ${row.nextCheckAt}, ${row.amountMinor}, ${row.reason},
+      ${row.byPersonId}::uuid)`);
+}
+
+/** A refund's club and ID by its callback token's hash (a system read across clubs). */
+export async function refundByTokenHash(
+  tx: Tx,
+  hash: string,
+): Promise<{ id: string; clubId: string } | null> {
+  const { rows } = await tx.execute<{ id: string; club_id: string }>(sql`
+    SELECT id, club_id FROM public.payment_refunds WHERE callback_token_hash = ${hash}`);
+  return rows[0] ? { id: rows[0].id, clubId: rows[0].club_id } : null;
 }
 
 export async function refund(tx: Tx, id: string, forUpdate = false): Promise<RefundRow | null> {
@@ -559,32 +601,41 @@ export async function updateRefund(
   tx: Tx,
   id: string,
   next: {
-    status: RefundStatus;
+    status?: RefundStatus;
     providerReference?: string | null;
     errorCode?: string | null;
     refundedAt?: Date | null;
     voucherId?: string | null;
+    nextCheckAt?: Date | null;
+    acknowledgedAt?: Date | null;
+    attentionAt?: Date | null;
   },
 ): Promise<void> {
+  const keep = <K extends keyof typeof next>(key: K, column: string, cast: string) =>
+    key in next ? sql`${next[key] ?? null}::${sql.raw(cast)}` : sql.raw(column);
   await tx.execute(sql`
-    UPDATE public.payment_refunds SET status = ${next.status},
-      provider_reference = coalesce(${next.providerReference ?? null}, provider_reference),
-      error_code = ${next.errorCode ?? null},
-      refunded_at = ${next.refundedAt ?? null}::timestamptz,
-      voucher_id = coalesce(${next.voucherId ?? null}::uuid, voucher_id)
+    UPDATE public.payment_refunds SET
+      status = coalesce(${next.status ?? null}, status),
+      provider_reference = ${keep("providerReference", "provider_reference", "text")},
+      error_code = ${keep("errorCode", "error_code", "text")},
+      refunded_at = ${keep("refundedAt", "refunded_at", "timestamptz")},
+      voucher_id = ${keep("voucherId", "voucher_id", "uuid")},
+      next_check_at = ${keep("nextCheckAt", "next_check_at", "timestamptz")},
+      acknowledged_at = ${keep("acknowledgedAt", "acknowledged_at", "timestamptz")},
+      attention_at = ${keep("attentionAt", "attention_at", "timestamptz")}
     WHERE id = ${id}::uuid`);
 }
 
-/** Pending refunds older than `before` (a system read across clubs). */
-export async function duePendingRefunds(
+/** Refunds to ask the provider about now, longest due first (a system read across clubs). */
+export async function dueRefunds(
   tx: Tx,
-  before: Date,
+  now: Date,
   limit: number,
 ): Promise<{ id: string; clubId: string }[]> {
   const { rows } = await tx.execute<{ id: string; club_id: string }>(sql`
     SELECT id, club_id FROM public.payment_refunds
-    WHERE status = 'pending' AND updated_at < ${before}
-    ORDER BY created_at LIMIT ${limit}`);
+    WHERE next_check_at <= ${now}
+    ORDER BY next_check_at LIMIT ${limit}`);
   return rows.map((r) => ({ id: r.id, clubId: r.club_id }));
 }
 

@@ -92,9 +92,12 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
         },
         {
           provide: IdentityService,
-          inject: [AccountsService, RequestLimits],
-          useFactory: (accounts: AccountsService, limits: RequestLimits) =>
-            new IdentityService(accounts, limits),
+          inject: [AccountsService, RequestLimits, SessionsService],
+          useFactory: (
+            accounts: AccountsService,
+            limits: RequestLimits,
+            sessions: SessionsService,
+          ) => new IdentityService(accounts, limits, sessions),
         },
         {
           provide: SessionsService,

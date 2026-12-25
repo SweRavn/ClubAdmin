@@ -1877,6 +1877,10 @@ each role the permissions listed here.
 | `person.badges.read` | person (`?clubId`) | the person, guardians with `act_on_behalf`, and those with `group.badges.award` for one of the person's groups in the club (P3.23 C) |
 | `club.public_pages.manage` | club | the club's public page (P3.11): settings, preview, contacts, on and off; holders of the permission, not on behalf of someone |
 | `group.public_page.manage` | group | what a group shows on it: holders of the group permission (head coaches, team managers) and owners, not on behalf of someone; never more than the club allows |
+| `club.public_posts.publish` | club | the club's news, every waiting post of its teams, and reports (P3.11 B): holders of the permission, not on behalf of someone |
+| `group.public_posts.publish` | group | the team's posts, published at once, and those that wait: holders of the group permission (coaches, team managers) and owners, not on behalf of someone |
+| `group.public_posts.write` | group | writing for the team: those who publish, those who keep its matches' score (a match report), and its members from the own-account age where the team lets them (`memberPosts`); never on behalf of someone |
+| `public_post.read` / `.write` / `.approve` / `.withdraw` | post | read: those who publish, its writer and the writer's full guardians; write: those who publish and its writer; approve: those who publish (the service refuses one's own, and a child as the approver); withdraw: as read. Never on behalf of someone |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
@@ -2017,10 +2021,28 @@ at `/c/<slug>`. All tables are the club's, with row-level security.
   somebody has said something else than the item's default.
 - `public_contacts`: a role or a label, for the club or a group, with a
   function's email and telephone. Who holds the role is looked up when read.
-- `public_pictures`: the club's logo (part B: pictures in posts), processed by
-  the worker.
+- `public_pictures`: the club's logo, and the pictures of posts: who can be
+  recognised (`nobody`, `picked`, `others`), hidden parts (`masks`), the
+  alternative text, `visibility` (`held` with a reason, `shown`, `hidden` by a
+  report, `removed`) and a `version` that changes when it is made again.
 - `clubs.public_squads` (`none`, `adults`, `all`), `public_post_approval`,
   `public_children_months`; `match_records.result`.
+- `public_posts` (migration 0117): a match report, a blog post or the club's
+  news, with an ID made by the writer's device. `status`: `draft`,
+  `submitted`, `waiting` (`waiting_reason`), `published`, `returned`,
+  `withdrawn`. A change to a published post lies in `pending` until it passes.
+  `revision` (also on a post's pictures) counts what an approver reads: they
+  approve the revision they had in front of them, or read it again.
+- `public_post_mentions`: who a text mentions. The text holds `@{token}`; the
+  name is written when somebody reads it. `public_picture_people`: who is in a
+  picture.
+- `public_reports`: what visitors have reported, with nothing about them.
+- `public_posts:check` (worker) is the only code that publishes: submitted,
+  the pictures ready, then `published`, or `waiting` with a reason. It is asked
+  again when a picture is ready or a match is over (`public_posts:due`).
+- Events: `public_post.submitted`, `.waiting`, `.published`, `.returned`,
+  `.shown` (to those in it and their guardians), `.reported`,
+  `public_picture.uploaded` and `.held`; notices of the category `website`.
 - Visitors read only through the functions `app.public_*`. Who may be named is
   decided by `app.publishable_people`, the same rule as `mayBePublished` in
   `packages/shared` (a test compares them). A children's group:

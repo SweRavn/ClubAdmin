@@ -4,7 +4,13 @@
 // PUBLIC_ITEMS and a function in the database.
 
 import { sql, type Tx } from "@laganda/db";
-import { PUBLIC_THEMES, type PublicMarkItem, z } from "@laganda/shared";
+import {
+  HOME_AWAY,
+  PUBLIC_POST_KINDS,
+  PUBLIC_THEMES,
+  type PublicMarkItem,
+  z,
+} from "@laganda/shared";
 
 import type {
   PublicContentProvider,
@@ -48,6 +54,76 @@ const CONTACTS_PUBLIC_CONTENT: PublicContentProvider<PublicContactRow[]> = {
   ),
 };
 
+const PictureRowSchema = z
+  .object({
+    id: z.uuid(),
+    alt: z.string(),
+    width: z.number(),
+    height: z.number(),
+    version: z.number(),
+  })
+  .strict();
+const PostGroupSchema = z.object({ slug: z.string(), name: z.string() }).strict();
+const PostSummaryRowSchema = z
+  .object({
+    id: z.uuid(),
+    slug: z.string(),
+    kind: z.enum(PUBLIC_POST_KINDS),
+    title: z.string(),
+    publishedAt: z.string(),
+    group: PostGroupSchema.nullable(),
+    picture: PictureRowSchema.nullable(),
+  })
+  .strict();
+export type PublicPostSummaryRow = z.infer<typeof PostSummaryRowSchema>;
+/** Match reports, posts and news (part B): of one team, or the club's news page. */
+const POSTS_PUBLIC_CONTENT: PublicContentProvider<PublicPostSummaryRow[]> = {
+  item: "news",
+  select: (scope) =>
+    sql`app.public_posts(${scope.clubId}::uuid, ${scope.groupSlug}::text, ${scope.cursor ?? null}::uuid, ${scope.limit}::int)`,
+  schema: z.array(PostSummaryRowSchema),
+};
+
+const sides = { own: z.number(), opponent: z.number() };
+const PostRowSchema = z
+  .object({
+    slug: z.string(),
+    kind: z.enum(PUBLIC_POST_KINDS),
+    title: z.string(),
+    /** `@{0}` is the first of `people`; `@{}` somebody who is not named. */
+    body: z.string(),
+    people: z.array(z.unknown()),
+    author: z.unknown(),
+    publishedAt: z.string(),
+    pictures: z.array(PictureRowSchema),
+    match: z
+      .object({
+        on: z.string(),
+        opponent: z.string().nullable(),
+        homeAway: z.enum(HOME_AWAY).nullable(),
+        competition: z.string().nullable(),
+        result: z
+          .object({ ...sides, sets: z.object(sides).strict().nullable() })
+          .strict()
+          .nullable(),
+      })
+      .strict()
+      .nullable(),
+    childrens: z.boolean(),
+    showsChild: z.boolean(),
+    group: PostGroupSchema.nullable(),
+  })
+  .strict();
+export type PublicPostRow = z.infer<typeof PostRowSchema>;
+
+/** One post by its address; null when there is none that is shown. */
+export async function postOf(tx: Tx, clubId: string, slug: string): Promise<PublicPostRow | null> {
+  const { rows } = await tx.execute<{ post: unknown }>(
+    sql`SELECT app.public_post(${clubId}::uuid, ${slug}::text) AS post`,
+  );
+  return rows[0]?.post ? PostRowSchema.parse(rows[0].post) : null;
+}
+
 export const PUBLIC_CONTENT = {
   groups: GROUPS_PUBLIC_CONTENT,
   leaders: LEADERS_PUBLIC_CONTENT,
@@ -58,6 +134,7 @@ export const PUBLIC_CONTENT = {
   events: EVENTS_PUBLIC_CONTENT,
   documents: DOCUMENTS_PUBLIC_CONTENT,
   contacts: CONTACTS_PUBLIC_CONTENT,
+  posts: POSTS_PUBLIC_CONTENT,
 } as const;
 type Contents = typeof PUBLIC_CONTENT;
 export type PublicContentName = keyof Contents;

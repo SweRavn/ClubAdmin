@@ -25,7 +25,9 @@ export async function GET(
     },
   );
   const shown = res.ok || res.status === 304;
-  if (!shown) await res.body?.cancel();
+  // Read, not cancelled: Next.js keeps a second branch of the body, and the
+  // promise of a cancelled branch waits for it, so the visitor would too.
+  if (!shown) await res.arrayBuffer();
   const headers = new Headers();
   for (const name of HEADERS) {
     const value = res.headers.get(name);

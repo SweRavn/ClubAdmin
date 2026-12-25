@@ -4,6 +4,8 @@
 // quiet hours, debounced late declines, reminders, push failures,
 // redelivery and the email to the old address. Needs the local services.
 
+import { randomUUID } from "node:crypto";
+
 import { outbox, sql } from "@laganda/db";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { hashPushToken, sealPushToken } from "@laganda/server-kit/notifications";
@@ -290,6 +292,57 @@ describe("a cancelled activity", () => {
     expect(toMikael[0]!.text).toContain("About: Elsa Lindqvist");
     expect(toMikael[0]!.text).toContain(`${WEB}/activities/${id}`);
     expect(toMikael[0]!.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+  });
+
+  it("names a protected person only to their family and who may see them, globally or in the club (SEC-002)", async () => {
+    const hidden = "a member (protected identity)";
+    for (const protect of [
+      "UPDATE people SET protected_identity = true WHERE id = $1",
+      `INSERT INTO club_profiles (club_id, person_id, protected_identity_club)
+         SELECT club_id, person_id, true FROM group_memberships WHERE person_id = $1`,
+    ]) {
+      const x = await team();
+      await t.query("admin", protect, [x.elsa]);
+      // Mikael is Elsa's guardian; Gunilla was, and only owns the group now.
+      await t.query(
+        "admin",
+        "UPDATE guardianships SET valid_to = now(), status = 'ended' WHERE guardian_person_id = $1",
+        [x.gunilla],
+      );
+      await t.query("admin", "UPDATE accounts SET locale = 'en' WHERE person_id = ANY ($1)", [
+        [x.mikael, x.gunilla, x.coach],
+      ]);
+      for (const [person, category, type] of [
+        [x.mikael, "schedule", "activity.cancelled"],
+        [x.gunilla, "waitlist", "waitlist.entry.received"],
+        [x.gunilla, "leader", "response.late_decline"],
+        [x.coach, "club_admin", "membership.left"],
+      ] as const) {
+        const { rows } = await t.query<{ id: string }>(
+          "admin",
+          `INSERT INTO notifications (recipient_person_id, club_id, category, type, subject_type,
+             subject_id, about_person_ids, params, dedupe_key)
+           VALUES ($1, $2, $3, $4, 'club', $2, $5, '{"title": "Träning", "group": "F2016"}', $6)
+           RETURNING id`,
+          [person, x.club, category, type, [x.elsa], uuidv7()],
+        );
+        await t.query(
+          "admin",
+          `INSERT INTO notification_deliveries (notification_id, channel, status, send_after, digest)
+           VALUES ($1, 'email', 'queued', now(), false)`,
+          [rows[0]!.id],
+        );
+      }
+      const { deps, mail } = delivery();
+      await deliverEmails(deps, new Date(Date.now() + 1000));
+      const about = (person: string) =>
+        mail.sent
+          .filter((m) => m.to.includes(person.slice(-12)))
+          .map((m) => /^About: (.*)$/m.exec(m.text)?.[1]);
+      expect(about(x.mikael)).toEqual(["Elsa Lindqvist"]);
+      expect(about(x.gunilla)).toEqual([hidden, hidden]);
+      expect(about(x.coach)).toEqual(["Elsa Lindqvist"]);
+    }
   });
 
   it("is not news three weeks ahead", async () => {
@@ -1220,6 +1273,31 @@ describe("privacy notices (P1.8a)", () => {
     await outbox.dispatch(t.db, event, [handler()]);
     expect(await noticesOf(ids.coach)).toMatchObject([{ type: "assignment.ended" }]);
     expect(await noticesOf(ids.anna)).toEqual([]);
+  });
+
+  it("payment.needs_attention reaches whoever manages the club's payments, once per payment or refund", async () => {
+    const ids = await team();
+    await t.query(
+      "admin",
+      "INSERT INTO club_role_assignments (club_id, person_id, role) VALUES ($1, $2, 'treasurer')",
+      [ids.club, ids.gunilla],
+    );
+    const [paymentId, refundId] = [randomUUID(), randomUUID()];
+    // Told about the payment, told again, and about a refund of it.
+    for (const refund of [null, null, refundId]) {
+      const event = await publish(ids.club, "payment.needs_attention", {
+        clubId: ids.club,
+        paymentId,
+        refundId: refund,
+      });
+      await outbox.dispatch(t.db, event, [handler()]);
+    }
+    expect(await noticesOf(ids.gunilla)).toMatchObject([
+      { type: "payment.needs_attention", subject_id: paymentId },
+      { type: "payment.needs_attention", subject_id: paymentId },
+    ]);
+    // A club manager without that permission, and the members, are not told.
+    for (const person of [ids.coach, ids.anna]) expect(await noticesOf(person)).toEqual([]);
   });
 
   it("a new privacy policy reaches the members and the full guardians of members", async () => {

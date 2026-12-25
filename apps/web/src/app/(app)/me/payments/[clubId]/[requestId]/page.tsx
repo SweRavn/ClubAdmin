@@ -20,6 +20,7 @@ import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { PaymentWaiter } from "../../../../../../components/payment-waiter.tsx";
 import {
+  PaymentReason,
   PaymentReceipt,
   ReceiptPdf,
   requestStateText,
@@ -97,6 +98,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
 
       {pending && payment ? (
         <div className="space-y-3">
+          {payment.errorCode ? <PaymentReason code={payment.errorCode} /> : null}
           {payment.appSwitchUrl ? (
             <a href={payment.appSwitchUrl} className={buttonClass} data-testid="payment-open-app">
               {t("payments.openApp")}
@@ -121,11 +123,7 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
         </div>
       ) : null}
 
-      {failed && payment?.errorCode ? (
-        <p className="text-sm text-muted" data-testid="payment-error-code">
-          {payment.errorCode}
-        </p>
-      ) : null}
+      {failed && payment?.errorCode ? <PaymentReason code={payment.errorCode} /> : null}
 
       {r.canPay ? (
         r.methods.length === 0 ? (

@@ -39,6 +39,7 @@ export const HELP_TOPICS = {
   "protection.members": { page: "protected-identity", section: null },
   "protection.mine": { page: "protected-identity", section: null },
   "public-site.club": { page: "public-website", section: null },
+  "public-site.posts": { page: "write-for-website", section: null },
   "public-site.team": { page: "public-website", section: "team" },
   "roles.club": { page: "roles", section: null },
   "roles.edit": { page: "roles", section: "changes" },

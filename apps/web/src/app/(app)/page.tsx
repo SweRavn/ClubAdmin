@@ -80,10 +80,9 @@ export default async function HomePage({ searchParams }: Props) {
       <InProgress />
 
       {/* "Mitt schema" is Home's (P2.7d): answers, rides and the weeks here.
-          Rendered with the page, not in a Suspense boundary: a streamed
-          boundary's reveal is held back after the first paint, and its
-          "open for sign-up" line became the largest paint (about 300 ms
-          late in CI; docs/performance.md). */}
+          Rendered with the page, never in a Suspense boundary: a streamed
+          part needs a script to show (ADR 0055, rule 8), and its reveal is
+          held back after the first paint (docs/performance.md). */}
       <MySchedule params={params} />
 
       {clubs.clubs.length > 0 ? (

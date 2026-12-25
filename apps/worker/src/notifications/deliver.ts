@@ -31,7 +31,7 @@ import {
 import type { Task } from "graphile-worker";
 
 import type { MailHandlerOptions, MailMessage, MailProvider } from "../mail.ts";
-import { nameFor, visibleName } from "../presenters/mail-names.ts";
+import { namesForRecipient } from "../presenters/mail-names.ts";
 import { movedEmails, type MovedOrigin } from "./handler.ts";
 import { PUSH_BATCH, type PushMessage, type PushProvider } from "./push.ts";
 
@@ -299,19 +299,23 @@ export function pushReceiptsTask(deps: DeliveryDependencies): Task {
 
 // --- Email ---------------------------------------------------------------------------
 
-/** "Gäller: Elsa Lindqvist" for the recipient: their wards by name, others only if not protected. */
+/**
+ * "Gäller: Elsa Lindqvist" for the recipient: their family by name, others
+ * only if not protected (globally or in the club), unless the recipient may
+ * see protected people there. Leaders' notices never name protected people.
+ */
 async function aboutLine(tx: Tx, row: DueRow, locale: Locale): Promise<string> {
   if (row.about_person_ids.length === 0) return "";
-  const names: string[] = [];
-  for (const id of row.about_person_ids) {
-    if (row.category === "leader" && row.club_id) {
-      names.push(
-        (await visibleName(tx, row.club_id, id)) ?? message(locale, "notify.protectedMember", {}),
-      );
-    } else {
-      names.push(await nameFor(tx, id));
-    }
-  }
+  const shown = await namesForRecipient(
+    tx,
+    {
+      clubId: row.club_id,
+      recipientId: row.recipient_person_id,
+      personIds: row.about_person_ids,
+    },
+    { privileged: row.category !== "leader" },
+  );
+  const names = shown.map((name) => name ?? message(locale, "notify.protectedMember", {}));
   return message(locale, "notify.about", { names: names.filter(Boolean).join(", ") });
 }
 

@@ -3,8 +3,10 @@
 // the requester may see (CLAUDE.md rule 4, ADR 0022): the worker's
 // counterpart of the API's RegisterPresenter. Exports are made by club
 // managers and registrars, who see protected members; those are left out
-// unless the export includes them, and then marked. Shareable fields only if
-// the person shared them with the club.
+// unless the export includes them, and then marked. The guardians in a
+// member's row are people of their own: each is left out or marked by their
+// own protection, global or in this club, never by the member's. Shareable
+// fields only if the person shared them with the club.
 
 import { registerConditions, sql, type Tx } from "@laganda/db";
 import type { MemberExportColumn, RegisterFilter } from "@laganda/shared";
@@ -69,8 +71,10 @@ export async function exportBatch(
       coalesce((SELECT jsonb_agg(jsonb_build_object(
           'name', g.given_name || ' ' || g.family_name,
           'phone', g.phone,
-          'protected', g.protected_identity) ORDER BY gs.created_at)
+          'protected', g.protected_identity OR coalesce(gp.protected_identity_club, false)
+        ) ORDER BY gs.created_at)
         FROM public.guardianships gs JOIN public.people g ON g.id = gs.guardian_person_id
+        LEFT JOIN public.club_profiles gp ON gp.club_id = e.club_id AND gp.person_id = g.id
         WHERE gs.ward_person_id = e.person_id AND gs.status = 'active' AND gs.valid_to IS NULL), '[]') AS guardians
     FROM app.register_entries e
     JOIN public.people p ON p.id = e.person_id
@@ -135,7 +139,10 @@ export function exportLine(
         return list(
           row.guardians
             .filter((g) => options.includeProtected || !g.protected)
-            .map((g) => (g.phone ? `${g.name} (${g.phone})` : g.name)),
+            .map((g) => {
+              const shown = g.phone ? `${g.name} (${g.phone})` : g.name;
+              return g.protected ? `${shown} [${t("memberExport.protectedYes")}]` : shown;
+            }),
         );
       case "missingConsents":
         return list(

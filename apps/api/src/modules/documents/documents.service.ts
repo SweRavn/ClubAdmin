@@ -437,6 +437,11 @@ export class DocumentsService {
     return { storage: this.storage, contentType };
   }
 
+  /** Room for a picture of the club's public page (P3.11), which counts like a file. */
+  reserveInTx(tx: Tx, clubId: string, size: number, limitBytes: number): Promise<void> {
+    return this.reserve(tx, clubId, null, size, limitBytes);
+  }
+
   /**
    * Refuses an upload that would take the club over its limit (the
    * operator's, or the club's own within it) or a group over the limit the

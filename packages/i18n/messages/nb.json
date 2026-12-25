@@ -830,7 +830,8 @@
     "export_not_available": "Eksporten kan ikke lenger lastes ned.",
     "export_storage_unavailable": "Eksporter er ikke tilgjengelige i denne installasjonen.",
     "invalid_end_date": "Sluttdatoen kan ikke være i fremtiden eller før medlemskapet startet.",
-    "reauthentication_required": "Dette krever en fersk innlogging: logg ut og inn igjen, og prøv så en gang til.",
+    "reauthentication_required": "Dette krever en fersk innlogging. Logg inn igjen, så fortsetter du der du var.",
+    "loginAgain": "Logg inn igjen",
     "membership_status_invalid": "Medlemskapet kan ikke endres på den måten.",
     "birth_date_in_future": "Fødselsdatoen kan ikke være i fremtiden.",
     "rights_not_allowed": "De rettighetene kan ikke gis her.",
@@ -1087,7 +1088,7 @@
     "event_session": "Innkallingen til en arrangementsøkt endres på arrangementet.",
     "not_callable": "Den personen kan ikke innkalles hit.",
     "jersey_number_taken": "Nummeret brukes allerede av en annen i laget.",
-    "pictures_storage_unavailable": "Bilder kan ikke lastes opp akkurat nå. Prøv igjen senere.",
+    "pictures_storage_unavailable": "Bilder kan ikke lastes opp akkurat nå.",
     "picture_type_not_allowed": "Last opp et bilde i JPEG, PNG eller WebP.",
     "picture_too_large": "Bildet er for stort (maks 10 MB).",
     "picture_child_needs_guardian": "En foresatt velger og fjerner et barns bilde.",
@@ -1151,6 +1152,7 @@
     "payment_not_paid": "Bare en gjennomført betaling kan tilbakebetales.",
     "refund_too_large": "Tilbakebetalingen er større enn det som gjenstår av betalingen.",
     "payment_provider_unavailable": "Betalingstjenesten svarer ikke akkurat nå. Prøv igjen om litt.",
+    "payment_answer_expected": "Betalingstjenesten kan fortsatt svare. Etter en halvtime uten svar kan du avslutte betalingen selv.",
     "payment_phone_invalid": "Oppgi et svensk mobilnummer, for eksempel 070-123 45 67.",
     "refund_amount_invalid": "Oppgi et beløp, for eksempel 150 eller 75,50.",
     "fees_unavailable": "Klubbens land har ingen regler for fakturaer ennå, så klubben kan ikke fakturere.",
@@ -1308,7 +1310,19 @@
     "training_plans_off": "Treningsplaner er slått av for gruppen.",
     "budget_paper_kind_required": "Velg minst ett underlag.",
     "payout_nothing_chosen": "Velg minst ett utlegg å betale ut.",
-    "claim_receipt_needed": "Legg ved en kvittering, eller skriv hvorfor den mangler."
+    "claim_receipt_needed": "Legg ved en kvittering, eller skriv hvorfor den mangler.",
+    "own_post_approval": "Noen andre må lese det du selv har skrevet.",
+    "public_post_adult_needed": "En voksen på laget eller i klubben må godkjenne det.",
+    "public_post_club_approves": "Klubben godkjenner alle innlegg selv.",
+    "public_post_not_waiting": "Innlegget venter ikke lenger. Last inn siden på nytt.",
+    "public_post_not_draft": "Innlegget er tatt bort. Skriv et nytt.",
+    "public_post_limit": "Du har skrevet mange innlegg i dag. Prøv igjen i morgen.",
+    "public_pictures_full": "Et innlegg kan ha høyst ti bilder. Fjern ett først.",
+    "match_report_exists": "Kampen har allerede et referat på nettsiden.",
+    "match_report_match": "Velg en kamp som laget spiller.",
+    "picture_answer_required": "Svar på hvem som kan kjennes igjen på bildet. Velg minst én person hvis det er noen på laget.",
+    "alt_text_required": "Beskriv bildet med noen få ord, for dem som ikke kan se det.",
+    "public_post_changed": "Innlegget er endret siden du åpnet det. Les det på nytt."
   },
   "memberExport": {
     "columns": {
@@ -1346,6 +1360,10 @@
     "contacts_club": "Kontaktopplysninger til klubben",
     "name_publication": "Navn på klubbens åpne nettside",
     "contact_publication": "Navn og verv på klubbens åpne nettside"
+  },
+  "downloads": {
+    "starting": "Filen lastes ned nå. Skjer det ingenting?",
+    "link": "Last ned filen"
   },
   "memberExports": {
     "title": "Eksporter av medlemsregisteret",
@@ -2705,6 +2723,10 @@
       "refunded": {
         "title": "Du har fått penger tilbake",
         "body": "{club} har gjort en tilbakebetaling. Se Mine betalinger."
+      },
+      "needs_attention": {
+        "title": "En betaling må ses på",
+        "body": "Betalingstjenesten har ikke gitt et sikkert svar om en betaling eller tilbakebetaling i {club}. Åpne den for å se hva du kan gjøre."
       }
     },
     "fee": {
@@ -2784,6 +2806,36 @@
         "title": "Avbestilt: {place}",
         "body": "{when}{count, plural, one {} other { og # tider totalt}}. {club}"
       }
+    },
+    "public_post": {
+      "waiting": {
+        "title": "Noe til nettsiden venter på deg",
+        "body": "Les gjennom det før alle kan se det. {club}"
+      },
+      "reported": {
+        "title": "Noen har meldt fra om noe på nettsiden",
+        "body": "Se på det og bestem om det skal bli værende. {club}"
+      },
+      "published": {
+        "title": "Innlegget ditt er publisert",
+        "body": "Nå kan alle lese det på nettsiden. {club}"
+      },
+      "returned": {
+        "title": "Innlegget ditt må endres",
+        "body": "Du har fått et svar. Endre det og send det på nytt. {club}"
+      }
+    },
+    "public_picture": {
+      "held": {
+        "title": "Et bilde i innlegget ditt vises ikke",
+        "body": "Åpne innlegget for å se hva du kan gjøre. {club}"
+      }
+    },
+    "public_page": {
+      "shown": {
+        "title": "Du eller barnet ditt vises på en nettside",
+        "body": "Se hvor, og ta det bort hvis du vil. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2801,7 +2853,8 @@
     "announcements": "Kunngjøringer",
     "carpool": "Samkjøring",
     "duties": "Dugnad",
-    "club": "Fra klubben"
+    "club": "Fra klubben",
+    "website": "Nettsiden"
   },
   "notifications": {
     "title": "Varsler",
@@ -3275,7 +3328,9 @@
       "dutyBuyouts": "Frikjøpt dugnad",
       "expensePayouts": "Utbetalinger av utlegg",
       "payoutAccount": "Konto for utbetalinger",
-      "trainingItems": "Øvelser og treningsøkter"
+      "trainingItems": "Øvelser og treningsøkter",
+      "publicPosts": "Innlegg på nettsiden",
+      "publicAppearances": "Hvor personen vises på nettsiden"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3758,6 +3813,8 @@
       "payment_failed": "En betaling mislyktes",
       "payment_refunded": "{actor} tilbakebetalte en betaling",
       "payment_refund_failed": "En tilbakebetaling mislyktes",
+      "payment_needs_attention": "En betaling måtte ses på av kassereren",
+      "payment_settled": "{actor} avgjorde en betaling som betalingstjenesten ikke hadde svart om",
       "fee_exemption_granted": "{actor} fritok en person fra en avgift",
       "invoice_run_sent": "{actor} sendte fakturaer",
       "invoice_issued": "{actor} utstedte en faktura",
@@ -3877,7 +3934,21 @@
       "fee_credit_used": "Et tilgodebeløp ble brukt på en faktura",
       "fee_credit_refunded": "{actor} betalte tilbake et tilgodebeløp",
       "activity_training_plans_changed": "{actor} endret treningsplanen for en aktivitet",
-      "activity_series_training_plans_changed": "{actor} endret treningsplanen for en aktivitetsserie"
+      "activity_series_training_plans_changed": "{actor} endret treningsplanen for en aktivitetsserie",
+      "public_post_submitted": "{actor} sendte inn et innlegg til nettsiden",
+      "public_post_published": "Et innlegg ble publisert på nettsiden",
+      "public_post_approved": "{actor} godkjente et innlegg til nettsiden",
+      "public_post_returned": "{actor} sendte et innlegg tilbake til den som skrev det",
+      "public_post_withdrawn": "{actor} tok bort et innlegg fra nettsiden",
+      "public_post_reported": "En besøkende meldte fra om et innlegg på nettsiden",
+      "public_post_reports_handled": "{actor} gikk gjennom en melding om et innlegg",
+      "public_post_mention_removed": "{actor} tok et navn ut av et innlegg",
+      "public_picture_added": "{actor} la til et bilde i et innlegg",
+      "public_picture_held": "Et bilde i et innlegg ble holdt tilbake",
+      "public_picture_reviewed": "{actor} godkjente et bilde i et innlegg",
+      "public_picture_face_hidden": "{actor} skjulte et ansikt på et bilde",
+      "public_picture_reported": "En besøkende meldte fra om et bilde på nettsiden",
+      "public_picture_removed": "{actor} fjernet et bilde fra et innlegg"
     }
   },
   "groupAdmin": {
@@ -5035,6 +5106,16 @@
         "name": "Administrere treningsbanken",
         "description": "Kan endre og arkivere alle øvelser og treningsøkter i klubbens bank, også andres.",
         "example": "For eksempel kan den som har rollen, rette en øvelse som en tidligere leder skrev."
+      },
+      "club_public_posts_publish": {
+        "name": "Publisere på klubbens nettside",
+        "description": "Kan skrive nyheter og lese og godkjenne det lagene vil vise for alle på internett.",
+        "example": "For eksempel kan den som har ansvar for klubbens informasjon, skrive en nyhet om årsmøtet."
+      },
+      "group_public_posts_publish": {
+        "name": "Publisere for laget på nettsiden",
+        "description": "Kan skrive kampreferater og innlegg som alle på internett kan lese, og godkjenne det andre på laget har skrevet.",
+        "example": "For eksempel kan en trener legge ut et kort referat med et bilde etter kampen."
       }
     }
   },
@@ -6216,7 +6297,8 @@
     "matchFormats": "Kampoppstillinger",
     "publicSite": "Nettside",
     "facilities": "Lokaler",
-    "budget": "Budsjett"
+    "budget": "Budsjett",
+    "publicPosts": "Nyheter og innlegg"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -6992,6 +7074,36 @@
       "pending": "Pågår",
       "refunded": "Tilbakebetalt",
       "failed": "Mislyktes"
+    },
+    "reason": {
+      "payment": {
+        "no_answer": "Vi har ikke fått svar fra betalingstjenesten ennå. Ikke betal på nytt: vi fortsetter å spørre, og er pengene trukket, registreres betalingen når svaret kommer. Tar det mer enn en halvtime, får klubbens kasserer beskjed og kan hjelpe deg.",
+        "amount_mismatch": "Betalingstjenesten sier at et annet beløp er betalt. Ikke betal på nytt: klubbens kasserer har fått beskjed og ordner opp i det.",
+        "paid_late": "Betalingstjenesten sier at pengene kom etter at betalingen var avsluttet. Klubbens kasserer har fått beskjed og ordner opp i det.",
+        "not_received": "Betalingen nådde aldri betalingstjenesten. Ingen penger er trukket.",
+        "settled_unpaid": "Kassereren har kontrollert at betalingen ikke ble gjennomført.",
+        "provider_unavailable": "Betalingstjenesten kunne ikke nås. Ingen penger er trukket.",
+        "refund_failed": "Betalingstjenesten kunne ikke gjøre tilbakebetalingen."
+      }
+    },
+    "attention": {
+      "title": "Må ses på",
+      "no_answer": "Betalingstjenesten har ikke svart på om betalingen ble gjennomført. Vi fortsetter å spørre, og den som skal betale, kan ikke prøve igjen i mellomtiden. Se i klubbens Swish eller på bankkontoen. Du kan avslutte betalingen her når du vet hvordan det gikk.",
+      "amount_mismatch": "Betalingstjenesten sier at et annet beløp enn avgiften er betalt, så betalingen er ikke bokført. Kontroller beløpet i klubbens Swish eller på bankkontoen. Godkjenn den som betalt, eller betal pengene tilbake der og oppgi at den ikke ble gjennomført.",
+      "paid_late": "Pengene kom etter at betalingen var avsluttet, og den er ikke bokført. Kontroller i klubbens Swish om avgiften er betalt to ganger, og betal i så fall tilbake der.",
+      "check": "Spør betalingstjenesten igjen",
+      "paid": "Pengene har kommet inn",
+      "not_paid": "Betalingen ble ikke gjennomført",
+      "handled": "Jeg har tatt hånd om det",
+      "reference": "Betalingsreferanse (valgfritt)",
+      "referenceHint": "Den står på betalingen i Swish eller i banken og vises på kvitteringen.",
+      "paidHint": "Betalingen registreres som betalt med hele avgiften, og den som betalte, får en kvittering.",
+      "not_paidHint": "Avgiften blir åpen igjen, slik at den kan betales på nytt.",
+      "refund": "Betalingstjenesten har ikke svart på om tilbakebetalingen ble gjort. Beløpet regnes som tilbakebetalt til vi vet det. Se i klubbens Swish eller på bankkontoen før du svarer.",
+      "refunded_late": "En tilbakebetaling som var avsluttet, er gjort likevel, så for mye kan være betalt tilbake. Kontroller i klubbens Swish.",
+      "refunded": "Tilbakebetalingen er gjort",
+      "not_refunded": "Tilbakebetalingen ble ikke gjort",
+      "refundWaiting": "Betalingstjenesten har ikke svart ennå. Ikke gjør tilbakebetalingen på nytt: beløpet regnes som tilbakebetalt til svaret kommer."
     },
     "more": "Vis flere",
     "backToClub": "Tilbake til Betalinger",
@@ -9161,14 +9273,16 @@
       "events": "Arrangementer",
       "documents": "Dokumenter",
       "contact": "Kontakt",
-      "privacy": "Slik behandler vi personopplysninger"
+      "privacy": "Slik behandler vi personopplysninger",
+      "news": "Nyheter"
     },
     "blocks": {
       "groups": "Lag og grupper",
       "open_places": "Begynn hos oss",
       "events": "Kommende arrangementer",
       "documents": "Dokumenter",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "news": "Nyheter"
     },
     "parts": {
       "leaders": "Ledere",
@@ -9176,7 +9290,8 @@
       "upcoming": "Kommende kamper",
       "trainingTimes": "Treningstider",
       "events": "Arrangementer",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "posts": "Siste nytt"
     },
     "places": {
       "open": "Det er ledig plass",
@@ -9195,7 +9310,45 @@
     "welcome": "Velkommen til {club}. Her kommer det snart mer om oss.",
     "nothingYet": "Her er det ingenting å vise akkurat nå.",
     "privacyIntro": "{club} har ansvaret for opplysningene på denne siden. Den som vises her, eller barnets foresatte, kan når som helst få fjernet navnet: logg inn og trekk samtykket tilbake, eller kontakt klubben. Siden bruker ingen informasjonskapsler og teller ingen besøkende.",
-    "noPolicy": "Klubben har ikke publisert noen lengre tekst om personopplysninger."
+    "noPolicy": "Klubben har ikke publisert noen lengre tekst om personopplysninger.",
+    "post": {
+      "someone": "en spiller"
+    },
+    "kinds": {
+      "match_report": "Kampreferat",
+      "blog": "Innlegg",
+      "news": "Nyhet"
+    },
+    "older": "Vis eldre",
+    "by": "Av {name}",
+    "sets": "i sett",
+    "report": {
+      "link": "Meld fra om innhold",
+      "title": "Meld fra om innhold",
+      "intro": "Er det noe som ikke burde vises her? Si fra til klubben. Du trenger ikke å si hvem du er, og vi lagrer ingenting om deg.",
+      "pictureHidden": "Et bilde som det meldes fra om, skjules med en gang, til noen i klubben har sett på det.",
+      "choose": "Hvilket innlegg gjelder det?",
+      "other": "Gjelder det noe annet på siden? Skriv til klubben, adressen står under Kontakt.",
+      "about": "Hva gjelder det?",
+      "wholePost": "Teksten",
+      "picture": "Bildet: {alt}",
+      "reason": "Hvorfor?",
+      "reasons": {
+        "me_or_my_child": "Det handler om meg eller barnet mitt",
+        "offensive": "Det er krenkende",
+        "wrong": "Det er feil",
+        "other": "Noe annet"
+      },
+      "message": "Vil du fortelle mer? (Trengs ikke)",
+      "messageHint": "Ikke skriv noe sensitivt.",
+      "send": "Send",
+      "sentHidden": "Takk. Bildet er skjult, og noen i klubben ser på det.",
+      "sent": "Takk. Noen i klubben leser det du skrev.",
+      "gone": "Det du meldte fra om, finnes ikke lenger på siden.",
+      "tooMany": "Det kom for mange meldinger herfra. Prøv igjen om en stund, eller skriv til klubben.",
+      "failed": "Det gikk ikke å sende. Prøv igjen om en stund.",
+      "back": "Tilbake til innlegget"
+    }
   },
   "publicSiteAdmin": {
     "title": "Nettside",
@@ -9290,6 +9443,14 @@
       "training_times": {
         "name": "Treningstider",
         "hint": "Ukens tider og steder."
+      },
+      "match_reports": {
+        "name": "Kampreferater",
+        "hint": "Tekster og bilder fra kamper. Navn og bilder vises bare med et ja."
+      },
+      "blog": {
+        "name": "Innlegg",
+        "hint": "Det laget selv forteller. Det unge skriver, leses alltid av en voksen først."
       }
     },
     "teams": {
@@ -9364,7 +9525,24 @@
       "toConsents": "Se samtykker",
       "introduction": "Kort om laget",
       "introductionHint": "Ikke skriv noen barns navn her.",
-      "saveIntroduction": "Lagre teksten"
+      "saveIntroduction": "Lagre teksten",
+      "posts": {
+        "title": "Kampreferater og innlegg",
+        "link": "Skriv eller les innlegg",
+        "members": "Får spillerne og medlemmene i laget skrive?",
+        "membersHint": "En leder leser alltid det de skriver før det publiseres.",
+        "yes": "Ja",
+        "no": "Nei"
+      }
+    },
+    "posts": {
+      "title": "Nyheter og innlegg",
+      "text": "Skriv en nyhet, og les det som venter på å bli publisert.",
+      "open": "Åpne nyheter og innlegg",
+      "approval": "Hvem leser lagenes innlegg først?",
+      "approvalText": "Lagets ledere kan publisere direkte, eller klubben leser alt først. Det unge skriver, leses alltid av en voksen, uansett hva dere velger.",
+      "team": "Lagets ledere",
+      "club": "Klubben"
     }
   },
   "facilities": {
@@ -9634,7 +9812,8 @@
     },
     "public-site": {
       "club": "Her bestemmer du hva alle på internett får se om klubben. Bare den som har sagt ja, vises med navn.",
-      "team": "Velg hva laget viser for alle på internett, av det klubben tillater. Et barnelag viser navn eller tider, aldri begge."
+      "team": "Velg hva laget viser for alle på internett, av det klubben tillater. Et barnelag viser navn eller tider, aldri begge.",
+      "posts": "Alle på internett kan lese det du publiserer. Navn og bilder vises bare for dem som har sagt ja, og det unge skriver, leses alltid av en voksen først."
     },
     "roles": {
       "club": "En rolle er en samling tillatelser med et navn. Gi rollen til en person, så får personen gjøre det rollen tillater.",
@@ -9941,5 +10120,133 @@
     "backToBatch": "Tilbake til utbetalingen",
     "to": "Til",
     "message": "Melding"
+  },
+  "publicPosts": {
+    "title": "Innlegg på nettsiden",
+    "groupIntro": "Kampreferater og innlegg fra {group}. Alle på internett kan lese det som er publisert.",
+    "clubIntro": "Klubbens nyheter og det lagene skriver. Alle på internett kan lese det som er publisert.",
+    "new": {
+      "match_report": "Skriv et kampreferat",
+      "blog": "Skriv et innlegg",
+      "news": "Skriv en nyhet"
+    },
+    "notAllowed": "Du kan lese innleggene her, men ikke skrive nye.",
+    "nothingOn": "Klubben eller laget har ikke slått på innlegg.",
+    "chooseMatch": "Hvilken kamp?",
+    "noMatches": "Laget har ikke spilt noen kamp de siste 30 dagene.",
+    "waiting": "Venter på at noen leser",
+    "waitingNone": "Ingenting venter akkurat nå.",
+    "all": "Alle innlegg",
+    "mine": "Dine innlegg",
+    "none": "Her finnes det ingen innlegg ennå.",
+    "older": "Vis eldre",
+    "reportedCount": "{count, plural, one {# melding} other {# meldinger}}",
+    "statuses": {
+      "draft": "Utkast",
+      "submitted": "Sendt, publiseres straks",
+      "waiting": "Venter",
+      "published": "Publisert",
+      "returned": "Sendt tilbake",
+      "withdrawn": "Fjernet"
+    },
+    "reasons": {
+      "needs_approval": "En leder må lese det først.",
+      "minor_author": "En voksen leder leser alltid det unge skriver, før det publiseres.",
+      "name_in_text": "Teksten har et navn eller kontaktopplysninger som kanskje ikke kan vises. Noen andre som kan publisere, må lese den.",
+      "match_not_over": "Det publiseres når kampen er slutt.",
+      "club_approves": "Klubben leser alt før det publiseres."
+    },
+    "returned": "Sendt tilbake: {message}",
+    "pending": "Du ser en endring som ikke er publisert ennå. På nettsiden står den tidligere teksten.",
+    "seeOnSite": "Se det på nettsiden",
+    "by": "Skrevet av {name}",
+    "heading": "Overskrift",
+    "headingHint": "Ikke skriv barns navn i overskriften.",
+    "text": "Tekst",
+    "textHint": "Skriv @ foran navnet på noen i laget. Navnet vises bare hvis personen har sagt ja, ellers står det «en spiller». **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
+    "textHintClub": "Ikke skriv navn på barn. **To stjerner** gjør teksten fet, og en strek først på linjen lager en liste.",
+    "mention": "Nevn noen",
+    "removedPerson": "noen",
+    "save": "Lagre",
+    "saveAndGoOn": "Lagre og gå videre",
+    "saved": "Lagret.",
+    "publish": "Publiser",
+    "sendIn": "Send til godkjenning",
+    "publishHint": "Det du har skrevet, lagres, og innlegget vises for alle på internett i løpet av et minutt eller to.",
+    "sendInHint": "Det du har skrevet, lagres, og en leder leser innlegget før det publiseres.",
+    "pictures": {
+      "title": "Bilder",
+      "none": "Ingen bilder.",
+      "add": "Legg til et bilde",
+      "choose": "Velg et bilde (JPEG, PNG eller WebP, høyst {mb} MB)",
+      "who": "Hvem kan kjennes igjen?",
+      "nobody": "Ingen",
+      "picked": "Disse i laget:",
+      "others": "Andre, for eksempel motstandere eller publikum",
+      "whoHint": "Bildet vises bare når alle som kan kjennes igjen, har sagt ja.",
+      "alt": "Beskriv bildet for dem som ikke ser det",
+      "altHint": "Ikke skriv navn.",
+      "upload": "Last opp",
+      "change": "Endre hvem som vises, og beskrivelsen",
+      "save": "Lagre",
+      "remove": "Fjern bildet",
+      "checking": "Bildet kontrolleres. Det tar som regel noen sekunder.",
+      "failed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
+      "shown": "Bildet vises når innlegget er publisert.",
+      "hidden": "Bildet er skjult, fordi en besøkende har meldt fra om det.",
+      "held": {
+        "not_ready": "Bildet kontrolleres. Det tar som regel noen sekunder.",
+        "cannot_be_shown": "Bildet kan ikke vises som det er. Skjul ansikter eller velg et annet bilde.",
+        "not_available_in_country": "Bilder der barn kan kjennes igjen, kan ikke vises i landet deres ennå. Skjul ansikter eller velg et annet bilde.",
+        "others_recognisable": "Noen som kan publisere, må se på bildet først.",
+        "needs_approval": "Bildet vises når noen har lest innlegget."
+      },
+      "hide": "Skjul et ansikt",
+      "hideHint": "Legg til en rute og dra den over ansiktet. Med tastaturet flytter pilene ruten, og Skift med pilene endrer størrelsen. Når du lagrer, fjernes ansiktet fra bildet for alltid.",
+      "addBox": "Legg til en rute",
+      "box": "Rute {n}",
+      "removeBox": "Fjern rute {n}",
+      "saveBoxes": "Skjul det som er under rutene"
+    },
+    "review": {
+      "title": "Les og bestem",
+      "text": "Les teksten og se på bildene før du publiserer. Et navn med @ vises bare hvis personen har sagt ja. Ellers står det «en spiller».",
+      "confirm": "Jeg vet at de andre på bildet har sagt ja, eller at de ikke kan kjennes igjen: {alt}",
+      "message": "Hva må endres?",
+      "sendBack": "Send tilbake",
+      "show": "Vis bildet"
+    },
+    "reports": {
+      "title": "Meldt fra av besøkende",
+      "picture": "Bildet ble skjult med en gang. Vis det igjen eller fjern det ovenfor.",
+      "keep": "Innlegget er greit",
+      "someoneElse": "En annen som kan publisere avgjør om det skal bli stående, siden du har skrevet det."
+    },
+    "withdraw": {
+      "title": "Fjern innlegget",
+      "text": "Innlegget og bildene forsvinner med en gang, og det kan ikke angres. Søkemotorer og andre kan ha kopier.",
+      "button": "Fjern"
+    },
+    "fromAnnouncement": "Vis også på nettsiden",
+    "fromAnnouncementHint": "Du kan skrive om teksten før den publiseres.",
+    "appearances": {
+      "title": "Her vises du",
+      "intro": "Det alle på internett kan se om deg, og om barn du er foresatt for. Det du fjerner, forsvinner med en gang.",
+      "none": "Verken du eller barna dine vises på noen nettside her.",
+      "kinds": {
+        "mention": "Navnet i en tekst",
+        "picture": "På et bilde",
+        "author": "Skrev innlegget"
+      },
+      "squad": "Navnet i lagets tropp. Trekk tilbake ja-et til å vise navn ovenfor, så forsvinner det.",
+      "notShown": "Vises ikke for noen akkurat nå",
+      "remove": {
+        "mention": "Fjern navnet",
+        "picture": "Fjern bildet",
+        "author": "Fjern innlegget"
+      },
+      "removed": "Fjernet.",
+      "more": "Vis flere"
+    }
   }
 }

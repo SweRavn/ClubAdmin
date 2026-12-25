@@ -118,6 +118,7 @@ function privacyJobDeps() {
       guardianships: app.get(GuardianshipsService),
       obligations: app.get<OutstandingObligationsProvider[]>(OUTSTANDING_OBLIGATIONS),
       sessions: app.get(SessionsService),
+      logger,
       zitadelUsers:
         zitadelUrl && config.ZITADEL_API_TOKEN
           ? zitadelUsers(zitadelUrl, config.ZITADEL_API_TOKEN)

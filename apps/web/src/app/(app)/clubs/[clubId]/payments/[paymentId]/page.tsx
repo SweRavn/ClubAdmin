@@ -3,7 +3,8 @@
 // paid, its status, the voucher it was posted on (when the club keeps its
 // books here), its refunds, and for treasurers (club.payments.manage) a
 // refund of all or part of it through the provider, which asks for a second
-// factor. People only as the API presented them (ADR 0022).
+// factor. A payment or refund without a certain answer from the provider
+// says so, and a treasurer can end it by hand. People only as the API presented them (ADR 0022).
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
@@ -12,6 +13,8 @@ import { ActionForm, buttonClass, inputClass } from "../../../../../../component
 import { money } from "../../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
+import { SettlePayment, SettleRefund } from "../../../../../../components/payment-attention.tsx";
+import { PaymentReason } from "../../../../../../components/payments.tsx";
 import { getClub, getClubPayment, getMyClubs } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -34,10 +37,8 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
     getMyClubs(),
   ]);
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
-  const canRefund =
-    permissions.includes("club.payments.manage") &&
-    p.status === "paid" &&
-    p.refundedMinor < p.amountMinor;
+  const canManage = permissions.includes("club.payments.manage");
+  const canRefund = canManage && p.status === "paid" && p.refundedMinor < p.amountMinor;
   const protectedLabel = t("protected.tooltip");
   const time = (value: string) =>
     formatDateTime(value, { locale, timeZone, dateStyle: "medium", timeStyle: "short" });
@@ -72,7 +73,7 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
         <dt className="text-muted">{t("payments.statusLabel")}</dt>
         <dd data-testid="club-payment-status">
           {t(enumKey("payments.attempt", p.status))}
-          {p.errorCode ? <span className="ml-2 font-mono text-muted">{p.errorCode}</span> : null}
+          {p.errorCode && !p.needsAttention ? <PaymentReason code={p.errorCode} /> : null}
         </dd>
         <dt className="text-muted">{t("payments.startedAt")}</dt>
         <dd>{time(p.createdAt)}</dd>
@@ -113,6 +114,10 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
         ) : null}
       </dl>
 
+      {p.needsAttention ? (
+        <SettlePayment clubId={club.id} payment={p} canSettle={canManage} />
+      ) : null}
+
       {p.refunds.length > 0 ? (
         <section aria-labelledby="payment-refunds" className="space-y-2">
           <h2 id="payment-refunds" className="text-lg font-semibold">
@@ -143,6 +148,15 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
                     </>
                   ) : null}
                 </span>
+                {r.needsAttention ? (
+                  <SettleRefund clubId={club.id} refund={r} canSettle={canManage} />
+                ) : r.errorCode === "payment.no_answer" ? (
+                  <p className="max-w-prose text-muted" data-testid="refund-waiting">
+                    {t("payments.attention.refundWaiting")}
+                  </p>
+                ) : r.errorCode ? (
+                  <PaymentReason code={r.errorCode} />
+                ) : null}
               </li>
             ))}
           </ul>

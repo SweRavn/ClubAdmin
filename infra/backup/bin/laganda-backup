@@ -173,7 +173,7 @@ SQL
 # packages/server-kit/src/object-storage.ts): exports, import files and
 # unprocessed uploads. Nobody restores them, and in a locked replica the
 # personal data in them would stay for the whole retention.
-TEMPORARY_FILES="exports/ imports/ data-exports/ uploads/pictures/ uploads/training-pictures/"
+TEMPORARY_FILES="exports/ imports/ data-exports/ uploads/pictures/ uploads/training-pictures/ public-uploads/"
 
 sync_files() {
   excludes=""

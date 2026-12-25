@@ -6,6 +6,7 @@ import {
   PICTURE_CONTENT_TYPES,
   PICTURE_MAX_BYTES,
   PUBLIC_ABOUT_MAX,
+  PUBLIC_POST_APPROVAL,
   PUBLIC_SQUADS,
   PUBLIC_THEMES,
 } from "@laganda/shared";
@@ -438,6 +439,38 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                 ))}
               </ul>
             )}
+          </section>
+
+          <section aria-labelledby="site-posts" className={sectionClass} data-testid="site-posts">
+            <h2 id="site-posts" className="text-lg font-semibold">
+              {t("posts.title")}
+            </h2>
+            {has("club.public_posts.publish") ? (
+              <>
+                <p className="text-sm">{t("posts.text")}</p>
+                <p>
+                  <a href={`/clubs/${clubId}/public-posts`} className="text-accent underline">
+                    {t("posts.open")}
+                  </a>
+                </p>
+              </>
+            ) : null}
+            <h3 className="font-medium">{t("posts.approval")}</h3>
+            <p className="text-sm">{t("posts.approvalText")}</p>
+            <ActionForm action="public-site-approval" className="flex flex-wrap gap-2">
+              {club}
+              {PUBLIC_POST_APPROVAL.map((value) => (
+                <TapChoice
+                  key={value}
+                  name="postApproval"
+                  value={value}
+                  chosen={settings.postApproval === value}
+                  testId={`approval-${value}`}
+                >
+                  {t(`posts.${value}`)}
+                </TapChoice>
+              ))}
+            </ActionForm>
           </section>
 
           <section aria-labelledby="site-contacts" className={sectionClass}>

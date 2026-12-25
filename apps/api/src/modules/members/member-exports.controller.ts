@@ -129,6 +129,9 @@ export class MemberExportsController {
     response: MemberExportDownloadSchema,
     clubAccess: "export",
   })
+  // The file is the whole register: whoever sits down at an open session a
+  // day later must not get it (SEC-004), as for "download my data".
+  @RecentAuth(15)
   async download(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param("exportId") exportId: string,

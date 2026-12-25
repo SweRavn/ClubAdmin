@@ -14,7 +14,7 @@ export {
   sameOffset,
   zoneName,
 } from "./date-time.tsx";
-export { EmptyState, type EmptyStateProps, Skeleton } from "./empty-state.tsx";
+export { EmptyState, type EmptyStateProps } from "./empty-state.tsx";
 export { Menu, type MenuItem, type MenuProps } from "./menu.tsx";
 export { PersonAvatar, type PersonAvatarProps, type PersonAvatarSize } from "./person-avatar.tsx";
 export { personLabel, PersonName, type PersonNameProps } from "./person-name.tsx";

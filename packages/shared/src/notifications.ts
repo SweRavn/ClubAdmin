@@ -30,6 +30,9 @@ export const NOTIFICATION_CATEGORIES = [
   "duties",
   // "Från föreningen" (P3.18, ADR 0066): messages a club's automations send.
   "club",
+  // The club's public page (P3.11, ADR 0077): posts to approve, one's own
+  // posts, and being shown there.
+  "website",
 ] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
@@ -62,6 +65,7 @@ export const CATEGORY_DEFAULTS: Record<NotificationCategory, CategoryDefaults> =
   carpool: { email: "no_app", push: true },
   duties: { email: "no_app", push: true },
   club: { email: "always", push: true },
+  website: { email: "no_app", push: true },
 };
 
 export interface NotificationTypeInfo {
@@ -206,6 +210,9 @@ export const NOTIFICATION_TYPES = {
   // name in push.
   "payment.receipt": { category: "account", mandatoryEmail: true, immediate: true },
   "payment.refunded": { category: "account", mandatoryEmail: true, immediate: true },
+  // A payment or refund without an answer from the provider: to those who
+  // refund (the treasurers), who can look in Swish. Fixed text.
+  "payment.needs_attention": { category: "club_admin", immediate: true },
   // Member fees (P3.7): an invoice, a credit note and a reminder to the
   // payer (a guardian for a child), always by e-mail too. Fixed texts with a
   // link, never an amount or a name.
@@ -236,6 +243,16 @@ export const NOTIFICATION_TYPES = {
   "automation.notice": { category: "club_admin" },
   "automation.paused": { category: "club_admin", immediate: true },
   "duty.assigned": { category: "duties" },
+  // The public page (P3.11 part B, ADR 0077): a post or picture to look at
+  // (at once, to those who may publish), one's own post published or sent
+  // back, a picture that is not shown, and that one (or one's child) is
+  // shown there. Fixed texts: never a title, a name or why in push.
+  "public_post.waiting": { category: "website", immediate: true },
+  "public_post.reported": { category: "website", immediate: true },
+  "public_post.published": { category: "website" },
+  "public_post.returned": { category: "website" },
+  "public_picture.held": { category: "website" },
+  "public_page.shown": { category: "website" },
   "duty.swap": { category: "duties", immediate: true },
   // Announcements (P2.3, ADR 0053): emailed at once; important ones to
   // everyone whatever their settings (never to an address that bounced).

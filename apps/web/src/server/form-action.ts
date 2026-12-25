@@ -6,6 +6,8 @@ export interface ApiCall {
   path: string;
   method: "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  /** Instead of `body`, for a call that follows another: made from its answer. */
+  bodyFrom?: (answer: unknown) => unknown;
 }
 
 /** A form that is not valid, with the code the page explains next to the field. */

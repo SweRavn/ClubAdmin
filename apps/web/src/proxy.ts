@@ -8,7 +8,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
-import { isPublicPagePath, PUBLIC_PAGE_HEADER } from "./server/public-path.ts";
+import { isPublicPagePath, isPublicReportPath, PUBLIC_PAGE_HEADER } from "./server/public-path.ts";
 import { contentSecurityPolicy, newNonce } from "./server/security-headers.ts";
 
 /**
@@ -54,7 +54,8 @@ const formActions = (): string[] => {
  * A club's public page (P3.11, ADR 0077) is the same for everyone: the
  * request's cookies are taken away before anything can read them, so no page
  * under /c/ can know who the visitor is, and the layout is told not to ask.
- * It loads nothing from other addresses, connects nowhere and posts nothing.
+ * It loads nothing from other addresses, connects nowhere and posts nothing,
+ * except the report form (part B).
  */
 function publicPage(request: NextRequest): NextResponse {
   const csp = contentSecurityPolicy({
@@ -62,6 +63,7 @@ function publicPage(request: NextRequest): NextResponse {
     development: process.env.NODE_ENV === "development",
     formActions: [],
     publicPage: true,
+    publicForm: isPublicReportPath(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.delete("cookie");

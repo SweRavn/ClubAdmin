@@ -10,9 +10,12 @@ import { formatDateTime, personLabel } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
+import { Appearances } from "../../../../components/appearances.tsx";
+import { DownloadNow } from "../../../../components/download-now.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getDataExports, getMe, getMyConsents, getMyWards } from "../../../../server/data.ts";
+import { downloadAgain, idParam } from "../../../../server/return-to.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -39,6 +42,7 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
     getMyWards(),
   ]);
   const date = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
+  const [failed, download] = [idParam(query.export), idParam(query.download)];
   const children = wards.wards.filter((w) => isFullGuardianshipKind(w.kind));
   return (
     <div className="max-w-3xl space-y-8">
@@ -49,7 +53,13 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
       {query.left ? <Notice>{t("privacy.left")}</Notice> : null}
       {query.steppedDown ? <Notice>{t("privacy.steppedDown")}</Notice> : null}
       {query.exported ? <Notice>{t("privacy.exports.requested")}</Notice> : null}
-      <FormError code={query.error} />
+      <FormError
+        code={query.error}
+        returnTo={failed ? downloadAgain("/me/privacy", failed) : undefined}
+      />
+      {download && !query.error ? (
+        <DownloadNow href={`/me/privacy/exports/${download}/download`} />
+      ) : null}
 
       <section className="space-y-4" aria-labelledby="consents">
         <h2 id="consents" className="text-xl font-semibold">
@@ -189,6 +199,12 @@ export default async function MyPrivacyPage({ searchParams }: Props) {
           </div>
         ))}
       </section>
+
+      <Appearances
+        meId={me.personId}
+        cursor={typeof query.appearances === "string" ? query.appearances : null}
+        removed={query.appearance === "removed"}
+      />
 
       <section className="space-y-3" aria-labelledby="exports" id="exports" data-testid="exports">
         <h2 id="exports-title" className="text-xl font-semibold">
