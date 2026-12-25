@@ -1303,7 +1303,9 @@
     "training_item_archived": "Den är arkiverad. Välj \"Använd igen\" innan du ändrar den.",
     "training_parts_invalid": "En övning har inga delar, och ett pass har inga bilder eller filmer.",
     "training_exercise_unknown": "En av övningarna går inte att använda längre. Ladda om sidan och försök igen.",
-    "training_picture_unknown": "En av bilderna går inte att använda. Ta bort den och ladda upp den igen."
+    "training_picture_unknown": "En av bilderna går inte att använda. Ta bort den och ladda upp den igen.",
+    "training_plan_unknown": "Övningen eller passet går inte att välja längre. Ladda om sidan och försök igen.",
+    "training_plans_off": "Träningsplaner är avstängda för gruppen."
   },
   "memberExport": {
     "columns": {
@@ -3870,7 +3872,9 @@
       "duty_buyout_marked": "{actor} registrerade ett betalt friköp av arbetspass",
       "fee_credit_kept": "Ett belopp sparades som tillgodo för en betalare",
       "fee_credit_used": "Ett tillgodobelopp användes till en faktura",
-      "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp"
+      "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp",
+      "activity_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitet",
+      "activity_series_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitetsserie"
     }
   },
   "groupAdmin": {
@@ -8409,7 +8413,8 @@
       "notes": "Matchanteckningar",
       "repertoire": "Repertoar",
       "badges": "Märken",
-      "rules": "Regler"
+      "rules": "Regler",
+      "training_plans": "Träningsplaner"
     },
     "toolIntros": {
       "playing_time": "Tränaren ställer upp laget, byter spelare och ser hur länge var och en har spelat.",
@@ -8417,7 +8422,8 @@
       "notes": "Varje tränare skriver eller talar in egna anteckningar under matchen.",
       "repertoire": "Verk med sina noter, och ordningen på varje konsert.",
       "badges": "Föreningens egna märken, och vem som har vilka.",
-      "rules": "Korta regler för spelformen, också utan nät."
+      "rules": "Korta regler för spelformen, också utan nät.",
+      "training_plans": "Ledarna väljer övningar och pass ur träningsbanken till varje aktivitet."
     },
     "bases": {
       "training": "Träning",
@@ -8765,7 +8771,56 @@
     "credits": "Bygger på",
     "creditLine": "{title} av {credit}, {licence}",
     "creditChanged": "ändrad",
-    "noInstructions": "Ingen beskrivning än."
+    "noInstructions": "Ingen beskrivning än.",
+    "note": "Anteckning",
+    "plan": {
+      "title": "Träningsplan",
+      "leadersOnly": "Bara gruppens ledare ser planen.",
+      "none": "Ingen plan är vald.",
+      "noneThisTime": "Ingen plan den här gången.",
+      "fromSeries": "Planen kommer från serien.",
+      "own": "Planen gäller bara det här tillfället.",
+      "open": "Öppna planen",
+      "choose": "Välj plan",
+      "change": "Ändra planen",
+      "changeHint": "Det du ändrar gäller bara det här tillfället. Serien behåller sin plan.",
+      "changeSeries": "Ändra planen för hela serien",
+      "followSeries": "Använd seriens plan igen",
+      "backToActivity": "Till aktiviteten",
+      "backToSeries": "Till serien",
+      "noteFor": "Anteckning till {title}",
+      "saveNotes": "Spara anteckningarna",
+      "remove": "Ta bort {title} ur planen",
+      "newer": "{title} har ändrats sedan planen gjordes.",
+      "add": "Lägg till ur träningsbanken",
+      "addHint": "Lägger du till ett eget utkast visas det för föreningens ledare.",
+      "search": "Sök bland pass och övningar",
+      "nothingFound": "Inga pass eller övningar hittades.",
+      "full": "En plan kan ha högst {max, number} delar.",
+      "library": "Öppna träningsbanken",
+      "seriesIntro": "Alla tillfällen i serien får planen, utom de som har en egen. Du kan byta plan från ett visst datum.",
+      "now": "Nu",
+      "from": "Från {date}",
+      "noneFrom": "Ingen plan",
+      "editFrom": "Plan från {date}",
+      "changeFrom": "Ändra planen från {date}",
+      "pickDate": "Byt plan från ett datum",
+      "date": "Från och med",
+      "pick": "Fortsätt",
+      "dropChange": "Ta bort bytet {date}",
+      "needsNetwork": "Du behöver nät för att ändra planen.",
+      "offlinePicture": "Bilden visas när du har nät.",
+      "showExercise": "Visa {title}",
+      "write": "Skriv en övning",
+      "writeHint": "Övningen läggs till i planen och visas för föreningens ledare. Mer kan skrivas till på webben.",
+      "photo": "Foto eller teckning",
+      "photoHelp": "Visa inga personer som går att känna igen.",
+      "photoTake": "Ta ett foto",
+      "photoChoose": "Välj en bild",
+      "photoRemove": "Ta bort bilden",
+      "photoFailed": "Övningen är sparad, men bilden gick inte att ladda upp. Lägg till den på webben.",
+      "saveExercise": "Spara och lägg till"
+    }
   },
   "matchRules": {
     "title": "Regler",
@@ -9450,7 +9505,8 @@
     "training": {
       "library": "Sök bland övningar och träningspass som föreningens ledare har skrivit. Öppna en för att läsa, kopiera eller skriva ut den.",
       "write": "Skriv och spara. Bara du ser utkastet tills du väljer ”Visa för föreningens ledare”.",
-      "item": "Så här ser den ut för andra ledare. Kopiera den om du vill göra en egen variant."
+      "item": "Så här ser den ut för andra ledare. Kopiera den om du vill göra en egen variant.",
+      "plan": "Bara ledarna ser planen. Välj övningar och pass ur träningsbanken. En ändring på en aktivitet gäller bara den, inte hela serien."
     }
   }
 }

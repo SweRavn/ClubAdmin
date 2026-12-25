@@ -44,7 +44,7 @@ export function DragRows({ children }: { children: ReactNode }) {
       <input ref={dropped} type="hidden" name="dropped" />
       <ol
         ref={list}
-        className="divide-y divide-border rounded-lg border border-border [&>li]:cursor-grab"
+        className="divide-y divide-border overflow-hidden rounded-lg border border-border [&>li]:cursor-grab"
         onDragStart={start}
         onDragOver={(event) => {
           if (from.current !== null) event.preventDefault();

@@ -146,4 +146,49 @@ describe("the actions", () => {
     });
     expect(made).toBe(`/clubs/${CLUB}/training/${A}/edit?saved=1`);
   });
+  describe("on a plan", () => {
+    const plan = (extra: Record<string, string>, owner = { activityId: ITEM } as object) =>
+      FORM_ACTIONS["training-plan-save"]!.call(
+        form({
+          ...owner,
+          "version.0": A,
+          "note.0": " Västar ",
+          "version.1": B,
+          "note.1": "",
+          "newer.1": C,
+          ...extra,
+        }),
+      );
+    const [first, second] = [
+      { versionId: A, note: "Västar" },
+      { versionId: B, note: null },
+    ];
+    it("save the whole list with what the button did", () => {
+      expect(plan({})).toEqual({
+        path: `/api/v1/activities/${ITEM}/training-plans`,
+        method: "PUT",
+        body: { items: [first, second] },
+      });
+      expect(plan({ down: "0" })).toMatchObject({ body: { items: [second, first] } });
+      expect(plan({ remove: "0" })).toMatchObject({ body: { items: [second] } });
+      expect(plan({ useNewer: "1" })).toMatchObject({
+        body: { items: [first, { versionId: C, note: null }] },
+      });
+      expect(plan({ add: C })).toMatchObject({
+        body: { items: [first, second, { versionId: C, note: null }] },
+      });
+    });
+    it("follow the series again, and change a series from a date", () => {
+      expect(plan({ drop: "1" })).toMatchObject({ body: { items: null } });
+      const series = { seriesId: ITEM, fromDate: "2026-11-02" };
+      expect(plan({}, series)).toMatchObject({
+        path: `/api/v1/activity-series/${ITEM}/training-plans`,
+        body: { fromDate: "2026-11-02", items: [first, second] },
+      });
+      const done = (entries: Record<string, string>) =>
+        FORM_ACTIONS["training-plan-save"]!.done(form(entries), null);
+      expect(done(series)).toContain(`/activity-series/${ITEM}/training-plan?from=2026-11-02`);
+      expect(done({ ...series, drop: "1" })).not.toContain("from=");
+    });
+  });
 });

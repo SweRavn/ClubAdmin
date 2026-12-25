@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ScheduleEntry } from "../api/queries.ts";
-import { PREFETCH_ACTIVITIES, prefetchTargets } from "./prefetch.ts";
+import { PREFETCH_ACTIVITIES, prefetchTargets, soon } from "./prefetch.ts";
 
 const now = Date.parse("2026-11-02T10:00:00Z");
 const entry = (n: number, hours: number, extra: Partial<ScheduleEntry> = {}) =>
@@ -30,4 +30,11 @@ describe("prefetchTargets", () => {
     expect(targets.answers).not.toContain("a3");
     expect(targets.events).toEqual(["e1"]);
   });
+});
+
+it("pictures are fetched for what starts today and tomorrow", () => {
+  const evening = new Date(2026, 10, 2, 21, 30).getTime();
+  expect(soon(new Date(2026, 10, 2, 22).toISOString(), evening)).toBe(true);
+  expect(soon(new Date(2026, 10, 3, 23, 45).toISOString(), evening)).toBe(true);
+  expect(soon(new Date(2026, 10, 4, 0, 0).toISOString(), evening)).toBe(false);
 });

@@ -181,7 +181,13 @@ export default defineConfig({
           testMatch: /training-library\.spec\.ts/,
           dependencies: ["bookings"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["training-library"] },
+        // Training plans (P3.13): Erik on F2017's series and one training of it.
+        {
+          name: "training-plans",
+          testMatch: /training-plans\.spec\.ts/,
+          dependencies: ["training-library"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["training-plans"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

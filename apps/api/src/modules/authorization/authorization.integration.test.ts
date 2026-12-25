@@ -2515,6 +2515,24 @@ describe("permission matrix", () => {
       expected: TEAM_MANAGERS(404),
       body: {},
     },
+    "GET /api/v1/activities/:activityId/training-plans": {
+      url: () => `/api/v1/activities/${m.activityId}/training-plans`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/activities/:activityId/training-plans": {
+      url: () => `/api/v1/activities/${m.activityId}/training-plans`,
+      expected: TEAM_MANAGERS(200),
+      body: { items: null },
+    },
+    "GET /api/v1/activity-series/:seriesId/training-plans": {
+      url: () => `/api/v1/activity-series/${m.seriesId}/training-plans`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/activity-series/:seriesId/training-plans": {
+      url: () => `/api/v1/activity-series/${m.seriesId}/training-plans`,
+      expected: TEAM_MANAGERS(200),
+      body: () => ({ fromDate: matrixDay(10), items: null }),
+    },
     "POST /api/v1/clubs/:clubId/training-pictures": {
       url: () => `/api/v1/clubs/${m.clubA.id}/training-pictures`,
       expected: TEAM_MANAGERS(201),
@@ -3777,6 +3795,8 @@ describe("tenant isolation", () => {
       `/api/v1/booking-requests/${bookingRequestId}`,
       `/api/v1/clubs/${m.clubA.id}/training-items`,
       `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      `/api/v1/activities/${m.activityId}/training-plans`,
+      `/api/v1/activity-series/${m.seriesId}/training-plans`,
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,

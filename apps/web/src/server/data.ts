@@ -12,6 +12,7 @@ import {
   type ActivityPage,
   ActivityPageSchema,
   ActivityProfileListSchema,
+  ActivityTrainingPlansSchema,
   ActivityWorksSchema,
   AdministratorsOverviewSchema,
   AdultGuardiansSchema,
@@ -248,6 +249,7 @@ import {
   type SeriesPreviewInput,
   SeriesPreviewResultSchema,
   SeriesSchema,
+  SeriesTrainingPlansSchema,
   SessionListSchema,
   SizesListSchema,
   SourceResponseSchema,
@@ -2102,6 +2104,21 @@ export const getClubBadges = cache((clubId: string) =>
 /** The training library (P3.13); `query` is the filters and cursor. */
 export const getTrainingItems = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/training-items?${query}`, TrainingItemListSchema),
+);
+/** An activity's training plan, whole; null: not for the viewer. */
+export const getActivityTrainingPlans = cache((activityId: string) =>
+  apiGet(
+    `/api/v1/activities/${requireId(activityId)}/training-plans`,
+    ActivityTrainingPlansSchema,
+    { nullOn: [403, 404] },
+  ),
+);
+export const getSeriesTrainingPlans = cache((seriesId: string) =>
+  apiGet(
+    `/api/v1/activity-series/${requireId(seriesId)}/training-plans`,
+    SeriesTrainingPlansSchema,
+    { nullOn: [403, 404] },
+  ),
 );
 export const getTrainingItem = cache((clubId: string, itemId: string) =>
   required(

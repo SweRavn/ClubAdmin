@@ -478,6 +478,8 @@ export const ActivityDetailSchema = ActivitySchema.extend({
   fields: z.array(FieldWithValueSchema).optional(),
   /** The tools in use for one of its groups (P3.23); using one is a permission. */
   tools: z.array(z.string()).optional(),
+  /** The viewer reads and chooses its training plan (P3.13): a leader of one of its groups. */
+  canPlan: z.boolean().optional(),
 }).openapi("ActivityDetail");
 export type ActivityDetail = z.infer<typeof ActivityDetailSchema>;
 
@@ -528,6 +530,8 @@ export const SeriesSchema = z
     /** Sessions it has now (scheduled and cancelled). */
     sessions: z.number().int(),
     canManage: z.boolean(),
+    /** The viewer reads and chooses its training plans (P3.13). */
+    canPlan: z.boolean().optional(),
   })
   .openapi("ActivitySeries");
 export type Series = z.infer<typeof SeriesSchema>;

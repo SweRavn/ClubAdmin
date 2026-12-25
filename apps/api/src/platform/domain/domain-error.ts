@@ -835,6 +835,10 @@ export const DOMAIN_ERRORS = {
   training_exercise_unknown: "validation",
   /** Not a picture the caller uploaded for this, or one that failed. */
   training_picture_unknown: "validation",
+  /** Not an exercise or a session plan the caller may choose for an activity. */
+  training_plan_unknown: "validation",
+  /** The groups' profiles do not offer training plans, or the club has turned them off. */
+  training_plans_off: "conflict",
   // Team cash desks (P3.8)
   /** The group has a cash desk already. */
   cash_desk_exists: "conflict",

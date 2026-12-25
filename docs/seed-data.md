@@ -344,7 +344,9 @@ schedule (Ola left two years ago).
   trianglar" has a film link and a drawing made for the demo
   (`docs/demodata/training/`, written only when the seed has object storage).
   Open `/clubs/<svk>/training` as Erik, or as Johan, who does not see the
-  draft. Sharing it publicly and IKN's copy come with part C.
+  draft. The session is the plan of F2017's weekly series from today, with the
+  note "Ta med västarna till spelet." (part B): open one of its coming
+  trainings as Erik or Johan; a parent sees nothing of it. Sharing it publicly and IKN's copy come with part C.
 - Club documents: statutes (stadgar), last annual meeting minutes, a board
   meeting with agenda.
 - Two sponsor banners for SVK.

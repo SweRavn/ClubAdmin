@@ -1151,6 +1151,10 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.training_pictures": "an exercise's pictures (their state and size): on the item's page",
   "public.training_version_pictures":
     "which pictures a version has (never changed): on the item's page",
+  "public.activity_training_plans":
+    "an activity's training plan (no personal data): on its page (activity.training_plans.changed)",
+  "public.series_training_plans":
+    "a series' training plans (no personal data): on its page (activity.series.training_plans_changed)",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",

@@ -1303,7 +1303,9 @@
     "training_item_archived": "It is archived. Choose \"Use again\" before you change it.",
     "training_parts_invalid": "An exercise has no parts, and a session has no pictures or films.",
     "training_exercise_unknown": "One of the exercises can no longer be used. Reload the page and try again.",
-    "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again."
+    "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
+    "training_plan_unknown": "The exercise or session can no longer be chosen. Reload the page and try again.",
+    "training_plans_off": "Training plans are turned off for the group."
   },
   "memberExport": {
     "columns": {
@@ -3870,7 +3872,9 @@
       "duty_buyout_marked": "{actor} recorded duties bought out and paid for",
       "fee_credit_kept": "An amount was kept as credit for a payer",
       "fee_credit_used": "A credit was used for an invoice",
-      "fee_credit_refunded": "{actor} refunded a credit"
+      "fee_credit_refunded": "{actor} refunded a credit",
+      "activity_training_plans_changed": "{actor} changed an activity's training plan",
+      "activity_series_training_plans_changed": "{actor} changed an activity series' training plan"
     }
   },
   "groupAdmin": {
@@ -8409,7 +8413,8 @@
       "notes": "Match notes",
       "repertoire": "Repertoire",
       "badges": "Badges",
-      "rules": "Rules"
+      "rules": "Rules",
+      "training_plans": "Training plans"
     },
     "toolIntros": {
       "playing_time": "The coach sets up the team, substitutes players and sees how long each has played.",
@@ -8417,7 +8422,8 @@
       "notes": "Each coach writes or records their own notes during the match.",
       "repertoire": "Works with their sheet music, and the order at each concert.",
       "badges": "The club's own badges, and who has which.",
-      "rules": "Short rules for how you play, also without a network."
+      "rules": "Short rules for how you play, also without a network.",
+      "training_plans": "The leaders choose exercises and sessions from the training library for each activity."
     },
     "bases": {
       "training": "Training",
@@ -8765,7 +8771,56 @@
     "credits": "Based on",
     "creditLine": "{title} by {credit}, {licence}",
     "creditChanged": "changed",
-    "noInstructions": "No description yet."
+    "noInstructions": "No description yet.",
+    "note": "Note",
+    "plan": {
+      "title": "Training plan",
+      "leadersOnly": "Only the group's leaders see the plan.",
+      "none": "No plan is chosen.",
+      "noneThisTime": "No plan this time.",
+      "fromSeries": "The plan comes from the series.",
+      "own": "The plan is for this occasion only.",
+      "open": "Open the plan",
+      "choose": "Choose a plan",
+      "change": "Change the plan",
+      "changeHint": "What you change is for this occasion only. The series keeps its plan.",
+      "changeSeries": "Change the plan for the whole series",
+      "followSeries": "Use the series' plan again",
+      "backToActivity": "To the activity",
+      "backToSeries": "To the series",
+      "noteFor": "Note for {title}",
+      "saveNotes": "Save the notes",
+      "remove": "Remove {title} from the plan",
+      "newer": "{title} has been changed since the plan was made.",
+      "add": "Add from the training library",
+      "addHint": "If you add a draft of your own, it is shown to the club's leaders.",
+      "search": "Search sessions and exercises",
+      "nothingFound": "No sessions or exercises found.",
+      "full": "A plan can have at most {max, number} parts.",
+      "library": "Open the training library",
+      "seriesIntro": "Every occasion in the series gets the plan, except those with a plan of their own. You can change the plan from a certain date.",
+      "now": "Now",
+      "from": "From {date}",
+      "noneFrom": "No plan",
+      "editFrom": "Plan from {date}",
+      "changeFrom": "Change the plan from {date}",
+      "pickDate": "Change the plan from a date",
+      "date": "From and including",
+      "pick": "Continue",
+      "dropChange": "Remove the change on {date}",
+      "needsNetwork": "You need a connection to change the plan.",
+      "offlinePicture": "The picture is shown when you have a connection.",
+      "showExercise": "Show {title}",
+      "write": "Write an exercise",
+      "writeHint": "The exercise is added to the plan and shown to the club's leaders. More can be written on the web.",
+      "photo": "Photo or drawing",
+      "photoHelp": "Do not show anyone who can be recognised.",
+      "photoTake": "Take a photo",
+      "photoChoose": "Choose a picture",
+      "photoRemove": "Remove the picture",
+      "photoFailed": "The exercise is saved, but the picture could not be uploaded. Add it on the web.",
+      "saveExercise": "Save and add"
+    }
   },
   "matchRules": {
     "title": "Rules",
@@ -9450,7 +9505,8 @@
     "training": {
       "library": "Search the exercises and training sessions that the club's leaders have written. Open one to read, copy or print it.",
       "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
-      "item": "This is how other leaders see it. Copy it if you want to make a version of your own."
+      "item": "This is how other leaders see it. Copy it if you want to make a version of your own.",
+      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series."
     }
   }
 }

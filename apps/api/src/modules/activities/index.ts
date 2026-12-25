@@ -16,6 +16,7 @@ export {
   type SeriesView,
 } from "./activities.service.ts";
 export { type ProgrammeActivityValues, type ScheduleRow } from "./activities.service.ts";
+export { type ActivityHook, ActivityHooks, type SeriesSplit } from "./activity-hooks.ts";
 export { rosterQuery } from "./attendance.repository.ts";
 export { AttendanceService } from "./attendance.service.ts";
 export { answerState } from "./attendance.service.ts";

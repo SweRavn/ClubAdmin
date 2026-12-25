@@ -105,6 +105,20 @@ export async function findItem(
   return rows[0] && toItem(rows[0]);
 }
 
+export interface PictureRow {
+  id: string;
+  alt: string | null;
+  status: TrainingPicture["status"];
+  width: number | null;
+  height: number | null;
+}
+/** The pictures of version `v`, in order, with its row: a plan is read in few statements. */
+const PICTURES = sql`(
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'alt', vp.alt, 'status', p.status,
+    'width', p.width, 'height', p.height) ORDER BY vp.sort_order), '[]')
+  FROM public.training_version_pictures vp JOIN public.training_pictures p ON p.id = vp.picture_id
+  WHERE vp.version_id = v.id)`;
+
 export interface VersionRow {
   id: string;
   itemId: string;
@@ -113,12 +127,14 @@ export interface VersionRow {
   createdAt: Date;
   content: TrainingContent;
   credits: TrainingCredit[];
+  pictures: PictureRow[];
 }
 
 export async function versions(tx: Tx, ids: readonly string[]): Promise<VersionRow[]> {
   if (ids.length === 0) return [];
   const { rows } = await tx.execute<VersionRow & Record<string, unknown>>(sql`
-    SELECT v.id, v.item_id AS "itemId", i.kind, v.number, v.created_at AS "createdAt", v.content, v.credits
+    SELECT v.id, v.item_id AS "itemId", i.kind, v.number, v.created_at AS "createdAt", v.content, v.credits,
+      ${PICTURES} AS pictures
     FROM public.training_item_versions v JOIN public.training_items i ON i.id = v.item_id
     WHERE v.id = ANY (${uuidArray(ids)}::uuid[])`);
   return rows.map((r) => ({ ...r, createdAt: new Date(r.createdAt) }));
@@ -132,6 +148,7 @@ export interface BlockRow {
   exerciseItemId: string | null;
   exerciseContent: TrainingContent | null;
   exerciseCredits: TrainingCredit[] | null;
+  exercisePictures: PictureRow[];
   /** The exercise's latest version, when it is another one and still offered. */
   newerVersionId: string | null;
 }
@@ -142,6 +159,7 @@ export async function blocks(tx: Tx, versionIds: readonly string[]): Promise<Blo
   const { rows } = await tx.execute<BlockRow & Record<string, unknown>>(sql`
     SELECT b.version_id AS "versionId", b.minutes, b.text, b.exercise_version_id AS "exerciseVersionId",
       v.item_id AS "exerciseItemId", v.content AS "exerciseContent", v.credits AS "exerciseCredits",
+      ${PICTURES} AS "exercisePictures",
       CASE WHEN i.status <> 'archived' AND i.current_version_id <> v.id
         THEN i.current_version_id END AS "newerVersionId"
     FROM public.training_session_blocks b
@@ -149,26 +167,6 @@ export async function blocks(tx: Tx, versionIds: readonly string[]): Promise<Blo
     LEFT JOIN public.training_items i ON i.id = v.item_id
     WHERE b.version_id = ANY (${uuidArray(versionIds)}::uuid[])
     ORDER BY b.version_id, b.sort_order`);
-  return rows;
-}
-
-export interface PictureRow {
-  id: string;
-  versionId: string;
-  alt: string | null;
-  status: TrainingPicture["status"];
-  width: number | null;
-  height: number | null;
-}
-
-/** The pictures of the versions, in order. */
-export async function pictures(tx: Tx, versionIds: readonly string[]): Promise<PictureRow[]> {
-  if (versionIds.length === 0) return [];
-  const { rows } = await tx.execute<PictureRow & Record<string, unknown>>(sql`
-    SELECT p.id, vp.version_id AS "versionId", vp.alt, p.status, p.width, p.height
-    FROM public.training_version_pictures vp JOIN public.training_pictures p ON p.id = vp.picture_id
-    WHERE vp.version_id = ANY (${uuidArray(versionIds)}::uuid[])
-    ORDER BY vp.version_id, vp.sort_order`);
   return rows;
 }
 
@@ -190,12 +188,15 @@ export async function usedIn(
   return rows;
 }
 
-/** Whether some version of another item has one of this item's. Part B adds activities' plans. */
+/** Whether a version of another item, an activity or a series has one of this item's. */
 export async function isUsed(tx: Tx, itemId: string): Promise<boolean> {
   const { rows } = await tx.execute(sql`
     SELECT 1 FROM public.training_item_versions v
-    JOIN public.training_session_blocks b ON b.exercise_version_id = v.id
-    WHERE v.item_id = ${itemId} LIMIT 1`);
+    WHERE v.item_id = ${itemId} AND (
+      EXISTS (SELECT FROM public.training_session_blocks b WHERE b.exercise_version_id = v.id)
+      OR EXISTS (SELECT FROM public.activity_training_plans p WHERE p.version_id = v.id)
+      OR EXISTS (SELECT FROM public.series_training_plans p WHERE p.version_id = v.id))
+    LIMIT 1`);
   return rows.length > 0;
 }
 
@@ -212,6 +213,29 @@ export async function usableExercises(
     WHERE v.id = ANY (${uuidArray(versionIds)}::uuid[]) AND i.club_id = ${clubId}
       AND i.kind = 'exercise' AND i.status <> 'archived' AND ${readable(me)}`);
   return new Set(rows.map((r) => r.id));
+}
+
+/**
+ * Of these versions, those of items that the caller may choose for an
+ * activity, with their state; held, so that a draft is not deleted meanwhile.
+ */
+export async function lockUsableInPlan(
+  tx: Tx,
+  clubId: string,
+  me: string,
+  versionIds: readonly string[],
+): Promise<{ versionId: string; itemId: string; status: TrainingItemStatus }[]> {
+  const { rows } = await tx.execute<{
+    versionId: string;
+    itemId: string;
+    status: TrainingItemStatus;
+  }>(sql`
+    SELECT v.id AS "versionId", i.id AS "itemId", i.status
+    FROM public.training_item_versions v JOIN public.training_items i ON i.id = v.item_id
+    WHERE v.id = ANY (${uuidArray(versionIds)}::uuid[]) AND i.club_id = ${clubId}
+      AND i.status <> 'archived' AND ${readable(me)}
+    ORDER BY i.id FOR UPDATE OF i`);
+  return rows;
 }
 
 /** Of these pictures, those the caller uploaded for this club; held, so that they are not cleaned up. */

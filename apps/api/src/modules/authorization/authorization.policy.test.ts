@@ -2466,6 +2466,26 @@ const CASES: Record<Permission, Case[]> = {
   ],
   "club.training_library.read": TRAINING_LIBRARY_USERS,
   "club.training_library.contribute": TRAINING_LIBRARY_USERS,
+  "activity.training_plans.manage": [
+    { name: "head coach", actor: coach, resource: activityR, allowed: true },
+    { name: "club manager", actor: manager, resource: activityR, allowed: true },
+    {
+      name: "coach of only one group of a joint activity",
+      actor: coach,
+      resource: jointActivityR,
+      allowed: true,
+    },
+    { name: "player", actor: teammate, resource: activityR, allowed: false },
+    { name: "parent of a player", actor: parent, resource: activityR, allowed: false },
+    { name: "parent acting on behalf", actor: onBehalf, resource: activityR, allowed: false },
+    { name: "member", actor: plainMember, resource: activityR, allowed: false },
+    {
+      name: "manager of another club",
+      actor: otherClubManager,
+      resource: activityR,
+      allowed: false,
+    },
+  ],
   "club.training_library.manage": [
     { name: "club manager", actor: manager, resource: clubR, allowed: true },
     { name: "head coach", actor: coach, resource: clubR, allowed: false },

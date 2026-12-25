@@ -202,31 +202,39 @@ export const plannedText = (t: T, version: TrainingVersion): string => {
 };
 
 /** A version whole: an exercise, or a session with its exercises in order. */
-export async function TrainingVersionView({ version }: { version: TrainingVersion }) {
+export async function TrainingVersionView({
+  version,
+  nested = false,
+}: {
+  version: TrainingVersion;
+  /** Under a heading of its own: the headings here are one level down. */
+  nested?: boolean;
+}) {
   const t = await getTranslations();
+  const [Parts, Part] = nested ? (["h3", "h4"] as const) : (["h2", "h3"] as const);
   return (
     <div className="space-y-6" data-testid="training-version">
       <ExerciseBody content={version.content} pictures={version.pictures} t={t} />
       {version.kind === "session" ? (
         <section className="space-y-3">
-          <h2 className="flex flex-wrap items-baseline gap-2 text-lg font-semibold">
+          <Parts className="flex flex-wrap items-baseline gap-2 text-lg font-semibold">
             {t("training.blocks")}
             <span className="text-sm font-normal text-muted" data-testid="training-planned">
               {plannedText(t, version)}
             </span>
-          </h2>
+          </Parts>
           {version.blocks.length === 0 ? (
             <p className="text-muted">{t("training.noBlocks")}</p>
           ) : (
             <ol className="divide-y divide-border rounded-lg border border-border bg-raised">
               {version.blocks.map((block, i) => (
                 <li key={i} className="space-y-2 px-3 py-3" data-testid="training-block">
-                  <h3 className="font-semibold">
+                  <Part className="font-semibold">
                     {`${i + 1}. ${block.exercise?.content.title ?? t("training.freeBlock")} `}
                     <span className="text-sm font-normal text-muted">
                       {t("training.minutesShort", { minutes: block.minutes })}
                     </span>
-                  </h3>
+                  </Part>
                   {block.text ? (
                     <p className="max-w-prose whitespace-pre-line">{block.text}</p>
                   ) : null}
@@ -479,6 +487,40 @@ export async function TrainingPictureFields({
   );
 }
 
+/** A row's buttons, in the same place in every row: up, down and out. */
+export function RowButtons({
+  index,
+  last,
+  labels,
+  testId,
+}: {
+  index: number;
+  last: boolean;
+  labels: Record<"up" | "down" | "remove", string>;
+  testId: string;
+}) {
+  const button = (name: "up" | "down" | "remove", sign: string, hidden = false) => (
+    <button
+      type="submit"
+      name={name}
+      value={index}
+      disabled={hidden}
+      className={hidden ? `${secondaryButtonClass} invisible` : secondaryButtonClass}
+      aria-label={labels[name]}
+      data-testid={hidden ? undefined : `${testId}-${name}`}
+    >
+      <span aria-hidden="true">{sign}</span>
+    </button>
+  );
+  return (
+    <span className="ml-auto flex gap-1">
+      {index === 0 && last ? null : button("up", "↑", index === 0)}
+      {index === 0 && last ? null : button("down", "↓", last)}
+      {button("remove", "×")}
+    </span>
+  );
+}
+
 /** The session's blocks in the editor; every button saves the whole session (ADR 0055). */
 export async function TrainingBlockFields({ blocks }: { blocks: readonly TrainingBlock[] }) {
   const t = await getTranslations();
@@ -511,18 +553,6 @@ function BlockRow({
 }) {
   const { exercise } = block;
   const title = exercise?.content.title ?? t("training.freeBlock");
-  const button = (name: "up" | "down" | "remove", sign: string) => (
-    <button
-      type="submit"
-      name={name}
-      value={index}
-      className={secondaryButtonClass}
-      aria-label={t(`training.${name}`, { title })}
-      data-testid={`block-${name}`}
-    >
-      <span aria-hidden="true">{sign}</span>
-    </button>
-  );
   return (
     <li
       draggable
@@ -540,6 +570,7 @@ function BlockRow({
           required={!exercise}
           defaultValue={block.text ?? ""}
           aria-label={t("training.blockText", { title })}
+          placeholder={exercise ? t("training.note") : undefined}
           className={inputClass}
         />
         {exercise?.newerVersionId ? (
@@ -573,11 +604,16 @@ function BlockRow({
           <span aria-hidden="true">{t("training.minutesUnit")}</span>
         </span>
       </label>
-      <span className="flex gap-1">
-        {index > 0 ? button("up", "↑") : null}
-        {last ? null : button("down", "↓")}
-        {button("remove", "×")}
-      </span>
+      <RowButtons
+        index={index}
+        last={last}
+        labels={{
+          up: t("training.up", { title }),
+          down: t("training.down", { title }),
+          remove: t("training.remove", { title }),
+        }}
+        testId="block"
+      />
     </li>
   );
 }

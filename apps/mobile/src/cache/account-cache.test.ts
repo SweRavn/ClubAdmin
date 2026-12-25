@@ -5,10 +5,18 @@ import { openAccountCache, wipeAccountCache } from "./account-cache.ts";
 jest.mock("expo-crypto", () => ({
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 37) % 256),
 }));
+const mockDeleted: string[] = [];
 jest.mock("expo-file-system", () => ({
   Paths: { cache: { uri: "file:///cache/" } },
   Directory: class {
-    exists = false;
+    exists = true;
+    private readonly parts: unknown[];
+    constructor(...parts: unknown[]) {
+      this.parts = parts;
+    }
+    delete() {
+      mockDeleted.push(this.parts.slice(1).join("/"));
+    }
   },
 }));
 
@@ -47,5 +55,6 @@ describe("account cache", () => {
     await wipeAccountCache("liam", secure);
     expect(secure.values.has("laganda.cache-key.liam")).toBe(false);
     expect(cache.getItem("queries")).toBeNull();
+    expect(mockDeleted).toEqual(["sheet-music/liam", "training-pictures/liam"]);
   });
 });

@@ -513,6 +513,8 @@ export const AUDIT_ACTIONS = [
   "training_item.shown",
   "training_item.archived",
   "training_item.deleted",
+  "activity.training_plans.changed",
+  "activity.series.training_plans_changed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

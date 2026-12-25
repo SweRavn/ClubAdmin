@@ -137,6 +137,17 @@ export default async function SeriesPage({ params, searchParams }: Props) {
           </a>
         </p>
       ) : null}
+      {series.canPlan ? (
+        <p>
+          <a
+            href={`/activity-series/${series.id}/training-plan`}
+            className="underline"
+            data-testid="series-training-plan-link"
+          >
+            {t("training.plan.title")}
+          </a>
+        </p>
+      ) : null}
       {query.saved ? <Notice>{t("series.saved")}</Notice> : null}
       {query.updated ? <Notice>{t("series.updated")}</Notice> : null}
       {query.removed ? <Notice>{t("series.datesRemoved")}</Notice> : null}

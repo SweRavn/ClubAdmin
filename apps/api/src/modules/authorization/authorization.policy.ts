@@ -1601,6 +1601,14 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.training_library.manage", resource.clubId),
   ),
+  // An activity's or a series' plan: whoever manages one of its groups'
+  // activities, also when it is held with a group they do not lead.
+  definePolicy(
+    "activity.training_plans.manage",
+    "activity",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && resource.groups.some((g) => canManageGroupActivities(actor, g)),
+  ),
   definePolicy(
     "club.activity_profiles.manage",
     "club",

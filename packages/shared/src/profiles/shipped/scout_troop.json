@@ -44,6 +44,6 @@
       }
     ],
     "fields": [],
-    "tools": ["badges"]
+    "tools": ["badges", "training_plans"]
   }
 }

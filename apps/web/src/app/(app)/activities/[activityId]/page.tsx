@@ -39,6 +39,7 @@ import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import { recurrenceText, requestLeadText } from "../../../../components/recurrence-summary.ts";
 import { ActivityRepertoire } from "../../../../components/repertoire.tsx";
 import { ResponseButtons, ResponseForm } from "../../../../components/response-buttons.tsx";
+import { ActivityPlanSummary } from "../../../../components/training-plans.tsx";
 import {
   getActivity,
   getActivityDutyShifts,
@@ -476,6 +477,8 @@ export default async function ActivityPage({ params, searchParams }: Props) {
         offered={(activity.tools ?? []).includes("repertoire")}
         canManage={activity.canManage}
       />
+
+      <ActivityPlanSummary activity={activity} />
 
       {activity.kind === "match" && Date.parse(activity.startsAt) < Date.now() ? (
         <PublicMarkChoice

@@ -550,6 +550,15 @@ describe("tenant isolation of club-owned tables", () => {
                SELECT ${a.id}, ev, p.id, 0 FROM ids, p)
         INSERT INTO training_session_blocks (club_id, version_id, sort_order, minutes, exercise_version_id)
         SELECT ${a.id}, sv, 0, 10, ev FROM ids`);
+      // The session as the plan of an activity and of a series.
+      await tx.execute(sql`
+        WITH v AS (SELECT version_id AS id FROM training_session_blocks WHERE club_id = ${a.id} LIMIT 1),
+        ap AS (INSERT INTO activity_training_plans (club_id, activity_id, sort_order, version_id)
+               SELECT ${a.id}, x.id, 0, v.id FROM v,
+                 (SELECT id FROM activities WHERE club_id = ${a.id} LIMIT 1) x)
+        INSERT INTO series_training_plans (club_id, series_id, from_date, sort_order, version_id)
+        SELECT ${a.id}, s.id, '2030-01-01', 0, v.id FROM v,
+          (SELECT id FROM activity_series WHERE club_id = ${a.id} LIMIT 1) s`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

@@ -275,6 +275,9 @@ export const PERMISSIONS = [
   "club.training_library.read",
   "club.training_library.contribute",
   "club.training_library.manage",
+  // Plans from it on an activity or a series: read and chosen by whoever
+  // manages one of its groups' activities.
+  "activity.training_plans.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

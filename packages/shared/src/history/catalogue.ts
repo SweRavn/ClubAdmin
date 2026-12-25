@@ -237,6 +237,7 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "activity.series.split",
   "activity.series.dates_skipped",
   "activity.series.date_restored",
+  "activity.series.training_plans_changed",
   "activity.invitees.changed",
   "group.waitlist.withdrawn",
   "group.waitlist.priority_changed",

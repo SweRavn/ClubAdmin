@@ -58,6 +58,7 @@ import { actorPersonId, definedOnly, parseInput } from "../../platform/domain/ru
 import type { ActivityProfilesService } from "../activity-profiles/index.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import * as repo from "./activities.repository.ts";
+import { ActivityHooks } from "./activity-hooks.ts";
 import * as records from "./attendance.repository.ts";
 import { applyCallUpInTx, callUpCandidatesInTx } from "./call-ups.ts";
 import { expandSeries, type Expansion, localDate, RecurrenceError } from "./recurrence.ts";
@@ -171,6 +172,8 @@ export class ActivitiesService {
   private readonly clubs: ClubsService;
   private readonly profiles: ActivityProfilesService;
   private readonly now: () => Date;
+  /** Where other modules keep what they have on a series up to date. */
+  readonly hooks = new ActivityHooks();
 
   constructor(
     db: Database,
@@ -967,6 +970,33 @@ export class ActivitiesService {
   }
 
   /**
+   * A session's place in its series, for another module's rows on activities
+   * and series; `lock` holds the activity until the transaction ends.
+   */
+  async sessionInTx(
+    tx: Tx,
+    activityId: string,
+    options: { lock?: boolean } = {},
+  ): Promise<{ seriesId: string; occurrenceOn: string } | null> {
+    const activity = await (options.lock ? repo.lockActivity : repo.findActivity)(tx, activityId);
+    if (!activity) throw new DomainError("not_found");
+    const { seriesId, occurrenceOn } = activity;
+    return seriesId && occurrenceOn ? { seriesId, occurrenceOn } : null;
+  }
+
+  /** Today where the series' club is; `lock` holds the series until the transaction ends. */
+  async seriesTodayInTx(
+    tx: Tx,
+    seriesId: string,
+    options: { lock?: boolean } = {},
+  ): Promise<string> {
+    const series = await (options.lock ? repo.lockSeries : repo.findSeries)(tx, seriesId);
+    if (!series) throw new DomainError("not_found");
+    const club = await this.clubs.getClubInTx(tx, series.clubId);
+    return localDate(this.now(), club.timeZone);
+  }
+
+  /**
    * "This and following": the series ends the day before the session; a new
    * series with the changes takes over the session and the ones after it
    * (detached sessions keep their changes). Returns the new series.
@@ -1023,6 +1053,12 @@ export class ActivitiesService {
       );
       // The call-up goes on with the series (P2.10).
       await repo.copySeriesCallUp(tx, seriesId, successor.id);
+      // And what other modules have on it (training plans).
+      await this.hooks.seriesSplitInTx(tx, {
+        fromSeriesId: seriesId,
+        toSeriesId: successor.id,
+        onDate: day,
+      });
       await repo.moveSessionsToSeries(
         tx,
         later.map((s) => s.id),

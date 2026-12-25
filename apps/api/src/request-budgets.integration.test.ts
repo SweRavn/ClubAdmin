@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { FieldEncryption } from "./platform/crypto/field-encryption.ts";
 import { loadDemoData } from "./seed/demodata.ts";
 import { seed } from "./seed/runner.ts";
+import { DEMO_ACTIVITY_IDS } from "./seed/steps/activities.ts";
 import { DEMO_BOOKING_IDS } from "./seed/steps/bookings.ts";
 import { DEMO_CARPOOL_IDS } from "./seed/steps/carpools.ts";
 import { DEMO_DUTY_IDS } from "./seed/steps/duties.ts";
@@ -85,6 +86,8 @@ let ids: {
   exercise: string;
   exerciseVersion: string;
   trainingPicture: string;
+  /** The next training of F2017's series, which has a plan from the series (P3.13 part B). */
+  planned: string;
   sheetVersion: string;
   majaRequest: string;
   alvaPayment: string;
@@ -804,7 +807,7 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}`,
     // Measured 8→19 pages.
-    statements: 5,
+    statements: 4,
     pages: 35,
   },
   {
@@ -819,7 +822,7 @@ const CASES: Case[] = [
       blocks: [{ minutes: 10, exerciseVersionId: ids.exerciseVersion }],
     }),
     // Measured 90→126 pages.
-    statements: 10,
+    statements: 9,
     pages: 190,
     reset: async () => {
       await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
@@ -836,7 +839,7 @@ const CASES: Case[] = [
       language: "sv",
     }),
     // Measured 71→99 pages.
-    statements: 11,
+    statements: 10,
     pages: 150,
     reset: async () => {
       await t.query("admin", "UPDATE training_items SET current_version_id = $2 WHERE id = $1", [
@@ -856,7 +859,7 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}`,
     body: () => ({ status: "club" }),
     // Measured 52→75 pages.
-    statements: 9,
+    statements: 8,
     pages: 110,
     reset: async () => {
       await t.query("admin", "UPDATE training_items SET status = 'archived' WHERE id = $1", [
@@ -887,7 +890,7 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/copies`,
     body: () => ({ title: "Budget" }),
     // Measured 220→279 pages.
-    statements: 13,
+    statements: 11,
     pages: 400,
     reset: async () => {
       await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
@@ -918,6 +921,56 @@ const CASES: Case[] = [
       await t.query("admin", "UPDATE training_pictures SET status = 'uploading' WHERE id = $1", [
         ids.trainingPicture,
       ]);
+    },
+  },
+  // Plans (P3.13 part B): F2017's next training with the session its series has,
+  // whole with six exercises; the series' plan by date; and choosing others.
+  {
+    route: "GET /api/v1/activities/{activityId}/training-plans",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/activities/${ids.planned}/training-plans`,
+    // Measured 63→130 pages.
+    statements: 6,
+    pages: 195,
+  },
+  {
+    route: "PUT /api/v1/activities/{activityId}/training-plans",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/activities/${ids.planned}/training-plans`,
+    body: () => ({ items: [{ versionId: ids.exerciseVersion, note: "Budget" }] }),
+    // Measured 163→238 pages.
+    statements: 11,
+    pages: 355,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM activity_training_plans WHERE activity_id = $1", [
+        ids.planned,
+      ]);
+      await forgetPlanChanges();
+    },
+  },
+  {
+    route: "GET /api/v1/activity-series/{seriesId}/training-plans",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/activity-series/${DEMO_ACTIVITY_IDS.svkF2017Series}/training-plans`,
+    // Measured 77→148 pages.
+    statements: 6,
+    pages: 220,
+  },
+  {
+    route: "PUT /api/v1/activity-series/{seriesId}/training-plans",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/activity-series/${DEMO_ACTIVITY_IDS.svkF2017Series}/training-plans`,
+    body: () => ({ fromDate: "2090-01-10", items: [{ versionId: ids.exerciseVersion }] }),
+    // Measured 158→259 pages.
+    statements: 12,
+    pages: 390,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM series_training_plans WHERE from_date = '2090-01-10'");
+      await forgetPlanChanges();
     },
   },
   // Badges (P3.23 part C): Spejarna's fifteen people and what they have, by the
@@ -4065,7 +4118,22 @@ const after = new Map<string, Measure>();
  * so these on the first page would change its number of statements (2 to 4).
  */
 const forgetTrainingEvents = () =>
-  t.query("admin", "DELETE FROM audit.events WHERE resource_type = 'training_item'");
+  t.query(
+    "admin",
+    "DELETE FROM audit.events WHERE resource_type = 'training_item' OR action LIKE '%.training_plans%'",
+  );
+
+/** The same of the plans' cases, and their history: the club's own is measured too. */
+const forgetPlanChanges = async () => {
+  await forgetTrainingEvents();
+  await t.query(
+    "admin",
+    `DELETE FROM history.record_changes
+     WHERE table_name IN ('public.activity_training_plans', 'public.series_training_plans')
+       AND changed_at > $1`,
+    [measuringSince],
+  );
+};
 
 /** The history of the booking cases' writes: SVK's own history is measured too. */
 const forgetBookingHistory = () =>
@@ -4252,17 +4320,19 @@ beforeAll(async () => {
     [key("sjs")],
   );
   const training = await t.query<
-    Pick<typeof ids, "session" | "exercise" | "exerciseVersion" | "trainingPicture">
+    Pick<typeof ids, "session" | "exercise" | "exerciseVersion" | "trainingPicture" | "planned">
   >(
     "admin",
     `WITH p AS (INSERT INTO training_pictures (club_id, content_type, size, uploaded_by_person_id)
        VALUES ($1, 'image/png', 2000, $2) RETURNING id)
      SELECT s.id AS session, e.id AS exercise, e.current_version_id AS "exerciseVersion",
-       p.id AS "trainingPicture"
+       p.id AS "trainingPicture",
+       (SELECT a.id FROM activities a WHERE a.series_id = $3 AND a.starts_at > now() + interval '1 day'
+        ORDER BY a.starts_at LIMIT 1) AS planned
      FROM p, training_items s, training_items e
      WHERE s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
        AND e.title = 'Fingerslag i trianglar'`,
-    [key("svk"), key("erik")],
+    [key("svk"), key("erik"), DEMO_ACTIVITY_IDS.svkF2017Series],
   );
   ids = {
     ...rows[0]!,

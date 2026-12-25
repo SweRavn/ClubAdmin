@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { sql } from "@laganda/db";
 import {
   type CreateTrainingItemInput,
+  localDate,
   TRAINING_PICTURE_SIZES,
   trainingPictureObjectKey,
   type TrainingPictureSize,
@@ -19,6 +20,7 @@ import {
 
 import { demoDataDir } from "../demodata.ts";
 import type { DemoStep, SeedEnvironment } from "../environment.ts";
+import { DEMO_ACTIVITY_IDS } from "./activities.ts";
 
 /** Titles the request budgets and the e2e tests find. */
 export const DEMO_TRAINING = {
@@ -171,6 +173,16 @@ export const trainingLibraryDemoStep: DemoStep = {
       blocks,
     });
     await library.show(erik, session.id);
+    // The plan of F2017's trainings from today on (part B).
+    await env.services.trainingPlans.setSeriesPlans(
+      erik.tenant,
+      DEMO_ACTIVITY_IDS.svkF2017Series,
+      [id("svk-f2017")],
+      {
+        fromDate: localDate(env.clock.now, "Europe/Stockholm"),
+        items: [{ versionId: session.versionId, note: "Ta med västarna till spelet." }],
+      },
+    );
     await library.create(erik, {
       kind: "exercise",
       ...COMMON,
