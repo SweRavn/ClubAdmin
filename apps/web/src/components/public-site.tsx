@@ -508,6 +508,20 @@ type PublicGroupMatch = NonNullable<PublicGroup["results"]>[number];
 
 // --- The home page ------------------------------------------------------------------
 
+type BlockKey = PublicSite["blocks"][number]["key"];
+/** What this web can show. A kind the API has got since is left out (ADR 0029). */
+const BLOCKS: Record<BlockKey, true> = {
+  about: true,
+  news: true,
+  groups: true,
+  open_places: true,
+  events: true,
+  documents: true,
+  contacts: true,
+};
+export const shownBlocks = (blocks: PublicSite["blocks"]): PublicSite["blocks"] =>
+  blocks.filter((block) => Object.hasOwn(BLOCKS, block.key));
+
 /** The home page's blocks in the club's order. */
 export async function PublicHome({ site, links }: { site: PublicSite; links: PublicLinks }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
@@ -521,7 +535,7 @@ export async function PublicHome({ site, links }: { site: PublicSite; links: Pub
   return (
     <>
       <h1 className="sr-only">{site.name}</h1>
-      {site.blocks.map((block) => {
+      {shownBlocks(site.blocks).map((block) => {
         if (block.key === "about") {
           return (
             <div key="about" className="max-w-prose text-lg" data-testid="public-about">
