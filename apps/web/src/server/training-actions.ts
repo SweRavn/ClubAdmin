@@ -6,6 +6,8 @@
 import {
   type CreateTrainingItemInput,
   isUuid,
+  type PutActivityTrainingPlansInput,
+  type PutSeriesTrainingPlansInput,
   type PutTrainingItemInput,
   TRAINING_ITEM_KINDS,
   TRAINING_LANGUAGES,
@@ -128,6 +130,29 @@ function picturesOf(form: FormData) {
     .map((picture) => ({ id: picture, alt: text(form, `alt.${picture}`) || null }));
 }
 
+/** One row moved or taken out, by the button that was used or a drop. */
+function moveRow(form: FormData, rows: unknown[]): void {
+  const place = (name: string): number | null => {
+    const value = text(form, name);
+    return /^\d{1,2}$/.test(value) && Number(value) < rows.length ? Number(value) : null;
+  };
+  const move = (from: number, to: number) => {
+    const [row] = rows.splice(from, 1);
+    if (row) rows.splice(to, 0, row);
+  };
+  const [up, down, remove, dragged, dropped] = [
+    place("up"),
+    place("down"),
+    place("remove"),
+    place("dragged"),
+    place("dropped"),
+  ];
+  if (up) move(up, up - 1);
+  else if (down !== null) move(down, down + 1);
+  else if (remove !== null) rows.splice(remove, 1);
+  else if (dragged !== null && dropped !== null) move(dragged, dropped);
+}
+
 /**
  * Rows `minutes.<n>`, `text.<n>` and `exercise.<n>` as they stand, with one
  * moved, taken out, renewed or added by the button that was used.
@@ -139,10 +164,6 @@ function blocksOf(form: FormData, wrong: Record<string, string>): Row[] {
       return Number(typed);
     wrong[name] = typed ? "invalid" : "required";
     return 1;
-  };
-  const place = (name: string): number | null => {
-    const value = text(form, name);
-    return /^\d{1,2}$/.test(value) && Number(value) < rows.length ? Number(value) : null;
   };
   const rows: Row[] = [];
   const removed = text(form, "remove");
@@ -159,21 +180,7 @@ function blocksOf(form: FormData, wrong: Record<string, string>): Row[] {
     if (!row.text && !exerciseVersionId && removed !== String(i)) wrong[`text.${i}`] = "required";
     rows.push(row);
   }
-  const move = (from: number, to: number) => {
-    const [row] = rows.splice(from, 1);
-    if (row) rows.splice(to, 0, row);
-  };
-  const [up, down, remove, dragged, dropped] = [
-    place("up"),
-    place("down"),
-    place("remove"),
-    place("dragged"),
-    place("dropped"),
-  ];
-  if (up) move(up, up - 1);
-  else if (down !== null) move(down, down + 1);
-  else if (remove !== null) rows.splice(remove, 1);
-  else if (dragged !== null && dropped !== null) move(dragged, dropped);
+  moveRow(form, rows);
   // "<version>:<minutes>" from an exercise's button.
   const [added = "", minutes = ""] = text(form, "add").split(":");
   if (isUuid(added)) {
@@ -187,6 +194,28 @@ function blocksOf(form: FormData, wrong: Record<string, string>): Row[] {
   if (typed) rows.push({ exerciseVersionId: null, minutes: minutesOf("newMinutes"), text: typed });
   return rows;
 }
+
+/** A plan's rows `version.<n>` and `note.<n>`, with what the button did. */
+function planItemsOf(form: FormData): { versionId: string; note: string | null }[] {
+  const rows: { versionId: string; note: string | null }[] = [];
+  for (let i = 0; form.has(`version.${i}`); i++) {
+    const versionId =
+      (text(form, "useNewer") === String(i) ? id(form, `newer.${i}`) : null) ??
+      id(form, `version.${i}`);
+    if (versionId) rows.push({ versionId, note: text(form, `note.${i}`) || null });
+  }
+  moveRow(form, rows);
+  const added = id(form, "add");
+  if (added) rows.push({ versionId: added, note: null });
+  return rows;
+}
+/** The page of a plan, of an activity or of a series from a date. */
+const planPage = (form: FormData): string => {
+  const activityId = id(form, "activityId");
+  if (activityId) return `/activities/${activityId}/training-plan`;
+  const page = `/activity-series/${text(form, "seriesId")}/training-plan`;
+  return text(form, "drop") ? page : `${page}?from=${text(form, "fromDate")}`;
+};
 
 const itemCall = (
   method: "PATCH" | "DELETE" | "POST",
@@ -241,6 +270,29 @@ export const TRAINING_ACTIONS: Record<string, FormAction> = {
       };
     },
     done: (form) => saved(form, `${library(form)}/${text(form, "itemId")}/edit`),
+  },
+  // Plans on activities and series (part B): the whole list, saved by every
+  // button. `drop`: no own plan, or no change at the date.
+  "training-plan-save": {
+    call: (form) => {
+      const items = text(form, "drop") ? null : planItemsOf(form);
+      const activityId = id(form, "activityId");
+      if (activityId) {
+        return {
+          path: `/api/v1/activities/${activityId}/training-plans`,
+          method: "PUT",
+          body: { items } satisfies PutActivityTrainingPlansInput,
+        };
+      }
+      const seriesId = id(form, "seriesId");
+      if (!seriesId) return null;
+      return {
+        path: `/api/v1/activity-series/${seriesId}/training-plans`,
+        method: "PUT",
+        body: { fromDate: text(form, "fromDate"), items } satisfies PutSeriesTrainingPlansInput,
+      };
+    },
+    done: (form) => saved(form, planPage(form)),
   },
   // Shows a draft to the club's leaders, and takes an archived item back.
   "training-show": {

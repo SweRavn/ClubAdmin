@@ -2,8 +2,9 @@
 
 **Status:** Accepted (2026-12-24, P3.13). The licences were decided
 2026-11-30 and "video only as links" 2026-12-24; the points
-marked _chosen here_ were confirmed the same day. Part A (the club's own library) is built;
-nothing is shared outside a club yet. Builds on ADR 0023 (global tables), ADR 0061
+marked _chosen here_ were confirmed the same day. Part A (the club's own library) and
+part B (plans on activities and series) are built; nothing is shared outside
+a club yet. Builds on ADR 0023 (global tables), ADR 0061
 (processed pictures), ADR 0066 (the applet catalogue, the first content clubs
 share) and ADR 0073 (tools).
 
@@ -81,6 +82,31 @@ copying a row: row-level security, copyright, and pictures of children.
     presenter, and is cleared at erasure. Snapshots contain no person ID.
     When a club is deleted its snapshots under CC stay with the club's name as
     credit; view-only ones are removed.
+
+12. **Plans on activities and series** (part B). A plan is one to five
+    versions in order, each with a note, on an activity
+    (`activity_training_plans`) or on a series from a date
+    (`series_training_plans`).
+    - An activity shows its own plan, else the series' for its date. A row
+      without a version says "no plan" here, so that one occasion, or a series
+      from a date, can be without. Going back to the series' plan removes the
+      activity's own rows.
+    - A series' plan is never changed backwards: a change is from today or a
+      later date, so what was planned for a training that has been held stays.
+    - Editing an item changes no plan (decision 2). The plan says that a
+      newer version exists, and a leader takes it with one tap.
+    - "This and following" copies the plan to the new series and moves the
+      later changes there, through `ActivityHooks.seriesSplitInTx`: the
+      activities module knows nothing of plans, and other modules register
+      their own hook the same way.
+    - **Only leaders see a plan**: whoever manages the activities of one of
+      its groups (`activity.training_plans.manage`), never on behalf of
+      someone. No notice, calendar feed or member's view says that there is
+      one. Choosing one's own draft shows it to the club's leaders, as showing
+      a session does.
+    - The app keeps the plans of the coming week and the pictures of today's
+      and tomorrow's as files in its cache directory, at most 60 MB and 60
+      days, wiped with the account's cache (as sheet music, ADR 0073).
 
 **Consequences.**
 

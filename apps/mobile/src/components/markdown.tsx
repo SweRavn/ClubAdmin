@@ -54,19 +54,19 @@ export function Markdown({
   source,
   testID,
   settings = false,
+  size,
 }: {
   source: string;
   testID?: string;
+  /** Larger text than the app's ordinary, for what is read at a distance. */
+  size?: number;
   /** Show settings markers (governing documents). */
   settings?: boolean;
 }) {
   const theme = useTheme();
   const heading = { 1: theme.type.h1, 2: theme.type.title, 3: theme.type.h2 } as const;
-  const text = {
-    color: theme.colors.fg,
-    fontSize: theme.type.body,
-    lineHeight: theme.type.body + 6,
-  };
+  const fontSize = size ?? theme.type.body;
+  const text = { color: theme.colors.fg, fontSize, lineHeight: fontSize + 6 };
   return (
     <View style={{ gap: theme.space(2) }} testID={testID}>
       {parseMarkdown(source, { settings }).map((block, i) =>

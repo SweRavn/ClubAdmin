@@ -87,9 +87,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   refresh token in the OS secure store (Keychain/Keystore, this device only),
   access tokens in memory; the cached data encrypted per account with a key
   in the secure store, excluded from device backups and wiped on logout or a
-  change of account. A concert's sheet music (P3.23) is kept as plain files
-  in the app's own cache directory, as the phone's viewer opens it, and is
-  wiped with the rest. Screens with protected people block screenshots
+  change of account. A concert's sheet music (P3.23) and the pictures of
+  training plans (P3.13) are kept as plain files in the app's own cache
+  directory, and are wiped with the rest. Screens with protected people block screenshots
   (Android `FLAG_SECURE`) and blur the iOS app switcher. Development builds
   (persona picker, trust in the local CA) have their own app ID and are
   never published; the production bundle is checked for development code in

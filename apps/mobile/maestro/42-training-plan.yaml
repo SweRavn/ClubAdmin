@@ -1,0 +1,64 @@
+# P3.13: Erik chooses a session for F2017's extra activity in the app, opens
+# an exercise with its drawing, and reads the same in airplane mode after the
+# app has been started again.
+appId: ${APP_ID}
+name: A training plan with its picture without coverage
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- openLink: ${APP_SCHEME}://training-plan-edit/0199a000-0000-7000-8015-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "training-plan-edit-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".* Volleyboll 9 år.*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn: ".* Volleyboll 9 år.*"
+- extendedWaitUntil:
+    visible:
+      id: "plan-row-0"
+    timeout: 20000
+- openLink: ${APP_SCHEME}://training-plan/0199a000-0000-7000-8015-000000000001
+- scrollUntilVisible:
+    element:
+      id: "training-block-open-2"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "training-block-open-2"
+- scrollUntilVisible:
+    element:
+      id: "training-picture-.*"
+    direction: DOWN
+    timeout: 30000
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "schedule-screen"
+    timeout: 60000
+- openLink: ${APP_SCHEME}://training-plan/0199a000-0000-7000-8015-000000000001
+- scrollUntilVisible:
+    element:
+      id: "training-block-open-2"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "training-block-open-2"
+- scrollUntilVisible:
+    element:
+      id: "training-picture-.*"
+    direction: DOWN
+    timeout: 20000
+- setAirplaneMode: disabled

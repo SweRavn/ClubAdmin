@@ -6,6 +6,7 @@
 // the group travels on its own, their car pools; the programme of a cup's
 // activity with that day of it, P2.9), the
 // programme of a concert with its sheet music (P3.23), the
+// training plans of those who lead (P3.13) with the pictures of today's and tomorrow's, the
 // matches a coach documents (P3.22), the events on the schedule, the inbox and its count. Prefetched data is kept
 // fresh for PREFETCH_FRESH_MS, so reopening the app does not fetch it again.
 
@@ -27,7 +28,9 @@ import {
   useScope,
 } from "../api/queries.ts";
 import { type ActivityWorks, activityWorksQuery, worksFiles } from "../api/repertoire.ts";
+import { type ActivityTrainingPlans, planPictures, trainingPlansQuery } from "../api/training.ts";
 import { keepSheetMusic } from "../cache/sheet-music.ts";
+import { keepTrainingPictures } from "../cache/training-pictures.ts";
 import { useSession } from "./session.tsx";
 
 export const PREFETCH_ACTIVITIES = 12;
@@ -67,6 +70,13 @@ export function prefetchTargets(
   };
 }
 
+/** Whether it starts today or tomorrow, by the phone's clock: pictures are fetched for no more. */
+export function soon(startsAt: string, now: number): boolean {
+  const end = new Date(now);
+  end.setHours(48, 0, 0, 0);
+  return Date.parse(startsAt) < end.getTime();
+}
+
 /** Prefetches when the schedule has arrived (and again when it changes). */
 export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void {
   const client = useQueryClient();
@@ -87,6 +97,7 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
           startsAt: string;
           timeZone?: string;
           tools?: string[];
+          canPlan?: boolean;
           groups: { id: string }[];
         }>(query.queryKey);
         // A cup or a camp (P2.9): its programme and the activity's day of it.
@@ -111,6 +122,14 @@ export function usePrefetch(entries: readonly ScheduleEntry[] | undefined): void
             const place = { personId, viewing, listId: id };
             const files = worksFiles(order.items.map((i) => i.work));
             void keepSheetMusic(api, activity.clubId, place, files);
+          });
+        }
+        if (activity?.canPlan && activity.tools?.includes("training_plans")) {
+          const plans = trainingPlansQuery(api, scope, id);
+          void client.prefetchQuery({ ...plans, ...options }).then(() => {
+            const plan = client.getQueryData<ActivityTrainingPlans>(plans.queryKey);
+            if (!plan || !soon(activity.startsAt, Date.now())) return;
+            void keepTrainingPictures(personId, planPictures(plan));
           });
         }
         // The forms the team plays, for their rules in the hall (P3.24).

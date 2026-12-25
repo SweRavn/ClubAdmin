@@ -327,6 +327,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.training_library.read": derived("group.activities.manage"),
   "club.training_library.contribute": derived("group.activities.manage"),
   "club.training_library.manage": role("club", "activities"),
+  "activity.training_plans.manage": derived("group.activities.manage"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,

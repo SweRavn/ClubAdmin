@@ -219,12 +219,12 @@ describe("what is played at a concert", () => {
     await ok(x.leader, "PUT", url, { items: [{ workId: work.id }] });
     const tools = async () =>
       (await ok<ActivityDetail>(x.singer, "GET", `/activities/${concert.id}`)).tools;
-    expect(await tools()).toEqual(["repertoire"]);
+    expect(await tools()).toContain("repertoire");
     await ok(x.manager, "PUT", `/clubs/${x.club.id}/tools/repertoire`, {
       profile: null,
       enabled: false,
     });
-    expect(await tools()).toEqual([]);
+    expect(await tools()).not.toContain("repertoire");
     await refused(409, "repertoire_off", x.leader, "PUT", url, { items: [] });
     await refused(409, "repertoire_off", x.leader, "POST", x.works, { title: "B" });
     expect((await ok<ActivityWorks>(x.singer, "GET", url)).items).toHaveLength(1);

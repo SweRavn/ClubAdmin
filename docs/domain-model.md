@@ -444,9 +444,21 @@ Exercises and session plans belong to the club. All five tables have
   logos) and deletes a picture that no version has had for a day
   (`unused_since`).
 A draft that nothing uses is deleted with its versions; everything else is
-archived. `isUsed` in the module's repository is where other modules' use is
-added (activities' plans, part B). Films are links that the service never
+archived (`isUsed` in the module's repository). Films are links that the service never
 fetches.
+
+**Plans** (part B, migration 0120, the tool `training_plans`).
+- `activity_training_plans`: an activity's own plan, at most five versions in
+  order with a note each. A single row without a version: no plan this time.
+- `series_training_plans`: the same per series and `from_date`; each list
+  lasts until the next. Dates that have passed are not changed.
+An activity without rows of its own shows the series' list with the latest
+`from_date` up to its `occurrence_on`. No person is stored. "This and
+following" runs `ActivityHooks.seriesSplitInTx` (registered by the
+training-library module with `ActivitiesService.hooks.register`) in the same
+transaction: the new series gets the plan in effect on its first day and the
+later changes. Only those with `activity.training_plans.manage` read a plan;
+nothing about it is in notices or calendar feeds.
 
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The
@@ -1815,6 +1827,7 @@ each role the permissions listed here.
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
 | `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
 | `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
+| `activity.training_plans.manage` | activity | whoever manages the activities of at least one of its groups, not on behalf of someone: read and choose the training plan, also the series' (P3.13 part B) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |

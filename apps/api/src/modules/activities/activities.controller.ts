@@ -495,6 +495,7 @@ export class ActivitiesController {
         resource.groups.some((g) => canManageGroupActivities(authz.actor, g)),
       ),
       tools: view.tools ?? [],
+      canPlan: permits(authz.actor, "activity.training_plans.manage", resource),
       // My and my wards' call-ups taken back (P2.10), with the reason.
       revocations: revocations
         .filter((r) => byId.has(r.personId))
@@ -665,7 +666,10 @@ export class ActivitiesController {
       tenantContext(authz, resource.clubId),
       params.seriesId,
     );
-    return toSeriesResponse(view, this.managesAll(authz, resource.groups));
+    return {
+      ...toSeriesResponse(view, this.managesAll(authz, resource.groups)),
+      canPlan: permits(authz.actor, "activity.training_plans.manage", resource),
+    };
   }
 
   @Endpoint({

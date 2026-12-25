@@ -44,6 +44,6 @@
       }
     ],
     "fields": [],
-    "tools": ["repertoire"]
+    "tools": ["repertoire", "training_plans"]
   }
 }
