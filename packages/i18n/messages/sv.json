@@ -9234,6 +9234,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "Vad ska ni göra?",
     "purposeHint": "Alla i föreningen ser vad tiden är till för.",
+    "purposeHintOwn": "Bara de som sköter bokningar eller avgifter ser vad tiden är till för. Andra ser ”Uthyrt”.",
     "note": "Meddelande (valfritt)",
     "noteHint": "Läses bara av dig, de som svarar och de som sköter gruppen.",
     "onlyFree": "Be bara om de lediga tiderna",

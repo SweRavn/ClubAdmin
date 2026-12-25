@@ -27,7 +27,7 @@ Do you want the same time every week? Fill in the last day under “Every week u
 - For a group: you who may “Plan the group's activities”.
 - For yourself, for example a party: adult members, in the facilities where the club allows it.
 
-Everyone in the club sees which group has a time and what it is for. If you rent for yourself, it says “Let”. Only those who handle bookings or fees see the name.
+Everyone in the club sees which group has a time and what it is for. If you rent for yourself, it says only “Let”. Only those who handle bookings or fees see your name and what the time is for.
 
 ## The answer {#answer}
 
