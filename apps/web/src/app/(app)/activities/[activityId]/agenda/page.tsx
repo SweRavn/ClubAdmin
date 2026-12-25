@@ -41,6 +41,7 @@ export default async function ActivityAgendaPage({ params, searchParams }: Props
     : [null, null, null, null];
   return (
     <MeetingAgenda
+      helpTopic="meetings.agenda"
       agenda={agenda}
       clubId={activity.clubId}
       people={members?.items.map((m) => m.person) ?? []}

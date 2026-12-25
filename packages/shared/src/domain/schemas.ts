@@ -4,6 +4,7 @@
 // schemas, so validation and OpenAPI stay in one place.
 
 import { ProfileFieldPatchSchema } from "../profiles/fields.ts";
+import { PUBLIC_POST_APPROVAL, PUBLIC_SQUADS } from "../public-pages/items.ts";
 import { z } from "../zod.ts";
 import {
   ADMISSION_MODES,
@@ -134,6 +135,10 @@ export const UpdateClubSettingsSchema = z
     matchNotes: z.boolean(),
     /** Coaches and team managers keep the score. */
     matchScore: z.boolean(),
+    /** Public club pages (P3.11): whose squads teams may show, who approves posts, how long children are named. */
+    publicSquads: z.enum(PUBLIC_SQUADS),
+    publicPostApproval: z.enum(PUBLIC_POST_APPROVAL),
+    publicChildrenMonths: z.number().int().min(1).max(36),
     /** Days after an activity during which its leaders record attendance (P1.5). */
     attendanceLockDays: z.number().int().min(1).max(365),
     /** Months after an activity that its answers and attendance are kept (at least 12). */

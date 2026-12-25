@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 
 import { inputClass, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { Agenda, agendaItemOf, weekOffset, weekRange } from "../../../../../components/agenda.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { SubscribeCalendar } from "../../../../../components/subscribe-calendar.tsx";
 import {
   getClub,
@@ -51,7 +52,7 @@ export default async function ClubCalendarPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t("clubCalendar.title")}</h1>
+        <PageHeading helpTopic="calendar.club">{t("clubCalendar.title")}</PageHeading>
         <SubscribeCalendar target="club" targetId={club.id} />
       </div>
       <form

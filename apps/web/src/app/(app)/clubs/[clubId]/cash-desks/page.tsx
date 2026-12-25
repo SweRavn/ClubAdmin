@@ -24,6 +24,7 @@ import {
   CashDesksNav,
 } from "../../../../../components/cash-desks.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getCashDeskOverview, getClubGroups } from "../../../../../server/data.ts";
 
 type Props = {
@@ -57,7 +58,7 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
   if (overview === null) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">{t("cashDesks.title")}</h1>
+        <PageHeading helpTopic="cash-desks.club">{t("cashDesks.title")}</PageHeading>
         <p className="text-muted" data-testid="cash-desks-unavailable">
           {t("cashDesks.unavailable")}
         </p>
@@ -75,7 +76,7 @@ export default async function CashDesksPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="cash-desks">
       <div>
-        <h1 className="text-2xl font-semibold">{t("cashDesks.title")}</h1>
+        <PageHeading helpTopic="cash-desks.club">{t("cashDesks.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("cashDesks.intro")}</p>
       </div>
       <CashDesksNav clubId={clubId} current="overview" />

@@ -23,6 +23,15 @@ describe("parseConfig", () => {
     });
   });
 
+  it("has features on unless turned off, and the clubs' public pages off unless turned on", () => {
+    const flags = (env: Record<string, string>) => {
+      const config = parseConfig(schema, { PORT: "4000", ...env });
+      return [config.FEATURE_CHAT, config.FEATURE_PUBLIC_PAGES];
+    };
+    expect(flags({})).toEqual([true, false]);
+    expect(flags({ FEATURE_CHAT: "false", FEATURE_PUBLIC_PAGES: "true" })).toEqual([false, true]);
+  });
+
   it("names every invalid variable", () => {
     let error: unknown;
     try {

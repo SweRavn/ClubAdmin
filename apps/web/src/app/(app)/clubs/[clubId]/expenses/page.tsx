@@ -17,6 +17,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { money } from "../../../../../components/billing.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getExpenseClaimQueue, getMyClubs, requireId } from "../../../../../server/data.ts";
 
 type Props = {
@@ -55,7 +56,7 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("expenses.queue")}</h1>
+        <PageHeading helpTopic="expenses.attest">{t("expenses.queue")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("expenses.queueIntro")}</p>
       </div>
       <FormError code={query.error} />

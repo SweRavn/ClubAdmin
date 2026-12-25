@@ -13,6 +13,7 @@ import { inputClass, secondaryButtonClass } from "../../../../../../components/a
 import { money } from "../../../../../../components/billing.tsx";
 import { date, feeAccess, FeesNav, invoiceStateText } from "../../../../../../components/fees.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubFeeInvoices } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -55,7 +56,7 @@ export default async function ClubInvoicesPage({ params, searchParams }: Props) 
   const states = await Promise.all(page.items.map((i) => invoiceStateText(i)));
   return (
     <div className="space-y-6" data-testid="club-fee-invoices">
-      <h1 className="text-2xl font-semibold">{t("fees.invoicesTitle")}</h1>
+      <PageHeading helpTopic="fees.invoices">{t("fees.invoicesTitle")}</PageHeading>
       <FeesNav
         clubId={club.id}
         current="invoices"

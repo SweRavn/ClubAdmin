@@ -109,6 +109,8 @@ export async function createTestApp(
     INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY,
     // Test accounts are new, which is suspicious (S.1): only its own tests turn it on.
     ANTI_ABUSE_CHALLENGE: "off",
+    // Off unless an installation turns it on (OPT_IN_FEATURES).
+    FEATURE_PUBLIC_PAGES: "true",
     // CI runs the integration suite with billing off and on (P0.12).
     ...(process.env.BILLING_ENABLED ? { BILLING_ENABLED: process.env.BILLING_ENABLED } : {}),
     ...env,

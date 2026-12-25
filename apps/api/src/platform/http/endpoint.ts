@@ -37,7 +37,8 @@ export type EndpointResource =
   | "payment_request"
   | "payment"
   | "invoice"
-  | "cash_desk";
+  | "cash_desk"
+  | "booking_request";
 
 /**
  * Who may call the endpoint: `public` needs no login, `authenticated` any
@@ -65,7 +66,7 @@ export interface EndpointOptions {
   /** Successful response body. Output is validated and unknown fields are stripped. */
   response: z.ZodType;
   /** The response's media type when it is not JSON (a CSV export: the handler sets the header). */
-  responseType?: "text/csv" | "text/calendar" | "text/plain";
+  responseType?: "text/csv" | "text/calendar" | "text/plain" | "image/webp";
   status?: number;
   /**
    * A limit of this route's own (docs/security.md, "Rate limits"): per

@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { DetailFields } from "../../../../../components/activity-profiles.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupMembers } from "../../../../../server/data.ts";
 
 type Props = {
@@ -26,7 +27,7 @@ export default async function MemberDetailsPage({ params, searchParams }: Props)
   const protectedLabel = t("protected.tooltip");
   return (
     <div className="space-y-6" data-testid="member-details">
-      <h1 className="text-2xl font-semibold">{t("profiles.memberDetails.title")}</h1>
+      <PageHeading helpTopic="groups.members">{t("profiles.memberDetails.title")}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("profiles.memberDetails.saved")}</Notice> : null}
       <ul className="divide-y divide-border rounded-lg border border-border bg-raised">

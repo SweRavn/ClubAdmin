@@ -19,6 +19,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getActivity, getInvitees } from "../../../../../server/data.ts";
 
 type Props = {
@@ -62,7 +63,7 @@ export default async function InviteesPage({ params, searchParams }: Props) {
           timeStyle="short"
         />
       </p>
-      <h1 className="text-2xl font-semibold">{t("invitees.title")}</h1>
+      <PageHeading helpTopic="activities.callup">{t("invitees.title")}</PageHeading>
       {query.saved ? <Notice>{t("invitees.saved")}</Notice> : null}
       <FormError code={query.error} />
       <p className="text-sm" data-testid="invitees-sent">

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { DietaryListView } from "../../../../../components/dietary.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupDietary } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ groupId: string }> };
@@ -29,7 +30,7 @@ export default async function GroupDietaryPage({ params }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("dietary.groupTitle")}</h1>
+      <PageHeading helpTopic="dietary.kitchen">{t("dietary.groupTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("dietary.groupIntro")}</p>
       <DietaryListView list={list} exportHref={`/api/v1/groups/${group.id}/dietary/export`} />
     </div>

@@ -18,7 +18,7 @@ const taskList = createTaskList({
 });
 
 describe("worker", () => {
-  it("schedules heartbeat, history maintenance, the adult-ward check, backup metrics, the audit stream, joining and attendance retention, export expiry, import purging, notifications, privacy, waiting-list offers, calendar retention, the profile view log, administrators, chat, abandoned uploads (files and pictures), notes at matches, scheduled announcements, duty reminders, the sizes' check and the books' retention; every cron task exists", () => {
+  it("schedules heartbeat, history maintenance, the adult-ward check, backup metrics, the audit stream, joining, booking and attendance retention, export expiry, import purging, notifications, privacy, waiting-list offers, calendar retention, the profile view log, administrators, chat, abandoned uploads (files and pictures), notes at matches, scheduled announcements, duty reminders, the sizes' check, the books' monthly sums and the books' retention; every cron task exists", () => {
     const items = parseCrontab(crontab);
     expect(items.map((i) => i.task)).toEqual([
       "heartbeat",
@@ -27,6 +27,7 @@ describe("worker", () => {
       "ops:backup_metrics",
       "audit:stream",
       "joining:retention",
+      "bookings:retention",
       "attendance:retention",
       "members:expire_exports",
       "members:purge_imports",
@@ -46,6 +47,7 @@ describe("worker", () => {
       "audit:retention",
       "waitlists:offers",
       "accounting:expire_reopenings",
+      "accounting:check_period_sums",
       "accounting:retention",
       "payments:retention",
       "calendar:retention",
@@ -54,6 +56,7 @@ describe("worker", () => {
       "chat:maintenance",
       "documents:cleanup",
       "pictures:cleanup",
+      "public_pages:cleanup",
       "matches:notes_retention",
       "documents:deletion_dates",
       "announcements:due",

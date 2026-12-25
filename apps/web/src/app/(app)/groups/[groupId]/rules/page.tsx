@@ -15,6 +15,7 @@ import {
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { RuleCardView, RuleForms, wantedForm } from "../../../../../components/match-rules.tsx";
 import { matchFormatName, referenceOf } from "../../../../../components/matches.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getGroup,
   getMatchFormats,
@@ -60,7 +61,7 @@ export default async function GroupRulesPage({ params, searchParams }: Props) {
   );
   return (
     <div className="space-y-6" data-testid="group-rules">
-      <h1 className="text-2xl font-semibold">{t("matchRules.title")}</h1>
+      <PageHeading helpTopic="matches.rules">{t("matchRules.title")}</PageHeading>
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("matchRules.savedForms")}</Notice> : null}
       {mine

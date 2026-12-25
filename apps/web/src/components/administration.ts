@@ -13,6 +13,8 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.settings.update",
   "club.locations.manage",
   "club.locations.create",
+  "club.facilities.manage",
+  "club.bookings.decide",
   "club.duties.read",
   "club.duty_types.manage",
   "club.plugins.manage",
@@ -34,4 +36,5 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.safeguarding.handle",
   "club.background_checks.manage",
   "club.background_checks.verify",
+  "club.public_pages.manage",
 ]);

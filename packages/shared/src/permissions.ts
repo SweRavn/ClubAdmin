@@ -244,6 +244,28 @@ export const PERMISSIONS = [
   // person and the person's guardians.
   "group.badges.award",
   "person.badges.read",
+  // Club budgets (P3.10, ADR 0076): the club's budgets and their follow-up,
+  // and a group's own lines, which follow its cash desk's permissions.
+  "club.budget.read",
+  "club.budget.manage",
+  "group.budget.read",
+  "group.budget.manage",
+  // Public club pages (P3.11, ADR 0077): the club's page and what teams may
+  // show; a team's page. `public_marks.set` is whoever has one of them; the
+  // thing marked decides which.
+  "club.public_pages.manage",
+  "group.public_page.manage",
+  "club.public_marks.set",
+  // Facility booking (P3.15, ADR 0079): which places are booked and how;
+  // deciding requests and blocking times; reading every request; asking for
+  // oneself (adult members, where a place allows it); one request.
+  "club.facilities.manage",
+  "club.bookings.decide",
+  "club.bookings.read",
+  "club.bookings.rent",
+  "booking_request.read",
+  "booking_request.decide",
+  "booking_request.cancel",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

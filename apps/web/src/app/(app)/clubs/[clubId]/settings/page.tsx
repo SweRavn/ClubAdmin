@@ -14,6 +14,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { RowList } from "../../../../../components/row-list.tsx";
 import { TimeZoneSelect } from "../../../../../components/time-zone-select.tsx";
 import { formDraft, getClub, getMyClubs } from "../../../../../server/data.ts";
@@ -76,7 +77,7 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("clubSettings.title")}</h1>
+        <PageHeading helpTopic="club.settings">{t("clubSettings.title")}</PageHeading>
         {query.updated ? <Notice>{t("clubSettings.saved")}</Notice> : null}
         <FormError code={query.error} />
         <p className="text-sm text-muted">{t("clubSettings.mfaHint")}</p>

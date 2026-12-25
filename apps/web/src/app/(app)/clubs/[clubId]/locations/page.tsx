@@ -15,6 +15,7 @@ import {
 import { weekRange } from "../../../../../components/agenda.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getCarpoolSettings,
   getClub,
@@ -103,7 +104,7 @@ export default async function LocationsPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("locations.title")}</h1>
+      <PageHeading helpTopic="club.locations">{t("locations.title")}</PageHeading>
       {query.added ? <Notice>{t("locations.added")}</Notice> : null}
       {query.updated ? <Notice>{t("locations.updated")}</Notice> : null}
       {query.saved ? <Notice>{t("locations.updated")}</Notice> : null}
@@ -178,6 +179,18 @@ export default async function LocationsPage({ params, searchParams }: Props) {
               >
                 {t("activities.map")}
               </a>
+            ) : null}
+            {/* Facility booking (P3.15): how the place is booked. */}
+            {permissions.includes("club.facilities.manage") && !l.archived ? (
+              <p className="mt-1 text-sm">
+                <a
+                  href={`/clubs/${club.id}/facilities/${l.id}/settings`}
+                  className="underline"
+                  data-testid="location-booking"
+                >
+                  {t("facilities.setUp")}
+                </a>
+              </p>
             ) : null}
             {manages || l.canEdit ? (
               <>

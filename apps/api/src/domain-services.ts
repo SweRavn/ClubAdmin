@@ -14,8 +14,10 @@ import { ActivitiesService, AttendanceService } from "./modules/activities/index
 import { ActivityProfilesService } from "./modules/activity-profiles/index.ts";
 import { AdministratorsService } from "./modules/administrators/index.ts";
 import { AnnouncementsService } from "./modules/announcements/index.ts";
+import { PublicPersonPresenter } from "./modules/authorization/index.ts";
 import { BackgroundChecksService } from "./modules/background-checks/index.ts";
 import { BadgesService } from "./modules/badges/index.ts";
+import { BookingsService } from "./modules/bookings/index.ts";
 import { CarpoolsService } from "./modules/carpools/index.ts";
 import { ChatService, SafeguardingService } from "./modules/chat/index.ts";
 import { ClubProfilesService } from "./modules/club-profiles/index.ts";
@@ -51,6 +53,12 @@ import {
   type OutstandingObligationsProvider,
 } from "./modules/privacy/index.ts";
 import { ProgrammesService } from "./modules/programmes/index.ts";
+import {
+  PublicPagesCache,
+  PublicPagesService,
+  PublicReader,
+  PublicSiteSettingsService,
+} from "./modules/public-pages/index.ts";
 import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
@@ -106,12 +114,15 @@ export interface CoreServices {
   yearAdoption: YearAdoptionService;
   carpools: CarpoolsService;
   expenses: ExpensesService;
+  bookings: BookingsService;
   duties: DutiesService;
   /** Programmes and templates (P2.9). */
   programmes: ProgrammesService;
   announcements: AnnouncementsService;
   consents: ConsentsService;
   clubPrivacy: ClubPrivacyService;
+  publicPages: PublicPagesService;
+  publicSite: PublicSiteSettingsService;
   leaving: LeavingService;
   dataExports: DataExportsService;
   erasure: ErasureService;
@@ -221,10 +232,23 @@ export function createCoreServices(
     carpools,
     programmes: new ProgrammesService(db, { clubs, activities, duties, events, carpools }),
     // Seed and tests: every feature is entitled (the API checks the plan).
+    bookings: new BookingsService(db, { activities, clubs, people }),
     expenses: new ExpensesService(db, {
       carpools,
       clubs,
       entitlements: { has: () => Promise.resolve(true) },
+    }),
+    // Without a cache: every read is the database's.
+    publicPages: new PublicPagesService(db, {
+      entitlements: { has: () => Promise.resolve(true) },
+      cache: new PublicPagesCache(undefined),
+      reader: new PublicReader(new PublicPersonPresenter()),
+      storage: options.storage ?? null,
+    }),
+    publicSite: new PublicSiteSettingsService(db, {
+      clubs,
+      roles: clubRoles,
+      storage: options.storage ?? null,
     }),
     duties,
     activityProfiles,

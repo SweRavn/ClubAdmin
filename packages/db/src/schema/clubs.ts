@@ -29,6 +29,10 @@ import {
   type MembershipType,
   PROFILE_VIEW_LOGGING_MODES,
   type ProfileViewLoggingMode,
+  PUBLIC_POST_APPROVAL,
+  PUBLIC_SQUADS,
+  type PublicPostApproval,
+  type PublicSquads,
   SHAREABLE_PERSON_FIELDS,
   type ShareablePersonField,
 } from "@laganda/shared";
@@ -127,6 +131,12 @@ export const clubs = pgTable(
     matchNotes: boolean().notNull().default(true),
     /** The score is kept at matches (P3.22 part C). */
     matchScore: boolean().notNull().default(true),
+    /** Public club pages (P3.11, ADR 0077): whose squads teams may show to everyone. */
+    publicSquads: text().$type<PublicSquads>().notNull().default("none"),
+    /** Whether posts are approved by the team or by the club. */
+    publicPostApproval: text().$type<PublicPostApproval>().notNull().default("team"),
+    /** Months that children are named and pictured in posts. */
+    publicChildrenMonths: integer().notNull().default(12),
     /** What groups have that neither choose nor inherit an activity profile (P3.23). */
     profileKey: text(),
     profileId: uuid(),
@@ -145,6 +155,9 @@ export const clubs = pgTable(
       "clubs_attendance_retention_months",
       sql`${t.attendanceRetentionMonths} BETWEEN 12 AND 120`,
     ),
+    check("clubs_public_squads", oneOf(t.publicSquads, PUBLIC_SQUADS)),
+    check("clubs_public_post_approval", oneOf(t.publicPostApproval, PUBLIC_POST_APPROVAL)),
+    check("clubs_public_children_months", sql`${t.publicChildrenMonths} BETWEEN 1 AND 36`),
     check("clubs_consent_purposes", subsetOf(t.consentPurposes, CONSENT_PURPOSES)),
     check(
       "clubs_former_member_retention_months",
@@ -458,6 +471,11 @@ export const consents = pgTable(
     /** The club's note on a recorded consent ("paper form 2026-08-14"); never in audit events. */
     clubNote: text(),
     revokedReason: text().$type<ConsentRevokedReason>(),
+    /** A full guardian's yes beside a child's own (P3.11: counts for the public page only). */
+    guardianConfirmedByPersonId: uuid().references(() => people.id),
+    guardianConfirmedAt: timestamp(tz),
+    /** The guardian who said no last: only they can say yes again (ADR 0077, decision 5). */
+    withdrawnByGuardianPersonId: uuid().references(() => people.id),
     ...timestamps,
   },
   (t) => [

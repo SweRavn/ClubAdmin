@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // My roles (P1.15 A2): in each club, my roles and what they allow, in plain
 // language. Notices about changed or ended roles link here.
+import { helpAddress } from "@laganda/help";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { permissionName, roleName } from "../../../../components/roles.ts";
 import { getMyClubs, getMyPermissions } from "../../../../server/data.ts";
 
@@ -17,9 +19,9 @@ export default async function MyRolesPage() {
   );
   return (
     <div className="space-y-6" data-testid="my-roles">
-      <h1 className="text-2xl font-semibold">{t("rolesAdmin.myRoles")}</h1>
+      <PageHeading helpTopic="roles.mine">{t("rolesAdmin.myRoles")}</PageHeading>
       <p>{t("rolesAdmin.myRolesIntro")}</p>
-      <a href="/help/roles" className="text-sm text-accent underline">
+      <a href={helpAddress(locale, "roles")} className="text-sm text-accent underline">
         {t("rolesAdmin.helpLink")}
       </a>
       {clubs.map(({ club, my }) => (

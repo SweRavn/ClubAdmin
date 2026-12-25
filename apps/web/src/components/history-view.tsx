@@ -3,16 +3,19 @@
 // when opened, so the detail pages make no history call. The cursor and
 // the page's own query parameters stay in the URL ("Show older" is a link).
 
+import type { HelpTopicId } from "@laganda/help";
 import { getTranslations } from "next-intl/server";
 
 import { getHistory, getMyClubs } from "../server/data.ts";
 import { HistoryError, HistoryList } from "./history-list.tsx";
+import { PageHeading } from "./page-heading.tsx";
 
 export function cursorOf(value: string | string[] | undefined): string | null {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,200}$/.test(value) ? value : null;
 }
 
 export async function HistoryView({
+  helpTopic,
   title,
   back,
   apiPath,
@@ -24,6 +27,7 @@ export async function HistoryView({
   timeZone,
   links = false,
 }: {
+  helpTopic: HelpTopicId;
   title: string;
   back: { href: string; label: string };
   /** The API resource, e.g. "groups/<id>" (IDs checked by the caller). */
@@ -54,9 +58,9 @@ export async function HistoryView({
         <a href={back.href} className="text-sm text-accent underline">
           ← {back.label}
         </a>
-        <h1 className="mt-2 text-2xl font-semibold">
+        <PageHeading helpTopic={helpTopic} className="mt-2 text-2xl font-semibold">
           {t("history.title")} · {title}
-        </h1>
+        </PageHeading>
       </div>
       {result.page ? (
         <HistoryList

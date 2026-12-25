@@ -569,6 +569,7 @@ export class AccountsService {
       consentAge: Math.max(...packs.map((p) => p.consentAge)),
       ownAccountMinAge: Math.max(...packs.map((p) => p.ownAccountMinAge)),
       adultAge: Math.max(...packs.map((p) => p.adultAge)),
+      publicationAge: Math.max(...packs.map((p) => p.publicationAge)),
     };
   }
 

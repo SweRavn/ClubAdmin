@@ -9,7 +9,6 @@ import {
   type ClubPrivacy,
   ClubPrivacySchema,
   type ClubSettingDefinition,
-  type ConsentPurpose,
   ConsentTextsQuerySchema,
   ConsentTextVersionsSchema,
   DecisionsPageSchema,
@@ -45,7 +44,7 @@ import { PeopleService } from "../people/index.ts";
 import { ClubPrivacyService, type Decision, packLimits } from "./club-privacy.service.ts";
 import { localeOfRequest } from "./consents.controller.ts";
 import { ConsentsService } from "./consents.service.ts";
-import { renderConsentText, renderPolicy } from "./privacy-texts.ts";
+import { policyValues, renderConsentText, renderPolicy } from "./privacy-texts.ts";
 
 const ref = (d: Decision) => ({
   id: d.id,
@@ -191,17 +190,7 @@ export class ClubPrivacyController {
       version: shown.version,
       effectiveFrom: shown.effectiveFrom,
       templateVersion: shown.templateVersion,
-      sections: renderPolicy(locale, shown.templateVersion, {
-        club: club.name,
-        organizationNumber: club.organizationNumber ?? "",
-        contact: (s.privacy_contact_email as string | null) ?? club.email ?? "",
-        formerMemberMonths: Number(s.former_member_retention_months),
-        attendanceMonths: Number(s.attendance_retention_months),
-        purposes: (s.consent_purposes as ConsentPurpose[] | undefined) ?? [],
-        auditMonths: this.config.AUDIT_RETENTION_MONTHS,
-        historyMonths: this.config.HISTORY_RETENTION_MONTHS,
-        orphanMonths: this.config.ORPHAN_RETENTION_MONTHS,
-      }),
+      sections: renderPolicy(locale, shown.templateVersion, policyValues(club, s, this.config)),
       decisions: BOARD_SETTING_KEYS.map((key) => ({ key, decision: decisionOf(key) })),
       versions: versions.map((v) => {
         const d = v.decisionId ? decisions.get(v.decisionId) : undefined;

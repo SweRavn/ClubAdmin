@@ -4,7 +4,7 @@
 // meeting was assembled into, and "Mina uppgifter".
 
 import { sql, type Tx } from "@laganda/db";
-import type { MeetingKind, TaskAssignmentStatus, TaskKind } from "@laganda/shared";
+import type { AgendaItemKey, MeetingKind, TaskAssignmentStatus, TaskKind } from "@laganda/shared";
 
 export type MeetingKey = { kind: "activity"; id: string } | { kind: "event"; id: string };
 
@@ -42,7 +42,7 @@ export interface TemplateRow {
   id: string;
   meetingKind: MeetingKind;
   name: string;
-  items: { title: string; durationMinutes?: number | null }[];
+  items: { title: string; durationMinutes?: number | null; key?: AgendaItemKey | null }[];
 }
 
 export async function templates(tx: Tx, clubId: string): Promise<TemplateRow[]> {
@@ -88,6 +88,8 @@ export interface ItemRow {
   title: string;
   presenterPersonId: string | null;
   durationMinutes: number | null;
+  /** What the item is for (P3.10): generated papers are attached to it. */
+  key: AgendaItemKey | null;
   minutes: string | null;
 }
 
@@ -116,9 +118,10 @@ export async function agenda(
     title: string;
     presenter_person_id: string | null;
     duration_minutes: number | null;
+    key: AgendaItemKey | null;
     minutes: string | null;
   }>(sql`
-    SELECT i.id, i.position, i.title, i.presenter_person_id, i.duration_minutes, i.minutes
+    SELECT i.id, i.position, i.title, i.presenter_person_id, i.duration_minutes, i.key, i.minutes
     FROM public.meeting_agenda_items i WHERE i.${column(m)} = ${m.id}::uuid
     ORDER BY i.position, i.id LIMIT 200`);
   const ids = `{${items.map((i) => i.id).join(",")}}`;
@@ -167,6 +170,7 @@ export async function agenda(
       title: i.title,
       presenterPersonId: i.presenter_person_id,
       durationMinutes: i.duration_minutes,
+      key: i.key,
       minutes: i.minutes,
     })),
     decisions,
@@ -184,16 +188,21 @@ function push<T>(map: Map<string, T[]>, key: string, value: T): void {
 export async function upsertItem(
   tx: Tx,
   m: MeetingKey,
-  input: { id: string; clubId: string } & Omit<ItemRow, "id">,
+  // `key` undefined: an item that exists keeps its own (a client that does not know it).
+  input: { id: string; clubId: string; key?: AgendaItemKey | null | undefined } & Omit<
+    ItemRow,
+    "id" | "key"
+  >,
 ): Promise<boolean> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     INSERT INTO public.meeting_agenda_items
-      (id, club_id, ${column(m)}, position, title, presenter_person_id, duration_minutes, minutes)
+      (id, club_id, ${column(m)}, position, title, presenter_person_id, duration_minutes, key, minutes)
     VALUES (${input.id}, ${input.clubId}, ${m.id}, ${input.position}, ${input.title},
-      ${input.presenterPersonId}, ${input.durationMinutes}, ${input.minutes})
+      ${input.presenterPersonId}, ${input.durationMinutes}, ${input.key ?? null}, ${input.minutes})
     ON CONFLICT (id) DO UPDATE SET position = EXCLUDED.position, title = EXCLUDED.title,
       presenter_person_id = EXCLUDED.presenter_person_id,
-      duration_minutes = EXCLUDED.duration_minutes, minutes = EXCLUDED.minutes
+      duration_minutes = EXCLUDED.duration_minutes, minutes = EXCLUDED.minutes,
+      key = CASE WHEN ${input.key === undefined} THEN meeting_agenda_items.key ELSE EXCLUDED.key END
     WHERE meeting_agenda_items.${column(m)} = ${m.id}::uuid
     RETURNING id`);
   return rows.length > 0;
@@ -245,6 +254,30 @@ export async function replacePapers(
     SELECT ${clubId}, ${itemId}, d FROM unnest(${ids}::uuid[]) AS d
     ON CONFLICT (item_id, document_id) DO NOTHING`);
   return true;
+}
+
+/**
+ * Attaches generated papers to a meeting's items (P3.10) and takes away the
+ * documents they replace; the other papers stay.
+ */
+export async function attachPapers(
+  tx: Tx,
+  clubId: string,
+  papers: readonly { itemId: string; documentId: string }[],
+  replaced: readonly string[],
+): Promise<void> {
+  if (replaced.length > 0) {
+    await tx.execute(sql`
+      DELETE FROM public.agenda_item_documents
+      WHERE document_id = ANY (${`{${replaced.join(",")}}`}::uuid[])
+        AND item_id = ANY (${`{${papers.map((p) => p.itemId).join(",")}}`}::uuid[])`);
+  }
+  await tx.execute(sql`
+    INSERT INTO public.agenda_item_documents (club_id, item_id, document_id)
+    SELECT ${clubId}, p.item, p.document
+    FROM unnest(${`{${papers.map((p) => p.itemId).join(",")}}`}::uuid[],
+      ${`{${papers.map((p) => p.documentId).join(",")}}`}::uuid[]) AS p (item, document)
+    ON CONFLICT (item_id, document_id) DO NOTHING`);
 }
 
 // --- Tasks --------------------------------------------------------------------

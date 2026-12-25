@@ -8,6 +8,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { formatDay, yearLabel } from "../../../../components/accounting.tsx";
 import { downloadHref, formatSize } from "../../../../components/documents.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import {
   getMyDocuments,
   getMyReopeningRequests,
@@ -34,7 +35,7 @@ export default async function MyDocumentsPage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("documents.mine")}</h1>
+        <PageHeading helpTopic="documents.read">{t("documents.mine")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("documents.mineIntro")}</p>
       </div>
       {/* Waiting for my signature (P2.4): minutes and other governing documents. */}

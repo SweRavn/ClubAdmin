@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { DietaryListView } from "../../../../../components/dietary.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getEvent, getEventDietary } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ eventId: string }> };
@@ -29,7 +30,7 @@ export default async function EventDietaryPage({ params }: Props) {
           {event.title}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("dietary.eventTitle")}</h1>
+      <PageHeading helpTopic="dietary.kitchen">{t("dietary.eventTitle")}</PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("dietary.eventIntro")}</p>
       <DietaryListView list={list} exportHref={`/api/v1/events/${event.id}/dietary/export`} />
     </div>

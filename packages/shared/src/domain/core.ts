@@ -209,6 +209,10 @@ export const CONSENT_PURPOSES = [
   "contacts_group",
   /** The person's shared contact details visible to every insider of the club (P1.8a). */
   "contacts_club",
+  /** The person's name on the club's public page: squads, mentions, posts (P3.11, ADR 0077). */
+  "name_publication",
+  /** An adult's name and role among the club's public contacts (P3.11, ADR 0077). */
+  "contact_publication",
 ] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 
@@ -219,6 +223,8 @@ export const PROTECTED_INAPPLICABLE_PURPOSES = [
   "streaming",
   "contacts_group",
   "contacts_club",
+  "name_publication",
+  "contact_publication",
 ] as const satisfies readonly ConsentPurpose[];
 
 /** Purposes about a guardian's own contact details when shown on a ward's card. */

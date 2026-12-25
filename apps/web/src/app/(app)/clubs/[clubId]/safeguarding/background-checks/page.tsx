@@ -17,6 +17,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getBackgroundCheckOverview,
   getBackgroundCheckRequirements,
@@ -92,7 +93,9 @@ export default async function BackgroundChecksPage({ params, searchParams }: Pro
             </>
           ) : null}
         </p>
-        <h1 className="text-2xl font-semibold">{t("backgroundChecks.title")}</h1>
+        <PageHeading helpTopic="safeguarding.background-checks">
+          {t("backgroundChecks.title")}
+        </PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("backgroundChecks.intro")}</p>
       </div>
       <FormError code={query.error} />

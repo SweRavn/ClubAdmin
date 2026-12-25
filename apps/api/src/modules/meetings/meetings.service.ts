@@ -21,14 +21,20 @@
 import { getCountryPack, isSupportedCountry } from "@laganda/country-packs";
 import { type ActorContext, audit, type Database, type TenantContext, type Tx } from "@laganda/db";
 import { format, type Locale, localeOf } from "@laganda/i18n";
-import type { PutAgendaInput, PutAgendaTemplatesInput, SetTaskStatusInput } from "@laganda/shared";
-import { uuidv7 } from "@laganda/shared";
+import type {
+  AgendaItemKey,
+  PutAgendaInput,
+  PutAgendaTemplatesInput,
+  SetTaskStatusInput,
+} from "@laganda/shared";
+import { AGENDA_ITEM_KEYS, uuidv7 } from "@laganda/shared";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId } from "../../platform/domain/run.ts";
 import type { ClubsService } from "../clubs/index.ts";
 import type { GoverningService } from "../documents/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
+import type { MeetingKey } from "./meetings.repository.ts";
 import * as repo from "./meetings.repository.ts";
 
 export type {
@@ -82,6 +88,52 @@ export class MeetingsService {
     decisionId: string,
   ): Promise<{ eventId: string | null; activityId: string | null } | null> {
     return repo.decisionMeeting(tx, decisionId);
+  }
+
+  /**
+   * The agenda items generated papers belong to (P3.10), in the caller's
+   * tenant transaction, which then holds the agenda's lock: by the item's
+   * key, else (an agenda written before items had keys, or typed from the
+   * template by hand) by the title the country pack gives the item. Null:
+   * the meeting is not the club's.
+   */
+  async paperItemsInTx(
+    tx: Tx,
+    clubId: string,
+    meeting: MeetingKey,
+  ): Promise<Partial<Record<AgendaItemKey, string>> | null> {
+    if (!(await repo.meeting(tx, meeting))) return null;
+    await repo.lockAgenda(tx, meeting);
+    const { items } = await repo.agenda(tx, meeting);
+    const club = await this.clubs.getClubInTx(tx, clubId);
+    const pack = isSupportedCountry(club.country)
+      ? (getCountryPack(club.country).agendaTemplates ?? [])
+      : [];
+    const found: Partial<Record<AgendaItemKey, string>> = {};
+    for (const key of AGENDA_ITEM_KEYS) {
+      const titles = new Set(
+        pack.flatMap((t) => t.items.filter((i) => i.key === key).map((i) => i.title.toLowerCase())),
+      );
+      const item =
+        items.find((i) => i.key === key) ??
+        items.find((i) => i.key === null && titles.has(i.title.toLowerCase()));
+      if (item) found[key] = item.id;
+    }
+    return found;
+  }
+
+  /**
+   * Attaches documents the system made to agenda items (`paperItemsInTx`),
+   * so the meeting's audience reads them; `replaced` are earlier editions
+   * of the same papers.
+   */
+  async attachPapersInTx(
+    tx: Tx,
+    clubId: string,
+    papers: readonly { itemId: string; documentId: string }[],
+    replaced: readonly string[] = [],
+  ): Promise<void> {
+    if (papers.length > 0) await repo.attachPapers(tx, clubId, papers, replaced);
   }
 
   /**
@@ -139,6 +191,7 @@ export class MeetingsService {
           items: t.items.map((i) => ({
             title: i.title,
             durationMinutes: i.durationMinutes ?? null,
+            key: i.key ?? null,
           })),
         })),
       ];
@@ -173,6 +226,7 @@ export class MeetingsService {
           items: t.items.map((i) => ({
             title: i.title,
             durationMinutes: i.durationMinutes ?? null,
+            key: i.key ?? null,
           })),
         });
       }
@@ -246,6 +300,7 @@ export class MeetingsService {
           title: item.title,
           presenterPersonId: item.presenterPersonId ?? null,
           durationMinutes: item.durationMinutes ?? null,
+          key: item.key,
           minutes: item.minutes ?? null,
         });
         if (item.decisions !== undefined) {

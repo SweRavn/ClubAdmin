@@ -17,6 +17,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { Markdown } from "../../../../../../components/markdown.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getAdultMembersIfAllowed, getGoverningDocument } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -138,7 +139,7 @@ export default async function GoverningDocumentPage({ params, searchParams }: Pr
           </a>{" "}
           · {doc.series.name}
         </p>
-        <h1 className="text-2xl font-semibold">{doc.name}</h1>
+        <PageHeading helpTopic="governing.documents">{doc.name}</PageHeading>
         <p className="mt-1 text-sm" data-testid="governing-status">
           {t(enumKey("governing.statuses", doc.status))}
         </p>

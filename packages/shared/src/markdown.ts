@@ -12,20 +12,59 @@
 // asked for (`{ settings: true }`: governing documents), settings markers
 // `{{setting key = value}}` (ADR 0037): adopting the text records those
 // values as the club's board decisions. Elsewhere a marker is plain text.
+//
+// P3.14 adds, only for the help pages (`{ help: true }`, packages/help):
+// links between them `[text](help:page#section)`, section names on headings
+// `## Heading {#section}`, pictures by the ID of a screenshot, alone on
+// their line, `![what it shows](shot:id)`, and a note "worth knowing", the
+// lines of which start with `> `. Elsewhere all of these are plain text.
 
-export type MarkdownInline =
+type InlineOf<Extra> =
   | { type: "text"; text: string }
-  | { type: "strong"; children: MarkdownInline[] }
-  | { type: "em"; children: MarkdownInline[] }
-  | { type: "link"; href: string; children: MarkdownInline[] }
+  | { type: "strong"; children: InlineOf<Extra>[] }
+  | { type: "em"; children: InlineOf<Extra>[] }
+  | { type: "link"; href: string; children: InlineOf<Extra>[] }
   | { type: "break" }
-  /** A settings marker (governing documents only): the registry key and the value as written. */
-  | { type: "setting"; key: string; value: string };
+  | Extra;
+
+type BlockOf<Inline> =
+  { type: "paragraph"; children: Inline[] } | { type: "list"; ordered: boolean; items: Inline[][] };
+
+/** A settings marker (governing documents only): the registry key and the value as written. */
+interface SettingMarker {
+  type: "setting";
+  key: string;
+  value: string;
+}
+
+export type MarkdownInline = InlineOf<SettingMarker>;
 
 export type MarkdownBlock =
-  | { type: "heading"; level: 1 | 2 | 3; children: MarkdownInline[] }
-  | { type: "paragraph"; children: MarkdownInline[] }
-  | { type: "list"; ordered: boolean; items: MarkdownInline[][] };
+  { type: "heading"; level: 1 | 2 | 3; children: MarkdownInline[] } | BlockOf<MarkdownInline>;
+
+/** A link to another help page, or to a section of it (`page` is null: of the same page). */
+export interface HelpLink {
+  type: "help";
+  page: string | null;
+  section: string | null;
+  children: HelpInline[];
+}
+export type HelpInline = InlineOf<HelpLink>;
+
+export type HelpBlock =
+  | { type: "heading"; level: 1 | 2 | 3; section: string | null; children: HelpInline[] }
+  | BlockOf<HelpInline>
+  /** "Worth knowing": a few lines that stand out. */
+  | { type: "note"; children: HelpInline[] }
+  /** A screenshot by its ID; `alt` says what it shows. */
+  | { type: "picture"; id: string; alt: string };
+
+type AnyInline = InlineOf<SettingMarker | HelpLink>;
+type AnyBlock =
+  | { type: "heading"; level: 1 | 2 | 3; section?: string | null; children: AnyInline[] }
+  | BlockOf<AnyInline>
+  | { type: "note"; children: AnyInline[] }
+  | { type: "picture"; id: string; alt: string };
 
 /** Whether a link target is allowed (https or mailto). */
 export function safeHref(href: string): string | null {
@@ -43,16 +82,32 @@ export function safeHref(href: string): string | null {
 export interface MarkdownOptions {
   /** Parse settings markers (governing documents). */
   settings?: boolean;
+  /** Parse the help pages' additions (packages/help only). */
+  help?: boolean;
 }
 
+const HELP_ID = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
+const HELP_HREF = new RegExp(`^help:(${HELP_ID})?(?:#(${HELP_ID}))?$`);
+const HELP_SECTION = new RegExp(`^(.*\\S)\\s+\\{#(${HELP_ID})\\}$`);
+const HELP_PICTURE = new RegExp(`^!\\[([^\\]\\n]+)\\]\\(shot:(${HELP_ID})\\)$`);
+const HELP_NOTE = /^>\s?(.*)$/;
 const SETTING_MARKER = /^\{\{setting\s+([a-z][a-z0-9_]{0,63})\s*=\s*([^{}\n]{0,500}?)\s*\}\}/;
 const HEADING = /^(#{1,3})\s+(.*)$/;
 const BULLET = /^\s*[-*]\s+(.*)$/;
 const NUMBERED = /^\s*\d{1,3}[.)]\s+(.*)$/;
 
 /** Parses the inline syntax of one line (or several joined by breaks). */
-export function parseInline(text: string, options: MarkdownOptions = {}): MarkdownInline[] {
-  const out: MarkdownInline[] = [];
+export function parseInline(text: string, options: MarkdownOptions & { help: true }): HelpInline[];
+export function parseInline(text: string, options?: MarkdownOptions): MarkdownInline[];
+export function parseInline(
+  text: string,
+  options: MarkdownOptions = {},
+): (MarkdownInline | HelpInline)[] {
+  return inlines(text, options) as (MarkdownInline | HelpInline)[];
+}
+
+function inlines(text: string, options: MarkdownOptions): AnyInline[] {
+  const out: AnyInline[] = [];
   let buffer = "";
   const flush = () => {
     if (buffer) out.push({ type: "text", text: buffer });
@@ -71,7 +126,7 @@ export function parseInline(text: string, options: MarkdownOptions = {}): Markdo
       const end = rest.indexOf("**", 2);
       if (end > 2) {
         flush();
-        out.push({ type: "strong", children: parseInline(rest.slice(2, end), options) });
+        out.push({ type: "strong", children: inlines(rest.slice(2, end), options) });
         i += end + 2;
         continue;
       }
@@ -96,7 +151,7 @@ export function parseInline(text: string, options: MarkdownOptions = {}): Markdo
       const end = rest.indexOf(marker, 1);
       if (end > 1 && rest[end - 1] !== " " && (marker === "*" || !intraword(i + end + 1))) {
         flush();
-        out.push({ type: "em", children: parseInline(rest.slice(1, end), options) });
+        out.push({ type: "em", children: inlines(rest.slice(1, end), options) });
         i += end + 1;
         continue;
       }
@@ -105,8 +160,16 @@ export function parseInline(text: string, options: MarkdownOptions = {}): Markdo
       const link = /^\[([^\]\n]+)\]\(([^)\s]+)\)/.exec(rest);
       if (link) {
         const href = safeHref(link[2]!);
+        const help = options.help && link[2] !== "help:" ? HELP_HREF.exec(link[2]!) : null;
         flush();
-        if (href) out.push({ type: "link", href, children: parseInline(link[1]!, options) });
+        if (help) {
+          out.push({
+            type: "help",
+            page: help[1] ?? null,
+            section: help[2] ?? null,
+            children: inlines(link[1]!, options) as HelpInline[],
+          });
+        } else if (href) out.push({ type: "link", href, children: inlines(link[1]!, options) });
         else out.push({ type: "text", text: link[1]! });
         i += link[0].length;
         continue;
@@ -130,14 +193,23 @@ export function parseInline(text: string, options: MarkdownOptions = {}): Markdo
 }
 
 /** Parses text into blocks (headings, paragraphs and lists). */
-export function parseMarkdown(source: string, options: MarkdownOptions = {}): MarkdownBlock[] {
-  const blocks: MarkdownBlock[] = [];
+export function parseMarkdown(
+  source: string,
+  options: MarkdownOptions & { help: true },
+): HelpBlock[];
+export function parseMarkdown(source: string, options?: MarkdownOptions): MarkdownBlock[];
+export function parseMarkdown(
+  source: string,
+  options: MarkdownOptions = {},
+): MarkdownBlock[] | HelpBlock[] {
+  const blocks: AnyBlock[] = [];
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
+  let note: string[] = [];
   const endParagraph = () => {
     if (paragraph.length > 0) {
-      blocks.push({ type: "paragraph", children: parseInline(paragraph.join("\n"), options) });
+      blocks.push({ type: "paragraph", children: inlines(paragraph.join("\n"), options) });
     }
     paragraph = [];
   };
@@ -146,13 +218,36 @@ export function parseMarkdown(source: string, options: MarkdownOptions = {}): Ma
       blocks.push({
         type: "list",
         ordered: list.ordered,
-        items: list.items.map((item) => parseInline(item, options)),
+        items: list.items.map((item) => inlines(item, options)),
       });
     }
     list = null;
   };
+  const endNote = () => {
+    if (note.length > 0) {
+      blocks.push({ type: "note", children: inlines(note.join("\n"), options) });
+    }
+    note = [];
+  };
   for (const raw of lines) {
     const line = raw.replace(/\s+$/, "");
+    if (options.help) {
+      const noted = HELP_NOTE.exec(line);
+      const picture = noted ? null : HELP_PICTURE.exec(line);
+      if (noted || picture) {
+        endParagraph();
+        endList();
+      }
+      if (noted) {
+        note.push(noted[1]!);
+        continue;
+      }
+      endNote();
+      if (picture) {
+        blocks.push({ type: "picture", id: picture[2]!, alt: picture[1]! });
+        continue;
+      }
+    }
     const heading = HEADING.exec(line);
     const bullet = heading ? null : BULLET.exec(line);
     const numbered = heading || bullet ? null : NUMBERED.exec(line);
@@ -163,7 +258,14 @@ export function parseMarkdown(source: string, options: MarkdownOptions = {}): Ma
       endParagraph();
       endList();
       const level = heading[1]!.length as 1 | 2 | 3;
-      blocks.push({ type: "heading", level, children: parseInline(heading[2]!.trim(), options) });
+      const title = heading[2]!.trim();
+      const named = options.help ? HELP_SECTION.exec(title) : null;
+      blocks.push({
+        type: "heading",
+        level,
+        ...(options.help ? { section: named?.[2] ?? null } : {}),
+        children: inlines(named?.[1] ?? title, options),
+      });
     } else if (bullet || numbered) {
       endParagraph();
       const ordered = numbered !== null;
@@ -180,11 +282,15 @@ export function parseMarkdown(source: string, options: MarkdownOptions = {}): Ma
   }
   endParagraph();
   endList();
-  return blocks;
+  endNote();
+  return blocks as MarkdownBlock[] | HelpBlock[];
 }
 
 /** The text without markup (previews, push never uses it). */
-export function markdownToPlain(source: string, options: MarkdownOptions = {}): string {
+export function markdownToPlain(
+  source: string,
+  options: Omit<MarkdownOptions, "help"> = {},
+): string {
   const inline = (nodes: MarkdownInline[]): string =>
     nodes
       .map((n) =>

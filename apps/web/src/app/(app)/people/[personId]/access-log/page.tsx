@@ -7,6 +7,7 @@ import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { ProfileViewList } from "../../../../../components/protection.tsx";
 import { getAccessLog, getPerson } from "../../../../../server/data.ts";
 
@@ -29,7 +30,7 @@ export default async function AccessLogPage({ params, searchParams }: Props) {
   ]);
   return (
     <div className="max-w-3xl space-y-4" data-testid="access-log-page">
-      <h1 className="text-2xl font-semibold">{t("protection.accessLogOf")}</h1>
+      <PageHeading helpTopic="protection.access-log">{t("protection.accessLogOf")}</PageHeading>
       <p>
         <PersonName person={profile.person} protectedLabel={t("protected.tooltip")} />
       </p>

@@ -14,12 +14,16 @@ const c = useCoreDatabase();
 
 /** Club-owned tables the app role may not update at all. */
 const IMMUTABLE = [
+  // The units of confirmed bookings (P3.15): written and removed, never changed.
+  "booking_occupancies",
   // A match's event log (P3.22).
   "match_events",
   "club_privacy_policies",
   "club_setting_decisions",
   "consent_texts",
   "register_sort_keys",
+  // Kept by triggers from the posted vouchers (P3.10).
+  "accounting_period_sums",
 ];
 
 describe("tenant isolation of club-owned tables", () => {
@@ -266,6 +270,25 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO expense_claim_lines (club_id, claim_id, description, quantity,
           unit_amount_minor, amount_minor)
         SELECT ${a.id}, id, 'Fixture', 4, 250, 1000 FROM c`);
+      // Facility booking (P3.15): a bookable place with a space and hours, and
+      // the member's rental with a confirmed time and its unit.
+      await tx.execute(sql`
+        WITH l AS (INSERT INTO locations (club_id, name) VALUES (${a.id}, 'Fixture hall') RETURNING id),
+        p AS (INSERT INTO booking_places (club_id, location_id, unit_count)
+              SELECT ${a.id}, id, 1 FROM l RETURNING id),
+        s AS (INSERT INTO booking_spaces (club_id, place_id, name, units)
+              SELECT ${a.id}, id, 'Fixture', '{1}' FROM p RETURNING id),
+        h AS (INSERT INTO booking_hours (club_id, place_id, weekday, opens, closes)
+              SELECT ${a.id}, id, 1, '07:00', '22:00' FROM p),
+        r AS (INSERT INTO booking_requests (club_id, place_id, space_id, renter_kind, renter_person_id,
+                purpose, status, first_starts_at, last_ends_at)
+              SELECT ${a.id}, p.id, s.id, 'person', ${member.id}, 'party', 'approved',
+                '2030-05-01T10:00Z', '2030-05-01T12:00Z' FROM p, s RETURNING id),
+        b AS (INSERT INTO bookings (club_id, request_id, place_id, space_id, starts_at, ends_at, status)
+              SELECT ${a.id}, r.id, p.id, s.id, '2030-05-01T10:00Z', '2030-05-01T12:00Z', 'confirmed'
+              FROM r, p, s RETURNING id)
+        INSERT INTO booking_occupancies (club_id, booking_id, place_id, unit, during)
+        SELECT ${a.id}, b.id, p.id, 1, '[2030-05-01T10:00Z,2030-05-01T12:00Z)' FROM b, p`);
       // Volunteer duties (P2.6): a type, a shift of the group with the member
       // on it and a swap offered, a quota, the settings and unavailability.
       await tx.execute(sql`
@@ -362,6 +385,35 @@ describe("tenant isolation of club-owned tables", () => {
                RETURNING id)
         INSERT INTO accounting_year_reopening_signatures (club_id, reopening_id, signer_person_id, role)
         SELECT ${a.id}, id, ${member.id}, 'chair' FROM ro`);
+      // Its posted voucher's monthly sums come at the commit (P3.10); a club
+      // budget with a version, a line on a category and a paper.
+      await tx.execute(sql`
+        WITH v AS (INSERT INTO accounting_vouchers (club_id, fiscal_year_id, series_id, date, text)
+              SELECT ${a.id}, fiscal_year_id, id, '2030-03-02', 'Posted' FROM accounting_series
+              WHERE club_id = ${a.id} LIMIT 1 RETURNING id)
+        INSERT INTO accounting_voucher_lines (club_id, voucher_id, position, account_id, amount_minor)
+        SELECT ${a.id}, v.id, x.n, (SELECT id FROM accounting_accounts WHERE club_id = ${a.id} LIMIT 1),
+          x.amount
+        FROM v, (VALUES (1, 100), (2, -100)) AS x (n, amount)`);
+      await tx.execute(sql`
+        UPDATE accounting_vouchers SET status = 'posted', number = 1, posted_at = now()
+        WHERE club_id = ${a.id} AND text = 'Posted'`);
+      await tx.execute(sql`
+        WITH bs AS (INSERT INTO budget_settings (club_id, adopting_body)
+                    VALUES (${a.id}, 'annual_meeting')),
+        bc AS (INSERT INTO budget_categories (club_id, kind, names)
+               VALUES (${a.id}, 'cost', '{"sv":"F","en":"F","nb":"F"}') RETURNING id),
+        bu AS (INSERT INTO budgets (club_id, name, starts_on, ends_on, currency, mode, outcome_from)
+               VALUES (${a.id}, 'Fixture', '2030-01-01', '2030-12-31', 'SEK', 'categories', 'modules')
+               RETURNING id),
+        bv AS (INSERT INTO budget_versions (club_id, budget_id, number)
+               SELECT ${a.id}, id, 1 FROM bu RETURNING id),
+        bl AS (INSERT INTO budget_lines (club_id, version_id, group_id, category_id, amount_minor)
+               SELECT ${a.id}, bv.id, ${group.id}, bc.id, 1000 FROM bv, bc)
+        INSERT INTO budget_papers (club_id, budget_version_id, kind, document_id, document_version_id,
+          content)
+        SELECT ${a.id}, bv.id, 'proposal', dv.document_id, dv.id, '{}'
+        FROM bv, (SELECT id, document_id FROM document_versions WHERE club_id = ${a.id} LIMIT 1) dv`);
       // Payments (P3.6): a paid request for the member with its attempt, a
       // refund and the receipt series.
       await tx.execute(sql`
@@ -433,6 +485,17 @@ describe("tenant isolation of club-owned tables", () => {
         WITH b AS (INSERT INTO badges (club_id, name) VALUES (${a.id}, 'Fixture') RETURNING id)
         INSERT INTO badge_awards (club_id, badge_id, person_id, awarded_on)
         SELECT ${a.id}, id, ${member.id}, '2030-01-01' FROM b`);
+      // Public club pages (P3.11): the page with a logo, a mark and a contact
+      // (the groups' settings come with the page).
+      await tx.execute(sql`
+        WITH pp AS (INSERT INTO public_pictures (id, club_id, purpose, status, content_type, size,
+                 width, height)
+               VALUES (uuidv7(), ${a.id}, 'logo', 'ready', 'image/png', 1, 1, 1) RETURNING id),
+        pm AS (INSERT INTO public_marks (club_id, item, source_id, shown)
+               VALUES (${a.id}, 'groups', ${group.id}, false)),
+        pc AS (INSERT INTO public_contacts (club_id, label) VALUES (${a.id}, 'Fixture'))
+        INSERT INTO club_public_sites (club_id, logo_picture_id) SELECT ${a.id}, id FROM pp`);
+      await tx.execute(sql`SELECT app.ensure_group_public_settings(${a.id})`);
       // Match documentation (P3.22): the club's format and formation, a
       // match's record, one event and a player's minutes.
       await tx.execute(sql`

@@ -14,6 +14,7 @@ import {
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMySizes } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -29,7 +30,7 @@ export default async function MySizesPage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("sizes.title")}</h1>
+        <PageHeading helpTopic="sizes.mine">{t("sizes.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("sizes.intro")}</p>
       </div>
       {query.saved ? <Notice>{t("sizes.saved")}</Notice> : null}

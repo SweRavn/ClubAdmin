@@ -126,6 +126,16 @@ const collectionLeader = as({
   ...member(),
   groups: [{ clubId: club, groupId: collection, function: "head_coach" }],
 });
+// Facility booking (P3.15): a request of the team, and a member's rental.
+const renterSet = relationships({ ...member() });
+const groupBookingR: Resource = {
+  kind: "booking_request",
+  clubId: club,
+  requestId: uuidv7(),
+  group: { clubId: club, groupId: team, ancestorIds: [section] },
+  renterPersonId: null,
+};
+const rentalR: Resource = { ...groupBookingR, group: null, renterPersonId: renterSet.personId };
 const archivedTeamR = groupResource(club, team, { ancestorIds: [section], archived: true });
 const coOwnersTeamR = groupResource(club, team, {
   ancestorIds: [section],
@@ -2327,6 +2337,106 @@ const CASES: Record<Permission, Case[]> = {
     { name: "registrar", actor: registrar, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  "club.budget.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: true },
+    { name: "chair", actor: chair, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "team manager", actor: teamManager, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.budget.manage": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: false },
+    { name: "chair", actor: chair, resource: clubR, allowed: false },
+    { name: "team manager", actor: teamManager, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "group.budget.read": [
+    { name: "head coach (reads the desk)", actor: coach, resource: teamR, allowed: true },
+    { name: "team manager", actor: teamManager, resource: teamR, allowed: true },
+    { name: "chair (the club's readers)", actor: chair, resource: teamR, allowed: true },
+    { name: "treasurer, a collection", actor: treasurer, resource: collectionR, allowed: true },
+    {
+      name: "collection leader (no insight through a collection)",
+      actor: collectionLeader,
+      resource: collectionR,
+      allowed: false,
+    },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: teamR, allowed: false },
+  ],
+  "group.budget.manage": [
+    { name: "team manager (keeps the desk)", actor: teamManager, resource: teamR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: teamR, allowed: true },
+    { name: "treasurer, a collection", actor: treasurer, resource: collectionR, allowed: false },
+    { name: "head coach", actor: coach, resource: teamR, allowed: false },
+    { name: "chair", actor: chair, resource: teamR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: teamR, allowed: false },
+  ],
+  // Facility booking (P3.15, ADR 0079).
+  "club.facilities.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: false },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.bookings.decide": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.bookings.read": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.bookings.rent": [
+    { name: "member", actor: plainMember, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "parent who is no member", actor: parent, resource: clubR, allowed: false },
+    { name: "guardian acting for a ward", actor: onBehalf, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "booking_request.read": [
+    { name: "club manager", actor: manager, resource: groupBookingR, allowed: true },
+    { name: "the group's coach", actor: coach, resource: groupBookingR, allowed: true },
+    {
+      name: "the parent group's owner",
+      actor: sectionOwner,
+      resource: groupBookingR,
+      allowed: true,
+    },
+    { name: "the renter", actor: actorOf(renterSet), resource: rentalR, allowed: true },
+    { name: "a teammate", actor: teammate, resource: groupBookingR, allowed: false },
+    {
+      name: "coach of another team",
+      actor: otherTeamCoach,
+      resource: groupBookingR,
+      allowed: false,
+    },
+    { name: "a coach, someone's rental", actor: coach, resource: rentalR, allowed: false },
+    { name: "another member's rental", actor: plainMember, resource: rentalR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: rentalR, allowed: false },
+  ],
+  "booking_request.decide": [
+    { name: "club manager", actor: manager, resource: groupBookingR, allowed: true },
+    { name: "the group's own coach", actor: coach, resource: groupBookingR, allowed: false },
+    { name: "the renter", actor: actorOf(renterSet), resource: rentalR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: rentalR, allowed: false },
+  ],
+  "booking_request.cancel": [
+    { name: "club manager", actor: manager, resource: rentalR, allowed: true },
+    { name: "the group's coach", actor: coach, resource: groupBookingR, allowed: true },
+    { name: "the renter", actor: actorOf(renterSet), resource: rentalR, allowed: true },
+    { name: "a teammate", actor: teammate, resource: groupBookingR, allowed: false },
+    { name: "a coach, someone's rental", actor: coach, resource: rentalR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: rentalR, allowed: false },
+  ],
   "group.badges.award": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },
     { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
@@ -2366,6 +2476,30 @@ const CASES: Record<Permission, Case[]> = {
       resource: personResource(player, null),
       allowed: false,
     },
+  ],
+  "club.public_pages.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "group.public_page.manage": [
+    { name: "head coach", actor: coach, resource: teamR, allowed: true },
+    { name: "owner of the parent group", actor: sectionOwner, resource: teamR, allowed: true },
+    { name: "club manager", actor: manager, resource: teamR, allowed: false },
+    { name: "teammate", actor: teammate, resource: teamR, allowed: false },
+    { name: "parent of a member", actor: parent, resource: teamR, allowed: false },
+    { name: "acting for the ward", actor: onBehalf, resource: teamR, allowed: false },
+    { name: "coach of another team", actor: otherTeamCoach, resource: teamR, allowed: false },
+  ],
+  "club.public_marks.set": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: true },
+    { name: "a group's owner", actor: sectionOwner, resource: clubR, allowed: true },
+    { name: "teammate", actor: teammate, resource: clubR, allowed: false },
+    { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "club.cash_desks.manage": [
     { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },

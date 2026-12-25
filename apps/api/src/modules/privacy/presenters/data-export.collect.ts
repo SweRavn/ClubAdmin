@@ -462,6 +462,7 @@ async function clubPart(
     const of = (query: SQL) => rows(tx, query);
     const consents = await of(sql`
       SELECT c.id, c.purpose, c.text_version, c.source, c.given_by_person_id, c.given_at,
+        c.guardian_confirmed_at, c.guardian_confirmed_by_person_id,
         c.revoked_at, c.revoked_by_person_id, c.revoked_reason, ct.texts AS club_texts
       FROM public.consents c
       LEFT JOIN public.consent_texts ct ON ct.club_id = c.club_id AND ct.purpose = c.purpose
@@ -886,6 +887,25 @@ async function clubPart(
           FROM public.expense_claim_lines l JOIN public.expense_claims c ON c.id = l.claim_id
           WHERE l.club_id = ${clubId} AND c.claimant_person_id = ${subjectId}
           ORDER BY l.created_at`),
+      },
+      // Facility booking (P3.15): what they rent for themselves, and what they
+      // asked for on behalf of a group.
+      {
+        key: "bookingRequests",
+        rows: await of(sql`
+          SELECT r.id, l.name AS place_name, s.name AS space_name, r.renter_kind, r.group_id,
+            g.name AS group_name, r.purpose, r.note, r.reason, r.status, r.decided_at, r.created_at,
+            (SELECT jsonb_agg(jsonb_build_object('starts_at', b.starts_at, 'ends_at', b.ends_at,
+                'status', b.status) ORDER BY b.starts_at)
+              FROM public.bookings b WHERE b.request_id = r.id) AS times
+          FROM public.booking_requests r
+          JOIN public.booking_places p ON p.id = r.place_id
+          JOIN public.locations l ON l.id = p.location_id
+          JOIN public.booking_spaces s ON s.id = r.space_id
+          LEFT JOIN public.groups g ON g.id = r.group_id
+          WHERE r.club_id = ${clubId}
+            AND (r.renter_person_id = ${subjectId} OR r.requested_by_person_id = ${subjectId})
+          ORDER BY r.created_at`),
       },
       // Background checks (P2.8): verification metadata only (the club never
       // stores a certificate), and the checks the club asked for.

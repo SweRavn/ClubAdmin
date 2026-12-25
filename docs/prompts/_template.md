@@ -26,6 +26,10 @@ What exists already: <modules, tables, endpoints this builds on>.
 ## UI
 <Web screens (and mobile, if in scope). Loading states, empty states, errors.>
 
+## Help
+<The help topic of each new or changed screen, its short text, and the page it
+leads to (sv, en, nb) when it is new (`development.md`, "Help texts").>
+
 ## Privacy and security
 <Personal data touched, legal basis, consent, who may see which fields,
 audit events, retention, child-safety concerns.>
@@ -51,6 +55,7 @@ with the personas in `seed-data.md`.>
 - [ ] Allow/deny tests for every new policy
 - [ ] Audit events for every change to personal data
 - [ ] Translations complete for sv and en
+- [ ] Every new page has its help topic and text
 - [ ] Docs updated (`domain-model.md`, ADRs if decisions changed)
 
 ## Out of scope

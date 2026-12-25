@@ -14,6 +14,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
   "ops.*": "backup and restore bookkeeping written by the backup tooling; no personal data",
   "public.schedule_entries":
     "the calendars' read model, derived from activities and activity_groups (which have history) in the same transaction",
+  "public.booking_occupancies":
+    "the units of confirmed bookings (P3.15, ADR 0079), derived from bookings (which have history) in the same transaction",
   "public.group_ancestors":
     "the closure of the group tree (P3.20, ADR 0069), derived from groups.parent_group_id (which has history) by a trigger in the same transaction",
   "public.register_sort_keys":
@@ -52,6 +54,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "when a person last looked at a club's or group's documents (P2.2): a bookmark rewritten on every visit, IDs and times only",
   "public.member_import_rows":
     "staging rows of a member import (the file's values), deleted seven days after the import ends; the people created from them have history",
+  "public.accounting_period_sums":
+    "monthly sums of the books (P3.10): derived from the posted vouchers, which have history, and rebuilt from them; IDs, months and amounts only",
   "public.club_plugin_secrets":
     "a plugin's encrypted secrets per club (P2.7): only that one was set or changed matters, which the audit log records by name",
 };

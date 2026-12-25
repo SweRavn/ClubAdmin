@@ -1389,3 +1389,18 @@ describe("adoption and reopening with signatures", () => {
     ).toEqual([]);
   });
 });
+
+describe("monthly sums (P3.10, ADR 0076)", () => {
+  it("equal the voucher lines after everything above: postings, reversals, closings, SIE imports", async () => {
+    const { rows } = await t.query<{ years: number; sums: number; wrong: number }>(
+      "admin",
+      `SELECT count(*)::integer AS years,
+         (SELECT count(*)::integer FROM public.accounting_period_sums) AS sums,
+         coalesce(sum(app.accounting_period_sums_mismatches(id)), 0)::integer AS wrong
+       FROM public.accounting_fiscal_years`,
+    );
+    expect(rows[0]!.years).toBeGreaterThan(3);
+    expect(rows[0]!.sums).toBeGreaterThan(10);
+    expect(rows[0]!.wrong).toBe(0);
+  });
+});

@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMe, getMyCarpools, getMyClubs } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -36,7 +37,7 @@ export default async function MyCarpoolsPage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("carpool.mine")}</h1>
+        <PageHeading helpTopic="carpools.mine">{t("carpool.mine")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("carpool.mineIntro")}</p>
       </div>
       <FormError code={query.error} />

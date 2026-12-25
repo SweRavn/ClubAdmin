@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getClub,
   getClubManagers,
@@ -43,7 +44,7 @@ export default async function ManagersPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{t("managers.title")}</h1>
+      <PageHeading helpTopic="club.managers">{t("managers.title")}</PageHeading>
       <FormError code={query.error} />
       {managers.items.length === 0 ? (
         <EmptyState title={t("club.noManagers")} headingLevel={2} />

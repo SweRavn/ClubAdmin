@@ -25,6 +25,7 @@ export {
   databaseError,
   type DatabaseErrorInfo,
   isCheckViolation,
+  isExclusionViolation,
   isForeignKeyViolation,
   isRlsViolation,
   isUniqueViolation,

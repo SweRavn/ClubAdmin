@@ -16,6 +16,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getDutySettings, getDutyTypes } from "../../../../../server/data.ts";
 
 type Props = {
@@ -110,7 +111,7 @@ export default async function ClubDutiesPage({ params, searchParams }: Props) {
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("duties.title")}</h1>
+        <PageHeading helpTopic="duties.plan">{t("duties.title")}</PageHeading>
         <p className="text-sm text-muted">{t("duties.clubIntro")}</p>
       </div>
       <FormError code={query.error} />

@@ -15,6 +15,7 @@ import {
 } from "../../../../../../components/accounting.tsx";
 import { buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClub, getFiscalYears, getVouchers } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -50,7 +51,7 @@ export default async function VouchersPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6" data-testid="vouchers-page">
-      <h1 className="text-2xl font-semibold">{t("accounting.vouchers.title")}</h1>
+      <PageHeading helpTopic="accounting.vouchers">{t("accounting.vouchers.title")}</PageHeading>
       <AccountingTabs clubId={club.id} current="vouchers" />
       <FormError code={query.error ?? years.error ?? undefined} />
       {query.deleted ? <Notice>{t("accounting.vouchers.deletedNotice")}</Notice> : null}

@@ -48,7 +48,7 @@ test("the help explains roles; a member sees their own roles", async ({ page }) 
   const mine = page.getByTestId("my-roles");
   await expect(mine).toContainText("Huvudtränare");
   await mine.getByRole("link", { name: "Så fungerar roller" }).click();
-  await expect(page.getByTestId("roles-help")).toContainText("inte i dess undergrupper");
+  await expect(page.getByTestId("help-page")).toContainText("inte i dess undergrupper");
 });
 
 test("a chess club's roles come from its type; the template is shown to compare", async ({

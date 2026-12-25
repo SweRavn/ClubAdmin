@@ -10,6 +10,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { ErasureBlockers } from "../../../../../components/erasure-blockers.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getDeletionPreview } from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -31,7 +32,7 @@ export default async function DeleteAccountPage({ searchParams }: Props) {
   const blockers = [...preview.blockers, ...preview.wards.flatMap((w) => w.blockers)];
   return (
     <div className="max-w-2xl space-y-6" data-testid="delete-account">
-      <h1 className="text-2xl font-semibold">{t("privacy.deletion.heading")}</h1>
+      <PageHeading helpTopic="privacy.delete">{t("privacy.deletion.heading")}</PageHeading>
       <FormError code={query.error} />
       {query.cancelled ? <Notice>{t("privacy.deletion.cancelled")}</Notice> : null}
       {preview.pending ? (

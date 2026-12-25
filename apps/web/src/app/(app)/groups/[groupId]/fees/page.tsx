@@ -8,6 +8,7 @@ import { PersonName } from "@laganda/ui";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupFees } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ groupId: string }> };
@@ -29,7 +30,7 @@ export default async function GroupFeesPage({ params }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("fees.groupTitle")}</h1>
+      <PageHeading helpTopic="fees.group">{t("fees.groupTitle")}</PageHeading>
       {fees === null ? (
         <p className="text-muted" data-testid="group-fees-off">
           {t("fees.groupOff")}

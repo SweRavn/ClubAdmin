@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { budgetCategories } from "../budgets.ts";
 import { cashDeskCategories } from "../cash-desks.ts";
 import {
   addDays,
@@ -19,6 +20,28 @@ export const SE: CountryPack = {
     categories: cashDeskCategories({ cups: "4140", material: "5420", referees: "4120" }),
     exemptVatCode: "se.exempt",
   },
+  budgets: {
+    // RF's model statutes: the annual meeting adopts the budget.
+    adoptingBody: "annual_meeting",
+    categories: budgetCategories({
+      "income.membership": ["3010"],
+      "income.training": ["3020"],
+      "income.events": ["3030", "3040"],
+      "income.cash_desks": ["3050", "3055"],
+      "income.grants": ["3980", "3981", "3982", "3985"],
+      "income.sponsors": ["3210", "3220", "3987"],
+      "income.other": ["3110", "3120", "3130", "3510", "3960", "3990", "8310"],
+      "cost.events": ["4110", "4120", "4140", "4160", "4170"],
+      "cost.cash_desks": ["4180"],
+      "cost.rent": ["5010", "5020", "5060", "5070"],
+      "cost.material": ["4010", "4020", "5410", "5420", "5430", "5460"],
+      "cost.claims": ["4150", "5800", "7331"],
+      "cost.other": [
+        ...["4130", "5910", "6110", "6210", "6230", "6250", "6310", "6420", "6570", "6590"],
+        ...["6981", "6990", "7010", "7510", "7610", "7690", "7832", "7960", "8410"],
+      ],
+    }),
+  },
   invoicing: {
     reference: { kind: "ocr" },
     accountKinds: ["bankgiro", "plusgiro", "iban"],
@@ -30,7 +53,17 @@ export const SE: CountryPack = {
     reminderFeeSource: "Lagen (1981:739) om ersättning för inkassokostnader m.m.",
   },
   // GDPR consent age in Sweden is 13 (Lag 2018:218, 2 kap. 4 §).
-  ageRules: { consentAge: 13, ownAccountMinAge: 13, adultAge: 18, childSelfBookingAge: 13 },
+  // Publication: RF recommends a guardian's consent for pictures of children
+  // under 16 (rf.se, "Barns personuppgifter" and "Riktlinjer för bildhantering
+  // inom idrottsrörelsen", read 2026-12-24).
+  ageRules: {
+    consentAge: 13,
+    ownAccountMinAge: 13,
+    adultAge: 18,
+    childSelfBookingAge: 13,
+    publicationAge: 16,
+  },
+  childPictures: "standing_consent",
   // February and August: the spring and autumn seasons start (P2.11).
   sizeCheck: { months: [2, 8], untilAge: 20 },
   normalizeOrganizationNumber: normalizeOrganisationsnummer,
@@ -95,11 +128,14 @@ export const SE: CountryPack = {
         { title: "Val av protokolljusterare och rösträknare" },
         { title: "Fråga om mötet har utlysts på rätt sätt" },
         { title: "Fastställande av föredragningslista" },
-        { title: "Styrelsens verksamhetsberättelse och årsredovisning" },
+        {
+          title: "Styrelsens verksamhetsberättelse och årsredovisning",
+          key: "annual_report",
+        },
         { title: "Revisorernas berättelse" },
         { title: "Fråga om ansvarsfrihet för styrelsen" },
         { title: "Fastställande av medlemsavgifter" },
-        { title: "Fastställande av verksamhetsplan och budget" },
+        { title: "Fastställande av verksamhetsplan och budget", key: "budget" },
         { title: "Behandling av styrelsens förslag och motioner" },
         { title: "Val av föreningens ordförande" },
         { title: "Val av övriga ledamöter i styrelsen" },

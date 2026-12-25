@@ -66,6 +66,22 @@ test("signed-in pages run without CSP or Trusted Types violations", async ({ pag
   expect(blocked).toEqual([]);
 });
 
+test("the public help runs under the strict CSP, without cookies", async ({ page }) => {
+  const blocked = violations(page);
+  await page.goto("/help/sv");
+  await page.getByTestId("help-query").fill("närvaro");
+  await expect(page.getByTestId("help-hits")).toBeVisible();
+  await page.goto("/help/sv/take-attendance");
+  await expect(page.getByTestId("help-page")).toBeVisible();
+  expect(await page.context().cookies()).toEqual([]);
+  // The "?" and its text (P3.14) are the browser's own popover.
+  await signIn(page, PERSONAS.erik.id);
+  await page.goto("/me/roles");
+  await page.getByTestId("help-button").first().click();
+  await expect(page.getByTestId("help-text").first()).toBeVisible();
+  expect(blocked).toEqual([]);
+});
+
 test("interactions paint within 200 ms (INP) on a slowed-down CPU", async ({ page }) => {
   await signIn(page, PERSONAS.erik.id);
   // Like Lighthouse's mobile profile: 4× CPU slowdown.

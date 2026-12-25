@@ -13,6 +13,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClubGroups, getGroup } from "../../../../../server/data.ts";
 
 type Props = {
@@ -70,9 +71,9 @@ export default async function MoveGroupPage({ params, searchParams }: Props) {
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.sections">
           {t("sections.moveHeading", { group: group.name })}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">{t("sections.moveHint")}</p>
         <FormError code={query.error} />
       </div>

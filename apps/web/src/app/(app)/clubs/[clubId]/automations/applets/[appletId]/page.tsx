@@ -16,6 +16,7 @@ import {
   ManifestView,
 } from "../../../../../../../components/automations.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { getClubApplet } from "../../../../../../../server/data.ts";
 
 type Props = {
@@ -58,7 +59,7 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
         </a>
       </p>
       <div>
-        <h1 className="text-2xl font-semibold">{localized(applet.name, locale)}</h1>
+        <PageHeading helpTopic="automations.build">{localized(applet.name, locale)}</PageHeading>
         <p className="text-sm text-muted" data-testid="own-applet-status">
           {t(enumKey("automations.appletStatus", applet.status))} ·{" "}
           {t("automations.version", { version: applet.latestVersion })}

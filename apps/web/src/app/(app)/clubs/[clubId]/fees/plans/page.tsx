@@ -20,6 +20,7 @@ import {
 import { money } from "../../../../../../components/billing.tsx";
 import { date, feeAccess, FeesNav } from "../../../../../../components/fees.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubGroups, getFeeExemptions, getFeePlans } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -62,7 +63,7 @@ export default async function FeePlansPage({ params, searchParams }: Props) {
       : t(enumKey("fees.periods", p.period.kind));
   return (
     <div className="space-y-6" data-testid="fee-plans">
-      <h1 className="text-2xl font-semibold">{t("fees.plansTitle")}</h1>
+      <PageHeading helpTopic="fees.plans">{t("fees.plansTitle")}</PageHeading>
       <FeesNav clubId={club.id} current="plans" manage />
       <FormError code={query.error} />
       {query.created ? <Notice>{t("fees.planCreated")}</Notice> : null}

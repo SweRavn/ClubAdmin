@@ -11,6 +11,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClubBadges } from "../../../../../server/data.ts";
 
 type Props = {
@@ -54,7 +55,7 @@ export default async function ClubBadgesPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="club-badges">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("badges.title")}</h1>
+        <PageHeading helpTopic="badges.catalogue">{t("badges.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("badges.clubIntro")}</p>
       </div>
       <FormError code={query.error} />

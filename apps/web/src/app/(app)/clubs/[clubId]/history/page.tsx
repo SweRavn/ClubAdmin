@@ -68,6 +68,7 @@ export default async function ClubHistoryPage({ params, searchParams }: Props) {
         </>
       ) : null}
       <HistoryView
+        helpTopic="history.club"
         title={scope ? club.name : t("history.clubTitle")}
         back={{ href: `/clubs/${club.id}`, label: club.name }}
         apiPath={`clubs/${club.id}`}

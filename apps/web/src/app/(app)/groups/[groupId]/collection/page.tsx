@@ -19,6 +19,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { collectionInputOf, RULE_KINDS } from "../../../../../server/collection-form.ts";
 import {
   getClubGroups,
@@ -74,9 +75,9 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="groups.sections">
           {t("sections.collectionHeading", { group: group.name })}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">{t("sections.collectionHint")}</p>
         {query.saved ? <Notice>{t("groupForm.saved")}</Notice> : null}
         {query.updated ? <Notice>{t("sections.collectionSaved")}</Notice> : null}

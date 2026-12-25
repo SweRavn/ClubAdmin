@@ -14,6 +14,8 @@ import { AutomationsModule } from "./modules/automations/index.ts";
 import { BackgroundChecksModule } from "./modules/background-checks/index.ts";
 import { BackupsModule } from "./modules/backups/index.ts";
 import { BadgesModule } from "./modules/badges/index.ts";
+import { BookingsModule } from "./modules/bookings/index.ts";
+import { BudgetsModule } from "./modules/budgets/index.ts";
 import { CalendarModule } from "./modules/calendar/index.ts";
 import { CarpoolsModule } from "./modules/carpools/index.ts";
 import { CashDesksModule } from "./modules/cash-desks/index.ts";
@@ -51,6 +53,7 @@ import { PluginsModule } from "./modules/plugins/index.ts";
 import { PrivacyModule } from "./modules/privacy/index.ts";
 import { ProgrammesModule } from "./modules/programmes/index.ts";
 import { ProtectionModule } from "./modules/protection/index.ts";
+import { PublicPagesModule } from "./modules/public-pages/index.ts";
 import { RepertoireModule } from "./modules/repertoire/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
@@ -88,6 +91,7 @@ const MODULES = [
   MeetingsModule,
   CarpoolsModule,
   ExpensesModule,
+  BookingsModule,
   DutiesModule,
   PluginsModule,
   GrantsModule,
@@ -99,10 +103,12 @@ const MODULES = [
   PaymentsModule,
   FeesModule,
   CashDesksModule,
+  BudgetsModule,
   MatchesModule,
   ActivityProfilesModule,
   RepertoireModule,
   BadgesModule,
+  PublicPagesModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

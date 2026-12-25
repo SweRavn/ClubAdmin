@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { AppletEditor } from "../../../../../../../components/applet-editor.tsx";
 import { automationAccess } from "../../../../../../../components/automations.tsx";
 import { FormError } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -31,7 +32,7 @@ export default async function NewAppletPage({ params, searchParams }: Props) {
         </a>
       </p>
       <div>
-        <h1 className="text-2xl font-semibold">{t("automations.editor.newTitle")}</h1>
+        <PageHeading helpTopic="automations.build">{t("automations.editor.newTitle")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.editor.intro")}</p>
       </div>
       <FormError code={query.error} />

@@ -2,11 +2,13 @@
 // The club's protected members (P1.12): the register filtered to members
 // with protected identity, with the source and when the club set it. Club
 // managers only; linked from the club page and from the managers' notices.
+import { helpAddress } from "@laganda/help";
 import { enumKey } from "@laganda/i18n";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getMyClubs, getRegister } from "../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
@@ -30,10 +32,10 @@ export default async function ProtectedMembersPage({ params }: Props) {
   const protectedLabel = t("protected.tooltip");
   return (
     <div className="space-y-4" data-testid="protected-members">
-      <h1 className="text-2xl font-semibold">{t("protection.protectedMembers")}</h1>
+      <PageHeading helpTopic="protection.members">{t("protection.protectedMembers")}</PageHeading>
       <p className="text-muted">{t("protection.protectedMembersIntro")}</p>
       <p className="text-sm">
-        <a href="/help/protected-identity" className="underline">
+        <a href={helpAddress(locale, "protected-identity")} className="underline">
           {t("protection.help")}
         </a>
       </p>

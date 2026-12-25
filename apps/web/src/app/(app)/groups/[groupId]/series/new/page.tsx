@@ -13,6 +13,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { weekRange } from "../../../../../../components/agenda.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   SeriesFields,
   seriesValuesFromQuery,
@@ -72,7 +73,7 @@ export default async function NewSeriesPage({ params, searchParams }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("series.newTitle")}</h1>
+      <PageHeading helpTopic="activities.series">{t("series.newTitle")}</PageHeading>
       <p>{t("series.intro")}</p>
       <FormError code={preview && "error" in preview ? preview.error : query.error} />
 

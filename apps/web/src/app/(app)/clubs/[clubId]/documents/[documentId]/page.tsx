@@ -20,6 +20,7 @@ import {
   VersionState,
 } from "../../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getClubGroups,
   getClubRolesIfAllowed,
@@ -63,7 +64,7 @@ export default async function DocumentPage({ params, searchParams }: Props) {
             </span>
           ))}
         </nav>
-        <h1 className="text-2xl font-semibold">{document.name}</h1>
+        <PageHeading helpTopic="documents.read">{document.name}</PageHeading>
         <AudienceText entries={detail.audience} roles={roles?.items ?? null} />
         {document.deleteAfter ? (
           <p className="text-sm text-muted" data-testid="delete-after">

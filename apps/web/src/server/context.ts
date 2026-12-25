@@ -11,6 +11,7 @@ import { after } from "next/server";
 import { cache } from "react";
 
 import { currentPath, getClub, getGroup, getMe, getMyClubs, getSession } from "./data.ts";
+import { helpLocaleInPath, isHelpPath } from "./help-path.ts";
 import { lastClub, rememberClub } from "./last-club.ts";
 
 /** Set by a small script in the browser (BrowserTimeZone) with its IANA time zone. */
@@ -75,6 +76,8 @@ export const getCurrentClub = cache(async (): Promise<CurrentClub | null> => {
 });
 
 export const resolveLocale = cache(async (): Promise<Locale> => {
+  const addressed = helpLocaleInPath(await currentPath());
+  if (addressed) return addressed;
   if (await getSession()) {
     const me = await quietly(getMe);
     if (me?.preferences.locale) return me.preferences.locale;
@@ -86,8 +89,9 @@ export const resolveLocale = cache(async (): Promise<Locale> => {
   return accepted ? negotiateLocale(accepted) : DEFAULT_LOCALE;
 });
 
-/** The browser's zone, if it told us (cookie). */
+/** The browser's zone, if it told us (cookie; public pages read none). */
 export const browserTimeZone = cache(async (): Promise<string | null> => {
+  if (isHelpPath(await currentPath())) return null;
   const value = (await cookies()).get(TIME_ZONE_COOKIE)?.value;
   return isTimeZone(value) ? value : null;
 });

@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupFolders, markDocumentsSeen } from "../../../../../server/data.ts";
 
 type Props = {
@@ -33,7 +34,7 @@ export default async function GroupDocumentsPage({ params, searchParams }: Props
             {group.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("documents.title")}</h1>
+        <PageHeading helpTopic="documents.group">{t("documents.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("documents.groupIntro")}</p>
       </div>
       <FormError code={query.error} />

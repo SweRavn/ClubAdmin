@@ -146,6 +146,61 @@ The tests sign up through the real Zitadel pages (reading the code from
 Mailpit), enrol TOTP through Zitadel's API (hence the token), and log in with
 DEV_AUTH. CI runs them in the services job.
 
+## Help texts
+
+The help on `/help` is written in Markdown, `packages/help/content/<locale>/<page>.md`
+(P3.14). A page answers one question in at most a screen or two. sv is
+written first; en and nb come in the same change, with the same sections.
+`take-attendance.md` and `answer-activity.md` are the models for tone and form.
+
+To add a page:
+
+1. Write the three files. Front matter:
+
+   | Field | Meaning |
+   |---|---|
+   | `id` | the file's name; the page's address is `/help/<locale>/<id>` |
+   | `title`, `summary` | "Så tar du närvaro"; one sentence |
+   | `guides` | the guides it is in and its place there: `leader 40, member 90` (`packages/help/src/guides.ts`); leave gaps between the numbers |
+   | `permissions` | any one of them is enough, e.g. `activity.attendance.manage`; leave the field out when everyone can do it |
+   | `screens` | the web pages it is about, written as in `src/app`: `/me/tasks` |
+   | `keywords` | other words people search for (optional) |
+   | `related` | pages worth reading next (optional) |
+   | `updated` | the date of the last real change |
+
+   In the text: headings `## Rubrik {#section}` (the same `section` in every
+   language), `[text](help:page#section)` for links within the help,
+   `> text` for a "Tänk på" note, `{product}` for the product's name, and
+   lists, bold and `https:` links as usual. No HTML.
+2. Quote the words on buttons and headings exactly as they stand in the
+   catalogue, in the language's quotation marks: ”…”, “…”, «…». A test finds
+   quoted words that no longer exist, so do not use these marks for anything else.
+3. Point the topic to it. Every web page declares one,
+   `<PageHeading helpTopic="attendance.take">`, or stands in
+   `apps/web/src/help-exclusions.ts` with a reason. The topic is listed in
+   `HELP_TOPICS` (`packages/help/src/topics.ts`) with its page and section, and
+   the one or two sentences the "?" opens are the message `helpTopics.<topic>`
+   in sv, en and nb. A field gets its own with `<HelpButton topic about>` beside
+   its label.
+4. `pnpm --filter @laganda/help test` and `pnpm --filter @laganda/help build`
+   say what is wrong: missing languages, sections, permissions, links, quotes.
+   `pnpm --filter @laganda/web exec vitest run src/help-topics.test.ts` checks
+   the pages' topics.
+
+`HELP_TOPICS_WAITING` has the topics of pages that were there before the help
+and wait for their text, with the set (E1 to E6) they are written in. They
+show no "?". Whoever writes the text moves the line to `HELP_TOPICS`. A new
+page never goes there.
+
+The web app builds the pages when it starts or is built (`next.config.ts`
+writes `packages/help/dist/help.json`). While writing, run
+`pnpm --filter @laganda/help dev` beside it (`pnpm dev` does): a saved file
+shows after a reload. The help is public: write nothing about how abuse is
+found, thresholds or operators' addresses.
+
+`![Alt text](shot:<id>)` is a place for a picture. It is left out until there
+is a screenshot with that ID (P3.14 part D).
+
 ## API and worker
 
 `pnpm dev` also starts the API (port 4000) and the worker in watch mode; they

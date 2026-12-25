@@ -30,6 +30,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import {
   currentPath,
   getAccountingSettings,
@@ -88,9 +89,12 @@ export default async function FiscalYearPage({ params, searchParams }: Props) {
         </a>
       </p>
       <div className="space-y-1">
-        <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold">
+        <PageHeading
+          helpTopic="accounting.year"
+          className="flex flex-wrap items-center gap-3 text-2xl font-semibold"
+        >
           {t("accounting.yearPage.heading", { year: yearLabel(year) })} <YearStatus year={year} />
-        </h1>
+        </PageHeading>
         <p className="text-muted">
           {formatDay(year.startsOn, locale)} – {formatDay(year.endsOn, locale)} · {year.currency}
           {year.lockedThrough && year.status === "open"

@@ -395,6 +395,42 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   hash, `PASSWORD_BREACH_RANGE_URL`), `api.riksbank.se` (exchange rates).
   Email, push, payments and backups go to the hosts the operator configures.
 
+### Public club pages (P3.11, ADR 0077)
+
+- The only personal data the product gives to somebody who has not logged in.
+  A visitor's request has an anonymous actor and **no tenant**: row-level
+  security gives it nothing, and it reads through `SECURITY DEFINER`
+  functions (`app.public_*`, migration 0104) that answer with ready-made JSON
+  for clubs whose page is on. The helper that sets the tenant inside them is
+  granted to no role. `app.publishable_people` decides who may be named and
+  never returns a child's family name.
+- Answers are closed schemas without person IDs. A test walks every public
+  answer of the demo data for IDs, birth dates, children's family names and
+  login addresses; another asks the database directly as a visitor.
+- A page that is off answers exactly as one that does not exist.
+- **The web's proxy** takes `Cookie` and `Authorization` away from requests to
+  `/c/*` before anything else sees them, sets a header the browser cannot set
+  itself, and answers with a CSP that allows images from the site only, no
+  connections and no forms. No cookie is set.
+- The club's texts are shown as text or as the shared Markdown subset; its
+  colours are parsed and computed, never written through; its logo is
+  re-encoded by the worker and never an SVG.
+- Rate limits per address: 120 page requests and 600 pictures a minute.
+- Withdrawals and the protected flag take effect at the next request, on every
+  instance; if the cache's invalidation is lost, within 60 seconds.
+### Facility booking (P3.15, ADR 0079)
+- **A space is never let twice.** The units of confirmed bookings are held
+  apart by an exclusion constraint in the database, whatever the code does;
+  of two approvals at the same moment one gets `409 space_taken`.
+- **Deciding is a permission of its own** (`club.bookings.decide`), never on
+  behalf of someone. A leader asks for their group and cannot approve it.
+- **Who rents privately** is named, through the presenter, only to those who
+  decide, those who read the fees and the renter. The calendar, the checks
+  and "what is in the way" say "Uthyrd" to everyone else. Notes are read by
+  the renter and those who decide. Notices and events carry IDs, place and
+  time.
+- Only adults rent, for themselves.
+
 ### Data protection
 - TLS 1.3 to everyone who can (Caddy; 1.2 for older clients), with
   quantum-safe key exchange (X25519MLKEM768) where the client supports it, and
@@ -471,6 +507,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   inline styles, no Trusted Types); the production build is checked in CI
   (ADR 0027). No analytics or third-party scripts; URLs carry IDs only, never
   personal data.
+- The help (`/help/...`, P3.14) is public and the same for everyone: the
+  server reads no session or other cookie there and sets none (`getSession`
+  answers null), so nothing about a person can end up in a page or a cache.
 - "Viewing as" a ward is session state in the BFF; the browser cannot send
   `X-On-Behalf-Of` itself (the BFF drops it and sets it from the session).
 - User content (rich text) sanitised server-side with an allow list.

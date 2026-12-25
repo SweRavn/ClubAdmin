@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { EventFields } from "../../../../../components/event-fields.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { formDraft, getEvent, getLocations } from "../../../../../server/data.ts";
 
 type Props = {
@@ -35,7 +36,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
           {event.title}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("events.editTitle")}</h1>
+      <PageHeading helpTopic="events.plan">{t("events.editTitle")}</PageHeading>
       <FormError code={query.error} />
       <ActionForm action="update-event" guard className="space-y-6" testId="edit-event-form">
         <input type="hidden" name="eventId" value={event.id} />

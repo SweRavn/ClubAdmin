@@ -10,6 +10,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm } from "../../../../components/action-form.tsx";
 import { FormError } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getNotifications } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -35,7 +36,7 @@ export default async function NotificationsPage({ searchParams }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">{t("notifications.title")}</h1>
+        <PageHeading helpTopic="notifications.inbox">{t("notifications.title")}</PageHeading>
         <a href="/me/notifications/settings" className="ml-auto text-sm underline">
           {t("notifications.settingsLink")}
         </a>

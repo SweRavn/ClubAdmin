@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { SecondFactorLink } from "../../../../../../components/second-factor-link.tsx";
 import { getClub, getMemberExports, getMyClubs } from "../../../../../../server/data.ts";
 import { registerParams } from "../../../../../../server/register-query.ts";
@@ -43,7 +44,7 @@ export default async function MemberExportsPage({ params, searchParams }: Props)
           {t("nav.members")}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("memberExports.title")}</h1>
+      <PageHeading helpTopic="members.export">{t("memberExports.title")}</PageHeading>
       <p>{t("memberExports.intro")}</p>
       {search.requested ? <Notice>{t("memberExports.requested")}</Notice> : null}
       <FormError code={search.error} />

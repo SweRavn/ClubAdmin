@@ -11,8 +11,11 @@ export {
   canManageEvent,
   canManageGroupActivities,
   canManageProgramme,
+  canManagePublicPage,
+  canMarkPublic,
   canPlaceGroupUnder,
   canPostInChat,
+  canReadBookings,
   canReadCashDesk,
   canReadChat,
   canReadDocuments,
@@ -24,6 +27,7 @@ export {
   canRespondInGroup,
   canSendAnnouncements,
   clubPermissions,
+  isBookingRenter,
   matchToolsOf,
   parentRefOf,
   paysFor,
@@ -32,6 +36,7 @@ export {
   profileAccess,
   registerAccess,
   seesClubContact,
+  seesPrivateRenters,
 } from "./authorization.policy.ts";
 export { AuthorizationService } from "./authorization.service.ts";
 export { AuthorizationCache } from "./authorization-cache.ts";
@@ -40,6 +45,7 @@ export { PersonVisibility, type Visibility } from "./person-visibility.service.t
 export type {
   ActivityResource,
   AnnouncementResource,
+  BookingRequestResource,
   CashDeskResource,
   ChatResource,
   ClubResource,
@@ -60,6 +66,7 @@ export {
 export { MemberImportPresenter } from "./presenters/member-import.presenter.ts";
 export { PersonPresenter, type PresentablePerson } from "./presenters/person.presenter.ts";
 export { PersonProfilePresenter } from "./presenters/person-profile.presenter.ts";
+export { PublicPersonPresenter } from "./presenters/public-person.presenter.ts";
 export {
   type PresentableRegisterRow,
   type RegisterPerson,

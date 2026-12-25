@@ -13,6 +13,7 @@ import {
 } from "../../../../../components/action-form.tsx";
 import { AudienceFields } from "../../../../../components/documents.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getClub,
   getClubFolders,
@@ -46,7 +47,7 @@ export default async function ClubDocumentsPage({ params, searchParams }: Props)
             {club.name}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">{t("documents.title")}</h1>
+        <PageHeading helpTopic="documents.manage">{t("documents.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("documents.intro")}</p>
       </div>
       <FormError code={query.error} />

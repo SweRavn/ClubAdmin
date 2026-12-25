@@ -15,6 +15,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   sourceName,
   SourceStatus,
@@ -57,7 +58,7 @@ export default async function WatchSourcesPage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="watch-sources">
       <div>
-        <h1 className="text-2xl font-semibold">{t("watches.title")}</h1>
+        <PageHeading helpTopic="watches.club">{t("watches.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">
           {access.manage ? t("watches.keywordsHelp") : t("watches.readOnly")}
         </p>

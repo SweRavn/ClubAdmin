@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getGroup, getGroupMembers, getMe, requireId } from "../../../../../../server/data.ts";
 
 type Params = {
@@ -31,7 +32,7 @@ export default async function NewChannelPage({ params, searchParams }: Params) {
   const people = (roster?.items ?? []).filter((r) => r.person.id !== me.personId);
   return (
     <div className="max-w-xl space-y-4">
-      <h1 className="text-2xl font-semibold">{t("chat.newChannel")}</h1>
+      <PageHeading helpTopic="chat.create">{t("chat.newChannel")}</PageHeading>
       <p className="text-sm text-muted">{t("chat.groupChannelsHint")}</p>
       {group ? <p className="text-muted">{group.name}</p> : null}
       <FormError code={query.error} />

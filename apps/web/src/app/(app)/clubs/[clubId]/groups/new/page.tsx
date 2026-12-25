@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass } from "../../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { GroupFields } from "../../../../../../components/group-fields.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { formDraft, getClub, getClubGroups, getMyClubs } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -53,7 +54,7 @@ export default async function NewGroupPage({ params, searchParams }: Props) {
           {t("groups.title", { club: club.name })}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t(titleKey(only))}</h1>
+      <PageHeading helpTopic="groups.create">{t(titleKey(only))}</PageHeading>
       {only ? (
         <p className="text-sm text-muted">
           {t(only === "section" ? "sections.sectionHint" : "sections.collectionHint")}

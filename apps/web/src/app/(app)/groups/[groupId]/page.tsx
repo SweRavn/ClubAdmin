@@ -9,6 +9,7 @@ import {
   type GroupDetail,
   type GroupFunction,
   type GroupTree,
+  PUBLIC_GROUP_KINDS,
 } from "@laganda/shared";
 import { EmptyState, personLabel, PersonName, RoleBadge } from "@laganda/ui";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -25,12 +26,14 @@ import { Notice } from "../../../../components/form-error.tsx";
 import { membersOfGroup } from "../../../../components/group-membership.ts";
 import { HistoryLink } from "../../../../components/history-view.tsx";
 import { LazyGroupRoster } from "../../../../components/lazy-group-roster.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { RosterEntry } from "../../../../components/roster-entry.tsx";
 import { SubscribeCalendar } from "../../../../components/subscribe-calendar.tsx";
 import {
   getCarpoolSummaries,
   getClub,
   getClubGroups,
+  getEntitlements,
   getGroup,
   getGroupCalendarIfAllowed,
   getGroupChatsIfAllowed,
@@ -40,6 +43,7 @@ import {
   getMe,
   getMyCarpoolSettings,
   getMyGroups,
+  getMyPermissions,
   getMyWards,
   getSchedule,
 } from "../../../../server/data.ts";
@@ -79,7 +83,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
     noActivities ? null : getGroupCalendarIfAllowed(groupId, range.from, range.to),
     hasTree ? getGroupTree(groupId) : null,
   ]);
-  const [club, groups, events, me, myGroups, wards, mySchedule] = await Promise.all([
+  const [club, groups, events, me, myGroups, wards, mySchedule, permissions] = await Promise.all([
     getClub(group.clubId),
     getClubGroups(group.clubId),
     // Events (P1.6): for those who see the group's activities.
@@ -89,7 +93,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
     getMyWards(),
     // My family's answers on the group's activities (P2.7c), as in "Mitt schema".
     calendar ? getSchedule(range.from, range.to).catch(() => null) : null,
+    getMyPermissions(group.clubId),
   ]);
+  // What the team shows on the club's public page (P3.11).
+  const publicPage =
+    PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) &&
+    !group.archived &&
+    (group.canManage ||
+      permissions.groups.some(
+        (g) => g.groupId === group.id && g.permissions.includes("group.public_page.manage"),
+      )) &&
+    // Off for the installation, or not in the club's plan: no link to a page that is not there.
+    (await getEntitlements(group.clubId))?.features.public_pages === true;
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f).
   const carpoolDefaults = calendar ? (await getMyCarpoolSettings()).settings : null;
   const mine = new Map((mySchedule?.items ?? []).map((e) => [e.activityId, e]));
@@ -186,14 +201,15 @@ export default async function GroupPage({ params, searchParams }: Params) {
             </>
           ) : null}
         </p>
-        <h1
+        <PageHeading
+          helpTopic="groups.home"
           className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold"
           data-testid="group-name"
         >
           {group.name}
           <RoleBadge label={t(enumKey("kinds", group.kind))} />
           {group.archived ? <RoleBadge label={t("groups.archived")} /> : null}
-        </h1>
+        </PageHeading>
         <HistoryLink clubId={group.clubId} href={`/groups/${group.id}/history`} />
         <p className="mt-1 text-sm">
           <a
@@ -339,6 +355,17 @@ export default async function GroupPage({ params, searchParams }: Params) {
               data-testid="group-manage-link"
             >
               {t("groupAdmin.manageLink")}
+            </a>
+          </p>
+        ) : null}
+        {publicPage ? (
+          <p className="mt-2">
+            <a
+              href={`/groups/${group.id}/public-page`}
+              className={secondaryButtonClass}
+              data-testid="group-public-page"
+            >
+              {t("publicSiteAdmin.team.link")}
             </a>
           </p>
         ) : null}
@@ -564,6 +591,14 @@ export default async function GroupPage({ params, searchParams }: Params) {
                       data-testid="new-series"
                     >
                       {t("series.newTitle")}
+                    </a>
+                    {/* Facility booking (P3.15): the group's times at the club's places. */}
+                    <a
+                      href={`/groups/${group.id}/bookings`}
+                      className={secondaryButtonClass}
+                      data-testid="group-bookings"
+                    >
+                      {t("facilities.groupTitle")}
                     </a>
                   </>
                 ) : null}

@@ -366,3 +366,13 @@ minutes and signing.
   narrowed to the group itself or some of its roles. A folder's audience
   may name either entry; folders, signing and meetings are otherwise
   unchanged.
+
+## Amendment (P3.10, ADR 0076, 2026-12-24)
+- **Documents the system makes.** `DocumentsService.storeGeneratedInTx`
+  makes a file with a waiting version, in the storage limit from the start
+  with the most it may take; the worker stores the PDF, records its real
+  size and hash and publishes it. No upload, no virus scan of our own PDF.
+  `createGeneratedFolderInTx` makes a folder for such files with an audience.
+- **Keys on agenda items** (`budget`, `annual_report`): from the country
+  packs' templates to the agenda, so that a paper finds its item whatever
+  the club calls it (`paperItemsInTx`, `attachPapersInTx`).

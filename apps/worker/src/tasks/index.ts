@@ -39,6 +39,8 @@ import { attendanceRetentionTask } from "./attendance.ts";
 import { auditStreamTask } from "./audit-stream.ts";
 import { automationsRetentionTask, automationsTimedTask } from "./automations.ts";
 import { backupMetricsTask } from "./backup-metrics.ts";
+import { bookingRetentionTask } from "./bookings.ts";
+import { budgetPapersTask, checkPeriodSumsTask } from "./budgets.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
@@ -65,6 +67,11 @@ import {
   purgeMemberTask,
 } from "./privacy.ts";
 import { anonymizeProfileViewsTask, profileViewsRetentionTask } from "./profile-views.ts";
+import {
+  cleanupPublicPicturesTask,
+  deletePublicPictureObjectsTask,
+  processPublicPictureTask,
+} from "./public-pages.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
@@ -163,9 +170,12 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "ops:backup_metrics": backupMetricsTask(deps.db),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
+    "bookings:retention": bookingRetentionTask(deps.db),
     "waitlists:offers": waitlistOffersTask(deps.db),
     "accounting:expire_reopenings": expireReopeningsTask(deps.db),
     // The books and team cash desks (#28, #37): the country pack's period, through the retention role.
+    "accounting:check_period_sums": checkPeriodSumsTask(deps.db),
+    "budgets:papers": budgetPapersTask(deps.db, deps.storage ?? null),
     "accounting:retention": accountingRetentionTask(deps.privacy?.retentionDb ?? null),
     // Payments (P3.6): seven years after the calendar year, through the retention role.
     "payments:retention": paymentsRetentionTask(deps.privacy?.retentionDb ?? null),
@@ -208,6 +218,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "pictures:delete_objects": pictureDeleteObjectsTask(deps.storage ?? null),
     "pictures:cleanup": pictureCleanupTask(deps.db, deps.storage ?? null),
+    "public_pages:process_picture": processPublicPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "public_pages:delete_objects": deletePublicPictureObjectsTask(deps.storage ?? null),
+    "public_pages:cleanup": cleanupPublicPicturesTask(deps.db, deps.storage ?? null),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
@@ -317,7 +334,9 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * and team cash desks past the country pack's period, with the notice 90
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
- * matches 180 days old (P3.22) daily at 03:26 UTC.
+ * matches 180 days old (P3.22) daily at 03:26 UTC; abandoned uploads to the
+ * public pages (P3.11) hourly at :33; facility bookings past
+ * their time (P3.15) daily at 04:57 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -326,6 +345,7 @@ export const crontab = [
   "*/5 * * * * ops:backup_metrics ?max=1",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
+  "57 4 * * * bookings:retention ?fill=2d",
   "7 5 * * * attendance:retention ?fill=2d",
   "*/10 * * * * members:expire_exports ?max=1",
   "17 * * * * members:purge_imports ?max=1",
@@ -345,6 +365,7 @@ export const crontab = [
   "43 5 * * * audit:retention ?fill=2d",
   "*/5 * * * * waitlists:offers ?max=1",
   "41 * * * * accounting:expire_reopenings ?max=1",
+  "11 2 * * * accounting:check_period_sums ?max=1",
   "37 3 * * * accounting:retention ?fill=2d",
   "53 5 * * * payments:retention ?fill=2d",
   "13 5 * * * calendar:retention ?fill=2d",
@@ -353,6 +374,7 @@ export const crontab = [
   "47 2 * * * chat:maintenance ?fill=2d",
   "29 * * * * documents:cleanup ?max=1",
   "31 * * * * pictures:cleanup ?max=1",
+  "33 * * * * public_pages:cleanup ?max=1",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "* * * * * announcements:due ?max=1",

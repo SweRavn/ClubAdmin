@@ -20,6 +20,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { VoucherForm } from "../../../../../../../components/voucher-form.tsx";
 import {
   currentPath,
@@ -95,9 +96,9 @@ export default async function VoucherPage({ params, searchParams }: Props) {
         </a>
       </p>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="accounting.vouchers">
           {number} · {voucher.text}
-        </h1>
+        </PageHeading>
         <p className="text-muted">
           {formatDay(voucher.date, locale)} ·{" "}
           <span data-testid="voucher-status">

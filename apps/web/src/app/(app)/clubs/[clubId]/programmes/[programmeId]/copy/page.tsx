@@ -3,6 +3,7 @@
 // made on the fly and not kept; everything but people.
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import {
   choicesOf,
   layoutRequest,
@@ -56,9 +57,9 @@ export default async function CopyProgrammePage({ params, searchParams }: Props)
             {programme.title}
           </a>
         </p>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="programmes.plan">
           {t("programmes.copyTitle", { title: programme.title })}
-        </h1>
+        </PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("programmes.copyIntro")}</p>
       </div>
       <ProgrammeLayout

@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The help topics (P3.14): what the "?" beside a heading or a field is
+// about. A page or screen names its topic; here the topic gets the help
+// page, and the section of it, that "Read more" opens. The one or two
+// sentences shown at once are the message `helpTopics.<topic>` in the
+// catalogues (packages/i18n).
+//
+// A new screen: add its topic here, its message in sv, en and nb, and the
+// page it leads to if there is none yet (docs/development.md, "Help texts").
+
+export const HELP_TOPICS = {
+  "activities.answer": { page: "answer-activity", section: "answer" },
+  "attendance.take": { page: "take-attendance", section: null },
+  "bookings.calendar": { page: "book-facility", section: "ask" },
+  "bookings.group": { page: "book-facility", section: null },
+  "bookings.mine": { page: "book-facility", section: null },
+  "bookings.request": { page: "book-facility", section: "answer" },
+  "bookings.requests": { page: "manage-bookings", section: "requests" },
+  "bookings.setup": { page: "manage-bookings", section: "setup" },
+  "chat.child": { page: "chat", section: "parents" },
+  "chat.create": { page: "chat", section: "leaders" },
+  "chat.mine": { page: "chat", section: null },
+  "chat.room": { page: "chat", section: null },
+  "protection.badge": { page: "protected-identity", section: null },
+  "protection.members": { page: "protected-identity", section: null },
+  "protection.mine": { page: "protected-identity", section: null },
+  "public-site.club": { page: "public-website", section: null },
+  "public-site.team": { page: "public-website", section: "team" },
+  "roles.club": { page: "roles", section: null },
+  "roles.edit": { page: "roles", section: "changes" },
+  "roles.holders": { page: "roles", section: "giving" },
+  "roles.mine": { page: "roles", section: null },
+  "safeguarding.case": { page: "chat", section: "officers" },
+  "safeguarding.cases": { page: "chat", section: "officers" },
+  "schedule.mine": { page: "answer-activity", section: null },
+} as const satisfies Record<string, { page: string; section: string | null }>;
+
+/** The sets the remaining texts are written in (P3.14 part E). */
+export const HELP_TEXT_SETS = {
+  E1: "members, guardians and young members",
+  E2: "leaders",
+  E3: "registrars and club managers",
+  E4: "treasurers",
+  E5: "secretaries, the board and safeguarding",
+  E6: "getting started",
+} as const;
+
+/**
+ * Topics whose text is not written yet, with the set it belongs to. Their
+ * pages show no "?" until the topic moves to HELP_TOPICS; the pages
+ * themselves then need no change. Nothing may be added here for a new page.
+ */
+export const HELP_TOPICS_WAITING = {
+  "account.language": "E1",
+  "account.overview": "E1",
+  "account.profile": "E1",
+  "account.second-factor": "E1",
+  "account.sessions": "E1",
+  "accounting.overview": "E4",
+  "accounting.reports": "E4",
+  "accounting.vouchers": "E4",
+  "accounting.year": "E4",
+  "activities.callup": "E2",
+  "activities.create": "E2",
+  "activities.series": "E2",
+  "announcements.read": "E1",
+  "announcements.write": "E2",
+  "attendance.summary": "E2",
+  "automations.build": "E3",
+  "automations.club": "E3",
+  "badges.award": "E2",
+  "badges.catalogue": "E2",
+  "calendar.club": "E2",
+  "calendar.subscribe": "E1",
+  "carpools.group": "E2",
+  "carpools.mine": "E1",
+  "cash-desks.club": "E4",
+  "cash-desks.contributions": "E2",
+  "cash-desks.group": "E2",
+  "club.administration": "E3",
+  "club.administrators": "E3",
+  "club.billing": "E4",
+  "club.create": "E6",
+  "club.home": "E1",
+  "club.locations": "E3",
+  "club.managers": "E3",
+  "club.plugins": "E3",
+  "club.settings": "E6",
+  "dietary.kitchen": "E2",
+  "dietary.mine": "E1",
+  "documents.group": "E2",
+  "documents.manage": "E5",
+  "documents.read": "E1",
+  "documents.storage": "E5",
+  "duties.plan": "E2",
+  "events.club": "E1",
+  "events.plan": "E5",
+  "events.register": "E1",
+  "expenses.attest": "E4",
+  "expenses.claim": "E2",
+  "family.adult": "E1",
+  "family.mine": "E1",
+  "fees.group": "E2",
+  "fees.invoices": "E4",
+  "fees.overview": "E4",
+  "fees.plans": "E4",
+  "fees.reminders": "E4",
+  "fees.runs": "E4",
+  "fees.settings": "E4",
+  "governing.documents": "E5",
+  "grants.report": "E4",
+  "groups.archive": "E3",
+  "groups.club": "E1",
+  "groups.create": "E6",
+  "groups.edit": "E2",
+  "groups.home": "E1",
+  "groups.members": "E2",
+  "groups.parts": "E2",
+  "groups.profile": "E3",
+  "groups.sections": "E3",
+  "history.audit": "E3",
+  "history.club": "E3",
+  "history.record": "E3",
+  "joining.find": "E1",
+  "matches.formats": "E2",
+  "matches.playing-time": "E2",
+  "matches.record": "E2",
+  "matches.rules": "E2",
+  "meetings.agenda": "E5",
+  "members.add": "E3",
+  "members.applications": "E3",
+  "members.duplicates": "E3",
+  "members.export": "E3",
+  "members.import": "E6",
+  "members.invite": "E3",
+  "members.profile": "E3",
+  "members.register": "E3",
+  "notifications.inbox": "E1",
+  "notifications.settings": "E1",
+  "payments.club": "E4",
+  "payments.mine": "E1",
+  "privacy.club": "E3",
+  "privacy.delete": "E1",
+  "privacy.group-consents": "E2",
+  "privacy.leave": "E1",
+  "privacy.mine": "E1",
+  "programmes.plan": "E2",
+  "protection.access-log": "E1",
+  "protection.views": "E3",
+  "repertoire.works": "E2",
+  "safeguarding.background-checks": "E5",
+  "safeguarding.my-check": "E1",
+  "sizes.club": "E3",
+  "sizes.group": "E2",
+  "sizes.mine": "E1",
+  "tasks.mine": "E1",
+  "waitlists.manage": "E3",
+  "waitlists.mine": "E1",
+  "watches.club": "E5",
+} as const satisfies Record<string, keyof typeof HELP_TEXT_SETS>;
+
+/** A topic with a text. */
+export type HelpTopic = keyof typeof HELP_TOPICS;
+/** What a page may declare. */
+export type HelpTopicId = HelpTopic | keyof typeof HELP_TOPICS_WAITING;
+
+export const hasHelp = (topic: HelpTopicId): topic is HelpTopic =>
+  Object.hasOwn(HELP_TOPICS, topic);

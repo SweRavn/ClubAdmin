@@ -6,6 +6,7 @@ import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ChatRow } from "../../../../../../components/chat-parts.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getMyWards, getWardChats, requireId } from "../../../../../../server/data.ts";
 
 type Props = { params: Promise<{ personId: string }> };
@@ -31,10 +32,13 @@ export default async function WardChatsPage({ params }: Props) {
           {t("family.title")}
         </a>
       </p>
-      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">
+      <PageHeading
+        helpTopic="chat.child"
+        className="flex flex-wrap items-center gap-2 text-2xl font-semibold"
+      >
         {ward ? <PersonName person={ward.person} protectedLabel={t("protected.tooltip")} /> : null}
         <span>· {t("chat.wardChats")}</span>
-      </h1>
+      </PageHeading>
       <p className="max-w-prose text-sm text-muted">{t("chat.wardChatsHelp")}</p>
       {page.items.length === 0 ? (
         <p className="text-muted">{t("chat.wardChatsEmpty")}</p>

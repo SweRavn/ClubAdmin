@@ -11,6 +11,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, secondaryButtonClass } from "../../../../components/action-form.tsx";
 import { type Family, MyDutiesSection } from "../../../../components/duties.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMe, getMyClubs, getMyDuties, getMyTasks, getMyWards } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -54,7 +55,7 @@ export default async function MyTasksPage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t("tasks.title")}</h1>
+        <PageHeading helpTopic="tasks.mine">{t("tasks.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("tasks.intro")}</p>
       </div>
       <FormError code={query.error} />

@@ -10,6 +10,7 @@ import {
   yearLabel,
 } from "../../../../../../../components/accounting.tsx";
 import { FormError } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import { VoucherForm } from "../../../../../../../components/voucher-form.tsx";
 import {
   formDraft,
@@ -59,9 +60,9 @@ export default async function NewVoucherPage({ params, searchParams }: Props) {
           {t("accounting.vouchers.title")}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">
+      <PageHeading helpTopic="accounting.vouchers">
         {t("accounting.vouchers.newIn", { year: yearLabel(year) })}
-      </h1>
+      </PageHeading>
       <FormError code={query.error} />
       <VoucherForm
         clubId={club.id}

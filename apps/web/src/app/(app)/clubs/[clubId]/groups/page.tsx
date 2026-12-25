@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 
 import { secondaryButtonClass } from "../../../../../components/action-form.tsx";
 import { Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getClub, getClubGroups, getMyClubs, getMyGroups } from "../../../../../server/data.ts";
 
 type Params = {
@@ -101,7 +102,7 @@ export default async function GroupsPage({ params, searchParams }: Params) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t("groups.title", { club: club.name })}</h1>
+        <PageHeading helpTopic="groups.club">{t("groups.title", { club: club.name })}</PageHeading>
         {canCreate ? (
           <span className="flex flex-wrap gap-2">
             <a

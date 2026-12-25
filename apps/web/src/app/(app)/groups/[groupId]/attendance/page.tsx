@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 
 import { buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupAttendance, requireId } from "../../../../../server/data.ts";
 
 type Props = {
@@ -52,7 +53,7 @@ export default async function GroupAttendancePage({ params, searchParams }: Prop
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("attendance.summary")}</h1>
+      <PageHeading helpTopic="attendance.summary">{t("attendance.summary")}</PageHeading>
       <form
         method="get"
         className="flex flex-wrap items-end gap-3"

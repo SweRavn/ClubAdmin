@@ -619,6 +619,26 @@ schedule (Ola left two years ago).
   Örnen, Räven) and the club's five badges. All of Bävern and Sofie have
   "Knopar", Sofie and two in Örnen "Elden"; nobody has "Naturen", which the
   request budgets and the app's Maestro flow give.
+- **Public pages** (P3.11, `apps/api/src/seed/steps/public-pages.ts`), at
+  `/c/<slug>`: Strandviken's (`strandvikens-vk`) is on, in the theme `bold`,
+  blue and a yellow that the page makes darker, with all squads allowed. F2017
+  shows its squad: Elsa and Maja, with a guardian's yes; Alva and the others
+  have not said yes. Herr senior shows its leaders, squad, matches and
+  training times. Contacts: the chair (Anna) and "Kansli". IK Norrbacka's
+  (`ik-norrbacka`) is on, in `clear`, squads of adults only; P2012 shows its
+  leader Ahmed, results and times. Oskar has said yes to his name, and waits
+  for a guardian's yes on Anna's `/me/privacy`. Fjordvik's is off, with a
+  preview in Norwegian in `classic`. Try the settings as Anna
+  (`/clubs/<svk>/public-site`) and the team's as Erik
+  (`/groups/<svk-f2017>/public-page`).
+- **Facility booking** (P3.15 part A, `apps/api/src/seed/steps/bookings.ts`):
+  Strandvikens sporthall can be booked as the whole hall, two halves and
+  three courts (six units), open 07–22. Groups book directly except on
+  Sundays, and members may rent. F2017 and Herr senior have their training
+  times confirmed for ten weeks. F2017 asks for the hall on ten Sundays, two
+  of which the floor is cleaned; Anna asks for Bana 3 for a children's party.
+  Try `/clubs/<svk>/facilities` as Mats (requests and settings), as Erik
+  (book for F2017) and as Mikael (only "Uthyrd" for private renters). IKN and FIL do not book places.
 - **Match documentation** (P3.22, `apps/api/src/seed/steps/matches.ts`): IKN
   P2012 has two finished matches documented by Ahmed, seven a side: nine
   days ago (Åbro BK) with two substitutions, two days ago (Lindby IF) with

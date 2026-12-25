@@ -225,6 +225,9 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       source: text("source"),
       club_note: "name_only",
       revoked_reason: text("revoked_reason"),
+      guardian_confirmed_by_person_id: "hidden",
+      guardian_confirmed_at: datetime("guardian_confirmed_at"),
+      withdrawn_by_guardian_person_id: "hidden",
     },
   },
   {
@@ -681,6 +684,9 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",
+      public_squads: "name_only",
+      public_post_approval: "name_only",
+      public_children_months: num("public_children_months"),
       access_state: "name_only",
       attendance_lock_days: num("attendance_lock_days"),
       attendance_retention_months: num("attendance_retention_months"),
@@ -975,6 +981,14 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "a mileage claim and its decision: in Mina utlägg and the attesters' queue, in the audit log (expense.claim.*)",
   "public.expense_claim_lines":
     "a claim's drives and amounts: shown with the claim, created with it (expense.claim.submitted)",
+  // Facility booking (P3.15, ADR 0079): on the requests' and the setup's
+  // pages, and in the audit log.
+  "public.booking_places": "how a place is booked: on its setup page (booking_place.*)",
+  "public.booking_spaces": "a place's spaces and their units: on its setup page (booking_place.*)",
+  "public.booking_hours": "a place's opening hours: on its setup page (booking_place.*)",
+  "public.booking_requests":
+    "who asked for a space and the answer, with a note only the two sides read: on the request's page (booking_request.*)",
+  "public.bookings": "the times of a request: on the request's page (booking.*, booking_request.*)",
   // Volunteer duties (P2.6): the catalogue, quotas and settings on their
   // pages, every change in the audit log (duty.*); swaps and unavailability
   // are the person's own, shown where they are made.
@@ -1098,6 +1112,17 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "who has a badge (IDs only): on the person's page (person.badge.given, person.badge.taken_back)",
   "public.activity_works":
     "what is played at an activity (no personal data): on its page (activity.works.changed)",
+  // Public club pages (P3.11, ADR 0077).
+  "public.club_public_sites":
+    "the club's public page (no personal data but who turned it on): on its settings page (public_site.*)",
+  "public.group_public_settings":
+    "what a group shows on the public page (no personal data): on the team's page (public_site.group_changed)",
+  "public.public_marks":
+    "single things shown or hidden on the public page (IDs only): where the thing is (public_site.thing_shown, .thing_hidden)",
+  "public.public_contacts":
+    "the public contacts, roles and functions (no people): on the settings page (public_site.contacts_changed)",
+  "public.public_pictures":
+    "the public page's pictures (type and size): on the settings page (public_site.logo_added)",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",
@@ -1127,6 +1152,19 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "transfers between desks and the club: in the desks' ledgers (cash_desk.transferred)",
   "public.cash_desk_reconciliations":
     "reconciliations of a desk: on the desk's page (cash_desk.reconciled)",
+  // Club budgets (P3.10): every change in the audit log (budget.*); the
+  // record history keeps the lines' earlier amounts for the auditor.
+  "public.budget_settings":
+    "who adopts the club's budget (no personal data): on the budget pages (budget.settings.changed)",
+  "public.budget_categories":
+    "the club's budget categories (no personal data): on the categories page (budget.category.*)",
+  "public.budgets": "the club's budgets (no personal data): on the budget pages (budget.*)",
+  "public.budget_versions":
+    "a budget's versions, never changed once adopted: on the budget's page (budget.version.*)",
+  "public.budget_lines":
+    "budgeted amounts (no personal data): in the budget's editor (budget.lines.changed)",
+  "public.budget_papers":
+    "PDFs made for a meeting (figures and IDs): on the budget's page (budget.papers.*)",
   // Automations (P3.18): the catalogue and a club's installations, every
   // change in the audit log (applet.*, automation.*).
   "public.applets":

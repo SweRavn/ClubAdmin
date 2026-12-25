@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getLeavePreview, requireId } from "../../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -37,9 +38,9 @@ export default async function LeavePage({ searchParams }: Props) {
   const invoices = preview.blockers.find((b) => b.code === "outstanding_invoices");
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">
+      <PageHeading helpTopic="privacy.leave">
         {t("privacy.leaveHeading", { club: preview.clubName })}
-      </h1>
+      </PageHeading>
       <FormError code={query.error} />
       <section className="space-y-2">
         <h2 className="font-semibold">{t("privacy.ends")}</h2>

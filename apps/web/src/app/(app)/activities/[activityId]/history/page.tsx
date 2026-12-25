@@ -14,6 +14,7 @@ export default async function ActivityHistoryPage({ params, searchParams }: Prop
   const activity = await getActivity(activityId);
   return (
     <HistoryView
+      helpTopic="history.record"
       title={activity.title}
       back={{ href: `/activities/${activity.id}`, label: activity.title }}
       apiPath={`activities/${activity.id}`}

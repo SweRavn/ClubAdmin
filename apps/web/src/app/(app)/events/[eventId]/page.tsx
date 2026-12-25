@@ -18,6 +18,7 @@ import {
 import { ClubTime } from "../../../../components/club-time.tsx";
 import { NoticeDocuments } from "../../../../components/documents.tsx";
 import { AgendaLink } from "../../../../components/meetings.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getAgenda } from "../../../../server/data.ts";
 
 async function EventAgendaLink({ eventId }: { eventId: string }) {
@@ -30,6 +31,7 @@ import { dietaryLabels } from "../../../../components/dietary.tsx";
 import { answerText, EventQuestions } from "../../../../components/event-questions.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
+import { PublicMarkChoice } from "../../../../components/public-mark.tsx";
 import {
   getEvent,
   getEventPayments,
@@ -80,9 +82,13 @@ export default async function EventPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold" data-testid="event-title">
+        <PageHeading
+          helpTopic="events.register"
+          className="text-2xl font-semibold"
+          data-testid="event-title"
+        >
           {event.title}
-        </h1>
+        </PageHeading>
         <HistoryLink clubId={event.clubId} href={`/events/${event.id}/history`} />
         <p className="text-muted">
           {time(event.startsAt)} – {time(event.endsAt)}
@@ -165,6 +171,14 @@ export default async function EventPage({ params, searchParams }: Props) {
       <NoticeDocuments kind="events" noticeId={event.id} clubId={event.clubId} />
       {/* The annual meeting's agenda (P2.4): once it has one, or for those who may write it. */}
       <EventAgendaLink eventId={event.id} />
+      {event.status === "published" ? (
+        <PublicMarkChoice
+          clubId={event.clubId}
+          item="events"
+          sourceId={event.id}
+          canManage={event.canManage}
+        />
+      ) : null}
 
       {event.mine.length > 0 ? (
         <section aria-labelledby="event-mine" className="space-y-4" data-testid="event-mine">

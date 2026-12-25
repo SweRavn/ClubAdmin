@@ -10,6 +10,7 @@ import { personLabel } from "@laganda/ui";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupConsents } from "../../../../../server/data.ts";
 
 type Props = {
@@ -39,9 +40,9 @@ export default async function GroupConsentsPage({ params, searchParams }: Props)
   const items = [...consents.items].sort((a, b) => rank(b) - rank(a));
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">
+      <PageHeading helpTopic="privacy.group-consents">
         {t("privacy.groupConsentsOf", { group: group.name })}
-      </h1>
+      </PageHeading>
       <form method="get" className="flex items-end gap-2">
         <label className="block space-y-1 text-sm">
           <span>{t("privacy.purpose")}</span>

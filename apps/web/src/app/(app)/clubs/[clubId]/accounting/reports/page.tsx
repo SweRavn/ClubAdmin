@@ -27,6 +27,7 @@ import {
 } from "../../../../../../components/accounting.tsx";
 import { inputClass, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   currentPath,
   getAccountingObjects,
@@ -103,7 +104,7 @@ export default async function ReportsPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6" data-testid="reports-page">
-      <h1 className="text-2xl font-semibold">{t("accounting.reports.title")}</h1>
+      <PageHeading helpTopic="accounting.reports">{t("accounting.reports.title")}</PageHeading>
       <AccountingTabs clubId={club.id} current="reports" />
       <FormError code={query.error ?? years.error ?? undefined} />
       {year ? (

@@ -1,0 +1,40 @@
+---
+id: take-attendance
+title: Så tar du närvaro
+summary: Markera vilka som är på träningen eller matchen, och rätta i efterhand om något blev fel.
+guides: leader 30
+permissions: activity.responses.read, activity.attendance.manage
+screens: /activities/[activityId]/attendance
+keywords: närvarolista, frånvaro, gäst, upprop, LOK-stöd
+related: answer-activity, protected-identity
+updated: 2026-12-24
+---
+
+Närvaron visar vilka som faktiskt var med. Föreningen kan behöva den när den söker bidrag.
+
+## Öppna listan {#open}
+
+1. Öppna aktiviteten i ”Mitt schema”.
+2. Välj ”Ta närvaro”.
+
+Det går från en timme före start.
+
+## Markera vilka som är där {#mark}
+
+1. Välj ”Närvarande”, ”Frånvarande” eller ”Anmält frånvaro” för varje person. Den som har svarat är redan ifylld efter sitt svar. Ändra det som inte stämmer.
+2. Markera ledarna också. De står i en egen lista.
+3. Välj ”Spara närvaro”.
+
+> Ett svar blir aldrig närvaro av sig självt. Listan räknas först när du har sparat den.
+
+I appen kan du ta närvaro även utan täckning. Den skickas när telefonen får kontakt igen.
+
+## Lägg till en gäst {#guests}
+
+Är någon med som inte finns i listan? På webben väljer du personen under ”Lägg till en gäst (medlem i föreningen)”. Där finns medlemmarna i de andra grupper som du är ledare för.
+
+## Rätta i efterhand {#correct}
+
+Öppna listan igen, ändra och spara. Efter en tid, oftast 30 dagar, låses den. Då behövs behörigheten ”Föra och rätta närvaro” för hela föreningen, och den som rättar skriver en orsak.
+
+Ser du en överstruken kamera vid ett namn? Då har personen [skyddad identitet](help:protected-identity). Fotografera eller dela inte listan.

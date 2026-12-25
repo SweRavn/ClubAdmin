@@ -17,6 +17,7 @@ import {
   MatchTimeline,
   matchView,
 } from "../../../../../components/match-log.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getActivity, getMatch, getMatchNotes } from "../../../../../server/data.ts";
 
 type Props = {
@@ -58,7 +59,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
           timeStyle="short"
         />
       </p>
-      <h1 className="text-2xl font-semibold">{t("matches.title")}</h1>
+      <PageHeading helpTopic="matches.record">{t("matches.title")}</PageHeading>
       {query.saved ? <Notice>{t("matches.timeline.saved")}</Notice> : null}
       <FormError code={query.error} />
       {doc.tools.length === 0 ? (

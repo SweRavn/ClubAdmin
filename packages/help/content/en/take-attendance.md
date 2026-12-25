@@ -1,0 +1,40 @@
+---
+id: take-attendance
+title: How to take attendance
+summary: Mark who is at the training session or match, and correct it afterwards if something went wrong.
+guides: leader 30
+permissions: activity.responses.read, activity.attendance.manage
+screens: /activities/[activityId]/attendance
+keywords: roll call, absence, guest, register, grant
+related: answer-activity, protected-identity
+updated: 2026-12-24
+---
+
+Attendance shows who was actually there. The club may need it when it applies for grants.
+
+## Open the list {#open}
+
+1. Open the activity in “My schedule”.
+2. Choose “Take attendance”.
+
+You can do this from one hour before the start.
+
+## Mark who is there {#mark}
+
+1. Choose “Present”, “Absent” or “Excused” for each person. Those who have answered are already filled in from their answer. Change what is not right.
+2. Mark the leaders too. They are in a list of their own.
+3. Choose “Save attendance”.
+
+> An answer never becomes attendance by itself. The list counts only when you have saved it.
+
+In the app you can take attendance even without coverage. It is sent when the phone is connected again.
+
+## Add a guest {#guests}
+
+Is someone there who is not in the list? On the web, choose the person under “Add a guest (a member of the club)”. It has the members of the other groups that you lead.
+
+## Correct it afterwards {#correct}
+
+Open the list again, change it and save. After some time, usually 30 days, it is locked. Then it takes the permission “Record and correct attendance” for the whole club, and whoever corrects it writes a reason.
+
+Do you see a crossed-out camera next to a name? Then the person has [protected identity](help:protected-identity). Do not photograph or share the list.

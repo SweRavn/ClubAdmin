@@ -13,6 +13,7 @@ import {
   localized,
   triggerName,
 } from "../../../../../../components/automations.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getClubApplets } from "../../../../../../server/data.ts";
 
 type Props = { params: Promise<{ clubId: string }> };
@@ -30,7 +31,7 @@ export default async function OwnAppletsPage({ params }: Props) {
   return (
     <div className="space-y-6" data-testid="own-applets">
       <div>
-        <h1 className="text-2xl font-semibold">{t("automations.own.title")}</h1>
+        <PageHeading helpTopic="automations.build">{t("automations.own.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("automations.own.intro")}</p>
       </div>
       <AutomationsNav clubId={club.id} current="own" />

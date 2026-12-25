@@ -1,6 +1,6 @@
 # 0079 — Facility booking: places made of units, requests that are decided, slots that never overlap
 
-**Status:** Accepted (2026-12-24, P3.15; not built). The points
+**Status:** Accepted (2026-12-24, P3.15; part A, the booking core, built). The points
 marked _chosen here_ were confirmed the same day. Builds on ADR
 0034 (places and activities), ADR 0054 (programmes), ADR 0065 and ADR 0081
 (invoices) and the integration plugins (ADR 0051, amendment of the same day).
@@ -81,6 +81,24 @@ clubs do not own a hall: the municipality does, in a system of its own.
 - Turning booking on for a place in use goes through a preview: future
   activities get bookings where they fit; collisions become waiting requests.
 - Phase 4 tournaments take their fields and slots from spaces.
+
+**Added when part A was built.**
+
+- `btree_gist` is trusted, so `laganda_owner` creates it, as `pg_trgm`; the
+  official PostgreSQL images hold it.
+- **Every write that confirms a time locks the place's row first**, so the
+  answer to a collision names what is in the way. The constraint is what
+  guarantees it; an approval that still loses answers `409 space_taken`.
+- `booking_occupancies` also stores the range's start and end as columns with
+  a B-tree index: `&&` is not leakproof, so under row-level security the
+  queries could not use the constraint's index and read the place's whole past.
+- Spaces are archived, never deleted. The smallest pieces are the units, so
+  three courts and two halves of one floor are six units.
+- A place that is turned off keeps its bookings and takes no new requests.
+- The setup's preview counts future activities at the place. They get their
+  bookings with part C; until then the calendar lists them as without booking.
+- Someone who may decide is confirmed at once when they book, and may book
+  outside the opening hours.
 
 **Alternatives considered.**
 

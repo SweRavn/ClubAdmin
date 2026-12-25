@@ -13,6 +13,8 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { ClubTime } from "../../../../../components/club-time.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { HelpButton } from "../../../../../components/help-button.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getActivity,
   getAttendance,
@@ -127,7 +129,7 @@ export default async function AttendancePage({ params, searchParams }: Props) {
           timeStyle="short"
         />
       </p>
-      <h1 className="text-2xl font-semibold">{t("attendance.title")}</h1>
+      <PageHeading helpTopic="attendance.take">{t("attendance.title")}</PageHeading>
       {query.saved ? <Notice>{t("attendance.saved")}</Notice> : null}
       {typeof query.stale === "string" ? (
         <p role="status" className="rounded-md bg-protected-soft px-3 py-2">
@@ -136,9 +138,10 @@ export default async function AttendancePage({ params, searchParams }: Props) {
       ) : null}
       <FormError code={query.error} />
       {sheet.hasProtected ? (
-        <p className="rounded-md bg-protected-soft px-3 py-2 text-sm">
-          {t("attendance.protectedNotice")}
-        </p>
+        <div className="flex items-center gap-1 rounded-md bg-protected-soft px-3 py-2 text-sm">
+          <p>{t("attendance.protectedNotice")}</p>
+          <HelpButton topic="protection.badge" about={t("protection.name")} />
+        </div>
       ) : null}
       {!sheet.open ? <p>{t("attendance.notOpen")}</p> : null}
       {sheet.locked ? <p>{t("attendance.locked")}</p> : null}

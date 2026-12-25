@@ -16,6 +16,7 @@ import type { Principal } from "../../platform/http/principal.ts";
 import { ProblemError } from "../../platform/http/problem-error.ts";
 import {
   canManageAnnouncement,
+  canReadBookingRequest,
   canReadCashDesk,
   canReadChat,
   canReadDocuments,
@@ -29,6 +30,7 @@ import {
   type GroupScopeRow,
   loadActivityScope,
   loadAnnouncementScope,
+  loadBookingRequestScope,
   loadCashDeskScope,
   loadChatScope,
   loadDocumentScope,
@@ -51,6 +53,7 @@ import type { AuthorizationCache } from "./authorization-cache.ts";
 import type {
   ActivityResource,
   AnnouncementResource,
+  BookingRequestResource,
   CashDeskResource,
   ChatResource,
   ClubCreationMode,
@@ -262,6 +265,10 @@ export class AuthorizationService {
     if (resource.kind === "cash_desk") {
       return canReadCashDesk(actor, resource) ? "forbidden" : "not-found";
     }
+    // Requests one may not read do not exist (P3.15).
+    if (resource.kind === "booking_request") {
+      return canReadBookingRequest(actor, resource) ? "forbidden" : "not-found";
+    }
     // Programmes one cannot see do not exist (P2.9).
     if (resource.kind === "programme") {
       return canReadProgramme(actor, resource) ? "forbidden" : "not-found";
@@ -311,6 +318,8 @@ export class AuthorizationService {
         return this.invoiceResource(request);
       case "cash_desk":
         return this.cashDeskResource(request);
+      case "booking_request":
+        return this.bookingRequestResource(authorization, request);
     }
   }
 
@@ -361,6 +370,31 @@ export class AuthorizationService {
       const scope = await loadCashDeskScope(tx, clubId, by);
       if (!scope) throw new ProblemError("not-found");
       return { kind: "cash_desk" as const, clubId, ...scope };
+    });
+  }
+
+  /** A booking request (P3.15): :bookingRequestId, or the request of :bookingId. */
+  private bookingRequestResource(
+    authorization: RequestAuthorization,
+    request: FastifyRequest,
+  ): Promise<BookingRequestResource> {
+    const requestId = param(request, "bookingRequestId");
+    const bookingId = param(request, "bookingId");
+    const by = requestId ? { requestId } : bookingId ? { bookingId } : null;
+    if (!by || !isUuid(requestId ?? bookingId ?? "")) throw new ProblemError("not-found");
+    return this.db.withActor(authorization.context, async (tx) => {
+      const scope = await loadBookingRequestScope(tx, by);
+      if (!scope) throw new ProblemError("not-found");
+      const { clubId, groupId } = scope;
+      return {
+        kind: "booking_request" as const,
+        clubId,
+        requestId: scope.requestId,
+        renterPersonId: scope.renterPersonId,
+        group: groupId
+          ? { clubId, groupId, ...leadingRef(await loadGroupScope(tx, groupId)) }
+          : null,
+      };
     });
   }
 

@@ -239,3 +239,13 @@ Maintainer's decision: **notify, then delete**.
   cost centres for those who read the books.
 - Not built: the SIE 4 export still writes the cost centres flat, without
   their parents ([#44](https://github.com/SweRavn/ClubAdmin/issues/44)).
+
+## Amendment (P3.10, ADR 0076, 2026-12-24)
+- **Monthly sums.** `accounting_period_sums` keeps debit and credit per
+  month, account, cost centre and project, written by a deferred trigger at
+  the commit of each posting. The income statement, the balance sheet and
+  the groups' money summary read them for whole months; the journal, the
+  ledger, the trial balance and the VAT report still read the lines.
+  `accounting:check_period_sums` compares them every night.
+- **Budgets** follow the books by account and cost centre, and are adopted
+  by a body as a fiscal year is (decision 15's bodies).

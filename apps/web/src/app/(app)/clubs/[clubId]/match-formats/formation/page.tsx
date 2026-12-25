@@ -16,6 +16,7 @@ import {
   matchPositionTexts,
   referenceOf,
 } from "../../../../../../components/matches.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getMatchFormats } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -68,9 +69,9 @@ export default async function FormationPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-4" data-testid="formation-editor">
       <div>
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="matches.formats">
           {t(edit ? "matches.admin.editFormation" : "matches.admin.newFormation")}
-        </h1>
+        </PageHeading>
         <p className="text-sm text-muted">{matchFormatName(t, item.format)}</p>
       </div>
       <FormError code={query.error} />

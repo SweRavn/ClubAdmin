@@ -28,6 +28,11 @@ export interface FormAction {
   /** Where to go on success; `result` is the API's JSON body (or null). */
   done(form: FormData, result: unknown): string;
   /**
+   * The API answered without saving (P3.15: it says what saving would affect):
+   * what was typed is kept, as after an error (forms in KEEP_VALUES_ACTIONS).
+   */
+  unfinished?(result: unknown): boolean;
+  /**
    * The form field of each request body field the API may refuse (P2.7c),
    * where the names differ (`startsAt` → `startDate`); others keep their name.
    */

@@ -149,6 +149,10 @@ const NOTICE_PARAMS = [
   "tested",
   "confirmed",
   "submitted",
+  // What saving a place's booking setup affects (P3.15).
+  "affected",
+  "sprows",
+  "dtrows",
 ];
 
 export const buttonClass = "rounded-md bg-accent px-4 py-2 text-sm text-accent-fg";

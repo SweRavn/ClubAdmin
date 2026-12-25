@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { SheetMusic, workDetails, WorkFields } from "../../../../../components/repertoire.tsx";
 import { getGroup, getGroupWorks } from "../../../../../server/data.ts";
 
@@ -26,7 +27,7 @@ export default async function GroupWorksPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="group-works">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("profiles.toolNames.repertoire")}</h1>
+        <PageHeading helpTopic="repertoire.works">{t("profiles.toolNames.repertoire")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("repertoire.intro")}</p>
       </div>
       <FormError code={query.error} />

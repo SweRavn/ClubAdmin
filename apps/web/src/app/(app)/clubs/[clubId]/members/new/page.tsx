@@ -20,6 +20,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm, buttonClass, inputClass } from "../../../../../../components/action-form.tsx";
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { GuardianFieldsets } from "../../../../../../components/guardian-fieldsets.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import {
   getAdultMembers,
   getClub,
@@ -60,7 +61,7 @@ export default async function AddMemberPage({ params, searchParams }: Props) {
           {t("nav.members")}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("addMember.title")}</h1>
+      <PageHeading helpTopic="members.add">{t("addMember.title")}</PageHeading>
       <p>{t("addMember.intro")}</p>
       <FormError code={query.error} />
 

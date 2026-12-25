@@ -7,6 +7,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ChatLiveRefresh } from "../../../../components/chat-live-refresh.tsx";
 import { ChatRow } from "../../../../components/chat-parts.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { getMyChats, requireSession } from "../../../../server/data.ts";
 
 export async function generateMetadata() {
@@ -28,7 +29,7 @@ export default async function MyChatsPage() {
   ];
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("chat.title")}</h1>
+      <PageHeading helpTopic="chat.mine">{t("chat.title")}</PageHeading>
       {session.record.viewingAs ? null : <ChatLiveRefresh csrf={session.record.csrf} />}
       {items.length === 0 ? (
         <p className="text-muted" data-testid="chats-empty">

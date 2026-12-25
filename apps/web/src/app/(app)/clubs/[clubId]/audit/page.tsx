@@ -24,6 +24,7 @@ import {
   translator,
 } from "../../../../../components/history-list.tsx";
 import { cursorOf } from "../../../../../components/history-view.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getAuditEvents, getClub } from "../../../../../server/data.ts";
 
 type Props = {
@@ -143,7 +144,9 @@ export default async function AuditPage({ params, searchParams }: Props) {
         <a href={`/clubs/${club.id}`} className="text-sm text-accent underline">
           ← {club.name}
         </a>
-        <h1 className="mt-2 text-2xl font-semibold">{t("audit.title")}</h1>
+        <PageHeading helpTopic="history.audit" className="mt-2 text-2xl font-semibold">
+          {t("audit.title")}
+        </PageHeading>
         <p className="text-muted">{t("audit.intro")}</p>
       </div>
       <HistoryFilters

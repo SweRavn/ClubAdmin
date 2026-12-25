@@ -580,6 +580,7 @@ describe("accounting:retention", () => {
       cashDeskEntries: 0,
       desksDeleted: 0,
       documents: 0,
+      budgets: 0,
     });
     expect(
       await count(

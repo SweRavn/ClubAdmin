@@ -52,6 +52,10 @@ const PhoneBody = z.object({ phone: z.string() });
 let treasurerRoleA = "";
 /** Team T's cash desk (P3.8), sharing its summary with the families. */
 let cashDeskId = "";
+let bookingPlaceId = "";
+let bookingSpaceId = "";
+let bookingRequestId = "";
+let bookingId = "";
 /** A date `offset` days from today, as the matrix scenario's series uses (P1.14 rows). */
 const matrixDay = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -154,8 +158,43 @@ beforeAll(async () => {
       "payments",
       "member_fees",
       "automations",
+      "public_pages",
+      "facility_booking",
     ],
   );
+  // Facility booking (P3.15): a place and a request of the team, withdrawn.
+  const { setup } = await s.bookings.updateSetup(m.clubA.ctx, m.locationId, {
+    active: true,
+    unitCount: 1,
+    slotMinutes: 30,
+    maxDaysAhead: 400,
+    minHoursBefore: 0,
+    bufferMinutes: 0,
+    freeCancelDays: 7,
+    directFor: "none",
+    directWeekdays: [],
+    membersMayRent: true,
+    spaces: [{ name: "Hela", units: [1] }],
+    hours: { weekly: [], dates: [] },
+    confirm: true,
+  });
+  bookingPlaceId = setup.placeId!;
+  bookingSpaceId = setup.spaces[0]!.id;
+  const booking = await s.bookings.requestForGroup(
+    m.clubA.ctx,
+    m.team.id,
+    {
+      spaceId: bookingSpaceId,
+      purpose: "training",
+      date: "2030-05-01",
+      startTime: "18:00",
+      endTime: "19:00",
+    },
+    { decide: true },
+  );
+  bookingRequestId = booking.request.id;
+  bookingId = booking.bookings[0]!.id;
+  await s.bookings.cancel(m.clubA.ctx, bookingRequestId, { decide: true });
   await dispatchPending();
 });
 afterAll(async () => {
@@ -243,6 +282,12 @@ describe("permission matrix", () => {
     coach: status,
   });
   /** Those who manage team T's activities get `status`, other insiders 403. */
+  const BOOKING_TIME = (date: string) => ({
+    spaceId: bookingSpaceId,
+    date,
+    startTime: "18:00",
+    endTime: "19:00",
+  });
   const TEAM_MANAGERS = (status: number) => ({
     ...CLUB_FORBIDDEN,
     manager: status,
@@ -2089,6 +2134,113 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { active: false },
     },
+    // Club budgets (P3.10): the club's are the treasurer's (and the board's
+    // and the auditors' to read): 403 for insiders. Team T's follow its cash
+    // desk: its head coach reads them, only its keepers fill in the lines.
+    "GET /api/v1/clubs/:clubId/budgets": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budgets`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/budgets": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budgets`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/budgets/:budgetId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budgets/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PATCH /api/v1/clubs/:clubId/budgets/:budgetId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budgets/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { name: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/budgets/:budgetId/versions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budgets/${SOME_ID}/versions`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/budgets/:budgetId/versions": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budgets/${SOME_ID}/versions`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "DELETE /api/v1/clubs/:clubId/budget-versions/:versionId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/budget-versions/:versionId/proposal": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/proposal`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/budget-versions/:versionId/adoption": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/adoption`,
+      expected: CLUB_FORBIDDEN,
+      body: { adoptedOn: "2026-01-15" },
+    },
+    "GET /api/v1/clubs/:clubId/budget-versions/:versionId/lines": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/lines`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PUT /api/v1/clubs/:clubId/budget-versions/:versionId/lines": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/lines`,
+      expected: CLUB_FORBIDDEN,
+      body: { lines: [{ accountId: SOME_ID, amountMinor: 100 }] },
+    },
+    "PUT /api/v1/clubs/:clubId/budget-versions/:versionId/group-lock": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/group-lock`,
+      expected: CLUB_FORBIDDEN,
+      body: { groupId: SOME_ID, locked: true },
+    },
+    "GET /api/v1/clubs/:clubId/budget-versions/:versionId/follow-up": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/follow-up`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/budget-versions/:versionId/papers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/papers`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/budget-versions/:versionId/papers": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/papers`,
+      expected: CLUB_FORBIDDEN,
+      body: { meeting: { kind: "event", id: SOME_ID }, kinds: ["proposal"] },
+    },
+    "GET /api/v1/clubs/:clubId/budget-categories": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-categories`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/budget-categories": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-categories`,
+      expected: CLUB_FORBIDDEN,
+      body: { kind: "cost", names: { sv: "M", en: "M", nb: "M" } },
+    },
+    "PATCH /api/v1/clubs/:clubId/budget-categories/:categoryId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-categories/${SOME_ID}`,
+      expected: CLUB_FORBIDDEN,
+      body: { active: false },
+    },
+    "GET /api/v1/clubs/:clubId/budget-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-settings`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PATCH /api/v1/clubs/:clubId/budget-settings": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-settings`,
+      expected: CLUB_FORBIDDEN,
+      body: { adoptingBody: "board" },
+    },
+    "GET /api/v1/groups/:groupId/budget": {
+      url: () => `/api/v1/groups/${m.team.id}/budget`,
+      expected: { ...CLUB_FORBIDDEN, coach: 200 },
+    },
+    "GET /api/v1/groups/:groupId/budget-versions/:versionId/lines": {
+      url: () => `/api/v1/groups/${m.team.id}/budget-versions/${SOME_ID}/lines`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "PUT /api/v1/groups/:groupId/budget-versions/:versionId/lines": {
+      url: () => `/api/v1/groups/${m.team.id}/budget-versions/${SOME_ID}/lines`,
+      expected: CLUB_FORBIDDEN,
+      body: { lines: [{ accountId: SOME_ID, amountMinor: 100 }] },
+    },
     // Activity profiles (P3.23, ADR 0073): the club reads them, club managers
     // change them; a group's own is for those who change the group. The
     // changes are to what holds already.
@@ -2177,6 +2329,77 @@ describe("permission matrix", () => {
       expected: TEAM_MANAGERS(409),
       body: { items: [] },
     },
+    // Facility booking (P3.15, ADR 0079): everyone in the club sees places
+    // and times; a group's planners ask; those who decide decide, and a
+    // coach never does. The bodies give those allowed 400 (the setup) or 409
+    // (a past date, a request that is withdrawn).
+    "GET /api/v1/clubs/:clubId/locations/:locationId/booking-setup": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/locations/:locationId/booking-setup": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/booking-places": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-places`,
+      expected: INSIDERS,
+    },
+    "GET /api/v1/clubs/:clubId/booking-places/:placeId/calendar": {
+      url: () =>
+        `/api/v1/clubs/${m.clubA.id}/booking-places/${bookingPlaceId}/calendar?from=2030-05-01&to=2030-05-07`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/clubs/:clubId/booking-checks": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-checks`,
+      expected: INSIDERS,
+      body: () => BOOKING_TIME("2030-05-01"),
+    },
+    "POST /api/v1/groups/:groupId/booking-requests": {
+      url: () => `/api/v1/groups/${m.team.id}/booking-requests`,
+      expected: TEAM_MANAGERS(409),
+      body: () => ({ ...BOOKING_TIME("2020-05-01"), purpose: "training" }),
+    },
+    "GET /api/v1/groups/:groupId/booking-requests": {
+      url: () => `/api/v1/groups/${m.team.id}/booking-requests`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/clubs/:clubId/booking-requests": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-requests`,
+      expected: {
+        ...CLUB_FORBIDDEN,
+        manager: 409,
+        registrar: 409,
+        owner: 409,
+        coach: 409,
+        member: 409,
+      },
+      body: () => ({ ...BOOKING_TIME("2020-05-01"), renter: "me", purpose: "party" }),
+    },
+    "GET /api/v1/clubs/:clubId/booking-requests": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/booking-requests`,
+      expected: ADMINS(200),
+    },
+    "GET /api/v1/booking-requests/:bookingRequestId": {
+      url: () => `/api/v1/booking-requests/${bookingRequestId}`,
+      expected: { ...ALL_NOT_FOUND, manager: 200, registrar: 200, owner: 200, coach: 200 },
+    },
+    "POST /api/v1/booking-requests/:bookingRequestId/decision": {
+      url: () => `/api/v1/booking-requests/${bookingRequestId}/decision`,
+      expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 403, coach: 403 },
+      body: { decision: "approve" },
+    },
+    "POST /api/v1/booking-requests/:bookingRequestId/cancellation": {
+      url: () => `/api/v1/booking-requests/${bookingRequestId}/cancellation`,
+      expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 409, coach: 409 },
+      body: {},
+    },
+    "POST /api/v1/bookings/:bookingId/cancellation": {
+      url: () => `/api/v1/bookings/${bookingId}/cancellation`,
+      expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 409, coach: 409 },
+      body: {},
+    },
     // Badges (P3.23 part C): the list for the club, who has which for the
     // group's leaders and owners, one person's for them and the family.
     "GET /api/v1/clubs/:clubId/badges": {
@@ -2209,6 +2432,78 @@ describe("permission matrix", () => {
     "GET /api/v1/people/:personId/badges": {
       url: () => `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
       expected: { ...ALL_NOT_FOUND, owner: 200, coach: 200, parent: 200 },
+    },
+    // Public club pages (P3.11, ADR 0077): the club's page for the managers,
+    // a team's for its leaders and owners, a thing's mark for either.
+    "GET /api/v1/clubs/:clubId/public-site": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PATCH /api/v1/clubs/:clubId/public-site": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { theme: "bold" },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/on": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/on`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/off": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/off`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/public-site/preview": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/preview`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/logo/uploads": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/logo/uploads`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { contentType: "text/html", size: 1 },
+    },
+    "POST /api/v1/clubs/:clubId/public-site/logo/uploads/:pictureId/complete": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/logo/uploads/${uuidv7()}/complete`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/public-site/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-site/logo`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/public-contacts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/public-contacts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts`,
+      expected: { ...CLUB_FORBIDDEN, manager: 201 },
+      body: { label: "Matrix" },
+    },
+    "PATCH /api/v1/clubs/:clubId/public-contacts/:contactId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { label: "Matrix" },
+    },
+    "DELETE /api/v1/clubs/:clubId/public-contacts/:contactId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-contacts/${uuidv7()}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/groups/:groupId/public-page": {
+      url: () => `/api/v1/groups/${m.team.id}/public-page`,
+      expected: { ...CLUB_FORBIDDEN, owner: 200, coach: 200 },
+    },
+    "PATCH /api/v1/groups/:groupId/public-page": {
+      url: () => `/api/v1/groups/${m.team.id}/public-page`,
+      expected: { ...CLUB_FORBIDDEN, owner: 200, coach: 200 },
+      body: { introduction: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/public-marks/:item/:sourceId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-marks/groups/${m.team.id}`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "PUT /api/v1/clubs/:clubId/public-marks/:item/:sourceId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/public-marks/groups/${m.team.id}`,
+      expected: TEAM_MANAGERS(200),
+      body: { shown: true },
     },
     // Match documentation (P3.22, ADR 0072 decision 7): the coaches only; club
     // managers have the club's formats. The bodies give those allowed 400.
@@ -2916,6 +3211,12 @@ describe("permission matrix", () => {
       url: () => `/api/v1/people/${m.child.id}/consents/photo_publication?clubId=${m.clubA.id}`,
       expected: { ...ALL_NOT_FOUND, parent: 200, manager: 200, registrar: 200 },
     },
+    // Only a guardian adds the second yes (P3.11); here there is nothing to confirm.
+    "POST /api/v1/people/:personId/consents/:purpose/confirm": {
+      url: () =>
+        `/api/v1/people/${m.child.id}/consents/name_publication/confirm?clubId=${m.clubA.id}`,
+      expected: { ...ALL_NOT_FOUND, parent: 409, registrar: 409 },
+    },
     "GET /api/v1/groups/:groupId/consents": {
       url: () => `/api/v1/groups/${m.team.id}/consents`,
       expected: { ...TEAM_MANAGERS(200), registrar: 200 },
@@ -3344,9 +3645,20 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/match-formats/volleyball/rules`,
       `/api/v1/groups/${m.team.id}/works`,
       `/api/v1/activities/${m.activityId}/works`,
+      `/api/v1/clubs/${m.clubA.id}/locations/${m.locationId}/booking-setup`,
+      `/api/v1/clubs/${m.clubA.id}/booking-places`,
+      `/api/v1/clubs/${m.clubA.id}/booking-places/${bookingPlaceId}/calendar?from=2030-05-01&to=2030-05-07`,
+      `/api/v1/clubs/${m.clubA.id}/booking-requests`,
+      `/api/v1/groups/${m.team.id}/booking-requests`,
+      `/api/v1/booking-requests/${bookingRequestId}`,
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
+      `/api/v1/clubs/${m.clubA.id}/public-site`,
+      `/api/v1/clubs/${m.clubA.id}/public-site/preview`,
+      `/api/v1/clubs/${m.clubA.id}/public-contacts`,
+      `/api/v1/clubs/${m.clubA.id}/public-marks/groups/${m.team.id}`,
+      `/api/v1/groups/${m.team.id}/public-page`,
       `/api/v1/activities/${m.activityId}/match`,
       `/api/v1/activities/${m.activityId}/match/notes`,
       `/api/v1/groups/${m.team.id}/playing-time`,
@@ -3423,6 +3735,8 @@ describe("reads", () => {
       // Following the club's fees (P3.7).
       "club.fees.read",
       "club.activity_profiles.read",
+      "club.bookings.read",
+      "club.bookings.rent",
       "club.background_checks.manage",
       "club.background_checks.read",
       "club.background_checks.verify",
@@ -3438,6 +3752,7 @@ describe("reads", () => {
       "club.chats.direct",
       "club.documents.read",
       "club.activity_profiles.read",
+      "club.bookings.rent",
     ]);
     expect(member?.club).toMatchObject({ defaultLocale: "sv-SE", timeZone: "Europe/Stockholm" });
   });

@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@laganda/api-client": "workspace:*",
+    "@laganda/help": "workspace:*",
     "@laganda/i18n": "workspace:*",
     "@laganda/server-kit": "workspace:*",
     "@laganda/shared": "workspace:*",

@@ -4,6 +4,7 @@
 import {
   ENTITLEMENT_FEATURES,
   featureFlagName,
+  OPT_IN_FEATURES,
   PRODUCT_NAME,
   PRODUCT_NAME_PATTERN,
   z,
@@ -89,9 +90,15 @@ export const baseConfigShape = {
   BILLING_TERMS_URL: z.url().optional(),
   /** Invoice emails also link to the invoice page (login required); the PDF is always attached. */
   BILLING_INVOICE_EMAIL_LINK: envBoolean(false),
-  /** FEATURE_<KEY>=false turns a feature off for the whole installation (entitlements). */
+  /**
+   * FEATURE_<KEY>=false turns a feature off for the whole installation
+   * (entitlements); those in OPT_IN_FEATURES are off unless set to true.
+   */
   ...(Object.fromEntries(
-    ENTITLEMENT_FEATURES.map((feature) => [featureFlagName(feature), envBoolean(true)]),
+    ENTITLEMENT_FEATURES.map((feature) => [
+      featureFlagName(feature),
+      envBoolean(!OPT_IN_FEATURES.includes(feature)),
+    ]),
   ) as Record<
     `FEATURE_${Uppercase<(typeof ENTITLEMENT_FEATURES)[number]>}`,
     ReturnType<typeof envBoolean>

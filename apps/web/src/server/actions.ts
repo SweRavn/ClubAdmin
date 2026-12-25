@@ -56,12 +56,14 @@ import {
 
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
 import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
+import { BOOKING_ACTIONS } from "./booking-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
 import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
+import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
@@ -2030,6 +2032,22 @@ const PRIVACY_ACTIONS: Record<string, FormAction> = {
         path: `/api/v1/people/${personId}/consents/${purpose}?clubId=${clubId}`,
         method: "PUT",
         body: { textVersion, ...(clubNote ? { clubNote } : {}) },
+      };
+    },
+    done: (form) => withParam(back(form, "/me/privacy"), "consent", "given"),
+  },
+  // The guardian's yes beside a child's own (P3.11).
+  "confirm-consent": {
+    call: (form) => {
+      const personId = id(form, "personId");
+      const clubId = id(form, "clubId");
+      const purpose = text(form, "purpose");
+      if (!personId || !clubId || !(CONSENT_PURPOSES as readonly string[]).includes(purpose)) {
+        return null;
+      }
+      return {
+        path: `/api/v1/people/${personId}/consents/${purpose}/confirm?clubId=${clubId}`,
+        method: "POST",
       };
     },
     done: (form) => withParam(back(form, "/me/privacy"), "consent", "given"),
@@ -4108,9 +4126,11 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,
+  ...PUBLIC_SITE_ACTIONS,
   ...CASH_DESK_ACTIONS,
   ...MATCH_ACTIONS,
   ...PROFILE_ACTIONS,
+  ...BOOKING_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

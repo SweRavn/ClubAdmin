@@ -11,6 +11,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
   getClub,
   getClubPrivacy,
@@ -52,7 +53,9 @@ export default async function ClubPrivacyPage({ params, searchParams }: Params) 
 
   return (
     <div className="max-w-3xl space-y-8">
-      <h1 className="text-2xl font-semibold">{t("privacy.clubHeading", { club: club.name })}</h1>
+      <PageHeading helpTopic="privacy.club">
+        {t("privacy.clubHeading", { club: club.name })}
+      </PageHeading>
       {query.decided ? <Notice>{t("privacy.decisionRecorded")}</Notice> : null}
       {query.published ? <Notice>{t("privacy.textPublished")}</Notice> : null}
       {query.updated ? <Notice>{t("clubSettings.saved")}</Notice> : null}

@@ -739,6 +739,43 @@ export const DOMAIN_ERRORS = {
   /** Taken out of the club's list: no longer given. */
   badge_archived: "conflict",
   badge_date_future: "validation",
+  // Public club pages (P3.11, ADR 0077)
+  /** The club has never set up its public page: nothing to preview. */
+  public_site_off: "conflict",
+  /** The club has not allowed its teams to show this. */
+  public_item_not_allowed: "conflict",
+  /** The club shows no squads, or only those of adult teams. */
+  public_squads_not_allowed: "conflict",
+  /** A children's team shows names, or when and where it will be, never both. */
+  public_names_or_times: "conflict",
+  /** A contact's role is not one of the club's (or, for a team's contact, not a group role). */
+  public_contact_role_invalid: "validation",
+  public_contacts_full: "conflict",
+  /** Consents for publication (decision 5): this one needs no yes from a guardian. */
+  consent_confirmation_not_needed: "conflict",
+  /** Another guardian said no last: only they can say yes again. */
+  consent_withdrawn_by_guardian: "conflict",
+  // Facility booking (P3.15, ADR 0079)
+  /** The space is booked at one of the times (also a lost race). */
+  space_taken: "conflict",
+  /** The place is not booked here (turned off, or archived), or the space is no longer used. */
+  booking_place_off: "conflict",
+  booking_past: "conflict",
+  booking_step: "validation",
+  booking_lead_time: "conflict",
+  booking_horizon: "conflict",
+  booking_outside_hours: "conflict",
+  booking_too_many_times: "validation",
+  /** Members do not rent this place for themselves. */
+  booking_rent_off: "conflict",
+  booking_adults_only: "conflict",
+  /** Only those who decide block times. */
+  booking_not_allowed: "forbidden",
+  booking_request_decided: "conflict",
+  /** Nothing left to cancel. */
+  booking_ended: "conflict",
+  /** The units of a space with coming times cannot change: add a new space. */
+  booking_space_in_use: "conflict",
   /** With the sheet music the caller does not see there would be too much. */
   repertoire_documents_full: "conflict",
   // Team cash desks (P3.8)
@@ -774,6 +811,36 @@ export const DOMAIN_ERRORS = {
   cash_desk_share_paid: "conflict",
   /** Desks in another currency, a closed desk or held money a desk does not have. */
   cash_desk_transfer_invalid: "validation",
+  // Club budgets (P3.10).
+  /** The club already has a budget for exactly this period. */
+  budget_period_taken: "conflict",
+  /** The period changes only while the budget's first version is a draft. */
+  budget_period_locked: "conflict",
+  /** A budget on accounts needs the club's books. */
+  budget_books_required: "conflict",
+  /** The outcome or the version to start from is not there, or has another kind of lines. */
+  budget_start_unavailable: "validation",
+  /** Only a draft can change or be deleted. */
+  budget_not_draft: "conflict",
+  /** One draft at a time. */
+  budget_draft_exists: "conflict",
+  /** A version is proposed before it is adopted. */
+  budget_not_proposed: "conflict",
+  /** Nothing is budgeted: no lines. */
+  budget_empty: "conflict",
+  /** A line's group, cost centre, account or category is not the club's or does not fit the budget. */
+  budget_line_invalid: "validation",
+  /** The months do not match the period or do not add up to the amount. */
+  budget_months_invalid: "validation",
+  /** The treasurer has accepted the group's lines. */
+  budget_group_locked: "conflict",
+  budget_lines_full: "conflict",
+  /** Each of the modules' figures and each account belongs to one active category. */
+  budget_category_taken: "conflict",
+  /** The meeting has no agenda item for the paper. */
+  budget_agenda_item_missing: "conflict",
+  /** There is no adopted budget or closed year to make the paper of. */
+  budget_paper_unavailable: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

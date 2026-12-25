@@ -42,11 +42,13 @@ export default defineConfig({
           testMatch: /(dev-auth|app-shell)\.spec\.ts/,
           dependencies: ["zitadel"],
         },
+        // The public help and the "?" (P3.14): reads only.
+        { name: "help", testMatch: /help\.spec\.ts/, dependencies: ["dev-auth"] },
         // Reads the seeded inboxes before other specs create notices (P1.7).
         {
           name: "notifications",
           testMatch: /notifications\.spec\.ts/,
-          dependencies: ["dev-auth"],
+          dependencies: ["help"],
         },
         // Changes the demo data: after the specs that read it.
         { name: "joining", testMatch: /joining\.spec\.ts/, dependencies: ["notifications"] },
@@ -164,7 +166,17 @@ export default defineConfig({
         },
         // The scout troop's badges (P3.23 part C): Aron and Camilla, put back at the end.
         { name: "badges", testMatch: /badges\.spec\.ts/, dependencies: ["repertoire"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["badges"] },
+        // The clubs' public pages (P3.11): Anna and Erik, put back at the end.
+        {
+          name: "public-pages",
+          testMatch: /public-pages\.spec\.ts/,
+          dependencies: ["badges"],
+        },
+        // Facility booking (P3.15): Erik asks for SVK's hall, Sara answers (Mats
+        // was suspended above); Anna rents a court and Maja sees no name.
+        // Cancelled again at the end.
+        { name: "bookings", testMatch: /bookings\.spec\.ts/, dependencies: ["public-pages"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["bookings"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

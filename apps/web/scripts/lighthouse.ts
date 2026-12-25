@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Lighthouse CI on the production build (docs/performance.md, ADR 0027):
-// home and a group page as a signed-in member, and the home page of someone
+// home and a group page as a signed-in member, a public page, and the home page of someone
 // with something in progress (P1.14), mobile profile, budgets in
 // lighthouserc.json. Reports stay on disk (.lighthouseci), nothing is uploaded.
 // Lighthouse CI runs at an exact version through `pnpm dlx`, outside the
@@ -25,6 +25,9 @@ const GROUP = "0199a000-0000-7000-8002-000000000007";
  * progress" (P1.14: that section must not hold back the largest paint).
  */
 const PERSON_IN_PROGRESS = "0199a000-0000-7000-8000-000000000016";
+
+/** A public page (P3.11): the proxy takes the session away, as for everyone. */
+const PUBLIC_PAGE = "/c/strandvikens-vk";
 
 const base = (process.argv[2] ?? "https://laganda.localhost").replace(/\/$/, "");
 
@@ -86,6 +89,6 @@ function summarise(): void {
   }
 }
 
-const first = await autorun(PERSON, ["/", `/groups/${GROUP}`]);
+const first = await autorun(PERSON, ["/", `/groups/${GROUP}`, PUBLIC_PAGE]);
 const second = await autorun(PERSON_IN_PROGRESS, ["/"]);
 process.exit(first || second);
