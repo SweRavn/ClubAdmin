@@ -25,6 +25,7 @@ describe("worker", () => {
       "history:maintain_partitions",
       "guardianships:flag_adult_wards",
       "ops:backup_metrics",
+      "ops:database_metrics",
       "audit:stream",
       "joining:retention",
       "bookings:retention",

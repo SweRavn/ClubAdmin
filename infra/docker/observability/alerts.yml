@@ -171,6 +171,28 @@ groups:
           summary: The logs are not copied off the machine (docker compose logs log-shipper)
           runbook: docs/operations/incident.md
 
+      # Autovacuum is due on a table and does not catch up: a query or a
+      # session left open holds the old rows, or it has too little room to work.
+      - alert: LagandaVacuumBehind
+        expr: laganda_database_vacuum_backlog > 2
+        for: 2h
+        labels:
+          severity: warning
+        annotations:
+          summary: Autovacuum has been behind on a table for two hours
+          runbook: docs/operations/production.md
+
+      # PostgreSQL freezes at 200 (transactions) and 400 (multixacts) million
+      # and stops accepting writes near 2,100 million.
+      - alert: LagandaTransactionIdsAging
+        expr: laganda_database_transaction_id_age > 600e6
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL's oldest transaction is {{ $value | humanize }} transactions old; vacuum does not freeze"
+          runbook: docs/operations/production.md
+
       - alert: LagandaDiskFilling
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
         for: 15m

@@ -738,12 +738,54 @@ Back again: open the firewall, point the DNS at the server, empty
   Prometheus, Alertmanager and Grafana (on `127.0.0.1`), with alerts on
   readiness, p95 over budget, server errors, disks and backups older than
   a day, sent to a webhook.
+- **Vacuum**: `LagandaVacuumBehind` and `LagandaTransactionIdsAging`, see
+  "Vacuum and memory" below.
 - **Database**: `pg_stat_statements` is on: the slowest statements show
   where to add an index before adding machines.
 - **Logs**: JSON with IDs only (no personal data, CLAUDE.md rule 5);
   Docker's log rotation keeps them bounded. Copy them off the machine, where
   an intruder cannot erase them: `infra/docker/observability/README.md`,
   "The logs outside the machine".
+
+### Vacuum and memory
+PostgreSQL cleans up old row versions and updates its statistics by itself
+(autovacuum); there is nothing to schedule. `infra/docker/compose.yml` sets
+it to start when 5 % of a table has changed (2 % for the statistics), where
+PostgreSQL's defaults wait for 20 % and 10 %. The settings are for the whole
+server, so they also cover new tables, the history's partitions and
+Zitadel's database.
+
+**Memory.** The settings are for the 2 GB the database container gets on a
+machine with 8 GB. On a larger machine, or one of its own, raise them
+together in `.env` and run `scripts/deploy.sh` (the database restarts):
+
+| Variable | Default | Rule of thumb |
+|---|---|---|
+| `POSTGRES_MEMORY_LIMIT` | `2g` | what the machine can spare |
+| `POSTGRES_SHARED_BUFFERS` | `512MB` | a quarter of the limit |
+| `POSTGRES_EFFECTIVE_CACHE_SIZE` | `1400MB` | 70 % of the limit (an estimate for the planner, not reserved) |
+| `POSTGRES_MAINTENANCE_WORK_MEM` | `128MB` | 1/16 of the limit; up to three vacuums use it at once |
+| `POSTGRES_WORK_MEM` | `8MB` | per sort and connection: raise it last |
+
+**When `LagandaVacuumBehind` fires**, dead rows in some table have been more
+than twice autovacuum's limit for two hours. Usually a transaction was left
+open, and the rows it could still see cannot be removed. As the superuser
+(`docker compose … exec postgres psql -U postgres laganda`):
+
+```sql
+-- The tables with the most dead rows, and when they were last cleaned.
+SELECT relid::regclass, n_dead_tup, n_live_tup, last_autovacuum
+FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 5;
+-- The oldest open transactions.
+SELECT pid, datname, usename, state, xact_start FROM pg_stat_activity
+WHERE xact_start IS NOT NULL ORDER BY xact_start LIMIT 5;
+```
+
+End a forgotten one with `SELECT pg_terminate_backend(<pid>)`; autovacuum
+does the rest within minutes. With none, look at the disk's load.
+`LagandaTransactionIdsAging` is the same fault left for much longer: act the
+same day, because PostgreSQL refuses writes in the end. The first alert covers
+Laganda's own database, the second every database on the server.
 
 ## How Laganda scales
 

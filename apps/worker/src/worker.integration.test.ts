@@ -32,6 +32,7 @@ import { deliverEmails } from "./notifications/deliver.ts";
 import { notificationsHandler } from "./notifications/handler.ts";
 import { deleteExpiredAttendance } from "./tasks/attendance.ts";
 import { readBackupMetrics } from "./tasks/backup-metrics.ts";
+import { DEAD_ROWS_THAT_MATTER, readDatabaseMetrics } from "./tasks/database-metrics.ts";
 import { flagAttendanceChanged, grantsHandler } from "./tasks/grants.ts";
 import { flagAdultWards, notifyOwnLoginAge } from "./tasks/guardianships.ts";
 import { createTaskList } from "./tasks/index.ts";
@@ -288,6 +289,36 @@ describe("ops:backup_metrics", () => {
     expect(metrics.lastRunFailed.get("monthly")).toBe(0);
     expect(metrics.verificationLastSuccess).toBe(Date.parse("2026-10-19T05:05:00Z") / 1000);
     expect(metrics.verificationLastRunFailed).toBe(0);
+  });
+});
+
+describe("ops:database_metrics", () => {
+  it("measures dead rows against autovacuum's own limit (as laganda_app)", async () => {
+    const before = await readDatabaseMetrics(t.db);
+    expect(before.vacuumBacklog).toBe(0);
+    expect(before.transactionIdAge).toBeGreaterThan(0);
+    // Autovacuum off for this table: the test must not race with it.
+    await t.query(
+      "admin",
+      "CREATE TABLE ops.vacuum_probe (n int) WITH (autovacuum_enabled = false)",
+    );
+    try {
+      await t.query("admin", "INSERT INTO ops.vacuum_probe SELECT generate_series(1, $1::int)", [
+        DEAD_ROWS_THAT_MATTER * 2,
+      ]);
+      await t.query("admin", "ANALYZE ops.vacuum_probe");
+      await t.query("admin", "DELETE FROM ops.vacuum_probe");
+      // The counters reach the shared statistics when the session is idle.
+      await expect
+        .poll(async () => (await readDatabaseMetrics(t.db)).vacuumBacklog, { timeout: 15_000 })
+        .toBeGreaterThan(2);
+      await t.query("admin", "VACUUM ops.vacuum_probe");
+      await expect
+        .poll(async () => (await readDatabaseMetrics(t.db)).vacuumBacklog, { timeout: 15_000 })
+        .toBe(0);
+    } finally {
+      await t.query("admin", "DROP TABLE ops.vacuum_probe");
+    }
   });
 });
 

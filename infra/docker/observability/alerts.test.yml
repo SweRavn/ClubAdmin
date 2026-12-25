@@ -150,3 +150,27 @@ tests:
             exp_annotations:
               summary: The logs are not copied off the machine (docker compose logs log-shipper)
               runbook: docs/operations/incident.md
+  # Autovacuum: a table that is cleaned within two hours is no alert.
+  - interval: 5m
+    input_series:
+      - series: "laganda_database_vacuum_backlog"
+        values: "3x12 0.5x6 3x40"
+      - series: "laganda_database_transaction_id_age"
+        values: "190000000x24 700000000x40"
+    alert_rule_test:
+      - { eval_time: 2h, alertname: LagandaVacuumBehind, exp_alerts: [] }
+      - { eval_time: 2h, alertname: LagandaTransactionIdsAging, exp_alerts: [] }
+      - eval_time: 4h
+        alertname: LagandaVacuumBehind
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Autovacuum has been behind on a table for two hours
+              runbook: docs/operations/production.md
+      - eval_time: 4h
+        alertname: LagandaTransactionIdsAging
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "PostgreSQL's oldest transaction is 700M transactions old; vacuum does not freeze"
+              runbook: docs/operations/production.md

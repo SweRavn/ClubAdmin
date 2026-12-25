@@ -62,6 +62,14 @@ describe("compose.prod.yml", () => {
     }
   });
 
+  it("keeps PostgreSQL's settings: a command of its own would replace them all", () => {
+    const services = compose.split(/^ {2}(?=[a-z-]+:$)/m);
+    expect(services.find((s) => s.startsWith("postgres:"))).not.toMatch(/^ {4}command:/m);
+    const development = read(join(dockerDir, "compose.yml"));
+    expect(development).toContain("- autovacuum_vacuum_scale_factor=0.05\n");
+    expect(development).toContain("- shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}\n");
+  });
+
   it("publishes no ports but Caddy's (others on 127.0.0.1 only)", () => {
     const services = compose.split(/^ {2}(?=[a-z-]+:$)/m);
     const published = (s: string) =>
