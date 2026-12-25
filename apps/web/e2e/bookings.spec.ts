@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Facility booking on the web (P3.15 part A) on the demo data: Erik asks for
-// a court for F2017 and Mats approves it; a colliding time is explained with
+// a court for F2017 and Sara approves it; a colliding time is explained with
 // free ones beside it; Anna rents for herself and other members see only
 // that the time is let; the setup says what it affects before it saves.
 import { expect, type Page, test } from "@playwright/test";
@@ -56,7 +56,7 @@ test("a leader asks for a court for the team", async ({ page }) => {
 });
 
 test("someone who decides finds it and approves it", async ({ page }) => {
-  await loginAs(page, PERSONAS.mats, { returnTo: FACILITIES });
+  await loginAs(page, PERSONAS.sara, { returnTo: FACILITIES });
   await page.getByTestId("booking-requests-link").click();
   await expect(page.getByTestId("booking-request").first()).toBeVisible();
   await page.goto(request);
@@ -98,7 +98,7 @@ test("a member rents for herself", async ({ page }) => {
   await page.goto("/me/bookings");
   await expect(page.getByTestId("booking-request").first()).toContainText("Bana 3");
 
-  await loginAs(page, PERSONAS.mats, { returnTo: rental });
+  await loginAs(page, PERSONAS.sara, { returnTo: rental });
   await expect(page.getByTestId("booking-request-page")).toContainText("Anna Lindqvist");
   await page.getByTestId("booking-approve").click();
   await expect(page.getByTestId("booking-status")).toHaveText("Bokad");
@@ -118,7 +118,7 @@ test("other members see that the time is let, and not to whom", async ({ page })
 });
 
 test("the setup says what it affects before it saves", async ({ page }) => {
-  await loginAs(page, PERSONAS.mats, { returnTo: FACILITIES });
+  await loginAs(page, PERSONAS.sara, { returnTo: FACILITIES });
   await page.getByTestId("booking-settings-link").click();
   await expect(page.getByTestId("booking-examples")).toContainText(
     "När Bana 1 är bokad är också Hela hallen och Halva A upptagna.",

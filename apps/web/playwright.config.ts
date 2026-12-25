@@ -172,8 +172,9 @@ export default defineConfig({
           testMatch: /public-pages\.spec\.ts/,
           dependencies: ["badges"],
         },
-        // Facility booking (P3.15): Erik asks for SVK's hall, Mats answers; Anna
-        // rents a court and Maja sees no name. Cancelled again at the end.
+        // Facility booking (P3.15): Erik asks for SVK's hall, Sara answers (Mats
+        // was suspended above); Anna rents a court and Maja sees no name.
+        // Cancelled again at the end.
         { name: "bookings", testMatch: /bookings\.spec\.ts/, dependencies: ["public-pages"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["bookings"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
