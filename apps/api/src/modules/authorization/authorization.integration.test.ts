@@ -2046,6 +2046,16 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { amountMinor: 100, reason: "Matrix" },
     },
+    "POST /api/v1/clubs/:clubId/payments/:paymentId/settle": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments/${SOME_ID}/settle`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "not_paid" },
+    },
+    "POST /api/v1/clubs/:clubId/payments/:paymentId/refunds/:refundId/settle": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments/${SOME_ID}/refunds/${SOME_ID}/settle`,
+      expected: CLUB_FORBIDDEN,
+      body: { outcome: "not_refunded" },
+    },
     "GET /api/v1/clubs/:clubId/events/:eventId/payments": {
       url: () => `/api/v1/clubs/${m.clubA.id}/events/${m.eventId}/payments`,
       expected: { ...TEAM_MANAGERS(200), registrar: 200 },

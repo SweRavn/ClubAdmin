@@ -44,7 +44,11 @@ export default async function LoginPage({
   const error = one(params.error);
   const config = webConfig();
   const t = await getTranslations();
-  const start = `/auth/login/start?${new URLSearchParams({ returnTo, ...(invitation ? { invitation } : {}) })}`;
+  const start = `/auth/login/start?${new URLSearchParams({
+    returnTo,
+    ...(invitation ? { invitation } : {}),
+    ...(one(params.reauthenticate) === "1" ? { reauthenticate: "1" } : {}),
+  })}`;
 
   return (
     <main id="main" className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8">

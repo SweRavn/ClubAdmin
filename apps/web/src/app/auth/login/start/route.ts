@@ -56,12 +56,16 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     nonce: flow.nonce,
     ui_locales: negotiateLocale(request.headers.get("accept-language") ?? undefined),
     // Zitadel shows its registration form directly; or the account choice, so
-    // a remembered account (e.g. one waiting for its email code) can be left.
+    // a remembered account (e.g. one waiting for its email code) can be left;
+    // or the login itself although it has a session, for what needs a recent
+    // one (as the app's step-up, ADR 0060).
     ...(params.get("signup") === "1"
       ? { prompt: "create" }
       : params.get("account") === "other"
         ? { prompt: "select_account" }
-        : {}),
+        : params.get("reauthenticate") === "1"
+          ? { prompt: "login", max_age: "0" }
+          : {}),
   });
   const response = NextResponse.redirect(url.toString(), 303);
   response.cookies.set(FLOW_COOKIE, state, flowCookieOptions);

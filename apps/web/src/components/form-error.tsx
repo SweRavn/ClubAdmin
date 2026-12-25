@@ -5,9 +5,17 @@ import { getTranslations } from "next-intl/server";
 
 import { webConfig } from "../server/config.ts";
 import { currentPath } from "../server/data.ts";
+import { loginAgainPath } from "../server/return-to.ts";
 import { SecondFactorLink } from "./second-factor-link.tsx";
 
-export async function FormError({ code }: { code: string | string[] | undefined }) {
+export async function FormError({
+  code,
+  returnTo,
+}: {
+  code: string | string[] | undefined;
+  /** Where to go on after logging in again (reauthentication_required); default: this page. */
+  returnTo?: string | undefined;
+}) {
   if (typeof code !== "string" || code === "") return null;
   const t = await getTranslations();
   const key = enumKey("joinErrors", code);
@@ -20,7 +28,8 @@ export async function FormError({ code }: { code: string | string[] | undefined 
     .filter(Boolean).length;
   // Development (DEV_AUTH, P1.6b): how to log in with the second factor.
   const devMfa = code === "mfa_required" && webConfig().DEV_AUTH;
-  const back = devMfa ? new URL(await currentPath(), "https://internal.invalid") : null;
+  const again = code === "reauthentication_required";
+  const back = devMfa || again ? new URL(await currentPath(), "https://internal.invalid") : null;
   back?.searchParams.delete("error");
   return (
     <p role="alert" className="rounded-md bg-protected-soft px-3 py-2" data-testid="form-error">
@@ -41,7 +50,16 @@ export async function FormError({ code }: { code: string | string[] | undefined 
         </a>
       ) : null}
       {code === "mfa_required" && !devMfa ? <SecondFactorLink /> : null}
-      {back ? (
+      {again && back ? (
+        <a
+          href={loginAgainPath(returnTo ?? `${back.pathname}${back.search}`, webConfig().DEV_AUTH)}
+          className="mt-1 block text-sm underline"
+          data-testid="login-again"
+        >
+          {t("joinErrors.loginAgain")}
+        </a>
+      ) : null}
+      {devMfa && back ? (
         <span className="mt-1 block text-sm" data-testid="dev-mfa-hint">
           {t("joinErrors.devMfaHint")}{" "}
           <a

@@ -195,6 +195,7 @@ export type EnumNamespace =
   | "payments.methods"
   | "payments.fee"
   | "payments.refundStatus"
+  | "payments.reason"
   | "accounting.yearStatuses"
   | "accounting.methods"
   | "accounting.voucherStatuses"

@@ -830,7 +830,8 @@
     "export_not_available": "Eksporten kan ikke lenger lastes ned.",
     "export_storage_unavailable": "Eksporter er ikke tilgjengelige i denne installasjonen.",
     "invalid_end_date": "Sluttdatoen kan ikke være i fremtiden eller før medlemskapet startet.",
-    "reauthentication_required": "Dette krever en fersk innlogging: logg ut og inn igjen, og prøv så en gang til.",
+    "reauthentication_required": "Dette krever en fersk innlogging. Logg inn igjen, så fortsetter du der du var.",
+    "loginAgain": "Logg inn igjen",
     "membership_status_invalid": "Medlemskapet kan ikke endres på den måten.",
     "birth_date_in_future": "Fødselsdatoen kan ikke være i fremtiden.",
     "rights_not_allowed": "De rettighetene kan ikke gis her.",
@@ -1151,6 +1152,7 @@
     "payment_not_paid": "Bare en gjennomført betaling kan tilbakebetales.",
     "refund_too_large": "Tilbakebetalingen er større enn det som gjenstår av betalingen.",
     "payment_provider_unavailable": "Betalingstjenesten svarer ikke akkurat nå. Prøv igjen om litt.",
+    "payment_answer_expected": "Betalingstjenesten kan fortsatt svare. Etter en halvtime uten svar kan du avslutte betalingen selv.",
     "payment_phone_invalid": "Oppgi et svensk mobilnummer, for eksempel 070-123 45 67.",
     "refund_amount_invalid": "Oppgi et beløp, for eksempel 150 eller 75,50.",
     "fees_unavailable": "Klubbens land har ingen regler for fakturaer ennå, så klubben kan ikke fakturere.",
@@ -1344,6 +1346,10 @@
     "contacts_club": "Kontaktopplysninger til klubben",
     "name_publication": "Navn på klubbens åpne nettside",
     "contact_publication": "Navn og verv på klubbens åpne nettside"
+  },
+  "downloads": {
+    "starting": "Filen lastes ned nå. Skjer det ingenting?",
+    "link": "Last ned filen"
   },
   "memberExports": {
     "title": "Eksporter av medlemsregisteret",
@@ -2703,6 +2709,10 @@
       "refunded": {
         "title": "Du har fått penger tilbake",
         "body": "{club} har gjort en tilbakebetaling. Se Mine betalinger."
+      },
+      "needs_attention": {
+        "title": "En betaling må ses på",
+        "body": "Betalingstjenesten har ikke gitt et sikkert svar om en betaling eller tilbakebetaling i {club}. Åpne den for å se hva du kan gjøre."
       }
     },
     "fee": {
@@ -3756,6 +3766,8 @@
       "payment_failed": "En betaling mislyktes",
       "payment_refunded": "{actor} tilbakebetalte en betaling",
       "payment_refund_failed": "En tilbakebetaling mislyktes",
+      "payment_needs_attention": "En betaling måtte ses på av kassereren",
+      "payment_settled": "{actor} avgjorde en betaling som betalingstjenesten ikke hadde svart om",
       "fee_exemption_granted": "{actor} fritok en person fra en avgift",
       "invoice_run_sent": "{actor} sendte fakturaer",
       "invoice_issued": "{actor} utstedte en faktura",
@@ -6881,6 +6893,36 @@
       "pending": "Pågår",
       "refunded": "Tilbakebetalt",
       "failed": "Mislyktes"
+    },
+    "reason": {
+      "payment": {
+        "no_answer": "Vi har ikke fått svar fra betalingstjenesten ennå. Ikke betal på nytt: vi fortsetter å spørre, og er pengene trukket, registreres betalingen når svaret kommer. Tar det mer enn en halvtime, får klubbens kasserer beskjed og kan hjelpe deg.",
+        "amount_mismatch": "Betalingstjenesten sier at et annet beløp er betalt. Ikke betal på nytt: klubbens kasserer har fått beskjed og ordner opp i det.",
+        "paid_late": "Betalingstjenesten sier at pengene kom etter at betalingen var avsluttet. Klubbens kasserer har fått beskjed og ordner opp i det.",
+        "not_received": "Betalingen nådde aldri betalingstjenesten. Ingen penger er trukket.",
+        "settled_unpaid": "Kassereren har kontrollert at betalingen ikke ble gjennomført.",
+        "provider_unavailable": "Betalingstjenesten kunne ikke nås. Ingen penger er trukket.",
+        "refund_failed": "Betalingstjenesten kunne ikke gjøre tilbakebetalingen."
+      }
+    },
+    "attention": {
+      "title": "Må ses på",
+      "no_answer": "Betalingstjenesten har ikke svart på om betalingen ble gjennomført. Vi fortsetter å spørre, og den som skal betale, kan ikke prøve igjen i mellomtiden. Se i klubbens Swish eller på bankkontoen. Du kan avslutte betalingen her når du vet hvordan det gikk.",
+      "amount_mismatch": "Betalingstjenesten sier at et annet beløp enn avgiften er betalt, så betalingen er ikke bokført. Kontroller beløpet i klubbens Swish eller på bankkontoen. Godkjenn den som betalt, eller betal pengene tilbake der og oppgi at den ikke ble gjennomført.",
+      "paid_late": "Pengene kom etter at betalingen var avsluttet, og den er ikke bokført. Kontroller i klubbens Swish om avgiften er betalt to ganger, og betal i så fall tilbake der.",
+      "check": "Spør betalingstjenesten igjen",
+      "paid": "Pengene har kommet inn",
+      "not_paid": "Betalingen ble ikke gjennomført",
+      "handled": "Jeg har tatt hånd om det",
+      "reference": "Betalingsreferanse (valgfritt)",
+      "referenceHint": "Den står på betalingen i Swish eller i banken og vises på kvitteringen.",
+      "paidHint": "Betalingen registreres som betalt med hele avgiften, og den som betalte, får en kvittering.",
+      "not_paidHint": "Avgiften blir åpen igjen, slik at den kan betales på nytt.",
+      "refund": "Betalingstjenesten har ikke svart på om tilbakebetalingen ble gjort. Beløpet regnes som tilbakebetalt til vi vet det. Se i klubbens Swish eller på bankkontoen før du svarer.",
+      "refunded_late": "En tilbakebetaling som var avsluttet, er gjort likevel, så for mye kan være betalt tilbake. Kontroller i klubbens Swish.",
+      "refunded": "Tilbakebetalingen er gjort",
+      "not_refunded": "Tilbakebetalingen ble ikke gjort",
+      "refundWaiting": "Betalingstjenesten har ikke svart ennå. Ikke gjør tilbakebetalingen på nytt: beløpet regnes som tilbakebetalt til svaret kommer."
     },
     "more": "Vis flere",
     "backToClub": "Tilbake til Betalinger",
