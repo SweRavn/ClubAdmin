@@ -23,6 +23,7 @@ import {
   uuidv7,
 } from "@laganda/shared";
 
+import { concurrently, grouped } from "../concurrently.ts";
 import type { DemoData } from "../demodata.ts";
 import type { DemoResult, SeedEnvironment } from "../environment.ts";
 import type { GeneratedPerson } from "../generator.ts";
@@ -281,8 +282,8 @@ class CoreSeeder {
 
   /** Adults with a login sign up themselves (person + account). */
   private async people(): Promise<void> {
-    for (const p of this.data.personas) {
-      if (p.login !== "account" || p.createdBy) continue;
+    const own = this.data.personas.filter((p) => p.login === "account" && !p.createdBy);
+    await concurrently(own, async (p) => {
       const self = this.as(p.key, null, p.createdAt);
       await this.s.people.createSelf(self, {
         givenName: p.givenName,
@@ -298,7 +299,7 @@ class CoreSeeder {
         emailVerifiedAt: this.env.clock.past(p.createdAt) ?? this.env.clock.now,
         locale: p.locale,
       });
-    }
+    });
   }
 
   /** Children are added by a guardian ("Add child"), without email. */
@@ -468,7 +469,7 @@ class CoreSeeder {
         (this.env.clock.past(a.since)?.getTime() ?? Infinity) -
         (this.env.clock.past(b.since)?.getTime() ?? Infinity),
     );
-    for (const m of ordered) {
+    const join = async (m: (typeof ordered)[number]) => {
       const club = this.club(m.club);
       const by = m.by ?? club.actor;
       const personId = this.id(m.person);
@@ -491,7 +492,14 @@ class CoreSeeder {
         from: this.env.clock.past(m.since),
         to: m.status === "left" ? this.env.clock.past(m.until) : undefined,
       });
-    }
+    };
+    // The clubs side by side; within one, in the order people joined.
+    await concurrently(
+      grouped(ordered, (m) => m.club),
+      async (ofClub) => {
+        for (const m of ofClub) await join(m);
+      },
+    );
     // Applications approved in the past (history.json).
     for (const h of this.data.history) {
       if (h.action !== "membership.approve") continue;
@@ -608,17 +616,15 @@ class CoreSeeder {
   }
 
   private async groupMemberships(): Promise<void> {
-    for (const m of this.data.relationships.groupMemberships) {
-      const g = this.group(m.group);
-      await this.addToGroup(
-        m.person,
-        this.id(m.person),
-        m.group,
-        m.function,
-        m.by ?? this.club(g.club).actor,
-        m.since,
-      );
-    }
+    await concurrently(
+      grouped(this.data.relationships.groupMemberships, (m) => this.group(m.group).club),
+      async (ofClub) => {
+        for (const m of ofClub) {
+          const by = m.by ?? this.club(this.group(m.group).club).actor;
+          await this.addToGroup(m.person, this.id(m.person), m.group, m.function, by, m.since);
+        }
+      },
+    );
     // Moves between groups (history.json).
     for (const h of this.data.history) {
       if (h.action !== "group.move") continue;
@@ -713,32 +719,59 @@ class CoreSeeder {
 
   /** Generated members fill the groups to their sizes (added by the club's actor). */
   private async generatedMembers(): Promise<void> {
-    for (const g of this.data.groups) {
-      if (!g.generated) continue;
+    // The people first, in one order, so that every seed makes the same ones.
+    const teams = this.data.groups.flatMap((group) => {
+      if (!group.generated) return [];
+      const { count, gender, ageFrom, ageTo } = group.generated;
+      const people = Array.from({ length: count }, () => {
+        const person = this.env.generator.person(this.club(group.club).country, gender);
+        const age = this.env.generator.int(ageFrom, ageTo);
+        return { person, birthDate: this.generatedBirthDate(group, age) };
+      });
+      return [{ group, generated: group.generated, people }];
+    });
+    // The clubs side by side; a team in one transaction, as an import adds members.
+    const add = async ({ group: g, generated, people }: (typeof teams)[number]) => {
       const club = this.club(g.club);
       const ctx = this.as(club.actor, g.club);
-      const ids: string[] = [];
-      for (let i = 0; i < g.generated.count; i++) {
-        const person = this.env.generator.person(club.country, g.generated.gender);
-        const age = this.env.generator.int(g.generated.ageFrom, g.generated.ageTo);
-        await this.createGenerated(ctx, person, this.generatedBirthDate(g, age));
-        await this.s.memberships.addMember(ctx, person.id);
-        const row = await this.s.memberships.addToGroup(ctx, g.id, person.id);
-        // In the group since last year, so past activities have them on the roster (P1.5).
-        await this.backdate("group_memberships", g.club, sql`id = ${row.id}`, {
-          from: this.env.clock.past("-1y"),
-        });
-        ids.push(person.id);
-      }
+      const rows = await this.env.db.withTenant(ctx, async (tx) => {
+        const added: string[] = [];
+        for (const { person, birthDate } of people) {
+          const { id, givenName, familyName, gender } = person;
+          await this.s.people.createPersonInTx(
+            tx,
+            ctx,
+            { givenName, familyName, birthDate, gender },
+            { id },
+          );
+          await this.s.memberships.addMemberInTx(tx, ctx, id, undefined, { newPerson: true });
+          const row = await this.s.memberships.addToGroupInTx(tx, ctx, g.id, id, "member", {
+            checked: true,
+          });
+          added.push(row.id);
+        }
+        return added;
+      });
+      // In the group since last year, so past activities have them on the roster (P1.5).
+      await this.backdate("group_memberships", g.club, sql`id = ANY (${sql.param(rows)}::uuid[])`, {
+        from: this.env.clock.past("-1y"),
+      });
+      const ids = people.map((p) => p.person.id);
       this.generated.set(g.key, ids);
-      for (const personId of ids.slice(0, g.generated.clubProtected)) {
+      for (const personId of ids.slice(0, generated.clubProtected)) {
         await this.s.profiles.setClubProtection(
-          this.as(g.generated.protectedBy ?? club.actor, g.club),
+          this.as(generated.protectedBy ?? club.actor, g.club),
           personId,
           true,
         );
       }
-    }
+    };
+    await concurrently(
+      grouped(teams, (t) => t.group.club),
+      async (ofClub) => {
+        for (const team of ofClub) await add(team);
+      },
+    );
   }
 
   private async createGenerated(
