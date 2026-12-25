@@ -30,11 +30,11 @@ name: Cancel a contribution share
 - tapOn:
     id: "field-contribution-title"
 - inputText: "Bollar"
-- hideKeyboard
+- runFlow: subflows/hide-keyboard.yaml
 - tapOn:
     id: "field-contribution-amount"
 - inputText: "40"
-- hideKeyboard
+- runFlow: subflows/hide-keyboard.yaml
 - scrollUntilVisible:
     element:
       id: "contribution-preview"
@@ -74,7 +74,7 @@ name: Cancel a contribution share
 - tapOn:
     id: "field-share-reason"
 - inputText: "Stannar hemma"
-- hideKeyboard
+- runFlow: subflows/hide-keyboard.yaml
 - scrollUntilVisible:
     element:
       id: "share-cancel-confirm"
