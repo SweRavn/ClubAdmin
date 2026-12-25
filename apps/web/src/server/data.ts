@@ -104,6 +104,7 @@ import {
   DietaryListSchema,
   DocumentDetailSchema,
   DocumentSeriesPageSchema,
+  DutyBuyoutPageSchema,
   DutyQuotaSchema,
   DutySettingsSchema,
   DutyShiftListSchema,
@@ -114,6 +115,7 @@ import {
   EventPaymentsSchema,
   ExpenseClaimPageSchema,
   FamilyDuplicatesSchema,
+  FeeCreditPageSchema,
   FeeExemptionListSchema,
   FeeInvoicePageSchema,
   FeeInvoiceRunListSchema,
@@ -195,10 +197,12 @@ import {
   MyDocumentPageSchema,
   MyDutiesSchema,
   MyEventsSchema,
+  MyFeesSchema,
   MyGroupsSchema,
   MyHandoversSchema,
   MyJoinRequestsSchema,
   MyPaymentsSchema,
+  MyPayoutAccountSchema,
   MyPermissionsSchema,
   MyProfileSchema,
   MyProgrammesSchema,
@@ -217,6 +221,12 @@ import {
   parseChallengeSolution,
   PaymentPageSchema,
   PaymentRequestSchema,
+  type PayoutBatchInput,
+  PayoutBatchPageSchema,
+  PayoutBatchPreviewSchema,
+  PayoutBatchSchema,
+  type PayoutPaymentList,
+  PayoutPaymentListSchema,
   PermissionCatalogueSchema,
   PermissionHolderPageSchema,
   PersonBadgesSchema,
@@ -296,6 +306,7 @@ import { apiFetch } from "./api.ts";
 import { SESSION_COOKIE } from "./cookies.ts";
 import { type FormDraft, loadFormDraft } from "./form-drafts.ts";
 import { isHelpPath } from "./help-path.ts";
+import { problemCode } from "./problem-code.ts";
 import { freshSession, loadSession, type Session } from "./sessions.ts";
 import { isValkeyUnavailable, UNAVAILABLE_PATH } from "./valkey.ts";
 
@@ -1539,10 +1550,7 @@ export const getEventPayments = cache((clubId: string, eventId: string) =>
 // payer; the treasurer's settings, plans, exemptions, runs, invoices and
 // summary; a leader's paid-or-not list (null when the club has it off).
 export const getMyFees = cache((cursor: string | null) =>
-  required(
-    `/api/v1/me/fees?limit=50${cursor ? `&cursor=${requireId(cursor)}` : ""}`,
-    FeeInvoicePageSchema,
-  ),
+  required(`/api/v1/me/fees?limit=50${cursor ? `&cursor=${requireId(cursor)}` : ""}`, MyFeesSchema),
 );
 export const getFeeInvoice = cache((clubId: string, invoiceId: string) =>
   required(
@@ -1573,6 +1581,13 @@ export const getFeeRuns = cache((clubId: string) =>
 export const getClubFeeInvoices = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/fee-invoices?${query}`, FeeInvoicePageSchema),
 );
+/** What the club owes its payers (P3.9): the kept credits with something left. */
+export const getFeeCredits = cache((clubId: string, cursor: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/fee-credits?limit=50${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    FeeCreditPageSchema,
+  ),
+);
 export const getFeeSummary = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/fees/summary`, FeeSummarySchema),
 );
@@ -1593,8 +1608,15 @@ async function previewPost<S extends z.ZodType>(
   if (res.ok) return { ok: true, value: schema.parse(await res.json()) };
   if (res.status === 401) redirect(`/login?returnTo=${encodeURIComponent(await currentPath())}`);
   if (res.status === 404) notFound();
-  if (res.status === 403) forbidden();
-  const problem = (await res.json().catch(() => null)) as { detail?: unknown } | null;
+  const problem = (await res.json().catch(() => null)) as {
+    detail?: unknown;
+    type?: string;
+  } | null;
+  // Only a second factor is missing (P3.9: previewing a payout): say how.
+  if (res.status === 403) {
+    if (problem?.type?.endsWith("#mfa-required")) return { ok: false, code: "mfa_required" };
+    forbidden();
+  }
   const code =
     typeof problem?.detail === "string" && /^[a-z_]+$/.test(problem.detail)
       ? problem.detail
@@ -1868,6 +1890,63 @@ export const getExpenseClaimQueue = cache(
       },
     );
   },
+);
+
+// Paying claims and buying out duties (P3.9): my account for payouts, the
+// club's payout batches with a preview and the payment list, a group's
+// buy-outs, and the desk a voucher's entry belongs to.
+/** My account for payouts in a club (masked), or null without the finance feature. */
+export const getMyPayoutAccount = cache((clubId: string) =>
+  apiGet(`/api/v1/me/payout-accounts/${requireId(clubId)}`, MyPayoutAccountSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+export const getPayoutBatches = cache((clubId: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/payout-batches?limit=50${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    PayoutBatchPageSchema,
+    { nullOn: [402] },
+  ),
+);
+export const getPayoutBatch = cache((clubId: string, batchId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/payout-batches/${requireId(batchId)}`,
+    PayoutBatchSchema,
+  ),
+);
+/** What a batch would pay (nothing is written); needs a second factor, as paying does. */
+export function previewPayoutBatch(clubId: string, input: PayoutBatchInput) {
+  return previewPost(
+    `/api/v1/clubs/${requireId(clubId)}/payout-batches`,
+    { ...input, confirm: false },
+    PayoutBatchPreviewSchema,
+  );
+}
+/** The full accounts of a batch: each view is audited, so it is never cached or prefetched. */
+export async function getPayoutPaymentList(
+  clubId: string,
+  batchId: string,
+): Promise<{ ok: true; value: PayoutPaymentList } | { ok: false; code: string }> {
+  const session = await requireSession();
+  const res = await apiFetch(
+    `/api/v1/clubs/${requireId(clubId)}/payout-batches/${requireId(batchId)}/payment-list`,
+    session.record,
+  );
+  if (res.ok) return { ok: true, value: PayoutPaymentListSchema.parse(await res.json()) };
+  if (res.status === 404) notFound();
+  const code = problemCode(res.status, await res.json().catch(() => null));
+  if (res.status === 403 && code === "failed") forbidden();
+  return { ok: false, code };
+}
+export const getGroupDutyBuyouts = cache(
+  (clubId: string, groupId: string, seasonId: string, cursor: string | null) =>
+    apiGet(
+      `/api/v1/clubs/${requireId(clubId)}/groups/${requireId(groupId)}/duty-buyouts?seasonId=${requireId(seasonId)}&limit=50${
+        cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""
+      }`,
+      DutyBuyoutPageSchema,
+      { nullOn: [402, 403] },
+    ),
 );
 
 // Programmes and templates (P2.9, ADR 0054).

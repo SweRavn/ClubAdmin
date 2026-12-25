@@ -21,6 +21,7 @@ import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { PaymentWaiter } from "../../../../../../components/payment-waiter.tsx";
 import {
   PaymentReceipt,
+  ReceiptPdf,
   requestStateText,
   requestTitle,
 } from "../../../../../../components/payments.tsx";
@@ -172,7 +173,26 @@ export default async function PaymentRequestPage({ params, searchParams }: Props
         )
       ) : null}
 
-      {r.receipt ? <PaymentReceipt receipt={r.receipt} /> : null}
+      {r.receipt ? (
+        <>
+          <PaymentReceipt receipt={r.receipt} />
+          <div className="flex flex-wrap items-center gap-3">
+            <ReceiptPdf
+              href={`/me/payments/${r.clubId}/${r.id}/receipt`}
+              ready={r.receipt.pdfAvailable}
+            />
+            {payment && payment.refundedMinor > 0 ? (
+              <a
+                href={`/me/payments/${r.clubId}/${r.id}/receipt?kind=refund`}
+                className="text-sm underline"
+                data-testid="refund-receipt-pdf"
+              >
+                {t("payments.refundReceiptPdf")}
+              </a>
+            ) : null}
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

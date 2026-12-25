@@ -594,6 +594,7 @@ export async function entriesPage(
     kind: CashDeskEntryKind | null;
     categoryId: string | null;
     missingReceipt: boolean;
+    entryId: string | null;
     cursor: string | null;
     limit: number;
   },
@@ -606,6 +607,7 @@ export async function entriesPage(
       AND (${q.kind}::text IS NULL OR e.kind = ${q.kind})
       AND (${q.categoryId}::uuid IS NULL OR e.category_id = ${q.categoryId}::uuid)
       AND (NOT ${q.missingReceipt} OR e.receipt_status = 'missing')
+      ${q.entryId ? sql`AND e.id = ${q.entryId}::uuid` : sql``}
       AND (${q.cursor}::uuid IS NULL OR (e.entry_date, e.id) < (
         SELECT c.entry_date, c.id FROM public.cash_desk_entries c
         WHERE c.id = ${q.cursor}::uuid AND c.desk_id = ${deskId}::uuid))

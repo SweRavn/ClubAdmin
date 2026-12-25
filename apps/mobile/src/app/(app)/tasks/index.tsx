@@ -5,22 +5,31 @@
 // family's duties in a club: quotas, swaps and shifts that need more people.
 // Cache first: the cached lists show at once.
 import { personLabel } from "@laganda/shared";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
+import { usePrefetchExpenses } from "../../../api/expenses.ts";
 import {
   useCreateDutySwap,
-  useMyClubs,
   useMyDuties,
   useMyTasks,
-  useMyWards,
   useSetTaskStatus,
 } from "../../../api/queries.ts";
 import { DataAge } from "../../../components/data-age.tsx";
 import { MyDutiesSections } from "../../../components/duties.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
-import { Button, EmptyState, Loading, Muted, Screen, Section } from "../../../components/ui.tsx";
+import { useFamilyClubs } from "../../../components/my-clubs.ts";
+import {
+  Button,
+  EmptyState,
+  LinkButton,
+  Loading,
+  Muted,
+  Screen,
+  Section,
+} from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 
 export default function MyTasks() {
@@ -31,15 +40,9 @@ export default function MyTasks() {
   const tasks = useMyTasks(status);
   const mark = useSetTaskStatus();
   const offer = useCreateDutySwap();
-  const clubs = useMyClubs();
-  const wards = useMyWards();
-  // The family's clubs: mine and those of the children I act for.
-  const dutyClubs = new Map<string, string>();
-  for (const c of clubs.data?.clubs ?? []) dutyClubs.set(c.club.id, c.club.name);
-  for (const w of wards.data?.wards ?? []) {
-    if (!w.rights.includes("act_on_behalf")) continue;
-    for (const c of w.clubs ?? []) if (!dutyClubs.has(c.id)) dutyClubs.set(c.id, c.name);
-  }
+  const dutyClubs = useFamilyClubs();
+  // "Mina utlägg" (P3.9) is one tap from here.
+  usePrefetchExpenses([...dutyClubs.keys()]);
   const [chosenClub, setClub] = useState<string | null>(null);
   const clubId = chosenClub ?? [...dutyClubs.keys()][0] ?? null;
   const duties = useMyDuties(clubId);
@@ -77,6 +80,11 @@ export default function MyTasks() {
           testID="tasks-closed"
         />
       </View>
+      <LinkButton
+        label={t("expenses.mine")}
+        onPress={() => router.push("/expenses")}
+        testID="open-expenses"
+      />
       <Section title={status === "open" ? t("tasks.open") : t("tasks.closed")}>
         {items.length === 0 ? (
           <EmptyState title={t("tasks.empty")} />

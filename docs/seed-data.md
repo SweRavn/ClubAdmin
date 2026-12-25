@@ -596,7 +596,7 @@ schedule (Ola left two years ago).
   provider; Elsa's training fee is invoiced to her and open. Erik's
   invoice for himself and Maja is overdue with one reminder; Johan's was
   credited (wrong date) and issued again; Sara registered Mikael's bank
-  giro payment by hand. Oskar plays in IKN, which does not invoice, so no
+  giro payment by hand, 50 kr too much, kept as his credit (P3.9). Oskar plays in IKN, which does not invoice, so no
   seeded invoice has a sibling discount (the fees tests cover it). FIL
   invoices its membership fee in NOK with KID references (a Norwegian
   account); Kari registered Lars's payment.
@@ -677,6 +677,22 @@ schedule (Ola left two years ago).
   deposit. Try `/groups/<f2017>/cash-desk` as Sara (keeper), Erik (reader)
   or Maja (the families' summary on the group page) and
   `/clubs/<svk>/cash-desks` as Sara (treasurer).
+- **Paying claims and buying out duties** (P3.9,
+  `apps/api/src/seed/steps/payouts.ts`, after the cash desks, fees and
+  duties; every account number is made up): in IKN, which keeps no books,
+  Anna has a payout account and her approved mileage claim waits for Peter,
+  and Ahmed offers P2012's shifts for 300 kr and has marked one bought out
+  in cash. In SVK Sara approved Erik's claim for F2017's balls (649 kr, the
+  receipt `docs/demodata/receipts/balls.jpg`, charged to the team's cash
+  desk) and Johan's for the club (180 kr, no receipt but an explanation);
+  both are in her batch UB-1, whose payment file is made and not marked
+  paid. F2017 has two shifts per player this season and 250 kr to buy one
+  out: Anna has bought out one of Elsa's (paid, with a PDF receipt), Erik's
+  for Maja is not paid. In FIL Lars's claim for J2014 (349 kr) is paid in
+  Kari's batch. Try `/clubs/<ikn>/payouts` as Peter, `/clubs/<svk>/payouts`
+  and `/clubs/<svk>/fees/credits` as Sara, `/me/expenses` as Erik,
+  `/me/tasks` as Erik or Anna ("Köp loss") and `/groups/<f2017>/duties` as
+  Erik; the app has "Mina utlägg" on Home and in Mina uppgifter.
 - **Sections and collections** (P3.20, ADR 0069,
   `apps/api/src/seed/steps/sections.ts`, after the cash desks): Anna
   creates SVK's **"Volleybollsektionen"** (closed admission, Mats its

@@ -22,6 +22,7 @@ import {
 import { useClub, useGroupMembers } from "../api/queries.ts";
 import { useTheme } from "../theme.ts";
 import { DataAge } from "./data-age.tsx";
+import { GroupBuyouts } from "./duty-buyouts.tsx";
 import { ErrorView } from "./error-view.tsx";
 import { Choice, DateTimeField, FormError, formErrorsOf, TextField, useOnline } from "./form.tsx";
 import { PersonName } from "./person-name.tsx";
@@ -113,6 +114,7 @@ export function DutyPlanner({ scope, testID }: { scope: DutyScope; testID: strin
           ))
         )}
       </Section>
+      {scope.groupId ? <GroupBuyouts clubId={scope.clubId} groupId={scope.groupId} /> : null}
     </Screen>
   );
 }

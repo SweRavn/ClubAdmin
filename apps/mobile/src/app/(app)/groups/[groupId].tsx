@@ -35,6 +35,7 @@ import {
 } from "../../../api/queries.ts";
 import { AnnouncementRow } from "../../../components/announcements.tsx";
 import { CarpoolQuickButton } from "../../../components/carpool.tsx";
+import { CashDeskSummarySection } from "../../../components/cash-desks.tsx";
 import { ChatRow } from "../../../components/chat-parts.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
@@ -427,6 +428,10 @@ function Group({ groupId }: { groupId: string }) {
             </Row>
           ))}
         </Section>
+      ) : null}
+      {/* The cash desk's summary for the families, when shared (P3.9). */}
+      {clubId && group.data && group.data.canReadCashDesk !== true ? (
+        <CashDeskSummarySection clubId={clubId} groupId={groupId} />
       ) : null}
       <Section
         title={t("group.owners")}

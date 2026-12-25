@@ -7,7 +7,7 @@
 // costs go through the outbox (cash-desk-receipts.ts); asking for a
 // contribution (preview, then send) and reminders need coverage.
 
-import type { ApiClient } from "@laganda/api-client";
+import { type ApiClient, ApiError } from "@laganda/api-client";
 import { onlineManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
@@ -160,6 +160,45 @@ export function useRemind(clubId: string, deskId: string, contributionId: string
       ),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["cashDesk", "contribution", contributionId] }),
+  });
+}
+
+/** Cancels one family's unpaid share (with a reason) or all unpaid ones (P3.9). */
+export function useCancelContribution(clubId: string, deskId: string, contributionId: string) {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { shareId?: string; reason?: string }) =>
+      data(
+        await api.POST(
+          "/api/v1/clubs/{clubId}/cash-desks/{deskId}/contributions/{contributionId}/cancellations",
+          { params: { path: { clubId, deskId, contributionId } }, body: input },
+        ),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cashDesk"] }),
+  });
+}
+
+/** The families' summary of a group's desk; null when it is not shared with them. */
+export function useCashDeskSummary(clubId: string | undefined, groupId: string, enabled: boolean) {
+  const { api } = useSession();
+  const scope = useScope();
+  return useQuery({
+    queryKey: ["cashDesk", "summary", groupId, ...scope],
+    queryFn: async () => {
+      try {
+        return data(
+          await api.GET("/api/v1/clubs/{clubId}/groups/{groupId}/cash-desk/summary", {
+            params: { path: { clubId: clubId ?? "", groupId } },
+          }),
+        );
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 404 || error.status === 402))
+          return null;
+        throw error;
+      }
+    },
+    enabled: enabled && !!clubId,
   });
 }
 

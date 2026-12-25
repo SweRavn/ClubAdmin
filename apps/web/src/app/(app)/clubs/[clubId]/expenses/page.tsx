@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The attesters' queue (P2.5 part B, ADR 0048): claims of the groups the
 // viewer attests (all of the club's for its attesters), approve or reject
-// with a reason (never one's own), and the CSV export of approved claims
-// for the club's attesters.
+// with a reason (never one's own; the page says so), with the purchases'
+// receipts and whether a team's cash desk bears the cost (P3.9), and the CSV
+// export of approved claims for the club's attesters. Those who pay claims
+// go on to "Utbetalningar", or mark one paid by hand.
 import { enumKey } from "@laganda/i18n";
 import { EXPENSE_CLAIM_STATUSES } from "@laganda/shared";
 import { formatDateTime, personLabel, RoleBadge } from "@laganda/ui";
@@ -16,9 +18,11 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import { money } from "../../../../../components/billing.tsx";
+import { calendarDate } from "../../../../../components/cash-desks.tsx";
+import { ClaimFor, ClaimLines, ClaimReceipts } from "../../../../../components/expenses.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
-import { getExpenseClaimQueue, getMyClubs, requireId } from "../../../../../server/data.ts";
+import { getExpenseClaimQueue, getMe, getMyClubs, requireId } from "../../../../../server/data.ts";
 
 type Props = {
   params: Promise<{ clubId: string }>;
@@ -38,19 +42,21 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
       ? query.status
       : "submitted";
   const cursor = typeof query.cursor === "string" ? query.cursor : null;
-  const [t, locale, page, mine] = await Promise.all([
+  const [t, locale, page, mine, me] = await Promise.all([
     getTranslations(),
     getLocale(),
     getExpenseClaimQueue(clubId, status, cursor),
     getMyClubs(),
+    getMe(),
   ]);
   if (!page) notFound();
   const permissions = mine.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
   const canExport = permissions.includes("club.expenses.attest");
+  const canPay = permissions.includes("club.expenses.pay");
   const back = `/clubs/${clubId}/expenses?status=${status}`;
   const timeZone = mine.clubs.find((c) => c.club.id === clubId)?.club.timeZone ?? "UTC";
   const day = (iso: string) => formatDateTime(iso, { locale, timeZone, dateStyle: "medium" });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
   const monthStart = `${today.slice(0, 8)}01`;
 
   return (
@@ -61,8 +67,20 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
       </div>
       <FormError code={query.error} />
       {query.decided ? <Notice>{t("expenses.decided")}</Notice> : null}
+      {query.claimPaid ? <Notice>{t("expenses.markedPaid")}</Notice> : null}
+      {permissions.includes("club.payout_batches.read") ? (
+        <p>
+          <a
+            href={`/clubs/${clubId}/payouts`}
+            className={secondaryButtonClass}
+            data-testid="expenses-payouts"
+          >
+            {t("payouts.title")}
+          </a>
+        </p>
+      ) : null}
       <nav className="flex flex-wrap gap-4 text-sm">
-        {EXPENSE_CLAIM_STATUSES.filter((s) => s !== "paid").map((s) => (
+        {EXPENSE_CLAIM_STATUSES.map((s) => (
           <a
             key={s}
             href={`/clubs/${clubId}/expenses?status=${s}`}
@@ -85,30 +103,49 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
                   {c.claimant ? personLabel(c.claimant) : t("expenses.hiddenClaimant")}
                 </span>
                 <span className="tabular-nums">{money(locale, c.amountMinor, c.currency)}</span>
-                <RoleBadge label={t(enumKey("expenses.statuses", c.status))} />
+                <RoleBadge
+                  label={
+                    c.paidOn
+                      ? t("expenses.paidOn", { date: calendarDate(locale, c.paidOn) })
+                      : t(enumKey("expenses.statuses", c.status))
+                  }
+                />
               </p>
               <p className="text-sm text-muted">
-                {c.groupName} · {day(c.createdAt)}
+                <ClaimFor groupName={c.groupName} /> · {day(c.createdAt)}
                 {c.routedTo
                   ? ` · ${t("expenses.routedTo", { name: personLabel(c.routedTo) })}`
                   : ""}
               </p>
-              <ul className="text-sm">
-                {c.lines.map((l) => (
-                  <li key={l.id}>
-                    {l.description} · {t("expenses.km", { km: l.quantity })} ·{" "}
-                    {money(locale, l.amountMinor, c.currency)}
-                  </li>
-                ))}
-              </ul>
+              <ClaimLines claim={c} />
+              <ClaimReceipts claim={c} back={back} />
+              {c.chargeCashDesk ? (
+                <p className="text-sm text-muted" data-testid="claim-desk">
+                  {t("expenses.desk.charged")}
+                </p>
+              ) : null}
               {c.reason ? <p className="text-sm">{c.reason}</p> : null}
               {c.canDecide ? (
                 <div className="flex flex-wrap items-end gap-3">
-                  <ActionForm action="expense-decide">
+                  <ActionForm action="expense-decide" className="flex flex-wrap items-center gap-3">
                     <input type="hidden" name="clubId" value={clubId} />
                     <input type="hidden" name="claimId" value={c.id} />
                     <input type="hidden" name="decision" value="approve" />
                     <input type="hidden" name="back" value={back} />
+                    {c.cashDesk?.available ? (
+                      <>
+                        <input type="hidden" name="deskOffered" value="1" />
+                        <label className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            name="chargeCashDesk"
+                            defaultChecked={c.cashDesk.suggested}
+                            data-testid="claim-charge-desk"
+                          />
+                          {t("expenses.desk.charge")}
+                        </label>
+                      </>
+                    ) : null}
                     <button type="submit" className={buttonClass} data-testid="claim-approve">
                       {t("expenses.approve")}
                     </button>
@@ -131,6 +168,68 @@ export default async function ExpenseQueuePage({ params, searchParams }: Props) 
                     </button>
                   </ActionForm>
                 </div>
+              ) : null}
+              {c.claimant?.id === me.person.id &&
+              (c.status === "submitted" || (canPay && c.status !== "paid")) &&
+              c.status !== "rejected" ? (
+                <p className="text-sm text-muted" data-testid="claim-own">
+                  {t(c.status === "submitted" ? "expenses.ownAttest" : "expenses.ownPay")}
+                </p>
+              ) : null}
+              {canPay &&
+              c.claimant?.id !== me.person.id &&
+              c.payoutBatchId === null &&
+              (c.status === "approved" || c.status === "exported") ? (
+                <details data-testid="claim-pay">
+                  <summary className="cursor-pointer text-sm underline">
+                    {t("expenses.pay.title")}
+                  </summary>
+                  <ActionForm
+                    action="expense-paid"
+                    className="mt-2 flex flex-wrap items-end gap-3"
+                    testId="claim-pay-form"
+                  >
+                    <input type="hidden" name="clubId" value={clubId} />
+                    <input type="hidden" name="claimId" value={c.id} />
+                    <input type="hidden" name="back" value={back} />
+                    <label className="block space-y-1">
+                      <span className="text-sm">{t("expenses.pay.date")}</span>
+                      <input
+                        type="date"
+                        name="paidOn"
+                        defaultValue={today}
+                        max={today}
+                        required
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-sm">{t("expenses.pay.from")}</span>
+                      <select name="from" className={inputClass}>
+                        <option value="bank">{t("expenses.pay.bank")}</option>
+                        <option value="cash">{t("expenses.pay.cash")}</option>
+                      </select>
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-sm">{t("expenses.pay.note")}</span>
+                      <input name="note" required maxLength={200} className={inputClass} />
+                    </label>
+                    <button type="submit" className={secondaryButtonClass}>
+                      {t("expenses.pay.submit")}
+                    </button>
+                  </ActionForm>
+                </details>
+              ) : null}
+              {c.payoutBatchId && permissions.includes("club.payout_batches.read") ? (
+                <p className="text-sm">
+                  <a
+                    href={`/clubs/${clubId}/payouts/${c.payoutBatchId}`}
+                    className="underline"
+                    data-testid="claim-batch"
+                  >
+                    {t("expenses.inBatch")}
+                  </a>
+                </p>
               ) : null}
             </li>
           ))}

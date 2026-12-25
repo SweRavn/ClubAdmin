@@ -39,6 +39,7 @@ jest.mock("../state/session.tsx", () => ({
 
 let mockPermissions: { permissions: string[]; groups: never[] } | undefined;
 let mockClubPermissions: string[] = [];
+let mockClaim: Record<string, unknown> = {};
 jest.mock("../api/queries.ts", () => ({
   useMyPermissions: () => ({ data: mockPermissions, isError: false }),
   useMyClubs: () => ({
@@ -62,6 +63,9 @@ const person = (id: string, name: string) => ({
   familyName: "",
   protected: false,
 });
+jest.mock("../api/expenses.ts", () => ({
+  useClaimReceipt: () => ({ mutate: jest.fn(), error: null, isPending: false }),
+}));
 jest.mock("../api/group-admin.ts", () => ({
   ...jest.requireActual<Record<string, unknown>>("../api/group-admin.ts"),
   useGroupWaitlist: () => ({
@@ -118,6 +122,7 @@ jest.mock("../api/group-admin.ts", () => ({
                 },
               ],
               canDecide: true,
+              ...mockClaim,
             },
           ],
         },
@@ -247,5 +252,34 @@ describe("expense claims to attest", () => {
       decision: "approve",
       reason: "Bussen",
     });
+  });
+
+  it("offer the team's cash desk where there is one, as the club's rule suggests", () => {
+    mockParams = { clubId: CLUB };
+    mockClaim = { cashDesk: { available: true, suggested: true } };
+    render(wrap(<ExpensesScreen />));
+    fireEvent.press(screen.getByTestId(`expense-approve-${CLAIM}`));
+    expect(mockMutate).toHaveBeenLastCalledWith({
+      claimId: CLAIM,
+      decision: "approve",
+      chargeCashDesk: true,
+    });
+    fireEvent(screen.getByTestId(`expense-desk-${CLAIM}`), "valueChange", false);
+    fireEvent.press(screen.getByTestId(`expense-approve-${CLAIM}`));
+    expect(mockMutate).toHaveBeenLastCalledWith({
+      claimId: CLAIM,
+      decision: "approve",
+      chargeCashDesk: false,
+    });
+    mockClaim = {};
+  });
+
+  it("say why one's own claim has no buttons", () => {
+    mockParams = { clubId: CLUB };
+    mockClaim = { claimant: person("p", "Jag"), canDecide: false };
+    render(wrap(<ExpensesScreen />));
+    expect(screen.getByTestId("expense-own")).toBeTruthy();
+    expect(screen.queryByTestId(`expense-approve-${CLAIM}`)).toBeNull();
+    mockClaim = {};
   });
 });

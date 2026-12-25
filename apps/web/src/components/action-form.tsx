@@ -21,6 +21,7 @@ export async function ActionForm({
   draft,
   multipart,
   id,
+  to,
 }: {
   action: string;
   children: ReactNode;
@@ -42,6 +43,11 @@ export async function ActionForm({
   multipart?: boolean;
   /** For buttons outside the form (`form="<id>"`). */
   id?: string;
+  /**
+   * The form's own route instead of `/actions/<action>` (P3.9: a claim with
+   * its receipt files); it answers as the actions do.
+   */
+  to?: string;
 }) {
   const [session, path, t, tAll] = await Promise.all([
     requireSession(),
@@ -66,7 +72,7 @@ export async function ActionForm({
   const guarded = Boolean(guard || draft);
   return (
     <EnhancedForm
-      action={`/actions/${action}`}
+      action={to ?? `/actions/${action}`}
       className={className}
       testId={testId}
       multipart={multipart}
@@ -157,6 +163,14 @@ const NOTICE_PARAMS = [
   "affected",
   "sprows",
   "dtrows",
+  // Paying claims and buying out duties (P3.9).
+  "accountSaved",
+  "accountRemoved",
+  "claimPaid",
+  "payoutPaid",
+  "payoutCancelled",
+  "boughtOut",
+  "buyoutCancelled",
 ];
 
 export const buttonClass = "rounded-md bg-accent px-4 py-2 text-sm text-accent-fg";

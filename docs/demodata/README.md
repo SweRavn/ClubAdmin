@@ -13,7 +13,7 @@ prose and tables; change both together.
 | `waitlists.json` | Waiting-list entries (named or generated applicants, status, queue time, offers) |
 | `history.json` | Changes replayed with their past time so the History panel has content |
 | `feeds/` | The demo's watched news (P3.19): RSS files in the style of Svenska Volleybollförbundet, Riksidrottsförbundet and Norges idrettsforbund (made-up news; the seed stores their items, the newest two days old), a district's feed no club follows, and the page every item link opens. Caddy serves them in development at `https://feeds.laganda.localhost/` |
-| `receipts/` | Receipts for the demo's bookkeeping of team cash desks (P3.8): `cup-fee.jpg`, a made-up cup fee receipt drawn for the demo (no real shop or person, no metadata), also used by the cash desk end-to-end tests and, as `apps/mobile/maestro/media/receipt.jpg`, the Maestro flow |
+| `receipts/` | Receipts for the demo's bookkeeping of team cash desks (P3.8): `cup-fee.jpg`, a made-up cup fee receipt drawn for the demo (no real shop or person, no metadata), and `balls.jpg`, a made-up receipt for three volleyballs (P3.9); the first is also used by the cash desk end-to-end tests and, as `apps/mobile/maestro/media/receipt.jpg`, the Maestro flow |
 | `pictures/` | Profile pictures of a few adult personas (`<persona>-<px>.webp`, 64, 192 and 512 px, as the worker makes them): abstract compositions made for the demo, no people in them, under the repository's licence (P3.3) |
 
 People, clubs and groups are referred to by key (`anna`, `svk`,

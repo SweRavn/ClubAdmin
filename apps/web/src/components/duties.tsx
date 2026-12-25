@@ -2,14 +2,18 @@
 // Volunteer duties (P2.6, ADR 0050): a shift with who is on it (as the API
 // shows them: the visibility setting and protected identity), the family's
 // sign-up and cancellation, the leaders' assigning, removing and marking,
-// and the family's quotas, open shifts and swaps in "Mina uppgifter".
+// and the family's quotas, open shifts and swaps in "Mina uppgifter". A
+// player's quota also has "Köp loss" (P3.9) where the group offers it: the
+// choice shows its price, and the button leads on to the payment.
+import { randomUUID } from "node:crypto";
 
 import { enumKey } from "@laganda/i18n";
 import type { DutyShift, MyDuties, PersonSummary } from "@laganda/shared";
 import { personLabel, RoleBadge } from "@laganda/ui";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { money } from "./billing.tsx";
 import { ClubTime } from "./club-time.tsx";
 
 /** Whom a shift could count for: the caller and their children (the API checks the group). */
@@ -189,15 +193,25 @@ export async function MyDutiesSection({
         {duties.quotas.length === 0 ? (
           <p className="text-sm text-muted">{t("duties.noQuotas")}</p>
         ) : (
-          <ul className="text-sm" data-testid="duty-quotas">
+          <ul className="space-y-2 text-sm" data-testid="duty-quotas">
             {duties.quotas.map((q) => (
-              <li key={`${q.groupId}-${q.player?.id ?? "hidden"}`}>
-                {q.player ? personLabel(q.player) : t("duties.someone")} · {q.groupName}:{" "}
-                {t("duties.quotaLine", {
-                  done: q.done,
-                  planned: q.planned,
-                  quota: q.shiftsPerPlayer,
-                })}
+              <li
+                key={`${q.groupId}-${q.player?.id ?? "hidden"}`}
+                className="space-y-2"
+                data-testid="duty-quota-row"
+              >
+                <p>
+                  {q.player ? personLabel(q.player) : t("duties.someone")} · {q.groupName}:{" "}
+                  {t("duties.quotaLine", {
+                    done: q.done,
+                    planned: q.planned,
+                    quota: q.shiftsPerPlayer,
+                  })}
+                  {q.boughtOut > 0
+                    ? `, ${t("duties.buyout.boughtOut", { count: q.boughtOut })}`
+                    : ""}
+                </p>
+                <BuyOut quota={q} clubId={duties.clubId} back={back} />
               </li>
             ))}
           </ul>
@@ -291,5 +305,100 @@ export async function MyDutiesSection({
         )}
       </section>
     </div>
+  );
+}
+
+type MyQuota = MyDuties["quotas"][number];
+
+/** "Köp loss" for one player: open buy-outs to pay or cancel, then a new one. */
+async function BuyOut({ quota, clubId, back }: { quota: MyQuota; clubId: string; back: string }) {
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const open = quota.buyouts.filter((b) => b.status === "open");
+  const { buyout, player } = quota;
+  const price = (minor: number) => money(locale, minor, buyout?.currency ?? "");
+  const shares = buyout ? Math.min(buyout.sharesLeft, 10) : 0;
+  const offered = buyout && player && (shares > 0 || buyout.shifts.length > 0);
+  return (
+    <>
+      {open.map((b) => (
+        <div
+          key={b.id}
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3"
+          data-testid="duty-buyout-open"
+        >
+          <span>
+            {t("duties.buyout.waiting", {
+              count: b.shares,
+              amount: money(locale, b.amountMinor, b.currency),
+            })}
+          </span>
+          {b.paymentRequestId ? (
+            <a
+              href={`/me/payments/${clubId}/${b.paymentRequestId}`}
+              className={buttonClass}
+              data-testid="duty-buyout-pay"
+            >
+              {t("payments.pay")}
+            </a>
+          ) : null}
+          <ActionForm action="duty-buyout-cancel">
+            <input type="hidden" name="clubId" value={clubId} />
+            <input type="hidden" name="buyoutId" value={b.id} />
+            <input type="hidden" name="back" value={back} />
+            <button type="submit" className={secondaryButtonClass} data-testid="duty-buyout-cancel">
+              {t("duties.buyout.cancel")}
+            </button>
+          </ActionForm>
+        </div>
+      ))}
+      {offered ? (
+        <details data-testid="duty-buyout">
+          <summary className="cursor-pointer underline" data-testid="duty-buyout-show">
+            {t("duties.buyout.title")}
+          </summary>
+          <ActionForm
+            action="duty-buyout"
+            className="mt-2 max-w-prose space-y-3 rounded-lg border border-border p-3"
+            testId="duty-buyout-form"
+          >
+            <input type="hidden" name="clubId" value={clubId} />
+            <input type="hidden" name="groupId" value={quota.groupId} />
+            <input type="hidden" name="seasonId" value={quota.seasonId} />
+            <input type="hidden" name="personId" value={player.id} />
+            <input type="hidden" name="idempotencyKey" value={randomUUID()} />
+            <input type="hidden" name="back" value={back} />
+            <p>
+              {t("duties.buyout.intro", {
+                name: personLabel(player),
+                price: price(buyout.priceMinor),
+              })}
+            </p>
+            <label className="block space-y-1">
+              <span>{t("duties.buyout.what")}</span>
+              <select name="choice" className={inputClass} data-testid="duty-buyout-choice">
+                {Array.from({ length: shares }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={`${n}=${n * buyout.priceMinor}`}>
+                    {t("duties.buyout.shares", { count: n, amount: price(n * buyout.priceMinor) })}
+                  </option>
+                ))}
+                {buyout.shifts.map((s) => (
+                  <option key={s.assignmentId} value={`shift:${s.assignmentId}=${s.priceMinor}`}>
+                    {t("duties.buyout.shift", { title: s.title, amount: price(s.priceMinor) })}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {buyout.shifts.length > 0 ? (
+              <p className="text-muted">
+                {t("duties.buyout.untilDays", { days: buyout.untilDays })}
+              </p>
+            ) : null}
+            <button type="submit" className={buttonClass} data-testid="duty-buyout-submit">
+              {t("duties.buyout.confirm")}
+            </button>
+          </ActionForm>
+        </details>
+      ) : null}
+    </>
   );
 }

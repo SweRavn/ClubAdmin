@@ -505,6 +505,7 @@ export class CashDesksService {
         kind: query.kind ?? null,
         categoryId: query.categoryId ?? null,
         missingReceipt: query.missingReceipt === "true",
+        entryId: query.entryId ?? null,
         cursor: query.cursor ?? null,
         limit: query.limit + 1,
       });

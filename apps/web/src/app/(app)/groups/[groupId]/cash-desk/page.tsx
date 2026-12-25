@@ -126,12 +126,15 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
   const categoryId = isUuid(one(query.category)) ? one(query.category) : null;
   const missing = one(query.missing) === "true";
   const cursor = isUuid(one(query.cursor)) ? one(query.cursor) : null;
+  // Only one entry, from its voucher (P3.9).
+  const entryId = isUuid(one(query.entry)) ? one(query.entry) : null;
   const entriesQuery = new URLSearchParams({ limit: "50" });
   if (from) entriesQuery.set("from", from);
   if (to) entriesQuery.set("to", to);
   if (kind) entriesQuery.set("kind", kind);
   if (categoryId) entriesQuery.set("categoryId", categoryId);
   if (missing) entriesQuery.set("missingReceipt", "true");
+  if (entryId) entriesQuery.set("entryId", entryId);
   if (cursor) entriesQuery.set("cursor", cursor);
   const [entries, reconciliations] = await Promise.all([
     getCashDeskEntries(clubId, desk.id, entriesQuery.toString()).then(
@@ -461,7 +464,7 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
           <button type="submit" className={secondaryButtonClass}>
             {t("cashDesks.filter")}
           </button>
-          {kind || categoryId || missing ? (
+          {kind || categoryId || missing || entryId ? (
             <a
               href={filterHref({ kind: null, category: null, missing: null })}
               className="underline"

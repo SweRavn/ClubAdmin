@@ -15,7 +15,7 @@ import { money } from "../../../../components/billing.tsx";
 import { date, invoiceStateText, payable } from "../../../../components/fees.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { requestStateText, requestTitle } from "../../../../components/payments.tsx";
-import { getMyFees, getMyPayments } from "../../../../server/data.ts";
+import { getMe, getMyFees, getMyPayments } from "../../../../server/data.ts";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -28,8 +28,10 @@ export default async function MyPaymentsPage({ searchParams }: Props) {
   const cursor = typeof query.cursor === "string" && isUuid(query.cursor) ? query.cursor : null;
   const feeCursor =
     typeof query.feeCursor === "string" && isUuid(query.feeCursor) ? query.feeCursor : null;
-  const [t, all, fees] = await Promise.all([
+  const [t, locale, me, all, fees] = await Promise.all([
     getTranslations(),
+    getLocale(),
+    getMe(),
     getMyPayments(cursor),
     getMyFees(feeCursor),
   ]);
@@ -45,10 +47,33 @@ export default async function MyPaymentsPage({ searchParams }: Props) {
         <PageHeading helpTopic="payments.mine">{t("payments.title")}</PageHeading>
         <p className="mt-1 max-w-prose text-sm text-muted">{t("payments.intro")}</p>
       </div>
-      {page.items.length === 0 && fees.items.length === 0 ? (
+      {page.items.length === 0 && fees.items.length === 0 && fees.credits.length === 0 ? (
         <p className="text-muted" data-testid="payments-empty">
           {t("payments.empty")}
         </p>
+      ) : null}
+      {/* What a club owes the payer (P3.9): taken off the next invoice. */}
+      {fees.credits.length > 0 ? (
+        <section className="space-y-1" aria-labelledby="my-credits" data-testid="my-credits">
+          <h2 id="my-credits" className="text-lg font-semibold">
+            {t("fees.credits.title")}
+          </h2>
+          <ul className="space-y-1">
+            {fees.credits.map((c) => (
+              <li key={`${c.clubId}:${c.payer.id}`} data-testid="my-credit">
+                <span className="font-medium">{money(locale, c.amountMinor, c.currency)}</span> ·{" "}
+                {c.clubName}
+                {c.payer.id !== me.person.id ? (
+                  <>
+                    {" · "}
+                    <PersonName person={c.payer} protectedLabel={t("protected.tooltip")} />
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className="max-w-prose text-sm text-muted">{t("fees.credits.mineHint")}</p>
+        </section>
       ) : null}
       <InvoiceList title={t("fees.toPaySection")} items={toPay} testId="fees-to-pay" />
       <RequestList title={t("payments.openSection")} items={open} testId="payments-open" />

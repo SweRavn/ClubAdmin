@@ -1,0 +1,101 @@
+# A purchase claim in the app (P3.9): Erik bought cones for SVK's F2017. He
+# opens Home → Mina utlägg → "Nytt utlägg", picks the receipt from the
+# phone's photos (media/receipt.jpg, the demo's receipt: no real data), types
+# what it was and sends it. The claim goes through the outbox at once (its
+# receipt is uploaded first) and is then listed as sent in, with the receipt.
+appId: ${APP_ID}
+name: Claim a purchase with a receipt photo
+---
+- addMedia:
+    - media/receipt.jpg
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000005
+- openLink: ${APP_SCHEME}://expenses
+- extendedWaitUntil:
+    visible:
+      id: "my-expenses-screen"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "expense-new"
+    timeout: 20000
+- tapOn:
+    id: "expense-new"
+- extendedWaitUntil:
+    visible:
+      id: "expense-new-screen"
+    timeout: 20000
+# "Fota kvitto" is the first choice; the test takes the photo from the library.
+- extendedWaitUntil:
+    visible:
+      id: "expense-library"
+    timeout: 20000
+- tapOn:
+    id: "expense-library"
+- extendedWaitUntil:
+    visible: "Photo taken on .*"
+    timeout: 20000
+- tapOn:
+    text: "Photo taken on .*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "expense-receipts"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "field-expense-text-0"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "field-expense-text-0"
+- inputText: "Koner"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "field-expense-amount-0"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "field-expense-amount-0"
+- inputText: "120"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Material"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    text: "Material"
+- scrollUntilVisible:
+    element:
+      id: "expense-send"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "expense-send"
+# Back in the list: waiting at first, then sent in.
+- extendedWaitUntil:
+    visible:
+      id: "my-expenses-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "claim-status-submitted"
+    direction: DOWN
+    timeout: 60000
+    visibilityPercentage: 100
+    centerElement: true
+- assertVisible: ".*Koner.*"
+- assertNotVisible:
+    id: "outbox-failed"

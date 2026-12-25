@@ -231,7 +231,14 @@ export const FEE_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/clubs/${clubId}/fee-invoices/${invoiceId}/payments`,
         method: "POST",
-        body: { amountMinor: amount, paidOn },
+        body: {
+          amountMinor: amount,
+          paidOn,
+          // What is paid too much (P3.9): kept for the next invoice, or refunded.
+          ...(form.has("overpayment")
+            ? { keepAsCredit: text(form, "overpayment") !== "refund" }
+            : {}),
+        },
       };
     },
     done: (form) =>
@@ -247,10 +254,29 @@ export const FEE_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/clubs/${clubId}/fee-invoices/${invoiceId}/credit-notes`,
         method: "POST",
-        body: { reason: text(form, "reason"), ...(lines.length > 0 ? { lines } : {}) },
+        body: {
+          reason: text(form, "reason"),
+          ...(lines.length > 0 ? { lines } : {}),
+          ...(form.get("keepAsCredit") === "on" ? { keepAsCredit: true } : {}),
+        },
       };
     },
     done: (form) => withParam(`${fees(form)}/invoices/${text(form, "invoiceId")}`, "credited", "1"),
+  },
+  "refund-fee-credit": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const creditId = id(form, "creditId");
+      const refundedOn = isoDate(text(form, "refundedOn"));
+      if (!clubId || !creditId) return null;
+      if (!refundedOn) return { invalid: "invalid_date", fields: { refundedOn: "invalid_date" } };
+      return {
+        path: `/api/v1/clubs/${clubId}/fee-credits/${creditId}/refund`,
+        method: "POST",
+        body: { refundedOn },
+      };
+    },
+    done: (form) => withParam(`${fees(form)}/credits`, "refunded", "1"),
   },
   "set-fee-payer": {
     call: (form) => {

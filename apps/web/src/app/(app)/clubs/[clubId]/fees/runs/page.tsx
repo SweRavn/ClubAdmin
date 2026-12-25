@@ -190,6 +190,13 @@ export default async function FeeRunsPage({ params, searchParams }: Props) {
                       <td className="p-2">{date(locale, i.dueDate)}</td>
                       <td className="p-2 text-right">
                         {money(locale, i.totalMinor, preview.value.currency)}
+                        {i.creditMinor > 0 ? (
+                          <span className="block text-muted" data-testid="fee-run-credit">
+                            {t("fees.credits.used", {
+                              amount: money(locale, i.creditMinor, preview.value.currency),
+                            })}
+                          </span>
+                        ) : null}
                       </td>
                     </tr>
                   ))}

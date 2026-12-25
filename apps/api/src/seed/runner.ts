@@ -36,6 +36,7 @@ import { importsDemoStep } from "./steps/imports.ts";
 import { matchesDemoStep } from "./steps/matches.ts";
 import { notificationsDemoStep } from "./steps/notifications.ts";
 import { paymentsDemoStep } from "./steps/payments.ts";
+import { payoutsDemoStep } from "./steps/payouts.ts";
 import { picturesDemoStep } from "./steps/pictures.ts";
 import { pluginsDemoStep } from "./steps/plugins.ts";
 import { privacyDemoStep } from "./steps/privacy.ts";
@@ -95,6 +96,8 @@ export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
     dietaryDemoStep,
     dutiesDemoStep,
   ],
+  // Claims paid out and shifts bought out (P3.9), after the fees, desks and duties.
+  payoutsDemoStep,
   // The programmes book the duties' types (P2.13).
   programmesDemoStep,
   // Activity profiles (P3.23) before the matches: the sport's words and tools.

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Expense claims to attest in the app (P3.2 part C, P2.8): the club's
 // submitted claims that the caller may see (club attesters see all, group
-// attesters their groups'), each with its lines; approve, or reject with
-// the reason the claimant is told. Nobody attests their own (the API
-// decides: `canDecide`). Kept out of screenshots while a protected person
+// attesters their groups'), each with its lines and receipts; approve,
+// for a team with a cash desk on it or not (P3.9), or reject with the reason
+// the claimant is told. Nobody attests their own (the API decides:
+// `canDecide`), and the row says so. Kept out of screenshots while a protected person
 // is shown.
 import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
@@ -15,7 +16,14 @@ import { useFormatter, useTranslations } from "use-intl";
 import { useDecideExpenseClaim, useExpenseClaims } from "../../../../api/group-admin.ts";
 import { DataAge } from "../../../../components/data-age.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
-import { FormError, formErrorsOf, TextField, useOnline } from "../../../../components/form.tsx";
+import { ClaimLines, ClaimReceipts } from "../../../../components/expenses.tsx";
+import {
+  FormError,
+  formErrorsOf,
+  SwitchField,
+  TextField,
+  useOnline,
+} from "../../../../components/form.tsx";
 import { useProtectScreen } from "../../../../components/protect-screen.ts";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { ActionError } from "../../../../components/step-up.tsx";
@@ -30,6 +38,7 @@ import {
   Screen,
   Section,
 } from "../../../../components/ui.tsx";
+import { useSession } from "../../../../state/session.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
 
@@ -39,7 +48,12 @@ export default function ExpensesScreen() {
   return <Expenses clubId={clubId} />;
 }
 
-type Decision = { claimId: string; decision: "approve" | "reject"; reason?: string };
+type Decision = {
+  claimId: string;
+  decision: "approve" | "reject";
+  reason?: string;
+  chargeCashDesk?: boolean;
+};
 
 function Expenses({ clubId }: { clubId: string }) {
   const t = useTranslations();
@@ -49,6 +63,9 @@ function Expenses({ clubId }: { clubId: string }) {
   const list = useExpenseClaims(clubId);
   const decide = useDecideExpenseClaim(clubId);
   const [reasons, setReasons] = useState<Record<string, string>>({});
+  // "Belasta lagkassan" as changed here; otherwise as the club's rule suggests.
+  const [desk, setDesk] = useState<Record<string, boolean>>({});
+  const { personId } = useSession();
   const [last, setLast] = useState<Decision | null>(null);
   const items = list.data?.pages.flatMap((p) => p.items) ?? [];
   useProtectScreen(
@@ -97,7 +114,8 @@ function Expenses({ clubId }: { clubId: string }) {
                 </Body>
                 <Muted>
                   {[
-                    c.groupName,
+                    t(enumKey("expenses.kinds", c.kind)),
+                    c.groupName ?? t("expenses.forClub"),
                     format.dateTime(new Date(c.createdAt), { dateStyle: "medium" }),
                     t(enumKey("expenses.statuses", c.status)),
                     c.routedTo ? t("expenses.routedTo", { name: personLabel(c.routedTo) }) : null,
@@ -105,11 +123,11 @@ function Expenses({ clubId }: { clubId: string }) {
                     .filter(Boolean)
                     .join(" · ")}
                 </Muted>
-                {c.lines.map((l) => (
-                  <Muted key={l.id}>
-                    {`${l.description} · ${t("expenses.km", { km: l.quantity })} · ${money(l.amountMinor, c.currency)}`}
-                  </Muted>
-                ))}
+                <ClaimLines claim={c} />
+                <ClaimReceipts claim={c} />
+                {!c.canDecide && c.claimant && c.claimant.id === personId ? (
+                  <Muted testID="expense-own">{t("expenses.ownAttest")}</Muted>
+                ) : null}
                 {c.canDecide ? (
                   <>
                     <TextField
@@ -119,6 +137,14 @@ function Expenses({ clubId }: { clubId: string }) {
                       name={`expense-reason-${c.id}`}
                       maxLength={500}
                     />
+                    {c.cashDesk?.available ? (
+                      <SwitchField
+                        label={t("expenses.desk.charge")}
+                        value={desk[c.id] ?? c.cashDesk.suggested}
+                        onChange={(value) => setDesk({ ...desk, [c.id]: value })}
+                        name={`expense-desk-${c.id}`}
+                      />
+                    ) : null}
                     <View style={{ flexDirection: "row", gap: theme.space(2) }}>
                       <Button
                         label={t("expenses.approve")}
@@ -127,6 +153,9 @@ function Expenses({ clubId }: { clubId: string }) {
                             claimId: c.id,
                             decision: "approve",
                             ...(reason ? { reason } : {}),
+                            ...(c.cashDesk?.available
+                              ? { chargeCashDesk: desk[c.id] ?? c.cashDesk.suggested }
+                              : {}),
                           })
                         }
                         busy={busy("approve")}

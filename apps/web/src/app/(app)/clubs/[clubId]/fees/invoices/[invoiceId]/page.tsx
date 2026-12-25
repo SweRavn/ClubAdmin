@@ -162,6 +162,17 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
                 data-testid="fee-register-date"
               />
             </label>
+            <label className="space-y-1">
+              <span className="block text-sm font-medium">{t("fees.credits.overpayment")}</span>
+              <select
+                name="overpayment"
+                className={inputClass}
+                data-testid="fee-register-overpayment"
+              >
+                <option value="keep">{t("fees.credits.keep")}</option>
+                <option value="refund">{t("fees.credits.refundLater")}</option>
+              </select>
+            </label>
             <button type="submit" className={buttonClass} data-testid="fee-register-submit">
               {t("fees.registerSubmit")}
             </button>
@@ -201,6 +212,15 @@ export default async function ClubInvoicePage({ params, searchParams }: Props) {
                 data-testid="fee-credit-reason"
               />
             </label>
+            {invoice.paidMinor > 0 ? (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="keepAsCredit" data-testid="fee-credit-keep" />
+                <span>
+                  {t("fees.credits.save")}
+                  <span className="block text-muted">{t("fees.credits.saveHint")}</span>
+                </span>
+              </label>
+            ) : null}
             <button type="submit" className={secondaryButtonClass} data-testid="fee-credit-submit">
               {t("fees.creditSubmit")}
             </button>

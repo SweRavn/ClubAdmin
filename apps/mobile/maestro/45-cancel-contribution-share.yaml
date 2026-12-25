@@ -1,0 +1,93 @@
+# Cancelling one family's share in the app (P3.9, issue 38): Sara keeps SVK
+# F2017's cash desk. She asks for "Bollar" (40 kr, two weeks to pay, as the
+# form suggests), so other flows' shares are left alone, cancels one unpaid
+# share with a reason, and the share then says so.
+appId: ${APP_ID}
+name: Cancel a contribution share
+---
+- runFlow:
+    file: subflows/login-as.yaml
+    env:
+      PERSONA: 0199a000-0000-7000-8000-000000000007
+- openLink: ${APP_SCHEME}://cash-desk/0199a000-0000-7000-8002-000000000001
+- extendedWaitUntil:
+    visible:
+      id: "cash-desk-balance"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "cash-desk-ask"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "cash-desk-ask"
+- extendedWaitUntil:
+    visible:
+      id: "contribute-screen"
+    timeout: 20000
+- tapOn:
+    id: "field-contribution-title"
+- inputText: "Bollar"
+- hideKeyboard
+- tapOn:
+    id: "field-contribution-amount"
+- inputText: "40"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "contribution-preview"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "contribution-preview"
+- scrollUntilVisible:
+    element:
+      id: "contribution-send"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "contribution-send"
+- extendedWaitUntil:
+    visible:
+      id: "contribution-screen"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "share-cancel-.*"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "share-cancel-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "field-share-reason"
+    timeout: 10000
+- tapOn:
+    id: "field-share-reason"
+- inputText: "Stannar hemma"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "share-cancel-confirm"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 100
+    centerElement: true
+- tapOn:
+    id: "share-cancel-confirm"
+- scrollUntilVisible:
+    element:
+      text: ".*Stannar hemma.*"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    text: ".*Stannar hemma.*"

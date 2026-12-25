@@ -191,7 +191,11 @@ export default defineConfig({
         // Budgets (P3.10): Sara fills in SVK's draft and adopts it on the annual meeting's
         // agenda; Mikael follows it up, Erik reads F2017's.
         { name: "budgets", testMatch: /budgets\.spec\.ts/, dependencies: ["training-plans"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["budgets"] },
+        // Claims paid out and shifts bought out (P3.9): Erik's purchase claim approved and
+        // paid in Sara's batch, Peter pays Anna by hand, Anna buys out Elsa's second
+        // shift, Mikael's credit is used by a run.
+        { name: "payouts", testMatch: /payouts\.spec\.ts/, dependencies: ["budgets"] },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["payouts"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
       ],
 });

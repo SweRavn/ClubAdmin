@@ -85,7 +85,16 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
         {p.receiptNumber !== null ? (
           <>
             <dt className="text-muted">{t("payments.receipt")}</dt>
-            <dd>{p.receiptNumber}</dd>
+            <dd>
+              {p.receiptNumber} ·{" "}
+              <a
+                href={`/clubs/${club.id}/payments/${p.id}/receipt`}
+                className="underline"
+                data-testid="receipt-pdf"
+              >
+                {t("payments.receiptPdf")}
+              </a>
+            </dd>
           </>
         ) : null}
         {p.voucherId ? (
@@ -114,6 +123,17 @@ export default async function ClubPaymentPage({ params, searchParams }: Props) {
               <li key={r.id} className="py-2" data-testid="club-payment-refund">
                 {money(locale, r.amountMinor, p.currency)} ·{" "}
                 {t(enumKey("payments.refundStatus", r.status))} · {r.reason}
+                {r.status === "refunded" ? (
+                  <>
+                    {" · "}
+                    <a
+                      href={`/clubs/${club.id}/payments/${p.id}/receipt?refund=${r.id}`}
+                      className="underline"
+                    >
+                      {t("payments.refundReceiptPdf")}
+                    </a>
+                  </>
+                ) : null}
                 <span className="block text-muted">
                   {time(r.createdAt)}
                   {r.by ? (

@@ -72,6 +72,44 @@ export function discardReceipt(uri: string): void {
   }
 }
 
+interface StartedUpload {
+  documentId: string;
+  versionId: string;
+  uploadUrl: string;
+  headers: Record<string, string>;
+}
+
+/** Uploads kept photos one by one (also a claim's, expenses.ts); their document IDs, in order. */
+export async function uploadReceipts(
+  uris: readonly string[],
+  to: {
+    start: (size: number, index: number) => Promise<StartedUpload | undefined>;
+    uploaded: (upload: StartedUpload) => Promise<unknown>;
+  },
+): Promise<string[]> {
+  const documentIds: string[] = [];
+  for (const [index, uri] of uris.entries()) {
+    const file = new File(uri);
+    if (!file.exists) continue;
+    const upload = await to.start(file.size, index);
+    if (!upload) throw new Error("no upload");
+    // As for profile pictures: the file as it is on disk, with only the
+    // signed content type (React Native's fetch may change it).
+    const put = await file
+      .createUploadTask(upload.uploadUrl, {
+        httpMethod: "PUT",
+        uploadType: UploadType.BINARY_CONTENT,
+        headers: { "content-type": upload.headers["content-type"] ?? "image/jpeg" },
+        sessionType: "foreground",
+      })
+      .uploadAsync();
+    if (put.status < 200 || put.status >= 300) throw new Error(`upload failed: ${put.status}`);
+    await to.uploaded(upload);
+    documentIds.push(upload.documentId);
+  }
+  return documentIds;
+}
+
 interface RecordedEntry {
   id: string;
   receiptStatus: string;
@@ -99,33 +137,21 @@ export async function sendCashDeskEntry(
     for (const uri of write.receipts) discardReceipt(uri);
     return entry;
   }
-  const documentIds: string[] = [];
-  for (const uri of write.receipts) {
-    const file = new File(uri);
-    if (!file.exists) continue;
-    const started = await api.POST("/api/v1/clubs/{clubId}/cash-desks/{deskId}/receipt-uploads", {
-      params: { path },
-      body: { fileName: "kvitto.jpg", size: file.size },
-    });
-    const upload = started.data;
-    if (!upload) throw new Error("no upload");
-    // As for profile pictures: the file as it is on disk, with only the
-    // signed content type (React Native's fetch may change it).
-    const put = await file
-      .createUploadTask(upload.uploadUrl, {
-        httpMethod: "PUT",
-        uploadType: UploadType.BINARY_CONTENT,
-        headers: { "content-type": upload.headers["content-type"] ?? "image/jpeg" },
-        sessionType: "foreground",
-      })
-      .uploadAsync();
-    if (put.status < 200 || put.status >= 300) throw new Error(`upload failed: ${put.status}`);
-    await api.POST(
-      "/api/v1/clubs/{clubId}/cash-desks/{deskId}/receipts/{documentId}/versions/{versionId}/uploaded",
-      { params: { path: { ...path, documentId: upload.documentId, versionId: upload.versionId } } },
-    );
-    documentIds.push(upload.documentId);
-  }
+  const documentIds = await uploadReceipts(write.receipts, {
+    start: async (size, index) =>
+      (
+        await api.POST("/api/v1/clubs/{clubId}/cash-desks/{deskId}/receipt-uploads", {
+          params: { path },
+          // A repeat continues with the same document, so none is left behind (#38).
+          body: { fileName: "kvitto.jpg", size, upload: { idempotencyKey: write.key, index } },
+        })
+      ).data,
+    uploaded: ({ documentId, versionId }) =>
+      api.POST(
+        "/api/v1/clubs/{clubId}/cash-desks/{deskId}/receipts/{documentId}/versions/{versionId}/uploaded",
+        { params: { path: { ...path, documentId, versionId } } },
+      ),
+  });
   if (documentIds.length > 0) {
     await api.POST("/api/v1/clubs/{clubId}/cash-desks/{deskId}/entries/{entryId}/receipts", {
       params: { path: { ...path, entryId: entry.id } },

@@ -7,6 +7,7 @@ import type { PaymentRequest, Receipt } from "@laganda/shared";
 import { formatDateTime, PersonName } from "@laganda/ui";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
+import { secondaryButtonClass } from "./action-form.tsx";
 import { money } from "./billing.tsx";
 
 /** What a request's latest attempt says, or the request's own status. */
@@ -29,6 +30,20 @@ export function requestTitle(
   return r.purpose === "cash_desk_contribution"
     ? t("cashDesks.contributionRequest", { description: r.description })
     : r.description;
+}
+
+/** The PDF receipt (P3.9, #32), or that it is being made. */
+export async function ReceiptPdf({ href, ready }: { href: string; ready: boolean }) {
+  const t = await getTranslations();
+  return ready ? (
+    <a href={href} className={secondaryButtonClass} data-testid="receipt-pdf">
+      {t("payments.receiptPdf")}
+    </a>
+  ) : (
+    <p className="text-sm text-muted" data-testid="receipt-pdf-pending">
+      {t("payments.receiptPdfPending")}
+    </p>
+  );
 }
 
 export async function PaymentReceipt({ receipt }: { receipt: Receipt }) {

@@ -28,6 +28,10 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("duties.title") };
 }
 
+/** Minor units as typed in an amount field ("250"); empty when there is none. */
+const typed = (minor: number | null | undefined) =>
+  minor ? (minor / 100).toFixed(2).replace(".", ",").replace(",00", "") : "";
+
 async function TypeFields({ type, aloneAllowed }: { type?: DutyType; aloneAllowed: boolean }) {
   const t = await getTranslations();
   const contacts = DUTY_CHILD_CONTACTS.filter(
@@ -81,6 +85,28 @@ async function TypeFields({ type, aloneAllowed }: { type?: DutyType; aloneAllowe
           className={inputClass}
         />
       </label>
+      {/* Buying out (P3.9): what groups start from, and the most a shift may cost. */}
+      <label className="block space-y-1">
+        <span className="text-sm">{t("duties.buyout.default")}</span>
+        <input
+          name="buyoutDefault"
+          inputMode="decimal"
+          defaultValue={typed(type?.buyoutDefaultMinor)}
+          className={inputClass}
+          data-testid="duty-type-buyout-default"
+        />
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm">{t("duties.buyout.cap")}</span>
+        <input
+          name="buyoutCap"
+          inputMode="decimal"
+          defaultValue={typed(type?.buyoutCapMinor)}
+          className={inputClass}
+          data-testid="duty-type-buyout-cap"
+        />
+      </label>
+      <p className="text-xs text-muted sm:col-span-3">{t("duties.buyout.typeHint")}</p>
     </>
   );
 }
