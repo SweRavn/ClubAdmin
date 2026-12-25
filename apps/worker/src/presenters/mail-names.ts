@@ -4,6 +4,10 @@
 
 import { sql, type Tx } from "@laganda/db";
 
+import { clubHolders } from "../holders.ts";
+
+const NO_CLUB = "00000000-0000-0000-0000-000000000000";
+
 /** A person's display name, or null if they are protected in the club (ADR 0022). */
 export async function visibleName(
   tx: Tx,
@@ -18,6 +22,48 @@ export async function visibleName(
     FROM public.people p WHERE p.id = ${personId}`);
   const row = rows[0];
   return row && !row.protected ? row.name : null;
+}
+
+/**
+ * Names of the people a notice is about, for one recipient (ADR 0022); null
+ * for a person protected globally or in the club, unless the recipient is
+ * their family or
+ * holds `club.people.protected` there. An email is read outside the app, so
+ * a leader of the person's group is not told either: the app shows them.
+ *
+ * Deliveries go through many clubs in one transaction, which is in none:
+ * club profiles are only readable in their club, so this enters it and
+ * leaves it again.
+ */
+export async function namesForRecipient(
+  tx: Tx,
+  notice: { clubId: string | null; recipientId: string; personIds: readonly string[] },
+  options: { privileged: boolean } = { privileged: true },
+): Promise<(string | null)[]> {
+  const inClub = (clubId: string) =>
+    tx.execute(sql`SELECT set_config('app.club_id', ${clubId}, true)`);
+  if (notice.clubId) await inClub(notice.clubId);
+  const { rows } = await tx.execute<{ id: string; name: string; visible: boolean }>(sql`
+    SELECT p.id, p.given_name || ' ' || p.family_name AS name,
+      NOT (p.protected_identity OR coalesce(cp.protected_identity_club, false))
+      OR (${options.privileged} AND (
+        p.id = ${notice.recipientId}::uuid
+        OR EXISTS (SELECT 1 FROM public.guardianships g
+          WHERE g.status = 'active' AND g.valid_to IS NULL
+            AND ((g.guardian_person_id = ${notice.recipientId}::uuid AND g.ward_person_id = p.id)
+              OR (g.ward_person_id = ${notice.recipientId}::uuid AND g.guardian_person_id = p.id)))
+        OR (${notice.clubId}::uuid IS NOT NULL AND ${notice.recipientId}::uuid IN (
+          ${clubHolders(notice.clubId ?? NO_CLUB, "club.people.protected")})))) AS visible
+    FROM public.people p
+    LEFT JOIN public.club_profiles cp
+      ON cp.club_id = ${notice.clubId}::uuid AND cp.person_id = p.id
+    WHERE p.id = ANY (${`{${notice.personIds.join(",")}}`}::uuid[])`);
+  if (notice.clubId) await inClub("");
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return notice.personIds.flatMap((id) => {
+    const row = byId.get(id);
+    return row ? [row.visible ? row.name : null] : [];
+  });
 }
 
 /** The name for recipients who may see the person (themselves, family, managers). */
