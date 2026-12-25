@@ -173,8 +173,10 @@ test("Anna views as Elsa and as Oskar, then as herself", async ({ browser }) => 
   await switchTo(PERSONAS.elsa.name);
   await expect(page.getByTestId("viewing-as-banner")).toContainText(PERSONAS.elsa.name);
   await expect(page.getByTestId("my-groups")).toContainText("Strandvikens Volleybollklubb");
-  // The home page is about the person, not one club (P2.7b).
-  await expect(page.getByTestId("club-switcher-current")).toHaveText("Alla föreningar");
+  // The menu is Elsa's club's, on her home page too.
+  await expect(page.getByTestId("club-switcher-current")).toHaveText(
+    "Strandvikens Volleybollklubb",
+  );
 
   await switchTo(PERSONAS.oskar.name);
   await expect(page.getByTestId("viewing-as-banner")).toContainText(PERSONAS.oskar.name);
@@ -209,18 +211,37 @@ test("switch clubs, browse groups and members; the last club is remembered", asy
   await expect(page.getByTestId("groups-mine")).toBeVisible();
   await page.getByTestId("groups-mine").getByRole("link").first().click();
   await expect(page.getByTestId("group-name")).toBeVisible();
+  await page.context().close();
+});
 
-  // On pages about the person the selector says "all clubs" (P2.7b) and the
-  // navigation has only the person-wide pages (P2.7c); a club's pages bring
-  // its items back.
-  await page.goto("/");
-  // Lars uses Norwegian.
-  await expect(page.getByTestId("club-switcher-current")).toHaveText("Alle klubber");
-  await expect(page.getByTestId("nav-members")).toHaveCount(0);
-  await expect(page.getByTestId("nav-groups")).toHaveCount(0);
+test("the chosen club's menu stays until another choice is made", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const page = await asPersona(browser, PERSONAS.lars);
   await page.goto(`/clubs/${CLUBS.fil}`);
-  await expect(page.getByTestId("club-switcher-current")).toHaveText("Fjordvik Idrettslag");
-  await expect(page.getByTestId("nav-members")).toBeVisible();
+  // The chosen club's menu stays on every page, also those about the person
+  // and those that do not exist.
+  const chosen = page.getByTestId("club-switcher-current");
+  for (const url of [
+    "/",
+    "/schedule",
+    "/me",
+    "/me/chats",
+    "/me/announcements",
+    "/me/payments",
+    "/me/profile",
+    "/me/notifications",
+    "/clubs/find",
+    "/search",
+    "/no/such/page",
+    `/groups/${GROUPS.svkHerr.replace(/.$/, "f")}`,
+  ]) {
+    await page.goto(url);
+    await expect(chosen, url).toHaveText("Fjordvik Idrettslag");
+    await expect(page.getByTestId("nav-members"), url).toBeVisible();
+  }
+  await page.getByTestId("nav-home").click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(chosen).toHaveText("Fjordvik Idrettslag");
   // "All clubs" is the menu's first entry and goes back (P2.7c).
   await page.getByTestId("club-switcher").click();
   await page.getByRole("menuitem", { name: "Alle klubber" }).click();
@@ -228,10 +249,17 @@ test("switch clubs, browse groups and members; the last club is remembered", asy
   await expect(page.getByTestId("club-switcher-current")).toHaveText("Alle klubber");
   await expect(page.getByTestId("nav-groups")).toHaveCount(0);
 
+  // It stays so until a club is opened.
+  await page.goto("/me/chats");
+  await expect(chosen).toHaveText("Alle klubber");
+
   await page.goto(`/clubs/${CLUBS.ikn}`);
   await expect(page.getByTestId("nav-members")).toHaveCount(0);
   await page.goto(`/clubs/${CLUBS.ikn}/members`);
   await expect(page.getByTestId("forbidden")).toBeVisible();
+  await expect(chosen).toHaveText("IK Norrbacka");
+  await page.goto("/");
+  await expect(chosen).toHaveText("IK Norrbacka");
   await page.context().close();
 });
 

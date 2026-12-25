@@ -48,6 +48,7 @@ export const HELP_TOPICS = {
   "safeguarding.case": { page: "chat", section: "officers" },
   "safeguarding.cases": { page: "chat", section: "officers" },
   "schedule.mine": { page: "answer-activity", section: null },
+  "search.functions": { page: "find-functions", section: null },
   "training.item": { page: "write-training-sessions", section: "share" },
   "training.library": { page: "write-training-sessions", section: null },
   "training.plan": { page: "choose-training-plan", section: null },

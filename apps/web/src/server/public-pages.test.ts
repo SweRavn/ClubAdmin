@@ -43,6 +43,16 @@ describe("the proxy and the public pages", () => {
     }
   });
 
+  it("prepares no page of a member that nobody has opened, and leaves no request out", () => {
+    const speculative = { ...session, "sec-purpose": "prefetch;prerender" };
+    expect(forwarded("/me", speculative).response.status).toBe(503);
+    expect(forwarded("/", { ...session, purpose: "prefetch" }).response.status).toBe(503);
+    expect(forwarded("/c/strandvikens-vk", speculative).response.status).toBe(200);
+    expect(forwarded("/me", session).response.status).toBe(200);
+    // A page left out of the matcher would be shown as the start page.
+    expect(config.matcher.some((m) => typeof m === "object" && "missing" in m)).toBe(false);
+  });
+
   it("a public page loads from this site only, connects nowhere and posts nothing", () => {
     vi.stubEnv("S3_PUBLIC_ENDPOINT", "https://files.example");
     vi.stubEnv("NODE_ENV", "production");

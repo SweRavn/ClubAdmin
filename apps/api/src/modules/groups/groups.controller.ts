@@ -28,6 +28,9 @@ import {
   GroupTreeSchema,
   type MoveGroupInput,
   MoveGroupSchema,
+  type MyGroupPermissions,
+  MyGroupPermissionsQuerySchema,
+  MyGroupPermissionsSchema,
   type PageQuery,
   PageQuerySchema,
   type PutCollectionInput,
@@ -54,6 +57,7 @@ import {
   AuthorizationService,
   canPlaceGroupUnder,
   CurrentAuthorization,
+  groupPermissions,
   permits,
   PersonPresenter,
   PersonVisibility,
@@ -154,6 +158,45 @@ export class GroupsController {
       includeArchived: authz.actor.holds("club.groups.archived.read", clubId),
     });
     return { items: page.items.map(toGroupResponse), nextCursor: page.nextCursor };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "me/group-permissions",
+    summary: "What I may do in each open group of a club, by the groups' names (menus and search)",
+    tags: ["groups"],
+    access: { authenticated: true },
+    request: { query: MyGroupPermissionsQuerySchema },
+    response: MyGroupPermissionsSchema,
+  })
+  async myGroupPermissions(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Query() query: z.infer<typeof MyGroupPermissionsQuerySchema>,
+  ): Promise<MyGroupPermissions> {
+    if (!authz.actor.hasClubRelationship(query.clubId)) throw new DomainError("not_found");
+    const context = tenantContext(authz, query.clubId);
+    const page = await this.groups.groupsWithTools(context, query);
+    const resources = await this.authorization.groupResourcesOf(
+      authz.context,
+      page.items.map((g) => g.id),
+    );
+    return {
+      items: page.items.flatMap((g) => {
+        const resource = resources.get(g.id);
+        return resource
+          ? [
+              {
+                groupId: g.id,
+                name: g.name,
+                kind: g.kind,
+                permissions: groupPermissions(authz.actor, resource),
+                tools: g.tools,
+              },
+            ]
+          : [];
+      }),
+      nextCursor: page.nextCursor,
+    };
   }
 
   @Endpoint({

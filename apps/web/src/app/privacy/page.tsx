@@ -4,6 +4,7 @@
 // (#deletion). Each club's own notice is at /clubs/<id>/privacy (P1.8).
 import { getTranslations } from "next-intl/server";
 
+import { signedInFrame } from "../../components/signed-in-frame.tsx";
 import { webConfig } from "../../server/config.ts";
 
 export async function generateMetadata() {
@@ -15,8 +16,14 @@ const SECTIONS = ["who", "data", "phone", "recipients", "deletion", "children", 
 export default async function PrivacyPage() {
   const t = await getTranslations();
   const contact = webConfig().OPERATOR_CONTACT_EMAIL;
-  return (
-    <main id="main" className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
+  // Opened from the footer by someone logged in: their menu stays.
+  const frame = await signedInFrame();
+  const Outer = frame ? "div" : "main";
+  const page = (
+    <Outer
+      id={frame ? undefined : "main"}
+      className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8"
+    >
       <h1 className="text-2xl font-semibold">{t("publicPrivacy.title")}</h1>
       <p>{t("publicPrivacy.intro")}</p>
       {SECTIONS.map((section) => (
@@ -40,6 +47,7 @@ export default async function PrivacyPage() {
           ) : null}
         </section>
       ))}
-    </main>
+    </Outer>
   );
+  return frame ? frame(page) : page;
 }

@@ -385,8 +385,33 @@ file clones it (`createTestDatabase()`, about 0.1 s). Helpers:
   `Menu` (Radix UI, loaded on first use), `DataList` (keyset pagination,
   virtualised above 200 rows), `DateTime`, `EmptyState`. Components take
   translated texts as props.
-- **Frame:** club switcher (`GET /me/clubs`; the last club is remembered per
-  person in Valkey, `web:last-club:<personId>`), main navigation (Home,
+- **Which club the menu is for:** the chosen club's menu stays on every page
+  until the person chooses another club or "All clubs"; that choice
+  (`POST /me/current-club`) is the only way to the menu without a club. The
+  choice is kept per person in Valkey (`web:last-club:<personId>`, with the
+  child's ID after it while viewing as a child). A page that shows something
+  in a club, also when its address has no club ID (`/activities/:id`),
+  belongs to that club: the menu and the choice follow to it.
+  `apps/web/src/server/club-of-page.ts` says how the club of every such
+  address is found; `context.ts` decides (`getMenuClub`), and only a visit
+  counts, not a refresh in the background. A club the person has left falls
+  back to their first club, or a child's. `club-of-page.test.ts` walks every
+  page of the app and fails for a page with an ID that says nothing about its
+  club. The frame also stays around "no access" and "not found". Pages the
+  browser fetches before anyone opens them are refused (`proxy.ts`).
+- **Function search** (top bar, `/` or Ctrl/Cmd+K): `function-catalogue.ts`
+  lists what one can do, with the address, the permissions (any one), the
+  feature or tool, and texts `functionSearch.items.<key>` (`title`; `words`:
+  what else people call it). `GET /search/functions` in the web app sends the
+  person only what they may do in the chosen club (all their clubs, at most
+  six, after "All clubs"), read once when the field is first used, from
+  `/me/clubs`, the club's entitlements and `GET /me/group-permissions`.
+  Matching is in the browser (`components/function-search/match.ts`): nothing
+  typed is sent. The help's index is the second group of answers. A function
+  in several groups leads to a choice of group (`/search?function=`), unless
+  the group is named in the question. Without JavaScript the field leads to
+  `/search?q=`. The pages check permissions themselves, as always.
+- **Frame:** club switcher (`GET /me/clubs`), main navigation (Home,
   Groups; Members only with `club.members.read`), "Viewing as" switcher for
   guardians with `act_on_behalf`, user menu (profile, account, language and
   time zone, sessions, privacy and protection, About, log out), footer with
@@ -771,9 +796,9 @@ pack's exempt VAT code).
   `theme` preferences (`GET /me`, `PATCH /me/preferences`).
 - Language: account → current club's `default_locale` → the browser's
   `Accept-Language` → `en`. Time zone: account → current club → the browser's
-  (a cookie the page sets) → UTC. The current club is the one in the URL
-  (club and group pages, `?clubId=`), else the person's last club, else their
-  first (`apps/web/src/server/context.ts`).
+  (a cookie the page sets) → UTC. The current club is the one the page
+  belongs to, else the person's last club (also after "All clubs"), else
+  their first (`apps/web/src/server/context.ts`).
 - Times stored UTC; club data displayed in the club's time zone with the
   viewer's own time added when it differs (`DateTime` in `packages/ui`).
 - Catalogues: `packages/i18n/messages/{sv,en,nb}.json`, ICU message format,

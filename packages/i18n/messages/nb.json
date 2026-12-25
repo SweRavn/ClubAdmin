@@ -61,8 +61,6 @@
   },
   "clubSwitcher": {
     "label": "Klubb: {club}",
-    "choose": "Velg klubb",
-    "none": "Ingen klubb",
     "prefix": "Klubb:",
     "all": "Alle klubber"
   },
@@ -9901,6 +9899,9 @@
     },
     "duties": {
       "plan": "Her planlegger du gruppens vakter og hvor mange hver spiller skal ta. Du bestemmer også om de kan kjøpes fri, og til hvilken pris."
+    },
+    "search": {
+      "functions": "Skriv hva du vil gjøre, så kommer du rett dit. Trykk / eller Ctrl+K for å begynne å søke."
     }
   },
   "budgets": {
@@ -10299,6 +10300,663 @@
       },
       "removed": "Fjernet.",
       "more": "Vis flere"
+    }
+  },
+  "functionSearch": {
+    "label": "Søk etter funksjoner",
+    "placeholder": "Hva vil du gjøre?",
+    "submit": "Søk",
+    "title": "Søk etter funksjoner og hjelp",
+    "intro": "Skriv hva du vil gjøre, for eksempel «inviter», «betale» eller «oppmøte F2015». Du ser bare det du kan gjøre i klubben du har valgt.",
+    "functions": "Funksjoner",
+    "help": "Hjelp",
+    "loading": "Henter …",
+    "failed": "Søket kunne ikke hentes. Trykk Enter for å søke på en egen side.",
+    "none": "Ingenting ble funnet. Prøv et annet ord.",
+    "count": "{count, plural, =0 {Ingen treff} one {# treff} other {# treff}}",
+    "mine": "For deg",
+    "chooseGroup": "Velg gruppe",
+    "chooseClub": "Velg klubb",
+    "chooseTitle": "{name}: hvor?",
+    "operator": "Drift",
+    "all": "Alt du kan gjøre her",
+    "items": {
+      "home": {
+        "title": "Min timeplan og startsiden",
+        "words": "hjem kalender uke treninger kamper kommer svare innkalling"
+      },
+      "myAccount": {
+        "title": "Min side: alt om kontoen min",
+        "words": "konto innstillinger bruker"
+      },
+      "myProfile": {
+        "title": "Endre opplysningene mine",
+        "words": "profil navn bytte telefon mobilnummer adresse kontaktopplysninger flytte"
+      },
+      "myName": {
+        "title": "Endre navn",
+        "words": "bytte fornavn etternavn heter"
+      },
+      "myPicture": {
+        "title": "Bytte profilbildet mitt",
+        "words": "foto portrett laste opp bilde"
+      },
+      "myEmail": {
+        "title": "Bytte e-postadressen min",
+        "words": "epost mail innlogging"
+      },
+      "myLanguage": {
+        "title": "Bytte språk og tidssone",
+        "words": "svensk engelsk norsk innstillinger mørkt lyst tema"
+      },
+      "myInbox": {
+        "title": "Lese varslene mine",
+        "words": "meldinger klokke nyheter"
+      },
+      "myNotificationSettings": {
+        "title": "Velge hvilke varsler jeg får",
+        "words": "meldinger e-post push slå av sammendrag"
+      },
+      "myCalendar": {
+        "title": "Abonnere på kalenderen min",
+        "words": "ical ics google outlook apple telefon synke lenke"
+      },
+      "myPrivacy": {
+        "title": "Personvern: opplysninger og samtykker",
+        "words": "gdpr personopplysninger samtykke bilde"
+      },
+      "myExport": {
+        "title": "Laste ned opplysningene mine",
+        "words": "gdpr innsyn eksport kopi"
+      },
+      "myDeletion": {
+        "title": "Slette kontoen min",
+        "words": "fjerne avslutte gdpr"
+      },
+      "myProtection": {
+        "title": "Skjermede opplysninger og hvem som har sett profilen min",
+        "words": "skjermet identitet hemmelig skjule"
+      },
+      "mySessions": {
+        "title": "Se hvor jeg er logget inn",
+        "words": "økter enheter logge ut overalt sikkerhet"
+      },
+      "mySecondFactor": {
+        "title": "Tryggere innlogging i to trinn",
+        "words": "tofaktor mfa kode passord passkey authenticator"
+      },
+      "myRoles": {
+        "title": "Rollene mine og hva jeg kan gjøre",
+        "words": "tillatelser rettigheter verv"
+      },
+      "myFamily": {
+        "title": "Barna og familien min",
+        "words": "barn forelder foresatt verge legge til"
+      },
+      "myAdult": {
+        "title": "La noen følge meg som voksen",
+        "words": "familie forelder myndig 18 dele"
+      },
+      "myChats": {
+        "title": "Chatte",
+        "words": "kanalene mine melding skrive snakke"
+      },
+      "myAnnouncements": {
+        "title": "Lese oppslagstavla",
+        "words": "oppslag nyheter informasjon"
+      },
+      "myTasks": {
+        "title": "Oppgavene og vaktene mine",
+        "words": "å gjøre dugnad kiosk vakt"
+      },
+      "myCarpools": {
+        "title": "Samkjøringene mine",
+        "words": "skyss bil sitte på plass kjøre"
+      },
+      "myExpenses": {
+        "title": "Kreve refusjon for utlegg og reiser",
+        "words": "utlegg kvittering kjøregodtgjørelse kjøp reiseregning"
+      },
+      "myPayoutAccount": {
+        "title": "Oppgi konto for utbetalinger til meg",
+        "words": "bankkonto kontonummer"
+      },
+      "myDocuments": {
+        "title": "Dokumentene mine",
+        "words": "filer siste"
+      },
+      "myPayments": {
+        "title": "Betale avgifter og se fakturaene mine",
+        "words": "betaling medlemskontingent treningsavgift faktura vipps kort"
+      },
+      "myBookings": {
+        "title": "Bestillingene mine av lokaler",
+        "words": "hall bane leie avbestille"
+      },
+      "mySizes": {
+        "title": "Oppgi klesstørrelser",
+        "words": "klær trøye sko drakt"
+      },
+      "myDietary": {
+        "title": "Oppgi matallergier og kosthold",
+        "words": "allergi kost vegetar mat"
+      },
+      "myBackgroundChecks": {
+        "title": "Vise politiattesten min",
+        "words": "politiattest kontroll"
+      },
+      "myWaitlists": {
+        "title": "Søknadene og ventelisteplassene mine",
+        "words": "venteliste kø påmelding"
+      },
+      "myLeave": {
+        "title": "Melde meg ut av klubben",
+        "words": "slutte avslutte medlemskap si opp"
+      },
+      "about": {
+        "title": "Om {product}",
+        "words": "versjon lisens lisenser kildekode manifest hvem drifter"
+      },
+      "findClub": {
+        "title": "Finne en klubb å bli med i",
+        "words": "søke bli medlem melde inn"
+      },
+      "joinCode": {
+        "title": "Bli med med en invitasjonskode",
+        "words": "invitasjon kode lenke"
+      },
+      "createClub": {
+        "title": "Opprette en ny klubb",
+        "words": "starte forening registrere"
+      },
+      "clubHome": {
+        "title": "Klubbens startside og kontaktopplysninger",
+        "words": "om kontakt telefon adresse styre"
+      },
+      "clubGroups": {
+        "title": "Se klubbens grupper og lag",
+        "words": "treningsgruppe liste seksjoner"
+      },
+      "clubEvents": {
+        "title": "Se og melde seg på arrangementer",
+        "words": "cup leir årsmøte påmelding"
+      },
+      "clubDocuments": {
+        "title": "Klubbens dokumenter",
+        "words": "filer mapper laste opp arkiv"
+      },
+      "clubGoverning": {
+        "title": "Vedtekter, protokoller og andre styringsdokumenter",
+        "words": "lover policy årsmøte styremøte virksomhetsplan organisasjon"
+      },
+      "clubFacilities": {
+        "title": "Bestille et lokale eller en bane",
+        "words": "hall leie booking ledig tid"
+      },
+      "clubPrivacy": {
+        "title": "Hvordan klubben behandler personopplysninger",
+        "words": "personvernerklæring gdpr"
+      },
+      "clubCalendar": {
+        "title": "Hele klubbens kalender",
+        "words": "timeplan alle grupper aktiviteter oversikt"
+      },
+      "clubProgrammes": {
+        "title": "Program og maler for leirer og cuper",
+        "words": "timeplan konkurranse kjøreplan"
+      },
+      "clubTraining": {
+        "title": "Finne øvelser i treningsbiblioteket",
+        "words": "øvelsesbank treningsøkt drill"
+      },
+      "clubTrainingNew": {
+        "title": "Skrive en ny øvelse eller treningsøkt",
+        "words": "drill lage"
+      },
+      "clubEventNew": {
+        "title": "Opprette et arrangement",
+        "words": "cup leir konkurranse årsmøte fest nytt"
+      },
+      "clubAnnouncements": {
+        "title": "Klubbens oppslag og utkast",
+        "words": "utsendelse nyhetsbrev sendt arkiv"
+      },
+      "clubAnnouncementNew": {
+        "title": "Skrive et oppslag til hele klubben",
+        "words": "sende informasjon e-post nyhet melding alle medlemmer"
+      },
+      "clubChannelNew": {
+        "title": "Opprette en chattekanal i klubben",
+        "words": "chat kanal ny"
+      },
+      "clubGroupNew": {
+        "title": "Opprette en gruppe eller et lag",
+        "words": "ny treningsgruppe seksjon legge til"
+      },
+      "clubMatchFormats": {
+        "title": "Kampformer og lagoppstillinger",
+        "words": "spillform oppstilling formasjon regler idrett"
+      },
+      "clubMembers": {
+        "title": "Søke i medlemsregisteret",
+        "words": "medlemmer finne person liste"
+      },
+      "clubMemberNew": {
+        "title": "Legge til et medlem",
+        "words": "nytt registrere person"
+      },
+      "clubMemberImport": {
+        "title": "Importere medlemmer fra en fil",
+        "words": "excel csv flytte register lese inn"
+      },
+      "clubMemberExport": {
+        "title": "Eksportere medlemsregisteret",
+        "words": "excel csv laste ned liste"
+      },
+      "clubInvitations": {
+        "title": "Invitere medlemmer og ledere",
+        "words": "invitasjon lenke kode e-post sende"
+      },
+      "clubJoinRequests": {
+        "title": "Svare på søknader om medlemskap",
+        "words": "godkjenne avslå nye medlemmer"
+      },
+      "clubWaitlists": {
+        "title": "Klubbens ventelister",
+        "words": "kø tilby plass"
+      },
+      "clubDuplicates": {
+        "title": "Slå sammen duplikater av personer",
+        "words": "dublett samme person to ganger"
+      },
+      "clubSizes": {
+        "title": "Liste over klesstørrelser",
+        "words": "klær bestille trøyer drakter"
+      },
+      "clubRoleMatrix": {
+        "title": "Gi noen en rolle i klubben",
+        "words": "tillatelse rollematrise styre kasserer sekretær leder tildele rettigheter"
+      },
+      "clubRoles": {
+        "title": "Roller og hva de kan gjøre",
+        "words": "tillatelser rettigheter opprette rolle endre organisasjon"
+      },
+      "clubRoleHolders": {
+        "title": "Se hvem som kan gjøre hva",
+        "words": "tillatelse rettigheter"
+      },
+      "administrators": {
+        "title": "Klubbens administratorer",
+        "words": "admin ansvarlig minst to"
+      },
+      "clubManagers": {
+        "title": "Legge til eller bytte klubbansvarlig",
+        "words": "overlate admin administrator"
+      },
+      "administration": {
+        "title": "Administrasjon: alt på ett sted",
+        "words": "admin innstillinger drive klubben"
+      },
+      "clubSettings": {
+        "title": "Klubbens innstillinger",
+        "words": "navn språk tidssone adresse telefon e-post organisasjonsnummer land"
+      },
+      "clubProfiles": {
+        "title": "Velge hva klubben driver med",
+        "words": "virksomhet idrett sport kor speider aktivitetsprofil verktøy"
+      },
+      "clubProfileNew": {
+        "title": "Lage en egen aktivitetsprofil",
+        "words": "egne ord felt"
+      },
+      "clubBadges": {
+        "title": "Klubbens merker",
+        "words": "speidermerke utmerkelse"
+      },
+      "clubLocations": {
+        "title": "Legge til og endre steder",
+        "words": "sted hall bane adresse kart anlegg"
+      },
+      "clubBookingRequests": {
+        "title": "Svare på bestillinger",
+        "words": "booking lokale leie godkjenne"
+      },
+      "clubDuties": {
+        "title": "Dugnad og vakter",
+        "words": "kiosk sekretariat bemanning"
+      },
+      "clubPlugins": {
+        "title": "Tillegg og landspakker",
+        "words": "plugin integrasjon kobling land vipps"
+      },
+      "clubAutomations": {
+        "title": "Automatiske utsendelser og hendelser",
+        "words": "automatisering velkomstbrev påminnelse regel"
+      },
+      "clubAutomationCatalogue": {
+        "title": "Velge en ferdig automatisering",
+        "words": "mal katalog"
+      },
+      "clubApplets": {
+        "title": "Klubbens egne automatiseringer",
+        "words": "applet egen"
+      },
+      "clubAppletNew": {
+        "title": "Bygge en egen automatisering",
+        "words": "applet lage regel"
+      },
+      "clubWatches": {
+        "title": "Nyheter fra forbundene",
+        "words": "overvåking tilskudd stiftelser rss"
+      },
+      "clubWatchSources": {
+        "title": "Velge hvilke nyhetskilder som følges",
+        "words": "overvåking forbund rss kilde"
+      },
+      "clubPublicSite": {
+        "title": "Klubbens nettside, logo og farger",
+        "words": "hjemmeside offentlig klubbmerke tema utseende"
+      },
+      "clubPublicPosts": {
+        "title": "Nyheter på nettsiden",
+        "words": "publisere hjemmeside artikkel"
+      },
+      "clubPublicPostNew": {
+        "title": "Skrive en nyhet på nettsiden",
+        "words": "publisere hjemmeside artikkel"
+      },
+      "clubStorage": {
+        "title": "Klubbens lagringsplass",
+        "words": "filer plass fullt"
+      },
+      "clubAccounting": {
+        "title": "Regnskap",
+        "words": "bokføring årsoppgjør kontoplan regnskapsår økonomi mva"
+      },
+      "clubVouchers": {
+        "title": "Bilag",
+        "words": "bokføring regnskap"
+      },
+      "clubVoucherNew": {
+        "title": "Føre et bilag",
+        "words": "bokføre nytt kvittering kontere"
+      },
+      "clubAccountingReports": {
+        "title": "Resultatregnskap, balanse og hovedbok",
+        "words": "økonomisk rapport mva"
+      },
+      "clubBudget": {
+        "title": "Klubbens budsjett",
+        "words": "økonomi plan prognose"
+      },
+      "clubBudgetCompare": {
+        "title": "Sammenligne budsjetter",
+        "words": "økonomi forskjell år"
+      },
+      "clubBudgetCategories": {
+        "title": "Budsjettets poster",
+        "words": "kategorier kontoer"
+      },
+      "clubFees": {
+        "title": "Medlemskontingent og treningsavgifter",
+        "words": "avgift ubetalte oversikt"
+      },
+      "clubFeePlans": {
+        "title": "Bestemme avgiftenes beløp",
+        "words": "pris avgiftsplan kontingent familierabatt"
+      },
+      "clubFeeRuns": {
+        "title": "Sende fakturaer til medlemmene",
+        "words": "fakturere utsendelse avgifter"
+      },
+      "clubInvoices": {
+        "title": "Medlemmenes fakturaer",
+        "words": "ubetalt betalt registrere betaling kreditere"
+      },
+      "clubFeeReminders": {
+        "title": "Purre på ubetalte avgifter",
+        "words": "påminnelse purring forfalt"
+      },
+      "clubFeeCredits": {
+        "title": "Medlemmenes tilgodehavender",
+        "words": "kreditt til gode"
+      },
+      "clubFeeSettings": {
+        "title": "Innstillinger for fakturaer og avgifter",
+        "words": "betalingsvilkår bankkonto forfallsdato"
+      },
+      "clubPayments": {
+        "title": "Innbetalinger til klubben",
+        "words": "betaling refundere vipps kort"
+      },
+      "clubExpenses": {
+        "title": "Attestere utlegg og reiseregninger",
+        "words": "godkjenne kvittering kjøregodtgjørelse"
+      },
+      "clubPayouts": {
+        "title": "Utbetalinger",
+        "words": "utlegg betale ut bankfil"
+      },
+      "clubPayoutNew": {
+        "title": "Betale ut godkjente utlegg",
+        "words": "utbetaling bankfil ny"
+      },
+      "clubCashDesks": {
+        "title": "Lagkasser",
+        "words": "lagkasse lagets penger"
+      },
+      "clubCashDeskCategories": {
+        "title": "Lagkassenes kategorier",
+        "words": "lagkasse konto"
+      },
+      "clubGrants": {
+        "title": "Rapportere aktivitetstilskudd",
+        "words": "lam støtte kommune tilskudd"
+      },
+      "clubBilling": {
+        "title": "Klubbens abonnement på {product}",
+        "words": "betale lisens plan oppgradere pris"
+      },
+      "clubAudit": {
+        "title": "Logg over hvem som har gjort hva",
+        "words": "revisjon hendelseslogg sikkerhet"
+      },
+      "clubHistory": {
+        "title": "Alle endringer i klubben",
+        "words": "historikk endringslogg angre tidligere"
+      },
+      "clubProtected": {
+        "title": "Medlemmer med skjermede opplysninger",
+        "words": "skjermet identitet"
+      },
+      "clubProfileViews": {
+        "title": "Se hvem som har åpnet medlemmers profiler",
+        "words": "visninger tilgang logg"
+      },
+      "clubSafeguarding": {
+        "title": "Trygghetssaker",
+        "words": "melding krenkelse mobbing barn vern"
+      },
+      "clubBackgroundChecks": {
+        "title": "Følge opp politiattester",
+        "words": "politiattest ledere kontroll"
+      },
+      "groupHome": {
+        "title": "Åpne en gruppe eller et lag",
+        "words": "gå til laget side"
+      },
+      "groupActivityNew": {
+        "title": "Legge inn en ny trening eller kamp",
+        "words": "aktivitet opprette innkalling konkurranse møte"
+      },
+      "groupSeriesNew": {
+        "title": "Legge inn faste treninger",
+        "words": "serie hver uke gjenta timeplan sesong"
+      },
+      "groupAttendance": {
+        "title": "Se gruppens oppmøte",
+        "words": "fravær oppmøteliste statistikk"
+      },
+      "groupMembers": {
+        "title": "Legge til og fjerne medlemmer i en gruppe",
+        "words": "spillere ledere trener laget tropp"
+      },
+      "groupGuest": {
+        "title": "Legge til en gjest i en gruppe",
+        "words": "gjestespiller låne spiller prøvetrene"
+      },
+      "groupEdit": {
+        "title": "Endre en gruppes opplysninger",
+        "words": "navn alder antall plasser redigere laget"
+      },
+      "groupMove": {
+        "title": "Flytte en gruppe til en annen seksjon",
+        "words": "organisasjon"
+      },
+      "groupArchive": {
+        "title": "Arkivere en gruppe",
+        "words": "fjerne slette avslutte legge ned lag"
+      },
+      "groupProfile": {
+        "title": "Velge hva en gruppe driver med",
+        "words": "idrett sport aktivitetsprofil"
+      },
+      "groupParts": {
+        "title": "Dele gruppen inn i deler",
+        "words": "patruljer stemmer rekker"
+      },
+      "groupMemberDetails": {
+        "title": "Opplysninger om medlemmene i en gruppe",
+        "words": "posisjon rolle felt"
+      },
+      "groupWaitlist": {
+        "title": "En gruppes venteliste",
+        "words": "kø tilby plass"
+      },
+      "groupAnnouncements": {
+        "title": "Skrive et oppslag til en gruppe",
+        "words": "sende informasjon laget e-post foreldre melding"
+      },
+      "groupChannelNew": {
+        "title": "Opprette en chattekanal for en gruppe",
+        "words": "chat kanal laget ny"
+      },
+      "groupDocuments": {
+        "title": "En gruppes dokumenter",
+        "words": "filer mapper laste opp laget"
+      },
+      "groupBookings": {
+        "title": "Bestille lokale for en gruppe",
+        "words": "hall bane booking"
+      },
+      "groupCarpools": {
+        "title": "En gruppes samkjøring",
+        "words": "skyss bil statistikk"
+      },
+      "groupDuties": {
+        "title": "Fordele dugnad i en gruppe",
+        "words": "kiosk vakter foreldre bemanning"
+      },
+      "groupProgrammes": {
+        "title": "En gruppes program",
+        "words": "leir cup kjøreplan"
+      },
+      "groupSizes": {
+        "title": "Klesstørrelser og draktnummer i en gruppe",
+        "words": "klær drakter nummer"
+      },
+      "groupDietary": {
+        "title": "Matallergier i en gruppe",
+        "words": "kosthold kost mat leir"
+      },
+      "groupConsents": {
+        "title": "Se hvem som kan være med på bilde",
+        "words": "samtykke foto gdpr"
+      },
+      "groupFees": {
+        "title": "Se hvem i gruppen som har betalt",
+        "words": "avgifter ubetalt"
+      },
+      "groupCashDesk": {
+        "title": "En gruppes lagkasse",
+        "words": "lagets penger kasse inntekter utgifter"
+      },
+      "groupBudget": {
+        "title": "En gruppes budsjett",
+        "words": "lagets økonomi"
+      },
+      "groupMoney": {
+        "title": "Seksjonens økonomi",
+        "words": "penger kasser sum"
+      },
+      "groupReached": {
+        "title": "Alle medlemmer i en seksjon",
+        "words": "når personer samling"
+      },
+      "groupCollection": {
+        "title": "Velge hvilke grupper som er med i en samling",
+        "words": "samlingsgruppe"
+      },
+      "groupPlayingTime": {
+        "title": "Spilletid i sesongen",
+        "words": "kamp bytter minutter statistikk"
+      },
+      "groupRules": {
+        "title": "Kampregler for laget",
+        "words": "spillform regelkort dommer"
+      },
+      "groupWorks": {
+        "title": "Repertoar og noter",
+        "words": "kor orkester musikk stykke"
+      },
+      "groupBadges": {
+        "title": "Dele ut merker",
+        "words": "speidermerke utmerkelse"
+      },
+      "groupPublicPage": {
+        "title": "Lagets side på nettsiden",
+        "words": "offentlig hjemmeside vise tropp"
+      },
+      "groupPublicPosts": {
+        "title": "Lagets innlegg på nettsiden",
+        "words": "kampreferat blogg hjemmeside"
+      },
+      "groupPublicPostNew": {
+        "title": "Skrive et innlegg eller kampreferat",
+        "words": "blogg nettside publisere"
+      },
+      "groupHistory": {
+        "title": "Endringer i en gruppe",
+        "words": "historikk logg tidligere"
+      },
+      "opsClubTypes": {
+        "title": "Driftskonsoll: klubbtyper",
+        "words": "operatør installasjon"
+      },
+      "opsHosting": {
+        "title": "Hvem som driver tjenesten: logo og tekst nederst på siden",
+        "words": "operatør drift vert organisasjon"
+      },
+      "opsPlugins": {
+        "title": "Installerte tillegg",
+        "words": "operatør drift plugin"
+      },
+      "opsApplets": {
+        "title": "Vurdere delte automatiseringer",
+        "words": "operatør drift applet"
+      },
+      "opsSources": {
+        "title": "Nyhetskilder for alle klubber",
+        "words": "operatør drift"
+      },
+      "opsNetworks": {
+        "title": "Mistenkelige nettverk",
+        "words": "operatør drift sikkerhet"
+      },
+      "opsBilling": {
+        "title": "Klubbenes abonnementer",
+        "words": "operatør drift fakturering"
+      }
     }
   }
 }

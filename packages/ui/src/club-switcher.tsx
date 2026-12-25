@@ -15,11 +15,10 @@ export interface ClubSwitcherProps {
   /** A visible label before the club's name (P2.7b), e.g. "Förening:". */
   prefix?: string;
   /**
-   * The first entry, back to the pages about the person across clubs
-   * (P2.7c): its label ("Alla föreningar") and where it goes. Current when no
-   * club is.
+   * The first entry, "Alla föreningar": the menu without a club. It changes
+   * what is remembered, so it posts a form of the page. Current when no club is.
    */
-  all?: { label: string; href: string };
+  all?: { label: string; form: string };
 }
 
 export function ClubSwitcher({
@@ -45,10 +44,10 @@ export function ClubSwitcher({
         ...(all
           ? [
               {
-                kind: "link" as const,
+                kind: "submit" as const,
                 key: "all",
                 label: all.label,
-                href: all.href,
+                form: all.form,
                 current: currentId === null,
               },
             ]

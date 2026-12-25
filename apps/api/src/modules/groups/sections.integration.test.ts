@@ -605,3 +605,50 @@ describe("the money summary", () => {
     );
   });
 });
+
+describe("what I may do per group (GET /me/group-permissions)", () => {
+  it("counts ownership and sections above, page by page, and never for an outsider", async () => {
+    const club = await buildClub(s);
+    const section = await s.groups.createGroup(club.ctx, { name: "Sektion", kind: "section" });
+    const below = await s.groups.createGroup(club.ctx, {
+      name: "Lag under",
+      kind: "team",
+      parentGroupId: section.id,
+    });
+    const other = await s.groups.createGroup(club.ctx, { name: "Annat lag", kind: "team" });
+    const owner = await member(club);
+    const plain = await member(club);
+    await s.groups.addOwner(club.ctx, section.id, owner.id, "club_manager");
+    const read = async (personId: string, query = "") => {
+      const res = await api(personId, "GET", `/me/group-permissions?clubId=${club.id}${query}`);
+      expect(res.statusCode).toBe(200);
+      return res.json<{
+        items: { groupId: string; name: string; permissions: string[] }[];
+        nextCursor: string | null;
+      }>();
+    };
+    const may = async (personId: string) =>
+      Object.fromEntries(
+        (await read(personId)).items.map((g) => [
+          g.groupId,
+          g.permissions.includes("group.activities.manage"),
+        ]),
+      );
+    expect(await may(owner.id)).toMatchObject({
+      [section.id]: true,
+      [below.id]: true,
+      [other.id]: false,
+    });
+    expect(await may(plain.id)).toMatchObject({ [section.id]: false, [below.id]: false });
+
+    const first = await read(owner.id, "&limit=1");
+    expect(first.items.map((g) => g.name)).toEqual(["Annat lag"]);
+    const second = await read(owner.id, `&limit=1&cursor=${first.nextCursor}`);
+    expect(second.items.map((g) => g.name)).toEqual(["Lag under"]);
+
+    const outsider = await buildPerson(s);
+    expect(
+      (await api(outsider.id, "GET", `/me/group-permissions?clubId=${club.id}`)).statusCode,
+    ).toBe(404);
+  });
+});
