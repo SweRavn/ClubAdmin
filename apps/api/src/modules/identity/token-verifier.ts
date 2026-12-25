@@ -44,6 +44,7 @@ export class TokenError extends Error {
 
 export interface TokenVerifierOptions {
   issuer?: string | undefined;
+  /** Required with an issuer: tokens for its other applications are not for this API. */
   audience?: string | undefined;
   jwksUrl?: string | undefined;
   devAuthKey?: string | undefined;
@@ -82,6 +83,11 @@ export class TokenVerifier {
   constructor(options: TokenVerifierOptions) {
     this.options = options;
     if (options.issuer) {
+      if (!options.audience) {
+        throw new Error(
+          "AUTH_ISSUER needs AUTH_AUDIENCE: tokens are only accepted for one audience",
+        );
+      }
       const url = options.jwksUrl ?? `${options.issuer.replace(/\/$/, "")}/oauth/v2/keys`;
       // jose caches the key set and refetches on an unknown kid, at most once
       // per cooldown (60 s), so a flood of bad tokens cannot hammer Zitadel.
@@ -102,21 +108,17 @@ export class TokenVerifier {
       throw new TokenError("malformed token");
     }
     if (issuer === DEV_AUTH_ISSUER && this.devKey) return this.verifyDev(accessToken);
-    if (!this.jwks || !this.options.issuer || issuer !== this.options.issuer) {
+    const audience = this.options.audience;
+    if (!this.jwks || !this.options.issuer || !audience || issuer !== this.options.issuer) {
       throw new TokenError("unknown issuer");
     }
-    const access = await this.check(
-      accessToken,
-      this.jwks,
-      this.options.issuer,
-      this.options.audience,
-    );
+    const access = await this.check(accessToken, this.jwks, this.options.issuer, audience);
     const subject = str(access.sub);
     if (!subject || typeof access.exp !== "number") throw new TokenError("missing claims");
 
     let id: JWTPayload | undefined;
     if (idToken) {
-      id = await this.check(idToken, this.jwks, this.options.issuer, this.options.audience);
+      id = await this.check(idToken, this.jwks, this.options.issuer, audience);
       const expected = Buffer.from(accessTokenHash(accessToken));
       const actual = Buffer.from(str(id.at_hash) ?? "");
       if (
@@ -146,12 +148,12 @@ export class TokenVerifier {
     token: string,
     key: ReturnType<typeof createRemoteJWKSet>,
     issuer: string,
-    audience: string | undefined,
+    audience: string,
   ): Promise<JWTPayload> {
     try {
       const { payload } = await jwtVerify(token, key, {
         issuer,
-        ...(audience ? { audience } : {}),
+        audience,
         algorithms: ["RS256", "ES256", "PS256", "EdDSA"],
         clockTolerance: this.options.clockTolerance ?? 5,
       });
