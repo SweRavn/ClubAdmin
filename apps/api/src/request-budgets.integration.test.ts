@@ -1027,13 +1027,14 @@ const CASES: Case[] = [
     reset: resetPublicPage,
   },
   {
-    // Measured 12→20 pages.
+    // Measured 30→31 pages: the page's state is checked in each function, which
+    // looks the club up; a small clubs table is read whole, a large one by its index.
     route: "GET /api/v1/public/clubs/{slug}/events",
     persona: null,
     method: "GET",
     url: () => "/api/v1/public/clubs/strandvikens-vk/events",
     statements: 2,
-    pages: 30,
+    pages: 45,
     reset: resetPublicPage,
   },
   {
@@ -1047,13 +1048,13 @@ const CASES: Case[] = [
     reset: resetPublicPage,
   },
   {
-    // Measured 12→19 pages.
+    // Measured 33→33 pages, for the same reason.
     route: "GET /api/v1/public/clubs/{slug}/privacy-policy",
     persona: null,
     method: "GET",
     url: () => "/api/v1/public/clubs/strandvikens-vk/privacy-policy",
     statements: 2,
-    pages: 30,
+    pages: 45,
     reset: resetPublicPage,
   },
   {
@@ -3493,7 +3494,10 @@ async function measure(c: Case): Promise<Measure> {
     expect(res.statusCode, `${c.route}: ${res.body.slice(0, 200)}`).toBeLessThan(300);
   };
   // Warm: the connection's catalogue cache, the relationship set and the protected sets.
-  for (let i = 0; i < 2; i++) {
+  // The public pages read through PL/pgSQL functions, whose statements PostgreSQL plans
+  // anew on a connection's first five calls: the catalogue pages that reads are counted
+  // with the function's own, and vary from run to run.
+  for (let i = 0; i < (c.persona ? 2 : 6); i++) {
     await c.reset?.();
     await request();
   }
