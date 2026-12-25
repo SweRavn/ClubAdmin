@@ -4375,12 +4375,13 @@ describe("performance budgets", () => {
     // Warm up (relationship set, protected set, JIT).
     for (let i = 0; i < 5; i++) expect((await request()).statusCode).toBe(200);
 
-    const { queries, result } = await countQueries(request);
+    const { statements, result } = await countQueries(request);
     expect(result.json<{ items: unknown[]; totalCount: number }>()).toMatchObject({
       totalCount: 41,
     });
     expect(result.json<{ items: unknown[] }>().items).toHaveLength(37);
-    expect(queries).toBeLessThanOrEqual(3);
+    expect(statements.length).toBeGreaterThan(0);
+    expect(statements.length, statements.join("\n")).toBeLessThanOrEqual(3);
 
     // The best of three rounds: other work on a shared machine only ever adds
     // time, while slower code is slow in every round.
