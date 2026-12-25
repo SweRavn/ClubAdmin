@@ -53,7 +53,10 @@ test("the group has its words, its kind and its details", async ({ page }) => {
   await page.getByTestId("group-member-details-link").click();
   const first = page.getByTestId("member-details-row").first();
   await first.locator('[name="field.own_skor"]').selectOption("true");
+  // Leaving the page before the answer would stop the saving.
+  const saved = page.waitForResponse((res) => res.request().method() === "POST");
   await first.getByRole("button", { name: "Spara" }).click();
+  await saved;
   await page.goto(F2015);
   await expect(page.getByTestId("member-details-text").first()).toHaveText("Har egna skor: Ja");
 
