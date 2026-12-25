@@ -339,7 +339,8 @@ export class BookingsController {
             startsAt: i.startsAt.toISOString(),
             endsAt: i.endsAt.toISOString(),
             status: i.status,
-            purpose: i.purpose,
+            // What a person rents for is theirs: others see only that the time is let.
+            purpose: i.takenBy.kind === "person" && !readable ? "private" : i.purpose,
             takenBy: i.takenBy,
           },
         ];

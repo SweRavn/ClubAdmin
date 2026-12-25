@@ -492,6 +492,8 @@ describe("a member who rents", () => {
         expect.objectContaining({
           takenBy: { kind: "person", groupId: null, groupName: null },
           requestId: [treasurer, club.manager, renter].includes(person) ? rental.id : null,
+          // Nor what the time is for.
+          purpose: [treasurer, club.manager, renter].includes(person) ? "party" : "private",
         }),
       ]);
       expect(seen(res)).toBe(false);

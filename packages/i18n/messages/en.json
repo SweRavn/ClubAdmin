@@ -8967,6 +8967,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "What is it for?",
     "purposeHint": "Everyone in the club sees what the time is for.",
+    "purposeHintOwn": "Only those who handle bookings or fees see what the time is for. Others see “Let”.",
     "note": "Message (optional)",
     "noteHint": "Read only by you, those who answer and those who run the group.",
     "onlyFree": "Ask only for the free times",

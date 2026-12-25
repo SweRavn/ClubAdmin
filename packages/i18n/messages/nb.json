@@ -8967,6 +8967,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "Hva skal dere gjøre?",
     "purposeHint": "Alle i foreningen ser hva tiden er til.",
+    "purposeHintOwn": "Bare de som styrer med bookinger eller kontingenter, ser hva tiden er til. Andre ser «Utleid».",
     "note": "Melding (valgfritt)",
     "noteHint": "Leses bare av deg, de som svarer og de som styrer gruppen.",
     "onlyFree": "Be bare om de ledige tidene",

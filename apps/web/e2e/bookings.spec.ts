@@ -110,6 +110,7 @@ test("other members see that the time is let, and not to whom", async ({ page })
   });
   const day = page.getByTestId("booking-day");
   await expect(day).toContainText("Uthyrt");
+  await expect(day).not.toContainText("Fest eller kalas");
   await expect(page.getByTestId("facilities")).not.toContainText("Lindqvist");
   await expect(page.getByTestId("booking-requests-link")).toHaveCount(0);
   await expect(page.getByTestId("booking-settings-link")).toHaveCount(0);
