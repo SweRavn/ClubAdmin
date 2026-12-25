@@ -118,7 +118,7 @@ No password data (that lives in Zitadel).
   merge (with a second factor) moves the global rows and the rows of that
   club only; the duplicate's rows in clubs the manager cannot see stay with
   the stub, and the families merge them as guardians of both (by design,
-  [#5](https://github.com/SweRavn/ClubAdmin/issues/5)).
+  [#5](https://github.com/SweRavn/Laganda/issues/5)).
 - **Duplicate detection** (P1.3) is computed, never stored: same birth date
   and family name (`people_duplicate_idx`) or the same personal identity
   number hash (`people_pin_hash_idx`). For a guardian
@@ -659,7 +659,7 @@ missing one ("Lägg till från mallen"; a deleted one is restored).
   club's documented request, with the reason (recovery, ADR 0018).
 - Decided join requests and invitations that can no longer be used are
   deleted after 12 months (worker `joining:retention`, `docs/gdpr.md`).
-- Not yet: abandoned-club handling ([#16](https://github.com/SweRavn/ClubAdmin/issues/16)).
+- Not yet: abandoned-club handling ([#16](https://github.com/SweRavn/Laganda/issues/16)).
 - `suspicious_networks` (S.1, global, operators only): address ranges whose
   sign-up and joining requests always meet a challenge (`network`, `note`,
   `expires_at`; deleted when they end).

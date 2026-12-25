@@ -102,7 +102,7 @@ fails at `adb root`. The repository has a wrapper,
 Windows paths. Link it once, in WSL:
 
 ```bash
-cd ~/ClubAdmin
+cd ~/Laganda
 mkdir -p ~/bin
 ln -sf "$PWD/packages/devtools/wsl/adb" ~/bin/adb
 grep -q 'HOME/bin' ~/.bashrc || echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
@@ -203,9 +203,9 @@ adb install -r /mnt/c/Users/<you>/Downloads/app-release.apk
 **With the GitHub CLI** (`gh auth login` once):
 
 ```bash
-run=$(gh run list --repo SweRavn/ClubAdmin --workflow ci.yml --branch main \
+run=$(gh run list --repo SweRavn/Laganda --workflow ci.yml --branch main \
   --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-gh run download "$run" --repo SweRavn/ClubAdmin -n laganda-android-development -D /tmp/laganda-apk
+gh run download "$run" --repo SweRavn/Laganda -n laganda-android-development -D /tmp/laganda-apk
 adb install -r /tmp/laganda-apk/app-release.apk
 ```
 
@@ -259,7 +259,7 @@ and open WSL again. Close the emulator while building if memory is tight.
 ### 6c. Build and install
 
 ```bash
-cd ~/ClubAdmin/apps/mobile
+cd ~/Laganda/apps/mobile
 for key in AUTH_ISSUER AUTH_MOBILE_CLIENT_ID AUTH_PROJECT_ID; do
   export "$key=$(grep -E "^$key=" ../../.env.local | cut -d= -f2-)"
 done

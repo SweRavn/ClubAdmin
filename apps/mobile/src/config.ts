@@ -24,7 +24,7 @@ export const appConfig: AppExtra = {
   authClientId: extra.authClientId ?? "",
   authProjectId: extra.authProjectId ?? "",
   devAuth: DEV_AUTH_BUILD && extra.devAuth === true,
-  sourceUrl: extra.sourceUrl ?? "https://github.com/SweRavn/ClubAdmin",
+  sourceUrl: extra.sourceUrl ?? "https://github.com/SweRavn/Laganda",
   productName: extra.productName ?? PRODUCT_NAME,
 };
 

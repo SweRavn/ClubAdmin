@@ -64,7 +64,7 @@ export interface SafeFetchOptions {
   timeoutMs?: number;
   /** Default 3; each hop is checked again (HTTPS, address). */
   maxRedirects?: number;
-  /** Default "Laganda feed fetcher (the product's name, ADR 0071) (+https://github.com/SweRavn/ClubAdmin)". */
+  /** Default "Laganda feed fetcher (the product's name, ADR 0071) (+https://github.com/SweRavn/Laganda)". */
   userAgent?: string;
   /**
    * Only the default port (443), on every hop: for URLs clubs enter
@@ -419,7 +419,7 @@ export async function safeFetch(
     headers[key] = value;
   }
   headers["user-agent"] =
-    options.userAgent ?? `${productName()} feed fetcher (+https://github.com/SweRavn/ClubAdmin)`;
+    options.userAgent ?? `${productName()} feed fetcher (+https://github.com/SweRavn/Laganda)`;
   headers["accept-encoding"] = "gzip, deflate, br";
 
   const controller = new AbortController();

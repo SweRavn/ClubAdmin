@@ -43,9 +43,9 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   passkeys and TOTP/security keys,
   passwords of at least 15 characters and no other rules (a phrase of a few
   words; the NCSC's recommendation, the maintainer's decision 2026-12-24,
-  [#49](https://github.com/SweRavn/ClubAdmin/issues/49)),
+  [#49](https://github.com/SweRavn/Laganda/issues/49)),
   lockout after 10 failed password or code attempts (organisation level only,
-  [#2](https://github.com/SweRavn/ClubAdmin/issues/2)), unknown login names not
+  [#2](https://github.com/SweRavn/Laganda/issues/2)), unknown login names not
   revealed (registering with an address that has an account gives a general
   error), self-registration only when `USER_SIGNUP=open`. The login pages
   come from our own build of Zitadel's login UI v2 (`infra/zitadel/login-image`:
@@ -590,7 +590,7 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   the token is verified), so people behind one address (a hall's Wi-Fi, a
   mobile operator's CGNAT) do not share it, plus a per-IP backstop of 20
   times the limit; without a login it counts per client IP
-  ([#46](https://github.com/SweRavn/ClubAdmin/issues/46), found by the load
+  ([#46](https://github.com/SweRavn/Laganda/issues/46), found by the load
   tests).
 
   **Challenges on suspicious sign-up and joining** (S.1, ADR 0018). Creating
@@ -675,7 +675,7 @@ So Caddy, the login pages, the metrics and ClamAV cannot reach a database, and
 web cannot reach PostgreSQL. No container can gain privileges
 (`no-new-privileges`); the API, the worker, web, the update server, Valkey, ClamAV and Grafana
 run as an ordinary user without any capability on a read-only file system. Development keeps one
-network. What is left: [#53](https://github.com/SweRavn/ClubAdmin/issues/53).
+network. What is left: [#53](https://github.com/SweRavn/Laganda/issues/53).
 
 ### Audit
 - Append-only `audit_events` table: actor, on-behalf-of, club, action,
@@ -714,9 +714,9 @@ network. What is left: [#53](https://github.com/SweRavn/ClubAdmin/issues/53).
   (OSV-Scanner), static analysis (CodeQL), secret scanning. The container
   images are scanned daily (`image-scan.yml`): a serious flaw with a fix in
   our own fails the run; others' are listed. `main` is not protected yet
-  ([#51](https://github.com/SweRavn/ClubAdmin/issues/51)). Vulnerabilities without a usable
+  ([#51](https://github.com/SweRavn/Laganda/issues/51)). Vulnerabilities without a usable
   fix are listed in `osv-scanner.toml` with the reason they do not affect us
-  and a review date ([#13](https://github.com/SweRavn/ClubAdmin/issues/13)).
+  and a review date ([#13](https://github.com/SweRavn/Laganda/issues/13)).
 - New dependency versions are installed only once they are seven days old
   (`minimumReleaseAge` in `pnpm-workspace.yaml`, Renovate's delay): most
   malicious releases are found and pulled within days. **Exception: fixes

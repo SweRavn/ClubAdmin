@@ -108,7 +108,7 @@ RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
       /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 ARG APP_VERSION=0.0.0
 ARG GIT_COMMIT=unknown
-ARG SOURCE_URL=https://github.com/SweRavn/ClubAdmin
+ARG SOURCE_URL=https://github.com/SweRavn/Laganda
 ARG CREATED=
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

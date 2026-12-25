@@ -214,8 +214,8 @@ Sources: [for organisations][ai1], [technical measures][ai2].
 [ai2]: https://www.ncsc.se/siteassets/publikationer/skydd-mot-ai-forstarkta-angrepp-teknikska-och-operativa-atgarder.pdf
 [anon]: https://www.ncsc.se/sv/cybersakerhet/anonymiseringsnatverk/rad-och-rekommendationer/
 [ants]: https://www.ncsc.se/sv/cybersakerhet/cert-se/ants/
-[i49]: https://github.com/SweRavn/ClubAdmin/issues/49
-[i50]: https://github.com/SweRavn/ClubAdmin/issues/50
-[i51]: https://github.com/SweRavn/ClubAdmin/issues/51
-[i53]: https://github.com/SweRavn/ClubAdmin/issues/53
-[i54]: https://github.com/SweRavn/ClubAdmin/issues/54
+[i49]: https://github.com/SweRavn/Laganda/issues/49
+[i50]: https://github.com/SweRavn/Laganda/issues/50
+[i51]: https://github.com/SweRavn/Laganda/issues/51
+[i53]: https://github.com/SweRavn/Laganda/issues/53
+[i54]: https://github.com/SweRavn/Laganda/issues/54

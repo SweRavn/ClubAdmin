@@ -16,7 +16,7 @@ sent to external services.
 
 ### Windows (WSL2)
 
-- Clone the repository **inside WSL** (e.g. `~/ClubAdmin`), not under
+- Clone the repository **inside WSL** (e.g. `~/Laganda`), not under
   `/mnt/c/...`: the Windows drive is slow from WSL and file watching does not
   work there. `pnpm dev:doctor` warns about this.
 - Docker Desktop must have _Settings → Resources → WSL integration_ enabled for

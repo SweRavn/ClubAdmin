@@ -86,14 +86,55 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: pnpm api:breaking "$BASE_SHA"
 
-  services:
-    name: Local services, integration and end-to-end tests
+  # The whole API suite twice (P0.12), side by side: self-hosted installations
+  # run with billing off, the hosted service with it on. One job for these and
+  # the browser tests ran out of its 90 minutes on 2026-12-25.
+  integration:
+    name: Integration tests (${{ matrix.name }})
     runs-on: ubuntu-24.04
-    # Two integration runs (billing off and on), e2e, the production build
-    # and Lighthouse: about 30 minutes since P1.15 A3, but more than twice
-    # as long on slow runners (40 minutes ran out twice on 2026-11-30, 60
-    # during Lighthouse on 2026-12-22).
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: billing off
+            billing: "false"
+            command: pnpm test:integration # the API, the worker and the packages
+          - name: billing on
+            billing: "true"
+            command: pnpm --filter @laganda/api test:integration
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack (pnpm version from package.json)
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start services (without ClamAV)
+        run: pnpm dev:services
+
+      - name: Integration tests against the services
+        env:
+          BILLING_ENABLED: ${{ matrix.billing }}
+        run: ${{ matrix.command }}
+
+      - name: Service logs
+        if: failure()
+        run: docker compose --project-name laganda logs --no-color --tail 300
+
+  services:
+    name: Local services and end-to-end tests
+    runs-on: ubuntu-24.04
+    # The browser tests, the production build and Lighthouse: 35 to 60 minutes,
+    # depending on the runner.
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,16 +154,6 @@ jobs:
 
       - name: Smoke test
         run: pnpm dev:smoke
-
-      - name: Integration tests (API and worker against the services)
-        run: pnpm test:integration
-
-      # The whole API suite again with billing on (P0.12): self-hosted
-      # installations run with it off, the hosted service with it on.
-      - name: Integration tests with billing on (BILLING_ENABLED=true)
-        env:
-          BILLING_ENABLED: "true"
-        run: pnpm --filter @laganda/api test:integration
 
       - name: Seed scenarios (load with 10 clubs, then the demo the end-to-end tests run on)
         run: |

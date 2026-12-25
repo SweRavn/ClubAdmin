@@ -85,7 +85,7 @@ describe("meta", () => {
     expect(version.json()).toEqual({ version: "0.0.0", commit: "unknown" });
     const source = await inject({ method: "GET", url: "/api/v1/meta/source" });
     expect(source.json()).toEqual({
-      url: "https://github.com/SweRavn/ClubAdmin",
+      url: "https://github.com/SweRavn/Laganda",
       license: "AGPL-3.0-only",
       commit: "unknown",
     });

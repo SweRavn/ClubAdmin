@@ -34,7 +34,7 @@ under RF's rules and gives the registrar a report to check and register.
 - Files: CSV and PDF for checking and registering in idrottens
   verksamhetsredovisningssystem (they list names and birth dates, never
   personal identity numbers). Submitting through RF's integration needs an
-  agreement ([#22](https://github.com/SweRavn/ClubAdmin/issues/22)).
+  agreement ([#22](https://github.com/SweRavn/Laganda/issues/22)).
 
 Not modelled: the recruitment exception for non-members (§ 6), the cap for
 clubs connected to RF for less than two years (§ 3, from 2026-01-01), and

@@ -113,7 +113,7 @@ export const baseConfigShape = {
     .default("SE"),
   APP_VERSION: z.string().default("0.0.0"),
   GIT_COMMIT: z.string().default("unknown"),
-  SOURCE_URL: z.url().default("https://github.com/SweRavn/ClubAdmin"),
+  SOURCE_URL: z.url().default("https://github.com/SweRavn/Laganda"),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
   /** The product's name in everything people see (ADR 0071). */
   PRODUCT_NAME: z

@@ -24404,7 +24404,7 @@ export interface components {
     SourceResponse: {
       /**
        * Format: uri
-       * @example https://github.com/SweRavn/ClubAdmin/tree/c366744
+       * @example https://github.com/SweRavn/Laganda/tree/c366744
        */
       url: string;
       /** @enum {string} */

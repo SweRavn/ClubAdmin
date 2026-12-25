@@ -72,7 +72,7 @@ Checklista: [second-factor.md](second-factor.md).
 - [ ] Installera med `--observability`, så att säkerhetslarmen fungerar, och
       koppla larmen till något du ser på telefonen.
 - [ ] Slå på Renovate, Dependabot och skyddet av `main` på GitHub
-      ([ärende 51](https://github.com/SweRavn/ClubAdmin/issues/51)).
+      ([ärende 51](https://github.com/SweRavn/Laganda/issues/51)).
 
 ## 5. Säkerhetskopior, före den första riktiga medlemmen
 
@@ -113,7 +113,7 @@ Guide: [google-play.md](google-play.md).
 - [ ] Incidentplanen är ifylld, utskriven och övad en gång:
       [incident.md](incident.md).
 - [ ] Du har bestämt om lösenordens längd
-      ([ärende 49](https://github.com/SweRavn/ClubAdmin/issues/49)).
+      ([ärende 49](https://github.com/SweRavn/Laganda/issues/49)).
 - [ ] Ett mejl från servern kommer fram och hamnar inte i skräpposten.
 - [ ] Du vet hur du uppdaterar: [production.md, "Updating"](production.md#updating-fetch-back-up-migrate-switch).
       Prova alltid på testservern först.

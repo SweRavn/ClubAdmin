@@ -97,7 +97,7 @@ deletion-ledger replay and `pnpm ops:verify-backup`.
 
 RTO planning: restoring a 10 GB database takes under 30 minutes (target;
 measured restores are tracked in
-[#14](https://github.com/SweRavn/ClubAdmin/issues/14)).
+[#14](https://github.com/SweRavn/Laganda/issues/14)).
 
 ## Per-club export (data portability)
 
@@ -137,7 +137,7 @@ decisions: ADR 0030.
   to repo1 (35 days of point-in-time recovery) and monthly full backups to
   repo2 (12 kept), both in the backup bucket, encrypted (AES-256-CBC) and
   compressed (zstd) before upload, with 2 processes so the API is not slowed
-  down ([#14](https://github.com/SweRavn/ClubAdmin/issues/14)). Both databases
+  down ([#14](https://github.com/SweRavn/Laganda/issues/14)). Both databases
   of the cluster (`laganda`, `zitadel`) are covered.
 - **Files:** rclone syncs the files bucket to the replica bucket at a second
   provider hourly. The target has versioning and object lock, so a deletion or

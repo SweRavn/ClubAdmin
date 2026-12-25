@@ -52,7 +52,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 | Mobile: cold start to usable schedule | < 2 s; cached data shown immediately |
 | Chat message delivery (online recipient) | < 300 ms |
 | Calendar feed (`.ics`) request, p95 | < 50 ms (served from precomputed schedule, ETag/`304`) |
-| Backups | No effect on the API budgets above (pgBackRest with 2 processes, zstd); measured under the load scenario: [#14](https://github.com/SweRavn/ClubAdmin/issues/14) |
+| Backups | No effect on the API budgets above (pgBackRest with 2 processes, zstd); measured under the load scenario: [#14](https://github.com/SweRavn/Laganda/issues/14) |
 | Restore (RTO planning) | < 30 minutes for a 10 GB database (docs/operations/backup-restore.md) |
 | Waiting lists (P1.10b) | The owners' list of a group with 500 entries < 100 ms (order index, keyset); the summary one grouped statement; `/me/waitlists` with positions < 50 ms (one `app.waitlist_positions` call); offer, admit, accept < 200 ms; `waitlists:offers` set-based, one statement to expire and one to offer per club with work, < 1 s on the load scenario; query plans in `waitlist-plans.integration.test.ts`, request budgets for the reads |
 | Calendar feeds (P1.11) | A feed (`GET /cal/<secret>.ics`) < 50 ms p95: one lookup by hash, the owner's relationship set from Valkey, one schedule statement for the family (up to 3,000 entries, 30 days back and 370 ahead) or one read of `schedule_entries` by group or club, rendered body cached 60 s in Valkey (`CALENDAR_FEED_CACHE_SECONDS`), `ETag`/`304`; `last_fetched_at` written at most hourly; `calendar:retention` two statements on partial indexes |
@@ -199,7 +199,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   teams' vouchers, reached members sorted for the whole section before the
   page is cut, only announcements posted in the section itself as
   candidates for its tree, a few pages per level for the ancestor chain):
-  [#43](https://github.com/SweRavn/ClubAdmin/issues/43).
+  [#43](https://github.com/SweRavn/Laganda/issues/43).
 - "Download my data" (P1.8b): the export is read one part at a time (the
   platform's, then each club's, all by the person's indexes) and deflated
   into a multipart upload, so memory stays bounded by one club's rows; the
@@ -346,7 +346,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   for the section desk's receipt folder. The cost follows the depth, not
   the data: the growth check (`large ≤ 2.5 × small + 20`) still holds for
   each, and the depth is at most five levels
-  ([#43](https://github.com/SweRavn/ClubAdmin/issues/43)).
+  ([#43](https://github.com/SweRavn/Laganda/issues/43)).
 
   History reads go to their own pool (ADR 0042); their pages are mostly one
   index probe per record and monthly partition, bounded by the panel's scope
@@ -449,7 +449,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   the page walks `register_sort_keys` (the club's two name orderings, kept
   by triggers on memberships and people) by index and looks up 50 members,
   instead of sorting the whole club (80–95 ms, and over budget under
-  concurrent load, [#47](https://github.com/SweRavn/ClubAdmin/issues/47));
+  concurrent load, [#47](https://github.com/SweRavn/Laganda/issues/47));
   member number and join date follow the memberships' own indexes. The
   count reads the club's memberships without people. The register view
   reaches people through the club's memberships (no per-row
@@ -509,7 +509,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   `(person_id, event_id)`, offers to expire the partial index on
   `offer_expires_at`. The load scenario has a cup per club with the first
   team signed up. Timing and query-plan tests for the event endpoints are
-  still to come ([#20](https://github.com/SweRavn/ClubAdmin/issues/20)).
+  still to come ([#20](https://github.com/SweRavn/Laganda/issues/20)).
 - Member imports (P1.3b, `member-imports.performance.integration.test.ts`:
   10,000 rows, each a child with a guardian shared by two siblings, through
   the same code as the import jobs): reading, sealing and validating the file
@@ -531,7 +531,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   load` (1,000 clubs, 200,000 people, plus one club of 10,000 members for the
   register, 256,000 activities since P1.4, attendance and answers since P1.5) about 410 s locally (budget 10 minutes,
   nightly workflow). The nightly job only seeds so far; measuring the budgets
-  against that data is [#10](https://github.com/SweRavn/ClubAdmin/issues/10).
+  against that data is [#10](https://github.com/SweRavn/Laganda/issues/10).
 - Web (P0.9, ADR 0027), on the production build behind Caddy in CI:
   - `pnpm --filter @laganda/web bundle:check` sums the gzip size of all
     JavaScript a page loads before it is interactive (script tags and the
@@ -615,7 +615,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   doubled budget except the register's page (p95 222 ms) and realtime
   tickets (p95 763 ms, all 100 listeners at the same moment; they are now
   spread over ten seconds). The register's page now walks an index of the
-  club's name order ([#47](https://github.com/SweRavn/ClubAdmin/issues/47),
+  club's name order ([#47](https://github.com/SweRavn/Laganda/issues/47),
   see the member register above) and is held to the ordinary read budget:
   locally under the same load its p95 went from about 120 ms to about 60 ms.
   The measured run on the reference machine

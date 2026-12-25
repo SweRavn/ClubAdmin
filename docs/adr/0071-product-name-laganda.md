@@ -79,6 +79,13 @@ decision is as much about what is *not* renamed as what is.
 7. **The repository** may be renamed `SweRavn/laganda` by the maintainer in
    GitHub's settings. GitHub redirects the old URLs, and the links in the
    docs are updated in a later commit. It is not part of P3.21.
+   *Done 2026-12-25: the repository is `SweRavn/Laganda`.* Living documents
+   and the code have the new address, and `scripts/lib/common.sh` accepts
+   only images signed by the workflows of the renamed repository (the
+   signature holds the repository's name, and no redirect helps there). The
+   problem types' addresses stay (ADR 0029), as do the links in accepted ADRs
+   and finished prompts; they work through GitHub's redirect for as long as
+   no new repository is given the old name.
 8. **Trademark.** Registering the name (PRV, EUIPO) is the maintainer's
    task, outside the code.
 

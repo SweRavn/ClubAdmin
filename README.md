@@ -144,7 +144,7 @@ streaming, payroll and bookkeeping integrations (Phase 4).
   ```bash
   curl -fsSL https://fnm.vercel.app/install | bash   # installs fnm
   source ~/.bashrc
-  cd ClubAdmin
+  cd Laganda
   fnm install && fnm use                              # reads .nvmrc
   node -v                                             # v24.x
   ```
@@ -161,7 +161,7 @@ streaming, payroll and bookkeeping integrations (Phase 4).
 
 Develop inside WSL2 (Ubuntu), not in Windows directly:
 
-1. **Clone the repository inside WSL**, e.g. `~/ClubAdmin`, not under
+1. **Clone the repository inside WSL**, e.g. `~/Laganda`, not under
    `/mnt/c/...`. On the Windows drive, installs are many times slower and file
    watching does not work.
 2. **Docker:** install Docker Desktop on Windows, then enable
