@@ -290,6 +290,53 @@ export const canMarkPublic = (actor: Actor, clubId: string, groups: readonly Gro
   (actor.holds("club.public_pages.manage", clubId) ||
     groups.some((g) => canManagePublicPage(actor, g)));
 
+/**
+ * What somebody may publish on the public page without anyone else (P3.11
+ * part B, ADR 0077 decision 10): the club's and every team's posts, those of
+ * a team, or nothing. Their age is the service's question: a young person
+ * publishes nothing alone.
+ */
+export function publishesAs(
+  actor: Actor,
+  clubId: string,
+  group: GroupRef | null,
+): "club" | "group" | null {
+  if (actor.onBehalfOf) return null;
+  if (actor.holds("club.public_posts.publish", clubId)) return "club";
+  return group && (actor.holds("group.public_posts.publish", group) || actor.ownsGroup(group))
+    ? "group"
+    : null;
+}
+/**
+ * Writes posts of a team: whoever publishes them, keeps the score or is in
+ * it. Whether the team lets its members write, and which kinds, is the
+ * team's setting: the service asks.
+ */
+export const canWritePublicPosts = (actor: Actor, group: GroupRef): boolean =>
+  !actor.onBehalfOf &&
+  (publishesAs(actor, group.clubId, group) !== null ||
+    actor.holds("group.match_score.record", group) ||
+    actor.isGroupMember(group.groupId));
+
+type PostScope = Pick<Resources["public_post"], "clubId" | "group" | "authorPersonId">;
+const publishesPost = (actor: Actor, post: PostScope) =>
+  publishesAs(actor, post.clubId, post.group) !== null;
+/** Its writer, as long as they may still write there. */
+const writesPost = (actor: Actor, post: PostScope) =>
+  !actor.onBehalfOf &&
+  post.authorPersonId !== null &&
+  actor.isSelf(post.authorPersonId) &&
+  (post.group === null ? publishesPost(actor, post) : canWritePublicPosts(actor, post.group));
+/** Its writer takes it away also after leaving the team; a young writer's guardian too. */
+const ownsPost = (actor: Actor, post: PostScope) =>
+  !actor.onBehalfOf &&
+  post.authorPersonId !== null &&
+  (actor.isSelf(post.authorPersonId) || actor.isFullGuardianOf(post.authorPersonId));
+export const canReadPublicPost = (actor: Actor, post: PostScope): boolean =>
+  publishesPost(actor, post) || ownsPost(actor, post);
+export const canEditPublicPost = (actor: Actor, post: PostScope): boolean =>
+  publishesPost(actor, post) || writesPost(actor, post);
+
 /** Gives and takes back the group's badges (P3.23 part C). */
 const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
   actor.holds("group.badges.award", group) || actor.ownsGroup(group);
@@ -1546,6 +1593,38 @@ export const POLICIES: readonly Policy[] = [
         actor.holdsInAnyGroup("group.public_page.manage", resource.clubId) ||
         actor.holds("group.public_page.manage", resource.clubId) ||
         actor.ownsAnyGroup(resource.clubId)),
+  ),
+  // Posts on the public page (part B): published by the club's and the
+  // team's publishers; written by them, whoever keeps the score and the
+  // team's members. One post: never approved by its writer (the service says
+  // so with its own message), taken away by its writer, a guardian or a
+  // publisher.
+  definePolicy(
+    "club.public_posts.publish",
+    "club",
+    ({ actor, resource }) => publishesAs(actor, resource.clubId, null) !== null,
+  ),
+  definePolicy(
+    "group.public_posts.publish",
+    "group",
+    ({ actor, resource }) => publishesAs(actor, resource.clubId, resource) !== null,
+  ),
+  definePolicy("group.public_posts.write", "group", ({ actor, resource }) =>
+    canWritePublicPosts(actor, resource),
+  ),
+  definePolicy("public_post.read", "public_post", ({ actor, resource }) =>
+    canReadPublicPost(actor, resource),
+  ),
+  definePolicy("public_post.write", "public_post", ({ actor, resource }) =>
+    canEditPublicPost(actor, resource),
+  ),
+  definePolicy("public_post.approve", "public_post", ({ actor, resource }) =>
+    publishesPost(actor, resource),
+  ),
+  definePolicy(
+    "public_post.withdraw",
+    "public_post",
+    ({ actor, resource }) => publishesPost(actor, resource) || ownsPost(actor, resource),
   ),
   // Facility booking (P3.15, ADR 0079): deciding is a permission of its own;
   // planning a group's activities asks, and never decides.

@@ -56,6 +56,17 @@ describe("the proxy and the public pages", () => {
     );
   });
 
+  it("only the report form may post, and only to this site", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const csp = (path: string) =>
+      forwarded(path).response.headers.get("content-security-policy")!.split("; ");
+    expect(csp("/c/svk/report")).toContain("form-action 'self'");
+    expect(csp("/c/svk/report")).toContain("connect-src 'none'");
+    for (const path of ["/c/svk/news", "/c/svk/news/report", "/c/report", "/c/svk/report/send"]) {
+      expect(csp(path), path).toContain("form-action 'none'");
+    }
+  });
+
   it("runs for prefetches of public pages too", () => {
     expect(config.matcher[0]).toEqual({ source: "/c/:path*" });
     expect(isPublicPagePath("/clubs")).toBe(false);

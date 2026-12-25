@@ -709,6 +709,24 @@ export async function loadBookingRequestScope(
     : null;
 }
 
+/** A post on the public page (P3.11 part B): its club, team and writer. */
+export async function loadPublicPostScope(
+  tx: Tx,
+  postId: string,
+): Promise<{ clubId: string; groupId: string | null; authorPersonId: string | null } | null> {
+  const { rows } = await tx.execute<{
+    club_id: string;
+    group_id: string | null;
+    author_person_id: string | null;
+  }>(sql`
+    SELECT club_id, group_id, author_person_id FROM public.public_posts
+    WHERE id = ${postId}::uuid`);
+  const row = rows[0];
+  return row
+    ? { clubId: row.club_id, groupId: row.group_id, authorPersonId: row.author_person_id }
+    : null;
+}
+
 /** A payment's request and people (P3.6), or null when it is not in the club. */
 export async function loadPaymentScope(
   tx: Tx,

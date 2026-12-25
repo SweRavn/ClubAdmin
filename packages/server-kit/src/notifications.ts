@@ -269,6 +269,12 @@ export function noticeLink(input: NoticeInput): string {
     // Facility booking (P3.15): the request's page, for both sides.
     case "booking_request":
       return id ? `/booking-requests/${id}` : "/";
+    // Public club pages (P3.11): the post, for its writer and those who
+    // publish; "Här syns du".
+    case "public_post":
+      return id ? `/public-posts/${id}` : "/";
+    case "public_appearance":
+      return "/me/privacy";
     // Automations (P3.18): the message's page; the club's automations.
     case "automation_message":
       return input.clubId && id ? `/me/messages/${input.clubId}/${id}` : "/";

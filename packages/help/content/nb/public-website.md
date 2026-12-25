@@ -6,8 +6,8 @@ guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hjemmeside, nettsted, offentlig, tropp, logo, samtykke, fjerne navn
-related: protected-identity, roles
-updated: 2026-12-24
+related: write-for-website, protected-identity, roles
+updated: 2026-12-25
 ---
 
 Nettsiden kan leses av alle på internett, uten innlogging. Den er slått av til noen i klubben slår den på.
@@ -30,6 +30,7 @@ Siden fylles med det som allerede finnes i {product}. Under «Innhold» velger d
 - **Lag og grupper** vises om du ikke velger dem bort under «Lag på siden».
 - **Arrangementer** vises bare om noen har valgt «Vises» på arrangementets side.
 - **Dokumenter** vises bare om de er for «Alle (offentlig, også uten innlogging)».
+- **Nyheter** er det du og lagene skriver. [Slik skriver du for nettsiden](help:write-for-website).
 - **Kontakter** legger du inn selv. Bruk klubbens adresse, ikke noens private.
 
 Under «Lagenes sider» velger du hva lagene får vise. Deretter bestemmer hvert lag selv.
@@ -66,6 +67,8 @@ Et resultat vises når kampen er avsluttet og dere har ført resultatet i {produ
 
 Den som vil bort, åpner «Personvern» og velger «Trekk tilbake» ved «Navn på klubbens åpne nettside». Kontakter og ledere gjør det ved «Navn og verv på klubbens åpne nettside». En foresatt kan gjøre det for barnet sitt. Navnet er borte neste gang noen åpner siden. Det går også i appen.
 
-Navn som noen har skrevet i en tekst, forsvinner ikke av seg selv. Endre teksten.
+Under «Her vises du» på samme side står det hvor noen er nevnt i et innlegg eller er med på et bilde. Der kan man fjerne det selv.
+
+Navn som noen har skrevet i teksten om klubben eller laget, forsvinner ikke av seg selv. Endre teksten.
 
 Søkemotorer og andre kan fortsatt ha kopier. Dem kan ikke klubben ta tilbake.

@@ -1088,7 +1088,7 @@
     "event_session": "Kallelsen till ett evenemangspass ändras på evenemanget.",
     "not_callable": "Den personen kan inte kallas hit.",
     "jersey_number_taken": "Numret används redan av någon annan i laget.",
-    "pictures_storage_unavailable": "Bilder kan inte laddas upp just nu. Försök igen senare.",
+    "pictures_storage_unavailable": "Bilder går inte att ladda upp just nu.",
     "picture_type_not_allowed": "Ladda upp en bild i JPEG, PNG eller WebP.",
     "picture_too_large": "Bilden är för stor (högst 10 MB).",
     "picture_child_needs_guardian": "En vårdnadshavare väljer och tar bort ett barns bild.",
@@ -1310,7 +1310,19 @@
     "training_plans_off": "Träningsplaner är avstängda för gruppen.",
     "budget_paper_kind_required": "Välj minst ett underlag.",
     "payout_nothing_chosen": "Välj minst ett utlägg att betala ut.",
-    "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas."
+    "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas.",
+    "own_post_approval": "Någon annan behöver läsa det du själv har skrivit.",
+    "public_post_adult_needed": "En vuxen i laget eller föreningen behöver godkänna det.",
+    "public_post_club_approves": "Föreningen godkänner alla inlägg själv.",
+    "public_post_not_waiting": "Inlägget väntar inte längre. Ladda om sidan.",
+    "public_post_not_draft": "Inlägget är borttaget. Skriv ett nytt.",
+    "public_post_limit": "Du har skrivit många inlägg i dag. Försök igen i morgon.",
+    "public_pictures_full": "Ett inlägg kan ha högst tio bilder. Ta bort en först.",
+    "match_report_exists": "Matchen har redan ett referat på webbsidan.",
+    "match_report_match": "Välj en match som laget spelar.",
+    "picture_answer_required": "Svara på vem som går att känna igen på bilden. Välj minst en person om det är någon i laget.",
+    "alt_text_required": "Beskriv bilden med några ord, för dem som inte kan se den.",
+    "public_post_changed": "Inlägget har ändrats sedan du öppnade det. Läs det igen."
   },
   "memberExport": {
     "columns": {
@@ -2794,6 +2806,36 @@
         "title": "Avbokat: {place}",
         "body": "{when}{count, plural, one {} other { och # tider totalt}}. {club}"
       }
+    },
+    "public_post": {
+      "waiting": {
+        "title": "Något till webbsidan väntar på dig",
+        "body": "Läs igenom det innan alla kan se det. {club}"
+      },
+      "reported": {
+        "title": "Någon har anmält något på webbsidan",
+        "body": "Titta på det och bestäm om det ska vara kvar. {club}"
+      },
+      "published": {
+        "title": "Ditt inlägg är publicerat",
+        "body": "Nu kan alla läsa det på webbsidan. {club}"
+      },
+      "returned": {
+        "title": "Ditt inlägg behöver ändras",
+        "body": "Du har fått ett svar. Ändra och skicka igen. {club}"
+      }
+    },
+    "public_picture": {
+      "held": {
+        "title": "En bild i ditt inlägg syns inte",
+        "body": "Öppna inlägget för att se vad du kan göra. {club}"
+      }
+    },
+    "public_page": {
+      "shown": {
+        "title": "Du eller ditt barn syns på en webbsida",
+        "body": "Se var, och ta bort det om du vill. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -2811,7 +2853,8 @@
     "announcements": "Anslag",
     "carpool": "Samåkning",
     "duties": "Arbetspass",
-    "club": "Från föreningen"
+    "club": "Från föreningen",
+    "website": "Webbplatsen"
   },
   "notifications": {
     "title": "Notiser",
@@ -3285,7 +3328,9 @@
       "dutyBuyouts": "Friköpta arbetspass",
       "expensePayouts": "Utbetalningar av utlägg",
       "payoutAccount": "Konto för utbetalningar",
-      "trainingItems": "Övningar och träningspass"
+      "trainingItems": "Övningar och träningspass",
+      "publicPosts": "Inlägg på webbsidan",
+      "publicAppearances": "Var personen syns på webbsidan"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3889,7 +3934,21 @@
       "fee_credit_used": "Ett tillgodobelopp användes till en faktura",
       "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp",
       "activity_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitet",
-      "activity_series_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitetsserie"
+      "activity_series_training_plans_changed": "{actor} ändrade träningsplanen för en aktivitetsserie",
+      "public_post_submitted": "{actor} skickade in ett inlägg till webbsidan",
+      "public_post_published": "Ett inlägg publicerades på webbsidan",
+      "public_post_approved": "{actor} godkände ett inlägg till webbsidan",
+      "public_post_returned": "{actor} skickade tillbaka ett inlägg till den som skrev det",
+      "public_post_withdrawn": "{actor} tog bort ett inlägg från webbsidan",
+      "public_post_reported": "En besökare anmälde ett inlägg på webbsidan",
+      "public_post_reports_handled": "{actor} gick igenom en anmälan av ett inlägg",
+      "public_post_mention_removed": "{actor} tog bort ett namn ur ett inlägg",
+      "public_picture_added": "{actor} lade till en bild i ett inlägg",
+      "public_picture_held": "En bild i ett inlägg hölls tillbaka",
+      "public_picture_reviewed": "{actor} godkände en bild i ett inlägg",
+      "public_picture_face_hidden": "{actor} dolde ett ansikte på en bild",
+      "public_picture_reported": "En besökare anmälde en bild på webbsidan",
+      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg"
     }
   },
   "groupAdmin": {
@@ -5047,6 +5106,16 @@
         "name": "Sköta träningsbanken",
         "description": "Kan ändra och arkivera alla övningar och träningspass i föreningens bank, också andras.",
         "example": "Till exempel kan den som har rollen rätta en övning som en tidigare ledare skrev."
+      },
+      "club_public_posts_publish": {
+        "name": "Publicera på föreningens webbsida",
+        "description": "Kan skriva nyheter och läsa och godkänna det som lagen vill visa för alla på internet.",
+        "example": "Till exempel kan den som sköter klubbens information skriva en nyhet om årsmötet."
+      },
+      "group_public_posts_publish": {
+        "name": "Publicera för laget på webbsidan",
+        "description": "Kan skriva matchreferat och inlägg som syns för alla på internet, och godkänna det som andra i laget har skrivit.",
+        "example": "Till exempel kan en tränare lägga ut ett kort referat med en bild efter matchen."
       }
     }
   },
@@ -6228,7 +6297,8 @@
     "matchFormats": "Matchuppställningar",
     "publicSite": "Webbplats",
     "facilities": "Lokaler",
-    "budget": "Budget"
+    "budget": "Budget",
+    "publicPosts": "Nyheter och inlägg"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -9203,14 +9273,16 @@
       "events": "Evenemang",
       "documents": "Dokument",
       "contact": "Kontakt",
-      "privacy": "Så hanterar vi personuppgifter"
+      "privacy": "Så hanterar vi personuppgifter",
+      "news": "Nyheter"
     },
     "blocks": {
       "groups": "Lag och grupper",
       "open_places": "Börja hos oss",
       "events": "Kommande evenemang",
       "documents": "Dokument",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "news": "Nyheter"
     },
     "parts": {
       "leaders": "Ledare",
@@ -9218,7 +9290,8 @@
       "upcoming": "Kommande matcher",
       "trainingTimes": "Träningstider",
       "events": "Evenemang",
-      "contacts": "Kontakt"
+      "contacts": "Kontakt",
+      "posts": "Senaste nytt"
     },
     "places": {
       "open": "Det finns plats",
@@ -9237,7 +9310,45 @@
     "welcome": "Välkommen till {club}. Här kommer snart mer om oss.",
     "nothingYet": "Här finns inget att visa just nu.",
     "privacyIntro": "{club} ansvarar för uppgifterna på den här sidan. Den som syns här, eller barnets vårdnadshavare, kan när som helst få sitt namn borttaget: logga in och ta tillbaka samtycket, eller kontakta föreningen. Sidan använder inga kakor och räknar inga besökare.",
-    "noPolicy": "Föreningen har inte publicerat någon längre text om personuppgifter."
+    "noPolicy": "Föreningen har inte publicerat någon längre text om personuppgifter.",
+    "post": {
+      "someone": "en spelare"
+    },
+    "kinds": {
+      "match_report": "Matchreferat",
+      "blog": "Inlägg",
+      "news": "Nyhet"
+    },
+    "older": "Visa äldre",
+    "by": "Av {name}",
+    "sets": "i set",
+    "report": {
+      "link": "Anmäl innehåll",
+      "title": "Anmäl innehåll",
+      "intro": "Är det något som inte borde synas här? Skriv till föreningen. Du behöver inte säga vem du är, och vi sparar inget om dig.",
+      "pictureHidden": "En bild som anmäls döljs genast, tills någon i föreningen har tittat på den.",
+      "choose": "Vilket inlägg gäller det?",
+      "other": "Gäller det något annat på sidan? Skriv till föreningen, adressen finns under Kontakt.",
+      "about": "Vad gäller det?",
+      "wholePost": "Texten",
+      "picture": "Bilden: {alt}",
+      "reason": "Varför?",
+      "reasons": {
+        "me_or_my_child": "Det handlar om mig eller mitt barn",
+        "offensive": "Det är kränkande",
+        "wrong": "Det är fel",
+        "other": "Något annat"
+      },
+      "message": "Vill du berätta mer? (Behövs inte)",
+      "messageHint": "Skriv inga känsliga uppgifter.",
+      "send": "Skicka",
+      "sentHidden": "Tack. Bilden är dold, och någon i föreningen tittar på den.",
+      "sent": "Tack. Någon i föreningen läser det du skrev.",
+      "gone": "Det du anmälde finns inte längre på sidan.",
+      "tooMany": "Det kom för många anmälningar härifrån. Försök igen om en stund, eller skriv till föreningen.",
+      "failed": "Det gick inte att skicka. Försök igen om en stund.",
+      "back": "Tillbaka till inlägget"
+    }
   },
   "publicSiteAdmin": {
     "title": "Webbplats",
@@ -9332,6 +9443,14 @@
       "training_times": {
         "name": "Träningstider",
         "hint": "Veckans tider och platser."
+      },
+      "match_reports": {
+        "name": "Matchreferat",
+        "hint": "Texter och bilder från matcher. Namn och bilder visas bara med ett ja."
+      },
+      "blog": {
+        "name": "Inlägg",
+        "hint": "Det laget själv berättar. Det unga skriver läses alltid av en vuxen först."
       }
     },
     "teams": {
@@ -9406,7 +9525,24 @@
       "toConsents": "Se samtycken",
       "introduction": "Kort om laget",
       "introductionHint": "Skriv inga barns namn här.",
-      "saveIntroduction": "Spara texten"
+      "saveIntroduction": "Spara texten",
+      "posts": {
+        "title": "Matchreferat och inlägg",
+        "link": "Skriv eller läs inlägg",
+        "members": "Får spelarna och medlemmarna i laget skriva?",
+        "membersHint": "En ledare läser alltid det de skriver innan det publiceras.",
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "posts": {
+      "title": "Nyheter och inlägg",
+      "text": "Skriv en nyhet, och läs det som väntar på att publiceras.",
+      "open": "Öppna nyheter och inlägg",
+      "approval": "Vem läser lagens inlägg först?",
+      "approvalText": "Lagets ledare kan publicera direkt, eller så läser föreningen allt först. Det unga skriver läses alltid av en vuxen, vad ni än väljer.",
+      "team": "Lagets ledare",
+      "club": "Föreningen"
     }
   },
   "facilities": {
@@ -9676,7 +9812,8 @@
     },
     "public-site": {
       "club": "Här bestämmer du vad alla på internet får se om föreningen. Bara den som har sagt ja visas med namn.",
-      "team": "Välj vad laget visar för alla på internet, av det som föreningen tillåter. Ett barnlag visar namn eller tider, aldrig båda."
+      "team": "Välj vad laget visar för alla på internet, av det som föreningen tillåter. Ett barnlag visar namn eller tider, aldrig båda.",
+      "posts": "Alla på internet kan läsa det du publicerar. Namn och bilder visas bara för dem som har sagt ja, och det unga skriver läses alltid av en vuxen först."
     },
     "roles": {
       "club": "En roll är en samling behörigheter med ett namn. Ge rollen till en person, så får personen göra det rollen tillåter.",
@@ -9983,5 +10120,133 @@
     "backToBatch": "Tillbaka till utbetalningen",
     "to": "Till",
     "message": "Meddelande"
+  },
+  "publicPosts": {
+    "title": "Inlägg på webbplatsen",
+    "groupIntro": "Matchreferat och inlägg från {group}. Alla på internet kan läsa det som är publicerat.",
+    "clubIntro": "Föreningens nyheter och det lagen skriver. Alla på internet kan läsa det som är publicerat.",
+    "new": {
+      "match_report": "Skriv ett matchreferat",
+      "blog": "Skriv ett inlägg",
+      "news": "Skriv en nyhet"
+    },
+    "notAllowed": "Du kan läsa inläggen här, men inte skriva nya.",
+    "nothingOn": "Föreningen eller laget har inte slagit på inlägg.",
+    "chooseMatch": "Vilken match?",
+    "noMatches": "Laget har inte spelat någon match de senaste 30 dagarna.",
+    "waiting": "Väntar på att någon läser",
+    "waitingNone": "Inget väntar just nu.",
+    "all": "Alla inlägg",
+    "mine": "Dina inlägg",
+    "none": "Här finns inga inlägg ännu.",
+    "older": "Visa äldre",
+    "reportedCount": "{count, plural, one {# anmälan} other {# anmälningar}}",
+    "statuses": {
+      "draft": "Utkast",
+      "submitted": "Skickat, publiceras strax",
+      "waiting": "Väntar",
+      "published": "Publicerat",
+      "returned": "Skickades tillbaka",
+      "withdrawn": "Borttaget"
+    },
+    "reasons": {
+      "needs_approval": "En ledare behöver läsa det först.",
+      "minor_author": "En vuxen ledare läser alltid det unga skriver, innan det publiceras.",
+      "name_in_text": "Texten har ett namn eller en kontaktuppgift som kanske inte får synas. Någon annan som får publicera behöver läsa den.",
+      "match_not_over": "Det publiceras när matchen är slut.",
+      "club_approves": "Föreningen läser allt innan det publiceras."
+    },
+    "returned": "Skickades tillbaka: {message}",
+    "pending": "Du ser en ändring som inte är publicerad ännu. På webbplatsen står den tidigare texten kvar.",
+    "seeOnSite": "Se det på webbplatsen",
+    "by": "Skrivet av {name}",
+    "heading": "Rubrik",
+    "headingHint": "Skriv inga barns namn i rubriken.",
+    "text": "Text",
+    "textHint": "Skriv @ före namnet på någon i laget. Namnet syns bara om personen har sagt ja, annars står det ”en spelare”. **Två stjärnor** gör texten fet, och ett streck först på raden gör en lista.",
+    "textHintClub": "Skriv inga namn på barn. **Två stjärnor** gör texten fet, och ett streck först på raden gör en lista.",
+    "mention": "Nämn någon",
+    "removedPerson": "någon",
+    "save": "Spara",
+    "saveAndGoOn": "Spara och gå vidare",
+    "saved": "Sparat.",
+    "publish": "Publicera",
+    "sendIn": "Skicka för godkännande",
+    "publishHint": "Det du har skrivit sparas, och inlägget syns för alla på internet inom någon minut.",
+    "sendInHint": "Det du har skrivit sparas, och en ledare läser inlägget innan det publiceras.",
+    "pictures": {
+      "title": "Bilder",
+      "none": "Inga bilder.",
+      "add": "Lägg till en bild",
+      "choose": "Välj en bild (JPEG, PNG eller WebP, högst {mb} MB)",
+      "who": "Vem går att känna igen?",
+      "nobody": "Ingen",
+      "picked": "De här i laget:",
+      "others": "Andra, till exempel motståndare eller publik",
+      "whoHint": "Bilden visas bara när alla som går att känna igen har sagt ja.",
+      "alt": "Beskriv bilden för den som inte ser den",
+      "altHint": "Skriv inga namn.",
+      "upload": "Ladda upp",
+      "change": "Ändra vem som syns och beskrivningen",
+      "save": "Spara",
+      "remove": "Ta bort bilden",
+      "checking": "Bilden kontrolleras. Det tar oftast några sekunder.",
+      "failed": "Bilden gick inte att använda. Ta bort den och prova en annan.",
+      "shown": "Bilden visas när inlägget är publicerat.",
+      "hidden": "Bilden är dold, för en besökare har anmält den.",
+      "held": {
+        "not_ready": "Bilden kontrolleras. Det tar oftast några sekunder.",
+        "cannot_be_shown": "Bilden kan inte visas som den är. Dölj ansikten eller välj en annan bild.",
+        "not_available_in_country": "Bilder där det går att känna igen barn kan inte visas i ert land ännu. Dölj ansikten eller välj en annan bild.",
+        "others_recognisable": "Någon som får publicera behöver titta på bilden först.",
+        "needs_approval": "Bilden visas när någon har läst inlägget."
+      },
+      "hide": "Dölj ett ansikte",
+      "hideHint": "Lägg till en ruta och dra den över ansiktet. Med tangentbordet flyttar pilarna rutan, och Skift med pilarna ändrar storleken. När du sparar tas ansiktet bort ur bilden för alltid.",
+      "addBox": "Lägg till en ruta",
+      "box": "Ruta {n}",
+      "removeBox": "Ta bort ruta {n}",
+      "saveBoxes": "Dölj det som är under rutorna"
+    },
+    "review": {
+      "title": "Läs och bestäm",
+      "text": "Läs texten och titta på bilderna innan du publicerar. Ett namn med @ syns bara om personen har sagt ja. Annars står det ”en spelare”.",
+      "confirm": "Jag vet att de andra på bilden har sagt ja, eller att de inte går att känna igen: {alt}",
+      "message": "Vad behöver ändras?",
+      "sendBack": "Skicka tillbaka",
+      "show": "Visa bilden"
+    },
+    "reports": {
+      "title": "Anmält av besökare",
+      "picture": "Bilden doldes genast. Visa den igen eller ta bort den här ovanför.",
+      "keep": "Inlägget är okej",
+      "someoneElse": "Någon annan som får publicera avgör om det ska vara kvar, eftersom du har skrivit det."
+    },
+    "withdraw": {
+      "title": "Ta bort inlägget",
+      "text": "Inlägget och bilderna försvinner genast, och det går inte att ångra. Sökmotorer och andra kan ha kvar kopior.",
+      "button": "Ta bort"
+    },
+    "fromAnnouncement": "Visa också på webbplatsen",
+    "fromAnnouncementHint": "Du får skriva om texten innan den publiceras.",
+    "appearances": {
+      "title": "Här syns du",
+      "intro": "Det som alla på internet kan se om dig, och om barn som du är vårdnadshavare för. Tar du bort något försvinner det genast.",
+      "none": "Varken du eller dina barn syns på någon webbplats här.",
+      "kinds": {
+        "mention": "Namnet i en text",
+        "picture": "På en bild",
+        "author": "Skrev inlägget"
+      },
+      "squad": "Namnet i lagets trupp. Ta tillbaka ditt ja till att visa namn här ovanför, så försvinner det.",
+      "notShown": "Syns inte för någon just nu",
+      "remove": {
+        "mention": "Ta bort namnet",
+        "picture": "Ta bort bilden",
+        "author": "Ta bort inlägget"
+      },
+      "removed": "Borttaget.",
+      "more": "Visa fler"
+    }
   }
 }

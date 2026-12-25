@@ -127,6 +127,35 @@ export default async function GroupPublicPageSettings({ params, searchParams }: 
         </ul>
       </section>
 
+      {on.includes("match_reports") || on.includes("blog") ? (
+        <section aria-labelledby="team-posts" className="space-y-2" data-testid="team-posts">
+          <h2 id="team-posts" className="text-lg font-semibold">
+            {t("team.posts.title")}
+          </h2>
+          <p>
+            <a href={`/groups/${groupId}/public-posts`} className="text-accent underline">
+              {t("team.posts.link")}
+            </a>
+          </p>
+          <p>{t("team.posts.members")}</p>
+          <p className="text-sm text-muted">{t("team.posts.membersHint")}</p>
+          <ActionForm action="group-member-posts" className="flex flex-wrap gap-2">
+            {hidden}
+            {([true, false] as const).map((value) => (
+              <TapChoice
+                key={String(value)}
+                name="on"
+                value={String(value)}
+                chosen={page.memberPosts === value}
+                testId={`member-posts-${value}`}
+              >
+                {t(value ? "team.posts.yes" : "team.posts.no")}
+              </TapChoice>
+            ))}
+          </ActionForm>
+        </section>
+      ) : null}
+
       <ActionForm action="group-public-introduction" className="space-y-2">
         {hidden}
         <label className="block space-y-1">

@@ -1141,7 +1141,13 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.public_contacts":
     "the public contacts, roles and functions (no people): on the settings page (public_site.contacts_changed)",
   "public.public_pictures":
-    "the public page's pictures (type and size): on the settings page (public_site.logo_added)",
+    "the public page's pictures (what they show in words, type and size): in the post or on the settings page (public_picture.*, public_site.logo_added)",
+  "public.public_posts":
+    "what is written for the public page: the post's page has it as it is (public_post.*); earlier texts are not shown",
+  "public.public_post_mentions": "who is written about (IDs only): in the post (public_post.*)",
+  "public.public_picture_people": "who is in a picture (IDs only): in the post (public_picture.*)",
+  "public.public_reports":
+    "what visitors reported, with their own words: in the post while it is open (public_post.reported, public_picture.reported)",
   // The training library (P3.13, ADR 0078).
   "public.training_items":
     "the club's exercises and session plans (texts, the author's ID): on their pages (training_item.*)",

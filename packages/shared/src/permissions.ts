@@ -259,6 +259,17 @@ export const PERMISSIONS = [
   "club.public_pages.manage",
   "group.public_page.manage",
   "club.public_marks.set",
+  // Its posts (part B): published by those with `publish`; `write` follows
+  // from keeping the score or being in a team that lets its members write.
+  // One post: read by its writer and those who publish, approved by the
+  // latter, taken away by either (and a young writer's guardian).
+  "club.public_posts.publish",
+  "group.public_posts.publish",
+  "group.public_posts.write",
+  "public_post.read",
+  "public_post.write",
+  "public_post.approve",
+  "public_post.withdraw",
   // Facility booking (P3.15, ADR 0079): which places are booked and how;
   // deciding requests and blocking times; reading every request; asking for
   // oneself (adult members, where a place allows it); one request.

@@ -799,6 +799,31 @@ export const DOMAIN_ERRORS = {
   /** A contact's role is not one of the club's (or, for a team's contact, not a group role). */
   public_contact_role_invalid: "validation",
   public_contacts_full: "conflict",
+  // Posts and pictures (part B)
+  /** Nobody approves their own post, or decides about their own reported picture. */
+  own_post_approval: "forbidden",
+  /** Below the adult age one publishes nothing alone. */
+  public_post_adult_needed: "forbidden",
+  /** The club approves every post: the team's publishers cannot. */
+  public_post_club_approves: "forbidden",
+  /** Not waiting (any more): approved, sent back or taken away by somebody else. */
+  public_post_not_waiting: "conflict",
+  /** The text or a picture is not the one the approver had in front of them. */
+  public_post_changed: "conflict",
+  /** Nothing to send in: it is waiting, or was not changed. */
+  public_post_not_draft: "conflict",
+  /** At most 20 posts by one writer in a day. */
+  public_post_limit: "rate-limited",
+  /** At most ten pictures in a post. */
+  public_pictures_full: "conflict",
+  /** The match has a report on the page already. */
+  match_report_exists: "conflict",
+  /** Not a match of the team. */
+  match_report_match: "validation",
+  /** "Vem går att känna igen?" has no answer, or nobody was picked. */
+  picture_answer_required: "validation",
+  /** Each picture is described in words. */
+  alt_text_required: "validation",
   /** Consents for publication (decision 5): this one needs no yes from a guardian. */
   consent_confirmation_not_needed: "conflict",
   /** Another guardian said no last: only they can say yes again. */

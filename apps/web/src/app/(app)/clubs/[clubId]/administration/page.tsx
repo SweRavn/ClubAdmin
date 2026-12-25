@@ -194,6 +194,13 @@ export default async function AdministrationPage({ params }: Props) {
           show: entitlements?.features.public_pages === true && has("club.public_pages.manage"),
         },
         {
+          key: "public-posts",
+          kind: "manage",
+          href: `${base}/public-posts`,
+          label: t("administration.publicPosts"),
+          show: entitlements?.features.public_pages === true && has("club.public_posts.publish"),
+        },
+        {
           key: "grants",
           kind: "manage",
           href: `${base}/grants`,

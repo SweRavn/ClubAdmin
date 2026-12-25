@@ -229,6 +229,18 @@ export interface BookingRequestResource {
   renterPersonId: string | null;
 }
 
+/**
+ * A post on the club's public page (P3.11 part B) by :postId: whose it is.
+ */
+export interface PublicPostResource {
+  kind: "public_post";
+  clubId: string;
+  postId: string;
+  /** The team it is about, with its ancestors; null: the club's news. */
+  group: GroupRef | null;
+  authorPersonId: string | null;
+}
+
 export interface Resources {
   platform: PlatformResource;
   club: ClubResource;
@@ -249,6 +261,7 @@ export interface Resources {
   invoice: InvoiceResource;
   cash_desk: CashDeskResource;
   booking_request: BookingRequestResource;
+  public_post: PublicPostResource;
 }
 export type ResourceKind = keyof Resources;
 export type Resource = Resources[ResourceKind];

@@ -235,6 +235,8 @@ import {
   PictureStateSchema,
   PlanListSchema,
   PlayingTimeSummarySchema,
+  PostListSchema,
+  PostSchema,
   PrivacyPolicySchema,
   ProfileViewPageSchema,
   ProgrammeDetailSchema,
@@ -244,6 +246,7 @@ import {
   ProgrammeTemplateListSchema,
   ProgrammeTemplateSchema,
   ProgrammeTimelineSchema,
+  PublicAppearanceListSchema,
   PublicContactSettingListSchema,
   type PublicMarkItem,
   PublicMarkSchema,
@@ -595,6 +598,27 @@ export const getPublicContactSettings = cache((clubId: string) =>
 );
 export const getGroupPublicPage = cache((groupId: string) =>
   required(`/api/v1/groups/${requireId(groupId)}/public-page`, GroupPublicPageSchema),
+);
+/** A team's posts (P3.11 part B); null for those who may not write there. */
+export const getGroupPosts = cache((groupId: string, query: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/public-posts?${query}`, PostListSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+export const getClubPosts = cache((clubId: string, query: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/public-posts?${query}`, PostListSchema, {
+    nullOn: [402, 403],
+  }),
+);
+export const getPost = cache((postId: string) =>
+  required(`/api/v1/public-posts/${requireId(postId)}`, PostSchema),
+);
+/** "Här syns du": where I and my children are on clubs' pages. */
+export const getMyAppearances = cache((cursor: string | null) =>
+  required(
+    `/api/v1/me/public-appearances?limit=20${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    PublicAppearanceListSchema,
+  ),
 );
 /** Whether a single thing is shown; null for those who may not say, or when it cannot be. */
 export const getPublicMark = cache((clubId: string, item: PublicMarkItem, sourceId: string) =>

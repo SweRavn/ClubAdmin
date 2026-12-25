@@ -39,6 +39,7 @@ import {
   getGroupChatsIfAllowed,
   getGroupEvents,
   getGroupMembers,
+  getGroupPosts,
   getGroupTree,
   getMe,
   getMyCarpoolSettings,
@@ -100,15 +101,19 @@ export default async function GroupPage({ params, searchParams }: Params) {
     group.canReadCashDesk ? null : getCashDeskSummary(group.clubId, group.id),
   ]);
   // What the team shows on the club's public page (P3.11).
-  const publicPage =
+  const mayHavePage =
     PUBLIC_GROUP_KINDS.some((kind) => kind === group.kind) &&
     !group.archived &&
+    // Off for the installation, or not in the club's plan: no link to a page that is not there.
+    (await getEntitlements(group.clubId))?.features.public_pages === true;
+  const publicPage =
+    mayHavePage &&
     (group.canManage ||
       permissions.groups.some(
         (g) => g.groupId === group.id && g.permissions.includes("group.public_page.manage"),
-      )) &&
-    // Off for the installation, or not in the club's plan: no link to a page that is not there.
-    (await getEntitlements(group.clubId))?.features.public_pages === true;
+      ));
+  // Match reports and posts (part B): for those the team lets write.
+  const posts = mayHavePage ? await getGroupPosts(group.id, "limit=1") : null;
   // "Skapa samåkning" for those who keep car-pool defaults (P2.7f).
   const carpoolDefaults = calendar ? (await getMyCarpoolSettings()).settings : null;
   const mine = new Map((mySchedule?.items ?? []).map((e) => [e.activityId, e]));
@@ -382,6 +387,17 @@ export default async function GroupPage({ params, searchParams }: Params) {
               data-testid="group-public-page"
             >
               {t("publicSiteAdmin.team.link")}
+            </a>
+          </p>
+        ) : null}
+        {posts && (posts.kinds.length > 0 || posts.items.length > 0) ? (
+          <p className="mt-2">
+            <a
+              href={`/groups/${group.id}/public-posts`}
+              className={secondaryButtonClass}
+              data-testid="group-public-posts"
+            >
+              {t("publicSiteAdmin.team.posts.title")}
             </a>
           </p>
         ) : null}
