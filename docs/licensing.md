@@ -13,8 +13,8 @@ as a network service must make their source code available to its users
 (section 13). This prevents closed forks of the hosted service.
 
 Consequence for us: the web and mobile apps must show a visible **"Source code"
-link** pointing to the exact source of the running version (footer + About
-screen). The API exposes `/api/v1/meta/source`.
+link** pointing to the exact source of the running version (web: the footer
+and `/about`; app: the About screen). The API exposes `/api/v1/meta/source`.
 
 ## Compatibility rules
 

@@ -238,14 +238,9 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     },
     { kind: "link", key: "calendar", label: t("userMenu.calendar"), href: "/me/calendar" },
     { kind: "link", key: "privacy", label: t("userMenu.privacy"), href: "/me/privacy" },
-    {
-      kind: "link",
-      key: "protection",
-      label: t("userMenu.protection"),
-      href: "/me/protection",
-    },
     { kind: "link", key: "sessions", label: t("userMenu.sessions"), href: "/me/sessions" },
     { kind: "link", key: "help", label: t("userMenu.help"), href: helpHome(locale) },
+    { kind: "link", key: "about", label: t("userMenu.about"), href: "/about" },
     { kind: "separator", key: "sep" },
     { kind: "submit", key: "logout", label: t("userMenu.logout"), form: LOGOUT_FORM },
   ];

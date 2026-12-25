@@ -223,6 +223,8 @@ export const PERMISSIONS = [
   "ops.sources.manage",
   // Anti-abuse (S.1 part B): the address ranges that always meet a challenge (operators).
   "ops.anti_abuse.manage",
+  // The hosting organisation at the bottom of every web page (operators).
+  "ops.hosting.manage",
   // Team cash desks (P3.8): keeping a group's desk (team managers) and
   // reading it (head coaches); every desk of the club (treasurer manages;
   // chair, vice chair and auditors read); the families' summary of a desk

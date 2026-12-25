@@ -4,7 +4,7 @@
 // time zone are only offered by servers that have preferences (ADR 0029).
 
 import { SUPPORTED_LOCALES } from "@laganda/i18n";
-import { THEMES } from "@laganda/shared";
+import { isPlaceholderName, personLabel, THEMES } from "@laganda/shared";
 import * as LocalAuthentication from "expo-local-authentication";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -110,6 +110,18 @@ export default function Settings() {
           <PicturePicker person={me.data.person} testID="my-picture" />
         </Section>
       ) : null}
+      {/* My name, and my children's. */}
+      {me.data && hasFeature(info.data, "people.name") ? (
+        <Section title={t("profileForm.nameTitle")}>
+          <Row last onPress={() => router.push("/settings/name")} testID="open-name">
+            <Body>
+              {isPlaceholderName(me.data.person)
+                ? t("profileForm.askTitle")
+                : personLabel(me.data.person)}
+            </Body>
+          </Row>
+        </Section>
+      ) : null}
       {hasFeature(info.data, "me.preferences") && preferences ? (
         <>
           {choose(
@@ -209,11 +221,9 @@ export default function Settings() {
             <Body>{t("notifications.settings.title")}</Body>
           </Row>
         ) : null}
-        {hasFeature(info.data, "privacy.consents") ? (
-          <Row onPress={() => router.push("/settings/privacy")} testID="open-privacy">
-            <Body>{t("privacy.title")}</Body>
-          </Row>
-        ) : null}
+        <Row onPress={() => router.push("/settings/privacy")} testID="open-privacy">
+          <Body>{t("privacy.title")}</Body>
+        </Row>
         {hasFeature(info.data, "calendar.feeds") ? (
           <Row onPress={() => router.push("/settings/calendar")} testID="open-calendar">
             <Body>{t("calendar.ui.title")}</Body>
@@ -236,9 +246,6 @@ export default function Settings() {
         </Row>
         <Row onPress={() => router.push("/me/applications")} testID="open-my-applications">
           <Body>{t("mobile.joining.applications")}</Body>
-        </Row>
-        <Row onPress={() => router.push("/settings/protection")} testID="open-protection">
-          <Body>{t("protection.title")}</Body>
         </Row>
         <Row onPress={() => router.push("/settings/family")} testID="open-family">
           <Body>{t("family.title")}</Body>

@@ -56,6 +56,6 @@ En besökare kan välja ”Anmäl innehåll”. En bild som anmäls döljs genas
 
 Öppna inlägget och välj ”Ta bort inlägget”. Det försvinner genast, med sina bilder.
 
-Under ”Integritet” i kontomenyn finns ”Här syns du”. Där ser du var du och dina barn syns, och kan ta bort det själv utan att fråga någon.
+Under ”Integritet och skydd” i kontomenyn finns ”Här syns du”. Där ser du var du och dina barn syns, och kan ta bort det själv utan att fråga någon.
 
 Sökmotorer och andra kan ha kvar kopior. Dem kan föreningen inte ta tillbaka.

@@ -35,6 +35,8 @@ export const SERVER_FEATURES = [
   "privacy.consents",
   /** P1.11: calendar subscriptions (off with FEATURE_CALENDAR_FEEDS=false). */
   "calendar.feeds",
+  /** Changing one's own or a ward's name (PATCH /people/{id}/name). */
+  "people.name",
 ] as const;
 
 /** Dotted numeric version, e.g. "1.4.0". */

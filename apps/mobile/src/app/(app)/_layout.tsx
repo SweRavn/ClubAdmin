@@ -134,7 +134,7 @@ export default function SignedInLayout() {
         <Stack.Screen name="settings/sessions" options={{ title: t("sessions.title") }} />
         <Stack.Screen name="settings/calendar" options={{ title: t("calendar.ui.title") }} />
         <Stack.Screen name="settings/carpool" options={{ title: t("carpool.defaults.title") }} />
-        <Stack.Screen name="settings/protection" options={{ title: t("protection.title") }} />
+        <Stack.Screen name="settings/name" options={{ title: t("profileForm.nameTitle") }} />
         <Stack.Screen name="settings/roles" options={{ title: t("rolesAdmin.myRoles") }} />
         <Stack.Screen name="settings/privacy" options={{ title: t("privacy.title") }} />
         <Stack.Screen name="settings/privacy-policy" options={{ title: t("privacy.policyLink") }} />

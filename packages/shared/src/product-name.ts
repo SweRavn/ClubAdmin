@@ -12,3 +12,15 @@ export const PRODUCT_NAME = "Laganda";
  * messages, email headers or iCalendar are not among them.
  */
 export const PRODUCT_NAME_PATTERN = /^(?=.{1,40}$)[\p{L}\p{N}]+(?:[ .&-]+[\p{L}\p{N}]+)*$/u;
+
+/**
+ * The first operator's given name until they have chosen their own: the
+ * installer makes their login (packages/devtools/src/operator.ts) with this
+ * and the product's name, and the first login copies it.
+ */
+export const OPERATOR_GIVEN_NAME = "Operator";
+
+/** A name nobody chose: the installer's, or "-" from a login that carried none. */
+export const isPlaceholderName = (person: { givenName: string; familyName: string }): boolean =>
+  (person.givenName === OPERATOR_GIVEN_NAME && person.familyName === PRODUCT_NAME) ||
+  (person.givenName === "-" && person.familyName === "-");

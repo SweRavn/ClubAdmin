@@ -2407,6 +2407,45 @@ const CASES: Case[] = [
     statements: 0,
     pages: 0,
   },
+  // The hosting organisation: every web page's footer. Kept in memory for
+  // half a minute, so at most one read of its single row. The operators'
+  // page reads and saves the same row. Changing a name: the person's row.
+  {
+    route: "GET /api/v1/meta/hosting",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/meta/hosting",
+    statements: 1,
+    pages: 5,
+  },
+  {
+    route: "GET /api/v1/ops/hosting",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/hosting",
+    mfa: true,
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "PUT /api/v1/ops/hosting",
+    persona: "operator",
+    method: "PUT",
+    url: () => "/api/v1/ops/hosting",
+    body: () => ({ name: "Hosting", url: null, texts: { sv: "Text", en: null, nb: null } }),
+    mfa: true,
+    statements: 5,
+    pages: 40,
+  },
+  {
+    route: "PATCH /api/v1/people/{personId}/name",
+    persona: "anna",
+    method: "PATCH",
+    url: () => `/api/v1/people/${key("anna")}/name`,
+    body: () => ({ givenName: "Anna", familyName: "Berg" }),
+    statements: 5,
+    pages: 60,
+  },
   {
     route: "PUT /api/v1/activities/{activityId}/responses/{personId}",
     persona: "anna",

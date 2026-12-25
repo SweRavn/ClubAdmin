@@ -41,7 +41,7 @@ Only those who have said yes are shown by name, in a squad, as a leader or as a 
 
 1. The board decides that the club will ask the members.
 2. Someone who may “Change the club's settings” records the decision on the same page and chooses “Ask the members”.
-3. Everyone answers under “Privacy” in the account menu.
+3. Everyone answers under “Privacy and protection” in the account menu.
 
 - **Children under 13:** a guardian says yes.
 - **From 13:** both the young person and a guardian say yes. This applies until the young person turns 16 in Sweden and 18 in Norway. After that, the young person answers alone. Whoever answers last chooses “I say yes too” on the web.
@@ -65,7 +65,7 @@ A result is shown when the match has ended and you kept the score in {product}. 
 
 ## Remove someone {#remove}
 
-Whoever wants to be removed opens “Privacy” and chooses “Withdraw” at “Name on the club's public website”. Contacts and leaders do it at “Name and function on the club's public website”. A guardian can do it for their child. The name is gone the next time someone opens the page. It also works in the app.
+Whoever wants to be removed opens “Privacy and protection” and chooses “Withdraw” at “Name on the club's public website”. Contacts and leaders do it at “Name and function on the club's public website”. A guardian can do it for their child. The name is gone the next time someone opens the page. It also works in the app.
 
 “Where you are shown” on the same page says where someone is mentioned in a post or is in a picture. It can be removed there, by themselves.
 

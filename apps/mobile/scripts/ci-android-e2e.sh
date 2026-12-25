@@ -77,6 +77,9 @@ flows callups maestro/20-revoked-callup.yaml
 # Clothing sizes: confirming a child's in one tap (P2.11).
 flows sizes maestro/21-sizes.yaml
 
+# Changing one's own name.
+flows own-name maestro/46-own-name.yaml
+
 # Dietary needs: one's own saved with the consent (P3.4).
 flows dietary maestro/27-dietary.yaml
 

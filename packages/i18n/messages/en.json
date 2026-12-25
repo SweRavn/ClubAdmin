@@ -74,10 +74,10 @@
     "sessions": "Where I am logged in",
     "logout": "Log out",
     "notifications": "Notifications",
-    "privacy": "Privacy",
+    "privacy": "Privacy and protection",
     "calendar": "Calendar subscriptions",
-    "protection": "Privacy and protection",
-    "help": "Help"
+    "help": "Help",
+    "about": "About"
   },
   "viewingAs": {
     "label": "Viewing as",
@@ -92,7 +92,27 @@
     "version": "Version {version}",
     "licence": "Free software under AGPL-3.0",
     "privacy": "Privacy",
-    "help": "Help"
+    "help": "Help",
+    "philosophy": "{product} is to become the Wikipedia of non-profit clubs: a shared tool that everyone may use, inspect and improve.",
+    "about": "About {product}"
+  },
+  "aboutPage": {
+    "title": "About {product}",
+    "version": "Version",
+    "versionText": "{version} ({commit})",
+    "sourceText": "The source code of exactly this version is open.",
+    "source": "Get the source code",
+    "licence": "Licence",
+    "licenceText": "{product} is free software under the GNU Affero General Public License version 3 (AGPL-3.0). You may use, inspect, change and share it. Whoever runs a changed version must show the changes to those who use it.",
+    "licenceLink": "Read the licence",
+    "thirdParty": "Software by others",
+    "thirdPartyText": "{product} builds on open source by many others. The list shows the packages in the web app, the server and the background jobs, with their licences. The licence texts come with each package.",
+    "thirdPartyLink": "Show all {count} packages",
+    "package": "Package",
+    "hosting": "Who runs the service",
+    "manifesto": "The manifesto",
+    "more": "More",
+    "back": "Back to About {product}"
   },
   "devBanner": "Development login: logged in as {name}",
   "login": {
@@ -651,7 +671,14 @@
     "givenName": "First name",
     "familyName": "Last name",
     "birthDate": "Birth date",
-    "save": "Save"
+    "save": "Save",
+    "nameTitle": "Name",
+    "nameHelp": "How you are shown in your clubs. The clubs' history shows that the name changed, but not what it was before.",
+    "wardNameHelp": "How the child is shown in their clubs. The clubs' history shows that the name changed, but not what it was before.",
+    "saveName": "Save the name",
+    "nameSaved": "The name is changed.",
+    "askTitle": "What is your name?",
+    "askText": "The account has a temporary name. Enter your own, so that others see who you are."
   },
   "pending": {
     "title": "In progress",
@@ -1322,7 +1349,9 @@
     "match_report_match": "Choose a match that the team plays.",
     "picture_answer_required": "Say who can be recognised in the picture. Choose at least one person if it is somebody in the team.",
     "alt_text_required": "Describe the picture in a few words, for those who cannot see it.",
-    "public_post_changed": "The post has changed since you opened it. Read it again."
+    "public_post_changed": "The post has changed since you opened it. Read it again.",
+    "hosting_logo_too_large": "The image is too large (at most 2 MB).",
+    "hosting_url_invalid": "Enter an address that begins with https://"
   },
   "memberExport": {
     "columns": {
@@ -3080,7 +3109,7 @@
       },
       "deletion": {
         "title": "Delete your account",
-        "body": "In the app: Settings, then Delete my account. On the web: My account, Privacy, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
+        "body": "In the app: Settings, then Delete my account. On the web: My account, Privacy and protection, then Delete my account. The data is normally erased after 14 days, and you can change your mind until then. The club keeps only what the law requires, such as its bookkeeping, without your name. If you cannot log in, write to the address below."
       },
       "children": {
         "title": "Children",
@@ -3095,8 +3124,8 @@
     "open": "Go to Delete my account"
   },
   "privacy": {
-    "title": "Privacy",
-    "intro": "Choose what your clubs may do with your and your children's data, read their privacy policies, and leave a club.",
+    "title": "Privacy and protection",
+    "intro": "Choose what your clubs may do with your and your children's data, protect your identity, see who has opened your profile, download your data or leave a club.",
     "consents": "Consents",
     "noClubs": "You are not a member of any club.",
     "noneAsked": "This club asks for no consents.",
@@ -3246,7 +3275,8 @@
     },
     "waitingForPerson": "The guardian said yes. The child needs to say yes too, with their own login.",
     "waitingForGuardian": "The child said yes. A guardian needs to say yes too.",
-    "confirm": "I say yes too"
+    "confirm": "I say yes too",
+    "onThisPage": "On this page"
   },
   "dataExport": {
     "title": "Data about {name}",
@@ -4195,7 +4225,6 @@
     }
   },
   "protection": {
-    "title": "Privacy and protection",
     "name": "Protected identity",
     "stateOn": "Protected identity is on.",
     "stateOff": "Protected identity is off.",
@@ -4280,7 +4309,8 @@
     "viewsLogged": "Views of profiles are logged: the person can see who opened their profile.",
     "help": "What does this mean?",
     "openOnWeb": "Open on the web",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "accessLogOpen": "See who has opened your profile"
   },
   "billing": {
     "pdf": {
@@ -6322,7 +6352,7 @@
   },
   "contact": {
     "title": "Contact details",
-    "intro": "Your phone number and address. The clubs' registrars see them; what other members and leaders see is your choice under Privacy.",
+    "intro": "Your phone number and address. The clubs' registrars see them; what other members and leaders see is your choice under Privacy and protection.",
     "phone": "Phone",
     "address": "Address",
     "street": "Street address",
@@ -8152,6 +8182,28 @@
     "removeShort": "Remove",
     "until": "Until {date}",
     "more": "Show more"
+  },
+  "hostingOrganization": {
+    "title": "Who runs the service",
+    "intro": "Shown at the bottom of every page, also to those who are not logged in. Write nothing about individual people. Leave a field empty not to show it.",
+    "name": "Name of the organisation",
+    "url": "Web address",
+    "urlHelp": "Must begin with https://",
+    "texts": "Short text",
+    "textsHelp": "For example what the service covers or who is responsible. At most {max} characters per language. If a language is missing, one of the others is shown.",
+    "save": "Save",
+    "saved": "Saved. It shows on every page within a minute.",
+    "logo": "Logo",
+    "logoAlt": "The logo shown now",
+    "logoNone": "No logo.",
+    "logoHelp": "PNG, JPEG or WebP, at most {mb} MB. A PNG with a transparent background works best.",
+    "choose": "Choose an image",
+    "upload": "Upload",
+    "processing": "The image is being checked. It will show in a moment.",
+    "failed": "The image could not be used. Try another PNG, JPEG or WebP image.",
+    "remove": "Remove the logo",
+    "removed": "The logo is removed.",
+    "hostedBy": "Run by"
   },
   "matches": {
     "title": "Match documentation",

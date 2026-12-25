@@ -57,6 +57,7 @@ import { expensesRetentionTask } from "./expenses.ts";
 import { feesDailyTask, feesRetentionTask, renderFeePdfTask } from "./fees.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
+import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
@@ -264,6 +265,12 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "training:delete_picture_objects": deleteTrainingPictureObjectsTask(deps.storage ?? null),
     "training:cleanup_pictures": cleanupTrainingPicturesTask(deps.db),
+    "hosting:process_logo": processHostingLogoTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "hosting:delete_logo": deleteHostingLogoTask(deps.storage ?? null),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),

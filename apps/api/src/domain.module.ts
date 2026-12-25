@@ -36,6 +36,7 @@ import { FeesModule } from "./modules/fees/index.ts";
 import { GrantsModule } from "./modules/grants/index.ts";
 import { GroupsModule } from "./modules/groups/index.ts";
 import { GuardianshipsModule } from "./modules/guardianships/index.ts";
+import { HostingModule } from "./modules/hosting/index.ts";
 import { JoiningModule } from "./modules/joining/index.ts";
 import { LoginEventsModule } from "./modules/login-events/index.ts";
 import { MatchesModule } from "./modules/matches/index.ts";
@@ -120,6 +121,7 @@ const MODULES = [
   PrivacyModule,
   AuditModule,
   BackupsModule,
+  HostingModule,
 ];
 
 @Module({ imports: MODULES, exports: MODULES })
