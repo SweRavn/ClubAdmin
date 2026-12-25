@@ -199,6 +199,14 @@ a guardian's yes until 18; position only between start and stop.
       that a split cannot be placed on the map. No climb or pulse per split and
       no curves: a pulse that begins low shows where one began. Whoever does
       not get the map gets the ordinary figures.
+    - **The coach may see much more** (the maintainer, 2026-12-25). Coaches
+      usually have the home address already, and most people want to share to
+      get better training. So the limits on figures above are for friends,
+      team, link and area, not for the leaders the person shares with: they get
+      every kind the person has chosen as it was recorded, with real splits,
+      climb, pulse and curves, beside a map too. The map is the closed loop
+      from the start, and one more choice, "Visa hela rundan för tränaren",
+      gives the leaders the whole line with start and stop.
     - **What remains, honestly.** One loop says "somewhere along here". Several
       loops from the same home meet there, and where they meet can be the home.
       We do not cut for that by ourselves. Instead the person's own **hidden
@@ -211,9 +219,13 @@ a guardian's yes until 18; position only between start and stop.
       platsen?" What has been seen before cannot be taken back. A slower
       kilometre may hint at a beginning. The screen says: "Den som känner dig
       kan ändå gissa."
-    - **For a child** the rules for who sees the map are the same as before;
-      the guardian sees the line the leader will see, and is asked about hiding
-      the home, before saying yes.
+    - **For a child** the rules for who sees the map are the same as before.
+      The area round the home is left out from the start, bridged as a hidden
+      place, for everyone under 18: where the child's runs usually begin and
+      end, without asking for an address. The guardian sees the line the leader
+      will see and can turn it off, or choose the whole run, when saying yes to
+      the map. Nothing else is held back from the leader for it: distance, pace,
+      splits, pulse and curves are shared as chosen.
     - `LOOP_CLOSE_M` (100), `SAME_WAY_M` (25) and `LOOP_MIN_M` (500) are named
       constants with first values, tried on real runs in part D.
 15. **Who can follow.** The owner chooses, one route at a time, off from the
