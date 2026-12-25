@@ -181,6 +181,15 @@ context through `app.current_club_id()`, `app.current_person_id()`,
 
   Integration tests (`findGuardViolations`) fail if a table misses one of
   them; exclusions are listed with a reason in `src/history-exclusions.ts`.
+- Indexes (P3.26): the integration tests also fail (`findIndexProblems`) on an
+  index that another covers and on a foreign key without an index that finds
+  its rows; exceptions with a reason in `src/index-exceptions.ts`.
+- `CREATE INDEX CONCURRENTLY` cannot run, as each file is one transaction. An
+  index on a table with rows starts its migration with
+  `SET LOCAL lock_timeout = '3s'` and builds before it drops anything (0125):
+  writes to the table wait while it is built, about a second per million
+  rows. A table too large for that needs a runner that can do without the
+  transaction, which is not built.
 - `pnpm lint` warns about unsafe statements (dropping or renaming columns,
   type changes) unless marked `-- expand-contract: <reason>`.
 
@@ -227,6 +236,9 @@ context through `app.current_club_id()`, `app.current_person_id()`,
   `GET /api/v1/ops/backup-status`; `ops.audit_stream` (how far the audit
   stream has come) and `ops.database_restores` (in-place restores), reached
   through functions for system jobs only; no personal data, no history trigger.
+  The database's statistics (P3.26): `ops.statement_stats`, `ops.index_stats`
+  and `ops.table_stats` per day, `ops.statement_texts` (a statement's text
+  without values, once) and the counters as last read, written by the worker.
   Tooling: `infra/backup/` (PostgreSQL image with pgBackRest, the backup
   sidecar) and `packages/ops` (`pnpm ops:*`), see
   docs/operations/backup-restore.md.
@@ -633,7 +645,8 @@ shutdown with the API through `@laganda/server-kit`.
 | `history:maintain_partitions` | daily 03:17 UTC | Creates history partitions ahead, drops expired ones |
 | `guardianships:flag_adult_wards` | daily 04:23 UTC | Flags (never ends) guardianships whose ward reached the adult age (highest `adultAge` of all packs, as the job cannot see the ward's clubs), audits it and publishes `guardianship.ward.adult` |
 | `ops:backup_metrics` | every 5 minutes | Reads the latest backup runs and restore verification for the backup gauges (docs/operations/backup-restore.md, "Monitoring") |
-| `ops:database_metrics` | every 5 minutes | Reads whether autovacuum keeps up, for its two gauges (docs/operations/production.md, "Vacuum and memory") |
+| `ops:database_metrics` | every 5 minutes | Reads whether autovacuum keeps up, for its two gauges (docs/operations/production.md, "Vacuum and memory"), and how many statements the last night's statistics marked, for two more |
+| `ops:database_statistics` | daily 00:09 UTC | Stores what each statement, index and table has cost since the last run (`ops.statement_stats`, `ops.index_stats`, `ops.table_stats`; 90 days) from PostgreSQL's counters, and marks statements three times above their four-week median (P3.26, ADR 0084 decision 9; docs/operations/production.md, "The database's statistics") |
 | `audit:stream` | every 2 minutes (with `AUDIT_STREAM_S3_*`) | Writes new audit events, IDs only, in transaction order to the object-locked audit stream bucket and moves the position in `ops.audit_stream` (S.1, docs/operations/backup-restore.md, "Audit stream") |
 | `billing:daily` | daily 04:41 UTC (billing on only) | Club by club, one transaction each (P1.13, ADR 0045): trial reminders and endings, selections and scheduled changes, invoices for periods that have started, dunning steps; the clubs with work come from `billing.due_clubs` |
 | `billing:send_invoice` | per issued invoice, credit note, reminder or resend (outbox handler `billing-send`) | Renders the PDF once (`pdfkit`, stored with its SHA-256) and emails it as an attachment to the club's invoice address |

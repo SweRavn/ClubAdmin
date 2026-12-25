@@ -13,7 +13,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { sql } from "@laganda/db";
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import {
+  cheapestCost,
+  costDetails,
+  createTestDatabase,
+  type StatementCost,
+  type TestDatabase,
+} from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import { publicSiteVersionKey, uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
@@ -3521,12 +3527,7 @@ const NOT_HERE: Record<string, string> = {
     "as in the club, plus the group membership by key",
 };
 
-interface Measure {
-  statements: number;
-  pages: number;
-}
-
-async function measure(c: Case): Promise<Measure> {
+async function measure(c: Case): Promise<StatementCost> {
   const headers = c.persona
     ? {
         authorization: `Bearer ${await devToken(key(c.persona), {
@@ -3555,63 +3556,14 @@ async function measure(c: Case): Promise<Measure> {
     await c.reset?.();
     await request();
   }
-  // The steady state: the cheapest of three requests. A cache that expires
-  // during one of them (slower CI machines) is not the request's own cost.
-  // pg_stat_statements is shared by every test database on the server: when
-  // other test files fill it, it evicts entries (dealloc), possibly this
-  // request's. Such a run measures nothing and is repeated.
-  const dealloc = async () =>
-    (
-      await t.query<{ n: string }>(
-        "admin",
-        "SELECT dealloc::text AS n FROM pg_stat_statements_info",
-      )
-    ).rows[0]!.n;
-  let best: Measure | null = null;
-  for (let run = 0, valid = 0; valid < 3; run++) {
-    if (run >= 20) throw new Error(`${c.route}: pg_stat_statements kept evicting entries`);
-    await c.reset?.();
-    const before = await dealloc();
-    await t.query(
-      "admin",
-      "SELECT pg_stat_statements_reset(0, (SELECT oid FROM pg_database WHERE datname = current_database()), 0)",
-    );
-    await request();
-    const { rows } = await t.query<Measure>(
-      "admin",
-      `SELECT coalesce(sum(calls), 0)::int AS statements,
-              coalesce(sum(shared_blks_hit + shared_blks_read), 0)::int AS pages
-       FROM pg_stat_statements
-       WHERE toplevel AND dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
-         AND query !~* '^\\s*(BEGIN|COMMIT|ROLLBACK|SELECT set_config)' AND query !~* 'pg_stat_statements'`,
-    );
-    const m = rows[0]!;
-    if ((await dealloc()) !== before) continue;
-    valid++;
-    if (
-      !best ||
-      m.statements < best.statements ||
-      (m.statements === best.statements && m.pages < best.pages)
-    ) {
-      best = m;
-    }
-  }
+  // The steady state (packages/db/src/testing/statement-cost.ts).
+  const cost = await cheapestCost(t, c.route, request, c.reset);
   if (process.env.BUDGET_DEBUG) {
-    const detail = await t.query<{ calls: number; pages: number; query: string }>(
-      "admin",
-      `SELECT calls::int, (shared_blks_hit + shared_blks_read)::int AS pages, left(regexp_replace(query, '\\s+', ' ', 'g'), 220) AS query
-       FROM pg_stat_statements
-       WHERE toplevel AND dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
-         AND query !~* '^\\s*(BEGIN|COMMIT|ROLLBACK|SELECT set_config)' AND query !~* 'pg_stat_statements'
-       ORDER BY pages DESC`,
-    );
     // eslint-disable-next-line no-console -- BUDGET_DEBUG only
-    console.log(
-      `### ${c.route}\n${detail.rows.map((r) => `${r.calls}x ${r.pages}p ${r.query}`).join("\n")}`,
-    );
+    console.log(`### ${c.route}\n${await costDetails(t)}`);
   }
   await c.reset?.();
-  return best!;
+  return cost;
 }
 
 function mobileRoutes(): string[] {
@@ -4140,8 +4092,8 @@ async function addPayoutData(perClub: number): Promise<void> {
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 /** All of them; with BUDGET_ONLY only the routes that contain its text (while working on one). */
 const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
-const before = new Map<string, Measure>();
-const after = new Map<string, Measure>();
+const before = new Map<string, StatementCost>();
+const after = new Map<string, StatementCost>();
 
 /**
  * The audit events of the training cases. SVK's audit log is measured too: it

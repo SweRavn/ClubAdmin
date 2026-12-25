@@ -246,6 +246,9 @@ export const clubProfiles = pgTable(
     unique("club_profiles_person_unique").on(t.clubId, t.personId),
     unique("club_profiles_member_number_unique").on(t.clubId, t.memberNumber),
     index("club_profiles_person_idx").on(t.personId),
+    index("club_profiles_protected_set_by_idx")
+      .on(t.protectedIdentityClubSetByPersonId)
+      .where(sql`${t.protectedIdentityClubSetByPersonId} IS NOT NULL`),
     index("club_profiles_protected_idx")
       .on(t.clubId)
       .where(sql`${t.protectedIdentityClub}`),
@@ -283,6 +286,7 @@ export const clubMemberships = pgTable(
     index("club_memberships_person_active_idx")
       .on(t.personId)
       .where(sql`${t.validTo} IS NULL`),
+    index("club_memberships_person_all_idx").on(t.personId, t.validTo),
     // Former members past the club's retention period (P1.8a).
     index("club_memberships_left_idx")
       .on(t.clubId, t.validTo)
@@ -494,6 +498,10 @@ export const consents = pgTable(
       .on(t.clubId, t.personId, t.purpose)
       .where(sql`${t.revokedAt} IS NULL`),
     index("consents_person_idx").on(t.personId),
+    index("consents_given_by_idx").on(t.givenByPersonId),
+    index("consents_revoked_by_idx")
+      .on(t.revokedByPersonId)
+      .where(sql`${t.revokedByPersonId} IS NOT NULL`),
     // Group overviews and field visibility: who in the club has an open consent (P1.8a).
     index("consents_club_purpose_idx")
       .on(t.clubId, t.purpose, t.personId)

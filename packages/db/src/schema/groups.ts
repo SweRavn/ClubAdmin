@@ -188,6 +188,7 @@ export const groupMemberships = pgTable(
     index("group_memberships_person_idx")
       .on(t.personId)
       .where(sql`${t.validTo} IS NULL`),
+    index("group_memberships_person_all_idx").on(t.personId, t.validTo),
     // Queue bypasses for the club managers' view (P1.10b).
     index("group_memberships_queue_bypass_idx")
       .on(t.clubId, t.createdAt)
@@ -212,9 +213,6 @@ export const groupOwners = pgTable(
     check("group_owners_valid_period", validPeriod(t.validFrom, t.validTo)),
     uniqueIndex("group_owners_open_unique")
       .on(t.groupId, t.personId)
-      .where(sql`${t.validTo} IS NULL`),
-    index("group_owners_group_idx")
-      .on(t.groupId)
       .where(sql`${t.validTo} IS NULL`),
     index("group_owners_person_idx")
       .on(t.personId)

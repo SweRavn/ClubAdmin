@@ -126,6 +126,7 @@ export const chatMembers = pgTable(
     index("chat_members_person_idx")
       .on(t.personId, t.chatId)
       .where(sql`${t.status} <> 'left'`),
+    index("chat_members_person_all_idx").on(t.personId),
   ],
 );
 

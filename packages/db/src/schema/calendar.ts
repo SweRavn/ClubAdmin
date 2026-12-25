@@ -71,6 +71,7 @@ export const calendarFeeds = pgTable(
     index("calendar_feeds_person_idx")
       .on(t.personId)
       .where(sql`${t.revokedAt} IS NULL`),
+    index("calendar_feeds_person_all_idx").on(t.personId, t.revokedAt),
     // calendar:retention: revoked feeds, and open ones by last use.
     index("calendar_feeds_revoked_idx")
       .on(t.revokedAt)

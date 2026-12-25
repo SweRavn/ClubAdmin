@@ -6,7 +6,10 @@
 import { appendFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 
+import { readDatabaseReport } from "@laganda/db/admin";
+
 import { APP_UPDATES_USAGE, appUpdates } from "./app-updates/cli.ts";
+import { formatDatabaseReport, reportOptions } from "./database-report.ts";
 import { compose } from "./docker.ts";
 import { loadOpsEnv, required } from "./env.ts";
 import { checkObjectLock, LOCKED_BUCKETS, objectLockExitCode } from "./object-lock.ts";
@@ -31,6 +34,10 @@ const USAGE = `Usage: pnpm ops:<command> [options]
   backup full|diff|incr|monthly|files|vault
                     run a backup now in the backup sidecar
 ${APP_UPDATES_USAGE}
+  database-report [--days <days>] [--unused-since <date>] [--top <n>] [--no-plans]
+                    the dearest statements with their plans, indexes nobody has used and
+                    large tables read from end to end, from the nightly statistics
+                    (docs/operations/production.md, "The database's statistics")
   object-lock       check that the backup bucket, the file replica and the audit
                     stream (and the vault, if there is one) are immutable (object lock)
 
@@ -146,6 +153,9 @@ async function main(argv: string[]): Promise<number> {
       }
       return objectLockExitCode(reports);
     }
+    case "database-report":
+      console.log(formatDatabaseReport(await readDatabaseReport(reportOptions(env, args))));
+      return 0;
     case "app-updates":
       return appUpdates(env, args);
     case undefined:

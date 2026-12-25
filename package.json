@@ -45,6 +45,7 @@
     "ops:replay-ledger": "node packages/ops/src/cli.ts replay-ledger",
     "ops:backup": "node packages/ops/src/cli.ts backup",
     "ops:object-lock": "node packages/ops/src/cli.ts object-lock",
+    "ops:database-report": "node packages/ops/src/cli.ts database-report",
     "load:run": "bash load/run.sh",
     "lint:deps": "depcruise apps packages --config dependency-cruiser.config.mjs",
     "api:openapi": "pnpm --filter @laganda/api run openapi",

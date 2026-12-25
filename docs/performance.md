@@ -38,6 +38,21 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
    the data the screen reads.
 6. **A budget is raised only with a reason** in the commit (what the
    request now does that it did not before).
+7. **An index earns its writes** (P3.26). Every index costs a write per row,
+   so an integration test (`packages/db/src/index-checks.integration.test.ts`)
+   fails on an index that another covers. It also fails on a foreign key without
+   an index that finds its rows, as PostgreSQL then reads the whole table when
+   the parent is deleted, and so do erasing and merging people. Add one where
+   that happens on a table that grows, with `WHERE <column> IS NOT NULL` when
+   most rows have none; otherwise give the reason in
+   `packages/db/src/index-exceptions.ts`.
+8. **The scheduled jobs have budgets too**
+   (`apps/worker/src/job-budgets.integration.test.ts`), measured as the
+   endpoints are: a limit per club, as most go through every club. Every job
+   in the crontab is measured, and one that costs more than the default says
+   why. One grows with a whole table, at night: `guardianships:flag_adult_wards`
+   ([#57](https://github.com/SweRavn/Laganda/issues/57))
+   (every open guardianship and its ward's birth date).
 
 ## Budgets
 
@@ -68,7 +83,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 - Precomputed read models for hot screens (e.g. `schedule_entries`, one row
   per activity and group, written in the same transaction as the activity;
   ADR 0034) instead of multi-join queries on every app open.
-- `pg_stat_statements` + slow-query log; CI integration tests fail on queries
+- `pg_stat_statements` stored every night, with alerts and
+  `pnpm ops:database-report` (docs/operations/production.md, "The database's
+  statistics") + slow-query log; CI integration tests fail on queries
   without index usage on seeded large-volume data (`pnpm db:seed --scenario load`).
 - PgBouncer in transaction mode in front of Postgres for the hosted service.
 - Concurrency (P3.16, decision 9): races are closed in the database, not
@@ -386,7 +403,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   (`group_memberships_person_idx`), "members of group"
   (`group_memberships_group_idx`), "guardians of person"
   (`guardianships_ward_idx`), "wards of person"
-  (`guardianships_guardian_idx`). The test fails on sequential scans and keeps
+  (`guardianships_open_unique`). The test fails on sequential scans and keeps
   the plans as snapshots; the nightly job reruns it on the `load` scenario
   once P0.8 provides it.
 - Authorization (P0.7, `authorization.integration.test.ts`, local Docker,

@@ -168,6 +168,7 @@ pnpm ops:restore [--time <ISO>]           # in-place restore, replays the deleti
 pnpm ops:replay-ledger                    # erase everyone in the deletion ledger again
 pnpm ops:verify-vault --identity <file>   # read the write-only copy back and restore it (ADR 0074)
 pnpm ops:object-lock                      # is the backup bucket immutable?
+pnpm ops:database-report                  # dearest statements, unused indexes, full reads (docs/operations/production.md)
 bash infra/backup/ci-drill.sh             # the CI backup drill against the local services
 ```
 

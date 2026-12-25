@@ -24,6 +24,13 @@ export {
   type VerificationCheck,
 } from "./backup.ts";
 export { bootstrap, passwordsFromEnv } from "./bootstrap.ts";
+export {
+  type DatabaseReport,
+  LARGE_TABLE_ROWS,
+  readDatabaseReport,
+  type ReportOptions,
+  type StatementCost,
+} from "./database-report.ts";
 export { type AdminQuery, recreateDatabase, withAdminConnection } from "./dev-admin.ts";
 export { migrate, type MigrateResult } from "./migrate.ts";
 export { ROLE_PASSWORD_ENV, ROLES } from "./roles.ts";

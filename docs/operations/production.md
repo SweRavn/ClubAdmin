@@ -740,8 +740,9 @@ Back again: open the firewall, point the DNS at the server, empty
   a day, sent to a webhook.
 - **Vacuum**: `LagandaVacuumBehind` and `LagandaTransactionIdsAging`, see
   "Vacuum and memory" below.
-- **Database**: `pg_stat_statements` is on: the slowest statements show
-  where to add an index before adding machines.
+- **Database**: `pg_stat_statements` is on, and the worker stores its
+  figures every night: `LagandaStatementsSlower` and
+  `LagandaStatementsReadMore`, see "The database's statistics" below.
 - **Logs**: JSON with IDs only (no personal data, CLAUDE.md rule 5);
   Docker's log rotation keeps them bounded. Copy them off the machine, where
   an intruder cannot erase them: `infra/docker/observability/README.md`,
@@ -787,6 +788,63 @@ does the rest within minutes. With none, look at the disk's load.
 same day, because PostgreSQL refuses writes in the end. The first alert covers
 Laganda's own database, the second every database on the server.
 
+### The database's statistics
+Every night at 00:09 UTC the worker stores what each statement, index and
+table has cost during the day (`ops:database_statistics`; ADR 0084, decision
+9). The figures are kept for 90 days in the schema `ops`, some megabytes a
+month. The first night only notes where PostgreSQL's counters stand, so the
+first figures come the night after.
+
+Read them once a week, and when an alert fires:
+
+```bash
+docker compose ... run --rm tools ops:database-report    # from a checkout: pnpm ops:database-report
+```
+
+| Option | Default | |
+|---|---|---|
+| `--days` | 7 | the days for statements and tables |
+| `--unused-since` | all that is kept | indexes without a single use since a date |
+| `--top` | 10 | how many statements and tables |
+| `--no-plans` | | without the plans |
+
+It shows the dearest statements with their plans, indexes nobody has used, and
+tables of 10,000 rows or more that were read from end to end. It changes
+nothing: an index is only ever added or removed by a migration.
+
+**When `LagandaStatementsSlower` or `LagandaStatementsReadMore` fires**, a
+statement took three times as long, or read three times as many pages, per
+call as its median of the four weeks before. Only statements with at least 100
+calls that day count, and only if it was noticeable (10 seconds in all, or 20
+pages per call). Such statements are first in the report, marked `!`.
+
+1. **More pages** means that PostgreSQL reads the tables in another way, or
+   that there is more to read. Look at the plan for a `Seq Scan` on a large
+   table. Old statistics are the usual cause: run `ANALYZE <table>` as the
+   superuser. If the plan is right, the data has outgrown it: open an issue
+   with the report, for a new index or another query.
+2. **Slower but the same pages** is seldom the statement's own fault: the
+   machine was busy (a backup, the disk, memory), vacuum was behind, or it
+   waited for a lock. Compare with the other alerts at that time.
+3. **Both, right after an update** points to the update. Open an issue with
+   the report.
+
+The alert ends by itself the first day without such a statement, and after
+four weeks at the new level.
+
+**What is stored.** Numbers, the names of tables and indexes, and the text of
+each `SELECT`, `INSERT`, `UPDATE`, `DELETE` and `MERGE` without its values.
+PostgreSQL takes the values out, and the job removes any that it left, and all
+comments; other statements are not stored. The report asks for plans with
+`EXPLAIN (GENERIC_PLAN)`, which does not run the statement and knows no
+values. So the report can be shared in an issue.
+
+**Privileges.** PostgreSQL shows a role only its own statements. The job reads
+as `laganda_app` and as `laganda_retention`, and neither has been given more
+for this. Left out are therefore migrations, backups, what someone types as
+the superuser, and Zitadel's statements. The report connects as the same two
+roles, so a plan is the one the application gets.
+
 ## How Laganda scales
 
 What makes adding machines possible:
@@ -823,8 +881,8 @@ Measure before adding machines:
   service that must survive a machine failing needs two app nodes and a
   replicated database whatever the load.
 
-First check `pg_stat_statements` for a missing index or a statement over
-its budget: that is cheaper than a machine.
+First run `ops:database-report` ("The database's statistics" above) for a
+missing index or a statement over its budget: that is cheaper than a machine.
 
 ### In what order
 1. **A bigger machine** (vertical): more vCPU and RAM, faster disk. Cheap
