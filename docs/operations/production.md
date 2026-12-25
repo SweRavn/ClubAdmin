@@ -156,8 +156,9 @@ read from the server either.
 
 **Email**: `--smtp-url` at the first installation is enough: it sets `SMTP_URL`
 for the apps and `SMTP_HOST_INTERNAL`, `SMTP_PORT_INTERNAL`, `SMTP_USER`,
-`SMTP_PASSWORD` and `SMTP_TLS` for Zitadel, which takes them when it creates
-its instance. Changed later, Zitadel's are changed in its console.
+`SMTP_PASSWORD` and `SMTP_TLS` for Zitadel. `auth:configure` gives them to
+Zitadel, with the sender, at every install and deployment, so a change in
+`.env` reaches it too; do not change them in Zitadel's console.
 
 Before the first email is sent, the sending domain (`MAIL_FROM_ADDRESS`)
 needs three DNS records: **SPF** and **DKIM** as the email provider
