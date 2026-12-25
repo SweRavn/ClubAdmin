@@ -35,13 +35,8 @@ name: Cancel a contribution share
     id: "field-contribution-amount"
 - inputText: "40"
 - runFlow: subflows/hide-keyboard.yaml
-- scrollUntilVisible:
-    element:
-      id: "contribution-preview"
-    direction: DOWN
-    timeout: 20000
-    visibilityPercentage: 100
-    centerElement: true
+# No scrolling here: the form fits, and a swipe that starts on the amount
+# opens its keyboard again, over the button.
 - tapOn:
     id: "contribution-preview"
 - scrollUntilVisible:
