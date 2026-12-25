@@ -42068,6 +42068,7 @@ export interface operations {
           | "reversal";
         categoryId?: string;
         missingReceipt?: "true" | "false";
+        entryId?: string;
         cursor?: string;
         limit?: number;
       };

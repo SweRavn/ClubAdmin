@@ -24,6 +24,7 @@ export default function MyPaymentsScreen() {
   const t = useTranslations();
   const payments = useMyPayments();
   const fees = useMyFees();
+  const money = useMoney();
   if (!payments.data || !fees.data) {
     const failed = payments.isError ? payments : fees.isError ? fees : null;
     if (failed)
@@ -36,6 +37,8 @@ export default function MyPaymentsScreen() {
   }
   const items = payments.data.items.filter((r) => r.purpose !== "invoice");
   const invoices = fees.data.items;
+  // What an app update finds in the phone's cache may lack them.
+  const credits = fees.data.credits ?? [];
   const open = items.filter((r) => r.status === "open");
   const paid = items.filter((r) => r.status === "paid");
   const other = items.filter((r) => r.status !== "open" && r.status !== "paid");
@@ -51,8 +54,26 @@ export default function MyPaymentsScreen() {
     >
       <Stack.Screen options={{ title: t("payments.title") }} />
       <Muted>{t("payments.intro")}</Muted>
-      {items.length === 0 && invoices.length === 0 ? (
+      {items.length === 0 && invoices.length === 0 && credits.length === 0 ? (
         <Muted testID="payments-empty">{t("payments.empty")}</Muted>
+      ) : null}
+      {/* What a club owes the payer (P3.9): taken off the next invoice. */}
+      {credits.length > 0 ? (
+        <Section title={t("fees.credits.title")}>
+          {credits.map((c, i) => (
+            <Row
+              key={`${c.clubId}:${c.payer.id}`}
+              last={i === credits.length - 1}
+              testID="fee-credit"
+            >
+              <Body style={{ fontWeight: "600" }}>
+                {`${money(c.amountMinor, c.currency)} · ${c.clubName}`}
+              </Body>
+              <PersonName person={c.payer} />
+              <Muted>{t("fees.credits.mineHint")}</Muted>
+            </Row>
+          ))}
+        </Section>
       ) : null}
       <Invoices title={t("fees.toPaySection")} items={invoices.filter(payable)} />
       <Requests title={t("payments.openSection")} items={open} />

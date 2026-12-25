@@ -71,6 +71,17 @@ export default async function VoucherPage({ params, searchParams }: Props) {
       ])
     : [null, null, null, null];
   const objectsById = new Map((objects?.items ?? []).map((o) => [o.id, o]));
+  // A cash desk's voucher leads to its entry (P3.9): the desk is the group's
+  // whose cost centre the voucher carries; otherwise to the club's desks.
+  const deskGroupId = voucher.lines
+    .map((l) => (l.costCentreId ? objectsById.get(l.costCentreId)?.groupId : null))
+    .find(Boolean);
+  const deskEntry = ["cash_desk_entry", "cash_desk_reversal"].includes(voucher.source ?? "")
+    ? `?entry=${voucher.sourceId}`
+    : "";
+  const deskHref = deskGroupId
+    ? `/groups/${deskGroupId}/cash-desk${deskEntry}`
+    : `/clubs/${clubId}/cash-desks`;
   const notice = query.posted
     ? t("accounting.voucher.postedNotice")
     : query.saved
@@ -221,11 +232,7 @@ export default async function VoucherPage({ params, searchParams }: Props) {
         {voucher.source?.startsWith("cash_desk") ? (
           <>
             {" · "}
-            <a
-              href={`/clubs/${clubId}/cash-desks`}
-              className="underline"
-              data-testid="voucher-cash-desk"
-            >
+            <a href={deskHref} className="underline" data-testid="voucher-cash-desk">
               {t("cashDesks.fromCashDesk")}
             </a>
           </>

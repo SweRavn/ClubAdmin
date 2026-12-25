@@ -174,3 +174,28 @@ tests:
             exp_annotations:
               summary: "PostgreSQL's oldest transaction is 700M transactions old; vacuum does not freeze"
               runbook: docs/operations/production.md
+  # Statements above their median: from the night they are found until a day without any.
+  - interval: 5m
+    input_series:
+      - series: "laganda_database_statements_slower"
+        values: "0x12 2x24 0x24"
+      - series: "laganda_database_statements_more_pages"
+        values: "0x24 1x36"
+    alert_rule_test:
+      - { eval_time: 1h, alertname: LagandaStatementsSlower, exp_alerts: [] }
+      - { eval_time: 1h, alertname: LagandaStatementsReadMore, exp_alerts: [] }
+      - eval_time: 2h
+        alertname: LagandaStatementsSlower
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "2 database statement(s) took three times as long as usual the last day"
+              runbook: docs/operations/production.md
+      - eval_time: 3h
+        alertname: LagandaStatementsReadMore
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "1 database statement(s) read three times as much as usual the last day"
+              runbook: docs/operations/production.md
+      - { eval_time: 4h, alertname: LagandaStatementsSlower, exp_alerts: [] }

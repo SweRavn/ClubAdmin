@@ -132,7 +132,7 @@ export async function batchByKey(tx: Tx, key: string): Promise<BatchRow | null> 
   return rows[0] ? toBatch(rows[0]) : null;
 }
 
-/** The club's batches, newest first (keyset by ID, expense_payout_batches_club_idx). */
+/** The club's batches, newest first (keyset by ID, expense_payout_batches_club_id_unique). */
 export async function batchesPage(
   tx: Tx,
   cursor: string | null,

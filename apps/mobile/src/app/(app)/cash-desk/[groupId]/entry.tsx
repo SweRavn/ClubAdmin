@@ -5,13 +5,11 @@
 // photo is shrunk on the phone and the entry goes to the outbox, so saving
 // never waits for the network or the upload; the receipt follows.
 
-import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useLocale, useTranslations } from "use-intl";
 
-import { discardReceipt, prepareReceipt } from "../../../../api/cash-desk-receipts.ts";
 import { type GroupCashDesk, useGroupCashDesk } from "../../../../api/cash-desks.ts";
 import { useOutbox } from "../../../../api/outbox.ts";
 import { useGroup } from "../../../../api/queries.ts";
@@ -24,16 +22,11 @@ import {
 } from "../../../../components/cash-desks.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { Choice, DateTimeField, FormError, TextField } from "../../../../components/form.tsx";
+import { ReceiptPhotos, useReceiptPhotos } from "../../../../components/receipt-photos.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
 import { Button, Loading, Muted, Screen } from "../../../../components/ui.tsx";
 import { useTheme } from "../../../../theme.ts";
 import NotFound from "../../../+not-found.tsx";
-
-const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
-  mediaTypes: ["images"],
-  quality: 0.9,
-  exif: false,
-};
 
 /** At most this many photos per entry (the API takes five). */
 const MAX_RECEIPTS = 5;
@@ -84,35 +77,11 @@ function EntryForm({
   const [date, setDate] = useState(todayDate());
   const [text, setText] = useState("");
   const [explanation, setExplanation] = useState("");
-  const [receipts, setReceipts] = useState<string[]>([]);
-  const [preparing, setPreparing] = useState(false);
+  const photos = useReceiptPhotos();
+  const { receipts, preparing } = photos;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const categoryKind = kind === "cost" ? "cost" : "income";
   const categories = view.categories.filter((c) => c.active && c.kind === categoryKind);
-
-  const pick = async (camera: boolean) => {
-    if (camera) {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert(t("pictures.cameraDenied"));
-        return;
-      }
-    }
-    const result = camera
-      ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
-      : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-    const asset = result.canceled ? null : result.assets[0];
-    if (!asset) return;
-    setPreparing(true);
-    try {
-      const uri = await prepareReceipt(asset.uri, asset.width, asset.height);
-      setReceipts((list) => [...list, uri]);
-    } catch {
-      Alert.alert(t("cashDesks.app.photoFailed"));
-    } finally {
-      setPreparing(false);
-    }
-  };
 
   const save = () => {
     const found = entryErrors({
@@ -142,12 +111,12 @@ function EntryForm({
       },
       receipts: kind === "cost" ? receipts : [],
     });
-    if (kind !== "cost") for (const uri of receipts) discardReceipt(uri);
+    if (kind !== "cost") photos.discard();
     router.back();
   };
 
   const cancel = () => {
-    for (const uri of receipts) discardReceipt(uri);
+    photos.discard();
     router.back();
   };
 
@@ -210,39 +179,7 @@ function EntryForm({
       {kind === "cost" ? (
         <View style={{ gap: theme.space(2) }}>
           <Muted>{t("cashDesks.record.receipt")}</Muted>
-          {receipts.length > 0 ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
-              <Muted testID="entry-receipts" style={{ flex: 1 }}>
-                {t("cashDesks.app.photos", { count: receipts.length })}
-              </Muted>
-              <Button
-                label={t("cashDesks.app.removePhotos")}
-                kind="danger"
-                onPress={() => {
-                  for (const uri of receipts) discardReceipt(uri);
-                  setReceipts([]);
-                }}
-                testID="entry-remove-photos"
-              />
-            </View>
-          ) : null}
-          {receipts.length < MAX_RECEIPTS ? (
-            <>
-              <Button
-                label={t("cashDesks.app.takePhoto")}
-                onPress={() => void pick(true)}
-                busy={preparing}
-                testID="entry-camera"
-              />
-              <Button
-                label={t("cashDesks.app.fromLibrary")}
-                kind="secondary"
-                onPress={() => void pick(false)}
-                disabled={preparing}
-                testID="entry-library"
-              />
-            </>
-          ) : null}
+          <ReceiptPhotos photos={photos} max={MAX_RECEIPTS} name="entry" />
           {receipts.length === 0 ? (
             <TextField
               label={t("cashDesks.record.explanation")}

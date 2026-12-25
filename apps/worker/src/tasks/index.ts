@@ -44,6 +44,7 @@ import { budgetPapersTask, checkPeriodSumsTask } from "./budgets.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { databaseMetricsTask } from "./database-metrics.ts";
+import { databaseStatisticsTask } from "./database-statistics.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import {
   cleanupTask,
@@ -182,6 +183,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "ops:backup_metrics": backupMetricsTask(deps.db),
     "ops:database_metrics": databaseMetricsTask(deps.db),
+    // What statements, indexes and tables cost per day (P3.26).
+    "ops:database_statistics": databaseStatisticsTask(deps.db, deps.privacy?.retentionDb ?? null),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
     "bookings:retention": bookingRetentionTask(deps.db),
@@ -366,7 +369,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * public pages (P3.11) hourly at :33; facility bookings past
  * their time (P3.15) daily at 04:57 UTC; receipts uploaded but
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
- * who left a club and are owed nothing daily at 05:21 UTC.
+ * who left a club and are owed nothing daily at 05:21 UTC; the database's
+ * statistics of the day that ended (P3.26) at 00:09 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -374,6 +378,7 @@ export const crontab = [
   "23 4 * * * guardianships:flag_adult_wards ?fill=2d",
   "*/5 * * * * ops:backup_metrics ?max=1",
   "*/5 * * * * ops:database_metrics ?max=1",
+  "9 0 * * * ops:database_statistics ?fill=2d",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",

@@ -32,7 +32,7 @@ exports[`query plans (10k rows) > my groups (by person, across clubs) 1`] = `
 exports[`query plans (10k rows) > relationship set (one statement, by person) 1`] = `
 [
   "Result",
-  "Index Scan guardianships guardianships_guardian_idx",
+  "Index Scan guardianships guardianships_open_unique",
   "Seq Scan platform_operators",
   "Aggregate",
   "Index Scan club_memberships club_memberships_person_active_idx",
@@ -116,7 +116,7 @@ exports[`query plans (10k rows) > roster page (app.visible_group_members) 1`] = 
 exports[`query plans (10k rows) > wards of person 1`] = `
 [
   "Sort",
-  "Index Scan guardianships guardianships_guardian_idx",
+  "Index Scan guardianships guardianships_open_unique",
   "Index Scan people people_pkey",
 ]
 `;

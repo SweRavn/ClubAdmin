@@ -1007,7 +1007,10 @@ managers and registrars get the notice `membership.left`.
   credited`, the bank account snapshotted, the P3.6 payment request with purpose `invoice`),
   `fee_invoice_lines` (person, plan and period; a partial unique index
   makes runs idempotent), `fee_invoice_payments` (through payment
-  requests or registered by hand) and `fee_invoice_reminders`. Posted
+  requests, registered by hand or a credit), `fee_payer_credits` (P3.9: what
+  a payer has to their credit from a credit note or a payment of too much,
+  and what of it was used by a later run or refunded; append-only but for
+  what is left) and `fee_invoice_reminders`. Posted
   through `accounting.post` (series C). Person IDs are declared in
   `fees.references.ts`; an open invoice blocks leaving and erasure
   (`app.open_fee_invoice_count`, ADR 0041); erasure keeps the records;
@@ -1599,6 +1602,56 @@ to, else the group's attesters, else the club's) and `expense.decided` (the
 claimant). Erasure clears the reason on the person's claims; the claims
 stay for the accounting.
 
+### Paying claims (P3.9, ADR 0048 amended)
+Club-owned tables (tenant RLS, record history; migration 0111), module
+`apps/api/src/modules/expenses`:
+
+- `expense_claims` also has `kind` `purchase` (for a group, or for the club
+  when `group_id` is null), `receipt_status` `attached` | `explained` |
+  `not_needed` with the `explanation`, `charge_cash_desk` (decided at
+  approval), `paid_on`, `paid_by_person_id` (never the claimant),
+  `paid_note`, `payout_batch_id`, the vouchers of the approval and of the
+  payment, and an idempotency key. `expense_claim_lines` of a purchase have
+  `spent_on`, `category_id` (a cash desk cost category) and `vat_minor`.
+- `expense_claim_receipts`: a claim's documents in the club's hidden folder
+  of purpose `receipts` (`expense_settings.receipt_folder_id`, which also
+  has the next batch number). A receipt belongs to one claim only.
+- `expense_payout_accounts`: a person's account in one club, number and
+  holder sealed with the club's key, with the last digits and a keyed
+  fingerprint.
+- `expense_payout_batches` (`UB-<number>`, `bank_file` | `manual` |
+  `swish`, `draft` | `sent` | `paid` | `cancelled`, the pay date, total and
+  voucher) and `expense_payout_items` (one row per claim, one `payout_id`
+  per claimant; a partial unique index keeps a claim in one live batch).
+- `cash_desks.owed_minor`: what a desk owes the club for claims charged to
+  it; `cash_desk_entries.claim_id` is the claim's cost entry.
+
+Permissions: `club.expenses.pay` (treasurers; MFA, never on behalf of
+someone) makes, sends, pays and cancels batches and sees the account
+numbers; `club.payout_batches.read` is derived. Endpoints: `POST
+/clubs/:clubId/expense-claims/receipt-uploads` and
+`.../receipts/:documentId/versions/:versionId/uploaded`, `GET
+.../expense-claims/:claimId/receipts/:documentId/download`, `POST
+.../:claimId/paid`, `GET|PUT|DELETE /me/payout-accounts/:clubId`,
+`GET|POST /clubs/:clubId/payout-batches` (a preview until `confirm`), and
+on a batch `GET`, `.../file`, `.../payment-list`, `.../payouts`, `.../paid`
+and `.../cancellation`. Person IDs are declared in `expenses.references.ts`.
+
+### Buying out duties (P3.9, ADR 0050 decision 9)
+Module `apps/api/src/modules/duty-buyouts` (migration 0112). `duty_quotas`
+has the price of a shift (none: not offered), how many days before a shift
+it must be done and whether the money goes to the group's cash desk;
+`duty_types` a default and a highest price. `duty_buyouts` (group, season,
+player, `shares` or one `assignment_id`, amount, `open | paid | cancelled |
+refunded`, `source` `payment | manual`) is paid through a P3.6 request of
+purpose `duty_buyout`, or marked by a planner. Paid shares count towards the
+quota (`quotaCounts`). Endpoints: `POST /clubs/:clubId/duty-buyouts`,
+`.../:buyoutId/cancellation` (the family or a planner), and for planners
+`GET|POST /clubs/:clubId/groups/:groupId/duty-buyouts`.
+
+`payment_receipt_documents` holds the PDF receipt of a payment and of each
+refund, made by the worker (#32).
+
 ### Volunteer duties (P2.6 part A, ADR 0050)
 Club-owned tables (tenant RLS, record history; migration 0051), module
 `apps/api/src/modules/duties`:
@@ -1613,7 +1666,7 @@ Club-owned tables (tenant RLS, record history; migration 0051), module
   `location_id`, `needed`, the time slot, `group_id` (none: the club's own)
   and optionally `source_activity_id` / `source_event_id`;
   `task_assignments` has `counts_for_person_id` (the player whose quota it
-  counts for), `source` and `bought_out` (prepared, Phase 3).
+  counts for), `source` and `bought_out` (P3.9).
 - `duty_quotas` (`group_id`, `season_id`, `shifts_per_player`); a group's
   quota counts its shifts and the club's own in the season's days.
 - `duty_settings` (the club's `visibility`, `groups_may_change_visibility`,

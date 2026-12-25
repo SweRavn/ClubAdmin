@@ -193,6 +193,27 @@ groups:
           summary: "PostgreSQL's oldest transaction is {{ $value | humanize }} transactions old; vacuum does not freeze"
           runbook: docs/operations/production.md
 
+      # The night's statistics (P3.26): statements far above their four-week
+      # median, with at least 100 calls that day. A count, never a series per
+      # statement; which ones: pnpm ops:database-report.
+      - alert: LagandaStatementsSlower
+        expr: laganda_database_statements_slower > 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} database statement(s) took three times as long as usual the last day"
+          runbook: docs/operations/production.md
+
+      - alert: LagandaStatementsReadMore
+        expr: laganda_database_statements_more_pages > 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} database statement(s) read three times as much as usual the last day"
+          runbook: docs/operations/production.md
+
       - alert: LagandaDiskFilling
         expr: system_filesystem_utilization_ratio{mode="rw"} > 0.8
         for: 15m

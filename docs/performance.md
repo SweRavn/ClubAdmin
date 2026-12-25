@@ -38,6 +38,21 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
    the data the screen reads.
 6. **A budget is raised only with a reason** in the commit (what the
    request now does that it did not before).
+7. **An index earns its writes** (P3.26). Every index costs a write per row,
+   so an integration test (`packages/db/src/index-checks.integration.test.ts`)
+   fails on an index that another covers. It also fails on a foreign key without
+   an index that finds its rows, as PostgreSQL then reads the whole table when
+   the parent is deleted, and so do erasing and merging people. Add one where
+   that happens on a table that grows, with `WHERE <column> IS NOT NULL` when
+   most rows have none; otherwise give the reason in
+   `packages/db/src/index-exceptions.ts`.
+8. **The scheduled jobs have budgets too**
+   (`apps/worker/src/job-budgets.integration.test.ts`), measured as the
+   endpoints are: a limit per club, as most go through every club. Every job
+   in the crontab is measured, and one that costs more than the default says
+   why. One grows with a whole table, at night: `guardianships:flag_adult_wards`
+   ([#57](https://github.com/SweRavn/Laganda/issues/57))
+   (every open guardianship and its ward's birth date).
 
 ## Budgets
 
@@ -68,7 +83,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
 - Precomputed read models for hot screens (e.g. `schedule_entries`, one row
   per activity and group, written in the same transaction as the activity;
   ADR 0034) instead of multi-join queries on every app open.
-- `pg_stat_statements` + slow-query log; CI integration tests fail on queries
+- `pg_stat_statements` stored every night, with alerts and
+  `pnpm ops:database-report` (docs/operations/production.md, "The database's
+  statistics") + slow-query log; CI integration tests fail on queries
   without index usage on seeded large-volume data (`pnpm db:seed --scenario load`).
 - PgBouncer in transaction mode in front of Postgres for the hosted service.
 - Concurrency (P3.16, decision 9): races are closed in the database, not
@@ -179,6 +196,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   published in batches of 1,000. The app shows the desk from its cache
   (prefetched from the group's page) and records an entry through the
   outbox without waiting for the receipt's upload.
+- Paying claims and buying out duties (P3.9): a batch locks its claims in
+  ID order and writes its items in one statement; what is left to buy out is
+  read under the quota's row lock from the `(group_id, season_id)` index. In
+  the app "Mina utlägg" is prefetched with "Mina uppgifter", a purchase claim
+  goes through the outbox, and its photos are uploaded without anyone
+  waiting.
 - Sections and collections (P3.20, ADR 0069): who a section reaches is an
   index range from the section in the closure table `group_ancestors`
   (`(club_id, ancestor_id, depth)`), kept by a trigger in the move's
@@ -308,6 +331,12 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
   | The club's budgets, its budget categories, a version's lines, the editor's sheet (P3.10) | 1, 1, 2, 7 | budget 20, 20, 20, 40 |
   | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 13, 12 | budget 70, 140 |
+  | My claims, what I can claim, filing a purchase claim, my payout account (P3.9) | 2, 5, 8, 3 | budget 130, 100, 220, 40 |
+  | A payout batch's preview, the batches, one batch (P3.9) | 5, 2, 5 | budget 70, 15, 55 |
+  | A batch's payment file, its payment list (P3.9) | 8, 6 | budget 70, 80 |
+  | A group's bought-out shifts, its quota overview with them (P3.9) | 3, 7 | budget 90, 140 |
+  | A claim's receipt upload, buying out a shift, undoing it, marking one by hand (P3.9) | 9, 17, 12, 41 | budget 160, 210, 170, 650 |
+  | The link to a payment's PDF receipt (P3.9) | 3 | budget 10 |
   | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
@@ -386,7 +415,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   (`group_memberships_person_idx`), "members of group"
   (`group_memberships_group_idx`), "guardians of person"
   (`guardianships_ward_idx`), "wards of person"
-  (`guardianships_guardian_idx`). The test fails on sequential scans and keeps
+  (`guardianships_open_unique`). The test fails on sequential scans and keeps
   the plans as snapshots; the nightly job reruns it on the `load` scenario
   once P0.8 provides it.
 - Authorization (P0.7, `authorization.integration.test.ts`, local Docker,

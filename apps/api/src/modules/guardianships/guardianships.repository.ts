@@ -39,7 +39,7 @@ export function guardiansOfQuery(tx: Tx, wardPersonId: string) {
     .orderBy(givenNameSortKey(sql`${guardianships.guardianPersonId}`), guardianships.id);
 }
 
-/** "Wards of person": guardianships_guardian_idx. */
+/** "Wards of person": guardianships_open_unique. */
 export function wardsOfQuery(tx: Tx, guardianPersonId: string) {
   return tx
     .select()

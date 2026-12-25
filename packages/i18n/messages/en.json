@@ -1306,7 +1306,9 @@
     "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
     "training_plan_unknown": "The exercise or session can no longer be chosen. Reload the page and try again.",
     "training_plans_off": "Training plans are turned off for the group.",
-    "budget_paper_kind_required": "Choose at least one paper."
+    "budget_paper_kind_required": "Choose at least one paper.",
+    "payout_nothing_chosen": "Choose at least one claim to pay out.",
+    "claim_receipt_needed": "Add a receipt, or say why there is none."
   },
   "memberExport": {
     "columns": {
@@ -5824,7 +5826,7 @@
   },
   "expenses": {
     "mine": "My expenses",
-    "mineIntro": "Claim a mileage allowance for your drives and see the decisions.",
+    "mineIntro": "Ask to be paid back for what you have bought or driven for the club, and follow your claims until the money is paid out.",
     "submitted": "The claim was sent for approval.",
     "new": "New mileage claim",
     "notInPlan": "The club's plan does not include expenses.",
@@ -5857,7 +5859,77 @@
     "exportHint": "Approved claims in the period as CSV; they are marked exported.",
     "from": "From",
     "to": "To",
-    "download": "Download CSV"
+    "download": "Download CSV",
+    "chooseClub": "Choose a club to make a new claim",
+    "forClub": "The club",
+    "paidOn": "Paid out {date}",
+    "vatOf": "of which VAT {amount}",
+    "receiptLink": "Receipt {number}",
+    "receiptScanning": "The receipt is being checked",
+    "noReceipt": "No receipt: {explanation}",
+    "kinds": {
+      "mileage": "Mileage",
+      "purchase": "Purchase"
+    },
+    "purchase": {
+      "title": "New claim",
+      "intro": "For something you have bought and paid for yourself. Add a photo of the receipt, or a PDF. If there is no receipt, say why.",
+      "line": "Line {number}",
+      "what": "What you bought",
+      "amount": "Amount ({currency})",
+      "vat": "Of which VAT (if the receipt says)",
+      "date": "Bought on",
+      "category": "Cost category",
+      "for": "Who it was for",
+      "club": "The club, not a certain group",
+      "more": "More lines",
+      "receipts": "Receipts (JPEG, PNG or PDF)",
+      "explanation": "Why there is no receipt"
+    },
+    "account": {
+      "title": "Account for payouts",
+      "intro": "The club pays your claims to this account. Once you have saved it, only the last digits are shown. Saving takes two-step verification, and you get an email when the account changes.",
+      "kind": "Kind of account",
+      "kinds": {
+        "se_account": "Bank account",
+        "bankgiro": "Bankgiro",
+        "plusgiro": "Plusgiro",
+        "no_account": "Account number",
+        "iban": "IBAN"
+      },
+      "number": "Number",
+      "numberHint": "A Swedish bank account starts with its clearing number.",
+      "holder": "The account holder’s name",
+      "holderHint": "As the bank has it. The name is part of the payment to the bank.",
+      "save": "Save the account",
+      "change": "Change or remove the account",
+      "remove": "Remove the account",
+      "changed": "saved {date}",
+      "saved": "The account is saved.",
+      "removed": "The account is removed."
+    },
+    "desk": {
+      "charge": "Charge the team’s cash desk",
+      "charged": "The team’s cash desk bears the cost once the claim is paid out."
+    },
+    "ownAttest": "This is your own claim. Someone else has to approve it.",
+    "ownPay": "This is your own claim. Someone else has to pay it out.",
+    "inBatch": "Part of a payout",
+    "markedPaid": "The claim is marked as paid out.",
+    "pay": {
+      "title": "Already paid another way",
+      "date": "Paid on",
+      "from": "How the money went",
+      "bank": "Through the bank",
+      "cash": "In cash",
+      "note": "Note",
+      "submit": "Mark as paid out"
+    },
+    "app": {
+      "addLine": "Add a line",
+      "removeLine": "Remove the line",
+      "accountOnWeb": "You give the account the club pays to on the web, under My expenses."
+    }
   },
   "duties": {
     "title": "Volunteer duties",
@@ -5940,7 +6012,46 @@
     "who": "Who",
     "addTypes": "Add duty types",
     "needsCheck": "This duty needs a valid background check that the club has not seen from you.",
-    "missingCheck": "No valid background check"
+    "missingCheck": "No valid background check",
+    "buyout": {
+      "title": "Buy out",
+      "boughtOut": "{count} bought out",
+      "waiting": "{count, plural, one {# shift} other {# shifts}} to buy out, {amount}: not paid",
+      "cancel": "Undo the buy-out",
+      "intro": "Can you not take the shifts? {name} can be bought out for {price} a shift. The shift counts once it is paid.",
+      "what": "What you buy out",
+      "shares": "{count, plural, one {# shift} other {# shifts}}, {amount}",
+      "shift": "{title}, {amount}",
+      "untilDays": "{days, plural, =0 {A shift can be bought out until it starts.} one {A shift can be bought out until the day before.} other {A shift can be bought out until # days before.}}",
+      "confirm": "Buy out and go to the payment",
+      "done": "The buy-out is saved. Pay it under Fees and payments.",
+      "cancelledNotice": "The buy-out is undone.",
+      "default": "Usual price for buying out a shift",
+      "cap": "Highest price",
+      "typeHint": "Each group decides whether shifts can be bought out, and at what price. Empty: no suggestion and no highest price.",
+      "price": "Price for buying out a shift ({currency})",
+      "days": "At the latest this many days before the shift",
+      "toDesk": "The money goes to the team’s cash desk",
+      "quotaHint": "Without a price, shifts in the group cannot be bought out.",
+      "column": "Bought out",
+      "listTitle": "Shifts bought out",
+      "none": "Nobody has bought out any shifts this season.",
+      "statuses": {
+        "open": "not paid",
+        "paid": "paid",
+        "cancelled": "undone",
+        "refunded": "refunded"
+      },
+      "byHand": "entered by hand",
+      "markTitle": "Enter a buy-out paid another way",
+      "markHint": "For example in cash to you. If the player has an unpaid buy-out, undo it first.",
+      "count": "Number of shifts",
+      "amount": "Paid ({currency})",
+      "paidOn": "Paid on",
+      "received": "How the money came",
+      "mark": "Save the buy-out",
+      "marked": "The buy-out is saved."
+    }
   },
   "plugins": {
     "title": "Plugins",
@@ -6908,7 +7019,10 @@
         "swish": "Swish",
         "fake": "Test payment (no real money)"
       }
-    }
+    },
+    "receiptPdf": "Receipt as a PDF",
+    "receiptPdfPending": "The receipt is being made as a PDF and will be here shortly.",
+    "refundReceiptPdf": "Receipt for the refund"
   },
   "fees": {
     "pdf": {
@@ -6968,7 +7082,8 @@
       "plans": "Fees",
       "runs": "Invoicing",
       "reminders": "Reminders",
-      "settings": "Settings"
+      "settings": "Settings",
+      "credits": "Credits"
     },
     "summary": {
       "amount": "Amount",
@@ -7158,7 +7273,28 @@
     "payerIs": "Invoices go to",
     "payerNone": "Nobody can pay the child's fees yet.",
     "payerChoose": "Change payer",
-    "referenceLabel": "Reference"
+    "referenceLabel": "Reference",
+    "credits": {
+      "title": "Credits",
+      "mineHint": "Taken off the next invoice from the club.",
+      "intro": "Money that payers have left with the club. It is taken off by itself at the next invoicing.",
+      "empty": "No payer has a credit.",
+      "sources": {
+        "overpayment": "Paid too much",
+        "credit_note": "Credit note"
+      },
+      "payerLeft": "No longer pays for anyone in the club. Pay the money back.",
+      "refundTitle": "Paid back instead",
+      "refundedOn": "Paid back on",
+      "refundSubmit": "Save the repayment",
+      "refunded": "The repayment is saved.",
+      "used": "of which credit {amount}",
+      "overpayment": "If it is too much",
+      "keep": "Keep the rest as a credit",
+      "refundLater": "Pay the rest back",
+      "save": "Keep as a credit",
+      "saveHint": "What is already paid is taken off the next invoice instead of being paid back."
+    }
   },
   "automations": {
     "title": "Automations",
@@ -9518,6 +9654,22 @@
       "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
       "item": "This is how other leaders see it. Copy it if you want to make a version of your own.",
       "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series."
+    },
+    "payouts": {
+      "club": "This is where the club pays out approved claims, several at a time.",
+      "new": "Choose which approved claims to pay out now, and how. Your own have to be paid by someone else.",
+      "batch": "Pay in the bank first, then mark the payout as paid. Try a small file the first time."
+    },
+    "expenses": {
+      "account": "The club pays your claims to the account. Only those who pay out see the full number, and every time is logged.",
+      "claim": "Send in what you have bought or driven for the club. Someone else approves it before the money is paid out.",
+      "attest": "Check claims and receipts, and approve or reject them. Your own have to be decided by someone else."
+    },
+    "fees": {
+      "credits": "When someone pays too much, the money is kept here and taken off the next invoice."
+    },
+    "duties": {
+      "plan": "Here you plan the group’s shifts and how many each player does. You also decide whether they can be bought out, and at what price."
     }
   },
   "budgets": {
@@ -9712,5 +9864,82 @@
       "claims": "Approved expenses and mileage",
       "buyouts": "Shifts bought out"
     }
+  },
+  "payouts": {
+    "title": "Payouts",
+    "intro": "Approved claims are paid out together: a payment file for the bank, or a list to pay from in the internet bank.",
+    "new": "New payout",
+    "approvedClaims": "Show approved claims",
+    "empty": "No payouts yet.",
+    "payments": "{count, plural, one {# payment} other {# payments}}",
+    "payOn": "to be paid {date}",
+    "statuses": {
+      "draft": "Not sent",
+      "sent": "Waiting for the bank",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "itemStatuses": {
+      "pending": "Not paid",
+      "paid": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "methods": {
+      "bank_file": "Payment file for the bank",
+      "manual": "Pay by hand in the internet bank",
+      "swish": "Swish"
+    },
+    "notes": {
+      "no_account": "Has not given an account. Ask them to add it under My expenses.",
+      "no_phone": "Has no mobile number for Swish.",
+      "no_personal_id": "Has no personal identity number, which Swish needs.",
+      "account_changed": "The account was changed after the claim was approved. Ask the person, by phone if you can, that the change is right.",
+      "taxable": "The mileage rate is higher than the tax-free one. The difference is taxable, and the club has to report it."
+    },
+    "back": "Back to Payouts",
+    "newIntro": "Claims that are approved and not paid out. All claims of one person become one payment. Clear the boxes of what should wait.",
+    "method": "How it is paid",
+    "payOnLabel": "Day the bank should pay",
+    "group": "Group",
+    "kind": "Kind",
+    "all": "All",
+    "decidedBefore": "Approved before",
+    "show": "Show",
+    "ownClaims": "{count, plural, one {One of the claims is your own} other {# of the claims are your own}} and not listed here. Nobody pays out their own claims: someone else has to do it.",
+    "nothing": "There are no claims to pay out.",
+    "previewTotal": "{count, plural, one {# payment} other {# payments}}, {total} in all",
+    "approvedOn": "approved {date}",
+    "moreThanFits": "There are more claims than one payout holds. Make another one after this.",
+    "tryFirst": "Try a small file first, for example a single small claim, and see that your bank accepts it. The file follows the banks’ format (pain.001), but we have not been able to try it with every bank.",
+    "create": "Make the payout",
+    "created": "The payout is made. No money has moved yet.",
+    "batchTitle": "Payout {label}",
+    "madeBy": "made by",
+    "ownInBatch": "One of the claims is your own, so someone else has to pay this payout.",
+    "steps": "Pay out",
+    "fileHelp": "Download the file, import it in the internet bank and approve the payment there. The file holds full account numbers: delete it once the bank has it.",
+    "downloadFile": "Download the payment file",
+    "openList": "Show the list to pay from",
+    "start": "Start the payouts",
+    "started": "The payouts are started. The status changes as the answers arrive.",
+    "paidHelp": "When the bank has paid: mark it here. The members then see that the money is paid out, and it is entered in the books if the club keeps them here.",
+    "paidOnLabel": "The day the bank paid",
+    "markPaid": "Mark as paid",
+    "paidNotice": "The payout is marked as paid.",
+    "items": "Payments",
+    "account": "account •••• {digits}",
+    "noAccount": "no account",
+    "accountLabel": "Account",
+    "cancelTitle": "Cancel the payout",
+    "cancelHelp": "Only if the bank has not paid. The claims can then be paid out again.",
+    "cancelReason": "Reason",
+    "cancel": "Cancel",
+    "cancelledNotice": "The payout is cancelled. The claims can be paid out again.",
+    "listTitle": "List to pay from",
+    "listIntro": "Pay one at a time in the internet bank, with the message below. The list shows full account numbers, and every view is logged.",
+    "backToBatch": "Back to the payout",
+    "to": "To",
+    "message": "Message"
   }
 }

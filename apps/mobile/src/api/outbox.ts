@@ -10,7 +10,8 @@
 // write the API refuses (a closed deadline, a locked list) is kept as a
 // failure with its reason until the user dismisses it. A team cash desk's
 // deposit or cost (P3.8) is recorded first and its receipt photos, kept on
-// the phone until then, are uploaded and attached afterwards.
+// the phone until then, are uploaded and attached afterwards; a claim for
+// something bought (P3.9) is sent once its receipt photos are uploaded.
 
 import { type ApiClient, ApiError } from "@laganda/api-client";
 import { type QueryClient, useMutation, useMutationState, useQuery } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ import { randomUUID } from "expo-crypto";
 
 import { dropWrite, keepWrite, keptWrites } from "../cache/account-cache.ts";
 import { type CashDeskEntryWrite, sendCashDeskEntry } from "./cash-desk-receipts.ts";
+import { type PurchaseClaimWrite, sendPurchaseClaim } from "./purchase-claims.ts";
 import { retryDelay, shouldRetry } from "./query-client.ts";
 
 export const OUTBOX_KEY = ["outbox"] as const;
@@ -57,7 +59,8 @@ export type OutboxWrite =
       key: string;
       madeAt: string;
     }
-  | (CashDeskEntryWrite & { key: string; madeAt: string });
+  | (CashDeskEntryWrite & { key: string; madeAt: string })
+  | (PurchaseClaimWrite & { key: string; madeAt: string });
 
 export interface OutboxFailure {
   key: string;
@@ -73,12 +76,14 @@ export type NewOutboxWrite =
   | Omit<Extract<OutboxWrite, { kind: "response" }>, "key" | "madeAt">
   | Omit<Extract<OutboxWrite, { kind: "chatMessage" }>, "key" | "madeAt">
   | Omit<Extract<OutboxWrite, { kind: "attendance" }>, "key" | "madeAt">
-  | CashDeskEntryWrite;
+  | CashDeskEntryWrite
+  | PurchaseClaimWrite;
 
 /** Sends one write (also when the outbox replays it after a restart). */
 export async function sendWrite(api: ApiClient, write: OutboxWrite): Promise<unknown> {
   const headers = { "idempotency-key": write.key };
   if (write.kind === "cashDeskEntry") return sendCashDeskEntry(api, write);
+  if (write.kind === "purchaseClaim") return sendPurchaseClaim(api, write);
   if (write.kind === "chatMessage") {
     const result = await api.POST("/api/v1/clubs/{clubId}/chats/{chatId}/messages", {
       params: { path: { clubId: write.clubId, chatId: write.chatId } },
@@ -156,6 +161,10 @@ export function registerOutbox(client: QueryClient, api: ApiClient): void {
       }
       if (write.kind === "cashDeskEntry") {
         void client.invalidateQueries({ queryKey: ["cashDesk"] });
+        return;
+      }
+      if (write.kind === "purchaseClaim") {
+        void client.invalidateQueries({ queryKey: ["expenses"] });
         return;
       }
       void client.invalidateQueries({ queryKey: ["schedule"] });

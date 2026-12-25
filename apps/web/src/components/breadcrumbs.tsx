@@ -32,6 +32,7 @@ const CLUB_PAGES: Record<string, string> = {
   locations: "locations.title",
   managers: "managers.title",
   members: "nav.members",
+  payouts: "payouts.title",
   plugins: "plugins.title",
   privacy: "privacy.clubTitle",
   "profile-views": "protection.profileViews",

@@ -13,7 +13,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { sql } from "@laganda/db";
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import {
+  cheapestCost,
+  costDetails,
+  createTestDatabase,
+  type StatementCost,
+  type TestDatabase,
+} from "@laganda/db/testing";
 import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import { publicSiteVersionKey, uuidv7 } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
@@ -1958,7 +1964,8 @@ const CASES: Case[] = [
     // per row: bounded by the page size, not by the data.
     statements: 4,
     // P3.15: 110→143 (the hall's bookings are among the latest rows).
-    pages: 180,
+    // P3.9: 135→181 (so are the seed's claims, batch and buy-outs).
+    pages: 220,
     mfa: true,
   },
   {
@@ -3266,6 +3273,74 @@ const CASES: Case[] = [
     statements: 7,
     pages: 140,
   },
+  // The app's writes (P3.9 part B): a claim's receipt, buying out one of
+  // Elsa's shifts, undoing Maja's, one marked by hand, and a PDF receipt.
+  {
+    route: "POST /api/v1/clubs/{clubId}/expense-claims/receipt-uploads",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/expense-claims/receipt-uploads`,
+    body: () => ({ fileName: "kvitto.jpg", size: 250_000 }),
+    // 108→122 pages.
+    statements: 9,
+    pages: 160,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/duty-buyouts",
+    persona: "anna",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/duty-buyouts`,
+    body: () => ({
+      groupId: key("svk-f2017"),
+      seasonId: payouts.svkSeason,
+      countsForPersonId: key("elsa"),
+      shares: 1,
+      amountMinor: 25_000,
+    }),
+    reset: () => resetBuyouts(),
+    // 144→160 pages.
+    statements: 17,
+    pages: 210,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/duty-buyouts/{buyoutId}/cancellation",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/duty-buyouts/${payouts.majaBuyout}/cancellation`,
+    body: () => ({}),
+    reset: () => resetBuyouts(),
+    // 125 pages.
+    statements: 12,
+    pages: 170,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/groups/{groupId}/duty-buyouts",
+    persona: "ahmed",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/duty-buyouts`,
+    body: () => ({
+      seasonId: payouts.season,
+      countsForPersonId: payouts.player,
+      shares: 1,
+      amountMinor: 30_000,
+      paidOn: budgetDay(-1),
+      received: "cash",
+    }),
+    reset: () => resetBuyouts(),
+    // Posted at once, as a cost of a cash desk. 449→503 pages.
+    statements: 41,
+    pages: 650,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payment-requests/{requestId}/receipt",
+    persona: "anna",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("svk")}/payment-requests/${payouts.elsaRequest}/receipt?kind=payment`,
+    // 3 pages.
+    statements: 3,
+    pages: 10,
+  },
   {
     route: "GET /api/v1/clubs/{clubId}/fee-credits",
     persona: "sara",
@@ -3521,12 +3596,7 @@ const NOT_HERE: Record<string, string> = {
     "as in the club, plus the group membership by key",
 };
 
-interface Measure {
-  statements: number;
-  pages: number;
-}
-
-async function measure(c: Case): Promise<Measure> {
+async function measure(c: Case): Promise<StatementCost> {
   const headers = c.persona
     ? {
         authorization: `Bearer ${await devToken(key(c.persona), {
@@ -3555,63 +3625,14 @@ async function measure(c: Case): Promise<Measure> {
     await c.reset?.();
     await request();
   }
-  // The steady state: the cheapest of three requests. A cache that expires
-  // during one of them (slower CI machines) is not the request's own cost.
-  // pg_stat_statements is shared by every test database on the server: when
-  // other test files fill it, it evicts entries (dealloc), possibly this
-  // request's. Such a run measures nothing and is repeated.
-  const dealloc = async () =>
-    (
-      await t.query<{ n: string }>(
-        "admin",
-        "SELECT dealloc::text AS n FROM pg_stat_statements_info",
-      )
-    ).rows[0]!.n;
-  let best: Measure | null = null;
-  for (let run = 0, valid = 0; valid < 3; run++) {
-    if (run >= 20) throw new Error(`${c.route}: pg_stat_statements kept evicting entries`);
-    await c.reset?.();
-    const before = await dealloc();
-    await t.query(
-      "admin",
-      "SELECT pg_stat_statements_reset(0, (SELECT oid FROM pg_database WHERE datname = current_database()), 0)",
-    );
-    await request();
-    const { rows } = await t.query<Measure>(
-      "admin",
-      `SELECT coalesce(sum(calls), 0)::int AS statements,
-              coalesce(sum(shared_blks_hit + shared_blks_read), 0)::int AS pages
-       FROM pg_stat_statements
-       WHERE toplevel AND dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
-         AND query !~* '^\\s*(BEGIN|COMMIT|ROLLBACK|SELECT set_config)' AND query !~* 'pg_stat_statements'`,
-    );
-    const m = rows[0]!;
-    if ((await dealloc()) !== before) continue;
-    valid++;
-    if (
-      !best ||
-      m.statements < best.statements ||
-      (m.statements === best.statements && m.pages < best.pages)
-    ) {
-      best = m;
-    }
-  }
+  // The steady state (packages/db/src/testing/statement-cost.ts).
+  const cost = await cheapestCost(t, c.route, request, c.reset);
   if (process.env.BUDGET_DEBUG) {
-    const detail = await t.query<{ calls: number; pages: number; query: string }>(
-      "admin",
-      `SELECT calls::int, (shared_blks_hit + shared_blks_read)::int AS pages, left(regexp_replace(query, '\\s+', ' ', 'g'), 220) AS query
-       FROM pg_stat_statements
-       WHERE toplevel AND dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
-         AND query !~* '^\\s*(BEGIN|COMMIT|ROLLBACK|SELECT set_config)' AND query !~* 'pg_stat_statements'
-       ORDER BY pages DESC`,
-    );
     // eslint-disable-next-line no-console -- BUDGET_DEBUG only
-    console.log(
-      `### ${c.route}\n${detail.rows.map((r) => `${r.calls}x ${r.pages}p ${r.query}`).join("\n")}`,
-    );
+    console.log(`### ${c.route}\n${await costDetails(t)}`);
   }
   await c.reset?.();
-  return best!;
+  return cost;
 }
 
 function mobileRoutes(): string[] {
@@ -4023,7 +4044,49 @@ async function addClubBudgets(): Promise<void> {
 }
 
 /** Paying claims (P3.9): IKN's sent batch and P2012's season with a quota. */
-const payouts = { batch: "", season: "" };
+const payouts = {
+  batch: "",
+  season: "",
+  player: "",
+  svkSeason: "",
+  majaBuyout: "",
+  elsaRequest: "",
+};
+
+/** Elsa's new buy-out taken away, Maja's open again, the P2012 player's marking undone. */
+async function resetBuyouts(): Promise<void> {
+  await t.query(
+    "admin",
+    `WITH gone AS (DELETE FROM duty_buyouts WHERE counts_for_person_id = $1 AND status = 'open'
+       RETURNING payment_request_id)
+     DELETE FROM payment_requests WHERE id IN (SELECT payment_request_id FROM gone)`,
+    [key("elsa")],
+  );
+  await t.query(
+    "admin",
+    `WITH b AS (UPDATE duty_buyouts SET status = 'open', cancelled_at = NULL WHERE id = $1
+       RETURNING payment_request_id)
+     UPDATE payment_requests SET status = 'open', cancelled_at = NULL
+     WHERE id IN (SELECT payment_request_id FROM b)`,
+    [payouts.majaBuyout],
+  );
+  await t.query("admin", "DELETE FROM duty_buyouts WHERE counts_for_person_id = $1", [
+    payouts.player,
+  ]);
+  // SVK's own history and audit log are measured too: forget these writes.
+  await t.query(
+    "admin",
+    `DELETE FROM history.record_changes
+     WHERE table_name IN ('public.duty_buyouts', 'public.payment_requests') AND changed_at > $1`,
+    [measuringSince],
+  );
+  await t.query(
+    "admin",
+    `DELETE FROM audit.events
+     WHERE (action LIKE 'duty.buyout.%' OR action LIKE 'payment_request.%') AND created_at > $1`,
+    [measuringSince],
+  );
+}
 
 /** Takes away the claims the "create" case made (those of setup are decided). */
 async function resetClaims(): Promise<void> {
@@ -4100,6 +4163,41 @@ async function addPayouts(): Promise<void> {
     [key("ikn-p2012")],
   );
   payouts.season = rows[0]!.season_id;
+  // A P2012 player with the whole quota left.
+  const { rows: free } = await t.query<{ person_id: string }>(
+    "admin",
+    `SELECT m.person_id FROM group_memberships m
+     WHERE m.group_id = $1 AND m.function = 'member' AND m.valid_to IS NULL
+       AND NOT EXISTS (SELECT 1 FROM duty_buyouts b WHERE b.counts_for_person_id = m.person_id)
+       AND NOT EXISTS (SELECT 1 FROM task_assignments a
+         WHERE a.counts_for_person_id = m.person_id)
+     ORDER BY m.person_id LIMIT 1`,
+    [key("ikn-p2012")],
+  );
+  payouts.player = free[0]!.person_id;
+  // The seed's buy-outs in F2017: Elsa's is paid (its PDF is the worker's), Maja's open.
+  const { rows: seeded } = await t.query<{
+    person: string;
+    id: string;
+    season: string;
+    request: string;
+  }>(
+    "admin",
+    `SELECT counts_for_person_id AS person, id, season_id AS season, payment_request_id AS request
+     FROM duty_buyouts WHERE group_id = $1`,
+    [key("svk-f2017")],
+  );
+  const elsas = seeded.find((b) => b.person === key("elsa"))!;
+  payouts.svkSeason = elsas.season;
+  payouts.elsaRequest = elsas.request;
+  payouts.majaBuyout = seeded.find((b) => b.person === key("maja"))!.id;
+  await t.query(
+    "admin",
+    `INSERT INTO payment_receipt_documents (club_id, payment_id, object_key, sha256)
+     SELECT club_id, id, 'budget/receipt.pdf', repeat('a', 64) FROM payments
+     WHERE request_id = $1 AND status = 'paid'`,
+    [payouts.elsaRequest],
+  );
   await t.query(
     "admin",
     `INSERT INTO fee_payer_credits (club_id, payer_person_id, source, amount_minor,
@@ -4140,8 +4238,8 @@ async function addPayoutData(perClub: number): Promise<void> {
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
 /** All of them; with BUDGET_ONLY only the routes that contain its text (while working on one). */
 const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
-const before = new Map<string, Measure>();
-const after = new Map<string, Measure>();
+const before = new Map<string, StatementCost>();
+const after = new Map<string, StatementCost>();
 
 /**
  * The audit events of the training cases. SVK's audit log is measured too: it
@@ -4297,7 +4395,7 @@ beforeAll(async () => {
         WHERE v.club_id = $3 AND y.status = 'open' AND v.status = 'posted'
         ORDER BY v.number DESC LIMIT 1) AS voucher,
        (SELECT id FROM payment_requests WHERE person_id = $4 AND status = 'open'
-          AND purpose <> 'cash_desk_contribution') AS "majaRequest",
+          AND purpose NOT IN ('cash_desk_contribution', 'duty_buyout')) AS "majaRequest",
        (SELECT p.id FROM payments p JOIN payment_requests r ON r.id = p.request_id
         WHERE r.person_id = $5 AND p.status = 'paid'
           AND r.purpose <> 'cash_desk_contribution') AS "alvaPayment",

@@ -34,6 +34,14 @@ const wardAge = (column: "adult_age" | "own_age", fallback: number) => sql`
     WHERE m.person_id = p.id AND m.valid_to IS NULL
   ), ${fallback}::int)`;
 
+// The lowest and highest age of any pack. A plain comparison with the birth date
+// first leaves out nearly every ward, whose clubs then need not be looked up.
+const ages = (rule: "adultAge" | "ownAccountMinAge") =>
+  Object.values(COUNTRY_PACKS).map((pack) => pack.ageRules[rule]);
+const LOWEST_ADULT_AGE = Math.min(...ages("adultAge"));
+const LOWEST_OWN_AGE = Math.min(...ages("ownAccountMinAge"));
+const HIGHEST_OWN_AGE = Math.max(...ages("ownAccountMinAge"));
+
 export interface AgeOptions {
   /** DEFAULT_COUNTRY: the rules for wards without clubs. */
   defaultCountry: string;
@@ -44,18 +52,15 @@ export interface AgeOptions {
 export async function flagAdultWards(db: Database, options: AgeOptions): Promise<number> {
   const fallback = getCountryPack(options.defaultCountry).ageRules.adultAge;
   return db.withSystem("guardianships:flag_adult_wards", {}, async (tx) => {
+    const today = sql`coalesce(${options.today ?? null}::date, current_date)`;
     const { rows } = await tx.execute<{ id: string; ward_person_id: string }>(sql`
-      WITH packs (country, adult_age, own_age) AS (VALUES ${packs()}),
-      due AS (
-        SELECT g.id FROM public.guardianships g
-        JOIN public.people p ON p.id = g.ward_person_id
-        WHERE g.status = 'active' AND g.valid_to IS NULL AND g.ward_adult_flagged_at IS NULL
-          AND p.birth_date IS NOT NULL
-          AND p.birth_date <= coalesce(${options.today ?? null}::date, current_date)
-            - make_interval(years => ${wardAge("adult_age", fallback)})
-      )
+      WITH packs (country, adult_age, own_age) AS (VALUES ${packs()})
       UPDATE public.guardianships AS g SET ward_adult_flagged_at = now()
-      FROM due WHERE g.id = due.id
+      FROM public.people p
+      WHERE p.id = g.ward_person_id
+        AND g.status = 'active' AND g.valid_to IS NULL AND g.ward_adult_flagged_at IS NULL
+        AND p.birth_date <= ${today} - make_interval(years => ${LOWEST_ADULT_AGE}::int)
+        AND p.birth_date <= ${today} - make_interval(years => ${wardAge("adult_age", fallback)})
       RETURNING g.id, g.ward_person_id`);
     for (const row of rows) {
       await audit.record(tx, {
@@ -82,26 +87,18 @@ export async function notifyOwnLoginAge(db: Database, options: AgeOptions): Prom
   return db.withSystem("guardianships:own_login_age", {}, async (tx) => {
     const today = sql`coalesce(${options.today ?? null}::date, current_date)`;
     const { rows } = await tx.execute<{ id: string; ward_person_id: string }>(sql`
-      WITH packs (country, adult_age, own_age) AS (VALUES ${packs()}),
-      wards AS (
-        SELECT p.id, p.birth_date, ${wardAge("own_age", fallback)} AS own_age
-        FROM public.people p
-        WHERE p.id IN (
-          SELECT g.ward_person_id FROM public.guardianships g
-          WHERE g.status = 'active' AND g.valid_to IS NULL AND g.own_login_age_notified_at IS NULL
-            AND g.kind IN ('parent', 'legal_guardian')
-        )
-          AND p.birth_date IS NOT NULL AND p.anonymized_at IS NULL
-          AND NOT EXISTS (SELECT 1 FROM public.accounts a WHERE a.person_id = p.id)
-      ), due AS (
-        SELECT g.id FROM public.guardianships g JOIN wards w ON w.id = g.ward_person_id
-        WHERE g.status = 'active' AND g.valid_to IS NULL AND g.own_login_age_notified_at IS NULL
-          AND g.kind IN ('parent', 'legal_guardian')
-          AND w.birth_date <= ${today} - make_interval(years => w.own_age)
-          AND w.birth_date > ${today} - make_interval(years => w.own_age + 1)
-      )
+      WITH packs (country, adult_age, own_age) AS (VALUES ${packs()})
       UPDATE public.guardianships AS g SET own_login_age_notified_at = now()
-      FROM due WHERE g.id = due.id
+      FROM public.people p, LATERAL (SELECT ${wardAge("own_age", fallback)} AS years) own_age
+      WHERE p.id = g.ward_person_id
+        AND g.status = 'active' AND g.valid_to IS NULL AND g.own_login_age_notified_at IS NULL
+        AND g.kind IN ('parent', 'legal_guardian')
+        AND p.birth_date <= ${today} - make_interval(years => ${LOWEST_OWN_AGE}::int)
+        AND p.birth_date > ${today} - make_interval(years => ${HIGHEST_OWN_AGE + 1}::int)
+        AND p.birth_date <= ${today} - make_interval(years => own_age.years)
+        AND p.birth_date > ${today} - make_interval(years => own_age.years + 1)
+        AND p.anonymized_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM public.accounts a WHERE a.person_id = p.id)
       RETURNING g.id, g.ward_person_id`);
     for (const row of rows) {
       await outbox.publish(tx, "guardianship.ward.own_login_age", {

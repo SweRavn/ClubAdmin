@@ -64,6 +64,7 @@ import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
 import { MATCH_ACTIONS } from "./match-actions.ts";
 import { PAYMENT_ACTIONS } from "./payment-actions.ts";
+import { PAYOUT_ACTIONS } from "./payout-actions.ts";
 import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
@@ -3150,6 +3151,24 @@ const shiftsPath = (clubId: string, groupId: string | null) =>
     ? `/api/v1/clubs/${clubId}/groups/${groupId}/duty-shifts`
     : `/api/v1/clubs/${clubId}/duty-shifts`;
 const optionalId = (form: FormData, name: string) => id(form, name) ?? undefined;
+/** A duty type's usual and highest price for buying out (P3.9); empty: none. */
+const BUYOUT_PRICE_FIELDS = { buyoutDefaultMinor: "buyoutDefault", buyoutCapMinor: "buyoutCap" };
+const buyoutPriceError = (form: FormData) => {
+  const field = Object.values(BUYOUT_PRICE_FIELDS).find((f) => {
+    const minor = parseAmount(text(form, f));
+    return minor === null || minor < 0;
+  });
+  return field ? { invalid: "invalid_input", fields: { [field]: "invalid_input" } } : null;
+};
+const buyoutPrices = (form: FormData) =>
+  form.has("buyoutDefault")
+    ? Object.fromEntries(
+        Object.entries(BUYOUT_PRICE_FIELDS).map(([key, f]) => [
+          key,
+          parseAmount(text(form, f)) || null,
+        ]),
+      )
+    : {};
 const saved = (form: FormData) => withParam(back(form), "saved", "1");
 
 const DUTY_ACTIONS: Record<string, FormAction> = {
@@ -3160,6 +3179,8 @@ const DUTY_ACTIONS: Record<string, FormAction> = {
       const minAge = text(form, "minAge");
       const childContact = oneOf(DUTY_CHILD_CONTACTS, text(form, "childContact")) ?? "none";
       if (!clubId || !name) return null;
+      const wrong = buyoutPriceError(form);
+      if (wrong) return wrong;
       return {
         path: `/api/v1/clubs/${clubId}/duty-types`,
         method: "POST",
@@ -3168,6 +3189,7 @@ const DUTY_ACTIONS: Record<string, FormAction> = {
           instruction: optional(text(form, "instruction")) ?? null,
           minAge: minAge === "" ? null : Number(minAge),
           childContact,
+          ...buyoutPrices(form),
         },
       };
     },
@@ -3181,6 +3203,9 @@ const DUTY_ACTIONS: Record<string, FormAction> = {
       const body: Record<string, unknown> = {};
       if (form.has("archive")) body.archived = text(form, "archive") === "archive";
       else {
+        const wrong = buyoutPriceError(form);
+        if (wrong) return wrong;
+        Object.assign(body, buyoutPrices(form));
         const minAge = text(form, "minAge");
         body.name = text(form, "name");
         body.instruction = optional(text(form, "instruction")) ?? null;
@@ -3314,10 +3339,24 @@ const DUTY_ACTIONS: Record<string, FormAction> = {
       ) {
         return null;
       }
+      // The price of buying out (P3.9), where the form has it; empty: not offered.
+      const buyout: Record<string, unknown> = {};
+      if (form.has("buyoutPrice")) {
+        const price = parseAmount(text(form, "buyoutPrice"));
+        if (price === null || price < 0) {
+          return { invalid: "invalid_input", fields: { buyoutPrice: "invalid_input" } };
+        }
+        buyout.buyoutPriceMinor = price === 0 ? null : price;
+        const days = text(form, "buyoutUntilDays");
+        if (/^\d{1,2}$/.test(days)) buyout.buyoutUntilDays = Number(days);
+        if (form.has("deskOffered")) {
+          buyout.buyoutToCashDesk = form.get("buyoutToCashDesk") === "on";
+        }
+      }
       return {
         path: `/api/v1/clubs/${clubId}/groups/${groupId}/duty-quotas`,
         method: "PUT",
-        body: { seasonId, shiftsPerPlayer },
+        body: { seasonId, shiftsPerPlayer, ...buyout },
       };
     },
     done: saved,
@@ -3616,7 +3655,14 @@ const CARPOOL_ACTIONS: Record<string, FormAction> = {
       return {
         path: `/api/v1/clubs/${clubId}/expense-claims/${claimId}/decision`,
         method: "POST",
-        body: { decision, ...(reason ? { reason } : {}) },
+        body: {
+          decision,
+          ...(reason ? { reason } : {}),
+          // "Belasta lagkassan" (P3.9), only where the form offered it.
+          ...(decision === "approve" && form.has("deskOffered")
+            ? { chargeCashDesk: form.get("chargeCashDesk") === "on" }
+            : {}),
+        },
       };
     },
     done: (form) => withParam(back(form), "decided", "1"),
@@ -4134,6 +4180,7 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 export const FORM_ACTIONS: Record<string, FormAction> = {
   ...ACCOUNTING_ACTIONS,
   ...PAYMENT_ACTIONS,
+  ...PAYOUT_ACTIONS,
   ...FEE_ACTIONS,
   ...AUTOMATION_ACTIONS_MAP,
   ...WATCH_ACTIONS,

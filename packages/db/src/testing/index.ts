@@ -14,6 +14,7 @@ import { testEnv } from "./env.ts";
 import { cloneTemplate, dropDatabase, withAdmin } from "./template.ts";
 
 export { countQueries } from "./query-counter.ts";
+export { cheapestCost, costDetails, type StatementCost } from "./statement-cost.ts";
 
 export interface TestDatabase {
   name: string;

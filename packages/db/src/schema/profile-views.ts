@@ -64,6 +64,9 @@ export const profileViews = pgTable(
     index("profile_views_club_idx").on(t.clubId, t.lastViewedAt.desc(), t.id.desc()),
     index("profile_views_viewed_idx").on(t.viewedPersonId, t.lastViewedAt.desc(), t.id.desc()),
     index("profile_views_viewer_idx").on(t.viewerPersonId),
+    index("profile_views_on_behalf_of_idx")
+      .on(t.onBehalfOfPersonId)
+      .where(sql`${t.onBehalfOfPersonId} IS NOT NULL`),
     index("profile_views_club_viewed_idx").on(t.clubId, t.viewedPersonId),
     index("profile_views_retention_idx").on(t.lastViewedAt),
   ],

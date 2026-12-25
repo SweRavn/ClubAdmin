@@ -131,6 +131,12 @@ export default function Home() {
         onPress={() => router.push("/tasks")}
         testID="open-tasks"
       />
+      {/* "Mina utlägg" (P3.9): something bought or driven for a club. */}
+      <LinkButton
+        label={t("expenses.mine")}
+        onPress={() => router.push("/expenses")}
+        testID="open-my-expenses"
+      />
       {/* Applications, waiting lists and hand-overs (P3.2, #17). */}
       <LinkButton
         label={t("mobile.joining.applications")}

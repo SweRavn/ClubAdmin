@@ -306,6 +306,8 @@ export const CashDeskEntriesQuerySchema = z.object({
   categoryId: z.uuid().optional(),
   /** Only costs without a receipt or an explanation. */
   missingReceipt: z.enum(["true", "false"]).optional(),
+  /** Only this entry (a voucher's link to it, P3.9). */
+  entryId: z.uuid().optional(),
   cursor: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });

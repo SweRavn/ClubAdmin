@@ -1306,7 +1306,9 @@
     "training_picture_unknown": "En av bilderna går inte att använda. Ta bort den och ladda upp den igen.",
     "training_plan_unknown": "Övningen eller passet går inte att välja längre. Ladda om sidan och försök igen.",
     "training_plans_off": "Träningsplaner är avstängda för gruppen.",
-    "budget_paper_kind_required": "Välj minst ett underlag."
+    "budget_paper_kind_required": "Välj minst ett underlag.",
+    "payout_nothing_chosen": "Välj minst ett utlägg att betala ut.",
+    "claim_receipt_needed": "Lägg till ett kvitto, eller skriv varför det saknas."
   },
   "memberExport": {
     "columns": {
@@ -5824,7 +5826,7 @@
   },
   "expenses": {
     "mine": "Mina utlägg",
-    "mineIntro": "Begär milersättning för dina körningar och se besluten.",
+    "mineIntro": "Begär ersättning för det du har köpt eller kört åt föreningen, och följ dina utlägg tills pengarna är utbetalda.",
     "submitted": "Utlägget är skickat för attest.",
     "new": "Ny milersättning",
     "notInPlan": "Föreningens plan omfattar inte utlägg.",
@@ -5857,7 +5859,77 @@
     "exportHint": "Attesterade utlägg i perioden som CSV; de markeras som exporterade.",
     "from": "Från",
     "to": "Till",
-    "download": "Ladda ner CSV"
+    "download": "Ladda ner CSV",
+    "chooseClub": "Välj förening för att göra ett nytt utlägg",
+    "forClub": "Föreningen",
+    "paidOn": "Utbetalt {date}",
+    "vatOf": "varav moms {amount}",
+    "receiptLink": "Kvitto {number}",
+    "receiptScanning": "Kvittot kontrolleras",
+    "noReceipt": "Inget kvitto: {explanation}",
+    "kinds": {
+      "mileage": "Milersättning",
+      "purchase": "Inköp"
+    },
+    "purchase": {
+      "title": "Nytt utlägg",
+      "intro": "För något du har köpt och betalat själv. Lägg till ett foto av kvittot, eller en PDF. Saknas kvittot skriver du varför.",
+      "line": "Rad {number}",
+      "what": "Vad du köpte",
+      "amount": "Belopp ({currency})",
+      "vat": "Varav moms (om det står på kvittot)",
+      "date": "Köpt den",
+      "category": "Kostnadskategori",
+      "for": "Vem köpet var för",
+      "club": "Föreningen, inte en viss grupp",
+      "more": "Fler rader",
+      "receipts": "Kvitton (JPEG, PNG eller PDF)",
+      "explanation": "Varför kvitto saknas"
+    },
+    "account": {
+      "title": "Konto för utbetalningar",
+      "intro": "Hit betalar föreningen dina utlägg. Efter att du har sparat visas bara de sista siffrorna. Att spara kräver tvåstegsverifiering, och du får ett mejl när kontot ändras.",
+      "kind": "Slags konto",
+      "kinds": {
+        "se_account": "Bankkonto",
+        "bankgiro": "Bankgiro",
+        "plusgiro": "Plusgiro",
+        "no_account": "Kontonummer",
+        "iban": "IBAN"
+      },
+      "number": "Nummer",
+      "numberHint": "Ett svenskt bankkonto skrivs med clearingnummer först.",
+      "holder": "Kontohavarens namn",
+      "holderHint": "Så som banken har det. Namnet står i betalningen till banken.",
+      "save": "Spara kontot",
+      "change": "Byt eller ta bort kontot",
+      "remove": "Ta bort kontot",
+      "changed": "sparat {date}",
+      "saved": "Kontot är sparat.",
+      "removed": "Kontot är borttaget."
+    },
+    "desk": {
+      "charge": "Belasta lagkassan",
+      "charged": "Lagkassan bär kostnaden när utlägget betalas ut."
+    },
+    "ownAttest": "Det här är ditt eget utlägg. Någon annan måste attestera det.",
+    "ownPay": "Det här är ditt eget utlägg. Någon annan måste betala ut det.",
+    "inBatch": "Ingår i en utbetalning",
+    "markedPaid": "Utlägget är markerat som utbetalt.",
+    "pay": {
+      "title": "Redan betalt på annat sätt",
+      "date": "Betalat den",
+      "from": "Hur pengarna gick",
+      "bank": "Via banken",
+      "cash": "Kontant",
+      "note": "Anteckning",
+      "submit": "Markera som utbetalt"
+    },
+    "app": {
+      "addLine": "Lägg till en rad",
+      "removeLine": "Ta bort raden",
+      "accountOnWeb": "Kontot som föreningen betalar till anger du på webben, under Mina utlägg."
+    }
   },
   "duties": {
     "title": "Arbetspass",
@@ -5940,7 +6012,46 @@
     "who": "Vem",
     "addTypes": "Lägg till typer av arbetspass",
     "needsCheck": "Passet kräver ett giltigt utdrag ur belastningsregistret, som föreningen inte har sett från dig.",
-    "missingCheck": "Saknar giltigt registerutdrag"
+    "missingCheck": "Saknar giltigt registerutdrag",
+    "buyout": {
+      "title": "Köp loss",
+      "boughtOut": "{count, plural, one {# friköpt} other {# friköpta}}",
+      "waiting": "{count, plural, one {# pass} other {# pass}} att köpa loss, {amount}: inte betalt",
+      "cancel": "Ångra friköpet",
+      "intro": "Kan ni inte ta passen? {name} kan köpas loss för {price} per pass. Passet räknas när det är betalt.",
+      "what": "Vad ni köper loss",
+      "shares": "{count, plural, one {# pass} other {# pass}}, {amount}",
+      "shift": "{title}, {amount}",
+      "untilDays": "{days, plural, =0 {Ett pass kan köpas loss ända till det börjar.} one {Ett pass kan köpas loss till och med dagen före.} other {Ett pass kan köpas loss till och med # dagar före.}}",
+      "confirm": "Köp loss och gå till betalningen",
+      "done": "Friköpet är sparat. Betala det under Avgifter och betalningar.",
+      "cancelledNotice": "Friköpet är ångrat.",
+      "default": "Vanligt pris för att köpa loss ett pass",
+      "cap": "Högsta pris",
+      "typeHint": "Varje grupp väljer själv om pass går att köpa loss, och till vilket pris. Tomt: inget förslag och inget högsta pris.",
+      "price": "Pris för att köpa loss ett pass ({currency})",
+      "days": "Senast så många dagar före passet",
+      "toDesk": "Pengarna går till lagkassan",
+      "quotaHint": "Utan pris går det inte att köpa loss pass i gruppen.",
+      "column": "Friköpta",
+      "listTitle": "Friköpta pass",
+      "none": "Ingen har köpt loss några pass den här säsongen.",
+      "statuses": {
+        "open": "inte betalt",
+        "paid": "betalt",
+        "cancelled": "ångrat",
+        "refunded": "återbetalt"
+      },
+      "byHand": "fört in för hand",
+      "markTitle": "För in ett friköp som är betalt på annat sätt",
+      "markHint": "Till exempel kontant till dig. Finns det ett obetalt friköp för spelaren, ångra det först.",
+      "count": "Antal pass",
+      "amount": "Betalat ({currency})",
+      "paidOn": "Betalat den",
+      "received": "Hur pengarna kom",
+      "mark": "Spara friköpet",
+      "marked": "Friköpet är sparat."
+    }
   },
   "plugins": {
     "title": "Tillägg",
@@ -6908,7 +7019,10 @@
         "swish": "Swish",
         "fake": "Testbetalning (inga riktiga pengar)"
       }
-    }
+    },
+    "receiptPdf": "Kvitto som PDF",
+    "receiptPdfPending": "Kvittot som PDF skapas och finns här om en liten stund.",
+    "refundReceiptPdf": "Kvitto på återbetalningen"
   },
   "fees": {
     "pdf": {
@@ -6968,7 +7082,8 @@
       "plans": "Avgifter",
       "runs": "Fakturering",
       "reminders": "Påminnelser",
-      "settings": "Inställningar"
+      "settings": "Inställningar",
+      "credits": "Tillgodo"
     },
     "summary": {
       "amount": "Belopp",
@@ -7158,7 +7273,28 @@
     "payerIs": "Fakturorna går till",
     "payerNone": "Ingen kan betala barnets avgifter ännu.",
     "payerChoose": "Ändra betalare",
-    "referenceLabel": "Referens"
+    "referenceLabel": "Referens",
+    "credits": {
+      "title": "Tillgodo",
+      "mineHint": "Dras av på nästa faktura från föreningen.",
+      "intro": "Pengar som betalare har kvar hos föreningen. De dras av automatiskt vid nästa fakturering.",
+      "empty": "Ingen betalare har något tillgodo.",
+      "sources": {
+        "overpayment": "Betalat för mycket",
+        "credit_note": "Kreditfaktura"
+      },
+      "payerLeft": "Betalar inte längre för någon i föreningen. Betala tillbaka pengarna.",
+      "refundTitle": "Betalt tillbaka i stället",
+      "refundedOn": "Betalt tillbaka den",
+      "refundSubmit": "Spara återbetalningen",
+      "refunded": "Återbetalningen är sparad.",
+      "used": "varav tillgodo {amount}",
+      "overpayment": "Om det är för mycket",
+      "keep": "Spara resten som tillgodo",
+      "refundLater": "Betala tillbaka resten",
+      "save": "Spara som tillgodo",
+      "saveHint": "Det som redan är betalt dras av på nästa faktura i stället för att betalas tillbaka."
+    }
   },
   "automations": {
     "title": "Automatiseringar",
@@ -9518,6 +9654,22 @@
       "write": "Skriv och spara. Bara du ser utkastet tills du väljer ”Visa för föreningens ledare”.",
       "item": "Så här ser den ut för andra ledare. Kopiera den om du vill göra en egen variant.",
       "plan": "Bara ledarna ser planen. Välj övningar och pass ur träningsbanken. En ändring på en aktivitet gäller bara den, inte hela serien."
+    },
+    "payouts": {
+      "club": "Här betalar föreningen ut attesterade utlägg, flera på en gång.",
+      "new": "Välj vilka attesterade utlägg som ska betalas ut nu, och hur. Dina egna måste någon annan betala.",
+      "batch": "Betala i banken först, och markera sedan utbetalningen som betald. Prova en liten fil första gången."
+    },
+    "expenses": {
+      "account": "Föreningen betalar dina utlägg till kontot. Bara de som betalar ut ser hela numret, och varje gång loggas.",
+      "claim": "Skicka in det du har köpt eller kört åt föreningen. Någon annan attesterar det innan pengarna betalas ut.",
+      "attest": "Kontrollera utlägg och kvitton, och attestera eller avslå. Dina egna måste någon annan ta."
+    },
+    "fees": {
+      "credits": "Betalar någon för mycket sparas pengarna här och dras av på nästa faktura."
+    },
+    "duties": {
+      "plan": "Här planerar du gruppens pass och hur många varje spelare ska göra. Du bestämmer också om de går att köpa loss, och till vilket pris."
     }
   },
   "budgets": {
@@ -9712,5 +9864,82 @@
       "claims": "Godkända utlägg och milersättning",
       "buyouts": "Friköpta arbetspass"
     }
+  },
+  "payouts": {
+    "title": "Utbetalningar",
+    "intro": "Attesterade utlägg betalas ut samlat: en betalfil till banken, eller en lista att betala efter i internetbanken.",
+    "new": "Ny utbetalning",
+    "approvedClaims": "Visa attesterade utlägg",
+    "empty": "Inga utbetalningar ännu.",
+    "payments": "{count, plural, one {# betalning} other {# betalningar}}",
+    "payOn": "betalas {date}",
+    "statuses": {
+      "draft": "Inte skickad",
+      "sent": "Väntar på banken",
+      "paid": "Betald",
+      "cancelled": "Avbruten"
+    },
+    "itemStatuses": {
+      "pending": "Inte betald",
+      "paid": "Betald",
+      "failed": "Misslyckades",
+      "cancelled": "Avbruten"
+    },
+    "methods": {
+      "bank_file": "Betalfil till banken",
+      "manual": "Betala för hand i internetbanken",
+      "swish": "Swish"
+    },
+    "notes": {
+      "no_account": "Har inte angett något konto. Be personen fylla i det under Mina utlägg.",
+      "no_phone": "Saknar mobilnummer för Swish.",
+      "no_personal_id": "Saknar personnummer, som Swish kräver.",
+      "account_changed": "Kontot har ändrats efter att utlägget attesterades. Fråga personen, gärna på telefon, att ändringen stämmer.",
+      "taxable": "Milersättningen är högre än den skattefria. Skillnaden är skattepliktig och måste redovisas av föreningen."
+    },
+    "back": "Tillbaka till Utbetalningar",
+    "newIntro": "Utlägg som är attesterade och inte utbetalda. Alla utlägg för samma person blir en betalning. Bocka ur det som ska vänta.",
+    "method": "Så här betalas det",
+    "payOnLabel": "Dag då banken ska betala",
+    "group": "Grupp",
+    "kind": "Slag",
+    "all": "Alla",
+    "decidedBefore": "Attesterade före",
+    "show": "Visa",
+    "ownClaims": "{count, plural, one {Ett av utläggen är ditt eget} other {# av utläggen är dina egna}} och är inte med här. Ingen betalar ut sina egna utlägg: någon annan måste göra det.",
+    "nothing": "Det finns inga utlägg att betala ut.",
+    "previewTotal": "{count, plural, one {# betalning} other {# betalningar}}, totalt {total}",
+    "approvedOn": "attesterat {date}",
+    "moreThanFits": "Det finns fler utlägg än en utbetalning rymmer. Gör en till efter den här.",
+    "tryFirst": "Prova först med en liten fil, till exempel ett enda litet utlägg, och se att din bank tar emot den. Filen följer bankernas format (pain.001), men vi har inte kunnat pröva den mot varje bank.",
+    "create": "Skapa utbetalningen",
+    "created": "Utbetalningen är skapad. Inga pengar har gått än.",
+    "batchTitle": "Utbetalning {label}",
+    "madeBy": "gjord av",
+    "ownInBatch": "Ett av utläggen är ditt eget, så någon annan måste betala den här utbetalningen.",
+    "steps": "Betala ut",
+    "fileHelp": "Ladda ner filen, läs in den i internetbanken och godkänn betalningen där. Filen innehåller fullständiga kontonummer: ta bort den när banken har fått den.",
+    "downloadFile": "Ladda ner betalfilen",
+    "openList": "Visa listan att betala efter",
+    "start": "Starta utbetalningarna",
+    "started": "Utbetalningarna är startade. Statusen uppdateras när svaren kommer.",
+    "paidHelp": "När banken har betalat: markera det här. Då får medlemmarna se att pengarna är utbetalda, och utbetalningen bokförs om föreningen har sin bokföring här.",
+    "paidOnLabel": "Dagen banken betalade",
+    "markPaid": "Markera som betald",
+    "paidNotice": "Utbetalningen är markerad som betald.",
+    "items": "Betalningar",
+    "account": "konto •••• {digits}",
+    "noAccount": "inget konto",
+    "accountLabel": "Konto",
+    "cancelTitle": "Avbryt utbetalningen",
+    "cancelHelp": "Bara om banken inte har betalat. Utläggen blir fria att betala ut igen.",
+    "cancelReason": "Skäl",
+    "cancel": "Avbryt",
+    "cancelledNotice": "Utbetalningen är avbruten. Utläggen kan betalas ut igen.",
+    "listTitle": "Lista att betala efter",
+    "listIntro": "Betala en i taget i internetbanken, med meddelandet nedan. Listan visar fullständiga kontonummer, och varje visning loggas.",
+    "backToBatch": "Tillbaka till utbetalningen",
+    "to": "Till",
+    "message": "Meddelande"
   }
 }

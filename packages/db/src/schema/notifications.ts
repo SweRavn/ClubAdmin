@@ -133,6 +133,9 @@ export const notificationDeliveries = pgTable(
     index("notification_deliveries_push_sent_idx")
       .on(t.sentAt)
       .where(sql`${t.channel} = 'push' AND ${t.status} = 'sent'`),
+    index("notification_deliveries_push_device_idx")
+      .on(t.pushDeviceId)
+      .where(sql`${t.pushDeviceId} IS NOT NULL`),
     index("notification_deliveries_created_idx").on(t.createdAt),
   ],
 );

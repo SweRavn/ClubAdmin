@@ -8,8 +8,8 @@
 //   fee with the fake provider; Elsa's training fee is invoiced to her and
 //   open (Playwright pays it). Erik's membership invoice for
 //   himself and Maja is overdue with one reminder. Johan's was credited and
-//   issued again. Sara registered Mikael's bank giro payment by hand. The
-//   generated F2017 players have no guardian who pays: the run lists them.
+//   issued again. Sara registered Mikael's bank giro payment by hand, 50 kr
+//   too much, kept as a credit. The generated F2017 players have no guardian who pays: the run lists them.
 //   Leaders see whether their players have paid.
 // - FIL (Kari, accrual method, a Norwegian account, KID references): the
 //   membership fee in NOK; Lars's invoice was paid by bank transfer.
@@ -131,10 +131,11 @@ export const feesDemoStep: DemoStep = {
     const started = await payments.start(anna, annaInvoice.payment_request_id, { method: "fake" });
     await payments.refreshForPayer(anna, started.payment!.id);
 
-    // Sara registered Mikael's bank giro payment (supporting member).
+    // Sara registered Mikael's bank giro payment (supporting member): 50 kr
+    // too much, kept as a credit for his next invoice (P3.9).
     const mikaelInvoice = await invoiceOf(sara, "mikael", membershipRun.runId);
     await fees.registerPayment(sara, mikaelInvoice.id, {
-      amountMinor: Number(mikaelInvoice.total_minor),
+      amountMinor: Number(mikaelInvoice.total_minor) + 5_000,
       paidOn: iso(now - 3 * DAY),
     });
 
