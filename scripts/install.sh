@@ -139,7 +139,7 @@ if [ ! -f "$ENV_FILE" ]; then
   # Dummies of .env.example that auth:configure must not take for real values.
   for key in AUTH_AUDIENCE AUTH_PROJECT_ID AUTH_WEB_CLIENT_ID AUTH_WEB_CLIENT_SECRET \
     AUTH_MOBILE_CLIENT_ID ZITADEL_API_TOKEN ZITADEL_LOGIN_TOKEN \
-    ZITADEL_PASSWORD_CHECK_KEY ZITADEL_LOGIN_EVENTS_KEY SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
+    ZITADEL_PASSWORD_CHECK_KEY ZITADEL_LOGIN_EVENTS_KEY ZITADEL_ADMIN_EMAIL SMTP_URL BACKUP_S3_ACCESS_KEY_ID \
     BACKUP_S3_SECRET_ACCESS_KEY FILES_SOURCE_S3_ACCESS_KEY_ID FILES_SOURCE_S3_SECRET_ACCESS_KEY \
     FILES_REPLICA_S3_ACCESS_KEY_ID FILES_REPLICA_S3_SECRET_ACCESS_KEY \
     OPS_FILES_REPLICA_S3_ENDPOINT AUDIT_STREAM_S3_ENDPOINT AUDIT_STREAM_S3_ACCESS_KEY_ID \
@@ -213,8 +213,8 @@ if [ "$(env_get CADDY_TLS)" != internal ] &&
 fi
 # In single quotes: Docker compose would replace a $ in a password.
 [ -z "$smtp_url" ] || env_set SMTP_URL "'$smtp_url'"
-# Zitadel sends through the same server (verification, password reset). It takes
-# the settings when it creates its instance: later, change them in its console.
+# Zitadel sends through the same server (verification, password reset):
+# auth:configure below gives it these settings, on reruns too.
 if [[ "$smtp_url" =~ ^smtps?://(([^:@/]*)(:([^@/]*))?@)?([^:@/?]+)(:([0-9]+))? ]]; then
   smtp_match=("${BASH_REMATCH[@]}")
   url_decode() { printf '%b' "${1//%/\\x}"; }
@@ -282,6 +282,9 @@ if [ "$(env_get TEST_SERVER)" = true ]; then
   env_default MAIL_ALLOWED_RECIPIENTS "$recipients"
 fi
 env_default LAGANDA_IMAGE_PREFIX "$DEFAULT_IMAGE_PREFIX"
+# The sender of .env.example is a dummy no mail server accepts; earlier versions
+# of this script kept it.
+[ "$(env_get MAIL_FROM_ADDRESS)" != noreply@laganda.test ] || env_set MAIL_FROM_ADDRESS ""
 env_default MAIL_FROM_ADDRESS "noreply@$(env_get APP_DOMAIN)"
 env_default ZITADEL_ADMIN_EMAIL "zitadel-admin@$(env_get APP_DOMAIN)"
 
