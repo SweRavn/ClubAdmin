@@ -19,15 +19,3 @@ export function EmptyState({ title, children, actions, headingLevel = 2 }: Empty
     </div>
   );
 }
-
-/** Placeholder lines while a section loads. */
-export function Skeleton({ lines = 3, label }: { lines?: number; label: string }) {
-  return (
-    <div role="status" aria-live="polite" className="animate-pulse space-y-2">
-      <span className="sr-only">{label}</span>
-      {Array.from({ length: lines }, (_, i) => (
-        <div key={i} className={`h-4 rounded-sm bg-surface ${i % 2 ? "w-2/3" : "w-full"}`} />
-      ))}
-    </div>
-  );
-}

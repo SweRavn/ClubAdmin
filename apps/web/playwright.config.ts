@@ -193,5 +193,11 @@ export default defineConfig({
         { name: "budgets", testMatch: /budgets\.spec\.ts/, dependencies: ["training-plans"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["budgets"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
+        // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
+        {
+          name: "no-javascript",
+          testMatch: /no-javascript\.spec\.ts/,
+          dependencies: ["profile"],
+        },
       ],
 });
