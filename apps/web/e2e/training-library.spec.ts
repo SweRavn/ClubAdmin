@@ -18,6 +18,12 @@ const DRAWING = fileURLToPath(
 const MARK = Date.now().toString(36);
 const EXERCISE = `Passning ${MARK}`;
 const SESSION = `Onsdag ${MARK}`;
+/** Holds a request until the test lets it go. */
+const gate = () => {
+  let open = () => {};
+  const opened = new Promise<void>((resolve) => (open = resolve));
+  return { opened, open: () => open() };
+};
 let exercisePath = "";
 let sessionPath = "";
 
@@ -72,6 +78,64 @@ test("an exercise with a picture is written as a draft", async ({ page }) => {
   await expect(page.getByTestId("training-status")).toContainText("Utkast");
   await expect(page.getByTestId("training-version")).toContainText("Bollar");
   await expect(page.getByTestId("training-version").locator("strong")).toHaveText("två och två");
+});
+
+test("what is typed before the page's scripts have started is kept", async ({ page }) => {
+  await loginAs(page, PERSONAS.erik, { returnTo: exercisePath });
+  const scripts = gate();
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await scripts.opened;
+    await route.continue();
+  });
+  const posted: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") posted.push(r.isNavigationRequest() ? "page" : "in place");
+  });
+  await page.goto(`${exercisePath}/edit`, { waitUntil: "commit" });
+  const equipment = page.getByTestId("training-form").locator('[name="equipment"]');
+  await equipment.fill("Bollar och koner");
+  await page.getByTestId("training-picture-file").setInputFiles(DRAWING);
+  await page.getByTestId("training-picture-upload").click();
+  scripts.open();
+  // Sent once the scripts are there, in place: the other form is as it was left.
+  await expect(page.getByTestId("picture-row")).toHaveCount(2);
+  expect(posted).toEqual(["in place"]);
+  await expect(equipment).toHaveValue("Bollar och koner");
+  // It counts as typed: leaving asks.
+  await page.getByTestId("training-read").click();
+  await expect(page.getByTestId("unsaved-dialog")).toBeVisible();
+});
+
+test("a link clicked while the form is being saved waits for the answer", async ({ page }) => {
+  await loginAs(page, PERSONAS.erik, { returnTo: `${exercisePath}/edit` });
+  const equipment = page.getByTestId("training-form").locator('[name="equipment"]');
+  const save = /\/actions\/training-save$/;
+  await page.waitForLoadState("networkidle");
+  // It could not be saved: the page stays, with what was typed, and leaving asks.
+  const failure = gate();
+  await page.route(save, async (route) => {
+    await failure.opened;
+    await route.fulfill({ json: { redirect: `${exercisePath}/edit?error=failed` } });
+  });
+  await equipment.fill("Västar");
+  await page.getByTestId("training-save").click();
+  await page.getByTestId("training-read").click();
+  failure.open();
+  await expect(page).toHaveURL(/error=failed/);
+  await expect(equipment).toHaveValue("Västar");
+  await page.getByTestId("training-read").click();
+  await page.getByTestId("unsaved-stay").click();
+  // Saved: the link is followed then, and the page shows it.
+  const success = gate();
+  await page.unroute(save);
+  await page.route(save, async (route) => {
+    await success.opened;
+    await route.continue();
+  });
+  await page.getByTestId("training-save").click();
+  await page.getByTestId("training-read").click();
+  success.open();
+  await expect(page.getByTestId("training-version")).toContainText("Västar");
 });
 
 test("a session is built from exercises and shown to the leaders", async ({ page }) => {

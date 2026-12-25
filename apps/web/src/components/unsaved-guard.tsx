@@ -6,7 +6,9 @@
 // sidan"). With `draft` the form's values are also kept in this browser
 // (localStorage, per person and form, never sent to the server) while the
 // user types, and the form offers to continue them the next time it is
-// opened. A successful submit clears the draft. Without JavaScript nothing
+// opened. A successful submit clears the draft. While a form is being sent
+// a link inside the app waits for the answer (every form): the page is left
+// once it is saved, and stays, with the error, if it was not. Without JavaScript nothing
 // of this happens and the form works as before.
 
 import {
@@ -104,6 +106,24 @@ function fillForm(form: HTMLFormElement, fields: [string, string][]): void {
   }
 }
 
+const lines = (value: string) => value.replace(/\r\n?/g, "\n");
+/** Whether a field says something else than the server wrote in it. */
+function isChanged(element: Element): boolean {
+  if (element instanceof HTMLTextAreaElement)
+    return lines(element.value) !== lines(element.defaultValue);
+  if (element instanceof HTMLSelectElement) {
+    const options = Array.from(element.options);
+    // Without a chosen option in the HTML the browser shows the first.
+    if (!element.multiple && !options.some((o) => o.defaultSelected))
+      return element.selectedIndex > 0;
+    return options.some((o) => o.selected !== o.defaultSelected);
+  }
+  if (!(element instanceof HTMLInputElement) || element.type === "hidden") return false;
+  if (element.type === "checkbox" || element.type === "radio")
+    return element.checked !== element.defaultChecked;
+  return element.type === "file" ? element.value !== "" : element.value !== element.defaultValue;
+}
+
 /** A plain left click on a link to another page of this site. */
 function leavingLink(event: MouseEvent): string | null {
   if (event.defaultPrevented || event.button !== 0) return null;
@@ -130,6 +150,10 @@ export function useUnsavedGuard({
   draftKey: string | null;
 }) {
   const dirty = useRef(false);
+  /** The form is being sent: what was changed meanwhile, and the link that waits. */
+  const sending = useRef(false);
+  const changedMeanwhile = useRef(false);
+  const waiting = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [stored, setStored] = useState<Stored | null>(null);
@@ -138,8 +162,13 @@ export function useUnsavedGuard({
     if (draftKey) setStored(readDraft(draftKey));
   }, [draftKey]);
 
+  // What was typed before the page's scripts had started counts too.
   useEffect(() => {
-    if (!enabled) return;
+    if (enabled && Array.from(formRef.current?.elements ?? []).some(isChanged))
+      dirty.current = true;
+  }, [enabled, formRef]);
+
+  useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!dirty.current) return;
       event.preventDefault();
@@ -147,12 +176,14 @@ export function useUnsavedGuard({
       event.returnValue = "";
     };
     const onClick = (event: MouseEvent) => {
-      if (!dirty.current) return;
+      if (!dirty.current && !sending.current) return;
       const href = leavingLink(event);
       if (!href) return;
       event.preventDefault();
       event.stopPropagation();
-      setPending(href);
+      // Leaving now would cut the sending off, without a word.
+      if (sending.current) waiting.current = href;
+      else setPending(href);
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("click", onClick, true);
@@ -160,31 +191,53 @@ export function useUnsavedGuard({
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("click", onClick, true);
     };
-  }, [enabled]);
+  }, []);
 
   const onChange = useCallback(() => {
     if (!enabled) return;
     dirty.current = true;
+    changedMeanwhile.current = true;
     const form = formRef.current;
     if (!draftKey || !form) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => writeDraft(draftKey, form), 300);
   }, [enabled, draftKey, formRef]);
 
-  /** Before the form is sent: the page may change, so nothing to ask. */
-  const onSubmitting = useCallback(() => {
+  /** Our own code loads another page: nothing to ask. */
+  const release = useCallback(() => {
+    sending.current = false;
+    waiting.current = null;
     dirty.current = false;
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  /** The form came back with an error: its changes are still unsaved. */
+  /** The form is sent with fetch: it is unsaved until the answer is here. */
+  const onSending = useCallback(() => {
+    sending.current = true;
+    changedMeanwhile.current = false;
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  /** The form came back with an error: its changes are still unsaved, and seen here. */
   const onFailed = useCallback(() => {
+    sending.current = false;
+    waiting.current = null;
     if (enabled) dirty.current = true;
   }, [enabled]);
 
-  /** Saved: the draft is done with. */
-  const onSaved = useCallback(() => {
+  /**
+   * Saved: the draft is done with. Returns the link that waited, to follow
+   * now; if more was typed meanwhile, the user is asked first.
+   */
+  const onSaved = useCallback((): string | null => {
     if (draftKey) removeDraft(draftKey);
+    const href = waiting.current;
+    sending.current = false;
+    waiting.current = null;
+    dirty.current = changedMeanwhile.current;
+    if (!href || !dirty.current) return href;
+    setPending(href);
+    return null;
   }, [draftKey]);
 
   const stay = useCallback(() => setPending(null), []);
@@ -214,7 +267,8 @@ export function useUnsavedGuard({
     pending,
     stored,
     onChange,
-    onSubmitting,
+    release,
+    onSending,
     onFailed,
     onSaved,
     stay,
@@ -343,7 +397,7 @@ export function GuardedForm({
         ref={formRef}
         onInput={unsaved.onChange}
         onChange={unsaved.onChange}
-        onSubmit={unsaved.onSubmitting}
+        onSubmit={unsaved.release}
       >
         {children}
       </form>

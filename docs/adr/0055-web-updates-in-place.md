@@ -62,6 +62,16 @@ svaret"), while the mobile app answers with one tap. About 190 actions on
    rejects a form that reloads the page for a change on the same page, and
    a single choice that needs a separate "Save".
 
+8. **Nothing typed is lost while the page starts or a form is sent**
+   (2026-12-25). A form that is sent before the page's scripts have started
+   would load the page again and empty its other forms. A small script in the
+   HTML (`early-submits.tsx`, with the page's CSP nonce) holds the send until
+   the form's own code is there, at most 15 seconds, then it is posted as
+   without JavaScript. What was typed before that counts as unsaved. While a
+   form is being sent, a link inside the app waits for the answer: it is
+   followed when the form is saved; if it was not, the page stays with the
+   error and what was typed. Closing the tab meanwhile asks (`guard`).
+
 **Consequences.** One client component and a JSON answer from the BFF
 action route; Playwright tests check that the page did not reload (a marker
 in `window` survives) and that focus stays. Error codes keep coming from

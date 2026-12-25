@@ -7,7 +7,8 @@
 // focus and open sections stay, and the notice or error appears. When it is
 // another page (something created, deleted, left), the browser loads it, so
 // the whole frame is current there too. Without JavaScript the plain form posts and redirects
-// as before; any unexpected answer falls back to the plain post.
+// as before; any unexpected answer falls back to the plain post. A form
+// sent before this code had started is held until then (early-submits.tsx).
 
 import type { Challenge } from "@laganda/shared";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,6 +25,13 @@ import {
 
 /** The header the action route checks (server/http.ts ENHANCED_HEADER). */
 const ENHANCED_HEADER = "x-laganda-enhanced";
+
+declare global {
+  interface Window {
+    /** Forms sent before their code had started, with the button (early-submits.tsx). */
+    lagandaHeld?: Map<HTMLFormElement, HTMLElement | null>;
+  }
+}
 
 export function EnhancedForm({
   action,
@@ -70,6 +78,17 @@ export function EnhancedForm({
     draftKey: draft?.key ?? null,
   });
 
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = "true";
+    const held = window.lagandaHeld;
+    if (!held?.has(form)) return;
+    const submitter = held.get(form) ?? null;
+    held.delete(form);
+    form.requestSubmit(submitter?.isConnected ? submitter : null);
+  }, []);
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     if (native.current) return;
     const form = event.currentTarget;
@@ -77,8 +96,9 @@ export function EnhancedForm({
     event.preventDefault();
     if (busy) return;
     setBusy(true);
-    unsaved.onSubmitting();
+    unsaved.onSending();
     const fallback = () => {
+      unsaved.release();
       native.current = true;
       form.requestSubmit(submitter);
     };
@@ -108,20 +128,21 @@ export function EnhancedForm({
       const answered =
         typeof body.redirect === "string" ? new URL(body.redirect, window.location.origin) : null;
       const failed = ["error", "draft"].some((key) => answered?.searchParams.has(key));
-      if (failed) unsaved.onFailed();
+      const goTo = (url: string) => {
+        unsaved.release();
+        window.location.assign(url);
+      };
       // The session was gone: nothing was saved, and the draft is there after
       // the login.
-      else if (answered?.pathname !== "/login") unsaved.onSaved();
-      if (typeof body.external === "string") {
-        window.location.assign(body.external);
-        return;
-      }
+      let next: string | null = null;
+      if (failed) unsaved.onFailed();
+      else if (answered?.pathname !== "/login") next = unsaved.onSaved();
+      if (typeof body.external === "string") return goTo(body.external);
       if (typeof body.redirect !== "string" || !body.redirect.startsWith("/")) return fallback();
       const target = new URL(body.redirect, window.location.origin);
-      if (target.pathname !== pathname) {
-        window.location.assign(target.toString());
-        return;
-      }
+      // The link that was clicked meanwhile, now that it is saved.
+      if (next) return goTo(next);
+      if (target.pathname !== pathname) return goTo(target.toString());
       // In place: the same page again from the server, scroll kept (ADR 0055).
       startTransition(() => {
         router.replace(`${target.pathname}${target.search}`, { scroll: false });
