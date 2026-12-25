@@ -121,7 +121,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.13 Training plan library](P3.13-training-library.md) (parts A–D) | P3.1 |
 | [P3.14 User documentation and help in the apps](P3.14-user-help.md) (parts A–E) | the frame: —; the texts: the screens they describe |
 | [P3.15 Integration plugins and facility booking](P3.15-facility-booking.md) (parts A–F) | P3.7; part F: P3.11 |
-| [P3.26 The operator console and the care of the database](P3.26-operator-console.md) (parts A–F) | part A: —; the rest: ADR 0084 decided; part F: D.1 |
+| [P3.26 The operator console and the care of the database](P3.26-operator-console.md) (parts A–F) | part A: —; B–E: P3.16, P3.17; part F: D.1 |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions

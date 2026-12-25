@@ -1,7 +1,7 @@
 # 0084 — The operator console: prepared actions, and never a way round the clubs
 
-**Status:** Proposed 2026-12-25 (P3.26), for the maintainer to decide. Points
-marked _open_ are the questions in the prompt. Builds on ADR 0025
+**Status:** Accepted (the maintainer's decisions of 2026-12-25). Not built
+(P3.26). Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -24,7 +24,8 @@ attacker can find: one login that reaches everything.
    of the club, its administrators' number, jobs, invoices) is enough for most
    help. The rest needs the club's own yes: `support_access_grants`, given by a
    club manager for a chosen time, ended at any time, visible in the club's log.
-   Protected persons stay hidden also then (ADR 0022).
+   Protected persons stay hidden also then (ADR 0022). There is no exception
+   for emergencies.
 4. **Several kinds of operator.** Capabilities (`support`, `clubs`,
    `billing`, `messages`, `maintenance`, `operators`) instead of one role
    that may do everything. A volunteer in support gets `support` and nothing
@@ -36,7 +37,8 @@ attacker can find: one login that reaches everything.
    `auto-updates.sh`). It knows a fixed list of actions, takes only signed
    releases of this repository that are newer than the running one, and can
    be switched off on the host. Someone who takes over the console can at worst
-   install a genuine release.
+   install a genuine release. Production gets it after a week on the test
+   server.
 6. **App updates are signed elsewhere.** The key stays on the maintainer's
    computer (P3.17). The console shows published updates, and releases to
    production, pauses and withdraws what is already signed.
@@ -44,11 +46,13 @@ attacker can find: one login that reaches everything.
    or everyone, as inbox, push and email. Critical ones (security, personal
    data) cannot be opted out of and ask for a confirmation that they were
    read. The sender sees numbers and which clubs have not confirmed, never
-   names or addresses. News is opt-out for the person (_open_).
+   names or addresses. News
+   goes to club managers, who may turn it off, and to all members only when the
+   operator chooses it.
 8. **The console is not the only way.** When the system is down, so is the
    console. Every action has its script in the documentation, and an encrypted
    list of the club managers' contact details follows the backup vault, to be
-   opened only with the operator's own key (_open_).
+   opened only with the operator's own key.
 9. **PostgreSQL is watched by numbers, not by its log.** A nightly job stores
    each statement's calls, time and pages from `pg_stat_statements`, which
    holds the text without values. Plans come from `EXPLAIN (GENERIC_PLAN)`,
