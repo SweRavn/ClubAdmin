@@ -85,7 +85,9 @@ services:
     shm_size: 256mb
     deploy:
       resources:
-        limits: { cpus: "2", memory: 2g }
+        # The server's own memory settings (compose.yml) follow this limit:
+        # docs/operations/production.md, "Vacuum and memory".
+        limits: { cpus: "2", memory: "${POSTGRES_MEMORY_LIMIT:-2g}" }
 
   backup:
     <<: *logging

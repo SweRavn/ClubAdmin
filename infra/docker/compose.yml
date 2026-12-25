@@ -50,6 +50,26 @@ services:
       - archive_command=/usr/local/bin/laganda-pgbackrest-archive-push %p
       - -c
       - archive_timeout=300
+      # Vacuum and analyse a table when 5 % / 2 % of it has changed, not 20 % /
+      # 10 %: a large table is cleaned in small steps. Server-wide, so new tables
+      # and the history's partitions follow (docs/operations/production.md,
+      # "Vacuum and memory").
+      - -c
+      - autovacuum_vacuum_scale_factor=0.05
+      - -c
+      - autovacuum_vacuum_insert_scale_factor=0.05
+      - -c
+      - autovacuum_analyze_scale_factor=0.02
+      # For the 2 GB production gives the container (POSTGRES_MEMORY_LIMIT in
+      # compose.prod.yml); the same in development, so that both plan alike.
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-512MB}
+      - -c
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-1400MB}
+      - -c
+      - work_mem=${POSTGRES_WORK_MEM:-8MB}
+      - -c
+      - maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-128MB}
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set in .env.local}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env.local}

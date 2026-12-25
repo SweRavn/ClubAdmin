@@ -43,6 +43,7 @@ import { bookingRetentionTask } from "./bookings.ts";
 import { budgetPapersTask, checkPeriodSumsTask } from "./budgets.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
+import { databaseMetricsTask } from "./database-metrics.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
 import {
   cleanupTask,
@@ -180,6 +181,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       defaultCountry: deps.defaultCountry ?? "SE",
     }),
     "ops:backup_metrics": backupMetricsTask(deps.db),
+    "ops:database_metrics": databaseMetricsTask(deps.db),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
     "joining:retention": joiningRetentionTask(deps.db),
     "bookings:retention": bookingRetentionTask(deps.db),
@@ -371,6 +373,7 @@ export const crontab = [
   "17 3 * * * history:maintain_partitions ?fill=2d",
   "23 4 * * * guardianships:flag_adult_wards ?fill=2d",
   "*/5 * * * * ops:backup_metrics ?max=1",
+  "*/5 * * * * ops:database_metrics ?max=1",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",

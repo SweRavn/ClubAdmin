@@ -55,6 +55,7 @@ ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user
 | `LagandaServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
 | `LagandaPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
 | `LagandaDiskFilling` / `LagandaDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
+| `LagandaVacuumBehind` / `LagandaTransactionIdsAging` | autovacuum behind on a table for two hours / the oldest transaction 600 million transactions old | warning / critical |
 | Security (S.3; what to do: `docs/operations/incident.md`) | a row-security violation; the operators changed; more than 30 exports an hour; more than 500 refused requests in 10 minutes and over 20 % of the traffic | critical / warning |
 | Logins (S.3; from Zitadel through the API) | more than 100 wrong passwords or codes in 15 minutes; more than 5 accounts locked in an hour; a second factor removed from an account with a club-wide role, an operator's or one of Zitadel's own | warning |
 | `LagandaLogsNotShipped` | the log shipper stopped, or the bucket refuses the logs, for 30 minutes | warning |

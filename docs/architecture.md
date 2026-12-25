@@ -633,6 +633,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `history:maintain_partitions` | daily 03:17 UTC | Creates history partitions ahead, drops expired ones |
 | `guardianships:flag_adult_wards` | daily 04:23 UTC | Flags (never ends) guardianships whose ward reached the adult age (highest `adultAge` of all packs, as the job cannot see the ward's clubs), audits it and publishes `guardianship.ward.adult` |
 | `ops:backup_metrics` | every 5 minutes | Reads the latest backup runs and restore verification for the backup gauges (docs/operations/backup-restore.md, "Monitoring") |
+| `ops:database_metrics` | every 5 minutes | Reads whether autovacuum keeps up, for its two gauges (docs/operations/production.md, "Vacuum and memory") |
 | `audit:stream` | every 2 minutes (with `AUDIT_STREAM_S3_*`) | Writes new audit events, IDs only, in transaction order to the object-locked audit stream bucket and moves the position in `ops.audit_stream` (S.1, docs/operations/backup-restore.md, "Audit stream") |
 | `billing:daily` | daily 04:41 UTC (billing on only) | Club by club, one transaction each (P1.13, ADR 0045): trial reminders and endings, selections and scheduled changes, invoices for periods that have started, dunning steps; the clubs with work come from `billing.due_clubs` |
 | `billing:send_invoice` | per issued invoice, credit note, reminder or resend (outbox handler `billing-send`) | Renders the PDF once (`pdfkit`, stored with its SHA-256) and emails it as an attachment to the club's invoice address |
