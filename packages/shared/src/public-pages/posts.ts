@@ -304,7 +304,9 @@ const PHONE = /(?:\+|\b0)[\d][\d\s()/-]{5,}\d/g;
 export const phoneKey = (phone: string): string => phone.replace(/\D/g, "").slice(-8);
 
 /** Email addresses (lower case) and phone numbers (phoneKey) in a text. */
-export function contactDetails(text: string): { emails: string[]; phones: string[] } {
+export function contactDetails(written: string): { emails: string[]; phones: string[] } {
+  // The digits of a mention's ID are no phone number.
+  const text = written.replace(new RegExp(`@\\{${UUID}\\}`, "gi"), "@{}");
   const emails = [...text.matchAll(EMAIL)].map((m) => m[0].toLowerCase().replace(/[.!?]+$/, ""));
   const phones = [...text.matchAll(PHONE)]
     .map((m) => m[0].replace(/\D/g, ""))
