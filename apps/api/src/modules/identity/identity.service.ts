@@ -10,6 +10,7 @@ import { ProblemError } from "../../platform/http/problem-error.ts";
 import type { AccountsService } from "../accounts/index.ts";
 import type { Principal } from "./principal.ts";
 import type { RequestLimits } from "./request-limits.ts";
+import type { SessionsService } from "./sessions.service.ts";
 import { isMfa, type VerifiedToken } from "./token-verifier.ts";
 
 interface CachedAccount {
@@ -35,11 +36,17 @@ const CACHE_MAX = 10_000;
 export class IdentityService {
   private readonly accounts: AccountsService;
   private readonly limits: RequestLimits;
+  private readonly sessions: Pick<SessionsService, "isLoginDenied">;
   private readonly cache = new Map<string, CachedAccount>();
 
-  constructor(accounts: AccountsService, limits: RequestLimits) {
+  constructor(
+    accounts: AccountsService,
+    limits: RequestLimits,
+    sessions: Pick<SessionsService, "isLoginDenied">,
+  ) {
     this.accounts = accounts;
     this.limits = limits;
+    this.sessions = sessions;
   }
 
   async resolve(token: VerifiedToken, options: ResolveOptions = {}): Promise<Principal> {
@@ -121,6 +128,11 @@ export class IdentityService {
       throw new ProblemError("unauthenticated", { detail: "verified_email_required" });
     }
     await this.limits.provisioning(options.ip ?? "unknown");
+    // Erased, and the Zitadel user waits to be deleted (or a token outlived
+    // it): not a new person (SEC-003).
+    if (await this.sessions.isLoginDenied(token.subject)) {
+      throw new ProblemError("unauthenticated", { detail: "account_deleted" });
+    }
     const account = {
       email: token.email,
       emailVerifiedAt: new Date(),

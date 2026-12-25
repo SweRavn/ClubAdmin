@@ -77,6 +77,18 @@ groups:
           summary: New passwords are not checked against known breaches (the API's log names the reason)
           runbook: docs/operations/production.md
 
+      # An account deletion or ward erasure that does not finish: tried every
+      # ten minutes, so more than two failed tries in an hour. The outcome
+      # says why (docs/operations/production.md, "Monitoring and backups").
+      - alert: LagandaErasureStuck
+        expr: |
+          sum by (outcome) (increase(laganda_erasure_runs_total{outcome!~"done|blocked"}[1h])) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "An account deletion does not finish ({{ $labels.outcome }})"
+          runbook: docs/operations/production.md
+
       # --- Security (S.3, docs/ncsc.md; what to do: docs/operations/incident.md) ---
       # `unless … offset` first: it catches a counter's very first event, for
       # which increase() says 0. Tested by alerts.test.yml.

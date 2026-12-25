@@ -54,6 +54,7 @@ ssh -L 3001:127.0.0.1:3001 root@your-server   # then http://localhost:3001, user
 | `LagandaWriteOverBudget` | another route's p95 above 200 ms for 15 minutes | warning |
 | `LagandaServerErrors` | more than 1 % 5xx answers for 10 minutes | warning |
 | `LagandaPasswordCheckUnavailable` | most breached-password checks unanswered for an hour or more (they are let through) | warning |
+| `LagandaErasureStuck` | an account deletion or ward erasure tried in vain more than twice in an hour; `outcome` says why | warning |
 | `LagandaDiskFilling` / `LagandaDiskFull` | a writable file system above 80 % / 95 % | warning / critical |
 | `LagandaVacuumBehind` / `LagandaTransactionIdsAging` | autovacuum behind on a table for two hours / the oldest transaction 600 million transactions old | warning / critical |
 | Security (S.3; what to do: `docs/operations/incident.md`) | a row-security violation; the operators changed; more than 30 exports an hour; more than 500 refused requests in 10 minutes and over 20 % of the traffic | critical / warning |

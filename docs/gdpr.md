@@ -137,7 +137,8 @@
   ward is erased too. Then `privacy:erase` checks again, leaves every club,
   ends the guardianships, deletes export files, runs `privacy.erase_person`
   as `laganda_retention`, deletes the Zitadel user and revokes every
-  session. A full guardian erases a ward without a login the same way; the
+  session. It counts as done only when the Zitadel user is gone, and is tried
+  again until then; the operator is alerted. A full guardian erases a ward without a login the same way; the
   other full guardians are told and may cancel. After a restore the ledger
   replay erases the person again.
 - **Objection / consent withdrawal:** one click per consent; effects apply
