@@ -3,7 +3,7 @@ id: protected-identity
 title: Skyddad identitet
 summary: Vad den överstrukna kameran betyder och vad du får och inte får göra.
 guides: member 70, leader 70, safeguarding 20
-screens: /me/protection, /clubs/[clubId]/protected
+screens: /me/privacy, /clubs/[clubId]/protected
 keywords: kamera, sekretess, hot, foto, skydd
 updated: 2026-12-24
 ---

@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server";
 import { FormError, Notice } from "../../components/form-error.tsx";
 import { InProgress, Onboarding } from "../../components/joining-panels.tsx";
 import { MySchedule } from "../../components/my-schedule.tsx";
+import { AskName } from "../../components/name-form.tsx";
 import { PageHeading } from "../../components/page-heading.tsx";
 import {
   getMe,
@@ -51,7 +52,9 @@ export default async function HomePage({ searchParams }: Props) {
       ? t("pending.requested")
       : params.creationRequested
         ? t("pending.creationRequested")
-        : null;
+        : params.saved === "name"
+          ? t("profileForm.nameSaved")
+          : null;
 
   if (clubs.clubs.length === 0 && groups.groups.length === 0 && groups.wards.length === 0) {
     return (
@@ -61,6 +64,7 @@ export default async function HomePage({ searchParams }: Props) {
         </PageHeading>
         {notice ? <Notice>{notice}</Notice> : null}
         <FormError code={params.error} />
+        <AskName person={me.person} />
         <InProgress />
         <Onboarding />
       </div>
@@ -76,6 +80,7 @@ export default async function HomePage({ searchParams }: Props) {
       </PageHeading>
       {notice ? <Notice>{notice}</Notice> : null}
       <FormError code={params.error} />
+      <AskName person={me.person} />
       {/* Its data came with the page's (above): no late paint (LCP budget). */}
       <InProgress />
 

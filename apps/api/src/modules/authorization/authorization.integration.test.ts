@@ -699,6 +699,26 @@ describe("permission matrix", () => {
       url: () => `/api/v1/ops/suspicious-networks/${SOME_ID}`,
       expected: ALL_FORBIDDEN,
     },
+    // The hosting organisation (operators with a second factor; none here).
+    "GET /api/v1/ops/hosting": { url: () => "/api/v1/ops/hosting", expected: ALL_FORBIDDEN },
+    "PUT /api/v1/ops/hosting": {
+      url: () => "/api/v1/ops/hosting",
+      expected: ALL_FORBIDDEN,
+      body: { name: "a", url: null, texts: { sv: null, en: null, nb: null } },
+    },
+    "POST /api/v1/ops/hosting/logo/uploads": {
+      url: () => "/api/v1/ops/hosting/logo/uploads",
+      expected: ALL_FORBIDDEN,
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/ops/hosting/logo/uploads/:logoId/complete": {
+      url: () => `/api/v1/ops/hosting/logo/uploads/${SOME_ID}/complete`,
+      expected: ALL_FORBIDDEN,
+    },
+    "DELETE /api/v1/ops/hosting/logo": {
+      url: () => "/api/v1/ops/hosting/logo",
+      expected: ALL_FORBIDDEN,
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,
@@ -3645,6 +3665,12 @@ describe("permission matrix", () => {
       url: () => `/api/v1/people/${m.child.id}/contact`,
       expected: { ...ALL_NOT_FOUND, parent: 200 },
       body: { phone: "070-111 22 33" },
+    },
+    // One's own name, or a ward's: as the contact details.
+    "PATCH /api/v1/people/:personId/name": {
+      url: () => `/api/v1/people/${m.child.id}/name`,
+      expected: { ...ALL_NOT_FOUND, parent: 200 },
+      body: { givenName: "Barn", familyName: "Barnsson" },
     },
     "PATCH /api/v1/people/:personId/club-contact": {
       url: () => `/api/v1/people/${m.child.id}/club-contact?clubId=${m.clubA.id}`,

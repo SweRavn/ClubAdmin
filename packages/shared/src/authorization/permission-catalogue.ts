@@ -342,6 +342,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.applets.review": builtIn,
   "ops.sources.manage": builtIn,
   "ops.anti_abuse.manage": builtIn,
+  "ops.hosting.manage": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */

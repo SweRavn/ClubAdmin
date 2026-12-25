@@ -114,7 +114,7 @@ export default async function FamilyPage({ searchParams }: Props) {
         ) : (
           <DismissibleHint storageKey="protect-yourself-hint" hideLabel={t("protection.hide")}>
             <p>{t("protection.guardianHint")}</p>
-            <a href="/me/protection" className="underline">
+            <a href="/me/privacy#protected-identity" className="underline">
               {t("protection.protectYourselfAction")}
             </a>
           </DismissibleHint>

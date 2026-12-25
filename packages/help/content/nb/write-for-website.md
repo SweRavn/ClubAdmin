@@ -56,6 +56,6 @@ En besøkende kan velge «Meld fra om innhold». Et bilde det meldes fra om, skj
 
 Åpne innlegget og velg «Fjern innlegget». Det forsvinner med en gang, med bildene sine.
 
-Under «Personvern» i kontomenyen finnes «Her vises du». Der ser du hvor du og barna dine vises, og kan fjerne det selv uten å spørre noen.
+Under «Personvern og beskyttelse» i kontomenyen finnes «Her vises du». Der ser du hvor du og barna dine vises, og kan fjerne det selv uten å spørre noen.
 
 Søkemotorer og andre kan fortsatt ha kopier. Dem kan ikke klubben ta tilbake.

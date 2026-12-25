@@ -74,10 +74,10 @@
     "sessions": "Där jag är inloggad",
     "logout": "Logga ut",
     "notifications": "Notiser",
-    "privacy": "Integritet",
+    "privacy": "Integritet och skydd",
     "calendar": "Kalenderprenumerationer",
-    "protection": "Integritet och skydd",
-    "help": "Hjälp"
+    "help": "Hjälp",
+    "about": "Om"
   },
   "viewingAs": {
     "label": "Visar som",
@@ -92,7 +92,27 @@
     "version": "Version {version}",
     "licence": "Fri programvara under AGPL-3.0",
     "privacy": "Integritet",
-    "help": "Hjälp"
+    "help": "Hjälp",
+    "philosophy": "{product} ska bli de ideella föreningarnas Wikipedia: ett gemensamt verktyg som alla får använda, granska och förbättra.",
+    "about": "Om {product}"
+  },
+  "aboutPage": {
+    "title": "Om {product}",
+    "version": "Version",
+    "versionText": "{version} ({commit})",
+    "sourceText": "Källkoden till precis den här versionen är öppen.",
+    "source": "Hämta källkoden",
+    "licence": "Licens",
+    "licenceText": "{product} är fri programvara under GNU Affero General Public License version 3 (AGPL-3.0). Du får använda, granska, ändra och dela programmet. Den som driver en ändrad version ska visa sina ändringar för dem som använder den.",
+    "licenceLink": "Läs licensen",
+    "thirdParty": "Program från andra",
+    "thirdPartyText": "{product} bygger på öppen källkod från många andra. Listan visar paketen i webben, servern och bakgrundsjobben, med deras licenser. Licenstexterna följer med varje paket.",
+    "thirdPartyLink": "Visa alla {count} paket",
+    "package": "Paket",
+    "hosting": "Den som driver tjänsten",
+    "manifesto": "Manifestet",
+    "more": "Mer",
+    "back": "Tillbaka till Om {product}"
   },
   "devBanner": "Utvecklingsinloggning: inloggad som {name}",
   "login": {
@@ -651,7 +671,14 @@
     "givenName": "Förnamn",
     "familyName": "Efternamn",
     "birthDate": "Födelsedatum",
-    "save": "Spara"
+    "save": "Spara",
+    "nameTitle": "Namn",
+    "nameHelp": "Så visas du i dina föreningar. Ändringen syns i föreningarnas historik, men inte vad du hette förut.",
+    "wardNameHelp": "Så visas barnet i sina föreningar. Ändringen syns i föreningarnas historik, men inte vad barnet hette förut.",
+    "saveName": "Spara namnet",
+    "nameSaved": "Namnet är ändrat.",
+    "askTitle": "Vad heter du?",
+    "askText": "Kontot har ett tillfälligt namn. Skriv ditt eget, så ser andra vem du är."
   },
   "pending": {
     "title": "Pågående",
@@ -1322,7 +1349,9 @@
     "match_report_match": "Välj en match som laget spelar.",
     "picture_answer_required": "Svara på vem som går att känna igen på bilden. Välj minst en person om det är någon i laget.",
     "alt_text_required": "Beskriv bilden med några ord, för dem som inte kan se den.",
-    "public_post_changed": "Inlägget har ändrats sedan du öppnade det. Läs det igen."
+    "public_post_changed": "Inlägget har ändrats sedan du öppnade det. Läs det igen.",
+    "hosting_logo_too_large": "Bilden är för stor (högst 2 MB).",
+    "hosting_url_invalid": "Skriv en adress som börjar med https://"
   },
   "memberExport": {
     "columns": {
@@ -3080,7 +3109,7 @@
       },
       "deletion": {
         "title": "Radera ditt konto",
-        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Mitt konto, Integritet och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
+        "body": "I appen: Inställningar och sedan Radera mitt konto. På webben: Mitt konto, Integritet och skydd och sedan Radera mitt konto. Uppgifterna raderas normalt efter 14 dagar, och du kan ångra dig fram till dess. Föreningen behåller bara det lagen kräver, till exempel bokföring, utan ditt namn. Kan du inte logga in, skriv till kontaktadressen nedan."
       },
       "children": {
         "title": "Barn",
@@ -3095,8 +3124,8 @@
     "open": "Till Radera mitt konto"
   },
   "privacy": {
-    "title": "Integritet",
-    "intro": "Välj vad dina klubbar får göra med dina och dina barns uppgifter, läs deras integritetspolicy och lämna en klubb.",
+    "title": "Integritet och skydd",
+    "intro": "Välj vad dina klubbar får göra med dina och dina barns uppgifter, skydda din identitet, se vem som har öppnat din profil, ladda ned dina uppgifter eller lämna en klubb.",
     "consents": "Samtycken",
     "noClubs": "Du är inte medlem i någon klubb.",
     "noneAsked": "Klubben ber inte om några samtycken.",
@@ -3246,7 +3275,8 @@
     },
     "waitingForPerson": "Vårdnadshavaren har sagt ja. Barnet behöver också säga ja, i sin egen inloggning.",
     "waitingForGuardian": "Barnet har sagt ja. En vårdnadshavare behöver också säga ja.",
-    "confirm": "Jag säger också ja"
+    "confirm": "Jag säger också ja",
+    "onThisPage": "På den här sidan"
   },
   "dataExport": {
     "title": "Uppgifter om {name}",
@@ -4195,7 +4225,6 @@
     }
   },
   "protection": {
-    "title": "Integritet och skydd",
     "name": "Skyddad identitet",
     "stateOn": "Skyddad identitet är på.",
     "stateOff": "Skyddad identitet är av.",
@@ -4280,7 +4309,8 @@
     "viewsLogged": "Profilvisningar loggas: personen kan se vem som öppnat profilen.",
     "help": "Vad betyder det?",
     "openOnWeb": "Öppna på webben",
-    "cancel": "Avbryt"
+    "cancel": "Avbryt",
+    "accessLogOpen": "Se vem som har öppnat din profil"
   },
   "billing": {
     "pdf": {
@@ -6322,7 +6352,7 @@
   },
   "contact": {
     "title": "Kontaktuppgifter",
-    "intro": "Ditt telefonnummer och din adress. Föreningarnas medlemsansvariga ser dem; vad andra medlemmar och ledare ser väljer du under Integritet.",
+    "intro": "Ditt telefonnummer och din adress. Föreningarnas medlemsansvariga ser dem; vad andra medlemmar och ledare ser väljer du under Integritet och skydd.",
     "phone": "Telefon",
     "address": "Adress",
     "street": "Gatuadress",
@@ -8152,6 +8182,28 @@
     "removeShort": "Ta bort",
     "until": "Till {date}",
     "more": "Visa fler"
+  },
+  "hostingOrganization": {
+    "title": "Vem som driver tjänsten",
+    "intro": "Visas längst ned på alla sidor, också för den som inte är inloggad. Skriv inget om enskilda personer. Lämna ett fält tomt för att inte visa det.",
+    "name": "Organisationens namn",
+    "url": "Webbadress",
+    "urlHelp": "Ska börja med https://",
+    "texts": "Kort text",
+    "textsHelp": "Till exempel vad tjänsten omfattar eller vem som ansvarar. Högst {max} tecken per språk. Saknas ett språk visas ett av de andra.",
+    "save": "Spara",
+    "saved": "Sparat. Det syns på alla sidor inom en minut.",
+    "logo": "Logotyp",
+    "logoAlt": "Logotypen som visas nu",
+    "logoNone": "Ingen logotyp.",
+    "logoHelp": "PNG, JPEG eller WebP, högst {mb} MB. En PNG med genomskinlig bakgrund passar bäst.",
+    "choose": "Välj en bild",
+    "upload": "Ladda upp",
+    "processing": "Bilden kontrolleras. Den visas om en liten stund.",
+    "failed": "Bilden kunde inte användas. Prova en annan PNG-, JPEG- eller WebP-bild.",
+    "remove": "Ta bort logotypen",
+    "removed": "Logotypen är borttagen.",
+    "hostedBy": "Drivs av"
   },
   "matches": {
     "title": "Matchdokumentation",

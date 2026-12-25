@@ -1,6 +1,6 @@
 # Lagandas manifest
 
-*[In English](MANIFESTO.md)*
+*[In English](MANIFESTO.md) · [På norsk](MANIFESTO.nb.md)*
 
 **Laganda ska bli de ideella föreningarnas Wikipedia:** ett gemensamt verktyg
 som alla får använda, granska och förbättra, och som drivs så billigt som

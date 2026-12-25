@@ -40,7 +40,7 @@ its start (`ops.key_table_counts()`), which a verification compares with.
 
 The replication leaves out files the application itself deletes within days
 (`exports/`, `imports/`, `data-exports/`, `uploads/pictures/`,
-`uploads/training-pictures/`, `public-uploads/`): nobody
+`uploads/training-pictures/`, `uploads/hosting/`, `public-uploads/`): nobody
 restores them, and the lock would keep the personal data in them for weeks.
 
 ## Settings

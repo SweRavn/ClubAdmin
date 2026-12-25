@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // "Min profil": completing the profile after sign-up (P1.1: name and birth
-// date), and since P2.7d (ADR 0057) one's own phone, address and login
+// date), one's own name, and since P2.7d (ADR 0057) one's own phone, address and login
 // email. A new email waits for the code sent to it; until then the old one
 // logs in and the page says the change is waiting. Children's contact
 // details are changed on their profiles (a guardian acting for them).
@@ -16,6 +16,7 @@ import {
 import { CarpoolDefaults } from "../../../../components/carpool-defaults.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
+import { NameFields, NameForm } from "../../../../components/name-form.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PictureEditor } from "../../../../components/picture-editor.tsx";
 import { resolveTimeZone } from "../../../../server/context.ts";
@@ -58,6 +59,7 @@ export default async function ProfilePage({ searchParams }: Props) {
         <PageHeading helpTopic="account.profile">{t("profileForm.title")}</PageHeading>
         <FormError code={params.error} />
         {saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
+        {saved === "name" ? <Notice>{t("profileForm.nameSaved")}</Notice> : null}
         {saved === "email" ? <Notice>{t("contact.emailSaved")}</Notice> : null}
         {saved === "carpool" ? <Notice>{t("carpool.defaults.saved")}</Notice> : null}
         {params.picture === "processing" ? <Notice>{t("pictures.uploaded")}</Notice> : null}
@@ -75,6 +77,7 @@ export default async function ProfilePage({ searchParams }: Props) {
           className="space-y-4"
           testId="profile-form"
         >
+          {profile.complete ? null : <NameFields person={profile.person} own />}
           <label className="block space-y-1">
             <span className="font-medium">{t("profileForm.birthDate")}</span>
             <input
@@ -94,6 +97,13 @@ export default async function ProfilePage({ searchParams }: Props) {
           )}
         </ActionForm>
       </section>
+
+      {profile.complete ? (
+        <section className="space-y-3" data-testid="own-name">
+          <h2 className="text-lg font-semibold">{t("profileForm.nameTitle")}</h2>
+          <NameForm person={profile.person} />
+        </section>
+      ) : null}
 
       {profile.complete ? (
         <section className="space-y-3" data-testid="own-picture">

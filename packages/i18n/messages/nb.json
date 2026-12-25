@@ -74,10 +74,10 @@
     "sessions": "Hvor jeg er logget inn",
     "logout": "Logg ut",
     "notifications": "Varsler",
-    "privacy": "Personvern",
+    "privacy": "Personvern og beskyttelse",
     "calendar": "Kalenderabonnementer",
-    "protection": "Personvern og beskyttelse",
-    "help": "Hjelp"
+    "help": "Hjelp",
+    "about": "Om"
   },
   "viewingAs": {
     "label": "Viser som",
@@ -92,7 +92,27 @@
     "version": "Versjon {version}",
     "licence": "Fri programvare under AGPL-3.0",
     "privacy": "Personvern",
-    "help": "Hjelp"
+    "help": "Hjelp",
+    "philosophy": "{product} skal bli de frivillige foreningenes Wikipedia: et felles verktøy som alle kan bruke, granske og forbedre.",
+    "about": "Om {product}"
+  },
+  "aboutPage": {
+    "title": "Om {product}",
+    "version": "Versjon",
+    "versionText": "{version} ({commit})",
+    "sourceText": "Kildekoden til akkurat denne versjonen er åpen.",
+    "source": "Hent kildekoden",
+    "licence": "Lisens",
+    "licenceText": "{product} er fri programvare under GNU Affero General Public License versjon 3 (AGPL-3.0). Du kan bruke, granske, endre og dele programmet. Den som driver en endret versjon, skal vise endringene til dem som bruker den.",
+    "licenceLink": "Les lisensen",
+    "thirdParty": "Programvare fra andre",
+    "thirdPartyText": "{product} bygger på åpen kildekode fra mange andre. Listen viser pakkene i nettstedet, serveren og bakgrunnsjobbene, med lisensene deres. Lisenstekstene følger med hver pakke.",
+    "thirdPartyLink": "Vis alle {count} pakker",
+    "package": "Pakke",
+    "hosting": "Hvem som driver tjenesten",
+    "manifesto": "Manifestet",
+    "more": "Mer",
+    "back": "Tilbake til Om {product}"
   },
   "devBanner": "Utviklingsinnlogging: logget inn som {name}",
   "login": {
@@ -651,7 +671,14 @@
     "givenName": "Fornavn",
     "familyName": "Etternavn",
     "birthDate": "Fødselsdato",
-    "save": "Lagre"
+    "save": "Lagre",
+    "nameTitle": "Navn",
+    "nameHelp": "Slik vises du i foreningene dine. Endringen vises i foreningenes historikk, men ikke hva du het før.",
+    "wardNameHelp": "Slik vises barnet i foreningene sine. Endringen vises i foreningenes historikk, men ikke hva barnet het før.",
+    "saveName": "Lagre navnet",
+    "nameSaved": "Navnet er endret.",
+    "askTitle": "Hva heter du?",
+    "askText": "Kontoen har et midlertidig navn. Skriv ditt eget, så ser andre hvem du er."
   },
   "pending": {
     "title": "Pågående",
@@ -1322,7 +1349,9 @@
     "match_report_match": "Velg en kamp som laget spiller.",
     "picture_answer_required": "Svar på hvem som kan kjennes igjen på bildet. Velg minst én person hvis det er noen på laget.",
     "alt_text_required": "Beskriv bildet med noen få ord, for dem som ikke kan se det.",
-    "public_post_changed": "Innlegget er endret siden du åpnet det. Les det på nytt."
+    "public_post_changed": "Innlegget er endret siden du åpnet det. Les det på nytt.",
+    "hosting_logo_too_large": "Bildet er for stort (høyst 2 MB).",
+    "hosting_url_invalid": "Skriv en adresse som begynner med https://"
   },
   "memberExport": {
     "columns": {
@@ -3080,7 +3109,7 @@
       },
       "deletion": {
         "title": "Slett kontoen din",
-        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min konto, Personvern og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
+        "body": "I appen: Innstillinger og deretter Slett kontoen min. På nettet: Min konto, Personvern og beskyttelse og deretter Slett kontoen min. Opplysningene slettes normalt etter 14 dager, og du kan ombestemme deg fram til da. Foreningen beholder bare det loven krever, for eksempel regnskap, uten navnet ditt. Kan du ikke logge inn, skriv til adressen nedenfor."
       },
       "children": {
         "title": "Barn",
@@ -3095,8 +3124,8 @@
     "open": "Til Slett kontoen min"
   },
   "privacy": {
-    "title": "Personvern",
-    "intro": "Velg hva klubbene dine kan gjøre med dine og barnas opplysninger, les personvernerklæringene og meld deg ut av en klubb.",
+    "title": "Personvern og beskyttelse",
+    "intro": "Velg hva klubbene dine kan gjøre med dine og barnas opplysninger, beskytt identiteten din, se hvem som har åpnet profilen din, last ned opplysningene dine eller meld deg ut av en klubb.",
     "consents": "Samtykker",
     "noClubs": "Du er ikke medlem i noen klubb.",
     "noneAsked": "Klubben ber ikke om noen samtykker.",
@@ -3246,7 +3275,8 @@
     },
     "waitingForPerson": "Den foresatte har sagt ja. Barnet må også si ja, med sin egen innlogging.",
     "waitingForGuardian": "Barnet har sagt ja. En foresatt må også si ja.",
-    "confirm": "Jeg sier også ja"
+    "confirm": "Jeg sier også ja",
+    "onThisPage": "På denne siden"
   },
   "dataExport": {
     "title": "Opplysninger om {name}",
@@ -4195,7 +4225,6 @@
     }
   },
   "protection": {
-    "title": "Personvern og beskyttelse",
     "name": "Beskyttet identitet",
     "stateOn": "Beskyttet identitet er på.",
     "stateOff": "Beskyttet identitet er av.",
@@ -4280,7 +4309,8 @@
     "viewsLogged": "Profilvisninger logges: personen kan se hvem som har åpnet profilen.",
     "help": "Hva betyr dette?",
     "openOnWeb": "Åpne på nettet",
-    "cancel": "Avbryt"
+    "cancel": "Avbryt",
+    "accessLogOpen": "Se hvem som har åpnet profilen din"
   },
   "billing": {
     "pdf": {
@@ -6322,7 +6352,7 @@
   },
   "contact": {
     "title": "Kontaktopplysninger",
-    "intro": "Telefonnummeret og adressen din. Klubbenes medlemsansvarlige ser dem; hva andre medlemmer og ledere ser, velger du under Personvern.",
+    "intro": "Telefonnummeret og adressen din. Klubbenes medlemsansvarlige ser dem; hva andre medlemmer og ledere ser, velger du under Personvern og beskyttelse.",
     "phone": "Telefon",
     "address": "Adresse",
     "street": "Gateadresse",
@@ -8152,6 +8182,28 @@
     "removeShort": "Fjern",
     "until": "Til {date}",
     "more": "Vis flere"
+  },
+  "hostingOrganization": {
+    "title": "Hvem som driver tjenesten",
+    "intro": "Vises nederst på alle sider, også for den som ikke er innlogget. Skriv ikke noe om enkeltpersoner. La et felt stå tomt for ikke å vise det.",
+    "name": "Organisasjonens navn",
+    "url": "Nettadresse",
+    "urlHelp": "Må begynne med https://",
+    "texts": "Kort tekst",
+    "textsHelp": "For eksempel hva tjenesten omfatter eller hvem som er ansvarlig. Høyst {max} tegn per språk. Mangler et språk, vises et av de andre.",
+    "save": "Lagre",
+    "saved": "Lagret. Det vises på alle sider innen et minutt.",
+    "logo": "Logo",
+    "logoAlt": "Logoen som vises nå",
+    "logoNone": "Ingen logo.",
+    "logoHelp": "PNG, JPEG eller WebP, høyst {mb} MB. En PNG med gjennomsiktig bakgrunn passer best.",
+    "choose": "Velg et bilde",
+    "upload": "Last opp",
+    "processing": "Bildet kontrolleres. Det vises om en liten stund.",
+    "failed": "Bildet kunne ikke brukes. Prøv et annet PNG-, JPEG- eller WebP-bilde.",
+    "remove": "Fjern logoen",
+    "removed": "Logoen er fjernet.",
+    "hostedBy": "Drives av"
   },
   "matches": {
     "title": "Kampdokumentasjon",

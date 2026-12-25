@@ -134,6 +134,7 @@ pnpm --filter @laganda/mobile android / ios / start    # mobile development buil
                                          # emulator on Windows/WSL and the CI build (artifact): docs/android-emulator.md
 pnpm --filter @laganda/mobile bundle:check             # production bundle: no development code, size budget (ADR 0028)
 pnpm --filter @laganda/mobile licenses:generate        # after changing mobile dependencies (About screen; CI checks)
+pnpm --filter @laganda/web licenses:generate           # after changing dependencies of web, api or worker (/about; CI checks)
 pnpm dev:trust-ca --android | --ios                      # prepare the emulator / simulator for the local HTTPS services
 ```
 

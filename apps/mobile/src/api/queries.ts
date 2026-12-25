@@ -44,6 +44,22 @@ export function useMe() {
   });
 }
 
+/** One's own name, or a ward's one acts for: shown again wherever names are. */
+export function useChangeName() {
+  const { api } = useSession();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (change: { personId: string; name: Schemas["UpdateNameRequest"] }) => {
+      await api.PATCH("/api/v1/people/{personId}/name", {
+        params: { path: { personId: change.personId } },
+        body: change.name,
+      });
+    },
+    // Names are in every list: all of them are read again when next shown.
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
 export function useMyWards() {
   const { api, personId } = useSession();
   return useQuery({

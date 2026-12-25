@@ -56,6 +56,6 @@ A visitor can choose “Report content”. A picture that is reported is hidden 
 
 Open the post and choose “Remove the post”. It is gone at once, with its pictures.
 
-Under “Privacy” in the account menu there is “Where you are shown”. There you see where you and your children are shown, and can remove it yourself without asking anyone.
+Under “Privacy and protection” in the account menu there is “Where you are shown”. There you see where you and your children are shown, and can remove it yourself without asking anyone.
 
 Search engines and others may still have copies. The club cannot take those back.

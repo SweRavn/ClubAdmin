@@ -76,6 +76,13 @@ export const UpdateContactSchema = z
   .openapi("UpdateContactRequest");
 export type UpdateContactInput = z.infer<typeof UpdateContactSchema>;
 
+/** Changing a person's name: the person, or a guardian acting on their behalf. */
+export const UpdateNameSchema = z
+  .object({ givenName: name, familyName: name })
+  .strict()
+  .openapi("UpdateNameRequest");
+export type UpdateNameInput = z.infer<typeof UpdateNameSchema>;
+
 /** The registrar's change names the club (P2.7d). */
 export const ClubContactQuerySchema = z.object({ clubId: z.uuid() });
 

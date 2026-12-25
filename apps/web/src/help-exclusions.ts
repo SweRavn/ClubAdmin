@@ -10,6 +10,8 @@ export const HELP_EXCLUSIONS: Record<string, string> = {
   "/me/fees": "only leads on to /me/payments",
   "/schedule": "only leads on to the start page",
   "/login": "public: shown before anyone is logged in, and says itself what to do",
+  "/me/protection": "only leads to its section on /me/privacy",
+  "/about/*": "public: is an explanation itself",
   "/privacy": "public: is an explanation itself",
   "/unavailable": "an error page that says what to do",
   "/unsubscribe": "public: opened from an email, one button",

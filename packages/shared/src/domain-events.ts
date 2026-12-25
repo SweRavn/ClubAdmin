@@ -400,6 +400,9 @@ export const DOMAIN_EVENTS = {
    */
   "training.picture.uploaded": z.object({ clubId: id, pictureId: id }),
   "training.pictures.deleted": z.object({ pictureIds: z.array(id).min(1).max(1000) }),
+  /** The hosting organisation's logo was uploaded: checked and drawn again by the worker; removed images go. */
+  "hosting.logo.uploaded": z.object({ logoId: id }),
+  "hosting.logo.deleted": z.object({ logoId: id }),
   /** A note's recording is uploaded (P3.22): the worker scans it before anyone can listen. */
   "match.note.uploaded": z.object({ clubId: id, noteId: id }),
   /** A note with a recording is gone, however (written by a trigger): the recording goes too. */

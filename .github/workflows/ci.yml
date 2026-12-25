@@ -67,13 +67,15 @@ jobs:
             exit 1
           }
 
-      - name: Mobile licence list is up to date
+      - name: The About pages' licence lists are up to date
         run: |
-          pnpm --filter @laganda/mobile licenses:generate
-          git diff --exit-code -- apps/mobile/src/licenses.json || {
-            echo "::error::apps/mobile/src/licenses.json is out of date. Run 'pnpm --filter @laganda/mobile licenses:generate' and commit the result."
-            exit 1
-          }
+          for app in mobile web; do
+            pnpm --filter "@laganda/$app" licenses:generate
+            git diff --exit-code -- "apps/$app/src/licenses.json" || {
+              echo "::error::apps/$app/src/licenses.json is out of date. Run 'pnpm --filter @laganda/$app licenses:generate' and commit the result."
+              exit 1
+            }
+          done
 
       - name: Mobile production bundle (no development code, size budget)
         run: pnpm --filter @laganda/mobile bundle:check

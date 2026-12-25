@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 
 import type { PublicLinks } from "../server/public-path.ts";
 import { themeClass, themeHref } from "../server/public-theme.ts";
+import { HostingNotice } from "./hosting-notice.tsx";
 import { Markdown } from "./markdown.tsx";
 import { PublicPostCards } from "./public-posts.tsx";
 import { roleName } from "./roles.ts";
@@ -191,6 +192,12 @@ export async function PublicFrame({
           <a href="/api/v1/meta/source" rel="nofollow noopener" className="text-accent underline">
             {t("footer.source")}
           </a>
+          {/* Who runs the installation, as at the bottom of every other page. */}
+          {preview ? null : (
+            <div className="basis-full">
+              <HostingNotice />
+            </div>
+          )}
         </div>
       </Footer>
     </div>
