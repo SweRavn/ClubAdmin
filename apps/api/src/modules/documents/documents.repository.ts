@@ -636,7 +636,7 @@ export async function uploadByKey(
     status: string;
   }>(sql`
     SELECT d.id AS "documentId", v.id AS "versionId", v.object_key AS "objectKey",
-      v.size_bytes AS size, v.content_type AS "contentType", v.status
+      v.size, v.content_type AS "contentType", v.status
     FROM public.documents d
     JOIN public.document_versions v ON v.document_id = d.id
     WHERE d.folder_id = ${folderId}::uuid AND d.created_by_person_id = ${personId}::uuid
