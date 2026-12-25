@@ -16,6 +16,7 @@ import {
 } from "../../../../../../components/action-form.tsx";
 import { budgetAccess, budgetName, BudgetTabs } from "../../../../../../components/budgets.tsx";
 import { FormError, Notice } from "../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getBudgetCategories } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -59,7 +60,7 @@ export default async function BudgetCategoriesPage({ params, searchParams }: Pro
   return (
     <div className="space-y-6" data-testid="budget-categories-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("budgets.categories.title")}</h1>
+        <PageHeading helpTopic="budgets.categories">{t("budgets.categories.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("budgets.categories.intro")}</p>
       </div>
       <BudgetTabs clubId={clubId} current="categories" />

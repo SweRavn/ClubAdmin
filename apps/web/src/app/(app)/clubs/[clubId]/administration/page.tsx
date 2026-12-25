@@ -240,7 +240,9 @@ export default async function AdministrationPage({ params }: Props) {
           kind: has("club.budget.manage") ? "manage" : "view",
           href: `${base}/budget`,
           label: t("administration.budget"),
-          show: has("club.budget.read", "club.budget.manage"),
+          show:
+            entitlements?.features.finance === true &&
+            has("club.budget.read", "club.budget.manage"),
         },
         {
           key: "billing",

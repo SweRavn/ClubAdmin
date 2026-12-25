@@ -15,6 +15,7 @@ import {
   VersionStatus,
   whole,
 } from "../../../../../../components/budgets.tsx";
+import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { getBudgetSheet } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -104,9 +105,9 @@ export default async function CompareBudgetsPage({ params, searchParams }: Props
   return (
     <div className="space-y-6" data-testid="budget-compare-page">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="budgets.compare">
           {t("budgets.compare.title")}: {after.budget.name}
-        </h1>
+        </PageHeading>
         <p className="flex flex-wrap gap-2">
           {[before, after].map((s) => (
             <a

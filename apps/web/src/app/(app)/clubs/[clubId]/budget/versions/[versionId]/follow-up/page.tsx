@@ -17,6 +17,7 @@ import {
   VersionStatus,
   whole,
 } from "../../../../../../../../components/budgets.tsx";
+import { PageHeading } from "../../../../../../../../components/page-heading.tsx";
 import {
   getBudgetCategories,
   getBudgetFollowUp,
@@ -99,9 +100,9 @@ export default async function FollowUpPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="budget-follow-up-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <PageHeading helpTopic="budgets.follow">
           {view.name}: {scoped ? view.scope.name : t("budgets.wholeClub")}
-        </h1>
+        </PageHeading>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <a href={`${base}/versions/${versionId}`} className="underline">
             <VersionStatus version={view.version} />

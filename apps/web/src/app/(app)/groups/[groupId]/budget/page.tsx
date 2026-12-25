@@ -19,6 +19,7 @@ import {
   whole,
 } from "../../../../../components/budgets.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { getGroup, getGroupBudget, getGroupBudgetLines } from "../../../../../server/data.ts";
 
 type Props = {
@@ -47,7 +48,9 @@ export default async function GroupBudgetPage({ params, searchParams }: Props) {
           {group.name}
         </a>
       </p>
-      <h1 className="text-2xl font-semibold">{t("budgets.groupTitle", { group: group.name })}</h1>
+      <PageHeading helpTopic="budgets.group">
+        {t("budgets.groupTitle", { group: group.name })}
+      </PageHeading>
     </div>
   );
   if (!view) {

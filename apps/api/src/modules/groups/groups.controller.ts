@@ -61,6 +61,7 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { EntitlementsService } from "../entitlements/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { type CollectionView, type Group, GroupsService, type Season } from "./groups.service.ts";
 
@@ -115,6 +116,7 @@ export class GroupsController {
   private readonly presenter: PersonPresenter;
   private readonly visibility: PersonVisibility;
   private readonly authorization: AuthorizationService;
+  private readonly entitlements: EntitlementsService;
 
   constructor(
     groups: GroupsService,
@@ -122,12 +124,14 @@ export class GroupsController {
     presenter: PersonPresenter,
     visibility: PersonVisibility,
     authorization: AuthorizationService,
+    entitlements: EntitlementsService,
   ) {
     this.groups = groups;
     this.people = people;
     this.presenter = presenter;
     this.visibility = visibility;
     this.authorization = authorization;
+    this.entitlements = entitlements;
   }
 
   @Endpoint({
@@ -170,6 +174,8 @@ export class GroupsController {
       authz.actor.holds("group.update", resource) || authz.actor.ownsGroup(resource);
     const { group, ownerIds, capacity, deletable, waitingCount, profile } =
       await this.groups.getGroupWithOwners(context, resource.groupId, { manage: canManage });
+    // Without the feature there is no budget to link to (the snapshot the guard has read).
+    const finance = await this.entitlements.has(resource.clubId, "finance");
     const owners = await this.presenter.present(
       authz,
       resource.clubId,
@@ -206,8 +212,8 @@ export class GroupsController {
         !authz.actor.onBehalfOf &&
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
-      canReadBudget: permits(authz.actor, "group.budget.read", resource),
-      canManageBudget: permits(authz.actor, "group.budget.manage", resource),
+      canReadBudget: finance && permits(authz.actor, "group.budget.read", resource),
+      canManageBudget: finance && permits(authz.actor, "group.budget.manage", resource),
       canManagePlayingTime:
         profile.tools.includes("playing_time") &&
         permits(authz.actor, "group.playing_time.manage", resource),

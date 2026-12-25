@@ -9421,6 +9421,14 @@
       "requests": "Open a request to approve or decline it. Those waiting for an answer are shown first.",
       "setup": "Divide the place into spaces and decide when it is open. Then the groups can ask for times, and the same space can never be booked by two at once."
     },
+    "budgets": {
+      "club": "Choose what the draft starts from. The budget applies only once the meeting has adopted it.",
+      "version": "Open the club or a group to see its lines. They can be changed while the budget is a draft; then it is proposed and adopted.",
+      "categories": "The categories are used when the budget is not made on the books' accounts. Here you choose what each category adds up.",
+      "follow": "The outcome is compared with the adopted budget. A dash means that the outcome is not known, not zero.",
+      "compare": "Here you see, line by line, what differs between two versions of the same budget.",
+      "group": "Fill in the team's lines while the club's budget is a draft. Once it is adopted you follow the outcome here."
+    },
     "chat": {
       "child": "Here you see which chats your child is in. You read the messages only if you join, and then everyone in the chat sees it.",
       "create": "Choose a name and who can see the channel. If an adult is in a channel with children, the children's parents are added automatically.",

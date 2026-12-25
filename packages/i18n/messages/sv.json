@@ -9421,6 +9421,14 @@
       "requests": "Öppna en förfrågan för att godkänna eller avslå den. De som väntar på svar visas först.",
       "setup": "Dela upp platsen i ytor och bestäm när den är öppen. Då kan grupperna be om tider, och samma yta kan aldrig bokas av två samtidigt."
     },
+    "budgets": {
+      "club": "Välj vad utkastet ska börja från. Budgeten gäller först när mötet har fastställt den.",
+      "version": "Öppna föreningen eller en grupp för att se dess rader. De kan ändras så länge budgeten är ett utkast; sedan föreslås och fastställs den.",
+      "categories": "Kategorierna används när budgeten inte görs på bokföringens konton. Här väljer du vad varje kategori räknar ihop.",
+      "follow": "Utfallet jämförs med den fastställda budgeten. Ett streck betyder att utfallet är okänt, inte noll.",
+      "compare": "Här ser du rad för rad vad som skiljer två versioner av samma budget.",
+      "group": "Fyll i lagets rader medan föreningens budget är ett utkast. När den är fastställd följer du utfallet här."
+    },
     "chat": {
       "child": "Här ser du vilka chattar ditt barn är med i. Meddelandena läser du bara om du går med, och då ser alla i chatten det.",
       "create": "Välj ett namn och vem som ska se kanalen. Är en vuxen med i en kanal med barn läggs barnens föräldrar till av sig själva.",

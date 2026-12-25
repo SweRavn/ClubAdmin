@@ -34,6 +34,7 @@ import {
   whole,
 } from "../../../../../../../components/budgets.tsx";
 import { FormError, Notice } from "../../../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../../../components/page-heading.tsx";
 import {
   getBudgetSettings,
   getBudgetSheet,
@@ -126,7 +127,12 @@ export default async function BudgetVersionPage({ params, searchParams }: Props)
   return (
     <div className="space-y-6" data-testid="budget-version-page">
       <div className="space-y-1">
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">{budget.name}</h1>
+        <PageHeading
+          helpTopic="budgets.version"
+          className="flex flex-wrap items-center gap-2 text-2xl font-semibold"
+        >
+          {budget.name}
+        </PageHeading>
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <VersionStatus version={version} />
           {formatDay(budget.startsOn, locale)} – {formatDay(budget.endsOn, locale)}

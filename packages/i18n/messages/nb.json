@@ -9421,6 +9421,14 @@
       "requests": "Åpne en forespørsel for å godkjenne eller avslå den. De som venter på svar, vises først.",
       "setup": "Del opp stedet i flater og bestem når det er åpent. Da kan gruppene be om tider, og den samme flaten kan aldri bookes av to samtidig."
     },
+    "budgets": {
+      "club": "Velg hva utkastet skal begynne med. Budsjettet gjelder først når møtet har vedtatt det.",
+      "version": "Åpne klubben eller en gruppe for å se linjene. De kan endres så lenge budsjettet er et utkast; deretter blir det foreslått og vedtatt.",
+      "categories": "Kategoriene brukes når budsjettet ikke lages på kontoene i regnskapet. Her velger du hva hver kategori regner sammen.",
+      "follow": "Tallene sammenlignes med det vedtatte budsjettet. En strek betyr at tallet er ukjent, ikke null.",
+      "compare": "Her ser du linje for linje hva som skiller to versjoner av det samme budsjettet.",
+      "group": "Fyll ut lagets linjer mens klubbens budsjett er et utkast. Når det er vedtatt, følger du tallene her."
+    },
     "chat": {
       "child": "Her ser du hvilke chatter barnet ditt er med i. Meldingene leser du bare hvis du blir med, og da ser alle i chatten det.",
       "create": "Velg et navn og hvem som skal se kanalen. Er en voksen med i en kanal med barn, legges barnas foreldre til automatisk.",

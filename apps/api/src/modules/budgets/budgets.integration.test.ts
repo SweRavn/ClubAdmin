@@ -169,6 +169,13 @@ describe("a club without books", () => {
     const none = await api(free.treasurer.id, "GET", `${free.url}/budgets`);
     expect(none.statusCode).toBeGreaterThanOrEqual(402);
     expect(none.statusCode).toBeLessThan(404);
+    // The group's page links to a budget only where there is one.
+    const link = async (club: typeof x) =>
+      ok<{ canReadBudget?: boolean; canManageBudget?: boolean }>(
+        await api(club.keeper.id, "GET", `/groups/${club.team}`),
+      );
+    expect(await link(free)).toMatchObject({ canReadBudget: false, canManageBudget: false });
+    expect(await link(x)).toMatchObject({ canReadBudget: true, canManageBudget: true });
     expect((await api(x.keeper.id, "GET", `${x.url}/budgets`)).statusCode).toBe(403);
     expect((await api(x.chair.id, "POST", `${x.url}/budgets`, {})).statusCode).toBe(403);
     expect((await api(free.treasurer.id, "GET", `${x.url}/budgets`)).statusCode).toBe(404);

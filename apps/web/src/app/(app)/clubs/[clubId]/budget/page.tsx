@@ -11,6 +11,7 @@ import { formatDay } from "../../../../../components/accounting.tsx";
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
 import { budgetAccess, BudgetTabs, VersionStatus } from "../../../../../components/budgets.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
+import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { TapChoice } from "../../../../../components/tap-choice.tsx";
 import { getBudgets, getBudgetSettings, getFiscalYears } from "../../../../../server/data.ts";
 
@@ -38,7 +39,7 @@ export default async function BudgetsPage({ params, searchParams }: Props) {
   if (!page) {
     return (
       <div className="space-y-4" data-testid="budgets-page">
-        <h1 className="text-2xl font-semibold">{t("budgets.title")}</h1>
+        <PageHeading helpTopic="budgets.club">{t("budgets.title")}</PageHeading>
         <p className="text-muted">{t("budgets.unavailable")}</p>
       </div>
     );
@@ -63,7 +64,7 @@ export default async function BudgetsPage({ params, searchParams }: Props) {
   return (
     <div className="space-y-6" data-testid="budgets-page">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{t("budgets.title")}</h1>
+        <PageHeading helpTopic="budgets.club">{t("budgets.title")}</PageHeading>
         <p className="max-w-prose text-sm text-muted">{t("budgets.intro")}</p>
       </div>
       <BudgetTabs clubId={clubId} current="overview" />
