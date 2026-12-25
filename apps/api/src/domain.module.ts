@@ -28,6 +28,7 @@ import { ClubsModule } from "./modules/clubs/index.ts";
 import { DietaryModule } from "./modules/dietary/index.ts";
 import { DocumentsModule } from "./modules/documents/index.ts";
 import { DutiesModule } from "./modules/duties/index.ts";
+import { DutyBuyoutsModule } from "./modules/duty-buyouts/index.ts";
 import { EventsModule } from "./modules/events/index.ts";
 import { ExpensesModule } from "./modules/expenses/index.ts";
 import { FamiliesModule } from "./modules/families/index.ts";
@@ -57,6 +58,7 @@ import { PublicPagesModule } from "./modules/public-pages/index.ts";
 import { RepertoireModule } from "./modules/repertoire/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
+import { TrainingLibraryModule } from "./modules/training-library/index.ts";
 import { WatchesModule } from "./modules/watches/index.ts";
 
 const MODULES = [
@@ -93,6 +95,7 @@ const MODULES = [
   ExpensesModule,
   BookingsModule,
   DutiesModule,
+  DutyBuyoutsModule,
   PluginsModule,
   GrantsModule,
   BackgroundChecksModule,
@@ -109,6 +112,7 @@ const MODULES = [
   RepertoireModule,
   BadgesModule,
   PublicPagesModule,
+  TrainingLibraryModule,
   PersonPicturesModule,
   ProtectionModule,
   PersonProfilesModule,

@@ -71,8 +71,8 @@ of vouchers. The books' reports summed voucher lines when read (#43).
    | `fees_membership`, `fees_training`, `fees_other` | fees | paid (cash) or invoiced (accrual), an invoice's payment split over its lines |
    | `event_fees` | payments | event registrations paid less refunds; the event's group when it has one |
    | `cash_desk_income`, `cash_desk_costs` | cash desks | deposits and contributions; costs; reversals in their month; no transfers or opening balances |
-   | `claims` | expenses | approved claims by the day they were approved, until P3.9 pays them; then by the day they were paid |
-   | `buyouts` | nobody until P3.9 | paid duty buy-outs less refunds |
+   | `claims` | expenses | claims paid (P3.9), by the day they were paid; a claim charged to a cash desk ends in the desk's entry and is the desk's cost, not a claim |
+   | `buyouts` | duty buy-outs | buy-outs paid, by the day they were paid, less refunds in the month of the refund; one whose money went to a cash desk is the desk's deposit, and its refund the desk's reversal |
 
 8. **Papers for the meeting.** The API puts the figures together when they
    are asked for and keeps them with the paper (names of groups, accounts and
@@ -103,6 +103,31 @@ of vouchers. The books' reports summed voucher lines when read (#43).
   each category; an account in no category lands on the line without one.
 - The drill-down is the ledger (with books) or the module's own list; the
   budget's pages link to them (part C).
+
+**As implemented: the screens (part C, budget half).**
+
+- `GET …/budget-versions/{id}/sheet?unit=` gives the editor one group (or the
+  club itself) with its lines and every group's total: reading a version's
+  lines page by page and adding them up on each page view would grow with the
+  number of teams.
+- Adoption takes either a decision already written on the meeting's item
+  (`decisionId`) or a new one (`decision`: the item and the text), which is
+  written in the same transaction and needs the right to edit that agenda.
+  Saving an agenda keeps the ID of a decision whose text is unchanged, so the
+  link survives later edits of the minutes. "Fastställ budget" is shown on an
+  item from the template's budget row (key `budget`), from the meeting's day.
+- "Fill from last year" is a choice when the draft is made (last year's
+  outcome, its budget, or empty). An existing draft is not refilled, which
+  would overwrite what teams have written.
+- The preview of the papers is the version's own table for the whole club; the
+  PDF has the same figures.
+- With books the follow-up links each account to the ledger, filtered by the
+  group's cost centre; without books to the module's own list where it has one.
+- A group's detail says `canReadBudget` and `canManageBudget`. The app
+  prefetches the budget and its drafts' lines with the group. A team's lines
+  are filled in there per whole period; changing an amount keeps the months'
+  shares. Saving needs coverage: a draft may be locked meanwhile, and an
+  outbox write that is refused later would be lost work.
 
 **Alternatives.** Summing voucher lines when read: simpler, but the cost
 follows the year's vouchers. Writing the sums in the posting code: misses

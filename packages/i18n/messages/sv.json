@@ -1273,7 +1273,38 @@
     "booking_not_allowed": "Bara den som beslutar om bokningar kan spärra tider.",
     "booking_request_decided": "Förfrågan är redan besvarad. Ladda om sidan.",
     "booking_ended": "Det finns inget kvar att avboka.",
-    "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället."
+    "booking_space_in_use": "Ytan har kommande tider, så dess delar kan inte ändras. Lägg till en ny yta i stället.",
+    "claim_date_invalid": "Inköpsdatumet kan inte ligga i framtiden.",
+    "claim_category_invalid": "Välj en av föreningens kategorier.",
+    "claim_receipt_invalid": "Kvittot kan inte användas. Ladda upp det igen.",
+    "claim_desk_unavailable": "Gruppen har ingen lagkassa att belasta.",
+    "claim_not_payable": "Utlägget kan inte betalas ut. Det är kanske redan betalt eller inte attesterat.",
+    "claim_in_batch": "Utlägget finns redan i en utbetalning.",
+    "claim_own": "Du kan inte betala ut eller attestera ditt eget utlägg.",
+    "payout_account_invalid": "Kontonumret stämmer inte. Kontrollera siffrorna.",
+    "payout_account_kind_unavailable": "Den här sortens konto kan inte användas i föreningens land.",
+    "payout_account_missing": "Någon i utbetalningen har inte angett något konto. Ta bort utlägget eller be personen fylla i sitt konto.",
+    "payout_account_changed": "Ett konto har ändrats sedan utbetalningen skapades. Avbryt den och skapa en ny.",
+    "payout_identity_missing": "Personen saknar mobilnummer eller personnummer, och det behövs för den här sortens utbetalning.",
+    "payout_debtor_missing": "Föreningens eget bankkonto saknas. Fyll i det i avgiftsinställningarna.",
+    "payout_method_unavailable": "Det här sättet att betala ut kan inte användas.",
+    "payout_date_invalid": "Datumet kan inte användas.",
+    "payout_batch_closed": "Utbetalningen är redan betald eller avbruten.",
+    "payout_batch_started": "Utbetalningen har redan börjat och kan inte avbrytas.",
+    "duty_buyout_unavailable": "Gruppen erbjuder inte friköp av arbetspass.",
+    "duty_buyout_price_changed": "Priset har ändrats. Kontrollera det och försök igen.",
+    "duty_buyout_none_left": "Det finns inte så många pass kvar att köpa loss.",
+    "duty_buyout_closed": "Friköpet är redan betalt eller avbrutet, eller så pågår betalningen.",
+    "duty_buyout_too_late": "Det är för nära passet för att köpa loss det.",
+    "duty_buyout_open": "Passet håller på att köpas loss eller bytas.",
+    "duty_buyout_price_above_cap": "Priset är högre än föreningens högsta pris.",
+    "fee_credit_used": "Tillgodobeloppet är redan använt eller återbetalt.",
+    "item_changed": "Någon annan har sparat sedan du öppnade sidan. Kopiera det du har skrivit, ladda om sidan och försök igen.",
+    "training_item_archived": "Den är arkiverad. Välj \"Använd igen\" innan du ändrar den.",
+    "training_parts_invalid": "En övning har inga delar, och ett pass har inga bilder eller filmer.",
+    "training_exercise_unknown": "En av övningarna går inte att använda längre. Ladda om sidan och försök igen.",
+    "training_picture_unknown": "En av bilderna går inte att använda. Ta bort den och ladda upp den igen.",
+    "budget_paper_kind_required": "Välj minst ett underlag."
   },
   "memberExport": {
     "columns": {
@@ -2592,6 +2623,14 @@
       "decided": {
         "title": "Ditt utlägg har behandlats",
         "body": "Öppna Mina utlägg i {club} för att se beslutet."
+      },
+      "paid": {
+        "title": "Ditt utlägg är utbetalt",
+        "body": "{club} har betalat ut ett utlägg. Se Mina utlägg."
+      },
+      "payout_account_changed": {
+        "title": "Ditt konto för utbetalningar har ändrats",
+        "body": "Ett konto för utbetalningar från {club} har lagts till eller ändrats i din profil. Var det inte du? Ändra tillbaka under Mina utlägg och kontakta föreningen genast."
       }
     },
     "duty": {
@@ -2606,6 +2645,10 @@
       "swap": {
         "title": "{kind, select, swap_requested {Någon vill ta över ditt arbetspass} swap_declined {Ditt byte av arbetspass avböjdes} other {Ett arbetspass har bytts}}",
         "body": "{title} {when} i {club}. Öppna Mina uppgifter för att se vad som gäller."
+      },
+      "buyout": {
+        "title": "{kind, select, cancelled {Ett friköp av arbetspass är avbrutet} shift {Ett arbetspass är friköpt} other {Arbetspass är friköpta}}",
+        "body": "{kind, select, cancelled {Det finns inget att betala längre. Öppna Mina uppgifter i {club} för att se vad som är kvar.} shift {Passet behöver någon annan. Öppna arbetspassen i {club}.} other {Öppna arbetspassen i {club} för att se översikten.}}"
       }
     },
     "grant": {
@@ -2676,6 +2719,10 @@
       "due_soon": {
         "title": "Faktura förfaller snart",
         "body": "En faktura från {club} förfaller snart. Se Avgifter och betalningar."
+      },
+      "invoice_covered": {
+        "title": "Ny faktura, redan betald",
+        "body": "En faktura från {club} betalades med det du hade tillgodo. Du behöver inte göra något."
       }
     },
     "automation": {
@@ -3219,7 +3266,12 @@
       "matchPlayingTimes": "Speltid i matcher",
       "matchNotes": "Dina anteckningar från matcher",
       "badges": "Märken",
-      "bookingRequests": "Bokningar av lokaler"
+      "bookingRequests": "Bokningar av lokaler",
+      "feeCredits": "Tillgodo från fakturor",
+      "dutyBuyouts": "Friköpta arbetspass",
+      "expensePayouts": "Utbetalningar av utlägg",
+      "payoutAccount": "Konto för utbetalningar",
+      "trainingItems": "Övningar och träningspass"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3763,6 +3815,9 @@
       "badge_changed": "{actor} ändrade ett märke",
       "person_badge_given": "{actor} delade ut ett märke",
       "person_badge_taken_back": "{actor} tog tillbaka ett märke",
+      "training_item_shown": "{actor} visade en övning eller ett pass för föreningens ledare",
+      "training_item_archived": "{actor} arkiverade en övning eller ett pass",
+      "training_item_deleted": "{actor} tog bort ett utkast till en övning eller ett pass",
       "match_rule_note_changed": "{actor} ändrade klubbens tillägg till reglerna",
       "group_match_formats_changed": "{actor} valde vilka spelformer gruppen har",
       "budget_created": "{actor} skapade en budget",
@@ -3799,7 +3854,24 @@
       "booking_request_expired": "En förfrågan om en lokal gick ut utan svar",
       "booking_request_cancelled": "{actor} avbokade en lokal",
       "booking_cancelled": "{actor} avbokade en tid i en lokal",
-      "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning"
+      "booking_cancelled_late": "{actor} avbokade en tid i en lokal efter sista dagen för fri avbokning",
+      "expense_claim_paid": "{actor} betalade ut ett utlägg",
+      "expense_payout_account_changed": "{actor} ändrade ett konto för utbetalningar",
+      "expense_payout_account_deleted": "{actor} tog bort ett konto för utbetalningar",
+      "expense_payout_batch_created": "{actor} skapade en utbetalning av utlägg",
+      "expense_payout_batch_sent": "{actor} skickade en utbetalning av utlägg",
+      "expense_payout_batch_paid": "{actor} markerade en utbetalning av utlägg som betald",
+      "expense_payout_batch_cancelled": "{actor} avbröt en utbetalning av utlägg",
+      "expense_payout_file_downloaded": "{actor} laddade ner en betalfil för utlägg",
+      "expense_payment_list_viewed": "{actor} öppnade en betallista med kontonummer",
+      "duty_buyout_requested": "{actor} begärde att få köpa loss arbetspass",
+      "duty_buyout_paid": "Friköp av arbetspass betalades",
+      "duty_buyout_cancelled": "{actor} avbröt ett friköp av arbetspass",
+      "duty_buyout_refunded": "Ett friköp av arbetspass återbetalades",
+      "duty_buyout_marked": "{actor} registrerade ett betalt friköp av arbetspass",
+      "fee_credit_kept": "Ett belopp sparades som tillgodo för en betalare",
+      "fee_credit_used": "Ett tillgodobelopp användes till en faktura",
+      "fee_credit_refunded": "{actor} betalade tillbaka ett tillgodobelopp"
     }
   },
   "groupAdmin": {
@@ -4947,6 +5019,16 @@
         "name": "Besluta om bokningar",
         "description": "Kan godkänna och avslå förfrågningar om lokaler, boka direkt, spärra tider och avboka andras tider.",
         "example": "Till exempel kan vaktmästaren godkänna att ett lag får hallen på tisdagar."
+      },
+      "club_expenses_pay": {
+        "name": "Betala ut utlägg",
+        "description": "Kan betala ut attesterade utlägg, se kontonumren i en utbetalning och markera den som betald. Aldrig sina egna. Kräver tvåstegsverifiering.",
+        "example": "Kan till exempel ladda ner en betalfil till banken med veckans utlägg."
+      },
+      "club_training_library_manage": {
+        "name": "Sköta träningsbanken",
+        "description": "Kan ändra och arkivera alla övningar och träningspass i föreningens bank, också andras.",
+        "example": "Till exempel kan den som har rollen rätta en övning som en tidigare ledare skrev."
       }
     }
   },
@@ -5893,13 +5975,15 @@
       "leaders": "Ledare",
       "clubRoles": "Roller i föreningen",
       "groupRoles": "Funktioner i grupper",
-      "payerPhone": "Betalarens mobilnummer (bara vid betalningen)"
+      "payerPhone": "Betalarens mobilnummer (bara vid betalningen)",
+      "payeeIdentity": "Mottagarens mobilnummer och personnummer (bara vid utbetalningen)"
     },
     "capabilities": {
       "grant-reporting": "Bidragsrapportering",
       "background-checks": "Utdrag ur belastningsregistret",
       "payments": "Betalningar",
-      "news-source": "Nyhetskälla"
+      "news-source": "Nyhetskälla",
+      "payouts": "Utbetalningar"
     },
     "secretFile": "eller välj en fil"
   },
@@ -6016,7 +6100,8 @@
     "cashDesks": "Lagkassor",
     "matchFormats": "Matchuppställningar",
     "publicSite": "Webbplats",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "budget": "Budget"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -6797,7 +6882,29 @@
     "backToClub": "Tillbaka till Betalningar",
     "statusLabel": "Status",
     "payWithSwish": "Betala med Swish",
-    "payWithFake": "Betala (testbetalning)"
+    "payWithFake": "Betala (testbetalning)",
+    "pdf": {
+      "receipt": "Kvitto",
+      "refund": "Kvitto på återbetalning",
+      "number": "Kvittonummer",
+      "club": "Förening",
+      "orgNumber": "Org.nr",
+      "paidAt": "Betald",
+      "refundedAt": "Återbetald",
+      "paidBy": "Betald av",
+      "refundedTo": "Återbetald till",
+      "description": "Avser",
+      "method": "Betalsätt",
+      "reference": "Referens",
+      "amount": "Belopp",
+      "vat": "Moms",
+      "vatExempt": "Momsfri (ideell idrottsverksamhet)",
+      "vatOnInvoice": "Se faktura {number}",
+      "methods": {
+        "swish": "Swish",
+        "fake": "Testbetalning (inga riktiga pengar)"
+      }
+    }
   },
   "fees": {
     "pdf": {
@@ -6844,7 +6951,9 @@
       "payInApp": "Du kan också betala i appen under Avgifter och betalningar.",
       "terms": "Villkor",
       "instalment": "delbetalning {instalment} av {instalments}",
-      "hidden": "En person i familjen"
+      "hidden": "En person i familjen",
+      "creditUsed": "Tillgodo från faktura {number}",
+      "creditKept": "Sparat som tillgodo"
     },
     "clubTitle": "Avgifter",
     "clubIntro": "Föreningens medlems- och träningsavgifter: vad som är fakturerat, betalt, obetalt och förfallet.",
@@ -6901,7 +7010,8 @@
     "sources": {
       "provider": "Swish eller kort",
       "manual": "Registrerad för hand",
-      "bank_file": "Bankfil"
+      "bank_file": "Bankfil",
+      "credit": "Tillgodo"
     },
     "groupStates": {
       "paid": "Betald",
@@ -8502,6 +8612,163 @@
     "manageOnWeb": "Lägg till och ändra föreningens märken på webben.",
     "everyoneIn": "Alla i {name}"
   },
+  "training": {
+    "title": "Träningsbank",
+    "intro": "Övningar och träningspass som föreningens ledare har skrivit. Kopiera det du vill använda och gör det till ditt.",
+    "new_exercise": "Ny övning",
+    "new_session": "Nytt träningspass",
+    "empty": "Banken är tom.",
+    "firstExercise": "Skriv din första övning",
+    "noMatches": "Inget passar sökningen.",
+    "search": "Sök på titel eller syfte",
+    "filter": "Filtrera",
+    "more": "Visa fler",
+    "all": "Alla",
+    "clear": "Rensa filtren",
+    "filters": {
+      "kind": "Typ",
+      "status": "Visa",
+      "language": "Språk",
+      "profile": "Verksamhet",
+      "tag": "Moment",
+      "age": "Ålder",
+      "players": "Antal deltagare",
+      "maxMinutes": "Högst antal minuter"
+    },
+    "statusFilter": {
+      "current": "Används",
+      "draft": "Mina utkast",
+      "archived": "Arkiverade"
+    },
+    "kinds": {
+      "exercise": "Övning",
+      "session": "Träningspass"
+    },
+    "statuses": {
+      "draft": "Utkast",
+      "club": "Visas för föreningens ledare",
+      "archived": "Arkiverad"
+    },
+    "draftHint": "Bara du ser utkastet.",
+    "archivedHint": "Finns inte längre i banken. Pass som har övningen behåller den.",
+    "tags": {
+      "warm_up": "Uppvärmning",
+      "technique": "Teknik",
+      "game": "Spel",
+      "strength": "Styrka",
+      "cool_down": "Nedvarvning"
+    },
+    "languages": {
+      "sv": "Svenska",
+      "en": "Engelska",
+      "nb": "Norska (bokmål)",
+      "nn": "Norska (nynorsk)",
+      "da": "Danska",
+      "fi": "Finska",
+      "is": "Isländska",
+      "de": "Tyska",
+      "fr": "Franska",
+      "es": "Spanska"
+    },
+    "fields": {
+      "title": "Titel",
+      "language": "Språk",
+      "profile": "Verksamhet",
+      "anyProfile": "Passar alla",
+      "purpose": "Syfte",
+      "instructions": "Så här gör ni",
+      "variations": "Varianter",
+      "coachingPoints": "Att tänka på för ledaren",
+      "ages": "Ålder",
+      "ageFrom": "Ålder från",
+      "ageTo": "Ålder till",
+      "players": "Deltagare",
+      "playersFrom": "Deltagare från",
+      "playersTo": "Deltagare till",
+      "minutes": "Minuter",
+      "plannedMinutes": "Passets längd i minuter",
+      "equipment": "Utrustning",
+      "area": "Yta",
+      "tags": "Moment"
+    },
+    "markdownHint": "Skriv **fetstil** med två stjärnor. Börja rader med - eller 1. för en lista.",
+    "noNames": "Skriv inga namn på barn.",
+    "years": {
+      "range": "{from, number}–{to, number} år",
+      "from": "från {from, number} år",
+      "to": "upp till {to, number} år"
+    },
+    "people": {
+      "range": "{from, number}–{to, number} deltagare",
+      "from": "minst {from, number} deltagare",
+      "to": "högst {to, number} deltagare"
+    },
+    "minutesShort": "{minutes, number} min",
+    "minutesUnit": "min",
+    "pictures": "Bilder",
+    "alt": "Beskriv bilden för den som inte ser den",
+    "altMissing": "Bild utan beskrivning",
+    "pictureUpload": "Lägg till bilden",
+    "pictureChoose": "Välj en teckning eller ett foto",
+    "pictureHelp": "JPEG, PNG eller WebP, högst {mb} MB. Visa inga personer som går att känna igen.",
+    "pictureProcessing": "Bilden kontrolleras. Den visas om en liten stund.",
+    "pictureFailed": "Bilden kunde inte användas. Ta bort den och prova en annan.",
+    "pictureRemove": "Ta bort bild {number, number}",
+    "pictureNumber": "Bild {number, number}",
+    "picturesFull": "En övning kan ha högst {max, number} bilder.",
+    "openPicture": "Öppna bilden i full storlek",
+    "videos": "Filmer",
+    "videoUrl": "Länk till en film",
+    "videoCaption": "Vad filmen visar",
+    "video": "Film ({host})",
+    "videoHint": "Länken öppnas på en annan webbplats. Töm fältet för att ta bort den.",
+    "blocks": "Passets delar",
+    "noBlocks": "Inga delar än.",
+    "planned": "{minutes, number} minuter planerade",
+    "plannedOf": "{minutes, number} av {length, number} minuter planerade",
+    "blockMinutes": "Minuter för {title}",
+    "blockText": "Anteckning till {title}",
+    "freeBlock": "Egen del",
+    "up": "Flytta upp {title}",
+    "down": "Flytta ner {title}",
+    "remove": "Ta bort {title} ur passet",
+    "newer": "Övningen har ändrats sedan den lades in.",
+    "useNewer": "Använd den nya versionen",
+    "addExercise": "Lägg till en övning",
+    "findExercise": "Sök bland övningarna",
+    "add": "Lägg till",
+    "addNamed": "Lägg till {title}",
+    "noExercises": "Inga övningar hittades.",
+    "addText": "Lägg till en egen del",
+    "newText": "Vad ni gör",
+    "newMinutes": "Minuter",
+    "blocksFull": "Ett pass kan ha högst {max, number} delar.",
+    "create": "Spara utkast",
+    "createHint": "Du kan lägga till bilder när övningen är sparad.",
+    "createSessionHint": "Du lägger till övningarna i nästa steg.",
+    "save": "Spara",
+    "saved": "Sparat.",
+    "edit": "Ändra",
+    "back": "Till träningsbanken",
+    "read": "Visa som den läses",
+    "show": "Visa för föreningens ledare",
+    "showHint": "Alla som planerar aktiviteter i föreningen kan då läsa och kopiera.",
+    "showSessionHint": "Alla som planerar aktiviteter i föreningen kan då läsa och kopiera passet och dina utkast i det.",
+    "copy": "Kopiera till ett eget utkast",
+    "archive": "Arkivera",
+    "delete": "Ta bort utkastet",
+    "restore": "Använd igen",
+    "print": "Skriv ut",
+    "removed": "Borttaget ur banken.",
+    "reload": "Ladda om sidan",
+    "usedIn": "Används i",
+    "author": "Skrevs av {name}",
+    "updated": "Ändrades {date}",
+    "credits": "Bygger på",
+    "creditLine": "{title} av {credit}, {licence}",
+    "creditChanged": "ändrad",
+    "noInstructions": "Ingen beskrivning än."
+  },
   "matchRules": {
     "title": "Regler",
     "intro": "Kort om reglerna, med våra egna ord. De officiella reglerna gäller.",
@@ -8967,6 +9234,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "Vad ska ni göra?",
     "purposeHint": "Alla i föreningen ser vad tiden är till för.",
+    "purposeHintOwn": "Bara de som sköter bokningar eller avgifter ser vad tiden är till för. Andra ser ”Uthyrt”.",
     "note": "Meddelande (valfritt)",
     "noteHint": "Läses bara av dig, de som svarar och de som sköter gruppen.",
     "onlyFree": "Be bara om de lediga tiderna",
@@ -9154,6 +9422,14 @@
       "requests": "Öppna en förfrågan för att godkänna eller avslå den. De som väntar på svar visas först.",
       "setup": "Dela upp platsen i ytor och bestäm när den är öppen. Då kan grupperna be om tider, och samma yta kan aldrig bokas av två samtidigt."
     },
+    "budgets": {
+      "club": "Välj vad utkastet ska börja från. Budgeten gäller först när mötet har fastställt den.",
+      "version": "Öppna föreningen eller en grupp för att se dess rader. De kan ändras så länge budgeten är ett utkast; sedan föreslås och fastställs den.",
+      "categories": "Kategorierna används när budgeten inte görs på bokföringens konton. Här väljer du vad varje kategori räknar ihop.",
+      "follow": "Utfallet jämförs med den fastställda budgeten. Ett streck betyder att utfallet är okänt, inte noll.",
+      "compare": "Här ser du rad för rad vad som skiljer två versioner av samma budget.",
+      "group": "Fyll i lagets rader medan föreningens budget är ett utkast. När den är fastställd följer du utfallet här."
+    },
     "chat": {
       "child": "Här ser du vilka chattar ditt barn är med i. Meddelandena läser du bara om du går med, och då ser alla i chatten det.",
       "create": "Välj ett namn och vem som ska se kanalen. Är en vuxen med i en kanal med barn läggs barnens föräldrar till av sig själva.",
@@ -9181,6 +9457,204 @@
     },
     "schedule": {
       "mine": "Här ser du dina och dina barns aktiviteter i alla föreningar. Svara direkt i listan om ni kommer."
+    },
+    "training": {
+      "library": "Sök bland övningar och träningspass som föreningens ledare har skrivit. Öppna en för att läsa, kopiera eller skriva ut den.",
+      "write": "Skriv och spara. Bara du ser utkastet tills du väljer ”Visa för föreningens ledare”.",
+      "item": "Så här ser den ut för andra ledare. Kopiera den om du vill göra en egen variant."
+    }
+  },
+  "budgets": {
+    "app": {
+      "figures": "{outcome} av {budget}",
+      "fill": "Fyll i {name}",
+      "lines": "Lagets rader",
+      "addLine": "Lägg till en rad",
+      "months": "Fördelat på månader. Ändrar du beloppet behåller månaderna sina andelar."
+    },
+    "title": "Budget",
+    "intro": "Föreningens budget för året och hur det går. Lagen fyller i sina rader i ett utkast, och när mötet har fastställt budgeten följer ni utfallet här.",
+    "unavailable": "Budget ingår inte i föreningens abonnemang.",
+    "tabs": {
+      "overview": "Budgetar",
+      "categories": "Kategorier"
+    },
+    "empty": "Föreningen har ingen budget än.",
+    "more": "Visa äldre",
+    "saved": "Sparat.",
+    "deleted": "Utkastet är borttaget.",
+    "createdNotice": "Utkastet är skapat. Öppna en grupp för att fylla i dess rader.",
+    "adoptedNotice": "Budgeten är fastställd. Nu kan ni följa utfallet.",
+    "papersNotice": "Underlaget görs nu och läggs på mötets dagordning. Ladda om sidan om en stund.",
+    "version": "Version {number}",
+    "statuses": {
+      "draft": "utkast",
+      "proposed": "förslag",
+      "adopted": "fastställd",
+      "superseded": "ersatt av en senare version, fastställd"
+    },
+    "bodies": {
+      "annual_meeting": "årsmötet",
+      "extraordinary_meeting": "ett extra årsmöte",
+      "board": "styrelsen"
+    },
+    "methods": {
+      "cash": "När avgifter betalas",
+      "accrual": "När avgifter faktureras"
+    },
+    "income": "Intäkter",
+    "cost": "Kostnader",
+    "total": {
+      "income": "Summa intäkter",
+      "cost": "Summa kostnader"
+    },
+    "result": "Resultat",
+    "sum": "Intäkter {income} − kostnader {cost} = resultat {result}",
+    "amount": "Belopp",
+    "amountsIn": "Belopp i {currency}, utan ören.",
+    "percent": "{percent} %",
+    "clubItself": "Föreningen själv",
+    "wholeClub": "Hela föreningen",
+    "wholeClubHelp": "Så ser budgeten ut när alla grupper är sammanräknade. Mötets underlag visar samma siffror.",
+    "units": "Föreningen och grupperna",
+    "unitsHelp": "Öppna en grupp för att fylla i eller granska dess rader. En sektions summa har med grupperna under den.",
+    "unitsRead": "Öppna en grupp för att se dess rader. En sektions summa har med grupperna under den.",
+    "noLines": "Inga belopp än",
+    "locked": "Godkänd",
+    "lock": "Godkänn gruppens rader",
+    "lockHelp": "När raderna är godkända kan laget inte ändra dem längre.",
+    "unlock": "Lås upp för laget",
+    "unlockHelp": "Raderna är godkända. Lås upp dem om laget behöver ändra något.",
+    "lockedHelp": "Raderna är godkända och kan inte ändras här. Be den som sköter budgeten att låsa upp dem om något är fel.",
+    "linesHelp": "Skriv beloppen för hela perioden, även kostnader utan minustecken. Töm ett fält för att ta bort raden.",
+    "newRow": "Lägg till en rad …",
+    "monthsOpen": "Fördela på månader",
+    "monthsSet": "Fördelat på månader",
+    "monthsHelp": "Tomma månader betyder att beloppet fördelas jämnt över perioden. Ändrar du bara beloppet behåller månaderna sina andelar.",
+    "save": "Spara",
+    "adoptedBy": "Fastställd av {body} {date}.",
+    "recordedBy": "Registrerat av {name}.",
+    "meetingLink": "Mötets dagordning",
+    "meetingDecision": "Mötets beslut",
+    "followUp": "Budget och utfall",
+    "fromBooks": "Utfallet kommer från bokföringen. Välj ett konto för att se verifikationerna.",
+    "fromModulesCash": "Utfallet kommer från avgifter, lagkassor, utlägg och anmälningar, när pengarna har betalats. Ett streck betyder att {product} inte vet utfallet.",
+    "fromModulesAccrual": "Utfallet kommer från avgifter, lagkassor, utlägg och anmälningar; avgifter räknas när de faktureras. Ett streck betyder att {product} inte vet utfallet.",
+    "plannedThrough": "Planerat hittills: till och med {date}.",
+    "unassigned": "Utan kategori",
+    "groups": "Grupper",
+    "groupsHelp": "Öppna en grupp för att se dess budget och utfall, med grupperna under den.",
+    "nodeFigures": "Intäkter {income} av {incomeBudget} · kostnader {cost} av {costBudget}",
+    "columns": {
+      "item": "Post",
+      "group": "Grupp",
+      "budget": "Budget",
+      "outcome": "Utfall",
+      "difference": "Skillnad",
+      "used": "Använt",
+      "toDate": "Planerat hittills",
+      "first": "Första budgeten"
+    },
+    "groupTitle": "Budget för {group}",
+    "drafts": "Fyll i lagets rader",
+    "draftsHelp": "Föreningens nästa budget är ett utkast. Skriv vad laget räknar med att få in och betala, så räknas det med i föreningens budget.",
+    "noneAdopted": "Det finns ingen fastställd budget att följa än.",
+    "create": {
+      "title": "Ny budget",
+      "intro": "Du får ett utkast för nästa period som saknar budget. Inget gäller förrän det är fastställt.",
+      "startFrom": "Börja från",
+      "fromOutcome": "Förra årets utfall",
+      "fromEmpty": "En tom budget",
+      "fromVersion": "{name}, version {number}",
+      "more": "Välj period och namn",
+      "name": "Namn",
+      "startsOn": "Från och med",
+      "endsOn": "Till och med",
+      "periodHelp": "Hela kalendermånader, högst arton. Lämna tomt för räkenskapsåret eller säsongen.",
+      "byCategory": "Budgetera på kategorier i stället för konton",
+      "method": "När räknas avgifterna?",
+      "submit": "Skapa utkast"
+    },
+    "settings": {
+      "title": "Vem fastställer budgeten?"
+    },
+    "propose": {
+      "title": "Föreslå budgeten",
+      "help": "Då kan ingen ändra raderna längre, och versionen kan tas upp på mötet. Lagen som inte har fyllt i något är med utan belopp.",
+      "note": "Kommentar till förslaget (valfritt)",
+      "submit": "Föreslå"
+    },
+    "delete": {
+      "title": "Ta bort utkastet",
+      "help": "Alla rader i utkastet försvinner. Fastställda versioner påverkas inte.",
+      "submit": "Ta bort"
+    },
+    "adopt": {
+      "title": "Fastställ budget",
+      "help": "Registrera beslutet när mötet har tagit det. Har mötet en dagordning här kan du fastställa budgeten där, så skrivs beslutet in i protokollet samtidigt.",
+      "body": "Beslutat av",
+      "adoptedOn": "Beslutsdatum",
+      "meeting": "Möte (valfritt)",
+      "noMeeting": "Inget möte här",
+      "submit": "Fastställ budget"
+    },
+    "revise": {
+      "title": "Ändra budgeten",
+      "help": "En fastställd version ändras aldrig. Gör en ny version, så visas den första bredvid i uppföljningen.",
+      "submit": "Gör en ny version"
+    },
+    "papers": {
+      "title": "Underlag till mötet",
+      "help": "PDF-filer med budgeten eller utfallet, som läggs på mötets dagordning.",
+      "make": "Gör underlag",
+      "meeting": "Möte",
+      "chooseMeeting": "Välj möte",
+      "which": "Vad ska med?",
+      "kinds": {
+        "proposal": "Förslaget till budget",
+        "follow_up": "Budget och utfall för perioden innan",
+        "income_statement": "Resultaträkning för det avslutade året",
+        "balance_sheet": "Balansräkning för det avslutade året"
+      },
+      "includeTeams": "Visa varje lags rader",
+      "submit": "Gör underlaget",
+      "open": "ladda ner PDF",
+      "making": "görs nu"
+    },
+    "meeting": {
+      "notProposed": "Budgeten är fortfarande ett utkast. Föreslå den innan mötet, så kan den fastställas här.",
+      "notYet": "När mötet har hållits, {date}, fastställer du budgeten här.",
+      "adoptHelp": "Beslutet skrivs in på punkten i dagordningen och budgeten blir fastställd. Den kan inte ändras efteråt.",
+      "decision": "Mötets beslut",
+      "decisionText": "Mötet fastställer {name} enligt förslaget.",
+      "noDecision": "Beslutet är inte skrivet än"
+    },
+    "compare": {
+      "title": "Jämför versioner",
+      "link": "Jämför versionerna",
+      "with": "Jämför med version {number}",
+      "change": "Ändring",
+      "units": "Per grupp",
+      "unitsHelp": "Varje grupps egna intäkter minus kostnader."
+    },
+    "categories": {
+      "title": "Budgetkategorier",
+      "intro": "Kategorierna används när budgeten inte görs på bokföringens konton. Välj vad varje kategori räknar ihop; samma sak kan bara vara med i en kategori.",
+      "empty": "Kategorierna kommer med föreningens första budget.",
+      "sources": "Räknar ihop",
+      "noSource": "Räknar inte ihop något själv",
+      "accounts": "Konton i bokföringen (skilj med komma)",
+      "accountList": "konton {numbers}"
+    },
+    "sources": {
+      "fees_membership": "Medlemsavgifter",
+      "fees_training": "Träningsavgifter",
+      "fees_other": "Övriga avgifter",
+      "event_fees": "Anmälningsavgifter till evenemang",
+      "cash_desk_income": "Lagkassornas inkomster",
+      "cash_desk_costs": "Lagkassornas utgifter",
+      "claims": "Godkända utlägg och milersättning",
+      "buyouts": "Friköpta arbetspass"
     }
   }
 }

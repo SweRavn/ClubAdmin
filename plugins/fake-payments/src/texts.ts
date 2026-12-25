@@ -9,6 +9,7 @@ const sv: Texts = {
   "fake.unknown": "Okänd testbetalning.",
   "fake.amount": "Beloppet måste vara större än noll.",
   "fake.refund_too_large": "Återbetalningen är större än det som betalades.",
+  "fake.payout_failed": "Utbetalningen gick inte igenom (testnummer som slutar på 13).",
 };
 
 const en: Texts = {
@@ -17,6 +18,7 @@ const en: Texts = {
   "fake.unknown": "Unknown test payment.",
   "fake.amount": "The amount must be greater than zero.",
   "fake.refund_too_large": "The refund is larger than what was paid.",
+  "fake.payout_failed": "The payout did not go through (a test number ending in 13).",
 };
 
 const nb: Texts = {
@@ -25,6 +27,7 @@ const nb: Texts = {
   "fake.unknown": "Ukjent testbetaling.",
   "fake.amount": "Beløpet må være større enn null.",
   "fake.refund_too_large": "Tilbakebetalingen er større enn det som ble betalt.",
+  "fake.payout_failed": "Utbetalingen gikk ikke gjennom (testnummer som slutter på 13).",
 };
 
 export const TEXTS = { sv, en, nb };

@@ -9,6 +9,7 @@ import {
   addChildInput,
   addMemberFormInput,
   ADMISSION_MODES,
+  AGENDA_ITEM_KEYS,
   ANNOUNCEMENT_CHANNELS,
   ATTENDANCE_ROLES,
   ATTENDANCE_STATUSES,
@@ -57,6 +58,7 @@ import {
 import { ACCOUNTING_ACTIONS, parseAmount } from "./accounting-actions.ts";
 import { AUTOMATION_ACTIONS_MAP } from "./automation-actions.ts";
 import { BOOKING_ACTIONS } from "./booking-actions.ts";
+import { BUDGET_ACTIONS } from "./budget-actions.ts";
 import { CASH_DESK_ACTIONS } from "./cash-desk-actions.ts";
 import { collectionInputOf } from "./collection-form.ts";
 import { FEE_ACTIONS } from "./fee-actions.ts";
@@ -66,6 +68,7 @@ import { detailsOf, PROFILE_ACTIONS } from "./profile-actions.ts";
 import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
+import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
 export type { ApiCall, FormAction, InvalidForm } from "./form-action.ts";
@@ -2884,10 +2887,18 @@ const GOVERNING_ACTIONS: Record<string, FormAction> = {
   "agenda-from-template": {
     call: (form) => {
       const path = meetingPath(form);
+      // Each title with its key (P3.10: where the budget's papers belong), "" for none.
+      const keys = form.getAll("templateItemKey");
       const titles = form
         .getAll("templateItem")
-        .filter((v): v is string => typeof v === "string" && v.trim() !== "")
-        .map((v) => ({ title: v.trim().slice(0, 200) }))
+        .map((v, i) => {
+          const key = AGENDA_ITEM_KEYS.find((k) => k === keys[i]);
+          return {
+            title: typeof v === "string" ? v.trim().slice(0, 200) : "",
+            ...(key ? { key } : {}),
+          };
+        })
+        .filter((x) => x.title !== "")
         .slice(0, 60);
       if (!path || titles.length === 0) return null;
       return { path: `${path}/agenda`, method: "PUT", body: { items: titles } };
@@ -4128,9 +4139,11 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...WATCH_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
   ...CASH_DESK_ACTIONS,
+  ...BUDGET_ACTIONS,
   ...MATCH_ACTIONS,
   ...PROFILE_ACTIONS,
   ...BOOKING_ACTIONS,
+  ...TRAINING_ACTIONS,
   ...PICTURE_ACTIONS,
   ...BACKGROUND_CHECK_ACTIONS,
   ...PROGRAMME_ACTIONS,

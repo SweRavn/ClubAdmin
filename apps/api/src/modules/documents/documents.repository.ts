@@ -603,12 +603,47 @@ export async function insertDocument(
     groupId: string | null;
     name: string;
     createdBy: string;
+    uploadKey?: string | null;
   },
 ): Promise<void> {
   await tx.execute(sql`
-    INSERT INTO public.documents (id, club_id, folder_id, group_id, name, created_by_person_id)
+    INSERT INTO public.documents (id, club_id, folder_id, group_id, name, created_by_person_id,
+      upload_key)
     VALUES (${input.id}, ${input.clubId}, ${input.folderId}, ${input.groupId}, ${input.name},
-      ${input.createdBy})`);
+      ${input.createdBy}, ${input.uploadKey ?? null})`);
+}
+
+/** The document an upload key named before, with its latest version. */
+export async function uploadByKey(
+  tx: Tx,
+  folderId: string,
+  personId: string,
+  uploadKey: string,
+): Promise<{
+  documentId: string;
+  versionId: string;
+  objectKey: string;
+  size: number;
+  contentType: string;
+  status: string;
+} | null> {
+  const { rows } = await tx.execute<{
+    documentId: string;
+    versionId: string;
+    objectKey: string;
+    size: string | number;
+    contentType: string;
+    status: string;
+  }>(sql`
+    SELECT d.id AS "documentId", v.id AS "versionId", v.object_key AS "objectKey",
+      v.size_bytes AS size, v.content_type AS "contentType", v.status
+    FROM public.documents d
+    JOIN public.document_versions v ON v.document_id = d.id
+    WHERE d.folder_id = ${folderId}::uuid AND d.created_by_person_id = ${personId}::uuid
+      AND d.upload_key = ${uploadKey} AND d.deleted_at IS NULL
+    ORDER BY v.id DESC LIMIT 1`);
+  const row = rows[0];
+  return row ? { ...row, size: Number(row.size) } : null;
 }
 
 export async function updateDocument(
@@ -966,10 +1001,16 @@ export async function documentsInFolder(
   tx: Tx,
   folderId: string,
   documentIds: readonly string[],
-): Promise<{ id: string; name: string; ready: boolean }[]> {
+): Promise<{ id: string; name: string; ready: boolean; createdBy: string | null }[]> {
   if (documentIds.length === 0) return [];
-  const { rows } = await tx.execute<{ id: string; name: string; ready: boolean }>(sql`
-    SELECT d.id, d.name, d.current_version_id IS NOT NULL AS ready
+  const { rows } = await tx.execute<{
+    id: string;
+    name: string;
+    ready: boolean;
+    createdBy: string | null;
+  }>(sql`
+    SELECT d.id, d.name, d.current_version_id IS NOT NULL AS ready,
+      d.created_by_person_id AS "createdBy"
     FROM public.documents d
     WHERE d.id = ANY (${`{${documentIds.join(",")}}`}::uuid[]) AND d.folder_id = ${folderId}::uuid
       AND d.deleted_at IS NULL`);

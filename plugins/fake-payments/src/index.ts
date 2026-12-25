@@ -4,11 +4,13 @@
 // payment is pending when started and paid at the first status check,
 // unless the payer's phone number ends in 13: then it is declined, so the
 // failure path can be tried by hand and in the end-to-end tests. Refunds
-// succeed up to the amount paid. The attempts live in the plugin's state.
+// succeed up to the amount paid. A payout (P3.9) is pending when started and
+// paid at the first status check, unless the payee's number ends in 13. The attempts live in the plugin's state.
 
 import {
   definePlugin,
   type PaymentState,
+  type PayoutState,
   type PluginContext,
   type RefundState,
 } from "@laganda/plugin-api";
@@ -24,6 +26,14 @@ interface Attempt {
 
 const attemptKey = (reference: string) => `payment:${reference}`;
 const refundKey = (reference: string) => `refund:${reference}`;
+
+const payoutKey = (reference: string) => `payout:${reference}`;
+const payout = (
+  reference: string,
+  status: PayoutState["status"],
+  paidAmountMinor: number | null = null,
+  errorCode: string | null = null,
+): PayoutState => ({ reference, status, paidAmountMinor, errorCode });
 
 async function attemptOf(ctx: PluginContext, reference: string): Promise<Attempt | null> {
   const value = await ctx.state.get(attemptKey(reference));
@@ -54,13 +64,13 @@ const state = (
 export const fakePayments = definePlugin({
   manifest: {
     id: "dev.laganda.fake-payments",
-    version: "1.0.0",
+    version: "1.1.0",
     publisher: "Laganda",
     licence: "AGPL-3.0-only",
-    pluginApi: "^1.1.0",
-    capabilities: ["payments"],
+    pluginApi: "^1.3.0",
+    capabilities: ["payments", "payouts"],
     regions: ["SE", "NO"],
-    data: ["payerPhone"],
+    data: ["payerPhone", "payeeIdentity"],
     texts: TEXTS,
   },
   payments: {
@@ -113,6 +123,31 @@ export const fakePayments = definePlugin({
       return typeof refund === "number"
         ? { reference, status: "refunded", errorCode: null }
         : { reference, status: "failed", errorCode: "fake.unknown" };
+    },
+  },
+  payouts: {
+    method: "fake",
+    start: async (ctx, input): Promise<PayoutState> => {
+      if (input.amountMinor <= 0) return payout(input.payoutId, "failed", null, "fake.amount");
+      const known = await ctx.state.get(payoutKey(input.payoutId));
+      // Only the amount and the outcome are kept, never the payee.
+      if (known === null || known === undefined) {
+        await ctx.state.set(payoutKey(input.payoutId), {
+          amountMinor: input.amountMinor,
+          fails: input.payee.phone.endsWith("13"),
+        });
+      }
+      return payout(input.payoutId, "pending");
+    },
+    status: async (ctx, reference): Promise<PayoutState> => {
+      const known = await ctx.state.get(payoutKey(reference));
+      if (typeof known !== "object" || known === null || !("amountMinor" in known)) {
+        return payout(reference, "failed", null, "fake.unknown");
+      }
+      const { amountMinor, fails } = known as unknown as { amountMinor: number; fails: boolean };
+      return fails
+        ? payout(reference, "failed", null, "fake.payout_failed")
+        : payout(reference, "paid", amountMinor);
     },
   },
 });

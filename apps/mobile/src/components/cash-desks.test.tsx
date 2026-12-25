@@ -38,6 +38,8 @@ const entry: CashDeskEntry = {
   categoryId: "0192f7a0-0000-7000-8000-000000000003",
   text: "Anmälan Vårcupen",
   payee: null,
+  claimId: null,
+  buyoutId: null,
   person: null as unknown as CashDeskEntry["person"],
   contributionId: null,
   receiptStatus: "attached",

@@ -136,6 +136,9 @@ export const PERMISSIONS = [
   "group.expenses.attest",
   "club.expenses.attest",
   "club.expenses.read",
+  // P3.9: paying approved claims in batches (full account numbers; MFA).
+  "club.expenses.pay",
+  "club.payout_batches.read",
   // Volunteer duties (P2.6, ADR 0050): a group's shifts and quotas, every
   // group's and the club's own shifts, the catalogue of duty types; reading
   // the catalogue and the club's duty settings follows.
@@ -266,6 +269,12 @@ export const PERMISSIONS = [
   "booking_request.read",
   "booking_request.decide",
   "booking_request.cancel",
+  // The training library (P3.13, ADR 0078): read and written by those who
+  // plan some group's activities (derived); changing and archiving
+  // everybody's items is the club managers'.
+  "club.training_library.read",
+  "club.training_library.contribute",
+  "club.training_library.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

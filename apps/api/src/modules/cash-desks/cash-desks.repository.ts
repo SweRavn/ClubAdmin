@@ -101,6 +101,8 @@ export type DeskRow = {
   currency: string;
   balanceMinor: number;
   heldMinor: number;
+  /** What the desk owes the club for claims paid from the club's account (P3.9). */
+  owedMinor: number;
   receiptFolderId: string | null;
   sharesSummary: boolean;
   reconciledThrough: string | null;
@@ -120,6 +122,7 @@ type DeskSql = {
   currency: string;
   balance_minor: number;
   held_minor: number;
+  owed_minor: number;
   receipt_folder_id: string | null;
   shares_summary: boolean;
   reconciled_through: string | null;
@@ -129,7 +132,7 @@ type DeskSql = {
 
 const deskColumns = sql`d.id, d.club_id, d.group_id, g.name AS group_name, d.name, d.status,
   d.holding, d.asset_account_number, d.currency, d.balance_minor::float8 AS balance_minor,
-  d.held_minor::float8 AS held_minor, d.receipt_folder_id, d.shares_summary,
+  d.held_minor::float8 AS held_minor, d.owed_minor::float8 AS owed_minor, d.receipt_folder_id, d.shares_summary,
   d.reconciled_through::text AS reconciled_through, d.closed_at, d.created_at`;
 
 const toDesk = (r: DeskSql): DeskRow => ({
@@ -144,6 +147,7 @@ const toDesk = (r: DeskSql): DeskRow => ({
   currency: r.currency,
   balanceMinor: Number(r.balance_minor),
   heldMinor: Number(r.held_minor),
+  owedMinor: Number(r.owed_minor),
   receiptFolderId: r.receipt_folder_id,
   sharesSummary: r.shares_summary,
   reconciledThrough: r.reconciled_through,
@@ -159,10 +163,11 @@ export async function desk(tx: Tx, id: string, lock = false): Promise<DeskRow | 
   return rows[0] ? toDesk(rows[0]) : null;
 }
 
-export async function deskOfGroup(tx: Tx, groupId: string): Promise<DeskRow | null> {
+export async function deskOfGroup(tx: Tx, groupId: string, lock = false): Promise<DeskRow | null> {
   const { rows } = await tx.execute<DeskSql>(sql`
     SELECT ${deskColumns} FROM public.cash_desks d JOIN public.groups g ON g.id = d.group_id
-    WHERE d.group_id = ${groupId}::uuid AND d.club_id = app.current_club_id()`);
+    WHERE d.group_id = ${groupId}::uuid AND d.club_id = app.current_club_id()
+    ${lock ? sql`FOR UPDATE OF d` : sql``}`);
   return rows[0] ? toDesk(rows[0]) : null;
 }
 
@@ -244,6 +249,44 @@ export async function moveBalance(
     WHERE id = ${deskId}::uuid AND club_id = app.current_club_id()
     RETURNING next_entry_number - ${numbers} AS number`);
   return rows[0]!.number;
+}
+
+/** What the desk owes the club for claims (under the desk's row lock). */
+export async function moveOwed(tx: Tx, deskId: string, amountMinor: number): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.cash_desks SET owed_minor = owed_minor + ${amountMinor}
+    WHERE id = ${deskId}::uuid AND club_id = app.current_club_id()`);
+}
+
+/** The active desks of these groups in a currency (cash_desks_group_unique). */
+export async function activeDesksOf(
+  tx: Tx,
+  groupIds: readonly string[],
+  currency: string,
+): Promise<Set<string>> {
+  if (groupIds.length === 0) return new Set();
+  const { rows } = await tx.execute<{ group_id: string }>(sql`
+    SELECT group_id FROM public.cash_desks
+    WHERE club_id = app.current_club_id() AND group_id = ANY (${uuids(groupIds)}::uuid[])
+      AND status = 'active' AND currency = ${currency}`);
+  return new Set(rows.map((r) => r.group_id));
+}
+
+/** Of these people and groups, those keeping or reading the group's desk (`person:group`). */
+export async function deskReaders(
+  tx: Tx,
+  personIds: readonly string[],
+  groupIds: readonly string[],
+): Promise<Set<string>> {
+  if (personIds.length === 0 || groupIds.length === 0) return new Set();
+  const { rows } = await tx.execute<{ person_id: string; group_id: string }>(sql`
+    SELECT DISTINCT m.person_id, m.group_id FROM public.group_memberships m
+    WHERE m.club_id = app.current_club_id() AND m.group_id = ANY (${uuids(groupIds)}::uuid[])
+      AND m.person_id = ANY (${uuids(personIds)}::uuid[]) AND m.valid_to IS NULL
+      AND EXISTS (SELECT 1 FROM public.role_permissions p
+        WHERE p.club_id = m.club_id AND p.role_id = m.role_id
+          AND p.permission IN ('group.cash_desk.read', 'group.cash_desk.manage'))`);
+  return new Set(rows.map((r) => `${r.person_id}:${r.group_id}`));
 }
 
 /** Every desk of the club, per currency (the overview's sums). */
@@ -334,7 +377,8 @@ export type CategoryRow = {
   kind: CashDeskCategoryKind;
   names: { sv: string; en: string; nb: string };
   accountNumber: string | null;
-  postingRole: "cash_desk_income" | "cash_desk_contributions" | "cash_desk_costs" | null;
+  postingRole:
+    "cash_desk_income" | "cash_desk_contributions" | "cash_desk_costs" | "duty_buyouts" | null;
   vatCode: string;
   active: boolean;
   sortOrder: number;
@@ -367,6 +411,14 @@ export async function contributionCategory(tx: Tx): Promise<CategoryRow | null> 
     ORDER BY (pack_key = 'income.contributions') DESC NULLS LAST,
       (posting_role = 'cash_desk_contributions') DESC NULLS LAST, sort_order, id
     LIMIT 1`);
+  return rows[0] ?? null;
+}
+
+/** The category a country pack's default was seeded as (renamed or not). */
+export async function categoryOfPack(tx: Tx, packKey: string): Promise<CategoryRow | null> {
+  const { rows } = await tx.execute<CategoryRow>(sql`
+    SELECT ${categoryColumns} FROM public.cash_desk_categories
+    WHERE club_id = app.current_club_id() AND pack_key = ${packKey}`);
   return rows[0] ?? null;
 }
 
@@ -439,6 +491,8 @@ export type EntryRow = {
   paymentId: string | null;
   refundId: string | null;
   transferId: string | null;
+  claimId: string | null;
+  buyoutId: string | null;
   reversesEntryId: string | null;
   reversalReason: string | null;
   receiptStatus: CashDeskReceiptStatus;
@@ -453,6 +507,7 @@ const entryColumns = sql`e.id, e.desk_id AS "deskId", e.number, e.entry_date::te
   e.amount_minor AS "amountMinor", e.currency, e.category_id AS "categoryId", e.text, e.payee,
   e.person_id AS "personId", e.contribution_id AS "contributionId", e.share_id AS "shareId",
   e.payment_id AS "paymentId", e.refund_id AS "refundId", e.transfer_id AS "transferId",
+  e.claim_id AS "claimId", e.buyout_id AS "buyoutId",
   e.reverses_entry_id AS "reversesEntryId", e.reversal_reason AS "reversalReason",
   e.receipt_status AS "receiptStatus", e.explanation, e.voucher_id AS "voucherId",
   e.idempotency_key AS "idempotencyKey", e.recorded_by_person_id AS "recordedByPersonId",
@@ -469,13 +524,13 @@ export async function insertEntry(
   await tx.execute(sql`
     INSERT INTO public.cash_desk_entries (id, club_id, desk_id, number, entry_date, kind,
       amount_minor, currency, category_id, text, payee, person_id, contribution_id, share_id,
-      payment_id, refund_id, transfer_id, reverses_entry_id, reversal_reason, receipt_status,
-      explanation, idempotency_key, recorded_by_person_id)
+      payment_id, refund_id, transfer_id, claim_id, buyout_id, reverses_entry_id, reversal_reason,
+      receipt_status, explanation, idempotency_key, recorded_by_person_id)
     VALUES (${row.id}::uuid, app.current_club_id(), ${row.deskId}::uuid, ${row.number},
       ${row.date}::date, ${row.kind}, ${row.amountMinor}, ${row.currency}, ${row.categoryId}::uuid,
       ${row.text}, ${row.payee}, ${row.personId}::uuid, ${row.contributionId}::uuid,
       ${row.shareId}::uuid, ${row.paymentId}::uuid, ${row.refundId}::uuid, ${row.transferId}::uuid,
-      ${row.reversesEntryId}::uuid, ${row.reversalReason}, ${row.receiptStatus}, ${row.explanation},
+      ${row.claimId}::uuid, ${row.buyoutId}::uuid, ${row.reversesEntryId}::uuid, ${row.reversalReason}, ${row.receiptStatus}, ${row.explanation},
       ${row.idempotencyKey}::uuid, ${row.recordedByPersonId}::uuid)`);
 }
 
@@ -512,6 +567,20 @@ export async function entryOfPayment(
     SELECT ${entryColumns} FROM public.cash_desk_entries e
     WHERE e.payment_id = ${paymentId}::uuid
       AND ${refundId === null ? sql`e.refund_id IS NULL` : sql`e.refund_id = ${refundId}::uuid`}`);
+  return rows[0] ? toEntry(rows[0]) : null;
+}
+
+/** The entries a claim was charged as, or a buy-out's deposit (never their reversals). */
+export async function entriesOfClaim(tx: Tx, claimId: string): Promise<EntryRow[]> {
+  const { rows } = await tx.execute<EntryRow>(sql`
+    SELECT ${entryColumns} FROM public.cash_desk_entries e
+    WHERE e.claim_id = ${claimId}::uuid AND e.reverses_entry_id IS NULL ORDER BY e.id`);
+  return rows.map(toEntry);
+}
+export async function entryOfBuyout(tx: Tx, buyoutId: string): Promise<EntryRow | null> {
+  const { rows } = await tx.execute<EntryRow>(sql`
+    SELECT ${entryColumns} FROM public.cash_desk_entries e
+    WHERE e.buyout_id = ${buyoutId}::uuid AND e.reverses_entry_id IS NULL`);
   return rows[0] ? toEntry(rows[0]) : null;
 }
 
@@ -911,6 +980,7 @@ export type TransferRow = {
   date: string;
   text: string;
   held: boolean;
+  owed: boolean;
   fromEntryId: string | null;
   toEntryId: string | null;
   voucherId: string | null;
@@ -925,9 +995,10 @@ export async function insertTransfer(
 ): Promise<void> {
   await tx.execute(sql`
     INSERT INTO public.cash_desk_transfers (id, club_id, from_desk_id, to_desk_id, amount_minor,
-      currency, transfer_date, text, held, by_person_id)
+      currency, transfer_date, text, held, owed, by_person_id)
     VALUES (${row.id}::uuid, app.current_club_id(), ${row.fromDeskId}::uuid, ${row.toDeskId}::uuid,
-      ${row.amountMinor}, ${row.currency}, ${row.date}::date, ${row.text}, ${row.held}, ${row.by}::uuid)`);
+      ${row.amountMinor}, ${row.currency}, ${row.date}::date, ${row.text}, ${row.held},
+      ${row.owed}, ${row.by}::uuid)`);
 }
 
 export async function setTransferFacts(
@@ -945,7 +1016,7 @@ export async function setTransferFacts(
 export async function transfer(tx: Tx, id: string): Promise<TransferRow | null> {
   const { rows } = await tx.execute<TransferRow>(sql`
     SELECT id, from_desk_id AS "fromDeskId", to_desk_id AS "toDeskId", amount_minor AS "amountMinor",
-      currency, transfer_date::text AS date, text, held, from_entry_id AS "fromEntryId",
+      currency, transfer_date::text AS date, text, held, owed, from_entry_id AS "fromEntryId",
       to_entry_id AS "toEntryId", voucher_id AS "voucherId", created_at AS "createdAt"
     FROM public.cash_desk_transfers WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
   return rows[0] ? { ...rows[0], createdAt: new Date(rows[0].createdAt) } : null;

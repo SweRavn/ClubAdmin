@@ -1273,7 +1273,38 @@
     "booking_not_allowed": "Bare de som avgjør bookinger kan sperre tider.",
     "booking_request_decided": "Forespørselen er allerede besvart. Last siden på nytt.",
     "booking_ended": "Det er ikke noe igjen å avbestille.",
-    "booking_space_in_use": "Flaten har kommende tider, så delene kan ikke endres. Legg til en ny flate i stedet."
+    "booking_space_in_use": "Flaten har kommende tider, så delene kan ikke endres. Legg til en ny flate i stedet.",
+    "claim_date_invalid": "Kjøpsdatoen kan ikke være i fremtiden.",
+    "claim_category_invalid": "Velg en av klubbens kategorier.",
+    "claim_receipt_invalid": "Kvitteringen kan ikke brukes. Last den opp på nytt.",
+    "claim_desk_unavailable": "Gruppen har ingen lagkasse å belaste.",
+    "claim_not_payable": "Utlegget kan ikke betales ut. Det er kanskje allerede betalt eller ikke attestert.",
+    "claim_in_batch": "Utlegget er allerede i en utbetaling.",
+    "claim_own": "Du kan ikke betale ut eller attestere ditt eget utlegg.",
+    "payout_account_invalid": "Kontonummeret stemmer ikke. Kontroller sifrene.",
+    "payout_account_kind_unavailable": "Denne typen konto kan ikke brukes i klubbens land.",
+    "payout_account_missing": "Noen i utbetalingen har ikke oppgitt en konto. Ta bort utlegget eller be personen fylle inn kontoen sin.",
+    "payout_account_changed": "En konto er endret siden utbetalingen ble opprettet. Avbryt den og opprett en ny.",
+    "payout_identity_missing": "Personen mangler mobilnummer eller fødselsnummer, som trengs for denne typen utbetaling.",
+    "payout_debtor_missing": "Klubbens egen bankkonto mangler. Fyll den inn i innstillingene for avgifter.",
+    "payout_method_unavailable": "Denne utbetalingsmåten kan ikke brukes.",
+    "payout_date_invalid": "Datoen kan ikke brukes.",
+    "payout_batch_closed": "Utbetalingen er allerede betalt eller avbrutt.",
+    "payout_batch_started": "Utbetalingen har allerede startet og kan ikke avbrytes.",
+    "duty_buyout_unavailable": "Gruppen tilbyr ikke frikjøp av dugnad.",
+    "duty_buyout_price_changed": "Prisen er endret. Kontroller den og prøv igjen.",
+    "duty_buyout_none_left": "Det er ikke så mange vakter igjen å kjøpe fri.",
+    "duty_buyout_closed": "Frikjøpet er allerede betalt eller avbrutt, eller betalingen pågår.",
+    "duty_buyout_too_late": "Det er for nær vakten til å kjøpe den fri.",
+    "duty_buyout_open": "Vakten er i ferd med å kjøpes fri eller byttes.",
+    "duty_buyout_price_above_cap": "Prisen er høyere enn klubbens høyeste pris.",
+    "fee_credit_used": "Tilgodebeløpet er allerede brukt eller refundert.",
+    "item_changed": "Noen andre har lagret siden du åpnet siden. Kopier det du har skrevet, last inn siden på nytt og prøv igjen.",
+    "training_item_archived": "Den er arkivert. Velg «Bruk igjen» før du endrer den.",
+    "training_parts_invalid": "En øvelse har ingen deler, og en økt har ingen bilder eller filmer.",
+    "training_exercise_unknown": "En av øvelsene kan ikke brukes lenger. Last inn siden på nytt og prøv igjen.",
+    "training_picture_unknown": "Et av bildene kan ikke brukes. Fjern det og last det opp på nytt.",
+    "budget_paper_kind_required": "Velg minst ett underlag."
   },
   "memberExport": {
     "columns": {
@@ -2592,6 +2623,14 @@
       "decided": {
         "title": "Utlegget ditt er behandlet",
         "body": "Åpne Mine utlegg i {club} for å se avgjørelsen."
+      },
+      "paid": {
+        "title": "Utlegget ditt er utbetalt",
+        "body": "{club} har betalt ut et utlegg. Se Mine utlegg."
+      },
+      "payout_account_changed": {
+        "title": "Kontoen din for utbetalinger er endret",
+        "body": "En konto for utbetalinger fra {club} er lagt til eller endret i profilen din. Var det ikke deg? Endre den tilbake under Mine utlegg og kontakt klubben med en gang."
       }
     },
     "duty": {
@@ -2606,6 +2645,10 @@
       "swap": {
         "title": "{kind, select, swap_requested {Noen vil ta over vakten din} swap_declined {Vaktbyttet ditt ble avslått} other {En vakt er byttet}}",
         "body": "{title} {when} i {club}. Åpne Mine oppgaver for å se hva som gjelder."
+      },
+      "buyout": {
+        "title": "{kind, select, cancelled {Et frikjøp av dugnad er avbrutt} shift {En dugnadsvakt er kjøpt fri} other {Dugnad er kjøpt fri}}",
+        "body": "{kind, select, cancelled {Det er ikke noe å betale lenger. Åpne Mine oppgaver i {club} for å se hva som gjenstår.} shift {Vakten trenger noen andre. Åpne dugnadene i {club}.} other {Åpne dugnadene i {club} for å se oversikten.}}"
       }
     },
     "grant": {
@@ -2676,6 +2719,10 @@
       "due_soon": {
         "title": "Faktura forfaller snart",
         "body": "En faktura fra {club} forfaller snart. Se Kontingenter og betalinger."
+      },
+      "invoice_covered": {
+        "title": "Ny faktura, allerede betalt",
+        "body": "En faktura fra {club} ble betalt med det du hadde til gode. Du trenger ikke gjøre noe."
       }
     },
     "automation": {
@@ -3219,7 +3266,12 @@
       "matchPlayingTimes": "Spilletid i kamper",
       "matchNotes": "Dine notater fra kamper",
       "badges": "Merker",
-      "bookingRequests": "Bookinger av lokaler"
+      "bookingRequests": "Bookinger av lokaler",
+      "feeCredits": "Tilgode fra fakturaer",
+      "dutyBuyouts": "Frikjøpt dugnad",
+      "expensePayouts": "Utbetalinger av utlegg",
+      "payoutAccount": "Konto for utbetalinger",
+      "trainingItems": "Øvelser og treningsøkter"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3763,6 +3815,9 @@
       "badge_changed": "{actor} endret et merke",
       "person_badge_given": "{actor} delte ut et merke",
       "person_badge_taken_back": "{actor} tok tilbake et merke",
+      "training_item_shown": "{actor} viste en øvelse eller en økt for klubbens ledere",
+      "training_item_archived": "{actor} arkiverte en øvelse eller en økt",
+      "training_item_deleted": "{actor} slettet et utkast til en øvelse eller en økt",
       "match_rule_note_changed": "{actor} endret klubbens tillegg til reglene",
       "group_match_formats_changed": "{actor} valgte hvilke spilleformer gruppen har",
       "budget_created": "{actor} opprettet et budsjett",
@@ -3799,7 +3854,24 @@
       "booking_request_expired": "En forespørsel om et lokale gikk ut uten svar",
       "booking_request_cancelled": "{actor} avbestilte et lokale",
       "booking_cancelled": "{actor} avbestilte en tid i et lokale",
-      "booking_cancelled_late": "{actor} avbestilte en tid i et lokale etter fristen for gratis avbestilling"
+      "booking_cancelled_late": "{actor} avbestilte en tid i et lokale etter fristen for gratis avbestilling",
+      "expense_claim_paid": "{actor} betalte ut et utlegg",
+      "expense_payout_account_changed": "{actor} endret en konto for utbetalinger",
+      "expense_payout_account_deleted": "{actor} slettet en konto for utbetalinger",
+      "expense_payout_batch_created": "{actor} opprettet en utbetaling av utlegg",
+      "expense_payout_batch_sent": "{actor} sendte en utbetaling av utlegg",
+      "expense_payout_batch_paid": "{actor} markerte en utbetaling av utlegg som betalt",
+      "expense_payout_batch_cancelled": "{actor} avbrøt en utbetaling av utlegg",
+      "expense_payout_file_downloaded": "{actor} lastet ned en betalingsfil for utlegg",
+      "expense_payment_list_viewed": "{actor} åpnet en betalingsliste med kontonumre",
+      "duty_buyout_requested": "{actor} ba om å kjøpe seg fri fra dugnad",
+      "duty_buyout_paid": "Frikjøp av dugnad ble betalt",
+      "duty_buyout_cancelled": "{actor} avbrøt et frikjøp av dugnad",
+      "duty_buyout_refunded": "Et frikjøp av dugnad ble refundert",
+      "duty_buyout_marked": "{actor} registrerte et betalt frikjøp av dugnad",
+      "fee_credit_kept": "Et beløp ble spart som tilgode for en betaler",
+      "fee_credit_used": "Et tilgodebeløp ble brukt på en faktura",
+      "fee_credit_refunded": "{actor} betalte tilbake et tilgodebeløp"
     }
   },
   "groupAdmin": {
@@ -4947,6 +5019,16 @@
         "name": "Avgjøre bookinger",
         "description": "Kan godkjenne og avslå forespørsler om lokaler, booke direkte, sperre tider og avbestille andres tider.",
         "example": "For eksempel kan vaktmesteren godkjenne at et lag får hallen på tirsdager."
+      },
+      "club_expenses_pay": {
+        "name": "Betale ut utlegg",
+        "description": "Kan betale ut attesterte utlegg, se kontonumrene i en utbetaling og markere den som betalt. Aldri sine egne. Krever totrinnsbekreftelse.",
+        "example": "Kan for eksempel laste ned en betalingsfil til banken med ukens utlegg."
+      },
+      "club_training_library_manage": {
+        "name": "Administrere treningsbanken",
+        "description": "Kan endre og arkivere alle øvelser og treningsøkter i klubbens bank, også andres.",
+        "example": "For eksempel kan den som har rollen, rette en øvelse som en tidligere leder skrev."
       }
     }
   },
@@ -5893,13 +5975,15 @@
       "leaders": "Ledere",
       "clubRoles": "Roller i klubben",
       "groupRoles": "Funksjoner i grupper",
-      "payerPhone": "Betalerens mobilnummer (bare ved betaling)"
+      "payerPhone": "Betalerens mobilnummer (bare ved betaling)",
+      "payeeIdentity": "Mottakerens mobilnummer og fødselsnummer (bare ved utbetalingen)"
     },
     "capabilities": {
       "grant-reporting": "Tilskuddsrapportering",
       "background-checks": "Politiattest",
       "payments": "Betalinger",
-      "news-source": "Nyhetskilde"
+      "news-source": "Nyhetskilde",
+      "payouts": "Utbetalinger"
     },
     "secretFile": "eller velg en fil"
   },
@@ -6016,7 +6100,8 @@
     "cashDesks": "Lagkasser",
     "matchFormats": "Kampoppstillinger",
     "publicSite": "Nettside",
-    "facilities": "Lokaler"
+    "facilities": "Lokaler",
+    "budget": "Budsjett"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -6797,7 +6882,29 @@
     "backToClub": "Tilbake til Betalinger",
     "statusLabel": "Status",
     "payWithSwish": "Betal med Swish",
-    "payWithFake": "Betal (testbetaling)"
+    "payWithFake": "Betal (testbetaling)",
+    "pdf": {
+      "receipt": "Kvittering",
+      "refund": "Kvittering for refusjon",
+      "number": "Kvitteringsnummer",
+      "club": "Klubb",
+      "orgNumber": "Org.nr.",
+      "paidAt": "Betalt",
+      "refundedAt": "Refundert",
+      "paidBy": "Betalt av",
+      "refundedTo": "Refundert til",
+      "description": "Gjelder",
+      "method": "Betalingsmåte",
+      "reference": "Referanse",
+      "amount": "Beløp",
+      "vat": "Mva.",
+      "vatExempt": "Fritatt for mva. (ideell idrett)",
+      "vatOnInvoice": "Se faktura {number}",
+      "methods": {
+        "swish": "Swish",
+        "fake": "Testbetaling (ingen ekte penger)"
+      }
+    }
   },
   "fees": {
     "pdf": {
@@ -6844,7 +6951,9 @@
       "payInApp": "Du kan også betale i appen under Kontingenter og betalinger.",
       "terms": "Vilkår",
       "instalment": "avdrag {instalment} av {instalments}",
-      "hidden": "En i familien"
+      "hidden": "En i familien",
+      "creditUsed": "Tilgode fra faktura {number}",
+      "creditKept": "Spart som tilgode"
     },
     "clubTitle": "Kontingenter",
     "clubIntro": "Klubbens medlems- og treningsavgifter: hva som er fakturert, betalt, ubetalt og forfalt.",
@@ -6901,7 +7010,8 @@
     "sources": {
       "provider": "Vipps, Swish eller kort",
       "manual": "Registrert manuelt",
-      "bank_file": "Bankfil"
+      "bank_file": "Bankfil",
+      "credit": "Tilgode"
     },
     "groupStates": {
       "paid": "Betalt",
@@ -8502,6 +8612,163 @@
     "manageOnWeb": "Legg til og endre foreningens merker på nettet.",
     "everyoneIn": "Alle i {name}"
   },
+  "training": {
+    "title": "Treningsbank",
+    "intro": "Øvelser og treningsøkter som klubbens ledere har skrevet. Kopier det du vil bruke, og gjør det til ditt.",
+    "new_exercise": "Ny øvelse",
+    "new_session": "Ny treningsøkt",
+    "empty": "Banken er tom.",
+    "firstExercise": "Skriv din første øvelse",
+    "noMatches": "Ingenting passer til søket.",
+    "search": "Søk på tittel eller formål",
+    "filter": "Filtrer",
+    "more": "Vis flere",
+    "all": "Alle",
+    "clear": "Nullstill filtrene",
+    "filters": {
+      "kind": "Type",
+      "status": "Vis",
+      "language": "Språk",
+      "profile": "Aktivitet",
+      "tag": "Del av treningen",
+      "age": "Alder",
+      "players": "Antall deltakere",
+      "maxMinutes": "Høyst antall minutter"
+    },
+    "statusFilter": {
+      "current": "I bruk",
+      "draft": "Mine utkast",
+      "archived": "Arkiverte"
+    },
+    "kinds": {
+      "exercise": "Øvelse",
+      "session": "Treningsøkt"
+    },
+    "statuses": {
+      "draft": "Utkast",
+      "club": "Vises for klubbens ledere",
+      "archived": "Arkivert"
+    },
+    "draftHint": "Bare du ser utkastet.",
+    "archivedHint": "Finnes ikke lenger i banken. Økter som har øvelsen, beholder den.",
+    "tags": {
+      "warm_up": "Oppvarming",
+      "technique": "Teknikk",
+      "game": "Spill",
+      "strength": "Styrke",
+      "cool_down": "Nedtrapping"
+    },
+    "languages": {
+      "sv": "Svensk",
+      "en": "Engelsk",
+      "nb": "Norsk (bokmål)",
+      "nn": "Norsk (nynorsk)",
+      "da": "Dansk",
+      "fi": "Finsk",
+      "is": "Islandsk",
+      "de": "Tysk",
+      "fr": "Fransk",
+      "es": "Spansk"
+    },
+    "fields": {
+      "title": "Tittel",
+      "language": "Språk",
+      "profile": "Aktivitet",
+      "anyProfile": "Passer for alle",
+      "purpose": "Formål",
+      "instructions": "Slik gjør dere",
+      "variations": "Varianter",
+      "coachingPoints": "Tips til lederen",
+      "ages": "Alder",
+      "ageFrom": "Alder fra",
+      "ageTo": "Alder til",
+      "players": "Deltakere",
+      "playersFrom": "Deltakere fra",
+      "playersTo": "Deltakere til",
+      "minutes": "Minutter",
+      "plannedMinutes": "Øktens lengde i minutter",
+      "equipment": "Utstyr",
+      "area": "Område",
+      "tags": "Del av treningen"
+    },
+    "markdownHint": "Skriv **fet skrift** med to stjerner. Begynn linjer med - eller 1. for en liste.",
+    "noNames": "Ikke skriv navn på barn.",
+    "years": {
+      "range": "{from, number}–{to, number} år",
+      "from": "fra {from, number} år",
+      "to": "opptil {to, number} år"
+    },
+    "people": {
+      "range": "{from, number}–{to, number} deltakere",
+      "from": "minst {from, number} deltakere",
+      "to": "høyst {to, number} deltakere"
+    },
+    "minutesShort": "{minutes, number} min",
+    "minutesUnit": "min",
+    "pictures": "Bilder",
+    "alt": "Beskriv bildet for den som ikke ser det",
+    "altMissing": "Bilde uten beskrivelse",
+    "pictureUpload": "Legg til bildet",
+    "pictureChoose": "Velg en tegning eller et bilde",
+    "pictureHelp": "JPEG, PNG eller WebP, høyst {mb} MB. Ikke vis personer som kan kjennes igjen.",
+    "pictureProcessing": "Bildet kontrolleres. Det vises om en liten stund.",
+    "pictureFailed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
+    "pictureRemove": "Fjern bilde {number, number}",
+    "pictureNumber": "Bilde {number, number}",
+    "picturesFull": "En øvelse kan ha høyst {max, number} bilder.",
+    "openPicture": "Åpne bildet i full størrelse",
+    "videos": "Filmer",
+    "videoUrl": "Lenke til en film",
+    "videoCaption": "Hva filmen viser",
+    "video": "Film ({host})",
+    "videoHint": "Lenken åpnes på et annet nettsted. Tøm feltet for å fjerne den.",
+    "blocks": "Øktens deler",
+    "noBlocks": "Ingen deler ennå.",
+    "planned": "{minutes, number} minutter planlagt",
+    "plannedOf": "{minutes, number} av {length, number} minutter planlagt",
+    "blockMinutes": "Minutter for {title}",
+    "blockText": "Notat til {title}",
+    "freeBlock": "Egen del",
+    "up": "Flytt opp {title}",
+    "down": "Flytt ned {title}",
+    "remove": "Fjern {title} fra økten",
+    "newer": "Øvelsen er endret siden den ble lagt inn.",
+    "useNewer": "Bruk den nye versjonen",
+    "addExercise": "Legg til en øvelse",
+    "findExercise": "Søk blant øvelsene",
+    "add": "Legg til",
+    "addNamed": "Legg til {title}",
+    "noExercises": "Ingen øvelser funnet.",
+    "addText": "Legg til en egen del",
+    "newText": "Hva dere gjør",
+    "newMinutes": "Minutter",
+    "blocksFull": "En økt kan ha høyst {max, number} deler.",
+    "create": "Lagre utkast",
+    "createHint": "Du kan legge til bilder når øvelsen er lagret.",
+    "createSessionHint": "Du legger til øvelsene i neste steg.",
+    "save": "Lagre",
+    "saved": "Lagret.",
+    "edit": "Endre",
+    "back": "Til treningsbanken",
+    "read": "Vis slik den leses",
+    "show": "Vis for klubbens ledere",
+    "showHint": "Alle som planlegger aktiviteter i klubben, kan da lese og kopiere.",
+    "showSessionHint": "Alle som planlegger aktiviteter i klubben, kan da lese og kopiere økten og utkastene dine i den.",
+    "copy": "Kopier til et eget utkast",
+    "archive": "Arkiver",
+    "delete": "Slett utkastet",
+    "restore": "Bruk igjen",
+    "print": "Skriv ut",
+    "removed": "Fjernet fra banken.",
+    "reload": "Last inn siden på nytt",
+    "usedIn": "Brukes i",
+    "author": "Skrevet av {name}",
+    "updated": "Endret {date}",
+    "credits": "Bygger på",
+    "creditLine": "{title} av {credit}, {licence}",
+    "creditChanged": "endret",
+    "noInstructions": "Ingen beskrivelse ennå."
+  },
   "matchRules": {
     "title": "Regler",
     "intro": "Kort om reglene, med våre egne ord. De offisielle reglene gjelder.",
@@ -8967,6 +9234,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "Hva skal dere gjøre?",
     "purposeHint": "Alle i foreningen ser hva tiden er til.",
+    "purposeHintOwn": "Bare de som styrer med bookinger eller kontingenter, ser hva tiden er til. Andre ser «Utleid».",
     "note": "Melding (valgfritt)",
     "noteHint": "Leses bare av deg, de som svarer og de som styrer gruppen.",
     "onlyFree": "Be bare om de ledige tidene",
@@ -9154,6 +9422,14 @@
       "requests": "Åpne en forespørsel for å godkjenne eller avslå den. De som venter på svar, vises først.",
       "setup": "Del opp stedet i flater og bestem når det er åpent. Da kan gruppene be om tider, og den samme flaten kan aldri bookes av to samtidig."
     },
+    "budgets": {
+      "club": "Velg hva utkastet skal begynne med. Budsjettet gjelder først når møtet har vedtatt det.",
+      "version": "Åpne klubben eller en gruppe for å se linjene. De kan endres så lenge budsjettet er et utkast; deretter blir det foreslått og vedtatt.",
+      "categories": "Kategoriene brukes når budsjettet ikke lages på kontoene i regnskapet. Her velger du hva hver kategori regner sammen.",
+      "follow": "Tallene sammenlignes med det vedtatte budsjettet. En strek betyr at tallet er ukjent, ikke null.",
+      "compare": "Her ser du linje for linje hva som skiller to versjoner av det samme budsjettet.",
+      "group": "Fyll ut lagets linjer mens klubbens budsjett er et utkast. Når det er vedtatt, følger du tallene her."
+    },
     "chat": {
       "child": "Her ser du hvilke chatter barnet ditt er med i. Meldingene leser du bare hvis du blir med, og da ser alle i chatten det.",
       "create": "Velg et navn og hvem som skal se kanalen. Er en voksen med i en kanal med barn, legges barnas foreldre til automatisk.",
@@ -9181,6 +9457,204 @@
     },
     "schedule": {
       "mine": "Her ser du dine og barnas aktiviteter i alle klubber. Svar rett i listen om dere kommer."
+    },
+    "training": {
+      "library": "Søk blant øvelser og treningsøkter som klubbens ledere har skrevet. Åpne en for å lese, kopiere eller skrive den ut.",
+      "write": "Skriv og lagre. Bare du ser utkastet til du velger «Vis for klubbens ledere».",
+      "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant."
+    }
+  },
+  "budgets": {
+    "app": {
+      "figures": "{outcome} av {budget}",
+      "fill": "Fyll ut {name}",
+      "lines": "Lagets linjer",
+      "addLine": "Legg til en linje",
+      "months": "Fordelt på måneder. Endrer du beløpet, beholder månedene andelene sine."
+    },
+    "title": "Budsjett",
+    "intro": "Foreningens budsjett for året og hvordan det går. Lagene fyller ut linjene sine i et utkast, og når møtet har vedtatt budsjettet, følger dere resultatet her.",
+    "unavailable": "Budsjett er ikke med i foreningens abonnement.",
+    "tabs": {
+      "overview": "Budsjetter",
+      "categories": "Kategorier"
+    },
+    "empty": "Foreningen har ikke noe budsjett ennå.",
+    "more": "Vis eldre",
+    "saved": "Lagret.",
+    "deleted": "Utkastet er slettet.",
+    "createdNotice": "Utkastet er opprettet. Åpne en gruppe for å fylle ut linjene.",
+    "adoptedNotice": "Budsjettet er vedtatt. Nå kan dere følge resultatet.",
+    "papersNotice": "Underlaget lages nå og legges på møtets saksliste. Last inn siden på nytt om litt.",
+    "version": "Versjon {number}",
+    "statuses": {
+      "draft": "utkast",
+      "proposed": "forslag",
+      "adopted": "vedtatt",
+      "superseded": "erstattet av en senere versjon, vedtatt"
+    },
+    "bodies": {
+      "annual_meeting": "årsmøtet",
+      "extraordinary_meeting": "et ekstraordinært årsmøte",
+      "board": "styret"
+    },
+    "methods": {
+      "cash": "Når avgifter betales",
+      "accrual": "Når avgifter faktureres"
+    },
+    "income": "Inntekter",
+    "cost": "Kostnader",
+    "total": {
+      "income": "Sum inntekter",
+      "cost": "Sum kostnader"
+    },
+    "result": "Resultat",
+    "sum": "Inntekter {income} − kostnader {cost} = resultat {result}",
+    "amount": "Beløp",
+    "amountsIn": "Beløp i {currency}, uten øre.",
+    "percent": "{percent} %",
+    "clubItself": "Foreningen selv",
+    "wholeClub": "Hele foreningen",
+    "wholeClubHelp": "Slik ser budsjettet ut når alle grupper er summert. Møtets underlag viser de samme tallene.",
+    "units": "Foreningen og gruppene",
+    "unitsHelp": "Åpne en gruppe for å fylle ut eller se over linjene. En seksjons sum har med gruppene under den.",
+    "unitsRead": "Åpne en gruppe for å se linjene. En seksjons sum har med gruppene under den.",
+    "noLines": "Ingen beløp ennå",
+    "locked": "Godkjent",
+    "lock": "Godkjenn gruppens linjer",
+    "lockHelp": "Når linjene er godkjent, kan laget ikke endre dem lenger.",
+    "unlock": "Lås opp for laget",
+    "unlockHelp": "Linjene er godkjent. Lås dem opp hvis laget trenger å endre noe.",
+    "lockedHelp": "Linjene er godkjent og kan ikke endres her. Be den som har ansvar for budsjettet om å låse dem opp hvis noe er feil.",
+    "linesHelp": "Skriv beløpene for hele perioden, også kostnader uten minustegn. Tøm et felt for å fjerne linjen.",
+    "newRow": "Legg til en linje …",
+    "monthsOpen": "Fordel på måneder",
+    "monthsSet": "Fordelt på måneder",
+    "monthsHelp": "Tomme måneder betyr at beløpet fordeles jevnt over perioden. Endrer du bare beløpet, beholder månedene andelene sine.",
+    "save": "Lagre",
+    "adoptedBy": "Vedtatt av {body} {date}.",
+    "recordedBy": "Registrert av {name}.",
+    "meetingLink": "Møtets saksliste",
+    "meetingDecision": "Møtets vedtak",
+    "followUp": "Budsjett og resultat",
+    "fromBooks": "Resultatet kommer fra regnskapet. Velg en konto for å se bilagene.",
+    "fromModulesCash": "Resultatet kommer fra avgifter, lagkasser, utlegg og påmeldinger, når pengene er betalt. En strek betyr at {product} ikke kjenner resultatet.",
+    "fromModulesAccrual": "Resultatet kommer fra avgifter, lagkasser, utlegg og påmeldinger; avgifter regnes når de faktureres. En strek betyr at {product} ikke kjenner resultatet.",
+    "plannedThrough": "Planlagt hittil: til og med {date}.",
+    "unassigned": "Uten kategori",
+    "groups": "Grupper",
+    "groupsHelp": "Åpne en gruppe for å se budsjett og resultat, med gruppene under den.",
+    "nodeFigures": "Inntekter {income} av {incomeBudget} · kostnader {cost} av {costBudget}",
+    "columns": {
+      "item": "Post",
+      "group": "Gruppe",
+      "budget": "Budsjett",
+      "outcome": "Resultat",
+      "difference": "Differanse",
+      "used": "Brukt",
+      "toDate": "Planlagt hittil",
+      "first": "Første budsjett"
+    },
+    "groupTitle": "Budsjett for {group}",
+    "drafts": "Fyll ut lagets linjer",
+    "draftsHelp": "Foreningens neste budsjett er et utkast. Skriv hva laget regner med å få inn og betale, så regnes det med i foreningens budsjett.",
+    "noneAdopted": "Det finnes ikke noe vedtatt budsjett å følge ennå.",
+    "create": {
+      "title": "Nytt budsjett",
+      "intro": "Du får et utkast for neste periode som mangler budsjett. Ingenting gjelder før det er vedtatt.",
+      "startFrom": "Start fra",
+      "fromOutcome": "Fjorårets resultat",
+      "fromEmpty": "Et tomt budsjett",
+      "fromVersion": "{name}, versjon {number}",
+      "more": "Velg periode og navn",
+      "name": "Navn",
+      "startsOn": "Fra og med",
+      "endsOn": "Til og med",
+      "periodHelp": "Hele kalendermåneder, høyst atten. La stå tomt for regnskapsåret eller sesongen.",
+      "byCategory": "Budsjetter på kategorier i stedet for kontoer",
+      "method": "Når regnes avgiftene?",
+      "submit": "Opprett utkast"
+    },
+    "settings": {
+      "title": "Hvem vedtar budsjettet?"
+    },
+    "propose": {
+      "title": "Foreslå budsjettet",
+      "help": "Da kan ingen endre linjene lenger, og versjonen kan tas opp på møtet. Lag som ikke har fylt ut noe, er med uten beløp.",
+      "note": "Kommentar til forslaget (valgfritt)",
+      "submit": "Foreslå"
+    },
+    "delete": {
+      "title": "Slett utkastet",
+      "help": "Alle linjer i utkastet forsvinner. Vedtatte versjoner påvirkes ikke.",
+      "submit": "Slett"
+    },
+    "adopt": {
+      "title": "Vedta budsjettet",
+      "help": "Registrer vedtaket når møtet har gjort det. Har møtet sakslisten her, kan du vedta budsjettet der, så skrives vedtaket inn i protokollen samtidig.",
+      "body": "Vedtatt av",
+      "adoptedOn": "Vedtaksdato",
+      "meeting": "Møte (valgfritt)",
+      "noMeeting": "Ikke noe møte her",
+      "submit": "Vedta budsjettet"
+    },
+    "revise": {
+      "title": "Endre budsjettet",
+      "help": "En vedtatt versjon endres aldri. Lag en ny versjon, så vises den første ved siden av i oppfølgingen.",
+      "submit": "Lag en ny versjon"
+    },
+    "papers": {
+      "title": "Underlag til møtet",
+      "help": "PDF-filer med budsjettet eller resultatet, som legges på møtets saksliste.",
+      "make": "Lag underlag",
+      "meeting": "Møte",
+      "chooseMeeting": "Velg møte",
+      "which": "Hva skal med?",
+      "kinds": {
+        "proposal": "Forslaget til budsjett",
+        "follow_up": "Budsjett og resultat for perioden før",
+        "income_statement": "Resultatregnskap for det avsluttede året",
+        "balance_sheet": "Balanse for det avsluttede året"
+      },
+      "includeTeams": "Vis linjene til hvert lag",
+      "submit": "Lag underlaget",
+      "open": "last ned PDF",
+      "making": "lages nå"
+    },
+    "meeting": {
+      "notProposed": "Budsjettet er fortsatt et utkast. Foreslå det før møtet, så kan det vedtas her.",
+      "notYet": "Når møtet er holdt, {date}, vedtar du budsjettet her.",
+      "adoptHelp": "Vedtaket skrives inn på saken i sakslisten, og budsjettet blir vedtatt. Det kan ikke endres etterpå.",
+      "decision": "Møtets vedtak",
+      "decisionText": "Møtet vedtar {name} etter forslaget.",
+      "noDecision": "Vedtaket er ikke skrevet ennå"
+    },
+    "compare": {
+      "title": "Sammenlign versjoner",
+      "link": "Sammenlign versjonene",
+      "with": "Sammenlign med versjon {number}",
+      "change": "Endring",
+      "units": "Per gruppe",
+      "unitsHelp": "Hver gruppes egne inntekter minus kostnader."
+    },
+    "categories": {
+      "title": "Budsjettkategorier",
+      "intro": "Kategoriene brukes når budsjettet ikke lages på regnskapets kontoer. Velg hva hver kategori summerer; den samme tingen kan bare være med i én kategori.",
+      "empty": "Kategoriene kommer med foreningens første budsjett.",
+      "sources": "Summerer",
+      "noSource": "Summerer ikke noe selv",
+      "accounts": "Kontoer i regnskapet (skill med komma)",
+      "accountList": "kontoer {numbers}"
+    },
+    "sources": {
+      "fees_membership": "Medlemskontingent",
+      "fees_training": "Treningsavgifter",
+      "fees_other": "Andre avgifter",
+      "event_fees": "Påmeldingsavgifter til arrangementer",
+      "cash_desk_income": "Lagkassenes inntekter",
+      "cash_desk_costs": "Lagkassenes utgifter",
+      "claims": "Godkjente utlegg og kjøregodtgjørelse",
+      "buyouts": "Frikjøpte vakter"
     }
   }
 }

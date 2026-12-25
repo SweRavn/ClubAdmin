@@ -294,6 +294,11 @@ export const canMarkPublic = (actor: Actor, clubId: string, groups: readonly Gro
 const canGiveBadges = (actor: Actor, group: GroupRef): boolean =>
   actor.holds("group.badges.award", group) || actor.ownsGroup(group);
 
+/** Plans some group's activities, or manages the training library (P3.13). */
+const usesTrainingLibrary = (actor: Actor, clubId: string): boolean =>
+  !actor.onBehalfOf &&
+  (actor.holds("club.training_library.manage", clubId) || actor.managesAnyGroupActivities(clubId));
+
 /**
  * Who reads a group's roster: holders of `group.members.read`
  * (administrators), owners; for active groups also everyone in the group,
@@ -1141,8 +1146,27 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       !actor.onBehalfOf &&
       (actor.holds("club.expenses.attest", resource.clubId) ||
+        actor.holds("club.expenses.pay", resource.clubId) ||
         actor.holdsInAnyGroup("group.expenses.attest", resource.clubId) ||
         actor.ownsAnyGroup(resource.clubId)),
+  ),
+  // Paying claims (P3.9, ADR 0048): the club's payers; never one's own claim
+  // (the service and the database). The batches also by those who attest
+  // for the club and those who read or audit its books, accounts masked.
+  definePolicy(
+    "club.expenses.pay",
+    "club",
+    ({ actor, resource }) => !actor.onBehalfOf && actor.holds("club.expenses.pay", resource.clubId),
+  ),
+  definePolicy(
+    "club.payout_batches.read",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.expenses.pay", resource.clubId) ||
+        actor.holds("club.expenses.attest", resource.clubId) ||
+        actor.holds("club.accounting.read", resource.clubId) ||
+        actor.holds("club.accounting.audit", resource.clubId)),
   ),
   // Volunteer duties (P2.6): a group's shifts and quotas by its planners
   // (coaches, team managers, owners up the chain) and the club's duty
@@ -1562,6 +1586,20 @@ export const POLICIES: readonly Policy[] = [
     ({ actor, resource }) =>
       isBookingRenter(actor, resource) ||
       (!actor.onBehalfOf && actor.holds("club.bookings.decide", resource.clubId)),
+  ),
+  // The training library (P3.13, ADR 0078): whoever plans some group's
+  // activities reads and writes; never members, players or guardians.
+  definePolicy("club.training_library.read", "club", ({ actor, resource }) =>
+    usesTrainingLibrary(actor, resource.clubId),
+  ),
+  definePolicy("club.training_library.contribute", "club", ({ actor, resource }) =>
+    usesTrainingLibrary(actor, resource.clubId),
+  ),
+  definePolicy(
+    "club.training_library.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf && actor.holds("club.training_library.manage", resource.clubId),
   ),
   definePolicy(
     "club.activity_profiles.manage",

@@ -306,8 +306,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Reminding the unpaid shares, cancelling a whole contribution (P3.8) | 9, 25 | budget 100, 360 |
   | Creating a desk, changing it, a transfer, a reconciliation (P3.8) | 17, 4, 35, 8 | budget 450, 50, 500, 120 |
   | The cash desks' CSV export (a desk's month), adding or changing a category (P3.8) | 2, 5, 5 | budget 40, 100, 40 |
-  | The club's budgets, its budget categories, a version's lines (P3.10) | 1, 1, 2 | budget 20, 20, 20 |
-  | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 12, 12 | budget 70, 140 |
+  | The club's budgets, its budget categories, a version's lines, the editor's sheet (P3.10) | 1, 1, 2, 7 | budget 20, 20, 20, 40 |
+  | A budget's follow-up with books (monthly sums), without (each module's sums) (P3.10) | 13, 12 | budget 70, 140 |
   | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
@@ -323,6 +323,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | Places that can be booked, a week of a hall's calendar, checking 55 dates (P3.15) | 3, 3, 2 | budget 40, 220, 420 |
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
+  | The training library: a page, a session with its exercises (P3.13) | 1, 5 | budget 20, 35 |
+  | Writing a session, saving, showing, archiving, copying (P3.13) | 10, 11, 9, 3, 13 | budget 190, 150, 110, 75, 400 |
+  | A picture for an exercise: the upload link, uploaded (P3.13) | 2, 3 | budget 50, 75 |
   | Adding, changing or archiving a work (P3.23 B) | 9, 10, 5 | budget 190, 150, 110 |
   | Moving a group, a group's tree (P3.20) | 10, 3 | budget 350, 80 |
   | A collection, its preview of a rule (P3.20) | 5, 8 | budget 90, 160 |

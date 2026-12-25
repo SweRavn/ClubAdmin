@@ -27,11 +27,7 @@ import {
 import type { Task } from "graphile-worker";
 import sharp from "sharp";
 
-import { matchesType } from "./documents.ts";
-
-/** The largest image decoded (pixels; a 50-megapixel photo), against decompression bombs. */
-const MAX_INPUT_PIXELS = 50_000_000;
-const WEBP_QUALITY = 82;
+import { MAX_INPUT_PIXELS, readCheckedUpload, WEBP_QUALITY } from "../content-pictures.ts";
 
 export function picturesHandler(): OutboxHandler {
   return {
@@ -100,22 +96,21 @@ export async function processPicture(
   if (!row) return "skipped";
   if (!storage) throw new Error("pictures:process needs object storage (S3_*)");
   const uploadKey = pictureUploadKey(pictureId);
-  const data = await storage.getObject(uploadKey, { maxBytes: row.size });
-  let outcome: "ready" | "infected" | "failed" = "failed";
-  if (data && data.length === row.size && matchesType(row.content_type, data)) {
-    const verdict = scanner ? (await scanner.scan(data)).result : "clean";
-    if (verdict === "infected") outcome = "infected";
-    else if (verdict === "clean") {
-      try {
-        const images = await renderPicture(data);
-        for (const [size, image] of Object.entries(images) as [PictureSize, Buffer][]) {
-          await storage.putObject(pictureObjectKey(pictureId, size), image, "image/webp");
-        }
-        outcome = "ready";
-      } catch {
-        // Not a decodable image (or beyond the pixel limit).
-        outcome = "failed";
+  const data = await readCheckedUpload(
+    { storage, scanner },
+    { key: uploadKey, contentType: row.content_type, size: row.size },
+  );
+  let outcome: "ready" | "infected" | "failed" = "ready";
+  if (typeof data === "string") outcome = data;
+  else {
+    try {
+      const images = await renderPicture(data);
+      for (const [size, image] of Object.entries(images) as [PictureSize, Buffer][]) {
+        await storage.putObject(pictureObjectKey(pictureId, size), image, "image/webp");
       }
+    } catch {
+      // Not a decodable image (or beyond the pixel limit).
+      outcome = "failed";
     }
   }
   await storage.deleteObject(uploadKey);

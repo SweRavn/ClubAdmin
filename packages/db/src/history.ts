@@ -204,8 +204,9 @@ export interface ClubHistoryFilter {
 
 /**
  * The club's changes (club-wide view), newest first on the club index
- * (record_changes_club_keyset_idx, a MergeAppend over the partitions); a
- * date range prunes partitions, filters by table or actor run inside it.
+ * (record_changes_club_table_idx, a MergeAppend over the partitions); a date
+ * range prunes partitions. The index has the table's name last: name the
+ * tables, and rows of others cost no read. A filter by actor reads the rows.
  */
 export function clubHistorySql(
   clubId: string,

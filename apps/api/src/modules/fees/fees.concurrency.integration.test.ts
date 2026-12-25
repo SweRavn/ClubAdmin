@@ -106,11 +106,13 @@ async function money(invoiceId: string) {
     credited_minor: number;
     payments: number;
     credits: number;
+    kept: number;
   }>(
     "admin",
     `SELECT i.status, i.total_minor::int, i.paid_minor::int, i.credited_minor::int,
        (SELECT coalesce(sum(amount_minor), 0)::int FROM fee_invoice_payments WHERE invoice_id = i.id) AS payments,
-       (SELECT coalesce(-sum(total_minor), 0)::int FROM fee_invoices WHERE credits_invoice_id = i.id) AS credits
+       (SELECT coalesce(-sum(total_minor), 0)::int FROM fee_invoices WHERE credits_invoice_id = i.id) AS credits,
+       (SELECT coalesce(sum(remaining_minor), 0)::int FROM fee_payer_credits WHERE invoice_id = i.id) AS kept
      FROM fee_invoices i WHERE i.id = $1`,
     [invoiceId],
   );
@@ -162,7 +164,9 @@ describe("an invoice credited while it is paid", () => {
       const m = await money(inv.id);
       expect(m.paid_minor).toBe(m.payments);
       expect(m.credited_minor).toBe(m.credits);
-      expect(m).toMatchObject({ paid_minor: inv.totalMinor, credited_minor: inv.totalMinor });
+      expect(m.credited_minor).toBe(inv.totalMinor);
+      // Paid after the credit: the money is kept for the payer (P3.9). Never lost.
+      expect(m.paid_minor + m.kept).toBe(inv.totalMinor);
       // Paid and wholly credited: the money is owed back, never "open".
       expect(m.status).not.toBe("open");
     }
@@ -198,7 +202,7 @@ describe("an invoice credited while it is paid", () => {
         "SELECT status FROM payments WHERE id = $1",
         [paymentId],
       );
-      if (rows[0]!.status === "paid") expect(m.paid_minor).toBe(inv.totalMinor);
+      if (rows[0]!.status === "paid") expect(m.paid_minor + m.kept).toBe(inv.totalMinor);
     }
   });
 });

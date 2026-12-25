@@ -31,6 +31,7 @@ import {
 } from "@laganda/db";
 import { type PaymentState, PaymentStateSchema, RefundStateSchema } from "@laganda/plugin-api";
 import type { Logger } from "@laganda/server-kit";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type ClubPaymentsQuery,
   ClubPaymentsQuerySchema,
@@ -39,6 +40,8 @@ import {
   type MyPaymentsQuery,
   PAYMENT_PENDING_MAX_MINUTES,
   type PaymentPurpose,
+  type PaymentReceiptLink,
+  type PaymentReceiptQuery,
   type PostingRole,
   type RefundPaymentInput,
   RefundPaymentSchema,
@@ -74,6 +77,11 @@ export type PaymentCaller = PluginCaller;
  * itself, in the payment's transaction; payments then posts nothing.
  */
 export interface PaymentPurposeHandler {
+  /**
+   * Before a refund is asked for: throws a DomainError when the purpose
+   * says the money cannot go back (a credit already spent, P3.9).
+   */
+  refunding?(tx: Tx, request: repo.RequestRow, refund: { amountMinor: number }): Promise<void>;
   paid(
     tx: Tx,
     request: repo.RequestRow,
@@ -105,6 +113,8 @@ export interface PaymentsDeps {
   accounting: AccountingService;
   /** The API's public URL: the provider's callbacks go to …/api/v1/payments/callbacks/{token}. */
   publicApiUrl: string;
+  /** Where the worker stores the receipts' PDFs (P3.9); without it there is no link. */
+  storage?: ObjectStorage | null;
   logger?: Pick<Logger, "warn" | "info">;
 }
 
@@ -113,12 +123,17 @@ export interface RequestView {
   request: repo.RequestRow;
   club: { name: string; organisationNumber: string | null };
   payment: (repo.PaymentRow & { refundedMinor: number }) | null;
+  /** The paid attempt's receipt is rendered. */
+  receiptPdf: boolean;
 }
 
 export interface ClubPaymentView extends repo.ClubPaymentRow {
   refunds: repo.RefundRow[];
   refundedMinor: number;
 }
+
+/** How long a receipt's link works. */
+const RECEIPT_SECONDS = 300;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -536,6 +551,12 @@ export class PaymentsService {
       }
       const refunded = (await repo.refundedSums(tx, [p.id])).get(p.id) ?? 0;
       if (refunded + data.amountMinor > p.amountMinor) throw new DomainError("refund_too_large");
+      const request = await repo.request(tx, p.requestId);
+      if (request) {
+        await this.purposes.get(request.purpose)?.refunding?.(tx, request, {
+          amountMinor: data.amountMinor,
+        });
+      }
       await repo.insertRefund(tx, {
         id: refundId,
         clubId: context.clubId,
@@ -740,6 +761,58 @@ export class PaymentsService {
       request,
       club: { name: club.name, organisationNumber: club.organisationNumber },
       payment: payment ? { ...payment, refundedMinor: refunded } : null,
+      receiptPdf:
+        payment?.status === "paid" &&
+        Boolean(this.deps.storage) &&
+        (await repo.receiptDocument(tx, payment.id, null)) !== null,
+    };
+  }
+
+  // --- Receipts (P3.9) --------------------------------------------------------------------
+
+  /** A link to the receipt of a request's payment, or of one of its refunds (the payer's page). */
+  requestReceipt(
+    context: TenantContext,
+    requestId: string,
+    query: PaymentReceiptQuery,
+  ): Promise<PaymentReceiptLink> {
+    return this.db.withTenant(context, async (tx) => {
+      const payment = (await repo.latestPayments(tx, [requestId])).get(requestId);
+      if (!payment) throw new DomainError("not_found");
+      return this.receiptLink(tx, payment, query);
+    });
+  }
+
+  /** The same for the club's list of payments. */
+  paymentReceipt(
+    context: TenantContext,
+    paymentId: string,
+    query: PaymentReceiptQuery,
+  ): Promise<PaymentReceiptLink> {
+    return this.db.withTenant(context, async (tx) => {
+      const payment = await repo.payment(tx, paymentId);
+      if (!payment) throw new DomainError("not_found");
+      return this.receiptLink(tx, payment, query);
+    });
+  }
+
+  private async receiptLink(
+    tx: Tx,
+    payment: { id: string; receiptNumber: number | null },
+    query: PaymentReceiptQuery,
+  ): Promise<PaymentReceiptLink> {
+    const refundId = query.kind === "refund" ? (query.refundId ?? null) : null;
+    if (query.kind === "refund" && !refundId) throw new DomainError("not_found");
+    // By the payment and the refund: another payment's refund is not found.
+    const key = await repo.receiptDocument(tx, payment.id, refundId);
+    const storage = this.deps.storage;
+    if (!key || !storage) throw new DomainError("pdf_unavailable");
+    return {
+      url: storage.presignDownload(key, {
+        expiresSeconds: RECEIPT_SECONDS,
+        filename: `${payment.receiptNumber ?? "receipt"}${refundId ? "-refund" : ""}.pdf`,
+      }),
+      expiresAt: new Date(this.now().getTime() + RECEIPT_SECONDS * 1000).toISOString(),
     };
   }
 

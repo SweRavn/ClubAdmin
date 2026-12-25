@@ -491,6 +491,28 @@ export const AUDIT_ACTIONS = [
   "budget.papers.requested",
   "budget.papers.rendered",
   "budget.purged",
+  // Paying claims, buying out duties and payers' credits (P3.9).
+  "expense.claim.paid",
+  "expense.payout_account.changed",
+  "expense.payout_account.deleted",
+  "expense.payout_batch.created",
+  "expense.payout_batch.sent",
+  "expense.payout_batch.paid",
+  "expense.payout_batch.cancelled",
+  "expense.payout_file.downloaded",
+  "expense.payment_list.viewed",
+  "duty.buyout.requested",
+  "duty.buyout.paid",
+  "duty.buyout.cancelled",
+  "duty.buyout.refunded",
+  "duty.buyout.marked",
+  "fee.credit.kept",
+  "fee.credit.used",
+  "fee.credit.refunded",
+  // The training library (P3.13); ordinary saves are kept as versions.
+  "training_item.shown",
+  "training_item.archived",
+  "training_item.deleted",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

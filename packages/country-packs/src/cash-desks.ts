@@ -11,7 +11,7 @@ export interface CashDeskCategoryDefault {
   names: { sv: string; en: string; nb: string };
   /** An account of the pack's chart; none: the posting role's. */
   accountNumber?: string;
-  role: "cash_desk_income" | "cash_desk_contributions" | "cash_desk_costs";
+  role: "cash_desk_income" | "cash_desk_contributions" | "cash_desk_costs" | "duty_buyouts";
 }
 
 export interface CashDeskRules {
@@ -99,6 +99,12 @@ export function cashDeskCategories(accounts: {
       kind: "cost",
       names: { sv: "Övrigt", en: "Other", nb: "Annet" },
       role: "cash_desk_costs",
+    },
+    {
+      key: "income.duty_buyouts",
+      kind: "income",
+      names: { sv: "Friköp av arbetspass", en: "Duties bought out", nb: "Frikjøp av dugnad" },
+      role: "duty_buyouts",
     },
   ];
 }

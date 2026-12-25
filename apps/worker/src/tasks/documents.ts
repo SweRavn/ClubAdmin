@@ -10,6 +10,9 @@
 // - documents:cleanup (hourly): uploads never finished (their links expired
 //   long ago) are marked failed and their objects (if any) deleted. A
 //   version uploaded after its file was deleted is deleted by its scan.
+// - documents:unattached_receipts (daily, P3.9): receipts uploaded for a cash
+//   desk's entry or an expense claim that was never recorded are deleted
+//   after two days (as a file deleted by hand).
 // IDs only in logs; never file names or contents.
 
 import { createHash } from "node:crypto";
@@ -269,6 +272,70 @@ export function cleanupTask(db: Database, storage: ObjectStorage | null): Task {
   return async (_payload, helpers) => {
     const cleaned = await cleanupDocuments(db, storage);
     if (cleaned > 0) helpers.logger.info("document uploads cleaned up", { versions: cleaned });
+  };
+}
+
+const RECEIPTS = "documents:unattached_receipts";
+/** An offline app records the entry or claim within this long of its upload. */
+const UNATTACHED_AFTER = "48 hours";
+
+/** Deletes receipts nothing refers to, in the desks' and the claims' folders only. */
+export async function cleanupUnattachedReceipts(db: Database): Promise<number> {
+  const { rows: clubs } = await db.withSystem(RECEIPTS, {}, (tx) =>
+    tx.execute<{ id: string }>(sql`SELECT id FROM public.clubs ORDER BY id`),
+  );
+  let deleted = 0;
+  for (const { id: clubId } of clubs) {
+    deleted += await db.withSystem(RECEIPTS, { clubId }, async (tx) => {
+      const { rows: found } = await tx.execute<{ id: string }>(sql`
+        SELECT d.id
+        FROM (
+          SELECT receipt_folder_id AS id FROM public.cash_desks
+          WHERE club_id = ${clubId}::uuid AND receipt_folder_id IS NOT NULL
+          UNION
+          SELECT receipt_folder_id FROM public.expense_settings
+          WHERE club_id = ${clubId}::uuid AND receipt_folder_id IS NOT NULL
+        ) f
+        JOIN public.documents d ON d.folder_id = f.id
+        WHERE d.deleted_at IS NULL AND d.created_at < now() - ${UNATTACHED_AFTER}::interval
+          AND NOT EXISTS (
+            SELECT 1 FROM public.cash_desk_entry_receipts r WHERE r.document_id = d.id)
+          AND NOT EXISTS (
+            SELECT 1 FROM public.expense_claim_receipts x WHERE x.document_id = d.id)
+          AND NOT EXISTS (
+            SELECT 1 FROM public.accounting_voucher_attachments a WHERE a.document_id = d.id)
+        ORDER BY d.id LIMIT 1000
+        FOR UPDATE OF d`);
+      if (found.length === 0) return 0;
+      // Checked again under the rows' locks: an entry may have taken one meanwhile.
+      const { rows: gone } = await tx.execute<{ id: string }>(sql`
+        UPDATE public.documents d SET deleted_at = now()
+        WHERE d.id = ANY (${`{${found.map((r) => r.id).join(",")}}`}::uuid[])
+          AND NOT EXISTS (
+            SELECT 1 FROM public.cash_desk_entry_receipts r WHERE r.document_id = d.id)
+          AND NOT EXISTS (
+            SELECT 1 FROM public.expense_claim_receipts x WHERE x.document_id = d.id)
+        RETURNING d.id`);
+      if (gone.length === 0) return 0;
+      await audit.recordMany(
+        tx,
+        gone.map((r) => ({
+          action: "document.deleted" as const,
+          resourceType: "document",
+          resourceId: r.id,
+        })),
+      );
+      await outbox.publish(tx, "documents.deleted", { clubId, documentIds: gone.map((r) => r.id) });
+      return gone.length;
+    });
+  }
+  return deleted;
+}
+
+export function unattachedReceiptsTask(db: Database): Task {
+  return async (_payload, helpers) => {
+    const deleted = await cleanupUnattachedReceipts(db);
+    if (deleted > 0) helpers.logger.info("documents: unattached receipts deleted", { deleted });
   };
 }
 

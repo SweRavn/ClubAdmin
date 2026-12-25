@@ -9,6 +9,8 @@
 import { sql, type Tx } from "@laganda/db";
 import type {
   BackgroundCheckCategory,
+  DutyBuyoutSource,
+  DutyBuyoutStatus,
   DutyChildContact,
   DutyVisibility,
   TaskAssignmentStatus,
@@ -27,6 +29,9 @@ export interface DutyTypeRow {
   childContact: DutyChildContact;
   requiredQualifications: string[];
   archived: boolean;
+  /** Buying out a planned shift of the type (P3.9): the club's price and the most it may cost. */
+  buyoutDefaultMinor: number | null;
+  buyoutCapMinor: number | null;
 }
 
 type DutyTypeDb = {
@@ -38,6 +43,8 @@ type DutyTypeDb = {
   child_contact: DutyChildContact;
   required_qualifications: string[];
   archived_at: Date | null;
+  buyout_default_minor: number | null;
+  buyout_cap_minor: number | null;
 };
 const toType = (r: DutyTypeDb): DutyTypeRow => ({
   id: r.id,
@@ -48,9 +55,11 @@ const toType = (r: DutyTypeDb): DutyTypeRow => ({
   childContact: r.child_contact,
   requiredQualifications: r.required_qualifications,
   archived: r.archived_at !== null,
+  buyoutDefaultMinor: r.buyout_default_minor,
+  buyoutCapMinor: r.buyout_cap_minor,
 });
 const TYPE_COLUMNS = sql`id, name, instruction, instruction_document_ids, min_age, child_contact,
-  required_qualifications, archived_at`;
+  required_qualifications, archived_at, buyout_default_minor, buyout_cap_minor`;
 
 /** The club's duty types by name (at most 500: a catalogue, not a list that grows). */
 export async function types(tx: Tx, includeArchived: boolean): Promise<DutyTypeRow[]> {
@@ -75,10 +84,11 @@ export async function insertType(
 ): Promise<string | null> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     INSERT INTO public.duty_types (club_id, name, instruction, instruction_document_ids, min_age,
-      child_contact, required_qualifications)
+      child_contact, required_qualifications, buyout_default_minor, buyout_cap_minor)
     VALUES (${clubId}, ${input.name}, ${input.instruction},
       ${uuidArray(input.instructionDocumentIds)}::uuid[], ${input.minAge}, ${input.childContact},
-      ${JSON.stringify(input.requiredQualifications)}::jsonb)
+      ${JSON.stringify(input.requiredQualifications)}::jsonb, ${input.buyoutDefaultMinor},
+      ${input.buyoutCapMinor})
     ON CONFLICT (club_id, lower(name)) WHERE archived_at IS NULL DO NOTHING
     RETURNING id`);
   return rows[0]?.id ?? null;
@@ -90,6 +100,7 @@ export async function updateType(tx: Tx, row: DutyTypeRow): Promise<void> {
       instruction_document_ids = ${uuidArray(row.instructionDocumentIds)}::uuid[],
       min_age = ${row.minAge}, child_contact = ${row.childContact},
       required_qualifications = ${JSON.stringify(row.requiredQualifications)}::jsonb,
+      buyout_default_minor = ${row.buyoutDefaultMinor}, buyout_cap_minor = ${row.buyoutCapMinor},
       archived_at = CASE WHEN ${row.archived} THEN coalesce(archived_at, now()) END
     WHERE id = ${row.id}::uuid`);
 }
@@ -336,7 +347,10 @@ export interface AssignmentRow {
   status: TaskAssignmentStatus;
 }
 
-/** The assignments of these shifts, by the task's unique index. */
+/**
+ * The assignments of these shifts, by the task's unique index. One that was
+ * bought out (P3.9) no longer fills a place and is left out, here and below.
+ */
 export async function assignments(tx: Tx, shiftIds: readonly string[]): Promise<AssignmentRow[]> {
   if (shiftIds.length === 0) return [];
   const { rows } = await tx.execute<{
@@ -349,7 +363,7 @@ export async function assignments(tx: Tx, shiftIds: readonly string[]): Promise<
   }>(sql`
     SELECT id, task_id, person_id, counts_for_person_id, source, status
     FROM public.task_assignments
-    WHERE task_id = ANY (${uuidArray([...new Set(shiftIds)])}::uuid[])
+    WHERE task_id = ANY (${uuidArray([...new Set(shiftIds)])}::uuid[]) AND NOT bought_out
     ORDER BY created_at, id`);
   return rows.map((r) => ({
     id: r.id,
@@ -451,45 +465,95 @@ export async function season(
   return rows[0] ? { startsOn: rows[0].starts_on, endsOn: rows[0].ends_on } : null;
 }
 
-export async function quota(tx: Tx, groupId: string, seasonId: string): Promise<number | null> {
-  const { rows } = await tx.execute<{ shifts_per_player: number }>(sql`
-    SELECT shifts_per_player FROM public.duty_quotas
-    WHERE group_id = ${groupId}::uuid AND season_id = ${seasonId}::uuid`);
-  return rows[0]?.shifts_per_player ?? null;
+export interface QuotaRow {
+  shiftsPerPlayer: number;
+  /** Buying out (P3.9): the price per shift, none: not offered. */
+  buyoutPriceMinor: number | null;
+  buyoutUntilDays: number;
+  buyoutToCashDesk: boolean;
+}
+
+type QuotaDb = {
+  shifts_per_player: number;
+  buyout_price_minor: number | null;
+  buyout_until_days: number;
+  buyout_to_cash_desk: boolean;
+};
+const toQuota = (r: QuotaDb): QuotaRow => ({
+  shiftsPerPlayer: r.shifts_per_player,
+  buyoutPriceMinor: r.buyout_price_minor,
+  buyoutUntilDays: r.buyout_until_days,
+  buyoutToCashDesk: r.buyout_to_cash_desk,
+});
+const QUOTA_COLUMNS = sql`shifts_per_player, buyout_price_minor, buyout_until_days,
+  buyout_to_cash_desk`;
+
+/** The group's quota; locked while shares of it are bought out. */
+export async function quota(
+  tx: Tx,
+  groupId: string,
+  seasonId: string,
+  lock = false,
+): Promise<QuotaRow | null> {
+  const { rows } = await tx.execute<QuotaDb>(sql`
+    SELECT ${QUOTA_COLUMNS} FROM public.duty_quotas
+    WHERE group_id = ${groupId}::uuid AND season_id = ${seasonId}::uuid
+    ${lock ? sql`FOR UPDATE` : sql``}`);
+  return rows[0] ? toQuota(rows[0]) : null;
 }
 
 export async function putQuota(
   tx: Tx,
-  input: { clubId: string; groupId: string; seasonId: string; shiftsPerPlayer: number | null },
+  input: { clubId: string; groupId: string; seasonId: string; quota: QuotaRow | null },
 ): Promise<void> {
-  if (input.shiftsPerPlayer === null) {
+  if (input.quota === null) {
     await tx.execute(sql`
       DELETE FROM public.duty_quotas
       WHERE group_id = ${input.groupId}::uuid AND season_id = ${input.seasonId}::uuid`);
     return;
   }
   await tx.execute(sql`
-    INSERT INTO public.duty_quotas (club_id, group_id, season_id, shifts_per_player)
-    VALUES (${input.clubId}, ${input.groupId}, ${input.seasonId}, ${input.shiftsPerPlayer})
-    ON CONFLICT (group_id, season_id) DO UPDATE SET shifts_per_player = excluded.shifts_per_player`);
+    INSERT INTO public.duty_quotas (club_id, group_id, season_id, ${QUOTA_COLUMNS})
+    VALUES (${input.clubId}, ${input.groupId}, ${input.seasonId}, ${input.quota.shiftsPerPlayer},
+      ${input.quota.buyoutPriceMinor}, ${input.quota.buyoutUntilDays},
+      ${input.quota.buyoutToCashDesk})
+    ON CONFLICT (group_id, season_id) DO UPDATE SET shifts_per_player = excluded.shifts_per_player,
+      buyout_price_minor = excluded.buyout_price_minor,
+      buyout_until_days = excluded.buyout_until_days,
+      buyout_to_cash_desk = excluded.buyout_to_cash_desk`);
+}
+
+export interface QuotaCount {
+  done: number;
+  planned: number;
+  /** Bought out and paid (P3.9): counts towards the quota with those done. */
+  boughtOut: number;
 }
 
 /**
  * The group's shifts in the period counted per player (the person it counts
- * for): done and planned. A shift of the club (no group) counts too.
+ * for): done and planned. A shift of the club (no group) counts too. Shares
+ * being bought out count as planned until they are paid (P3.9).
  */
 export async function quotaCounts(
   tx: Tx,
   groupId: string,
   seasonId: string,
   timeZone: string,
-): Promise<Map<string, { done: number; planned: number }>> {
-  const { rows } = await tx.execute<{ person_id: string; done: number; planned: number }>(sql`
+): Promise<Map<string, QuotaCount>> {
+  const { rows } = await tx.execute<{
+    person_id: string;
+    done: number;
+    planned: number;
+    bought_out: number;
+  }>(sql`
+    SELECT person_id, sum(done)::int AS done, sum(planned)::int AS planned,
+      sum(bought_out)::int AS bought_out FROM (
     SELECT a.counts_for_person_id AS person_id,
-      count(*) FILTER (WHERE a.status = 'done')::int AS done,
-      count(*) FILTER (WHERE a.status = 'planned')::int AS planned
+      count(*) FILTER (WHERE a.status = 'done') AS done,
+      count(*) FILTER (WHERE a.status = 'planned') AS planned, 0 AS bought_out
     FROM public.tasks t JOIN public.task_assignments a ON a.task_id = t.id
-    WHERE t.kind = 'duty_shift' AND a.counts_for_person_id IS NOT NULL
+    WHERE t.kind = 'duty_shift' AND a.counts_for_person_id IS NOT NULL AND NOT a.bought_out
       AND (t.group_id = ${groupId}::uuid
         OR (t.group_id IS NULL AND t.club_id = app.current_club_id()))
       -- The season's days in the club's time zone.
@@ -497,8 +561,20 @@ export async function quotaCounts(
         FROM public.seasons s WHERE s.id = ${seasonId}::uuid)
       AND t.starts_at < (SELECT (s.ends_on + 1)::timestamp AT TIME ZONE ${timeZone}
         FROM public.seasons s WHERE s.id = ${seasonId}::uuid)
-    GROUP BY a.counts_for_person_id`);
-  return new Map(rows.map((r) => [r.person_id, { done: r.done, planned: r.planned }]));
+    GROUP BY a.counts_for_person_id
+    UNION ALL
+    -- A shift being bought out is planned already (its assignment).
+    SELECT b.counts_for_person_id, 0,
+      coalesce(sum(b.shares) FILTER (WHERE b.status = 'open' AND b.assignment_id IS NULL), 0),
+      coalesce(sum(b.shares) FILTER (WHERE b.status = 'paid'), 0)
+    FROM public.duty_buyouts b
+    WHERE b.group_id = ${groupId}::uuid AND b.season_id = ${seasonId}::uuid
+      AND b.status IN ('open', 'paid')
+    GROUP BY b.counts_for_person_id) c
+    GROUP BY person_id`);
+  return new Map(
+    rows.map((r) => [r.person_id, { done: r.done, planned: r.planned, boughtOut: r.bought_out }]),
+  );
 }
 
 // --- Marking (part B) ----------------------------------------------------------------
@@ -512,7 +588,7 @@ export async function setStatus(
     UPDATE public.task_assignments SET status = ${input.status},
       marked_by_person_id = CASE WHEN ${input.status} = 'planned' THEN NULL ELSE ${input.by}::uuid END,
       marked_at = CASE WHEN ${input.status} = 'planned' THEN NULL ELSE now() END
-    WHERE id = ${input.assignmentId}::uuid AND task_id = ${input.shiftId}::uuid
+    WHERE id = ${input.assignmentId}::uuid AND task_id = ${input.shiftId}::uuid AND NOT bought_out
     RETURNING id`);
   return rows.length > 0;
 }
@@ -531,7 +607,7 @@ export async function toMark(
   const { rows } = await tx.execute<ShiftDb>(sql`
     ${SHIFT_SELECT} WHERE ${filter} AND t.ends_at <= ${before.toISOString()}::timestamptz
       AND EXISTS (SELECT 1 FROM public.task_assignments a
-        WHERE a.task_id = t.id AND a.status = 'planned')
+        WHERE a.task_id = t.id AND a.status = 'planned' AND NOT a.bought_out)
     ORDER BY t.starts_at DESC, t.id LIMIT ${limit}`);
   return rows.map(toShift);
 }
@@ -625,7 +701,7 @@ export async function assignment(tx: Tx, assignmentId: string): Promise<Assignme
   }>(sql`
     SELECT a.id, a.task_id, a.person_id, a.counts_for_person_id, a.source, a.status
     FROM public.task_assignments a JOIN public.tasks t ON t.id = a.task_id AND t.kind = 'duty_shift'
-    WHERE a.id = ${assignmentId}::uuid`);
+    WHERE a.id = ${assignmentId}::uuid AND NOT a.bought_out`);
   const r = rows[0];
   return r
     ? {
@@ -741,7 +817,8 @@ export async function openShifts(
         OR (t.group_id IS NULL AND t.club_id = app.current_club_id()))
       AND t.starts_at >= ${range.from.toISOString()}::timestamptz
       AND t.starts_at < ${range.to.toISOString()}::timestamptz
-      AND (SELECT count(*) FROM public.task_assignments a WHERE a.task_id = t.id) < t.needed
+      AND (SELECT count(*) FROM public.task_assignments a WHERE a.task_id = t.id
+        AND NOT a.bought_out) < t.needed
     ORDER BY t.starts_at, t.id LIMIT ${limit}`);
   return rows.map(toShift);
 }
@@ -760,13 +837,13 @@ export async function quotas(
   tx: Tx,
   groupIds: readonly string[],
   seasonId: string,
-): Promise<Map<string, number>> {
+): Promise<Map<string, QuotaRow>> {
   if (groupIds.length === 0) return new Map();
-  const { rows } = await tx.execute<{ group_id: string; shifts_per_player: number }>(sql`
-    SELECT group_id, shifts_per_player FROM public.duty_quotas
+  const { rows } = await tx.execute<{ group_id: string } & QuotaDb>(sql`
+    SELECT group_id, ${QUOTA_COLUMNS} FROM public.duty_quotas
     WHERE season_id = ${seasonId}::uuid
       AND group_id = ANY (${uuidArray([...new Set(groupIds)])}::uuid[])`);
-  return new Map(rows.map((r) => [r.group_id, r.shifts_per_player]));
+  return new Map(rows.map((r) => [r.group_id, toQuota(r)]));
 }
 
 // --- Statistics (part B) --------------------------------------------------------------
@@ -798,7 +875,7 @@ export async function stats(
     SELECT a.person_id, a.counts_for_person_id, a.status,
       (extract(epoch FROM t.ends_at - t.starts_at) / 60)::int AS minutes, t.title, t.starts_at
     FROM public.tasks t JOIN public.task_assignments a ON a.task_id = t.id
-    WHERE t.kind = 'duty_shift'
+    WHERE t.kind = 'duty_shift' AND NOT a.bought_out
       AND (t.group_id = ${groupId}::uuid OR (t.group_id IS NULL AND t.club_id = app.current_club_id()))
       AND t.starts_at >= (SELECT s.starts_on::timestamp AT TIME ZONE ${timeZone}
         FROM public.seasons s WHERE s.id = ${seasonId}::uuid)
@@ -974,4 +1051,250 @@ export async function setProgramme(
   await tx.execute(sql`
     UPDATE public.tasks SET programme_id = ${programmeId}::uuid
     WHERE id = ANY (${uuidArray(ids)}::uuid[]) AND programme_id IS NULL AND kind = 'duty_shift'`);
+}
+
+// --- Buying out (P3.9) -----------------------------------------------------------------
+
+export interface BuyoutRow {
+  id: string;
+  clubId: string;
+  groupId: string;
+  seasonId: string;
+  countsForPersonId: string;
+  assignmentId: string | null;
+  shares: number;
+  amountMinor: number;
+  currency: string;
+  status: DutyBuyoutStatus;
+  source: DutyBuyoutSource;
+  paymentRequestId: string | null;
+  toCashDesk: boolean;
+  paidOn: string | null;
+  voucherId: string | null;
+  createdAt: Date;
+}
+
+type BuyoutDb = {
+  id: string;
+  club_id: string;
+  group_id: string;
+  season_id: string;
+  counts_for_person_id: string;
+  assignment_id: string | null;
+  shares: number;
+  amount_minor: number;
+  currency: string;
+  status: DutyBuyoutStatus;
+  source: DutyBuyoutSource;
+  payment_request_id: string | null;
+  to_cash_desk: boolean;
+  paid_on: string | null;
+  voucher_id: string | null;
+  created_at: Date;
+};
+const toBuyout = (r: BuyoutDb): BuyoutRow => ({
+  id: r.id,
+  clubId: r.club_id,
+  groupId: r.group_id,
+  seasonId: r.season_id,
+  countsForPersonId: r.counts_for_person_id,
+  assignmentId: r.assignment_id,
+  shares: r.shares,
+  amountMinor: r.amount_minor,
+  currency: r.currency,
+  status: r.status,
+  source: r.source,
+  paymentRequestId: r.payment_request_id,
+  toCashDesk: r.to_cash_desk,
+  paidOn: r.paid_on,
+  voucherId: r.voucher_id,
+  createdAt: new Date(r.created_at),
+});
+const BUYOUT_SELECT = sql`
+  SELECT b.id, b.club_id, b.group_id, b.season_id, b.counts_for_person_id, b.assignment_id,
+    b.shares, b.amount_minor, b.currency, b.status, b.source, b.payment_request_id,
+    b.to_cash_desk, b.paid_on::text AS paid_on, b.voucher_id, b.created_at
+  FROM public.duty_buyouts b`;
+
+export async function buyout(tx: Tx, id: string, lock = false): Promise<BuyoutRow | null> {
+  const { rows } = await tx.execute<BuyoutDb>(sql`
+    ${BUYOUT_SELECT} WHERE b.id = ${id}::uuid AND b.club_id = app.current_club_id()
+    ${lock ? sql`FOR UPDATE` : sql``}`);
+  return rows[0] ? toBuyout(rows[0]) : null;
+}
+
+export async function buyoutByKey(tx: Tx, groupId: string, key: string): Promise<BuyoutRow | null> {
+  const { rows } = await tx.execute<BuyoutDb>(sql`
+    ${BUYOUT_SELECT} WHERE b.group_id = ${groupId}::uuid AND b.idempotency_key = ${key}::uuid`);
+  return rows[0] ? toBuyout(rows[0]) : null;
+}
+
+/** The open or paid buy-out of a planned shift. */
+export async function buyoutOfAssignment(tx: Tx, assignmentId: string): Promise<BuyoutRow | null> {
+  const { rows } = await tx.execute<BuyoutDb>(sql`
+    ${BUYOUT_SELECT} WHERE b.assignment_id = ${assignmentId}::uuid
+      AND b.status IN ('open', 'paid')`);
+  return rows[0] ? toBuyout(rows[0]) : null;
+}
+
+/** A group's buy-outs in a season, newest first (keyset by ID). */
+export async function buyoutsPage(
+  tx: Tx,
+  groupId: string,
+  seasonId: string,
+  cursor: string | null,
+  limit: number,
+): Promise<BuyoutRow[]> {
+  const { rows } = await tx.execute<BuyoutDb>(sql`
+    ${BUYOUT_SELECT} WHERE b.club_id = app.current_club_id() AND b.group_id = ${groupId}::uuid
+      AND b.season_id = ${seasonId}::uuid
+      AND (${cursor}::uuid IS NULL OR b.id < ${cursor}::uuid)
+    ORDER BY b.id DESC LIMIT ${limit}`);
+  return rows.map(toBuyout);
+}
+
+/** These players' buy-outs in a season, cancelled ones left out (by the person's index). */
+export async function buyoutsOf(
+  tx: Tx,
+  personIds: readonly string[],
+  seasonId: string,
+): Promise<BuyoutRow[]> {
+  if (personIds.length === 0) return [];
+  const { rows } = await tx.execute<BuyoutDb>(sql`
+    ${BUYOUT_SELECT} WHERE b.counts_for_person_id = ANY (${uuidArray(personIds)}::uuid[])
+      AND b.club_id = app.current_club_id() AND b.season_id = ${seasonId}::uuid
+      AND b.status <> 'cancelled'
+    ORDER BY b.id DESC LIMIT 200`);
+  return rows.map(toBuyout);
+}
+
+export interface PlannedShiftRow {
+  assignmentId: string;
+  shiftId: string;
+  groupId: string | null;
+  countsForPersonId: string;
+  title: string;
+  startsAt: Date;
+  buyoutDefaultMinor: number | null;
+  buyoutCapMinor: number | null;
+  /** Being swapped, or bought out already. */
+  taken: boolean;
+}
+
+/** The coming planned shifts that count for these players, or one by its assignment. */
+export async function plannedShifts(
+  tx: Tx,
+  where: { personIds: readonly string[]; from: Date } | { assignmentId: string },
+): Promise<PlannedShiftRow[]> {
+  if ("personIds" in where && where.personIds.length === 0) return [];
+  const { rows } = await tx.execute<{
+    assignment_id: string;
+    task_id: string;
+    group_id: string | null;
+    counts_for_person_id: string;
+    title: string;
+    starts_at: Date;
+    buyout_default_minor: number | null;
+    buyout_cap_minor: number | null;
+    taken: boolean;
+  }>(sql`
+    SELECT a.id AS assignment_id, a.task_id, t.group_id, a.counts_for_person_id, t.title,
+      t.starts_at, dt.buyout_default_minor, dt.buyout_cap_minor,
+      EXISTS (SELECT 1 FROM public.task_swaps s WHERE s.assignment_id = a.id
+        AND s.status = 'open')
+        OR EXISTS (SELECT 1 FROM public.duty_buyouts b WHERE b.assignment_id = a.id
+          AND b.status IN ('open', 'paid')) AS taken
+    FROM public.task_assignments a
+    JOIN public.tasks t ON t.id = a.task_id AND t.kind = 'duty_shift'
+    JOIN public.duty_types dt ON dt.id = t.duty_type_id
+    WHERE a.club_id = app.current_club_id() AND a.status = 'planned' AND NOT a.bought_out
+      AND a.counts_for_person_id IS NOT NULL AND ${
+        "assignmentId" in where
+          ? sql`a.id = ${where.assignmentId}::uuid`
+          : sql`a.counts_for_person_id = ANY (${uuidArray(where.personIds)}::uuid[])
+              AND t.starts_at > ${where.from.toISOString()}::timestamptz`
+      }
+    ORDER BY t.starts_at, a.id LIMIT 200`);
+  return rows.map((r) => ({
+    assignmentId: r.assignment_id,
+    shiftId: r.task_id,
+    groupId: r.group_id,
+    countsForPersonId: r.counts_for_person_id,
+    title: r.title,
+    startsAt: new Date(r.starts_at),
+    buyoutDefaultMinor: r.buyout_default_minor,
+    buyoutCapMinor: r.buyout_cap_minor,
+    taken: r.taken,
+  }));
+}
+
+export async function insertBuyout(
+  tx: Tx,
+  row: Omit<BuyoutRow, "clubId" | "createdAt" | "voucherId"> & {
+    idempotencyKey: string | null;
+    by: string;
+  },
+): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO public.duty_buyouts (id, club_id, group_id, season_id, counts_for_person_id,
+      assignment_id, shares, amount_minor, currency, status, source, payment_request_id,
+      to_cash_desk, paid_on, idempotency_key, created_by_person_id)
+    VALUES (${row.id}::uuid, app.current_club_id(), ${row.groupId}::uuid, ${row.seasonId}::uuid,
+      ${row.countsForPersonId}::uuid, ${row.assignmentId}::uuid, ${row.shares},
+      ${row.amountMinor}, ${row.currency}, ${row.status}, ${row.source},
+      ${row.paymentRequestId}::uuid, ${row.toCashDesk}, ${row.paidOn}::date,
+      ${row.idempotencyKey}::uuid, ${row.by}::uuid)`);
+}
+
+export async function setBuyoutStatus(
+  tx: Tx,
+  id: string,
+  v: { status: DutyBuyoutStatus; paidOn: string | null },
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.duty_buyouts b SET status = ${v.status}, paid_on = ${v.paidOn}::date,
+      cancelled_at = CASE WHEN ${v.status} = 'cancelled' THEN now() END,
+      -- Paid after it was cancelled and the shift was bought out again: a share.
+      assignment_id = CASE WHEN ${v.status} = 'paid' AND EXISTS (
+        SELECT 1 FROM public.duty_buyouts o WHERE o.assignment_id = b.assignment_id
+          AND o.id <> b.id AND o.status IN ('open', 'paid')) THEN NULL ELSE b.assignment_id END
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+}
+
+/** The desk did not take the money (closed, or in another currency): it is the club's. */
+export async function setBuyoutKeptByClub(tx: Tx, id: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.duty_buyouts SET to_cash_desk = false
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+}
+
+export async function setBuyoutVoucher(tx: Tx, id: string, voucherId: string): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.duty_buyouts SET voucher_id = ${voucherId}::uuid
+    WHERE id = ${id}::uuid AND club_id = app.current_club_id()`);
+}
+
+/**
+ * A shift still planned is bought out (its place is free again), or not any
+ * more (the money went back). False: it was marked done or missed meanwhile.
+ */
+export async function setBoughtOut(tx: Tx, assignmentId: string, value: boolean): Promise<boolean> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    UPDATE public.task_assignments SET bought_out = ${value}
+    WHERE id = ${assignmentId}::uuid AND bought_out <> ${value} AND status = 'planned'
+    RETURNING id`);
+  return rows.length > 0;
+}
+
+export async function groupName(tx: Tx, groupId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ name: string }>(sql`
+    SELECT name FROM public.groups WHERE id = ${groupId}::uuid AND club_id = app.current_club_id()`);
+  return rows[0]?.name ?? null;
+}
+
+/** The shift of an assignment, bought out or not. */
+export async function shiftOfAssignment(tx: Tx, assignmentId: string): Promise<string | null> {
+  const { rows } = await tx.execute<{ task_id: string }>(sql`
+    SELECT task_id FROM public.task_assignments WHERE id = ${assignmentId}::uuid`);
+  return rows[0]?.task_id ?? null;
 }

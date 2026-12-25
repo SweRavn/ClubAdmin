@@ -7,5 +7,7 @@ export const DUTY_PERSON_REFERENCES: readonly PersonReference[] = [
   { table: "public.task_swaps", column: "created_by_person_id", clubScoped: true },
   { table: "public.task_swaps", column: "taker_person_id", clubScoped: true },
   { table: "public.task_swaps", column: "taker_counts_for_person_id", clubScoped: true },
+  { table: "public.duty_buyouts", column: "counts_for_person_id", clubScoped: true },
+  { table: "public.duty_buyouts", column: "created_by_person_id", clubScoped: true },
   { table: "public.duty_unavailability", column: "person_id", clubScoped: true },
 ];

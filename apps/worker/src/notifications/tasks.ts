@@ -376,6 +376,7 @@ export function dutyRemindersTask(deps: NotificationTaskDependencies): Task {
             c.time_zone
           FROM public.tasks t
           JOIN public.task_assignments a ON a.task_id = t.id AND a.status = 'planned'
+            AND NOT a.bought_out
           JOIN public.clubs c ON c.id = t.club_id
           WHERE t.club_id = ${clubId}::uuid AND t.kind = 'duty_shift'
             AND t.starts_at > ${at.toISOString()}::timestamptz

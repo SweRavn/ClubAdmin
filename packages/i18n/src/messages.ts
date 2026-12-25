@@ -144,6 +144,10 @@ export function withFallback(locale: Locale): Catalogue {
 
 /** Namespaces whose keys are the values of an API enum (roles, group kinds, ...). */
 export type EnumNamespace =
+  | "training.kinds"
+  | "training.statuses"
+  | "training.tags"
+  | "training.languages"
   | "matchRules.texts"
   | "matchRules.groups"
   | "matchRules.headings"
@@ -198,6 +202,10 @@ export type EnumNamespace =
   | "accounting.locking.rules"
   | "accounting.locking.countryDefault"
   | "accounting.reports.names"
+  | "budgets.statuses"
+  | "budgets.bodies"
+  | "budgets.sources"
+  | "budgets.papers.kinds"
   | "accounting.yearPage.explain"
   | "accounting.yearPage.closeHint"
   | "accounting.yearPage.notices"

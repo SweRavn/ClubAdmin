@@ -14,6 +14,7 @@ export const PAYMENT_PURPOSES = [
   "event_registration",
   "invoice",
   "cash_desk_contribution",
+  "duty_buyout",
 ] as const;
 export type PaymentPurpose = (typeof PAYMENT_PURPOSES)[number];
 
@@ -143,6 +144,8 @@ export const ReceiptSchema = z
     /** The provider's reference (Swish's payment reference). */
     providerReference: z.string(),
     paidBy: PersonSummarySchema.nullable(),
+    /** The PDF is ready (GET …/receipt gives a link; P3.9). */
+    pdfAvailable: z.boolean(),
   })
   .openapi("PaymentReceipt");
 export type Receipt = z.infer<typeof ReceiptSchema>;
@@ -230,3 +233,16 @@ export const EventPaymentsSchema = z
   })
   .openapi("EventPayments");
 export type EventPayments = z.infer<typeof EventPaymentsSchema>;
+
+/** The PDF receipt (P3.9, #32): of the payment, or of its latest (or this) refund. */
+export const PaymentReceiptQuerySchema = z.object({
+  kind: z.enum(["payment", "refund"]).default("payment"),
+  refundId: z.uuid().optional(),
+});
+export type PaymentReceiptQuery = z.infer<typeof PaymentReceiptQuerySchema>;
+
+/** A short-lived link to the PDF in the object storage. */
+export const PaymentReceiptLinkSchema = z
+  .object({ url: z.url(), expiresAt: time })
+  .openapi("PaymentReceiptLink");
+export type PaymentReceiptLink = z.infer<typeof PaymentReceiptLinkSchema>;

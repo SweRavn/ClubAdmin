@@ -17,6 +17,13 @@ const input = (over: { payerPhone?: string; paymentId?: string } = {}) => ({
   payerPhone: over.payerPhone ?? null,
 });
 const pay = fakePayments.payments!;
+const payoutInput = (phone = "46701234567", last = "1") => ({
+  payoutId: `0199a000-0000-7000-8000-0000000000b${last}`,
+  amountMinor: 64_900,
+  currency: "SEK",
+  message: "UB-1",
+  payee: { phone, personalIdentityNumber: "198001019802" },
+});
 
 describe("dev.laganda.fake-payments", () => {
   it("passes the conformance suite", async () => {
@@ -28,6 +35,7 @@ describe("dev.laganda.fake-payments", () => {
             input({ paymentId: `${PAYMENT.slice(0, -1)}2`, payerPhone: "46701234513" }),
           ],
         },
+        payouts: { start: [payoutInput(), payoutInput("46701234513", "2")] },
       }),
     ).toEqual([]);
   });
@@ -79,5 +87,22 @@ describe("dev.laganda.fake-payments", () => {
     await pay.start(ctx, input());
     expect((await pay.cancel!(ctx, PAYMENT)).status).toBe("cancelled");
     expect((await pay.status(ctx, PAYMENT)).status).toBe("cancelled");
+  });
+
+  it("pays out once per ID, and fails for a payee's number ending in 13", async () => {
+    const ctx = testContext();
+    const payouts = fakePayments.payouts!;
+    const started = await payouts.start(ctx, payoutInput());
+    expect(started.status).toBe("pending");
+    expect(await payouts.start(ctx, payoutInput())).toEqual(started);
+    expect(await payouts.status(ctx, started.reference)).toMatchObject({
+      status: "paid",
+      paidAmountMinor: 64_900,
+    });
+    const failing = await payouts.start(ctx, payoutInput("46701234513", "2"));
+    expect(await payouts.status(ctx, failing.reference)).toMatchObject({
+      status: "failed",
+      errorCode: "fake.payout_failed",
+    });
   });
 });

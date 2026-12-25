@@ -5,6 +5,7 @@ import type { AccountingRules } from "./accounting.ts";
 import type { BudgetRules } from "./budgets.ts";
 import type { CashDeskRules } from "./cash-desks.ts";
 import type { InvoicingRules } from "./invoicing.ts";
+import type { PayoutRules } from "./payouts.ts";
 
 export interface AgeRules {
   /** Age from which a person can consent to data processing themselves. */
@@ -171,6 +172,8 @@ export interface CountryPack {
   cashDesks?: CashDeskRules;
   /** Club budgets (P3.10): the adopting body and the default categories. */
   budgets: BudgetRules;
+  /** Paying people: account kinds and payment files (P3.9); none: by hand without accounts. */
+  payouts?: PayoutRules;
 }
 
 export interface DutyRules {

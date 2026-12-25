@@ -39,7 +39,8 @@ is recorded in `ops.backup_runs`, with the row counts of the key tables at
 its start (`ops.key_table_counts()`), which a verification compares with.
 
 The replication leaves out files the application itself deletes within days
-(`exports/`, `imports/`, `data-exports/`, `uploads/pictures/`): nobody
+(`exports/`, `imports/`, `data-exports/`, `uploads/pictures/`,
+`uploads/training-pictures/`): nobody
 restores them, and the lock would keep the personal data in them for weeks.
 
 ## Settings

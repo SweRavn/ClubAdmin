@@ -195,7 +195,7 @@ context through `app.current_club_id()`, `app.current_person_id()`,
   Read with `getRecordHistory(tx, table, id, { cursor })`, and for the views
   (P1.9) `readRecordsHistory` (a panel's records), `readGlobalHistory`
   (people and guardianships through `history.read_global_changes`, SECURITY
-  DEFINER), `readClubHistory` (the club index `record_changes_club_keyset_idx`)
+  DEFINER), `readClubHistory` (the club index `record_changes_club_table_idx`)
   and `readAuditEvents` in `packages/db/src/history.ts`, keyset on
   `(changed_at, id)`.
 - **The audit module** (`apps/api/src/modules/audit`, P1.9, ADR 0042): the

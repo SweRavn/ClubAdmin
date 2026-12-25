@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Expense claims and attestation (P2.5 part B, ADR 0048): the caller's
-// claimable drives and claims ("Mina utlägg"), the attesters' queue, the
-// decision and the CSV export of approved claims. The `finance` feature.
+// Expense claims and attestation (P2.5 part B, P3.9, ADR 0048): the caller's
+// claimable drives and claims ("Mina utlägg"), receipts, the attesters'
+// queue, the decision, a claim paid by hand and the CSV export of approved claims. The `finance` feature.
 // Claimants, attesters and the export's names go through the
 // PersonPresenter (ADR 0022).
 
@@ -9,8 +9,8 @@ import {
   type ClaimableDrives,
   ClaimableDrivesSchema,
   ClubParamsSchema,
-  type CreateMileageClaimInput,
-  CreateMileageClaimSchema,
+  type CreateExpenseClaimInput,
+  CreateExpenseClaimSchema,
   type DecideExpenseClaimInput,
   DecideExpenseClaimSchema,
   type ExpenseClaim,
@@ -19,12 +19,18 @@ import {
   ExpenseClaimParamsSchema,
   type ExpenseClaimQuery,
   ExpenseClaimQuerySchema,
+  ExpenseClaimReceiptParamsSchema,
   ExpenseClaimSchema,
   type ExpenseExportQuery,
   ExpenseExportQuerySchema,
+  ExpenseReceiptVersionParamsSchema,
   type MyExpenseClaimQuery,
   MyExpenseClaimQuerySchema,
+  type PayExpenseClaimInput,
+  PayExpenseClaimSchema,
   type PersonSummary,
+  type StartExpenseReceiptUploadInput,
+  StartExpenseReceiptUploadSchema,
   z,
 } from "@laganda/shared";
 import { Body, Controller, Param, Query, Res } from "@nestjs/common";
@@ -38,8 +44,10 @@ import {
   tenantContext,
 } from "../authorization/index.ts";
 import { RequiresEntitlement } from "../entitlements/index.ts";
+import { RequireMfa } from "../identity/index.ts";
 import { PeopleService } from "../people/index.ts";
-import { type AttestScope, type ClaimRow, ExpensesService } from "./expenses.service.ts";
+import { type AttestScope, type ClaimView, ExpensesService } from "./expenses.service.ts";
+import { PayoutsService } from "./payouts.service.ts";
 
 const TAGS = ["expenses"];
 
@@ -53,15 +61,34 @@ const amount = (minor: number) => (minor / 100).toFixed(2);
 
 const ClaimCreatedSchema = z.object({ id: z.uuid() }).openapi("ExpenseClaimCreated");
 const ClaimableQuerySchema = z.object({ clubId: z.uuid() });
+const ReceiptUploadSchema = z
+  .object({
+    documentId: z.uuid(),
+    versionId: z.uuid(),
+    uploadUrl: z.string(),
+    headers: z.record(z.string(), z.string()),
+    uploadExpiresAt: z.iso.datetime(),
+  })
+  .openapi("ExpenseReceiptUpload");
+const ReceiptLinkSchema = z
+  .object({ url: z.string(), expiresAt: z.iso.datetime() })
+  .openapi("ExpenseReceiptLink");
 
 @Controller()
 export class ExpensesController {
   private readonly expenses: ExpensesService;
+  private readonly payouts: PayoutsService;
   private readonly people: PeopleService;
   private readonly presenter: PersonPresenter;
 
-  constructor(expenses: ExpensesService, people: PeopleService, presenter: PersonPresenter) {
+  constructor(
+    expenses: ExpensesService,
+    payouts: PayoutsService,
+    people: PeopleService,
+    presenter: PersonPresenter,
+  ) {
     this.expenses = expenses;
+    this.payouts = payouts;
     this.people = people;
     this.presenter = presenter;
   }
@@ -82,6 +109,17 @@ export class ExpensesController {
     };
   }
 
+  /** Whose claims the caller may read: also every claim for those who pay or read the books. */
+  private readScope(authz: RequestAuthorization, clubId: string): AttestScope {
+    const { actor } = authz;
+    return !actor.onBehalfOf &&
+      (actor.holds("club.expenses.pay", clubId) ||
+        actor.holds("club.accounting.read", clubId) ||
+        actor.holds("club.accounting.audit", clubId))
+      ? { club: true }
+      : this.scope(authz, clubId);
+  }
+
   private async persons(
     authz: RequestAuthorization,
     clubId: string,
@@ -94,7 +132,7 @@ export class ExpensesController {
   }
 
   private toClaim(
-    c: ClaimRow,
+    { claim: c, receipts, cashDesk }: ClaimView,
     persons: Map<string, PersonSummary>,
     canDecide: boolean,
   ): ExpenseClaim {
@@ -117,6 +155,13 @@ export class ExpensesController {
       createdAt: c.createdAt.toISOString(),
       lines: c.lines,
       canDecide,
+      receiptStatus: c.receiptStatus,
+      explanation: c.explanation,
+      receipts,
+      chargeCashDesk: c.chargeCashDesk,
+      cashDesk: canDecide ? cashDesk : null,
+      payoutBatchId: c.payoutBatchId,
+      paidOn: c.paidOn,
     };
   }
 
@@ -125,7 +170,7 @@ export class ExpensesController {
   @Endpoint({
     method: "GET",
     path: "me/expense-claims/claimable",
-    summary: "My drives in a club not yet claimed, with the club's mileage rate",
+    summary: "My drives in a club not yet claimed, its mileage rate and its cost categories",
     tags: TAGS,
     access: { authenticated: true },
     request: { query: ClaimableQuerySchema },
@@ -140,6 +185,7 @@ export class ExpensesController {
       clubId: query.clubId,
       currency: result.currency,
       mileageRate: result.mileageRate,
+      categories: result.categories,
       drives: result.drives.map((d) => ({
         offerId: d.offerId,
         activityId: d.activityId,
@@ -155,18 +201,18 @@ export class ExpensesController {
   @Endpoint({
     method: "POST",
     path: "me/expense-claims",
-    summary: "Turn my drives into a mileage claim (the finance feature)",
+    summary: "Claims my drives (mileage) or purchases with receipts (the finance feature)",
     tags: TAGS,
     access: { authenticated: true },
-    request: { body: CreateMileageClaimSchema },
+    request: { body: CreateExpenseClaimSchema },
     response: ClaimCreatedSchema,
     status: 201,
   })
   create(
     @CurrentAuthorization() authz: RequestAuthorization,
-    @Body() body: CreateMileageClaimInput,
+    @Body() body: CreateExpenseClaimInput,
   ): Promise<{ id: string }> {
-    return this.expenses.createMileageClaim(authz.context, body);
+    return this.expenses.createClaim(authz.context, body);
   }
 
   @Endpoint({
@@ -185,7 +231,7 @@ export class ExpensesController {
     const page = await this.expenses.myClaims(authz.context, query);
     const me = authz.actor.personId;
     const byClub = new Map<string, string[]>();
-    for (const c of page.items) {
+    for (const { claim: c } of page.items) {
       const ids = byClub.get(c.clubId) ?? [];
       ids.push(me, ...[c.decidedByPersonId, c.routedToPersonId].filter((id): id is string => !!id));
       byClub.set(c.clubId, ids);
@@ -193,15 +239,86 @@ export class ExpensesController {
     const persons = new Map<string, Map<string, PersonSummary>>();
     for (const [clubId, ids] of byClub) persons.set(clubId, await this.persons(authz, clubId, ids));
     return {
-      items: page.items.map((c) =>
+      items: page.items.map((view) =>
         this.toClaim(
-          { ...c, claimantPersonId: me },
-          persons.get(c.clubId) ?? new Map<string, PersonSummary>(),
+          { ...view, claim: { ...view.claim, claimantPersonId: me } },
+          persons.get(view.claim.clubId) ?? new Map<string, PersonSummary>(),
           false,
         ),
       ),
       nextCursor: page.nextCursor,
     };
+  }
+
+  // --- Receipts ---------------------------------------------------------------------
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/expense-claims/receipt-uploads",
+    summary: "A pre-signed upload of a receipt (JPEG, PNG or PDF) for a claim to come",
+    tags: TAGS,
+    access: { authenticated: true },
+    request: { params: ClubParamsSchema, body: StartExpenseReceiptUploadSchema },
+    response: ReceiptUploadSchema,
+    status: 201,
+  })
+  async startReceiptUpload(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string },
+    @Body() body: StartExpenseReceiptUploadInput,
+  ): Promise<z.infer<typeof ReceiptUploadSchema>> {
+    await this.expenses.requireFinance(params.clubId);
+    const upload = await this.expenses.startReceiptUpload(
+      { ...authz.context, clubId: params.clubId },
+      body,
+    );
+    return { ...upload, uploadExpiresAt: upload.uploadExpiresAt.toISOString() };
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/expense-claims/receipts/:documentId/versions/:versionId/uploaded",
+    summary: "My receipt is uploaded: it is scanned before it can be read",
+    tags: TAGS,
+    access: { authenticated: true },
+    request: { params: ExpenseReceiptVersionParamsSchema },
+    response: z.null(),
+    status: 204,
+  })
+  async receiptUploaded(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ExpenseReceiptVersionParamsSchema>,
+  ): Promise<null> {
+    await this.expenses.requireFinance(params.clubId);
+    await this.expenses.receiptUploaded(
+      { ...authz.context, clubId: params.clubId },
+      params.documentId,
+      params.versionId,
+    );
+    return null;
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "clubs/:clubId/expense-claims/:claimId/receipts/:documentId/download",
+    summary: "A short-lived link to a claim's receipt: its claimant, attesters and payers",
+    tags: TAGS,
+    access: { authenticated: true },
+    request: { params: ExpenseClaimReceiptParamsSchema },
+    response: ReceiptLinkSchema,
+  })
+  async downloadReceipt(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: z.infer<typeof ExpenseClaimReceiptParamsSchema>,
+  ): Promise<z.infer<typeof ReceiptLinkSchema>> {
+    await this.expenses.requireFinance(params.clubId);
+    const link = await this.expenses.downloadReceipt(
+      { ...authz.context, clubId: params.clubId },
+      this.readScope(authz, params.clubId),
+      params.claimId,
+      params.documentId,
+    );
+    return { url: link.url, expiresAt: link.expiresAt.toISOString() };
   }
 
   // --- The attesters' ----------------------------------------------------------------
@@ -221,21 +338,34 @@ export class ExpensesController {
     @Param() params: { clubId: string },
     @Query() query: ExpenseClaimQuery,
   ): Promise<ExpenseClaimPage> {
+    // A payer reads every claim and decides only what they attest.
+    const scope = this.scope(authz, params.clubId);
     const page = await this.expenses.queue(
       tenantContext(authz, params.clubId),
-      this.scope(authz, params.clubId),
+      { read: this.readScope(authz, params.clubId), attest: scope },
       query,
     );
     const persons = await this.persons(
       authz,
       params.clubId,
-      page.items.flatMap((c) => [c.claimantPersonId, c.routedToPersonId, c.decidedByPersonId]),
+      page.items.flatMap(({ claim: c }) => [
+        c.claimantPersonId,
+        c.routedToPersonId,
+        c.decidedByPersonId,
+      ]),
     );
     const me = authz.actor.personId;
+    const attests = (groupId: string | null) =>
+      scope.club || (groupId !== null && page.attestGroupIds.has(groupId));
     return {
-      items: page.items.map((c) =>
-        this.toClaim(c, persons, c.status === "submitted" && c.claimantPersonId !== me),
-      ),
+      items: page.items.map((view) => {
+        const c = view.claim;
+        return this.toClaim(
+          view,
+          persons,
+          c.status === "submitted" && c.claimantPersonId !== me && attests(c.groupId),
+        );
+      }),
       nextCursor: page.nextCursor,
     };
   }
@@ -256,18 +386,46 @@ export class ExpensesController {
     @Param() params: { clubId: string; claimId: string },
     @Body() body: DecideExpenseClaimInput,
   ): Promise<ExpenseClaim> {
-    const claim = await this.expenses.decide(
+    const view = await this.expenses.decide(
       tenantContext(authz, params.clubId),
       this.scope(authz, params.clubId),
       params.claimId,
       body,
     );
     const persons = await this.persons(authz, params.clubId, [
+      view.claim.claimantPersonId,
+      view.claim.routedToPersonId,
+      view.claim.decidedByPersonId,
+    ]);
+    return this.toClaim(view, persons, false);
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "clubs/:clubId/expense-claims/:claimId/paid",
+    summary: "Marks an approved claim paid outside a batch, with the date and how; never one's own",
+    tags: TAGS,
+    access: { permission: "club.expenses.pay", resource: "club" },
+    request: { params: ExpenseClaimParamsSchema, body: PayExpenseClaimSchema },
+    response: ExpenseClaimSchema,
+    status: 200,
+  })
+  @RequireMfa()
+  @RequiresEntitlement("finance")
+  async pay(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Param() params: { clubId: string; claimId: string },
+    @Body() body: PayExpenseClaimInput,
+  ): Promise<ExpenseClaim> {
+    const context = tenantContext(authz, params.clubId);
+    const claim = await this.payouts.payClaim(context, params.claimId, body);
+    const view = await this.expenses.viewOf(context, claim);
+    const persons = await this.persons(authz, params.clubId, [
       claim.claimantPersonId,
       claim.routedToPersonId,
       claim.decidedByPersonId,
     ]);
-    return this.toClaim(claim, persons, false);
+    return this.toClaim(view, persons, false);
   }
 
   @Endpoint({

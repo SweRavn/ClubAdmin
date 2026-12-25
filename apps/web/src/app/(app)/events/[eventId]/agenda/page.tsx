@@ -44,6 +44,7 @@ export default async function EventAgendaPage({ params, searchParams }: Props) {
       series={(series?.items ?? [])
         .filter((s) => s.seriesKind === "annual_meeting_minutes" || s.seriesKind === "other")
         .map((s) => ({ id: s.id, name: s.name }))}
+      startsAt={event.startsAt}
       query={query}
     />
   );

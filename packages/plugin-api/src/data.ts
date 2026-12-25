@@ -94,6 +94,7 @@ const PERSON_FIELDS: Record<DataField, readonly (keyof PluginPerson)[]> = {
   clubRoles: ["clubRoles"],
   groupRoles: ["groups"],
   payerPhone: [],
+  payeeIdentity: [],
 };
 
 /** The person's fields a manifest's declaration allows. */

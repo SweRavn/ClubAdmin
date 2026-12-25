@@ -6,8 +6,11 @@
 // days and reminder steps, and the largest reminder fee the law allows. A
 // pack without these rules cannot invoice.
 
-/** A bank account kind members pay into. */
-export type BankAccountKind = "bankgiro" | "plusgiro" | "iban" | "no_account";
+import { mod10CheckDigit } from "./check-digits.ts";
+import { normalizeSwedishAccount } from "./se-accounts.ts";
+
+/** A bank account kind: what members pay into, and (P3.9) what people are paid to. */
+export type BankAccountKind = "bankgiro" | "plusgiro" | "iban" | "no_account" | "se_account";
 
 export interface ReminderStep {
   /** Days after the due date the reminder is sent. */
@@ -36,20 +39,6 @@ export interface InvoicingRules {
 }
 
 // --- Check digits --------------------------------------------------------------------------
-
-/** The Luhn ("modulus 10") check digit of a string of digits. */
-export function mod10CheckDigit(digits: string): number {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    let d = Number(digits[digits.length - 1 - i]);
-    if (i % 2 === 0) {
-      d *= 2;
-      if (d > 9) d -= 9;
-    }
-    sum += d;
-  }
-  return (10 - (sum % 10)) % 10;
-}
 
 /**
  * The MOD11 check digit (weights 2–7 from the right), or null when it would
@@ -118,7 +107,8 @@ export function isValidPaymentReference(rules: InvoicingRules, reference: string
  * bankgiro 7–8 digits with a Luhn check digit (written 123-4567 or
  * 1234-5678); plusgiro 2–8 digits with a Luhn check digit (written
  * 12 34 56-7); IBAN with its MOD97 check; Norwegian account numbers 11
- * digits with a MOD11 check digit (written 1234.56.78903).
+ * digits with a MOD11 check digit (written 1234.56.78903); Swedish bank
+ * accounts with the bank's own check (written 5001-1234567, P3.9).
  */
 export function normalizeBankAccount(kind: BankAccountKind, input: string): string | null {
   const trimmed = input.trim();
@@ -154,5 +144,7 @@ export function normalizeBankAccount(kind: BankAccountKind, input: string): stri
       if (mod11CheckDigit(d.slice(0, -1)) !== Number(d.at(-1))) return null;
       return `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}`;
     }
+    case "se_account":
+      return normalizeSwedishAccount(trimmed);
   }
 }

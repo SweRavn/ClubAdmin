@@ -49,6 +49,13 @@ import {
   BookingRequestPageSchema,
   BookingRequestSchema,
   BookingSetupSchema,
+  BudgetCategoryListSchema,
+  BudgetFollowUpSchema,
+  BudgetPageSchema,
+  BudgetPaperListSchema,
+  BudgetSettingsSchema,
+  BudgetSheetSchema,
+  BudgetVersionListSchema,
   CalendarFeedListSchema,
   CarpoolAgeSchema,
   CarpoolSchema,
@@ -127,6 +134,8 @@ import {
   GroupArchivePreviewSchema,
   GroupAttendanceSchema,
   GroupBadgesSchema,
+  GroupBudgetLinesSchema,
+  GroupBudgetSchema,
   GroupCalendarSchema,
   GroupCandidateListSchema,
   GroupCashDeskSchema,
@@ -255,6 +264,8 @@ import {
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
+  TrainingItemListSchema,
+  TrainingItemSchema,
   TrialBalanceSchema,
   TrustedPeopleSchema,
   UnreadCountSchema,
@@ -1946,6 +1957,62 @@ export const getCashDeskOverview = cache(
     );
   },
 );
+/** The club's budgets, latest first (P3.10); null: not in the club's plan. */
+export const getBudgets = cache((clubId: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/clubs/${requireId(clubId)}/budgets?limit=20${cursor && isUuid(cursor) ? `&cursor=${cursor}` : ""}`,
+    BudgetPageSchema,
+    { nullOn: [402] },
+  ),
+);
+export const getBudgetSettings = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/budget-settings`, BudgetSettingsSchema),
+);
+export const getBudgetCategories = cache((clubId: string) =>
+  apiGet(`/api/v1/clubs/${requireId(clubId)}/budget-categories`, BudgetCategoryListSchema, {
+    nullOn: [402],
+  }),
+);
+export const getBudgetVersions = cache((clubId: string, budgetId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/budgets/${requireId(budgetId)}/versions`,
+    BudgetVersionListSchema,
+  ),
+);
+/** A version as its editor shows it, with one unit's lines (`club`: the club itself). */
+export const getBudgetSheet = cache((clubId: string, versionId: string, unit: string | null) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/budget-versions/${requireId(versionId)}/sheet${
+      unit === "club" || (unit && isUuid(unit)) ? `?unit=${unit}` : ""
+    }`,
+    BudgetSheetSchema,
+  ),
+);
+export const getBudgetFollowUp = cache(
+  (clubId: string, versionId: string, scope: "groupId" | "costCentreId", unitId: string | null) =>
+    required(
+      `/api/v1/clubs/${requireId(clubId)}/budget-versions/${requireId(versionId)}/follow-up${
+        unitId ? `?${scope}=${requireId(unitId)}` : ""
+      }`,
+      BudgetFollowUpSchema,
+    ),
+);
+export const getBudgetPapers = cache((clubId: string, versionId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/budget-versions/${requireId(versionId)}/papers`,
+    BudgetPaperListSchema,
+  ),
+);
+/** A group's budget for its leaders; null: not in the club's plan. */
+export const getGroupBudget = cache((groupId: string) =>
+  apiGet(`/api/v1/groups/${requireId(groupId)}/budget`, GroupBudgetSchema, { nullOn: [402] }),
+);
+export const getGroupBudgetLines = cache((groupId: string, versionId: string) =>
+  required(
+    `/api/v1/groups/${requireId(groupId)}/budget-versions/${requireId(versionId)}/lines`,
+    GroupBudgetLinesSchema,
+  ),
+);
 export const getCashDeskCategories = cache((clubId: string) =>
   apiGet(`/api/v1/clubs/${requireId(clubId)}/cash-desk-categories`, CashDeskCategoryListSchema, {
     nullOn: [402],
@@ -2096,6 +2163,16 @@ export const getRuleNote = cache((clubId: string, format: string) =>
 /** The club's badges (P3.23 part C); those who manage them see the archived ones too. */
 export const getClubBadges = cache((clubId: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/badges`, BadgeListSchema),
+);
+/** The training library (P3.13); `query` is the filters and cursor. */
+export const getTrainingItems = cache((clubId: string, query: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/training-items?${query}`, TrainingItemListSchema),
+);
+export const getTrainingItem = cache((clubId: string, itemId: string) =>
+  required(
+    `/api/v1/clubs/${requireId(clubId)}/training-items/${requireId(itemId)}`,
+    TrainingItemSchema,
+  ),
 );
 /** Who in the group has which; null for those who do not give them. */
 export const getGroupBadges = cache((groupId: string) =>

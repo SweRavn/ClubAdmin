@@ -50,6 +50,12 @@ export interface FeeDocument {
   vatMinor: number;
   creditedMinor: number;
   paidMinor: number;
+  /**
+   * Credits (P3.9), part of `paidMinor`: used from earlier invoices, and
+   * what was paid too much and left this invoice (kept for the payer).
+   */
+  creditsUsed: { fromNumber: number; amountMinor: number }[];
+  creditKeptMinor: number;
   /** A reminder: what was left of the lines, and the fee charged. */
   leftMinor: number;
   reminderFeeMinor: number;
@@ -242,7 +248,13 @@ export function renderFeePdf(doc: FeeDocument, locale: Locale): Promise<Buffer> 
     total(label(locale, "total"), money(doc.totalMinor));
     if (doc.vatMinor !== 0) total(label(locale, "vatIncluded"), money(doc.vatMinor));
     if (doc.creditedMinor > 0) total(label(locale, "credited"), money(-doc.creditedMinor));
-    if (doc.paidMinor !== 0) total(label(locale, "paid"), money(-doc.paidMinor));
+    for (const c of doc.creditsUsed) {
+      total(label(locale, "creditUsed", { number: String(c.fromNumber) }), money(-c.amountMinor));
+    }
+    const used = doc.creditsUsed.reduce((s, c) => s + c.amountMinor, 0);
+    const paid = doc.paidMinor - used + doc.creditKeptMinor;
+    if (paid !== 0) total(label(locale, "paid"), money(-paid));
+    if (doc.creditKeptMinor > 0) total(label(locale, "creditKept"), money(doc.creditKeptMinor));
     total(label(locale, "toPay"), money(doc.toPayMinor), true);
   }
 

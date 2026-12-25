@@ -245,7 +245,7 @@ describe("desks and entries", () => {
     expect([again.statusCode, detail(again)]).toEqual([409, "cash_desk_exists"]);
 
     const list = await categories(x);
-    expect(list).toHaveLength(10);
+    expect(list).toHaveLength(11);
     const kiosk = category(list, "income.sales");
     const cups = category(list, "cost.cups");
 

@@ -27,7 +27,7 @@ Vill ni ha samma tid varje vecka? Fyll i sista dagen under ”Varje vecka till o
 - För en grupp: du som får ”Planera gruppens aktiviteter”.
 - För dig själv, till exempel ett kalas: vuxna medlemmar, i de lokaler där föreningen tillåter det.
 
-Alla i föreningen ser vilken grupp som har en tid och vad den är till för. Hyr du för egen del står det ”Uthyrt”. Namnet ser bara de som sköter bokningar eller avgifter.
+Alla i föreningen ser vilken grupp som har en tid och vad den är till för. Hyr du för egen del står det bara ”Uthyrt”. Ditt namn och vad tiden är till för ser bara de som sköter bokningar eller avgifter.
 
 ## Svaret {#answer}
 

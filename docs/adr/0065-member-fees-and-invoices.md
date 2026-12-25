@@ -165,3 +165,26 @@ choice**: the system has to fit different ways of working. The scope is
 - `FeesService.payerFactsInTx` gives the team cash desks' contributions
   who pays for a person (the chosen payer, the guardians who act for them,
   the birth date), so a contribution goes to the same payer as the fees.
+
+## Amendment (P3.9, 2026-12-24): payers' credits (#31)
+
+Migration 0113, `fee_payer_credits`: a ledger per payer and club.
+
+- **Kept:** what is paid above an invoice's balance is kept for the payer
+  unless the treasurer says otherwise. Crediting an invoice already paid
+  asks the treasurer; paying back is preselected.
+- **Used:** a run deducts the payer's credits from the new invoices, the
+  oldest first, never more than an invoice's total. The preview shows it.
+  `spendCredits` (`fee-credits.ts`) computes it apart from the run, so a run
+  in the worker (P3.10) can call the same function.
+- **A credit is a payment, not a line.** The prompt suggested a negative
+  invoice line. Instead the invoice keeps its full total and gets a payment
+  of the source `credit`: VAT, income and the family's fee stay what they
+  are, and `balance = total − credited − paid` holds without a special case.
+  The PDF shows the deduction and what is left to pay. An invoice wholly
+  covered is paid at once, without a payment request, and has its own notice.
+- **Paid back** by the treasurer (second factor), marked once with its date.
+  A provider refund of an overpaid invoice takes back the kept credit first,
+  and is refused if the credit has been spent.
+- In the books a credit is a liability (`payer_credits`) until used or
+  paid back. Retention never deletes an invoice with a credit left.

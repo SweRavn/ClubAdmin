@@ -1692,6 +1692,87 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/export?from=2026-01-01&to=2026-01-31`,
       expected: CLUB_FORBIDDEN,
     },
+    // Paying claims, buying out duties and payers' credits (P3.9): the matrix
+    // has no treasurer, so nobody pays; its club manager reads the books and
+    // therefore the batches. Ids it does not have are 404 for those allowed.
+    "POST /api/v1/clubs/:clubId/expense-claims/:claimId/paid": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/expense-claims/${SOME_ID}/paid`,
+      expected: CLUB_FORBIDDEN,
+      body: { paidOn: "2026-01-15", note: "Matrix" },
+    },
+    "GET /api/v1/clubs/:clubId/payout-batches": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/payout-batches/:batchId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/payout-batches": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches`,
+      expected: CLUB_FORBIDDEN,
+      body: { method: "manual" },
+    },
+    "GET /api/v1/clubs/:clubId/payout-batches/:batchId/file": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}/file`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "GET /api/v1/clubs/:clubId/payout-batches/:batchId/payment-list": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}/payment-list`,
+      expected: CLUB_FORBIDDEN,
+    },
+    "POST /api/v1/clubs/:clubId/payout-batches/:batchId/payouts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}/payouts`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/payout-batches/:batchId/paid": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}/paid`,
+      expected: CLUB_FORBIDDEN,
+      body: { paidOn: "2026-01-15" },
+    },
+    "POST /api/v1/clubs/:clubId/payout-batches/:batchId/cancellation": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payout-batches/${SOME_ID}/cancellation`,
+      expected: CLUB_FORBIDDEN,
+      body: {},
+    },
+    "GET /api/v1/clubs/:clubId/groups/:groupId/duty-buyouts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/duty-buyouts?seasonId=${SOME_ID}`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/clubs/:clubId/groups/:groupId/duty-buyouts": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/duty-buyouts`,
+      // The team has no quota: nothing is sold.
+      expected: TEAM_MANAGERS(409),
+      body: {
+        seasonId: SOME_ID,
+        countsForPersonId: SOME_ID,
+        shares: 1,
+        amountMinor: 100,
+        paidOn: "2026-01-15",
+      },
+    },
+    "GET /api/v1/clubs/:clubId/fee-credits": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-credits`,
+      expected: ADMINS(200),
+    },
+    "POST /api/v1/clubs/:clubId/fee-credits/:creditId/refund": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/fee-credits/${SOME_ID}/refund`,
+      expected: CLUB_FORBIDDEN,
+      body: { refundedOn: "2026-01-15" },
+    },
+    "GET /api/v1/clubs/:clubId/cash-desks/:deskId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/cash-desks/${cashDeskId}`,
+      expected: { ...ALL_NOT_FOUND, coach: 200 },
+    },
+    "GET /api/v1/clubs/:clubId/payment-requests/:requestId/receipt": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payment-requests/${SOME_ID}/receipt`,
+      expected: { ...ALL_NOT_FOUND },
+    },
+    "GET /api/v1/clubs/:clubId/payments/:paymentId/receipt": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/payments/${SOME_ID}/receipt`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
     // Bookkeeping (P3.5 part A): the club manager reads the books (and
     // signs reopenings) but never keeps them; the matrix has no treasurer.
     // Its books are off: reading them is a conflict for the manager.
@@ -2178,6 +2259,10 @@ describe("permission matrix", () => {
       expected: CLUB_FORBIDDEN,
       body: { adoptedOn: "2026-01-15" },
     },
+    "GET /api/v1/clubs/:clubId/budget-versions/:versionId/sheet": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/sheet`,
+      expected: CLUB_FORBIDDEN,
+    },
     "GET /api/v1/clubs/:clubId/budget-versions/:versionId/lines": {
       url: () => `/api/v1/clubs/${m.clubA.id}/budget-versions/${SOME_ID}/lines`,
       expected: CLUB_FORBIDDEN,
@@ -2399,6 +2484,49 @@ describe("permission matrix", () => {
       url: () => `/api/v1/bookings/${bookingId}/cancellation`,
       expected: { ...ALL_NOT_FOUND, manager: 409, registrar: 403, owner: 409, coach: 409 },
       body: {},
+    },
+    // The training library (P3.13): those who plan a group's activities. The
+    // item does not exist here; whose items one reads is in the module's test.
+    "GET /api/v1/clubs/:clubId/training-items": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items`,
+      expected: TEAM_MANAGERS(200),
+    },
+    "POST /api/v1/clubs/:clubId/training-items": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items`,
+      expected: TEAM_MANAGERS(201),
+      body: { kind: "exercise", title: "Matrix", language: "sv" },
+    },
+    "GET /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "PUT /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+      body: { ifVersion: uuidv7(), title: "Matrix", language: "sv" },
+    },
+    "PATCH /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+      body: { status: "club" },
+    },
+    "DELETE /api/v1/clubs/:clubId/training-items/:itemId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
+      expected: TEAM_MANAGERS(404),
+    },
+    "POST /api/v1/clubs/:clubId/training-items/:itemId/copies": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}/copies`,
+      expected: TEAM_MANAGERS(404),
+      body: {},
+    },
+    "POST /api/v1/clubs/:clubId/training-pictures": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-pictures`,
+      expected: TEAM_MANAGERS(201),
+      body: { contentType: "image/png", size: 10 },
+    },
+    "POST /api/v1/clubs/:clubId/training-pictures/:pictureId/uploaded": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/training-pictures/${uuidv7()}/uploaded`,
+      expected: TEAM_MANAGERS(404),
     },
     // Badges (P3.23 part C): the list for the club, who has which for the
     // group's leaders and owners, one person's for them and the family.
@@ -3651,6 +3779,8 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/booking-requests`,
       `/api/v1/groups/${m.team.id}/booking-requests`,
       `/api/v1/booking-requests/${bookingRequestId}`,
+      `/api/v1/clubs/${m.clubA.id}/training-items`,
+      `/api/v1/clubs/${m.clubA.id}/training-items/${uuidv7()}`,
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,

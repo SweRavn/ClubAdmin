@@ -44,14 +44,21 @@ import { budgetPapersTask, checkPeriodSumsTask } from "./budgets.ts";
 import { calendarRetentionTask } from "./calendar.ts";
 import { chatMaintenanceTask, syncFamilyTask, syncGroupsTask, syncPersonTask } from "./chat.ts";
 import { dietaryRetentionTask } from "./dietary.ts";
-import { cleanupTask, deleteObjectsTask, deletionDatesTask, scanTask } from "./documents.ts";
+import {
+  cleanupTask,
+  deleteObjectsTask,
+  deletionDatesTask,
+  scanTask,
+  unattachedReceiptsTask,
+} from "./documents.ts";
+import { expensesRetentionTask } from "./expenses.ts";
 import { feesDailyTask, feesRetentionTask, renderFeePdfTask } from "./fees.ts";
 import { attendanceChangedTask } from "./grants.ts";
 import { flagAdultWardsTask } from "./guardianships.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
-import { paymentsRetentionTask } from "./payments.ts";
+import { paymentsRetentionTask, renderReceiptTask } from "./payments.ts";
 import {
   cleanupTask as pictureCleanupTask,
   deleteObjectsTask as pictureDeleteObjectsTask,
@@ -74,6 +81,11 @@ import {
 } from "./public-pages.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
+import {
+  cleanupTrainingPicturesTask,
+  deleteTrainingPictureObjectsTask,
+  processTrainingPictureTask,
+} from "./training-pictures.ts";
 import { waitlistOffersTask } from "./waitlists.ts";
 import { watchesRetentionTask } from "./watches.ts";
 
@@ -178,7 +190,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     "budgets:papers": budgetPapersTask(deps.db, deps.storage ?? null),
     "accounting:retention": accountingRetentionTask(deps.privacy?.retentionDb ?? null),
     // Payments (P3.6): seven years after the calendar year, through the retention role.
-    "payments:retention": paymentsRetentionTask(deps.privacy?.retentionDb ?? null),
+    "payments:retention": paymentsRetentionTask(
+      deps.privacy?.retentionDb ?? null,
+      deps.storage ?? null,
+    ),
+    // Receipts as PDF; payout accounts of people who left (P3.9).
+    "payments:render_receipt": renderReceiptTask(deps.db, deps.storage ?? null),
+    "expenses:retention": expensesRetentionTask(deps.privacy?.retentionDb ?? null),
     // Member fees (P3.7): the documents' PDFs; notices and the overdue mark.
     "fees:render_pdf": renderFeePdfTask(deps.db, deps.storage ?? null),
     "fees:daily": feesDailyTask(deps.db),
@@ -202,6 +220,7 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "documents:delete_objects": deleteObjectsTask(deps.db, deps.storage ?? null),
     "documents:cleanup": cleanupTask(deps.db, deps.storage ?? null),
+    "documents:unattached_receipts": unattachedReceiptsTask(deps.db),
     "documents:deletion_dates": deletionDatesTask(deps.db),
     "documents:signature_page": signaturePageTask(deps.db, deps.storage ?? null),
     "matches:note_audio": noteAudioTask({
@@ -225,6 +244,13 @@ export function createTaskList(deps: TaskDependencies): TaskList {
     }),
     "public_pages:delete_objects": deletePublicPictureObjectsTask(deps.storage ?? null),
     "public_pages:cleanup": cleanupPublicPicturesTask(deps.db, deps.storage ?? null),
+    "training:process_picture": processTrainingPictureTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+      scanner: deps.scanner ?? null,
+    }),
+    "training:delete_picture_objects": deleteTrainingPictureObjectsTask(deps.storage ?? null),
+    "training:cleanup_pictures": cleanupTrainingPicturesTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
@@ -336,7 +362,9 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * payments:retention, which waits for the cash desks' shares); notes at
  * matches 180 days old (P3.22) daily at 03:26 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
- * their time (P3.15) daily at 04:57 UTC.
+ * their time (P3.15) daily at 04:57 UTC; receipts uploaded but
+ * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
+ * who left a club and are owed nothing daily at 05:21 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -375,8 +403,11 @@ export const crontab = [
   "29 * * * * documents:cleanup ?max=1",
   "31 * * * * pictures:cleanup ?max=1",
   "33 * * * * public_pages:cleanup ?max=1",
+  "19 3 * * * training:cleanup_pictures ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
+  "33 3 * * * documents:unattached_receipts ?fill=2d",
+  "21 5 * * * expenses:retention ?fill=2d",
   "* * * * * announcements:due ?max=1",
   "13 8 * * * notifications:size_checks ?fill=2d",
   "41 5 * * * sizes:retention ?fill=2d",

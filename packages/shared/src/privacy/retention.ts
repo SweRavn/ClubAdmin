@@ -165,6 +165,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     task: "billing:retention",
     status: "implemented",
   },
+  {
+    // Payout accounts (P3.9): deleted within a day of leaving the club with
+    // no claim waiting for payment.
+    key: "payout_accounts",
+    period: { value: 1, unit: "days" },
+    task: "expenses:retention",
+    status: "implemented",
+  },
   { key: "chat_messages", period: { value: 24, unit: "months" }, status: "planned" },
   {
     // Facility booking (P3.15): requests that never became bookings; the

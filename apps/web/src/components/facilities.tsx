@@ -80,7 +80,7 @@ async function TakenItem({
       <p className="text-xs">
         {timeSpan(item, locale, timeZone)}
         {withSpace ? ` · ${item.space.name}` : ""}
-        {` · ${t(enumKey("facilities.purposes", item.purpose))}`}
+        {item.purpose === "private" ? "" : ` · ${t(enumKey("facilities.purposes", item.purpose))}`}
       </p>
     </div>
   );
@@ -535,7 +535,11 @@ export async function BookingForm({
                 </select>
               </label>
               <p id="booking-purpose-hint" className="text-xs text-muted">
-                {t("facilities.purposeHint")}
+                {t(
+                  renter === "group" || renter === "none"
+                    ? "facilities.purposeHint"
+                    : "facilities.purposeHintOwn",
+                )}
               </p>
               <label className="block text-sm">
                 {t("facilities.note")}

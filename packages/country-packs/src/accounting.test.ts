@@ -32,7 +32,9 @@ describe.each(Object.values(COUNTRY_PACKS).map((p) => [p.code, p] as const))(
       expect(rules.vatCodes.some((v) => v.code === desks.exemptVatCode)).toBe(true);
       expect(new Set(desks.categories.map((c) => c.key)).size).toBe(desks.categories.length);
       for (const kind of ["income", "cost"] as const) {
-        expect(desks.categories.filter((c) => c.kind === kind).length).toBe(5);
+        expect(desks.categories.filter((c) => c.kind === kind).length).toBe(
+          kind === "income" ? 6 : 5,
+        );
       }
       for (const chart of rules.charts) {
         const numbers = new Set(chart.accounts.map((a) => a.number));

@@ -420,6 +420,34 @@ Everything common stays common.
   else's view. Deleted with the person's erasure and when a former
   member is purged; in the person's data export.
 
+### The training library (P3.13 part A, ADR 0078; migrations 0114–0115)
+Exercises and session plans belong to the club. All five tables have
+`club_id`, tenant RLS and history.
+- `training_items`: one per exercise or session (`kind`), with its state
+  (`draft`, `club`, `archived`) and `current_version_id`. The filter columns
+  repeat the current version's. `shown_at` is when the author showed it to
+  the club's leaders: until then only the author reads it, also if it is
+  archived, and nobody else learns that it exists (404).
+- `training_item_versions`: what it said each time it was saved, `content`
+  (`TrainingContentSchema`) and `credits` (`TrainingCreditSchema`). Append
+  only: the app's roles have no UPDATE (except the author's ID, for merging
+  people) and no DELETE. A save names the version it changed (`ifVersion`,
+  else `409 item_changed`).
+- `training_session_blocks`: a session version's parts in order, an exercise's
+  version or a text, with minutes. An exercise that is changed stays as it was
+  in the session until somebody chooses the newer version. Showing a session
+  shows the author's drafts in it.
+- `training_pictures` and `training_version_pictures`: a picture is stored
+  once and linked, with its text alternative, from every version and copy
+  that has it. The worker makes the images (`apps/worker/src/content-pictures.ts`,
+  not cropped; the same function is for other content pictures, such as
+  logos) and deletes a picture that no version has had for a day
+  (`unused_since`).
+A draft that nothing uses is deleted with its versions; everything else is
+archived. `isUsed` in the module's repository is where other modules' use is
+added (activities' plans, part B). Films are links that the service never
+fetches.
+
 ### `group_memberships`
 Person ↔ group with a **group role** (`role_id`, P1.15, ADR 0046). The
 built-in template's group roles are today's functions: `member`
@@ -1785,6 +1813,8 @@ each role the permissions listed here.
 | `club.public_pages.manage` | club | the club's public page (P3.11): settings, preview, contacts, on and off; holders of the permission, not on behalf of someone |
 | `group.public_page.manage` | group | what a group shows on it: holders of the group permission (head coaches, team managers) and owners, not on behalf of someone; never more than the club allows |
 | `club.public_marks.set` | club | one group, event or result shown or hidden: `club.public_pages.manage`, or `group.public_page.manage` in one of the groups it belongs to (the club's own things: only the former) |
+| `club.training_library.read`, `club.training_library.contribute` | club | those who hold `group.activities.manage` for some group in the club, or `club.training_library.manage`, not on behalf of someone: read and copy what is shown to the club, and write one's own (P3.13); somebody else's draft is a 404 for everyone, managers included |
+| `club.training_library.manage` | club | club managers (role permission), not on behalf of someone: change and archive every item shown to the club (P3.13) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
 | `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |

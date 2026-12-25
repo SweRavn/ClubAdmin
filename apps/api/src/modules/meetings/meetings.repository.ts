@@ -220,18 +220,54 @@ export async function deleteItemsExcept(tx: Tx, m: MeetingKey, keep: readonly st
     WHERE ${column(m)} = ${m.id}::uuid AND NOT (id = ANY (${kept}::uuid[]))`);
 }
 
+/**
+ * An item's decisions in the order given. One whose text stays keeps its ID:
+ * an adoption (a budget's, a fiscal year's) refers to it.
+ */
 export async function replaceDecisions(
   tx: Tx,
   clubId: string,
   itemId: string,
   texts: readonly string[],
 ): Promise<void> {
-  await tx.execute(sql`DELETE FROM public.meeting_decisions WHERE item_id = ${itemId}::uuid`);
-  for (const [index, text] of texts.entries()) {
+  const { rows } = await tx.execute<{ id: string; text: string; position: number }>(sql`
+    SELECT id, text, position FROM public.meeting_decisions
+    WHERE item_id = ${itemId}::uuid ORDER BY position, id FOR UPDATE`);
+  const left = [...rows];
+  const wanted = texts.map((text, index) => {
+    const at = left.findIndex((r) => r.text === text);
+    return { text, position: index + 1, kept: at >= 0 ? left.splice(at, 1)[0]! : null };
+  });
+  if (left.length > 0) {
     await tx.execute(sql`
-      INSERT INTO public.meeting_decisions (club_id, item_id, position, text)
-      VALUES (${clubId}, ${itemId}, ${index + 1}, ${text})`);
+      DELETE FROM public.meeting_decisions
+      WHERE id = ANY (${`{${left.map((r) => r.id).join(",")}}`}::uuid[])`);
   }
+  for (const d of wanted) {
+    if (!d.kept) {
+      await tx.execute(sql`
+        INSERT INTO public.meeting_decisions (club_id, item_id, position, text)
+        VALUES (${clubId}, ${itemId}, ${d.position}, ${d.text})`);
+    } else if (d.kept.position !== d.position) {
+      await tx.execute(sql`
+        UPDATE public.meeting_decisions SET position = ${d.position} WHERE id = ${d.kept.id}::uuid`);
+    }
+  }
+}
+
+/** Adds a decision last on an item; its ID. */
+export async function addDecision(
+  tx: Tx,
+  clubId: string,
+  itemId: string,
+  text: string,
+): Promise<string> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    INSERT INTO public.meeting_decisions (club_id, item_id, position, text)
+    SELECT ${clubId}, ${itemId}::uuid, coalesce(max(position), 0) + 1, ${text}
+    FROM public.meeting_decisions WHERE item_id = ${itemId}::uuid
+    RETURNING id`);
+  return rows[0]!.id;
 }
 
 /** Sets an item's papers; false when a document is not the club's (or deleted). */

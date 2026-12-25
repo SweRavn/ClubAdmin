@@ -132,6 +132,24 @@ export function spreadEvenly(amountMinor: number, months: number): number[] {
   return Array.from({ length: months }, (_, i) => upTo(i + 1) - upTo(i));
 }
 
+/**
+ * Months in the same proportions with another sum, in whole minor units:
+ * the parts add up to the amount.
+ */
+export function scaleMonths(months: readonly number[], amount: number): number[] | null {
+  const total = months.reduce((sum, m) => sum + m, 0);
+  if (total === 0) return null;
+  let before = 0;
+  let given = 0;
+  return months.map((m) => {
+    before += m;
+    const upTo = Math.round((amount * before) / total);
+    const part = upTo - given;
+    given = upTo;
+    return part;
+  });
+}
+
 /** What of a line falls in the first `count` months of its period of `months`. */
 export function budgetToDate(
   line: { amountMinor: number; months: readonly number[] | null },
@@ -343,8 +361,18 @@ export const AdoptBudgetSchema = z
     meeting: BudgetMeetingSchema.nullable().optional(),
     /** The decision at that meeting (its meeting is used when none is given). */
     decisionId: z.uuid().nullable().optional(),
+    /**
+     * Writes the decision on an item of the meeting's agenda with the
+     * adoption (the caller may edit the meeting), instead of `decisionId`.
+     * The same text already on the item is that decision.
+     */
+    decision: z
+      .object({ agendaItemId: z.uuid(), text: z.string().trim().min(1).max(5000) })
+      .strict()
+      .optional(),
   })
   .strict()
+  .refine((a) => !a.decision || (a.meeting && !a.decisionId), "a decision needs its meeting")
   .openapi("AdoptBudget");
 export type AdoptBudgetInput = z.input<typeof AdoptBudgetSchema>;
 
@@ -462,6 +490,52 @@ export const GroupBudgetLinesSchema = z
   })
   .openapi("GroupBudgetLines");
 export type GroupBudgetLines = z.infer<typeof GroupBudgetLinesSchema>;
+
+const kindSums = z.object({ incomeMinor: minor, costMinor: minor });
+
+/** The club itself, a group or another cost centre in the budget's editor. */
+export const BudgetUnitSchema = z
+  .object({
+    /** The group, or the cost centre when it is not a group's; null: the club itself. */
+    id: z.uuid().nullable(),
+    /** The unit above it; null: right under the club. */
+    parentId: z.uuid().nullable(),
+    groupId: z.uuid().nullable(),
+    costCentreId: z.uuid().nullable(),
+    /** Empty for the club itself. */
+    name: z.string(),
+    /** The treasurer accepted its lines. */
+    locked: z.boolean(),
+    /** How many lines it has of its own. */
+    lineCount: z.number().int(),
+    own: kindSums,
+    /** Its own and everything below it, each amount once; the club itself: only its own. */
+    total: kindSums,
+  })
+  .openapi("BudgetUnit");
+export type BudgetUnit = z.infer<typeof BudgetUnitSchema>;
+
+/** A version as its editor shows it: the tree, what lines can be about, one unit's lines. */
+export const BudgetSheetSchema = z
+  .object({
+    budget: BudgetSchema,
+    version: BudgetVersionRefSchema,
+    /** What a line can be about, with the whole club's amount in this version. */
+    items: z.array(BudgetItemSchema.extend({ amountMinor: minor })),
+    /** The club itself first, then its groups and other cost centres by name. */
+    units: z.array(BudgetUnitSchema),
+    totals: kindSums,
+    /** The asked unit's own lines (none asked: none). */
+    lines: z.array(BudgetLineSchema),
+  })
+  .openapi("BudgetSheet");
+export type BudgetSheet = z.infer<typeof BudgetSheetSchema>;
+
+export const BudgetSheetQuerySchema = z.object({
+  /** The unit whose own lines to include: its ID, or `club` for the club itself. */
+  unit: z.union([z.uuid(), z.literal("club")]).optional(),
+});
+export type BudgetSheetQuery = z.infer<typeof BudgetSheetQuerySchema>;
 
 // --- Follow-up -----------------------------------------------------------------------------------
 

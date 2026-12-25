@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from "vitest";
 
+import { mod10CheckDigit } from "./check-digits.ts";
 import { COUNTRY_PACKS, NO, SE } from "./index.ts";
 import {
   type InvoicingRules,
   isValidPaymentReference,
-  mod10CheckDigit,
   mod11CheckDigit,
   normalizeBankAccount,
   paymentReference,

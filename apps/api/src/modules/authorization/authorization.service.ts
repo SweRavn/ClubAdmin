@@ -26,6 +26,7 @@ import {
   policyFor,
   seesCalledUp,
 } from "./authorization.policy.ts";
+import { permits } from "./authorization.policy.ts";
 import {
   type GroupScopeRow,
   loadActivityScope,
@@ -631,11 +632,15 @@ export class AuthorizationService {
     const seriesId = param(request, "seriesId");
     const id = activityId ?? seriesId;
     if (!id || !isUuid(id)) throw new ProblemError("not-found");
+    return this.activityById(authorization, activityId ? { activityId } : { seriesId: seriesId! });
+  }
+
+  private async activityById(
+    authorization: RequestAuthorization,
+    key: { activityId: string } | { seriesId: string },
+  ): Promise<ActivityResource> {
     return this.db.withActor(authorization.context, async (tx) => {
-      const scope = await loadActivityScope(
-        tx,
-        activityId ? { activityId } : { seriesId: seriesId! },
-      );
+      const scope = await loadActivityScope(tx, key);
       if (!scope) throw new ProblemError("not-found");
       const groups = await Promise.all(
         scope.groupIds.map(async (groupId) => ({
@@ -648,6 +653,27 @@ export class AuthorizationService {
     });
   }
 
+  /**
+   * Refuses unless the caller may edit a meeting named in the request's body
+   * (an activity or an event), as its own endpoints would: 404 when they do
+   * not see it, else 403. For another module's action that writes on its
+   * agenda (adopting a budget there, P3.10).
+   */
+  async requireMeetingEdit(
+    authorization: RequestAuthorization,
+    meeting: { kind: "activity" | "event"; id: string },
+  ): Promise<void> {
+    const { actor } = authorization;
+    if (meeting.kind === "event") {
+      const event = await this.eventById(authorization, meeting.id);
+      if (permits(actor, "event.manage", event)) return;
+      throw new ProblemError(canReadEvent(actor, event) ? "forbidden" : "not-found");
+    }
+    const activity = await this.activityById(authorization, { activityId: meeting.id });
+    if (permits(actor, "activity.manage", activity)) return;
+    throw new ProblemError(permits(actor, "activity.read", activity) ? "forbidden" : "not-found");
+  }
+
   /** An event with its audience groups and their ancestors (insider_read, IDs only). */
   private async eventResource(
     authorization: RequestAuthorization,
@@ -655,6 +681,13 @@ export class AuthorizationService {
   ): Promise<EventResource> {
     const eventId = param(request, "eventId");
     if (!eventId || !isUuid(eventId)) throw new ProblemError("not-found");
+    return this.eventById(authorization, eventId);
+  }
+
+  private async eventById(
+    authorization: RequestAuthorization,
+    eventId: string,
+  ): Promise<EventResource> {
     return this.db.withActor(authorization.context, async (tx) => {
       const scope = await loadEventScope(tx, eventId);
       if (!scope) throw new ProblemError("not-found");

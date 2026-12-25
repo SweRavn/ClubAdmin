@@ -80,6 +80,11 @@ let ids: {
   work: string;
   /** "Naturen", which nobody in Spejarna has (P3.23 part C). */
   badge: string;
+  /** Erik's session, "Fingerslag i trianglar" with a second version, and his upload (P3.13). */
+  session: string;
+  exercise: string;
+  exerciseVersion: string;
+  trainingPicture: string;
   sheetVersion: string;
   majaRequest: string;
   alvaPayment: string;
@@ -324,12 +329,22 @@ const CASES: Case[] = [
     pages: 20,
   },
   {
+    route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/sheet",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/budget-versions/${clubBudgets.svk}/sheet?unit=club`,
+    // version, budget, lines, accounts, cost centres and groups: 7 statements, 14→15 pages.
+    statements: 7,
+    pages: 40,
+  },
+  {
     route: "GET /api/v1/clubs/{clubId}/budget-versions/{versionId}/follow-up",
     persona: "sara",
     method: "GET",
     url: () => `/api/v1/clubs/${key("svk")}/budget-versions/${clubBudgets.svk}/follow-up`,
-    // version, budget, tree, lines, accounts and the year's monthly sums: 12 statements, 28→29 pages.
-    statements: 12,
+    // version, budget, tree, lines, accounts and the year's monthly sums, beside
+    // the first adopted version's lines: 13 statements, 32→33 pages.
+    statements: 13,
     pages: 70,
   },
   {
@@ -338,7 +353,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/budget-versions/${clubBudgets.ikn}/follow-up`,
     // as above with each module's sums instead of the books': 12 statements, 72→45 pages.
-    statements: 12,
+    // P3.9: one more module, the buy-outs (13 statements, 73→51 pages).
+    statements: 13,
     pages: 140,
   },
   {
@@ -347,7 +363,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/groups/${key("ikn-p2012")}/budget`,
     // the group, the budget of today, its follow-up and the drafts: 17 statements, 102→101 pages.
-    statements: 17,
+    // P3.9: one more module, the buy-outs (18 statements, 103→105 pages).
+    statements: 18,
     pages: 200,
   },
   {
@@ -397,7 +414,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/me/duties?clubId=${key("ikn")}`,
     // P2.8: as the activity's shifts, two statements for the background checks.
-    statements: 14,
+    // P3.9: buying out: the family's buy-outs, planned shifts and the currency (56→81 pages).
+    statements: 17,
     pages: 120,
   },
   // Planning duty shifts and attesting claims in the app (P3.2 part C).
@@ -433,8 +451,9 @@ const CASES: Case[] = [
     persona: "peter",
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/expense-claims?status=submitted&limit=50`,
-    // Anna's claim waiting for attest with its lines: 2 statements, 17→29 pages.
-    statements: 2,
+    // Anna's claim waiting for attest with its lines. P3.9: receipts and the
+    // desks a claim may be charged to: 4 statements, 19→38 pages.
+    statements: 4,
     pages: 60,
   },
   // Car pools (P2.5): Saturday's away match of IK Norrbacka P2012 with two
@@ -776,6 +795,139 @@ const CASES: Case[] = [
            (SELECT id FROM repertoire_works WHERE title = 'Budget')`,
       );
       await t.query("admin", "DELETE FROM repertoire_works WHERE title = 'Budget'");
+    },
+  },
+  // The training library (P3.13): SVK's seven items and Erik's draft, by the
+  // club's index; a session with its six exercises; writing, copying, showing.
+  {
+    route: "GET /api/v1/clubs/{clubId}/training-items",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items?q=boll&limit=20`,
+    // Measured 2→6 pages.
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}`,
+    // Measured 8→19 pages.
+    statements: 5,
+    pages: 35,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-items",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items`,
+    body: () => ({
+      kind: "session",
+      title: "Budget",
+      language: "sv",
+      blocks: [{ minutes: 10, exerciseVersionId: ids.exerciseVersion }],
+    }),
+    // Measured 90→126 pages.
+    statements: 10,
+    pages: 190,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
+    },
+  },
+  {
+    route: "PUT /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.exercise}`,
+    body: () => ({
+      ifVersion: ids.exerciseVersion,
+      title: "Fingerslag i trianglar",
+      language: "sv",
+    }),
+    // Measured 71→99 pages.
+    statements: 11,
+    pages: 150,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_items SET current_version_id = $2 WHERE id = $1", [
+        ids.exercise,
+        ids.exerciseVersion,
+      ]);
+      await t.query("admin", "DELETE FROM training_item_versions WHERE item_id = $1 AND id <> $2", [
+        ids.exercise,
+        ids.exerciseVersion,
+      ]);
+    },
+  },
+  {
+    route: "PATCH /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "PATCH",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}`,
+    body: () => ({ status: "club" }),
+    // Measured 52→75 pages.
+    statements: 9,
+    pages: 110,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_items SET status = 'archived' WHERE id = $1", [
+        ids.session,
+      ]);
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    route: "DELETE /api/v1/clubs/{clubId}/training-items/{itemId}",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.exercise}`,
+    // Measured 40→48 pages.
+    statements: 3,
+    pages: 75,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_items SET status = 'club' WHERE id = $1", [
+        ids.exercise,
+      ]);
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-items/{itemId}/copies",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/copies`,
+    body: () => ({ title: "Budget" }),
+    // Measured 220→279 pages.
+    statements: 13,
+    pages: 400,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-pictures",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-pictures`,
+    body: () => ({ contentType: "image/png", size: 1000 }),
+    // Measured 28→31 pages.
+    statements: 2,
+    pages: 50,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_pictures WHERE size = 1000");
+    },
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-pictures/{pictureId}/uploaded",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-pictures/${ids.trainingPicture}/uploaded`,
+    // Measured 47→48 pages.
+    statements: 3,
+    pages: 75,
+    reset: async () => {
+      await t.query("admin", "UPDATE training_pictures SET status = 'uploading' WHERE id = $1", [
+        ids.trainingPicture,
+      ]);
     },
   },
   // Badges (P3.23 part C): Spejarna's fifteen people and what they have, by the
@@ -1737,7 +1889,8 @@ const CASES: Case[] = [
     method: "GET",
     url: () => `/api/v1/activities/${ids.activity}/history`,
     statements: 7,
-    pages: 250,
+    // P3.9: its load data makes the history larger, not the queries (170→252 pages).
+    pages: 280,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/history",
@@ -1746,7 +1899,7 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/history`,
     // P2.9: 4 statements, 87→103 pages (SVK's history holds its programme now).
     // 2026-12-21: 73→104 locally, up to 78→122 in CI. The page of 51 changes is
-    // read through record_changes_club_keyset_idx; with the load clubs writing
+    // read through record_changes_club_table_idx; with the load clubs writing
     // at the same time, SVK's newest rows lie on more heap pages, at most one
     // per row: bounded by the page size, not by the data.
     statements: 4,
@@ -2733,7 +2886,8 @@ const CASES: Case[] = [
     persona: "ahmed",
     method: "GET",
     url: () => `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/cash-desk/summary`,
-    statements: 6,
+    // version, budget, lines, accounts, cost centres and groups: 7 statements, 14→15 pages.
+    statements: 7,
     pages: 40,
   },
   // Sections and collections (P3.20): IK Norrbacka's football section (P2012
@@ -2933,6 +3087,147 @@ const CASES: Case[] = [
     reset: () => freshContribution(),
     statements: 25,
     pages: 360,
+  },
+  // Paying claims and buying out duties (P3.9), in IKN: Anna claims, Peter
+  // (treasurer) pays, Ahmed plans P2012's duties; Sara sees SVK's credits.
+  {
+    route: "GET /api/v1/me/expense-claims",
+    persona: "anna",
+    method: "GET",
+    url: () => "/api/v1/me/expense-claims",
+    // 56→99 pages.
+    statements: 2,
+    pages: 130,
+  },
+  {
+    route: "GET /api/v1/me/expense-claims/claimable",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/expense-claims/claimable?clubId=${key("ikn")}`,
+    // 40→72 pages.
+    statements: 5,
+    pages: 100,
+  },
+  {
+    route: "POST /api/v1/me/expense-claims",
+    persona: "anna",
+    method: "POST",
+    url: () => "/api/v1/me/expense-claims",
+    body: () => ({
+      kind: "purchase",
+      clubId: key("ikn"),
+      groupId: key("ikn-f2015"),
+      lines: [
+        {
+          spentOn: budgetDay(-1),
+          description: "Bollar",
+          amountMinor: 25_000,
+          categoryId: cashDesk.cups,
+        },
+      ],
+      explanation: "Kvittot försvann",
+    }),
+    reset: () => resetClaims(),
+    // 126→150 pages.
+    statements: 8,
+    pages: 220,
+  },
+  {
+    route: "GET /api/v1/me/payout-accounts/{clubId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/me/payout-accounts/${key("ikn")}`,
+    // 12→24 pages.
+    statements: 3,
+    pages: 40,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/payout-batches",
+    persona: "peter",
+    method: "POST",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches`,
+    // The preview, which every batch starts with; nothing is written.
+    body: () => ({ method: "bank_file" }),
+    // 28→46 pages.
+    statements: 5,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches`,
+    // 3→6 pages.
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches/{batchId}",
+    persona: "peter",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches/${payouts.batch}`,
+    // 24→35 pages.
+    statements: 5,
+    pages: 55,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches/{batchId}/file",
+    persona: "peter",
+    method: "GET",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches/${payouts.batch}/file`,
+    // 38→43 pages.
+    statements: 8,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/payout-batches/{batchId}/payment-list",
+    persona: "peter",
+    method: "GET",
+    mfa: true,
+    url: () => `/api/v1/clubs/${key("ikn")}/payout-batches/${payouts.batch}/payment-list`,
+    // 40→52 pages.
+    statements: 6,
+    pages: 80,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/duty-buyouts",
+    persona: "ahmed",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/duty-buyouts?seasonId=${payouts.season}`,
+    // 31→66 pages.
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/duty-quotas",
+    persona: "ahmed",
+    method: "GET",
+    url: () =>
+      `/api/v1/clubs/${key("ikn")}/groups/${key("ikn-p2012")}/duty-quotas?seasonId=${payouts.season}`,
+    // 56→100 pages.
+    statements: 7,
+    pages: 140,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fee-credits",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/fee-credits`,
+    // 9→12 pages.
+    statements: 2,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/cash-desks/{deskId}",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("ikn")}/cash-desks/${cashDesk.id}`,
+    // 11→15 pages.
+    statements: 2,
+    pages: 25,
   },
   {
     route: "PATCH /api/v1/me/preferences",
@@ -3626,7 +3921,21 @@ async function addClubBudgets(): Promise<void> {
        AND active AND number NOT LIKE '89%' ORDER BY number LIMIT 20`,
     [key("svk")],
   );
-  const svk = await make("svk", "sara", `${year}-01-01`, `${year}-12-31`);
+  // The seed's budget of this year, revised with twenty accounts for the club.
+  const url = `/api/v1/clubs/${key("svk")}`;
+  const { items: seeded } = await asPersona<{ items: { id: string; startsOn: string }[] }>(
+    "sara",
+    "GET",
+    `${url}/budgets`,
+  );
+  const thisYear = seeded.find((b) => b.startsOn === `${year}-01-01`)!;
+  const revision = await asPersona<{ id: string }>(
+    "sara",
+    "POST",
+    `${url}/budgets/${thisYear.id}/versions`,
+    {},
+  );
+  const svk = { url, id: revision.id };
   await asPersona("sara", "PUT", `${svk.url}/budget-versions/${svk.id}/lines`, {
     lines: accounts.map((x) => ({ accountId: x.id, amountMinor: 1_000_000 })),
   });
@@ -3649,9 +3958,125 @@ async function addClubBudgets(): Promise<void> {
   await asPersona("peter", "PUT", `${ikn.url}/budget-versions/${ikn.id}/lines`, { lines });
   await adopt("peter", ikn.url, ikn.id);
   clubBudgets.ikn = ikn.id;
-  const next = await make("ikn", "peter", `${year + 1}-01-01`, `${year + 1}-12-31`);
+  // The seed has next year's, proposed.
+  const next = await make("ikn", "peter", `${year + 2}-01-01`, `${year + 2}-12-31`);
   await asPersona("peter", "PUT", `${next.url}/budget-versions/${next.id}/lines`, { lines });
   clubBudgets.iknDraft = next.id;
+}
+
+/** Paying claims (P3.9): IKN's sent batch and P2012's season with a quota. */
+const payouts = { batch: "", season: "" };
+
+/** Takes away the claims the "create" case made (those of setup are decided). */
+async function resetClaims(): Promise<void> {
+  await t.query(
+    "admin",
+    `DELETE FROM expense_claims WHERE claimant_person_id = $1 AND kind = 'purchase'
+       AND status = 'submitted'`,
+    [key("anna")],
+  );
+}
+
+/** Anna's purchases approved by Peter: one in a batch, two to pay; buy-outs and a credit. */
+async function addPayouts(): Promise<void> {
+  const ikn = `/api/v1/clubs/${key("ikn")}`;
+  await asPersona(
+    "peter",
+    "PUT",
+    `${ikn}/fee-settings`,
+    {
+      bankAccount: { kind: "bankgiro", number: "5050-1055" },
+      reminderFeeMinor: null,
+      terms: null,
+    },
+    true,
+  );
+  await asPersona(
+    "anna",
+    "PUT",
+    `/api/v1/me/payout-accounts/${key("ikn")}`,
+    { kind: "bankgiro", number: "5805-6201", holder: "Anna Testsson" },
+    true,
+  );
+  const claims: string[] = [];
+  for (let n = 1; n <= 3; n++) {
+    const { id } = await asPersona<{ id: string }>("anna", "POST", "/api/v1/me/expense-claims", {
+      kind: "purchase",
+      clubId: key("ikn"),
+      groupId: key("ikn-f2015"),
+      lines: [
+        {
+          spentOn: budgetDay(-1),
+          description: "Bollar",
+          amountMinor: 10_000 * n,
+          categoryId: cashDesk.cups,
+        },
+      ],
+      explanation: "Kvittot försvann",
+    });
+    await asPersona("peter", "POST", `${ikn}/expense-claims/${id}/decision`, {
+      decision: "approve",
+    });
+    claims.push(id);
+  }
+  const { batch } = await asPersona<{ batch: { id: string } }>(
+    "peter",
+    "POST",
+    `${ikn}/payout-batches`,
+    { method: "bank_file", claimIds: [claims[0]!], confirm: true },
+    true,
+  );
+  payouts.batch = batch.id;
+  const { rows } = await t.query<{ season_id: string }>(
+    "admin",
+    `WITH q AS (UPDATE duty_quotas SET buyout_price_minor = 30000 WHERE group_id = $1
+       RETURNING club_id, group_id, season_id)
+     INSERT INTO duty_buyouts (club_id, group_id, season_id, counts_for_person_id, shares,
+       amount_minor, currency, status, source, paid_on)
+     SELECT q.club_id, q.group_id, q.season_id, m.person_id, 1, 30000, 'SEK', 'paid', 'manual',
+       current_date
+     FROM q JOIN (SELECT DISTINCT group_id, person_id FROM group_memberships
+       WHERE valid_to IS NULL AND group_id = $1 ORDER BY person_id LIMIT 5) m
+       ON m.group_id = q.group_id
+     RETURNING season_id`,
+    [key("ikn-p2012")],
+  );
+  payouts.season = rows[0]!.season_id;
+  await t.query(
+    "admin",
+    `INSERT INTO fee_payer_credits (club_id, payer_person_id, source, amount_minor,
+       remaining_minor, currency, invoice_id)
+     SELECT club_id, payer_person_id, 'overpayment', 5000, 5000, 'SEK', id
+     FROM fee_invoices WHERE id = $1`,
+    [ids.erikInvoice],
+  );
+}
+
+/** Other clubs' paid claims in batches and buy-outs: `perClub` of each in every load club. */
+async function addPayoutData(perClub: number): Promise<void> {
+  const others = data.clubs.map((c) => c.id);
+  await t.query(
+    "admin",
+    `WITH p AS (
+       SELECT DISTINCT ON (club_id) club_id, person_id FROM club_memberships
+       WHERE status = 'active' AND NOT club_id = ANY ($1::uuid[]) ORDER BY club_id, person_id),
+     b AS (
+       INSERT INTO expense_payout_batches (club_id, number, method, status, pay_on, currency,
+         total_minor, payment_count, paid_on, sent_at)
+       SELECT club_id, n, 'manual', 'paid', current_date, 'SEK', 100, 1, current_date, now()
+       FROM p CROSS JOIN generate_series(1, $2::int) n RETURNING id, club_id),
+     c AS (
+       INSERT INTO expense_claims (club_id, kind, claimant_person_id, amount_minor, currency,
+         status, decided_by_person_id, decided_at, paid_on, payout_batch_id, receipt_status,
+         explanation)
+       SELECT b.club_id, 'purchase', p.person_id, 100, 'SEK', 'paid', $3, now(), current_date,
+         b.id, 'explained', 'Tappat'
+       FROM b JOIN p USING (club_id) RETURNING id, club_id, claimant_person_id, payout_batch_id)
+     INSERT INTO expense_payout_items (club_id, batch_id, claim_id, person_id, payout_id,
+       amount_minor, status)
+     SELECT club_id, payout_batch_id, id, claimant_person_id, uuidv7(), 100, 'paid' FROM c`,
+    [others, perClub, key("peter")],
+  );
 }
 
 const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
@@ -3659,6 +4084,14 @@ const KEYS = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generat
 const MEASURED = CASES.filter((c) => c.route.includes(process.env.BUDGET_ONLY ?? ""));
 const before = new Map<string, Measure>();
 const after = new Map<string, Measure>();
+
+/**
+ * The audit events of the training cases. SVK's audit log is measured too: it
+ * reads names only when an event on its page is about something with a name,
+ * so these on the first page would change its number of statements (2 to 4).
+ */
+const forgetTrainingEvents = () =>
+  t.query("admin", "DELETE FROM audit.events WHERE resource_type = 'training_item'");
 
 /** The history of the booking cases' writes: SVK's own history is measured too. */
 const forgetBookingHistory = () =>
@@ -3844,7 +4277,26 @@ beforeAll(async () => {
     "SELECT id FROM badges WHERE club_id = $1 AND name = 'Naturen'",
     [key("sjs")],
   );
-  ids = { ...rows[0]!, ...sheets.rows[0]!, badge: badge.rows[0]!.id, picture: picture.rows[0]!.id };
+  const training = await t.query<
+    Pick<typeof ids, "session" | "exercise" | "exerciseVersion" | "trainingPicture">
+  >(
+    "admin",
+    `WITH p AS (INSERT INTO training_pictures (club_id, content_type, size, uploaded_by_person_id)
+       VALUES ($1, 'image/png', 2000, $2) RETURNING id)
+     SELECT s.id AS session, e.id AS exercise, e.current_version_id AS "exerciseVersion",
+       p.id AS "trainingPicture"
+     FROM p, training_items s, training_items e
+     WHERE s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
+       AND e.title = 'Fingerslag i trianglar'`,
+    [key("svk"), key("erik")],
+  );
+  ids = {
+    ...rows[0]!,
+    ...sheets.rows[0]!,
+    ...training.rows[0]!,
+    badge: badge.rows[0]!.id,
+    picture: picture.rows[0]!.id,
+  };
   if (process.env.BUDGET_EXPLAIN) {
     // The plans of every statement into the PostgreSQL log (docker logs).
     for (const setting of [
@@ -3888,6 +4340,7 @@ beforeAll(async () => {
   await addCashDeskData(20, 20, 20);
   await addCollection();
   await addBookings(1, 60);
+  await addPayouts();
   measuringSince = new Date().toISOString();
   await t.query("admin", "VACUUM (ANALYZE)");
   for (const c of MEASURED) before.set(c.route, await measure(c));
@@ -3896,6 +4349,7 @@ beforeAll(async () => {
   await addWatchData(2, 3000, 60);
   await addCashDeskData(600, 30, 600);
   await addBookings(61, 1800);
+  await addPayoutData(100);
   // Badges (P3.23 part C): the load clubs' members have twenty each. Not the demo
   // clubs', whose history they would fill.
   await t.query(
@@ -3908,6 +4362,19 @@ beforeAll(async () => {
      SELECT b.club_id, b.id, m.person_id, current_date
      FROM b JOIN club_memberships m ON m.club_id = b.club_id AND m.status = 'active'
      ON CONFLICT DO NOTHING`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // The training library (P3.13): fifty exercises in every load club
+  // (not the demo clubs, as above).
+  await t.query(
+    "admin",
+    `WITH i AS (
+       INSERT INTO training_items (club_id, kind, status, shown_at, current_version_id, title, language)
+       SELECT c.id, 'exercise', 'club', now(), uuidv7(), 'Budget boll ' || n, 'sv'
+       FROM clubs c, generate_series(1, 50) n WHERE NOT c.id = ANY ($1::uuid[])
+       RETURNING id, club_id, current_version_id)
+     INSERT INTO training_item_versions (id, club_id, item_id, number, content)
+     SELECT current_version_id, club_id, id, 1, '{"title": "Budget"}' FROM i`,
     [data.clubs.map((c) => c.id)],
   );
   // VACUUM as well: a measurement must not depend on whether autovacuum has

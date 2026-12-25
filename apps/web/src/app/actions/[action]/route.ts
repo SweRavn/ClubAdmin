@@ -173,7 +173,8 @@ export async function POST(
       : null;
     if (!res.ok) break;
   }
-  if (!res) return problem("bad-request");
+  // Nothing was changed (P3.10: a budget's rows): done, without a call.
+  if (!res) return redirectTo(safeReturnTo(action.done(form, null)));
   if (res.ok) {
     if (keepValues) {
       if (action.unfinished?.(body)) await saveFormDraft(session.id, name, form);

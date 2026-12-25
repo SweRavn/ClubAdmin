@@ -83,6 +83,18 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
       <a href={`/groups/${group.id}`} className="underline">
         {group.name}
       </a>
+      {group.canReadBudget ? (
+        <>
+          {" · "}
+          <a
+            href={`/groups/${group.id}/budget`}
+            className="underline"
+            data-testid="cash-desk-budget-link"
+          >
+            {t("budgets.title")}
+          </a>
+        </>
+      ) : null}
     </p>
   );
   if (!view) {

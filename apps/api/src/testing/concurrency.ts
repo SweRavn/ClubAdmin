@@ -4,9 +4,11 @@
 // on its own pooled connection, so the races are the database's real ones.
 
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { createKeyring, generateKeyBase64, parseMasterKeys } from "@laganda/server-kit/crypto";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll } from "vitest";
 
+import { FieldEncryption } from "../platform/crypto/field-encryption.ts";
 import { devToken, TEST_DEV_AUTH_KEY } from "./oidc.ts";
 import { type CoreServices, createCoreServices } from "./services.ts";
 import { createTestApp, NO_RATE_LIMITS, type TestApp } from "./test-app.ts";
@@ -36,8 +38,19 @@ export function useConcurrencyTest(env: NodeJS.ProcessEnv = {}): ConcurrencyTest
   const holder = {} as ConcurrencyTest;
   beforeAll(async () => {
     holder.t = await createTestDatabase();
-    holder.s = createCoreServices(holder.t.db);
+    // One set of keys for the app and the services (both read sealed fields).
+    const keys = { masterKeys: `test:${generateKeyBase64()}`, blindIndexKey: generateKeyBase64() };
+    holder.s = createCoreServices(holder.t.db, {
+      encryption: new FieldEncryption(
+        createKeyring({
+          masterKeys: parseMasterKeys(keys.masterKeys),
+          blindIndexKey: keys.blindIndexKey,
+        }),
+      ),
+    });
     holder.app = await createTestApp({
+      ENCRYPTION_MASTER_KEYS: keys.masterKeys,
+      BLIND_INDEX_KEY: keys.blindIndexKey,
       NODE_ENV: "development",
       DATABASE_URL: holder.t.url("app"),
       // Enough connections for every request of a race to hold its own.

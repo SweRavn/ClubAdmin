@@ -19,6 +19,7 @@ import { backgroundChecksDemoStep } from "./steps/background-checks.ts";
 import { badgesDemoStep } from "./steps/badges.ts";
 import { billingDemoStep, billingInvoicesDemoStep } from "./steps/billing.ts";
 import { bookingsDemoStep } from "./steps/bookings.ts";
+import { budgetsDemoStep } from "./steps/budgets.ts";
 import { calendarDemoStep } from "./steps/calendar.ts";
 import { callUpsDemoStep } from "./steps/callups.ts";
 import { carpoolsDemoStep } from "./steps/carpools.ts";
@@ -45,13 +46,15 @@ import { publicPagesDemoStep } from "./steps/public-pages.ts";
 import { repertoireDemoStep } from "./steps/repertoire.ts";
 import { sectionsDemoStep } from "./steps/sections.ts";
 import { sizesDemoStep } from "./steps/sizes.ts";
+import { trainingLibraryDemoStep } from "./steps/training-library.ts";
 import { watchesDemoStep } from "./steps/watches.ts";
 import { SeedClock } from "./time.ts";
 
 export const SCENARIOS = ["demo", "minimal", "load"] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 
-export const DEMO_STEPS: readonly DemoStep[] = [
+/** In order; the steps of an inner list do not depend on each other and run side by side. */
+export const DEMO_STEPS: readonly (DemoStep | readonly DemoStep[])[] = [
   billingDemoStep,
   billingInvoicesDemoStep,
   importsDemoStep,
@@ -80,21 +83,30 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   cashDesksDemoStep,
   // Sections and collections (P3.20): after the cash desks (F2017's desk).
   sectionsDemoStep,
+  // Club budgets (P3.10): after the books, the desks and the sections.
+  budgetsDemoStep,
   carpoolsDemoStep,
   // After the car pools' match (P2.10).
   callUpsDemoStep,
-  // Clothing sizes and jersey numbers (P2.11).
-  sizesDemoStep,
-  // Dietary choices and allergies (P3.4).
-  dietaryDemoStep,
-  dutiesDemoStep,
+  [
+    // Clothing sizes and jersey numbers (P2.11).
+    sizesDemoStep,
+    // Dietary choices and allergies (P3.4).
+    dietaryDemoStep,
+    dutiesDemoStep,
+  ],
+  // The programmes book the duties' types (P2.13).
   programmesDemoStep,
   // Activity profiles (P3.23) before the matches: the sport's words and tools.
   profilesDemoStep,
-  // The choir's works and its concert (P3.23 part B).
-  repertoireDemoStep,
-  // The scout troop's patrols and badges (P3.23 part C).
-  badgesDemoStep,
+  [
+    // The choir's works and its concert (P3.23 part B).
+    repertoireDemoStep,
+    // The scout troop's patrols and badges (P3.23 part C).
+    badgesDemoStep,
+    // SVK's exercises and a session plan (P3.13).
+    trainingLibraryDemoStep,
+  ],
   // Match documentation (P3.22): after the call-ups and answers.
   matchesDemoStep,
   // Public club pages (P3.11): after the matches, whose results IKN shows.
@@ -142,10 +154,13 @@ export async function seed(
       log(
         `core: ${data.personas.length} personas, ${data.clubs.length} clubs, ${data.groups.length} groups (${((performance.now() - coreStarted) / 1000).toFixed(1)} s)`,
       );
-      for (const step of DEMO_STEPS) {
+      const run = async (step: DemoStep) => {
         const started = performance.now();
         await step.run(full, data, result);
         log(`${step.name}: done (${((performance.now() - started) / 1000).toFixed(1)} s)`);
+      };
+      for (const step of DEMO_STEPS) {
+        await Promise.all(("run" in step ? [step] : step).map(run));
       }
       // The demo invitations can be tried at once (fixed secrets, development data).
       for (const i of data.relationships.invitations) {

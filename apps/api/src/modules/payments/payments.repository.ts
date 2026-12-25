@@ -687,3 +687,15 @@ export async function refundedSums(
     GROUP BY payment_id`);
   return new Map(rows.map((r) => [r.payment_id, Number(r.sum)]));
 }
+
+/** The stored PDF of a payment's receipt, or of one of its refunds (P3.9). */
+export async function receiptDocument(
+  tx: Tx,
+  paymentId: string,
+  refundId: string | null,
+): Promise<string | null> {
+  const { rows } = await tx.execute<{ object_key: string }>(sql`
+    SELECT object_key FROM public.payment_receipt_documents
+    WHERE payment_id = ${paymentId}::uuid AND refund_id IS NOT DISTINCT FROM ${refundId}::uuid`);
+  return rows[0]?.object_key ?? null;
+}

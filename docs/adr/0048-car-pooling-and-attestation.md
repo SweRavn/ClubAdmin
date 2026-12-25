@@ -231,3 +231,46 @@ none, is the activity's minutes after its end
 (`activities.carpool_return_minutes`, set when it is created), else the
 driver's, else the club's (`clubs.carpool_return_minutes`, beside the
 starting place), else 15 minutes; the offer form shows that time.
+
+## Amendment (P3.9, 2026-12-24): purchases, and paying claims
+
+Migration 0111. The maintainer accepted every recommended answer of
+`docs/prompts/P3.9-claims-and-buy-outs.md`.
+
+- **Claims are mileage or purchases.** A purchase has lines with a date, a
+  category (the cash desks' cost categories), an amount and the VAT the
+  claimant gives, and receipts or an explanation. It is for a group or for
+  the club (`group_id` is null, attested by the club's attesters):
+  `ExpenseClaim.groupId` may therefore be null in the API. A mileage claim
+  always has its group.
+- **Receipts** are documents in one hidden folder per club, uploaded before
+  the claim is sent, scanned, attached to one claim only and read by the
+  claimant, those who attest the claim and those who pay. Receipts nobody
+  attached within 48 hours are deleted (`documents:unattached_receipts`).
+- **Payout accounts** are per person and club. Number and holder are sealed
+  with the club's data key; a keyed fingerprint notices a changed account.
+  Only the person sees it in full (in their data export too), and a payer
+  in the payment list, where every view is audited. Adding or changing one
+  needs a second factor and is told to its owner by e-mail. It is deleted
+  at erasure, when a former member is purged, and by the daily
+  `expenses:retention` when its owner has left and nothing waits for payment.
+- **Batches** (UB-1, UB-2, …): a preview writes nothing; a confirmed batch
+  holds its claims (one live batch per claim, a unique index; claims locked
+  in ID order), one payment per claimant. The file (pain.001) is written at
+  each download with the same message ID and time, so the bank can see a
+  file sent twice; only its hash is stored. An account changed after the
+  batch was made stops the file and the list: cancel and make a new one.
+  A cancelled batch frees its claims.
+- **Never one's own claim**: refused by the service, and by the database for
+  who made the batch and who marked a claim paid. `club.expenses.pay` pays
+  (second factor, never on behalf); `club.payout_batches.read` is derived
+  for reading batches (payers, the club's attesters, those who read or
+  audit the books), since `club.expenses.read` is also held by groups'
+  attesters.
+- **Posting**, series D, directly (attestation of vouchers, #27, must treat
+  these as attested): accrual at approval against `member_payables`, paid
+  from it; the cash method when paid. What cannot be posted is logged by ID
+  and never stops the payment.
+- **Swish** batches go through the plugin's `payouts` capability (ADR 0051).
+  Each payout has its own ID, so starting it again never pays twice. A
+  payout of another amount than asked stays open for a person to look at.

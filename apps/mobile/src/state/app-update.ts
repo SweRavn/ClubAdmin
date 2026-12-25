@@ -34,6 +34,9 @@ export function criticalManifest(
 /** The tabs: they show things and have no fields. Everything else may hold unsaved work. */
 const CALM_ROUTES = new Set(["/", "/schedule", "/chats", "/announcements", "/home"]);
 
+/** Also calm: a team's budget (P3.10), which only shows figures; filling in its lines does not. */
+const CALM_PAGES = [/^\/budget\/[0-9a-f-]{36}$/];
+
 /** Whether restarting the app now loses nothing. */
 export function nothingToLose(now: {
   route: string;
@@ -41,5 +44,6 @@ export function nothingToLose(now: {
   unsent: number;
   typing: boolean;
 }): boolean {
-  return CALM_ROUTES.has(now.route) && now.unsent === 0 && !now.typing;
+  const calm = CALM_ROUTES.has(now.route) || CALM_PAGES.some((page) => page.test(now.route));
+  return calm && now.unsent === 0 && !now.typing;
 }

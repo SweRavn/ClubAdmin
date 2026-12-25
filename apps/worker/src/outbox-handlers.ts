@@ -32,10 +32,12 @@ import { documentsHandler } from "./tasks/documents.ts";
 import { feesDocumentsHandler } from "./tasks/fees.ts";
 import { grantsHandler } from "./tasks/grants.ts";
 import { matchNotesHandler } from "./tasks/match-notes.ts";
+import { paymentReceiptsHandler } from "./tasks/payments.ts";
 import { picturesHandler } from "./tasks/pictures.ts";
 import { privacyHandler } from "./tasks/privacy.ts";
 import { profileViewsHandler } from "./tasks/profile-views.ts";
 import { publicPagesHandler } from "./tasks/public-pages.ts";
+import { trainingPicturesHandler } from "./tasks/training-pictures.ts";
 
 /** Version counters in Valkey (INCR is safe to repeat: a newer version only forces a reload). */
 export function valkeyCacheVersions(valkey: Redis): CacheVersions {
@@ -80,12 +82,14 @@ export function createOutboxHandlers(deps: {
     documentsHandler(),
     picturesHandler(),
     publicPagesHandler(),
+    trainingPicturesHandler(),
     matchNotesHandler(),
     grantsHandler(),
     feesDocumentsHandler(),
     automationsHandler(),
     cashDesksHandler(),
     budgetsHandler(),
+    paymentReceiptsHandler(),
   ];
   if (deps.mail) handlers.push(mailHandler(deps.mail));
   if (deps.notifications) handlers.push(notificationsHandler(deps.notifications));

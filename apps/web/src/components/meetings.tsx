@@ -11,8 +11,10 @@ import { enumKey } from "@laganda/i18n";
 import { type Agenda, type PersonSummary, TASK_ASSIGNMENT_STATUSES } from "@laganda/shared";
 import { personLabel } from "@laganda/ui";
 import { getTranslations } from "next-intl/server";
+import { Fragment } from "react";
 
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { MeetingBudget } from "./budget-meeting.tsx";
 import { FormError, Notice } from "./form-error.tsx";
 import { Markdown } from "./markdown.tsx";
 import { PageHeading } from "./page-heading.tsx";
@@ -36,6 +38,7 @@ export async function MeetingAgenda({
   people,
   templates,
   series,
+  startsAt,
   query,
 }: {
   helpTopic: HelpTopicId;
@@ -43,9 +46,14 @@ export async function MeetingAgenda({
   clubId: string;
   /** Who may present or be responsible (empty: the editor keeps who is set). */
   people: readonly PersonSummary[];
-  templates: readonly { name: string; items: readonly { title: string }[] }[];
+  templates: readonly {
+    name: string;
+    items: readonly { title: string; key?: string | null | undefined }[];
+  }[];
   /** The series the minutes may go in. */
   series: readonly { id: string; name: string }[];
+  /** When the meeting is held (a budget is adopted that day). */
+  startsAt: string;
   query: Record<string, string | string[] | undefined>;
 }) {
   const t = await getTranslations();
@@ -97,6 +105,8 @@ export async function MeetingAgenda({
       <FormError code={query.error} />
       {query.saved ? <Notice>{t("governing.saved")}</Notice> : null}
 
+      <MeetingBudget agenda={agenda} clubId={clubId} startsAt={startsAt} query={query} />
+
       {!agenda.canEdit ? (
         <>
           <p className="text-sm text-muted">{t("meetings.readOnly")}</p>
@@ -143,7 +153,10 @@ export async function MeetingAgenda({
                   <ActionForm key={i} action="agenda-from-template">
                     {hidden}
                     {tpl.items.map((item, j) => (
-                      <input key={j} type="hidden" name="templateItem" value={item.title} />
+                      <Fragment key={j}>
+                        <input type="hidden" name="templateItem" value={item.title} />
+                        <input type="hidden" name="templateItemKey" value={item.key ?? ""} />
+                      </Fragment>
                     ))}
                     <button type="submit" className={secondaryButtonClass}>
                       {t("meetings.useTemplate", { name: tpl.name })}
@@ -201,15 +214,18 @@ export async function MeetingAgenda({
                     <input type="hidden" name={`item.${n}.papersShown`} value="1" />
                     {t("meetings.papers")}:{" "}
                     {item.papers.map((p) => (
-                      <label key={p.id} className="mr-3 inline-flex items-center gap-1">
+                      <span key={p.id} className="mr-3 inline-flex items-center gap-1">
                         <input
                           type="checkbox"
                           name={`item.${n}.paper`}
                           value={p.id}
                           defaultChecked
+                          aria-label={p.name}
                         />
-                        {p.name}
-                      </label>
+                        <a href={`/clubs/${clubId}/documents/${p.id}`} className="underline">
+                          {p.name}
+                        </a>
+                      </span>
                     ))}
                   </div>
                 ) : null}

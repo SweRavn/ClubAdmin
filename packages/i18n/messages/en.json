@@ -1273,7 +1273,38 @@
     "booking_not_allowed": "Only those who decide on bookings can block times.",
     "booking_request_decided": "The request has already been answered. Reload the page.",
     "booking_ended": "There is nothing left to cancel.",
-    "booking_space_in_use": "The space has coming times, so its parts cannot change. Add a new space instead."
+    "booking_space_in_use": "The space has coming times, so its parts cannot change. Add a new space instead.",
+    "claim_date_invalid": "The purchase date cannot be in the future.",
+    "claim_category_invalid": "Choose one of the club's categories.",
+    "claim_receipt_invalid": "The receipt cannot be used. Upload it again.",
+    "claim_desk_unavailable": "The group has no cash desk to charge.",
+    "claim_not_payable": "The claim cannot be paid. It may already be paid or not approved.",
+    "claim_in_batch": "The claim is already in a payout.",
+    "claim_own": "You cannot pay or approve your own claim.",
+    "payout_account_invalid": "The account number is not correct. Check the digits.",
+    "payout_account_kind_unavailable": "This kind of account cannot be used in the club's country.",
+    "payout_account_missing": "Someone in the payout has not entered an account. Leave the claim out or ask the person to enter one.",
+    "payout_account_changed": "An account has changed since the payout was created. Cancel it and create a new one.",
+    "payout_identity_missing": "The person has no mobile number or personal identity number, which this kind of payout needs.",
+    "payout_debtor_missing": "The club's own bank account is missing. Enter it in the fee settings.",
+    "payout_method_unavailable": "This way of paying cannot be used.",
+    "payout_date_invalid": "The date cannot be used.",
+    "payout_batch_closed": "The payout is already paid or cancelled.",
+    "payout_batch_started": "The payout has already started and cannot be cancelled.",
+    "duty_buyout_unavailable": "The group does not offer buying out duties.",
+    "duty_buyout_price_changed": "The price has changed. Check it and try again.",
+    "duty_buyout_none_left": "There are not that many shifts left to buy out.",
+    "duty_buyout_closed": "The buy-out is already paid or cancelled, or the payment is in progress.",
+    "duty_buyout_too_late": "It is too close to the shift to buy it out.",
+    "duty_buyout_open": "The shift is being bought out or swapped.",
+    "duty_buyout_price_above_cap": "The price is above the club's highest price.",
+    "fee_credit_used": "The credit has already been used or refunded.",
+    "item_changed": "Someone else has saved since you opened the page. Copy what you have written, reload the page and try again.",
+    "training_item_archived": "It is archived. Choose \"Use again\" before you change it.",
+    "training_parts_invalid": "An exercise has no parts, and a session has no pictures or films.",
+    "training_exercise_unknown": "One of the exercises can no longer be used. Reload the page and try again.",
+    "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
+    "budget_paper_kind_required": "Choose at least one paper."
   },
   "memberExport": {
     "columns": {
@@ -2592,6 +2623,14 @@
       "decided": {
         "title": "Your expense claim has been decided",
         "body": "Open My expenses in {club} to see the decision."
+      },
+      "paid": {
+        "title": "Your claim has been paid",
+        "body": "{club} has paid a claim. See My expenses."
+      },
+      "payout_account_changed": {
+        "title": "Your account for payouts has changed",
+        "body": "An account for payouts from {club} was added or changed in your profile. Was it not you? Change it back under My expenses and contact the club at once."
       }
     },
     "duty": {
@@ -2606,6 +2645,10 @@
       "swap": {
         "title": "{kind, select, swap_requested {Someone wants to take over your duty} swap_declined {Your duty swap was declined} other {A duty was swapped}}",
         "body": "{title} {when} in {club}. Open My tasks to see what applies."
+      },
+      "buyout": {
+        "title": "{kind, select, cancelled {Buying out a duty was cancelled} shift {A duty shift was bought out} other {Duties were bought out}}",
+        "body": "{kind, select, cancelled {There is nothing to pay any more. Open My tasks in {club} to see what is left.} shift {The shift needs someone else. Open the duties in {club}.} other {Open the duties in {club} to see the overview.}}"
       }
     },
     "grant": {
@@ -2676,6 +2719,10 @@
       "due_soon": {
         "title": "Invoice due soon",
         "body": "An invoice from {club} is due soon. See Fees and payments."
+      },
+      "invoice_covered": {
+        "title": "New invoice, already paid",
+        "body": "An invoice from {club} was paid with your credit. You do not need to do anything."
       }
     },
     "automation": {
@@ -3219,7 +3266,12 @@
       "matchPlayingTimes": "Playing time in matches",
       "matchNotes": "Your notes at matches",
       "badges": "Badges",
-      "bookingRequests": "Bookings of places"
+      "bookingRequests": "Bookings of places",
+      "feeCredits": "Credits from invoices",
+      "dutyBuyouts": "Duties bought out",
+      "expensePayouts": "Payouts of claims",
+      "payoutAccount": "Account for payouts",
+      "trainingItems": "Exercises and training sessions"
     },
     "fields": {
       "givenName": "Given name",
@@ -3763,6 +3815,9 @@
       "badge_changed": "{actor} changed a badge",
       "person_badge_given": "{actor} gave a badge",
       "person_badge_taken_back": "{actor} took back a badge",
+      "training_item_shown": "{actor} showed an exercise or a session to the club's leaders",
+      "training_item_archived": "{actor} archived an exercise or a session",
+      "training_item_deleted": "{actor} deleted a draft of an exercise or a session",
       "match_rule_note_changed": "{actor} changed the club's notes on some rules",
       "group_match_formats_changed": "{actor} chose how the group plays",
       "budget_created": "{actor} created a budget",
@@ -3799,7 +3854,24 @@
       "booking_request_expired": "A request for a place expired without an answer",
       "booking_request_cancelled": "{actor} cancelled a booking of a place",
       "booking_cancelled": "{actor} cancelled a time at a place",
-      "booking_cancelled_late": "{actor} cancelled a time at a place after free cancellation had ended"
+      "booking_cancelled_late": "{actor} cancelled a time at a place after free cancellation had ended",
+      "expense_claim_paid": "{actor} paid a claim",
+      "expense_payout_account_changed": "{actor} changed a payout account",
+      "expense_payout_account_deleted": "{actor} deleted a payout account",
+      "expense_payout_batch_created": "{actor} created a payout of claims",
+      "expense_payout_batch_sent": "{actor} sent a payout of claims",
+      "expense_payout_batch_paid": "{actor} marked a payout of claims as paid",
+      "expense_payout_batch_cancelled": "{actor} cancelled a payout of claims",
+      "expense_payout_file_downloaded": "{actor} downloaded a payment file for claims",
+      "expense_payment_list_viewed": "{actor} opened a payment list with account numbers",
+      "duty_buyout_requested": "{actor} asked to buy out duties",
+      "duty_buyout_paid": "Duties bought out were paid for",
+      "duty_buyout_cancelled": "{actor} cancelled buying out duties",
+      "duty_buyout_refunded": "Duties bought out were refunded",
+      "duty_buyout_marked": "{actor} recorded duties bought out and paid for",
+      "fee_credit_kept": "An amount was kept as credit for a payer",
+      "fee_credit_used": "A credit was used for an invoice",
+      "fee_credit_refunded": "{actor} refunded a credit"
     }
   },
   "groupAdmin": {
@@ -4947,6 +5019,16 @@
         "name": "Decide on bookings",
         "description": "Can approve and decline requests for places, book at once, block times and cancel others’ times.",
         "example": "For example, the caretaker can approve that a team gets the hall on Tuesdays."
+      },
+      "club_expenses_pay": {
+        "name": "Pay expense claims",
+        "description": "Can pay approved claims, see the account numbers in a payout and mark it as paid. Never their own. Requires two-step verification.",
+        "example": "For example, can download a payment file for the bank with the week's claims."
+      },
+      "club_training_library_manage": {
+        "name": "Manage the training library",
+        "description": "Can change and archive every exercise and training session in the club's library, also other people's.",
+        "example": "For example, someone with the role can correct an exercise that a former leader wrote."
       }
     }
   },
@@ -5893,13 +5975,15 @@
       "leaders": "Leaders",
       "clubRoles": "Roles in the club",
       "groupRoles": "Functions in groups",
-      "payerPhone": "The payer's mobile number (only when paying)"
+      "payerPhone": "The payer's mobile number (only when paying)",
+      "payeeIdentity": "The payee's mobile number and personal identity number (only for the payout)"
     },
     "capabilities": {
       "grant-reporting": "Grant reporting",
       "background-checks": "Background checks",
       "payments": "Payments",
-      "news-source": "News source"
+      "news-source": "News source",
+      "payouts": "Payouts"
     },
     "secretFile": "or choose a file"
   },
@@ -6016,7 +6100,8 @@
     "cashDesks": "Team cash desks",
     "matchFormats": "Match formations",
     "publicSite": "Website",
-    "facilities": "Facilities"
+    "facilities": "Facilities",
+    "budget": "Budget"
   },
   "roleMatrix": {
     "title": "Role overview",
@@ -6797,7 +6882,29 @@
     "backToClub": "Back to Payments",
     "statusLabel": "Status",
     "payWithSwish": "Pay with Swish",
-    "payWithFake": "Pay (test payment)"
+    "payWithFake": "Pay (test payment)",
+    "pdf": {
+      "receipt": "Receipt",
+      "refund": "Refund receipt",
+      "number": "Receipt number",
+      "club": "Club",
+      "orgNumber": "Organisation number",
+      "paidAt": "Paid",
+      "refundedAt": "Refunded",
+      "paidBy": "Paid by",
+      "refundedTo": "Refunded to",
+      "description": "For",
+      "method": "Payment method",
+      "reference": "Reference",
+      "amount": "Amount",
+      "vat": "VAT",
+      "vatExempt": "Exempt from VAT (non-profit sport)",
+      "vatOnInvoice": "See invoice {number}",
+      "methods": {
+        "swish": "Swish",
+        "fake": "Test payment (no real money)"
+      }
+    }
   },
   "fees": {
     "pdf": {
@@ -6844,7 +6951,9 @@
       "payInApp": "You can also pay in the app under Fees and payments.",
       "terms": "Terms",
       "instalment": "instalment {instalment} of {instalments}",
-      "hidden": "A family member"
+      "hidden": "A family member",
+      "creditUsed": "Credit from invoice {number}",
+      "creditKept": "Kept as credit"
     },
     "clubTitle": "Fees",
     "clubIntro": "The club's membership and training fees: what is invoiced, paid, unpaid and overdue.",
@@ -6901,7 +7010,8 @@
     "sources": {
       "provider": "Swish or card",
       "manual": "Registered by hand",
-      "bank_file": "Bank file"
+      "bank_file": "Bank file",
+      "credit": "Credit"
     },
     "groupStates": {
       "paid": "Paid",
@@ -8502,6 +8612,163 @@
     "manageOnWeb": "Add and change the club's badges on the web.",
     "everyoneIn": "Everyone in {name}"
   },
+  "training": {
+    "title": "Training library",
+    "intro": "Exercises and training sessions written by the club's leaders. Copy what you want to use and make it your own.",
+    "new_exercise": "New exercise",
+    "new_session": "New training session",
+    "empty": "The library is empty.",
+    "firstExercise": "Write your first exercise",
+    "noMatches": "Nothing matches the search.",
+    "search": "Search the title or purpose",
+    "filter": "Filter",
+    "more": "Show more",
+    "all": "All",
+    "clear": "Clear the filters",
+    "filters": {
+      "kind": "Type",
+      "status": "Show",
+      "language": "Language",
+      "profile": "Activity",
+      "tag": "Part of training",
+      "age": "Age",
+      "players": "Number of participants",
+      "maxMinutes": "At most this many minutes"
+    },
+    "statusFilter": {
+      "current": "In use",
+      "draft": "My drafts",
+      "archived": "Archived"
+    },
+    "kinds": {
+      "exercise": "Exercise",
+      "session": "Training session"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "club": "Shown to the club's leaders",
+      "archived": "Archived"
+    },
+    "draftHint": "Only you see the draft.",
+    "archivedHint": "No longer in the library. Sessions that have the exercise keep it.",
+    "tags": {
+      "warm_up": "Warm-up",
+      "technique": "Technique",
+      "game": "Game",
+      "strength": "Strength",
+      "cool_down": "Cool-down"
+    },
+    "languages": {
+      "sv": "Swedish",
+      "en": "English",
+      "nb": "Norwegian (Bokmål)",
+      "nn": "Norwegian (Nynorsk)",
+      "da": "Danish",
+      "fi": "Finnish",
+      "is": "Icelandic",
+      "de": "German",
+      "fr": "French",
+      "es": "Spanish"
+    },
+    "fields": {
+      "title": "Title",
+      "language": "Language",
+      "profile": "Activity",
+      "anyProfile": "Suits all",
+      "purpose": "Purpose",
+      "instructions": "How to do it",
+      "variations": "Variations",
+      "coachingPoints": "Coaching points",
+      "ages": "Age",
+      "ageFrom": "Age from",
+      "ageTo": "Age to",
+      "players": "Participants",
+      "playersFrom": "Participants from",
+      "playersTo": "Participants to",
+      "minutes": "Minutes",
+      "plannedMinutes": "Length of the session in minutes",
+      "equipment": "Equipment",
+      "area": "Area",
+      "tags": "Part of training"
+    },
+    "markdownHint": "Write **bold** with two asterisks. Start lines with - or 1. for a list.",
+    "noNames": "Do not write the names of children.",
+    "years": {
+      "range": "{from, number}–{to, number} years",
+      "from": "from {from, number} years",
+      "to": "up to {to, number} years"
+    },
+    "people": {
+      "range": "{from, number}–{to, number} participants",
+      "from": "at least {from, number} participants",
+      "to": "at most {to, number} participants"
+    },
+    "minutesShort": "{minutes, number} min",
+    "minutesUnit": "min",
+    "pictures": "Pictures",
+    "alt": "Describe the picture for those who cannot see it",
+    "altMissing": "Picture without a description",
+    "pictureUpload": "Add the picture",
+    "pictureChoose": "Choose a drawing or a photo",
+    "pictureHelp": "JPEG, PNG or WebP, at most {mb} MB. Do not show anyone who can be recognised.",
+    "pictureProcessing": "The picture is being checked. It appears in a moment.",
+    "pictureFailed": "The picture could not be used. Remove it and try another.",
+    "pictureRemove": "Remove picture {number, number}",
+    "pictureNumber": "Picture {number, number}",
+    "picturesFull": "An exercise can have at most {max, number} pictures.",
+    "openPicture": "Open the picture in full size",
+    "videos": "Films",
+    "videoUrl": "Link to a film",
+    "videoCaption": "What the film shows",
+    "video": "Film ({host})",
+    "videoHint": "The link opens on another website. Empty the field to remove it.",
+    "blocks": "Parts of the session",
+    "noBlocks": "No parts yet.",
+    "planned": "{minutes, number} minutes planned",
+    "plannedOf": "{minutes, number} of {length, number} minutes planned",
+    "blockMinutes": "Minutes for {title}",
+    "blockText": "Note for {title}",
+    "freeBlock": "Part of your own",
+    "up": "Move {title} up",
+    "down": "Move {title} down",
+    "remove": "Remove {title} from the session",
+    "newer": "The exercise has changed since it was added.",
+    "useNewer": "Use the new version",
+    "addExercise": "Add an exercise",
+    "findExercise": "Search the exercises",
+    "add": "Add",
+    "addNamed": "Add {title}",
+    "noExercises": "No exercises found.",
+    "addText": "Add a part of your own",
+    "newText": "What you do",
+    "newMinutes": "Minutes",
+    "blocksFull": "A session can have at most {max, number} parts.",
+    "create": "Save draft",
+    "createHint": "You can add pictures when the exercise is saved.",
+    "createSessionHint": "You add the exercises in the next step.",
+    "save": "Save",
+    "saved": "Saved.",
+    "edit": "Change",
+    "back": "To the training library",
+    "read": "Show it as it is read",
+    "show": "Show to the club's leaders",
+    "showHint": "Everyone who plans activities in the club can then read and copy it.",
+    "showSessionHint": "Everyone who plans activities in the club can then read and copy the session and your drafts in it.",
+    "copy": "Copy to a draft of your own",
+    "archive": "Archive",
+    "delete": "Delete the draft",
+    "restore": "Use again",
+    "print": "Print",
+    "removed": "Removed from the library.",
+    "reload": "Reload the page",
+    "usedIn": "Used in",
+    "author": "Written by {name}",
+    "updated": "Changed {date}",
+    "credits": "Based on",
+    "creditLine": "{title} by {credit}, {licence}",
+    "creditChanged": "changed",
+    "noInstructions": "No description yet."
+  },
   "matchRules": {
     "title": "Rules",
     "intro": "The rules in short, in our own words. The official rules decide.",
@@ -8967,6 +9234,7 @@
     "suggestion": "{space} {start}–{end}",
     "purpose": "What is it for?",
     "purposeHint": "Everyone in the club sees what the time is for.",
+    "purposeHintOwn": "Only those who handle bookings or fees see what the time is for. Others see “Let”.",
     "note": "Message (optional)",
     "noteHint": "Read only by you, those who answer and those who run the group.",
     "onlyFree": "Ask only for the free times",
@@ -9154,6 +9422,14 @@
       "requests": "Open a request to approve or decline it. Those waiting for an answer are shown first.",
       "setup": "Divide the place into spaces and decide when it is open. Then the groups can ask for times, and the same space can never be booked by two at once."
     },
+    "budgets": {
+      "club": "Choose what the draft starts from. The budget applies only once the meeting has adopted it.",
+      "version": "Open the club or a group to see its lines. They can be changed while the budget is a draft; then it is proposed and adopted.",
+      "categories": "The categories are used when the budget is not made on the books' accounts. Here you choose what each category adds up.",
+      "follow": "The outcome is compared with the adopted budget. A dash means that the outcome is not known, not zero.",
+      "compare": "Here you see, line by line, what differs between two versions of the same budget.",
+      "group": "Fill in the team's lines while the club's budget is a draft. Once it is adopted you follow the outcome here."
+    },
     "chat": {
       "child": "Here you see which chats your child is in. You read the messages only if you join, and then everyone in the chat sees it.",
       "create": "Choose a name and who can see the channel. If an adult is in a channel with children, the children's parents are added automatically.",
@@ -9181,6 +9457,204 @@
     },
     "schedule": {
       "mine": "Here are your and your children's activities in every club. Answer in the list whether you are coming."
+    },
+    "training": {
+      "library": "Search the exercises and training sessions that the club's leaders have written. Open one to read, copy or print it.",
+      "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
+      "item": "This is how other leaders see it. Copy it if you want to make a version of your own."
+    }
+  },
+  "budgets": {
+    "app": {
+      "figures": "{outcome} of {budget}",
+      "fill": "Fill in {name}",
+      "lines": "The team's lines",
+      "addLine": "Add a line",
+      "months": "Split by month. If you change the amount, the months keep their shares."
+    },
+    "title": "Budget",
+    "intro": "The club's budget for the year and how it is going. The teams fill in their lines in a draft, and once the meeting has adopted the budget you follow the outcome here.",
+    "unavailable": "Budgets are not part of the club's plan.",
+    "tabs": {
+      "overview": "Budgets",
+      "categories": "Categories"
+    },
+    "empty": "The club has no budget yet.",
+    "more": "Show older",
+    "saved": "Saved.",
+    "deleted": "The draft is deleted.",
+    "createdNotice": "The draft is made. Open a group to fill in its lines.",
+    "adoptedNotice": "The budget is adopted. You can now follow the outcome.",
+    "papersNotice": "The papers are being made and put on the meeting's agenda. Reload the page in a while.",
+    "version": "Version {number}",
+    "statuses": {
+      "draft": "draft",
+      "proposed": "proposal",
+      "adopted": "adopted",
+      "superseded": "replaced by a later version, adopted"
+    },
+    "bodies": {
+      "annual_meeting": "the annual meeting",
+      "extraordinary_meeting": "an extraordinary meeting",
+      "board": "the board"
+    },
+    "methods": {
+      "cash": "When fees are paid",
+      "accrual": "When fees are invoiced"
+    },
+    "income": "Income",
+    "cost": "Costs",
+    "total": {
+      "income": "Total income",
+      "cost": "Total costs"
+    },
+    "result": "Result",
+    "sum": "Income {income} − costs {cost} = result {result}",
+    "amount": "Amount",
+    "amountsIn": "Amounts in whole {currency}.",
+    "percent": "{percent}%",
+    "clubItself": "The club itself",
+    "wholeClub": "The whole club",
+    "wholeClubHelp": "This is the budget with every group added up. The meeting's papers show the same figures.",
+    "units": "The club and its groups",
+    "unitsHelp": "Open a group to fill in or check its lines. A section's sum includes the groups below it.",
+    "unitsRead": "Open a group to see its lines. A section's sum includes the groups below it.",
+    "noLines": "No amounts yet",
+    "locked": "Accepted",
+    "lock": "Accept the group's lines",
+    "lockHelp": "Once the lines are accepted the team can no longer change them.",
+    "unlock": "Unlock for the team",
+    "unlockHelp": "The lines are accepted. Unlock them if the team needs to change something.",
+    "lockedHelp": "The lines are accepted and cannot be changed here. Ask whoever keeps the budget to unlock them if something is wrong.",
+    "linesHelp": "Enter the amounts for the whole period, costs too without a minus sign. Empty a field to remove the line.",
+    "newRow": "Add a line …",
+    "monthsOpen": "Split by month",
+    "monthsSet": "Split by month (set)",
+    "monthsHelp": "Empty months mean the amount is spread evenly over the period. If you only change the amount, the months keep their shares.",
+    "save": "Save",
+    "adoptedBy": "Adopted by {body} on {date}.",
+    "recordedBy": "Recorded by {name}.",
+    "meetingLink": "The meeting's agenda",
+    "meetingDecision": "The meeting's decision",
+    "followUp": "Budget and outcome",
+    "fromBooks": "The outcome comes from the books. Choose an account to see its vouchers.",
+    "fromModulesCash": "The outcome comes from fees, team cash desks, expenses and registrations, once the money is paid. A dash means {product} does not know the outcome.",
+    "fromModulesAccrual": "The outcome comes from fees, team cash desks, expenses and registrations; fees count when invoiced. A dash means {product} does not know the outcome.",
+    "plannedThrough": "Planned so far: through {date}.",
+    "unassigned": "No category",
+    "groups": "Groups",
+    "groupsHelp": "Open a group to see its budget and outcome, with the groups below it.",
+    "nodeFigures": "Income {income} of {incomeBudget} · costs {cost} of {costBudget}",
+    "columns": {
+      "item": "Item",
+      "group": "Group",
+      "budget": "Budget",
+      "outcome": "Outcome",
+      "difference": "Difference",
+      "used": "Used",
+      "toDate": "Planned so far",
+      "first": "First budget"
+    },
+    "groupTitle": "Budget for {group}",
+    "drafts": "Fill in the team's lines",
+    "draftsHelp": "The club's next budget is a draft. Enter what the team expects to receive and pay, and it is added to the club's budget.",
+    "noneAdopted": "There is no adopted budget to follow yet.",
+    "create": {
+      "title": "New budget",
+      "intro": "You get a draft for the next period without a budget. Nothing applies until it is adopted.",
+      "startFrom": "Start from",
+      "fromOutcome": "Last year's outcome",
+      "fromEmpty": "An empty budget",
+      "fromVersion": "{name}, version {number}",
+      "more": "Choose the period and name",
+      "name": "Name",
+      "startsOn": "From",
+      "endsOn": "Through",
+      "periodHelp": "Whole calendar months, at most eighteen. Leave empty for the fiscal year or the season.",
+      "byCategory": "Budget by category instead of account",
+      "method": "When do fees count?",
+      "submit": "Make a draft"
+    },
+    "settings": {
+      "title": "Who adopts the budget?"
+    },
+    "propose": {
+      "title": "Propose the budget",
+      "help": "Then nobody can change the lines, and the version can be taken up at the meeting. Teams that have filled in nothing are included without amounts.",
+      "note": "Comment on the proposal (optional)",
+      "submit": "Propose"
+    },
+    "delete": {
+      "title": "Delete the draft",
+      "help": "Every line in the draft is removed. Adopted versions are not affected.",
+      "submit": "Delete"
+    },
+    "adopt": {
+      "title": "Adopt the budget",
+      "help": "Record the decision once the meeting has made it. If the meeting has its agenda here you can adopt the budget there, and the decision is written in the minutes at the same time.",
+      "body": "Decided by",
+      "adoptedOn": "Date of the decision",
+      "meeting": "Meeting (optional)",
+      "noMeeting": "No meeting here",
+      "submit": "Adopt the budget"
+    },
+    "revise": {
+      "title": "Change the budget",
+      "help": "An adopted version is never changed. Make a new version; the first one is shown beside it in the follow-up.",
+      "submit": "Make a new version"
+    },
+    "papers": {
+      "title": "Papers for the meeting",
+      "help": "PDF files with the budget or the outcome, put on the meeting's agenda.",
+      "make": "Make papers",
+      "meeting": "Meeting",
+      "chooseMeeting": "Choose a meeting",
+      "which": "What to include?",
+      "kinds": {
+        "proposal": "The proposed budget",
+        "follow_up": "Budget and outcome of the period before",
+        "income_statement": "Income statement of the closed year",
+        "balance_sheet": "Balance sheet of the closed year"
+      },
+      "includeTeams": "Show each team's lines",
+      "submit": "Make the papers",
+      "open": "download the PDF",
+      "making": "being made"
+    },
+    "meeting": {
+      "notProposed": "The budget is still a draft. Propose it before the meeting and it can be adopted here.",
+      "notYet": "Once the meeting has been held, {date}, you adopt the budget here.",
+      "adoptHelp": "The decision is written on the item in the agenda and the budget is adopted. It cannot be changed afterwards.",
+      "decision": "The meeting's decision",
+      "decisionText": "The meeting adopts {name} as proposed.",
+      "noDecision": "The decision is not written yet"
+    },
+    "compare": {
+      "title": "Compare versions",
+      "link": "Compare the versions",
+      "with": "Compare with version {number}",
+      "change": "Change",
+      "units": "Per group",
+      "unitsHelp": "Each group's own income minus costs."
+    },
+    "categories": {
+      "title": "Budget categories",
+      "intro": "The categories are used when the budget is not on the accounts of the books. Choose what each one adds up; the same thing can only be in one category.",
+      "empty": "The categories come with the club's first budget.",
+      "sources": "Adds up",
+      "noSource": "Adds up nothing by itself",
+      "accounts": "Accounts in the books (separate with commas)",
+      "accountList": "accounts {numbers}"
+    },
+    "sources": {
+      "fees_membership": "Membership fees",
+      "fees_training": "Training fees",
+      "fees_other": "Other fees",
+      "event_fees": "Registration fees for events",
+      "cash_desk_income": "The team cash desks' income",
+      "cash_desk_costs": "The team cash desks' costs",
+      "claims": "Approved expenses and mileage",
+      "buyouts": "Shifts bought out"
     }
   }
 }

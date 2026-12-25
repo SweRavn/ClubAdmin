@@ -9,6 +9,11 @@ import { normalizeOrganisasjonsnummer } from "./organisasjonsnummer.ts";
 export const NO: CountryPack = {
   code: "NO",
   accounting: NO_ACCOUNTING,
+  payouts: {
+    accountKinds: ["no_account", "iban"],
+    fileFormats: ["pain.001.001.03"],
+    remittanceMaxLength: 140,
+  },
   cashDesks: {
     categories: cashDeskCategories({ cups: "7440", material: "6550", referees: "7430" }),
     exemptVatCode: "no.exempt",
@@ -23,6 +28,7 @@ export const NO: CountryPack = {
       "income.cash_desks": ["3150", "3160"],
       "income.grants": ["3410", "3420", "3430", "3440", "3450", "3460"],
       "income.sponsors": ["3200", "3210", "3900"],
+      "income.buyouts": ["3170"],
       "income.other": ["3000", "3010", "3600", "3990", "8040", "8060"],
       "cost.events": ["7320", "7420", "7430", "7440"],
       "cost.cash_desks": ["7450"],

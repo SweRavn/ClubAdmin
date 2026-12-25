@@ -39,6 +39,7 @@ import {
   budgetMonths,
   type BudgetPaperContent,
   type BudgetPaperKind,
+  type BudgetUnit,
   type CreateBudgetCategoryInput,
   CreateBudgetCategorySchema,
   type CreateBudgetInput,
@@ -85,6 +86,7 @@ import {
 } from "./budget-figures.ts";
 import { balanceSheetPaper, budgetSections, incomeStatementPaper } from "./budget-papers.ts";
 import { defaultPeriod, type Period, periodYears, shiftPeriod } from "./budget-periods.ts";
+import { budgetUnits } from "./budget-units.ts";
 import * as repo from "./budgets.repository.ts";
 
 /** Club categories, active or not. */
@@ -528,8 +530,17 @@ export class BudgetsService {
       if (data.adoptedOn > localDate(this.now(), timeZone)) throw new DomainError("invalid_input");
       let eventId = data.meeting?.kind === "event" ? data.meeting.id : null;
       let activityId = data.meeting?.kind === "activity" ? data.meeting.id : null;
-      if (data.decisionId) {
-        const at = await this.deps.meetings.decisionMeetingInTx(tx, data.decisionId);
+      let decisionId = data.decisionId ?? null;
+      if (data.decision && data.meeting) {
+        decisionId = await this.deps.meetings.recordDecisionInTx(
+          tx,
+          context.clubId,
+          data.meeting,
+          data.decision,
+        );
+        if (!decisionId) throw new DomainError("adoption_reference_unknown");
+      } else if (decisionId) {
+        const at = await this.deps.meetings.decisionMeetingInTx(tx, decisionId);
         if (!at || (data.meeting && (at.eventId !== eventId || at.activityId !== activityId))) {
           throw new DomainError("adoption_reference_unknown");
         }
@@ -545,7 +556,7 @@ export class BudgetsService {
             adoptedOn: data.adoptedOn,
             eventId,
             activityId,
-            decisionId: data.decisionId ?? null,
+            decisionId,
             by,
           }),
         );
@@ -767,6 +778,57 @@ export class BudgetsService {
         resourceId: data.groupId,
         changedFields: ["budgetLines"],
       });
+    });
+  }
+
+  // --- The editor --------------------------------------------------------------------------------------
+
+  /**
+   * A version as its editor shows it: the club itself, its groups and other
+   * cost centres with their sums, what a line can be about, and one unit's
+   * own lines. Its cost follows the version's lines and the club's groups,
+   * never the outcome.
+   */
+  sheet(
+    context: TenantContext,
+    versionId: string,
+    asked: string | null,
+  ): Promise<{
+    budget: repo.BudgetRow;
+    version: repo.VersionRow;
+    items: (BudgetItem & { amountMinor: number })[];
+    units: BudgetUnit[];
+    totals: { incomeMinor: number; costMinor: number };
+    lines: repo.LineRow[];
+  }> {
+    return this.db.withTenant(context, async (tx) => {
+      const version = await repo.version(tx, versionId);
+      if (!version) throw new DomainError("not_found");
+      const budget = await this.budgetOf(tx, version.budgetId);
+      const lines = await repo.lines(tx, versionId);
+      const items = await this.items(tx, budget);
+      const centres =
+        budget.mode === "accounts" ? await this.deps.accounting.costCentreTreeInTx(tx, null) : [];
+      const { units, totals, amounts } = budgetUnits({
+        groups: await repo.groups(tx, null),
+        centres,
+        kinds: new Map(items.map((i) => [i.item.id, i.item.kind])),
+        lines: lines.map((l) => ({ ...l, itemId: lineItem(l) })),
+      });
+      if (asked && asked !== "club" && !units.some((u) => u.id === asked)) {
+        throw new DomainError("not_found");
+      }
+      const own = (l: repo.LineRow) => (l.groupId ?? l.costCentreId ?? "club") === asked;
+      return {
+        budget,
+        version,
+        items: items
+          .filter((i) => i.active || amounts.has(i.item.id))
+          .map((i) => ({ ...shownItem(i.item), amountMinor: amounts.get(i.item.id) ?? 0 })),
+        units,
+        totals,
+        lines: lines.filter(own),
+      };
     });
   }
 

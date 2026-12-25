@@ -369,6 +369,17 @@ const deskR = (sharesSummary = false): Resource => ({
   status: "active",
 });
 
+/** The training library (P3.13): leaders read and write it, nobody else in the club. */
+const TRAINING_LIBRARY_USERS: Case[] = [
+  { name: "club manager", actor: manager, resource: clubR, allowed: true },
+  { name: "head coach", actor: coach, resource: clubR, allowed: true },
+  { name: "player", actor: teammate, resource: clubR, allowed: false },
+  { name: "parent of a member", actor: parent, resource: clubR, allowed: false },
+  { name: "member", actor: plainMember, resource: clubR, allowed: false },
+  { name: "registrar", actor: registrar, resource: clubR, allowed: false },
+  { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+];
+
 const CASES: Record<Permission, Case[]> = {
   "club.read": [
     { name: "member", actor: plainMember, resource: clubR, allowed: true },
@@ -1814,6 +1825,22 @@ const CASES: Record<Permission, Case[]> = {
     { name: "member", actor: plainMember, resource: clubR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
+  // P3.9: the payers (the treasurer); the batches also by who reads the books.
+  "club.expenses.pay": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "club manager", actor: manager, resource: clubR, allowed: false },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: false },
+    { name: "head coach (a group's attester)", actor: coach, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
+  "club.payout_batches.read": [
+    { name: "treasurer", actor: treasurer, resource: clubR, allowed: true },
+    { name: "auditor", actor: auditor, resource: clubR, allowed: true },
+    { name: "club manager (reads the books)", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach (a group's attester)", actor: coach, resource: clubR, allowed: false },
+    { name: "member", actor: plainMember, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
+  ],
   "group.duties.manage": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },
     { name: "club manager", actor: manager, resource: teamR, allowed: true },
@@ -2436,6 +2463,14 @@ const CASES: Record<Permission, Case[]> = {
     { name: "a teammate", actor: teammate, resource: groupBookingR, allowed: false },
     { name: "a coach, someone's rental", actor: coach, resource: rentalR, allowed: false },
     { name: "manager of another club", actor: otherClubManager, resource: rentalR, allowed: false },
+  ],
+  "club.training_library.read": TRAINING_LIBRARY_USERS,
+  "club.training_library.contribute": TRAINING_LIBRARY_USERS,
+  "club.training_library.manage": [
+    { name: "club manager", actor: manager, resource: clubR, allowed: true },
+    { name: "head coach", actor: coach, resource: clubR, allowed: false },
+    { name: "player", actor: teammate, resource: clubR, allowed: false },
+    { name: "manager of another club", actor: otherClubManager, resource: clubR, allowed: false },
   ],
   "group.badges.award": [
     { name: "head coach", actor: coach, resource: teamR, allowed: true },

@@ -61,6 +61,7 @@ beforeAll(async () => {
     people: s.people,
     events: s.events,
     dietary: s.dietary,
+    payouts: s.payouts,
     presenter: new PersonPresenter(new PersonVisibility(t.db, cache)),
     authorization: new AuthorizationService(t.db, cache),
   };
@@ -138,6 +139,17 @@ describe("download my data", () => {
       [club.id, family.child.id, plans[0]!.id, "Ekonomiskt stöd från socialtjänsten"],
     );
 
+    // A payout account (P3.9): in full only in one's own file.
+    const account = { kind: "bankgiro" as const, holder: "Elsa Testsson" };
+    await s.payouts.putAccount(actor(family.guardian.id, club.id), {
+      ...account,
+      number: "5805-6201",
+    });
+    await s.payouts.putAccount(actor(family.child.id, club.id), {
+      ...account,
+      number: "5050-1055",
+    });
+
     const own = await s.dataExports.request(parent, family.guardian.id, "sv");
     const child = await s.dataExports.request(parent, family.child.id, "sv");
     expect(own.status).toBe("queued");
@@ -172,6 +184,13 @@ describe("download my data", () => {
     expect(clubPart.sections.consents).toHaveLength(1);
     expect(clubPart.sections.memberships).toHaveLength(1);
     expect(clubPart.sections.feeExemptions).toHaveLength(1);
+    expect(clubPart.sections.payoutAccount).toMatchObject([
+      { kind: "bankgiro", lastDigits: "1055" },
+    ]);
+    expect(files["data.json"]).not.toMatch(/50501055|5050-1055|Testsson/);
+    const ownFiles = await readZip(`data-exports/${own.id}.zip`);
+    expect(ownFiles["data.json"]).toMatch(/"number": ?"5805-?6201"/);
+    expect(ownFiles["data.json"]).toContain("Elsa Testsson");
     expect(files["data.json"]).not.toContain("socialtjänsten");
     expect(files["index.html"]).not.toContain("socialtjänsten");
     // The parent who gave the consent is named; IDs elsewhere.
@@ -257,6 +276,14 @@ describe("download my data", () => {
               RETURNING id, place_id, space_id)
         INSERT INTO bookings (club_id, request_id, place_id, space_id, starts_at, ends_at)
         SELECT ${club.id}, id, place_id, space_id, '2030-05-04T11:00:00Z', '2030-05-04T13:00:00Z' FROM r`);
+      // An exercise Vera wrote (P3.13).
+      await tx.execute(sql`
+        WITH x AS (SELECT uuidv7() AS i, uuidv7() AS v),
+        i AS (INSERT INTO training_items (id, club_id, kind, current_version_id, title, language,
+                created_by_person_id)
+              SELECT i, ${club.id}, 'exercise', v, 'Kull', 'sv', ${vera.id}::uuid FROM x)
+        INSERT INTO training_item_versions (id, club_id, item_id, number, content, created_by_person_id)
+        SELECT v, ${club.id}, i, 1, '{"title": "Kull"}', ${vera.id} FROM x`);
       // Chat: Vera's message (edited once) and another member's; a report
       // with the safeguarding officer's note, never in the file.
       const chat = await one<{ id: string }>(sql`
@@ -420,6 +447,9 @@ describe("download my data", () => {
         times: [expect.objectContaining({ status: "requested" })],
       }),
     ]);
+    expect(own.trainingItems).toEqual([
+      expect.objectContaining({ status: "draft", version: 1, content: { title: "Kull" } }),
+    ]);
 
     expect(own.chatMessages).toEqual([
       expect.objectContaining({
@@ -542,6 +572,34 @@ describe("account deletion", () => {
       "UPDATE accounts SET idp_subject = 'zitadel-user-1' WHERE person_id = $1",
       [family.guardian.id],
     );
+    await s.payouts.putAccount(actor(family.guardian.id, club.id), {
+      kind: "bankgiro",
+      number: "5805-6201",
+      holder: "Elsa Testsson",
+    });
+    // What several migrations add to the erasure (P3.15's booking, P3.9's claims).
+    await t.query(
+      "admin",
+      `WITH l AS (INSERT INTO locations (club_id, name) VALUES ($1, 'Hallen') RETURNING id),
+        p AS (INSERT INTO booking_places (club_id, location_id, unit_count)
+              SELECT $1, id, 1 FROM l RETURNING id),
+        s AS (INSERT INTO booking_spaces (club_id, place_id, name, units)
+              SELECT $1, id, 'Plan A', '{1}' FROM p RETURNING id, place_id)
+       INSERT INTO booking_requests (club_id, place_id, space_id, renter_kind, renter_person_id,
+         requested_by_person_id, purpose, note, first_starts_at, last_ends_at)
+       SELECT $1, place_id, id, 'person', $2, $2, 'party', 'Hemlig anteckning',
+         '2030-05-04T11:00:00Z', '2030-05-04T13:00:00Z' FROM s`,
+      [club.id, family.guardian.id],
+    );
+    await t.query(
+      "admin",
+      `INSERT INTO expense_claims (club_id, kind, claimant_person_id, amount_minor, currency, status,
+         decided_at, decided_by_person_id, paid_on, receipt_status, explanation, reason,
+         paid_note)
+       VALUES ($1, 'purchase', $2, 100, 'SEK', 'paid', now(), $3, current_date, 'explained', 'Tappat',
+         'Hemligt skäl', 'Hemlig betalning')`,
+      [club.id, family.guardian.id, club.manager.id],
+    );
     const me = actor(family.guardian.id);
     const preview = await s.erasure.deletionPreview(me);
     // Elsa has a second guardian with a login; Solo has only this one.
@@ -580,6 +638,23 @@ describe("account deletion", () => {
       [family.guardian.id],
     );
     expect(guardianships[0]!.n).toBe(0);
+    const { rows: accounts } = await t.query(
+      "admin",
+      "SELECT id FROM expense_payout_accounts WHERE person_id = $1",
+      [family.guardian.id],
+    );
+    expect(accounts).toEqual([]);
+    const { rows: written } = await t.query<{ kept: number; found: number }>(
+      "admin",
+      `SELECT (SELECT count(*) FROM booking_requests WHERE renter_person_id = $1 AND note IS NULL)::int
+           + (SELECT count(*) FROM expense_claims WHERE claimant_person_id = $1
+              AND reason IS NULL AND paid_note IS NULL)::int AS kept,
+         (SELECT count(*) FROM history.record_changes
+          WHERE table_name IN ('public.booking_requests', 'public.expense_claims') AND club_id = $2
+            AND concat(old_values, new_values) LIKE '%Hemlig%')::int AS found`,
+      [family.guardian.id, club.id],
+    );
+    expect(written).toEqual([{ kept: 2, found: 0 }]);
     const { rows: ledger } = await t.query<{ reason: string }>(
       "admin",
       "SELECT reason FROM privacy.deletion_ledger WHERE person_id = ANY($1) ORDER BY reason",

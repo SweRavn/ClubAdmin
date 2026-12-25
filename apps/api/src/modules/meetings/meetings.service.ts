@@ -91,6 +91,33 @@ export class MeetingsService {
   }
 
   /**
+   * Writes a decision on an item of a meeting's agenda, in the caller's
+   * tenant transaction (adopting a budget at the meeting, P3.10); the same
+   * text already there is that decision. Whether the caller may edit the
+   * meeting is the controller's. Null: the item is not the meeting's.
+   */
+  async recordDecisionInTx(
+    tx: Tx,
+    clubId: string,
+    meeting: MeetingKey,
+    decision: { agendaItemId: string; text: string },
+  ): Promise<string | null> {
+    if (!(await repo.meeting(tx, meeting))) return null;
+    await repo.lockAgenda(tx, meeting);
+    const { items, decisions } = await repo.agenda(tx, meeting);
+    if (!items.some((i) => i.id === decision.agendaItemId)) return null;
+    const same = decisions.get(decision.agendaItemId)?.find((d) => d.text === decision.text);
+    if (same) return same.id;
+    const id = await repo.addDecision(tx, clubId, decision.agendaItemId, decision.text);
+    await audit.record(tx, {
+      action: "meeting.agenda.updated",
+      resourceType: meeting.kind,
+      resourceId: meeting.id,
+    });
+    return id;
+  }
+
+  /**
    * The agenda items generated papers belong to (P3.10), in the caller's
    * tenant transaction, which then holds the agenda's lock: by the item's
    * key, else (an agenda written before items had keys, or typed from the
