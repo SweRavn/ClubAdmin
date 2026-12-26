@@ -4,15 +4,15 @@ title: How to find what you want to do
 summary: Search for a function, and choose which club the menu is for.
 guides: member 5, leader 5
 screens: /search
-keywords: search, find, menu, shortcut, function, change club, all clubs, menu gone
-updated: 2026-12-25
+keywords: more, phone, mobile, viewing as, search, find, menu, shortcut, function, change club, all clubs, menu gone
+updated: 2026-12-26
 ---
 
 There are many pages. The search box at the top takes you straight to the right one.
 
 ## Search {#search}
 
-1. Write what you want to do in the search box at the top, for example invite or pay.
+1. Write what you want to do in the search box at the top, for example invite or pay. On a phone, press the magnifying glass first.
 2. Choose what you want to do in the list.
 
 You see only what you may do. You do not need to write the whole word, and a small spelling mistake does not matter. Pages of the help are at the end of the list.
@@ -26,6 +26,10 @@ Press / or Ctrl+K (Cmd+K on a Mac) to go to the search box. Choose with the up a
 ## Choose a group at once {#groups}
 
 If it can be done in several groups, we ask which one you mean. Write the name of the group too, for example attendance F2015, to go straight to that group.
+
+## The menu on a phone {#phone}
+
+At the bottom of a phone are Home, Chat, Notice board and More. Everything else is under “More”: first your own, then the club you have chosen. If you are a parent, that is also where you choose whom you are viewing as.
 
 ## Choose a club {#club}
 

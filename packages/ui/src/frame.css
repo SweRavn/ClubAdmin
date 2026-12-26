@@ -1,0 +1,432 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/*
+ * The frame of the signed-in pages on a phone (ADR 0055, rule 13): one row at
+ * the top and a bar with four places at the bottom, whose "Mer" opens the
+ * main menu as a sheet. The markup is the same as on a computer
+ * (app-frame.tsx) and nothing here needs a script. Below 40rem the menu's
+ * rows would run out of the screen; above it they wrap and all of it is seen.
+ * A browser without popovers keeps the computer's frame at every width.
+ *
+ * What is pressed is 44 px and the icons 22 px at every text size, so that
+ * large text has the room. Outside the layers: the widths win over the
+ * elements' own utilities.
+ */
+
+/* The top bar. Its look is here and not in class names, which would be written
+   twice in every page and count in its budget (docs/performance.md). */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 0.5rem 1rem;
+}
+.topbar > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.topbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.i-bell {
+  position: relative;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+}
+.i-bell:hover,
+.i-bell[aria-current] {
+  background: var(--ca-accent-soft);
+}
+.i-bell > span {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  min-width: 1rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--ca-accent);
+  color: var(--ca-accent-fg);
+  font-size: 10px;
+  line-height: 1rem;
+  text-align: center;
+}
+
+/* The main menu has `popover`, but on a computer it stands in the top bar. */
+.mainmenu {
+  display: block;
+  position: static;
+  order: 1;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.phonebar,
+.viewas {
+  display: none;
+}
+.tb-club,
+.tb-as,
+.tb-me {
+  display: flex;
+  max-width: 100%;
+}
+
+/* Icons as masks in the colour of the text; the words beside them say what they are. */
+.i-home {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'/%3E%3C/svg%3E");
+}
+.i-chat {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11h-9l-5 4v-4H4z'/%3E%3C/svg%3E");
+}
+.i-announcements {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM7 9h5v6H7zM15.5 9.500H17M15.5 14.500H17'/%3E%3C/svg%3E");
+}
+.i-more {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");
+}
+.i-bell {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E");
+}
+.i-bell::before,
+.phonebar > ::before,
+.tb-me > button::before,
+.findbox::before {
+  content: "";
+  display: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+  /* Colours the reader has chosen (forced colours) keep the text's. */
+  forced-color-adjust: none;
+}
+.i-bell::before {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@supports selector(:popover-open) {
+  @media (width < 40rem) {
+    :root {
+      --phonebar: calc(32px + 1.75rem + env(safe-area-inset-bottom));
+    }
+
+    /* The top bar: the mark, the club, search, notices, the account. */
+    .topbar {
+      position: relative;
+      flex-wrap: nowrap;
+      gap: 0;
+      padding: 6px 4px 6px 10px;
+    }
+    .topbar > a {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 44px;
+    }
+    .topbar > a > svg {
+      width: 30px;
+      height: 30px;
+    }
+    .topbar > a > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tb-club {
+      flex: 1;
+      min-width: 0;
+      margin-inline-start: 4px;
+    }
+    .tb-club > button {
+      width: auto;
+      max-width: 100%;
+      min-height: 44px;
+      padding-inline: 8px;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .tb-club svg {
+      flex: none;
+    }
+    /* "Förening:" is still in the button's name for those who listen. */
+    .tb-club .text-muted {
+      display: none;
+    }
+    .topbar > div {
+      flex: none;
+      flex-wrap: nowrap;
+      gap: 0;
+    }
+    .i-bell,
+    .tb-me > button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+    }
+    .i-bell::before {
+      width: 22px;
+      height: 22px;
+    }
+    .i-bell > span {
+      top: 2px;
+      right: 2px;
+      font-size: var(--text-xs);
+      line-height: 1.35;
+    }
+    .tb-me {
+      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7'/%3E%3C/svg%3E");
+    }
+    .tb-me > button::before,
+    .phonebar > ::before {
+      display: block;
+    }
+    .tb-me > button > *,
+    .tb-as {
+      display: none;
+    }
+
+    /*
+     * Search: the field is a button until it has the focus, then it takes the
+     * row. While its answers are shown it stays, also when a tap has moved
+     * the focus. A press beside it, on the cross for one, closes it.
+     */
+    .findbox {
+      --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.500L21 21'/%3E%3C/svg%3E");
+      flex: none;
+      min-width: 0;
+      width: 44px;
+      margin-inline-start: auto;
+    }
+    .findbox::before {
+      display: block;
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      pointer-events: none;
+    }
+    .findbox > input {
+      height: 44px;
+      cursor: pointer;
+    }
+    .findbox:not(:has(> input:focus, > div)) > input {
+      padding: 0 0 0 42px;
+      border-color: transparent;
+      background: none;
+      appearance: none;
+    }
+    /* The cross beside the field is enough. */
+    .findbox > input::-webkit-search-cancel-button {
+      display: none;
+    }
+    .findbox:has(> input:focus, > div) {
+      position: absolute;
+      z-index: 40;
+      inset: 0 48px 0 0;
+      width: auto;
+      margin: 0;
+      padding: 6px 4px 6px 10px;
+      background: var(--ca-surface);
+    }
+    .findbox:has(> input:focus, > div)::before {
+      display: none;
+    }
+    .findbox > div {
+      inset-inline: 10px -38px;
+    }
+    .topbar:has(> .findbox > input:focus, > .findbox > div)::after {
+      content: "\2715" / "";
+      position: absolute;
+      z-index: 40;
+      inset: 0 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      background: var(--ca-surface);
+      font-size: 18px;
+    }
+
+    /* The bar at the bottom: last on the page, and never out of view. */
+    .phonebar {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      order: 1;
+      display: flex;
+      min-height: var(--phonebar);
+      padding-bottom: env(safe-area-inset-bottom);
+      border-top: 1px solid var(--ca-border);
+      background: var(--ca-surface);
+    }
+    /* Each as wide as its word and an equal share of the rest: large text has room. */
+    .phonebar > * {
+      flex: 1 1 auto;
+      min-width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-top: 3px solid transparent;
+      color: var(--ca-muted);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+    }
+    /* The longest word gives way, if any has to. */
+    .phonebar > .i-announcements {
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+    .phonebar > [aria-current] {
+      border-top-color: var(--ca-accent);
+      color: var(--ca-accent);
+    }
+    body:has(.mainmenu:popover-open) .i-more {
+      color: var(--ca-accent);
+    }
+    .phonebar > :focus-visible {
+      outline-offset: -3px;
+    }
+    /* Nothing the page scrolls to, or moves the focus to, ends up under the bar. */
+    html:has(.phonebar) {
+      scroll-padding-bottom: calc(var(--phonebar) + 8px);
+    }
+    /* A window this low has a keyboard on the screen: the bar waits at the end of the page. */
+    @media (height < 430px) {
+      .phonebar {
+        position: static;
+      }
+      html:has(.phonebar) {
+        scroll-padding-bottom: 0;
+      }
+    }
+
+    /* "Mer": the main menu as a sheet that stands on the bar. */
+    .mainmenu:not(:popover-open) {
+      display: none;
+    }
+    .mainmenu:popover-open {
+      position: fixed;
+      inset: auto env(safe-area-inset-right) var(--phonebar) env(safe-area-inset-left);
+      width: auto;
+      max-height: calc(100dvh - var(--phonebar) - 44px);
+      padding: 4px 12px 12px;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      border-top: 1px solid var(--ca-border);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      background: var(--ca-surface-raised);
+      color: var(--ca-fg);
+    }
+    .mainmenu::backdrop {
+      inset-block-end: var(--phonebar);
+      background: rgb(0 0 0 / 0.4);
+    }
+    /* A press beside the sheet only closes it. */
+    body:has(.mainmenu:popover-open) > :not(.phonebar) {
+      pointer-events: none;
+    }
+    .mainmenu:popover-open {
+      pointer-events: auto;
+    }
+    .mainmenu .mainnav {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
+      gap: 0 4px;
+      padding: 0;
+      overflow: visible;
+      mask-image: none;
+      font-size: var(--text-base);
+    }
+    .mainmenu .mainnav::before {
+      /* The list has the name itself. */
+      content: attr(aria-label);
+      content: attr(aria-label) / "";
+      grid-column: 1 / -1;
+      padding: 12px 8px 4px;
+      color: var(--ca-muted);
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+    .mainmenu .place {
+      display: none;
+    }
+    .mainnav :is(a, button) {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 44px;
+      padding: 4px 8px;
+      border-radius: var(--radius-md);
+      text-align: start;
+      white-space: normal;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+    .mainnav button[aria-current] {
+      background: var(--ca-accent-soft);
+      font-weight: 600;
+    }
+
+    /* Whom one is viewing as stays in view, on two lines at most. */
+    .viewbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: 4px 12px;
+    }
+    .viewbar > span {
+      flex: 1;
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+    .viewbar > button {
+      max-width: 50%;
+      min-height: 44px;
+      line-height: 1.2;
+    }
+    html:has(.viewbar) {
+      scroll-padding-top: 4rem;
+    }
+  }
+}
+
+@media print {
+  .phonebar {
+    display: none !important;
+  }
+}

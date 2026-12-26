@@ -38,6 +38,8 @@
   },
   "nav": {
     "label": "Main",
+    "mine": "Mine",
+    "places": "Shortcuts",
     "home": "Home",
     "groups": "Groups",
     "members": "Members",

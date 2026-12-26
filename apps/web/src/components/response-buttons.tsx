@@ -17,8 +17,8 @@ import { choiceClass } from "./tap-choice.tsx";
 
 type Status = "attending" | "not_attending" | null;
 
-/** The two answers side by side, also on the narrowest phone. */
-const pairClass = "flex items-center gap-2 max-sm:[&_:is(button,summary)]:px-3";
+/** The two answers side by side while there is room for them (globals.css). */
+const pairClass = "answers flex items-center gap-2";
 
 export async function ResponseForm({
   activityId,

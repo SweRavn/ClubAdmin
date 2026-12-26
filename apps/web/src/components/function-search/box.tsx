@@ -3,7 +3,8 @@
 // The search in the top bar: a field on every page, so this file stays
 // small. What answers (panel.tsx, with the matching and the lists) is
 // fetched when the field is first used. "/" and Ctrl/Cmd+K go to the field.
-// Without JavaScript the form leads to /search.
+// Without JavaScript the form leads to /search. On a phone the field is a
+// button in the top bar until it has the focus (frame.css, .findbox).
 
 import { type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
@@ -78,6 +79,8 @@ export function FunctionSearch({
     if (event.key === "Escape") {
       event.preventDefault();
       if (open && query) setOpen(false);
+      // Nothing to clear: on a phone the field becomes a button again.
+      else if (!input.current!.value) input.current!.blur();
       else {
         input.current!.value = "";
         setQuery("");
@@ -97,7 +100,7 @@ export function FunctionSearch({
       action="/search"
       role="search"
       aria-label={texts.label}
-      className="relative order-2 w-full min-w-0 sm:order-none sm:w-auto sm:min-w-40 sm:flex-1"
+      className="findbox relative min-w-40 flex-1"
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
           setOpen(false);

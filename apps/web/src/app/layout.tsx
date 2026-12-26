@@ -5,6 +5,7 @@ import "../i18n/types.ts";
 import { isProductLook } from "@laganda/shared";
 import { DismissTooltips } from "@laganda/ui/dismiss-tooltips";
 import { buttonClass } from "@laganda/ui/links";
+import type { Viewport } from "next";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -25,6 +26,9 @@ export async function generateMetadata() {
   const t = await getTranslations();
   return { title: { default: t("common.appName"), template: `%s · ${t("common.appName")}` } };
 }
+
+/** To the edges of the screen, so that the bar of a phone reaches its bottom (globals.css). */
+export const viewport: Viewport = { viewportFit: "cover" };
 
 async function theme(): Promise<"light" | "dark" | undefined> {
   // A club's public page (P3.11): its own colours on white, and nobody's session.

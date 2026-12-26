@@ -65,6 +65,23 @@ are shown in the device's own typeface.
 | The small apps (tournament), with the colours and the mark | `experiments/tournament/look/` |
 | The login pages | `infra/zitadel/login-image/fonts/`, put in place by `patch.mjs` there |
 
+## Sizes
+| Text | Computer | Phone (narrower than 640 px) |
+|---|---|---|
+| The page's title (`text-2xl`) | 28 px | 22 px |
+| Section (`text-xl`) | 22 px | 19 px |
+| Smaller heading (`text-lg`) | 18 px | 17 px |
+| Running text | 16 px | 16 px |
+| Explanations, buttons (`text-sm`) | 14 px | 14 px |
+| The smallest (`text-xs`) | 12 px | 12 px |
+
+They are set once, in `packages/ui/src/tokens.css`, in rem, so that they follow
+the reader's own text size; a page never sets sizes of its own for a phone.
+Nothing one reads is smaller than 12 px (the initials in a person's picture are
+decoration beside the name). A field to write in is at least 16 px on a phone:
+an iPhone enlarges the whole page for a smaller one (`globals.css`). The app
+has its own, denser sizes (`apps/mobile/src/theme.ts`).
+
 ## The colours: "Syren"
 | Name | Light | Dark | Used for |
 |---|---|---|---|

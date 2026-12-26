@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { LinkRows, MoreMenu, Tabs } from "./links.tsx";
+import { LinkRows, MoreMenu, PhoneBar, Tabs } from "./links.tsx";
 
 describe("Tabs", () => {
   const items = [
@@ -39,5 +39,25 @@ describe("MoreMenu", () => {
     expect(html).toMatch(/<ul id="more" popover="auto"/);
     expect(html.match(/<li>/g)).toHaveLength(1);
     expect(renderToStaticMarkup(<MoreMenu label="More" items={[null]} />)).toBe("");
+  });
+});
+
+describe("PhoneBar", () => {
+  const bar = (current: boolean) =>
+    renderToStaticMarkup(
+      <PhoneBar
+        label="Shortcuts"
+        items={[{ key: "home", href: "/", label: "Home", current: !current }]}
+        more={{ label: "More", opens: "menu", current }}
+      />,
+    );
+  it("has links to the places, and opens the menu named", () => {
+    expect(bar(false)).toContain('<nav aria-label="Shortcuts" class="phonebar">');
+    expect(bar(false)).toMatch(/<a href="\/" class="i-home" aria-current="page"[^>]*>Home<\/a>/);
+    expect(bar(false)).toMatch(/popover[tT]arget="menu" class="i-more" data-testid="tab-more"/);
+  });
+  it("says that the page is one of those in the menu", () => {
+    expect(bar(true)).toMatch(/class="i-more" aria-current="true"/);
+    expect(bar(true)).not.toContain('aria-current="page"');
   });
 });

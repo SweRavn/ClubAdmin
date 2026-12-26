@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "@laganda/ui/tokens.css";
 @import "@laganda/ui/links.css";
+@import "@laganda/ui/frame.css";
 @import "../fonts/fallback.css";
 
 /* Class names used by the shared components. */
@@ -30,6 +31,62 @@
   input[type="file"] {
     max-width: 100%;
   }
+
+  /* The page reaches the edges of the screen (viewportFit in layout.tsx); what
+     is on it keeps clear of a phone's rounded corners and home bar. The bar of
+     a signed-in page takes the bottom's room itself (frame.css). */
+  body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (width < 40rem) {
+    body:has(> .phonebar) {
+      padding-bottom: 0;
+    }
+  }
+}
+
+/*
+ * What large text or the narrowest phone needs so that a page never scrolls
+ * sideways: the two answers stand below each other only when they do not fit
+ * side by side, and the names of facts take at most their half.
+ */
+@media (width < 40rem) {
+  .answers {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    max-width: 20rem;
+  }
+  .answers > * {
+    flex: 1 1 4.5rem;
+  }
+  .answers :is(button, summary) {
+    padding-inline: 0.75rem;
+  }
+  dl[class*="grid-cols-[max-content"] {
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);
+    overflow-wrap: break-word;
+  }
+  main .min-w-40,
+  main .min-w-48 {
+    min-width: min(10rem, 100%);
+  }
+}
+
+/* Below 16 px an iPhone enlarges the whole page when a field gets the focus. */
+@media (width < 40rem) {
+  input:not([type="checkbox"], [type="radio"], [type="file"]),
+  select,
+  textarea,
+  .ca-text {
+    font-size: 1rem;
+  }
+}
+
+/* The product's mark at the bottom of every page (footer.tsx). */
+.product-mark {
+  background: url("./icon.svg") center / contain no-repeat;
+  print-color-adjust: exact;
 }
 
 /* What does nothing without JavaScript (the help's search) is not shown then. */
@@ -127,6 +184,7 @@
     max-height: 80dvh;
     margin: 0;
     padding: 1.25rem;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
     overflow: auto;
     border: 0 solid var(--ca-border);
     border-top-width: 1px;
@@ -150,6 +208,7 @@
       width: 22rem;
       height: fit-content;
       margin: auto;
+      padding-bottom: 1.25rem;
       border-width: 1px;
       border-radius: 0.5rem;
     }
