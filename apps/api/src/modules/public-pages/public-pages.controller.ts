@@ -4,8 +4,13 @@
 
 import { type Locale, negotiateLocale } from "@laganda/i18n";
 import {
+  type AskPrivacyQuestionPubliclyInput,
+  AskPrivacyQuestionPubliclySchema,
   type CreatePublicReportInput,
   CreatePublicReportSchema,
+  privacyCaseReference,
+  type PrivacyQuestionReceipt,
+  PrivacyQuestionReceiptSchema,
   type PublicContactList,
   PublicContactListSchema,
   type PublicEventList,
@@ -25,6 +30,8 @@ import {
   PublicPostSchema,
   type PublicPostsQuery,
   PublicPostsQuerySchema,
+  type PublicPrivacyForm,
+  PublicPrivacyFormSchema,
   type PublicPrivacyPolicy,
   PublicPrivacyPolicySchema,
   type PublicReportReceipt,
@@ -41,7 +48,7 @@ import type { FastifyReply } from "fastify";
 
 import { API_CONFIG, type ApiConfig } from "../../config.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
-import { policyValues, renderPolicy } from "../privacy/index.ts";
+import { policyValues, PrivacyCasesService, renderPolicy } from "../privacy/index.ts";
 import { PublicPagesService } from "./public-pages.service.ts";
 
 const TAGS = ["public-pages"];
@@ -60,10 +67,16 @@ const ImageSchema = z
 export class PublicPagesController {
   private readonly pages: PublicPagesService;
   private readonly config: ApiConfig;
+  private readonly cases: PrivacyCasesService;
 
-  constructor(pages: PublicPagesService, @Inject(API_CONFIG) config: ApiConfig) {
+  constructor(
+    pages: PublicPagesService,
+    @Inject(API_CONFIG) config: ApiConfig,
+    cases: PrivacyCasesService,
+  ) {
     this.pages = pages;
     this.config = config;
+    this.cases = cases;
   }
 
   @Endpoint({
@@ -182,6 +195,42 @@ export class PublicPagesController {
         ),
       ).map(({ key, title, body }) => ({ key, title, body })),
     };
+  }
+
+  @Endpoint({
+    method: "GET",
+    path: "public/clubs/:slug/privacy",
+    summary: "What the form for questions about personal data shows somebody without an account",
+    tags: TAGS,
+    access: { public: true },
+    request: { params: PublicSiteParamsSchema },
+    response: PublicPrivacyFormSchema,
+    rateLimit: PAGE_LIMIT,
+  })
+  async privacyForm(@Param() params: { slug: string }): Promise<PublicPrivacyForm> {
+    return this.cases.publicForm(await this.pages.clubOf(params.slug));
+  }
+
+  @Endpoint({
+    method: "POST",
+    path: "public/clubs/:slug/privacy",
+    summary: "Ask the club about personal data without an account; the answer comes by email",
+    tags: TAGS,
+    access: { public: true },
+    request: { params: PublicSiteParamsSchema, body: AskPrivacyQuestionPubliclySchema },
+    response: PrivacyQuestionReceiptSchema,
+    status: 201,
+    rateLimit: REPORT_LIMIT,
+    challenge: true,
+  })
+  async askAboutData(
+    @Param() params: { slug: string },
+    @Headers("accept-language") language: string | undefined,
+    @Body() body: AskPrivacyQuestionPubliclyInput,
+  ): Promise<PrivacyQuestionReceipt> {
+    const clubId = await this.pages.clubOf(params.slug);
+    const row = await this.cases.askPublicly(clubId, negotiateLocale(language), body);
+    return { reference: privacyCaseReference(row.id), dueAt: row.dueAt.toISOString() };
   }
 
   @Endpoint({

@@ -348,6 +348,16 @@ async function OrganisationStep({ club, here, permissions }: StepProps) {
           </ul>
         ) : null}
       </section>
+      {/* P3.31 (ADR 0091, decision 5): suggested, never required. */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">{t("clubSetup.steps.organisation.contact")}</h2>
+        <Text>{t("clubSetup.steps.organisation.contactIntro")}</Text>
+        {permissions.has("club.roles.manage") || permissions.has("club.managers.claim") ? (
+          <ul className="space-y-1">
+            <Item href={`/clubs/${club.id}/data-protection`} label={t("dataProtection.title")} />
+          </ul>
+        ) : null}
+      </section>
     </div>
   );
 }

@@ -579,7 +579,9 @@ Club-level roles (`role_id`, P1.15, ADR 0046). The built-in template's club
 roles: `chair`, `vice_chair`, `treasurer`, `secretary`, `board_member`,
 `deputy_board_member`, `auditor`, `nomination_committee`, `club_manager`,
 `registrar` (membership/LOK), `safeguarding_officer`, `communications`,
-`staff`; the `role` column keeps the template key. Validity period;
+`data_protection_contact` (P3.31), `staff`; the `role` column keeps the
+template key. `data_protection_officer` says whether a data protection
+contact is the club's appointed officer; it ends with the assignment. Validity period;
 `assigned_by_person_id`, `ended_by_person_id`.
 
 ### `roles` and `role_permissions` (P1.15, ADR 0046)
@@ -887,6 +889,39 @@ the next version of the club's privacy policy (`club_privacy_policies`, a
 snapshot of the values); members and full guardians of members get a
 notice. Decisions, texts and policies are immutable; every insider reads
 them.
+
+### Questions about personal data (P3.31 part A, ADR 0091)
+`privacy_cases`: a question from a member, a guardian about a child they act
+for, or somebody without an account: `kind` (question, access, correction,
+erasure, objection, video_removal), who asked or an outsider's sealed address,
+whom it is about, `handled_by` (`contact` or `managers`), `state` (waiting,
+answered, closed), `outcome`, `asked_at` and `due_at` (one month later, the
+country pack's `dataProtection.answerMonths`). `privacy_case_messages`: the
+conversation, sealed with the club's key, and one row (`opened`) for each
+person at the club who has opened the case.
+
+- **Who gets a case** is one function, `app.privacy_case_handlers()`, asked by
+  the list, the access to each case and the reminders: the people whose roles
+  hold `club.privacy.cases.manage`; if nobody does, or the case is about a
+  contact or their child, the club managers; then the chair. Never the asker,
+  whom it is about, or their guardians. A question that would reach nobody is
+  refused, not lost. It is decided when asked, so a contact who resigns leaves
+  their cases to the next one.
+- **Opened before read.** A case shows its kind and last day; the text, an
+  outsider's address and a protected person's name come after "Öppna ärendet",
+  which is audited. A protected person is told.
+- **Families.** A guardian follows what they asked about a child while they
+  are the child's full guardian; a child with a login asks alone, and neither
+  the guardians nor their data export see it.
+- **The audit log** keeps cases about the contact under a resource type of
+  their own (`privacy_case_managers`), which the contact's log leaves out.
+- **From outside** (`POST /public/clubs/:slug/privacy`, while the club's page
+  is open): the answer is the same whoever has the address, nothing is sent
+  before the club answers, five an hour per address and 30 a day per club. The
+  answer goes by email; to write again they use the form with the reference.
+- **The daily job** `privacy:cases` reminds a week before the last day, tells
+  the managers too when it has passed (and weekly after), closes answered
+  cases after 90 quiet days and deletes closed ones after 24 months.
 
 ### Leaving a club (P1.8a)
 A member leaves themselves (`POST /me/clubs/:clubId/leave`); a minor's full
@@ -1963,6 +1998,10 @@ each role the permissions listed here.
 | `club.setup.manage` | club | whoever may change the club's settings, without MFA: the guide for new clubs remembers which steps are done, nothing else (ADR 0087) |
 | `club.look.manage` | club | whoever may change the club's settings, without MFA: the club's colours, variant and logo (ADR 0092) |
 | `club.roles.manage` | club | club managers, with MFA |
+| `club.privacy.cases.manage` | club | data protection contacts; the club managers and the chair open the page too, with MFA. Which cases they get: "Questions about personal data" |
+| `club.privacy.cases.ask` | club | members, people with a role, employees, and guardians of a member; never on behalf of somebody |
+| `privacy_case.handle` | privacy_case | whoever gets the case now (never the asker or whom it is about), with MFA; 404 for everyone else |
+| `privacy_case.follow` | privacy_case | whoever asked: about themselves, or about a child while they are its full guardian; 404 for everyone else |
 | `club.members.read` | club | the member register (P1.2): club managers and registrars (full), the board roles (limited); see "The member register" |
 | `club.members.manage` | club | registrars; club managers with MFA (pause, resume, end, change type) |
 | `club.members.export` | club | club managers and registrars, with MFA and a login in the last 15 minutes |

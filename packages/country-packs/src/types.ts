@@ -117,6 +117,8 @@ export interface CountryPack {
   /** ISO 3166-1 alpha-2. */
   code: string;
   ageRules: AgeRules;
+  /** Questions about personal data (P3.31, ADR 0091). */
+  dataProtection: DataProtectionRules;
   childPictures: ChildPictures;
   /**
    * Clothing sizes (P2.11, ADR 0058): the months the question "are the sizes
@@ -174,6 +176,13 @@ export interface CountryPack {
   budgets: BudgetRules;
   /** Paying people: account kinds and payment files (P3.9); none: by hand without accounts. */
   payouts?: PayoutRules;
+}
+
+export interface DataProtectionRules {
+  /** The supervisory authority: where to complain, and where an officer is notified. */
+  authority: { name: string; url: string; address: string };
+  /** Calendar months the club has to answer (GDPR art. 12(3)). */
+  answerMonths: number;
 }
 
 export interface DutyRules {

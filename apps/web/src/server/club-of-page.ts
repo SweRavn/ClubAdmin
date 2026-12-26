@@ -40,6 +40,7 @@ export const CLUB_OF_PAGE: Readonly<Record<string, Rule>> = {
   "/me/fees/[id]": "club",
   "/me/messages/[id]": "club",
   "/me/payments/[id]": "club",
+  "/me/privacy/questions/[id]": "club",
 };
 
 /** Addresses with an ID that belong to no club of the viewer's, and why. */

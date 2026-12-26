@@ -39,6 +39,7 @@ export const FUNCTIONS = {
   myNotificationSettings: { href: "/me/notifications/settings" },
   myCalendar: { href: "/me/calendar" },
   myPrivacy: { href: "/me/privacy" },
+  myPrivacyQuestions: { href: "/me/privacy/questions" },
   myExport: { href: "/me/privacy#exports-title" },
   myDeletion: { href: "/me/privacy/delete" },
   myProtection: { href: "/me/privacy#protected-identity" },
@@ -304,6 +305,10 @@ export const FUNCTIONS = {
     feature: "billing",
   },
   // Privacy, logs and safety.
+  clubDataProtection: {
+    href: "/clubs/[clubId]/data-protection",
+    any: ["club.privacy.cases.manage", "club.roles.manage", "club.managers.claim"],
+  },
   clubAudit: { href: "/clubs/[clubId]/audit", any: ["club.audit.read"] },
   clubHistory: { href: "/clubs/[clubId]/history", any: ["club.history.read"] },
   clubProtected: { href: "/clubs/[clubId]/protected", any: ["club.profile_views.read"] },
@@ -511,6 +516,8 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/clubs/[clubId]/roles/[roleId]": "one role",
   "/clubs/[clubId]/roles/holders": "one permission, from the roles",
   "/clubs/[clubId]/safeguarding/[reportId]": "one case",
+  "/clubs/[clubId]/data-protection/[caseId]": "one question",
+  "/me/privacy/questions/[clubId]/[caseId]": "one question of one's own",
   "/clubs/[clubId]/training/[itemId]": "one exercise",
   "/clubs/[clubId]/training/[itemId]/edit": "one exercise",
   "/clubs/[clubId]/training/[itemId]/share": "one exercise",

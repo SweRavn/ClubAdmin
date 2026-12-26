@@ -9,8 +9,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { checkoutOrigins, isTestServer } from "./server/config.ts";
 import { PATH_HEADER } from "./server/data.ts";
 import {
+  isPublicFormPath,
   isPublicPagePath,
-  isPublicReportPath,
   isPublicTrainingPath,
   PUBLIC_PAGE_HEADER,
 } from "./server/public-path.ts";
@@ -69,7 +69,7 @@ function publicPage(request: NextRequest): NextResponse {
     development: process.env.NODE_ENV === "development",
     formActions: [],
     publicPage: true,
-    publicForm: isPublicReportPath(request.nextUrl.pathname),
+    publicForm: isPublicFormPath(request.nextUrl.pathname),
     publicForms: isPublicTrainingPath(request.nextUrl.pathname),
   });
   const requestHeaders = new Headers(request.headers);

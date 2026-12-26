@@ -878,6 +878,13 @@
       "breakpoints": true
     },
     {
+      "idx": 152,
+      "version": "7",
+      "when": 1802304000000,
+      "tag": "0152_data_protection_contact",
+      "breakpoints": true
+    },
+    {
       "idx": 153,
       "version": "7",
       "when": 1802390400000,

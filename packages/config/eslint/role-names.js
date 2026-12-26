@@ -12,6 +12,7 @@ const ROLE_NAMES = new Set([
   "registrar",
   "safeguarding_officer",
   "communications",
+  "data_protection_contact",
   "staff",
   "head_coach",
   "assistant_coach",

@@ -13,6 +13,7 @@ import {
   PublicGroupSchema,
   PublicPostListSchema,
   PublicPostSchema,
+  PublicPrivacyFormSchema,
   PublicPrivacyPolicySchema,
   PublicSiteSchema,
   PublicSquadSchema,
@@ -93,6 +94,10 @@ export const getPublicDocuments = cache((slug: string) =>
   found(slug, "documents", PublicDocumentListSchema),
 );
 /** Null: the club has not published a privacy policy. */
+/** The form for questions about personal data (P3.31). */
+export const getPublicPrivacyForm = cache((slug: string) =>
+  found(slug, "privacy", PublicPrivacyFormSchema),
+);
 export const getPublicPolicy = cache((slug: string) =>
   read(slug, "privacy-policy", PublicPrivacyPolicySchema),
 );

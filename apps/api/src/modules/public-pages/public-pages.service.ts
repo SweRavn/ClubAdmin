@@ -173,6 +173,11 @@ export class PublicPagesService {
     });
   }
 
+  /** The club behind an address whose page everyone may read; not found otherwise. */
+  async clubOf(slug: string): Promise<string> {
+    return (await this.page(slug, null, (_tx, site) => Promise.resolve({ id: site.clubId }))).id;
+  }
+
   contacts(slug: string): Promise<PublicContactList> {
     return this.page(slug, "contacts", (tx, site) => this.deps.reader.contacts(tx, site));
   }

@@ -7,7 +7,7 @@
 
 import { enumKey } from "@laganda/i18n";
 import { type BoardSettingKey, CONSENT_PURPOSES } from "@laganda/shared";
-import { foldClass, secondaryButtonClass, TextLink } from "@laganda/ui/links";
+import { foldClass, LinkButton, secondaryButtonClass, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, inputClass } from "../../../../../components/action-form.tsx";
@@ -86,6 +86,17 @@ export default async function ClubPrivacyPage({ params, searchParams }: Params) 
             ))}
           </p>
         ) : null}
+      </section>
+
+      {/* P3.31 (ADR 0091): in the notice members and guardians read. */}
+      <section aria-labelledby="ask" className="space-y-2">
+        <h2 id="ask" className="text-xl font-semibold">
+          {t("dataProtection.ask.title")}
+        </h2>
+        <p className="text-sm">{t("dataProtection.ask.short")}</p>
+        <LinkButton href={`/me/privacy/questions?clubId=${clubId}`} data-testid="ask-about-data">
+          {t("dataProtection.ask.open")}
+        </LinkButton>
       </section>
 
       <section aria-labelledby="rules" className="space-y-2">

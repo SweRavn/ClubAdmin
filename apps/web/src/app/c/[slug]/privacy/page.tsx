@@ -4,7 +4,12 @@ import { isIndexable } from "@laganda/shared";
 import { getTranslations } from "next-intl/server";
 
 import { PublicHeading, PublicPageTitle } from "../../../../components/public-site.tsx";
-import { getPublicPolicy, getPublicSite, publicMetadata } from "../../../../server/public-pages.ts";
+import {
+  getPublicPolicy,
+  getPublicSite,
+  publicLinks,
+  publicMetadata,
+} from "../../../../server/public-pages.ts";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,9 +25,10 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function PublicPrivacyPage({ params }: Props) {
   const { slug } = await params;
-  const [site, policy, t] = await Promise.all([
+  const [site, policy, links, t] = await Promise.all([
     getPublicSite(slug),
     getPublicPolicy(slug),
+    publicLinks(slug),
     getTranslations(),
   ]);
   return (
@@ -39,6 +45,20 @@ export default async function PublicPrivacyPage({ params }: Props) {
       ) : (
         <p>{t("publicSite.noPolicy")}</p>
       )}
+      <section className="max-w-prose space-y-2">
+        <PublicHeading site={site}>{t("dataProtection.ask.title")}</PublicHeading>
+        <p>{t("dataProtection.ask.short")}</p>
+        <p>
+          <a
+            href={links("privacy/ask")}
+            rel="nofollow"
+            className="text-accent underline"
+            data-testid="public-privacy-link"
+          >
+            {t("dataProtection.ask.open")}
+          </a>
+        </p>
+      </section>
     </>
   );
 }

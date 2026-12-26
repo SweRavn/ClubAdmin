@@ -472,7 +472,8 @@
     "safeguarding_officer": "Trygghetsansvarlig",
     "communications": "Kommunikasjon",
     "staff": "Ansatt",
-    "kit_manager": "Klesansvarlig"
+    "kit_manager": "Klesansvarlig",
+    "data_protection_contact": "Personvernkontakt"
   },
   "functions": {
     "member": "Medlem",
@@ -764,6 +765,10 @@
     "contentReport": {
       "subject": "Svar på rapporten din om «{title}»",
       "body": "Du rapporterte «{title}» på {product}.\n\n{decision, select, hide {Vi har skjult innholdet.} other {Vi har latt innholdet være.}}\n\nHvorfor:\n{reason}\n\n{hasContact, select, yes {Mener du at det er feil? Skriv til {contact}.\n\n} other {}}Vi har nå slettet e-postadressen din."
+    },
+    "privacyAnswer": {
+      "subject": "Svar på spørsmålet ditt om personopplysninger",
+      "body": "Du har spurt {club} om personopplysninger. Her er svaret:\n\n{text}\n\nSpørsmålet ditt har referansen {reference}.{hasForm, select, yes { Vil du skrive mer, bruk skjemaet og oppgi referansen: {url}} other {}}\n\nDet går ikke an å svare på denne e-posten."
     }
   },
   "profileForm": {
@@ -1509,7 +1514,14 @@
     "support_case_full": "Saken har ikke plass til flere meldinger. Skriv en ny.",
     "support_case_not_yours": "Ta hånd om saken først.",
     "support_case_yours": "Du har allerede hånd om saken.",
-    "support_access_missing": "Klubben har ikke gitt deg tilgang, eller så er den utløpt."
+    "support_access_missing": "Klubben har ikke gitt deg tilgang, eller så er den utløpt.",
+    "privacy_case_limit": "Det har kommet mange spørsmål det siste døgnet. Prøv igjen i morgen.",
+    "privacy_case_nobody": "Ingen andre i klubben kan ta imot spørsmålet. Gi noen rollen Personvernkontakt først.",
+    "privacy_case_not_opened": "Åpne saken før du leser eller svarer.",
+    "privacy_case_closed": "Saken er allerede avsluttet. Last inn siden på nytt.",
+    "privacy_case_not_answered": "Svar på spørsmålet før du avslutter saken.",
+    "privacy_case_full": "Samtalen er for lang for flere meldinger. Start et nytt spørsmål.",
+    "privacy_case_no_email": "Serveren kan ikke sende e-post akkurat nå, så svaret ville ikke kommet fram. Ingenting er lagret."
   },
   "memberExport": {
     "columns": {
@@ -3119,6 +3131,28 @@
           "body": "Åpne den for å lese."
         }
       }
+    },
+    "privacy_case": {
+      "received": {
+        "title": "Et spørsmål om personopplysninger venter",
+        "body": "Åpne det og svar i tide. {club}"
+      },
+      "due_soon": {
+        "title": "Et spørsmål om personopplysninger trenger svar snart",
+        "body": "Siste dag er innen en uke. {club}"
+      },
+      "overdue": {
+        "title": "Et spørsmål om personopplysninger har ikke fått svar i tide",
+        "body": "Sørg for at noen svarer så snart som mulig. {club}"
+      },
+      "answered": {
+        "title": "Du har fått svar på spørsmålet ditt om personopplysninger",
+        "body": "Les svaret, og skriv igjen hvis noe er uklart. {club}"
+      },
+      "opened": {
+        "title": "Spørsmålet ditt om personopplysninger er åpnet",
+        "body": "Den som svarer på spørsmålene, ser nå hvem du er. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3620,7 +3654,8 @@
       "trainingItems": "Øvelser og treningsøkter",
       "publicPosts": "Innlegg på nettsiden",
       "publicAppearances": "Hvor personen vises på nettsiden",
-      "supportMessages": "Det du har skrevet til support"
+      "supportMessages": "Det du har skrevet til support",
+      "privacyCases": "Spørsmål om personopplysninger"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3850,7 +3885,8 @@
       "public_squads": "Tropper på nettsiden",
       "public_post_approval": "Hvem som godkjenner innlegg",
       "public_children_months": "Måneder barn vises i innlegg",
-      "guardian_confirmed_at": "Foresattes ja"
+      "guardian_confirmed_at": "Foresattes ja",
+      "data_protection_officer": "Personvernombud"
     },
     "resources": {
       "person": "Person",
@@ -3906,7 +3942,9 @@
       "activity_callup_revocation": "Tilbakekalt innkalling",
       "person_clothing_sizes": "Klesstørrelser",
       "person_dietary_needs": "Kostopplysninger",
-      "support_case": "Supportsak"
+      "support_case": "Supportsak",
+      "privacy_case": "et spørsmål om personopplysninger",
+      "privacy_case_managers": "et spørsmål om personopplysninger"
     },
     "statuses": {
       "scheduled": "Planlagt",
@@ -4287,7 +4325,15 @@
       "support_access_settings_read": "{actor} åpnet klubbens innstillinger med tilgangen deres",
       "support_access_groups_read": "{actor} åpnet klubbens grupper med tilgangen deres",
       "support_access_roles_read": "{actor} åpnet klubbens roller med tilgangen deres",
-      "support_access_members_read": "{actor} åpnet medlemslisten med tilgangen deres"
+      "support_access_members_read": "{actor} åpnet medlemslisten med tilgangen deres",
+      "privacy_case_asked": "Et spørsmål om personopplysninger kom inn",
+      "privacy_case_asked_again": "Den som spurte om personopplysninger skrev igjen",
+      "privacy_case_opened": "{actor} åpnet et spørsmål om personopplysninger",
+      "privacy_case_answered": "{actor} svarte på et spørsmål om personopplysninger",
+      "privacy_case_closed": "Et spørsmål om personopplysninger ble avsluttet",
+      "privacy_case_sent_to_managers": "{actor} overlot et spørsmål om personopplysninger til de klubbansvarlige",
+      "privacy_case_officer_chosen": "{actor} utnevnte et personvernombud",
+      "privacy_case_officer_ended": "{actor} avsluttet et oppdrag som personvernombud"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -5469,6 +5515,11 @@
         "name": "Skrive til support",
         "description": "Kan skrive til support for klubben, lese sakene og gi support tilgang i noen timer.",
         "example": "Kan for eksempel spørre hvorfor en leder ikke ser gruppen sin."
+      },
+      "club_privacy_cases_manage": {
+        "name": "Svare på spørsmål om personopplysninger",
+        "description": "Tar imot spørsmål om personopplysninger fra medlemmer og andre, ser hvem som spør når saken åpnes og svarer i tide. Gir ikke tilgang til medlemsregisteret, helseopplysninger eller chatter.",
+        "example": "For eksempel klubbens personvernkontakt eller personvernombud."
       }
     }
   },
@@ -10812,6 +10863,12 @@
       "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender.",
       "support": "Klubbenes spørsmål. Du ser ingenting om en klubb før den har gitt deg tilgang, og alt du åpner, vises i loggen dens.",
       "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer."
+    },
+    "data-protection": {
+      "cases": "Spørsmål om personopplysninger fra medlemmer og andre. Svar senest den dagen som står ved spørsmålet.",
+      "case": "Åpne saken for å se hvem som spør og hva. Loggen viser at du åpnet den.",
+      "officer": "De fleste klubber klarer seg med en personvernkontakt. Et personvernombud er et eget oppdrag med regler i loven.",
+      "ask": "Du kan spørre hvilke opplysninger som finnes, be om retting eller be om at noe slettes. Klubben svarer innen en måned."
     }
   },
   "budgets": {
@@ -11965,6 +12022,14 @@
       "opsSuspensions": {
         "title": "Suspensjoner å bekrefte",
         "words": "operatør administrator innbrudd suspensjon bekrefte"
+      },
+      "myPrivacyQuestions": {
+        "title": "Spør klubben om opplysningene mine",
+        "words": "gdpr personopplysninger rette slette personvernombud klage"
+      },
+      "clubDataProtection": {
+        "title": "Personvern: spørsmål om personopplysninger",
+        "words": "gdpr personvernkontakt personvernombud sak innsyn"
       }
     }
   },
@@ -12044,7 +12109,9 @@
         "roles": "Hvem som gjør hva",
         "rolesIntro": "En rolle sier hva noen får gjøre, for eksempel kasserer eller sekretær. Gi rollene til dem som har oppgavene, når de er med i foreningen. Dere kan endre rollene og lage egne.",
         "rolesLink": "Se rollene og hva de får gjøre",
-        "giveRoles": "Gi noen en rolle"
+        "giveRoles": "Gi noen en rolle",
+        "contact": "Hvem som svarer om personopplysninger",
+        "contactIntro": "Velg gjerne en personvernkontakt: noen som svarer når et medlem spør om opplysningene sine. Inntil dere har valgt noen, får de klubbansvarlige spørsmålene."
       },
       "tools": {
         "title": "Verktøy",
@@ -12695,6 +12762,148 @@
       "closed": "Saken er avsluttet.",
       "access": "Support har tilgang.",
       "revoked": "Tilgangen er tatt tilbake."
+    }
+  },
+  "dataProtection": {
+    "title": "Personvern",
+    "intro": "Spørsmål til klubben om personopplysninger, og hvem som svarer på dem.",
+    "case": "Et spørsmål om personopplysninger",
+    "questions": "Spørsmål",
+    "deadline": "Svar så snart dere kan, senest {months, plural, one {en måned} other {# måneder}} etter at spørsmålet kom.",
+    "waitingCount": "Venter på svar ({count})",
+    "clubLate": "{count, plural, one {Ett spørsmål har} other {# spørsmål har}} ikke fått svar i tide. Snakk med personvernkontakten.",
+    "states": {
+      "waiting": "Venter på svar",
+      "answered": "Besvart",
+      "closed": "Avsluttet"
+    },
+    "myStates": {
+      "waiting": "Venter på svar",
+      "answered": "Du har fått svar",
+      "closed": "Avsluttet"
+    },
+    "empty": {
+      "waiting": "Ingen spørsmål venter på svar fra deg",
+      "answered": "Ingen besvarte spørsmål",
+      "closed": "Ingen avsluttede spørsmål"
+    },
+    "kinds": {
+      "question": "Et spørsmål om personopplysninger",
+      "access": "Få vite hvilke opplysninger som finnes",
+      "correction": "Rette en opplysning som er feil",
+      "erasure": "Slette opplysninger",
+      "objection": "Si nei til hvordan opplysninger brukes",
+      "video_removal": "Fjerne et bilde eller en film"
+    },
+    "outcomes": {
+      "done": "Ferdig",
+      "partly": "Delvis gjort",
+      "refused": "Avslag med begrunnelse",
+      "withdrawn": "Trengs ikke lenger"
+    },
+    "late": "Forsinket",
+    "notOpened": "Ikke åpnet",
+    "outsider": "Noen uten konto",
+    "aMember": "Et medlem",
+    "aboutPerson": "gjelder <who></who>",
+    "answerBy": "Svar senest {date}",
+    "askedOn": "Spurt {date}",
+    "more": "Vis flere",
+    "earlier": "Vis tidligere meldinger",
+    "contacts": "Hvem som svarer",
+    "nobody": "Ingen er valgt. Inntil da får de klubbansvarlige spørsmålene.",
+    "choose": "Gi noen rollen Personvernkontakt",
+    "change": "Endre hvem som har rollen",
+    "officer": "Personvernombud",
+    "officerWhat": "Hva innebærer det å være personvernombud?",
+    "officerDuties": "De fleste idrettsklubber trenger ikke personvernombud, men kan utnevne et. Da gjelder lovens regler for ombud:\n– Ombudet er uavhengig og får ikke instrukser om hvordan oppdraget skal utføres.\n– Ombudet kan ikke straffes for rådene sine.\n– Klubben melder ombudet til {authority}.\nKlubben har fortsatt ansvaret.",
+    "makeOfficer": "Utnevn til personvernombud",
+    "endOfficer": "Avslutt oppdraget som ombud",
+    "conflict": "Er også {tasks}. Et personvernombud skal ikke vurdere sine egne beslutninger, så velg helst noen andre. Dere bestemmer selv.",
+    "conflicts": {
+      "manager": "klubbansvarlig",
+      "chair": "leder",
+      "treasurer": "ansvarlig for økonomien"
+    },
+    "links": {
+      "title": "Mer om klubbens opplysninger",
+      "consents": "Samtykker og informasjon til medlemmer",
+      "retention": "Hvor lenge opplysninger lagres",
+      "audit": "Revisjonsloggen",
+      "publicForm": "Skjemaet for dem som ikke har konto"
+    },
+    "authority": "Den som ikke er fornøyd, kan klage til {name}:",
+    "from": "Fra",
+    "about": "Gjelder",
+    "emailAddress": "E-post",
+    "asked": "Spurt",
+    "lastDay": "Svar senest",
+    "reference": "Referanse",
+    "askedByChild": "Den som spør, er under 18 år. Foresatte ser ikke spørsmålet. Skriv så det er lett å forstå.",
+    "guardianEnded": "Den som spurte, er ikke lenger registrert som foresatt og kan ikke lese svaret her. Ikke gi ut opplysninger om barnet.",
+    "checkWho": "Du vet ikke hvem som har skrevet. Ikke gi ut opplysninger før du er sikker på hvem det er.",
+    "openWhat": "Åpne saken for å lese og svare. Det skrives i loggen at du har åpnet den.",
+    "open": "Åpne saken",
+    "conversation": "Samtalen",
+    "you": "Du",
+    "theAsker": "Den som spør",
+    "theClub": "Klubbens personvern",
+    "contactNamed": "{name}, klubbens personvern",
+    "emailed": "sendt på e-post",
+    "emailWaits": "på vei med e-post",
+    "answer": "Svar",
+    "answerByEmail": "Svaret sendes på e-post. Den som får det, ser ikke navnet ditt.",
+    "answerHere": "Den som spurte, får et varsel og leser svaret her i {product}.",
+    "yourAnswer": "Svaret ditt",
+    "showName": "Vis navnet mitt. Ellers står det at klubbens personvern svarer.",
+    "after": "Når svaret er sendt",
+    "keepOpen": "La saken være åpen, i tilfelle flere spørsmål",
+    "closeAs": "Avslutt: {outcome}",
+    "sendAnswer": "Send svaret",
+    "otherWays": "Avslutt eller overlat",
+    "closeAnswered": "Spørsmålet er besvart. Skriver personen igjen, åpnes saken på nytt.",
+    "closeWithdrawn": "Avslutt uten svar bare hvis spørsmålet ikke trengs lenger eller ikke er et ekte spørsmål.",
+    "close": "Avslutt saken",
+    "toManagersWhat": "Gjelder spørsmålet personvernkontakten? Da skal de klubbansvarlige svare. Du ser det ikke lenger etterpå.",
+    "toManagers": "Overlat til de klubbansvarlige",
+    "closedNote": "Saken er avsluttet. Den slettes 24 måneder etter at den ble avsluttet.",
+    "ask": {
+      "title": "Spør om opplysningene dine",
+      "one": "Spørsmålet ditt om personopplysninger",
+      "short": "Vil du vite hvilke opplysninger klubben har, rette noe eller få noe slettet? Skriv til klubben. Du får svar innen en måned.",
+      "open": "Still et spørsmål",
+      "intro": "Bare den i klubben som svarer på spørsmål om personopplysninger, leser det du skriver.",
+      "mine": "Spørsmålene dine",
+      "new": "Nytt spørsmål",
+      "noClub": "Du er ikke med i noen klubb. Har du spørsmål til en klubb, kan du bruke skjemaet på nettsiden dens.",
+      "club": "Hvilken klubb?",
+      "chooseClub": "Velg klubb",
+      "whose": "Hvem gjelder det?",
+      "myself": "Meg selv",
+      "what": "Hva vil du?",
+      "text": "Fortell mer",
+      "textHint": "Skriv hva du lurer på eller hva som er feil. Ikke skriv fødselsnummer eller helseopplysninger.",
+      "aboutContact": "Spørsmålet gjelder den som er personvernkontakt i klubben. Da får de klubbansvarlige det i stedet.",
+      "send": "Send spørsmålet",
+      "waits": "Personvernkontakten har spørsmålet. Du får svar senest {date}.",
+      "waitsManagers": "De klubbansvarlige har spørsmålet. Du får svar senest {date}.",
+      "opened": "Åpnet {date}.",
+      "addMore": "Vil du legge til noe?",
+      "reply": "Skriv igjen",
+      "replyHint": "Er noe uklart eller ikke riktig? Klubben får da en ny måned på seg til å svare.",
+      "sendMore": "Send"
+    },
+    "public": {
+      "intro": "Her kan du spørre {club} om personopplysninger selv om du ikke har konto. Svaret kommer på e-post.",
+      "haveAccount": "Har du en konto? Logg inn og spør der i stedet.",
+      "email": "E-postadressen din",
+      "emailHint": "Sjekk at den stemmer. Svaret sendes dit.",
+      "textHint": "Skriv hva du lurer på. Har du skrevet før, oppgi referansen du fikk. Ikke skriv fødselsnummer eller helseopplysninger.",
+      "kept": "Bare de som svarer, leser spørsmålet og adressen din. De slettes 24 måneder etter at saken er avsluttet.",
+      "sent": "Takk, spørsmålet ditt er sendt. Du får svar på e-post innen {months, plural, one {en måned} other {# måneder}}. Ta vare på referansen {reference}.",
+      "tooMany": "Det har kommet for mange spørsmål. Gå tilbake for å ta vare på det du skrev, og prøv igjen i morgen.",
+      "failed": "Det gikk ikke å sende spørsmålet. Gå tilbake og prøv igjen.",
+      "invalid": "Sjekk e-postadressen og at du har skrevet et spørsmål. Gå tilbake for å endre det du skrev."
     }
   }
 }

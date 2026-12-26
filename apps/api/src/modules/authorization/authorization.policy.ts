@@ -46,6 +46,20 @@ import type { Actor, GroupRef } from "./relationship-set.ts";
  */
 export type ProfileAccess = "self" | "admin" | "leader" | "member";
 
+/**
+ * Reads and writes in a case they asked (P3.31): about themselves, or about a
+ * child for as long as they may act for them. Nobody else's guardian: a child
+ * who asks with a login of their own asks alone.
+ */
+export const canFollowPrivacyCase = (
+  actor: Actor,
+  asked: { askedByPersonId: string | null; subjectPersonId: string | null },
+): boolean =>
+  !actor.onBehalfOf &&
+  asked.askedByPersonId === actor.personId &&
+  asked.subjectPersonId !== null &&
+  (asked.subjectPersonId === actor.personId || actor.isFullGuardianOf(asked.subjectPersonId));
+
 /** Reads a team cash desk (P3.8): its group's readers and keepers, the club's readers. */
 export function canReadCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
   return (
@@ -1121,6 +1135,43 @@ export const POLICIES: readonly Policy[] = [
   definePolicy("club.safeguarding.handle", "club", holdsInClub("club.safeguarding.handle"), {
     mfa: true,
   }),
+  // Questions about personal data (P3.31, ADR 0091): the contact's page, which
+  // the club managers and the chair open too (which cases each of them gets is
+  // decided case by case), and one case, for whoever gets it now and for
+  // whoever asked. A second factor: people write about private matters.
+  definePolicy(
+    "club.privacy.cases.manage",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.holds("club.privacy.cases.manage", resource.clubId) ||
+        actor.holds("club.roles.manage", resource.clubId) ||
+        actor.holds("club.managers.claim", resource.clubId)),
+    { mfa: true },
+  ),
+  definePolicy(
+    "club.privacy.cases.ask",
+    "club",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      (actor.isClubMember(resource.clubId) ||
+        actor.hasAnyClubRole(resource.clubId) ||
+        actor.isEmployee(resource.clubId) ||
+        actor.isGuardianOfClubMember(resource.clubId)),
+  ),
+  definePolicy(
+    "privacy_case.handle",
+    "privacy_case",
+    ({ actor, resource }) =>
+      !actor.onBehalfOf &&
+      resource.askedByPersonId !== actor.personId &&
+      resource.subjectPersonId !== actor.personId &&
+      resource.handlers.includes(actor.personId),
+    { mfa: true },
+  ),
+  definePolicy("privacy_case.follow", "privacy_case", ({ actor, resource }) =>
+    canFollowPrivacyCase(actor, resource),
+  ),
   // The file archive (P2.2): the lists show what the audiences let the
   // caller read; managing as canManageDocuments.
   definePolicy("club.documents.read", "club", ({ actor, resource }) =>

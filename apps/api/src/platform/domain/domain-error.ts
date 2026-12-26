@@ -28,6 +28,20 @@ export const DOMAIN_ERRORS = {
   range_too_large: "validation",
   /** A history read ran into the history pool's statement timeout. */
   history_timeout: "unavailable",
+  // Questions about personal data (P3.31, ADR 0091)
+  /** Too many questions from this person, or from outside to this club, today. */
+  privacy_case_limit: "rate-limited",
+  /** Nobody in the club could answer without answering a question about themselves. */
+  privacy_case_nobody: "conflict",
+  /** The conversation is read and answered after opening the case, which is logged. */
+  privacy_case_not_opened: "conflict",
+  privacy_case_closed: "conflict",
+  /** A question that waits is closed with an answer, or as withdrawn. */
+  privacy_case_not_answered: "conflict",
+  /** The conversation has as many messages as one can have. */
+  privacy_case_full: "conflict",
+  /** The server cannot send email: an answer to an outsider would reach nobody. */
+  privacy_case_no_email: "unavailable",
   // people
   protected_address: "validation",
   invalid_personal_identity_number: "validation",

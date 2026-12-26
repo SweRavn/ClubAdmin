@@ -173,7 +173,7 @@ club has roughly 10 named/central users plus generated players.
 | # | Person | Age | Has login | Relationships (what it tests) |
 |---|---|---|---|---|
 | 1 | **Anna Lindqvist** | 41 | yes | SVK: **chair** (board) + **club manager** + **registrar** (does the register's work herself, P1.15 A2). Parent of Elsa (SVK) and Oskar (IKN) → board role + parent in two clubs |
-| 2 | **Mikael Lindqvist** | 43 | yes | Parent of Elsa and Oskar; separate household from Anna (divorced) → two full guardians, separate addresses. SVK **supporting member** and **auditor** (revisor, P3.5): signs reopenings of a fiscal year as the auditor |
+| 2 | **Mikael Lindqvist** | 43 | yes | Parent of Elsa and Oskar; separate household from Anna (divorced) → two full guardians, separate addresses. SVK **supporting member** and **auditor** (revisor, P3.5): signs reopenings of a fiscal year as the auditor; SVK's **data protection contact** (P3.31) |
 | 3 | **Elsa Lindqvist** | 9 | **no** | SVK F2017 player → child without account, managed by guardians |
 | 4 | **Oskar Lindqvist** | 14 | yes | IKN P2012 player → teen with own login *and* guardians; was created by Anna as a child without email and **got his own email/login last year** (visible in history) |
 | 5 | **Erik Johansson** | 38 | yes | SVK F2017 **head coach**; IKN floorball F2015 **assistant coach**; parent of Maja → leader in two clubs + parent; background checks **valid** in SVK and IKN (P2.8) |
@@ -546,6 +546,12 @@ schedule (Ola left two years ago).
   `/me/sizes` (and in the app's Settings → Storlekar). Johan is SVK's
   "Klädansvarig": `/clubs/<svk>/sizes` lists every member's sizes and
   exports them. Try `/groups/<svk-f2017>/sizes` as Erik (give Elsa a number).
+- **Questions about personal data** (P3.31, ADR 0091,
+  `apps/api/src/seed/steps/privacy-cases.ts`, only with
+  `ENCRYPTION_MASTER_KEYS`): Mikael is SVK's data protection contact. Johan
+  asked three weeks ago what the club knows about him and has his answer;
+  Erik asked four days ago for Maja's birth date to be corrected, which waits
+  and is not opened. Log in as Mikael (with a second factor) to answer it.
 - **Dietary needs** (P3.4, `apps/api/src/seed/steps/dietary.ts`, only
   with `ENCRYPTION_MASTER_KEYS`): Sara recorded that Alva is vegetarian,
   Erik that Maja is gluten-free with a severe milk allergy, and Oskar (14,
