@@ -1089,6 +1089,15 @@ export async function replaceLines(
   await tx.execute(sql`
     DELETE FROM public.accounting_voucher_lines
     WHERE voucher_id = ${voucherId}::uuid AND club_id = app.current_club_id()`);
+  await insertLines(tx, voucherId, lines);
+}
+
+/** The lines of a voucher that has none yet. */
+export async function insertLines(
+  tx: Tx,
+  voucherId: string,
+  lines: readonly NewLine[],
+): Promise<void> {
   if (lines.length === 0) return;
   const col = <K extends keyof NewLine>(k: K) => lines.map((l) => l[k]);
   const nums = (values: readonly (number | null)[]) =>
