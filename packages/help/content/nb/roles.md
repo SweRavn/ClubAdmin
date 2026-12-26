@@ -18,6 +18,8 @@ updated: 2026-12-24
 
 En grupperolle gjelder i gruppen der den gis, ikke i undergruppene. Gi rollen i hver gruppe der personen skal ha den. Gruppeansvarlige har likevel alltid rettighetene sine også i undergruppene.
 
+Får noen en ny oppgave i gruppen? Åpne gruppens medlemmer og velg «Endre rolle» ved navnet. Den gamle rollen slutter når den nye begynner. Andre roller personen har i gruppen, blir værende.
+
 ## Klubbansvarlige og beskyttet identitet {#managers}
 
 Klubbansvarlige ser alltid hvilke medlemmer som har beskyttet identitet, men ikke opplysningene deres, med mindre de også har en rolle som gir det. Det trengs for å finne alle medlemmer og gi dem roller.

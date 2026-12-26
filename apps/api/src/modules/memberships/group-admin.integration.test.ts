@@ -220,3 +220,78 @@ describe("archiving a group with people in it", () => {
     expect(rows[0]).toEqual({ status: "withdrawn", closed_reason: "left_club" });
   });
 });
+
+describe("another role (P3.33)", () => {
+  const roleOf = async (club: Awaited<ReturnType<typeof buildClub>>, templateKey: string) => {
+    const role = await c.s.clubRoles.groupRole(club.ctx, { templateKey });
+    return {
+      id: role.id,
+      participates: role.permissions.includes("group.participate"),
+      guest: role.guest,
+    };
+  };
+  const open = async (groupId: string, personId: string) =>
+    (
+      await c.t.query<{ function: string; jersey_number: number | null; leads: boolean }>(
+        "admin",
+        `SELECT function, jersey_number, leads FROM group_memberships
+         WHERE group_id = $1 AND person_id = $2 AND valid_to IS NULL ORDER BY function`,
+        [groupId, personId],
+      )
+    ).rows;
+
+  it("ends the old role as the new one starts, and leaves the person's others", async () => {
+    const { club, team } = await clubWithTeam();
+    const person = await member(club);
+    const row = await c.s.memberships.addGroupMember(club.ctx, team.id, person.id, "member");
+    await c.s.memberships.addGroupMember(club.ctx, team.id, person.id, "team_manager");
+    const coach = await roleOf(club, "head_coach");
+    const changed = await c.s.memberships.changeGroupRole(club.ctx, team.id, row.id, coach);
+    expect(await open(team.id, person.id)).toEqual([
+      { function: "head_coach", jersey_number: null, leads: true },
+      { function: "team_manager", jersey_number: null, leads: true },
+    ]);
+    // Without a gap: the old one ends when the new one starts.
+    const { rows } = await c.t.query<{ same: boolean }>(
+      "admin",
+      `SELECT o.valid_to = n.valid_from AS same FROM group_memberships o, group_memberships n
+       WHERE o.id = $1 AND n.id = $2`,
+      [row.id, changed.id],
+    );
+    expect(rows[0]!.same).toBe(true);
+    expect(await auditActionsOf(c.t, row.id)).toContain("group.membership.ended");
+    expect(await auditActionsOf(c.t, changed.id)).toContain("group.membership.created");
+    // The same role again changes nothing; an ended one is not there; one they have already is refused.
+    expect((await c.s.memberships.changeGroupRole(club.ctx, team.id, changed.id, coach)).id).toBe(
+      changed.id,
+    );
+    await expect(
+      c.s.memberships.changeGroupRole(club.ctx, team.id, row.id, coach),
+    ).rejects.toSatisfy((e) => isDomainError(e, "not_found"));
+    await expect(
+      c.s.memberships.changeGroupRole(
+        club.ctx,
+        team.id,
+        changed.id,
+        await roleOf(club, "team_manager"),
+      ),
+    ).rejects.toSatisfy((e) => isDomainError(e, "already_in_group"));
+  });
+
+  it("needs a place for who starts to take part", async () => {
+    const { club, team } = await clubWithTeam();
+    await c.s.groups.updateGroup(club.ctx, team.id, { capacity: 1 });
+    const [player, coach] = [await member(club), await member(club)];
+    await c.s.memberships.addGroupMember(club.ctx, team.id, player.id, "member");
+    const row = await c.s.memberships.addGroupMember(club.ctx, team.id, coach.id, "head_coach");
+    const playing = await roleOf(club, "member");
+    await expect(
+      c.s.memberships.changeGroupRole(club.ctx, team.id, row.id, playing),
+    ).rejects.toSatisfy((e) => isDomainError(e, "group_full"));
+    expect(await open(team.id, coach.id)).toMatchObject([{ function: "head_coach" }]);
+    await c.s.memberships.changeGroupRole(club.ctx, team.id, row.id, playing, {
+      overCapacity: true,
+    });
+    expect(await open(team.id, coach.id)).toMatchObject([{ function: "member" }]);
+  });
+});

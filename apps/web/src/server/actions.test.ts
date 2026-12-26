@@ -65,3 +65,70 @@ describe("the club's carpool settings", () => {
     });
   });
 });
+
+describe("short forms (P3.33)", () => {
+  const ID = "0199a000-0000-7000-8001-000000000002";
+  const create = FORM_ACTIONS["create-activity"]!;
+  const base = {
+    groupId: ID,
+    kind: "training",
+    title: "Träning",
+    date: "2026-12-01",
+    startTime: "18:00",
+    endTime: "19:00",
+  };
+  const bodyOf = (values: Record<string, string>) =>
+    (create.call(form({ ...base, ...values })) as { body: Record<string, unknown> }).body;
+
+  it("send a match's own fields for a match only, or where the activity had them", () => {
+    const match = { opponent: "Motståndarna", homeAway: "home", competition: "Serien" };
+    expect(bodyOf(match)).not.toHaveProperty("opponent");
+    expect(bodyOf(match)).not.toHaveProperty("homeAway");
+    expect(bodyOf({ ...match, kind: "match" })).toMatchObject(match);
+    // One of the profile's own kinds: its base is not in the form.
+    expect(bodyOf({ ...match, kind: "profile.cup" })).toMatchObject(match);
+    expect(bodyOf({ ...match, matchFields: "1" })).toMatchObject(match);
+  });
+
+  it("send a written place only when another place is chosen", () => {
+    const place = { placeChoice: "1", locationText: "Skolan" };
+    expect(bodyOf({ ...place, locationId: "" })).not.toHaveProperty("locationText");
+    expect(bodyOf({ ...place, locationId: "other" })).toMatchObject({ locationText: "Skolan" });
+    expect(bodyOf({ ...place, locationId: ID })).toMatchObject({ locationId: ID });
+    // A form with only the field.
+    expect(bodyOf({ locationText: "Skolan" })).toMatchObject({ locationText: "Skolan" });
+  });
+
+  it("save the marks before saying that the list is done", () => {
+    const record = FORM_ACTIONS["record-attendance"]!;
+    const values = { activityId: ID, done: "1" };
+    const post = { path: `/api/v1/activities/${ID}/attendance/done`, method: "POST" };
+    expect(record.call(form(values))).toEqual(post);
+    expect(record.call(form({ ...values, [`mark.${ID}`]: "absent" }))).toMatchObject([
+      { method: "PUT", body: { marks: [{ personId: ID, status: "absent" }] } },
+      post,
+    ]);
+    expect(record.done(form({ ...values, back: "/x" }), { told: 2, arrived: 1 })).toBe(
+      "/x?told=2&arrived=1",
+    );
+  });
+
+  it("read only the chosen repetition", () => {
+    const series = FORM_ACTIONS["create-series"]!;
+    const call = series.call(
+      form({
+        groupId: ID,
+        title: "Träning",
+        startsOn: "2026-12-01",
+        endMode: "never",
+        freq: "daily",
+        ruleTime: "18:00",
+        // Left from when it was weekly.
+        "weekday.0": "2",
+        "startTime.0": "17:00",
+        "duration.0": "3",
+      }),
+    );
+    expect(call).toMatchObject({ body: { rule: { freq: "daily", startTime: "18:00" } } });
+  });
+});

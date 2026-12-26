@@ -173,6 +173,9 @@ export const DOMAIN_ERRORS = {
   activity_ended: "conflict",
   activity_not_started: "conflict",
   attendance_locked: "forbidden",
+  /** "Done" (P3.33): the club does not tell parents, or not now. */
+  absence_notices_off: "conflict",
+  absence_notices_closed: "conflict",
   correction_reason_required: "validation",
   not_a_club_member: "validation",
   recorded_at_out_of_range: "validation",

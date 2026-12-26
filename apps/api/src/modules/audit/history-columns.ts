@@ -449,6 +449,8 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       recorded_by_person_id: "hidden",
       recorded_at: "hidden",
       corrected_reason: text("corrected_reason"),
+      guardians_told: "name_only",
+      guardians_told_at: "hidden",
     },
   },
   {
@@ -682,6 +684,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
       write_to_leaders: "name_only",
+      absence_notices: "name_only",
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",

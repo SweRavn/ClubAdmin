@@ -16,6 +16,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { ChangeRole } from "../../../../../components/change-role.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { GroupActivityLine } from "../../../../../components/group-activity.tsx";
 import { LiveSearch, SubmitWithoutScript } from "../../../../../components/live-search.tsx";
@@ -114,6 +115,7 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
         {query.owner === "added" ? <Notice>{t("groupAdmin.ownerAdded")}</Notice> : null}
         {query.owner === "removed" ? <Notice>{t("groupAdmin.ownerRemoved")}</Notice> : null}
         {query.member === "added" ? <Notice>{t("groupAdmin.memberAdded")}</Notice> : null}
+        {query.member === "changed" ? <Notice>{t("groupAdmin.roleChanged")}</Notice> : null}
         {query.member === "ended" ? <Notice>{t("groupAdmin.membershipEnded")}</Notice> : null}
         {query.season === "saved" ? <Notice>{t("groupAdmin.seasonSaved")}</Notice> : null}
         {query.season === "created" ? <Notice>{t("groupAdmin.seasonCreated")}</Notice> : null}
@@ -225,9 +227,22 @@ export default async function ManageGroupPage({ params, searchParams }: Props) {
               <li key={m.person.id} className="flex flex-wrap items-center gap-3">
                 <PersonName person={m.person} protectedLabel={protectedLabel} />
                 {(m.memberships ?? m.functions.map((f) => ({ id: null, function: f }))).map(
-                  (ms) => (
-                    <span key={`${m.person.id}-${ms.function}`} className="flex items-center gap-1">
+                  (ms, _, all) => (
+                    <span
+                      key={ms.id ?? `${m.person.id}-${ms.function}`}
+                      className="flex flex-wrap items-center gap-1"
+                    >
                       <span className="text-sm text-muted">{fnLabel(ms.function)}</span>
+                      {ms.id && group.canManageMembers && !group.archived ? (
+                        <ChangeRole
+                          group={group}
+                          person={m.person}
+                          membership={ms}
+                          several={all.length > 1}
+                          on="manage"
+                          open={one(query.change) || undefined}
+                        />
+                      ) : null}
                       {ms.id && group.canManageMembers && !group.archived ? (
                         <ActionForm action="end-group-membership">
                           <input type="hidden" name="groupId" value={group.id} />

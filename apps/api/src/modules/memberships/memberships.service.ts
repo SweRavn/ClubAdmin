@@ -409,40 +409,127 @@ export class MembershipsService {
     return this.db.withTenant(context, async (tx) => {
       const group = await this.groups.lockGroupInTx(tx, groupId);
       if (group.archivedAt) throw new DomainError("group_archived");
-      let over = false;
-      let bypass: string | undefined;
-      let own: Awaited<ReturnType<typeof this.groups.waitlist.openEntryOfInTx>> = null;
-      if (options.role ? options.role.participates : fn === "member") {
-        own = await this.groups.waitlist.lockOpenEntryOfInTx(tx, groupId, personId);
-        // An offer or accepted entry of the person already holds their place.
-        const holdsPlace = own !== null && own.status !== "waiting";
-        const { capacity, occupied } = await this.groups.capacityInTx(tx, groupId);
-        over = !holdsPlace && capacity !== null && occupied >= capacity;
-        if (over && !options.overCapacity) throw new DomainError("group_full");
-        // Someone waiting other than the person themselves: a reason.
-        const waiting = await this.groups.waitlist.waitingCountInTx(tx, groupId);
-        if (waiting - (own?.status === "waiting" ? 1 : 0) > 0) {
-          bypass = options.queueBypassReason?.trim();
-          if (!bypass) throw new DomainError("queue_bypass_reason_required");
-        }
-      }
+      const takesPlace = options.role ? options.role.participates : fn === "member";
+      const place = takesPlace ? await this.requirePlaceInTx(tx, groupId, personId, options) : null;
       const row = await this.addToGroupInTx(tx, context, groupId, personId, fn, {
-        ...(bypass ? { queueBypassReason: bypass } : {}),
+        ...(place?.bypass ? { queueBypassReason: place.bypass } : {}),
         ...(options.role ? { roleId: options.role.id } : {}),
       });
-      // The person's own entry is settled: they are in the group now.
-      if (own) {
-        await this.groups.waitlist.admitInTx(tx, context, own, {
-          outOfOrderReason: null,
-          overCapacity: false,
+      if (place) await this.settlePlaceInTx(tx, context, row.id, place);
+      return row;
+    });
+  }
+
+  /** A place in the group for one more: free, or over its capacity; past the queue with a reason. */
+  private async requirePlaceInTx(
+    tx: Tx,
+    groupId: string,
+    personId: string,
+    options: { overCapacity?: boolean; queueBypassReason?: string },
+  ) {
+    const own = await this.groups.waitlist.lockOpenEntryOfInTx(tx, groupId, personId);
+    // An offer or accepted entry of the person already holds their place.
+    const holdsPlace = own !== null && own.status !== "waiting";
+    const { capacity, occupied } = await this.groups.capacityInTx(tx, groupId);
+    const over = !holdsPlace && capacity !== null && occupied >= capacity;
+    if (over && !options.overCapacity) throw new DomainError("group_full");
+    // Someone waiting other than the person themselves: a reason.
+    const waiting = await this.groups.waitlist.waitingCountInTx(tx, groupId);
+    let bypass: string | undefined;
+    if (waiting - (own?.status === "waiting" ? 1 : 0) > 0) {
+      bypass = options.queueBypassReason?.trim();
+      if (!bypass) throw new DomainError("queue_bypass_reason_required");
+    }
+    return { own, over, bypass };
+  }
+
+  private async settlePlaceInTx(
+    tx: Tx,
+    context: TenantContext,
+    membershipId: string,
+    place: Awaited<ReturnType<MembershipsService["requirePlaceInTx"]>>,
+  ): Promise<void> {
+    // The person's own entry is settled: they are in the group now.
+    if (place.own) {
+      await this.groups.waitlist.admitInTx(tx, context, place.own, {
+        outOfOrderReason: null,
+        overCapacity: false,
+      });
+    }
+    if (place.over) {
+      await audit.record(tx, {
+        action: "group.membership.created",
+        resourceType: "group_membership",
+        resourceId: membershipId,
+        changedFields: ["over_capacity"],
+      });
+    }
+  }
+
+  /**
+   * Another role for a member of the group (P3.33): the old role ends and the
+   * new one starts at once, so that the person is never outside the group.
+   * Their other roles in it, and their number and details where the new role
+   * takes part, stay. Someone who starts to take part needs a place, as when
+   * they are added.
+   */
+  changeGroupRole(
+    context: TenantContext,
+    groupId: string,
+    membershipId: string,
+    role: { id: string; participates: boolean; guest: boolean },
+    options: { overCapacity?: boolean; queueBypassReason?: string } = {},
+  ): Promise<GroupMembership> {
+    return this.db.withTenant(context, async (tx) => {
+      const group = await this.groups.lockGroupInTx(tx, groupId);
+      if (group.archivedAt) throw new DomainError("group_archived");
+      const old = await repo.findGroupMembership(tx, membershipId);
+      if (!old || old.groupId !== groupId || old.validTo) throw new DomainError("not_found");
+      if (old.roleId === role.id) return old;
+      const { personId } = old;
+      const place =
+        role.participates && !role.guest && !(old.participates && !old.guest)
+          ? await this.requirePlaceInTx(tx, groupId, personId, options)
+          : null;
+      await repo.endGroupMembership(tx, old.id);
+      let row: GroupMembership;
+      try {
+        row = await repo.insertGroupMembership(tx, {
+          clubId: context.clubId,
+          groupId,
+          personId,
+          roleId: role.id,
+          queueBypassReason: place?.bypass ?? null,
+          ...(role.participates
+            ? { jerseyNumber: old.jerseyNumber, profileFields: old.profileFields }
+            : {}),
         });
+      } catch (error) {
+        if (isUniqueViolation(error, "group_memberships_open_unique"))
+          throw new DomainError("already_in_group");
+        throw error;
       }
-      if (over) {
-        await audit.record(tx, {
-          action: "group.membership.created",
-          resourceType: "group_membership",
-          resourceId: row.id,
-          changedFields: ["over_capacity"],
+      await audit.record(tx, {
+        action: "group.membership.ended",
+        resourceType: "group_membership",
+        resourceId: old.id,
+        changedFields: ["valid_to"],
+      });
+      await audit.record(tx, {
+        action: "group.membership.created",
+        resourceType: "group_membership",
+        resourceId: row.id,
+        changedFields: ["role_id", ...(place?.bypass ? ["queue_bypass_reason"] : [])],
+      });
+      if (place) await this.settlePlaceInTx(tx, context, row.id, place);
+      await outbox.publish(tx, "membership.changed", { clubId: context.clubId, personId });
+      // They were in the group already: only a new leader is news (automations, P3.10).
+      if (row.leads && !old.leads) {
+        await outbox.publish(tx, "group.member.added", {
+          clubId: context.clubId,
+          groupId,
+          personId,
+          membershipId: row.id,
         });
       }
       return row;

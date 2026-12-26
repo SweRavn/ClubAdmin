@@ -4,6 +4,7 @@
 import { LinkButton } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
+import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { GroupPart, groupPartLabel } from "../../../../../components/group-header.tsx";
 import { GroupPeople } from "../../../../../components/group-people.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -33,7 +34,13 @@ export default async function GroupMembersPage({ params, searchParams }: Props) 
     <GroupPart
       groupId={groupId}
       part="members"
-      content={<GroupPeople group={group} limit={pageSize(query.limit)} />}
+      content={
+        <GroupPeople
+          group={group}
+          limit={pageSize(query.limit)}
+          change={typeof query.change === "string" ? query.change : undefined}
+        />
+      }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PageHeading helpTopic="groups.home">{label}</PageHeading>
@@ -55,6 +62,8 @@ export default async function GroupMembersPage({ params, searchParams }: Props) 
           </div>
         ) : null}
       </div>
+      {query.member === "changed" ? <Notice>{t("groupAdmin.roleChanged")}</Notice> : null}
+      <FormError code={query.error} />
       {adds ? <p className="max-w-prose text-sm text-muted">{t("group.guestHint")}</p> : null}
     </GroupPart>
   );

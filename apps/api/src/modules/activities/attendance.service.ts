@@ -9,12 +9,14 @@
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import {
+  type ActivityCancellation,
   type AttendanceRole,
   type AttendanceStatus,
   attendanceWindow,
   CALENDAR_MAX_DAYS,
   CLOCK_SKEW_MINUTES,
   type GrantHint,
+  NOTICE_HORIZON_DAYS,
   OFFLINE_MAX_AGE_DAYS,
   type PartCounts,
   type RecordAttendanceInput,
@@ -37,6 +39,7 @@ import type { HintInput } from "../grants/index.ts";
 import type { GroupPartRow, GroupPartsService } from "../groups/index.ts";
 import type { MembershipsService } from "../memberships/index.ts";
 import type { PeopleService } from "../people/index.ts";
+import { type AbsenceNotices, absenceNoticesInTx } from "./absence-notices.ts";
 import * as repo from "./activities.repository.ts";
 import * as records from "./attendance.repository.ts";
 import {
@@ -112,6 +115,8 @@ export interface AttendanceView {
   /** The groups' parts in order (P3.23), with who is in them. */
   parts: GroupPartRow[];
   hints: GrantHint[];
+  /** What "Done" would tell the parents (P3.33); null where the club has not turned it on. */
+  absenceNotices: AbsenceNotices | null;
 }
 
 export interface AttendanceEntry {
@@ -412,7 +417,7 @@ export class AttendanceService {
     const { view, inputs } = await this.db.withTenant(context, async (tx) => {
       const activity = await repo.findActivity(tx, activityId);
       if (!activity) throw new DomainError("not_found");
-      return this.attendanceView(tx, activity);
+      return this.attendanceView(tx, context, activity);
     });
     return this.withHints(context, view, inputs);
   }
@@ -570,12 +575,78 @@ export class AttendanceService {
         }
         await outbox.publish(tx, "attendance.recorded", { clubId: context.clubId, activityId });
       }
-      const { view, inputs } = await this.attendanceView(tx, activity);
+      const { view, inputs } = await this.attendanceView(tx, context, activity);
       return { view, inputs, stale: [...new Set(stale)] };
     });
     return {
       attendance: await this.withHints(context, result.view, result.inputs),
       stale: result.stale,
+    };
+  }
+
+  /**
+   * The leader says that the list is done (P3.33, ADR 0035): the parents of
+   * the children who were expected and did not come are told, and those who
+   * heard that of a child who came after all. Each is told once: pressed
+   * again, only what is new. Only where the club has turned it on, from the
+   * start until a day after the end.
+   */
+  async finishAttendance(
+    context: TenantContext,
+    activityId: string,
+    rights: AttendanceRights,
+  ): Promise<{ attendance: AttendanceView; told: number; arrived: number }> {
+    const result = await this.db.withTenant(context, async (tx) => {
+      const activity = await repo.lockActivity(tx, activityId);
+      if (!activity) throw new DomainError("not_found");
+      if (activity.status === "cancelled") throw new DomainError("activity_cancelled");
+      const { view, inputs } = await this.attendanceView(tx, context, activity);
+      if (!rights.leads || view.locked) throw new DomainError("attendance_locked");
+      const notices = view.absenceNotices;
+      if (!notices) throw new DomainError("absence_notices_off");
+      if (!notices.open) throw new DomainError("absence_notices_closed");
+      const { absent, arrived } = notices;
+      if (absent.length + arrived.length > 0) {
+        await records.setGuardiansTold(
+          tx,
+          context.clubId,
+          activityId,
+          [...absent, ...arrived],
+          this.now(),
+        );
+        await audit.record(tx, {
+          action: "attendance.guardians_told",
+          resourceType: "activity",
+          resourceId: activityId,
+          changedFields: ["guardians_told"],
+        });
+        await outbox.publish(tx, "attendance.done", {
+          clubId: context.clubId,
+          activityId,
+          byPersonId: actorPersonId(context),
+          absent,
+          arrived,
+        });
+      }
+      return {
+        view: {
+          ...view,
+          absenceNotices: {
+            ...notices,
+            absent: [],
+            arrived: [],
+            told: [...notices.told, ...absent],
+          },
+        },
+        inputs,
+        told: absent.length,
+        arrived: arrived.length,
+      };
+    });
+    return {
+      attendance: await this.withHints(context, result.view, result.inputs),
+      told: result.told,
+      arrived: result.arrived,
     };
   }
 
@@ -647,6 +718,18 @@ export class AttendanceService {
       ...rest,
       sessions: rest.sessions.map((s) => ({ ...s, hints: hints.get(s.session.activityId) ?? [] })),
     };
+  }
+
+  /** How many are told if the activity is cancelled now (P3.33): as the worker sends (P1.7). */
+  cancellation(context: TenantContext, activityId: string): Promise<ActivityCancellation> {
+    return this.db.withTenant(context, async (tx) => {
+      const activity = await repo.findActivity(tx, activityId);
+      if (!activity) throw new DomainError("not_found");
+      const ahead = activity.startsAt.getTime() - this.now().getTime();
+      if (ahead <= 0) return { recipients: 0, untold: "started" };
+      if (ahead > NOTICE_HORIZON_DAYS * DAY_MS) return { recipients: 0, untold: "far_ahead" };
+      return { recipients: await records.scheduleRecipientCount(tx, activityId), untold: null };
+    });
   }
 
   // --- Internals ----------------------------------------------------------------------
@@ -1060,6 +1143,7 @@ export class AttendanceService {
 
   private async attendanceView(
     tx: Tx,
+    context: TenantContext,
     activity: repo.ActivityRow,
   ): Promise<{ view: AttendanceView; inputs: HintInput[] }> {
     const club = await this.clubs.getClubInTx(tx, activity.clubId);
@@ -1112,6 +1196,10 @@ export class AttendanceService {
         leaders: entries.filter((e) => e.role === "leader"),
         parts: await this.partsOfInTx(tx, activity.id),
         hints: [],
+        absenceNotices:
+          club.absenceNotices && open && !locked
+            ? await absenceNoticesInTx(tx, activity, entries, actorPersonId(context), this.now())
+            : null,
       },
       inputs,
     };

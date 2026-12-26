@@ -147,6 +147,8 @@ const NOTICE_PARAMS = [
   "uploaded",
   "answered",
   "stale",
+  "told",
+  "arrived",
   "rows",
   "draft",
   "qrows",

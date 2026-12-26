@@ -9,6 +9,7 @@
 import { createApiClient } from "@laganda/api-client";
 import type { GroupMemberList } from "@laganda/shared";
 import { DataList, type Page } from "@laganda/ui/data-list";
+import { LinkButton } from "@laganda/ui/links";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -54,7 +55,21 @@ export function GroupRoster({
           return data!;
         }}
         getKey={(entry) => entry.person.id}
-        renderItem={(entry) => <RosterEntry entry={entry} clubId={clubId} texts={texts} />}
+        renderItem={(entry) => (
+          <RosterEntry entry={entry} clubId={clubId} texts={texts}>
+            {/* A long roster has the form where the members are managed. */}
+            {texts.changeRole &&
+              entry.memberships?.map((m) => (
+                <LinkButton
+                  key={m.id}
+                  look="quiet"
+                  href={`/groups/${groupId}/manage?change=${m.id}#role-${m.id}`}
+                >
+                  {texts.changeRole}
+                </LinkButton>
+              ))}
+          </RosterEntry>
+        )}
         labels={{ loadMore: texts.loadMore, loading: texts.loading, failed: texts.failed }}
       />
     </QueryClientProvider>

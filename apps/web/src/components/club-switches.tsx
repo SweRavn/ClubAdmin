@@ -56,6 +56,38 @@ export async function ClubMatchSettings({ club, back }: Props) {
   );
 }
 
+/** P3.33 (ADR 0035): "Done" in attendance tells the parents of a child who did not come. */
+export async function ClubAttendanceSettings({ club, back }: Props) {
+  if (!club.attendanceSettings) return null;
+  const t = await getTranslations("attendance.absence");
+  return (
+    <section className="space-y-3" data-testid="club-attendance-settings">
+      <h2 className="text-lg font-semibold">{t("settingTitle")}</h2>
+      <p className="text-sm text-muted">{t("settingIntro")}</p>
+      <ActionForm action="update-club-attendance-settings" className="flex flex-wrap gap-2">
+        <input type="hidden" name="clubId" value={club.id} />
+        <input type="hidden" name="back" value={back} />
+        {([true, false] as const).map((value) => {
+          const on = club.attendanceSettings?.absenceNotices === value;
+          return (
+            <button
+              key={String(value)}
+              type="submit"
+              name="absenceNotices"
+              value={String(value)}
+              aria-pressed={on}
+              className={on ? buttonClass : secondaryButtonClass}
+              data-testid={`absence-notices-${value ? "on" : "off"}`}
+            >
+              {t(value ? "on" : "off")}
+            </button>
+          );
+        })}
+      </ActionForm>
+    </section>
+  );
+}
+
 /** P3.33 (ADR 0047): "Write to the leaders" on the pages of groups and activities. */
 export async function ClubChatSettings({ club, back }: Props) {
   if (!club.chatSettings) return null;

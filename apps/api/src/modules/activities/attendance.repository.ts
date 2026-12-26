@@ -8,6 +8,7 @@ import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
   AttendanceRole,
   AttendanceStatus,
+  GuardiansTold,
   ResponseMode,
   ResponseStatus,
 } from "@laganda/shared";
@@ -34,6 +35,8 @@ export interface MarkRow {
   recordedByPersonId: string;
   recordedAt: Date;
   correctedReason: string | null;
+  /** What the guardians were told last (P3.33). */
+  guardiansTold: GuardiansTold | null;
 }
 
 export interface RosterRow {
@@ -603,7 +606,7 @@ export async function answersOf(
 
 // --- Attendance -------------------------------------------------------------------
 
-const MARK_COLUMNS = sql`id, person_id, status, role, guest, recorded_by_person_id, recorded_at, corrected_reason`;
+const MARK_COLUMNS = sql`id, person_id, status, role, guest, recorded_by_person_id, recorded_at, corrected_reason, guardians_told`;
 
 function toMark(r: {
   id: string;
@@ -614,6 +617,7 @@ function toMark(r: {
   recorded_by_person_id: string;
   recorded_at: string | Date;
   corrected_reason: string | null;
+  guardians_told: GuardiansTold | null;
 }): MarkRow {
   return {
     id: r.id,
@@ -624,6 +628,7 @@ function toMark(r: {
     recordedByPersonId: r.recorded_by_person_id,
     recordedAt: new Date(r.recorded_at),
     correctedReason: r.corrected_reason,
+    guardiansTold: r.guardians_told,
   };
 }
 
@@ -670,6 +675,47 @@ export async function upsertMarks(
       role = EXCLUDED.role, guest = EXCLUDED.guest,
       recorded_by_person_id = EXCLUDED.recorded_by_person_id,
       recorded_at = EXCLUDED.recorded_at, corrected_reason = EXCLUDED.corrected_reason`);
+}
+
+// --- "Done": telling the parents (P3.33) --------------------------------------------
+
+/** Who hears about a child: a guardian, only the person who asks, or nobody. */
+export type Reached = "guardian" | "self" | "none";
+
+/** The children among these people of the club, with who hears about them (never someone of age). */
+export async function childrenAndGuardians(
+  tx: Tx,
+  personIds: readonly string[],
+  exceptPersonId: string,
+): Promise<Map<string, Reached>> {
+  if (personIds.length === 0) return new Map();
+  const { rows } = await tx.execute<{ person_id: string; reached: Reached }>(sql`
+    SELECT person_id, reached
+    FROM app.children_and_guardians(${uuidArray(personIds)}::uuid[], ${exceptPersonId}::uuid)`);
+  return new Map(rows.map((r) => [r.person_id, r.reached]));
+}
+
+/** Keeps that the guardians of these people have been told what the marks say now. */
+export async function setGuardiansTold(
+  tx: Tx,
+  clubId: string,
+  activityId: string,
+  personIds: readonly string[],
+  at: Date,
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.attendance_records
+    SET guardians_told = status, guardians_told_at = ${at.toISOString()}::timestamptz
+    WHERE club_id = ${clubId} AND activity_id = ${activityId}
+      AND person_id = ANY (${uuidArray(personIds)}::uuid[]) AND status IN ('absent', 'present')`);
+}
+
+/** How many people hear of a change to this activity: its participants and their guardians. */
+export async function scheduleRecipientCount(tx: Tx, activityId: string): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(sql`
+    SELECT app.count_schedule_recipients(ARRAY(
+      SELECT r.person_id FROM (${rosterQuery([activityId])}) r WHERE r.role = 'participant')) AS n`);
+  return rows[0]!.n;
 }
 
 // --- Group summaries --------------------------------------------------------------

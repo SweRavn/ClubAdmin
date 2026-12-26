@@ -10,10 +10,21 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { getGroupMembers } from "../server/data.ts";
 import { detailText, withValues } from "./activity-profiles.tsx";
+import { ChangeRole } from "./change-role.tsx";
 import { LazyGroupRoster } from "./lazy-group-roster.tsx";
 import { RosterEntry } from "./roster-entry.tsx";
 
-export async function GroupPeople({ group, limit }: { group: GroupDetail; limit: number }) {
+export async function GroupPeople({
+  group,
+  limit,
+  change,
+}: {
+  group: GroupDetail;
+  limit: number;
+  /** The membership whose role is being changed (P3.33). */
+  change?: string | undefined;
+}) {
+  const manages = group.canManageMembers && !group.archived;
   const [t, locale, roster] = await Promise.all([
     getTranslations(),
     getLocale(),
@@ -46,6 +57,7 @@ export async function GroupPeople({ group, limit }: { group: GroupDetail; limit:
     ) as Record<GroupFunction, string>,
     otherFunction: t("common.other"),
     guest: t("invitees.guest"),
+    ...(manages ? { changeRole: t("groupAdmin.changeRole") } : {}),
   };
 
   return (
@@ -138,7 +150,21 @@ export async function GroupPeople({ group, limit }: { group: GroupDetail; limit:
                       clubId={group.clubId}
                       texts={rosterTexts}
                       details={details[entry.person.id]}
-                    />
+                    >
+                      {manages
+                        ? entry.memberships?.map((m, _, all) => (
+                            <ChangeRole
+                              key={m.id}
+                              group={group}
+                              person={entry.person}
+                              membership={m}
+                              several={all.length > 1}
+                              on="members"
+                              open={change}
+                            />
+                          ))
+                        : null}
+                    </RosterEntry>
                   </li>
                 ))}
               </ul>

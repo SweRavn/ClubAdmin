@@ -405,7 +405,9 @@ function clearable(
 /** A club location, or a free-text place, or neither. */
 const placeOf = (form: FormData, clear: boolean) => {
   const locationId = id(form, "locationId");
-  const locationText = text(form, "locationText");
+  // In a list with "another place", a text is only meant when that is chosen (P3.33).
+  const meant = text(form, "placeChoice") !== "1" || text(form, "locationId") === "other";
+  const locationText = meant ? text(form, "locationText") : "";
   if (locationId) return { locationId, ...(clear ? { locationText: null } : {}) };
   if (locationText) return { locationText, ...(clear ? { locationId: null } : {}) };
   return clear ? { locationId: null, locationText: null } : {};
@@ -473,7 +475,12 @@ function activityFieldsOf(form: FormData, clear: boolean) {
   const endsAt = instant(form, "date", "endTime");
   if (!startsAt || !endsAt) return null;
   const meetAt = text(form, "meetTime") ? instant(form, "date", "meetTime") : null;
-  const homeAway = oneOf(HOME_AWAY, text(form, "homeAway"));
+  // A match's own fields are hidden for the other kinds, but still sent
+  // (P3.33); an activity that has them already shows and keeps them.
+  const match =
+    !["training", "meeting", "other"].includes(text(form, "kind")) ||
+    text(form, "matchFields") === "1";
+  const homeAway = match ? oneOf(HOME_AWAY, text(form, "homeAway")) : null;
   const transportMode = oneOf(TRANSPORT_MODES, text(form, "transportMode"));
   const responseMode = oneOf(RESPONSE_MODES, text(form, "responseMode"));
   // The answer deadline (P2.7b): a date and time in the club's time zone; a date
@@ -493,7 +500,12 @@ function activityFieldsOf(form: FormData, clear: boolean) {
     ...(homeAway ? { homeAway } : clear ? { homeAway: null } : {}),
     ...returnMinutesOf(form, clear),
     ...(transportMode ? { transportMode } : clear ? { transportMode: null } : {}),
-    ...clearable(form, ["notes", "leaderNotes", "meetPlace", "opponent", "competition"], clear),
+    ...clearable(form, ["notes", "leaderNotes", "meetPlace"], clear),
+    ...(match
+      ? clearable(form, ["opponent", "competition"], clear)
+      : clear
+        ? { opponent: null, competition: null }
+        : {}),
     ...placeOf(form, clear),
   };
 }
@@ -809,15 +821,28 @@ const ACTIVITY_ACTIONS: Record<string, FormAction> = {
       }
       const guestId = id(form, "guestId");
       if (guestId) marks.push({ personId: guestId, status: "present", role: "participant" });
-      if (marks.length === 0) return null;
       const correctedReason = text(form, "correctedReason");
-      return {
+      const record: ApiCall = {
         path: `/api/v1/activities/${activityId}/attendance`,
         method: "PUT",
         body: { marks, ...(correctedReason ? { correctedReason } : {}) },
       };
+      // "Done" (P3.33): the marks in the form first, without JavaScript.
+      if (text(form, "done") === "1") {
+        const done: ApiCall = {
+          path: `/api/v1/activities/${activityId}/attendance/done`,
+          method: "POST",
+        };
+        return marks.length > 0 ? [record, done] : done;
+      }
+      return marks.length === 0 ? null : record;
     },
     done: (form, result) => {
+      if (text(form, "done") === "1") {
+        const { told, arrived } = (result ?? {}) as { told?: number; arrived?: number };
+        const path = withParam(back(form), "told", String(told ?? 0));
+        return arrived ? withParam(path, "arrived", String(arrived)) : path;
+      }
       const stale = (result as { stale?: unknown[] } | null)?.stale?.length ?? 0;
       const path = withParam(back(form), "saved", "1");
       return stale > 0 ? withParam(path, "stale", String(stale)) : path;
@@ -1575,6 +1600,27 @@ const GROUP_ACTIONS: Record<string, FormAction> = {
       };
     },
     done: (form) => `/groups/${text(form, "groupId")}/manage?member=added`,
+  },
+  // "Change role" by the member's name (P3.33), on the Members tab or where members are managed.
+  "change-group-role": {
+    call: (form) => {
+      const groupId = id(form, "groupId");
+      const membershipId = id(form, "membershipId");
+      const roleId = id(form, "roleId");
+      if (!groupId || !membershipId || !roleId) return null;
+      const reason = text(form, "queueBypassReason").slice(0, 500);
+      return {
+        path: `/api/v1/groups/${groupId}/memberships/${membershipId}/role`,
+        method: "PUT",
+        body: {
+          roleId,
+          ...(text(form, "overCapacity") === "on" ? { overCapacity: true } : {}),
+          ...(reason ? { queueBypassReason: reason } : {}),
+        },
+      };
+    },
+    done: (form) =>
+      `/groups/${text(form, "groupId")}/${text(form, "from") === "manage" ? "manage" : "members"}?member=changed`,
   },
   "end-group-membership": {
     call: (form) => {
@@ -4279,6 +4325,20 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
         path: `/api/v1/clubs/${clubId}/settings`,
         method: "PATCH",
         body: { hideMinorPictures: hide === "true" },
+      };
+    },
+    done: (form) => withParam(back(form), "updated", "1"),
+  },
+  /** Whether "Done" in attendance tells the parents of a child who did not come (one tap). */
+  "update-club-attendance-settings": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const on = text(form, "absenceNotices");
+      if (!clubId || (on !== "true" && on !== "false")) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/settings`,
+        method: "PATCH",
+        body: { absenceNotices: on === "true" },
       };
     },
     done: (form) => withParam(back(form), "updated", "1"),

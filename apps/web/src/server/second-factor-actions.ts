@@ -108,6 +108,7 @@ export const SECOND_FACTOR_ACTIONS: ReadonlySet<string> = new Set([
   "settle-refund",
   "start-suspension",
   "unassign-club-role",
+  "update-club-attendance-settings",
   "update-club-chat-settings",
   "update-club-group-settings",
   "update-club-match-settings",

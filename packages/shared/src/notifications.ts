@@ -80,6 +80,8 @@ export interface NotificationTypeInfo {
   immediate?: true;
   /** Pushed whatever the settings say (still not during quiet hours). */
   mandatoryPush?: true;
+  /** About something that has started: held over the night it is still news. */
+  afterStart?: true;
 }
 
 export const NOTIFICATION_TYPES = {
@@ -88,6 +90,10 @@ export const NOTIFICATION_TYPES = {
   "activity.moved": { category: "schedule" },
   "activity.added": { category: "schedule" },
   "series.changed": { category: "schedule" },
+  // P3.33: a child who was expected and did not come, to the guardians, when
+  // the leader is done with attendance; and that the child came after all.
+  "attendance.absent": { category: "schedule", immediate: true, afterStart: true },
+  "attendance.arrived": { category: "schedule", immediate: true, afterStart: true },
   "callup.added": { category: "schedule" },
   "callup.removed": { category: "schedule" },
   // P2.10: a call-up taken back after it went out, with the reason.

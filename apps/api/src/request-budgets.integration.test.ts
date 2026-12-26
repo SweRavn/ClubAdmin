@@ -64,6 +64,7 @@ let detailed = "";
 let measuringSince = "";
 let ids: {
   activity: string;
+  iknSession: string;
   series: string;
   event: string;
   programme: string;
@@ -752,6 +753,36 @@ const CASES: Case[] = [
     // Without the use counts (usage=false): one statement.
     statements: 1,
     pages: 10,
+  },
+  // P3.33 part D: the kind a new activity starts with (the group's newest, by
+  // its index), and how many a cancellation is told to (a function by index).
+  {
+    route: "GET /api/v1/groups/{groupId}/activity-defaults",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/activity-defaults`,
+    // Measured 49→77 pages.
+    statements: 2,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/activities/{activityId}/cancellation",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/activities/${ids.activity}/cancellation`,
+    // Measured 93→165 pages.
+    statements: 4,
+    pages: 190,
+  },
+  {
+    // The sheet where the club tells parents (IKN): who hears about each child.
+    route: "GET /api/v1/activities/{activityId}/attendance (absence notices)",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/activities/${ids.iknSession}/attendance`,
+    // Measured 195→283 pages.
+    statements: 9,
+    pages: 320,
   },
   {
     route: "GET /api/v1/groups/{groupId}/attendance",
@@ -5349,8 +5380,22 @@ beforeAll(async () => {
        AND e.title = 'Fingerslag i trianglar'`,
     [key("svk"), key("erik"), DEMO_ACTIVITY_IDS.svkF2017Series],
   );
+  // One IKN P2012 session that has just begun, for "Done" in attendance (P3.33).
+  const begun = await t.query<{ id: string }>(
+    "admin",
+    `SELECT a.id FROM activities a JOIN activity_groups g ON g.activity_id = a.id
+     WHERE g.group_id = $1 AND a.starts_at > now() - interval '1 hour' AND a.status <> 'cancelled'
+     ORDER BY a.starts_at LIMIT 1`,
+    [key("ikn-p2012")],
+  );
+  await t.query(
+    "admin",
+    "UPDATE activities SET starts_at = now() - interval '10 minutes', ends_at = now() + interval '3 hours', meet_at = NULL WHERE id = $1",
+    [begun.rows[0]!.id],
+  );
   ids = {
     ...rows[0]!,
+    iknSession: begun.rows[0]!.id,
     previewedRun: run.rows[0]!.id,
     ...sheets.rows[0]!,
     ...training.rows[0]!,

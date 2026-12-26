@@ -8,6 +8,8 @@ import {
   AccountDeletionPreviewSchema,
   AccountingObjectListSchema,
   AccountingSettingsSchema,
+  ActivityCancellationSchema,
+  ActivityDefaultsSchema,
   ActivityDetailSchema,
   type ActivityPage,
   ActivityPageSchema,
@@ -974,6 +976,14 @@ export const getEventRegistrations = cache((eventId: string) =>
   }),
 );
 export const getMyEvents = cache(() => required("/api/v1/me/events?limit=50", MyEventsSchema));
+/** How many are told if it is cancelled (P3.33); read when it is about to be. */
+export const getCancellation = cache((activityId: string) =>
+  required(`/api/v1/activities/${requireId(activityId)}/cancellation`, ActivityCancellationSchema),
+);
+/** What a new activity in the group starts with (P3.33). */
+export const getActivityDefaults = cache((groupId: string) =>
+  required(`/api/v1/groups/${requireId(groupId)}/activity-defaults`, ActivityDefaultsSchema),
+);
 export const getAttendance = cache((activityId: string) =>
   required(`/api/v1/activities/${requireId(activityId)}/attendance`, AttendanceSchema),
 );
