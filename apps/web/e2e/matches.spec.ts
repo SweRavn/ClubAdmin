@@ -7,7 +7,7 @@
 // timeline, writes a note and sees the season. A parent sees nothing.
 import { expect, type Page, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -105,7 +105,7 @@ test("what is removed can be put back, and playing time switched off and on", as
 
 test("a coach copies a formation for the own team only", async ({ page }) => {
   await loginAs(page, PERSONAS.ahmed, { returnTo: `/groups/${GROUPS.iknP2012}` });
-  await page.getByTestId("group-match-formats-link").click();
+  await openInGroup(page, "match", "match-formats");
   await expect(page.getByTestId("match-format-new")).toHaveCount(0);
   const seven = sport(page, "Fotboll 7 mot 7");
   await seven.getByRole("link", { name: "Kopiera: 2-3-1" }).click();
@@ -172,7 +172,7 @@ test("a coach writes, shares and deletes a note", async ({ page }) => {
 
 test("a coach sees the season's playing time", async ({ page }) => {
   await loginAs(page, PERSONAS.ahmed, { returnTo: `/groups/${GROUPS.iknP2012}` });
-  await page.getByTestId("group-playing-time-link").click();
+  await openInGroup(page, "match", "playing-time");
   await expect(page.getByTestId("season-players").locator("tbody tr").first()).toBeVisible();
   const period = page.getByTestId("season-period");
   await period.locator('[name="from"]').fill("2020-01-01");
@@ -183,8 +183,7 @@ test("a coach sees the season's playing time", async ({ page }) => {
 
 test("others do not see it", async ({ page }) => {
   await loginAs(page, PERSONAS.anna, { returnTo: `/groups/${GROUPS.iknP2012}` });
-  await expect(page.getByTestId("group-match-formats-link")).toHaveCount(0);
-  await expect(page.getByTestId("group-playing-time-link")).toHaveCount(0);
+  await expect(page.getByTestId("group-tab-match")).toHaveCount(0);
   await page.goto(PAGE);
   await expect(page.getByTestId("not-found")).toBeVisible();
   await page.goto(`${MATCH}/match`);

@@ -309,15 +309,6 @@ async function Account({
               {t("accounting.chart.edit")}
             </LinkButton>
           ) : null}
-          {canManage && (roles.length === 0 || !account.active) ? (
-            <ActionForm action="accounting-account-active">
-              {ids}
-              <input type="hidden" name="active" value={account.active ? "false" : "true"} />
-              <button type="submit" className={secondaryButtonClass} data-testid="account-toggle">
-                {t(account.active ? "accounting.chart.deactivate" : "accounting.chart.activate")}
-              </button>
-            </ActionForm>
-          ) : null}
         </div>
       </div>
       {canManage && editing ? (
@@ -365,14 +356,25 @@ async function Account({
                   : "accounting.chart.deleteHint",
             )}
           </p>
-          {roles.length === 0 && !account.used ? (
-            <ActionForm action="accounting-account-delete" back={href(false).split("#")[0] ?? ""}>
-              {ids}
-              <button type="submit" className={secondaryButtonClass} data-testid="account-delete">
-                {t("accounting.chart.delete")}
-              </button>
-            </ActionForm>
-          ) : null}
+          <div className="flex flex-wrap gap-3">
+            {roles.length === 0 || !account.active ? (
+              <ActionForm action="accounting-account-active">
+                {ids}
+                <input type="hidden" name="active" value={account.active ? "false" : "true"} />
+                <button type="submit" className={secondaryButtonClass} data-testid="account-toggle">
+                  {t(account.active ? "accounting.chart.deactivate" : "accounting.chart.activate")}
+                </button>
+              </ActionForm>
+            ) : null}
+            {roles.length === 0 && !account.used ? (
+              <ActionForm action="accounting-account-delete" back={href(false).split("#")[0] ?? ""}>
+                {ids}
+                <button type="submit" className={secondaryButtonClass} data-testid="account-delete">
+                  {t("accounting.chart.delete")}
+                </button>
+              </ActionForm>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </li>

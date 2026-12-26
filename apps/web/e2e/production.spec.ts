@@ -60,7 +60,7 @@ test("signed-in pages run without CSP or Trusted Types violations", async ({ pag
   await page.getByTestId("user-menu").click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.goto(`/groups/${GROUPS.iknF2015}`);
+  await page.goto(`/groups/${GROUPS.iknF2015}/members`);
   await page.getByTestId("protected-badge").first().hover();
   await expect(page.getByRole("tooltip").first()).toBeVisible();
   expect(blocked).toEqual([]);
@@ -107,7 +107,7 @@ test("interactions paint within 200 ms (INP) on a slowed-down CPU", async ({ pag
   // Like Lighthouse's mobile profile: 4× CPU slowdown.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await page.goto(`/groups/${GROUPS.iknF2015}`);
+  await page.goto(`/groups/${GROUPS.iknF2015}/members`);
   await page.evaluate(() => {
     const w = window as unknown as { inp: number; interactions: Set<number> };
     w.inp = 0;

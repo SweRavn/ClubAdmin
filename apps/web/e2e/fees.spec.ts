@@ -8,7 +8,7 @@
 // second factor; Erik (F2017's head coach) sees which players have paid.
 import { expect, test } from "@playwright/test";
 
-import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
+import { CLUBS, GROUPS, loginAs, openInGroup, PERSONAS } from "./personas.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -121,7 +121,7 @@ test("the treasurer registers a bank payment and credits an invoice", async ({ p
 
 test("the head coach sees who has paid, without amounts", async ({ page }) => {
   await loginAs(page, PERSONAS.erik, { returnTo: `/groups/${GROUPS.svkF2017}` });
-  await page.getByTestId("group-fees").click();
+  await openInGroup(page, "money", "fees");
   await expect(page.getByTestId("group-fees-counts")).toContainText("Betalda:");
   await expect(
     page.getByTestId("group-fee").filter({ hasText: PERSONAS.elsa.name }),

@@ -25,7 +25,7 @@ Kontot måste finnas på varje rad. Kostnadsställe och projekt är frivilliga.
 3. Låt typen stå på ”Föreslå efter numret”. I Sverige och Norge visar första siffran vad det är för slags konto.
 4. Välj ”Lägg till kontot”.
 
-Ett konto som ni inte använder längre gör du inaktivt. Då går det inte att välja, men det som redan är bokfört finns kvar. Ett konto som aldrig har använts kan du ta bort under ”Ändra”.
+Ett konto som ni inte använder längre gör du inaktivt under ”Ändra”. Då går det inte att välja, men det som redan är bokfört finns kvar. Ett konto som aldrig har använts kan du ta bort på samma ställe.
 
 > Vissa konton bokför {product} själv på, till exempel för medlemsavgifter. De går att byta namn på, men inte att göra inaktiva.
 

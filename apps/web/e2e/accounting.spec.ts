@@ -187,11 +187,11 @@ test("Sara books a cost on an account, a cost centre and a project of her own", 
   await expect(page.getByTestId("account")).toHaveCount(1);
 
   // One tap makes it inactive, one more active again; it can be renamed.
+  await account.getByTestId("account-edit").click();
   await account.getByTestId("account-toggle").click();
   await expect(account).toHaveAttribute("data-active", "false");
   await account.getByTestId("account-toggle").click();
   await expect(account).toHaveAttribute("data-active", "true");
-  await account.getByTestId("account-edit").click();
   await account.locator('input[name="name"]').fill("Domarkurser och licenser");
   await account.getByTestId("account-save").click();
   await expect(page.getByTestId("notice")).toHaveText("Kontot är sparat.");
@@ -201,9 +201,9 @@ test("Sara books a cost on an account, a cost centre and a project of her own", 
   await page.goto(`${books}/accounts?q=3010`);
   const fees = page.locator('[data-testid="account"][data-number="3010"]');
   await expect(fees.getByTestId("account-roles")).toContainText("medlemsavgifter");
-  await expect(fees.getByTestId("account-toggle")).toHaveCount(0);
   await fees.getByTestId("account-edit").click();
   await expect(fees.getByTestId("account-save")).toBeVisible();
+  await expect(fees.getByTestId("account-toggle")).toHaveCount(0);
   await expect(fees.getByTestId("account-delete")).toHaveCount(0);
 
   // A cost centre of the club's own and a project.

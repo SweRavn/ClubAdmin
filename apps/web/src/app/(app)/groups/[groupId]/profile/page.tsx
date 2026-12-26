@@ -11,6 +11,7 @@ import {
   profileName,
 } from "@laganda/i18n";
 import { isAnotherSport, isSport, PROFILE_FAMILIES } from "@laganda/shared";
+import { TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -66,11 +67,6 @@ export default async function GroupProfilePage({ params, searchParams }: Props) 
   return (
     <div className="space-y-6" data-testid="group-profile">
       <div className="space-y-1">
-        <p className="text-sm text-muted">
-          <a href={`/groups/${group.id}`} className="underline">
-            {group.name}
-          </a>
-        </p>
         <PageHeading helpTopic="groups.profile">
           {t("profiles.group.choose", { group: group.name })}
         </PageHeading>
@@ -164,9 +160,9 @@ export default async function GroupProfilePage({ params, searchParams }: Props) 
           <p className="text-sm">
             {t("profiles.group.missing")}{" "}
             {list.canManage ? (
-              <a className="underline" href={`/clubs/${group.clubId}/activity-profiles/edit`}>
+              <TextLink href={`/clubs/${group.clubId}/activity-profiles/edit`}>
                 {t("profiles.group.missingManager")}
-              </a>
+              </TextLink>
             ) : (
               t("profiles.group.missingOther")
             )}

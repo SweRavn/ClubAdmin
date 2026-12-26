@@ -270,16 +270,14 @@
       "money": "Økonomi",
       "settings": "Innstillinger"
     },
+    "next": "Kommende aktiviteter",
     "rows": {
-      "calendar": "Hva som skjer, uke for uke",
       "attendance": "Hvem som var med, og statistikk",
       "duties": "Kiosk, kampvert og annet som skal bemannes",
       "bookings": "Tider i klubbens lokaler",
       "programmes": "Leirer, cuper og andre dager med flere punkter",
       "carpools": "Hvem som har kjørt og sittet på",
       "collection": "Gruppene som hører til her",
-      "rosterTitle": "Alle i gruppen",
-      "roster": "Medlemmer, ledere og eiere",
       "manage": "Legg til, fjern og gi verv",
       "parts": "Mindre deler av gruppen",
       "memberDetails": "For eksempel posisjon eller stemme",

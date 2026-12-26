@@ -32,7 +32,7 @@ test("a guardian finds a rule from the match", async ({ page }) => {
   expect(violations).toEqual([]);
 
   // The team's other form, a tap away.
-  await page.getByTestId("team-form").nth(1).getByRole("link").click();
+  await page.getByTestId("team-form").nth(1).click();
   await expect(page.getByTestId("rule-card")).toContainText("4 mot 4 nivå 6");
 });
 
