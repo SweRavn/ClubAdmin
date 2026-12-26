@@ -1,0 +1,500 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The feedback app's own layout, on top of /look/laganda.css. */
+* {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.pad,
+main {
+  padding-left: max(4vw, 14px, env(safe-area-inset-left, 0px));
+  padding-right: max(4vw, 14px, env(safe-area-inset-right, 0px));
+}
+.in {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+main {
+  box-sizing: content-box;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-block: 12px 40px;
+}
+.start main {
+  max-width: 720px;
+  padding-block: 28px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 5vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted);
+  font-size: 15px;
+}
+.warn {
+  color: var(--warn);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+section.box {
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+input,
+select,
+textarea,
+button,
+.button {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+input,
+select {
+  min-height: 48px;
+  max-width: 100%;
+}
+input:not([type="file"]),
+textarea {
+  /* A quiet border is hard to see for some: what can be written in has a clear one. */
+  border-color: var(--muted);
+}
+textarea {
+  display: block;
+  width: 100%;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.danger {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: var(--card);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+label .muted {
+  font-weight: 400;
+}
+.fields {
+  display: grid;
+  gap: 16px;
+  justify-items: stretch;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.grow {
+  flex: 1 1 200px;
+}
+
+/* --- the session page ------------------------------------------------------------- */
+
+.band {
+  padding-block: 14px 10px;
+}
+.band p {
+  margin: 4px 0 0;
+}
+.band .row {
+  margin-top: 10px;
+  gap: 6px;
+}
+.band .row button {
+  padding-inline: 9px;
+  font-size: 15px;
+}
+[aria-current="page"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#status {
+  margin: 0;
+  background: light-dark(#fff3cd, #3a2f0b);
+}
+#status > * {
+  padding-block: 8px;
+}
+/* The chat fills the screen (--vh follows the phone's keyboard, session.js). */
+body.fill {
+  display: flex;
+  flex-direction: column;
+  height: var(--vh, 100dvh);
+}
+body.fill main {
+  flex: 1 0 0;
+  /* With very large text the page scrolls instead of squeezing the chat away. */
+  min-height: 21rem;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: calc(1040px + 2 * max(4vw, 14px));
+  padding-block: 0 env(safe-area-inset-bottom, 0px);
+}
+#chats {
+  display: grid;
+  gap: 0 20px;
+  height: 100%;
+}
+.players {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.players button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 8px;
+  text-align: left;
+  font-weight: 400;
+}
+.players strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.players .last {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.players .when {
+  text-align: right;
+}
+.badge {
+  justify-self: end;
+  align-self: center;
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.chathead {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.chathead h2 {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+}
+.chathead h2:focus {
+  outline: none;
+}
+.chathead button {
+  flex: none;
+  min-width: 52px;
+}
+.log {
+  flex: 1 1 0;
+  min-height: 7rem;
+  margin: 0;
+  padding: 10px 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.log .day {
+  margin: 10px 0 6px;
+  text-align: center;
+}
+.intro {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.msg {
+  width: fit-content;
+  max-width: min(88%, 560px);
+  margin: 0 auto 10px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--card);
+}
+.msg.mine {
+  margin: 0 0 10px auto;
+  border-color: transparent;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent-soft);
+}
+.msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.msg .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.msg .meta button {
+  min-height: 44px;
+  margin: -10px -8px -10px auto;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: underline;
+}
+.msg .state {
+  font-size: 14px;
+  color: var(--muted);
+}
+.msg .state.warn {
+  color: var(--warn);
+}
+.msg .photo {
+  display: block;
+  min-height: 0;
+  margin: 4px 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  overflow: hidden;
+}
+.msg .photo img {
+  /* Its size is set before it has loaded (session.js), so that the chat does not jump. */
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.composer {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--line);
+}
+.composer .write {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.composer .write label {
+  flex: 1 1 8em;
+}
+.composer textarea {
+  min-height: 48px;
+  max-height: 30vh;
+  resize: none;
+}
+.composer .pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.composer .pictures button {
+  flex: 1 1 auto;
+}
+.composer p {
+  margin: 0;
+}
+.draft {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.draft img {
+  max-width: 45%;
+  max-height: 130px;
+  border-radius: 8px;
+}
+@media (min-width: 800px) {
+  body.leader #chats {
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  body.leader .listside {
+    overflow-y: auto;
+    padding: 3px 6px 10px 3px;
+  }
+  .chathead .back {
+    display: none;
+  }
+  .msg {
+    max-width: min(78%, 560px);
+  }
+}
+/* On a phone the open chat has the screen to itself. */
+@media (max-width: 799px) {
+  body.leader.fill .brand,
+  body.leader.fill .band,
+  body.leader.fill .listside,
+  body.leader:not(.fill) .chat {
+    display: none;
+  }
+}
+
+/* --- QR codes ------------------------------------------------------------------------- */
+
+.qrs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.qrcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: center;
+  break-inside: avoid;
+}
+.qrcard strong {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.qrcard p {
+  margin: 0;
+}
+.qr {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+mark {
+  background: var(--accent-soft);
+  color: inherit;
+  border-radius: 3px;
+}
+body.overview .band {
+  display: none;
+}
+body.overview .qrs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+body.overview .qrcard strong {
+  font-size: 26px;
+}
+body.overview .qr {
+  max-width: 250px;
+}
+.leaderlink {
+  max-width: 230px;
+  margin-top: 10px;
+}
+
+/* --- dialogs --------------------------------------------------------------------------- */
+
+dialog {
+  width: min(94vw, 480px);
+  max-height: 92dvh;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+dialog.photo {
+  width: fit-content;
+  max-width: 98vw;
+  padding: 8px;
+}
+dialog.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92dvh - 90px);
+  margin: 0 auto 8px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+@media print {
+  .noprint,
+  .band,
+  #status {
+    display: none !important;
+  }
+  main {
+    padding: 0;
+  }
+  section.box {
+    border: 0;
+    padding: 0;
+  }
+  body .qrs,
+  body.overview .qrs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .qrcard {
+    border-color: #999;
+  }
+}

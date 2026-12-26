@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Feedback</title>
+    <link rel="icon" href="/look/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/look/laganda.css" />
+    <link rel="stylesheet" href="/feedback/style.css" />
+    <style>
+      :root {
+        --page: 720px;
+      }
+    </style>
+  </head>
+  <body class="start">
+    <div class="brand noprint">
+      <a href="/"><img src="/look/icon.svg" alt="" />Laganda</a>
+    </div>
+    <main>
+      <p><a href="/">Alla småappar</a></p>
+      <h1>Feedback</h1>
+      <p>
+        Ge varje spelare egen återkoppling under en träning, ett läger eller ett program. Spelaren
+        skannar en QR-kod och får en egen chatt med ledarna i sin telefon. Ledarna kan ta en bild
+        och visa vad de menar. Ingen inloggning.
+      </p>
+      <section class="box" id="mine-box" hidden>
+        <h2>Öppnade i den här webbläsaren</h2>
+        <ul id="mine"></ul>
+      </section>
+      <section class="box">
+        <h2>Nytt pass</h2>
+        <form id="form" class="fields">
+          <label>
+            Passets namn
+            <input id="name" required maxlength="60" autocomplete="off" />
+          </label>
+          <label>
+            Datum
+            <input id="date" type="date" required />
+          </label>
+          <label>
+            Ditt namn
+            <span class="muted">Spelarna ser det vid det du skriver.</span>
+            <input id="leader" required maxlength="60" autocomplete="name" />
+          </label>
+          <label>
+            Spelare, en per rad
+            <span class="muted">Förnamn eller smeknamn. Du kan lägga till fler senare.</span>
+            <textarea id="players" rows="8" autocomplete="off"></textarea>
+          </label>
+          <button id="create" class="primary">Skapa passet</button>
+          <p id="error" class="warn" role="alert"></p>
+        </form>
+      </section>
+      <section class="box">
+        <h2>Bra att veta</h2>
+        <ul>
+          <li>Skriv bara förnamn eller smeknamn.</li>
+          <li>Fråga om lov innan du tar en bild på någon.</li>
+          <li>
+            Alla ledare med ledarlänken ser alla samtal. Se till att minst två ledare har den.
+          </li>
+          <li>
+            En spelares länk fungerar på flera telefoner samtidigt, så en förälder kan skanna samma
+            kod och följa samtalet.
+          </li>
+          <li>
+            Allt raderas 10 dagar efter att passet skapades. Ladda ner rapporten innan dess, så har
+            ni kvar det som skrevs.
+          </li>
+        </ul>
+      </section>
+    </main>
+    <script src="/feedback/store.js"></script>
+    <script src="/feedback/start.js"></script>
+  </body>
+</html>

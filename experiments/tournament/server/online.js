@@ -31,8 +31,8 @@
   if (location.hash) history.replaceState(null, "", location.pathname);
 
   const headers = {};
-  if (creds.key) headers["x-edit-key"] = creds.key;
-  else if (creds.team) headers["x-team-key"] = creds.team;
+  if (creds.key) headers.authorization = "Leader " + creds.key;
+  else if (creds.team) headers.authorization = "Team " + creds.team;
 
   const docs = new Map();
   let loaded = false;
