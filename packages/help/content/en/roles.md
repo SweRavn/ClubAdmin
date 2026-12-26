@@ -22,6 +22,10 @@ A group role applies in the group where it is given, not in its subgroups. Give 
 
 Club managers always see which members have protected identity, but not their details, unless they also hold a role that gives them. That is needed to find every member and give them roles.
 
+## Have the operators invited a new manager? {#operator-invitation}
+
+The board can ask the operators for help when the last manager is gone. If you are still there, you get an email and a notice. The invitation can be accepted after a week at the earliest. The operators’ explanation is in the club’s log. Is it wrong? Open Invitations, choose “Revoke” and write to the operators.
+
 ## Who can give roles {#giving}
 
 Whoever administers roles may give any role, also to themselves. It shows on the roles page and the other administrators and the chair are told.

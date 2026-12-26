@@ -8,6 +8,7 @@ import {
   audit,
   type Database,
   isUniqueViolation,
+  operatorActions,
   outbox,
   sql,
   type TenantContext,
@@ -18,6 +19,7 @@ import {
   type ClubAccessState,
   type CreateClubInput,
   CreateClubSchema,
+  type OperatorNote,
   type SetClubPhoneNumbersInput,
   SetClubPhoneNumbersSchema,
   type UpdateClubSettingsInput,
@@ -30,6 +32,7 @@ import { definedOnly, parseInput } from "../../platform/domain/run.ts";
 import * as repo from "./clubs.repository.ts";
 
 export type Club = repo.ClubRow;
+export type ClubWithLook = repo.ClubWithLook;
 export type ClubPhoneNumber = repo.PhoneNumberRow;
 
 export class ClubsService {
@@ -108,6 +111,19 @@ export class ClubsService {
   /** Clubs the actor (or their ward) belongs to or holds a role in, by ID. */
   findClubs(context: ActorContext, clubIds: readonly string[]): Promise<Club[]> {
     return this.db.withActor(context, (tx) => repo.findClubs(tx, clubIds));
+  }
+
+  /** The same with each club's look (ADR 0092), for ClubLooksService.present; no statement more. */
+  findClubsWithLooks(context: ActorContext, clubIds: readonly string[]): Promise<ClubWithLook[]> {
+    return this.db.withActor(context, (tx) => repo.findClubsWithLooks(tx, clubIds));
+  }
+
+  async getClubWithLook(context: TenantContext): Promise<ClubWithLook> {
+    const [club] = await this.db.withTenant(context, (tx) =>
+      repo.findClubsWithLooks(tx, [context.clubId]),
+    );
+    if (!club) throw new DomainError("not_found");
+    return club;
   }
 
   /** All clubs, without an actor (worker jobs and development tooling). */
@@ -228,6 +244,8 @@ export class ClubsService {
       resourceId: clubId,
       changedFields: ["profile"],
     });
+    // The club's variant follows from it (ADR 0092), on its public page too.
+    await outbox.publish(tx, "club.public_site.changed", { clubId });
   }
 
   /** The club's phone numbers in the order shown (P1.6b). */
@@ -282,10 +300,40 @@ export class ClubsService {
     return true;
   }
 
-  setAccessState(context: TenantContext, accessState: ClubAccessState): Promise<boolean> {
-    return this.db.withTenant(context, (tx) =>
-      this.setAccessStateInTx(tx, context.clubId, accessState),
-    );
+  /** The operators' list of clubs (P3.26): state and names, nothing about people. */
+  operatorClubsInTx(
+    tx: Tx,
+    filter: Parameters<typeof repo.operatorClubs>[1],
+    cursor: string | null,
+    limit: number,
+  ): Promise<repo.OperatorClubRow[]> {
+    return repo.operatorClubs(tx, filter, cursor, limit);
+  }
+
+  operatorClubInTx(tx: Tx, clubId: string): Promise<repo.OperatorClubRow | null> {
+    return repo.operatorClubById(tx, clubId);
+  }
+
+  /** By an operator, who says why: internally and to the club (P3.26). */
+  setAccessState(
+    context: TenantContext,
+    accessState: ClubAccessState,
+    { reason, explanation }: OperatorNote,
+  ): Promise<boolean> {
+    return this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, { explanation });
+      const changed = await this.setAccessStateInTx(tx, context.clubId, accessState);
+      if (changed) {
+        await operatorActions.record(tx, {
+          action: "club.access_state.changed",
+          resourceType: "club",
+          resourceId: context.clubId,
+          reason,
+          explanation,
+        });
+      }
+      return changed;
+    });
   }
 
   setJoinPolicy(context: TenantContext, joinPolicy: Club["joinPolicy"]): Promise<Club> {

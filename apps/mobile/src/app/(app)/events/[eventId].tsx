@@ -11,7 +11,7 @@ import { enumKey } from "@laganda/i18n";
 import { personLabel } from "@laganda/shared";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, Switch, View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { type EventQuestion, useEvent, useRegistration } from "../../../api/queries.ts";
@@ -22,6 +22,7 @@ import { NoticeDocuments } from "../../../components/notice-documents.tsx";
 import { useMoney } from "../../../components/payments.ts";
 import { PersonName } from "../../../components/person-name.tsx";
 import { useIdParam } from "../../../components/route-id.ts";
+import { Text, TextInput } from "../../../components/text.tsx";
 import { Body, Button, Loading, Muted, Row, Screen, Section } from "../../../components/ui.tsx";
 import { useTheme } from "../../../theme.ts";
 import NotFound from "../../+not-found.tsx";

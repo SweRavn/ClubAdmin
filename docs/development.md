@@ -349,10 +349,10 @@ pnpm exec expo prebuild ...`). Release builds must set `APP_VARIANT`.
   (`android-emulator.md`, "Test").
 - **Screens (P2.7g):** a tab bar with Hem (the schedule, "Skapa
   samåkning" under activities when one has car-pool defaults), Chatt (the
-  unread count; "Ny kanal" on a group's page), Anslagstavla ("Nytt anslag"
+  unread count; "Ny chatt" on a group's page), Anslagstavla ("Nytt anslag"
   for those who may send) and Mer (clubs, groups, "Närvaro" for leaders,
   settings with Samåkning). A group's page lists the coming activities and,
-  for leaders, "Ny aktivitet", "Närvaro", "Nytt anslag" and "Ny kanal"; an
+  for leaders, "Ny aktivitet", "Närvaro", "Nytt anslag" and "Ny chatt"; an
   activity's page has Ändra, Ställ in and Återställ for those who manage it.
   Creating and changing need a connection; the form says so offline.
 - **Logging in:** development builds show the persona picker (`DEV_AUTH`,

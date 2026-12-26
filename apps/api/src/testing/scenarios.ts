@@ -12,7 +12,7 @@
 // (its manager). operator: platform operator without support access.
 
 import { sql } from "@laganda/db";
-import type { TestDatabase } from "@laganda/db/testing";
+import { addOperator, type TestDatabase } from "@laganda/db/testing";
 import { uuidv7 } from "@laganda/shared";
 
 import type { Group } from "../modules/groups/index.ts";
@@ -260,6 +260,7 @@ export async function buildMatrixScenario(
     archived: false,
     createdByPersonId: coach.id,
     defaultForGroupId: null,
+    leadersOfGroupId: null,
     groups: [{ clubId: clubA.id, groupId: team.id, ancestorIds: [section.id] }],
     membership: "active" as const,
     wardMembers: [],
@@ -357,7 +358,7 @@ export async function buildMatrixScenario(
   const draftGoverning = await governing("Matrix draft", false);
 
   const operator = await buildPerson(s);
-  await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+  await addOperator(t, operator.id);
 
   return {
     clubA,

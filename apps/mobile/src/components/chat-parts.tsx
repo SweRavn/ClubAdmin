@@ -6,7 +6,7 @@
 
 import { personLabel } from "@laganda/shared";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { ChatPerson, ChatSummary } from "../api/queries.ts";
@@ -14,6 +14,7 @@ import { useTheme } from "../theme.ts";
 import { PersonAvatar } from "./person-avatar.tsx";
 import { ProtectedBadge } from "./protected-badge.tsx";
 import { RoleBadge } from "./role-badge.tsx";
+import { Text } from "./text.tsx";
 import { Muted, Row } from "./ui.tsx";
 
 export function useChatPersonLabel(): (person: ChatPerson | null | undefined) => string {

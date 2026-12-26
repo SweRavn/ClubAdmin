@@ -7,7 +7,7 @@
 // - A report is written for the reporter, without their identity. Nothing is
 //   hidden because it is reported: an operator decides, with a reason that
 //   the club that shared it and the reporter read.
-import { type ActorContext, audit, type Database, outbox } from "@laganda/db";
+import { type ActorContext, audit, type Database, outbox, type Tx } from "@laganda/db";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type DecideSharedContentReportInput,
@@ -161,6 +161,11 @@ export class SharedContentService {
   }
 
   // --- Operators ----------------------------------------------------------------------
+
+  /** Reports nobody has decided yet, for the console's first page. */
+  waitingInTx(tx: Tx): Promise<number> {
+    return repo.countOpenReports(tx);
+  }
 
   reports(
     operator: ActorContext,

@@ -9,7 +9,7 @@
 // operator approves it, listed for every club; another club's manager gets
 // 404; the treasurer installs the cash desk reminder (issue #39).
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import type {
   Applet,
   AppletPage,
@@ -440,7 +440,7 @@ describe("a club's own applet", () => {
     expect(submitted.statusCode, submitted.body).toBe(204);
 
     const operator = await buildPerson(s);
-    await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+    await addOperator(t, operator.id);
     const queue = await api(operator.id, "GET", "/ops/applet-reviews", { mfa: true });
     expect(queue.statusCode, queue.body).toBe(200);
     expect(queue.json<{ items: AppletSummary[] }>().items.map((a) => a.id)).toContain(applet.id);

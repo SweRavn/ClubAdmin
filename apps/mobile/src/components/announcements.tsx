@@ -3,10 +3,11 @@
 // when, a plain preview; unread ones are marked. Opens the announcement.
 import { markdownToPlain, shorten } from "@laganda/shared";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 import { Muted, Row } from "./ui.tsx";
 
 /** What a row shows of an announcement (the API's Announcement has more). */

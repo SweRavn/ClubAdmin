@@ -50,6 +50,7 @@ import {
   resourceOf,
   tenantContext,
 } from "../authorization/index.ts";
+import { ClubLooksService } from "../club-looks/index.ts";
 import { RequiresEntitlement } from "../entitlements/index.ts";
 import { PublicPagesService } from "./public-pages.service.ts";
 import { PublicSiteSettingsService } from "./public-site-settings.service.ts";
@@ -74,15 +75,18 @@ export class PublicSiteSettingsController {
   private readonly settings: PublicSiteSettingsService;
   private readonly pages: PublicPagesService;
   private readonly authorization: AuthorizationService;
+  private readonly looks: ClubLooksService;
 
   constructor(
     settings: PublicSiteSettingsService,
     pages: PublicPagesService,
     authorization: AuthorizationService,
+    looks: ClubLooksService,
   ) {
     this.settings = settings;
     this.pages = pages;
     this.authorization = authorization;
+    this.looks = looks;
   }
 
   // --- The club's page ---------------------------------------------------------------
@@ -163,7 +167,7 @@ export class PublicSiteSettingsController {
     return site;
   }
 
-  // --- The logo ---------------------------------------------------------------------------
+  // --- The logo (the club's look; the newer endpoints are /clubs/:clubId/look) ---------------------------------------------------------------------------
 
   @RequiresEntitlement("public_pages")
   @Endpoint({
@@ -180,7 +184,7 @@ export class PublicSiteSettingsController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: StartPublicLogoUploadInput,
   ): Promise<z.infer<typeof LogoUploadSchema>> {
-    const { uploadExpiresAt, ...upload } = await this.settings.startLogoUpload(
+    const { uploadExpiresAt, ...upload } = await this.looks.startLogoUpload(
       tenantContext(authz, resourceOf(authz, "club").clubId),
       body,
     );
@@ -202,7 +206,7 @@ export class PublicSiteSettingsController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param() params: { pictureId: string },
   ): Promise<Record<string, never>> {
-    await this.settings.completeLogoUpload(
+    await this.looks.completeLogoUpload(
       tenantContext(authz, resourceOf(authz, "club").clubId),
       params.pictureId,
     );
@@ -222,7 +226,7 @@ export class PublicSiteSettingsController {
   async removeLogo(
     @CurrentAuthorization() authz: RequestAuthorization,
   ): Promise<Record<string, never>> {
-    await this.settings.removeLogo(tenantContext(authz, resourceOf(authz, "club").clubId));
+    await this.looks.removeLogo(tenantContext(authz, resourceOf(authz, "club").clubId));
     return {};
   }
 

@@ -79,6 +79,6 @@ import { TrainingSharingService } from "./training-sharing.service.ts";
       },
     },
   ],
-  exports: [TrainingLibraryService],
+  exports: [SharedContentService, TrainingLibraryService],
 })
 export class TrainingLibraryModule {}

@@ -13,7 +13,7 @@ import {
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import type { Schemas } from "../api/queries.ts";
@@ -24,6 +24,7 @@ import {
 } from "../api/training.ts";
 import { useTheme } from "../theme.ts";
 import { Markdown } from "./markdown.tsx";
+import { Text } from "./text.tsx";
 import { Body, Button, Heading, Muted, Row, Section } from "./ui.tsx";
 
 type Version = Schemas["TrainingVersion"];

@@ -13,7 +13,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { sql } from "@laganda/db";
+import type { OperatorAppointment } from "@laganda/db/admin";
 import {
+  addOperator,
   cheapestCost,
   costDetails,
   createTestDatabase,
@@ -745,6 +747,7 @@ const CASES: Case[] = [
       `/api/v1/groups/${key("svk-f2017")}/attendance?from=${daysFromNow(-30)}&to=${daysFromNow(0)}&limit=1`,
     // The sessions and their marks; the member statistics' page is one person
     // (limit=1). Measured 16 statements, 230→534 pages; P2.8: 17, 250→599.
+    // P3.34: who lacks a mark, in the statement that says what has any: 17, 348→632.
     statements: 17,
     pages: 660,
   },
@@ -867,6 +870,25 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/setup`,
     statements: 1,
     pages: 10,
+  },
+  // The club's own look (ADR 0092). Everyone reads it with GET /me/clubs.
+  {
+    route: "GET /api/v1/clubs/{clubId}/look",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/look`,
+    statements: 1,
+    pages: 30,
+  },
+  {
+    route: "PUT /api/v1/clubs/{clubId}/look",
+    // Another club than the audit log's (below), whose latest page it would move.
+    persona: "lars",
+    method: "PUT",
+    url: () => `/api/v1/clubs/${key("fil")}/look`,
+    body: () => ({ variant: "water" }),
+    statements: 6,
+    pages: 60,
   },
   // Activity profiles (P3.23, ADR 0073).
   {
@@ -2696,7 +2718,7 @@ const CASES: Case[] = [
     statements: 2,
     pages: 10,
   },
-  // Chat (P2.1): "Mina kanaler", a group's channels, a chat and its pages,
+  // Chat (P2.1): "Mina chattar", a group's channels, a chat and its pages,
   // sending, read receipts. SVK F2017's team channel as Erik.
   {
     route: "GET /api/v1/me/chats",
@@ -2722,6 +2744,32 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/chats`,
     statements: 9,
     pages: 160,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/leaders-chat`,
+    statements: 2,
+    pages: 160,
+  },
+  {
+    // Whether "Send message" is shown on a person's page: a parent and the coach (P3.33).
+    route: "GET /api/v1/clubs/{clubId}/direct-chats/{personId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/direct-chats/${key("erik")}`,
+    statements: 2,
+    pages: 110,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat",
+    // The chat he has (the seed's): found by its index, its leaders brought up to date.
+    persona: "mikael",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/leaders-chat`,
+    statements: 18,
+    pages: 560,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/chats/{chatId}",
@@ -3317,6 +3365,93 @@ const CASES: Case[] = [
     mfa: true,
     statements: 1,
     pages: 50,
+  },
+  // The operator console's pages (P3.26 part B): they read last night's
+  // numbers and the failed jobs, never the clubs' large tables.
+  {
+    route: "GET /api/v1/ops/overview",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/overview",
+    mfa: true,
+    // Twelve of them are the backup status (the last run of each kind).
+    statements: 17,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/ops/clubs",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/clubs?limit=50",
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/clubs/{clubId}",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/clubs/${key("svk")}`,
+    mfa: true,
+    // Also with an open invitation from an operator: its waiting time and whether it was seen.
+    statements: 6,
+    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/ops/club-creation-requests",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/club-creation-requests?status=pending&limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/ops/jobs",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/jobs",
+    mfa: true,
+    statements: 3,
+    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/ops/applets",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/applets?limit=50",
+    mfa: true,
+    statements: 2,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/ops/database-report",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/database-report?days=7",
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/operators",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/operators",
+    mfa: true,
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/ops/operator-actions",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/operator-actions?limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 20,
   },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
@@ -4934,8 +5069,8 @@ beforeAll(async () => {
       ),
     }),
     clock: new SeedClock(),
-    addPlatformOperator: async (personId: string) => {
-      await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [personId]);
+    addPlatformOperator: async (personId: string, appointment?: OperatorAppointment) => {
+      await addOperator(t, personId, appointment);
     },
     admin: async (sql: string) => {
       await t.query("admin", sql);
@@ -4943,6 +5078,16 @@ beforeAll(async () => {
     billingEnabled: BILLING,
   };
   await seed(env, { scenario: "demo", data });
+  // An operator's open invitation (P3.26): what an operator and the club's
+  // managers read about it.
+  await t.query(
+    "admin",
+    `INSERT INTO invitations (club_id, kind, email, token_hash, role_preset, expires_at, max_uses,
+       created_by_person_id, by_operator)
+     VALUES ($1, 'email', 'budget@example.test', 'budget', 'club_manager',
+       now() + interval '14 days', 1, $2, true)`,
+    [key("svk"), key("anna")],
+  );
   // With billing on, IK Norrbacka is on the free plan, which has no file
   // archive (402): the documents cases measure it on the standard plan.
   if (BILLING) {

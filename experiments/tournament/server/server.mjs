@@ -30,7 +30,7 @@ const APP_DIR = env.APP_DIR ?? join(here, "..");
 const ID = /^[A-Za-z0-9_-]{16,32}$/;
 const TEAM = /^t\d{1,3}$/;
 const DOC_PATH =
-  /^(t\/(state|clock|private|logo)|names\/t\d{1,3}|scores\/[A-Za-z0-9_-]{1,40}~[A-Za-z0-9_-]{1,20}~t\d{1,3}~t\d{1,3})$/;
+  /^(t\/(state|clock|private|logo)|(?:names|pictures)\/t\d{1,3}|scores\/[A-Za-z0-9_-]{1,40}~[A-Za-z0-9_-]{1,20}~t\d{1,3}~t\d{1,3})$/;
 
 /** id -> { keyHash, docs: {path: body}, touched, clients: Set<res>, dirty } */
 const tournaments = new Map();
@@ -126,7 +126,7 @@ const SECURITY_HEADERS = {
   "referrer-policy": "no-referrer",
   "x-frame-options": "DENY",
   "content-security-policy":
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
 
 function send(res, status, body, type = "application/json; charset=utf-8", extra = {}) {
@@ -201,7 +201,7 @@ const MAX_LOGO = 200_000;
 /** Bodies the server checks whoever writes them. */
 function validBody(path, body) {
   if (body === null || typeof body !== "object" || Array.isArray(body)) return false;
-  if (path === "t/logo")
+  if (path === "t/logo" || path.startsWith("pictures/"))
     return (
       body.dataUrl === null ||
       (typeof body.dataUrl === "string" &&
@@ -227,6 +227,8 @@ const PRIVATE_STATE_FIELDS = ["playersText", "teamSize", "teamCount", "seed"];
 function visible(who, path, body) {
   if (who.role === "leader") return body;
   if (path === "t/private") return who.role === "team" ? membersView(body, who.team) : undefined;
+  // Pictures of teams (often children): for leaders and teams, not for everyone with the plain link.
+  if (path.startsWith("pictures/") && who.role !== "team") return undefined;
   if (path === "t/state" && body) {
     // Never the ranking list, even if a page put it in the public document.
     const copy = { ...body };
@@ -238,9 +240,14 @@ function visible(who, path, body) {
   return body;
 }
 
-/** May `who` write this document? Teams: their own name and their own matches' results. */
+/**
+ * May `who` write this document? Teams: their own name, picture and matches'
+ * results. A result that a leader has locked is changed by nobody until a
+ * leader unlocks it (locked: false).
+ */
 function mayWrite(t, who, path, body) {
-  if (who.role === "leader") return true;
+  const locked = path.startsWith("scores/") && t.docs[path]?.locked === true;
+  if (who.role === "leader") return !locked || typeof body.locked === "boolean";
   if (who.role !== "team") return false;
   if (path.startsWith("names/")) {
     return (
@@ -251,7 +258,10 @@ function mayWrite(t, who, path, body) {
       body.name.length <= 30
     );
   }
+  if (path.startsWith("pictures/"))
+    return path === "pictures/" + who.team && body.kind === "picture" && body.team === who.team;
   if (path.startsWith("scores/")) {
+    if (locked || body.locked !== undefined) return false;
     // Leaders can turn reporting by teams off.
     if (t.docs["t/state"]?.settings?.teamsReport === false) return false;
     const [, , home, away] = path.slice(7).split("~");
@@ -274,6 +284,9 @@ const files = {
   "/shared.js": ["shared.js", "text/javascript; charset=utf-8"],
   "/online.js": ["server/online.js", "text/javascript; charset=utf-8"],
   "/start.js": ["server/start.js", "text/javascript; charset=utf-8"],
+  "/look/laganda.css": ["look/laganda.css", "text/css; charset=utf-8"],
+  "/look/icon.svg": ["look/icon.svg", "image/svg+xml"],
+  "/look/figtree.woff2": ["look/figtree.woff2", "font/woff2"],
   "/qrcode.js": ["vendor/qrcode.js", "text/javascript; charset=utf-8"],
 };
 const assets = Object.fromEntries(
@@ -283,12 +296,14 @@ const assets = Object.fromEntries(
   ]),
 );
 const pageHtml = readFileSync(join(APP_DIR, "shared.html"), "utf8")
+  .replaceAll('="look/', '="/look/')
   .replaceAll('src="tournament.js"', 'src="/tournament.js"')
   .replace(
     '<script src="/tournament.js"></script>',
     '<script src="/qrcode.js"></script><script src="/online.js"></script><script src="/tournament.js"></script>',
   )
   .replace('src="shared.js"', 'src="/shared.js"');
+const appsHtml = readFileSync(join(APP_DIR, "server/apps.html"), "utf8"); // the front page
 const startHtml = readFileSync(join(APP_DIR, "server/start.html"), "utf8");
 
 async function handle(req, res) {
@@ -297,6 +312,8 @@ async function handle(req, res) {
   const ip = clientIp(req);
 
   if (req.method === "GET" && path === "/")
+    return send(res, 200, appsHtml, "text/html; charset=utf-8");
+  if (req.method === "GET" && path === "/turnering")
     return send(res, 200, startHtml, "text/html; charset=utf-8");
   if (req.method === "GET" && path === "/healthz") return send(res, 200, { ok: true });
   if (req.method === "GET" && assets[path])

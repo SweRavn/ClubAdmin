@@ -338,6 +338,10 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "badge.changed",
   "person.badge.given",
   "person.badge.taken_back",
+  // The club's own look (P3.32).
+  "club.look.changed",
+  "club.look.logo_added",
+  "club.look.removed",
   // Public club pages (P3.11).
   "public_site.turned_on",
   "public_site.turned_off",
@@ -400,6 +404,15 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "shared_content.hidden",
   "shared_content.kept",
   "shared_content.restored",
+  // The operator console (P3.26): a club reads the first two in its own log.
+  "club.manager.invited",
+  "invitation.resent",
+  "account.sessions.ended",
+  "job.retried",
+  "job.dropped",
+  "notification.retried",
+  "platform.operator.changed",
+  "platform.operator.ended",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

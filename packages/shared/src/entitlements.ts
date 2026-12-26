@@ -7,6 +7,7 @@
 // do not know (ADR 0029).
 
 import { SubscriptionDetailsSchema } from "./domain/billing.ts";
+import { operatorNoteFields } from "./ops/note.ts";
 import { z } from "./zod.ts";
 
 export const ENTITLEMENT_FEATURES = [
@@ -145,7 +146,10 @@ export const EntitlementsResponseSchema = z
 export type EntitlementsResponse = z.infer<typeof EntitlementsResponseSchema>;
 
 export const ClubAccessStateRequestSchema = z
-  .object({ accessState: z.enum(CLUB_ACCESS_STATES) })
+  .object({
+    accessState: z.enum(CLUB_ACCESS_STATES),
+    ...operatorNoteFields,
+  })
   .openapi("ClubAccessStateRequest");
 export type ClubAccessStateRequest = z.infer<typeof ClubAccessStateRequestSchema>;
 
@@ -209,11 +213,12 @@ export const AssignPlanRequestSchema = z
   .object({
     planKey: z.string().min(1).max(64),
     addOns: z.array(z.string().min(1).max(64)).max(20).default([]),
+    ...operatorNoteFields,
   })
   .openapi("AssignPlanRequest");
 export type AssignPlanRequest = z.infer<typeof AssignPlanRequestSchema>;
 
 export const SubscriptionStatusRequestSchema = z
-  .object({ status: z.enum(SUBSCRIPTION_STATUSES) })
+  .object({ status: z.enum(SUBSCRIPTION_STATUSES), ...operatorNoteFields })
   .openapi("SubscriptionStatusRequest");
 export type SubscriptionStatusRequest = z.infer<typeof SubscriptionStatusRequestSchema>;

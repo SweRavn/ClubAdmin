@@ -2,10 +2,11 @@
 // A point in time in the club's (or the viewer's) time zone, with the
 // viewer's own zone added when it differs, as on the web.
 
-import { Text, type TextStyle } from "react-native";
+import { type TextStyle } from "react-native";
 import { useFormatter, useTimeZone } from "use-intl";
 
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 export function DateTime({
   value,

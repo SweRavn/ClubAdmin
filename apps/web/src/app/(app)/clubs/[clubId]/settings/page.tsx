@@ -15,6 +15,7 @@ import {
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
 import {
+  ClubChatSettings,
   ClubMatchSettings,
   ClubPictureSettings,
 } from "../../../../../components/club-switches.tsx";
@@ -80,7 +81,9 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
         <PageHeading helpTopic="club.settings">{t("clubSettings.title")}</PageHeading>
         {query.updated ? <Notice>{t("clubSettings.saved")}</Notice> : null}
         <FormError code={query.error} />
-        <p className="text-sm text-muted">{t("clubSettings.mfaHint")}</p>
+        <p>
+          <LinkButton href={`/clubs/${club.id}/look`}>{t("clubLook.title")}</LinkButton>
+        </p>
       </div>
 
       <ActionForm action="update-club-settings" className="space-y-4" testId="club-settings-form">
@@ -231,6 +234,7 @@ export default async function ClubSettingsPage({ params, searchParams }: Props) 
 
       <ClubMatchSettings club={club} back={`/clubs/${club.id}/settings`} />
       <ClubPictureSettings club={club} back={`/clubs/${club.id}/settings`} />
+      <ClubChatSettings club={club} back={`/clubs/${club.id}/settings`} />
     </div>
   );
 }

@@ -68,7 +68,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "notice-attachments",
   "public-post-save",
   "public-picture-answers",
-  "public-site-colours",
+  "club-look-colours",
   "public-site-about",
   "public-site-blocks",
   "group-public-introduction",
@@ -100,6 +100,7 @@ export const EDIT_ACTIONS: ReadonlySet<string> = new Set([
   "save-applet",
   "save-automation",
   "ops-update-club-type",
+  "ops-operator-capabilities",
   "ops-update-club-type-role",
 ]);
 
@@ -112,6 +113,7 @@ export const NOT_EDITS: Readonly<Record<string, string>> = {
   "set-invitee": "a switch, saved with one tap",
   "set-payment-method": "one of a few choices, saved with one tap",
   "set-protection": "a switch with a confirmation",
+  "update-club-chat-settings": "a switch, saved with one tap",
   "update-club-match-settings": "a switch, saved with one tap",
   "update-club-picture-settings": "a switch, saved with one tap",
   "ops-set-trial": "the operators set a new end, also the one shown",

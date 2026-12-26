@@ -15,6 +15,7 @@ import {
   type GuardianshipRight,
   type MembershipStatus,
   type MembershipType,
+  type OperatorCapability,
   PERMISSION_CATALOGUE,
   type RolePermission,
 } from "@laganda/shared";
@@ -42,6 +43,8 @@ export interface RelationshipSet {
   personId: string;
   /** Platform operator: no club access without a support grant. */
   operator: boolean;
+  /** What the operator may do (P3.26); absent in a set cached before it existed. */
+  operatorCapabilities?: OperatorCapability[];
   /** Open club memberships (valid_to IS NULL), any status. */
   memberships: { clubId: string; status: MembershipStatus; membershipType: MembershipType }[];
   roles: RoleAssignment[];
@@ -209,6 +212,14 @@ export class Actor {
     return this.relationships.operator;
   }
 
+  /** An operator with the capability (P3.26, ADR 0084 decision 4). */
+  hasCapability(capability: OperatorCapability): boolean {
+    return (
+      this.relationships.operator &&
+      (this.relationships.operatorCapabilities?.includes(capability) ?? false)
+    );
+  }
+
   /** Active or paused member of the club. */
   isClubMember(clubId: string): boolean {
     return this.relationships.memberships.some(
@@ -276,7 +287,7 @@ export class Actor {
 
   /** Unexpired support access granted by the club; operators must use a second factor. */
   hasSupportAccess(clubId: string): boolean {
-    if (!this.relationships.operator || !this.mfa) return false;
+    if (!this.hasCapability("support") || !this.mfa) return false;
     const now = this.now().getTime();
     return this.relationships.supportGrants.some(
       (g) => g.clubId === clubId && Date.parse(g.expiresAt) > now,

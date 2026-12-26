@@ -61,17 +61,18 @@ export function rosterQuery(
   // With a call-up (invitees_only, #19) only the people called up are
   // participants; the leaders stay. wholeGroups: everyone who could be called
   // up from the groups, and those called up from elsewhere.
-  // Those called up are read once per activity (not per member: P2.10's series
-  // call-ups made this a lookup per member and session).
+  // Those called up are read once per activity, and only where there is a
+  // call-up: OFFSET 0 keeps the planner from moving the lookup into the join,
+  // where it ran once per member and session (P3.34: 260 of 303 pages for a
+  // month of a team).
   const invited = options.wholeGroups
-    ? sql``
-    : sql`LEFT JOIN LATERAL (
-        SELECT array_agg(i.person_id) AS ids FROM public.activity_invitees i
-        WHERE i.club_id = a.club_id AND i.activity_id = a.id) inv ON a.invitees_only`;
+    ? sql`NULL::uuid[]`
+    : sql`CASE WHEN x.invitees_only THEN ARRAY(
+        SELECT i.person_id FROM public.activity_invitees i
+        WHERE i.club_id = x.club_id AND i.activity_id = x.id) END`;
   const calledUp = options.wholeGroups
     ? sql``
-    : sql`AND (NOT gm.participates OR NOT a.invitees_only
-        OR gm.person_id = ANY (coalesce(inv.ids, '{}'::uuid[])))`;
+    : sql`WHERE NOT gm.participates OR NOT a.invitees_only OR gm.person_id = ANY (a.invited)`;
   // P2.10: called up from another group (ad hoc guests) are participants of
   // the activity only; a guest role of the group takes part without being a
   // member (permanent guests). `guest`: no ordinary participation.
@@ -82,12 +83,15 @@ export function rosterQuery(
     FROM (
       SELECT ag.activity_id, gm.person_id, gm.participates AS part,
         gm.participates AND NOT gm.guest AS member
-      FROM public.activities a
-      ${invited}
+      FROM (
+        SELECT x.id, x.starts_at, x.invitees_only, ${invited} AS invited
+        FROM public.activities x
+        WHERE x.id = ANY (${uuidArray(activityIds)}::uuid[]) OFFSET 0
+      ) a
       JOIN public.activity_groups ag ON ag.activity_id = a.id
       JOIN public.group_memberships gm ON gm.club_id = ag.club_id AND gm.group_id = ag.group_id
         AND gm.valid_from <= a.starts_at AND (gm.valid_to IS NULL OR gm.valid_to > a.starts_at)
-      WHERE a.id = ANY (${uuidArray(activityIds)}::uuid[]) ${calledUp}
+      ${calledUp}
       UNION ALL
       SELECT i.activity_id, i.person_id, true, false
       FROM public.activities a
@@ -730,17 +734,37 @@ export async function presentIn(
   return rows.map((r) => ({ activityId: r.activity_id, personId: r.person_id, role: r.role }));
 }
 
-/** Sessions among these with any mark. */
+/**
+ * Sessions among these with any mark, and who on the roster has none in
+ * those still open for it (`openIds`: the locked ones cost nothing).
+ */
 export async function recordedSessions(
   tx: Tx,
   clubId: string,
   activityIds: readonly string[],
-): Promise<Set<string>> {
-  if (activityIds.length === 0) return new Set();
-  const { rows } = await tx.execute<{ activity_id: string }>(sql`
-    SELECT DISTINCT activity_id FROM public.attendance_records
-    WHERE club_id = ${clubId} AND activity_id = ANY (${uuidArray(activityIds)}::uuid[])`);
-  return new Set(rows.map((r) => r.activity_id));
+  openIds: readonly string[],
+): Promise<Map<string, { recorded: boolean; unmarked: string[] }>> {
+  if (activityIds.length === 0) return new Map();
+  const { rows } = await tx.execute<{
+    activity_id: string;
+    recorded: boolean;
+    unmarked: string[] | null;
+  }>(sql`
+    WITH marks AS MATERIALIZED (
+      SELECT activity_id, person_id FROM public.attendance_records
+      WHERE club_id = ${clubId} AND activity_id = ANY (${uuidArray(activityIds)}::uuid[])
+    )
+    SELECT s.id AS activity_id, s.id IN (SELECT activity_id FROM marks) AS recorded, u.unmarked
+    FROM unnest(${uuidArray(activityIds)}::uuid[]) AS s(id)
+    LEFT JOIN (
+      SELECT r.activity_id, array_agg(r.person_id) AS unmarked
+      FROM (${rosterQuery(openIds)}) r
+      WHERE (r.activity_id, r.person_id) NOT IN (SELECT activity_id, person_id FROM marks)
+      GROUP BY r.activity_id
+    ) u ON u.activity_id = s.id`);
+  return new Map(
+    rows.map((r) => [r.activity_id, { recorded: r.recorded, unmarked: r.unmarked ?? [] }]),
+  );
 }
 
 export interface MemberSummaryRow {

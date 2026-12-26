@@ -44,6 +44,7 @@ export function buildOpenApiDocument(
       operationId: `${endpoint.controller.replace(/Controller$/, "")}_${endpoint.handler}`,
       summary: endpoint.summary,
       ...(endpoint.deprecated ? { deprecated: true } : {}),
+      ...(endpoint.secondFactor ? { "x-second-factor": true } : {}),
       tags: endpoint.tags ?? [],
       request: {
         ...(endpoint.request?.params ? { params: endpoint.request.params } : {}),

@@ -445,6 +445,12 @@ const REPORT_COLUMNS = sql`r.id, r.reason, r.text, r.email IS NOT NULL AS "wants
   r.created_at AS "createdAt", (SELECT to_jsonb(x) FROM (SELECT ${REPORTED_COLUMNS}
     FROM public.shared_training_items i WHERE i.id = r.shared_item_id) x) AS item`;
 
+export async function countOpenReports(tx: Tx): Promise<number> {
+  const { rows } = await tx.execute<{ waiting: number }>(sql`
+    SELECT count(*)::int AS waiting FROM public.shared_content_reports WHERE status = 'open'`);
+  return rows[0]?.waiting ?? 0;
+}
+
 /** The operators' queue: open ones the oldest first, decided ones the newest first. */
 export async function listReports(
   tx: Tx,

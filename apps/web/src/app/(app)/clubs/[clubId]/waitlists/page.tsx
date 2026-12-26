@@ -24,10 +24,10 @@ export async function generateMetadata() {
 export default async function ClubWaitlistsPage({ params, searchParams }: Props) {
   const [{ clubId }, query] = await Promise.all([params, searchParams]);
   const [t, locale, mine] = await Promise.all([getTranslations(), getLocale(), getMyClubs()]);
-  const allowed = mine.clubs
-    .find((c) => c.club.id === clubId)
-    ?.permissions.includes("club.waitlists.read");
-  if (!allowed) forbidden();
+  const permissions = mine.clubs.find((c) => c.club.id === clubId)?.permissions ?? [];
+  if (!permissions.includes("club.waitlists.read")) forbidden();
+  // Who only reads the lists has no page of a group's list to go to.
+  const manages = permissions.includes("group.waitlist.manage");
   const cursor =
     typeof query.cursor === "string" && /^[0-9a-f-]{36}$/.test(query.cursor) ? query.cursor : null;
   const [club, view] = await Promise.all([getClub(clubId), getClubWaitlists(clubId, cursor)]);
@@ -48,7 +48,11 @@ export default async function ClubWaitlistsPage({ params, searchParams }: Props)
             <ul className="divide-y divide-border rounded-lg border border-border">
               {view.groups.map((g) => (
                 <li key={g.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
-                  <RowLink href={`/groups/${g.id}/waitlist`}>{g.name}</RowLink>
+                  {manages ? (
+                    <RowLink href={`/groups/${g.id}/waitlist`}>{g.name}</RowLink>
+                  ) : (
+                    <span className="font-medium">{g.name}</span>
+                  )}
                   <span className="text-sm text-muted">
                     {g.capacity === null
                       ? t("waitlist.summaryUnlimited", {

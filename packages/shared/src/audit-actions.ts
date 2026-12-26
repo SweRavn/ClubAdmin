@@ -446,6 +446,9 @@ export const AUDIT_ACTIONS = [
   "badge.changed",
   "person.badge.given",
   "person.badge.taken_back",
+  "club.look.changed",
+  "club.look.logo_added",
+  "club.look.removed",
   "public_site.turned_on",
   "public_site.turned_off",
   "public_site.changed",
@@ -551,6 +554,15 @@ export const AUDIT_ACTIONS = [
   "shared_content.restored",
   "activity.training_plans.changed",
   "activity.series.training_plans_changed",
+  // The operator console (P3.26); the reasons are in ops.operator_actions.
+  "club.manager.invited",
+  "invitation.resent",
+  "account.sessions.ended",
+  "job.retried",
+  "job.dropped",
+  "notification.retried",
+  "platform.operator.changed",
+  "platform.operator.ended",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

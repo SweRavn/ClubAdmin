@@ -188,4 +188,63 @@ describe("administrator notices", () => {
       (await notices(ids.club, "administrator.suspended")).map((n) => n.recipient_person_id).sort(),
     ).toEqual([ids.a, ids.c, ids.chair].sort());
   });
+
+  it("an operator's invitation: everyone who manages the club, by email, until it is accepted", async () => {
+    const ids = await club();
+    const invite = async (clubId: string) => {
+      const { rows } = await t.query<{ id: string }>(
+        "admin",
+        `INSERT INTO invitations (club_id, kind, email, token_hash, role_preset, expires_at,
+           max_uses, created_by_person_id, by_operator)
+         VALUES ($1, 'email', 'new@example.test', $2, 'club_manager', now() + interval '14 days',
+           1, $3, true) RETURNING id`,
+        [clubId, uuidv7(), ids.chair],
+      );
+      return rows[0]!.id;
+    };
+    const publish = (clubId: string, type: "invited" | "invitation_accepted", id: string) =>
+      t.db.withSystem("test", { clubId }, (tx) =>
+        outbox.publish(tx, `club.manager.${type}`, {
+          clubId,
+          invitationId: id,
+          personId: ids.c,
+        }),
+      );
+    const id = await invite(ids.club);
+    await publish(ids.club, "invited", id);
+    await dispatchAll();
+    const told = async (type: string) =>
+      (await notices(ids.club, type)).map((n) => n.recipient_person_id).sort();
+    expect(await told("club.manager.invited")).toEqual([ids.a, ids.b, ids.c].sort());
+    const { rows } = await t.query<{ params: Record<string, string>; about: string }>(
+      "admin",
+      `SELECT params, about_person_ids::text AS about FROM notifications
+       WHERE club_id = $1 AND type = 'club.manager.invited' LIMIT 1`,
+      [ids.club],
+    );
+    // Neither the operator, the address nor a reason.
+    expect(Object.keys(rows[0]!.params).sort()).toEqual(["date", "startsAt", "timeZone"]);
+    expect(rows[0]!.about).toBe("{}");
+
+    await publish(ids.club, "invitation_accepted", id);
+    await dispatchAll();
+    // Not the one who accepted.
+    expect(await told("club.manager.invitation_accepted")).toEqual([ids.a, ids.b].sort());
+
+    // A club without a manager has nobody to tell.
+    const empty = await club();
+    const c = await t.connect("admin");
+    try {
+      await c.query("SET session_replication_role = replica");
+      await c.query(
+        "UPDATE club_role_assignments SET valid_to = now() WHERE club_id = $1 AND role = 'club_manager'",
+        [empty.club],
+      );
+    } finally {
+      await c.end();
+    }
+    await publish(empty.club, "invited", await invite(empty.club));
+    await dispatchAll();
+    expect(await notices(empty.club, "club.manager.invited")).toEqual([]);
+  });
 });

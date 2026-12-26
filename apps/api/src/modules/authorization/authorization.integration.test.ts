@@ -2,7 +2,8 @@
 // Authorization and person visibility end to end through the HTTP API, on
 // the "matrix" scenario (testing/scenarios.ts): the permission matrix for
 // every permission endpoint, tenant isolation, protected identity, guardians
-// acting on behalf of a ward, cache invalidation and the performance budgets.
+// acting on behalf of a ward and cache invalidation. The performance budgets are
+// in authorization.performance.integration.test.ts, which runs by itself.
 
 import {
   authorizationCacheHandler,
@@ -11,7 +12,7 @@ import {
   type OutboxHandler,
   sql,
 } from "@laganda/db";
-import { countQueries, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   ON_BEHALF_OF_HEADER,
   PersonParamsSchema,
@@ -802,6 +803,96 @@ describe("permission matrix", () => {
       url: () => "/api/v1/ops/hosting/logo",
       expected: ALL_FORBIDDEN,
     },
+    // The operator console (P3.26): a second factor is missing here; which
+    // capability opens what is in ops-console.integration.test.ts.
+    "GET /api/v1/ops/overview": {
+      url: () => `/api/v1/ops/overview`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/clubs": {
+      url: () => `/api/v1/ops/clubs`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/clubs/:clubId": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/clubs/:clubId/manager-invitations": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}/manager-invitations`,
+      expected: OPERATOR_CLUB,
+      body: {
+        email: "new.manager@example.test",
+        reason: "Matrix check",
+        explanation: "Matrix check",
+      },
+    },
+    "POST /api/v1/ops/clubs/:clubId/manager-invitations/:invitationId/resend": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}/manager-invitations/${SOME_ID}/resend`,
+      expected: OPERATOR_CLUB,
+      body: { reason: "Matrix check", explanation: "Matrix check" },
+    },
+    "POST /api/v1/ops/sessions/end": {
+      url: () => `/api/v1/ops/sessions/end`,
+      expected: ALL_FORBIDDEN,
+      body: { email: "somebody@example.test", reason: "Matrix check" },
+    },
+    "GET /api/v1/ops/jobs": {
+      url: () => `/api/v1/ops/jobs`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/jobs/retry": {
+      url: () => `/api/v1/ops/jobs/retry`,
+      expected: ALL_FORBIDDEN,
+      body: { task: "noop", event: null, cause: "other", reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/jobs/drop": {
+      url: () => `/api/v1/ops/jobs/drop`,
+      expected: ALL_FORBIDDEN,
+      body: { task: "noop", event: null, cause: "other", reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/messages/retry": {
+      url: () => `/api/v1/ops/messages/retry`,
+      expected: ALL_FORBIDDEN,
+      body: { channel: "email", code: "smtp_error", reason: "Matrix check" },
+    },
+    "GET /api/v1/ops/applets": {
+      url: () => `/api/v1/ops/applets`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/database-report": {
+      url: () => `/api/v1/ops/database-report`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/operators": {
+      url: () => `/api/v1/ops/operators`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/operator-actions": {
+      url: () => `/api/v1/ops/operator-actions`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/operators": {
+      url: () => `/api/v1/ops/operators`,
+      expected: ALL_FORBIDDEN,
+      body: {
+        email: "somebody@example.test",
+        label: "Matrix",
+        volunteer: false,
+        agreementSignedOn: null,
+        capabilities: ["support"],
+        reason: "Matrix check",
+      },
+    },
+    "PUT /api/v1/ops/operators/:operatorId/capabilities": {
+      url: () => `/api/v1/ops/operators/${SOME_ID}/capabilities`,
+      expected: ALL_FORBIDDEN,
+      body: { capabilities: ["support"], reason: "Matrix check" },
+    },
+    "POST /api/v1/ops/operators/:operatorId/end": {
+      url: () => `/api/v1/ops/operators/${SOME_ID}/end`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check" },
+    },
     "GET /api/v1/ops/watch-sources": {
       url: () => "/api/v1/ops/watch-sources",
       expected: ALL_FORBIDDEN,
@@ -980,7 +1071,7 @@ describe("permission matrix", () => {
     "PUT /api/v1/clubs/:clubId/access-state": {
       url: () => `/api/v1/clubs/${m.clubA.id}/access-state`,
       expected: OPERATOR_CLUB,
-      body: { accessState: "active" },
+      body: { accessState: "active", reason: "Matrix check", explanation: "Matrix check" },
     },
     "GET /api/v1/billing/plans": { url: () => "/api/v1/billing/plans", expected: ALL_FORBIDDEN },
     "GET /api/v1/clubs/:clubId/subscription": {
@@ -991,12 +1082,12 @@ describe("permission matrix", () => {
     "PUT /api/v1/clubs/:clubId/subscription": {
       url: () => `/api/v1/clubs/${m.clubA.id}/subscription`,
       expected: OPERATOR_CLUB,
-      body: { planKey: "standard" },
+      body: { planKey: "standard", reason: "Matrix check", explanation: "Matrix check" },
     },
     "PUT /api/v1/clubs/:clubId/subscription/status": {
       url: () => `/api/v1/clubs/${m.clubA.id}/subscription/status`,
       expected: OPERATOR_CLUB,
-      body: { status: "active" },
+      body: { status: "active", reason: "Matrix check", explanation: "Matrix check" },
     },
     // Billing (P1.13): club managers and treasurers; choosing and the
     // details need a second factor (these tokens have none: 403).
@@ -1022,7 +1113,11 @@ describe("permission matrix", () => {
     "PUT /api/v1/clubs/:clubId/subscription/trial": {
       url: () => `/api/v1/clubs/${m.clubA.id}/subscription/trial`,
       expected: OPERATOR_CLUB,
-      body: { trialEndsAt: new Date(Date.now() + 86_400_000).toISOString() },
+      body: {
+        trialEndsAt: new Date(Date.now() + 86_400_000).toISOString(),
+        reason: "Matrix check",
+        explanation: "Matrix check",
+      },
     },
     "GET /api/v1/clubs/:clubId/billing/account": {
       url: () => `/api/v1/clubs/${m.clubA.id}/billing/account`,
@@ -1099,17 +1194,23 @@ describe("permission matrix", () => {
     "POST /api/v1/billing/invoices/:invoiceId/payments": {
       url: () => `/api/v1/billing/invoices/${uuidv7()}/payments`,
       expected: ALL_FORBIDDEN,
-      body: { amountMinor: 100, receivedOn: "2026-11-07", reference: "BG-1" },
+      body: {
+        amountMinor: 100,
+        receivedOn: "2026-11-07",
+        reference: "BG-1",
+        reason: "Matrix check",
+        explanation: "Matrix check",
+      },
     },
     "POST /api/v1/billing/invoices/:invoiceId/credit-note": {
       url: () => `/api/v1/billing/invoices/${uuidv7()}/credit-note`,
       expected: ALL_FORBIDDEN,
-      body: { reason: "goodwill" },
+      body: { reason: "goodwill", internalReason: "Matrix check", explanation: "Matrix check" },
     },
     "POST /api/v1/billing/invoices/:invoiceId/resend": {
       url: () => `/api/v1/billing/invoices/${uuidv7()}/resend`,
       expected: ALL_FORBIDDEN,
-      body: {},
+      body: { reason: "Matrix check", explanation: "Matrix check" },
     },
     // Joining (P1.1). Writes aimed at IDs that do not exist: allowed callers
     // get the service's 404, the others the policy's 403 (or 404 outside the
@@ -1184,7 +1285,11 @@ describe("permission matrix", () => {
     "POST /api/v1/ops/clubs/:clubId/managers": {
       url: () => `/api/v1/ops/clubs/${m.clubA.id}/managers`,
       expected: OPERATOR_CLUB,
-      body: { personId: uuidv7(), reason: "Board minutes 2026-10-01" },
+      body: {
+        personId: uuidv7(),
+        reason: "Board minutes 2026-10-01",
+        explanation: "The board asked for a new manager",
+      },
     },
     // A hand-over exists only for its two parties: everyone else gets 404.
     "POST /api/v1/manager-handovers/:handoverId/accept": {
@@ -1390,6 +1495,16 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, owner: 201, coach: 201, member: 201 },
       body: { name: "Matrix new", visibility: "closed" },
     },
+    // Writing to the group's leaders (P3.33): asked by everyone who sees the
+    // group; written by those in it and their guardians, not its leaders.
+    "GET /api/v1/clubs/:clubId/groups/:groupId/leaders-chat": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/leaders-chat`,
+      expected: INSIDERS,
+    },
+    "POST /api/v1/clubs/:clubId/groups/:groupId/leaders-chat": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/groups/${m.team.id}/leaders-chat`,
+      expected: { ...CLUB_FORBIDDEN, member: 201, parent: 201, relative: 201 },
+    },
     "GET /api/v1/clubs/:clubId/chats": {
       url: () => `/api/v1/clubs/${m.clubA.id}/chats`,
       expected: INSIDERS,
@@ -1398,6 +1513,10 @@ describe("permission matrix", () => {
       url: () => `/api/v1/clubs/${m.clubA.id}/chats`,
       expected: { ...CLUB_FORBIDDEN, manager: 201 },
       body: { name: "Matrix board", visibility: "closed" },
+    },
+    "GET /api/v1/clubs/:clubId/direct-chats/:personId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/direct-chats/${m.coach.id}`,
+      expected: INSIDERS,
     },
     "POST /api/v1/clubs/:clubId/direct-chats": {
       url: () => `/api/v1/clubs/${m.clubA.id}/direct-chats`,
@@ -2796,6 +2915,33 @@ describe("permission matrix", () => {
       url: () => `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
       expected: { ...ALL_NOT_FOUND, owner: 200, coach: 200, parent: 200 },
     },
+    // The club's own look (P3.32, ADR 0092).
+    "GET /api/v1/clubs/:clubId/look": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "PUT /api/v1/clubs/:clubId/look": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+      body: { variant: "water" },
+    },
+    "DELETE /api/v1/clubs/:clubId/look": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/look/logo/uploads": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/logo/uploads`,
+      expected: { ...CLUB_FORBIDDEN, manager: 400 },
+      body: { contentType: "text/html", size: 1 },
+    },
+    "POST /api/v1/clubs/:clubId/look/logo/uploads/:pictureId/complete": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/logo/uploads/${uuidv7()}/complete`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "DELETE /api/v1/clubs/:clubId/look/logo": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/look/logo`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
     // Public club pages (P3.11, ADR 0077): the club's page for the managers,
     // a team's for its leaders and owners, a thing's mark for either.
     "GET /api/v1/clubs/:clubId/public-site": {
@@ -3966,7 +4112,7 @@ describe("permission matrix", () => {
     "POST /api/v1/ops/clubs/:clubId/administrators/grace-extension": {
       url: () => `/api/v1/ops/clubs/${m.clubA.id}/administrators/grace-extension`,
       expected: OPERATOR_CLUB,
-      body: {},
+      body: { reason: "Matrix check", explanation: "Matrix check" },
     },
     "POST /api/v1/test-authz/people/:personId/phone": {
       url: () => `/api/v1/test-authz/people/${m.child.id}/phone`,
@@ -4098,6 +4244,7 @@ describe("tenant isolation", () => {
       `/api/v1/clubs/${m.clubA.id}/badges`,
       `/api/v1/groups/${m.team.id}/badge-awards`,
       `/api/v1/people/${m.child.id}/badges?clubId=${m.clubA.id}`,
+      `/api/v1/clubs/${m.clubA.id}/look`,
       `/api/v1/clubs/${m.clubA.id}/public-site`,
       `/api/v1/clubs/${m.clubA.id}/public-site/preview`,
       `/api/v1/clubs/${m.clubA.id}/public-contacts`,
@@ -4513,7 +4660,7 @@ describe("protected identity", () => {
 
   it("is hidden from an operator with support access", async () => {
     const operator = await buildPerson(s);
-    await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+    await addOperator(t, operator.id);
     await grantSupportAccess(t, m.clubA, operator.id);
     const roster = await get(operator.id, `/api/v1/groups/${m.team.id}/members`, { mfa: true });
     expect(roster.statusCode).toBe(200);
@@ -4612,82 +4759,4 @@ describe("cache invalidation", () => {
     await dispatchPending();
     expect((await get(extra.id, url)).statusCode).toBe(403);
   });
-});
-
-describe("performance budgets", () => {
-  it("loads the relationship set in one query", async () => {
-    const service = app.app.get(AuthorizationService);
-    await valkey.del(relationshipSetKey(m.parent.id));
-    const { queries, result } = await countQueries(() => service.relationshipSet(m.parent.id));
-    expect(queries).toBe(1);
-    expect(result.wards).toHaveLength(2);
-    const warm = await countQueries(() => service.relationshipSet(m.parent.id));
-    expect(warm.queries).toBe(0);
-  });
-
-  it("checks a permission in under 0.2 ms with a warm cache", async () => {
-    const service = app.app.get(AuthorizationService);
-    const request = { id: "bench", headers: {}, params: { clubId: m.clubA.id } } as never;
-    const principal = {
-      accountId: null,
-      personId: m.member.id,
-      mfa: false,
-      authTime: null,
-      sessionId: null,
-      dev: true,
-    };
-    const authz = await service.forRequest(request, principal);
-    const runs = 2_000;
-    const started = performance.now();
-    for (let i = 0; i < runs; i++) await service.authorize(authz, "club.read", request);
-    expect((performance.now() - started) / runs).toBeLessThan(0.2);
-  });
-
-  it("GET /groups/:id/members: p95 under 50 ms for 40 members, at most 3 queries", async () => {
-    const group = await s.groups.createGroup(m.clubA.ctx, { name: "Forty", kind: "team" });
-    for (let i = 0; i < 40; i++) {
-      const p = await buildPerson(s, { email: null, protectedIdentity: i % 10 === 0 });
-      await s.memberships.addMember(m.clubA.ctx, p.id);
-      await s.memberships.addToGroup(m.clubA.ctx, group.id, p.id);
-    }
-    await s.memberships.addToGroup(m.clubA.ctx, group.id, m.member.id);
-    await dispatchPending();
-    const token = await devToken(m.member.id);
-    const request = () =>
-      inject({
-        method: "GET",
-        url: `/api/v1/groups/${group.id}/members?limit=50`,
-        headers: { authorization: `Bearer ${token}` },
-      });
-    // Warm up (relationship set, protected set, JIT).
-    for (let i = 0; i < 5; i++) expect((await request()).statusCode).toBe(200);
-
-    const { statements, result } = await countQueries(request);
-    expect(result.json<{ items: unknown[]; totalCount: number }>()).toMatchObject({
-      totalCount: 41,
-    });
-    expect(result.json<{ items: unknown[] }>().items).toHaveLength(37);
-    expect(statements.length).toBeGreaterThan(0);
-    expect(statements.length, statements.join("\n")).toBeLessThanOrEqual(3);
-
-    // The best of three rounds: other work on a shared machine only ever adds
-    // time, while slower code is slow in every round.
-    const rounds: number[] = [];
-    for (let round = 0; round < 3; round++) {
-      const times: number[] = [];
-      for (let i = 0; i < 50; i++) {
-        const started = performance.now();
-        await request();
-        times.push(performance.now() - started);
-      }
-      times.sort((x, y) => x - y);
-      rounds.push(times[Math.ceil(times.length * 0.95) - 1]!);
-    }
-    const p95 = Math.min(...rounds);
-    // The budget is 50 ms (docs/performance.md); shared CI runners get a margin,
-    // as in the inbox's timing test. The hardware-independent budget (statements
-    // and pages) is in request-budgets.integration.test.ts.
-    expect(p95, `p95 ${Math.round(p95)} ms`).toBeLessThan(75);
-    // Forty people are made first: a loaded runner needs more than the usual 30 s.
-  }, 120_000);
 });

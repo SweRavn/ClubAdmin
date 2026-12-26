@@ -35,7 +35,7 @@ export interface ChatListRow {
   } | null;
   unreadCount: number;
   lastMessage: MessageRow | null;
-  /** Direct messages: the other member. */
+  /** Direct messages: the other member; a chat with a group's leaders: who writes to them. */
   counterpartId: string | null;
 }
 
@@ -77,6 +77,7 @@ async function listColumns(tx: Tx, chatRows: ChatRow[], personId: string): Promi
       CASE WHEN c.kind = 'direct' THEN (
         SELECT o.person_id FROM public.chat_members o
         WHERE o.chat_id = c.id AND o.person_id <> ${personId}::uuid ORDER BY o.joined_at LIMIT 1)
+        WHEN c.leaders_of_group_id IS NOT NULL THEN nullif(c.created_by_person_id, ${personId}::uuid)
       END AS counterpart_id
     FROM public.chats c
     LEFT JOIN public.chat_members me ON me.chat_id = c.id AND me.person_id = ${personId}::uuid
@@ -147,7 +148,7 @@ function toMessage(r: MessageRowSql): MessageRow {
 // --- Lists ------------------------------------------------------------------------
 
 /**
- * "Mina kanaler": a page of the person's chats across clubs, newest activity
+ * "Mina chattar": a page of the person's chats across clubs, newest activity
  * first, keyset on the chat ID. Outside a club context: the person's own
  * memberships and their chats (member_read policies,
  * chat_members_person_idx); the list columns are read per club.
@@ -222,7 +223,10 @@ export async function groupChannel(
     : null;
 }
 
-/** A group's chats (chat_groups_group_idx), for the reader to filter by policy. */
+/**
+ * A group's chats (chat_groups_group_idx), for the reader to filter by
+ * policy; not what someone writes to its leaders, which is that person's.
+ */
 export async function groupChats(
   tx: Tx,
   groupId: string,
@@ -232,7 +236,7 @@ export async function groupChats(
     .select({ chat: chats })
     .from(chatGroups)
     .innerJoin(chats, eq(chats.id, chatGroups.chatId))
-    .where(eq(chatGroups.groupId, groupId))
+    .where(and(eq(chatGroups.groupId, groupId), sql`${chats.leadersOfGroupId} IS NULL`))
     .orderBy(sql`${chats.defaultForGroupId} IS NULL`, chats.name, chats.id);
   return listColumns(
     tx,
@@ -514,6 +518,82 @@ export async function syncGroup(tx: Tx, groupId: string): Promise<string | null>
     sql`SELECT app.chat_sync_group(${groupId}::uuid) AS id`,
   );
   return rows[0]?.id ?? null;
+}
+
+/** What decides whether `from` may write directly to `to` (ChatService.mayWriteTo); one statement. */
+export async function directFacts(
+  tx: Tx,
+  from: string,
+  to: string,
+): Promise<{ refused: boolean; open: boolean; child: boolean }> {
+  const { rows } = await tx.execute<{ refused: boolean; open: boolean; child: boolean | null }>(sql`
+    SELECT app.chat_direct_refusal(${from}::uuid, ${to}::uuid) IS NOT NULL AS refused,
+      EXISTS (SELECT 1 FROM public.chat_members x
+        JOIN public.chat_members y ON y.chat_id = x.chat_id AND y.person_id = ${to}::uuid
+        JOIN public.chats c ON c.id = x.chat_id AND c.kind = 'direct'
+        WHERE x.person_id = ${from}::uuid AND x.status <> 'left') AS open,
+      app.is_child_in_club(${to}::uuid) AS child`);
+  const r = rows[0];
+  return { refused: r?.refused ?? true, open: r?.open ?? false, child: r?.child === true };
+}
+
+// --- Writing to a group's leaders (P3.33, ADR 0047) -----------------------------------
+
+/**
+ * Whether the club has it on, and whom the person would reach (IDs; not
+ * themselves, no one else's child: app.chat_group_leaders).
+ */
+export async function leadersToWriteTo(
+  tx: Tx,
+  groupId: string,
+  personId: string,
+): Promise<{ on: boolean; leaderIds: string[] }> {
+  const { rows } = await tx.execute<{ on: boolean; leader_ids: string[] }>(sql`
+    SELECT cl.write_to_leaders AS on,
+      coalesce((SELECT array_agg(l.person_id)
+                FROM app.chat_group_leaders(${groupId}::uuid, ${personId}::uuid) l), '{}') AS leader_ids
+    FROM public.clubs cl WHERE cl.id = app.current_club_id()`);
+  return { on: rows[0]?.on ?? false, leaderIds: rows[0]?.leader_ids ?? [] };
+}
+
+/**
+ * The person's chat with the group's leaders, if any (the latest: merging
+ * two people may leave two). Two requests at once wait for each other.
+ */
+export async function lockLeadersChat(
+  tx: Tx,
+  groupId: string,
+  personId: string,
+): Promise<ChatRow | null> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`leaders-chat:${groupId}:${personId}`}, 0))`,
+  );
+  const [row] = await tx
+    .select()
+    .from(chats)
+    .where(
+      and(
+        eq(chats.leadersOfGroupId, groupId),
+        eq(chats.createdByPersonId, personId),
+        sql`${chats.archivedAt} IS NULL`,
+      ),
+    )
+    .orderBy(sql`${chats.id} DESC`)
+    .limit(1);
+  return row ?? null;
+}
+
+/** Brings the chat up to who leads the group (app.chat_sync_leaders). */
+export async function syncLeaders(
+  tx: Tx,
+  chatId: string,
+  exclude: readonly string[],
+): Promise<{ personId: string; change: "added" | "offered" | "removed" }[]> {
+  const { rows } = await tx.execute<{ person_id: string; change: "added" | "offered" | "removed" }>(
+    sql`SELECT person_id, change
+        FROM app.chat_sync_leaders(${chatId}::uuid, true, ${uuidArray(exclude)}::uuid[])`,
+  );
+  return rows.map((r) => ({ personId: r.person_id, change: r.change }));
 }
 
 export async function directRefusal(tx: Tx, from: string, to: string): Promise<string | null> {

@@ -45,6 +45,8 @@ const LOAD_SQL = `
     SELECT lc.id, lp.id, 'Coach', 'hourly', date '2025-01-01'
     FROM lp JOIN lc ON lc.i = (lp.i % 100) + 1 WHERE lp.i % 10 = 0;
   INSERT INTO platform_operators (person_id) SELECT id FROM lp WHERE i % 100 = 1;
+  INSERT INTO platform_operator_capabilities (person_id, capability)
+    SELECT id, c FROM lp, unnest(ARRAY['support', 'clubs', 'maintenance']) c WHERE i % 100 = 1;
   INSERT INTO support_access_grants (club_id, operator_person_id, granted_by_person_id, reason, expires_at)
     SELECT lc.id, lp.id, lp.id, 'Load', now() + interval '1 day'
     FROM lp JOIN lc ON lc.i = (lp.i % 100) + 1 WHERE lp.i % 10 = 1;

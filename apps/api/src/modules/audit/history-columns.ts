@@ -681,6 +681,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       owners_can_appoint_co_owners: "name_only",
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
+      write_to_leaders: "name_only",
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",
@@ -797,6 +798,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       max_uses: "name_only",
       uses: "name_only",
       created_by_person_id: "hidden",
+      by_operator: "hidden",
       accepted_by_person_id: "hidden",
       accepted_at: "name_only",
       revoked_at: datetime("revoked_at"),
@@ -893,6 +895,7 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "how far a new club has come in its guide (ADR 0087): names of steps, no people and no settings",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
+  "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",
@@ -1135,6 +1138,9 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "who has a badge (IDs only): on the person's page (person.badge.given, person.badge.taken_back)",
   "public.activity_works":
     "what is played at an activity (no personal data): on its page (activity.works.changed)",
+  // The club's own look (P3.32, ADR 0092).
+  "public.club_looks":
+    "the club's colours, variant and logo (no personal data): on its settings page (club.look.*)",
   // Public club pages (P3.11, ADR 0077).
   "public.club_public_sites":
     "the club's public page (no personal data but who turned it on): on its settings page (public_site.*)",

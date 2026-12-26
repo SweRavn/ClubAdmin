@@ -121,6 +121,8 @@ export const DOMAIN_ERRORS = {
   join_request_exists: "conflict",
   not_guardian: "forbidden",
   invitation_email_mismatch: "conflict",
+  /** An operator's invitation, while the club has a manager (P3.26). */
+  invitation_not_yet: "conflict",
   invitation_email_unavailable: "unavailable",
   role_preset_not_allowed: "forbidden",
   group_role_not_allowed: "forbidden",
@@ -286,6 +288,8 @@ export const DOMAIN_ERRORS = {
   chat_member_not_allowed: "forbidden",
   /** The group's channel follows the group: its members, name and archiving. */
   chat_default_channel: "conflict",
+  leaders_chat_off: "forbidden",
+  leaders_chat_no_leaders: "conflict",
   /** Direct messages keep their two members. */
   chat_direct_members: "conflict",
   /** The guardian rule requires this guardian while their child is with another adult. */
@@ -974,6 +978,18 @@ export const DOMAIN_ERRORS = {
   budget_agenda_item_missing: "conflict",
   /** There is no adopted budget or closed year to make the paper of. */
   budget_paper_unavailable: "conflict",
+  // The operator console (P3.26).
+  /** Nobody lets themselves into a club. */
+  operator_not_self: "conflict",
+  /** The jobs or messages have been sent again or dropped already. */
+  nothing_failed: "conflict",
+  /** The address has no login: the person logs in once first. */
+  operator_no_account: "conflict",
+  operator_exists: "conflict",
+  /** A volunteer holds `support` only. */
+  operator_volunteer: "conflict",
+  /** Somebody must be able to appoint operators. */
+  last_operator: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

@@ -144,6 +144,7 @@ export function withFallback(locale: Locale): Catalogue {
 
 /** Namespaces whose keys are the values of an API enum (roles, group kinds, ...). */
 export type EnumNamespace =
+  | "clubLook.variants"
   | "training.kinds"
   | "training.statuses"
   | "training.tags"
@@ -341,7 +342,25 @@ export type EnumNamespace =
   | "publicPosts.statuses"
   | "publicPosts.reasons"
   | "publicPosts.pictures.held"
-  | "publicPosts.appearances.kinds";
+  | "publicPosts.appearances.kinds"
+  // The operator console (P3.26).
+  | "audit.actions"
+  | "ops.nav.groups"
+  | "ops.nav.links"
+  | "ops.overview"
+  | "ops.issues"
+  | "ops.fine"
+  | "ops.accessStates"
+  | "ops.club.done"
+  | "ops.club.access.set"
+  | "ops.jobs.done"
+  | "ops.jobs.causes"
+  | "ops.jobs.channels"
+  | "ops.backups.kinds"
+  | "ops.backups.warnings"
+  | "ops.capabilities"
+  | "ops.capabilityHelp"
+  | "ops.operators.done";
 
 /**
  * The message key for an enum value from the API. A newer server may send a

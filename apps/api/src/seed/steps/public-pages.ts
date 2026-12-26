@@ -15,22 +15,28 @@
 //   picture of Ahmed's report, which is hidden until somebody has looked. The
 //   pictures are drawn (docs/demodata/pictures/), nobody is in them, and they
 //   are only there when the seed has object storage.
+// - The clubs' looks (P3.32, ADR 0092): SVK is blue and yellow with a drawn
+//   logo (docs/demodata/pictures/, only with object storage), IKN green and
+//   FIL wine red. The choir, the scouts and the others have chosen nothing and
+//   have the variant of what they do.
 // - FIL has chosen its look and not turned the page on: only the preview.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { sql, type TenantContext } from "@laganda/db";
+import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import {
   type ConsentPurpose,
   mentionToken,
+  PUBLIC_LOGO_SIZES,
   PUBLIC_POST_PICTURE_SIZES,
   publicPictureKey,
   type PublicPostKind,
 } from "@laganda/shared";
 
 import { demoDataDir } from "../demodata.ts";
-import type { DemoStep } from "../environment.ts";
+import type { DemoStep, SeedEnvironment } from "../environment.ts";
 import { DEMO_MATCH_IDS } from "./matches.ts";
 
 const HOUR = 3_600_000;
@@ -48,6 +54,8 @@ export const DEMO_POST_PICTURE_IDS = {
   held: "0199a000-0000-7000-8011-000000000012",
   reported: "0199a000-0000-7000-8011-000000000013",
 } as const;
+
+const DEMO_LOGO_ID = "0199a000-0000-7000-8011-000000000021";
 
 interface DemoPost {
   id: string;
@@ -71,6 +79,24 @@ interface DemoPost {
     person?: string;
     state: "shown" | "consent_missing" | "reported";
   };
+}
+
+/** SVK's logo, as the worker leaves it. */
+async function logo(env: SeedEnvironment, anna: TenantContext, storage: ObjectStorage) {
+  await env.db.withTenant(anna, async (tx) => {
+    await tx.execute(sql`
+      INSERT INTO public.public_pictures (id, club_id, purpose, content_type, size, status,
+        width, height, uploaded_by_person_id)
+      VALUES (${DEMO_LOGO_ID}::uuid, ${anna.clubId}::uuid, 'logo', 'image/webp', 19126, 'ready',
+        512, 512, ${anna.personId}::uuid)`);
+    await tx.execute(sql`
+      UPDATE public.club_looks SET logo_picture_id = ${DEMO_LOGO_ID}::uuid
+      WHERE club_id = ${anna.clubId}::uuid`);
+  });
+  for (const px of PUBLIC_LOGO_SIZES) {
+    const data = readFileSync(join(demoDataDir(), "pictures", `logo-strandviken-${px}.webp`));
+    await storage.putObject(publicPictureKey(DEMO_LOGO_ID, px), data, "image/webp");
+  }
 }
 
 export const publicPagesDemoStep: DemoStep = {
@@ -114,7 +140,7 @@ export const publicPagesDemoStep: DemoStep = {
       primaryColour: "#0b4f9c",
       accentColour: "#ffd200",
       about:
-        "Vi är volleybollklubben vid havet. Hos oss spelar barn från sju år, och vuxna som vill fortsätta eller börja om.\n\nKom och prova: de första tre gångerna är gratis.",
+        "Vi är volleybollföreningen vid havet. Hos oss spelar barn från sju år, och vuxna som vill fortsätta eller börja om.\n\nKom och prova: de första tre gångerna är gratis.",
       blocks: [
         { key: "about", shown: true },
         { key: "news", shown: true },
@@ -135,6 +161,7 @@ export const publicPagesDemoStep: DemoStep = {
       ],
       squads: "all",
     });
+    if (env.storage) await logo(env, anna, env.storage);
     await s.publicSite.createContact(anna, {
       roleId: await role(anna, "chair"),
       email: "ordforande@strandviken.example",

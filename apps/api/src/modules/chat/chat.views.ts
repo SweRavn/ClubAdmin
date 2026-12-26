@@ -104,6 +104,7 @@ export function toChatSummary(
     visibility: chat.visibility,
     groups: row.groupIds.map((id) => ({ id, name: names.groups.get(id) ?? "" })),
     defaultForGroupId: chat.defaultForGroupId,
+    ...(chat.leadersOfGroupId ? { leadersOfGroupId: chat.leadersOfGroupId } : {}),
     archived: chat.archivedAt !== null,
     counterpart: people?.person(row.counterpartId) ?? null,
     membership: row.membership,

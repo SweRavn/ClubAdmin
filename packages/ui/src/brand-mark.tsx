@@ -1,21 +1,60 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The product's mark (docs/graphic-profile.md): an L whose foot is the bar of
-// an A. Decoration beside the product's name, so it has no text of its own.
+// an A. With a club's look (ADR 0092) in the club's colours, with the picture
+// of its variant in the corner. Decoration beside a name, so it has no text of
+// its own. The drawings are the ones the app uses (packages/shared/src/look).
 
-export function BrandMark({ className = "size-7" }: { className?: string }) {
+import {
+  drawingOf,
+  type LookBase,
+  MARK_ALONE,
+  MARK_L,
+  MARK_LEG,
+  MARK_WITH_MOTIF,
+  markColours,
+  MOTIF_PLACE,
+  TILE_RADIUS,
+} from "@laganda/shared";
+
+const PRODUCT: LookBase = { variant: "general", primaryColour: null, accentColour: null };
+
+export function BrandMark({
+  className = "size-7",
+  look,
+}: {
+  className?: string;
+  look?: LookBase | null | undefined;
+}) {
+  const base = look ?? PRODUCT;
+  const { motif } = drawingOf(base.variant);
+  const { tile, leg } = markColours(base);
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <rect width="64" height="64" rx="14" fill="#7f5bb5" />
-      <g transform="translate(32 32) scale(1.15) translate(-33.5 -32)">
-        <path
-          d="M27.79 13.7A1.2 1.2 0 0 1 28.88 12L34.45 12A3 3 0 0 1 37.18 13.74L54.08 50.3A1.2 1.2 0 0 1 52.99 52L47.42 52A3 3 0 0 1 44.69 50.26z"
-          fill="#dcc6f5"
-        />
-        <path
-          d="M12 15A3 3 0 0 1 15 12L17.5 12A3 3 0 0 1 20.5 15L20.5 33A1 1 0 0 0 21.5 34L30.78 34A3 3 0 0 1 33.5 35.74L35.84 40.8A1.2 1.2 0 0 1 34.75 42.5L20 42.5A8 8 0 0 1 12 34.5z"
-          fill="#fff"
-        />
+      <rect width="64" height="64" rx={TILE_RADIUS} fill={tile} />
+      <g transform={motif.length > 0 ? MARK_WITH_MOTIF : MARK_ALONE}>
+        <path d={MARK_LEG} fill={leg} />
+        <path d={MARK_L} fill="#fff" />
       </g>
+      {motif.length > 0 ? (
+        <g transform={MOTIF_PLACE}>
+          {motif.map((shape) => {
+            const colour = shape.cut ? tile : "#fff";
+            return shape.line ? (
+              <path
+                key={shape.d}
+                d={shape.d}
+                fill="none"
+                stroke={colour}
+                strokeWidth={shape.line}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ) : (
+              <path key={shape.d} d={shape.d} fill={colour} />
+            );
+          })}
+        </g>
+      ) : null}
     </svg>
   );
 }

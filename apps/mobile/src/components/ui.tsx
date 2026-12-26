@@ -13,7 +13,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  Text,
   type TextStyle,
   View,
   type ViewStyle,
@@ -27,6 +26,7 @@ import { useTranslations } from "use-intl";
 
 import { appSettings } from "../cache/settings.ts";
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 export function Screen({
   children,
@@ -73,6 +73,20 @@ export function Heading({ children, level = 1 }: { children: ReactNode; level?: 
       }}
     >
       {children}
+    </Text>
+  );
+}
+
+/** The product's name where it stands beside the mark (docs/graphic-profile.md). */
+export function ProductName() {
+  const t = useTranslations();
+  const theme = useTheme();
+  return (
+    <Text
+      accessibilityRole="header"
+      style={{ color: theme.colors.fg, fontSize: theme.type.h1, fontWeight: "800" }}
+    >
+      {t("common.appName")}
     </Text>
   );
 }
@@ -457,18 +471,23 @@ export function Banner({
   testID,
 }: {
   children: ReactNode;
-  tone?: "info" | "warning";
+  /** `viewingAs` has the product's colours whatever the club chose (ADR 0092). */
+  tone?: "info" | "warning" | "viewingAs";
   action?: ReactNode;
   testID?: string;
 }) {
   const theme = useTheme();
-  const warning = tone === "warning";
+  const [background, foreground] = {
+    info: [theme.colors.accentSoft, theme.colors.fg],
+    warning: [theme.colors.warning, theme.colors.warningFg],
+    viewingAs: [theme.colors.viewingAs, theme.colors.fg],
+  }[tone] as [string, string];
   return (
     <View
       accessibilityRole="alert"
       testID={testID}
       style={{
-        backgroundColor: warning ? theme.colors.warning : theme.colors.accentSoft,
+        backgroundColor: background,
         paddingHorizontal: theme.space(4),
         paddingVertical: theme.space(2),
         flexDirection: "row",
@@ -479,7 +498,7 @@ export function Banner({
       <Text
         style={{
           flex: 1,
-          color: warning ? theme.colors.warningFg : theme.colors.fg,
+          color: foreground,
           fontSize: theme.type.small,
         }}
       >
@@ -494,10 +513,13 @@ export function LinkButton({
   label,
   onPress,
   testID,
+  color,
 }: {
   label: string;
   onPress: () => void;
   testID?: string;
+  /** Where the club's colour is not used (banners that keep theirs). */
+  color?: string;
 }) {
   const theme = useTheme();
   return (
@@ -508,7 +530,13 @@ export function LinkButton({
       testID={testID}
       style={{ minHeight: theme.touch, justifyContent: "center" }}
     >
-      <Text style={{ color: theme.colors.accent, fontSize: theme.type.body, fontWeight: "600" }}>
+      <Text
+        style={{
+          color: color ?? theme.colors.accent,
+          fontSize: theme.type.body,
+          fontWeight: "600",
+        }}
+      >
         {label}
       </Text>
     </Pressable>

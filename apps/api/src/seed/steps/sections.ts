@@ -80,13 +80,14 @@ export const sectionsDemoStep: DemoStep = {
       archived: false,
       createdByPersonId: null,
       defaultForGroupId: section.id,
+      leadersOfGroupId: null,
       groups: [{ clubId: id("svk"), groupId: section.id, ancestorIds: [] }],
       membership: "active",
       wardMembers: [],
       hasChildren: false,
     };
     const welcome = await s.chat.send(as("mats"), resource, {
-      body: "Välkomna till sektionens kanal! Här samlar vi det som gäller alla våra lag.",
+      body: "Välkomna till sektionens chatt! Här samlar vi det som gäller alla våra lag.",
     });
     await s.chat.send(as("erik"), resource, {
       body: "Tack Mats! F2017 hjälper gärna till på sektionens avslutning.",

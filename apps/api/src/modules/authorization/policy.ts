@@ -99,6 +99,8 @@ export interface ChatResource {
   createdByPersonId: string | null;
   /** The group's default channel (everyone in the group). */
   defaultForGroupId: string | null;
+  /** The group whose leaders its creator writes to (P3.33): nobody manages it. */
+  leadersOfGroupId: string | null;
   /** The groups it was made for, with their ancestors (none for direct messages and club channels). */
   groups: readonly GroupRef[];
   /** The actor's membership: active, offered (protected identity) or none. */
@@ -277,6 +279,8 @@ export interface Policy<K extends ResourceKind = ResourceKind> {
   allows(context: PolicyContext<K>): boolean;
   /** Allowed only with a second factor (403 mfa-required otherwise). */
   requiresMfa(context: PolicyContext<K>): boolean;
+  /** It is so for everyone and everything, not only in some cases. */
+  alwaysMfa: boolean;
 }
 
 export function definePolicy<K extends ResourceKind>(
@@ -291,5 +295,6 @@ export function definePolicy<K extends ResourceKind>(
     resource,
     allows,
     requiresMfa: typeof mfa === "function" ? mfa : () => mfa,
+    alwaysMfa: mfa === true,
   };
 }

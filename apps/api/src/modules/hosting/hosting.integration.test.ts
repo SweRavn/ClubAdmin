@@ -32,6 +32,11 @@ beforeAll(async () => {
   operator = (await buildPerson(s)).id;
   other = (await buildPerson(s)).id;
   await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator]);
+  await t.query(
+    "admin",
+    "INSERT INTO platform_operator_capabilities (person_id, capability) VALUES ($1, 'maintenance')",
+    [operator],
+  );
   app = await createTestApp({
     NODE_ENV: "development",
     DATABASE_URL: t.url("app"),

@@ -65,9 +65,7 @@ describe("watches in the app", () => {
     const handlers = row({});
     expect(screen.getByTestId("watch-row-unread")).toBeTruthy();
     expect(screen.getByText(/^Riksidrottsförbundet · .+ · Oläst$/)).toBeTruthy();
-    expect(screen.getByTestId("watch-item-title-unread").props.style).toEqual(
-      expect.arrayContaining([{ fontWeight: "700" }]),
-    );
+    expect(screen.getByTestId("watch-item-title-unread")).toHaveStyle({ fontWeight: "700" });
     fireEvent.press(screen.getByTestId("watch-item-open"));
     expect(handlers.onOpen).toHaveBeenCalledWith(item.link);
     fireEvent.press(screen.getByTestId("watch-mark-read"));

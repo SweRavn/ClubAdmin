@@ -21,6 +21,7 @@ import {
   ledger,
   LedgerError,
   type LedgerSettings,
+  operatorActions,
   outbox,
   sql,
   type TenantContext,
@@ -30,6 +31,7 @@ import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { PaymentProvider } from "@laganda/server-kit/payments";
 import {
   accessStateForSubscription,
+  type AuditAction,
   type BillingAccount,
   type BillingAccountInput,
   BillingAccountInputSchema,
@@ -39,6 +41,7 @@ import {
   type InvoiceDetail,
   type InvoicePage,
   type InvoiceSummary,
+  type OperatorNote,
   type Plan,
   type PlanOffer,
   type RecordPaymentInput,
@@ -304,8 +307,10 @@ export class BillingService {
     context: TenantContext,
     planKey: string,
     addOns: readonly string[],
+    note: OperatorNote,
   ): Promise<Subscription> {
     const result = await this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, note);
       const plans = await repo.findPlansByKey(tx, [planKey, ...addOns]);
       const base = plans.find((p) => p.key === planKey && p.kind === "base" && p.active);
       const extras = addOns.map((key) =>
@@ -314,6 +319,12 @@ export class BillingService {
       if (!base || extras.some((p) => !p)) throw new DomainError("plan_not_found");
       const addOnPlanIds = extras.map((p) => p?.id ?? "");
       const current = await repo.lockSubscription(tx, context.clubId);
+      await this.operatorAction(
+        tx,
+        context.clubId,
+        current ? "billing.subscription.plan.changed" : "billing.subscription.created",
+        note,
+      );
       if (current) {
         await repo.updateSubscription(tx, context.clubId, { planId: base.id, addOnPlanIds });
         await audit.record(tx, {
@@ -352,8 +363,13 @@ export class BillingService {
    * follows; a restriction set here is the operator's. Cancelling needs the
    * open invoices paid or credited first (decision 13).
    */
-  async changeStatus(context: TenantContext, status: SubscriptionStatus): Promise<Subscription> {
+  async changeStatus(
+    context: TenantContext,
+    status: SubscriptionStatus,
+    note: OperatorNote,
+  ): Promise<Subscription> {
     const result = await this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, note);
       const current = await repo.lockSubscription(tx, context.clubId);
       if (!current) throw new DomainError("no_subscription");
       if (current.status !== status) {
@@ -375,6 +391,7 @@ export class BillingService {
           resourceId: current.id,
           changedFields: ["status"],
         });
+        await this.operatorAction(tx, context.clubId, "billing.subscription.status.changed", note);
         await this.clubs.setAccessStateInTx(tx, context.clubId, accessStateForSubscription(status));
         await outbox.publish(tx, "club.entitlements.changed", { clubId: context.clubId });
       }
@@ -387,8 +404,13 @@ export class BillingService {
   }
 
   /** Extends or ends a trial (operators); a past end is applied by the worker at once. */
-  async setTrial(context: TenantContext, trialEndsAt: Date): Promise<Subscription> {
+  async setTrial(
+    context: TenantContext,
+    trialEndsAt: Date,
+    note: OperatorNote,
+  ): Promise<Subscription> {
     return this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, note);
       const current = await repo.lockSubscription(tx, context.clubId);
       if (!current) throw new DomainError("no_subscription");
       if (current.status !== "trial") throw new DomainError("subscription_transition_invalid");
@@ -405,6 +427,7 @@ export class BillingService {
         resourceId: current.id,
         changedFields: ["trial_ends_at"],
       });
+      await this.operatorAction(tx, context.clubId, "billing.subscription.trial.changed", note);
       if (trialEndsAt.getTime() <= Date.now()) {
         await outbox.publish(tx, "billing.subscription.changed", {
           clubId: context.clubId,
@@ -985,8 +1008,10 @@ export class BillingService {
   ): Promise<InvoiceDetail> {
     const clubId = await this.invoiceClub(context, invoiceId);
     const tenant: TenantContext = { ...context, clubId };
-    await this.db.withTenant(tenant, (tx) =>
-      ledgerCall(() =>
+    await this.db.withTenant(tenant, async (tx) => {
+      await operatorActions.explain(tx, input);
+      await this.operatorAction(tx, clubId, "billing.payment.recorded", input);
+      await ledgerCall(() =>
         ledger.recordPayment(tx, {
           invoiceId,
           provider: "manual",
@@ -996,8 +1021,8 @@ export class BillingService {
           status: "succeeded",
           now: new Date(),
         }),
-      ),
-    );
+      );
+    });
     await this.cache.invalidate(clubId);
     return this.getInvoice(tenant, invoiceId);
   }
@@ -1010,30 +1035,51 @@ export class BillingService {
   ): Promise<InvoiceDetail> {
     const clubId = await this.invoiceClub(context, invoiceId);
     const tenant: TenantContext = { ...context, clubId };
-    const issued = await this.db.withTenant(tenant, (tx) =>
-      ledgerCall(() =>
+    const note = { reason: input.internalReason, explanation: input.explanation };
+    const issued = await this.db.withTenant(tenant, async (tx) => {
+      await operatorActions.explain(tx, note);
+      await this.operatorAction(tx, clubId, "billing.credit_note.issued", note);
+      return ledgerCall(() =>
         ledger.issueCreditNote(tx, this.settings.settings, {
           invoiceId,
           lines: input.lines,
           reason: input.reason,
           now: new Date(),
         }),
-      ),
-    );
+      );
+    });
     await this.cache.invalidate(clubId);
     return this.getInvoice(tenant, issued.invoiceId);
   }
 
   /** Emails the invoice again (operators). */
-  async resend(context: ActorContext, invoiceId: string): Promise<void> {
+  async resend(context: ActorContext, invoiceId: string, note: OperatorNote): Promise<void> {
     const clubId = await this.invoiceClub(context, invoiceId);
     await this.db.withTenant({ ...context, clubId }, async (tx) => {
+      await operatorActions.explain(tx, note);
+      await this.operatorAction(tx, clubId, "billing.invoice.resent", note);
       await outbox.publish(tx, "billing.invoice.resend_requested", { clubId, invoiceId });
       await audit.record(tx, {
         action: "billing.invoice.resent",
         resourceType: "invoice",
         resourceId: invoiceId,
       });
+    });
+  }
+
+  /** The operators' own record of what they did to a club's billing (P3.26). */
+  private operatorAction(
+    tx: Tx,
+    clubId: string,
+    action: AuditAction,
+    { reason, explanation }: OperatorNote,
+  ): Promise<void> {
+    return operatorActions.record(tx, {
+      action,
+      resourceType: "club",
+      resourceId: clubId,
+      reason,
+      explanation,
     });
   }
 

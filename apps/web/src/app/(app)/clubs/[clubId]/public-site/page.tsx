@@ -3,14 +3,12 @@
 // and content, what teams may show, contacts, and beside it the page as it
 // will be, from the same code as the page itself.
 import {
-  PICTURE_CONTENT_TYPES,
-  PICTURE_MAX_BYTES,
   PUBLIC_ABOUT_MAX,
   PUBLIC_POST_APPROVAL,
   PUBLIC_SQUADS,
   PUBLIC_THEMES,
 } from "@laganda/shared";
-import { LinkButton, quietButtonClass, RowLink, TextLink } from "@laganda/ui/links";
+import { LinkButton, RowLink, TextLink } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -34,7 +32,6 @@ import {
   getPublicContactSettings,
   getPublicSitePreview,
   getPublicSiteSettings,
-  requireSession,
 } from "../../../../../server/data.ts";
 import { siteUrl } from "../../../../../server/http.ts";
 import { availableGroupItems } from "../../../../../server/public-items.ts";
@@ -61,12 +58,11 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
   ]);
   const has = (p: string) => (permissions.permissions as readonly string[]).includes(p);
   if (!has("club.public_pages.manage")) forbidden();
-  const [settings, preview, contacts, roles, session] = await Promise.all([
+  const [settings, preview, contacts, roles] = await Promise.all([
     getPublicSiteSettings(clubId),
     getPublicSitePreview(clubId),
     getPublicContactSettings(clubId),
     getClubRolesIfAllowed(clubId),
-    requireSession(),
   ]);
   const mayDecide = has("club.settings.update");
   const asked =
@@ -198,93 +194,15 @@ export default async function PublicSiteSettingsPage({ params, searchParams }: P
                 </TapChoice>
               ))}
             </ActionForm>
-            <ActionForm action="public-site-colours" className="flex flex-wrap items-end gap-4">
-              {club}
-              <label className="block space-y-1 text-sm">
-                <span>{t("look.primary")}</span>
-                <input
-                  type="color"
-                  name="primaryColour"
-                  defaultValue={settings.primaryColour}
-                  className="block h-11 w-20"
-                  data-testid="colour-primary"
-                />
-              </label>
-              <label className="block space-y-1 text-sm">
-                <span>{t("look.accent")}</span>
-                <input
-                  type="color"
-                  name="accentColour"
-                  defaultValue={settings.accentColour ?? settings.primaryColour}
-                  className="block h-11 w-20"
-                  data-testid="colour-accent"
-                />
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="oneColour"
-                  defaultChecked={settings.accentColour === null}
-                />
-                {t("look.oneColour")}
-              </label>
-              <button type="submit" className={buttonClass} data-testid="colours-save">
-                {t("look.save")}
-              </button>
-            </ActionForm>
-            {settings.adjusted.map((which) => (
-              <p key={which} className="text-sm" data-testid={`adjusted-${which}`}>
-                {t(`look.adjusted.${which}`)}
+            {/* The colours and the logo are the club's look, on every page (ADR 0092). */}
+            <p className="text-sm">{t("look.shared")}</p>
+            {mayDecide ? (
+              <p>
+                <LinkButton href={`/clubs/${clubId}/look`}>{tAll("clubLook.title")}</LinkButton>
               </p>
-            ))}
-            <div id="logo" className="space-y-2">
-              <h3 className="font-medium">{t("logo.title")}</h3>
-              {settings.logoUrl ? (
-                <img
-                  src={settings.logoUrl}
-                  alt={t("logo.alt")}
-                  className="h-auto max-h-24 w-auto max-w-24"
-                />
-              ) : null}
-              {settings.logoUpload === "uploading" || settings.logoUpload === "processing" ? (
-                <p role="status" className="text-sm">
-                  {t("logo.processing")}
-                </p>
-              ) : null}
-              {settings.logoUpload === "failed" ? (
-                <p className="text-sm text-protected">{t("logo.failed")}</p>
-              ) : null}
-              <form
-                method="post"
-                action={`/clubs/${clubId}/public-site/logo`}
-                encType="multipart/form-data"
-                className="flex flex-wrap items-end gap-3"
-              >
-                <input type="hidden" name="csrf" value={session.record.csrf} />
-                <label className="block text-sm">
-                  {t("logo.choose", { mb: PICTURE_MAX_BYTES / (1024 * 1024) })}
-                  <input
-                    type="file"
-                    name="file"
-                    required
-                    accept={PICTURE_CONTENT_TYPES.join(",")}
-                    className="mt-1 block text-sm"
-                    data-testid="logo-file"
-                  />
-                </label>
-                <button type="submit" className={secondaryButtonClass} data-testid="logo-upload">
-                  {t("logo.upload")}
-                </button>
-              </form>
-              {settings.logo ? (
-                <ActionForm action="public-site-remove-logo">
-                  {club}
-                  <button type="submit" className={quietButtonClass}>
-                    {t("logo.remove")}
-                  </button>
-                </ActionForm>
-              ) : null}
-            </div>
+            ) : (
+              <p className="text-sm text-muted">{t("look.askManager")}</p>
+            )}
           </section>
 
           <section aria-labelledby="site-content" className={sectionClass}>

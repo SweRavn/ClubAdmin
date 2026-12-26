@@ -133,6 +133,7 @@ export const FUNCTIONS = {
   administration: { href: "/clubs/[clubId]/administration", any: ADMINISTRATION_PERMISSIONS },
   clubSetup: { href: "/clubs/[clubId]/setup", any: ["club.setup.manage"] },
   clubSettings: { href: "/clubs/[clubId]/settings", any: ["club.settings.update"] },
+  clubLook: { href: "/clubs/[clubId]/look", any: ["club.look.manage"] },
   clubProfiles: {
     href: "/clubs/[clubId]/activity-profiles",
     any: ["club.activity_profiles.manage"],
@@ -451,7 +452,17 @@ export const FUNCTIONS = {
     feature: "public_pages",
   },
   groupHistory: { href: "/groups/[groupId]/history", any: ["group.history.read"] },
-  // Operators of the installation.
+  // Operators of the installation: those whose capability opens the page.
+  opsOverview: { href: "/ops", operator: true },
+  opsClubs: { href: "/ops/clubs", operator: true },
+  opsRequests: { href: "/ops/creation-requests", operator: true },
+  opsSessions: { href: "/ops/sessions", operator: true },
+  opsJobs: { href: "/ops/jobs", operator: true },
+  opsBackups: { href: "/ops/backups", operator: true },
+  opsDatabase: { href: "/ops/database", operator: true },
+  opsAppletUse: { href: "/ops/applets", operator: true },
+  opsOperators: { href: "/ops/operators", operator: true },
+  opsLog: { href: "/ops/operators/log", operator: true },
   opsClubTypes: { href: "/ops/club-types", operator: true },
   opsHosting: { href: "/ops/hosting", operator: true },
   opsPlugins: { href: "/ops/plugins", operator: true },
@@ -521,6 +532,7 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/me/privacy/leave": "one club, from the privacy page",
   "/ops/applet-reviews/[appletId]": "one applet",
   "/ops/billing/clubs/[clubId]": "one club",
+  "/ops/clubs/[clubId]": "one club",
   "/ops/club-types/[clubTypeId]": "one club type",
   "/ops/shared-content-reports/[reportId]": "one report",
 };

@@ -19,6 +19,8 @@ export interface ClubSwitcherProps {
    * what is remembered, so it posts a form of the page. Current when no club is.
    */
   all?: { label: string; form: string };
+  /** The current club's logo (ADR 0092), before its name, which says what it is. */
+  logo?: string | undefined;
 }
 
 export function ClubSwitcher({
@@ -28,6 +30,7 @@ export function ClubSwitcher({
   placeholder,
   prefix,
   all,
+  logo,
 }: ClubSwitcherProps) {
   const current = clubs.find((c) => c.id === currentId);
   return (
@@ -35,9 +38,19 @@ export function ClubSwitcher({
       label={label}
       testId="club-switcher"
       trigger={
-        <span className="truncate">
-          {prefix ? <span className="text-muted">{prefix} </span> : null}
-          <span data-testid="club-switcher-current">{current?.name ?? placeholder}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          {logo ? (
+            <img
+              src={logo}
+              alt=""
+              className="size-6 shrink-0 object-contain"
+              data-testid="club-logo"
+            />
+          ) : null}
+          <span className="truncate">
+            {prefix ? <span className="text-muted">{prefix} </span> : null}
+            <span data-testid="club-switcher-current">{current?.name ?? placeholder}</span>
+          </span>
         </span>
       }
       items={[

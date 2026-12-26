@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A group's start page: what it is, its channels, its next activities and
+// A group's start page: what it is, its chats, its next activities and
 // events. Everything else is a tab (ADR 0055, rule 12): who is in it under
 // Members, the whole calendar under Activities.
 import { enumKey } from "@laganda/i18n";
@@ -30,6 +30,7 @@ import { groupTabs } from "../../../../components/group-header.tsx";
 import { membersOfGroup } from "../../../../components/group-membership.ts";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { PageHeader } from "../../../../components/thing-header.tsx";
+import { WriteToLeaders } from "../../../../components/write-to-leaders.tsx";
 import {
   getCashDeskSummary,
   getClubGroups,
@@ -38,6 +39,7 @@ import {
   getGroupChatsIfAllowed,
   getGroupEvents,
   getGroupTree,
+  getLeadersChatIfAllowed,
   getMe,
   getMyGroups,
   getMyWards,
@@ -76,6 +78,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
     // Read by the sections below: fetched with the rest, so that the page
     // arrives whole without waiting for them in turn (ADR 0055, rule 8).
     getGroupChatsIfAllowed(group.clubId, group.id),
+    getLeadersChatIfAllowed(group.clubId, group.id),
     group.canReadCashDesk ? null : getCashDeskSummary(group.clubId, group.id),
   ]);
   // Events (P1.6): for those who see the group's activities.
@@ -92,6 +95,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
     !group.archived &&
     group.admissionMode !== "closed" &&
     candidates.some((id) => !inGroup.has(id));
+  const joinHref = `/clubs/find/${group.clubId}?group=${group.id}`;
   const parent = groups.find((g) => g.id === group.parentGroupId) ?? null;
   const subgroups = groups.filter((g) => g.parentGroupId === group.id && !g.archived);
   const plans = calendar?.canManage === true;
@@ -178,17 +182,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
                 {t("activities.newTitle")}
               </LinkButton>
             ) : null}
-            {joins ? (
+            {/* Only for a family that is not in the group (P3.33): a sibling is under "More". */}
+            {joins && inGroup.size === 0 ? (
               <LinkButton
-                href={`/clubs/find/${group.clubId}?group=${group.id}`}
-                // The main thing to do here only for a family that is not in the group.
-                look={plans || inGroup.size > 0 ? undefined : "primary"}
+                href={joinHref}
+                look={plans ? undefined : "primary"}
                 data-testid="group-join-waitlist"
               >
                 {/* P1.14: direct groups take an application an owner admits. */}
                 {group.admissionMode === "direct" ? t("waitlist.applyPlace") : t("waitlist.join")}
               </LinkButton>
             ) : null}
+            <WriteToLeaders clubId={group.clubId} groupId={group.id} />
           </>
         }
         parts={{
@@ -200,6 +205,17 @@ export default async function GroupPage({ params, searchParams }: Params) {
               label: t("series.newTitle"),
               testId: "new-series",
             },
+            joins &&
+              inGroup.size > 0 &&
+              candidates.some((id) => id !== me.personId && !inGroup.has(id)) && {
+                key: "join-another",
+                href: joinHref,
+                label:
+                  group.admissionMode === "direct"
+                    ? t("waitlist.applyAnother")
+                    : t("waitlist.joinAnother"),
+                testId: "group-join-another",
+              },
             ...tabs.more,
           ],
         }}
@@ -220,7 +236,7 @@ export default async function GroupPage({ params, searchParams }: Params) {
       {/* The team cash desk's summary for the families when shared (P3.8). */}
       {group.canReadCashDesk ? null : <CashDeskSummary clubId={group.clubId} groupId={group.id} />}
       {/* Chat (P2.1). */}
-      <GroupChannels clubId={group.clubId} groupId={group.id} archived={group.archived} />
+      <GroupChats clubId={group.clubId} groupId={group.id} archived={group.archived} />
       {calendar ? (
         <section aria-labelledby="group-calendar" className="space-y-3">
           <h2 id="group-calendar" className="text-lg font-semibold">
@@ -290,8 +306,8 @@ export default async function GroupPage({ params, searchParams }: Params) {
   );
 }
 
-/** The group's channels the viewer may see (nothing when chat is off for the club). */
-async function GroupChannels({
+/** The group's chats the viewer may see (nothing when chat is off for the club). */
+async function GroupChats({
   clubId,
   groupId,
   archived,

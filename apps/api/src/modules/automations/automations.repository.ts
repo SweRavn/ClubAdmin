@@ -94,6 +94,26 @@ export async function submittedApplets(tx: Tx): Promise<AppletRow[]> {
   return rows.map(appletRow);
 }
 
+/** Every applet clubs can have, also blocked ones, by ID, for the operators (P3.26). */
+export async function catalogueApplets(
+  tx: Tx,
+  input: { cursor: string | null; limit: number },
+): Promise<AppletRow[]> {
+  const { rows } = await tx.execute<AppletDb>(sql`
+    SELECT ${APPLET_COLUMNS} FROM public.applets a ${LATEST}
+    WHERE a.status IN ('approved', 'blocked')
+      AND (${input.cursor}::uuid IS NULL OR a.id > ${input.cursor}::uuid)
+    ORDER BY a.id LIMIT ${input.limit}`);
+  return rows.map(appletRow);
+}
+
+export async function countSubmittedApplets(tx: Tx): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(
+    sql`SELECT count(*)::int AS n FROM public.applets WHERE status = 'submitted'`,
+  );
+  return rows[0]!.n;
+}
+
 export async function findApplet(tx: Tx, id: string, forUpdate = false): Promise<AppletRow | null> {
   const { rows } = await tx.execute<AppletDb>(sql`
     SELECT ${APPLET_COLUMNS} FROM public.applets a ${LATEST}

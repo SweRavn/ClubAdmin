@@ -85,3 +85,23 @@ test("a form sent without JavaScript is saved", async ({ page }) => {
   // Back to the demo number for the tests that follow.
   await save(before);
 });
+
+test("attendance and an answer without JavaScript", async ({ page }) => {
+  const attendance = "/activities/0199a000-0000-7000-8015-000000000001/attendance";
+  await loginAs(page, PERSONAS.erik, { returnTo: attendance });
+  const last = page.getByTestId("attendance-row").last();
+  await last
+    .locator("label")
+    .filter({ has: page.getByTestId("mark-present") })
+    .click();
+  await page.getByTestId("attendance-save").click();
+  await expect(page.getByTestId("notice")).toHaveText("Närvaron sparades.");
+  await page.goto(attendance);
+  await expect(last.getByTestId("mark-present")).toBeChecked();
+
+  await page.goto("/?weeks=4");
+  const mine = page.getByTestId(`response-${PERSONAS.erik.id}`);
+  const item = await firstUpcoming(page.getByTestId("agenda-item").filter({ has: mine }));
+  await item.locator(mine).getByTestId("response-attending").click();
+  await expect(page.getByTestId("notice")).toBeVisible();
+});

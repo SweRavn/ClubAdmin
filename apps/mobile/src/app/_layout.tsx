@@ -6,9 +6,13 @@
 import "../i18n/types.ts";
 
 import { getCalendars, getLocales } from "expo-localization";
-import { Stack } from "expo-router";
+import {
+  Stack,
+  ThemeProvider as NavigationThemeProvider,
+  useTheme as useNavigationTheme,
+} from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
@@ -20,7 +24,7 @@ import { acceptLanguage, resolveLocale, resolveTimeZone } from "../i18n/locale.t
 import { I18nProvider } from "../i18n/provider.tsx";
 import { ClubProvider, useCurrentClub } from "../state/club.tsx";
 import { SessionProvider, useSession } from "../state/session.tsx";
-import { DensityProvider, ThemeProvider, useTheme } from "../theme.ts";
+import { DensityProvider, ThemeProvider, useNavigationFonts, useTheme } from "../theme.ts";
 
 export default function RootLayout() {
   return (
@@ -57,7 +61,11 @@ function LocaleLayer() {
   });
   useEffect(() => setAcceptLanguage(acceptLanguage(locale)), [locale, setAcceptLanguage]);
   return (
-    <ThemeProvider preference={preferences?.theme}>
+    <ThemeProvider
+      preference={preferences?.theme}
+      // The chosen club's look (P3.32) comes with the clubs that are kept on the phone.
+      look={signedIn && !preferences?.sameColours ? club?.club.look : null}
+    >
       <I18nProvider locale={locale} timeZone={timeZone}>
         <UpdateGate>
           <BiometricGate>
@@ -73,8 +81,12 @@ function LocaleLayer() {
 function AppStack() {
   const theme = useTheme();
   const t = useTranslations();
+  // The navigation's own texts (titles, tabs) take their font from its theme.
+  const navigation = useNavigationTheme();
+  const fonts = useNavigationFonts();
+  const navigationTheme = useMemo(() => ({ ...navigation, fonts }), [navigation, fonts]);
   return (
-    <>
+    <NavigationThemeProvider value={navigationTheme}>
       <StatusBar style={theme.dark ? "light" : "dark"} />
       <Stack
         screenOptions={{
@@ -89,6 +101,6 @@ function AppStack() {
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ title: t("errors.notFound.title") }} />
       </Stack>
-    </>
+    </NavigationThemeProvider>
   );
 }

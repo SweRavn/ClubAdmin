@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { webConfig } from "../server/config.ts";
 import { currentPath } from "../server/data.ts";
 import { loginAgainPath } from "../server/return-to.ts";
+import { ErrorAtButton } from "./error-at-button.tsx";
 import { SecondFactorLink } from "./second-factor-link.tsx";
 
 export async function FormError({
@@ -27,47 +28,40 @@ export async function FormError({
   )
     .split(";")
     .filter(Boolean).length;
-  // Development (DEV_AUTH, P1.6b): how to log in with the second factor.
-  const devMfa = code === "mfa_required" && webConfig().DEV_AUTH;
   const again = code === "reauthentication_required";
-  const back = devMfa || again ? new URL(await currentPath(), "https://internal.invalid") : null;
+  const back = again ? new URL(await currentPath(), "https://internal.invalid") : null;
   back?.searchParams.delete("error");
   return (
-    <p role="alert" className="rounded-md bg-protected-soft px-3 py-2" data-testid="form-error">
-      {/* The error's own text when it has one; the general one counts the marked fields. */}
-      {key !== "common.other" && code !== "invalid_input"
-        ? t(key)
-        : marked > 0
-          ? t("fieldErrors.summary", { count: marked })
-          : key === "common.other"
-            ? t("joinErrors.failed")
-            : t(key)}
-      {code === "club_creation_domain_limit" && webConfig().OPERATOR_CONTACT_EMAIL ? (
-        <TextLink href={`mailto:${webConfig().OPERATOR_CONTACT_EMAIL}`} className="mt-1 text-sm">
-          {t("joinErrors.contactOperators")}
-        </TextLink>
-      ) : null}
-      {code === "mfa_required" && !devMfa ? <SecondFactorLink /> : null}
-      {again && back ? (
-        <TextLink
-          href={loginAgainPath(returnTo ?? `${back.pathname}${back.search}`, webConfig().DEV_AUTH)}
-          className="mt-1 text-sm"
-          data-testid="login-again"
-        >
-          {t("joinErrors.loginAgain")}
-        </TextLink>
-      ) : null}
-      {devMfa && back ? (
-        <span className="mt-1 block text-sm" data-testid="dev-mfa-hint">
-          {t("joinErrors.devMfaHint")}{" "}
-          <TextLink
-            href={`/login?mfa=1&returnTo=${encodeURIComponent(`${back.pathname}${back.search}`)}`}
-          >
-            {t("joinErrors.devMfaLink")}
+    <ErrorAtButton>
+      <p role="alert" className="rounded-md bg-protected-soft px-3 py-2" data-testid="form-error">
+        {/* The error's own text when it has one; the general one counts the marked fields. */}
+        {key !== "common.other" && code !== "invalid_input"
+          ? t(key)
+          : marked > 0
+            ? t("fieldErrors.summary", { count: marked })
+            : key === "common.other"
+              ? t("joinErrors.failed")
+              : t(key)}
+        {code === "club_creation_domain_limit" && webConfig().OPERATOR_CONTACT_EMAIL ? (
+          <TextLink href={`mailto:${webConfig().OPERATOR_CONTACT_EMAIL}`} className="mt-1 text-sm">
+            {t("joinErrors.contactOperators")}
           </TextLink>
-        </span>
-      ) : null}
-    </p>
+        ) : null}
+        {code === "mfa_required" ? <SecondFactorLink /> : null}
+        {again && back ? (
+          <TextLink
+            href={loginAgainPath(
+              returnTo ?? `${back.pathname}${back.search}`,
+              webConfig().DEV_AUTH,
+            )}
+            className="mt-1 text-sm"
+            data-testid="login-again"
+          >
+            {t("joinErrors.loginAgain")}
+          </TextLink>
+        ) : null}
+      </p>
+    </ErrorAtButton>
   );
 }
 

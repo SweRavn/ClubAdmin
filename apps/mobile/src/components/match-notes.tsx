@@ -6,16 +6,7 @@
 import { MATCH_NOTE_RETENTION_DAYS, MATCH_NOTE_TEXT_MAX, personLabel } from "@laganda/shared";
 import { router } from "expo-router";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import {
-  AccessibilityInfo,
-  Alert,
-  Linking,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { AccessibilityInfo, Alert, Linking, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 
@@ -25,6 +16,7 @@ import { SwitchField } from "./form.tsx";
 import { clockText } from "./match-logic.ts";
 import { Sheet } from "./match-parts.tsx";
 import { playNote, type Recording, stopPlaying, useNoteRecorder } from "./match-recorder.ts";
+import { Text, TextInput } from "./text.tsx";
 import { Body, Button, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 /** Always in reach: speak, write, and the way to the timeline. */
@@ -168,7 +160,7 @@ function Elapsed({ since }: { since: number }) {
     return () => clearInterval(timer);
   }, []);
   return (
-    <Body style={{ fontWeight: "600" }}>
+    <Body style={{ fontWeight: "600", fontVariant: ["tabular-nums"] }}>
       {t("recording", { time: clockText(Math.max(0, now - since)) })}
     </Body>
   );

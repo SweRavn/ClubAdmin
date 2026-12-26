@@ -187,6 +187,9 @@ export function noticeLink(input: NoticeInput): string {
     // At least two administrators (P1.15 A3): the club's administrators.
     case "club_administrators":
       return input.clubId ? `/clubs/${input.clubId}/administrators` : "/";
+    // An operator's invitation to become manager (P3.26): where it is revoked.
+    case "club_invitations":
+      return input.clubId ? `/clubs/${input.clubId}/invitations` : "/";
     // Privacy (P1.8a): the register of the club a member left, the club's privacy page.
     case "club_membership":
       return input.clubId ? `/clubs/${input.clubId}/members` : "/";

@@ -15,6 +15,7 @@ import type { AttendanceStatus } from "@laganda/shared";
 import { AttendanceService } from "../../modules/activities/index.ts";
 import { concurrently } from "../concurrently.ts";
 import type { DemoStep } from "../environment.ts";
+import { DEMO_ACTIVITY_IDS } from "./activities.ts";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -125,6 +126,17 @@ export const attendanceDemoStep: DemoStep = {
         inviteesOnly: true,
         personIds: [id("oskar"), ...squad],
       });
+    }
+
+    // The extra session going on right now (P1.5) has answers too, so that a
+    // leader can mark everyone who said yes in one tap (P3.33).
+    for (const [j, child] of generatedF2017.slice(0, 6).entries()) {
+      await s.attendance.respond(
+        { ...as("anna", "svk"), personId: child },
+        DEMO_ACTIVITY_IDS.svkF2017Extra,
+        child,
+        { status: j % 4 === 3 ? "not_attending" : "attending" },
+      );
     }
 
     // --- Attendance for past sessions ---------------------------------------------------

@@ -5,9 +5,10 @@
 // (`settings`), settings markers (P2.4), shown as their marked value.
 import { type MarkdownInline, parseMarkdown } from "@laganda/shared";
 import { Fragment, type ReactNode } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
 
 import { useTheme } from "../theme.ts";
+import { Text } from "./text.tsx";
 
 function Inline({ nodes }: { nodes: readonly MarkdownInline[] }): ReactNode {
   const theme = useTheme();

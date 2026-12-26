@@ -1305,6 +1305,20 @@ exports[`demo scenario > creates exactly the clubs, groups and personas of docs/
       "protected": false,
       "roles": [],
     },
+    "volunteer": {
+      "account": {
+        "email": "selma.lindh@example.test",
+        "locale": null,
+      },
+      "clubProtected": [],
+      "groups": [],
+      "guardians": [],
+      "hasBirthDate": true,
+      "memberships": [],
+      "pendingGuardianInvitations": 0,
+      "protected": false,
+      "roles": [],
+    },
     "wilma": {
       "account": null,
       "clubProtected": [],

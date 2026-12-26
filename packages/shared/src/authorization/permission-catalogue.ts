@@ -90,6 +90,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.read": builtIn,
   "club.settings.update": role("club", "club"),
   "club.setup.manage": derived("club.settings.update"),
+  "club.look.manage": derived("club.settings.update"),
   "club.roles.manage": role("club", "club", true),
   "club.roles.read": role("club", "club"),
   "club.managers.claim": role("club", "club", true),
@@ -190,6 +191,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.channels.manage": role("group", "communication"),
   "club.channels.create": role("club", "communication"),
   "club.chats.direct": builtIn,
+  "group.leaders.write": builtIn,
   "chat.read": builtIn,
   "chat.join": builtIn,
   "chat.post": builtIn,
@@ -350,6 +352,16 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.sources.manage": builtIn,
   "ops.anti_abuse.manage": builtIn,
   "ops.hosting.manage": builtIn,
+  // The operator console (P3.26): by capability, never by a club's role.
+  "ops.overview.read": builtIn,
+  "ops.clubs.read": builtIn,
+  "ops.clubs.manage": builtIn,
+  "ops.sessions.end": builtIn,
+  "ops.jobs.read": builtIn,
+  "ops.jobs.manage": builtIn,
+  "ops.database.read": builtIn,
+  "ops.operators.read": builtIn,
+  "ops.operators.manage": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */

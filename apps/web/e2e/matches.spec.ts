@@ -68,7 +68,7 @@ test("a club manager adds a sport and a formation", async ({ page }) => {
   await page.getByTestId("formation-save").click();
   await page.waitForURL(/match-formats\?saved=1$/);
   const romb = sport(page, SPORT).getByTestId("match-formation");
-  await expect(romb).toContainText("Alla klubbens lag");
+  await expect(romb).toContainText("Alla föreningens lag");
 
   // Saved as it was drawn; changed again.
   await romb.getByRole("link", { name: "Ändra uppställning" }).click();

@@ -841,6 +841,20 @@
       "when": 1801612800000,
       "tag": "0144_group_sport_from_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1801872000000,
+      "tag": "0147_club_looks",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1801958400000,
+      "tag": "0148_write_to_the_leaders",
+      "breakpoints": true
     }
   ]
 }

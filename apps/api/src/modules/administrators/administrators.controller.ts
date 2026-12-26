@@ -12,6 +12,8 @@ import {
   ClubParamsSchema,
   type GraceExtension,
   GraceExtensionSchema,
+  type OperatorNote,
+  OperatorNoteBodySchema,
   type PersonSummary,
   type StartSuspensionInput,
   StartSuspensionSchema,
@@ -26,6 +28,7 @@ import { Body, Controller, Param } from "@nestjs/common";
 import { Endpoint } from "../../platform/http/endpoint.ts";
 import {
   CurrentAuthorization,
+  operatorTenant,
   PersonPresenter,
   type RequestAuthorization,
   resourceOf,
@@ -242,13 +245,19 @@ export class AdministratorsController {
     summary: "Operator: give a club with fewer than two administrators more time (once)",
     tags: ["ops"],
     access: { permission: "club.administrators.extend_grace", resource: "club" },
-    request: { params: ClubParamsSchema },
+    request: { params: ClubParamsSchema, body: OperatorNoteBodySchema },
     response: GraceExtensionSchema,
     clubAccess: "exempt",
   })
-  async extendGrace(@CurrentAuthorization() authz: RequestAuthorization): Promise<GraceExtension> {
+  async extendGrace(
+    @CurrentAuthorization() authz: RequestAuthorization,
+    @Body() body: OperatorNote,
+  ): Promise<GraceExtension> {
     const { clubId } = resourceOf(authz, "club");
-    const graceUntil = await this.administrators.extendGrace(tenantContext(authz, clubId));
+    const graceUntil = await this.administrators.extendGrace(
+      operatorTenant(authz.context, clubId),
+      body,
+    );
     return { graceUntil: graceUntil.toISOString() };
   }
 }

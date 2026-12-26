@@ -6,6 +6,7 @@
 import { enumKey } from "@laganda/i18n";
 import { GROUP_KINDS } from "@laganda/shared";
 import { EmptyState, personLabel } from "@laganda/ui";
+import { TextLink } from "@laganda/ui/links";
 import { cookies } from "next/headers";
 import { forbidden } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -22,7 +23,7 @@ import { InvitationGroupPicker } from "../../../../../components/invitation-grou
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import { roleName } from "../../../../../components/roles.ts";
 import { EmailNotSent } from "../../../../../components/undelivered-emails.tsx";
-import { isTestServer } from "../../../../../server/config.ts";
+import { isTestServer, webConfig } from "../../../../../server/config.ts";
 import { INVITATION_SECRET_COOKIE } from "../../../../../server/cookies.ts";
 import {
   getClub,
@@ -52,6 +53,7 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
     requireSession(),
     cookies(),
   ]);
+  const operators = webConfig().OPERATOR_CONTACT_EMAIL;
   const permissions = mine.clubs.find((c) => c.club.id === club.id)?.permissions ?? [];
   if (!permissions.includes("club.invitations.manage")) forbidden();
   const [invitations, groups, options] = await Promise.all([
@@ -228,6 +230,16 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
               ) : null}
               {i.email && i.state === "active" ? (
                 <EmailNotSent email={i.email} delivery={i.delivery} url={i.url} />
+              ) : null}
+              {i.byOperator ? (
+                <span className="basis-full text-sm" data-testid="invitation-by-operator">
+                  {t("invitations.byOperator")}{" "}
+                  {operators ? (
+                    <TextLink href={`mailto:${operators}`}>
+                      {t("invitations.contactOperators")}
+                    </TextLink>
+                  ) : null}
+                </span>
               ) : null}
               {i.state === "active" ? (
                 <ActionForm action="revoke-invitation" className="ml-auto">

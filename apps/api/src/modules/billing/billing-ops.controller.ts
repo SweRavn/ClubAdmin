@@ -13,6 +13,8 @@ import {
   type InvoicePage,
   InvoicePageSchema,
   OperatorInvoicesQuerySchema,
+  type OperatorNote,
+  OperatorNoteBodySchema,
   OperatorPaymentsQuerySchema,
   OperatorSubscriptionPageSchema,
   OperatorSubscriptionsQuerySchema,
@@ -314,15 +316,16 @@ export class BillingOpsController {
     summary: "Email an invoice again to the club's invoice address (operators)",
     tags: ["billing", "ops"],
     access: { permission: "billing.invoices.manage", resource: "platform" },
-    request: { params: InvoiceIdParamsSchema },
+    request: { params: InvoiceIdParamsSchema, body: OperatorNoteBodySchema },
     response: z.object({}),
     status: 202,
   })
   async resend(
     @CurrentAuthorization() authorization: RequestAuthorization,
     @Param() params: z.infer<typeof InvoiceIdParamsSchema>,
+    @Body() body: OperatorNote,
   ): Promise<Record<string, never>> {
-    await this.billing.resend(this.operator(authorization), params.invoiceId);
+    await this.billing.resend(this.operator(authorization), params.invoiceId, body);
     return {};
   }
 }

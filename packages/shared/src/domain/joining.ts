@@ -4,6 +4,7 @@
 // PersonSummary (PersonPresenter, ADR 0022).
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { OperatorExplanationSchema } from "../ops/note.ts";
 import { z } from "../zod.ts";
 import {
   CLUB_CREATION_REQUEST_STATUSES,
@@ -211,6 +212,17 @@ export const DecisionSchema = z
   .strict()
   .openapi("Decision");
 export type DecisionInput = z.infer<typeof DecisionSchema>;
+
+/** An operator's decision on a new club: the message goes to the applicant, the reason stays. */
+export const CreationDecisionSchema = z
+  .object({
+    decision: z.enum(["approve", "reject"]),
+    message: message.optional(),
+    reason: z.string().trim().min(5).max(1000).optional(),
+  })
+  .strict()
+  .openapi("CreationDecision");
+export type CreationDecisionInput = z.infer<typeof CreationDecisionSchema>;
 
 export const RequestParamsSchema = z.object({ requestId: z.uuid() });
 
@@ -430,6 +442,8 @@ export const InvitationSchema = z
      * on by hand; it works only with the invited address. Else null.
      */
     url: z.string().nullable().optional(),
+    /** Sent by the installation's operators, never which one (P3.26). */
+    byOperator: z.boolean().default(false),
   })
   .openapi("Invitation");
 export type InvitationResponse = z.infer<typeof InvitationSchema>;
@@ -488,6 +502,8 @@ export const InvitationLookupSchema = z
       .default([]),
     /** The club role accepting gives, if any. */
     clubRole: InvitationRoleSchema.nullable().default(null),
+    /** The first day it can be accepted, when it must wait (P3.26, ADR 0084). */
+    acceptableFrom: z.iso.date().nullable().default(null),
   })
   .openapi("InvitationLookup");
 export type InvitationLookup = z.infer<typeof InvitationLookupSchema>;
@@ -550,6 +566,7 @@ export const ReassignManagerSchema = z
     personId: z.uuid(),
     /** The club's documented request (e.g. board minutes), recorded in the audit event. */
     reason: z.string().trim().min(10).max(1000),
+    explanation: OperatorExplanationSchema,
   })
   .strict()
   .openapi("ReassignManager");

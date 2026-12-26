@@ -43,6 +43,7 @@ export const chatDemoStep: DemoStep = {
       archived: false,
       createdByPersonId: null,
       defaultForGroupId: null,
+      leadersOfGroupId: null,
       groups: groups.map((g) => ({ clubId: id(club), groupId: id(g), ancestorIds: [] })),
       membership: "active",
       wardMembers: [],
@@ -128,6 +129,15 @@ export const chatDemoStep: DemoStep = {
         body: "Hej Alva! Kan du ta med bollnätet på torsdag?",
       },
     );
+
+    // Mikael writes to all of F2017's leaders at once, about Elsa (P3.33).
+    const toLeaders = await chat.openLeadersChat(as("mikael", "svk"), id("svk-f2017"));
+    await chat.send(as("mikael", "svk"), resource("svk", toLeaders), {
+      body: "Hej! Elsa har stukat foten och vilar en vecka. Kan hon vara med och titta på torsdag?",
+    });
+    await chat.send(as("erik", "svk"), resource("svk", toLeaders), {
+      body: "Självklart, hon är välkommen. Krya på henne!",
+    });
 
     // IKN F2015: Erik's parents' channel, offered to Samira (protected), who accepted it.
     const parents = await chat.createChannel(as("erik", "ikn"), {

@@ -812,7 +812,16 @@
     }
   ],
   "operators": [
-    "operator"
+    {
+      "person": "operator",
+      "label": "Drift",
+      "agreementSignedOn": null
+    },
+    {
+      "person": "volunteer",
+      "label": "Support (ideell)",
+      "agreementSignedOn": "-2mo"
+    }
   ],
   "supportGrants": [
     {

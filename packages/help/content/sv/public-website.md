@@ -6,7 +6,7 @@ guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: hemsida, webbsida, publik, trupp, logotyp, samtycke, ta bort namn
-related: write-for-website, protected-identity, roles
+related: club-look, write-for-website, protected-identity, roles
 updated: 2026-12-26
 ---
 
@@ -17,7 +17,7 @@ Webbplatsen kan läsas av alla på internet, utan inloggning. Den är avstängd 
 Du behöver behörigheten ”Hantera föreningens webbsida”.
 
 1. Öppna ”Administration” och sedan ”Webbplats”.
-2. Välj utseende, färger och logotyp. Skriv några rader under ”Om föreningen”.
+2. Välj utseende. Färger och logotyp är [föreningens egna](help:club-look). Skriv några rader under ”Om föreningen”.
 3. Titta på ”Så här ser sidan ut”. Där är startsidan som andra kommer att se den.
 4. Välj ”Visa sidan för alla”.
 
@@ -65,7 +65,7 @@ Ett resultat visas när matchen är avslutad och ni har räknat målen i {produc
 
 ## Ta bort någon {#remove}
 
-Den som vill bort öppnar ”Integritet och skydd” och väljer ”Ta tillbaka” vid ”Namn på klubbens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på klubbens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
+Den som vill bort öppnar ”Integritet och skydd” och väljer ”Ta tillbaka” vid ”Namn på föreningens öppna webbsida”. Kontakter och ledare gör det vid ”Namn och uppdrag på föreningens öppna webbsida”. En vårdnadshavare kan göra det för sitt barn. Namnet är borta nästa gång någon öppnar sidan. Det går också i appen.
 
 Under ”Här syns du” på samma sida står var någon nämns i ett inlägg eller är med på en bild. Där tar man bort det själv.
 

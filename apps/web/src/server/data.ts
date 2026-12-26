@@ -39,6 +39,7 @@ import {
   AutomationTriggerListSchema,
   BackgroundCheckOverviewSchema,
   BackgroundCheckRequirementsSchema,
+  BackupStatusResponseSchema,
   BadgeListSchema,
   BalanceSheetSchema,
   BillingAccountResponseSchema,
@@ -83,9 +84,11 @@ import {
   ChatReportMessagesSchema,
   ChatReportPageSchema,
   ClaimableDrivesSchema,
+  ClubCreationRequestListSchema,
   ClubDetailSchema,
   ClubDuplicatesSchema,
   ClubGuardiansSchema,
+  ClubLookSettingsSchema,
   ClubPaymentPageSchema,
   ClubPaymentSchema,
   ClubPlansSchema,
@@ -103,6 +106,7 @@ import {
   DataExportsPageSchema,
   DecisionsPageSchema,
   DietaryListSchema,
+  DirectChatAccessSchema,
   DocumentDetailSchema,
   DocumentSeriesPageSchema,
   DutyBuyoutPageSchema,
@@ -173,6 +177,7 @@ import {
   isUuid,
   JoinRequestListSchema,
   JournalSchema,
+  LeadersChatSchema,
   LeavePreviewSchema,
   LedgerAccountPageSchema,
   LedgerSchema,
@@ -221,8 +226,16 @@ import {
   NotificationListSchema,
   NotificationSettingsResponseSchema,
   OpenGroupsSchema,
+  OperatorActionPageSchema,
+  OperatorListSchema,
   OperatorSubscriptionPageSchema,
+  OpsAppletsSchema,
+  OpsClubPageSchema,
+  OpsClubSchema,
+  OpsDatabaseReportSchema,
   OpsHostingOrganizationSchema,
+  OpsJobsSchema,
+  OpsOverviewSchema,
   OpsWatchSourcePageSchema,
   parseChallengeSolution,
   PaymentPageSchema,
@@ -436,7 +449,7 @@ export const getMessageAutomations = cache(() =>
 export const getPushDevices = cache(() =>
   required("/api/v1/me/push-devices", PushDeviceListSchema),
 );
-// Chat (P2.1): "Mina kanaler", a group's and the club's channels, a chat and its messages.
+// Chat (P2.1): "Mina chattar", a group's and the club's channels, a chat and its messages.
 export const getMyChats = cache((cursor: string | null) => {
   const query = new URLSearchParams({ limit: "100" });
   if (cursor && isUuid(cursor)) query.set("cursor", cursor);
@@ -445,9 +458,21 @@ export const getMyChats = cache((cursor: string | null) => {
 export const getGroupChats = cache((clubId: string, groupId: string) =>
   required(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema),
 );
-/** The group's channels, or null when the viewer may not see them or the club or its plan has no chat. */
+/** The group's chats, or null when the viewer may not see them or the club or its plan has no chat. */
 export const getGroupChatsIfAllowed = cache((clubId: string, groupId: string) =>
   apiGet(`/api/v1/clubs/${clubId}/groups/${groupId}/chats`, ChatListSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+/** Whether the viewer may send the person a direct message; null when the club or its plan has no chat. */
+export const getDirectChatIfAllowed = cache((clubId: string, personId: string) =>
+  apiGet(`/api/v1/clubs/${clubId}/direct-chats/${personId}`, DirectChatAccessSchema, {
+    nullOn: [402, 403, 404],
+  }),
+);
+/** Whether the viewer may write to the group's leaders; null when the club or its plan has no chat. */
+export const getLeadersChatIfAllowed = cache((clubId: string, groupId: string) =>
+  apiGet(`/api/v1/clubs/${clubId}/groups/${groupId}/leaders-chat`, LeadersChatSchema, {
     nullOn: [402, 403, 404],
   }),
 );
@@ -598,6 +623,11 @@ export const getAccessLog = cache((personId: string, cursor: string | null) =>
 );
 export const getClubProfileViews = cache((clubId: string, query: string) =>
   required(`/api/v1/clubs/${requireId(clubId)}/profile-views?${query}`, ClubProfileViewsSchema),
+);
+
+/** The club's own look, for those who may change it (ADR 0092). */
+export const getClubLook = cache((clubId: string) =>
+  required(`/api/v1/clubs/${requireId(clubId)}/look`, ClubLookSettingsSchema),
 );
 
 // Public pages' settings (P3.11, ADR 0077).
@@ -2452,3 +2482,55 @@ export async function checkBooking(
         : "invalid_input",
   };
 }
+
+// --- The operator console (P3.26 part B) -----------------------------------------------
+// Each needs a capability and a second factor; null for everyone else.
+
+const page = (query: URLSearchParams) => (query.size > 0 ? `?${query.toString()}` : "");
+
+export const getOpsOverview = cache(() =>
+  apiGet("/api/v1/ops/overview", OpsOverviewSchema, { nullOn: [403] }),
+);
+export const getOpsClubs = cache((query: string) =>
+  apiGet(`/api/v1/ops/clubs${page(new URLSearchParams(query))}`, OpsClubPageSchema, {
+    nullOn: [403],
+  }),
+);
+export const getOpsClub = cache((clubId: string) =>
+  apiGet(`/api/v1/ops/clubs/${requireId(clubId)}`, OpsClubSchema, { nullOn: [403] }),
+);
+export const getOpsClubRequests = cache((status: string, cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/club-creation-requests${page(
+      new URLSearchParams({ status, ...(cursor && isUuid(cursor) ? { cursor } : {}) }),
+    )}`,
+    ClubCreationRequestListSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsJobs = cache(() => apiGet("/api/v1/ops/jobs", OpsJobsSchema, { nullOn: [403] }));
+export const getOpsApplets = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/applets${page(new URLSearchParams(cursor && isUuid(cursor) ? { cursor } : {}))}`,
+    OpsAppletsSchema,
+    { nullOn: [403] },
+  ),
+);
+export const getOpsBackups = cache(() =>
+  apiGet("/api/v1/ops/backup-status", BackupStatusResponseSchema, { nullOn: [403] }),
+);
+export const getOpsDatabaseReport = cache((days: number) =>
+  apiGet(`/api/v1/ops/database-report?days=${days}`, OpsDatabaseReportSchema, { nullOn: [403] }),
+);
+export const getOpsOperators = cache(() =>
+  apiGet("/api/v1/ops/operators", OperatorListSchema, { nullOn: [403] }),
+);
+export const getOpsOperatorActions = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/operator-actions${page(
+      new URLSearchParams(cursor && isUuid(cursor) ? { cursor } : {}),
+    )}`,
+    OperatorActionPageSchema,
+    { nullOn: [403] },
+  ),
+);

@@ -59,6 +59,8 @@ export const PreferencesSchema = z
     locale: z.enum(UI_LOCALES).nullable(),
     timeZone: z.string().max(64).refine(isTimeZone, "unknown time zone").nullable(),
     theme: z.enum(THEMES).nullable(),
+    /** The product's own colours in every club too (P3.32). Absent from older servers. */
+    sameColours: z.boolean().optional(),
   })
   .openapi("Preferences");
 export type Preferences = z.infer<typeof PreferencesSchema>;
@@ -79,6 +81,8 @@ export const MeResponseSchema = z
     preferences: PreferencesSchema,
     /** The account is to be deleted then (P1.8b; cancel with DELETE /me/account/deletion). */
     pendingDeletion: z.object({ scheduledFor: z.iso.datetime() }).nullable().optional(),
+    /** Runs this installation: the app shows the way to the operator console (P3.26). */
+    operator: z.boolean().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

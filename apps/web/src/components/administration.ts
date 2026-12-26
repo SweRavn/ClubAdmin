@@ -46,6 +46,7 @@ export const ADMINISTRATION_PERMISSIONS: ReadonlySet<string> = new Set([
   "club.safeguarding.handle",
   "club.background_checks.manage",
   "club.background_checks.verify",
+  "club.look.manage",
   "club.public_pages.manage",
   "club.public_posts.publish",
 ]);
@@ -174,6 +175,13 @@ export const ADMINISTRATION: readonly AdministrationSection[] = [
         label: "administration.settings",
         show: ["club.settings.update"],
         manage: ["club.settings.update"],
+      },
+      {
+        key: "look",
+        path: "/look",
+        label: "clubLook.title",
+        show: ["club.look.manage"],
+        manage: ["club.look.manage"],
       },
       {
         key: "setup",

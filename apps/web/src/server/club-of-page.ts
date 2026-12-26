@@ -48,6 +48,7 @@ export const CHOSEN: Readonly<Record<string, string>> = {
   "/me/family/[id]": "a child, who may be in several clubs",
   "/ops/applet-reviews/[id]": "for the operator, about all clubs",
   "/ops/billing/clubs/[id]": "for the operator, who is not in the club",
+  "/ops/clubs/[id]": "for the operator, who is not in the club",
   "/ops/club-types/[id]": "for the operator, about all clubs",
   "/ops/shared-content-reports/[id]": "for the operator, about all clubs",
   "/shared-training/[id]": "shared by a club to all the others",

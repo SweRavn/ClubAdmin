@@ -1875,6 +1875,34 @@
             "items": {
               "$ref": "#/components/schemas/GrantHint"
             }
+          },
+          "window": {
+            "type": "object",
+            "properties": {
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "lockDays": {
+                "type": "integer"
+              },
+              "cancelled": {
+                "type": "boolean"
+              },
+              "mayRecord": {
+                "type": "boolean"
+              },
+              "mayCorrect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "startsAt",
+              "lockDays",
+              "cancelled",
+              "mayRecord",
+              "mayCorrect"
+            ]
           }
         },
         "required": [
@@ -6793,10 +6821,22 @@
               "minimum": 0
             },
             "maxItems": 50
+          },
+          "internalReason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
-          "reason"
+          "reason",
+          "internalReason",
+          "explanation"
         ],
         "additionalProperties": false
       },
@@ -6815,12 +6855,44 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
           "amountMinor",
           "receivedOn",
-          "reference"
+          "reference",
+          "reason",
+          "explanation"
+        ],
+        "additionalProperties": false
+      },
+      "OperatorNote": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason",
+          "explanation"
         ],
         "additionalProperties": false
       },
@@ -8185,6 +8257,9 @@
                   "$ref": "#/components/schemas/PersonSummary"
                 }
               },
+              "look": {
+                "$ref": "#/components/schemas/ClubLook"
+              },
               "email": {
                 "type": [
                   "string",
@@ -8279,6 +8354,17 @@
                   "hideMinorPictures"
                 ]
               },
+              "chatSettings": {
+                "type": "object",
+                "properties": {
+                  "writeToLeaders": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "writeToLeaders"
+                ]
+              },
               "matchSettings": {
                 "type": "object",
                 "properties": {
@@ -8340,6 +8426,73 @@
           }
         ]
       },
+      "ClubLook": {
+        "type": "object",
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": [
+              "general",
+              "sport",
+              "music",
+              "scouting",
+              "outdoors",
+              "water",
+              "winter",
+              "dance",
+              "culture",
+              "games",
+              "local",
+              "animals"
+            ]
+          },
+          "primaryColour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "accentColour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "logo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "small": {
+                "type": "string",
+                "format": "uri"
+              },
+              "large": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "small",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "variant",
+          "primaryColour",
+          "accentColour",
+          "logo"
+        ]
+      },
       "ClubAccessState": {
         "type": "object",
         "properties": {
@@ -8366,10 +8519,22 @@
               "read_only",
               "suspended"
             ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
-          "accessState"
+          "accessState",
+          "reason",
+          "explanation"
         ]
       },
       "LedgerAccountPage": {
@@ -13923,6 +14088,13 @@
                 "labelKey"
               ]
             }
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
           }
         },
         "required": [
@@ -19829,6 +20001,10 @@
             ],
             "format": "uuid"
           },
+          "leadersOfGroupId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "archived": {
             "type": "boolean"
           },
@@ -20121,7 +20297,8 @@
               "guardian_joined",
               "leader_joined",
               "group_tree",
-              "collection"
+              "collection",
+              "group_leader"
             ]
           },
           "role": {
@@ -20706,6 +20883,17 @@
           "personId"
         ],
         "additionalProperties": false
+      },
+      "DirectChatAccess": {
+        "type": "object",
+        "properties": {
+          "canWrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canWrite"
+        ]
       },
       "DocumentSeriesPage": {
         "type": "object",
@@ -26415,6 +26603,17 @@
           "counts"
         ]
       },
+      "LeadersChat": {
+        "type": "object",
+        "properties": {
+          "canWrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canWrite"
+        ]
+      },
       "Ok": {
         "type": "object",
         "properties": {
@@ -26693,6 +26892,10 @@
               "string",
               "null"
             ]
+          },
+          "byOperator": {
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -28318,6 +28521,180 @@
         "required": [
           "conflicts"
         ]
+      },
+      "ClubLookSettings": {
+        "type": "object",
+        "properties": {
+          "clubId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "look": {
+            "$ref": "#/components/schemas/ClubLook"
+          },
+          "chosenVariant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "general",
+              "sport",
+              "music",
+              "scouting",
+              "outdoors",
+              "water",
+              "winter",
+              "dance",
+              "culture",
+              "games",
+              "local",
+              "animals",
+              null
+            ]
+          },
+          "activityVariant": {
+            "type": "string",
+            "enum": [
+              "general",
+              "sport",
+              "music",
+              "scouting",
+              "outdoors",
+              "water",
+              "winter",
+              "dance",
+              "culture",
+              "games",
+              "local",
+              "animals"
+            ]
+          },
+          "adjusted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "primary_light",
+                "primary_dark",
+                "accent_light",
+                "accent_dark"
+              ]
+            }
+          },
+          "logoUpload": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "uploading",
+              "processing",
+              "failed",
+              null
+            ]
+          }
+        },
+        "required": [
+          "clubId",
+          "look",
+          "chosenVariant",
+          "activityVariant",
+          "adjusted",
+          "logoUpload"
+        ]
+      },
+      "PutClubLook": {
+        "type": "object",
+        "properties": {
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "general",
+              "sport",
+              "music",
+              "scouting",
+              "outdoors",
+              "water",
+              "winter",
+              "dance",
+              "culture",
+              "games",
+              "local",
+              "animals",
+              null
+            ]
+          },
+          "primaryColour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "accentColour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-f]{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClubLogoUpload": {
+        "type": "object",
+        "properties": {
+          "pictureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "uploadExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "pictureId",
+          "uploadUrl",
+          "headers",
+          "uploadExpiresAt"
+        ]
+      },
+      "StartClubLogoUpload": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          }
+        },
+        "required": [
+          "contentType",
+          "size"
+        ],
+        "additionalProperties": false
       },
       "Handover": {
         "type": "object",
@@ -37025,10 +37402,22 @@
             },
             "maxItems": 20,
             "default": []
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
-          "planKey"
+          "planKey",
+          "reason",
+          "explanation"
         ]
       },
       "SelectPlan": {
@@ -37083,10 +37472,22 @@
               "read_only",
               "cancelled"
             ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
-          "status"
+          "status",
+          "reason",
+          "explanation"
         ]
       },
       "TrialChange": {
@@ -37095,10 +37496,22 @@
           "trialEndsAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
-          "trialEndsAt"
+          "trialEndsAt",
+          "reason",
+          "explanation"
         ],
         "additionalProperties": false
       },
@@ -39081,6 +39494,9 @@
               "canManageAutomations": {
                 "type": "boolean"
               },
+              "canManagePublicPage": {
+                "type": "boolean"
+              },
               "canManageBudget": {
                 "type": "boolean"
               },
@@ -39881,6 +40297,9 @@
           "timeZone": {
             "type": "string"
           },
+          "lockDays": {
+            "type": "integer"
+          },
           "sessions": {
             "type": "array",
             "items": {
@@ -39918,6 +40337,12 @@
                   "items": {
                     "$ref": "#/components/schemas/GrantHint"
                   }
+                },
+                "unmarked": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -42618,6 +43043,14 @@
                 ]
               }
             ]
+          },
+          "acceptableFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "default": null
           }
         },
         "required": [
@@ -42670,6 +43103,9 @@
             "required": [
               "scheduledFor"
             ]
+          },
+          "operator": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -42714,6 +43150,9 @@
               "system",
               null
             ]
+          },
+          "sameColours": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -43503,6 +43942,9 @@
                         },
                         "timeZone": {
                           "type": "string"
+                        },
+                        "look": {
+                          "$ref": "#/components/schemas/ClubLook"
                         }
                       },
                       "required": [
@@ -43571,6 +44013,7 @@
                       "club.read",
                       "club.settings.update",
                       "club.setup.manage",
+                      "club.look.manage",
                       "club.roles.manage",
                       "club.roles.read",
                       "club.members.read",
@@ -43654,6 +44097,7 @@
                       "group.channels.create",
                       "club.channels.create",
                       "club.chats.direct",
+                      "group.leaders.write",
                       "chat.read",
                       "chat.join",
                       "chat.post",
@@ -43766,7 +44210,16 @@
                       "club.training_library.contribute",
                       "club.training_library.manage",
                       "club.training_library.share",
-                      "activity.training_plans.manage"
+                      "activity.training_plans.manage",
+                      "ops.overview.read",
+                      "ops.clubs.read",
+                      "ops.clubs.manage",
+                      "ops.sessions.end",
+                      "ops.jobs.read",
+                      "ops.jobs.manage",
+                      "ops.database.read",
+                      "ops.operators.read",
+                      "ops.operators.manage"
                     ]
                   }
                 }
@@ -46220,6 +46673,9 @@
               "system",
               null
             ]
+          },
+          "sameColours": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -48124,6 +48580,94 @@
           "decision"
         ]
       },
+      "OpsApplets": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "object",
+                  "properties": {
+                    "sv": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    },
+                    "nb": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "publisherName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "numbers": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "clubs": {
+                      "type": "integer"
+                    },
+                    "paused": {
+                      "type": "integer"
+                    },
+                    "runs": {
+                      "type": "integer"
+                    },
+                    "failed": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "clubs",
+                    "paused",
+                    "runs",
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "name",
+                "publisherName",
+                "blocked",
+                "numbers"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "BackupStatus": {
         "type": "object",
         "properties": {
@@ -48503,7 +49047,7 @@
           "nextCursor"
         ]
       },
-      "Decision": {
+      "CreationDecision": {
         "type": "object",
         "properties": {
           "decision": {
@@ -48516,6 +49060,11 @@
           "message": {
             "type": "string",
             "minLength": 1,
+            "maxLength": 1000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
             "maxLength": 1000
           }
         },
@@ -48650,6 +49199,268 @@
         },
         "additionalProperties": false
       },
+      "OpsClubPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpsClubListItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "OpsClubListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "accessState": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "numbers": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "measuredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "members": {
+                "type": "integer"
+              },
+              "managers": {
+                "type": "integer"
+              },
+              "storageBytes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "measuredAt",
+              "members",
+              "managers",
+              "storageBytes"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "accessState",
+          "createdAt",
+          "numbers"
+        ]
+      },
+      "OpsClub": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accessState": {
+            "type": "string"
+          },
+          "accessStateSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "managers": {
+            "type": "integer"
+          },
+          "numbers": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "measuredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "members": {
+                "type": "integer"
+              },
+              "managers": {
+                "type": "integer"
+              },
+              "storageBytes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "measuredAt",
+              "members",
+              "managers",
+              "storageBytes"
+            ]
+          },
+          "grace": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "until": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "extended": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "until",
+              "extended"
+            ]
+          },
+          "managerInvitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "byOperator": {
+                  "type": "boolean"
+                },
+                "acceptableFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "managerActive": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "createdAt",
+                "expiresAt",
+                "byOperator",
+                "acceptableFrom",
+                "managerActive"
+              ]
+            }
+          },
+          "failedJobs": {
+            "type": "integer"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperatorAction"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "createdAt",
+          "accessState",
+          "accessStateSource",
+          "managers",
+          "numbers",
+          "grace",
+          "managerInvitations",
+          "failedJobs",
+          "actions"
+        ]
+      },
+      "OperatorAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "at",
+          "operator",
+          "reason",
+          "explanation"
+        ]
+      },
       "GraceExtension": {
         "type": "object",
         "properties": {
@@ -48662,6 +49473,30 @@
           "graceUntil"
         ]
       },
+      "OpsInviteManager": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "email",
+          "reason",
+          "explanation"
+        ],
+        "additionalProperties": false
+      },
       "ReassignManager": {
         "type": "object",
         "properties": {
@@ -48673,13 +49508,205 @@
             "type": "string",
             "minLength": 10,
             "maxLength": 1000
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 500
           }
         },
         "required": [
           "personId",
-          "reason"
+          "reason",
+          "explanation"
         ],
         "additionalProperties": false
+      },
+      "OpsDatabaseReport": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "measuredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "databaseBytes": {
+                "type": "number"
+              },
+              "vacuumBacklog": {
+                "type": "number"
+              },
+              "transactionIdAge": {
+                "type": "number"
+              },
+              "diskFreeBytes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "diskTotalBytes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "measuredAt",
+              "databaseBytes",
+              "vacuumBacklog",
+              "transactionIdAge",
+              "diskFreeBytes",
+              "diskTotalBytes"
+            ]
+          },
+          "period": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "days": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "days"
+            ]
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "queryId": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "calls": {
+                  "type": "number"
+                },
+                "totalMs": {
+                  "type": "number"
+                },
+                "pages": {
+                  "type": "number"
+                },
+                "share": {
+                  "type": "number"
+                },
+                "slowerDays": {
+                  "type": "integer"
+                },
+                "morePagesDays": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "queryId",
+                "role",
+                "text",
+                "calls",
+                "totalMs",
+                "pages",
+                "share",
+                "slowerDays",
+                "morePagesDays"
+              ]
+            }
+          },
+          "unusedSince": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unusedIndexes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "table": {
+                  "type": "string"
+                },
+                "sizeBytes": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "table",
+                "sizeBytes"
+              ]
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "scans": {
+                  "type": "number"
+                },
+                "rowsRead": {
+                  "type": "number"
+                },
+                "liveRows": {
+                  "type": "number"
+                },
+                "sizeBytes": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "scans",
+                "rowsRead",
+                "liveRows",
+                "sizeBytes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "status",
+          "period",
+          "statements",
+          "unusedSince",
+          "unusedIndexes",
+          "tables"
+        ]
       },
       "OpsHostingOrganization": {
         "allOf": [
@@ -48827,6 +49854,558 @@
           "size"
         ]
       },
+      "OpsJobs": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string"
+                },
+                "schedule": {
+                  "type": "string"
+                },
+                "lastRunAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "ok": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "durationMs": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "failures": {
+                  "type": "integer"
+                },
+                "late": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "task",
+                "schedule",
+                "lastRunAt",
+                "ok",
+                "durationMs",
+                "failures",
+                "late"
+              ]
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 100
+                },
+                "cause": {
+                  "type": "string",
+                  "enum": [
+                    "mail",
+                    "virus_scan",
+                    "storage",
+                    "connection",
+                    "input",
+                    "database",
+                    "settings",
+                    "other",
+                    "unknown"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "clubs": {
+                  "type": "integer"
+                },
+                "firstAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "lastAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "task",
+                "event",
+                "cause",
+                "count",
+                "clubs",
+                "firstAt",
+                "lastAt"
+              ]
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "push"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "lastAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "channel",
+                "code",
+                "count",
+                "lastAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "scheduled",
+          "failed",
+          "messages"
+        ]
+      },
+      "OpsCount": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "OpsFailedJobsAction": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "mail",
+              "virus_scan",
+              "storage",
+              "connection",
+              "input",
+              "database",
+              "settings",
+              "other",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "task",
+          "event",
+          "cause",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "OpsRetryMessages": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "push"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "channel",
+          "code",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "OperatorActionPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/OperatorAction"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "clubId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "clubId"
+                  ]
+                }
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "OperatorList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operator"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Operator": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "volunteer": {
+            "type": "boolean"
+          },
+          "agreementSignedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "support",
+                "clubs",
+                "billing",
+                "messages",
+                "maintenance",
+                "operators"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "me",
+          "volunteer",
+          "agreementSignedOn",
+          "since",
+          "capabilities"
+        ]
+      },
+      "AppointOperator": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "volunteer": {
+            "type": "boolean"
+          },
+          "agreementSignedOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "default": null
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "support",
+                "clubs",
+                "billing",
+                "messages",
+                "maintenance",
+                "operators"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "email",
+          "label",
+          "volunteer",
+          "capabilities",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "SetOperatorCapabilities": {
+        "type": "object",
+        "properties": {
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "support",
+                "clubs",
+                "billing",
+                "messages",
+                "maintenance",
+                "operators"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "capabilities",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "OperatorReason": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "OpsOverview": {
+        "type": "object",
+        "properties": {
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "support",
+                "clubs",
+                "billing",
+                "messages",
+                "maintenance",
+                "operators"
+              ]
+            }
+          },
+          "billingEnabled": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue": {
+                  "type": "string",
+                  "enum": [
+                    "creation_requests",
+                    "applet_reviews",
+                    "shared_content_reports",
+                    "clubs_without_manager",
+                    "operator_invitations",
+                    "jobs_failed",
+                    "emails_failed",
+                    "jobs_late",
+                    "backup",
+                    "vacuum",
+                    "statements",
+                    "disk",
+                    "status_old",
+                    "invoices_overdue",
+                    "payments_failed"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "decision",
+                    "problem"
+                  ]
+                },
+                "count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "issue",
+                "kind",
+                "count"
+              ]
+            }
+          },
+          "fine": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "creation_requests",
+                "applet_reviews",
+                "shared_content_reports",
+                "clubs_without_manager",
+                "operator_invitations",
+                "jobs_failed",
+                "emails_failed",
+                "jobs_late",
+                "backup",
+                "vacuum",
+                "statements",
+                "disk",
+                "status_old",
+                "invoices_overdue",
+                "payments_failed"
+              ]
+            }
+          },
+          "system": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "version",
+              "updatedAt"
+            ]
+          }
+        },
+        "required": [
+          "capabilities",
+          "billingEnabled",
+          "issues",
+          "fine",
+          "system"
+        ]
+      },
       "InstalledPluginList": {
         "type": "object",
         "properties": {
@@ -48844,6 +50423,24 @@
           "items",
           "pluginApi"
         ]
+      },
+      "OpsEndSessions": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "email",
+          "reason"
+        ],
+        "additionalProperties": false
       },
       "SharedContentReportList": {
         "type": "object",
@@ -57055,6 +58652,7 @@
       "get": {
         "operationId": "BillingOps_invoices",
         "summary": "Invoices and credit notes of every club, newest first (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57196,6 +58794,7 @@
       "get": {
         "operationId": "BillingOps_invoicesCsv",
         "summary": "The period's invoices and credit notes with VAT for bookkeeping, as CSV (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57337,6 +58936,7 @@
       "post": {
         "operationId": "BillingOps_creditNote",
         "summary": "Issue a credit note for all or some lines of an invoice (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57446,6 +59046,7 @@
       "post": {
         "operationId": "BillingOps_recordPayment",
         "summary": "Record a bank payment against an invoice; idempotent by reference (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57555,6 +59156,7 @@
       "post": {
         "operationId": "BillingOps_resend",
         "summary": "Email an invoice again to the club's invoice address (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57576,6 +59178,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorNote"
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "description": "Success",
@@ -57655,6 +59267,7 @@
       "get": {
         "operationId": "BillingOps_payments",
         "summary": "Payments of every club, newest first (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57782,6 +59395,7 @@
       "get": {
         "operationId": "BillingOps_paymentsCsv",
         "summary": "The period's payments as CSV (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57909,6 +59523,7 @@
       "get": {
         "operationId": "BillingOps_plans",
         "summary": "Plans and add-ons with prices and what they grant (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -57985,6 +59600,7 @@
       "post": {
         "operationId": "BillingOps_createPlan",
         "summary": "Create a plan or add-on with prices and entitlements (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -58083,6 +59699,7 @@
       "patch": {
         "operationId": "BillingOps_updatePlan",
         "summary": "Rename, (de)activate, change entitlements, add or deactivate prices (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -58192,6 +59809,7 @@
       "get": {
         "operationId": "BillingOps_subscriptions",
         "summary": "Every club's subscription with status, period and balance due (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -59314,6 +60932,7 @@
       "put": {
         "operationId": "Entitlements_setAccessState",
         "summary": "Set the club's access state (operators): read_only refuses changes, suspended everything but exports; nothing is deleted",
+        "x-second-factor": true,
         "tags": [
           "clubs",
           "ops"
@@ -59883,6 +61502,7 @@
       "post": {
         "operationId": "Accounting_enable",
         "summary": "Start keeping the books: the chart from a template, the first fiscal year",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -60312,6 +61932,7 @@
       "post": {
         "operationId": "YearAdoption_adopt",
         "summary": "Record that the adopting body adopted a closed year's accounts (locks it)",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -60536,6 +62157,7 @@
       "post": {
         "operationId": "Accounting_closeYear",
         "summary": "Close the year: the result to equity, the next year's opening balances",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -60643,6 +62265,7 @@
       "put": {
         "operationId": "Accounting_lockPeriod",
         "summary": "Lock the year's dates up to a date (null or an earlier date unlocks)",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -60760,6 +62383,7 @@
       "post": {
         "operationId": "Accounting_reopenYear",
         "summary": "Reopen a closed year before it is adopted (the closing is reversed)",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -60972,6 +62596,7 @@
       "post": {
         "operationId": "YearAdoption_request",
         "summary": "Ask to reopen an adopted year: a reason and the signers (the requester signs first)",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -61428,6 +63053,7 @@
       "get": {
         "operationId": "Sie_export",
         "summary": "The year as a SIE 4 file (PC8): chart, balances, result and vouchers",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -62287,6 +63913,7 @@
       "post": {
         "operationId": "YearAdoption_sign",
         "summary": "Approve or refuse a reopening as one of its signers (recent login, second factor)",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -62404,6 +64031,7 @@
       "post": {
         "operationId": "YearAdoption_withdraw",
         "summary": "Withdraw a pending reopening request",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -63862,6 +65490,7 @@
       "patch": {
         "operationId": "Accounting_updateLocking",
         "summary": "Change when a year is locked, how a reopening is signed and attestation",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -63983,6 +65612,7 @@
       "post": {
         "operationId": "Sie_import",
         "summary": "Import a SIE 4 file into an empty open year (a dry run reports first)",
+        "x-second-factor": true,
         "tags": [
           "accounting"
         ],
@@ -65713,6 +67343,7 @@
       "post": {
         "operationId": "Administrators_cancel",
         "summary": "Withdraw a suspension request (its initiator only)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -65820,6 +67451,7 @@
       "post": {
         "operationId": "Administrators_confirm",
         "summary": "Confirm a suspension: the administrator's roles end at once (two-person rule)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -65927,6 +67559,7 @@
       "get": {
         "operationId": "Administrators_review",
         "summary": "The target's role and permission changes of the last 14 days, to review",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -66132,6 +67765,7 @@
       "post": {
         "operationId": "Administrators_start",
         "summary": "Start suspending an administrator (another administrator or the chair confirms)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -68367,6 +70001,7 @@
       "get": {
         "operationId": "Audit_auditEvents",
         "summary": "The club's audit log: who did what, when (club managers)",
+        "x-second-factor": true,
         "tags": [
           "history"
         ],
@@ -69676,6 +71311,7 @@
       "post": {
         "operationId": "BackgroundChecks_record",
         "summary": "Tick off a certificate a person shows (nothing is uploaded or kept)",
+        "x-second-factor": true,
         "tags": [
           "background-checks"
         ],
@@ -69784,6 +71420,7 @@
       "delete": {
         "operationId": "BackgroundChecks_deleteRecord",
         "summary": "Delete a background-check record (audited)",
+        "x-second-factor": true,
         "tags": [
           "background-checks"
         ],
@@ -70704,6 +72341,7 @@
       "put": {
         "operationId": "Billing_putAccount",
         "summary": "Set the billing details (club managers and treasurers, MFA)",
+        "x-second-factor": true,
         "tags": [
           "billing"
         ],
@@ -70812,6 +72450,7 @@
       "post": {
         "operationId": "Billing_paymentMethod",
         "summary": "Choose invoice or card (club managers and treasurers, MFA; card: PR B)",
+        "x-second-factor": true,
         "tags": [
           "billing"
         ],
@@ -72214,6 +73853,7 @@
       "post": {
         "operationId": "Budgets_adopt",
         "summary": "Record that the club's body adopted a proposal (the version never changes again)",
+        "x-second-factor": true,
         "tags": [
           "budgets"
         ],
@@ -74788,6 +76428,7 @@
       "post": {
         "operationId": "CashDesks_transfer",
         "summary": "Moves money between desks, a desk and the club, or held money to a desk",
+        "x-second-factor": true,
         "tags": [
           "cash-desks"
         ],
@@ -75030,6 +76671,7 @@
       "post": {
         "operationId": "CashDesks_create",
         "summary": "Creates a group's cash desk with its holding, account and opening balance",
+        "x-second-factor": true,
         "tags": [
           "cash-desks"
         ],
@@ -75243,6 +76885,7 @@
       "patch": {
         "operationId": "CashDesks_update",
         "summary": "Changes a desk's holding, account or sharing, or closes it at a zero balance",
+        "x-second-factor": true,
         "tags": [
           "cash-desks"
         ],
@@ -79435,6 +81078,7 @@
       "post": {
         "operationId": "ClubPrivacy_publishText",
         "summary": "Publish the club's next version of a consent text",
+        "x-second-factor": true,
         "tags": [
           "privacy"
         ],
@@ -79580,6 +81224,113 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/direct-chats/{personId}": {
+      "get": {
+        "operationId": "Chat_directAccess",
+        "summary": "Whether the caller may send the person a direct message (ADR 0047)",
+        "tags": [
+          "chat"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.chats.direct` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "personId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectChatAccess"
                 }
               }
             }
@@ -80653,6 +82404,7 @@
       "post": {
         "operationId": "Governing_sign",
         "summary": "Sign a version as one of its named signers (recent login with a second factor)",
+        "x-second-factor": true,
         "tags": [
           "documents"
         ],
@@ -84313,6 +86065,7 @@
       "post": {
         "operationId": "Expenses_pay",
         "summary": "Marks an approved claim paid outside a batch, with the date and how; never one's own",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -84973,6 +86726,7 @@
       "post": {
         "operationId": "Fees_refundCredit",
         "summary": "What is left of a credit was paid out to the payer",
+        "x-second-factor": true,
         "tags": [
           "fees"
         ],
@@ -85695,6 +87449,7 @@
       "post": {
         "operationId": "Fees_credit",
         "summary": "Credits an invoice, whole or parts of lines (answers with the credit note)",
+        "x-second-factor": true,
         "tags": [
           "fees"
         ],
@@ -86569,6 +88324,7 @@
       "put": {
         "operationId": "Fees_saveSettings",
         "summary": "Sets the bank account invoices are paid into, the reminder fee and the terms",
+        "x-second-factor": true,
         "tags": [
           "fees"
         ],
@@ -88152,6 +89908,7 @@
       "post": {
         "operationId": "Governing_adopt",
         "summary": "Record the draft as adopted (locks it; writes the settings it marks); needs MFA",
+        "x-second-factor": true,
         "tags": [
           "documents"
         ],
@@ -92552,6 +94309,218 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat": {
+      "get": {
+        "operationId": "Chat_leadersChat",
+        "summary": "Whether the caller may write to the group's leaders (P3.33)",
+        "tags": [
+          "chat"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.read` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadersChat"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "Chat_openLeadersChat",
+        "summary": "Open the caller's chat with all the group's leaders (ADR 0047: a child's guardians are added)",
+        "tags": [
+          "chat"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `group.leaders.write` on the group. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "groupId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/guardianships/{guardianshipId}/end": {
       "post": {
         "operationId": "ClubGuardians_end",
@@ -92681,6 +94650,7 @@
       "get": {
         "operationId": "Audit_clubHistory",
         "summary": "The club's changes, newest first; by kind of record or person acting within at most 90 days (club managers)",
+        "x-second-factor": true,
         "tags": [
           "history"
         ],
@@ -95807,10 +97777,624 @@
         }
       }
     },
+    "/api/v1/clubs/{clubId}/look": {
+      "delete": {
+        "operationId": "ClubLooks_reset",
+        "summary": "Remove the club's own colours and logo: back to the variant that suits its activity",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubLookSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "ClubLooks_get",
+        "summary": "The club's look, and what was adjusted to be readable",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubLookSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "ClubLooks_put",
+        "summary": "Choose the club's colours or a ready-made variant",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutClubLook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubLookSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/look/logo": {
+      "delete": {
+        "operationId": "ClubLooks_removeLogo",
+        "summary": "Remove the club's logo",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/look/logo/uploads": {
+      "post": {
+        "operationId": "ClubLooks_startLogo",
+        "summary": "Start uploading the club's logo (a short-lived pre-signed link)",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartClubLogoUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubLogoUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clubs/{clubId}/look/logo/uploads/{pictureId}/complete": {
+      "post": {
+        "operationId": "ClubLooks_completeLogo",
+        "summary": "The logo is uploaded: it is checked and resized, then shown",
+        "tags": [
+          "club-look"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `club.look.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "pictureId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/clubs/{clubId}/manager-handovers": {
       "post": {
         "operationId": "Managers_propose",
         "summary": "Propose a successor: they become manager and you step down when they accept",
+        "x-second-factor": true,
         "tags": [
           "clubs"
         ],
@@ -96015,6 +98599,7 @@
       "post": {
         "operationId": "Managers_appoint",
         "summary": "Appoint an active member as another club manager",
+        "x-second-factor": true,
         "tags": [
           "clubs"
         ],
@@ -96123,6 +98708,7 @@
       "delete": {
         "operationId": "Managers_remove",
         "summary": "Remove a manager, or step down yourself (never the last manager)",
+        "x-second-factor": true,
         "tags": [
           "clubs"
         ],
@@ -96230,6 +98816,7 @@
       "post": {
         "operationId": "Managers_claim",
         "summary": "Board chair: claim the manager role of a club that has none left",
+        "x-second-factor": true,
         "tags": [
           "clubs"
         ],
@@ -97707,6 +100294,7 @@
       "get": {
         "operationId": "MemberExports_list",
         "summary": "Recent exports of the register (who, when, columns, row count), newest first",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -97823,6 +100411,7 @@
       "post": {
         "operationId": "MemberExports_create",
         "summary": "Export the register (filter and columns) as CSV; every club manager is told",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -97931,6 +100520,7 @@
       "get": {
         "operationId": "MemberExports_download",
         "summary": "A download link valid for 5 minutes (the requester only, while the file exists)",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98038,6 +100628,7 @@
       "get": {
         "operationId": "MemberImports_list",
         "summary": "The club's imports (who, when, counts), newest first",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98154,6 +100745,7 @@
       "post": {
         "operationId": "MemberImports_start",
         "summary": "Start an import: a pre-signed upload link for the CSV file (PUT, 15 minutes)",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98262,6 +100854,7 @@
       "get": {
         "operationId": "MemberImports_get",
         "summary": "An import: status, detected columns, suggested mapping, counts",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98369,6 +100962,7 @@
       "post": {
         "operationId": "MemberImports_cancel",
         "summary": "Cancel an import before confirmation; the uploaded file is deleted",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98476,6 +101070,7 @@
       "post": {
         "operationId": "MemberImports_confirm",
         "summary": "Confirm the import (recent login): the members are added in the background",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98583,6 +101178,7 @@
       "put": {
         "operationId": "MemberImports_mapping",
         "summary": "Column mapping and options; the rows are validated again",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98700,6 +101296,7 @@
       "get": {
         "operationId": "MemberImports_rows",
         "summary": "Preview rows with their status and issues, by row number",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98845,6 +101442,7 @@
       "patch": {
         "operationId": "MemberImports_updateRow",
         "summary": "Skip or un-skip a row; a matched row is the same or a different person",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -98972,6 +101570,7 @@
       "post": {
         "operationId": "MemberImports_uploaded",
         "summary": "The file is uploaded: it is parsed and validated in the background",
+        "x-second-factor": true,
         "tags": [
           "members"
         ],
@@ -100910,6 +103509,7 @@
       "post": {
         "operationId": "Payments_refund",
         "summary": "Refunds all or part of a paid payment through its provider",
+        "x-second-factor": true,
         "tags": [
           "payments"
         ],
@@ -101027,6 +103627,7 @@
       "post": {
         "operationId": "Payments_settleRefund",
         "summary": "Ends a refund the provider has not answered about, by a treasurer who has looked",
+        "x-second-factor": true,
         "tags": [
           "payments"
         ],
@@ -101153,6 +103754,7 @@
       "post": {
         "operationId": "Payments_settlePayment",
         "summary": "Ends a payment the provider has not answered about, by a treasurer who has looked",
+        "x-second-factor": true,
         "tags": [
           "payments"
         ],
@@ -101386,6 +103988,7 @@
       "post": {
         "operationId": "Payouts_createBatch",
         "summary": "Previews paying approved claims or, confirmed, makes the batch; never one's own",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -101601,6 +104204,7 @@
       "post": {
         "operationId": "Payouts_cancel",
         "summary": "Cancels a batch that was not paid: its claims can be paid again",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -101718,6 +104322,7 @@
       "get": {
         "operationId": "Payouts_file",
         "summary": "The payment file for the bank (ISO 20022 pain.001), written now and not stored",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -101825,6 +104430,7 @@
       "post": {
         "operationId": "Payouts_markPaid",
         "summary": "Marks a batch paid with the bank's date: its claims are paid and posted",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -101942,6 +104548,7 @@
       "get": {
         "operationId": "Payouts_paymentList",
         "summary": "The full accounts of a batch, for paying by hand; every view is audited",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -102049,6 +104656,7 @@
       "post": {
         "operationId": "Payouts_startPayouts",
         "summary": "Starts a batch's payouts through the club's payment plugin (Swish)",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -102393,6 +105001,7 @@
       "put": {
         "operationId": "Clubs_setPhoneNumbers",
         "summary": "Set the club's phone numbers (the whole list, in the order shown)",
+        "x-second-factor": true,
         "tags": [
           "clubs"
         ],
@@ -102501,6 +105110,7 @@
       "get": {
         "operationId": "Plugins_clubPlugins",
         "summary": "The plugins for the club's country and the club's settings (secrets by name only)",
+        "x-second-factor": true,
         "tags": [
           "plugins"
         ],
@@ -102599,6 +105209,7 @@
       "put": {
         "operationId": "Plugins_putClubPlugin",
         "summary": "Enable, disable or configure a plugin for the club",
+        "x-second-factor": true,
         "tags": [
           "plugins"
         ],
@@ -102914,6 +105525,7 @@
       "put": {
         "operationId": "Protection_setLogging",
         "summary": "Log views of protected members only, or every profile view (club managers)",
+        "x-second-factor": true,
         "tags": [
           "clubs",
           "protection"
@@ -103023,6 +105635,7 @@
       "get": {
         "operationId": "Protection_clubLog",
         "summary": "The club's profile view log (club managers, second factor)",
+        "x-second-factor": true,
         "tags": [
           "clubs",
           "protection"
@@ -106480,6 +109093,7 @@
       "post": {
         "operationId": "ClubRoles_assign",
         "summary": "Give a person a club role (any role; giving it to yourself is told to the others)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -106588,6 +109202,7 @@
       "delete": {
         "operationId": "ClubRoles_unassign",
         "summary": "End a club role assignment (never the last club manager)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -106926,6 +109541,7 @@
       "post": {
         "operationId": "ClubRoles_create",
         "summary": "Create a role (or copy one: send its permissions)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -107034,6 +109650,7 @@
       "delete": {
         "operationId": "ClubRoles_remove",
         "summary": "Delete a role: its holders move to a replacement role, or their assignments end",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -107148,6 +109765,7 @@
       "patch": {
         "operationId": "ClubRoles_update",
         "summary": "Change a role's names and permissions (locked permissions stay)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -107265,6 +109883,7 @@
       "post": {
         "operationId": "ClubRoles_preview",
         "summary": "What a change of a role's permissions would do (nothing is saved)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -107382,6 +110001,7 @@
       "post": {
         "operationId": "ClubRoles_fromTemplate",
         "summary": "Copy a role of the club type's template into the club (a deleted one is restored)",
+        "x-second-factor": true,
         "tags": [
           "roles"
         ],
@@ -107490,6 +110110,7 @@
       "get": {
         "operationId": "Safeguarding_mutes",
         "summary": "Members who may not write in the club's chats now",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -107586,6 +110207,7 @@
       "post": {
         "operationId": "Safeguarding_mute",
         "summary": "Mute a member in the club's chats for a time (the person is told)",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -107694,6 +110316,7 @@
       "delete": {
         "operationId": "Safeguarding_unmute",
         "summary": "Lift a mute",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -107801,6 +110424,7 @@
       "get": {
         "operationId": "Safeguarding_reports",
         "summary": "The club's reports from chats, newest first (safeguarding officers)",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -107931,6 +110555,7 @@
       "get": {
         "operationId": "Safeguarding_report",
         "summary": "A report: who reported, why, the requests to read the chat and the outcome",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -108038,6 +110663,7 @@
       "post": {
         "operationId": "Safeguarding_close",
         "summary": "Close a case with its outcome",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -108155,6 +110781,7 @@
       "post": {
         "operationId": "Safeguarding_hide",
         "summary": "Hide a message of the reported chat (kept as the record; the sender is told)",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -108272,6 +110899,7 @@
       "get": {
         "operationId": "Safeguarding_messages",
         "summary": "The reported chat's messages, hidden ones included (a confirmed read; each read is logged)",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -108399,6 +111027,7 @@
       "post": {
         "operationId": "Safeguarding_requestRead",
         "summary": "Ask to read the reported chat; a second safeguarding officer must confirm",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -108506,6 +111135,7 @@
       "post": {
         "operationId": "Safeguarding_confirmRead",
         "summary": "Confirm another safeguarding officer's request to read (two-person rule)",
+        "x-second-factor": true,
         "tags": [
           "safeguarding"
         ],
@@ -108718,6 +111348,7 @@
       "post": {
         "operationId": "Groups_createSeason",
         "summary": "Add a season (club managers, with a second factor)",
+        "x-second-factor": true,
         "tags": [
           "groups"
         ],
@@ -108942,6 +111573,7 @@
       "post": {
         "operationId": "ClubPrivacy_recordDecision",
         "summary": "Record a decision of the board (or a meeting) on the club's privacy settings",
+        "x-second-factor": true,
         "tags": [
           "privacy"
         ],
@@ -109050,6 +111682,7 @@
       "patch": {
         "operationId": "Clubs_updateSettings",
         "summary": "Change the club's settings: time zone, contact details, organisation number, language (P1.6b)",
+        "x-second-factor": true,
         "tags": [
           "clubs"
         ],
@@ -109174,6 +111807,9 @@
                     "type": "boolean"
                   },
                   "hideMinorPictures": {
+                    "type": "boolean"
+                  },
+                  "writeToLeaders": {
                     "type": "boolean"
                   },
                   "matchPlayingTime": {
@@ -110100,6 +112736,7 @@
       "put": {
         "operationId": "Billing_assignPlan",
         "summary": "Put the club on a plan with add-ons (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -110209,6 +112846,7 @@
       "post": {
         "operationId": "Billing_cancel",
         "summary": "Cancel at the period end (club managers, MFA); the club falls back to the default plan",
+        "x-second-factor": true,
         "tags": [
           "billing"
         ],
@@ -110307,6 +112945,7 @@
       "post": {
         "operationId": "Billing_resume",
         "summary": "Undo a pending cancellation or scheduled change (club managers, MFA)",
+        "x-second-factor": true,
         "tags": [
           "billing"
         ],
@@ -110405,6 +113044,7 @@
       "put": {
         "operationId": "Billing_select",
         "summary": "Choose a plan, add-ons and billing period (club managers, MFA): upgrades at once, the rest at the period end",
+        "x-second-factor": true,
         "tags": [
           "billing"
         ],
@@ -110513,6 +113153,7 @@
       "put": {
         "operationId": "Billing_changeStatus",
         "summary": "Change the subscription status (operators); read_only makes the club read-only, nothing is deleted",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -110622,6 +113263,7 @@
       "put": {
         "operationId": "Billing_trial",
         "summary": "Extend or end the club's trial (operators)",
+        "x-second-factor": true,
         "tags": [
           "billing",
           "ops"
@@ -114614,6 +117256,7 @@
       "get": {
         "operationId": "Dietary_exportEvent",
         "summary": "A food-serving event's kitchen list as CSV (organisers, MFA, audited)",
+        "x-second-factor": true,
         "tags": [
           "dietary"
         ],
@@ -119988,6 +122631,7 @@
       "get": {
         "operationId": "Dietary_exportGroup",
         "summary": "The group's dietary needs as CSV (MFA, audited)",
+        "x-second-factor": true,
         "tags": [
           "dietary"
         ],
@@ -127769,7 +130413,7 @@
     "/api/v1/me/chats": {
       "get": {
         "operationId": "Chat_myChats",
-        "summary": "Mina kanaler: the caller's chats across clubs and groups, newest activity first",
+        "summary": "Mina chattar: the caller's chats across clubs and groups, newest activity first",
         "tags": [
           "chat"
         ],
@@ -130921,6 +133565,7 @@
       "delete": {
         "operationId": "Payouts_deleteAccount",
         "summary": "Deletes my account for payouts in a club",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -131084,6 +133729,7 @@
       "put": {
         "operationId": "Payouts_putAccount",
         "summary": "Saves my account for payouts in a club (checked by kind; told to me by email)",
+        "x-second-factor": true,
         "tags": [
           "expenses"
         ],
@@ -132215,6 +134861,7 @@
       "get": {
         "operationId": "Me_security",
         "summary": "Security overview; needs a login with a second factor",
+        "x-second-factor": true,
         "tags": [
           "identity"
         ],
@@ -134994,6 +137641,7 @@
       "get": {
         "operationId": "Automations_reviews",
         "summary": "Applets offered to the catalogue, oldest first (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135071,6 +137719,7 @@
       "get": {
         "operationId": "Automations_review",
         "summary": "An applet under review with its versions (operators: manifests and texts only)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135169,6 +137818,7 @@
       "post": {
         "operationId": "Automations_decide",
         "summary": "Approve, reject, ask for changes, block or unblock an applet (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135266,10 +137916,121 @@
         }
       }
     },
+    "/api/v1/ops/applets": {
+      "get": {
+        "operationId": "OpsConsole_applets",
+        "summary": "The catalogue's applets with how many clubs use them and how often they fail",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.applets.review` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsApplets"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ops/backup-status": {
       "get": {
         "operationId": "Backups_status",
         "summary": "Last successful backups and restore verification, with warnings when they are too old (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135347,6 +138108,7 @@
       "get": {
         "operationId": "Onboarding_requests",
         "summary": "Requests to create a club (operators), oldest first",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135471,6 +138233,7 @@
       "post": {
         "operationId": "Onboarding_decide",
         "summary": "Approve (creates the club with the requester as manager) or reject a request",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135496,7 +138259,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Decision"
+                "$ref": "#/components/schemas/CreationDecision"
               }
             }
           }
@@ -135579,6 +138342,7 @@
       "get": {
         "operationId": "ClubTypes_all",
         "summary": "Every club type with its template (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135654,6 +138418,7 @@
       "post": {
         "operationId": "ClubTypes_create",
         "summary": "Create a club type; it starts with the roles every type needs (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135751,6 +138516,7 @@
       "get": {
         "operationId": "ClubTypes_one",
         "summary": "A club type with its template (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135847,6 +138613,7 @@
       "patch": {
         "operationId": "ClubTypes_update",
         "summary": "Rename, describe, (de)activate or reorder a club type (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -135955,6 +138722,7 @@
       "post": {
         "operationId": "ClubTypes_createRole",
         "summary": "Add a role to a club type's template (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136063,6 +138831,7 @@
       "delete": {
         "operationId": "ClubTypes_deleteRole",
         "summary": "Remove a role from a club type's template; clubs keep theirs (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136168,6 +138937,7 @@
       "patch": {
         "operationId": "ClubTypes_updateRole",
         "summary": "Rename a template role or change its permissions (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136281,10 +139051,264 @@
         }
       }
     },
+    "/api/v1/ops/clubs": {
+      "get": {
+        "operationId": "OpsConsole_clubs",
+        "summary": "Clubs with their state and last night's numbers, newest first (operators)",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.clubs.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "read_only",
+                "suspended"
+              ]
+            },
+            "required": false,
+            "name": "accessState",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "noManager",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "invited",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsClubPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/clubs/{clubId}": {
+      "get": {
+        "operationId": "OpsConsole_club",
+        "summary": "A club's state, numbers and the operators' latest actions (no member data)",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.clubs.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsClub"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ops/clubs/{clubId}/administrators/grace-extension": {
       "post": {
         "operationId": "Administrators_extendGrace",
         "summary": "Operator: give a club with fewer than two administrators more time (once)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136305,6 +139329,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorNote"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Success",
@@ -136379,10 +139413,238 @@
         }
       }
     },
+    "/api/v1/ops/clubs/{clubId}/manager-invitations": {
+      "post": {
+        "operationId": "OpsConsole_inviteManager",
+        "summary": "Invite a manager to a club whose only one is gone, after its board's written request",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.clubs.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpsInviteManager"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/clubs/{clubId}/manager-invitations/{invitationId}/resend": {
+      "post": {
+        "operationId": "OpsConsole_resendInvitation",
+        "summary": "Send an unanswered manager invitation's email once more, to the same address",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.clubs.manage` on the club. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "clubId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "invitationId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorNote"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ops/clubs/{clubId}/managers": {
       "post": {
         "operationId": "Managers_reassign",
         "summary": "Operator: appoint a manager on the club's documented request (reason recorded)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136487,10 +139749,112 @@
         }
       }
     },
+    "/api/v1/ops/database-report": {
+      "get": {
+        "operationId": "OpsConsole_databaseReport",
+        "summary": "The dearest statements (without values), unused indexes and large tables read whole",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.database.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 7
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsDatabaseReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ops/hosting": {
       "get": {
         "operationId": "Hosting_settings",
         "summary": "The hosting organisation, with an upload that is not shown yet",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136566,6 +139930,7 @@
       "put": {
         "operationId": "Hosting_update",
         "summary": "Set the hosting organisation's name, link and texts",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136663,6 +140028,7 @@
       "delete": {
         "operationId": "Hosting_removeLogo",
         "summary": "Remove the logo (and an upload that is not shown yet)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136733,6 +140099,7 @@
       "post": {
         "operationId": "Hosting_startUpload",
         "summary": "Start uploading a logo (PNG, JPEG or WebP)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136830,6 +140197,7 @@
       "post": {
         "operationId": "Hosting_completeUpload",
         "summary": "The logo is uploaded: check it, then show it",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -136917,10 +140285,963 @@
         }
       }
     },
+    "/api/v1/ops/jobs": {
+      "get": {
+        "operationId": "OpsConsole_jobs",
+        "summary": "Scheduled jobs with their last run; failed jobs and messages by cause, no payloads",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.jobs.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsJobs"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/jobs/drop": {
+      "post": {
+        "operationId": "OpsConsole_dropJobs",
+        "summary": "Take a group of failed jobs off the queue for good",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.jobs.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpsFailedJobsAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsCount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/jobs/retry": {
+      "post": {
+        "operationId": "OpsConsole_retryJobs",
+        "summary": "Run a group of failed jobs again",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.jobs.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpsFailedJobsAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsCount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/messages/retry": {
+      "post": {
+        "operationId": "OpsConsole_retryMessages",
+        "summary": "Send the last week's failed emails or pushes again",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.jobs.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpsRetryMessages"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsCount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/operator-actions": {
+      "get": {
+        "operationId": "OpsConsole_actions",
+        "summary": "What operators have done and why, newest first",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.operators.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorActionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/operators": {
+      "get": {
+        "operationId": "OpsConsole_operators",
+        "summary": "The platform's operators and what each may do",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.operators.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "OpsConsole_appoint",
+        "summary": "Appoint an operator by login address; a volunteer gets support only",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.operators.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointOperator"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/operators/{operatorId}/capabilities": {
+      "put": {
+        "operationId": "OpsConsole_setCapabilities",
+        "summary": "Change what an operator may do (the last holder of `operators` keeps it)",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.operators.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "operatorId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOperatorCapabilities"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/operators/{operatorId}/end": {
+      "post": {
+        "operationId": "OpsConsole_endOperator",
+        "summary": "End an operator's access to the console",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.operators.manage` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "operatorId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ops/overview": {
+      "get": {
+        "operationId": "OpsConsole_overview",
+        "summary": "What waits for a decision, what is wrong and what runs, for the caller's capabilities",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.overview.read` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ops/plugins": {
       "get": {
         "operationId": "Plugins_installed",
         "summary": "The installation's plugins, their versions and what they need (operators)",
+        "x-second-factor": true,
         "tags": [
           "plugins",
           "ops"
@@ -136995,10 +141316,109 @@
         }
       }
     },
+    "/api/v1/ops/sessions/end": {
+      "post": {
+        "operationId": "OpsConsole_endSessions",
+        "summary": "Log a person out everywhere by login address (the same answer for an unknown one)",
+        "x-second-factor": true,
+        "tags": [
+          "ops"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "description": "Requires permission `ops.sessions.end` on the platform. Answers 404 when the caller has no relationship with the resource's club (or it is a person they may not see), 403 otherwise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpsEndSessions"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ops/shared-content-reports": {
       "get": {
         "operationId": "SharedContent_reports",
         "summary": "Reports of shared content: open ones the oldest first, or decided ones (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -137121,6 +141541,7 @@
       "get": {
         "operationId": "SharedContent_getReport",
         "summary": "A report with the content it is about, also when that is hidden (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -137219,6 +141640,7 @@
       "post": {
         "operationId": "SharedContent_decide",
         "summary": "Hide the content, keep it or show it again, with a reason (operators)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -137320,6 +141742,7 @@
       "get": {
         "operationId": "AntiAbuse_list",
         "summary": "The address ranges whose sign-up and joining requests always meet a challenge",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -137427,6 +141850,7 @@
       "post": {
         "operationId": "AntiAbuse_add",
         "summary": "Add an address range (it ends by itself)",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -137524,6 +141948,7 @@
       "delete": {
         "operationId": "AntiAbuse_remove",
         "summary": "Remove an address range",
+        "x-second-factor": true,
         "tags": [
           "ops"
         ],
@@ -137622,6 +142047,7 @@
       "get": {
         "operationId": "Watches_opsList",
         "summary": "Every watched source with its health and number of followers",
+        "x-second-factor": true,
         "tags": [
           "watches"
         ],
@@ -137743,6 +142169,7 @@
       "post": {
         "operationId": "Watches_opsAdd",
         "summary": "Add a feed to the source catalogue",
+        "x-second-factor": true,
         "tags": [
           "watches"
         ],
@@ -137840,6 +142267,7 @@
       "patch": {
         "operationId": "Watches_opsUpdate",
         "summary": "Disable a source or enable it again",
+        "x-second-factor": true,
         "tags": [
           "watches"
         ],
@@ -138326,6 +142754,7 @@
       "patch": {
         "operationId": "PersonProfiles_updateClubContact",
         "summary": "Change a member's phone and address for the club (club.people.contact.edit, second factor; never the login email)",
+        "x-second-factor": true,
         "tags": [
           "people"
         ],

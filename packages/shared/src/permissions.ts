@@ -9,6 +9,8 @@ export const PERMISSIONS = [
   "club.settings.update",
   // How far a new club has come in its guide (ADR 0087).
   "club.setup.manage",
+  // The club's own colours and logo (P3.32, ADR 0092).
+  "club.look.manage",
   "club.roles.manage",
   // Club-defined roles (P1.15 A2): the roles page and who holds what.
   "club.roles.read",
@@ -103,6 +105,7 @@ export const PERMISSIONS = [
   "group.channels.create",
   "club.channels.create",
   "club.chats.direct",
+  "group.leaders.write",
   "chat.read",
   "chat.join",
   "chat.post",
@@ -303,6 +306,17 @@ export const PERMISSIONS = [
   // Plans from it on an activity or a series: read and chosen by whoever
   // manages one of its groups' activities.
   "activity.training_plans.manage",
+  // The operator console (P3.26, ADR 0084): each for operators with one
+  // capability (ops/console.ts, OPERATOR_PERMISSIONS); the first page for all.
+  "ops.overview.read",
+  "ops.clubs.read",
+  "ops.clubs.manage",
+  "ops.sessions.end",
+  "ops.jobs.read",
+  "ops.jobs.manage",
+  "ops.database.read",
+  "ops.operators.read",
+  "ops.operators.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

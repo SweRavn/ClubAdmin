@@ -64,7 +64,7 @@ const ACCOUNTS: readonly ChartTemplateAccount[] = [
   a(
     "3110",
     "income",
-    "Försäljning av klubbkläder och utrustning",
+    "Försäljning av föreningskläder och utrustning",
     "Sales of club kit and equipment",
     "se.out25",
   ),

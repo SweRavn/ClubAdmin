@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Form actions of the public pages' settings (P3.11, ADR 0077): the club's
-// page on and off, its look, its blocks' order, what teams may show,
+// page on and off, its theme, its blocks' order, what teams may show,
 // contacts, a team's page, and single things shown or hidden. Single choices
 // are saved with one tap (ADR 0055); the API checks the values.
 
@@ -100,14 +100,6 @@ export const PUBLIC_SITE_ACTIONS: Record<string, FormAction> = {
     call: (form) => patchSite(form, { theme: text(form, "theme") }),
     done: clubPage,
   },
-  "public-site-colours": {
-    call: (form) =>
-      patchSite(form, {
-        primaryColour: text(form, "primaryColour"),
-        accentColour: form.get("oneColour") === "on" ? null : text(form, "accentColour"),
-      }),
-    done: clubPage,
-  },
   "public-site-about": {
     call: (form) => patchSite(form, { about: text(form, "about") || null }),
     done: clubPage,
@@ -132,13 +124,6 @@ export const PUBLIC_SITE_ACTIONS: Record<string, FormAction> = {
   },
   "public-site-indexed": {
     call: (form) => patchSite(form, { indexed: text(form, "on") === "true" }),
-    done: clubPage,
-  },
-  "public-site-remove-logo": {
-    call: (form) => {
-      const clubId = id(form, "clubId");
-      return clubId ? { path: `/api/v1/clubs/${clubId}/public-site/logo`, method: "DELETE" } : null;
-    },
     done: clubPage,
   },
   "public-contact-add": {

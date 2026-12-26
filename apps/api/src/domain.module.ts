@@ -20,6 +20,7 @@ import { CalendarModule } from "./modules/calendar/index.ts";
 import { CarpoolsModule } from "./modules/carpools/index.ts";
 import { CashDesksModule } from "./modules/cash-desks/index.ts";
 import { ChatModule } from "./modules/chat/index.ts";
+import { ClubLooksModule } from "./modules/club-looks/index.ts";
 import { ClubProfilesModule } from "./modules/club-profiles/index.ts";
 import { ClubSetupModule } from "./modules/club-setup/index.ts";
 import { ClubTypesModule } from "./modules/club-types/index.ts";
@@ -46,6 +47,7 @@ import { MembersModule } from "./modules/members/index.ts";
 import { MembershipsModule } from "./modules/memberships/index.ts";
 import { NotificationsModule } from "./modules/notifications/index.ts";
 import { OnboardingModule } from "./modules/onboarding/index.ts";
+import { OpsConsoleModule } from "./modules/ops-console/index.ts";
 import { PasswordCheckModule } from "./modules/password-check/index.ts";
 import { PaymentsModule } from "./modules/payments/index.ts";
 import { PeopleModule } from "./modules/people/index.ts";
@@ -72,6 +74,7 @@ const MODULES = [
   LoginEventsModule,
   ClubsModule,
   ClubsApiModule,
+  ClubLooksModule,
   OnboardingModule,
   ClubSetupModule,
   ClubTypesModule,
@@ -124,6 +127,7 @@ const MODULES = [
   AuditModule,
   BackupsModule,
   HostingModule,
+  OpsConsoleModule,
 ];
 
 @Module({ imports: MODULES, exports: MODULES })

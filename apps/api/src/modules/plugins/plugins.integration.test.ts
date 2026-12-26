@@ -9,7 +9,7 @@
 // nothing; erasure removes a person's background checks.
 
 import { sql } from "@laganda/db";
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import { definePlugin, type Plugin } from "@laganda/plugin-api";
 import { type ClubPluginList, type InstalledPluginList, z } from "@laganda/shared";
 import type { InjectOptions } from "fastify";
@@ -358,7 +358,7 @@ describe("the registry", () => {
 describe("the endpoints", () => {
   it("lists the installation's plugins for operators only", async () => {
     const operator = await buildPerson(s);
-    await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+    await addOperator(t, operator.id);
     const res = await api(operator.id, "GET", "/ops/plugins");
     expect(res.statusCode).toBe(200);
     // The bundled plugins: LOK (Sweden), samordnet rapportering (Norway),

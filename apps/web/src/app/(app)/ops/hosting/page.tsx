@@ -21,6 +21,7 @@ import {
 } from "../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HostingLogo } from "../../../../components/hosting-notice.tsx";
+import { PageHeading } from "../../../../components/page-heading.tsx";
 import { RefreshWhile } from "../../../../components/refresh-while.tsx";
 import { getOpsHosting, requireSession } from "../../../../server/data.ts";
 
@@ -49,7 +50,7 @@ export default async function HostingPage({ searchParams }: Props) {
   return (
     <div className="max-w-2xl space-y-8" data-testid="ops-hosting">
       <div>
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <PageHeading helpTopic="ops.hosting">{t("title")}</PageHeading>
         <p className="mt-1 text-sm text-muted">{t("intro")}</p>
       </div>
       <FormError code={query.error} />

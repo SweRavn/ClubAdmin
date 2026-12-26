@@ -35,9 +35,11 @@ import {
   type RequestAuthorization,
   tenantContext,
 } from "../authorization/index.ts";
+import { ClubLooksService } from "../club-looks/index.ts";
 import { ClubsService } from "../clubs/index.ts";
 import { GroupsService, type GroupWithSport, toGroupResponse } from "../groups/index.ts";
 import { PeopleService } from "../people/index.ts";
+import { RolesService } from "../roles/index.ts";
 import { actorOf, CurrentPrincipal, type Principal, RequireMfa } from "./principal.ts";
 import { SessionsService } from "./sessions.service.ts";
 
@@ -51,6 +53,8 @@ export class MeController {
   private readonly presenter: PersonPresenter;
   private readonly accounts: AccountsService;
   private readonly groups: GroupsService;
+  private readonly looks: ClubLooksService;
+  private readonly roles: RolesService;
   private readonly erasure: PendingDeletionLookup;
 
   constructor(
@@ -60,6 +64,8 @@ export class MeController {
     presenter: PersonPresenter,
     accounts: AccountsService,
     groups: GroupsService,
+    looks: ClubLooksService,
+    roles: RolesService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
   ) {
     this.people = people;
@@ -68,6 +74,8 @@ export class MeController {
     this.presenter = presenter;
     this.accounts = accounts;
     this.groups = groups;
+    this.looks = looks;
+    this.roles = roles;
     this.erasure = erasure;
   }
 
@@ -81,13 +89,16 @@ export class MeController {
   })
   async me(
     @CurrentPrincipal() principal: Principal,
+    @CurrentAuthorization() { actor }: RequestAuthorization,
     @Req() request: FastifyRequest,
   ): Promise<MeResponse> {
     const context = actorOf(principal, request);
+    const administers = actor.clubIds().filter((id) => actor.holds("club.roles.manage", id));
     const [person, preferences, pendingDeletion] = await Promise.all([
       this.people.getPerson(context, principal.personId),
       this.accounts.getPreferences(context),
       this.erasure.pendingDeletion(context),
+      this.roles.noteManagerActive(context, administers),
     ]);
     return {
       personId: principal.personId,
@@ -99,6 +110,7 @@ export class MeController {
       pendingDeletion: pendingDeletion
         ? { scheduledFor: pendingDeletion.scheduledFor.toISOString() }
         : null,
+      operator: actor.isOperator(),
     };
   }
 
@@ -131,7 +143,7 @@ export class MeController {
   async myClubs(@CurrentAuthorization() authz: RequestAuthorization): Promise<MyClubs> {
     const { relationships } = authz.actor;
     const clubIds = authz.actor.clubIds();
-    const clubs = await this.clubs.findClubs(authz.context, clubIds);
+    const clubs = await this.clubs.findClubsWithLooks(authz.context, clubIds);
     return {
       clubs: clubs
         .map((club) => {
@@ -146,6 +158,7 @@ export class MeController {
               logo: club.logo,
               defaultLocale: club.defaultLocale,
               timeZone: club.timeZone,
+              look: this.looks.present(club.look),
             },
             membership: membership
               ? { status: membership.status, membershipType: membership.membershipType }

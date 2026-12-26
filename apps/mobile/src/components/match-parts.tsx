@@ -21,7 +21,6 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
-  Text,
   type TextStyle,
   useWindowDimensions,
   View,
@@ -42,6 +41,7 @@ import {
   playerName,
   positionTexts,
 } from "./match-logic.ts";
+import { Text } from "./text.tsx";
 import { Banner, Body, Button, Heading, LinkButton, Muted, Row, Section } from "./ui.tsx";
 
 // --- Time ---------------------------------------------------------------------------

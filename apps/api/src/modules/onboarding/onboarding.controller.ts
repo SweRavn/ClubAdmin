@@ -15,8 +15,8 @@ import {
   CreateClubRequestSchema,
   type CreateClubResult,
   CreateClubResultSchema,
-  type DecisionInput,
-  DecisionSchema,
+  type CreationDecisionInput,
+  CreationDecisionSchema,
   MyClubCreationRequestsSchema,
   type MyProfile,
   MyProfileSchema,
@@ -179,7 +179,7 @@ export class OnboardingController {
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: CreateClubInput,
   ): Promise<CreateClubResult> {
-    const operator = authz.actor.isOperator() && authz.actor.mfa;
+    const operator = authz.actor.hasCapability("clubs") && authz.actor.mfa;
     const create = () =>
       this.onboarding.createOrRequest(authz.context, body, { mode: this.mode, operator });
     // At most a few clubs a day per email domain on the hosted service (S.1).
@@ -251,14 +251,14 @@ export class OnboardingController {
     summary: "Approve (creates the club with the requester as manager) or reject a request",
     tags: ["ops"],
     access: { permission: "club.creation.decide", resource: "platform" },
-    request: { params: RequestParamsSchema, body: DecisionSchema },
+    request: { params: RequestParamsSchema, body: CreationDecisionSchema },
     response: MyClubCreationRequestsSchema,
     status: 200,
   })
   async decide(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Param("requestId") requestId: string,
-    @Body() body: DecisionInput,
+    @Body() body: CreationDecisionInput,
   ): Promise<{ items: ClubCreationRequestResponse[] }> {
     const request = await this.onboarding.decideCreation(
       operatorActor(authz.context),
@@ -278,7 +278,7 @@ export class OnboardingController {
     const summary = await this.presenter.presentOne(authz, null, person);
     const account = known === undefined ? await this.accounts.getOwnAccount(authz.context) : known;
     if (!summary) throw new DomainError("not_found");
-    const operator = authz.actor.isOperator();
+    const operator = authz.actor.hasCapability("clubs");
     const clubCreation =
       this.mode === "open" || operator
         ? "create"

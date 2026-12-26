@@ -5,7 +5,7 @@
 // this module only reads and changes the recipient's own rows. The inbox is
 // always the logged-in person's, also when acting on behalf of a ward.
 
-import { type ActorContext, audit, type Database } from "@laganda/db";
+import { type ActorContext, audit, type Database, type Tx } from "@laganda/db";
 import {
   hashPushToken,
   sealPushToken,
@@ -77,6 +77,15 @@ export class NotificationsService {
   constructor(db: Database, options: NotificationsOptions) {
     this.db = db;
     this.options = options;
+  }
+
+  /** Emails and pushes given up on, for the operators' jobs page (P3.26): codes and counts. */
+  failedDeliveriesInTx(tx: Tx): ReturnType<typeof repo.failedDeliveries> {
+    return repo.failedDeliveries(tx);
+  }
+
+  retryDeliveriesInTx(tx: Tx, group: { channel: "email" | "push"; code: string }): Promise<number> {
+    return repo.retryDeliveries(tx, group);
   }
 
   /** The logged-in person's notices, newest first (keyset by ID). */

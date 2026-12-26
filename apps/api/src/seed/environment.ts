@@ -3,6 +3,7 @@
 // deterministic generator and the superuser hooks of the seed command.
 
 import type { Database } from "@laganda/db";
+import type { OperatorAppointment } from "@laganda/db/admin";
 import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 
 import type { CoreServices } from "../domain-services.ts";
@@ -15,8 +16,8 @@ export interface SeedEnvironment {
   services: CoreServices;
   clock: SeedClock;
   generator: Generator;
-  /** Operator tooling (no API exists): registers a platform operator. */
-  addPlatformOperator(personId: string): Promise<void>;
+  /** As the installer does for the first one: registers a platform operator. */
+  addPlatformOperator(personId: string, appointment?: OperatorAppointment): Promise<void>;
   /** Superuser SQL for the load scenario's fast path. */
   admin(sql: string): Promise<void>;
   /** BILLING_ENABLED: the demo gets plans and subscriptions (P0.12). */

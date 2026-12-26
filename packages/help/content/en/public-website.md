@@ -6,7 +6,7 @@ guides: administrator 60, leader 80
 permissions: club.public_pages.manage, group.public_page.manage
 screens: /clubs/[clubId]/public-site, /groups/[groupId]/public-page
 keywords: home page, web page, public, squad, logo, consent, remove a name
-related: write-for-website, protected-identity, roles
+related: club-look, write-for-website, protected-identity, roles
 updated: 2026-12-26
 ---
 
@@ -17,7 +17,7 @@ The website can be read by everyone on the internet, without logging in. It is o
 You need the permission “Manage the club's website”.
 
 1. Open “Administration” and then “Website”.
-2. Choose the look, the colours and the logo. Write a few lines under “About the club”.
+2. Choose the look. The colours and the logo are [the club's own](help:club-look). Write a few lines under “About the club”.
 3. Look at “This is how the page looks”. It is the home page as others will see it.
 4. Choose “Show the page to everyone”.
 

@@ -8,12 +8,12 @@
 // club → browser.
 
 import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@laganda/i18n";
-import type { MyClubs } from "@laganda/shared";
+import type { ClubLook, MyClubs } from "@laganda/shared";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { cache } from "react";
 
-import { clubOfPage } from "./club-of-page.ts";
+import { clubOfPage, clubRule } from "./club-of-page.ts";
 import {
   currentPath,
   getActivity,
@@ -42,6 +42,8 @@ export interface CurrentClub {
   name: string;
   defaultLocale: string;
   timeZone: string;
+  /** Its colours and logo (ADR 0092); absent from an older API. */
+  look?: ClubLook | undefined;
   /** From GET /me/clubs: the viewer's own club (else reached through a URL, e.g. a ward's club). */
   mine: MyClubs["clubs"][number] | null;
 }
@@ -80,37 +82,46 @@ const readers = {
  */
 const isVisit = async (): Promise<boolean> => (await headers()).get("sec-fetch-dest") !== "empty";
 
-/** The current club, and whether the menu shows it (not after "Alla föreningar"). */
-const getClubContext = cache(async (): Promise<{ club: CurrentClub | null; all: boolean }> => {
-  const session = await getSession();
-  if (!session) return { club: null, all: false };
-  const chooser = { personId: session.record.personId, viewingAs: session.record.viewingAs };
-  const [clubs, pageClub, choice] = await Promise.all([
-    quietly(getMyClubs).then((mine) => mine?.clubs ?? []),
-    currentPath().then((path) => clubOfPage(path, readers)),
-    clubChoice(chooser),
-  ]);
-  /** One of my clubs, else one I may read (a child's); null: no longer, or never. */
-  const read = async (id: string | null | undefined): Promise<CurrentClub | null> => {
-    if (!id) return null;
-    const own = clubs.find((c) => c.club.id === id);
-    if (own) return { ...own.club, mine: own };
-    const other = await quietly(() => getClub(id));
-    return other ? { ...other, mine: null } : null;
-  };
-  const here = await read(pageClub);
-  if (here) {
-    if (choice?.all || choice?.clubId !== here.id) {
-      if (await isVisit()) after(() => rememberClub(chooser, here.id));
+/**
+ * The current club, whether the menu shows it (not after "Alla föreningar"),
+ * and whether it is the page's own (not only the one that was chosen).
+ */
+const getClubContext = cache(
+  async (): Promise<{
+    club: CurrentClub | null;
+    all: boolean;
+    here: boolean;
+  }> => {
+    const session = await getSession();
+    if (!session) return { club: null, all: false, here: false };
+    const chooser = { personId: session.record.personId, viewingAs: session.record.viewingAs };
+    const [clubs, pageClub, choice] = await Promise.all([
+      quietly(getMyClubs).then((mine) => mine?.clubs ?? []),
+      currentPath().then((path) => clubOfPage(path, readers)),
+      clubChoice(chooser),
+    ]);
+    /** One of my clubs, else one I may read (a child's); null: no longer, or never. */
+    const read = async (id: string | null | undefined): Promise<CurrentClub | null> => {
+      if (!id) return null;
+      const own = clubs.find((c) => c.club.id === id);
+      if (own) return { ...own.club, mine: own };
+      const other = await quietly(() => getClub(id));
+      return other ? { ...other, mine: null } : null;
+    };
+    const here = await read(pageClub);
+    if (here) {
+      if (choice?.all || choice?.clubId !== here.id) {
+        if (await isVisit()) after(() => rememberClub(chooser, here.id));
+      }
+      return { club: here, all: false, here: true };
     }
-    return { club: here, all: false };
-  }
-  // A club left since then is passed over: the first of mine, else of my children's.
-  const chosen = await read(choice?.clubId);
-  const first =
-    clubs[0]?.club.id ?? (await quietly(getMyWards))?.wards.flatMap((w) => w.clubs ?? [])[0]?.id;
-  return { club: chosen ?? (await read(first)), all: choice?.all ?? false };
-});
+    // A club left since then is passed over: the first of mine, else of my children's.
+    const chosen = await read(choice?.clubId);
+    const first =
+      clubs[0]?.club.id ?? (await quietly(getMyWards))?.wards.flatMap((w) => w.clubs ?? [])[0]?.id;
+    return { club: chosen ?? (await read(first)), all: choice?.all ?? false, here: false };
+  },
+);
 
 /** The current club: the page's, the chosen one or the first; for the language and time zone too. */
 export const getCurrentClub = async (): Promise<CurrentClub | null> =>
@@ -121,6 +132,20 @@ export const getMenuClub = async (): Promise<CurrentClub | null> => {
   const { club, all } = await getClubContext();
   return all ? null : club;
 };
+
+/**
+ * The look of the page's own club (ADR 0092). Null, the product's: on one's
+ * own pages, in the help, for the operator, with "Alla föreningar", for a
+ * person who wants the same colours everywhere, and on the public pages,
+ * which have their own frame. Costs no request: the frame reads all of it.
+ */
+export const getPageLook = cache(async (): Promise<ClubLook | null> => {
+  const path = await currentPath();
+  if (!clubRule(new URL(path, "https://internal.invalid").pathname)) return null;
+  const { club, here } = await getClubContext();
+  if (!here || !club?.look) return null;
+  return (await quietly(getMe))?.preferences.sameColours ? null : club.look;
+});
 
 /** The language of the club that an invitation's page is about (the page looks it up too: cached). */
 async function invitationLocale(path: string): Promise<Locale | null> {

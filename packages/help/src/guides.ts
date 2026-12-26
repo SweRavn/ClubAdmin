@@ -20,6 +20,8 @@ export const HELP_GUIDES = {
   safeguarding: { permissions: ["club.safeguarding.handle"] },
   administrator: { permissions: ["club.settings.update", "club.roles.manage"] },
   start: { permissions: ["club.settings.update"] },
+  // Whoever runs the installation (P3.26); no club can give the permission.
+  operator: { permissions: ["ops.overview.read"] },
 } as const satisfies Record<string, { permissions: readonly Permission[] }>;
 
 export type HelpGuideId = keyof typeof HELP_GUIDES;

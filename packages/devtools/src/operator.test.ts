@@ -67,6 +67,7 @@ describe("first operator", () => {
     expect(await grantOperator(query, "u-1")).toBe("granted");
     expect(statements.some((s) => s.includes("'platform.operator.added'"))).toBe(true);
     expect(await grantOperator(query, "u-1")).toBe("already");
+    expect(statements.filter((s) => s.includes("platform_operator_capabilities"))).toHaveLength(1);
     expect(statements.filter((s) => s.includes("audit.events"))).toHaveLength(1);
     expect(statements.filter((s) => s === "COMMIT")).toHaveLength(2);
   });
