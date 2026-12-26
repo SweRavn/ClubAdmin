@@ -15,6 +15,14 @@ const SQUAD = `${SITE}/teams/f2017/squad`;
 async function visitor(browser: Browser): Promise<Page> {
   return (await browser.newContext({ ignoreHTTPSErrors: true, locale: "sv-SE" })).newPage();
 }
+/** A tap that is saved: the choice shows as made at once, before the server has it. */
+async function tap(page: Page, testId: string): Promise<void> {
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().includes("/actions/"),
+  );
+  await page.getByTestId(testId).click();
+  await saved;
+}
 const robots = (page: Page) => page.locator('meta[name="robots"]').getAttribute("content");
 
 test("everyone can read the page; it sets no cookie and asks nobody else", async ({ browser }) => {
@@ -89,7 +97,7 @@ test("the club's settings: one tap, seen in the preview and on the page", async 
   });
   const preview = page.getByTestId("site-preview").getByTestId("public-site");
   await expect(preview).toHaveAttribute("data-look", "bold");
-  await page.getByTestId("theme-classic").click();
+  await tap(page, "theme-classic");
   await expect(preview).toHaveAttribute("data-look", "classic");
   const outside = await visitor(browser);
   await outside.goto(SITE);
@@ -112,15 +120,15 @@ test("the team's page: names or times, never both", async ({ page, browser }) =>
   });
   await expect(page.getByTestId("squad-count")).toBeVisible();
   await expect(page.getByTestId("team-toggle-training_times")).toHaveCount(0);
-  await page.getByTestId("shows-times").click();
+  await tap(page, "shows-times");
   await expect(page.getByTestId("shows-times")).toHaveAttribute("aria-pressed", "true");
   const outside = await visitor(browser);
   expect((await outside.goto(SQUAD))?.status()).toBe(404);
-  await page.getByTestId("shows-names").click();
+  await tap(page, "shows-names");
   await expect(page.getByTestId("shows-names")).toHaveAttribute("aria-pressed", "true");
   // The names went off with the choice and come back only when somebody says so.
   expect((await outside.goto(SQUAD))?.status()).toBe(404);
-  await page.getByTestId("team-toggle-squad").click();
+  await tap(page, "team-toggle-squad");
   await expect(page.getByTestId("team-toggle-squad")).toHaveAttribute("aria-pressed", "true");
   expect((await outside.goto(SQUAD))?.status()).toBe(200);
 });
