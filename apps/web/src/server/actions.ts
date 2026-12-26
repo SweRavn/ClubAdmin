@@ -4300,6 +4300,16 @@ const PICTURE_ACTIONS: Record<string, FormAction> = {
 };
 
 export const FORM_ACTIONS: Record<string, FormAction> = {
+  // A security message from the operators (P3.26 part C), for the clubs one manages.
+  "platform-message-confirm": {
+    call: (form) => {
+      const messageId = text(form, "messageId");
+      return messageId && isUuid(messageId)
+        ? { path: `/api/v1/me/platform-messages/${messageId}/confirm`, method: "POST" }
+        : null;
+    },
+    done: (form) => `/me/platform-messages/${text(form, "messageId")}`,
+  },
   ...ACCOUNTING_ACTIONS,
   ...SETUP_ACTIONS,
   ...PAYMENT_ACTIONS,

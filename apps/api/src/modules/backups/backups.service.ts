@@ -3,7 +3,7 @@
 // visibility"): the last successful backup of each kind, the last restore
 // verification, and warnings when they are older than the thresholds.
 
-import type { ActorContext, Database } from "@laganda/db";
+import type { ActorContext, Database, Tx } from "@laganda/db";
 import {
   type BackupKindStatus,
   type BackupStatusResponse,
@@ -65,5 +65,9 @@ export class BackupsService {
       warnings: backupWarnings(status, this.settings.thresholds, now),
       thresholds: this.settings.thresholds,
     };
+  }
+
+  lastVaultInTx(tx: Tx): Promise<Date | null> {
+    return repo.lastVaultAt(tx);
   }
 }

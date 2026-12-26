@@ -287,6 +287,9 @@ export function noticeLink(input: NoticeInput): string {
     // Bookkeeping (P3.5): a fiscal year's page (its SIE export).
     case "accounting_fiscal_year":
       return input.clubId && id ? `/clubs/${input.clubId}/accounting/years/${id}` : "/";
+    // From the operators to the clubs (P3.26 part C).
+    case "platform_message":
+      return id ? `/me/platform-messages/${id}` : "/";
     case "club_automations":
       return input.clubId ? `/clubs/${input.clubId}/automations${id ? `/${id}` : ""}` : "/";
     case "group_automations":

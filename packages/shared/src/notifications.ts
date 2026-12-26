@@ -33,6 +33,9 @@ export const NOTIFICATION_CATEGORIES = [
   // The club's public page (P3.11, ADR 0077): posts to approve, one's own
   // posts, and being shown there.
   "website",
+  // News from whoever runs the installation (P3.26 part C, ADR 0084): can be
+  // turned off. What concerns security and operations is in club_admin.
+  "platform_news",
 ] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 
@@ -66,6 +69,7 @@ export const CATEGORY_DEFAULTS: Record<NotificationCategory, CategoryDefaults> =
   duties: { email: "no_app", push: true },
   club: { email: "always", push: true },
   website: { email: "no_app", push: true },
+  platform_news: { email: "no_app", push: true },
 };
 
 export interface NotificationTypeInfo {
@@ -74,6 +78,8 @@ export interface NotificationTypeInfo {
   mandatoryEmail?: true;
   /** Emailed at once instead of in the daily email. */
   immediate?: true;
+  /** Pushed whatever the settings say (still not during quiet hours). */
+  mandatoryPush?: true;
 }
 
 export const NOTIFICATION_TYPES = {
@@ -152,6 +158,22 @@ export const NOTIFICATION_TYPES = {
     immediate: true,
   },
   "club.administrators.needed": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  // Messages from the operators to the clubs (P3.26 part C): security reaches
+  // every manager, whatever their settings; news can be turned off.
+  "platform.message.security": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+    mandatoryPush: true,
+  },
+  "platform.message.reminder": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+    mandatoryPush: true,
+  },
+  "platform.message.operations": { category: "club_admin", immediate: true },
+  "platform.message.news": { category: "platform_news", immediate: true },
   "club.privacy_policy.updated": { category: "membership" },
   // Child safety in chat (P2.1 part B): to the safeguarding officers at once
   // (a report, a request to read that needs a second officer), and to the

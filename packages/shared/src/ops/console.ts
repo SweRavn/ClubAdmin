@@ -55,6 +55,8 @@ export const OPERATOR_PERMISSIONS = {
   "ops.hosting.manage": "maintenance",
   "ops.operators.read": "operators",
   "ops.operators.manage": "operators",
+  "ops.messages.read": "messages",
+  "ops.messages.send": "messages",
 } as const satisfies Partial<Record<Permission, OperatorCapability>>;
 export type OperatorPermission = keyof typeof OPERATOR_PERMISSIONS;
 
@@ -88,6 +90,8 @@ export const OPS_ISSUES = [
   "status_old",
   "invoices_overdue",
   "payments_failed",
+  "messages_to_approve",
+  "messages_unconfirmed",
 ] as const;
 export type OpsIssue = (typeof OPS_ISSUES)[number];
 
@@ -206,6 +210,8 @@ export const OpsClubSchema = z
       }),
     ),
     failedJobs: z.number().int(),
+    /** Security messages that no manager of the club has confirmed. */
+    unconfirmedMessages: z.number().int(),
     actions: z.array(OperatorActionSchema),
   })
   .openapi("OpsClub");

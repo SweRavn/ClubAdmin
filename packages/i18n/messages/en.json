@@ -1451,7 +1451,15 @@
     "account_kind_unknown": "The number does not say what type of account it is. Choose the type.",
     "project_invalid": "Choose one of the club’s active projects.",
     "cost_centre_invalid": "Choose one of the club’s active cost centres.",
-    "claim_booked": "The claim is already in the books. Register a voucher that moves the cost instead."
+    "claim_booked": "The claim is already in the books. Register a voucher that moves the cost instead.",
+    "platform_message_sent": "The message has been sent and cannot be changed.",
+    "platform_message_changed": "The text or who gets it has changed. Read it again and then send.",
+    "platform_message_not_counted": "We are still counting who gets it. Wait a moment.",
+    "platform_message_nobody": "Nobody gets the message. Choose at least one club that has a manager.",
+    "platform_message_language_missing": "There is no text in a language that one of the recipients has.",
+    "platform_message_members_only_if_concerned": "Tick that it is about something that concerns the members, or send it to the managers only.",
+    "platform_message_other_operator": "Another operator must approve the message.",
+    "platform_message_unfinished": "The text still has something from the template in square brackets. Finish it or take it out."
   },
   "memberExport": {
     "columns": {
@@ -2992,7 +3000,28 @@
         "title": "“{title}” is shown again",
         "body": "Whoever runs {product} has reconsidered. It is shared as it was before. {club}"
       }
-    }
+    },
+    "platform": {
+      "message": {
+        "security": {
+          "title": "Important about security in {product}",
+          "body": "{title}. Read it and confirm that you have."
+        },
+        "reminder": {
+          "title": "Reminder: confirm that you have read this",
+          "body": "{title}. Nobody in {club} has confirmed yet."
+        },
+        "operations": {
+          "title": "About the running of {product}",
+          "body": "{title}"
+        },
+        "news": {
+          "title": "News about {product}",
+          "body": "{title}"
+        }
+      }
+    },
+    "platformMessageConfirm": "Open the message and confirm that you have read it. It is enough that one manager of the club does."
   },
   "notifyCategories": {
     "schedule": "Schedule",
@@ -3010,7 +3039,8 @@
     "carpool": "Car pooling",
     "duties": "Duties",
     "club": "From the club",
-    "website": "The website"
+    "website": "The website",
+    "platform_news": "News about {product}"
   },
   "notifications": {
     "title": "Notifications",
@@ -4134,7 +4164,14 @@
       "job_dropped": "{actor} dropped failed jobs",
       "notification_retried": "{actor} sent messages again that had not arrived",
       "platform_operator_changed": "{actor} changed what an operator may do",
-      "platform_operator_ended": "{actor} ended an operator’s task"
+      "platform_operator_ended": "{actor} ended an operator’s task",
+      "platform_message_drafted": "{actor} wrote a message to the clubs",
+      "platform_message_changed": "{actor} changed a message to the clubs",
+      "platform_message_deleted": "{actor} deleted a draft to the clubs",
+      "platform_message_approval_requested": "{actor} asked another operator to approve a message to the members",
+      "platform_message_sent": "{actor} sent a message to the clubs",
+      "platform_message_received": "The club got a message from the operators",
+      "platform_message_confirmed": "{actor} confirmed a message from the operators"
     },
     "explanation": "The operators’ explanation: {text}"
   },
@@ -10635,7 +10672,9 @@
       "database": "What costs most in the database. The statements are shown without values.",
       "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
       "operators": "Who runs the service and what each may do. Give nobody more than they need.",
-      "log": "Everything operators have done and why. The log cannot be changed."
+      "log": "Everything operators have done and why. The log cannot be changed.",
+      "messages": "Write to those who manage the clubs. You see how many have read it, never who.",
+      "message": "Everything that is sent goes to real people. Read the preview before you send."
     }
   },
   "budgets": {
@@ -11765,6 +11804,14 @@
       "opsLog": {
         "title": "What the operators have done",
         "words": "operator log history"
+      },
+      "opsMessages": {
+        "title": "Messages to the clubs",
+        "words": "operator incident security confirmation"
+      },
+      "opsMessageNew": {
+        "title": "Write to the clubs",
+        "words": "operator incident news"
       }
     }
   },
@@ -11891,7 +11938,8 @@
         "maintenance": "Maintenance",
         "automations": "Automations and sources",
         "content": "Shared content",
-        "operators": "Operators"
+        "operators": "Operators",
+        "messages": "Messages"
       },
       "links": {
         "clubs": "All clubs",
@@ -11911,7 +11959,8 @@
         "operators": "Who may do what",
         "log": "What has been done",
         "overview": "Right now",
-        "hosting": "Who runs the service"
+        "hosting": "Who runs the service",
+        "messages": "Messages to the clubs"
       }
     },
     "reason": {
@@ -11941,7 +11990,9 @@
       "disk": "The disk is filling up",
       "status_old": "The numbers are old: the background jobs seem to have stopped",
       "invoices_overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
-      "payments_failed": "{count, plural, one {# card payment has} other {# card payments have}} failed"
+      "payments_failed": "{count, plural, one {# card payment has} other {# card payments have}} failed",
+      "messages_to_approve": "{count, plural, one {# message} other {# messages}} to the members to approve",
+      "messages_unconfirmed": "{count, plural, one {# club has} other {# clubs have}} not confirmed a security message"
     },
     "fine": {
       "creation_requests": "new clubs",
@@ -11958,7 +12009,9 @@
       "disk": "the disk",
       "status_old": "the background jobs",
       "invoices_overdue": "invoices",
-      "payments_failed": "card payments"
+      "payments_failed": "card payments",
+      "messages_to_approve": "messages to approve",
+      "messages_unconfirmed": "confirmations from the clubs"
     },
     "accessStates": {
       "active": "Open",
@@ -12017,7 +12070,8 @@
           "read_only": "Allow reading only",
           "suspended": "Suspend the club"
         }
-      }
+      },
+      "unconfirmedMessages": "Unconfirmed security messages"
     },
     "requests": {
       "title": "New clubs",
@@ -12176,7 +12230,7 @@
       "support": "Help a club that has given access itself.",
       "clubs": "Approve new clubs, suspend and reopen, invite a club manager, log someone out.",
       "billing": "Subscriptions, invoices and payments.",
-      "messages": "Write to the clubs. Its pages do not exist yet.",
+      "messages": "Write to the clubs. You see how many have read it, never who.",
       "maintenance": "Jobs, backups, the database, automations and plugins.",
       "operators": "Appoint other operators and see what everyone has done."
     },
@@ -12191,6 +12245,118 @@
     "explanation": {
       "label": "Explanation to the club",
       "help": "Those who manage the club read this in the club’s log. Write no names."
+    },
+    "messages": {
+      "title": "Messages to the clubs",
+      "new": "Write a message",
+      "newIncident": "Start from the template for a security incident",
+      "empty": "No messages yet.",
+      "untitled": "Without a title",
+      "kinds": {
+        "security": "Security",
+        "operations": "Operations",
+        "news": "News"
+      },
+      "kindHelp": {
+        "security": "Goes to everyone who manages the clubs, also those who have turned notices off. They are asked to confirm, and reminded after 24 hours.",
+        "operations": "Planned downtime and the like. Follows each person’s settings.",
+        "news": "Follows each person’s settings. Can be turned off completely."
+      },
+      "statuses": {
+        "draft": "Draft",
+        "awaiting_approval": "Waiting for approval",
+        "sending": "Being sent",
+        "sent": "Sent"
+      },
+      "form": {
+        "kind": "What it is about",
+        "audience": "To",
+        "managers": "Club managers",
+        "members": "All members",
+        "membersHelp": "Only for news, and only when it concerns the members themselves. Children’s guardians get it too.",
+        "clubs": "Clubs",
+        "all": "All clubs",
+        "chosen": "Only some, which you choose in the next step",
+        "text": "Text in {language}",
+        "subject": "Title",
+        "body": "Message",
+        "bodyHelp": "**bold**, lists with - and links work. The whole text is in the email. Write no names of members.",
+        "languageHelp": "Write in the languages the recipients have. Leave the others empty.",
+        "create": "Save the draft",
+        "save": "Save",
+        "remove": "Delete the draft"
+      },
+      "chosen": {
+        "title": "Clubs that get it",
+        "none": "No club is chosen yet.",
+        "search": "Find a club by name",
+        "find": "Search",
+        "add": "Add",
+        "remove": "Remove {name}",
+        "noHits": "No club matches."
+      },
+      "who": {
+        "title": "Who gets it",
+        "counting": "Counting who gets it …",
+        "count": "{people, plural, one {# person} other {# people}} in {clubs, plural, one {# club} other {# clubs}}.",
+        "missing": "There is no text in {languages}. One of the recipients reads that language.",
+        "nobody": "Nobody gets the message as it is now."
+      },
+      "preview": "What it looks like in {language}",
+      "from": "The email’s subject: {heading}: {title}",
+      "send": {
+        "title": "Send",
+        "intro": "Check the text above and how many it goes to. It cannot be taken back.",
+        "concerns": "This is about something that concerns the members themselves",
+        "needsApproval": "Another operator must approve it before it goes to the members.",
+        "send": "Send to {people, plural, one {# person} other {# people}} in {clubs, plural, one {# club} other {# clubs}}",
+        "ask": "Ask for approval",
+        "waiting": "Waiting for another operator to approve. If you change the text you ask for approval again.",
+        "approve": "Approve and send to {people, plural, one {# person} other {# people}} in {clubs, plural, one {# club} other {# clubs}}"
+      },
+      "result": {
+        "title": "How it has gone",
+        "sending": "Sent to {clubs, plural, one {# club} other {# clubs}} so far.",
+        "sent": "Sent on {when} to {clubs, plural, one {# club} other {# clubs}}.",
+        "read": "{read} of {people} have read it in {product}. Someone who only reads the email is not counted.",
+        "confirmed": "{confirmed} of {clubs} clubs have confirmed.",
+        "by": "Sent by {operator}.",
+        "approvedBy": "Approved by {operator}."
+      },
+      "unconfirmed": {
+        "title": "Clubs to call",
+        "intro": "No manager has confirmed. The phone numbers are in the encrypted contact list, which opens only with the operators’ own key.",
+        "none": "Every club has confirmed.",
+        "club": "Club",
+        "managers": "Managers",
+        "read": "Have read",
+        "reminded": "Reminded",
+        "notYet": "Not yet"
+      },
+      "contacts": {
+        "title": "The contact list for when everything is down",
+        "written": "The list of club managers was last written on {when}. It is encrypted and opens only with the operators’ own key, never from here.",
+        "never": "The list of club managers is not written. It needs an encrypted copy of the backups with the operators’ key. Without it there are no phone numbers to call when everything is down."
+      },
+      "done": {
+        "saved": "The draft is saved.",
+        "clubs": "The clubs are saved.",
+        "deleted": "The draft is deleted.",
+        "sending": "The message is being sent.",
+        "awaiting_approval": "Another operator needs to approve the message."
+      },
+      "incident": {
+        "title": "Security incident in {product} [date]",
+        "body": "On [date and time] we found that [what happened, in one sentence].\n\n**What it means for your club:** [which data, how many people, what we do not know yet].\n\n**What we have done:** [steps].\n\n**What you need to do:** You are responsible for your members’ personal data. You may have to report this to your data protection authority within 72 hours of getting this message. We help you with the facts. [Change passwords, inform members].\n\nWe write again [date and time]. Questions: [who and how]."
+      }
     }
+  },
+  "platformMessage": {
+    "title": "Message from the operators",
+    "from": "From the operators of {product}",
+    "confirmTitle": "Confirm that you have read this",
+    "confirmHelp": "The operators see that the club has read it, not who in it. The club’s own log says who confirmed.",
+    "confirm": "I have read this",
+    "confirmed": "You confirmed on {when}."
   }
 }

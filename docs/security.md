@@ -258,6 +258,13 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   (mandatory email and notice, also when it is accepted), opens only after
   seven days while there is anyone, and can be revoked by them. Appointing a
   member directly is refused in such a club.
+- Messages to the clubs (`messages`): the sender sees counts and the clubs'
+  names. Row-level security keeps the receipts from operators. Sending needs a
+  recent login and repeats the version and the numbers on the screen; every
+  member is reached only with a second operator's approval, when there is one.
+- The managers' contact list exists only encrypted, in the vault (ADR 0074).
+  `ops.manager_contact_list()` runs with the caller's rights and may be run by
+  the database's superuser only.
 - `LagandaOperatorsChanged` fires on any change of who operates
   (`docs/operations/incident.md`).
 

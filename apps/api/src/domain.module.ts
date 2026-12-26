@@ -54,6 +54,7 @@ import { PeopleModule } from "./modules/people/index.ts";
 import { PersonMergeModule } from "./modules/person-merge/index.ts";
 import { PersonPicturesModule } from "./modules/person-pictures/index.ts";
 import { PersonProfilesModule } from "./modules/person-profiles/index.ts";
+import { PlatformMessagesModule } from "./modules/platform-messages/index.ts";
 import { PluginsModule } from "./modules/plugins/index.ts";
 import { PrivacyModule } from "./modules/privacy/index.ts";
 import { ProgrammesModule } from "./modules/programmes/index.ts";
@@ -128,6 +129,7 @@ const MODULES = [
   BackupsModule,
   HostingModule,
   OpsConsoleModule,
+  PlatformMessagesModule,
 ];
 
 @Module({ imports: MODULES, exports: MODULES })

@@ -46,6 +46,7 @@ import { JOINING_PERSON_REFERENCES, MEMBERSHIP_PERSON_REFERENCES } from "../memb
 import { PAYMENT_PERSON_REFERENCES } from "../payments/index.ts";
 import type { PeopleService } from "../people/index.ts";
 import { PICTURES_PERSON_REFERENCES } from "../person-pictures/index.ts";
+import { PLATFORM_MESSAGE_PERSON_REFERENCES } from "../platform-messages/index.ts";
 import { PLUGIN_PERSON_REFERENCES } from "../plugins/index.ts";
 import { PRIVACY_PERSON_REFERENCES } from "../privacy/index.ts";
 import { PROGRAMME_PERSON_REFERENCES } from "../programmes/index.ts";
@@ -81,6 +82,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...BOOKINGS_PERSON_REFERENCES,
   ...DUTY_PERSON_REFERENCES,
   ...PLUGIN_PERSON_REFERENCES,
+  ...PLATFORM_MESSAGE_PERSON_REFERENCES,
   ...PRIVACY_PERSON_REFERENCES,
   ...PROGRAMME_PERSON_REFERENCES,
   ...SIZES_PERSON_REFERENCES,

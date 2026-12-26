@@ -259,6 +259,10 @@ export const DOMAIN_EVENTS = {
   /** An operator's invitation to become manager was sent or accepted (P3.26): the managers are told. */
   "club.manager.invited": z.object({ clubId: id, invitationId: id }),
   "club.manager.invitation_accepted": z.object({ clubId: id, invitationId: id, personId: id }),
+  /** A draft to the clubs changed (P3.26 part C): the worker counts who would get it. */
+  "platform.message.changed": z.object({ messageId: id }),
+  /** An operator sent a message to the clubs: the worker sends it club by club. */
+  "platform.message.sent": z.object({ messageId: id }),
   "administrator.suspended": z.object({ clubId: id, suspensionId: id, personId: id }),
   /** An open request was cancelled by its initiator or expired: target and initiator are told. */
   "administrator.suspension.closed": z.object({

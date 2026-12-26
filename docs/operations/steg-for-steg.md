@@ -93,6 +93,8 @@ Guide: [infra/backup/README.md](../../infra/backup/README.md).
 - [ ] Kontrollera att serverns nyckel **nekas** att läsa och radera.
 - [ ] Läs tillbaka en kopia på din egen dator:
       `pnpm ops:verify-vault --identity <nyckelfil>`
+- [ ] Visa kontaktlistan över föreningarnas ansvariga på samma sätt:
+      `pnpm ops:contact-list --identity <nyckelfil>`
 
 ## 6. Google Play
 

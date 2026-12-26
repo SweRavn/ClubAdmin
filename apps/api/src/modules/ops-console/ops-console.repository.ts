@@ -7,6 +7,8 @@
 import { sql, type Tx } from "@laganda/db";
 import type { FailureCause, OperatorCapability } from "@laganda/shared";
 
+import { messagesFollowUp, unconfirmedInClub } from "../platform-messages/index.ts";
+
 const date = (value: string | null): Date | null => (value ? new Date(value) : null);
 
 // --- Stored numbers ---------------------------------------------------------------------
@@ -48,8 +50,9 @@ export async function systemStatus(tx: Tx): Promise<SystemStatusRow | null> {
 /**
  * What the first page needs of the console's own numbers, in one statement:
  * last night's status, when the version was first started here (null before
- * the worker has said so), and how many clubs have an open invitation from an operator (none for operators
- * without `clubs`).
+ * the worker has said so), how many clubs have an open invitation from an
+ * operator (none for operators without `clubs`), and the messages to follow
+ * up (none without `messages`).
  */
 export async function overviewNumbers(
   tx: Tx,
@@ -57,16 +60,27 @@ export async function overviewNumbers(
 ): Promise<{
   versionStartedAt: Date | null;
   invitedClubs: number;
+  messagesToApprove: number;
+  clubsUnconfirmed: number;
   status: SystemStatusRow | null;
 }> {
-  const { rows } = await tx.execute<{ at: string | null; n: number; status: StatusDb | null }>(sql`
+  const { rows } = await tx.execute<{
+    at: string | null;
+    n: number;
+    to_approve: number;
+    unconfirmed: number;
+    status: StatusDb | null;
+  }>(sql`
     SELECT (SELECT first_started_at::text FROM ops.app_versions WHERE version = ${version}) AS at,
       (SELECT count(*)::int FROM ops.clubs_with_operator_invitation()) AS n,
+      ${messagesFollowUp.toApprove} AS to_approve, ${messagesFollowUp.unconfirmed} AS unconfirmed,
       (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status`);
   const row = rows[0]!;
   return {
     versionStartedAt: date(row.at),
     invitedClubs: row.n,
+    messagesToApprove: row.to_approve,
+    clubsUnconfirmed: row.unconfirmed,
     status: statusRow(row.status),
   };
 }
@@ -199,26 +213,34 @@ export async function failedJobs(
 }
 
 /**
- * One club's failed jobs, and the invitations since which somebody who
+ * One club's failed jobs, the messages it has not confirmed, and the invitations since which somebody who
  * manages the club has opened the app: one statement.
  */
 export async function clubState(
   tx: Tx,
   clubId: string,
   invitationIds: readonly string[],
-): Promise<{ failedJobs: number; seen: Set<string>; numbers: ClubNumbersRow | undefined }> {
+): Promise<{
+  failedJobs: number;
+  unconfirmedMessages: number;
+  seen: Set<string>;
+  numbers: ClubNumbersRow | undefined;
+}> {
   const { rows } = await tx.execute<{
     n: number;
+    unconfirmed: number;
     seen: string[];
     numbers: ClubNumbersDb | null;
   }>(sql`
     SELECT (SELECT count(*)::int FROM (${FAILED}) f WHERE f.club_id = ${clubId}) AS n,
+      ${unconfirmedInClub(clubId)} AS unconfirmed,
       (SELECT coalesce(jsonb_agg(invitation_id), '[]') FROM ops.invitations_seen
        WHERE invitation_id = ANY (${`{${invitationIds.join(",")}}`}::uuid[])) AS seen,
       (SELECT to_jsonb(s) FROM ops.club_stats s WHERE s.club_id = ${clubId}) AS numbers`);
-  const { n, seen, numbers } = rows[0]!;
+  const { n, unconfirmed, seen, numbers } = rows[0]!;
   return {
     failedJobs: n,
+    unconfirmedMessages: unconfirmed,
     seen: new Set(seen),
     numbers: numbers ? toClubNumbers(numbers) : undefined,
   };

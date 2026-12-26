@@ -29,6 +29,8 @@ const ISSUE_PAGES: Record<OpsIssue, string> = {
   disk: "/ops/database",
   invoices_overdue: "/ops/billing?status=past_due",
   payments_failed: "/ops/billing",
+  messages_to_approve: "/ops/messages",
+  messages_unconfirmed: "/ops/messages",
 };
 
 export async function generateMetadata() {
@@ -47,7 +49,7 @@ export default async function OpsPage() {
     { key: "decisions", items: issues.filter((i) => i.kind === "decision") },
     { key: "problems", items: issues.filter((i) => i.kind === "problem") },
   ].filter((s) => s.items.length > 0);
-  const looksAfter = capabilities.some((c) => c !== "support" && c !== "messages");
+  const looksAfter = capabilities.some((c) => c !== "support");
   return (
     <div className="space-y-6" data-testid="ops-overview">
       <PageHeading helpTopic="ops.overview">{t("ops.title")}</PageHeading>

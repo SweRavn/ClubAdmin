@@ -27,6 +27,8 @@ import {
   isNotificationType,
   type NotificationCategory,
   notificationTypeInfo,
+  platformMessageText,
+  type PlatformMessageTexts,
 } from "@laganda/shared";
 import type { Task } from "graphile-worker";
 
@@ -387,6 +389,47 @@ async function announcementEmail(
   };
 }
 
+/**
+ * A message from the operators (P3.26 part C): the whole text in the
+ * recipient's language, from the installation and not from the club. A
+ * security message can be read here also when the web is down.
+ */
+async function platformMessageEmail(
+  deps: DeliveryDependencies,
+  tx: Tx,
+  row: DueRow,
+  locale: Locale,
+): Promise<MailMessage | null> {
+  const { rows } = await tx.execute<{ texts: PlatformMessageTexts }>(sql`
+    SELECT m.texts FROM public.platform_messages m
+    WHERE m.id = ${row.subject_id}::uuid AND m.sent_at IS NOT NULL`);
+  if (!rows[0]) return null;
+  const { title, body } = platformMessageText(rows[0].texts, locale);
+  const { title: heading, link } = renderNotice(locale, {
+    type: row.type,
+    clubId: row.club_id,
+    clubName: row.club_name,
+    subjectType: row.subject_type,
+    subjectId: row.subject_id,
+    params: row.params,
+  });
+  const asks = row.type === "platform.message.security" || row.type === "platform.message.reminder";
+  const lines = [
+    heading,
+    title,
+    body,
+    asks ? message(locale, "notify.platformMessageConfirm", {}) : "",
+    new URL(link, deps.webUrl).toString(),
+  ].filter(Boolean);
+  return {
+    to: row.email,
+    subject: `${heading}: ${title}`,
+    text: `${lines.join("\n\n")}\n\n-- \n${footer(deps, { ...row, club_name: null }, locale)}\n`,
+    messageId: `${row.dedupe_key}.${row.recipient_person_id}`,
+    headers: listHeaders(deps, row),
+  };
+}
+
 /** One notice as an email (null: nothing to send any more). */
 async function noticeEmail(
   deps: DeliveryDependencies,
@@ -412,6 +455,7 @@ async function noticeEmail(
   if (row.type === "announcement.sent" || row.type === "announcement.important") {
     return announcementEmail(deps, tx, row, locale);
   }
+  if (row.subject_type === "platform_message") return platformMessageEmail(deps, tx, row, locale);
   let to = row.email;
   if (row.type === "account.email.changed") {
     // The previous address, from the account's history (no payload carries an address).

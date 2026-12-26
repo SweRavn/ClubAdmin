@@ -200,6 +200,13 @@ step "Restore from the vault, also when a run has been written over"
 report=$(mktemp)
 verify_vault --files all | tee "$report"
 grep -qE "^✔ files +passed" "$report" || fail "the vault's files were not read back"
+# The contact list: readable with the private key only, and in no file (P3.26).
+contacts=$(BACKUP_VAULT_S3_ACCESS_KEY_ID=$DRILL_VAULT_READER_ACCESS_KEY_ID \
+  BACKUP_VAULT_S3_SECRET_ACCESS_KEY=$DRILL_VAULT_READER_SECRET_ACCESS_KEY \
+  pnpm --silent ops:contact-list --identity "$vault_key")
+[ "$(head -n 1 <<<"$contacts")" = "club,name,email,phone,note" ] || fail "the contact list was not read back"
+[ -z "$("${dc[@]}" exec -T backup sh -c 'find / -xdev -name "contacts.csv*" 2>/dev/null')" ] \
+  || fail "the contact list was left on the server's disk"
 sleep 2
 before=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 sleep 2

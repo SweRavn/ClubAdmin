@@ -692,6 +692,18 @@ describe("tenant isolation of club-owned tables", () => {
         INSERT INTO group_collection_members (club_id, collection_id, group_id)
         SELECT ${a.id}, id, ${group.id} FROM pk`);
     });
+    // A message from the operators (P3.26 part C), written by the worker.
+    await c.t.db.withSystem("test:fixtures", {}, async (tx) => {
+      await tx.execute(sql`
+        INSERT INTO platform_messages (kind, audience, all_clubs, texts, created_by_person_id)
+        VALUES ('security', 'managers', false, '{}', ${member.id})`);
+      await tx.execute(sql`
+        INSERT INTO platform_message_clubs (message_id, club_id)
+        SELECT id, ${a.id} FROM platform_messages`);
+      await tx.execute(sql`
+        INSERT INTO platform_message_receipts (message_id, club_id, person_id)
+        SELECT id, ${a.id}, ${member.id} FROM platform_messages`);
+    });
 
     const { rows: tables } = await c.t.query<{ table_name: string }>(
       "admin",

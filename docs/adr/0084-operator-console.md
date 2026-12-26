@@ -1,8 +1,8 @@
 # 0084 — The operator console: prepared actions, and never a way round the clubs
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A
-and B of P3.26 (the database, point 9; the console's ground, points 1–4 and 8)
-are built, the rest is not. Builds on ADR 0025
+**Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A,
+B and C of P3.26 (the database, point 9; the console's ground, points 1–4 and 8;
+messages to the clubs, point 7) are built, the rest is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -127,7 +127,42 @@ attacker can find: one login that reaches everything.
 - "A script for every action" (point 8) became tested SQL in
   [production.md](../operations/production.md#without-the-console) for the
   actions that had no command. The list of managers' contact details in the
-  vault comes with the messages (part C).
+  vault came with the messages (part C).
+
+**Built in part C, and decided there.**
+
+- "Managers" are everyone who administers a club (`club.roles.manage`), the
+  same people who are told of an operator's invitation. Boards and treasurers
+  as audiences of their own are not built: point 7 is narrowed to managers, or
+  every member. A person who manages several clubs gets one notice, and
+  confirms for all of them. A club has confirmed when one of its managers has.
+- Three kinds. **Security** goes to every manager by notice, email and push whatever
+  their settings (push still waits for quiet hours, the email does not) and
+  asks for a confirmation; one reminder after 24 hours, also to whoever has
+  become a manager since. **Operations** follows the settings for the club's
+  administration. **News** has a category of its own (`platform_news`) that can
+  be turned off. Only news can go to every member (and the guardians who get a
+  child's messages), after the operator has ticked that it concerns them.
+- A message to every member needs a second operator with `messages`, when there
+  is one. With a single operator the tick, the count and the second factor have to do.
+- What is sent is what was on the screen. The worker counts the audience after
+  each change; the button says how many people and clubs, and the API refuses
+  if the version or the numbers are others than it said, if a language that
+  somebody reads has no text, or if the template's brackets are left.
+- The operator sees counts, and the clubs' names. Who got, read and confirmed it
+  is in `platform_message_receipts`, which the database shows to the person
+  themselves and never to an operator. The club's own log says that a message
+  came and who confirmed it. Someone who only reads the email does not count as
+  having read: there is no tracking in the emails, and the page says so.
+- Sent club by club, one transaction each, so that a run that stops goes on
+  where it was. A row per person and message stops a second copy.
+- Kept for 24 months, then deleted with the receipts.
+- The contact list is a part of each run of the vault, written by the backup
+  sidecar as the database's superuser and by nothing else. The API and the worker
+  cannot read it (tested). It is piped to `age` and is never a file; reading it prints
+  it. A person with a protected identity is a line without details: ADR 0022
+  has no exception for emergencies, so neither has the list. Without a vault
+  there is no list, and the console says so.
 
 **Consequences.** More surface to protect: the `ops.*` permissions get a
 matrix test of their own, per capability. The host's service is new code with

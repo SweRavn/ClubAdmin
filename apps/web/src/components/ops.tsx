@@ -32,6 +32,11 @@ export const OPS_NAVIGATION: readonly {
     ],
   },
   {
+    key: "messages",
+    capability: "messages",
+    links: [{ key: "messages", href: "/ops/messages" }],
+  },
+  {
     key: "billing",
     capability: "billing",
     links: [{ key: "billing", href: "/ops/billing", billing: true }],

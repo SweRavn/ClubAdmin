@@ -69,6 +69,8 @@ describe("worker", () => {
       "documents:unattached_receipts",
       "expenses:retention",
       "announcements:due",
+      "platform_messages:remind",
+      "platform_messages:retention",
       "notifications:size_checks",
       "sizes:retention",
       "dietary:retention",

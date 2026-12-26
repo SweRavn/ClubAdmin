@@ -896,6 +896,8 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
   "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
+  "public.platform_messages":
+    "the operators' messages to the clubs (global, operators); a club reads the message itself",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",
