@@ -9,8 +9,11 @@ const chromium = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // `next dev` builds a page when it is first opened: 9.9 s for one of them on
+  // a slow CI runner. How fast the product is, is measured on the production
+  // build (Lighthouse).
+  timeout: process.env.E2E_PRODUCTION ? 60_000 : 90_000,
+  expect: { timeout: process.env.E2E_PRODUCTION ? 10_000 : 25_000 },
   fullyParallel: false,
   workers: 1,
   retries: 0,
