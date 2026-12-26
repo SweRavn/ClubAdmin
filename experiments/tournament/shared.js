@@ -68,6 +68,9 @@
   let myMembers = []; // a team page's own players
   let search = ""; // leaders: a child's name
   let moving = null; // leaders: { team, rank } of the player whose move menu is open
+  // Leaders: is the ranking list open? Children may look at the leaders' screen,
+  // so once teams exist nothing there tells that they were made by ranking.
+  let showRanking = false;
   let overview = false; // leaders: only the teams and their QR codes, to show the children
   const drafts = new Map(); // "matchId-set" -> [home, away], half typed
 
@@ -371,6 +374,7 @@
     if (S.teams.length < 4 && S.settings.mode === "ab") S.settings.mode = "groups";
     S.settings.koTeams = S.teams.length >= 4 ? 4 : 2;
     S.stage = "teams";
+    showRanking = false;
     savePrivate();
     saveState();
   }
@@ -502,11 +506,10 @@
     saveState();
   }
 
-  /** Members of a team, alphabetically (never in ranking order outside the leaders' list). */
-  const membersOf = (id) =>
-    (privateTeam(id)?.players ?? [])
-      .map((p) => p.name)
-      .sort((a, b) => a.localeCompare(b, "sv", { numeric: true }));
+  /** Members of a team are always shown alphabetically, never in ranking order. */
+  const byName = (players) =>
+    players.slice().sort((a, b) => a.name.localeCompare(b.name, "sv", { numeric: true }));
+  const membersOf = (id) => byName(privateTeam(id)?.players ?? []).map((p) => p.name);
 
   function saveLogo(dataUrl) {
     logo = dataUrl;
@@ -791,6 +794,26 @@
   }
 
   function playersSection(locked) {
+    const made = S.teams.length > 0;
+    const toggle = made
+      ? h(
+          "button",
+          {
+            id: "ranking",
+            "aria-expanded": showRanking ? "true" : "false",
+            onclick: () => ((showRanking = !showRanking), render()),
+          },
+          showRanking ? "Dölj spelarlistan" : "Visa spelarlistan",
+        )
+      : null;
+    if (made && !showRanking)
+      return h(
+        "section",
+        {},
+        h("h2", {}, "1. Spelare"),
+        h("p", { class: "muted" }, `${T.parsePlayers(P.playersText).length} spelare.`),
+        h("div", { class: "row" }, toggle),
+      );
     const info = h("p", { class: "muted" }, summary(P.playersText));
     return h(
       "section",
@@ -863,6 +886,7 @@
         ),
       ),
       info,
+      toggle ? h("div", { class: "row" }, toggle) : null,
     );
   }
 
@@ -881,7 +905,8 @@
       h(
         "p",
         { class: "muted" },
-        "Byt namn genom att skriva i namnrutan. Tryck på en spelare för att flytta den till ett annat lag, även när turneringen har börjat. Styrka = medelvärdet av spelarnas vikt.",
+        "Byt namn genom att skriva i namnrutan. Tryck på en spelare för att flytta den till ett annat lag, även när turneringen har börjat.",
+        showRanking ? " Styrka = medelvärdet av spelarnas vikt." : "",
       ),
       h(
         "div",
@@ -913,17 +938,18 @@
                   h(
                     "div",
                     { class: "tag" },
-                    `Styrka ${pt.strength} · ${pt.players.length} spelare`,
+                    (showRanking ? `Styrka ${pt.strength} · ` : "") +
+                      `${pt.players.length} spelare`,
                   ),
                   h(
-                    "ol",
+                    "ul",
                     {},
-                    pt.players.map((p) => {
+                    byName(pt.players).map((p) => {
                       const open = moving?.team === t.id && moving.rank === p.rank;
-                      if (!editable) return h("li", { value: p.rank }, p.name);
+                      if (!editable) return h("li", {}, p.name);
                       return h(
                         "li",
-                        { value: p.rank },
+                        {},
                         h(
                           "button",
                           {
