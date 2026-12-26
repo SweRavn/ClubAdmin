@@ -135,7 +135,7 @@ built since is under "Status"):
 | P3.29 | A group's files, and its blog | Planned | All of it; an ADR first, for the blog |
 | P3.30 | Maps from our own server | Designed ([ADR 0089](adr/0089-our-own-maps.md)) | All of it; a trial first; before P3.25 |
 | P3.31 | The club's data protection contact | Designed ([ADR 0091](adr/0091-data-protection-contact.md)) | All of it; parts A and B before live video |
-| P3.32 | The club's own look | Part A built | B header, theme and header picture on members' pages and in the app; C everything else; a later migration that drops the old columns of the public page |
+| P3.32 | The club's own look | Part A built | B header, theme and header picture on members' pages and in the app; C everything else; the old columns of the public page are dropped later ([#62](https://github.com/SweRavn/Laganda/issues/62)) |
 | P3.33 | Easier to use: the web | Designed from [the usability study](usability-study.md) | Part A (faults, one word for chat and club) is being built; B–F |
 | P3.34 | Easier to use: the app | Designed from [the usability study](usability-study.md) | Part A (attendance never lost) is being built; B–E |
 
