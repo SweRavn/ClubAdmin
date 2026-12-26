@@ -6,7 +6,7 @@ guides: leader 40
 permissions: group.activities.manage, club.training_library.manage
 screens: /clubs/[clubId]/training, /clubs/[clubId]/training/new, /clubs/[clubId]/training/[itemId], /clubs/[clubId]/training/[itemId]/edit
 keywords: träningsbank, träningsplan, övningsbank, uppvärmning, pass
-related: choose-training-plan, take-attendance
+related: share-training-sessions, choose-training-plan, take-attendance
 updated: 2026-12-26
 ---
 
@@ -47,6 +47,8 @@ En film lägger du till som en länk, under ”Länk till en film”. Filmen lad
 Bara du ser ett utkast. Välj ”Visa för föreningens ledare” när det är klart. Då kan alla som planerar aktiviteter i föreningen läsa och kopiera det. Visar du ett pass kan de också läsa dina utkast till övningar som ingår i det.
 
 Medlemmar, spelare och föräldrar ser inte träningsbanken.
+
+Vill du dela med andra föreningar finns det i [en egen guide](help:share-training-sessions).
 
 ## Använd det någon annan har skrivit {#copy}
 

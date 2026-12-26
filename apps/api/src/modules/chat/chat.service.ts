@@ -15,11 +15,14 @@ import {
   type TenantContext,
   type Tx,
 } from "@laganda/db";
+import { format, localeOf } from "@laganda/i18n";
 import {
   CHAT_CLIENT_ID_MAX_SKEW_MS,
+  CHAT_NAME_MAX_LENGTH,
   type ChatMemberReason,
   type ChatPushSetting,
   type ChatSystemEvent,
+  clipText,
   type CreateChannelInput,
   type UpdateChatInput,
 } from "@laganda/shared";
@@ -122,7 +125,7 @@ export class ChatService {
   // --- Reads -------------------------------------------------------------------------
 
   /**
-   * "Mina kanaler": the caller's chats across clubs, newest activity first.
+   * "Mina chattar": the caller's chats across clubs, newest activity first.
    * One transaction finds the page (own memberships), then one per club of
    * the page reads its chats' columns (a person is in few clubs).
    */
@@ -457,6 +460,121 @@ export class ChatService {
     return fx.chatId;
   }
 
+  /**
+   * Whether openDirect would let the person write to another (the profile
+   * shows "Send message" by it, P3.33): the same rules, nothing written.
+   */
+  mayWriteTo(context: TenantContext, otherId: string): Promise<boolean> {
+    const personId = actorPersonId(context);
+    if (otherId === personId) return Promise.resolve(false);
+    return this.db.withTenant(context, async (tx) => {
+      const { refused, open, child } = await repo.directFacts(tx, personId, otherId);
+      if (refused && !open) return false;
+      return (
+        !child || !this.checks || this.checks.childContactAllowedInTx(tx, context.clubId, personId)
+      );
+    });
+  }
+
+  /**
+   * Whether the person may write to the group's leaders (the policy
+   * `group.leaders.write` was checked): the club has it on and there is a
+   * leader to reach. One statement.
+   */
+  canWriteToLeaders(context: TenantContext, groupId: string): Promise<boolean> {
+    const personId = actorPersonId(context);
+    return this.db.withTenant(context, async (tx) => {
+      const { on, leaderIds } = await repo.leadersToWriteTo(tx, groupId, personId);
+      return on && leaderIds.length > 0;
+    });
+  }
+
+  /**
+   * The person's chat with all the leaders of the group (P3.33, ADR 0047):
+   * the one they have, brought up to who leads the group now, or a new one.
+   * When a child writes, leaders without a background check the club
+   * requires are left out (rule 6) and the guardian rule adds the child's
+   * guardians; protected leaders are offered the chat (ADR 0022).
+   */
+  async openLeadersChat(context: TenantContext, groupId: string): Promise<string> {
+    const personId = actorPersonId(context);
+    const fx = await this.db.withTenant(context, async (tx) => {
+      const { on, leaderIds } = await repo.leadersToWriteTo(tx, groupId, personId);
+      if (!on) throw new DomainError("leaders_chat_off");
+      const without: string[] = [];
+      if (this.checks && leaderIds.length > 0 && (await repo.isChild(tx, personId))) {
+        // The leaders of one group: a handful.
+        for (const id of leaderIds) {
+          if (!(await this.checks.childContactAllowedInTx(tx, context.clubId, id))) {
+            without.push(id);
+          }
+        }
+      }
+      if (leaderIds.length === without.length) throw new DomainError("leaders_chat_no_leaders");
+      const [club] = await this.clubs.findClubsInTx(tx, [context.clubId]);
+      const [group] = await this.groups.findGroupsInTx(tx, [groupId]);
+      if (!club || !group) throw new DomainError("not_found");
+      // In the club's language, as the chat is everyone's in it.
+      const name = clipText(
+        format(localeOf(club.defaultLocale) ?? "en", "chat.leadersChat.name", {
+          group: group.name,
+        }),
+        CHAT_NAME_MAX_LENGTH,
+      );
+      let chat = await repo.lockLeadersChat(tx, groupId, personId);
+      const created = !chat;
+      chat ??= await repo.insertChat(
+        tx,
+        {
+          clubId: context.clubId,
+          kind: "channel",
+          name,
+          visibility: "closed",
+          createdByPersonId: personId,
+          leadersOfGroupId: groupId,
+        },
+        [groupId],
+      );
+      const fx = effects(context.clubId, chat.id);
+      if (chat.name !== name) {
+        await repo.updateChat(tx, chat.id, { name });
+        fx.chatUpdated = true;
+      }
+      // Someone who left their chat comes back to it.
+      for (const c of await repo.upsertMembers(
+        tx,
+        context.clubId,
+        chat.id,
+        [{ personId, status: "active", reason: "creator", role: "owner" }],
+        personId,
+      )) {
+        fx.people.add(c.personId);
+      }
+      if (created) {
+        await audit.record(tx, {
+          action: "chat.created",
+          resourceType: "chat",
+          resourceId: chat.id,
+          changedFields: ["name", "members"],
+        });
+      }
+      for (const c of await repo.syncLeaders(tx, chat.id, without)) {
+        fx.people.add(c.personId);
+        fx.chatUpdated = true;
+        await audit.record(tx, {
+          action: c.change === "removed" ? "chat.member.removed" : "chat.member.added",
+          resourceType: "chat",
+          resourceId: chat.id,
+          changedFields: ["group_leader"],
+        });
+      }
+      await this.enforceInTx(tx, chat.id, fx);
+      return fx;
+    });
+    await this.publish(fx);
+    return fx.chatId;
+  }
+
   async update(context: TenantContext, chat: ChatResource, input: UpdateChatInput): Promise<void> {
     if (
       chat.defaultForGroupId &&
@@ -652,7 +770,8 @@ export class ChatService {
 
   /**
    * Leaves a chat, or declines an offer (not offered again, ADR 0022). The
-   * group's channel is left by leaving the group; direct messages stay;
+   * group's channel is left by leaving the group; direct messages stay, as
+   * do a group's leaders in what is written to them (they can turn push off);
    * guardians the rule requires stay (they can turn push off).
    */
   async leave(context: TenantContext, chat: ChatResource): Promise<void> {
@@ -663,7 +782,9 @@ export class ChatService {
       const declining = member.status === "offered";
       if (!declining) {
         if (chat.chatKind === "direct") throw new DomainError("chat_direct_members");
-        if (chat.defaultForGroupId) throw new DomainError("chat_default_channel");
+        if (chat.defaultForGroupId || member.reason === "group_leader") {
+          throw new DomainError("chat_default_channel");
+        }
         if (member.reason === "guardian_auto") throw new DomainError("chat_guardian_required");
       }
       const fx = effects(context.clubId, chat.chatId);

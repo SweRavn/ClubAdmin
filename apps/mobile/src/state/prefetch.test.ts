@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { ScheduleEntry } from "../api/queries.ts";
-import { PREFETCH_ACTIVITIES, prefetchTargets, soon } from "./prefetch.ts";
+import {
+  PREFETCH_ACTIVITIES,
+  PREFETCH_SHEETS,
+  prefetchTargets,
+  sheetTargets,
+  soon,
+} from "./prefetch.ts";
 
 const now = Date.parse("2026-11-02T10:00:00Z");
 const entry = (n: number, hours: number, extra: Partial<ScheduleEntry> = {}) =>
@@ -37,4 +43,24 @@ it("pictures are fetched for what starts today and tomorrow", () => {
   expect(soon(new Date(2026, 10, 2, 22).toISOString(), evening)).toBe(true);
   expect(soon(new Date(2026, 10, 3, 23, 45).toISOString(), evening)).toBe(true);
   expect(soon(new Date(2026, 10, 4, 0, 0).toISOString(), evening)).toBe(false);
+});
+
+it("attendance sheets are fetched for the few sessions one leads in the next days", () => {
+  const groups = [
+    { group: { id: "mine" }, functions: ["head_coach"] },
+    { group: { id: "child" }, functions: ["member"] },
+  ];
+  const of = (n: number, hours: number, group = "mine", status = "scheduled") =>
+    entry(n, hours, { groups: [{ id: group }], status } as unknown as Partial<ScheduleEntry>);
+  const entries = [
+    of(1, 30),
+    of(2, 2),
+    of(3, 3, "child"),
+    of(4, 4, "mine", "cancelled"),
+    of(5, 4 * 24),
+    of(6, -5),
+  ];
+  expect(sheetTargets(entries, groups, now).map((e) => e.activityId)).toEqual(["a2", "a1"]);
+  const many = Array.from({ length: 20 }, (_, i) => of(i, i));
+  expect(sheetTargets(many, groups, now)).toHaveLength(PREFETCH_SHEETS);
 });

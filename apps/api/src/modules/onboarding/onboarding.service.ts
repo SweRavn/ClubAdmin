@@ -12,6 +12,7 @@ import {
   audit,
   type Database,
   isUniqueViolation,
+  operatorActions,
   outbox,
   type TenantContext,
   type Tx,
@@ -23,6 +24,7 @@ import {
   type CreateClubInput,
   CreateClubSchema,
   type MailDelivery,
+  type OperatorNote,
   type UndeliveredEmail,
   uuidv7,
 } from "@laganda/shared";
@@ -320,10 +322,19 @@ export class OnboardingService {
   }
 
   /** An operator approves (creates the club with the requester as manager) or rejects. */
+  /** How many ask for a club and wait, for the operators' first page (P3.26). */
+  async pendingRequestsInTx(tx: Tx): Promise<number> {
+    return repo.countPendingRequests(tx);
+  }
+
   async decideCreation(
     context: ActorContext,
     requestId: string,
-    decision: { decision: "approve" | "reject"; message?: string | undefined },
+    decision: {
+      decision: "approve" | "reject";
+      message?: string | undefined;
+      reason?: string | undefined;
+    },
   ): Promise<ClubCreationRequest> {
     const me = actorPersonId(context);
     const request = await this.db.withActor(context, (tx) => repo.lockRequest(tx, requestId));
@@ -333,6 +344,8 @@ export class OnboardingService {
       const status: ClubCreationRequestStatus = clubId ? "approved" : "rejected";
       const locked = await repo.lockRequest(tx, requestId);
       if (locked?.status !== "pending") throw new DomainError("invalid_input");
+      // What the applicant reads is what the new club's log says too.
+      if (decision.message) await operatorActions.explain(tx, { explanation: decision.message });
       await repo.decideRequest(tx, requestId, {
         status,
         decidedByPersonId: me,
@@ -344,6 +357,14 @@ export class OnboardingService {
         resourceType: "club_creation_request",
         resourceId: requestId,
         changedFields: ["status", "decided_at", "club_id"],
+      });
+      await operatorActions.record(tx, {
+        action: clubId ? "club.creation.approved" : "club.creation.rejected",
+        resourceType: "club_creation_request",
+        resourceId: requestId,
+        // The answer to the applicant says why, when there is no other reason.
+        reason: decision.reason ?? decision.message,
+        explanation: decision.message,
       });
       await outbox.publish(tx, "club_creation_request.decided", { requestId });
       return {
@@ -447,12 +468,25 @@ export class OnboardingService {
   }
 
   /** Recovery: an operator appoints a member on the club's documented request. */
-  reassignManager(context: TenantContext, personId: string, reason: string): Promise<void> {
+  reassignManager(
+    context: TenantContext,
+    personId: string,
+    { reason, explanation }: OperatorNote,
+  ): Promise<void> {
     return this.db.withTenant(context, async (tx) => {
+      await operatorActions.explain(tx, { explanation });
       if (!(await this.memberships.isMemberInTx(tx, context.clubId, personId))) {
         throw new DomainError("not_a_member");
       }
+      if (personId === actorPersonId(context)) throw new DomainError("operator_not_self");
       await this.roles.recoverManagerInTx(tx, context, personId, { by: "operator", reason });
+      await operatorActions.record(tx, {
+        action: "club.manager.reassigned",
+        resourceType: "club",
+        resourceId: context.clubId,
+        reason,
+        explanation,
+      });
       await outbox.publish(tx, "club.manager.changed", {
         clubId: context.clubId,
         personId,

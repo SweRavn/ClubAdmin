@@ -331,7 +331,16 @@ class CoreSeeder {
   /** Platform operators (before the club types they add). */
   private async operators(): Promise<void> {
     for (const operator of this.data.relationships.operators) {
-      await this.env.addPlatformOperator(this.id(operator));
+      const { agreementSignedOn } = operator;
+      await this.env.addPlatformOperator(this.id(operator.person), {
+        label: operator.label,
+        ...(agreementSignedOn
+          ? {
+              agreementSignedOn: this.env.clock.day(agreementSignedOn),
+              capabilities: ["support"],
+            }
+          : {}),
+      });
     }
   }
 
@@ -341,7 +350,7 @@ class CoreSeeder {
    */
   private async clubTypes(): Promise<void> {
     if (this.data.clubTypes.length === 0) return;
-    const operatorKey = this.data.relationships.operators[0];
+    const operatorKey = this.data.relationships.operators[0]?.person;
     if (!operatorKey) throw new Error("club types need a platform operator in the data");
     const ctx = {
       actorKind: "operator" as const,

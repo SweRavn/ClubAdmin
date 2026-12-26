@@ -248,6 +248,8 @@ export interface AuditEventRow {
   resourceId: string | null;
   changedFields: string[];
   requestId: string | null;
+  /** An operator's explanation to the club (P3.26). */
+  explanation: string | null;
 }
 
 export interface AuditEventFilter {
@@ -280,7 +282,7 @@ export function auditEventsSql(
   if (filter.resourceId) conditions.push(sql`e.resource_id = ${filter.resourceId}`);
   return sql`
     SELECT e.id, e.created_at, e.actor_person_id, e.on_behalf_of_person_id, e.actor_kind,
-      e.action, e.resource_type, e.resource_id, e.changed_fields, e.request_id
+      e.action, e.resource_type, e.resource_id, e.changed_fields, e.request_id, e.explanation
     FROM audit.events e
     WHERE ${sql.join(conditions, sql` AND `)} ${beforeClause("e", options.before, "created_at")}
     ORDER BY e.created_at DESC, e.id DESC
@@ -304,6 +306,7 @@ export async function readAuditEvents(
     resource_id: string | null;
     changed_fields: string[];
     request_id: string | null;
+    explanation: string | null;
   }>(auditEventsSql(clubId, filter, options));
   return rows.map((r) => ({
     id: r.id,
@@ -316,5 +319,6 @@ export async function readAuditEvents(
     resourceId: r.resource_id,
     changedFields: r.changed_fields,
     requestId: r.request_id,
+    explanation: r.explanation,
   }));
 }

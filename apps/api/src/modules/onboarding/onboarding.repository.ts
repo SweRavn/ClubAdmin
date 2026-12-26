@@ -78,3 +78,10 @@ export async function requestsPage(
     .limit(page.limit);
   return { items, cursorFound: true };
 }
+
+export async function countPendingRequests(tx: Tx): Promise<number> {
+  const { rows } = await tx.execute<{ n: number }>(
+    sql`SELECT count(*)::int AS n FROM public.club_creation_requests WHERE status = 'pending'`,
+  );
+  return rows[0]!.n;
+}

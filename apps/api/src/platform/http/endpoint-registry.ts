@@ -5,7 +5,7 @@
 import { Injectable, type OnModuleInit } from "@nestjs/common";
 import { DiscoveryService, MetadataScanner, Reflector } from "@nestjs/core";
 
-import { ENDPOINT_METADATA, type EndpointOptions } from "./endpoint.ts";
+import { ENDPOINT_METADATA, type EndpointOptions, REQUIRE_MFA } from "./endpoint.ts";
 import { API_PREFIX, UNPREFIXED_PATHS } from "./prefix.ts";
 
 // Set by Nest's @Controller / @Get etc.
@@ -17,6 +17,13 @@ export interface RegisteredEndpoint extends EndpointOptions {
   fullPath: string;
   controller: string;
   handler: string;
+  /**
+   * Always needs a login with a second factor: @RequireMfa(), or a policy
+   * that says so (marked by the authorization module's startup check). In
+   * the OpenAPI document as `x-second-factor`, so clients can say it before
+   * a form is filled in.
+   */
+  secondFactor?: boolean;
 }
 
 export class UndeclaredRouteError extends Error {
@@ -76,6 +83,11 @@ export class EndpointRegistry implements OnModuleInit {
           fullPath: unprefixed ? routePath : joinPaths(API_PREFIX, routePath),
           controller: String(wrapper.name),
           handler: methodName,
+          secondFactor:
+            this.reflector.getAllAndOverride<boolean | undefined>(REQUIRE_MFA, [
+              handler,
+              wrapper.metatype,
+            ]) === true,
         });
       }
     }

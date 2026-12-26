@@ -141,3 +141,69 @@ describe("chat jobs", () => {
     expect((await members(chatId)).find((m) => m.person_id === latecomer)?.status).toBe("left");
   });
 });
+
+describe("a chat with a group's leaders (P3.33)", () => {
+  const writer = uuidv7();
+  const adultsChat = uuidv7();
+  const childsChat = uuidv7();
+  const first = uuidv7();
+  const second = uuidv7();
+  const leads = async (chat: string) =>
+    (await members(chat))
+      .filter((m) => m.reason === "group_leader" && m.status === "active")
+      .map((m) => m.person_id)
+      .sort();
+
+  it("follows who leads the group; a child's chat gets nobody new by itself", async () => {
+    for (const [id, name] of [
+      [writer, "Writer"],
+      [first, "First"],
+      [second, "Second"],
+    ]) {
+      await admin(
+        "INSERT INTO people (id, given_name, family_name, birth_date) VALUES ($1, $2, 'Chat', '1985-01-01')",
+        [id, name],
+      );
+      await admin(
+        "INSERT INTO club_memberships (club_id, person_id, status, membership_type) VALUES ($1, $2, 'active', 'active')",
+        [club, id],
+      );
+    }
+    await admin(
+      "INSERT INTO group_memberships (club_id, group_id, person_id, function) VALUES ($1, $2, $3, 'head_coach')",
+      [club, group, first],
+    );
+    for (const [chat, by] of [
+      [adultsChat, writer],
+      [childsChat, kid],
+    ]) {
+      await admin(
+        `INSERT INTO chats (id, club_id, kind, name, visibility, created_by_person_id, leaders_of_group_id)
+         VALUES ($1, $2, 'channel', 'Ledarna', 'closed', $3, $4)`,
+        [chat, club, by, group],
+      );
+      await admin(
+        `INSERT INTO chat_members (club_id, chat_id, person_id, reason, status)
+         VALUES ($1, $2, $3, 'creator', 'active'), ($1, $2, $4, 'group_leader', 'active')`,
+        [club, chat, by, first],
+      );
+    }
+    await admin("UPDATE chats SET has_children = true WHERE id = $1", [childsChat]);
+    await admin(
+      "INSERT INTO group_memberships (club_id, group_id, person_id, function) VALUES ($1, $2, $3, 'assistant_coach')",
+      [club, group, second],
+    );
+    expect(await syncPerson(t.db, club, second)).toContain(adultsChat);
+    expect(await leads(adultsChat)).toEqual([first, second].sort());
+    // The API lets leaders into a child's chat (the background check).
+    expect(await leads(childsChat)).toEqual([first]);
+
+    await admin(
+      "UPDATE group_memberships SET valid_to = now() WHERE group_id = $1 AND person_id = $2",
+      [group, second],
+    );
+    expect(await syncPerson(t.db, club, second)).toContain(adultsChat);
+    expect(await leads(adultsChat)).toEqual([first]);
+    await admin("DELETE FROM chats WHERE leaders_of_group_id = $1", [group]);
+  });
+});

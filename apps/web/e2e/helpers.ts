@@ -4,6 +4,7 @@
 
 import { createHmac } from "node:crypto";
 
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import jsQR from "jsqr";
 
@@ -137,4 +138,13 @@ export async function createUser(email: string, password: string): Promise<strin
     password: { password, changeRequired: false },
   });
   return userId;
+}
+
+/**
+ * The page's accessibility as axe sees it. A page that changes in place has no
+ * title for a moment while React swaps it, and axe would report that.
+ */
+export async function axe(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+  return new AxeBuilder({ page }).analyze();
 }

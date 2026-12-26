@@ -6,7 +6,7 @@
 
 import { createHash } from "node:crypto";
 
-import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
+import { addOperator, createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   type Challenge,
   CHALLENGE_SOLUTION_HEADER,
@@ -61,7 +61,7 @@ beforeAll(async () => {
   s = createCoreServices(t.db);
   club = await buildClub(s);
   operator = await buildPerson(s);
-  await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+  await addOperator(t, operator.id);
   app = await createTestApp(env());
 });
 afterAll(async () => {

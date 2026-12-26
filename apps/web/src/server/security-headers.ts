@@ -25,6 +25,8 @@ export interface CspOptions {
   publicPage?: boolean;
   /** Its one form, "Anmäl innehåll" (part B): it posts to this site. */
   publicForm?: boolean;
+  /** A public page with a form or a live search of its own (P3.13): both to this site only. */
+  publicForms?: boolean;
 }
 
 export function contentSecurityPolicy({
@@ -36,6 +38,7 @@ export function contentSecurityPolicy({
   mediaSources = [],
   publicPage = false,
   publicForm = false,
+  publicForms = false,
 }: CspOptions): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -62,8 +65,10 @@ export function contentSecurityPolicy({
   if (publicPage) {
     directives["img-src"] = ["'self'"];
     directives["media-src"] = ["'none'"];
-    directives["connect-src"] = development ? ["'self'", "ws:", "wss:"] : ["'none'"];
-    directives["form-action"] = [publicForm ? "'self'" : "'none'"];
+    if (!publicForms) {
+      directives["connect-src"] = development ? ["'self'", "ws:", "wss:"] : ["'none'"];
+      directives["form-action"] = [publicForm ? "'self'" : "'none'"];
+    }
     directives["worker-src"] = ["'none'"];
     directives["manifest-src"] = ["'none'"];
   }

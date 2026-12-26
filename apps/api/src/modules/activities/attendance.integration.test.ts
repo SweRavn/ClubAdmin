@@ -856,6 +856,79 @@ describe("attendance", () => {
       (await api(x.member.id, "GET", `/groups/${x.groupId}/attendance?${range}`)).statusCode,
     ).toBe(403);
   });
+
+  it("a group's sessions say how many still lack a mark, until the lock (P3.34)", async () => {
+    const x = await team();
+    await backdate(x.groupId);
+    const session = async (title: string, startsAt: number) =>
+      activity(x, { title, startsAt: at(startsAt), endsAt: at(startsAt + HOUR) });
+    const id = await session("Halvtagen", -2 * HOUR);
+    const old = await session("Gammal", -20 * DAY);
+    const range = `from=${encodeURIComponent(at(-30 * DAY))}&to=${encodeURIComponent(at(0))}&limit=1`;
+    const list = async (personId = x.coach.id) => {
+      const res = await api(personId, "GET", `/groups/${x.groupId}/attendance?${range}`);
+      expect(res.statusCode, res.body).toBe(200);
+      const body = res.json<{
+        lockDays: number;
+        sessions: { activityId: string; recorded: boolean; unmarked: number | null }[];
+      }>();
+      return { ...body, of: (a: string) => body.sessions.find((v) => v.activityId === a) };
+    };
+    const mark = async (personIds: string[]) => {
+      const res = await api(x.coach.id, "PUT", `/activities/${id}/attendance`, {
+        body: { marks: personIds.map((personId) => ({ personId, status: "present" })) },
+      });
+      expect(res.statusCode, res.body).toBe(200);
+    };
+    // The member, the protected member, the child and the coach.
+    expect(await list()).toMatchObject({ lockDays: 30 });
+    expect((await list()).of(id)).toMatchObject({ recorded: false, unmarked: 4 });
+    await mark([x.member.id]);
+    expect((await list()).of(id)).toMatchObject({ recorded: true, unmarked: 3 });
+    // A guest's mark is on the sheet and counts nobody else as marked.
+    const guest = await buildPerson(s);
+    await s.memberships.addMember(x.club.ctx, guest.id);
+    await mark([guest.id]);
+    expect((await list()).of(id)).toMatchObject({ unmarked: 3 });
+    await mark([x.hidden.id, x.child.id, x.coach.id]);
+    expect((await list()).of(id)).toMatchObject({ recorded: true, unmarked: 0 });
+    // Nothing is left to mark once it is locked.
+    expect((await list()).of(old)).toMatchObject({ recorded: false, unmarked: 4 });
+    await t.query("admin", "UPDATE clubs SET attendance_lock_days = 10 WHERE id = $1", [x.club.id]);
+    expect((await list()).of(old)).toMatchObject({ recorded: false, unmarked: null });
+    expect(await list()).toMatchObject({ lockDays: 10 });
+    // Nobody but those who may read the group's attendance; another club's coach not at all.
+    const url = `/groups/${x.groupId}/attendance?${range}`;
+    expect((await api(x.member.id, "GET", url)).statusCode).toBe(403);
+    expect((await api((await team()).coach.id, "GET", url)).statusCode).toBe(404);
+  });
+
+  it("the sheet carries the rule it was decided by, for a phone without a network (P3.34)", async () => {
+    const x = await team();
+    const startsAt = at(DAY);
+    const id = await activity(x, { startsAt, endsAt: at(DAY + HOUR) });
+    const window = async (personId: string) => {
+      const res = await api(personId, "GET", `/activities/${id}/attendance`);
+      expect(res.statusCode, res.body).toBe(200);
+      return res.json<{ canRecord: boolean; window: Record<string, unknown> }>();
+    };
+    expect(await window(x.coach.id)).toMatchObject({
+      canRecord: false,
+      window: { lockDays: 30, cancelled: false, mayRecord: true, mayCorrect: false },
+    });
+    const sheet = await window(x.coach.id);
+    expect(Date.parse(sheet.window.startsAt as string)).toBe(Date.parse(startsAt));
+    // The server stays the judge: a phone whose clock is ahead is told to wait.
+    const early = await api(x.coach.id, "PUT", `/activities/${id}/attendance`, {
+      body: { marks: [{ personId: x.member.id, status: "present" }] },
+    });
+    expect([early.statusCode, detail(early)]).toEqual([409, "activity_not_started"]);
+    const cancelled = await api(x.coach.id, "POST", `/activities/${id}/cancel`, {
+      body: { reason: "Hallen är stängd" },
+    });
+    expect(cancelled.statusCode, cancelled.body).toBeLessThan(300);
+    expect(await window(x.coach.id)).toMatchObject({ window: { cancelled: true } });
+  });
 });
 
 describe("activities with answers", () => {

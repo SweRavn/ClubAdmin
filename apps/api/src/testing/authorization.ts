@@ -2,7 +2,13 @@
 // Builders for unit tests of policies and visibility: relationship sets and
 // resources without a database.
 
-import { BUILT_IN_ROLE_TEMPLATE, type ClubRole, type GroupFunction, uuidv7 } from "@laganda/shared";
+import {
+  BUILT_IN_ROLE_TEMPLATE,
+  type ClubRole,
+  type GroupFunction,
+  OPERATOR_CAPABILITIES,
+  uuidv7,
+} from "@laganda/shared";
 
 import type { PersonGroupRow } from "../modules/authorization/authorization.repository.ts";
 import type {
@@ -61,6 +67,8 @@ export function relationships(overrides: RelationshipOverrides = {}): Relationsh
   return {
     personId: uuidv7(),
     operator: false,
+    // An operator in a test may do everything unless the test says otherwise.
+    operatorCapabilities: rest.operator ? [...OPERATOR_CAPABILITIES] : [],
     memberships: [],
     ownedGroups: [],
     employments: [],

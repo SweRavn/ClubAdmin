@@ -16,7 +16,7 @@ test("a parent sees the club's new text, and withdraws and gives her own contact
   const svk = page.getByTestId(`consents-${CLUBS.svk}`);
   await expect(svk).toBeVisible();
   await expect(svk.getByTestId(/consent-.*-photo_publication/).first()).toBeVisible();
-  await expect(svk).toContainText("Klubben har en ny text");
+  await expect(svk).toContainText("Föreningen har en ny text");
 
   const anna = PERSONAS.anna.id;
   await svk.getByTestId(`withdraw-${anna}-contacts_group`).click();

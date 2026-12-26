@@ -11,7 +11,7 @@
 import { activityKindName, enumKey, matchFormName } from "@laganda/i18n";
 import { fieldValues, localDate, localTime } from "@laganda/shared";
 import { personLabel, PersonName, RoleBadge } from "@laganda/ui";
-import { LinkButton, openerClass, TextLink } from "@laganda/ui/links";
+import { LinkButton, TextLink } from "@laganda/ui/links";
 import { getTranslations } from "next-intl/server";
 
 import {
@@ -35,6 +35,7 @@ import { ResponseButtons, ResponseForm } from "../../../../components/response-b
 import { activityParts, GroupBackLinks, PageHeader } from "../../../../components/thing-header.tsx";
 import { ActivityPlanSummary } from "../../../../components/training-plans.tsx";
 import { WriteReportLink } from "../../../../components/write-post-link.tsx";
+import { WriteToLeaders } from "../../../../components/write-to-leaders.tsx";
 import {
   getActivity,
   getActivityDutyShifts,
@@ -73,8 +74,10 @@ export default async function ActivityPage({ params, searchParams }: Props) {
     me: me.person,
     children: wards.wards.filter((w) => w.rights.includes("act_on_behalf")).map((w) => w.person),
   };
-  // What the edit form needs: the places, and the groups' kinds and details (P3.23).
-  const [locations, profiles] = activity.canManage
+  // The edit form is fetched when it is asked for (docs/performance.md).
+  const editing = activity.canManage && query.edit === "1";
+  // What it needs: the places, and the groups' kinds and details (P3.23).
+  const [locations, profiles] = editing
     ? await Promise.all([
         getLocations(activity.clubId, true),
         Promise.all(activity.groups.map((g) => getGroupProfile(g.id).catch(() => null))),
@@ -497,6 +500,18 @@ export default async function ActivityPage({ params, searchParams }: Props) {
             ))}
           </ul>
         )}
+        {activity.groups.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {activity.groups.map((g) => (
+              <WriteToLeaders
+                key={g.id}
+                clubId={activity.clubId}
+                groupId={g.id}
+                groupName={activity.groups.length > 1 ? g.name : undefined}
+              />
+            ))}
+          </div>
+        ) : null}
       </section>
 
       {activity.canManage ? (
@@ -541,14 +556,11 @@ export default async function ActivityPage({ params, searchParams }: Props) {
               </LinkButton>
             </p>
           ) : null}
-          <details className="rounded-lg border border-border p-3">
-            <summary className={openerClass} data-testid="activity-edit">
-              {t("activities.edit")}
-            </summary>
+          {editing ? (
             <ActionForm
               action="update-activity"
               guard
-              className="mt-3 space-y-3"
+              className="space-y-3 rounded-lg border border-border p-3"
               testId="activity-edit-form"
             >
               <input type="hidden" name="activityId" value={activity.id} />
@@ -587,11 +599,25 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                   requestLead: activity.requestLead ?? null,
                 }}
               />
-              <button type="submit" className={buttonClass} data-testid="activity-save">
-                {t("activities.save")}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className={buttonClass} data-testid="activity-save">
+                  {t("activities.save")}
+                </button>
+                <LinkButton href={`/activities/${activity.id}`}>
+                  {t("activities.editCancel")}
+                </LinkButton>
+              </div>
             </ActionForm>
-          </details>
+          ) : (
+            <p>
+              <LinkButton
+                href={`/activities/${activity.id}?edit=1#activity-manage`}
+                data-testid="activity-edit"
+              >
+                {t("activities.edit")}
+              </LinkButton>
+            </p>
+          )}
           {cancelled ? (
             <ActionForm action="restore-activity" testId="activity-restore-form">
               <input type="hidden" name="activityId" value={activity.id} />

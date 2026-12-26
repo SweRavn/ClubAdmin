@@ -154,6 +154,7 @@
   "secondFactor": {
     "title": "Two-step verification",
     "how": "How to add and use two-step verification",
+    "needed": "To save here you need to have logged in with two-step verification.",
     "intro": "With two-step verification, someone who gets hold of your password still cannot log in. You need it to change roles, export members and handle money, for example.",
     "add": {
       "title": "Add an app or a security key",
@@ -565,7 +566,7 @@
     "carpoolAdultsOnly": "Only adults can set car-pool defaults.",
     "newAnnouncement": "New announcement",
     "coming": "Coming up",
-    "attendanceWaitingIntro": "Sessions of your groups that have started but have no attendance yet.",
+    "attendanceWaitingIntro": "Sessions of your groups where someone has no attendance yet.",
     "attendanceWaiting": "Waiting for attendance",
     "attendanceNoneWaiting": "No sessions are waiting for attendance.",
     "addGuest": "Add a guest",
@@ -646,7 +647,7 @@
     "footer": "This email was sent by {product} on behalf of {club}.",
     "invitation": {
       "subject": "Invitation to {club}",
-      "body": "{hasInviter, select, yes {{inviter} invites you} other {You are invited}} to join {club} in {product}.\n\nAccept the invitation:\n{url}\n\nThe invitation is valid until {expires}. If you did not expect it, you can ignore this email."
+      "body": "{hasInviter, select, yes {{inviter} invites you} other {You are invited}} to join {club} in {product}.\n\n{waits, select, yes {You can accept from {opens}. The club has a manager, who gets time to say no first. The link is:} other {Accept the invitation:}}\n{url}\n\nThe invitation is valid until {expires}. If you did not expect it, you can ignore this email."
     },
     "joinRequest": {
       "approvedSubject": "{club}: welcome!",
@@ -718,6 +719,10 @@
     "test": {
       "subject": "Test email from {product}",
       "body": "This is a test email from {product} at {url}. The server can send email."
+    },
+    "contentReport": {
+      "subject": "Answer to your report about “{title}”",
+      "body": "You reported “{title}” on {product}.\n\n{decision, select, hide {We have hidden the content.} other {We have left the content as it is.}}\n\nWhy:\n{reason}\n\n{hasContact, select, yes {Do you think this is wrong? Write to {contact}.\n\n} other {}}We have now deleted your email address."
     }
   },
   "profileForm": {
@@ -830,6 +835,8 @@
     "expires": "Valid until {date}",
     "revoke": "Revoke",
     "createdBy": "Created by {name}",
+    "byOperator": "Sent by the operators. Is this wrong? Revoke it and write to the operators. The address is on the Privacy page.",
+    "contactOperators": "Write to the operators",
     "groups": "Groups",
     "groupsHint": "Tick the groups the person is to join and choose a role in each. Without a group the person only becomes a member of the club.",
     "groupsOwnerHint": "You can invite to groups you own. Tick at least one.",
@@ -858,6 +865,7 @@
     "invalid": "This invitation is no longer valid. Ask the club for a new one.",
     "login": "Log in or create an account to accept",
     "accept": "Join {club}",
+    "waits": "You can accept from {date}. The club has a manager, who gets time to say no first.",
     "intro": "You have been invited to join {club} in {product}.",
     "completeProfile": "Complete your profile first; you then come back here.",
     "gives": "If you accept",
@@ -889,6 +897,7 @@
     "not_found": "Not found.",
     "invitation_invalid": "This invitation is no longer valid.",
     "invitation_email_mismatch": "This invitation was sent to another email address. Log in with that address.",
+    "invitation_not_yet": "The club has a manager, who gets time to say no first. Try again on the day given in the email.",
     "role_preset_not_allowed": "Only club managers can invite with a role.",
     "last_club_manager": "A club always needs at least one manager.",
     "not_a_member": "Only active members can become managers.",
@@ -1077,11 +1086,13 @@
     "club_type_role_names_required": "The role needs names in Swedish, English and Norwegian.",
     "template_role_exists": "The club already has that role.",
     "chat_not_a_member": "Join the chat to read and write.",
-    "chat_child_protected": "You cannot write directly to someone else's child. The child's leaders and parents can; write in the group's channel instead.",
+    "chat_child_protected": "You cannot write directly to someone else's child. The child's leaders and parents can; write in the group's chat instead.",
     "chat_self": "You cannot send a message to yourself.",
     "chat_not_in_club": "The person does not belong to the club.",
-    "chat_member_not_allowed": "Someone you chose cannot be added to this channel.",
-    "chat_default_channel": "The group's channel follows the group: its members and name change with the group.",
+    "chat_member_not_allowed": "Someone you chose cannot be added to this chat.",
+    "chat_default_channel": "The chat follows the group: who is in it and its name change with the group.",
+    "leaders_chat_off": "The club has turned off writing to all the leaders at once. Write to one of them instead.",
+    "leaders_chat_no_leaders": "The group has no leader you can write to here. Contact the club.",
     "chat_direct_members": "A direct message always has the same two people.",
     "chat_guardian_required": "The parent must stay while an adult is with their child in the chat. Turn notifications off instead.",
     "chat_message_hidden": "The message was deleted.",
@@ -1343,6 +1354,12 @@
     "budget_category_taken": "The account or source already belongs to another category.",
     "budget_agenda_item_missing": "The meeting's agenda has no item for the paper. Add the item first.",
     "budget_paper_unavailable": "There is no adopted budget or closed fiscal year to make the paper of.",
+    "operator_not_self": "You cannot invite yourself to a club. Ask another operator.",
+    "nothing_failed": "There is nothing left to do again: somebody has already taken care of it.",
+    "operator_no_account": "Nobody logs in with that address. Ask the person to log in once first.",
+    "operator_exists": "The person is an operator already.",
+    "operator_volunteer": "A volunteer operator can only have support.",
+    "last_operator": "Somebody must be able to appoint operators. Give another operator that task first.",
     "public_site_off": "Choose how the page should look first, then there is something to show.",
     "public_item_not_allowed": "The club does not allow teams to show that.",
     "public_squads_not_allowed": "The club has decided that this team's squad is not shown.",
@@ -1397,6 +1414,17 @@
     "training_picture_unknown": "One of the pictures cannot be used. Remove it and upload it again.",
     "training_plan_unknown": "The exercise or session can no longer be chosen. Reload the page and try again.",
     "training_plans_off": "Training plans are turned off for the group.",
+    "licence_forbids_copy": "It may be shown but not copied.",
+    "licence_requires_share_alike": "It builds on something whose changes are shared alike. It can only be shared on the same terms.",
+    "training_share_alt_missing": "A picture has no description. Describe all pictures, also in the session's exercises, and try again.",
+    "training_share_picture_not_ready": "A picture is not ready yet or could not be used. Wait a moment or remove it, and try again.",
+    "training_share_part_not_allowed": "One of the exercises may not be copied or is no longer shared. Replace it before you share the session.",
+    "training_share_hidden": "Whoever runs the service has hidden it. It cannot be shared again.",
+    "training_share_limit": "The club has shared as much as it can in a day. Try again tomorrow.",
+    "training_share_pictures_unconfirmed": "There are pictures. Tick that they show nobody who can be recognised, or remove them.",
+    "training_share_part_not_public": "One of the exercises comes from a club that only shares it on {product}. Copy it and use the copy, or share the session with clubs only.",
+    "shared_report_decided": "It has already been decided. Reload the page.",
+    "shared_report_text_needed": "Write what is wrong.",
     "budget_paper_kind_required": "Choose at least one paper.",
     "payout_nothing_chosen": "Choose at least one claim to pay out.",
     "claim_receipt_needed": "Add a receipt, or say why there is none.",
@@ -1851,6 +1879,7 @@
     "detachedHint": "This session was changed separately; changes to the series leave it alone.",
     "changeFollowing": "Change this and following sessions",
     "edit": "Edit",
+    "editCancel": "Cancel",
     "save": "Save",
     "saved": "The activity was created.",
     "updated": "The change was saved.",
@@ -2057,7 +2086,13 @@
     "guests": "Guests",
     "addGuest": "Add a guest (a member of the club)",
     "guestPlaceholder": "Choose a member",
-    "suggested": "From the answer: {status}",
+    "answered": "Answered: {status}",
+    "everyoneIsHere": "Everyone who answered Coming is here",
+    "everyoneHint": "Marks only those who answered Coming and are not marked yet.",
+    "savedAtOnce": "Every tap is saved at once.",
+    "notSaved": "Not saved. Try again.",
+    "severalNotSaved": "Several marks were not saved. Try again.",
+    "guestAdd": "Add the guest",
     "save": "Save attendance",
     "saved": "Attendance was saved.",
     "stale": "{count, plural, one {# mark was} other {# marks were}} not saved: someone recorded a newer one.",
@@ -2302,7 +2337,6 @@
   "clubSettings": {
     "title": "Club settings",
     "saved": "The settings were saved.",
-    "mfaHint": "Saving needs a login with a second factor (MFA).",
     "timeZone": "Time zone",
     "defaultLocale": "Default language",
     "email": "Email",
@@ -2429,6 +2463,16 @@
         "changed": {
           "title": "The club's managers changed",
           "body": "{club}"
+        }
+      },
+      "manager": {
+        "invited": {
+          "title": "The operators have invited a new manager to {club}",
+          "body": "The operators of {product} sent an invitation to become club manager on {when}. It can be accepted from {date}. The explanation is in the club’s log. Is this wrong? Revoke it under Invitations, and write to the operators. The address is on {product}’s Privacy page."
+        },
+        "invitation_accepted": {
+          "title": "The operators’ invitation to {club} has been accepted",
+          "body": "Someone has accepted the invitation from the operators of {product} and is now a club manager. The invitation was sent on {when}. See who it is under Administrators. Is this wrong? End the role and write to the operators. The address is on {product}’s Privacy page."
         }
       },
       "privacy_policy": {
@@ -2937,6 +2981,16 @@
       "shown": {
         "title": "You or your child are shown on a website",
         "body": "See where, and take it away if you like. {club}"
+      }
+    },
+    "training": {
+      "hidden": {
+        "title": "“{title}” has been hidden",
+        "body": "Whoever runs {product} has hidden it from everyone outside the club. Open it to see why and what you can do. {club}"
+      },
+      "restored": {
+        "title": "“{title}” is shown again",
+        "body": "Whoever runs {product} has reconsidered. It is shared as it was before. {club}"
       }
     }
   },
@@ -3870,7 +3924,8 @@
       "reopened": "reopened",
       "imported": "imported",
       "refused": "refused",
-      "subscribed": "started watching"
+      "subscribed": "started watching",
+      "kept": "kept"
     },
     "actions": {
       "members_exported": "{actor} exported the member register",
@@ -3991,6 +4046,8 @@
       "training_item_shown": "{actor} showed an exercise or a session to the club's leaders",
       "training_item_archived": "{actor} archived an exercise or a session",
       "training_item_deleted": "{actor} deleted a draft of an exercise or a session",
+      "training_item_shared": "{actor} shared an exercise or a session with other clubs",
+      "training_item_withdrawn": "{actor} stopped sharing an exercise or a session with other clubs",
       "match_rule_note_changed": "{actor} changed the club's notes on some rules",
       "group_match_formats_changed": "{actor} chose how the group plays",
       "budget_created": "{actor} created a budget",
@@ -4066,8 +4123,20 @@
       "public_picture_face_hidden": "{actor} hid a face in a picture",
       "public_picture_reported": "A visitor reported a picture on the website",
       "public_picture_removed": "{actor} removed a picture from a post",
-      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on"
-    }
+      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on",
+      "shared_content_hidden": "{actor} hid something that a club shares",
+      "shared_content_kept": "{actor} left something that a club shares as it was",
+      "shared_content_restored": "{actor} showed something that a club shares again",
+      "club_manager_invited": "{actor} invited a club manager at the board’s request",
+      "invitation_resent": "{actor} sent an invitation again",
+      "account_sessions_ended": "{actor} logged a person out everywhere",
+      "job_retried": "{actor} ran failed jobs again",
+      "job_dropped": "{actor} dropped failed jobs",
+      "notification_retried": "{actor} sent messages again that had not arrived",
+      "platform_operator_changed": "{actor} changed what an operator may do",
+      "platform_operator_ended": "{actor} ended an operator’s task"
+    },
+    "explanation": "The operators’ explanation: {text}"
   },
   "groupAdmin": {
     "manageLink": "Members and owners",
@@ -4226,6 +4295,8 @@
     "queueBypassReason": "Reason for adding past the waiting list ({count} waiting)",
     "groupWaiting": "{count, plural, =0 {Nobody is waiting} one {# person waiting} other {# people waiting}}",
     "applyPlace": "Apply for a place",
+    "joinAnother": "Put another child in the queue",
+    "applyAnother": "Apply for a place for another child",
     "applyPlaceButton": "Send the application",
     "directOpen": "Places free: a leader admits the application",
     "closedGroup": "The group does not take applications; contact a leader.",
@@ -4590,7 +4661,9 @@
         "cancelled": "Cancelled",
         "other": "Other"
       },
-      "resend": "Email again"
+      "resend": "Email again",
+      "changeTrial": "Change the trial",
+      "credit": "Credit the invoice"
     },
     "nav": "Billing",
     "useCard": "Pay by card",
@@ -4932,19 +5005,19 @@
         "example": "For example, can download an invoice for the accounts."
       },
       "group_channels_create": {
-        "name": "Create channels in the group",
-        "description": "Can create chat channels in the group and choose who is in them. The child-safety rules always apply.",
-        "example": "For example, can create a “Match info” channel for the whole team or a channel for the coaches."
+        "name": "Create chats in the group",
+        "description": "Can create chats in the group and choose who is in them. The child-safety rules always apply.",
+        "example": "For example, can create a “Match info” chat for the whole team or a chat for the coaches."
       },
       "group_channels_manage": {
-        "name": "Manage the group's channels",
-        "description": "Can change the members of, and archive, channels others created in the group.",
-        "example": "For example, can remove a player who has left from the team's channels."
+        "name": "Manage the group's chats",
+        "description": "Can change who is in, and archive, chats others created in the group.",
+        "example": "For example, can remove a player who has left from the team's chats."
       },
       "club_channels_create": {
-        "name": "Create club channels",
-        "description": "Can create chat channels for the whole club, not tied to a group, and choose who is in them.",
-        "example": "For example, can create a channel for the board or for all leaders."
+        "name": "Create club chats",
+        "description": "Can create chats for the whole club, not tied to a group, and choose who is in them.",
+        "example": "For example, can create a chat for the board or for all leaders."
       },
       "club_safeguarding_handle": {
         "name": "Handle safeguarding reports",
@@ -5221,6 +5294,11 @@
         "description": "Can change and archive every exercise and training session in the club's library, also other people's.",
         "example": "For example, someone with the role can correct an exercise that a former leader wrote."
       },
+      "club_training_library_share": {
+        "name": "Share the training library with other clubs",
+        "description": "Can share the club's exercises and training sessions with all clubs, choose what others may do with them, and stop sharing.",
+        "example": "For example, the head coach can let other clubs copy a good training session."
+      },
       "club_public_posts_publish": {
         "name": "Publish on the club’s website",
         "description": "Can write news, and read and approve what the teams want to show everyone on the internet.",
@@ -5410,18 +5488,18 @@
   },
   "chat": {
     "nav": "Chat",
-    "title": "My channels",
-    "empty": "You are not in any chat yet. Each group's channels are on its page.",
+    "title": "My chats",
+    "empty": "You are not in any chat yet. Each group's chats are on its page.",
     "unread": "{count, plural, one {# unread} other {# unread}}",
     "noMessages": "No messages yet",
     "directWith": "Direct message",
-    "groupChannels": "Channels",
-    "groupChannelsHint": "The group's channel has everyone in the group. Anyone in the group can join open channels; closed ones are seen only by those added.",
-    "newChannel": "New channel",
-    "clubChannels": "Club channels",
+    "groupChannels": "Chats",
+    "groupChannelsHint": "The group's chat has everyone in the group. Anyone in the group can join open chats; closed ones are seen only by those added.",
+    "newChannel": "New chat",
+    "clubChannels": "Club chats",
     "name": "Name",
     "description": "Description (optional)",
-    "visibility": "Who sees the channel?",
+    "visibility": "Who sees the chat?",
     "visibilities": {
       "open": "Open: everyone in the group sees it and can join",
       "closed": "Closed: only the people you add"
@@ -5432,8 +5510,8 @@
     },
     "everyone": "Add everyone in the group",
     "chooseMembers": "Choose who is in it",
-    "create": "Create the channel",
-    "defaultChannel": "Group channel",
+    "create": "Create the chat",
+    "defaultChannel": "Group chat",
     "archived": "Archived",
     "members": "In this chat",
     "hiddenMembers": "{count, plural, one {# person with protected identity} other {# people with protected identity}}",
@@ -5446,7 +5524,8 @@
       "guardian_joined": "parent, joined",
       "leader_joined": "leader, joined",
       "group_tree": "in a group in the section",
-      "collection": "in a group in the collection"
+      "collection": "in a group in the collection",
+      "group_leader": "leads the group"
     },
     "offeredStatus": "offered, has not answered",
     "child": "child",
@@ -5543,7 +5622,18 @@
       "loading": "Loading …"
     },
     "addReaction": "More reactions",
-    "offlineReason": "Technical reason: {reason}"
+    "offlineReason": "Technical reason: {reason}",
+    "leadersChat": {
+      "name": "The leaders of {group}",
+      "from": "{name} to the leaders of {group}",
+      "write": "Write to the leaders",
+      "writeIn": "Write to the leaders of {group}",
+      "hint": "All the group's leaders get what you write and can answer, in one chat. Someone who becomes a leader later can read what is already there. When a child writes, the parents are included.",
+      "settingTitle": "Write to the leaders",
+      "settingIntro": "Members and parents can write to all the leaders of a group at once, from the group's and the activity's page. If you turn it off, chats that have already started remain.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "safeguarding": {
     "title": "Safeguarding cases",
@@ -5599,7 +5689,7 @@
   "chatHelp": {
     "children": {
       "title": "If you are a child",
-      "body": "You can chat with your teammates and make your own channels with them.\nIf a leader or another adult writes to you, your parents always join the same chat. No adult may be alone with you in a chat.\nYour parents can see which chats you are in. If they join, everyone in the chat sees it.\nIf something feels wrong, scary or mean: tap “Report”. The person you report will not know it was you. You can also always talk to a parent or leader you trust."
+      "body": "You can chat with your teammates and make your own chats with them.\nIf a leader or another adult writes to you, your parents always join the same chat. No adult may be alone with you in a chat.\nYour parents can see which chats you are in. If they join, everyone in the chat sees it.\nIf something feels wrong, scary or mean: tap “Report”. The person you report will not know it was you. You can also always talk to a parent or leader you trust."
     }
   },
   "documents": {
@@ -6357,6 +6447,7 @@
   "forms": {
     "saved": "Saved",
     "done": "Done",
+    "notSaved": "It could not be saved. Try again.",
     "copyWhat": "Copy {what}",
     "copied": "Copied",
     "link": "the link",
@@ -6839,7 +6930,9 @@
     "onPhone": "Saved on the phone. Will be sent shortly.",
     "sent": "Everything is sent.",
     "refused": "The marks were not accepted and have been removed. {reason}",
-    "newer": "Someone else marked this person later. Their mark is the one that counts."
+    "newer": "Someone else marked this person later. Their mark is the one that counts.",
+    "left": "{count, plural, one {# left to mark} other {# left to mark}}",
+    "early": "Attendance is not open yet. The marks stay on the phone and are sent when it opens."
   },
   "pictures": {
     "title": "Profile picture",
@@ -7814,7 +7907,7 @@
       "condition_not_met": "The condition was not met",
       "filter_not_met": "The filter did not match",
       "skipped_protected": "Skipped for a person with protected identity",
-      "skipped_child_channel": "Skipped: the channel has adults outside the child's group",
+      "skipped_child_channel": "Skipped: the chat has adults outside the child's group",
       "no_recipients": "No one to send to",
       "bulk": "A bulk change (import)",
       "daily_limit": "The day's limit of runs was reached",
@@ -7825,7 +7918,7 @@
       "declined": "Declined",
       "error": "An error occurred",
       "test": "Test to you",
-      "no_channel": "The group has no channel of its own"
+      "no_channel": "The group has no chat of its own"
     },
     "actions": {
       "message": "Send a message",
@@ -9470,6 +9563,85 @@
     "credits": "Based on",
     "creditLine": "{title} by {credit}, {licence}",
     "creditChanged": "changed",
+    "source": "Source",
+    "openLicence": "Read the terms",
+    "licences": {
+      "cc_by": "Free to use and change, name the source",
+      "cc_by_sa": "Free to use and change, share changes alike",
+      "view_only": "May be shown, not copied"
+    },
+    "licenceShort": {
+      "cc_by": "CC BY 4.0",
+      "cc_by_sa": "CC BY-SA 4.0",
+      "view_only": "may not be copied"
+    },
+    "licenceMeaning": {
+      "cc_by": "Others may copy it, change it and share it on. They must say who made it. The terms cannot be taken back.",
+      "cc_by_sa": "Others may copy it, change it and share it on. They must say who made it, and share what they make of it on the same terms. The terms cannot be taken back.",
+      "view_only": "Others can read it and put it in a training plan, but not copy or change it."
+    },
+    "gonePart": "The exercise is no longer there",
+    "goneHint": "It is no longer shared with other clubs. Remove the part or choose another exercise.",
+    "tabs": {
+      "label": "Whose exercises and sessions",
+      "own": "The club's",
+      "shared": "From other clubs"
+    },
+    "lookAtOthers": "Look at what other clubs share",
+    "shared": {
+      "title": "From other clubs",
+      "intro": "Exercises and training sessions that clubs on {product} have shared. Copy what you want to change, or choose it directly in a training plan.",
+      "by": "Shared by {club}",
+      "empty": "No club has shared anything yet.",
+      "searchOn": "Nothing matches among the most recently shared. Search older ones.",
+      "older": "Search older ones",
+      "back": "Back to what others share",
+      "copy": "Copy to a draft of your own",
+      "copyHint": "The copy is yours. It says whom it builds on.",
+      "noCopy": "{club} has chosen that it may be shown but not copied. You can put it in a training plan or a training session.",
+      "open": "Open the exercise",
+      "updated": "Shared {date}",
+      "report": "Report"
+    },
+    "share": {
+      "title": "Share with others",
+      "open": "Share with others",
+      "whoTitle": "Who sees it?",
+      "who": "It is visible as soon as you have shared it.",
+      "credit": "{club} is named as the source. Your name is not shown.",
+      "later": "Others do not see what you change afterwards until you share again.",
+      "parts": "The club's own exercises in the session are shared too, each on its own.",
+      "licenceTitle": "What may others do?",
+      "alikeOnly": "It builds on something whose changes are shared alike. That is why there is only one choice.",
+      "confirmTitle": "Check and share",
+      "previewHint": "This is how others see it.",
+      "rights": "The club has the right to share the text and the pictures.",
+      "submit": "Share",
+      "done": "Shared.",
+      "status": "Shared with other clubs since {date}: {licence}.",
+      "withdrawnStatus": "No longer shared with others.",
+      "hiddenStatus": "Whoever runs {product} has hidden it. Nobody outside the club sees it, and it cannot be shared again.",
+      "changedSince": "You have changed it since then. Others see the earlier version.",
+      "again": "Share again or change the terms",
+      "withdraw": "Stop sharing",
+      "withdrawHint": "Copies that others have made stay.",
+      "withdrawSession": "Copies that others have made stay. The session's exercises are still shared until you stop sharing each of them.",
+      "reaches": {
+        "clubs": "Clubs on {product}",
+        "public": "Everyone on the internet"
+      },
+      "reachMeaning": {
+        "clubs": "Leaders and members of all clubs that use {product}.",
+        "public": "It gets a page of its own that can be read without an account and found with a search engine. Clubs on {product} see it too."
+      },
+      "noNames": "There are no children's names.",
+      "picturesShowNobody": "The pictures show nobody who can be recognised.",
+      "statusPublic": "Shared with everyone since {date}: {licence}.",
+      "publicPage": "See the page that everyone sees",
+      "hiddenWhy": "Why: {ground}. Hidden {date}.",
+      "hiddenObject": "Do you think this is wrong? Write to whoever runs {product} and say why. If it is wrong, it is shown again.",
+      "hiddenContact": "Write to {email}"
+    },
     "noInstructions": "No description yet.",
     "note": "Note",
     "plan": {
@@ -9519,8 +9691,76 @@
       "photoRemove": "Remove the picture",
       "photoFailed": "The exercise is saved, but the picture could not be uploaded. Add it on the web.",
       "saveExercise": "Save and add",
+      "gone": "{count, plural, one {A part of the plan is} other {# parts of the plan are}} no longer shared with other clubs and cannot be shown.",
+      "source": "Show",
+      "searchOlder": "Search older ones",
       "allSports": "Show all exercises and sessions",
       "onlySport": "Showing what is for {name}."
+    },
+    "public": {
+      "title": "Exercises and training sessions",
+      "intro": "Clubs on {product} share them with everyone. Each one says what you may do with it.",
+      "all": "All exercises and sessions",
+      "empty": "No club has shared anything with everyone yet.",
+      "about": "This page uses no cookies and counts no visitors.",
+      "login": "Log in",
+      "copyHint": "Does your club use {product}? Log in to copy it or put it in a training plan."
+    },
+    "report": {
+      "title": "Report content",
+      "about": "You are reporting “{title}” from {club}.",
+      "what": "What is wrong?",
+      "reasons": {
+        "people": "It shows or names someone",
+        "copyright": "The text or the pictures belong to someone else",
+        "offensive": "It is offensive or unsuitable",
+        "dangerous": "The exercise is dangerous",
+        "other": "Something else"
+      },
+      "text": "Tell us more (needed if you choose “Something else”)",
+      "noNames": "Do not write the names of children.",
+      "email": "Email, if you want an answer",
+      "emailHint": "We use the address only for the answer and then delete it.",
+      "who": "Whoever runs {product} reads the report and decides. The club is not told who reported it.",
+      "submit": "Send",
+      "done": "Thank you. The report has been sent."
+    },
+    "review": {
+      "title": "Reported content",
+      "intro": "Exercises and training sessions that someone has reported, the oldest first. Nothing is hidden by itself.",
+      "open": "Waiting",
+      "decided": "Decided",
+      "queues": "Which reports",
+      "emptyOpen": "Nothing is waiting.",
+      "emptyDecided": "Nothing has been decided yet.",
+      "saved": "The decision is saved.",
+      "reported": "Reported {date}: {reason}",
+      "wantsAnswer": "Whoever reported it gets an answer by email when you have decided.",
+      "openReports": "{count, plural, one {One report is} other {# reports are}} waiting about this. Your decision settles them all.",
+      "states": {
+        "listed": "Shared now",
+        "withdrawn": "The club has stopped sharing it",
+        "hidden": "Hidden"
+      },
+      "reaches": {
+        "clubs": "Visible to clubs on {product}",
+        "public": "Visible to everyone on the internet"
+      },
+      "content": "The content",
+      "decision": "Decision",
+      "decisions": {
+        "hide": "Hide",
+        "keep": "Leave it",
+        "restore": "Show again"
+      },
+      "decidedAs": "{decision, select, hide {Hidden} keep {Left as it was} other {Shown again}} {date}: {reason}",
+      "which": "What is the decision about?",
+      "whole": "All of it: {title}",
+      "ground": "Why is it hidden?",
+      "reason": "Reason",
+      "reasonHint": "The club that shared it and whoever reported it read this. Do not write names.",
+      "submit": "Save the decision",
+      "effect": "What is hidden disappears everywhere at once, also from other clubs' training plans. Copies that clubs have made stay."
     }
   },
   "matchRules": {
@@ -10280,6 +10520,10 @@
       "start": {
         "title": "Get started with your club",
         "text": "From an empty club to the first team."
+      },
+      "operator": {
+        "title": "For you who run the service",
+        "text": "The operator console: helping clubs and keeping everything running."
       }
     }
   },
@@ -10288,7 +10532,7 @@
       "answer": "Answer whether you or your child is coming. You can change the answer until the deadline."
     },
     "attendance": {
-      "take": "Mark who is here and save. Those who have answered are already filled in from their answer, but the list counts only when you have saved it."
+      "take": "Tap what applies to each person. Every tap is saved at once. Choose “Everyone who answered Coming is here” first, and then change those who did not come."
     },
     "bookings": {
       "calendar": "Here you see when the facilities are taken, and you can ask for a time. An activity does not book its place by itself.",
@@ -10308,7 +10552,7 @@
     },
     "chat": {
       "child": "Here you see which chats your child is in. You read the messages only if you join, and then everyone in the chat sees it.",
-      "create": "Choose a name and who can see the channel. If an adult is in a channel with children, the children's parents are added automatically.",
+      "create": "Choose a name and who can see the chat. If an adult is in a chat with children, the children's parents are added automatically.",
       "mine": "Here are all the chats you are in, from all your groups and clubs.",
       "room": "Everyone in the chat sees what you write. If children are in it, their parents can see who is there and join themselves."
     },
@@ -10342,7 +10586,10 @@
       "library": "Search the exercises and training sessions that the club's leaders have written. Open one to read, copy or print it.",
       "write": "Write and save. Only you see the draft until you choose “Show to the club's leaders”.",
       "item": "This is how other leaders see it. Copy it if you want to make a version of your own.",
-      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series."
+      "plan": "Only the leaders see the plan. Choose exercises and sessions from the training library. A change on an activity is for that activity only, not the whole series.",
+      "share": "Choose who may see the exercise or session and what others may do with it, check it and share. They see it as it is now.",
+      "shared": "Read what other clubs have shared. Copy what you want to change.",
+      "report": "Say what is wrong. Those who run {product} read it and decide. The club is not told who you are."
     },
     "payouts": {
       "club": "This is where the club pays out approved claims, several at a time.",
@@ -10375,6 +10622,20 @@
     "accounting": {
       "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
       "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup."
+    },
+    "ops": {
+      "overview": "What waits for a decision or has gone wrong, and the way to where it is put right.",
+      "clubs": "The clubs by name and access. You see nothing about their members.",
+      "club": "Here you help a club that is stuck. Everything you do shows in the club’s own log.",
+      "requests": "Those who want to start a club here. The applicant gets your answer.",
+      "sessions": "Logs a person out on every device, for example when a phone is lost.",
+      "jobs": "What happens in the background: messages, cleaning and reminders. Fix the cause first, then run again.",
+      "applets": "How many clubs have each automation, and how often it fails.",
+      "backups": "When everything was last backed up, and whether it could be restored.",
+      "database": "What costs most in the database. The statements are shown without values.",
+      "hosting": "The name, the link and the logo show at the bottom of every page. Empty fields do not show.",
+      "operators": "Who runs the service and what each may do. Give nobody more than they need.",
+      "log": "Everything operators have done and why. The log cannot be changed."
     }
   },
   "budgets": {
@@ -10879,7 +11140,7 @@
       },
       "myChats": {
         "title": "Chat",
-        "words": "my channels message write talk"
+        "words": "my channels message write talk chats channel"
       },
       "myAnnouncements": {
         "title": "Read the noticeboard",
@@ -10993,6 +11254,10 @@
         "title": "Write a new exercise or session",
         "words": "drill create"
       },
+      "clubTrainingShared": {
+        "title": "Find exercises and sessions from other clubs",
+        "words": "shared copy training library"
+      },
       "clubEventNew": {
         "title": "Create an event",
         "words": "cup camp competition annual meeting party new"
@@ -11006,8 +11271,8 @@
         "words": "send information email news message all members"
       },
       "clubChannelNew": {
-        "title": "Create a chat channel in the club",
-        "words": "new"
+        "title": "Create a chat in the club",
+        "words": "new channel"
       },
       "clubGroupNew": {
         "title": "Create a group or a team",
@@ -11330,8 +11595,8 @@
         "words": "send information team email parents message"
       },
       "groupChannelNew": {
-        "title": "Create a chat channel for a group",
-        "words": "team new"
+        "title": "Create a chat for a group",
+        "words": "team new channel"
       },
       "groupDocuments": {
         "title": "A group’s documents",
@@ -11437,6 +11702,10 @@
         "title": "Review shared automations",
         "words": "operator applet"
       },
+      "opsSharedContent": {
+        "title": "Review reports of shared exercises",
+        "words": "operator hide complaint"
+      },
       "opsSources": {
         "title": "News sources for all clubs",
         "words": "operator watch"
@@ -11456,6 +11725,46 @@
       "clubAccountingObjects": {
         "title": "Cost centres and projects in the books",
         "words": "cost centre project profit centre dimension object cup team bookkeeping"
+      },
+      "opsOverview": {
+        "title": "The operator console",
+        "words": "operator status"
+      },
+      "opsClubs": {
+        "title": "All clubs, for operators",
+        "words": "operator suspend reopen manager"
+      },
+      "opsRequests": {
+        "title": "New clubs to approve",
+        "words": "operator application approve"
+      },
+      "opsSessions": {
+        "title": "Log someone out everywhere",
+        "words": "operator lost phone password"
+      },
+      "opsJobs": {
+        "title": "Jobs that have failed",
+        "words": "operator scheduled emails"
+      },
+      "opsBackups": {
+        "title": "Backups",
+        "words": "operator restore"
+      },
+      "opsDatabase": {
+        "title": "The state of the database",
+        "words": "operator disk statements indexes"
+      },
+      "opsAppletUse": {
+        "title": "How the clubs’ automations are doing",
+        "words": "operator pause applet"
+      },
+      "opsOperators": {
+        "title": "Operators and what they may do",
+        "words": "operator appoint support"
+      },
+      "opsLog": {
+        "title": "What the operators have done",
+        "words": "operator log history"
       }
     }
   },
@@ -11570,6 +11879,318 @@
         "administration": "Administration: members, roles, money and everything else in one place",
         "own": "Your own details, your language and your notifications are in the menu with your name."
       }
+    }
+  },
+  "ops": {
+    "title": "Operator console",
+    "more": "Show more",
+    "nav": {
+      "groups": {
+        "clubs": "Clubs",
+        "billing": "Billing",
+        "maintenance": "Maintenance",
+        "automations": "Automations and sources",
+        "content": "Shared content",
+        "operators": "Operators"
+      },
+      "links": {
+        "clubs": "All clubs",
+        "requests": "New clubs",
+        "clubTypes": "Club types",
+        "sessions": "Log someone out",
+        "billing": "Subscriptions and invoices",
+        "jobs": "Jobs",
+        "backups": "Backups",
+        "database": "Database",
+        "plugins": "Plugins",
+        "networks": "Suspicious networks",
+        "applets": "How they do",
+        "reviews": "To review",
+        "sources": "Watched sources",
+        "sharedContent": "Reported content",
+        "operators": "Who may do what",
+        "log": "What has been done",
+        "overview": "Right now",
+        "hosting": "Who runs the service"
+      }
+    },
+    "reason": {
+      "label": "Internal reason",
+      "help": "Only the operators read this. Write no names or personal details."
+    },
+    "overview": {
+      "decisions": "Waiting for a decision",
+      "problems": "Needs attention",
+      "fine": "Nothing to report: {what}.",
+      "supportOnly": "You have support. You see nothing about a club until it has given you access itself.",
+      "version": "Version {version}.",
+      "versionSince": "Version {version}, running since {date}."
+    },
+    "issues": {
+      "creation_requests": "{count, plural, one {# new club} other {# new clubs}} to approve",
+      "applet_reviews": "{count, plural, one {# automation} other {# automations}} to review",
+      "shared_content_reports": "{count, plural, one {# report} other {# reports}} about shared content",
+      "clubs_without_manager": "{count, plural, one {# club} other {# clubs}} without a club manager",
+      "operator_invitations": "{count, plural, one {# club} other {# clubs}} with an unanswered invitation from the operators",
+      "jobs_failed": "{count, plural, one {# job has} other {# jobs have}} failed",
+      "emails_failed": "{count, plural, one {# message} other {# messages}} did not arrive in the last week",
+      "jobs_late": "{count, plural, one {# scheduled job has} other {# scheduled jobs have}} not run on time",
+      "backup": "The backups need a look",
+      "vacuum": "The database’s cleaning is falling behind",
+      "statements": "{count, plural, one {# database statement} other {# database statements}} became much dearer yesterday",
+      "disk": "The disk is filling up",
+      "status_old": "The numbers are old: the background jobs seem to have stopped",
+      "invoices_overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
+      "payments_failed": "{count, plural, one {# card payment has} other {# card payments have}} failed"
+    },
+    "fine": {
+      "creation_requests": "new clubs",
+      "applet_reviews": "automations to review",
+      "shared_content_reports": "reports about shared content",
+      "clubs_without_manager": "club managers",
+      "operator_invitations": "the operators’ invitations",
+      "jobs_failed": "jobs",
+      "emails_failed": "messages",
+      "jobs_late": "scheduled jobs",
+      "backup": "backups",
+      "vacuum": "the database’s cleaning",
+      "statements": "database statements",
+      "disk": "the disk",
+      "status_old": "the background jobs",
+      "invoices_overdue": "invoices",
+      "payments_failed": "card payments"
+    },
+    "accessStates": {
+      "active": "Open",
+      "read_only": "Read only",
+      "suspended": "Suspended"
+    },
+    "clubs": {
+      "title": "Clubs",
+      "search": "Search by name",
+      "state": "Access",
+      "allStates": "All",
+      "noManager": "Without a club manager",
+      "invited": "With an invitation from the operators",
+      "show": "Show",
+      "empty": "No club matches.",
+      "club": "Club",
+      "members": "Members",
+      "managers": "Club managers",
+      "storage": "Files",
+      "since": "Created",
+      "nightly": "The numbers are counted once a night."
+    },
+    "club": {
+      "failedJobs": "Failed jobs",
+      "actions": "What operators have done",
+      "done": {
+        "access": "The access is changed.",
+        "invited": "The invitation is sent.",
+        "resent": "The invitation is sent again.",
+        "grace": "The club has more time."
+      },
+      "manager": {
+        "title": "Invite a club manager",
+        "intro": "When the last club manager is gone, the board can ask for a new one in writing. Check that the request really comes from the board. The club sees in its log that the invitation was sent. If a manager is still there, they are told at once and have a week to say no.",
+        "openOurs": "Invited by an operator on {sent}. Valid until {until}.",
+        "openClubs": "Invited by the club on {sent}. Valid until {until}.",
+        "opens": "Can be accepted from {date}.",
+        "active": "Somebody who manages the club has been active since the invitation was sent. Contact the board again.",
+        "inactive": "Nobody who manages the club has been active since the invitation was sent.",
+        "resend": "Send again",
+        "email": "Email address",
+        "request": "The board’s request: its date and how it came",
+        "invite": "Invite"
+      },
+      "grace": {
+        "title": "Time to get two club managers",
+        "until": "The club has until {date}.",
+        "extended": "The club has been given more time, until {date}. That is possible once.",
+        "extend": "Give more time"
+      },
+      "access": {
+        "title": "Access",
+        "intro": "Nothing is deleted. In a suspended club, one can only export one’s data.",
+        "set": {
+          "active": "Open the club",
+          "read_only": "Allow reading only",
+          "suspended": "Suspend the club"
+        }
+      }
+    },
+    "requests": {
+      "title": "New clubs",
+      "decided": "The decision is saved and the applicant is told.",
+      "empty": "Nobody is waiting for a decision.",
+      "asked": "Asked on {date}. Web address: {address}",
+      "message": "Answer to the applicant",
+      "messageHelp": "The applicant gets the answer at once. If you approve, it is also in the new club’s log.",
+      "approve": "Approve",
+      "reject": "Refuse"
+    },
+    "sessions": {
+      "title": "Log someone out everywhere",
+      "intro": "For someone who has lost their phone or whose password has leaked. First check that it is the right person asking. They can log in again at once, so ask them to change their password.",
+      "email": "The address the person logs in with",
+      "end": "Log out everywhere",
+      "ended": "Done. If anyone logs in with that address, they are now logged out everywhere."
+    },
+    "jobs": {
+      "title": "Jobs",
+      "failed": "Failed",
+      "noneFailed": "Nothing has failed.",
+      "failedCount": "{count, plural, one {# time} other {# times}}{clubs, plural, =0 {} one { in # club} other { in # clubs}}, last on {last}",
+      "lastFailed": "Last on {last}",
+      "retry": "Run again",
+      "drop": "Drop",
+      "sendAgain": "Send again",
+      "done": {
+        "retried": "The jobs run again.",
+        "dropped": "The jobs are dropped.",
+        "sent": "The messages are sent again."
+      },
+      "causes": {
+        "mail": "the mail server did not answer as it should",
+        "virus_scan": "the virus scanner did not answer",
+        "storage": "the file storage did not answer as it should",
+        "connection": "a service could not be reached",
+        "input": "the data could not be read",
+        "database": "the database refused",
+        "settings": "a setting is missing on the server",
+        "other": "something else, see the server’s log",
+        "unknown": "unknown cause"
+      },
+      "channels": {
+        "email": "{count, plural, one {# email was} other {# emails were}} not sent",
+        "push": "{count, plural, one {# push notification was} other {# push notifications were}} not sent"
+      },
+      "scheduled": "Scheduled jobs",
+      "noWorker": "No jobs have been registered yet. Are the background jobs running?",
+      "job": "Job",
+      "schedule": "Schedule (UTC)",
+      "lastRun": "Last run",
+      "result": "Result",
+      "late": "Has not run on time",
+      "notYet": "Not yet",
+      "ok": "Went well",
+      "failures": "Failed, {count, plural, one {# time} other {# times in a row}}"
+    },
+    "applets": {
+      "title": "The clubs’ automations",
+      "intro": "If an automation causes trouble, you can pause it for everyone. The clubs see that it is paused. When you allow it again, each club turns its own on.",
+      "saved": "Saved.",
+      "paused": "paused for everyone",
+      "official": "From {product}",
+      "numbers": "{clubs, plural, one {# club has} other {# clubs have}} it. Last week: {runs, plural, one {# run} other {# runs}}, {failed, plural, =0 {none failed} one {# failed ({share})} other {# failed ({share})}}.",
+      "unused": "No club has it.",
+      "pause": "Pause for everyone",
+      "allow": "Allow again",
+      "reasonShown": "The operators and the club that made it read this. Write no names."
+    },
+    "backups": {
+      "title": "Backups",
+      "fine": "Everything is backed up as it should be.",
+      "what": "What",
+      "lastSuccess": "Last succeeded",
+      "size": "Size",
+      "kinds": {
+        "database": "The database",
+        "monthly": "The database, monthly copy",
+        "files": "The files",
+        "ledger": "The list of erased people",
+        "vault": "The copy that cannot be changed"
+      },
+      "verification": "Trial restore",
+      "onServer": "Making a copy now, or restoring one, is done on the server.",
+      "warnings": {
+        "backups_disabled": "Backups are turned off on the server.",
+        "database_never_backed_up": "The database has never been backed up.",
+        "database_backup_stale": "The database’s latest copy is too old.",
+        "database_backup_failed": "The database’s latest backup failed.",
+        "files_backup_stale": "The files’ latest copy is too old.",
+        "files_backup_failed": "The files’ latest backup failed.",
+        "vault_backup_stale": "The copy that cannot be changed is too old.",
+        "vault_backup_failed": "The copy that cannot be changed failed last time.",
+        "restore_never_verified": "Nobody has tried to restore a copy.",
+        "restore_verification_stale": "It is too long since a copy was restored as a trial.",
+        "restore_verification_failed": "The latest trial restore failed."
+      }
+    },
+    "database": {
+      "title": "The database",
+      "size": "Size",
+      "disk": "Free on the disk",
+      "diskFree": "{free} ({share})",
+      "cleaning": "Cleaning",
+      "behind": "Is falling behind",
+      "keepsUp": "Keeps up",
+      "measured": "Measured",
+      "period": "Period",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "empty": "There are no measurements yet. They are made every night.",
+      "statements": "The statements that cost most",
+      "cost": "{share} of the time: {calls} times, {ms} ms and {pages} pages each",
+      "slower": "much slower than before",
+      "morePages": "reads much more than before",
+      "unused": "Indexes that no statement uses",
+      "noneUnused": "Every index is used.",
+      "unusedSince": "Measured since {date}. Some are used only once a year.",
+      "tables": "Large tables read from beginning to end",
+      "table": "Table",
+      "scans": "Times",
+      "rows": "Rows"
+    },
+    "operators": {
+      "title": "Operators",
+      "may": "May do",
+      "unnamed": "Without a name",
+      "you": "you",
+      "since": "since {date}",
+      "volunteerSigned": "volunteer, confidentiality agreement {date}",
+      "change": "Change what the operator may do",
+      "save": "Save",
+      "end": "End the task",
+      "appoint": "Appoint an operator",
+      "appointIntro": "The person must have logged in once and needs two-step verification to open the console.",
+      "email": "The address the person logs in with",
+      "label": "Short name",
+      "labelHelp": "This is what the other operators see, for example “Maintenance” or “Support 2”.",
+      "volunteer": "Works as a volunteer: gets support only, and only after signing the confidentiality agreement",
+      "agreement": "Agreement signed on (volunteers)",
+      "done": {
+        "added": "The operator is appointed.",
+        "saved": "Saved. It applies at once.",
+        "ended": "The task is ended. It applies at once."
+      }
+    },
+    "capabilities": {
+      "support": "Support",
+      "clubs": "Clubs",
+      "billing": "Billing",
+      "messages": "Announcements",
+      "maintenance": "Maintenance",
+      "operators": "Operators"
+    },
+    "capabilityHelp": {
+      "support": "Help a club that has given access itself.",
+      "clubs": "Approve new clubs, suspend and reopen, invite a club manager, log someone out.",
+      "billing": "Subscriptions, invoices and payments.",
+      "messages": "Write to the clubs. Its pages do not exist yet.",
+      "maintenance": "Jobs, backups, the database, automations and plugins.",
+      "operators": "Appoint other operators and see what everyone has done."
+    },
+    "log": {
+      "title": "What operators have done",
+      "empty": "Nothing yet.",
+      "someone": "An operator",
+      "club": "Open the club",
+      "internal": "Internal: {text}",
+      "told": "To the club: {text}"
+    },
+    "explanation": {
+      "label": "Explanation to the club",
+      "help": "Those who manage the club read this in the club’s log. Write no names."
     }
   }
 }

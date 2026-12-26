@@ -681,6 +681,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       owners_can_appoint_co_owners: "name_only",
       group_owners_admit_to_club: "name_only",
       hide_minor_pictures: "name_only",
+      write_to_leaders: "name_only",
       match_playing_time: "name_only",
       match_score: "name_only",
       match_notes: "name_only",
@@ -797,6 +798,7 @@ export const HISTORY_POLICY: readonly TablePolicy[] = [
       max_uses: "name_only",
       uses: "name_only",
       created_by_person_id: "hidden",
+      by_operator: "hidden",
       accepted_by_person_id: "hidden",
       accepted_at: "name_only",
       revoked_at: datetime("revoked_at"),
@@ -893,6 +895,7 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "how far a new club has come in its guide (ADR 0087): names of steps, no people and no settings",
   "public.people_merges": "global merge bookkeeping; its effect shows on the merged records",
   "public.platform_operators": "the platform's operators; never shown to clubs",
+  "public.platform_operator_capabilities": "what the operators may do; never shown to clubs",
   "public.suspicious_networks": "the operators' address ranges (S.1); never shown to clubs",
   "public.hosting_organizations":
     "the installation's hosting organisation (global, operators); changes are in the audit log (hosting_organization.*)",
@@ -1168,6 +1171,13 @@ export const NEVER_SHOWN: Readonly<Record<string, string>> = {
     "an activity's training plan (no personal data): on its page (activity.training_plans.changed)",
   "public.series_training_plans":
     "a series' training plans (no personal data): on its page (activity.series.training_plans_changed)",
+  "public.training_publications":
+    "which versions a club has shared (IDs only): on the item's page (training_item.shared, .withdrawn)",
+  "public.shared_training_items":
+    "what clubs have shared (texts, the club's name, no people): on the shared item's page",
+  "public.shared_training_versions":
+    "each shared version (texts and credits, never changed): on the shared item's page",
+  "public.shared_training_pictures": "a shared version's pictures: on the shared item's page",
   // Match documentation (P3.22, ADR 0072).
   "public.match_formats":
     "the club's own sport formats (no personal data): in the format editor (match_format.*)",

@@ -13,7 +13,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { sql } from "@laganda/db";
+import type { OperatorAppointment } from "@laganda/db/admin";
 import {
+  addOperator,
   cheapestCost,
   costDetails,
   createTestDatabase,
@@ -93,6 +95,12 @@ let ids: {
   exercise: string;
   exerciseVersion: string;
   trainingPicture: string;
+  /** The session as SVK has shared it (part C). */
+  sessionVersion: string;
+  sharedItem: string;
+  sharedVersion: string;
+  sharedSlug: string;
+  sharedReport: string;
   /** The next training of F2017's series, which has a plan from the series (P3.13 part B). */
   planned: string;
   sheetVersion: string;
@@ -125,6 +133,8 @@ interface Case {
   settled?: number;
   /** The token carries a second factor (club managers' audit log, P1.9). */
   mfa?: boolean;
+  /** The caller's address: a route with a limit of its own per address is asked more often than that. */
+  from?: () => string;
   /**
    * Puts the data back before each request and once after the last (not
    * measured): a write that cannot repeat, leaving nothing for the other cases.
@@ -242,6 +252,7 @@ async function resetPublicPage(): Promise<void> {
 const POST_SLUG = "budget-1";
 const publicPost = { id: "", picture: "" };
 let edits = 0;
+let visitors = 0;
 
 /**
  * Erik's posts of F2017 (P3.11 part B), published in the past hours
@@ -736,6 +747,7 @@ const CASES: Case[] = [
       `/api/v1/groups/${key("svk-f2017")}/attendance?from=${daysFromNow(-30)}&to=${daysFromNow(0)}&limit=1`,
     // The sessions and their marks; the member statistics' page is one person
     // (limit=1). Measured 16 statements, 230→534 pages; P2.8: 17, 250→599.
+    // P3.34: who lacks a mark, in the statement that says what has any: 17, 348→632.
     statements: 17,
     pages: 660,
   },
@@ -1113,6 +1125,141 @@ const CASES: Case[] = [
         ids.trainingPicture,
       ]);
     },
+  },
+  // Shared between clubs (part C): the newest page by the list's index, SVK's
+  // session with its six exercises, a copy of it, and sharing it with them.
+  {
+    route: "GET /api/v1/shared-training-items",
+    persona: "ahmed",
+    method: "GET",
+    url: () => "/api/v1/shared-training-items?limit=20",
+    // Measured 1→4 pages.
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "GET /api/v1/shared-training-items/{sharedItemId}",
+    persona: "ahmed",
+    method: "GET",
+    url: () => `/api/v1/shared-training-items/${ids.sharedItem}`,
+    // Measured 27→51 pages.
+    statements: 3,
+    pages: 75,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/training-items/from-shared",
+    persona: "ahmed",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("ikn")}/training-items/from-shared`,
+    body: () => ({ sharedVersionId: ids.sharedVersion, title: "Budget" }),
+    // Measured 322→402 pages.
+    statements: 11,
+    pages: 600,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM training_items WHERE title = 'Budget'");
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    // Under another licence: everything is written anew.
+    route: "POST /api/v1/clubs/{clubId}/training-items/{itemId}/publication",
+    persona: "erik",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/publication`,
+    body: () => ({
+      ifVersion: ids.sessionVersion,
+      reach: "public",
+      licence: "cc-by-sa-4.0",
+      confirmRights: true,
+      confirmNoNames: true,
+      confirmPicturesShowNobody: true,
+    }),
+    // Measured 281→558 pages.
+    statements: 19,
+    pages: 835,
+    reset: async () => {
+      // The showing case above leaves it archived.
+      await t.query("admin", "UPDATE training_items SET status = 'club' WHERE id = $1", [
+        ids.session,
+      ]);
+      await t.query(
+        "admin",
+        "UPDATE shared_training_items SET current_version_id = $2, licence = 'cc-by-4.0' WHERE id = $1",
+        [ids.sharedItem, ids.sharedVersion],
+      );
+      await t.query(
+        "admin",
+        `WITH gone AS (DELETE FROM training_publications p USING shared_training_versions v
+           WHERE v.id = p.shared_version_id AND v.licence = 'cc-by-sa-4.0' RETURNING v.id)
+         DELETE FROM shared_training_versions WHERE id IN (SELECT id FROM gone)`,
+      );
+      await forgetTrainingEvents();
+    },
+  },
+  {
+    route: "DELETE /api/v1/clubs/{clubId}/training-items/{itemId}/publication",
+    persona: "erik",
+    method: "DELETE",
+    url: () => `/api/v1/clubs/${key("svk")}/training-items/${ids.session}/publication`,
+    // Measured 41→45 pages.
+    statements: 3,
+    pages: 70,
+    reset: async () => {
+      await t.query("admin", "UPDATE shared_training_items SET status = 'listed' WHERE id = $1", [
+        ids.sharedItem,
+      ]);
+      await forgetTrainingEvents();
+    },
+  },
+  // Shared with everyone (part D): the list and SVK's session as visitors read
+  // them, a report without an account, and the operators' queue.
+  {
+    route: "GET /api/v1/public/training-items",
+    persona: null,
+    method: "GET",
+    url: () => "/api/v1/public/training-items?limit=20",
+    statements: 1,
+    pages: 10,
+  },
+  {
+    route: "GET /api/v1/public/training-items/{slug}",
+    persona: null,
+    method: "GET",
+    url: () => `/api/v1/public/training-items/${ids.sharedSlug}`,
+    statements: 4,
+    pages: 75,
+  },
+  {
+    route: "POST /api/v1/public/training-items/{slug}/reports",
+    persona: null,
+    method: "POST",
+    url: () => `/api/v1/public/training-items/${ids.sharedSlug}/reports`,
+    body: () => ({ reason: "people" }),
+    from: () => `198.51.100.${(visitors = (visitors % 250) + 1)}`,
+    // Measured 10→14 pages.
+    statements: 2,
+    pages: 30,
+    reset: async () => {
+      await t.query("admin", "DELETE FROM shared_content_reports WHERE reason = 'people'");
+    },
+  },
+  {
+    route: "GET /api/v1/ops/shared-content-reports",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/shared-content-reports",
+    mfa: true,
+    statements: 1,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/shared-content-reports/{reportId}",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/shared-content-reports/${ids.sharedReport}`,
+    mfa: true,
+    statements: 5,
+    pages: 120,
   },
   // Plans (P3.13 part B): F2017's next training with the session its series has,
   // whole with six exercises; the series' plan by date; and choosing others.
@@ -2571,7 +2718,7 @@ const CASES: Case[] = [
     statements: 2,
     pages: 10,
   },
-  // Chat (P2.1): "Mina kanaler", a group's channels, a chat and its pages,
+  // Chat (P2.1): "Mina chattar", a group's channels, a chat and its pages,
   // sending, read receipts. SVK F2017's team channel as Erik.
   {
     route: "GET /api/v1/me/chats",
@@ -2597,6 +2744,32 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/chats`,
     statements: 9,
     pages: 160,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/leaders-chat`,
+    statements: 2,
+    pages: 160,
+  },
+  {
+    // Whether "Send message" is shown on a person's page: a parent and the coach (P3.33).
+    route: "GET /api/v1/clubs/{clubId}/direct-chats/{personId}",
+    persona: "anna",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/direct-chats/${key("erik")}`,
+    statements: 2,
+    pages: 110,
+  },
+  {
+    route: "POST /api/v1/clubs/{clubId}/groups/{groupId}/leaders-chat",
+    // The chat he has (the seed's): found by its index, its leaders brought up to date.
+    persona: "mikael",
+    method: "POST",
+    url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/leaders-chat`,
+    statements: 18,
+    pages: 560,
   },
   {
     route: "GET /api/v1/clubs/{clubId}/chats/{chatId}",
@@ -3192,6 +3365,93 @@ const CASES: Case[] = [
     mfa: true,
     statements: 1,
     pages: 50,
+  },
+  // The operator console's pages (P3.26 part B): they read last night's
+  // numbers and the failed jobs, never the clubs' large tables.
+  {
+    route: "GET /api/v1/ops/overview",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/overview",
+    mfa: true,
+    // Twelve of them are the backup status (the last run of each kind).
+    statements: 17,
+    pages: 40,
+  },
+  {
+    route: "GET /api/v1/ops/clubs",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/clubs?limit=50",
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/clubs/{clubId}",
+    persona: "operator",
+    method: "GET",
+    url: () => `/api/v1/ops/clubs/${key("svk")}`,
+    mfa: true,
+    // Also with an open invitation from an operator: its waiting time and whether it was seen.
+    statements: 6,
+    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/ops/club-creation-requests",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/club-creation-requests?status=pending&limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/ops/jobs",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/jobs",
+    mfa: true,
+    statements: 3,
+    // The job queue is read whole: here everything the seed enqueued, no worker running.
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/ops/applets",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/applets?limit=50",
+    mfa: true,
+    statements: 2,
+    pages: 70,
+  },
+  {
+    route: "GET /api/v1/ops/database-report",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/database-report?days=7",
+    mfa: true,
+    statements: 2,
+    pages: 30,
+  },
+  {
+    route: "GET /api/v1/ops/operators",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/operators",
+    mfa: true,
+    statements: 1,
+    pages: 20,
+  },
+  {
+    route: "GET /api/v1/ops/operator-actions",
+    persona: "operator",
+    method: "GET",
+    url: () => "/api/v1/ops/operator-actions?limit=50",
+    mfa: true,
+    statements: 1,
+    pages: 20,
   },
   // Dietary needs (P3.4): mine and my wards' (the app's settings), a
   // parent saves and withdraws a child's, the team's list for its leaders.
@@ -3842,6 +4102,12 @@ function dutyPeriod(): string {
 }
 
 const NOT_HERE: Record<string, string> = {
+  // Shared training content (P3.13 part D).
+  "GET /api/v1/public/training-items/{slug}/pictures/{pictureId}/{size}":
+    "one query by the slug's and the picture's keys, then the object storage (training-sharing tests)",
+  "POST /api/v1/shared-training-items/{sharedItemId}/reports": "as a visitor's (measured above)",
+  "POST /api/v1/ops/shared-content-reports/{reportId}/decision":
+    "a rare write by key: the item and its open reports by their index, audit and outbox",
   // Groups, money and duties in the app (P3.2 part C): writes the web makes
   // too, covered by the waitlists, expenses and duties tests; each reads or
   // locks its row by key, checks its policy and writes with audit and history.
@@ -4074,6 +4340,7 @@ async function measure(c: Case): Promise<StatementCost> {
         url: c.url(),
         headers: { ...headers, ...c.headers?.() },
         ...(c.body ? { payload: c.body() } : {}),
+        ...(c.from ? { remoteAddress: c.from() } : {}),
       } satisfies InjectOptions);
     const refused = res.statusCode >= 300 && res.statusCode !== 304;
     expect(refused, `${c.route}: ${res.statusCode} ${res.body.slice(0, 200)}`).toBe(false);
@@ -4802,8 +5069,8 @@ beforeAll(async () => {
       ),
     }),
     clock: new SeedClock(),
-    addPlatformOperator: async (personId: string) => {
-      await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [personId]);
+    addPlatformOperator: async (personId: string, appointment?: OperatorAppointment) => {
+      await addOperator(t, personId, appointment);
     },
     admin: async (sql: string) => {
       await t.query("admin", sql);
@@ -4811,6 +5078,16 @@ beforeAll(async () => {
     billingEnabled: BILLING,
   };
   await seed(env, { scenario: "demo", data });
+  // An operator's open invitation (P3.26): what an operator and the club's
+  // managers read about it.
+  await t.query(
+    "admin",
+    `INSERT INTO invitations (club_id, kind, email, token_hash, role_preset, expires_at, max_uses,
+       created_by_person_id, by_operator)
+     VALUES ($1, 'email', 'budget@example.test', 'budget', 'club_manager',
+       now() + interval '14 days', 1, $2, true)`,
+    [key("svk"), key("anna")],
+  );
   // With billing on, IK Norrbacka is on the free plan, which has no file
   // archive (402): the documents cases measure it on the standard plan.
   if (BILLING) {
@@ -4960,17 +5237,32 @@ beforeAll(async () => {
     [key("sjs")],
   );
   const training = await t.query<
-    Pick<typeof ids, "session" | "exercise" | "exerciseVersion" | "trainingPicture" | "planned">
+    Pick<
+      typeof ids,
+      | "session"
+      | "sessionVersion"
+      | "sharedItem"
+      | "sharedVersion"
+      | "sharedSlug"
+      | "sharedReport"
+      | "exercise"
+      | "exerciseVersion"
+      | "trainingPicture"
+      | "planned"
+    >
   >(
     "admin",
     `WITH p AS (INSERT INTO training_pictures (club_id, content_type, size, uploaded_by_person_id)
        VALUES ($1, 'image/png', 2000, $2) RETURNING id)
-     SELECT s.id AS session, e.id AS exercise, e.current_version_id AS "exerciseVersion",
+     SELECT s.id AS session, s.current_version_id AS "sessionVersion",
+       tp.shared_item_id AS "sharedItem", tp.shared_version_id AS "sharedVersion",
+       (SELECT slug FROM shared_training_items WHERE id = tp.shared_item_id) AS "sharedSlug",
+       (SELECT r.id FROM shared_content_reports r WHERE r.shared_item_id = tp.shared_item_id LIMIT 1) AS "sharedReport", e.id AS exercise, e.current_version_id AS "exerciseVersion",
        p.id AS "trainingPicture",
        (SELECT a.id FROM activities a WHERE a.series_id = $3 AND a.starts_at > now() + interval '1 day'
         ORDER BY a.starts_at LIMIT 1) AS planned
-     FROM p, training_items s, training_items e
-     WHERE s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
+     FROM p, training_items s, training_items e, training_publications tp
+     WHERE tp.version_id = s.current_version_id AND s.club_id = $1 AND s.kind = 'session' AND e.club_id = $1
        AND e.title = 'Fingerslag i trianglar'`,
     [key("svk"), key("erik"), DEMO_ACTIVITY_IDS.svkF2017Series],
   );
@@ -5069,6 +5361,20 @@ beforeAll(async () => {
        RETURNING id, club_id, current_version_id)
      INSERT INTO training_item_versions (id, club_id, item_id, number, content)
      SELECT current_version_id, club_id, id, 1, '{"title": "Budget"}' FROM i`,
+    [data.clubs.map((c) => c.id)],
+  );
+  // What the load clubs have shared (part C), older and newer than SVK's.
+  await t.query(
+    "admin",
+    `WITH n AS (
+       SELECT c.id AS club, uuidv7(CASE WHEN n % 2 = 0 THEN interval '-1 year' ELSE interval '1 hour' END) AS id,
+         uuidv7() AS version, n
+       FROM clubs c, generate_series(1, 200) n WHERE NOT c.id = ANY ($1::uuid[])),
+     v AS (INSERT INTO shared_training_versions (id, item_id, number, licence, content, checksum)
+       SELECT version, id, 1, 'cc-by-4.0', '{"title": "Budget"}', repeat('a', 64) FROM n)
+     INSERT INTO shared_training_items (id, publisher_club_id, publisher_name, kind, reach,
+       current_version_id, licence, title, language)
+     SELECT id, club, 'Budget', 'exercise', 'clubs', version, 'cc-by-4.0', 'Budget boll ' || n, 'sv' FROM n`,
     [data.clubs.map((c) => c.id)],
   );
   // VACUUM as well: a measurement must not depend on whether autovacuum has

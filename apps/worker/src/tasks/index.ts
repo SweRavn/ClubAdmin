@@ -61,6 +61,7 @@ import { deleteHostingLogoTask, processHostingLogoTask } from "./hosting.ts";
 import { joiningRetentionTask } from "./joining.ts";
 import { deleteNoteAudioTask, matchNotesRetentionTask, noteAudioTask } from "./match-notes.ts";
 import { expireMemberExportsTask, memberExportTask, purgeMemberImportsTask } from "./members.ts";
+import { consoleNumbersTask } from "./operator-console.ts";
 import { paymentsRetentionTask, renderReceiptTask } from "./payments.ts";
 import {
   cleanupTask as pictureCleanupTask,
@@ -87,10 +88,12 @@ import {
   duePublicPostsTask,
   publicPagesRetentionTask,
 } from "./public-posts.ts";
+import { sharedContentReportsRetentionTask } from "./shared-content.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import {
   cleanupTrainingPicturesTask,
+  copyTrainingPicturesTask,
   deleteTrainingPictureObjectsTask,
   processTrainingPictureTask,
 } from "./training-pictures.ts";
@@ -188,7 +191,9 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       defaultCountry: deps.defaultCountry ?? "SE",
     }),
     "ops:backup_metrics": backupMetricsTask(deps.db),
-    "ops:database_metrics": databaseMetricsTask(deps.db),
+    "ops:database_metrics": databaseMetricsTask(deps.db, Boolean(deps.billing)),
+    // Per club and applet, for the operator console (P3.26).
+    "ops:console_numbers": consoleNumbersTask(deps.db, deps.privacy?.auditRetentionMonths ?? 24),
     // What statements, indexes and tables cost per day (P3.26).
     "ops:database_statistics": databaseStatisticsTask(deps.db, deps.privacy?.retentionDb ?? null),
     "audit:stream": auditStreamTask(deps.db, deps.auditStreamStorage ?? null),
@@ -264,6 +269,10 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       storage: deps.storage ?? null,
       scanner: deps.scanner ?? null,
     }),
+    "training:copy_pictures": copyTrainingPicturesTask({
+      db: deps.db,
+      storage: deps.storage ?? null,
+    }),
     "training:delete_picture_objects": deleteTrainingPictureObjectsTask(deps.storage ?? null),
     "training:cleanup_pictures": cleanupTrainingPicturesTask(deps.db),
     "hosting:process_logo": processHostingLogoTask({
@@ -272,6 +281,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       scanner: deps.scanner ?? null,
     }),
     "hosting:delete_logo": deleteHostingLogoTask(deps.storage ?? null),
+    // Reports of shared content, 12 months after they were decided (part D).
+    "training:reports_retention": sharedContentReportsRetentionTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
@@ -381,12 +392,14 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * and team cash desks past the country pack's period, with the notice 90
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
- * matches 180 days old (P3.22) daily at 03:26 UTC; abandoned uploads to the
+ * matches 180 days old (P3.22) daily at 03:26 UTC; decided reports of
+ * shared content after 12 months (P3.13) daily at 03:29 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
  * their time (P3.15) daily at 04:57 UTC; receipts uploaded but
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
  * who left a club and are owed nothing daily at 05:21 UTC; the database's
- * statistics of the day that ended (P3.26) at 00:09 UTC.
+ * statistics of the day that ended (P3.26) at 00:09 UTC, and the operator
+ * console's numbers per club and applet at 00:37 UTC.
  */
 export const crontab = [
   "* * * * * heartbeat ?max=1",
@@ -395,6 +408,7 @@ export const crontab = [
   "*/5 * * * * ops:backup_metrics ?max=1",
   "*/5 * * * * ops:database_metrics ?max=1",
   "9 0 * * * ops:database_statistics ?fill=2d",
+  "37 0 * * * ops:console_numbers ?fill=2d",
   "*/2 * * * * audit:stream ?max=1",
   "53 4 * * * joining:retention ?fill=2d",
   "57 4 * * * bookings:retention ?fill=2d",
@@ -430,6 +444,7 @@ export const crontab = [
   "19 3 * * * training:cleanup_pictures ?fill=2d",
   "* * * * * public_posts:due ?max=1",
   "52 2 * * * public_pages:retention ?max=1",
+  "29 3 * * * training:reports_retention ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "33 3 * * * documents:unattached_receipts ?fill=2d",

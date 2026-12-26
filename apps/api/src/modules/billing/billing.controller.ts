@@ -56,7 +56,7 @@ export class BillingController {
   /** Operators work in the club as operators; club roles in their own club. */
   private context(authorization: RequestAuthorization) {
     const { clubId } = resourceOf(authorization, "club");
-    return authorization.actor.isOperator()
+    return authorization.actor.hasCapability("billing")
       ? operatorTenant(authorization.context, clubId)
       : tenantContext(authorization, clubId);
   }
@@ -297,6 +297,7 @@ export class BillingController {
         operatorTenant(authorization.context, clubId),
         body.planKey,
         body.addOns,
+        body,
       ),
     };
   }
@@ -322,6 +323,7 @@ export class BillingController {
       subscription: await this.billing.changeStatus(
         operatorTenant(authorization.context, clubId),
         body.status,
+        body,
       ),
     };
   }
@@ -346,6 +348,7 @@ export class BillingController {
       subscription: await this.billing.setTrial(
         operatorTenant(authorization.context, clubId),
         new Date(body.trialEndsAt),
+        body,
       ),
     };
   }

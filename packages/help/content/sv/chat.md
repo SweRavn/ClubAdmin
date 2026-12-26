@@ -5,14 +5,14 @@ summary: Vad gäller i chatten för barn, föräldrar och ledare, hur du anmäle
 guides: member 60, young 30, leader 60, safeguarding 10
 screens: /me/chats, /clubs/[clubId]/chats/[chatId], /clubs/[clubId]/safeguarding
 keywords: chatt, kanal, meddelande, anmäla, trygghet
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 I chatten kan du prata med ditt lag och dina ledare. Här står vad som gäller, så att alla känner sig trygga.
 
 ## Om du är barn {#children}
 
-Du kan chatta med dina lagkompisar och göra egna kanaler med dem.
+Du kan chatta med dina lagkompisar och göra egna chattar med dem.
 Om en ledare eller en annan vuxen skriver till dig, kommer dina föräldrar alltid med i samma chatt. Ingen vuxen får vara ensam med dig i chatten.
 Dina föräldrar kan se vilka chattar du är med i. Om de går med syns det för alla i chatten.
 Om något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmäler får inte veta att det var du. Du kan också alltid prata med en förälder eller ledare du litar på.
@@ -21,9 +21,13 @@ Om något känns fel, läskigt eller elakt: tryck på ”Anmäl”. Den du anmä
 
 Du ser vilka chattar ditt barn är med i och vilka som är med, på familjesidan. Meddelandena läser du bara om du går med i chatten – då ser alla där att du gick med. När en ledare eller en annan vuxen är i en chatt med barn läggs barnens föräldrar till automatiskt, med hela historiken.
 
+## Skriv till ledarna {#write-to-leaders}
+
+På gruppens och aktivitetens sida finns ”Skriv till ledarna”. Då får alla gruppens ledare det du skriver, i en och samma chatt. Öppnar du den igen är det samma chatt. Den som blir ledare senare kan läsa det som redan står där. Är du barn är dina föräldrar med. Finns inte knappen? Då har föreningen stängt av den.
+
 ## För ledare {#leaders}
 
-Skriv till spelare i lagets kanaler. Skriver du direkt till ett barn läggs barnets föräldrar till i chatten. Andra vuxna kan inte starta en chatt med någon annans barn. Kräver föreningen ett utdrag ur belastningsregistret behöver du ha ett giltigt för att skriva till barn.
+Skriv till spelare i lagets chattar. Skriver du direkt till ett barn läggs barnets föräldrar till i chatten. Andra vuxna kan inte starta en chatt med någon annans barn. Kräver föreningen ett utdrag ur belastningsregistret behöver du ha ett giltigt för att skriva till barn.
 
 ## Anmäla {#reports}
 

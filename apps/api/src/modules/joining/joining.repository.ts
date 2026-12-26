@@ -165,6 +165,39 @@ export async function insertInvitation(
   return row!;
 }
 
+export interface OpenManagerInvitation {
+  id: string;
+  createdAt: Date;
+  expiresAt: Date;
+  byOperator: boolean;
+}
+
+/** Unanswered email invitations to become club manager, newest first (invitations_club_idx). */
+export async function openManagerInvitations(
+  tx: Tx,
+  clubId: string,
+): Promise<OpenManagerInvitation[]> {
+  return tx
+    .select({
+      id: invitations.id,
+      createdAt: invitations.createdAt,
+      expiresAt: invitations.expiresAt,
+      byOperator: invitations.byOperator,
+    })
+    .from(invitations)
+    .where(
+      and(
+        eq(invitations.clubId, clubId),
+        eq(invitations.kind, "email"),
+        eq(invitations.rolePreset, "club_manager"),
+        sql`${invitations.revokedAt} IS NULL AND ${invitations.expiresAt} > now()
+          AND ${invitations.uses} < coalesce(${invitations.maxUses}, 1)`,
+      ),
+    )
+    .orderBy(desc(invitations.createdAt))
+    .limit(10);
+}
+
 /** The invitation's groups, each with its group role (P1.15 A4). */
 export async function insertInvitationGroups(
   tx: Tx,

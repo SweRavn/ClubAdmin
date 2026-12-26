@@ -14,7 +14,7 @@ later phase. Backup and disaster recovery are in
 | Fake sign-ups / spam clubs | Bots creating accounts and clubs | Email verification, rate limits, proof-of-work challenges on suspicious requests, clubs per email domain and day, `CLUB_CREATION` policy, abandoned-club archiving |
 | Account takeover | Phished admin password, a convincing AI-written message to a club leader | IdP with passkeys, mandatory MFA for elevated roles, rate limiting, breach-password check, session revocation |
 | Malicious insider (club) | Leader exports all members' data | Least privilege, field-level scoping, export audit + alerts, rate limits on bulk reads |
-| Malicious/compromised operator | Platform staff browsing data | No default operator access, time-limited support grants approved by the club, all operator actions audited, separate DB role |
+| Malicious/compromised operator | Platform staff browsing data | No default operator access, time-limited support grants approved by the club, capabilities instead of one role, a reason and an audit event for every action, separate DB role |
 | Exposure of a person with protected identity | Name in a roster, chat, photo, calendar feed or history view reveals a protected member | Central `PersonVisibility` service on every person-bearing output, no attendee names in calendar data, explicit chat acceptance, access log on profile views (ADR 0022) |
 | Calendar feed URL leaks | Shared or forwarded `.ics` link | Secret per-person tokens (hashed), revocable and regenerable, no other people's names in feeds, answer links bound to one feed, person, occurrence and answer, behind a confirmation page; paths redacted from logs and traces (P1.11, ADR 0044) |
 | Grooming / unsafe contact | Adult contacts a child privately | No adult–minor 1:1 chat without guardian, reporting, moderation, audit |
@@ -233,6 +233,33 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   Residual window: other users' apps may show a newly protected person from
   their persisted cache until their next fetch (on foreground and after
   login); the web holds no person cache.
+
+### Operators and their console (P3.26, ADR 0084)
+- `/ops` needs a second factor for everything, and a login in the last
+  minutes for what is serious: a new manager, a club's access, more time,
+  logging someone out, appointing and changing operators.
+- Each `ops.*` permission belongs to one capability (`support`, `clubs`,
+  `billing`, `messages`, `maintenance`, `operators`). A holder of `support`
+  only is refused by every other endpoint (tested per capability). Volunteers
+  hold `support` only, after a confidentiality agreement; the database refuses
+  anything else, and removing the last holder of `operators`.
+- No operator endpoint returns a member's name, address or birth date. Clubs
+  show with numbers; a new manager is invited by an address the board has
+  given, not chosen from a list. The one name shown is the applicant's own,
+  with a request to start a club.
+- Every action asks for a reason (`ops.operator_actions`) and writes an audit
+  event in the same transaction. One that concerns a club shows in the club's
+  own log with an explanation for its managers, a required field of its own;
+  the internal reason and which operator it was are never shown there.
+- A job's payload and error text never leave the database: the console shows
+  the task and one of a few causes. Statements are shown without values.
+- An operator cannot open a club to an address of their choice unnoticed: an
+  invitation to become manager is told to everyone who administers the club
+  (mandatory email and notice, also when it is accepted), opens only after
+  seven days while there is anyone, and can be revoked by them. Appointing a
+  member directly is refused in such a club.
+- `LagandaOperatorsChanged` fires on any change of who operates
+  (`docs/operations/incident.md`).
 
 ### Billing (P1.13, billing on only)
 - Club managers choose plans with a second factor; club managers and
@@ -594,6 +621,16 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   must read it first. Public documents (`/public/clubs/:slug/documents`)
   are only files whose audience includes `public`, rate limited per
   address.
+- **Shared training content (P3.13 part D, ADR 0078).** `/training` is read
+  without an account as an anonymous visitor: row-level security shows only
+  listed items with the reach `public`, never a person or the club's own
+  library. The pages use no cookies and load nothing from other sites. The
+  picture route checks at every request that the item is still shown, and
+  sends the bytes itself, so no address of a file leaves the API. Signed links
+  that signed-in users already have work until they expire. A report is limited
+  per address, may get a challenge, and stores neither who sent it nor their
+  address on the network. Operators decide with `ops.shared_content.review`
+  and a second factor.
 - **Real-time connection (P2.1).** The chat's WebSocket
   (`/api/v1/realtime`) opens only with a single-use ticket (32 random bytes,
   only its SHA-256 stored in Valkey for 60 seconds, consumed on use) issued
@@ -647,8 +684,8 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   tests).
 
   **Challenges on suspicious sign-up and joining** (S.1, ADR 0018). Creating
-  a club, asking to join, accepting an invitation and the public invitation
-  lookup (`@Endpoint({ challenge: true })`) answer `428 challenge-required`
+  a club, asking to join, accepting an invitation, reporting shared content
+  and the public invitation lookup (`@Endpoint({ challenge: true })`) answer `428 challenge-required`
   with a proof-of-work puzzle when the request is suspicious: the account
   made more than 10 or the address (IPv6: the /64) more than 20 of these
   requests in the last hour (`ANTI_ABUSE_SOFT_*`), the account is less than

@@ -183,6 +183,8 @@ export const AuditItemSchema = z
     onBehalfOf: ActorReferenceSchema.nullable(),
     /** Field names (no values), with their label where the history policy has one. */
     changedFields: z.array(z.object({ name: z.string(), labelKey: z.string().nullable() })),
+    /** An operator's explanation to the club (P3.26, ADR 0084); null for everything else. */
+    explanation: z.string().nullable().default(null),
   })
   .openapi("AuditItem");
 export type AuditItem = z.infer<typeof AuditItemSchema>;

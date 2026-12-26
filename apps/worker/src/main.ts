@@ -21,6 +21,7 @@ import { expoPushProvider, fakePushProvider } from "./notifications/push.ts";
 import { createOutboxHandlers } from "./outbox-handlers.ts";
 import { observedMailProvider, restrictedMailProvider, smtpMailProvider } from "./smtp.ts";
 import { BILLING_CRONTAB, createTaskList, crontab } from "./tasks/index.ts";
+import { followJobs, jobRunRecorder, registerWorker } from "./tasks/operator-console.ts";
 
 loadEnvFiles();
 const config = loadWorkerConfig();
@@ -85,7 +86,14 @@ const billing = config.BILLING_ENABLED ? billingSettings(config) : null;
 const emailCode = {
   webUrl: config.PUBLIC_WEB_URL,
   invitationTokenKey: config.INVITATION_TOKEN_KEY,
+  operatorContact: config.OPERATOR_CONTACT_EMAIL,
 };
+
+const schedule = config.BILLING_ENABLED ? `${crontab}\n${BILLING_CRONTAB}` : crontab;
+// The operator console (P3.26): the version that runs, and each scheduled job's last run.
+await registerWorker(db, config.APP_VERSION, schedule).catch((error: unknown) =>
+  logger.warn({ err: error }, "could not register the worker's version and schedule"),
+);
 
 const runner = await run({
   connectionString: config.DATABASE_URL,
@@ -144,8 +152,14 @@ const runner = await run({
       auditRetentionMonths: config.AUDIT_RETENTION_MONTHS,
     },
   }),
-  crontab: config.BILLING_ENABLED ? `${crontab}\n${BILLING_CRONTAB}` : crontab,
+  crontab: schedule,
 });
+followJobs(
+  runner.events,
+  jobRunRecorder(db, schedule, (error) =>
+    logger.warn({ err: error }, "could not record a job's run"),
+  ),
+);
 logger.info(
   {
     concurrency: config.WORKER_CONCURRENCY,

@@ -24,6 +24,7 @@ import {
   addMarks,
   type AttendanceWrite,
   flushAttendance,
+  NOT_OPEN_RETRY_MS,
   RETRY_AFTER_MS,
   SEND_AFTER_MS,
   startAttendance,
@@ -36,6 +37,7 @@ import {
   restoreWrites,
   usePendingWrites,
 } from "./outbox.ts";
+import { forgetServerTime, noteServerTime } from "./server-clock.ts";
 
 let mockIds = 0;
 jest.mock("expo-crypto", () => ({
@@ -150,6 +152,7 @@ afterEach(async () => {
   }
   await wipeAccountCache(LEADER, secure);
   onlineManager.setOnline(true);
+  forgetServerTime();
   jest.useRealTimers();
 });
 
@@ -463,6 +466,68 @@ describe("after a restart", () => {
     expect(sent.map((s) => [s.key, s.marks[0]?.recordedAt])).toEqual([
       ["old", "2026-10-20T16:00:00.000Z"],
     ]);
+  });
+});
+
+describe("a wrong clock", () => {
+  const HOUR = 3_600_000;
+
+  it("not open yet, says the server: the marks stay and are sent when it is", async () => {
+    const { api, sent } = heldApi();
+    const client = start(api);
+    tap(client, "alva", "present");
+    await wait(SEND_AFTER_MS);
+    await sent[0]?.refuse(refusal(409, "activity_not_started"));
+    expect(failures(client)).toEqual([]);
+    expect(kept()).toHaveLength(1);
+    expect(hook(client, () => useAttendanceMarks(ACTIVITY)).current.unsent).toEqual({
+      alva: "present",
+    });
+    await wait(RETRY_AFTER_MS);
+    expect(sent).toHaveLength(1);
+    await wait(NOT_OPEN_RETRY_MS);
+    expect(sent).toHaveLength(2);
+    await sent[1]?.answer();
+    expect(kept()).toEqual([]);
+  });
+
+  it("refused for its times, a write is sent once more with the server's", async () => {
+    const { api, sent } = heldApi();
+    const client = start(api);
+    tap(client, "alva", "present");
+    await wait(SEND_AFTER_MS);
+    // The answer says what the time is: the phone is two hours ahead.
+    noteServerTime(new Date(Date.now() - 2 * HOUR).toUTCString(), Date.now());
+    await sent[0]?.refuse(refusal(400, "recorded_at_out_of_range"));
+    await wait(0);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]?.marks[0]?.recordedAt).toBe("2026-10-20T15:00:00.000Z");
+    expect(sent[1]?.key).not.toBe(sent[0]?.key);
+    // Still no: then it is no.
+    await sent[1]?.refuse(refusal(400, "recorded_at_out_of_range"));
+    expect(failures(client)).toMatchObject([{ code: "recorded_at_out_of_range" }]);
+    await wait(NOT_OPEN_RETRY_MS);
+    expect(sent).toHaveLength(2);
+  });
+
+  it("a clock put right after the tap gives no mark from the future", async () => {
+    const { api, sent } = heldApi();
+    const client = start(api);
+    tap(client, "alva", "present");
+    jest.setSystemTime(START - 2 * HOUR);
+    flushAttendance(client, ACTIVITY);
+    await wait(0);
+    expect(sent[0]?.marks[0]?.recordedAt).toBe("2026-10-20T15:00:00.000Z");
+  });
+
+  it("a cancelled activity refuses the marks, with the reason", async () => {
+    const { api, sent } = heldApi();
+    const client = start(api);
+    tap(client, "alva", "present");
+    await wait(SEND_AFTER_MS);
+    await sent[0]?.refuse(refusal(409, "activity_cancelled"));
+    expect(failures(client)).toMatchObject([{ code: "activity_cancelled" }]);
+    expect(kept()).toEqual([]);
   });
 });
 

@@ -131,7 +131,7 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   `activities_reminder_idx`, and daily retention from the creation
   indexes.
 
-- Chat (P2.1): "Mina kanaler" finds a page of the person's chats by their
+- Chat (P2.1): "Mina chattar" finds a page of the person's chats by their
   own memberships (`chat_members_person_idx`), then reads each club's
   columns in that club (the latest message by `chats.last_message_id`: one
   partition; unread counts stop at 99). A chat's messages are pages of
@@ -321,6 +321,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | The watch inbox (one read per followed source, at most 50), unread count (P3.19) | 1, 1 | budget 260, 50 |
   | Marking read or handled, forwarding as a draft (P3.19) | 2, 2, 9 | budget 40, 40, 220 |
   | The operators' watch sources (P3.19) | 1 | budget 50 |
+  | The operator console: first page (twelve are the backup status), a club, jobs (P3.26) | 17, 6, 3 | budget 40, 110, 110 |
+  | Its lists: clubs, automations, new clubs, operators, their actions, the database report (P3.26) | 2, 2, 1, 1, 1, 2 | budget 30, 70, 20, 20, 20, 30 |
   | The treasurer's cash desk overview, a desk's reconciliations, the categories (P3.8) | 7, 2, 1 | budget 40, 15, 10 |
   | A group's cash desk, the families' summary, a desk's entries (P3.8) | 8, 6, 7 | budget 50, 40, 70 |
   | Recording a cost (posted, series K), reversing an entry, adding a receipt later (P3.8) | 39, 43, 10 | budget 480, 520, 90 |
@@ -360,6 +362,8 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | A group asking for 55 dates, answering a request, the request (P3.15) | 16, 18, 7 | budget 11000, 2700, 340 |
   | The club's, a group's and one's own booking requests (P3.15) | 1, 2, 1 | budget 260, 320, 120 |
   | The training library: a page, a session with its exercises (P3.13) | 1, 4 | budget 20, 35 |
+  | Shared between clubs: a page, a session with its six exercises, copying it, sharing it, no longer sharing it (P3.13 C) | 1, 3, 11, 19, 3 | budget 10, 75, 600, 835, 70 |
+  | Shared with everyone: the list, a session, a report, the operators' queue, one report (P3.13 D) | 1, 4, 1, 1, 5 | budget 10, 75, 30, 30, 120 |
   | Writing a session, saving, showing, archiving, copying (P3.13) | 9, 10, 8, 3, 11 | budget 190, 150, 110, 75, 400 |
   | A picture for an exercise: the upload link, uploaded (P3.13) | 2, 3 | budget 50, 75 |
   | An activity's training plan, choosing it, a series' plan, choosing it (P3.13 B) | 6, 11, 6, 12 | budget 195, 355, 220, 390 |

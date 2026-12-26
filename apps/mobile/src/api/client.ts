@@ -22,6 +22,7 @@ import { CryptoDigestAlgorithm, digest, randomUUID } from "expo-crypto";
 
 import type { TokenSet } from "../auth/tokens.ts";
 import { noteAuthzVersion } from "./authz-version.ts";
+import { noteServerTime } from "./server-clock.ts";
 
 export interface RequestContext {
   /** A valid token set (refreshed when needed); null when signed out. */
@@ -61,7 +62,9 @@ export function authorizedFetch(context: RequestContext, base: typeof fetch = fe
       if (ward && onBehalfApplies(pathOf(request.url))) headers.set(ON_BEHALF_OF_HEADER, ward);
     }
     const again = request.clone();
+    const askedAt = Date.now();
     const response = await base(new Request(request, { headers }));
+    noteServerTime(response.headers.get("date"), askedAt);
     if (response.status !== CHALLENGE_REQUIRED) return response;
     // Suspicious sign-up or joining (S.1): solve the puzzle and ask once more.
     const challenge = challengeOf(

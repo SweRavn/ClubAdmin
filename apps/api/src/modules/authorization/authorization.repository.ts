@@ -5,7 +5,13 @@
 // (ADR 0023). Resource loaders read the minimal scope a policy needs.
 
 import { sql, type Tx } from "@laganda/db";
-import type { GroupFunction, GroupKind, MembershipStatus, MembershipType } from "@laganda/shared";
+import type {
+  GroupFunction,
+  GroupKind,
+  MembershipStatus,
+  MembershipType,
+  OperatorCapability,
+} from "@laganda/shared";
 
 import type { RelationshipSet } from "./relationship-set.ts";
 
@@ -18,10 +24,18 @@ export const uuidArray = (ids: readonly string[]) =>
  * (withActor): RLS exposes exactly their own rows and their wards'.
  */
 export async function loadRelationshipSet(tx: Tx, personId: string): Promise<RelationshipSet> {
-  const { rows } = await tx.execute<{ set: Omit<RelationshipSet, "personId"> }>(
-    relationshipSetQuery(personId),
-  );
-  return { personId, ...rows[0]!.set };
+  const { rows } = await tx.execute<{
+    set: Omit<RelationshipSet, "personId" | "operator" | "operatorCapabilities"> & {
+      operatorCapabilities: OperatorCapability[] | null;
+    };
+  }>(relationshipSetQuery(personId));
+  const { operatorCapabilities, ...set } = rows[0]!.set;
+  return {
+    personId,
+    ...set,
+    operator: operatorCapabilities !== null,
+    operatorCapabilities: operatorCapabilities ?? [],
+  };
 }
 
 /**
@@ -40,8 +54,12 @@ export function relationshipSetQuery(personId: string) {
       WHERE g.guardian_person_id = ${personId} AND g.status = 'active' AND g.valid_to IS NULL
     )
     SELECT jsonb_build_object(
-      'operator', EXISTS (
-        SELECT 1 FROM public.platform_operators o WHERE o.person_id = ${personId} AND o.valid_to IS NULL
+      -- Null for everyone but operators; one lookup for both answers.
+      'operatorCapabilities', (
+        SELECT coalesce((
+          SELECT jsonb_agg(oc.capability) FROM public.platform_operator_capabilities oc
+          WHERE oc.person_id = ${personId} AND oc.valid_to IS NULL
+        ), '[]') FROM public.platform_operators o WHERE o.person_id = ${personId} AND o.valid_to IS NULL
       ),
       'memberships', coalesce((
         SELECT jsonb_agg(jsonb_build_object('clubId', m.club_id, 'status', m.status, 'membershipType', m.membership_type))
@@ -547,6 +565,7 @@ export async function loadChatScope(
   archived: boolean;
   createdByPersonId: string | null;
   defaultForGroupId: string | null;
+  leadersOfGroupId: string | null;
   groupIds: string[];
   hasChildren: boolean;
   members: { personId: string; status: "active" | "offered" }[];
@@ -557,12 +576,14 @@ export async function loadChatScope(
     archived: boolean;
     created_by_person_id: string | null;
     default_for_group_id: string | null;
+    leaders_of_group_id: string | null;
     group_ids: string[];
     has_children: boolean;
     members: { personId: string; status: "active" | "offered" }[] | null;
   }>(sql`
     SELECT s.kind, s.visibility, s.archived, s.created_by_person_id, s.default_for_group_id,
       s.group_ids, s.has_children,
+      (SELECT c.leaders_of_group_id FROM public.chats c WHERE c.id = ${chatId}) AS leaders_of_group_id,
       (SELECT jsonb_agg(jsonb_build_object('personId', cm.person_id, 'status', cm.status))
        FROM public.chat_members cm
        WHERE cm.chat_id = ${chatId} AND cm.status <> 'left'
@@ -576,6 +597,7 @@ export async function loadChatScope(
     archived: row.archived,
     createdByPersonId: row.created_by_person_id,
     defaultForGroupId: row.default_for_group_id,
+    leadersOfGroupId: row.leaders_of_group_id,
     groupIds: row.group_ids,
     hasChildren: row.has_children,
     members: row.members ?? [],

@@ -8,7 +8,7 @@ import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ActorContext } from "./context.ts";
-import { createTestDatabase, type TestDatabase } from "./testing/index.ts";
+import { addOperator, createTestDatabase, type TestDatabase } from "./testing/index.ts";
 
 let t: TestDatabase;
 const club = uuidv7();
@@ -54,7 +54,7 @@ beforeAll(async () => {
     "INSERT INTO club_role_assignments (club_id, person_id, role) VALUES ($1, $2, 'treasurer')",
     [club, treasurer],
   );
-  await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator]);
+  await addOperator(t, operator);
   await t.query(
     "admin",
     "INSERT INTO billing.plans (id, key, name, currency, price_minor) VALUES ($1, 'standard', 'Standard', 'SEK', 49900)",

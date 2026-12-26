@@ -12,6 +12,7 @@ export {
   invalidatesAuthorization,
 } from "./authorization-cache.ts";
 export { inClub } from "./club-context.ts";
+export { refreshConsoleNumbers } from "./console-numbers.ts";
 export type { ActorContext, ActorKind, TenantContext } from "./context.ts";
 export {
   type CommitHook,
@@ -54,6 +55,9 @@ export {
 export * as tables from "./infra/tables.ts";
 export { dataKeyStore, type StoredDataKey } from "./keys.ts";
 export type { MigrationStatus } from "./migrate.ts";
+export { type OperatorActionRecord, operatorActions } from "./operator-actions.ts";
+export { type OperatorInvitationWait, operatorInvitationWait } from "./operator-invitations.ts";
+export { type DatabaseReport, storedDatabaseReport } from "./operator-report.ts";
 export { type DispatchResult, outbox, type OutboxEvent, type OutboxHandler } from "./outbox.ts";
 export { DEFAULT_REGISTER_STATUSES, registerConditions, registerSortKey } from "./register.ts";
 export * as schema from "./schema/index.ts";

@@ -100,6 +100,14 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
     status: "implemented",
   },
   {
+    // Shared training content (P3.13, ADR 0078): decided reports; the
+    // reporter's address goes when the answer is sent.
+    key: "shared_content_reports",
+    period: { value: 12, unit: "months" },
+    task: "training:reports_retention",
+    status: "implemented",
+  },
+  {
     // Automations (P3.18, ADR 0066): the run log and the messages' texts.
     key: "automation_runs",
     period: { value: 90, unit: "days" },

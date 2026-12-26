@@ -133,6 +133,13 @@ export const NOTIFICATION_TYPES = {
   },
   "administrator.suspended": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "administrator.suspension.closed": { category: "club_admin" },
+  // An operator's invitation to become manager (P3.26): cannot be turned off.
+  "club.manager.invited": { category: "club_admin", mandatoryEmail: true, immediate: true },
+  "club.manager.invitation_accepted": {
+    category: "club_admin",
+    mandatoryEmail: true,
+    immediate: true,
+  },
   "administrator.added": { category: "club_admin", mandatoryEmail: true, immediate: true },
   "club.administrators.grace_started": {
     category: "club_admin",
@@ -181,6 +188,10 @@ export const NOTIFICATION_TYPES = {
   "booking.cancelled": { category: "leader" },
   "rental.answered": { category: "account", mandatoryEmail: true, immediate: true },
   "rental.cancelled": { category: "account", mandatoryEmail: true, immediate: true },
+  // Shared training content (P3.13, ADR 0078): an operator hid what the club
+  // shares, or shows it again; to those who share. Its title, never a name.
+  "training.hidden": { category: "club_admin", immediate: true },
+  "training.restored": { category: "club_admin", immediate: true },
   // Paying claims (P3.9): a claim was paid (to the claimant); a payout
   // account was added or changed (to its owner, always by e-mail: a changed
   // account is the classic fraud). Fixed texts, never a number or an amount.

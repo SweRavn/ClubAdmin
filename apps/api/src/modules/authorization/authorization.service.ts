@@ -9,7 +9,13 @@
 // person's existence is itself information); 403 otherwise.
 
 import type { ActorContext, Database } from "@laganda/db";
-import { type GroupKind, isUuid, ON_BEHALF_OF_HEADER, type Permission } from "@laganda/shared";
+import {
+  type GroupKind,
+  isOperatorPermission,
+  isUuid,
+  ON_BEHALF_OF_HEADER,
+  type Permission,
+} from "@laganda/shared";
 import type { FastifyRequest } from "fastify";
 
 import type { Principal } from "../../platform/http/principal.ts";
@@ -219,7 +225,12 @@ export class AuthorizationService {
     const resource = await this.loadResource(policy.resource, authorization, request);
     const context = { actor: authorization.actor, resource };
     if (!policy.allows(context)) {
-      throw new ProblemError(this.denial(authorization.actor, resource));
+      // An operator is told no; to others the console and the club do not exist.
+      throw new ProblemError(
+        isOperatorPermission(permission) && authorization.actor.isOperator()
+          ? "forbidden"
+          : this.denial(authorization.actor, resource),
+      );
     }
     if (policy.requiresMfa(context) && !authorization.actor.mfa) {
       throw new ProblemError("mfa-required", { detail: "mfa_required" });
@@ -623,6 +634,7 @@ export class AuthorizationService {
         archived: scope.archived,
         createdByPersonId: scope.createdByPersonId,
         defaultForGroupId: scope.defaultForGroupId,
+        leadersOfGroupId: scope.leadersOfGroupId,
         groups: scope.groupIds.map((groupId) => ({
           clubId,
           groupId,

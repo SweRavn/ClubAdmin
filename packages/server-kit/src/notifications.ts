@@ -187,6 +187,9 @@ export function noticeLink(input: NoticeInput): string {
     // At least two administrators (P1.15 A3): the club's administrators.
     case "club_administrators":
       return input.clubId ? `/clubs/${input.clubId}/administrators` : "/";
+    // An operator's invitation to become manager (P3.26): where it is revoked.
+    case "club_invitations":
+      return input.clubId ? `/clubs/${input.clubId}/invitations` : "/";
     // Privacy (P1.8a): the register of the club a member left, the club's privacy page.
     case "club_membership":
       return input.clubId ? `/clubs/${input.clubId}/members` : "/";
@@ -275,6 +278,9 @@ export function noticeLink(input: NoticeInput): string {
       return id ? `/public-posts/${id}` : "/";
     case "public_appearance":
       return "/me/privacy";
+    // Shared training content (P3.13): the club's item, which says why it was hidden.
+    case "training_item":
+      return input.clubId && id ? `/clubs/${input.clubId}/training/${id}` : "/";
     // Automations (P3.18): the message's page; the club's automations.
     case "automation_message":
       return input.clubId && id ? `/me/messages/${input.clubId}/${id}` : "/";

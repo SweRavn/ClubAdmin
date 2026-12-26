@@ -191,6 +191,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "group.channels.manage": role("group", "communication"),
   "club.channels.create": role("club", "communication"),
   "club.chats.direct": builtIn,
+  "group.leaders.write": builtIn,
   "chat.read": builtIn,
   "chat.join": builtIn,
   "chat.post": builtIn,
@@ -340,14 +341,27 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "club.training_library.read": derived("group.activities.manage"),
   "club.training_library.contribute": derived("group.activities.manage"),
   "club.training_library.manage": role("club", "activities"),
+  // Held in a group (head coaches), it is for the whole library: items are the club's.
+  "club.training_library.share": role("group", "activities"),
   "activity.training_plans.manage": derived("group.activities.manage"),
   // Operators
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
   "ops.applets.review": builtIn,
+  "ops.shared_content.review": builtIn,
   "ops.sources.manage": builtIn,
   "ops.anti_abuse.manage": builtIn,
   "ops.hosting.manage": builtIn,
+  // The operator console (P3.26): by capability, never by a club's role.
+  "ops.overview.read": builtIn,
+  "ops.clubs.read": builtIn,
+  "ops.clubs.manage": builtIn,
+  "ops.sessions.end": builtIn,
+  "ops.jobs.read": builtIn,
+  "ops.jobs.manage": builtIn,
+  "ops.database.read": builtIn,
+  "ops.operators.read": builtIn,
+  "ops.operators.manage": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */
@@ -509,6 +523,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.facilities.manage",
       "club.bookings.decide",
       "club.training_library.manage",
+      "club.training_library.share",
     ],
   },
   registrar: {
@@ -655,6 +670,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "group.people.pictures.remove",
       "group.fees.read",
       "group.cash_desk.read",
+      "club.training_library.share",
     ],
   },
   assistant_coach: {
@@ -752,6 +768,9 @@ export const OWNER_PERMISSIONS: readonly RolePermission[] = [
   "group.badges.award",
   // P3.11: owners decide what their group shows, and appoint leaders who do.
   "group.public_page.manage",
+  // P3.13 C: owners appoint head coaches, who share from the training library;
+  // owning a group does not itself give it.
+  "club.training_library.share",
   "group.public_posts.publish",
 ];
 /**

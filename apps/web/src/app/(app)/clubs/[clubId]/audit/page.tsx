@@ -121,6 +121,11 @@ export default async function AuditPage({ params, searchParams }: Props) {
                         <LinkButton href={href}>{t("history.open")}</LinkButton>
                       </>
                     ) : null}
+                    {item.explanation ? (
+                      <p data-testid="audit-explanation">
+                        {t("audit.explanation", { text: item.explanation })}
+                      </p>
+                    ) : null}
                     <div className="text-xs text-muted">
                       {t(`audit.categories.${item.category}`)}
                     </div>

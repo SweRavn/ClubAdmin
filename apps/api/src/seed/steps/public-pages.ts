@@ -140,7 +140,7 @@ export const publicPagesDemoStep: DemoStep = {
       primaryColour: "#0b4f9c",
       accentColour: "#ffd200",
       about:
-        "Vi är volleybollklubben vid havet. Hos oss spelar barn från sju år, och vuxna som vill fortsätta eller börja om.\n\nKom och prova: de första tre gångerna är gratis.",
+        "Vi är volleybollföreningen vid havet. Hos oss spelar barn från sju år, och vuxna som vill fortsätta eller börja om.\n\nKom och prova: de första tre gångerna är gratis.",
       blocks: [
         { key: "about", shown: true },
         { key: "news", shown: true },

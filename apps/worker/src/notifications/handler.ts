@@ -12,7 +12,13 @@
 // code when the delivery is sent, unchanged. Emails to an address without
 // an account (invitations) stay in mail.ts.
 
-import { type OutboxEvent, type OutboxHandler, sql, type Tx } from "@laganda/db";
+import {
+  operatorInvitationWait,
+  type OutboxEvent,
+  type OutboxHandler,
+  sql,
+  type Tx,
+} from "@laganda/db";
 import { catalogues, localeOf } from "@laganda/i18n";
 import {
   DOMAIN_EVENTS,
@@ -213,6 +219,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "booking_request.waiting",
       "booking_request.answered",
       "booking.cancelled",
+      // Shared training content that an operator hid or shows again (P3.13).
+      "shared_content.hidden",
+      "shared_content.restored",
       // Paying claims and buying out duties (P3.9).
       "expense_claim.paid",
       "expense_payout_account.changed",
@@ -250,6 +259,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
       "announcement.sent",
       "announcement.withdrawn",
       ...WAITLIST_EVENTS,
+      // An operator's invitation to become manager (P3.26).
+      "club.manager.invited",
+      "club.manager.invitation_accepted",
       "club.privacy_policy.published",
       "privacy.export.ready",
       "privacy.erasure.scheduled",
@@ -687,7 +699,9 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
         // A new message (P2.1 part C): the chat's active members other than the
         // sender, per their push setting ("mentions": replies to their own
         // messages until mentions exist). One notice per chat until the member
-        // reads further (the dedupe key holds their read pointer). Never the
+        // reads further (the dedupe key holds their read pointer). A leader
+        // with protected identity, offered what is written to the group's
+        // leaders, is told too (P3.33). Never the
         // text or the sender's name, in every chat (ADR 0047 rule 13).
         case "chat.message.created": {
           const { clubId, chatId, messageId } = DOMAIN_EVENTS["chat.message.created"].parse(
@@ -710,7 +724,8 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
             FROM public.chat_members cm
             JOIN public.chats c ON c.id = cm.chat_id
             CROSS JOIN msg
-            WHERE cm.chat_id = ${chatId}::uuid AND cm.status = 'active'
+            WHERE cm.chat_id = ${chatId}::uuid
+              AND (cm.status = 'active' OR (cm.status = 'offered' AND cm.reason = 'group_leader'))
               AND cm.person_id IS DISTINCT FROM msg.sender_person_id
               AND (cm.push = 'all' OR (cm.push = 'mentions' AND cm.person_id = msg.replied_to))
               AND (cm.last_read_message_id IS NULL OR cm.last_read_message_id < ${messageId}::uuid)`);
@@ -1428,6 +1443,39 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
           );
           return;
         }
+        // Shared training content (P3.13, ADR 0078): an operator hid it or shows
+        // it again. To those who share in the club; the reason is on its page.
+        case "shared_content.hidden":
+        case "shared_content.restored": {
+          const { clubId, sharedItemId } = DOMAIN_EVENTS["shared_content.hidden"].parse(
+            event.payload,
+          );
+          await useClub(tx, clubId);
+          const { rows: items } = await tx.execute<{ item_id: string; title: string }>(sql`
+            SELECT p.item_id, i.title FROM public.training_publications p
+            JOIN public.shared_training_items i ON i.id = p.shared_item_id
+            WHERE p.shared_item_id = ${sharedItemId} LIMIT 1`);
+          const item = items[0];
+          if (!item) return;
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.training_library.share"),
+          );
+          await notify(
+            tx,
+            rows.map((r) => ({
+              recipientPersonId: r.person_id,
+              clubId,
+              type:
+                event.type === "shared_content.hidden" ? "training.hidden" : "training.restored",
+              subjectType: "training_item",
+              subjectId: item.item_id,
+              about: [],
+              params: { title: item.title },
+              dedupeKey: `${event.idempotencyKey}:${r.person_id}`,
+            })),
+          );
+          return;
+        }
         // The answer (decided or expired) and times taken away: whoever asked
         // for the group, or the person renting.
         case "booking_request.answered":
@@ -1758,6 +1806,48 @@ export function notificationsHandler(options: NotificationsOptions): OutboxHandl
               params: {},
               dedupeKey: `administrator.added:${event.idempotencyKey}`,
             })),
+          );
+          return;
+        }
+        case "club.manager.invited":
+        case "club.manager.invitation_accepted": {
+          // An operator's invitation to become manager (P3.26): everyone who
+          // administers the club is told; never by which operator, why or to
+          // which address. A club without a manager has nobody to tell.
+          const { clubId, invitationId } = DOMAIN_EVENTS["club.manager.invited"].parse(
+            event.payload,
+          );
+          const accepted = event.type === "club.manager.invitation_accepted";
+          await useClub(tx, clubId);
+          const wait = accepted ? null : await operatorInvitationWait(tx, invitationId);
+          const { rows } = await tx.execute<{ person_id: string }>(
+            clubHolders(clubId, "club.roles.manage"),
+          );
+          const { rows: facts } = await tx.execute<{ sent: string; time_zone: string }>(sql`
+            SELECT i.created_at::text AS sent, c.time_zone FROM public.invitations i
+            JOIN public.clubs c ON c.id = i.club_id WHERE i.id = ${invitationId}`);
+          if (!facts[0]) return;
+          const params = {
+            startsAt: new Date(facts[0].sent).toISOString(),
+            timeZone: facts[0].time_zone,
+            // Noon UTC: the same day in the club's time zone.
+            ...(wait ? { date: `${wait.from}T12:00:00.000Z` } : {}),
+          };
+          const joined = accepted ? (event.payload as { personId?: unknown }).personId : null;
+          await notify(
+            tx,
+            rows
+              .filter((r) => r.person_id !== joined)
+              .map((r) => ({
+                recipientPersonId: r.person_id,
+                clubId,
+                type: event.type as "club.manager.invited" | "club.manager.invitation_accepted",
+                subjectType: accepted ? "club_administrators" : "club_invitations",
+                subjectId: clubId,
+                about: [],
+                params,
+                dedupeKey: `${event.type}:${invitationId}`,
+              })),
           );
           return;
         }

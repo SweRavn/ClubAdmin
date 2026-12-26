@@ -787,6 +787,20 @@
       "breakpoints": true
     },
     {
+      "idx": 121,
+      "version": "7",
+      "when": 1799625600000,
+      "tag": "0121_shared_training",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1800316800000,
+      "tag": "0129_shared_training_reports",
+      "breakpoints": true
+    },
+    {
       "idx": 131,
       "version": "7",
       "when": 1800489600000,
@@ -833,6 +847,13 @@
       "version": "7",
       "when": 1801872000000,
       "tag": "0147_club_looks",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1801958400000,
+      "tag": "0148_write_to_the_leaders",
       "breakpoints": true
     }
   ]

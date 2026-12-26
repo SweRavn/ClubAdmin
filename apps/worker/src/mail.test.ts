@@ -14,6 +14,8 @@ const VALUES = {
   message: "Welcome!",
   url: "https://laganda.test/",
   expires: "1 November 2026",
+  waits: "no",
+  opens: "25 October 2026",
 };
 
 const KEYS = [
@@ -51,6 +53,15 @@ describe("email templates", () => {
     );
     for (const change of ["removed", "handed_over", "claimed", "reassigned"]) {
       expect(render("sv", "managers.body", { ...VALUES, change })).toContain("Sofie Dahl");
+    }
+  });
+
+  it("say when an operator's invitation opens (P3.26)", () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(render(locale, "invitation.body", { ...VALUES, waits: "yes" })).toContain(
+        VALUES.opens,
+      );
+      expect(render(locale, "invitation.body", VALUES)).not.toContain(VALUES.opens);
     }
   });
 });

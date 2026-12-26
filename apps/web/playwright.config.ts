@@ -200,24 +200,38 @@ export default defineConfig({
           testMatch: /training-plans\.spec\.ts/,
           dependencies: ["text-editor"],
         },
+        // Sharing between clubs (P3.13): Erik shares and takes back, Ahmed in IKN copies.
+        {
+          name: "training-sharing",
+          testMatch: /training-sharing\.spec\.ts/,
+          dependencies: ["training-plans"],
+        },
         // Budgets (P3.10): Sara fills in SVK's draft and adopts it on the annual meeting's
         // agenda; Mikael follows it up, Erik reads F2017's.
-        { name: "budgets", testMatch: /budgets\.spec\.ts/, dependencies: ["training-plans"] },
+        { name: "budgets", testMatch: /budgets\.spec\.ts/, dependencies: ["training-sharing"] },
         // Claims paid out and shifts bought out (P3.9): Erik's purchase claim approved and
         // paid in Sara's batch, Peter pays Anna by hand, Anna buys out Elsa's second
         // shift, Mikael's credit is used by a run.
         { name: "payouts", testMatch: /payouts\.spec\.ts/, dependencies: ["budgets"] },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["payouts"] },
+        // The operator console (P3.26): the failed job dropped, FIL read only and open again.
+        {
+          name: "operator-console",
+          testMatch: /operator-console\.spec\.ts/,
+          dependencies: ["payouts"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["operator-console"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },
         // Saving in place, the copy button and emoji (ADR 0055): tidies up after itself.
         { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["about"] },
+        // Taps and errors on a phone (P3.33): attendance, answers, writing to the leaders.
+        { name: "easier-web", testMatch: /easier-web\.spec\.ts/, dependencies: ["saving"] },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["saving"],
+          dependencies: ["easier-web"],
         },
         // New clubs, several administrators and the guide (ADR 0087): clubs of its own.
         {

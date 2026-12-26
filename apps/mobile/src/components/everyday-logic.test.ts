@@ -18,7 +18,7 @@ import {
   timeOnDay,
 } from "./activity-logic.ts";
 import { announceGroups, mayAnnounceToClub } from "./announcement-logic.ts";
-import { isLeaderFunction, waitingSessions } from "./attendance-logic.ts";
+import { isLeaderFunction, sheetAccess, waitingSessions } from "./attendance-logic.ts";
 import { formErrorsOf } from "./form.tsx";
 
 const titles = { training: "Träning", match: "Match", meeting: "Möte", other: "Övrigt" };
@@ -155,16 +155,113 @@ describe("return-time default", () => {
 });
 
 describe("attendance waiting", () => {
-  it("lists started sessions without marks, newest first, once", () => {
-    const now = Date.parse("2026-11-26T12:00:00Z");
-    const sessions = [
-      { activityId: "a", startsAt: "2026-11-20T17:00:00Z", recorded: false },
-      { activityId: "b", startsAt: "2026-11-25T17:00:00Z", recorded: false },
-      { activityId: "c", startsAt: "2026-11-24T17:00:00Z", recorded: true },
-      { activityId: "d", startsAt: "2026-11-27T17:00:00Z", recorded: false },
-      { activityId: "b", startsAt: "2026-11-25T17:00:00Z", recorded: false },
+  const now = Date.parse("2026-11-26T12:00:00Z");
+  const READ = Date.parse("2026-11-26T11:00:00Z");
+  const row = (activityId: string, startsAt: string, more: Record<string, unknown> = {}) => ({
+    activityId,
+    startsAt,
+    title: activityId,
+    timeZone: "Europe/Stockholm",
+    groupId: "g",
+    recorded: false,
+    readAt: READ,
+    ...more,
+  });
+  const left = (input: Partial<Parameters<typeof waitingSessions>[0]>, at = now) =>
+    waitingSessions(
+      {
+        listed: [],
+        coming: [],
+        listReadAt: new Map([["g", READ]]),
+        sheets: new Map(),
+        waiting: new Map(),
+        ...input,
+      },
+      at,
+    ).map((s) => [s.activityId, s.left]);
+
+  it("lists the sessions somebody lacks a mark in, newest first, once, until they are locked", () => {
+    const listed = [
+      row("a", "2026-11-20T17:00:00Z", { unmarked: 12 }),
+      row("b", "2026-11-25T17:00:00Z", { unmarked: 3, recorded: true }),
+      row("c", "2026-11-24T17:00:00Z", { unmarked: 0, recorded: true }),
+      row("locked", "2026-10-24T17:00:00Z", { unmarked: null }),
+      // Locked since the list was read.
+      row("short", "2026-11-19T10:00:00Z", { unmarked: 2, lockDays: 7 }),
+      row("d", "2026-11-27T17:00:00Z", { unmarked: 5 }),
+      row("b", "2026-11-25T17:00:00Z", { unmarked: 3, recorded: true }),
     ];
-    expect(waitingSessions(sessions, now).map((s) => s.activityId)).toEqual(["b", "a"]);
+    expect(left({ listed })).toEqual([
+      ["b", 3],
+      ["a", 12],
+    ]);
+  });
+
+  it("works with a server that does not count", () => {
+    const listed = [
+      row("a", "2026-11-20T17:00:00Z"),
+      row("b", "2026-11-25T17:00:00Z", { recorded: true }),
+      row("c", "2026-11-24T17:00:00Z", { recorded: true }),
+    ];
+    const sheets = new Map([["c", { unmarked: ["x"], readAt: READ - 1 }]]);
+    expect(left({ listed, sheets })).toEqual([
+      ["c", 1],
+      ["a", null],
+    ]);
+  });
+
+  it("counts marks that wait on the phone as made, and the newer of list and sheet", () => {
+    const listed = [row("a", "2026-11-25T17:00:00Z", { unmarked: 3 })];
+    const waiting = new Map([["a", new Set(["x", "marked before"])]]);
+    const older = new Map([["a", { unmarked: ["x", "y", "z", "u"], readAt: READ - 1 }]]);
+    expect(left({ listed, waiting, sheets: older })).toEqual([["a", 2]]);
+    const newer = new Map([["a", { unmarked: ["x", "y"], readAt: READ + 1 }]]);
+    expect(left({ listed, waiting, sheets: newer })).toEqual([["a", 1]]);
+    const all = new Map([["a", new Set(["x", "y"])]]);
+    expect(left({ listed, waiting: all, sheets: newer })).toEqual([]);
+  });
+
+  it("has what opened after the list was read, from the schedule", () => {
+    const coming = [
+      { ...row("today", "2026-11-26T12:30:00Z"), status: "scheduled" },
+      { ...row("later", "2026-11-26T14:00:00Z"), status: "scheduled" },
+      { ...row("off", "2026-11-26T12:30:00Z"), status: "cancelled" },
+      // The list, read after it began, does not have it: no longer the group's.
+      { ...row("gone", "2026-11-26T10:30:00Z"), status: "scheduled" },
+    ];
+    const sheets = new Map([["today", { unmarked: ["x", "y"], readAt: READ }]]);
+    expect(left({ coming })).toEqual([["today", null]]);
+    expect(left({ coming, sheets })).toEqual([["today", 2]]);
+  });
+
+  it("knows that a sheet fetched the day before is open now, and for whom", () => {
+    const sheet = {
+      open: false,
+      locked: false,
+      canRecord: false,
+      canCorrect: false,
+      window: {
+        startsAt: "2026-11-26T12:30:00Z",
+        lockDays: 30,
+        cancelled: false,
+        mayRecord: true,
+        mayCorrect: false,
+      },
+    };
+    const hour = 3_600_000;
+    expect(sheetAccess(sheet, now)).toMatchObject({ open: true, canRecord: true });
+    expect(sheetAccess(sheet, now - hour)).toMatchObject({ open: false, canRecord: false });
+    expect(sheetAccess(sheet, now + 31 * 24 * hour)).toMatchObject({
+      locked: true,
+      canRecord: false,
+      canCorrect: false,
+    });
+    const off = { ...sheet, window: { ...sheet.window, cancelled: true } };
+    expect(sheetAccess(off, now)).toMatchObject({ open: false, canRecord: false, opensAt: null });
+    const registrar = { ...sheet, window: { ...sheet.window, mayRecord: false, mayCorrect: true } };
+    expect(sheetAccess(registrar, now)).toMatchObject({ canRecord: false, canCorrect: false });
+    // A server without the rule is believed.
+    expect(sheetAccess({ ...sheet, window: undefined }, now)).toMatchObject({ canRecord: false });
   });
 
   it("takes leaders, not members or the physio", () => {

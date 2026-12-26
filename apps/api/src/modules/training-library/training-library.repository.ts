@@ -4,15 +4,17 @@
 import { type SQL, sql, type Tx } from "@laganda/db";
 import {
   markdownToPlain,
+  type SharedTrainingSource,
   type TrainingContent,
   type TrainingCredit,
   type TrainingItemKind,
   type TrainingItemsQuery,
   type TrainingItemStatus,
   type TrainingPicture,
+  type TrainingPublication,
 } from "@laganda/shared";
 
-const uuidArray = (ids: readonly string[]) => `{${[...new Set(ids)].join(",")}}`;
+export const uuidArray = (ids: readonly string[]) => `{${[...new Set(ids)].join(",")}}`;
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 /** What was shown to the club, and the caller's own (ADR 0078: a draft is its author's). */
@@ -36,6 +38,8 @@ export interface ItemRow {
   tags: string[];
   authorId: string | null;
   updatedAt: Date;
+  /** Read for the item's page only. */
+  publication?: TrainingPublication | null;
 }
 
 const ITEM_COLUMNS = sql`i.id, i.kind, i.status, i.shown_at IS NOT NULL AS shown,
@@ -49,6 +53,24 @@ const toItem = (row: ItemRow & Record<string, unknown>): ItemRow => ({
   updatedAt: new Date(row.updatedAt),
 });
 
+/** The filters of a list of items `i`, the club's or shared ones: the columns are the same. */
+export const trainingFilters = (query: Omit<TrainingItemsQuery, "status" | "cursor">): SQL[] => [
+  ...(query.kind ? [sql`i.kind = ${query.kind}`] : []),
+  ...(query.language ? [sql`i.language = ${query.language}`] : []),
+  ...(query.profileKey ? [sql`i.profile_key = ${query.profileKey}`] : []),
+  ...(query.tag ? [sql`${query.tag} = ANY (i.tags)`] : []),
+  ...(query.ageFrom !== undefined ? [sql`(i.age_to IS NULL OR i.age_to >= ${query.ageFrom})`] : []),
+  ...(query.ageTo !== undefined ? [sql`(i.age_from IS NULL OR i.age_from <= ${query.ageTo})`] : []),
+  ...(query.players !== undefined
+    ? [
+        sql`(i.players_from IS NULL OR i.players_from <= ${query.players})
+          AND (i.players_to IS NULL OR i.players_to >= ${query.players})`,
+      ]
+    : []),
+  ...(query.maxMinutes !== undefined ? [sql`i.minutes <= ${query.maxMinutes}`] : []),
+  ...(query.q ? [sql`i.search LIKE ${`%${escapeLike(query.q.toLowerCase())}%`}`] : []),
+];
+
 /** One page, the newest first; without a status the club's items and the caller's drafts. */
 export async function listItems(
   tx: Tx,
@@ -60,24 +82,7 @@ export async function listItems(
   const conditions = [
     sql`i.club_id = ${clubId}`,
     ...(query.cursor ? [sql`i.id < ${query.cursor}::uuid`] : []),
-    ...(query.kind ? [sql`i.kind = ${query.kind}`] : []),
-    ...(query.language ? [sql`i.language = ${query.language}`] : []),
-    ...(query.profileKey ? [sql`i.profile_key = ${query.profileKey}`] : []),
-    ...(query.tag ? [sql`${query.tag} = ANY (i.tags)`] : []),
-    ...(query.ageFrom !== undefined
-      ? [sql`(i.age_to IS NULL OR i.age_to >= ${query.ageFrom})`]
-      : []),
-    ...(query.ageTo !== undefined
-      ? [sql`(i.age_from IS NULL OR i.age_from <= ${query.ageTo})`]
-      : []),
-    ...(query.players !== undefined
-      ? [
-          sql`(i.players_from IS NULL OR i.players_from <= ${query.players})
-            AND (i.players_to IS NULL OR i.players_to >= ${query.players})`,
-        ]
-      : []),
-    ...(query.maxMinutes !== undefined ? [sql`i.minutes <= ${query.maxMinutes}`] : []),
-    ...(query.q ? [sql`i.search LIKE ${`%${escapeLike(query.q.toLowerCase())}%`}`] : []),
+    ...trainingFilters(query),
   ];
   const where = sql.join(conditions, sql` AND `);
   // Each status in the order of its index, so that a page never sorts the library.
@@ -91,16 +96,31 @@ export async function listItems(
   return rows.map(toItem);
 }
 
+/** Why the shared item `s` is hidden; null when it is not. */
+export const hiddenOf = (s: SQL): SQL => sql`CASE WHEN ${s}.status = 'hidden' THEN
+  jsonb_build_object('ground', ${s}.hidden_ground, 'reason', ${s}.hidden_reason, 'at', ${s}.hidden_at) END`;
+/** What is shared of the item `i` outside the club. */
+const PUBLICATION = sql`(
+  SELECT jsonb_build_object('sharedItemId', s.id, 'status', s.status, 'reach', s.reach,
+    'licence', s.licence, 'versionId', p.version_id, 'sharedAt', p.created_at,
+    'slug', CASE WHEN s.status = 'listed' AND s.reach = 'public' THEN s.slug END,
+    'hidden', ${hiddenOf(sql`s`)})
+  FROM public.training_publications p
+  JOIN public.shared_training_items s
+    ON s.id = p.shared_item_id AND s.current_version_id = p.shared_version_id
+  WHERE p.item_id = i.id LIMIT 1)`;
+
 /** An item the caller may read; `lock` holds it until the transaction ends. */
 export async function findItem(
   tx: Tx,
   clubId: string,
   me: string,
   itemId: string,
-  options: { lock?: boolean } = {},
+  options: { lock?: boolean; publication?: boolean } = {},
 ): Promise<ItemRow | undefined> {
   const { rows } = await tx.execute<ItemRow & Record<string, unknown>>(sql`
-    SELECT ${ITEM_COLUMNS} FROM public.training_items i
+    SELECT ${ITEM_COLUMNS}${options.publication ? sql`, ${PUBLICATION} AS publication` : sql``}
+    FROM public.training_items i
     WHERE i.club_id = ${clubId} AND i.id = ${itemId} AND ${readable(me)}
     ${options.lock ? sql`FOR UPDATE` : sql``}`);
   return rows[0] && toItem(rows[0]);
@@ -119,6 +139,14 @@ const PICTURES = sql`(
     'width', p.width, 'height', p.height) ORDER BY vp.sort_order), '[]')
   FROM public.training_version_pictures vp JOIN public.training_pictures p ON p.id = vp.picture_id
   WHERE vp.version_id = v.id)`;
+/** The same for a shared version `sv`, whose pictures have keys of their own. */
+export const SHARED_PICTURES = sql`(
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'alt', p.alt, 'status', p.status,
+    'width', p.width, 'height', p.height) ORDER BY p.sort_order), '[]')
+  FROM public.shared_training_pictures p WHERE p.version_id = sv.id)`;
+/** Where the shared version `sv` of `si` comes from. */
+export const SHARED_SOURCE = sql`jsonb_build_object('itemId', si.id, 'publisher', si.publisher_name,
+  'licence', sv.licence)`;
 
 export interface VersionRow {
   id: string;
@@ -141,6 +169,12 @@ export async function versions(tx: Tx, ids: readonly string[]): Promise<VersionR
   return rows.map((r) => ({ ...r, createdAt: new Date(r.createdAt) }));
 }
 
+/** The item's latest version, when it is another one and still offered: of `v`/`i` or `sv`/`si`. */
+export const NEWER = sql`CASE
+  WHEN i.status <> 'archived' AND i.current_version_id <> v.id THEN i.current_version_id
+  WHEN si.status = 'listed' AND si.current_version_id <> sv.id THEN si.current_version_id
+  END AS "newerVersionId"`;
+
 export interface BlockRow {
   versionId: string;
   minutes: number;
@@ -152,20 +186,28 @@ export interface BlockRow {
   exercisePictures: PictureRow[];
   /** The exercise's latest version, when it is another one and still offered. */
   newerVersionId: string | null;
+  /** The exercise is one that a club has shared. */
+  shared: SharedTrainingSource | null;
 }
 
-/** The blocks of the versions, in order, each with its exercise. */
+/**
+ * The blocks of the versions, in order, each with its exercise: the club's
+ * own or a shared one. A shared one that cannot be read any more has no content.
+ */
 export async function blocks(tx: Tx, versionIds: readonly string[]): Promise<BlockRow[]> {
   if (versionIds.length === 0) return [];
   const { rows } = await tx.execute<BlockRow & Record<string, unknown>>(sql`
-    SELECT b.version_id AS "versionId", b.minutes, b.text, b.exercise_version_id AS "exerciseVersionId",
-      v.item_id AS "exerciseItemId", v.content AS "exerciseContent", v.credits AS "exerciseCredits",
-      ${PICTURES} AS "exercisePictures",
-      CASE WHEN i.status <> 'archived' AND i.current_version_id <> v.id
-        THEN i.current_version_id END AS "newerVersionId"
+    SELECT b.version_id AS "versionId", b.minutes, b.text,
+      coalesce(b.exercise_version_id, b.shared_version_id) AS "exerciseVersionId",
+      v.item_id AS "exerciseItemId", coalesce(v.content, sv.content) AS "exerciseContent",
+      coalesce(v.credits, sv.credits) AS "exerciseCredits",
+      CASE WHEN sv.id IS NULL THEN ${PICTURES} ELSE ${SHARED_PICTURES} END AS "exercisePictures",
+      ${NEWER}, CASE WHEN sv.id IS NOT NULL THEN ${SHARED_SOURCE} END AS shared
     FROM public.training_session_blocks b
     LEFT JOIN public.training_item_versions v ON v.id = b.exercise_version_id
     LEFT JOIN public.training_items i ON i.id = v.item_id
+    LEFT JOIN public.shared_training_versions sv ON sv.id = b.shared_version_id
+    LEFT JOIN public.shared_training_items si ON si.id = sv.item_id
     WHERE b.version_id = ANY (${uuidArray(versionIds)}::uuid[])
     ORDER BY b.version_id, b.sort_order`);
   return rows;
@@ -277,10 +319,13 @@ export async function insertVersion(tx: Tx, v: NewVersion): Promise<void> {
   if (v.blocks.length > 0) {
     await tx.execute(sql`
       INSERT INTO public.training_session_blocks
-        (club_id, version_id, sort_order, minutes, text, exercise_version_id)
-      SELECT ${v.clubId}, ${v.id}, b.ord, b.minutes, b.text, b."exerciseVersionId"
+        (club_id, version_id, sort_order, minutes, text, exercise_version_id, shared_version_id)
+      SELECT ${v.clubId}, ${v.id}, b.ord, b.minutes, b.text, o.id,
+        CASE WHEN o.id IS NULL THEN b."exerciseVersionId" END
       FROM jsonb_to_recordset(${numbered(v.blocks)}::jsonb)
-        AS b(ord smallint, minutes smallint, text text, "exerciseVersionId" uuid)`);
+        AS b(ord smallint, minutes smallint, text text, "exerciseVersionId" uuid)
+      -- The club's own version, otherwise one that a club has shared.
+      LEFT JOIN public.training_item_versions o ON o.id = b."exerciseVersionId"`);
   }
   if (v.pictures.length > 0) {
     await tx.execute(sql`
@@ -294,12 +339,15 @@ export async function insertVersion(tx: Tx, v: NewVersion): Promise<void> {
 }
 
 /** The columns that repeat the current version's. */
+/** Only searched: the words of a purpose, not the signs around them. */
+export const purposeWords = ({ purpose }: TrainingContent): string | null =>
+  purpose && (markdownToPlain(purpose, { pictures: true }).slice(0, 2000) || null);
+
 const filterValues = (c: TrainingContent) => ({
   title: c.title,
   language: c.language,
   profile_key: c.profileKey,
-  // Only searched: the words, not the signs around them.
-  purpose: c.purpose && (markdownToPlain(c.purpose, { pictures: true }).slice(0, 2000) || null),
+  purpose: purposeWords(c),
   age_from: c.ageFrom,
   age_to: c.ageTo,
   players_from: c.playersFrom,

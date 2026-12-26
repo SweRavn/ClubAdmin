@@ -5,8 +5,17 @@
 
 export const HELP_EXCLUSIONS: Record<string, string> = {
   "/help/*": "the help itself",
+  "/training/*": "read without an account: the page says itself what it is",
+  "/training": "read without an account: the page says itself what it is",
   "/c/*": "a club's public pages (P3.11): for visitors, the same for everyone",
-  "/ops/*": "for operators, whose documentation is docs/operations",
+  // The console's older pages; its newer ones have their help (P3.26).
+  "/ops/billing/*": "for operators, whose documentation is docs/operations",
+  "/ops/club-types/*": "for operators, whose documentation is docs/operations",
+  "/ops/plugins": "for operators, whose documentation is docs/operations",
+  "/ops/applet-reviews/*": "for operators, whose documentation is docs/operations",
+  "/ops/shared-content-reports/*": "for operators, whose documentation is docs/operations",
+  "/ops/watch-sources": "for operators, whose documentation is docs/operations",
+  "/ops/suspicious-networks": "for operators, whose documentation is docs/operations",
   "/me/fees": "only leads on to /me/payments",
   "/schedule": "only leads on to the start page",
   "/login": "public: shown before anyone is logged in, and says itself what to do",

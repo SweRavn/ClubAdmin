@@ -13,7 +13,11 @@ export function onBehalfApplies(path: string): boolean {
   const pathname = path.split("?")[0]!.replace(/\/+$/, "");
   if (pathname === "/api/v1/me") return false;
   if (/^\/api\/v1\/(me\/chats|realtime)(\/|$)/.test(pathname)) return false;
-  if (/^\/api\/v1\/clubs\/[^/]+\/(chats|direct-chats|groups\/[^/]+\/chats)(\/|$)/.test(pathname))
+  if (
+    /^\/api\/v1\/clubs\/[^/]+\/(chats|direct-chats|groups\/[^/]+\/(chats|leaders-chat))(\/|$)/.test(
+      pathname,
+    )
+  )
     return false;
   return !/^\/api\/v1\/(me\/(wards|sessions|preferences|security)|meta|dev)(\/|$)/.test(pathname);
 }

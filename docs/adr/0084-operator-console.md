@@ -1,7 +1,8 @@
 # 0084 — The operator console: prepared actions, and never a way round the clubs
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-25). Part A of P3.26
-(the database, point 9) is built, the rest is not. Builds on ADR 0025
+**Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A
+and B of P3.26 (the database, point 9; the console's ground, points 1–4 and 8)
+are built, the rest is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -19,7 +20,9 @@ attacker can find: one login that reaches everything.
 2. **Prepared actions, no free tools.** No SQL, no shell, no "log in as". Each
    action is written in code, does one thing, asks for a reason, needs a second
    factor (a recent sign-in for the serious ones) and writes an audit event.
-   One that concerns a club shows in the club's own log.
+   One that concerns a club shows in the club's own log, with an explanation
+   written for the club's managers: a field of its own beside the internal
+   reason, required, and the form says who reads which.
 3. **Operators do not see club data.** What is on the platform's level (state
    of the club, its administrators' number, jobs, invoices) is enough for most
    help. The rest needs the club's own yes: `support_access_grants`, given by a
@@ -60,6 +63,71 @@ attacker can find: one login that reaches everything.
    `EXPLAIN ANALYZE` stay development tools: their plans contain values, which
    can be personal data. The report proposes; an index is only ever changed by a
    migration.
+
+**Built in part B, and decided there.**
+
+- A capability is a row with its own validity
+  (`platform_operator_capabilities`), and each `ops.*` permission belongs to
+  one capability. An operator has a short name the other operators see
+  ("Support 2") instead of their own. A volunteer has the date of the
+  confidentiality agreement and, by the database, `support` only.
+- The reason is kept in `ops.operator_actions`, for operators, as long as the
+  audit log: it can hold what the club's managers should not read (who called,
+  what the board wrote). They get the explanation instead (the maintainer,
+  2026-12-26): a column of the audit event (`audit.events.explanation`), set
+  for every event of the transaction and read by those who may read the club's
+  log, never with which operator it was. It covers a club's access, managers,
+  more time, plan, trial, payments, credit notes and invoices. A new club has
+  the answer to the applicant instead. The operators' part of confirming an
+  administrator's suspension gets both fields when it gets a page (part D).
+- The two texts are required by the API too. For the operators' endpoints that
+  are older than the console this breaks `/api/v1` (ADR 0029): only this
+  web's console calls them, and it is released together with the API. They
+  are listed in `packages/api-client/breaking-changes-allowed.txt`.
+- `GET /me` says whether the caller is an operator, from what the
+  authorization has read already. Only then does the web show the console in
+  the user menu and in the function search, each page by its capability.
+- A new manager is invited by email, never chosen from the members: the
+  operator does not see them. It is possible only while the club has at most
+  one manager, never for the operator's own address, and an earlier invitation
+  from an operator ends with the next one.
+- Such an invitation would otherwise let an operator open a club's members to
+  an address of their choice. So everyone who administers the club
+  (`club.roles.manage`) is told at once when it is sent and when it is
+  accepted, by email and in the app, and cannot turn that off: when it was
+  sent, from which day it can be accepted, where to revoke it and how to
+  object; not which operator, not the internal reason, and not the address (the club's own
+  list of invitations shows it, as for every invitation). While anyone
+  administers the club it opens only after seven whole days
+  (`OPERATOR_INVITATION_WAIT_DAYS`), counted when it is accepted: if the last
+  one leaves in the meantime it opens at once, and a new invitation starts the
+  days again. The recipient's email and page say from which day. A club with
+  nobody left has nobody to ask, and the invitation opens at once.
+- The older endpoint that appoints a member directly
+  (`POST /ops/clubs/:clubId/managers`) would have been a way round this. It now
+  refuses while anyone administers the club, and never appoints the operator.
+- An operator sees whether somebody who administers the club has opened the
+  app since the invitation was sent: yes or no
+  (`ops.invitations_seen`, an invitation's ID and nothing else), so that a
+  mistaken request is noticed. The API keeps in memory, for a minute, which
+  clubs have an invitation nobody has seen, so that opening the app costs
+  everyone else nothing. The first page counts the clubs with an open
+  invitation, for every holder of `clubs`.
+- What this does not stop is somebody with the server's own database password.
+  Those changes are in the record history and need the host.
+- Appointing an operator by address tells whoever holds `operators` whether
+  that address has a login. Logging someone out does not tell.
+- The first page and the lists read numbers the worker has stored
+  (`ops.system_status` every five minutes, `ops.club_stats` and
+  `ops.applet_stats` nightly), so the console costs the same however large the
+  installation is. A failed job is shown by task and one of a few causes, never
+  its payload or its error text.
+- Pausing an automation for everyone is the review's `block`. Allowing it
+  again does not start it in the clubs: each turns its own on.
+- "A script for every action" (point 8) became tested SQL in
+  [production.md](../operations/production.md#without-the-console) for the
+  actions that had no command. The list of managers' contact details in the
+  vault comes with the messages (part C).
 
 **Consequences.** More surface to protect: the `ops.*` permissions get a
 matrix test of their own, per capability. The host's service is new code with

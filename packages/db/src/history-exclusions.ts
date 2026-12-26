@@ -50,6 +50,8 @@ export const HISTORY_EXCLUSIONS: Record<string, string> = {
     "who read an announcement and when (P2.3): written once per person, IDs and times only",
   "public.revoked_app_sessions":
     "revoked sessions of the mobile app (ADR 0028): an opaque handle and its expiry, written once and deleted when it has expired; the revocation is audited",
+  "public.shared_content_reports":
+    "reports of shared content (P3.13): a stranger's words and email address, which must leave nothing behind (the address when the answer is sent, the report 12 months after the decision); decisions are audited",
   "public.document_views":
     "when a person last looked at a club's or group's documents (P2.2): a bookmark rewritten on every visit, IDs and times only",
   "public.member_import_rows":

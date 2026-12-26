@@ -3,7 +3,7 @@
 // cookie or a session: the API is asked as an anonymous visitor, with the
 // browser's address for its rate limit only.
 
-import { DEFAULT_LOCALE, type Locale, localeOf } from "@laganda/i18n";
+import { DEFAULT_LOCALE, type Locale, localeOf, negotiateLocale } from "@laganda/i18n";
 import type { z } from "@laganda/shared";
 import {
   PublicContactListSchema,
@@ -26,7 +26,12 @@ import { cache } from "react";
 import { apiFetch } from "./api.ts";
 import { ApiResponseError, currentPath } from "./data.ts";
 import { siteUrl } from "./http.ts";
-import { isPublicPagePath, PUBLIC_PAGE_HEADER, publicPath } from "./public-path.ts";
+import {
+  isPublicPagePath,
+  isPublicTrainingPath,
+  PUBLIC_PAGE_HEADER,
+  publicPath,
+} from "./public-path.ts";
 
 export const isPublicPage = cache(
   async (): Promise<boolean> => (await headers()).get(PUBLIC_PAGE_HEADER) === "1",
@@ -100,6 +105,9 @@ const chosenLocale = (path: string): Locale | null => {
 /** The language and time zone of the page: `?lang=`, else the club's; the time zone is the club's. */
 export const publicLocale = cache(async (): Promise<[Locale, string]> => {
   const path = await currentPath();
+  // Shared training content belongs to no club here: the browser's language.
+  if (isPublicTrainingPath(new URL(path, "https://internal.invalid").pathname))
+    return [negotiateLocale((await headers()).get("accept-language") ?? undefined), "UTC"];
   const slug = /^\/c\/([^/?]+)/.exec(path)?.[1] ?? "";
   // A failure here is the page's to show, not the language's.
   const site = isPublicPagePath(path) ? await findSite(slug).catch(() => null) : null;

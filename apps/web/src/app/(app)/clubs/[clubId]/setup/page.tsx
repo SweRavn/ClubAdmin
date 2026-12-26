@@ -10,6 +10,7 @@ import { getTranslations } from "next-intl/server";
 import { ActionForm } from "../../../../../components/action-form.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
+import { SecondFactorNotice } from "../../../../../components/second-factor-notice.tsx";
 import { UndeliveredEmails } from "../../../../../components/undelivered-emails.tsx";
 import { getClub, getClubSetup } from "../../../../../server/data.ts";
 
@@ -41,7 +42,7 @@ export default async function ClubSetupPage({ params, searchParams }: Props) {
         <FormError code={query.error} />
         <p className="max-w-prose">{t("clubSetup.intro")}</p>
         <p className="max-w-prose text-sm text-muted">{t("clubSetup.shared")}</p>
-        <p className="max-w-prose text-sm text-muted">{t("clubSettings.mfaHint")}</p>
+        <SecondFactorNotice about="club-setup" />
       </div>
       <p className="flex flex-wrap items-center gap-3">
         <LinkButton href={`${base}/${next}`} look="primary" data-testid="setup-continue">

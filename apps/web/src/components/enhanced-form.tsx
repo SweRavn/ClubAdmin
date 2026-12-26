@@ -14,6 +14,10 @@
 // editor opened with a button (a <details>) closes and its button is back,
 // with the focus and "✓ Sparat"; a form that is always there gets the mark
 // next to its button, and its fields are made anew from what the server has.
+//
+// Failed (P3.33), the page's error is shown by the button that was pressed.
+// A choice saved with one tap (`data-now`) shows at once, is undone if it
+// fails, and a tap while the last one is sent is sent after it.
 
 import type { Challenge } from "@laganda/shared";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,6 +32,7 @@ import {
   useTransition,
 } from "react";
 
+import { clearFailure, failedAt, NOW, showChoice } from "./failed-at.ts";
 import type { FieldError } from "./field-errors.ts";
 import { isChanged, valuesOf } from "./form-values.ts";
 import type * as Marks from "./saved-mark.ts";
@@ -103,6 +108,9 @@ export function EnhancedForm({
   /** Saved: which button was used, until the page shows what the server has. */
   const saved = useRef<{ button: Marks.UsedButton | null; values: string } | null>(null);
   const settle = useRef<(() => void) | null>(null);
+  /** Tapped while the last choice was sent: the latest is sent after it. */
+  const nextChoice = useRef<HTMLButtonElement | null>(null);
+  const undoChoice = useRef<(() => void) | null>(null);
   // Each field's message next to it, the first field focused (P2.7c).
   const hadErrors = useRef(false);
   const errorsKey = JSON.stringify(fieldErrors ?? []);
@@ -198,19 +206,26 @@ export function EnhancedForm({
     const form = event.currentTarget;
     const submitter = (event.nativeEvent as SubmitEvent).submitter ?? null;
     event.preventDefault();
+    if (submitter instanceof HTMLButtonElement && submitter.hasAttribute(NOW)) {
+      const undo = showChoice(submitter);
+      undoChoice.current ??= undo;
+      if (busy) nextChoice.current = submitter;
+    }
     if (busy) return;
     setBusy(true);
+    clearFailure();
     unsaved.onSending();
     touched.current = false;
     // The change that sent the form (a choice saved with one tap) may still be told.
     setTimeout(() => (touched.current = false), 0);
+    let used = submitter;
     const fallback = () => {
       unsaved.release();
       native.current = true;
-      form.requestSubmit(submitter);
+      form.requestSubmit(used);
     };
     try {
-      const values = new FormData(form, submitter);
+      let values = new FormData(form, used);
       const sent = valuesOf(form);
       const loading = loadMarks();
       const post = async (headers: Record<string, string> = {}) => {
@@ -219,6 +234,8 @@ export function EnhancedForm({
           body: values,
           headers: { [ENHANCED_HEADER]: "1", accept: "application/json", ...headers },
           credentials: "same-origin",
+          // A tap is sent also when the page is closed just after it.
+          keepalive: used?.hasAttribute(NOW) ?? false,
         });
         const json = (await answer.json().catch(() => null)) as {
           redirect?: unknown;
@@ -234,6 +251,17 @@ export function EnhancedForm({
         const { solveInBrowser } = await import("./solve-challenge.ts");
         ({ res, body } = await post(await solveInBrowser(body.challenge)));
       }
+      while (nextChoice.current) {
+        const made = used;
+        // Saved: if the next one is not, the choice goes back to this one.
+        if (res.ok && !/[?&]error=/.test(String(body?.redirect)) && made?.isConnected) {
+          undoChoice.current = () => void showChoice(made as HTMLButtonElement);
+        }
+        used = nextChoice.current;
+        nextChoice.current = null;
+        values = new FormData(form, used);
+        ({ res, body } = await post());
+      }
       if (!res.ok || !body) return fallback();
       const answered =
         typeof body.redirect === "string" ? new URL(body.redirect, window.location.origin) : null;
@@ -246,27 +274,40 @@ export function EnhancedForm({
       };
       // The session was gone: nothing was saved, and the draft is there after
       // the login.
-      let next: string | null = null;
-      if (failed) unsaved.onFailed();
-      else if (answered?.pathname !== "/login") next = unsaved.onSaved();
+      let next: string | (() => void) | null = null;
+      if (failed) {
+        unsaved.onFailed();
+        undoChoice.current?.();
+        failedAt(form, used);
+      } else if (answered?.pathname !== "/login") next = unsaved.onSaved();
       if (typeof body.external === "string") return goTo(body.external);
       if (typeof body.redirect !== "string" || !body.redirect.startsWith("/")) return fallback();
       const target = new URL(body.redirect, window.location.origin);
       // The link that was clicked meanwhile, now that it is saved.
+      if (typeof next === "function") {
+        unsaved.release();
+        return next();
+      }
       if (next) return goTo(next);
       if (target.pathname !== pathname) return goTo(target.toString());
       // In place: the same page again from the server, scroll kept (ADR 0055).
       if (!failed) {
         await loading;
-        saved.current = { button: marks?.usedButton(form, submitter) ?? null, values: sent };
+        saved.current = { button: marks?.usedButton(form, used) ?? null, values: sent };
       }
       startTransition(() => {
         router.replace(`${target.pathname}${target.search}`, { scroll: false });
         router.refresh();
       });
     } catch {
-      fallback();
+      const text = used?.getAttribute(NOW);
+      if (!text) return fallback();
+      unsaved.onFailed();
+      undoChoice.current?.();
+      failedAt(form, used, text);
     } finally {
+      undoChoice.current = null;
+      nextChoice.current = null;
       setBusy(false);
     }
   };

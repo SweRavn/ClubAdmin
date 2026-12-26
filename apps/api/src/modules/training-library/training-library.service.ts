@@ -7,6 +7,9 @@
 //   copies it; the author and `club.training_library.manage` change it.
 // - A session that is shown shows the author's drafts in it too: the leaders
 //   read its exercises through it.
+// - A block, a plan or a copy can have a version that another club has shared
+//   (training-sharing.service.ts): it is read here like the club's own, with
+//   its publisher as the last credit.
 // - Pictures are uploaded with a pre-signed link and processed by the
 //   worker. Links to videos are stored as they are and never fetched.
 
@@ -20,6 +23,8 @@ import {
   fitsTrainingKind,
   type PutTrainingItemInput,
   PutTrainingItemSchema,
+  sharedTrainingPictureObjectKey,
+  type SharedTrainingSource,
   type StartTrainingPictureInput,
   StartTrainingPictureSchema,
   type TrainingContent,
@@ -33,6 +38,7 @@ import {
   trainingPictureObjectKey,
   type TrainingPictureSize,
   trainingPictureUploadKey,
+  type TrainingPublication,
   trainingTextPictures,
   type TrainingVersion,
   uuidv7,
@@ -41,6 +47,7 @@ import {
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
 import * as repo from "./training-library.repository.ts";
+import * as shared from "./training-sharing.repository.ts";
 
 const DAY_SECONDS = 24 * 60 * 60;
 /** An upload link is valid this long. */
@@ -54,6 +61,8 @@ const USED_IN_MAX = 20;
 export interface TrainingContext {
   tenant: TenantContext;
   manages: boolean;
+  /** May share the club's items outside it. */
+  shares: boolean;
 }
 /** An item without its author's name: the controller presents that (ADR 0022). */
 export type TrainingItemView = Omit<TrainingItem, "author"> & { authorId: string | null };
@@ -65,12 +74,16 @@ export interface TrainingUploadStarted {
   uploadExpiresAt: Date;
 }
 
+type AnyVersionRow = repo.VersionRow & { shared?: SharedTrainingSource };
+
 /** What a version is written from. */
-interface Parts {
+export interface TrainingParts {
   content: TrainingContent;
   pictures: { id: string; alt: string | null }[];
+  /** `exerciseVersionId`: the club's own or a shared one. */
   blocks: { minutes: number; text: string | null; exerciseVersionId: string | null }[];
 }
+type Parts = TrainingParts;
 function partsOf({
   pictures,
   blocks,
@@ -86,13 +99,19 @@ function partsOf({
   };
 }
 
+/** Why an operator has hidden an item, with its time as the API writes times. */
+export const hiddenView = (hidden: TrainingPublication["hidden"]): TrainingPublication["hidden"] =>
+  hidden ? { ...hidden, at: new Date(hidden.at).toISOString() } : null;
+
 export class TrainingLibraryService {
   private readonly db: Database;
   private readonly storage: ObjectStorage | null;
+  private readonly webUrl: string;
 
-  constructor(db: Database, deps: { storage: ObjectStorage | null }) {
+  constructor(db: Database, deps: { storage: ObjectStorage | null; webUrl: string }) {
     this.db = db;
     this.storage = deps.storage;
+    this.webUrl = deps.webUrl.replace(/\/$/, "");
   }
 
   list(context: TrainingContext, query: TrainingItemsQuery): Promise<TrainingItemList> {
@@ -117,7 +136,7 @@ export class TrainingLibraryService {
     return this.db.withTenant(context.tenant, async (tx) => {
       const parts = partsOf(rest);
       await this.checkPartsInTx(tx, context, parts, null);
-      return this.viewInTx(tx, context, await this.insertInTx(tx, context, kind, parts, []));
+      return this.viewInTx(tx, context, await this.insertInTx(tx, context.tenant, kind, parts, []));
     });
   }
 
@@ -145,7 +164,7 @@ export class TrainingLibraryService {
         number: before.number + 1,
         ...parts,
         // The chain of sources goes on; nobody can take a link out of it.
-        credits: before.credits,
+        credits: before.credits.map((c) => ({ ...c, changed: true })),
         createdBy: actorPersonId(context.tenant),
       });
       await repo.setCurrent(tx, itemId, versionId, parts.content);
@@ -159,9 +178,7 @@ export class TrainingLibraryService {
     return this.db.withTenant(context.tenant, async (tx) => {
       const item = await this.lockEditableInTx(tx, context, itemId);
       if (item.status !== "club") {
-        await repo.show(tx, itemId);
-        await this.recordInTx(tx, "training_item.shown", itemId, ["status"]);
-        await this.showDraftsInTx(tx, item.versionId);
+        await this.showInTx(tx, itemId, item.versionId);
       }
       return this.viewInTx(tx, context, itemId);
     });
@@ -204,7 +221,7 @@ export class TrainingLibraryService {
           exerciseVersionId,
         })),
       };
-      const id = await this.insertInTx(tx, context, source.kind, copy, source.credits);
+      const id = await this.insertInTx(tx, context.tenant, source.kind, copy, source.credits);
       return this.viewInTx(tx, context, id);
     });
   }
@@ -254,48 +271,85 @@ export class TrainingLibraryService {
 
   /**
    * Versions whole, with their blocks' exercises and pictures, in the order
-   * asked: three statements however many they are. Whoever calls it has
-   * checked that the caller may read them (an activity's plan).
+   * asked: two statements, and two more with shared ones, however many they
+   * are. Whoever calls it has checked that the caller may read them (an
+   * activity's plan); a shared one that can no longer be read is left out.
+   * `shared`: they are all shared ones, not looked for among the club's own.
    */
-  async versionsInTx(tx: Tx, versionIds: readonly string[]): Promise<TrainingVersion[]> {
-    const rows = new Map((await repo.versions(tx, versionIds)).map((v) => [v.id, v]));
-    const sessions = [...rows.values()].filter((v) => v.kind === "session").map((v) => v.id);
-    const blocks = await repo.blocks(tx, sessions);
-    const withImages = (pictures: readonly repo.PictureRow[]) =>
-      pictures.map((p) => ({ ...p, images: this.images(p) }));
+  async versionsInTx(
+    tx: Tx,
+    versionIds: readonly string[],
+    options: { shared?: boolean } = {},
+  ): Promise<TrainingVersion[]> {
+    const own: AnyVersionRow[] = options.shared ? [] : await repo.versions(tx, versionIds);
+    const found = new Set(own.map((v) => v.id));
+    const others = await shared.sharedVersions(
+      tx,
+      versionIds.filter((id) => !found.has(id)),
+    );
+    const rows = new Map([...own, ...others].map((v) => [v.id, v]));
+    const ownSessions = own.filter((v) => v.kind === "session").map((v) => v.id);
+    const blocks = [
+      ...(await repo.blocks(tx, ownSessions)),
+      ...(await shared.sharedBlocks(tx, others)),
+    ];
     return versionIds.flatMap((id) => {
       const version = rows.get(id);
       if (!version) return [];
+      const { shared: source, ...rest } = version;
       return [
         {
-          ...version,
+          ...rest,
           createdAt: version.createdAt.toISOString(),
-          pictures: withImages(version.pictures),
-          blocks: blocks
-            .filter((b) => b.versionId === id)
-            .map((b) => ({
-              minutes: b.minutes,
-              text: b.text,
-              exercise:
-                b.exerciseVersionId && b.exerciseContent
-                  ? {
-                      itemId: b.exerciseItemId,
-                      versionId: b.exerciseVersionId,
-                      content: b.exerciseContent,
-                      pictures: withImages(b.exercisePictures),
-                      credits: b.exerciseCredits ?? [],
-                      newerVersionId: b.newerVersionId,
-                    }
-                  : null,
-            })),
+          pictures: this.withImages(version.pictures, source),
+          blocks: blocks.filter((b) => b.versionId === id).map((b) => this.blockOf(b)),
+          credits: this.creditsOf(version.credits, version.id, version.content, source),
+          ...(source ? { shared: source } : {}),
         },
       ];
     });
   }
 
+  private blockOf(b: repo.BlockRow): TrainingVersion["blocks"][number] {
+    const { exerciseVersionId: versionId, exerciseContent: content, shared: source } = b;
+    if (!versionId || !content)
+      return {
+        minutes: b.minutes,
+        text: b.text,
+        exercise: null,
+        ...(versionId ? { goneVersionId: versionId } : {}),
+      };
+    return {
+      minutes: b.minutes,
+      text: b.text,
+      exercise: {
+        itemId: b.exerciseItemId,
+        versionId,
+        content,
+        pictures: this.withImages(b.exercisePictures, source),
+        credits: this.creditsOf(b.exerciseCredits ?? [], versionId, content, source),
+        newerVersionId: b.newerVersionId,
+        ...(source ? { shared: source } : {}),
+      },
+    };
+  }
+
+  /** What a version builds on; a shared one says last who shared it. */
+  creditsOf(
+    credits: readonly TrainingCredit[],
+    sharedVersionId: string,
+    { title }: TrainingContent,
+    source: SharedTrainingSource | null | undefined,
+  ): TrainingCredit[] {
+    if (!source) return [...credits];
+    const { itemId, publisher: credit, licence } = source;
+    const url = `${this.webUrl}/shared-training/${itemId}`;
+    return [...credits, { sharedVersionId, title, credit, licence, url, changed: false }];
+  }
+
   /**
-   * The versions are put on an activity or a series: the caller may read
-   * their items, and those that are the caller's drafts are shown to the
+   * The versions are put on an activity or a series: shared ones that are
+   * offered, or the club's own, whose items the caller may read. Of these, those that are the caller's drafts are shown to the
    * club's leaders, with the drafts in them.
    */
   async useInPlanInTx(
@@ -311,7 +365,9 @@ export class TrainingLibraryService {
       actorPersonId(context),
       versionIds,
     );
-    if (usable.length < wanted.size) throw new DomainError("training_plan_unknown");
+    for (const { versionId } of usable) wanted.delete(versionId);
+    for (const id of await shared.usableShared(tx, [...wanted])) wanted.delete(id);
+    if (wanted.size > 0) throw new DomainError("training_plan_unknown");
     const shown = new Set<string>();
     for (const { versionId, itemId, status } of usable) {
       if (status === "draft" && !shown.has(itemId)) {
@@ -323,26 +379,30 @@ export class TrainingLibraryService {
     }
   }
 
+  private withImages(
+    pictures: readonly repo.PictureRow[],
+    source: SharedTrainingSource | null | undefined,
+  ): TrainingPicture[] {
+    const keyOf = source ? sharedTrainingPictureObjectKey : trainingPictureObjectKey;
+    return pictures.map((p) => ({ ...p, images: this.images(p, keyOf) }));
+  }
+
   /** Links signed at the start of the day, so that a browser keeps the image all day. */
-  private images(picture: repo.PictureRow) {
+  private images(picture: repo.PictureRow, keyOf: typeof trainingPictureObjectKey) {
     const storage = this.storage;
     if (!storage || picture.status !== "ready") return null;
     const signedAt = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
     const url = (size: TrainingPictureSize) =>
-      storage.presignView(trainingPictureObjectKey(picture.id, size), {
+      storage.presignView(keyOf(picture.id, size), {
         expiresSeconds: 2 * DAY_SECONDS,
         signedAt,
       });
     return { small: url("small"), large: url("large") } satisfies TrainingPicture["images"];
   }
 
-  private async viewInTx(
-    tx: Tx,
-    context: TrainingContext,
-    itemId: string,
-  ): Promise<TrainingItemView> {
+  async viewInTx(tx: Tx, context: TrainingContext, itemId: string): Promise<TrainingItemView> {
     const me = actorPersonId(context.tenant);
-    const item = await repo.findItem(tx, context.tenant.clubId, me, itemId);
+    const item = await repo.findItem(tx, context.tenant.clubId, me, itemId, { publication: true });
     const [version] = item ? await this.versionsInTx(tx, [item.versionId]) : [];
     if (!item || !version) throw new DomainError("not_found");
     return {
@@ -351,6 +411,16 @@ export class TrainingLibraryService {
       authorId: item.authorId,
       canEdit: canEdit(context, item, me),
       usedIn: item.kind === "exercise" ? await repo.usedIn(tx, me, itemId, USED_IN_MAX) : [],
+      canShare: context.shares,
+      ...(item.publication
+        ? {
+            publication: {
+              ...item.publication,
+              sharedAt: new Date(item.publication.sharedAt).toISOString(),
+              hidden: hiddenView(item.publication.hidden),
+            },
+          }
+        : {}),
     };
   }
 
@@ -366,15 +436,16 @@ export class TrainingLibraryService {
     return item;
   }
 
-  private async insertInTx(
+  /** A new draft of the caller's; whoever calls it has checked the parts. */
+  async insertInTx(
     tx: Tx,
-    context: TrainingContext,
+    context: TenantContext,
     kind: TrainingItemKind,
     parts: Parts,
     credits: readonly TrainingCredit[],
   ): Promise<string> {
-    const { clubId } = context.tenant;
-    const createdBy = actorPersonId(context.tenant);
+    const { clubId } = context;
+    const createdBy = actorPersonId(context);
     const itemId = uuidv7();
     const versionId = uuidv7();
     await repo.insertItem(tx, { id: itemId, clubId, kind, versionId, createdBy }, parts.content);
@@ -403,9 +474,11 @@ export class TrainingLibraryService {
     if (exercises.size > 0) {
       const had = before ? await repo.blocks(tx, [before]) : [];
       for (const b of had) if (b.exerciseVersionId) exercises.delete(b.exerciseVersionId);
-      const usable = await repo.usableExercises(tx, clubId, me, [...exercises]);
-      if ([...exercises].some((id) => !usable.has(id)))
-        throw new DomainError("training_exercise_unknown");
+      for (const id of await repo.usableExercises(tx, clubId, me, [...exercises]))
+        exercises.delete(id);
+      for (const id of await shared.usableShared(tx, [...exercises], "exercise"))
+        exercises.delete(id);
+      if (exercises.size > 0) throw new DomainError("training_exercise_unknown");
     }
     const added = new Set(pictures.map((p) => p.id));
     if (added.size > 0) {
@@ -414,6 +487,13 @@ export class TrainingLibraryService {
       const own = await repo.ownPictures(tx, clubId, me, [...added]);
       if ([...added].some((id) => !own.has(id))) throw new DomainError("training_picture_unknown");
     }
+  }
+
+  /** Shows the item, a draft until now, to the club's leaders, with the drafts in it. */
+  async showInTx(tx: Tx, itemId: string, versionId: string): Promise<void> {
+    await repo.show(tx, itemId);
+    await this.recordInTx(tx, "training_item.shown", itemId, ["status"]);
+    await this.showDraftsInTx(tx, versionId);
   }
 
   private async showDraftsInTx(tx: Tx, versionId: string): Promise<void> {
@@ -435,6 +515,6 @@ const canEdit = (context: TrainingContext, item: repo.ItemRow, me: string): bool
   context.manages || item.authorId === me;
 
 function summaryOf(row: repo.ItemRow, me: string): TrainingItemSummary {
-  const { shown: _, authorId, updatedAt, ...rest } = row;
+  const { shown: _, publication: __, authorId, updatedAt, ...rest } = row;
   return { ...rest, own: authorId === me, updatedAt: updatedAt.toISOString() };
 }

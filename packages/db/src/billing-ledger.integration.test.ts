@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { ledger, type LedgerSettings } from "./billing.ts";
 import type { ActorContext } from "./context.ts";
-import { createTestDatabase, type TestDatabase } from "./testing/index.ts";
+import { addOperator, createTestDatabase, type TestDatabase } from "./testing/index.ts";
 
 let t: TestDatabase;
 const operator = uuidv7();
@@ -51,7 +51,7 @@ beforeAll(async () => {
       [id],
     );
   }
-  await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator]);
+  await addOperator(t, operator);
   for (const [key, id] of Object.entries(plans) as [keyof typeof plans, string][]) {
     await t.query(
       "admin",

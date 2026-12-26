@@ -35,8 +35,9 @@ test("a leader without a check is refused in a child's chat and on a Sekretariat
   await loginAs(page, PERSONAS.goran, {
     returnTo: `/people/${PERSONAS.liam.id}?clubId=${CLUBS.ikn}`,
   });
-  await page.getByTestId("send-message").getByRole("button").click();
-  await expect(page.getByTestId("form-error")).toContainText("utdrag ur belastningsregistret");
+  // The button is there only when the API allows it (P3.33).
+  await expect(page.getByTestId("person-profile")).toBeVisible();
+  await expect(page.getByTestId("send-message")).toHaveCount(0);
 
   await page.goto(`/activities/${HOME_MATCH}`);
   const duties = page.getByTestId("activity-duties");

@@ -26,9 +26,13 @@ export type Handover = repo.HandoverRow;
 /** How long a hand-over proposal stays open. */
 export const HANDOVER_VALID_DAYS = 14;
 
+const UNSEEN_INVITATIONS_MS = 60_000;
+
 export class RolesService {
   private readonly db: Database;
   private readonly clubs: ClubsService;
+  /** Clubs with an operator's invitation nobody there has seen (noteManagerActive). */
+  private unseen: { clubs: Promise<Set<string>>; until: number } | undefined;
 
   constructor(db: Database, clubs: ClubsService) {
     this.db = db;
@@ -184,7 +188,9 @@ export class RolesService {
   /**
    * Recovery (ADR 0018): makes the person a manager of a club without one
    * (board chair claiming the role), or on the club's documented request
-   * (operator, `reason` kept for the club's managers).
+   * (operator, `reason` kept for the club's managers). Never while somebody
+   * administers the club: an operator then sends an invitation, which gives
+   * them time to say no (P3.26, ADR 0084).
    */
   async recoverManagerInTx(
     tx: Tx,
@@ -194,8 +200,12 @@ export class RolesService {
   ): Promise<void> {
     await this.clubs.lockClubInTx(tx, context.clubId);
     const managers = await repo.activeHolders(tx, context.clubId, "club_manager");
-    if (recovery.by === "chair" && managers.length > 0) throw new DomainError("club_has_manager");
-    if (managers.includes(personId)) throw new DomainError("role_already_assigned");
+    if (
+      managers.length > 0 ||
+      (recovery.by === "operator" && (await repo.hasAdministrator(tx, context.clubId)))
+    ) {
+      throw new DomainError("club_has_manager");
+    }
     const assignment = await this.assignRoleInTx(tx, context, personId, "club_manager");
     if (recovery.by === "chair") {
       await audit.record(tx, {
@@ -217,6 +227,40 @@ export class RolesService {
       resourceId: id,
       changedFields: ["person_id", "reason"],
     });
+  }
+
+  /** An operator has just invited a manager to a club: look again at the next request. */
+  forgetUnseenInvitations(): void {
+    this.unseen = undefined;
+  }
+
+  /**
+   * The caller opened the app: an operator's open invitation in a club they
+   * administer notes that somebody there is active (P3.26; ADR 0084), never
+   * who or when. Costs nothing as long as no club has such an invitation:
+   * those that nobody has seen yet are kept in memory for a minute.
+   */
+  async noteManagerActive(context: ActorContext, clubIds: readonly string[]): Promise<void> {
+    if (clubIds.length === 0) return;
+    if (!this.unseen || this.unseen.until <= Date.now()) {
+      const clubs = this.db.withSystem("roles:operator-invitations", {}, (tx) =>
+        repo.clubsWithUnseenInvitation(tx),
+      );
+      const entry = { clubs, until: Date.now() + UNSEEN_INVITATIONS_MS };
+      this.unseen = entry;
+      clubs.catch(() => {
+        if (this.unseen === entry) this.unseen = undefined;
+      });
+    }
+    const unseen = await this.unseen.clubs;
+    const mine = clubIds.filter((id) => unseen.has(id));
+    if (mine.length === 0) return;
+    await this.db.withActor(context, (tx) => repo.noteManagerActive(tx, mine));
+    for (const id of mine) unseen.delete(id);
+  }
+
+  activeManagersInTx(tx: Tx, clubId: string): Promise<string[]> {
+    return repo.activeHolders(tx, clubId, "club_manager");
   }
 
   activeManagers(context: TenantContext): Promise<string[]> {

@@ -40,6 +40,7 @@ export const PERSONAS = {
   kari: { id: person(38), name: "Kari Haugen" },
   ulf: { id: person(39), name: "Ulf Ek" },
   operator: { id: person(20), name: "Platform Operator" },
+  volunteer: { id: person(44), name: "Selma Lindh" },
   // Club types (P1.15 B): Ekuddens Schackklubb.
   camilla: { id: person(26), name: "Camilla Dahl" },
   aron: { id: person(41), name: "Aron Nyström" },

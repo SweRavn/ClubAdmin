@@ -22,7 +22,7 @@ import {
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { clubProfile, ClubProfileChoice, ProfileFacts } from "./activity-profiles.tsx";
 import { AdministratorsBanner } from "./administrators-banner.tsx";
-import { ClubMatchSettings, ClubPictureSettings } from "./club-switches.tsx";
+import { ClubChatSettings, ClubMatchSettings, ClubPictureSettings } from "./club-switches.tsx";
 import { ActivitySelect } from "./group-activity.tsx";
 import { permissionName } from "./roles.ts";
 import { SeasonForm } from "./season-form.tsx";
@@ -393,6 +393,7 @@ async function ToolsStep({ club, here, permissions }: StepProps) {
     <div className="space-y-6">
       <Text>{t("clubSetup.steps.tools.intro")}</Text>
       <ClubPictureSettings club={club} back={here} />
+      <ClubChatSettings club={club} back={here} />
       <ClubMatchSettings club={club} back={here} />
       {more.length > 0 ? (
         <section className="space-y-2">

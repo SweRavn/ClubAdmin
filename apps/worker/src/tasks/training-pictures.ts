@@ -2,6 +2,8 @@
 // The training library's pictures (P3.13, ADR 0078):
 // - training:process_picture (outbox: a picture was uploaded): checks it and
 //   makes its images (content-pictures.ts); the upload is deleted either way.
+// - training:copy_pictures (outbox: a snapshot was shared, or copied to a
+//   club, part C): copies the images to the new pictures' own keys.
 // - training:delete_picture_objects (outbox: pictures were deleted).
 // - training:cleanup_pictures (nightly): deletes the pictures that no version
 //   has had for a day (never saved in an item, or their draft was deleted).
@@ -12,6 +14,8 @@ import type { ObjectStorage } from "@laganda/server-kit/object-storage";
 import type { VirusScanner } from "@laganda/server-kit/virus-scan";
 import {
   DOMAIN_EVENTS,
+  type DomainEventPayload,
+  sharedTrainingPictureObjectKey,
   TRAINING_PICTURE_SIZES,
   trainingPictureObjectKey,
   type TrainingPictureSize,
@@ -31,13 +35,20 @@ interface Deps {
 export function trainingPicturesHandler(): OutboxHandler {
   return {
     name: "training-pictures",
-    types: ["training.picture.uploaded", "training.pictures.deleted"],
+    types: ["training.picture.uploaded", "training.pictures.copied", "training.pictures.deleted"],
     async handle(event, tx) {
       if (event.type === "training.picture.uploaded") {
         const payload = DOMAIN_EVENTS["training.picture.uploaded"].parse(event.payload);
         await tx.execute(sql`
           SELECT graphile_worker.add_job('training:process_picture', ${JSON.stringify(payload)}::json,
             job_key := ${`training:process_picture:${payload.pictureId}`}, max_attempts := 10)`);
+        return;
+      }
+      if (event.type === "training.pictures.copied") {
+        const payload = DOMAIN_EVENTS["training.pictures.copied"].parse(event.payload);
+        await tx.execute(sql`
+          SELECT graphile_worker.add_job('training:copy_pictures',
+            ${JSON.stringify(payload)}::json, max_attempts := 15)`);
         return;
       }
       const payload = DOMAIN_EVENTS["training.pictures.deleted"].parse(event.payload);
@@ -103,6 +114,56 @@ export function processTrainingPictureTask(deps: Deps): Task {
     const input = ProcessPayload.parse(payload);
     const outcome = await processTrainingPicture(deps, input);
     helpers.logger.info("training picture processed", { pictureId: input.pictureId, outcome });
+  };
+}
+
+/** An image as the worker stores it is far smaller. */
+const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Copies images between a club's pictures and a shared snapshot's. A source
+ * whose own copy is not here yet fails the job, which is tried again; what
+ * is copied already is copied again, to the same keys.
+ */
+export async function copyTrainingPictures(
+  { db, storage }: Pick<Deps, "db" | "storage">,
+  { clubId, to, pictures }: DomainEventPayload<"training.pictures.copied">,
+): Promise<void> {
+  const job = "training:copy_pictures";
+  if (!storage) throw new Error(`${job} needs object storage (S3_*)`);
+  const [fromKey, toKey] =
+    to === "shared"
+      ? [trainingPictureObjectKey, sharedTrainingPictureObjectKey]
+      : [sharedTrainingPictureObjectKey, trainingPictureObjectKey];
+  for (const { from, id } of pictures) {
+    for (const size of Object.keys(TRAINING_PICTURE_SIZES) as TrainingPictureSize[]) {
+      const image = await storage.getObject(fromKey(from, size), { maxBytes: IMAGE_MAX_BYTES });
+      if (!image) throw new Error(`${job}: the images of picture ${from} are not stored yet`);
+      await storage.putObject(toKey(id, size), image, "image/webp");
+    }
+  }
+  const pairs = JSON.stringify(pictures);
+  await db.withSystem(job, { clubId }, (tx) =>
+    tx.execute(
+      to === "shared"
+        ? sql`
+            UPDATE public.shared_training_pictures SET status = 'ready'
+            WHERE status = 'processing' AND id IN (
+              SELECT p.id FROM jsonb_to_recordset(${pairs}::jsonb) AS p(id uuid))`
+        : sql`
+            UPDATE public.training_pictures c SET status = 'ready', width = s.width, height = s.height
+            FROM jsonb_to_recordset(${pairs}::jsonb) AS p("from" uuid, id uuid)
+            JOIN public.shared_training_pictures s ON s.id = p."from"
+            WHERE c.id = p.id AND c.status = 'processing'`,
+    ),
+  );
+}
+
+export function copyTrainingPicturesTask(deps: Pick<Deps, "db" | "storage">): Task {
+  return async (payload, helpers) => {
+    const input = DOMAIN_EVENTS["training.pictures.copied"].parse(payload);
+    await copyTrainingPictures(deps, input);
+    helpers.logger.info("training pictures copied", { pictures: input.pictures.length });
   };
 }
 

@@ -24,6 +24,7 @@ import { Body, Controller, Param } from "@nestjs/common";
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { Endpoint } from "../../platform/http/endpoint.ts";
+import { OPERATOR_RECENT_LOGIN_MINUTES, RecentAuth } from "../../platform/http/recent-auth.ts";
 import {
   CurrentAuthorization,
   operatorTenant,
@@ -234,6 +235,7 @@ export class ManagersController {
     response: OkSchema,
     clubAccess: "exempt",
   })
+  @RecentAuth(OPERATOR_RECENT_LOGIN_MINUTES)
   async reassign(
     @CurrentAuthorization() authz: RequestAuthorization,
     @Body() body: ReassignManagerInput,
@@ -242,7 +244,7 @@ export class ManagersController {
     await this.onboarding.reassignManager(
       operatorTenant(authz.context, clubId),
       body.personId,
-      body.reason,
+      body,
     );
     return { ok: true };
   }

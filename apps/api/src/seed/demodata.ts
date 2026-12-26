@@ -160,7 +160,7 @@ function checkReferences(data: DemoData): void {
     check("person", x.createdBy, "invitations");
     check("group", x.group, "invitations");
   }
-  for (const k of r.operators) check("person", k, "operators");
+  for (const o of r.operators) check("person", o.person, "operators");
   for (const x of r.supportGrants) {
     for (const k of [x.operator, x.grantedBy]) check("person", k, "supportGrants");
     check("club", x.club, "supportGrants");

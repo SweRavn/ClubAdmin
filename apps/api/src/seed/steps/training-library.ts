@@ -4,7 +4,9 @@
 // them, "Volleyboll 9 år — hösttermin", that the club's leaders see, and an
 // exercise that is still his draft. "Fingerslag i trianglar" has a drawing
 // inside its instructions (docs/demodata/training/, made for the demo) when
-// the seed has object storage, and a link to a film.
+// the seed has object storage, and a link to a film. Part C: SVK shares the
+// session under CC BY; Ahmed in IK Norrbacka has made a copy of it for older
+// players, and Fjordvik Idrettslag shares a session to read only.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +15,7 @@ import { sql } from "@laganda/db";
 import {
   type CreateTrainingItemInput,
   localDate,
+  sharedTrainingPictureObjectKey,
   TRAINING_PICTURE_SIZES,
   trainingPictureObjectKey,
   type TrainingPictureSize,
@@ -27,6 +30,9 @@ export const DEMO_TRAINING = {
   session: "Volleyboll 9 år — hösttermin",
   exercise: "Fingerslag i trianglar",
   draft: "Hoppserve steg för steg",
+  copy: "Volleyboll 14 år — prova på",
+  viewOnly: "Håndball 12 år: finter og skudd",
+  report: "Bilden i Fingerslag i trianglar liknar en i min bok. Kan ni titta på det?",
 } as const;
 
 const EXERCISES: (Partial<CreateTrainingItemInput> & { title: string; planned?: number })[] = [
@@ -107,16 +113,17 @@ const EXERCISES: (Partial<CreateTrainingItemInput> & { title: string; planned?: 
 
 const COMMON = { language: "sv", profileKey: "volleyball", ageFrom: 8, ageTo: 10 } as const;
 
+const drawingImages = () =>
+  (Object.entries(TRAINING_PICTURE_SIZES) as [TrainingPictureSize, number][]).map(([size, px]) => ({
+    size,
+    data: readFileSync(join(demoDataDir(), "training", `triangle-${px}.webp`)),
+  }));
+
 /** The drawing as the worker would have made it (the seed runs no worker). */
 async function drawing(env: SeedEnvironment, clubId: string, personId: string) {
   const storage = env.storage;
   if (!storage) return [];
-  const images = (Object.entries(TRAINING_PICTURE_SIZES) as [TrainingPictureSize, number][]).map(
-    ([size, px]) => ({
-      size,
-      data: readFileSync(join(demoDataDir(), "training", `triangle-${px}.webp`)),
-    }),
-  );
+  const images = drawingImages();
   const id = await env.db.withSystem("seed:training-library", { clubId }, async (tx) => {
     const { rows } = await tx.execute<{ id: string }>(sql`
       INSERT INTO public.training_pictures
@@ -128,6 +135,21 @@ async function drawing(env: SeedEnvironment, clubId: string, personId: string) {
   for (const { size, data } of images)
     await storage.putObject(trainingPictureObjectKey(id, size), data, "image/webp");
   return [{ id, alt: "Tre spelare i en triangel. Pilar visar bollens väg och vart man springer." }];
+}
+
+/** The shared snapshot's own copy of the drawing, also as the worker makes it. */
+async function sharedDrawing(env: SeedEnvironment, clubId: string) {
+  const storage = env.storage;
+  if (!storage) return;
+  const ids = await env.db.withSystem("seed:training-library", { clubId }, async (tx) => {
+    const { rows } = await tx.execute<{ id: string }>(sql`
+      UPDATE public.shared_training_pictures SET status = 'ready'
+      WHERE status = 'processing' RETURNING id`);
+    return rows.map((r) => r.id);
+  });
+  for (const id of ids)
+    for (const { size, data } of drawingImages())
+      await storage.putObject(sharedTrainingPictureObjectKey(id, size), data, "image/webp");
 }
 
 /** The drawing stands in the text, before the steps that it shows (ADR 0088). */
@@ -152,15 +174,18 @@ export const trainingLibraryDemoStep: DemoStep = {
       return found;
     };
     const library = env.services.trainingLibrary;
-    const erik = {
+    const { trainingSharing: sharing } = env.services;
+    const leader = (person: string, club: string) => ({
       tenant: {
         actorKind: "person" as const,
-        personId: id("erik"),
-        clubId: id("svk"),
+        personId: id(person),
+        clubId: id(club),
         requestId: "seed:training-library",
       },
       manages: false,
-    };
+      shares: true,
+    });
+    const erik = leader("erik", "svk");
     const pictures = await drawing(env, id("svk"), id("erik"));
     const blocks: { minutes: number; text?: string; exerciseVersionId?: string }[] = [];
     for (const { planned, ...exercise } of EXERCISES) {
@@ -204,6 +229,73 @@ export const trainingLibraryDemoStep: DemoStep = {
       title: DEMO_TRAINING.draft,
       instructions: "Börja med ansatsen utan boll.",
       tags: ["technique"],
+    });
+    // Parts C and D: the session and its exercises are shared with everyone.
+    const confirmed = { confirmRights: true, confirmNoNames: true } as const;
+    const { publication } = await sharing.share(erik, session.id, {
+      ifVersion: session.versionId,
+      reach: "public",
+      licence: "cc-by-4.0",
+      ...confirmed,
+      confirmPicturesShowNobody: true,
+    });
+    // A visitor's report waits for the operator.
+    await env.services.sharedContent.report(
+      { slug: publication!.slug! },
+      { reason: "copyright", text: DEMO_TRAINING.report, locale: "sv" },
+    );
+    await sharedDrawing(env, id("svk"));
+    // Ahmed's copy for older players: without the last exercise, with longer play.
+    const ahmed = leader("ahmed", "ikn");
+    const { items } = await sharing.list(ahmed.tenant, { kind: "session", limit: 1 });
+    const copy = await sharing.copy(ahmed, {
+      sharedVersionId: items[0]!.versionId,
+      title: DEMO_TRAINING.copy,
+    });
+    await library.update(ahmed, copy.id, {
+      ...copy.version.content,
+      ifVersion: copy.versionId,
+      purpose: "Prova en annan sport en tisdag: teknik i små grupper och mycket spel.",
+      ageFrom: 13,
+      ageTo: 15,
+      blocks: copy.version.blocks.slice(0, -1).map(({ minutes, text, exercise }, i, all) => ({
+        minutes: i === all.length - 1 ? 30 : minutes,
+        text,
+        exerciseVersionId: exercise?.versionId ?? null,
+      })),
+    });
+    await library.show(ahmed, copy.id);
+    // Fjordvik's session can be read and put in a plan, not copied.
+    const lars = leader("lars", "fil");
+    const norwegian = { language: "nb", ageFrom: 11, ageTo: 13 } as const;
+    const feint = await library.create(lars, {
+      kind: "exercise",
+      ...norwegian,
+      title: "Finte i to retninger",
+      purpose: "Komme forbi en forsvarer med fart.",
+      instructions: "Spill to mot to i en korridor. Bytt roller etter hvert angrep.",
+      minutes: 20,
+      playersFrom: 4,
+      tags: ["technique"],
+    });
+    const handball = await library.create(lars, {
+      kind: "session",
+      ...norwegian,
+      title: DEMO_TRAINING.viewOnly,
+      purpose: "Finter i små grupper og avslutning på mål.",
+      minutes: 60,
+      tags: ["technique"],
+      blocks: [
+        { minutes: 10, text: "Oppvarming med ball, to og to." },
+        { minutes: 20, exerciseVersionId: feint.versionId },
+        { minutes: 30, text: "Skudd fra ni meter. Målvakten bestemmer hvem som begynner." },
+      ],
+    });
+    await sharing.share(lars, handball.id, {
+      ifVersion: handball.versionId,
+      reach: "clubs",
+      licence: "view-only",
+      ...confirmed,
     });
   },
 };

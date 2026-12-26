@@ -41,6 +41,9 @@ export type EndpointResource =
   | "booking_request"
   | "public_post";
 
+/** Metadata of @RequireMfa() (identity module). */
+export const REQUIRE_MFA = "laganda:require-mfa";
+
 /**
  * Who may call the endpoint: `public` needs no login, `authenticated` any
  * logged-in person (their own data, e.g. /me), `permission` a permission

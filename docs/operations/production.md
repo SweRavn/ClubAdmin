@@ -27,10 +27,11 @@ The order to do things in, as a checklist in Swedish:
 6. [App updates: JavaScript or native](#app-updates-javascript-or-native)
 7. [Updating the mobile app](#updating-the-mobile-app)
 8. [Securing the server](#securing-the-server)
-9. [Monitoring and backups](#monitoring-and-backups)
-10. [How Laganda scales](#how-laganda-scales)
-11. [Growing to several machines](#growing-to-several-machines)
-12. [Load testing](#load-testing)
+9. [The operator console](#the-operator-console)
+10. [Monitoring and backups](#monitoring-and-backups)
+11. [How Laganda scales](#how-laganda-scales)
+12. [Growing to several machines](#growing-to-several-machines)
+13. [Load testing](#load-testing)
 
 ## What runs where
 
@@ -772,6 +773,130 @@ choose one in the EU and sign a data processing agreement first.
 
 Back again: open the firewall, point the DNS at the server, empty
 `CADDY_TRUSTED_PROXIES`.
+
+## The operator console
+
+`/ops` on the web app (P3.26, [ADR 0084](../adr/0084-operator-console.md)):
+what waits for a decision, what is wrong and what runs. It opens for platform
+operators logged in with a second factor and shows what their capabilities
+allow. What each page is for is in its help (`/help`, "For you who run the
+service"). It also works without billing, then without those pages.
+
+| Capability | Opens |
+|---|---|
+| `support` | nothing yet but the first page (cases are part D of P3.26) |
+| `clubs` | clubs, new clubs, club types, inviting a manager, more time, suspending and reopening, logging someone out |
+| `billing` | plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
+| `messages` | nothing yet (part C) |
+| `maintenance` | jobs, backups, the database, plugins, automations, watched sources, suspicious networks |
+| `operators` | who may do what, and what operators have done |
+
+`scripts/install.sh` makes the first operator, with every capability. The
+others are appointed in the console. A volunteer first signs the
+confidentiality agreement and then gets `support` only; the database refuses
+anything else. Give each person what they need, and keep two who hold
+`operators`: the last one cannot be removed.
+
+The numbers come from the worker: the state every five minutes
+(`ops.system_status`), members, files and automations once a night
+(`ops:console_numbers`). "The numbers are old" means that the worker has
+stopped: `docker compose … logs worker`.
+
+### Without the console
+
+When the web app or the API is down, or nobody can log in, the same things are
+done on the server. Backups, restores, updates and the database report have
+their commands (`pnpm ops:*`, `scripts/deploy.sh`). The rest is SQL
+(`docker compose … exec postgres psql -U postgres laganda`). Start every
+change like this, so that it is recorded as yours and why:
+
+```sql
+-- Your person ID, by the address you log in with; the club's by its name.
+SELECT person_id FROM accounts WHERE lower(email) = 'you@example.org';
+SELECT id, name, access_state FROM clubs WHERE name ILIKE '%norrby%';
+\set me '<your person ID>'
+\set club '<the club ID>'
+-- Why, for the operators only; and what the club's managers read in their log.
+\set why 'The board wrote on 3 December'
+\set told 'The board has asked for this'
+
+BEGIN;
+SELECT set_config('app.actor_kind', 'operator', true),
+  set_config('app.person_id', :'me', true), set_config('app.club_id', :'club', true);
+-- … one of the changes below …
+INSERT INTO ops.operator_actions (operator_person_id, action, club_id, resource_type, resource_id, reason, explanation)
+  VALUES (:'me', :'action', :'club', 'club', :'club', :'why', :'told');
+INSERT INTO audit.events (actor_kind, actor_person_id, action, club_id, resource_type, resource_id, explanation)
+  VALUES ('operator', :'me', :'action', :'club', 'club', :'club', :'told');
+COMMIT;
+```
+
+**Suspend or reopen a club** (`active`, `read_only` or `suspended`; `NULL` as
+the source when it is `active`):
+
+```sql
+\set action club.access_state.changed
+UPDATE clubs SET access_state = 'suspended', access_state_source = 'operator' WHERE id = :'club';
+INSERT INTO outbox.events (type, club_id, payload, idempotency_key)
+  VALUES ('club.entitlements.changed', :'club', jsonb_build_object('clubId', :'club'), uuidv7()::text);
+```
+
+**A manager for a club whose last one is gone.** The person logs in once first,
+so that there is an account:
+
+```sql
+\set action club.manager.reassigned
+INSERT INTO club_role_assignments (club_id, person_id, role)
+  SELECT :'club', person_id, 'club_manager' FROM accounts
+  WHERE lower(email) = 'new.manager@example.org';
+```
+
+It applies within ten minutes.
+
+**More time to find a second manager:**
+
+```sql
+\set action club.administrators.grace_extended
+UPDATE clubs SET administrators_grace_until = greatest(administrators_grace_until, now()) + interval '30 days',
+  administrators_grace_extended_at = now()
+WHERE id = :'club' AND administrators_grace_extended_at IS NULL;
+```
+
+**Failed jobs**: run again, or drop with `graphile_worker.complete_jobs`:
+
+```sql
+SELECT id, task_identifier, attempts, updated_at FROM graphile_worker.jobs
+WHERE attempts >= max_attempts ORDER BY task_identifier;
+SELECT id FROM graphile_worker.reschedule_jobs(ARRAY[123, 124], run_at := now(), attempts := 0);
+```
+
+**Log someone out everywhere**: lock the user in Zitadel's console, which ends
+the sessions, and unlock when the password is changed. Laganda's own pages
+follow within the life of an access token.
+
+**End an operator** at once. The last one who can appoint others is refused
+also here; appoint another first:
+
+```sql
+UPDATE platform_operator_capabilities SET valid_to = now() WHERE person_id = '<person ID>' AND valid_to IS NULL;
+UPDATE platform_operators SET valid_to = now() WHERE person_id = '<person ID>' AND valid_to IS NULL;
+INSERT INTO outbox.events (type, payload, idempotency_key)
+  VALUES ('platform.operator.changed', jsonb_build_object('personId', '<person ID>'), uuidv7()::text);
+```
+
+Without the event (or with the worker stopped) it takes up to ten minutes. To
+appoint one, run `scripts/install.sh` again with `--email`.
+
+**Pause an automation for everyone**:
+
+```sql
+UPDATE applets SET status = 'blocked' WHERE id = '<applet ID>';
+UPDATE automation_installations SET enabled = false, paused_reason = 'applet_blocked'
+WHERE enabled AND applet_version_id IN (SELECT id FROM applet_versions WHERE applet_id = '<applet ID>');
+```
+
+**New clubs, invitations and messages that failed** wait in the database until
+the console is back: nothing is lost.
 
 ## Monitoring and backups
 - **Readiness**: `GET /health/ready` (API) from an outside uptime monitor

@@ -22,6 +22,8 @@ En plan kan ha flera delar. Flytta dem med pilarna. Överst ser du hur många mi
 
 Lägger du till ett eget utkast visas det för föreningens ledare, så att de andra ledarna kan läsa planen.
 
+Under ”Visa” kan du välja ”Från andra föreningar” och lägga till något som en annan förening har [delat](help:share-training-sessions), utan att kopiera det.
+
 ## Planera en hel serie {#series}
 
 Öppna serien och välj ”Träningsplan”. Alla tillfällen får planen. Under ”Byt plan från ett datum” väljer du när nästa plan ska börja gälla.
@@ -33,6 +35,8 @@ Delar du serien med ”Ändra detta och följande tillfällen” följer planen 
 ## När en övning har ändrats {#newer}
 
 Planen ändras inte av sig själv. Du ser att övningen eller passet har ändrats, och väljer ”Använd den nya versionen” om du vill ha den.
+
+Har en annan förening slutat dela något i planen kan det stå att en del inte längre kan visas. Välj något annat i stället. Den försvunna delen tas bort när du sparar planen.
 
 ## Läs planen i appen {#app}
 
