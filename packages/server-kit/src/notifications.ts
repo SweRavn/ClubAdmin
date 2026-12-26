@@ -277,6 +277,8 @@ export function noticeLink(input: NoticeInput): string {
       return input.clubId && id ? `/clubs/${input.clubId}/accounting/years/${id}` : "/";
     case "club_automations":
       return input.clubId ? `/clubs/${input.clubId}/automations${id ? `/${id}` : ""}` : "/";
+    case "group_automations":
+      return id ? `/groups/${id}/automations` : "/";
     default:
       return "/";
   }

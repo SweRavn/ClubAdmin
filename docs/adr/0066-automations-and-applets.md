@@ -250,3 +250,54 @@ subject in "Mina uppgifter"; applets are built on the web only.
   before or after the due date, for one team or every team with a cash
   desk. It adds to the keepers' own reminder (once a day), which stays
   built in.
+
+## Amendment (P3.10 part B, 2026-12-25): one group's automations, #33 and #34
+
+Closes [#33](https://github.com/SweRavn/Laganda/issues/33) and
+[#34](https://github.com/SweRavn/Laganda/issues/34). Migration 0123.
+
+**For one group.** `automation_installations.group_id` amends decision 7.
+- Each trigger says whether it can be a group's and what that takes there
+  (`groupPermission`: `group.lead`, or `group.cash_desk.manage` for the
+  contributions). `group.automations.manage` (derived from `group.lead`,
+  never on behalf of someone, never in a collection) or the desk's keeper
+  opens the group's page; the trigger's own permission is asked besides.
+- It takes only what happens in the group or below it. It may message the
+  person it is about, tell the group's owners, draft an announcement to the
+  group, and wait. Anything that would reach others (`club`, a role, a chat,
+  another group, the club's documents) is refused when it is installed
+  (`automation_group_scope`) and checked again at every run. A group setting
+  left open is the group itself.
+- It runs as the leader who installed it and pauses when they no longer may.
+  The club's managers see it and can turn it off without taking it over;
+  turning it on or changing it needs what installing it needs. When it is
+  paused its installer is told, as the club's managers are.
+- At most 10 per group, besides the club's 50. The daily limits stay per club.
+
+**A permission is asked through its policy.** `Holds` asked whether a role
+held the trigger's permission by name. Several (`club.background_checks.read`,
+`club.expenses.read`) are derived from others, so nobody could install those
+applets, the official "Utdrag går snart ut" among them. They are now
+evaluated as an endpoint's permission is.
+
+**New triggers.** `group.leader.added_without_check` (event),
+`background_check.missing_before_season` and `grant.deadline` (dates), with
+the official applet "Påminnelse om bidragsansökan". The first is not known
+from the event of a new member alone: the club's rules decide which roles
+need a check. The worker therefore asks only clubs where an automation wants
+to know, and the API's jobs (`automations:leader_added`, `automations:dates`)
+answer through the background-check, season and plugin modules as events with
+IDs. What a check said is never in them, nor in a run's log for those who may
+not read checks.
+
+**Applets as files.** A version is downloaded as its manifest. A file is
+untrusted: at most 128 KB, validated as an own applet is, refused if it names
+groups, roles or documents by ID, given a key under the club's prefix, and
+kept as a private draft (`needsReview`) that can neither be installed nor
+offered until someone who holds everything it needs has read that version and
+approved it. The approval names the version, so a newer one is read too.
+
+**"Från föreningen" lists the automations.** The notification settings (web
+and app) name the enabled automations that message the reader or the children
+they receive messages for, by club; a group's only for those in the group.
+`app.my_message_automations()` reads them club by club.

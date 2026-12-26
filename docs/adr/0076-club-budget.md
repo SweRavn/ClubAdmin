@@ -134,3 +134,9 @@ follows the year's vouchers. Writing the sums in the posting code: misses
 other paths and an older API during a deploy, and takes shared locks early.
 A budget per season only: the books and the annual meeting work per fiscal
 year.
+
+## Amendment (part B, 2026-12-25)
+
+Part B changes nothing in the budget. Fee runs in a job and the fee CSV are in
+ADR 0065, one group's automations, the new triggers and applet files in ADR
+0066 (their amendments of the same date).

@@ -425,7 +425,7 @@ schedule (Ola left two years ago).
   enabled the LOK-stöd plugin (`se.rf.lok`) for SVK a month ago, so SVK's
   attendance views show the LOK hints and its youth sessions this half-year
   make up a draft LOK report; Lars enabled samordnet rapportering
-  (`no.nif.samordnet`) for FIL. No report is locked yet. Try
+  (`no.nif.samordnet`) for FIL and Göran LOK-stöd for IKN (P3.10). No report is locked yet. Try
   `/clubs/<svk>/grants` as Anna, Johan (registrars) or Sara (treasurer) to
   lock and download, and `/clubs/<svk>/plugins` as Anna with a second
   factor.
@@ -761,7 +761,10 @@ schedule (Ola left two years ago).
   latest joiners. Göran installed "Ny styrelseledamot" in IKN for
   Styrelsen with the registrar's role doing the task: Peter's addition to
   the board left Karin the task "Uppdatera firmatecknare och
-  bankbehörigheter" and Peter a welcome with the code of conduct. SVK's
+  bankbehörigheter" and Peter a welcome with the code of conduct. Sara, who
+  keeps F2017's cash desk, installed "Påminnelse om lagbidrag" for that team
+  alone, and Göran "Påminnelse om bidragsansökan" for IKN's treasurer (P3.10).
+  SVK's
   own applet "Påminnelse om medlemsavgift" is offered to the catalogue
   and waits in the operator's review queue. The seed's earlier events are
   marked as handled by the automations handler, so starting the worker
@@ -811,7 +814,8 @@ club manager), `--size` sets the number of clubs, plus **Storklubben**: one
 club of 10,000 members in 40 teams (half with photo consent, every 50th
 membership paused, a few protected; member 1 is its club manager and
 registrar, member 2 its treasurer) for the member register's budgets
-(P1.2). Activities (P1.4): 32 trainings per team, eight weeks back and
+(P1.2). It has a membership fee and a training fee for its 40 teams, so that a
+fee run for all of them can be measured (P3.10). Activities (P1.4): 32 trainings per team, eight weeks back and
 eight ahead (256,000 activities with their calendar entries). Responses and
 attendance (P1.5): marks for each team's six latest past sessions (members
 and leaders, about 0.8 million) and answers from half of the children to the

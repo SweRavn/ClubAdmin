@@ -54,6 +54,11 @@ jest.mock("expo-router", () => {
   };
 });
 
+jest.mock("expo-notifications", () => ({
+  // Never answers: the settings screen then says nothing about the phone's permission.
+  getPermissionsAsync: () => new Promise(() => undefined),
+}));
+
 jest.mock("./api/realtime.ts", () => ({
   useRealtime: () => ({ connected: true, typing: jest.fn() }),
 }));
@@ -850,6 +855,41 @@ describe("screens", () => {
     expect(screen.getByTestId("fee-pay")).toBeTruthy();
     expect(screen.getByTestId("fee-line-discount")).toBeTruthy();
     mockParams = {};
+  });
+
+  it("the notification settings name what the clubs send (P3.10), also from an older cache", () => {
+    type Module = { default: () => ReactNode };
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- after the mocks
+    const Settings = (require("./app/(app)/notifications/settings.tsx") as Module).default;
+    const withSettings = (more: object) => {
+      const client = seededClient();
+      client.setQueryData(["me", ANNA, "notification-settings"], {
+        channels: ["email"],
+        categories: [],
+        quietHours: null,
+        pushPreview: true,
+        ...more,
+      });
+      return client;
+    };
+    const view = renderScreen(<Settings />, withSettings({}));
+    expect(screen.queryByTestId("from-clubs")).toBeNull();
+    view.unmount();
+    renderScreen(
+      <Settings />,
+      withSettings({
+        fromClubs: [
+          {
+            club: { id: SVK, name: "Strandvikens Volleybollklubb" },
+            automations: [
+              { name: "Välkommen", group: null },
+              { name: "Lagbidrag", group: "F2017" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(screen.getByText("Lagbidrag (F2017)")).toBeTruthy();
   });
 
   it("an invalid ID in a deep link shows not found", () => {

@@ -338,6 +338,9 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   | A claim's receipt upload, buying out a shift, undoing it, marking one by hand (P3.9) | 9, 17, 12, 41 | budget 160, 210, 170, 650 |
   | The link to a payment's PDF receipt (P3.9) | 3 | budget 10 |
   | A group's budget, its lines in a draft, saving them (P3.10) | 17, 6, 9 | budget 200, 90, 140 |
+  | The fee runs waiting, one run, 50 of its invoices, a year's CSV (P3.10) | 2, 2, 4, 2 | 3 → 4, 3 → 4, 56 → 82, 22 → 23 |
+  | What a group's leader can automate, the group's automations, one of them, its run log (P3.10) | 3, 3, 3, 3 | 52 → 89, 38 → 72, 45 → 72, 44 → 70 |
+  | The notification settings, with the automations that write to the reader and their children (P3.10) | 2 | 42 → 65 |
   | `GET /me/documents` (one statement more since SVK's welcome folder in the seed) | 3 | budget 280 |
   | A match's documentation, choosing its format, recording events, the formats (P3.22) | 11, 18, 12, 2 | budget 260, 410, 250, 20 |
   | A match's notes, writing one, a season's playing time (P3.22) | 6, 8, 7 | budget 130, 200, 115 |
@@ -553,6 +556,11 @@ comes first (docs/vision.md, ADR 0040). Planning size: 1,000 clubs with about
   duplicate checks are three hash joins over the club's people (one
   statement for the whole file); the preview pages by row number on
   `member_import_rows (import_id, status, row_number)`.
+- Large fee runs (P3.10, `fee-runs.performance.integration.test.ts`: the load
+  scenario's club of 10,000 members in 40 teams, a membership and a training
+  fee, 7,997 invoices): about 1.2 s to compute and 16 s to write locally, in
+  batches of 500 payers (budget one minute together). While the run is
+  followed, its endpoints read one row and a page of drafts, whatever its size.
 - Seeding (P0.8): `pnpm db:reset` with the demo scenario about 14 s including
   the build (budget 20 s since P2.11, as the demo grew with each prompt; the
   seed logs each step's time; measured in the timed pass of the integration

@@ -214,6 +214,9 @@ export const PERMISSIONS = [
   // offering applets (club managers); reviewing offered applets and
   // blocking harmful ones (operators).
   "club.automations.manage",
+  // Automations of one group (P3.10): whoever leads it, for the triggers they
+  // have the group's permission for; and the club's managers of automations.
+  "group.automations.manage",
   "ops.applets.review",
   // Watches (P3.19 part A): reading the club's news from followed sources
   // (the board, communications); choosing sources and forwarding items as

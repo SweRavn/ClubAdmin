@@ -498,29 +498,12 @@ export class GrantsService {
     let published = 0;
     for (const { clubId, pluginId } of enabled) {
       if (!this.registry.get(pluginId)?.grantReporting) continue;
-      const year = now.getUTCFullYear();
-      const result = await this.plugins.run(
-        { system: REMINDER_JOB, clubId },
-        pluginId,
-        async (p, ctx) => {
-          const out: { scheme: string; period: Period }[] = [];
-          for (const scheme of await p.grantReporting!.schemes(ctx)) {
-            for (const y of [year - 1, year]) {
-              for (const period of await p.grantReporting!.periods(ctx, scheme.key, y)) {
-                out.push({ scheme: scheme.key, period });
-              }
-            }
-          }
-          return out;
-        },
-        z.array(z.object({ scheme: z.string(), period: PeriodSchema })),
-      );
-      if (!result.ok) continue;
+      const found = await this.periodsOf(REMINDER_JOB, clubId, pluginId, now);
       published += await this.db.withSystem(REMINDER_JOB, { clubId }, async (tx) => {
         const club = await this.clubs.getClubInTx(tx, clubId);
         const today = localDate(now, club.timeZone);
         let count = 0;
-        for (const { scheme, period } of result.value) {
+        for (const { scheme, period } of found) {
           const days = Math.round(
             (Date.parse(`${period.deadline}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
               DAY_MS,
@@ -551,5 +534,90 @@ export class GrantsService {
       });
     }
     return published;
+  }
+
+  /** The periods of a plugin's schemes last year and this, for a job (none when it fails). */
+  private async periodsOf(
+    job: string,
+    clubId: string,
+    pluginId: string,
+    now: Date,
+  ): Promise<{ scheme: string; period: Period }[]> {
+    const year = now.getUTCFullYear();
+    const result = await this.plugins.run(
+      { system: job, clubId },
+      pluginId,
+      async (p, ctx) => {
+        const out: { scheme: string; period: Period }[] = [];
+        for (const scheme of await p.grantReporting!.schemes(ctx)) {
+          for (const y of [year - 1, year]) {
+            for (const period of await p.grantReporting!.periods(ctx, scheme.key, y)) {
+              out.push({ scheme: scheme.key, period });
+            }
+          }
+        }
+        return out;
+      },
+      z.array(z.object({ scheme: z.string(), period: PeriodSchema })),
+    );
+    return result.ok ? result.value : [];
+  }
+
+  /**
+   * The club's grants whose last day is in one of `days` days and whose
+   * report is not locked, for the automations' daily job (P3.10).
+   */
+  async deadlinesIn(
+    job: string,
+    clubId: string,
+    days: ReadonlySet<number>,
+    now: Date,
+  ): Promise<
+    { pluginId: string; scheme: string; period: string; deadline: string; days: number }[]
+  > {
+    const enabled = await this.plugins.enabledPluginIdsFor(job, clubId);
+    const found: { pluginId: string; scheme: string; period: Period }[] = [];
+    for (const pluginId of enabled) {
+      if (!this.registry.get(pluginId)?.grantReporting) continue;
+      for (const p of await this.periodsOf(job, clubId, pluginId, now))
+        found.push({ pluginId, ...p });
+    }
+    if (found.length === 0) return [];
+    return this.db.withSystem(job, { clubId }, async (tx) => {
+      const today = localDate(now, (await this.clubs.getClubInTx(tx, clubId)).timeZone);
+      const out: Awaited<ReturnType<GrantsService["deadlinesIn"]>> = [];
+      for (const { pluginId, scheme, period } of found) {
+        const left = Math.round(
+          (Date.parse(`${period.deadline}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS,
+        );
+        if (!days.has(left) || period.from > today) continue;
+        const report = await repo.reportByKey(tx, { pluginId, scheme, period: period.key });
+        if (report && report.status !== "draft") continue;
+        out.push({ pluginId, scheme, period: period.key, deadline: period.deadline, days: left });
+      }
+      return out;
+    });
+  }
+
+  /** A scheme's name in each of the plugin's languages, for a job (null: not to be had). */
+  async schemeNames(
+    job: string,
+    clubId: string,
+    pluginId: string,
+    schemeKey: string,
+  ): Promise<{ sv: string; en: string; nb: string } | null> {
+    const plugin = this.registry.get(pluginId);
+    if (!plugin?.grantReporting) return null;
+    const result = await this.plugins.run(
+      { system: job, clubId },
+      pluginId,
+      async (p, ctx) =>
+        (await p.grantReporting!.schemes(ctx)).find((s) => s.key === schemeKey)?.name ?? null,
+      z.string().max(200).nullable(),
+    );
+    const name = result.ok ? result.value : null;
+    if (name === null) return null;
+    const text = (locale: string) => textsOf(plugin, locale)[name] ?? name;
+    return { sv: text("sv"), en: text("en"), nb: text("nb") };
   }
 }

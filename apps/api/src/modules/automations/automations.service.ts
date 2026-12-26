@@ -6,7 +6,12 @@
 //   club can install them. Versions are never changed once written.
 // - An installation pins a version with its parameter values and acts as
 //   the person who installed or last changed it, holding
-//   club.automations.manage and every permission the applet needs.
+//   club.automations.manage and every permission the applet needs. One for
+//   a group (P3.10) needs the group's permissions instead and stays within
+//   the group; whoever manages the club's automations sees and pauses it.
+// - A manifest from a file (P3.10) is untrusted: it becomes the club's own
+//   applet, which nobody can install or offer before someone holding what
+//   it needs has read and approved it.
 // - Preview renders the steps for a chosen person without sending; "Testa"
 //   sends the messages to the caller only.
 // - The message page shows a message to its recipients only (their notice
@@ -27,14 +32,17 @@ import {
 import { format, localeOf } from "@laganda/i18n";
 import { pickText, renderTemplate, variableValues } from "@laganda/server-kit/automations";
 import {
+  APPLET_FILE_BYTES,
   type AppletManifest,
   AppletManifestSchema,
+  AUTOMATION_GROUP_INSTALLATIONS_MAX,
+  AUTOMATION_INSTALLATIONS_MAX,
   type AutomationLocale,
   type AutomationParameterValues,
   type AutomationReason,
   automationTrigger,
+  clubAppletPrefix,
   localDate,
-  type Permission,
   SEMVER_PATTERN,
   uuidv7,
 } from "@laganda/shared";
@@ -45,11 +53,17 @@ import { manifestProblem } from "./automations.manifest.ts";
 import * as repo from "./automations.repository.ts";
 import { messageValues, pauseInstallation } from "./automations.runner.ts";
 import {
+  type GroupScope,
+  groupValues,
+  type Holds,
+  mayInstall,
   occurrenceVars,
+  offeredToGroups,
   parametersInClub,
   parametersProblem,
   requiredPermissions,
   Resolver,
+  withinGroup,
 } from "./automations.steps.ts";
 
 export type {
@@ -59,14 +73,15 @@ export type {
   RunRow,
   VersionRow,
 } from "./automations.repository.ts";
+export type { GroupScope, Holds } from "./automations.steps.ts";
 
-/** Installations per club. */
-export const AUTOMATION_INSTALLATIONS_MAX = 50;
 /** Keys of the official applets; clubs' own keys may not use it. */
 export const OFFICIAL_KEY_PREFIX = "laganda.";
 
-/** What the caller holds in the club (from the policies' actor). */
-export type Holds = (permission: Permission) => boolean;
+/** Where an installation is looked for: the club (every one), or one group's own. */
+export interface InstallationPlace {
+  groupId?: string | undefined;
+}
 
 export interface PreviewStep {
   index: number;
@@ -93,6 +108,13 @@ export function parsedManifest(manifest: unknown): AppletManifest {
   if (!parsed.success) throw new DomainError("applet_invalid");
   return parsed.data;
 }
+
+/** A grant's name in a preview or a test (its plugin names the real one). */
+const exampleGrant = () => ({
+  sv: format("sv", "automations.examples.grant_name"),
+  en: format("en", "automations.examples.grant_name"),
+  nb: format("nb", "automations.examples.grant_name"),
+});
 
 function checkManifest(manifest: AppletManifest, holds: Holds): void {
   if (manifestProblem(manifest)) throw new DomainError("applet_invalid");
@@ -218,6 +240,110 @@ export class AutomationsService {
     });
   }
 
+  /**
+   * An applet from a file (P3.10, ADR 0066): checked like one made in the
+   * editor, but the importer needs nothing of what it does, since nobody
+   * can install it before `approveImport`. Its key becomes the club's own
+   * (never an official one or another club's), numbered when taken.
+   */
+  async importApplet(context: TenantContext, manifest: AppletManifest): Promise<string> {
+    const by = actorPersonId(context);
+    if (Buffer.byteLength(JSON.stringify(manifest), "utf8") > APPLET_FILE_BYTES)
+      throw new DomainError("applet_invalid");
+    if (manifestProblem(manifest)) throw new DomainError("applet_invalid");
+    return this.db.withTenant(context, async (tx) => {
+      if (!(await parametersInClub(tx, context.clubId, manifest, {})))
+        throw new DomainError("applet_foreign_ids");
+      const key = await this.freeKey(tx, context.clubId, manifest.key);
+      const own = { ...manifest, key };
+      const id = await repo.insertApplet(tx, {
+        key,
+        publisherClubId: context.clubId,
+        status: "private",
+        triggerKey: own.trigger.key,
+        by,
+        imported: true,
+      });
+      await repo.insertVersion(tx, {
+        appletId: id,
+        version: own.version,
+        manifest: own,
+        checksum: checksum(own),
+        by,
+      });
+      await audit.record(tx, { action: "applet.imported", resourceType: "applet", resourceId: id });
+      return id;
+    });
+  }
+
+  private async freeKey(tx: Tx, clubId: string, imported: string): Promise<string> {
+    const name = imported.split(".").at(-1)!.slice(0, 30).replace(/-+$/, "");
+    for (let n = 1; n <= 50; n++) {
+      const key = `${clubAppletPrefix(clubId)}.${name}${n > 1 ? `-${n}` : ""}`;
+      const { rows } = await tx.execute<{ taken: boolean }>(sql`
+        SELECT app.applet_key_taken(${key}) AS taken`);
+      if (!rows[0]?.taken) return key;
+    }
+    throw new DomainError("applet_key_taken");
+  }
+
+  /**
+   * Someone who holds everything an imported applet needs has read it (the
+   * version they saw): from now on it is one of the club's own.
+   */
+  approveImport(
+    context: TenantContext,
+    holds: Holds,
+    appletId: string,
+    versionId: string,
+  ): Promise<void> {
+    const by = actorPersonId(context);
+    return this.db.withTenant(context, async (tx) => {
+      const applet = await repo.findApplet(tx, appletId, true);
+      if (!applet || applet.publisherClubId !== context.clubId) throw new DomainError("not_found");
+      if (!applet.needsReview || applet.versionId !== versionId)
+        throw new DomainError("applet_state");
+      checkManifest(parsedManifest(applet.manifest), holds);
+      await repo.approveImport(tx, appletId, by);
+      await audit.record(tx, {
+        action: "applet.import_reviewed",
+        resourceType: "applet",
+        resourceId: appletId,
+      });
+    });
+  }
+
+  /** A version's manifest as a file: a listed applet's, or the club's own. */
+  manifestFile(
+    context: TenantContext,
+    appletId: string,
+    versionId: string,
+  ): Promise<AppletManifest> {
+    return this.db.withTenant(context, async (tx) => {
+      const version = await repo.findVersion(tx, versionId);
+      if (version?.appletId !== appletId) throw new DomainError("not_found");
+      return parsedManifest(version.manifest);
+    });
+  }
+
+  /**
+   * The applets someone may install for a group (P3.10): listed ones and the
+   * club's own whose trigger and steps can stay within it, and whose
+   * permissions they have there.
+   */
+  groupApplets(context: TenantContext, holds: Holds, group: GroupScope): Promise<repo.AppletRow[]> {
+    return this.db.withTenant(context, async (tx) => {
+      const listed = await repo.listedApplets(tx, { cursor: null, limit: 200 });
+      const own = await repo.clubApplets(tx, context.clubId);
+      const rows = new Map([...listed, ...own].map((a) => [a.id, a]));
+      return [...rows.values()].filter((a) => {
+        if (a.needsReview || a.status === "blocked") return false;
+        const manifest = parsedManifest(a.manifest);
+        return offeredToGroups(manifest) && mayInstall(manifest, holds, group);
+      });
+    });
+  }
+
   /** Offers the club's applet to the catalogue: a review case for operators. */
   submit(context: TenantContext, appletId: string): Promise<void> {
     return this.db.withTenant(context, async (tx) => {
@@ -225,6 +351,7 @@ export class AutomationsService {
       if (!applet || applet.publisherClubId !== context.clubId) throw new DomainError("not_found");
       if (!["private", "rejected", "withdrawn"].includes(applet.status))
         throw new DomainError("applet_state");
+      if (applet.needsReview) throw new DomainError("applet_unreviewed");
       await repo.updateApplet(tx, appletId, { status: "submitted", reviewNote: null });
       await audit.record(tx, {
         action: "applet.submitted",
@@ -361,16 +488,36 @@ export class AutomationsService {
 
   // --- Installations ---------------------------------------------------------------
 
-  installations(context: TenantContext): Promise<repo.InstallationRow[]> {
-    return this.db.withTenant(context, (tx) => repo.installations(tx, context.clubId));
+  /** The club's installations, its groups' among them, or one group's. */
+  installations(
+    context: TenantContext,
+    place: InstallationPlace = {},
+  ): Promise<repo.InstallationRow[]> {
+    return this.db.withTenant(context, (tx) =>
+      repo.installations(tx, context.clubId, place.groupId ?? null),
+    );
   }
 
-  installation(context: TenantContext, id: string): Promise<repo.InstallationRow> {
-    return this.db.withTenant(context, async (tx) => {
-      const row = await repo.findInstallation(tx, context.clubId, id);
-      if (!row) throw new DomainError("not_found");
-      return row;
-    });
+  installation(
+    context: TenantContext,
+    id: string,
+    place: InstallationPlace = {},
+  ): Promise<repo.InstallationRow> {
+    return this.db.withTenant(context, (tx) => this.find(tx, context.clubId, id, place));
+  }
+
+  /** An installation, or not_found: a group's leaders reach their group's only. */
+  private async find(
+    tx: Tx,
+    clubId: string,
+    id: string,
+    place: InstallationPlace,
+    lock = false,
+  ): Promise<repo.InstallationRow> {
+    const row = await repo.findInstallation(tx, clubId, id, lock);
+    if (!row || (place.groupId && row.group?.id !== place.groupId))
+      throw new DomainError("not_found");
+    return row;
   }
 
   install(
@@ -382,6 +529,8 @@ export class AutomationsService {
       parameters: AutomationParameterValues;
       enabled: boolean;
     },
+    /** Only for this group (P3.10): what the caller holds there. */
+    group: GroupScope | null = null,
   ): Promise<string> {
     const by = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
@@ -389,9 +538,14 @@ export class AutomationsService {
       const applet = version ? await repo.findApplet(tx, version.appletId) : null;
       if (!version || !applet) throw new DomainError("not_found");
       if (applet.status === "blocked") throw new DomainError("applet_blocked");
+      if (applet.needsReview) throw new DomainError("applet_unreviewed");
       const manifest = parsedManifest(version.manifest);
-      await this.checkInstallable(tx, context.clubId, holds, manifest, input.parameters);
-      if ((await repo.countInstallations(tx, context.clubId)) >= AUTOMATION_INSTALLATIONS_MAX)
+      const parameters = group
+        ? groupValues(manifest, input.parameters, group.id)
+        : input.parameters;
+      await this.checkInstallable(tx, context.clubId, holds, manifest, parameters, group);
+      const max = group ? AUTOMATION_GROUP_INSTALLATIONS_MAX : AUTOMATION_INSTALLATIONS_MAX;
+      if ((await repo.countInstallations(tx, context.clubId, group?.id ?? null)) >= max)
         throw new DomainError("automation_limit");
       const locale = localeOf((await repo.clubFacts(tx, context.clubId))?.locale ?? null) ?? "sv";
       const id = await repo.insertInstallation(tx, {
@@ -405,14 +559,16 @@ export class AutomationsService {
           manifest.name.en ??
           manifest.key
         ).slice(0, 80),
-        parameters: input.parameters,
+        parameters,
         enabled: input.enabled,
         runAs: by,
+        groupId: group?.id ?? null,
       });
       await audit.record(tx, {
         action: "automation.installed",
         resourceType: "automation_installation",
         resourceId: id,
+        ...(group ? { changedFields: ["group_id"] } : {}),
       });
       return id;
     });
@@ -420,7 +576,11 @@ export class AutomationsService {
 
   /**
    * Changes an installation: name, parameters, on/off, another version of
-   * the same applet. It then acts as the caller (decision 6).
+   * the same applet. It then acts as the caller (decision 6). Turning a
+   * group's automation off is not taking it over: a manager who pauses it
+   * needs none of what it does, and it keeps its installer (P3.10). Without
+   * `group` for one that is a group's, nothing is changed and the group is
+   * returned: ask again with what the caller holds there.
    */
   update(
     context: TenantContext,
@@ -432,11 +592,13 @@ export class AutomationsService {
       enabled?: boolean | undefined;
       appletVersionId?: string | undefined;
     },
-  ): Promise<void> {
+    group: GroupScope | null = null,
+  ): Promise<{ groupId: string } | null> {
     const by = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
-      const row = await repo.findInstallation(tx, context.clubId, id, true);
-      if (!row) throw new DomainError("not_found");
+      const row = await this.find(tx, context.clubId, id, { groupId: group?.id }, true);
+      // Nothing is changed yet: the caller finds out what they hold there.
+      if (row.group && !group) return { groupId: row.group.id };
       let manifest = parsedManifest(row.manifest);
       let versionId: string | undefined;
       if (input.appletVersionId && input.appletVersionId !== row.versionId) {
@@ -448,16 +610,22 @@ export class AutomationsService {
       }
       if (input.enabled === true && row.appletStatus === "blocked")
         throw new DomainError("applet_blocked");
-      const parameters = input.parameters ?? row.parameters;
-      await this.checkInstallable(tx, context.clubId, holds, manifest, parameters);
+      const values = input.parameters ?? row.parameters;
+      const parameters = group ? groupValues(manifest, values, group.id) : values;
+      const onlyOff =
+        group !== null &&
+        input.enabled === false &&
+        Object.entries(input).every(([k, v]) => k === "enabled" || v === undefined);
+      if (!onlyOff)
+        await this.checkInstallable(tx, context.clubId, holds, manifest, parameters, group);
       await repo.updateInstallation(tx, id, {
         ...(versionId ? { versionId, triggerKey: manifest.trigger.key } : {}),
         ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.parameters !== undefined ? { parameters: input.parameters } : {}),
+        ...(input.parameters !== undefined ? { parameters } : {}),
         ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
         // Turned on again: the reason it was paused and its failures are gone.
         ...(input.enabled === true ? { pausedReason: null, failures: 0 } : {}),
-        runAs: by,
+        ...(onlyOff ? {} : { runAs: by }),
       });
       const changed = Object.entries(input)
         .filter(([, v]) => v !== undefined)
@@ -468,13 +636,13 @@ export class AutomationsService {
         resourceId: id,
         changedFields: changed,
       });
+      return null;
     });
   }
 
-  remove(context: TenantContext, id: string): Promise<void> {
+  remove(context: TenantContext, id: string, place: InstallationPlace = {}): Promise<void> {
     return this.db.withTenant(context, async (tx) => {
-      const row = await repo.findInstallation(tx, context.clubId, id, true);
-      if (!row) throw new DomainError("not_found");
+      await this.find(tx, context.clubId, id, place, true);
       await repo.deleteInstallation(tx, id);
       await audit.record(tx, {
         action: "automation.removed",
@@ -490,12 +658,21 @@ export class AutomationsService {
     holds: Holds,
     manifest: AppletManifest,
     parameters: AutomationParameterValues,
+    group: GroupScope | null,
   ): Promise<void> {
     if (manifestProblem(manifest)) throw new DomainError("applet_invalid");
-    if (!requiredPermissions(manifest).every(holds)) throw new DomainError("automation_permission");
+    if (group && !automationTrigger(manifest.trigger.key)?.groupPermission)
+      throw new DomainError("automation_group_scope");
+    if (!mayInstall(manifest, holds, group)) throw new DomainError("automation_permission");
     if (parametersProblem(manifest, parameters)) throw new DomainError("invalid_input");
     if (!(await parametersInClub(tx, clubId, manifest, parameters)))
       throw new DomainError("invalid_input");
+    // The club's language only decides texts, not what is reached.
+    if (
+      group &&
+      !(await withinGroup(tx, clubId, group.id, new Resolver(manifest, parameters, "sv")))
+    )
+      throw new DomainError("automation_group_scope");
   }
 
   // --- Runs ------------------------------------------------------------------------
@@ -504,24 +681,34 @@ export class AutomationsService {
     context: TenantContext,
     id: string,
     query: { cursor?: string | undefined; limit: number },
-  ): Promise<{ rows: repo.RunRow[]; nextCursor: string | null }> {
+    place: InstallationPlace = {},
+  ): Promise<{ rows: repo.RunRow[]; nextCursor: string | null; triggerKey: string }> {
     return this.db.withTenant(context, async (tx) => {
-      const row = await repo.findInstallation(tx, context.clubId, id);
-      if (!row) throw new DomainError("not_found");
+      const row = await this.find(tx, context.clubId, id, place);
       const rows = await repo.runs(tx, {
         installationId: id,
         cursor: query.cursor ?? null,
         limit: query.limit + 1,
       });
       const items = rows.slice(0, query.limit);
-      return { rows: items, nextCursor: rows.length > query.limit ? items.at(-1)!.id : null };
+      return {
+        rows: items,
+        nextCursor: rows.length > query.limit ? items.at(-1)!.id : null,
+        triggerKey: row.triggerKey,
+      };
     });
   }
 
   /** A manager lets a large run go ahead (the confirmation rail). */
-  confirm(context: TenantContext, id: string, runId: string): Promise<void> {
+  confirm(
+    context: TenantContext,
+    id: string,
+    runId: string,
+    place: InstallationPlace = {},
+  ): Promise<void> {
     const by = actorPersonId(context);
     return this.db.withTenant(context, async (tx) => {
+      await this.find(tx, context.clubId, id, place);
       const run = await repo.findRun(tx, runId, true);
       if (!run || run.installationId !== id) throw new DomainError("not_found");
       if (run.status !== "waiting_confirmation") throw new DomainError("automation_run_state");
@@ -569,7 +756,7 @@ export class AutomationsService {
       const resolver = new Resolver(manifest, parameters, club.locale);
       const locale = input.locale ?? localeOf(club.locale) ?? "sv";
       const today = localDate(this.now(), club.timeZone);
-      const sampleGroup = resolver.value(manifest.trigger.group);
+      const sampleGroup = row.group?.id ?? resolver.value(manifest.trigger.group);
       const vars = await occurrenceVars(tx, {
         clubId: context.clubId,
         club,
@@ -593,7 +780,9 @@ export class AutomationsService {
               itemLink: format(l, "automations.examples.item_link"),
               source: format(l, "automations.examples.source_name"),
             }
-          : {};
+          : manifest.trigger.key === "grant.deadline"
+            ? { grant: exampleGrant() }
+            : {};
       const values = (l: AutomationLocale, person: boolean) => ({
         ...variableValues({ ...vars, ...sample(l) }, l, club.timeZone),
         ...(person ? input.personValues : {}),
@@ -684,12 +873,12 @@ export class AutomationsService {
    * (as messages about themselves), now; announcements, chat posts and
    * tasks are not made. Returns how many were sent.
    */
-  test(context: TenantContext, id: string): Promise<number> {
+  test(context: TenantContext, id: string, place: InstallationPlace = {}): Promise<number> {
     const by = actorPersonId(context);
     return this.db.withTenant({ ...context, causedBy: null }, async (tx) => {
-      const row = await repo.findInstallation(tx, context.clubId, id);
+      const row = await this.find(tx, context.clubId, id, place);
       const club = await repo.clubFacts(tx, context.clubId);
-      if (!row || !club) throw new DomainError("not_found");
+      if (!club) throw new DomainError("not_found");
       const manifest = parsedManifest(row.manifest);
       const resolver = new Resolver(manifest, row.parameters, club.locale);
       const runId = await repo.insertDoneRun(tx, {
@@ -705,8 +894,10 @@ export class AutomationsService {
         resolver,
         subjectType: "person",
         subjectId: by,
+        ...(manifest.trigger.key === "grant.deadline" ? { grant: exampleGrant() } : {}),
         context: {
           date: localDate(this.now(), club.timeZone),
+          ...(row.group ? { groupId: row.group.id } : {}),
           ...(typeof sampleGroup === "string" ? { groupId: sampleGroup } : {}),
         },
       });

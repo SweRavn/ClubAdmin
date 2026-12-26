@@ -153,6 +153,26 @@ export default async function NotificationSettingsPage({ searchParams }: Props) 
           {t("common.save")}
         </button>
       </ActionForm>
+      {settings.fromClubs.length > 0 ? (
+        <section className="space-y-2" data-testid="from-clubs">
+          <h2 className="text-lg font-semibold">{t("notifications.settings.fromClubs")}</h2>
+          <p className="text-sm text-muted">{t("notifications.settings.fromClubsHint")}</p>
+          {settings.fromClubs.map((c) => (
+            <div key={c.club.id} className="space-y-1">
+              <h3 className="font-medium">{c.club.name}</h3>
+              <ul className="list-disc pl-5 text-sm">
+                {c.automations.map((a, i) => (
+                  <li key={i} data-testid="from-club-automation">
+                    {a.group
+                      ? t("notifications.settings.fromClubsGroup", { name: a.name, group: a.group })
+                      : a.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ) : null}
       {push ? (
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("notifications.settings.devices")}</h2>

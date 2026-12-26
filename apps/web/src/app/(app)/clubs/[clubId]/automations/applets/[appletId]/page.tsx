@@ -7,7 +7,11 @@ import { enumKey } from "@laganda/i18n";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { ActionForm, secondaryButtonClass } from "../../../../../../../components/action-form.tsx";
+import {
+  ActionForm,
+  buttonClass,
+  secondaryButtonClass,
+} from "../../../../../../../components/action-form.tsx";
 import { AppletEditor } from "../../../../../../../components/applet-editor.tsx";
 import {
   automationAccess,
@@ -28,7 +32,7 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("automations.own.title") };
 }
 
-const NOTICES = ["saved", "submitted", "withdrawn"] as const;
+const NOTICES = ["saved", "submitted", "withdrawn", "imported", "approved"] as const;
 
 export default async function OwnAppletPage({ params, searchParams }: Props) {
   const [{ clubId, appletId }, query, t, locale] = await Promise.all([
@@ -48,7 +52,9 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
       <input type="hidden" name="appletId" value={applet.id} />
     </>
   );
-  const canSubmit = ["private", "rejected", "withdrawn"].includes(applet.status);
+  const latest = applet.versions[0];
+  const canSubmit =
+    !applet.needsReview && ["private", "rejected", "withdrawn"].includes(applet.status);
   const canWithdraw = ["submitted", "approved"].includes(applet.status);
 
   return (
@@ -61,8 +67,10 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
       <div>
         <PageHeading helpTopic="automations.build">{localized(applet.name, locale)}</PageHeading>
         <p className="text-sm text-muted" data-testid="own-applet-status">
-          {t(enumKey("automations.appletStatus", applet.status))} ·{" "}
-          {t("automations.version", { version: applet.latestVersion })}
+          {applet.needsReview
+            ? t("automations.own.needsReview")
+            : t(enumKey("automations.appletStatus", applet.status))}{" "}
+          · {t("automations.version", { version: applet.latestVersion })}
         </p>
       </div>
       {notice ? <Notice>{t(`automations.own.notices.${notice}`)}</Notice> : null}
@@ -73,13 +81,22 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        {applet.status !== "blocked" ? (
+        {applet.status !== "blocked" && !applet.needsReview ? (
           <LinkButton
             href={`/clubs/${club.id}/automations/catalogue/${applet.id}`}
             testId="own-applet-install"
           >
             {t("automations.catalogue.installButton")}
           </LinkButton>
+        ) : null}
+        {latest ? (
+          <a
+            href={`/clubs/${club.id}/automations/applets/${applet.id}/file?version=${latest.id}`}
+            className={secondaryButtonClass}
+            data-testid="applet-download"
+          >
+            {t("automations.own.download")}
+          </a>
         ) : null}
         {canSubmit ? (
           <ActionForm action="submit-applet">
@@ -102,6 +119,25 @@ export default async function OwnAppletPage({ params, searchParams }: Props) {
       <section className="rounded-lg border border-border p-4">
         <ManifestView manifest={applet.manifest} />
       </section>
+      {applet.needsReview && latest ? (
+        <section
+          className="space-y-2 rounded-md bg-protected-soft p-3"
+          aria-labelledby="applet-review"
+          data-testid="applet-review"
+        >
+          <h2 id="applet-review" className="font-medium">
+            {t("automations.own.reviewTitle")}
+          </h2>
+          <p className="max-w-prose text-sm">{t("automations.own.reviewHelp")}</p>
+          <ActionForm action="approve-applet">
+            {hidden}
+            <input type="hidden" name="versionId" value={latest.id} />
+            <button type="submit" className={buttonClass} data-testid="applet-approve">
+              {t("automations.own.approve")}
+            </button>
+          </ActionForm>
+        </section>
+      ) : null}
       {applet.status !== "blocked" ? (
         <section className="space-y-3" aria-labelledby="new-version">
           <h2 id="new-version" className="text-lg font-semibold">

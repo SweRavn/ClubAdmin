@@ -402,6 +402,16 @@ export const NotificationSettingsResponseSchema = z
     pushPreview: z.boolean(),
     /** Channels this server has (push only with a push provider). */
     channels: z.array(z.enum(NOTIFICATION_CHANNELS)),
+    /**
+     * What the clubs' automations send me or my children by themselves
+     * (P3.10): the automations' names per club, for those with any.
+     */
+    fromClubs: z.array(
+      z.object({
+        club: z.object({ id: z.uuid(), name: z.string() }),
+        automations: z.array(z.object({ name: z.string(), group: z.string().nullable() })),
+      }),
+    ),
   })
   .openapi("NotificationSettingsResponse");
 export type NotificationSettingsResponse = z.infer<typeof NotificationSettingsResponseSchema>;

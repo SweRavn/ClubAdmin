@@ -231,3 +231,28 @@ export async function setCategoryEmailNever(
     RETURNING id`);
   return rows.length > 0;
 }
+
+/** The automations that message the caller or their children, by club (names only, P3.10). */
+export async function messageAutomations(tx: Tx): Promise<
+  {
+    club: { id: string; name: string };
+    automations: { name: string; group: string | null }[];
+  }[]
+> {
+  const { rows } = await tx.execute<{
+    club_id: string;
+    club_name: string;
+    name: string;
+    group_name: string | null;
+  }>(sql`SELECT club_id, club_name, name, group_name FROM app.my_message_automations()`);
+  const clubs = new Map<string, Awaited<ReturnType<typeof messageAutomations>>[number]>();
+  for (const r of rows) {
+    const club = clubs.get(r.club_id) ?? {
+      club: { id: r.club_id, name: r.club_name },
+      automations: [],
+    };
+    club.automations.push({ name: r.name, group: r.group_name });
+    clubs.set(r.club_id, club);
+  }
+  return [...clubs.values()];
+}

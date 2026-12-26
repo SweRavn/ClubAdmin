@@ -46,6 +46,8 @@ export default function NotificationSettingsScreen() {
     return <Loading label={t("common.loading")} />;
   }
   const s = settings.data;
+  // What clubs' automations send (P3.10); missing in settings cached before it.
+  const fromClubs = (s as Partial<NotificationSettings>).fromClubs ?? [];
   const save = (next: ReturnType<typeof toUpdate>) => update.mutate(next);
   const push = s.channels.includes("push");
   const switchRow = (
@@ -140,6 +142,25 @@ export default function NotificationSettingsScreen() {
         </Section>
       ) : null}
       <Muted>{t("notifications.settings.digestHint")}</Muted>
+      {fromClubs.length > 0 ? (
+        <Section title={t("notifications.settings.fromClubs")} testID="from-clubs">
+          <Row last>
+            <Muted>{t("notifications.settings.fromClubsHint")}</Muted>
+            {fromClubs.map((c) => (
+              <View key={c.club.id} style={{ gap: theme.space(1), marginTop: theme.space(2) }}>
+                <Body style={{ fontWeight: "600" }}>{c.club.name}</Body>
+                {c.automations.map((a, i) => (
+                  <Body key={i}>
+                    {a.group
+                      ? t("notifications.settings.fromClubsGroup", { name: a.name, group: a.group })
+                      : a.name}
+                  </Body>
+                ))}
+              </View>
+            ))}
+          </Row>
+        </Section>
+      ) : null}
     </Screen>
   );
 }

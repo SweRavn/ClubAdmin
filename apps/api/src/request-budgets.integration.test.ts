@@ -102,6 +102,9 @@ let ids: {
   /** SVK's welcome letter and Peter's welcome to IKN's board (P3.18). */
   welcomeAutomation: string;
   peterMessage: string;
+  /** F2017's own reminder, and a fee run waiting to be sent (P3.10). */
+  teamAutomation: string;
+  previewedRun: string;
 };
 
 interface Case {
@@ -1972,7 +1975,9 @@ const CASES: Case[] = [
     route: "GET /api/v1/clubs/{clubId}/audit-events",
     persona: "sara",
     method: "GET",
-    url: () => `/api/v1/clubs/${key("svk")}/audit-events`,
+    // A page long enough to have events with something to name, whatever the
+    // seed and the other cases wrote last (the names are one statement more).
+    url: () => `/api/v1/clubs/${key("svk")}/audit-events?limit=100`,
     statements: 4,
     pages: 60,
     mfa: true,
@@ -2065,8 +2070,9 @@ const CASES: Case[] = [
     persona: "anna",
     method: "GET",
     url: () => "/api/v1/me/notification-settings",
-    statements: 1,
-    pages: 10,
+    // P3.10: and the automations that write to the reader and their children.
+    statements: 2,
+    pages: 80,
   },
   {
     route: "GET /api/v1/clubs/{clubId}",
@@ -2606,6 +2612,78 @@ const CASES: Case[] = [
     url: () => `/api/v1/clubs/${key("svk")}/groups/${key("svk-f2017")}/fees`,
     statements: 7,
     pages: 180,
+  },
+  // Fee runs in a job and the export (P3.10): the runs waiting (partial
+  // index), one run, its invoices a page at a time, and the file of a year,
+  // which starts from the club's invoices by issue date.
+  {
+    route: "GET /api/v1/clubs/{clubId}/invoice-runs",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-runs?state=open`,
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/invoice-runs/{runId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-runs/${ids.previewedRun}`,
+    statements: 2,
+    pages: 15,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/invoice-runs/{runId}/drafts",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/clubs/${key("svk")}/invoice-runs/${ids.previewedRun}/drafts?limit=50`,
+    statements: 4,
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/clubs/{clubId}/fees/export",
+    persona: "sara",
+    method: "GET",
+    url: () => {
+      const year = new Date().getFullYear();
+      return `/api/v1/clubs/${key("svk")}/fees/export?from=${year}-01-01&to=${year}-12-31&kind=invoices`;
+    },
+    statements: 2,
+    pages: 50,
+  },
+  // One group's automations (P3.10): what its leader can add, those added
+  // and one with its runs.
+  {
+    route: "GET /api/v1/groups/{groupId}/applets",
+    persona: "erik",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/applets`,
+    statements: 3,
+    pages: 110,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/automations",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/automations`,
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/automations/{automationId}",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/automations/${ids.teamAutomation}`,
+    statements: 3,
+    pages: 90,
+  },
+  {
+    route: "GET /api/v1/groups/{groupId}/automations/{automationId}/runs",
+    persona: "sara",
+    method: "GET",
+    url: () => `/api/v1/groups/${key("svk-f2017")}/automations/${ids.teamAutomation}/runs`,
+    statements: 3,
+    pages: 90,
   },
   // Automations (P3.18): the catalogue, the club's applets and its
   // installed automations with one's runs (the run log), switching one on
@@ -4361,6 +4439,7 @@ beforeAll(async () => {
     erikInvoice: string;
     welcomeAutomation: string;
     peterMessage: string;
+    teamAutomation: string;
   }>(
     "admin",
     `SELECT
@@ -4404,7 +4483,8 @@ beforeAll(async () => {
         JOIN applet_versions v ON v.id = i.applet_version_id JOIN applets a ON a.id = v.applet_id
         WHERE i.club_id = $3 AND a.key = 'laganda.welcome-club') AS "welcomeAutomation",
        (SELECT id FROM automation_messages WHERE about_person_id = $7 AND kind = 'subject'
-        LIMIT 1) AS "peterMessage"`,
+        LIMIT 1) AS "peterMessage",
+       (SELECT id FROM automation_installations WHERE group_id = $1 LIMIT 1) AS "teamAutomation"`,
     [
       key("svk-f2017"),
       key("ikn-f2015"),
@@ -4414,6 +4494,31 @@ beforeAll(async () => {
       key("erik"),
       key("peter"),
     ],
+  );
+  // A fee run as its job leaves it, with 60 invoices to look through (P3.10).
+  const run = await t.query<{ id: string }>(
+    "admin",
+    `WITH run AS (
+       INSERT INTO fee_invoice_runs (club_id, name, plan_ids, on_date, issue_date, grouping, currency,
+         invoice_count, total_minor, status, by_person_id)
+       SELECT club_id, 'Budget', ARRAY[id], now()::date, now()::date, 'per_payer', 'SEK', 60, 600000,
+              'previewed', $2
+       FROM fee_plans WHERE club_id = $1 ORDER BY id LIMIT 1
+       RETURNING id, club_id, plan_ids[1] AS plan_id),
+     drafts AS (
+       INSERT INTO fee_run_drafts (club_id, run_id, position, batch, payer_person_id, due_date,
+         total_minor, lines)
+       SELECT run.club_id, run.id, m.n, 0, m.person_id, now()::date + 30, 10000,
+         jsonb_build_array(jsonb_build_object('personId', m.person_id, 'planId', run.plan_id,
+           'groupId', NULL, 'description', 'Avgift', 'periodStart', now()::date,
+           'periodEnd', now()::date, 'amountMinor', 10000, 'discountMinor', 0,
+           'discounts', '[]'::jsonb, 'vatCode', 'se.exempt'))
+       FROM run CROSS JOIN LATERAL (
+         SELECT person_id, row_number() OVER (ORDER BY person_id)::int AS n
+         FROM club_memberships WHERE club_id = run.club_id AND status = 'active' LIMIT 60) m
+       RETURNING run_id)
+     SELECT id FROM run WHERE (SELECT count(*) FROM drafts) > 0`,
+    [key("svk"), key("sara")],
   );
   // Peter's notice of his welcome (the worker makes it; the seed runs no worker).
   await t.query(
@@ -4465,6 +4570,7 @@ beforeAll(async () => {
   );
   ids = {
     ...rows[0]!,
+    previewedRun: run.rows[0]!.id,
     ...sheets.rows[0]!,
     ...training.rows[0]!,
     badge: badge.rows[0]!.id,

@@ -13,6 +13,7 @@ import {
   type FeeInvoiceGrouping,
   type FeeInvoiceKind,
   type FeeInvoicePaymentSource,
+  type FeeInvoiceRunStatus,
   type FeeInvoiceStatus,
   type FeeKind,
   type FeePartYear,
@@ -380,7 +381,12 @@ export async function exemptionKeys(tx: Tx, planIds: readonly string[]): Promise
 }
 
 /** The lines of these plans that are invoiced and not wholly credited: `${person}|${plan}|${start}|${end}`. */
-export async function invoicedKeys(tx: Tx, planIds: readonly string[]): Promise<Set<string>> {
+export async function invoicedKeys(
+  tx: Tx,
+  planIds: readonly string[],
+  /** Only these people's (a batch of a run). */
+  personIds: readonly string[] | null = null,
+): Promise<Set<string>> {
   if (planIds.length === 0) return new Set();
   const { rows } = await tx.execute<{
     person_id: string;
@@ -391,6 +397,7 @@ export async function invoicedKeys(tx: Tx, planIds: readonly string[]): Promise<
     SELECT l.person_id, l.plan_id, l.period_start::text, l.period_end::text
     FROM public.fee_invoice_lines l
     WHERE l.club_id = app.current_club_id() AND l.plan_id = ANY (${uuids(planIds)}::uuid[])
+      ${personIds ? sql`AND l.person_id = ANY (${uuids(personIds)}::uuid[])` : sql``}
       AND l.credits_line_id IS NULL AND l.credited_minor < l.amount_minor`);
   return new Set(rows.map((r) => `${r.person_id}|${r.plan_id}|${r.period_start}|${r.period_end}`));
 }
@@ -548,14 +555,17 @@ export async function insertRun(
     totalMinor: number;
     currency: string;
     byPersonId: string | null;
+    status: FeeInvoiceRunStatus;
+    progress: number;
   },
 ): Promise<void> {
   await tx.execute(sql`
     INSERT INTO public.fee_invoice_runs (id, club_id, name, plan_ids, on_date, grouping,
-      issue_date, invoice_count, total_minor, currency, by_person_id)
+      issue_date, invoice_count, total_minor, currency, by_person_id, status, progress)
     VALUES (${row.id}::uuid, app.current_club_id(), ${row.name}, ${uuids(row.planIds)}::uuid[],
       ${row.onDate}::date, ${row.grouping}, ${row.issueDate}::date, ${row.invoiceCount},
-      ${row.totalMinor}, ${row.currency}, ${row.byPersonId}::uuid)`);
+      ${row.totalMinor}, ${row.currency}, ${row.byPersonId}::uuid, ${row.status},
+      ${row.progress})`);
 }
 
 export interface RunRow {
@@ -564,43 +574,88 @@ export interface RunRow {
   planIds: string[];
   onDate: string;
   grouping: FeeInvoiceGrouping;
+  issueDate: string;
   invoiceCount: number;
   totalMinor: number;
   currency: string;
   byPersonId: string | null;
+  status: FeeInvoiceRunStatus;
+  progress: number;
+  errorCode: string | null;
+  alreadyInvoiced: number;
+  exempted: number;
+  digest: string | null;
+  verified: boolean;
   createdAt: Date;
 }
 
-export async function runs(tx: Tx, cursor: string | null, limit: number): Promise<RunRow[]> {
-  const { rows } = await tx.execute<{
-    id: string;
-    name: string;
-    plan_ids: string[];
-    on_date: string;
-    grouping: FeeInvoiceGrouping;
-    invoice_count: number;
-    total_minor: string;
-    currency: string;
-    by_person_id: string | null;
-    created_at: Date;
-  }>(sql`
-    SELECT id, name, plan_ids, on_date::text, grouping, invoice_count, total_minor::text,
-      currency, by_person_id, created_at
-    FROM public.fee_invoice_runs
-    WHERE club_id = app.current_club_id() AND (${cursor}::uuid IS NULL OR id < ${cursor}::uuid)
-    ORDER BY id DESC LIMIT ${limit}`);
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    planIds: r.plan_ids,
-    onDate: r.on_date,
-    grouping: r.grouping,
-    invoiceCount: r.invoice_count,
-    totalMinor: Number(r.total_minor),
-    currency: r.currency,
-    byPersonId: r.by_person_id,
-    createdAt: new Date(r.created_at),
-  }));
+type RawRun = {
+  id: string;
+  name: string;
+  plan_ids: string[];
+  on_date: string;
+  grouping: FeeInvoiceGrouping;
+  issue_date: string;
+  invoice_count: number;
+  total_minor: string;
+  currency: string;
+  by_person_id: string | null;
+  status: FeeInvoiceRunStatus;
+  progress: number;
+  error_code: string | null;
+  already_invoiced: number;
+  exempted: number;
+  digest: string | null;
+  verified: boolean;
+  created_at: Date;
+};
+
+const runColumns = sql.raw(`id, name, plan_ids, on_date::text AS on_date, grouping,
+  issue_date::text AS issue_date, invoice_count, total_minor::text AS total_minor, currency,
+  by_person_id, status, progress, error_code, already_invoiced, exempted, digest,
+  verified_at IS NOT NULL AS verified, created_at`);
+
+const toRunRow = (r: RawRun): RunRow => ({
+  id: r.id,
+  name: r.name,
+  planIds: r.plan_ids,
+  onDate: r.on_date,
+  grouping: r.grouping,
+  issueDate: r.issue_date,
+  invoiceCount: r.invoice_count,
+  totalMinor: Number(r.total_minor),
+  currency: r.currency,
+  byPersonId: r.by_person_id,
+  status: r.status,
+  progress: r.progress,
+  errorCode: r.error_code,
+  alreadyInvoiced: r.already_invoiced,
+  exempted: r.exempted,
+  digest: r.digest,
+  verified: r.verified,
+  createdAt: new Date(r.created_at),
+});
+
+/** The runs sent, or those under way or waiting (fee_invoice_runs_open_idx), newest first. */
+export async function runs(
+  tx: Tx,
+  f: { state: "sent" | "open"; cursor: string | null; limit: number },
+): Promise<RunRow[]> {
+  const { rows } = await tx.execute<RawRun>(sql`
+    SELECT ${runColumns} FROM public.fee_invoice_runs
+    WHERE club_id = app.current_club_id()
+      AND ${f.state === "sent" ? sql`status = 'confirmed'` : sql`status <> 'confirmed'`}
+      AND (${f.cursor}::uuid IS NULL OR id < ${f.cursor}::uuid)
+    ORDER BY id DESC LIMIT ${f.limit}`);
+  return rows.map(toRunRow);
+}
+
+export async function invoiceRun(tx: Tx, id: string, forUpdate = false): Promise<RunRow | null> {
+  const { rows } = await tx.execute<RawRun>(sql`
+    SELECT ${runColumns} FROM public.fee_invoice_runs
+    WHERE club_id = app.current_club_id() AND id = ${id}::uuid
+    ${forUpdate ? sql`FOR UPDATE` : sql``}`);
+  return rows[0] ? toRunRow(rows[0]) : null;
 }
 
 export interface NewInvoice {
@@ -815,6 +870,17 @@ export async function updateInvoiceMoney(
       credited_minor = ${v.creditedMinor}, status = ${v.status},
       reminder_fee_minor = coalesce(${v.reminderFeeMinor ?? null}::integer, reminder_fee_minor)
     WHERE club_id = app.current_club_id() AND id = ${id}::uuid`);
+}
+
+/** The voucher of a batch's invoices. */
+export async function setInvoicesVoucher(
+  tx: Tx,
+  ids: readonly string[],
+  voucherId: string,
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.fee_invoices SET voucher_id = ${voucherId}::uuid
+    WHERE club_id = app.current_club_id() AND id = ANY (${uuids(ids)}::uuid[])`);
 }
 
 export async function setInvoiceVoucher(tx: Tx, id: string, voucherId: string): Promise<void> {

@@ -9,6 +9,8 @@
 //   (OCR, KID) and one P3.6 payment request per invoice (purpose
 //   `invoice`), and posts the run on one voucher (series C, accrual).
 //   A re-run only adds what is missing (a partial unique index).
+//   Since P3.10 a job computes and sends the runs (`fee-runs.service.ts`),
+//   through the same `compute` and `issueInTx`.
 // - Money in: a provider payment through the request (payments calls this
 //   module's handler in its transaction), a payment registered by hand, or
 //   a refund. Each posts on its own voucher: bank against receivables
@@ -85,6 +87,8 @@ import { creditPerInvoice, type CreditUse, spendCredits } from "./fee-credits.ts
 import {
   type Candidate,
   computeRun,
+  type DraftInvoice,
+  type DraftLine,
   type EnginePlan,
   includedVat,
   type RunResult,
@@ -130,6 +134,30 @@ export interface RunPreview {
   credits: Map<number, number>;
   planNames: Map<string, string>;
 }
+
+/** A computed run: what it would invoice, and what writing it needs. */
+export interface ComputedRun {
+  result: RunResult;
+  club: repo.ClubFacts;
+  plans: Map<string, repo.PlanRow>;
+  issueDate: string;
+  /** The group a line is for, by `${personId}|${planId}`. */
+  groups: Map<string, string>;
+}
+
+/** An invoice as computed, each line with the group it is for. */
+export interface RunDraft extends Omit<DraftInvoice, "lines"> {
+  lines: (DraftLine & { groupId: string | null })[];
+}
+
+export const withGroups = (run: Pick<ComputedRun, "result" | "groups">): RunDraft[] =>
+  run.result.invoices.map((i) => ({
+    ...i,
+    lines: i.lines.map((l) => ({
+      ...l,
+      groupId: run.groups.get(`${l.personId}|${l.planId}`) ?? null,
+    })),
+  }));
 
 export interface InvoiceView {
   invoice: repo.InvoiceRow;
@@ -599,25 +627,15 @@ export class FeesService {
         };
       });
     }
+    // At once, for clients from before the runs in a job (ADR 0065, #29).
     return this.db.withTenant(context, async (tx) => {
       // One run at a time per club: the series row's lock is taken first.
       await repo.takeNumbers(tx, 0);
-      const { result, club, plans, issueDate, groups } = await this.compute(tx, data);
-      if (result.invoices.length === 0) {
-        return {
-          runId: null,
-          currency: club.currency,
-          result,
-          credits: new Map(),
-          planNames: namesOf(plans),
-        };
-      }
-      const uses = await this.creditsForRun(tx, result.invoices, club.currency, true);
-      const credits = creditPerInvoice(uses);
-      const rules = this.rulesOf(club.country);
-      const settings = await repo.settings(tx);
+      const run = await this.compute(tx, data);
+      const { result, club, plans, issueDate } = run;
+      const names = { currency: club.currency, result, planNames: namesOf(plans) };
+      if (result.invoices.length === 0) return { runId: null, credits: new Map(), ...names };
       const runId = uuidv7();
-      const total = result.invoices.reduce((s, i) => s + i.totalMinor, 0);
       await repo.insertRun(tx, {
         id: runId,
         name: data.name,
@@ -626,132 +644,177 @@ export class FeesService {
         grouping: data.grouping,
         issueDate,
         invoiceCount: result.invoices.length,
-        totalMinor: total,
+        totalMinor: result.invoices.reduce((s, i) => s + i.totalMinor, 0),
         currency: club.currency,
         byPersonId: context.personId ?? null,
+        status: "confirmed",
+        progress: result.invoices.length,
       });
-      const first = await repo.takeNumbers(tx, result.invoices.length);
-      const invoices: repo.NewInvoice[] = [];
-      const lines: repo.NewLine[] = [];
-      const requests: Parameters<PaymentsService["openRequestsInTx"]>[2][number][] = [];
-      result.invoices.forEach((draft, index) => {
-        const id = uuidv7();
-        const number = first + index;
-        invoices.push({
-          id,
-          kind: "invoice",
-          number,
-          runId,
-          creditsInvoiceId: null,
-          payerPersonId: draft.payerPersonId,
-          issueDate,
-          dueDate: draft.dueDate,
-          reference: paymentReference(rules, number),
-          currency: club.currency,
-          totalMinor: draft.totalMinor,
-          status: "open",
-          reason: null,
-          paymentRequestId: null,
-          bankAccountKind: settings.bankAccountKind,
-          bankAccount: settings.bankAccount,
-        });
-        for (const line of draft.lines) {
-          const plan = plans.get(line.planId)!;
-          lines.push({
-            id: uuidv7(),
-            invoiceId: id,
-            personId: line.personId,
-            planId: line.planId,
-            creditsLineId: null,
-            periodStart: line.periodStart,
-            periodEnd: line.periodEnd,
-            instalment: line.instalment,
-            instalments: line.instalments,
-            description: plan.name,
-            baseMinor: line.baseMinor,
-            discountMinor: line.discountMinor,
-            amountMinor: line.amountMinor,
-            discounts: line.discounts,
-            vatCode: plan.vatCode,
-            vatMinor: includedVat(line.amountMinor, this.vatRateOf(club.country, plan.vatCode)),
-            groupId: groups.get(`${line.personId}|${line.planId}`) ?? null,
-          });
-        }
-        // What the payer's credit does not pay; nothing left: no request.
-        const leftMinor = draft.totalMinor - (credits.get(index) ?? 0);
-        if (leftMinor <= 0) return;
-        requests.push({
-          id: uuidv7(),
-          clubId: context.clubId,
-          resourceId: id,
-          personId: draft.payerPersonId,
-          payerPersonId: null,
-          amountMinor: leftMinor,
-          currency: club.currency,
-          description: data.name,
-          dueAt: new Date(`${draft.dueDate}T22:00:00Z`),
-        });
-      });
-      await repo.insertInvoices(tx, invoices);
-      await repo.insertLines(tx, lines);
-      await this.deps.payments.openRequestsInTx(tx, "invoice", requests);
-      await repo.linkRequests(
-        tx,
-        requests.map((r) => ({ invoiceId: r.resourceId, requestId: r.id })),
-      );
       await audit.record(tx, {
         action: "invoice_run.sent",
         resourceType: "fee_invoice_run",
         resourceId: runId,
         changedFields: ["invoice_count", "total_minor"],
       });
-      await audit.recordMany(
-        tx,
-        invoices.map((i) => ({
-          action: "invoice.issued" as const,
-          resourceType: "fee_invoice",
-          resourceId: i.id,
-          changedFields: ["total_minor"],
-        })),
-      );
-      // The accrual method books the claims now, on one voucher for the run.
-      if ((await this.bookMethod(tx, club.currency, issueDate)) === "accrual") {
-        const voucherId = await this.post(tx, {
-          source: "fee_invoice_run",
-          sourceId: runId,
-          seriesCode: SERIES,
-          date: issueDate,
-          text: data.name,
-          lines: this.incomeLines(
-            club.country,
-            lines,
-            plans,
-            total,
-            1,
-            await this.centresOf(tx, lines),
-          ),
-        });
-        if (voucherId) for (const i of invoices) await repo.setInvoiceVoucher(tx, i.id, voucherId);
-      }
-      await this.useCredits(
-        tx,
-        uses.map((u) => ({ ...u, invoiceId: invoices[u.index]!.id })),
-        { on: issueDate, by: context.personId ?? null },
-      );
-      for (let i = 0; i < invoices.length; i += 1000) {
-        await outbox.publish(tx, "invoice.issued", {
-          clubId: context.clubId,
-          invoiceIds: invoices.slice(i, i + 1000).map((x) => x.id),
-        });
-      }
-      return { runId, currency: club.currency, result, credits, planNames: namesOf(plans) };
+      const credits = await this.issueInTx(tx, context, {
+        runId,
+        name: data.name,
+        issueDate,
+        club,
+        plans,
+        drafts: withGroups(run),
+        voucherSourceId: runId,
+      });
+      return { runId, credits, ...names };
     });
+  }
+
+  /**
+   * Issues invoices of a run in the caller's transaction, which has locked
+   * the number series: gapless numbers, one payment request each, the
+   * accrual method's voucher, the payers' credits spent. Everything or
+   * nothing. Returns what was deducted per invoice (its place).
+   */
+  async issueInTx(
+    tx: Tx,
+    context: TenantContext,
+    run: {
+      runId: string;
+      name: string;
+      issueDate: string;
+      club: repo.ClubFacts;
+      plans: ReadonlyMap<string, repo.PlanRow>;
+      drafts: readonly RunDraft[];
+      /** One voucher per source: the run, or a later batch of it. */
+      voucherSourceId: string;
+    },
+  ): Promise<Map<number, number>> {
+    const { club, plans, drafts, issueDate } = run;
+    const uses = await this.creditsForRun(tx, drafts, club.currency, true);
+    const credits = creditPerInvoice(uses);
+    const rules = this.rulesOf(club.country);
+    const settings = await repo.settings(tx);
+    const first = await repo.takeNumbers(tx, drafts.length);
+    const invoices: repo.NewInvoice[] = [];
+    const lines: repo.NewLine[] = [];
+    const requests: Parameters<PaymentsService["openRequestsInTx"]>[2][number][] = [];
+    drafts.forEach((draft, index) => {
+      const id = uuidv7();
+      const number = first + index;
+      invoices.push({
+        id,
+        kind: "invoice",
+        number,
+        runId: run.runId,
+        creditsInvoiceId: null,
+        payerPersonId: draft.payerPersonId,
+        issueDate,
+        dueDate: draft.dueDate,
+        reference: paymentReference(rules, number),
+        currency: club.currency,
+        totalMinor: draft.totalMinor,
+        status: "open",
+        reason: null,
+        paymentRequestId: null,
+        bankAccountKind: settings.bankAccountKind,
+        bankAccount: settings.bankAccount,
+      });
+      for (const line of draft.lines) {
+        const plan = plans.get(line.planId)!;
+        lines.push({
+          id: uuidv7(),
+          invoiceId: id,
+          personId: line.personId,
+          planId: line.planId,
+          creditsLineId: null,
+          periodStart: line.periodStart,
+          periodEnd: line.periodEnd,
+          instalment: line.instalment,
+          instalments: line.instalments,
+          description: plan.name,
+          baseMinor: line.baseMinor,
+          discountMinor: line.discountMinor,
+          amountMinor: line.amountMinor,
+          discounts: line.discounts,
+          vatCode: plan.vatCode,
+          vatMinor: includedVat(line.amountMinor, this.vatRateOf(club.country, plan.vatCode)),
+          groupId: line.groupId,
+        });
+      }
+      // What the payer's credit does not pay; nothing left: no request.
+      const leftMinor = draft.totalMinor - (credits.get(index) ?? 0);
+      if (leftMinor <= 0) return;
+      requests.push({
+        id: uuidv7(),
+        clubId: context.clubId,
+        resourceId: id,
+        personId: draft.payerPersonId,
+        payerPersonId: null,
+        amountMinor: leftMinor,
+        currency: club.currency,
+        description: run.name,
+        dueAt: new Date(`${draft.dueDate}T22:00:00Z`),
+      });
+    });
+    await repo.insertInvoices(tx, invoices);
+    await repo.insertLines(tx, lines);
+    await this.deps.payments.openRequestsInTx(tx, "invoice", requests);
+    await repo.linkRequests(
+      tx,
+      requests.map((r) => ({ invoiceId: r.resourceId, requestId: r.id })),
+    );
+    await audit.recordMany(
+      tx,
+      invoices.map((i) => ({
+        action: "invoice.issued" as const,
+        resourceType: "fee_invoice",
+        resourceId: i.id,
+        changedFields: ["total_minor"],
+      })),
+    );
+    // The accrual method books the claims now, on one voucher.
+    if ((await this.bookMethod(tx, club.currency, issueDate)) === "accrual") {
+      const voucherId = await this.post(tx, {
+        source: "fee_invoice_run",
+        sourceId: run.voucherSourceId,
+        seriesCode: SERIES,
+        date: issueDate,
+        text: run.name,
+        lines: this.incomeLines(
+          club.country,
+          lines,
+          plans,
+          invoices.reduce((s, i) => s + i.totalMinor, 0),
+          1,
+          await this.centresOf(tx, lines),
+        ),
+      });
+      if (voucherId) {
+        await repo.setInvoicesVoucher(
+          tx,
+          invoices.map((i) => i.id),
+          voucherId,
+        );
+      }
+    }
+    await this.useCredits(
+      tx,
+      uses.map((u) => ({ ...u, invoiceId: invoices[u.index]!.id })),
+      { on: issueDate, by: context.personId ?? null },
+    );
+    for (let i = 0; i < invoices.length; i += 1000) {
+      await outbox.publish(tx, "invoice.issued", {
+        clubId: context.clubId,
+        invoiceIds: invoices.slice(i, i + 1000).map((x) => x.id),
+      });
+    }
+    return credits;
   }
 
   // --- Payers' credits (P3.9, #31) --------------------------------------------------------
 
   /** What the payers' credits pay of a run's invoices; locked when the run is confirmed. */
-  private async creditsForRun(
+  async creditsForRun(
     tx: Tx,
     invoices: readonly { payerPersonId: string; totalMinor: number }[],
     currency: string,
@@ -953,26 +1016,20 @@ export class FeesService {
 
   runs(
     context: TenantContext,
-    cursor: string | null,
-    limit: number,
+    f: { state: "sent" | "open"; cursor: string | null; limit: number },
   ): Promise<{ items: repo.RunRow[]; nextCursor: string | null }> {
     return this.db.withTenant(context, async (tx) => {
-      const rows = await repo.runs(tx, cursor, limit + 1);
-      const items = rows.slice(0, limit);
-      return { items, nextCursor: rows.length > limit ? items.at(-1)!.id : null };
+      const rows = await repo.runs(tx, { ...f, limit: f.limit + 1 });
+      const items = rows.slice(0, f.limit);
+      return { items, nextCursor: rows.length > f.limit ? items.at(-1)!.id : null };
     });
   }
 
-  private async compute(
+  /** What a run would invoice now; nothing is written. */
+  async compute(
     tx: Tx,
-    data: ReturnType<typeof FeeInvoiceRunInputSchema.parse>,
-  ): Promise<{
-    result: RunResult;
-    club: repo.ClubFacts;
-    plans: Map<string, repo.PlanRow>;
-    issueDate: string;
-    groups: Map<string, string>;
-  }> {
+    data: Omit<ReturnType<typeof FeeInvoiceRunInputSchema.parse>, "name" | "confirm">,
+  ): Promise<ComputedRun> {
     const club = await repo.clubFacts(tx);
     this.rulesOf(club.country);
     const issueDate = data.issueDate ?? localDate(this.now(), club.timeZone);
@@ -1667,7 +1724,7 @@ export class FeesService {
 
   // --- Internals ------------------------------------------------------------------------
 
-  private rulesOf(country: string): InvoicingRules {
+  rulesOf(country: string): InvoicingRules {
     const rules = isSupportedCountry(country) ? getCountryPack(country).invoicing : undefined;
     if (!rules) throw new DomainError("fees_unavailable");
     return rules;

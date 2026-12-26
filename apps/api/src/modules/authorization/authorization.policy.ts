@@ -97,6 +97,14 @@ export function canReadReachedMembers(actor: Actor, group: GroupRef): boolean {
   );
 }
 
+/** Automations of a group (P3.10, ADR 0066): asked at every run too, for the installer. */
+export function canManageGroupAutomations(actor: Actor, group: GroupRef): boolean {
+  return (
+    !actor.onBehalfOf &&
+    (actor.holds("group.lead", group) || actor.holds("club.automations.manage", group.clubId))
+  );
+}
+
 /** Keeps a team cash desk (P3.8): its group's keepers and the treasurer. */
 export function canManageCashDesk(actor: Actor, desk: Resources["cash_desk"]): boolean {
   return (
@@ -1394,6 +1402,11 @@ export const POLICIES: readonly Policy[] = [
     "club",
     ({ actor, resource }) =>
       !actor.onBehalfOf && actor.holds("club.automations.manage", resource.clubId),
+  ),
+  // An automation for one group (P3.10): its leaders, and the managers of the
+  // club's automations. What it does needs its own permissions there.
+  definePolicy("group.automations.manage", "group", ({ actor, resource }) =>
+    canManageGroupAutomations(actor, resource),
   ),
   // Watches (P3.19): reading the inbox, or following sources and forwarding.
   definePolicy(

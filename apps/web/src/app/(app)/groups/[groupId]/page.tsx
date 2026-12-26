@@ -311,6 +311,18 @@ export default async function GroupPage({ params, searchParams }: Params) {
               </a>
             </>
           ) : null}
+          {group.canManageAutomations ? (
+            <>
+              {" · "}
+              <a
+                href={`/groups/${group.id}/automations`}
+                className="underline"
+                data-testid="group-automations-link"
+              >
+                {t("automations.group.link")}
+              </a>
+            </>
+          ) : null}
         </p>
         {query.saved ? <Notice>{t("groupForm.saved")}</Notice> : null}
         {query.updated ? <Notice>{t("groupForm.updated")}</Notice> : null}

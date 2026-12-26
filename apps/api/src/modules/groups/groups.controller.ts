@@ -174,8 +174,9 @@ export class GroupsController {
       authz.actor.holds("group.update", resource) || authz.actor.ownsGroup(resource);
     const { group, ownerIds, capacity, deletable, waitingCount, profile } =
       await this.groups.getGroupWithOwners(context, resource.groupId, { manage: canManage });
-    // Without the feature there is no budget to link to (the snapshot the guard has read).
+    // Without the feature there is nothing to link to (the snapshot the guard has read).
     const finance = await this.entitlements.has(resource.clubId, "finance");
+    const automations = await this.entitlements.has(resource.clubId, "automations");
     const owners = await this.presenter.present(
       authz,
       resource.clubId,
@@ -213,6 +214,8 @@ export class GroupsController {
         (authz.actor.holds("group.cash_desk.manage", resource) ||
           authz.actor.holds("club.cash_desks.manage", resource.clubId)),
       canReadBudget: finance && permits(authz.actor, "group.budget.read", resource),
+      canManageAutomations:
+        automations && permits(authz.actor, "group.automations.manage", resource),
       canManageBudget: finance && permits(authz.actor, "group.budget.manage", resource),
       canManagePlayingTime:
         profile.tools.includes("playing_time") &&

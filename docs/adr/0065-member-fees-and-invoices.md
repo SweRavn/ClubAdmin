@@ -188,3 +188,35 @@ Migration 0113, `fee_payer_credits`: a ledger per payer and club.
   and is refused if the credit has been spent.
 - In the books a credit is a liability (`payer_credits`) until used or
   paid back. Retention never deletes an invoice with a credit left.
+
+## Amendment (P3.10 part B, 2026-12-25): runs in a job, and the CSV
+
+Closes [#29](https://github.com/SweRavn/Laganda/issues/29) and
+[#30](https://github.com/SweRavn/Laganda/issues/30). Migration 0122.
+
+- **A run is a row from the start.** `POST …/invoice-runs/previews` stores
+  what was asked for and answers 202; the job `fees:run` (in the API
+  process, which has the domain services) computes the invoices into
+  `fee_run_drafts`: `previewing`, `previewed`. `POST …/{runId}/confirmation`
+  sends them: `confirming`, `confirmed`. Unsent runs and their drafts are
+  deleted after seven days; a club has at most ten open.
+- **What was shown is what is sent.** Before the first invoice is written
+  everything is computed again and compared with a checksum of the preview.
+  If a member, a fee or a credit changed meanwhile, nothing is sent: the run
+  goes back to `previewed` with new drafts and says so.
+- **Batches of 500 payers, each in one transaction**: numbers, invoices,
+  payment requests, spent credits, postings, and the deletion of the drafts
+  they came from. What is left of the drafts is what remains to be done, so a
+  batch tried again, or two workers at once, writes nothing twice, spends a
+  credit once and forgets nobody. A run that breaks goes on where it stopped,
+  by itself (`fees:runs`, every minute) or with "Fortsätt där det stannade".
+- **The older endpoint stays** (`/api/v1` only grows): `POST …/invoice-runs`
+  computes and sends in the request as before, marked deprecated. The web
+  uses the job for every club, small or large.
+- **CSV** (`GET …/fees/export`, `club.fees.read`): invoices or payments of at
+  most two years, people by ID, no names, addresses or identity numbers.
+  Cells a spreadsheet would read as a formula are neutralised, and each
+  export is an audit event.
+- The page follows a run by asking for it every other second while the
+  server works on it. The realtime channel was not used: a run takes seconds
+  and one person watches it.

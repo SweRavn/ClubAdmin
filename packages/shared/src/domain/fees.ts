@@ -11,6 +11,7 @@
 import { PersonSummarySchema } from "../auth/schemas.ts";
 import { z } from "../zod.ts";
 import { MEMBERSHIP_TYPES } from "./core.ts";
+import { PageQuerySchema } from "./responses.ts";
 
 /** What a fee is for; decides its default income account. The enum may grow (ADR 0029). */
 export const FEE_KINDS = ["membership", "training", "other"] as const;
@@ -40,6 +41,28 @@ export type FeeInstalments = (typeof FEE_INSTALMENTS)[number];
  */
 export const FEE_INVOICE_GROUPINGS = ["per_payer", "per_payer_and_kind", "per_person"] as const;
 export type FeeInvoiceGrouping = (typeof FEE_INVOICE_GROUPINGS)[number];
+
+/**
+ * An invoice run (P3.10, ADR 0065): computed by a job, waiting to be
+ * confirmed, being sent in batches, sent, or failed. The enum may grow.
+ */
+export const FEE_INVOICE_RUN_STATUSES = [
+  "previewing",
+  "previewed",
+  "confirming",
+  "confirmed",
+  "failed",
+] as const;
+export type FeeInvoiceRunStatus = (typeof FEE_INVOICE_RUN_STATUSES)[number];
+
+/** Runs a club may have computed or under way at once. */
+export const FEE_OPEN_RUNS_MAX = 10;
+/** Days an unconfirmed run is kept. */
+export const FEE_RUN_DRAFT_DAYS = 7;
+
+/** What the fee export lists: invoices and credit notes, or payments. */
+export const FEE_EXPORT_KINDS = ["invoices", "payments"] as const;
+export type FeeExportKind = (typeof FEE_EXPORT_KINDS)[number];
 
 /** The enum may grow (ADR 0029). */
 export const FEE_INVOICE_KINDS = ["invoice", "credit_note"] as const;
@@ -431,6 +454,22 @@ export const FeeInvoiceRunSchema = z
     currency,
     by: PersonSummarySchema.nullable(),
     createdAt: time,
+    /** The invoice date. */
+    issueDate: isoDate,
+    status: z.enum(FEE_INVOICE_RUN_STATUSES),
+    /** Invoices written so far, of `invoiceCount`. */
+    progress: z.number().int(),
+    /**
+     * Why a run failed (a problem code), or `fee_run_changed`: the fees or
+     * the members had changed since the preview, so it was made again.
+     */
+    errorCode: z.string().nullable(),
+    /** Failed while it was being sent: confirming it again goes on where it stopped. */
+    resumable: z.boolean(),
+    /** Lines already invoiced (a run only adds what is missing). */
+    alreadyInvoiced: z.number().int(),
+    /** Lines left out by an exemption. */
+    exempted: z.number().int(),
   })
   .openapi("FeeInvoiceRun");
 export type FeeInvoiceRun = z.infer<typeof FeeInvoiceRunSchema>;
@@ -439,6 +478,63 @@ export const FeeInvoiceRunListSchema = z
   .object({ items: z.array(FeeInvoiceRunSchema), nextCursor: z.uuid().nullable() })
   .openapi("FeeInvoiceRunList");
 export type FeeInvoiceRunList = z.infer<typeof FeeInvoiceRunListSchema>;
+
+/** Runs sent (the default), or those being computed, waiting to be confirmed or under way. */
+export const FeeInvoiceRunsQuerySchema = PageQuerySchema.extend({
+  state: z.enum(["sent", "open"]).default("sent"),
+});
+export type FeeInvoiceRunsQuery = z.infer<typeof FeeInvoiceRunsQuerySchema>;
+
+/** A run computed by the server's job; nothing is sent until it is confirmed. */
+export const CreateFeeInvoiceRunSchema = FeeInvoiceRunInputSchema.omit({ confirm: true }).openapi(
+  "CreateFeeInvoiceRun",
+);
+export type CreateFeeInvoiceRunInput = z.input<typeof CreateFeeInvoiceRunSchema>;
+
+/** The invoices of an unconfirmed run, or the people nobody can pay for. */
+export const FeeRunDraftsQuerySchema = PageQuerySchema.extend({
+  kind: z.enum(["invoices", "without_payer"]).default("invoices"),
+});
+export type FeeRunDraftsQuery = z.infer<typeof FeeRunDraftsQuerySchema>;
+
+export const FeeRunDraftPageSchema = z
+  .object({
+    items: z.array(
+      z.object({
+        id: z.uuid(),
+        /** Null: nobody can pay, or a payer the caller may not see. */
+        payer: PersonSummarySchema.nullable(),
+        dueDate: isoDate.nullable(),
+        totalMinor: z.number().int(),
+        /** Deducted from the payer's credit, as it was when the run was computed. */
+        creditMinor: z.number().int(),
+        lines: z.array(
+          FeeInvoiceLineDraftSchema.extend({
+            /** Null: someone the caller may not see. */
+            person: PersonSummarySchema.nullable(),
+            /** Null when nobody can pay: no amounts are computed. */
+            periodStart: isoDate.nullable(),
+            periodEnd: isoDate.nullable(),
+          }),
+        ),
+      }),
+    ),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("FeeRunDraftPage");
+export type FeeRunDraftPage = z.infer<typeof FeeRunDraftPageSchema>;
+
+/** The longest period of one fee export: two years. */
+export const FEE_EXPORT_MAX_DAYS = 731;
+
+export const FeeExportQuerySchema = z
+  .object({ from: isoDate, to: isoDate, kind: z.enum(FEE_EXPORT_KINDS) })
+  .refine((q) => q.from <= q.to, { message: "from after to", path: ["to"] })
+  .refine((q) => (Date.parse(q.to) - Date.parse(q.from)) / 86_400_000 < FEE_EXPORT_MAX_DAYS, {
+    message: "period too long",
+    path: ["to"],
+  });
+export type FeeExportQuery = z.infer<typeof FeeExportQuerySchema>;
 
 // --- Invoices ------------------------------------------------------------------------------
 

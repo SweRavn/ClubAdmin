@@ -3,9 +3,12 @@
 // year's membership fees six weeks ago and F2017's training fee ten days
 // ago, and takes payments with the fake provider (no real money). Anna
 // pays Elsa's training fee from "Avgifter och betalningar"; Sara (SVK's
-// treasurer) adds a fee, previews and sends its run, sends the reminders
+// treasurer) adds a fee, sees its run worked out and sends it, fetches the
+// invoices as a file, sends the reminders
 // that are due, registers a bank payment and credits an invoice with a
 // second factor; Erik (F2017's head coach) sees which players have paid.
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 
 import { CLUBS, GROUPS, loginAs, PERSONAS } from "./personas.ts";
@@ -62,12 +65,34 @@ test("the treasurer adds a fee and sends its invoices", async ({ page }) => {
   await page.getByTestId("fees-tab-runs").click();
   await page.getByTestId("fee-run-name").fill("Materialavgift");
   await page.locator('[data-testid="fee-run-plan"][data-plan-name="Materialavgift"]').check();
-  await page.getByTestId("fee-run-preview").click();
+  await page.getByTestId("fee-run-start").click();
+
+  // The server works the invoices out; the page follows by itself (P3.10).
+  await page.waitForURL(/\/fees\/runs\/[0-9a-f-]{36}/);
+  const run = page.getByTestId("fee-run-page");
+  await expect(run).toHaveAttribute("data-status", "previewed", { timeout: 30_000 });
   await expect(page.getByTestId("fee-run-counts")).toContainText("fakturor");
   await expect(page.getByTestId("fee-run-without-payer")).toBeVisible();
+  await expect(page.getByTestId("fee-run-invoice").first()).toBeVisible();
   await page.getByTestId("fee-run-send").click();
-  await expect(page.getByTestId("notice")).toBeVisible();
+  await expect(run).toHaveAttribute("data-status", "confirmed", { timeout: 30_000 });
+  await page.getByTestId("fee-run-to-invoices").click();
+  await expect(page.getByTestId("club-fee-invoice").first()).toBeVisible();
+
+  await page.getByTestId("fees-tab-runs").click();
   await expect(page.getByTestId("fee-run").filter({ hasText: "Materialavgift" })).toHaveCount(1);
+  await expect(page.getByTestId("fee-run-open")).toHaveCount(0);
+});
+
+test("the treasurer fetches the invoices as a file, without names", async ({ page }) => {
+  await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/fees/invoices` });
+  const download = page.waitForEvent("download");
+  await page.getByTestId("fee-export-submit").click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^invoices-.*\.csv$/);
+  const csv = await readFile(await file.path(), "utf8");
+  expect(csv.split("\n").length).toBeGreaterThan(5);
+  expect(csv).not.toContain("Lindqvist");
 });
 
 test("the treasurer sends the reminders that are due", async ({ page }) => {

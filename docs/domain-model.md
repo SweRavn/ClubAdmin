@@ -1001,7 +1001,10 @@ managers and registrars get the notice `membership.left`.
   period, instalments, grouping per payer or per person, prices and
   discounts), `fee_exemptions` (a person exempted from a plan; the reason
   only for `club.fees.manage`), `fee_payers` (who pays for a person),
-  `fee_invoice_runs` (a preview, then a confirmation), `fee_invoices`
+  `fee_invoice_runs` (a preview, then a confirmation; computed and sent by a
+  job with a status and progress, P3.10), `fee_run_drafts` (the invoices of a
+  run not yet sent: IDs and amounts, deleted as they are written, on cancel
+  or after seven days), `fee_invoices`
   (gapless numbers per club from `fee_invoice_series`, `invoice` or
   `credit_note`, the OCR/KID reference, `open | partly_paid | paid |
   credited`, the bank account snapshotted, the P3.6 payment request with purpose `invoice`),
@@ -1021,11 +1024,13 @@ managers and registrars get the notice `membership.left`.
   ones, `private | submitted | approved | rejected | withdrawn | blocked`,
   the trigger key; read by everyone once listed, a club's own only by that
   club) and `applet_versions` (global: semver, the manifest as `jsonb` with
-  its SHA-256, never changed; the review note); official applets come from
+  its SHA-256, never changed; the review note; an applet read from a file has
+  `imported_at` and cannot be used before `import_reviewed_at`); official applets come from
   the repository's `applets/` when the API starts.
   `automation_installations` (per club: the pinned version, parameter
   values with IDs of groups, roles and documents only, on or off, the
-  person it runs as, why it is paused), `automation_runs` (one per
+  person it runs as, why it is paused; P3.10: `group_id` when it is one
+  group's own), `automation_runs` (one per
   installation and occurrence, the subject by ID, the step reached, the
   status and reason code, when the next step is due) and
   `automation_messages` (a message step's texts with variables unfilled,

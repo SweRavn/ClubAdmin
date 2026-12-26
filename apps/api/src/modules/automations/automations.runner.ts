@@ -4,7 +4,9 @@
 // also takes runs whose wait has passed. Each run:
 // - is checked first: the installation on, the club entitled, the installer
 //   still holding club.automations.manage and every permission the applet
-//   needs (else the installation is paused and the managers are told);
+//   needs (else the installation is paused and the managers are told); one
+//   for a group (P3.10): what they need there, the steps still within the
+//   group, and the subject still reached by it;
 // - runs in one tenant transaction as the installer, with
 //   `causedBy: automation:<run id>`, through the owning modules' services;
 //   what it writes never triggers automations (depth 1);
@@ -17,7 +19,7 @@
 
 import { audit, type Database, outbox, type TenantContext, type Tx } from "@laganda/db";
 import { localeOf } from "@laganda/i18n";
-import type { AutomationVars } from "@laganda/server-kit/automations";
+import type { AutomationVars, LocalizedText } from "@laganda/server-kit/automations";
 import {
   pickText,
   renderTemplate,
@@ -31,6 +33,7 @@ import {
   AUTOMATION_FAILURES_TO_PAUSE,
   type AutomationCondition,
   type AutomationStep,
+  automationTrigger,
   localDate,
   zonedTime,
 } from "@laganda/shared";
@@ -39,9 +42,18 @@ import type { AnnouncementsService } from "../announcements/index.ts";
 import type { AuthorizationService } from "../authorization/index.ts";
 import type { ChatService } from "../chat/index.ts";
 import type { EntitlementsService } from "../entitlements/index.ts";
+import type { GrantsService } from "../grants/index.ts";
 import type { MeetingsService } from "../meetings/index.ts";
 import * as repo from "./automations.repository.ts";
-import { occurrenceVars, requiredPermissions, Resolver } from "./automations.steps.ts";
+import {
+  clubHolds,
+  type GroupScope,
+  groupScopeOf,
+  mayInstall,
+  occurrenceVars,
+  Resolver,
+  withinGroup,
+} from "./automations.steps.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -54,6 +66,8 @@ export interface RunnerDeps {
   announcements: AnnouncementsService;
   chat: ChatService;
   meetings: MeetingsService;
+  /** A grant's name for `grant.deadline` (P3.10). */
+  grants?: Pick<GrantsService, "schemeNames" | "deadlinesIn">;
   now?: () => Date;
 }
 
@@ -153,12 +167,25 @@ export class AutomationsRunner {
     }
     const requestId = `automation:${run.id}`;
     const authz = await this.d.authorization.forPerson(installation.runAsPersonId, requestId);
-    const holds = (permission: Parameters<typeof authz.actor.holds>[0]) =>
-      !authz.actor.onBehalfOf && authz.actor.holds(permission, clubId);
-    if (!holds("club.automations.manage") || !requiredPermissions(manifest).every(holds)) {
+    const holds = clubHolds(authz.actor, clubId);
+    let group: GroupScope | null = null;
+    if (installation.group) {
+      const [ref] = await this.d.authorization.groupRefs(authz, clubId, [installation.group.id]);
+      group = groupScopeOf(authz.actor, installation.group.id, ref ?? null);
+    }
+    if (!mayInstall(manifest, holds, group)) {
       await this.pause(clubId, installation.id, run.id, "permission_lapsed");
       return;
     }
+    const grant =
+      typeof run.context.scheme === "string" && typeof run.context.pluginId === "string"
+        ? ((await this.d.grants?.schemeNames(
+            "automations:run",
+            clubId,
+            run.context.pluginId,
+            run.context.scheme,
+          )) ?? null)
+        : null;
     const context: TenantContext = {
       actorKind: "person",
       personId: installation.runAsPersonId,
@@ -168,7 +195,7 @@ export class AutomationsRunner {
     };
     try {
       const posts = await this.db.withTenant(context, (tx) =>
-        this.execute(tx, context, { run, installation, club, manifest, now }),
+        this.execute(tx, context, { run, installation, club, manifest, now, grant }),
       );
       for (const post of posts) await this.d.chat.announce(clubId, post.chatId, post.messageId);
     } catch {
@@ -188,6 +215,7 @@ export class AutomationsRunner {
       club: repo.ClubFacts;
       manifest: AppletManifest;
       now: Date;
+      grant: LocalizedText | null;
     },
   ): Promise<{ chatId: string; messageId: string }[]> {
     const { run, installation, club, manifest, now } = input;
@@ -197,6 +225,25 @@ export class AutomationsRunner {
     const facts = run.subjectPersonId
       ? await repo.personFacts(tx, { clubId, personId: run.subjectPersonId, today })
       : null;
+    // A group's automation: nothing outside the group, also when the group
+    // moved, or the person left it, while the run waited.
+    const scope = installation.group?.id ?? null;
+    if (scope) {
+      const inside =
+        (await withinGroup(tx, clubId, scope, resolver)) &&
+        (typeof run.context.groupId !== "string" ||
+          (await repo.groupsWithin(tx, clubId, scope, [run.context.groupId])).size === 1) &&
+        (!run.subjectPersonId ||
+          (await repo.reachedByGroup(tx, clubId, scope, run.subjectPersonId)));
+      if (!inside) {
+        await repo.updateRun(tx, run.id, {
+          status: "skipped",
+          reasonCode: "filter_not_met",
+          nextStepAt: null,
+        });
+        return [];
+      }
+    }
     if (run.step === 0 && !conditionsMet(manifest.conditions, resolver, facts)) {
       await repo.updateRun(tx, run.id, { status: "skipped", reasonCode: "condition_not_met" });
       return [];
@@ -219,7 +266,14 @@ export class AutomationsRunner {
       subjectType: run.subjectType,
       subjectId: run.subjectId,
       context: run.context,
+      grant: input.grant,
     });
+    // About someone's background check: a group's leaders are told that a
+    // check is missing, not whose (club.background_checks.read, P2.8).
+    const aboutPersonId =
+      scope && automationTrigger(manifest.trigger.key)?.category === "safety"
+        ? null
+        : run.subjectPersonId;
     const messageIds: string[] = [];
     const posts: { chatId: string; messageId: string }[] = [];
     let reason: string | null = null;
@@ -310,7 +364,7 @@ export class AutomationsRunner {
               documentIds: [],
               roleId,
               groupId: roleId ? null : groupId,
-              aboutPersonId: subject,
+              aboutPersonId,
             }),
           );
           recipients += holders.length;
