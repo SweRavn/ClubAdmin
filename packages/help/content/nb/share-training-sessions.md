@@ -4,7 +4,7 @@ title: Slik deler du øvelser med andre klubber
 summary: Del en øvelse eller en treningsøkt, velg hva andre kan gjøre med den, og bruk det andre har delt.
 guides: leader 42
 permissions: group.activities.manage, club.training_library.manage, club.training_library.share
-screens: /clubs/[clubId]/training/shared, /clubs/[clubId]/training/shared/[sharedItemId], /clubs/[clubId]/training/[itemId]/share, /shared-training/[sharedItemId]
+screens: /clubs/[clubId]/training/shared, /clubs/[clubId]/training/shared/[sharedItemId], /clubs/[clubId]/training/[itemId]/share, /shared-training/[sharedItemId], /shared-training/[sharedItemId]/report
 keywords: dele, lisens, opphav, creative commons, andre klubber, treningsbank
 related: write-training-sessions, choose-training-plan
 updated: 2026-12-25
@@ -25,13 +25,14 @@ Endrer den andre klubben teksten sin, påvirkes ikke planen din. Du får vite at
 
 Den som har tillatelsen «Dele treningsbanken med andre klubber», kan dele. Fra starten har hovedtrenere og klubbansvarlige den.
 
-1. Åpne øvelsen eller økten og velg «Del med andre klubber».
-2. Velg hva andre kan gjøre med den.
-3. Kontroller hvordan den ser ut for andre, og kryss av i de to rutene. Velg «Del».
+1. Åpne øvelsen eller økten og velg «Del med andre».
+2. Velg hvem som skal se den: klubber på {product} eller alle på internett.
+3. Velg hva andre kan gjøre med den.
+4. Kontroller hvordan den ser ut for andre, og kryss av i rutene. Velg «Del».
 
-Alle på {product} ser den med en gang. Klubbens navn står som opphav, aldri ditt. Deler du en økt, deles også klubbens egne øvelser i den.
+Den vises med en gang. Deler du med alle, får øvelsen en egen side som kan leses uten konto. Klubbens navn står som opphav, aldri ditt. Deler du en økt, deles også klubbens egne øvelser i den.
 
-Alle bilder må ha en beskrivelse før du deler.
+Alle bilder må ha en beskrivelse før du deler, og du må krysse av for at ingen kan kjennes igjen på dem.
 
 > Ikke del bilder av personer som kan kjennes igjen, og ikke navn på barn.
 
@@ -44,6 +45,12 @@ Alle bilder må ha en beskrivelse før du deler.
 De to første er åpne lisenser fra Creative Commons. De kan ikke trekkes tilbake for det som allerede er delt.
 
 Bygger øvelsen din på noe der endringer deles likt, må den deles på samme vilkår.
+
+## Rapporter noe som er feil {#report}
+
+Velg «Rapporter» på siden med øvelsen og skriv hva som er feil. Den som driver {product}, leser og bestemmer. Vil du ha svar, skriver du e-postadressen din. Ingen får vite hvem som rapporterte.
+
+Det som skjules, forsvinner for alle utenfor klubben. Klubben som delte, får vite hvorfor. Den ser begrunnelsen på øvelsens side, og der står det hvordan den kan protestere.
 
 ## Endre eller slutt å dele {#stop}
 

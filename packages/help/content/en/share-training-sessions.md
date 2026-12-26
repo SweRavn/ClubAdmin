@@ -4,7 +4,7 @@ title: How to share exercises with other clubs
 summary: Share an exercise or a training session, choose what others may do with it, and use what others have shared.
 guides: leader 42
 permissions: group.activities.manage, club.training_library.manage, club.training_library.share
-screens: /clubs/[clubId]/training/shared, /clubs/[clubId]/training/shared/[sharedItemId], /clubs/[clubId]/training/[itemId]/share, /shared-training/[sharedItemId]
+screens: /clubs/[clubId]/training/shared, /clubs/[clubId]/training/shared/[sharedItemId], /clubs/[clubId]/training/[itemId]/share, /shared-training/[sharedItemId], /shared-training/[sharedItemId]/report
 keywords: share, licence, source, creative commons, other clubs, training library
 related: write-training-sessions, choose-training-plan
 updated: 2026-12-25
@@ -25,13 +25,14 @@ If the other club changes its text, your plan is not affected. You are told that
 
 Those with the permission “Share the training library with other clubs” can share. To begin with, head coaches and club managers have it.
 
-1. Open the exercise or the session and choose “Share with other clubs”.
-2. Choose what others may do with it.
-3. Check how it looks to others and tick the two boxes. Choose “Share”.
+1. Open the exercise or the session and choose “Share with others”.
+2. Choose who sees it: clubs on {product} or everyone on the internet.
+3. Choose what others may do with it.
+4. Check how it looks to others and tick the boxes. Choose “Share”.
 
-Everyone on {product} sees it at once. The club's name is given as the source, never yours. If you share a session, the club's own exercises in it are shared too.
+It is visible at once. If you share it with everyone, the exercise gets a page of its own that can be read without an account. The club's name is given as the source, never yours. If you share a session, the club's own exercises in it are shared too.
 
-All pictures need a description before you share.
+All pictures need a description before you share, and you must tick that nobody can be recognised in them.
 
 > Do not share pictures of people who can be recognised, or the names of children.
 
@@ -44,6 +45,12 @@ All pictures need a description before you share.
 The first two are open licences from Creative Commons. They cannot be taken back for what has already been shared.
 
 If your exercise builds on something whose changes are shared alike, it must be shared on the same terms.
+
+## Report something that is wrong {#report}
+
+Choose “Report” on the page with the exercise and write what is wrong. Whoever runs {product} reads it and decides. If you want an answer, write your email address. Nobody is told who reported it.
+
+What is hidden disappears for everyone outside the club. The club that shared it is told why. It sees the reason on the exercise's page, which also says how to object.
 
 ## Change it or stop sharing {#stop}
 

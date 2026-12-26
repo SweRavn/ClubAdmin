@@ -36,6 +36,8 @@ export const workerConfigSchema = z
     MAIL_FROM_ADDRESS: z.email().default("noreply@laganda.invalid"),
     /** Links in emails point here. */
     PUBLIC_WEB_URL: z.url().default("https://laganda.localhost"),
+    /** Where someone objects to an operator's decision (P3.13, reports of shared content). */
+    OPERATOR_CONTACT_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().optional()),
   })
   .superRefine((config, ctx) => {
     // Unsubscribe links (email) and sealed push tokens need the key (P1.7).

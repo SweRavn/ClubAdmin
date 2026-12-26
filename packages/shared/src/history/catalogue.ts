@@ -397,6 +397,9 @@ export const AUDIT_ACTION_SENTENCES: readonly AuditAction[] = [
   "training_item.deleted",
   "training_item.shared",
   "training_item.withdrawn",
+  "shared_content.hidden",
+  "shared_content.kept",
+  "shared_content.restored",
 ];
 
 /** The verb of an action (`audit.verbs.<verb>`): its last segment. */

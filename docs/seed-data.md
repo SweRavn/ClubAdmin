@@ -347,7 +347,10 @@ schedule (Ola left two years ago).
   draft. The session is the plan of F2017's weekly series from today, with the
   note "Ta med västarna till spelet." (part B): open one of its coming
   trainings as Erik or Johan; a parent sees nothing of it. It is
-  shared with other clubs under CC BY 4.0 (part C), and its exercises with it:
+  shared with everyone under CC BY 4.0 (parts C and D), and its exercises with
+  it, so `/training` shows it without an account. A visitor has reported it
+  ("Bilden i Fingerslag i trianglar liknar en i min bok"): the platform
+  operator decides at `/ops/shared-content-reports`.
   Ahmed has copied it to IKN as "Volleyboll 14 år — prova på", changed for
   older players, with the credit. Lars shares FIL's "Håndball 12 år: finter og
   skudd", which can be read and put in a plan but not copied. See "Från andra

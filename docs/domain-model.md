@@ -470,8 +470,10 @@ nothing about it is in notices or calendar feeds.
 snapshots, and one that belongs to the club. No person is stored in them.
 - `shared_training_items`: what a club shares, one per exercise or session,
   with the club's name when it shared (`publisher_name`), licence, `reach`
-  (`clubs`; `public` comes with part D), status (`listed`, `withdrawn`,
-  `hidden`) and the filter columns of the current version.
+  (`clubs` or `public`), status (`listed`, `withdrawn`, `hidden`) and the
+  filter columns of the current version. Part D (migration 0129) adds `slug`,
+  the address of its public page, and for a hidden one when, the state before,
+  the ground and the operator's reason.
 - `shared_training_versions`: what was shared each time, with licence, credits
   and a checksum. Never changed. A session's `blocks` name the exercises'
   shared versions, each with its own licence and credit.
@@ -480,7 +482,12 @@ snapshots, and one that belongs to the club. No person is stored in them.
 - `training_publications` (`club_id`): which version of the club's item each
   shared version was made from. The only link between the two; other clubs
   cannot read it.
-Everyone signed in reads what is listed (`app.can_read_shared_training`). A
+- `shared_content_reports` (part D): what somebody says is wrong with a shared
+  item, and the operators' decision with its reason. Never who reported; an
+  e-mail address only until the answer is sent. No record history. Written by
+  the system, read and decided by operators (`ops.shared_content.review`).
+Everyone signed in reads what is listed (`app.can_read_shared_training`), and
+visitors without an account what is `public`. A
 withdrawn version under a Creative Commons licence stays readable where it is
 used already; the API offers it to nobody else. `shared_version_id` in
 `training_session_blocks`, `activity_training_plans` and

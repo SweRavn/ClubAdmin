@@ -6,23 +6,29 @@
 import {
   type CopySharedTrainingItemInput,
   type CreateTrainingItemInput,
+  type DecideSharedContentReportInput,
   isUuid,
   type PutActivityTrainingPlansInput,
   type PutSeriesTrainingPlansInput,
   type PutTrainingItemInput,
+  SHARED_CONTENT_DECISIONS,
+  SHARED_CONTENT_REASONS,
   type ShareTrainingItemInput,
   TRAINING_ITEM_KINDS,
   TRAINING_LANGUAGES,
   TRAINING_LICENCES,
   TRAINING_MINUTES_MAX,
   TRAINING_PICTURES_MAX,
+  TRAINING_REACHES,
   TRAINING_TAGS,
   TRAINING_TEXTS,
   TRAINING_VIDEOS_MAX,
   type TrainingItem,
   trainingTextPictures,
+  UI_LOCALES,
 } from "@laganda/shared";
 
+import { contentReportOf } from "./content-report.ts";
 import type { FormAction } from "./form-action.ts";
 import { safeReturnTo } from "./return-to.ts";
 
@@ -345,24 +351,74 @@ export const TRAINING_ACTIONS: Record<string, FormAction> = {
       const ifVersion = id(form, "ifVersion");
       if (!clubId || !itemId || !ifVersion) return null;
       const licence = oneOf(TRAINING_LICENCES, text(form, "licence"));
+      const reach = oneOf(TRAINING_REACHES, text(form, "reach"));
       const fields: Record<string, string> = {};
       if (!licence) fields.licence = "required";
-      for (const name of ["confirmRights", "confirmNoPeople"])
+      if (!reach) fields.reach = "required";
+      for (const name of ["confirmRights", "confirmNoNames"])
         if (!form.has(name)) fields[name] = "required";
-      if (!licence || Object.keys(fields).length > 0) return { invalid: "invalid_input", fields };
+      if (!licence || !reach || Object.keys(fields).length > 0)
+        return { invalid: "invalid_input", fields };
       return {
         path: `${api(clubId)}/${itemId}/publication`,
         method: "POST",
         body: {
           ifVersion,
-          reach: "clubs",
+          reach,
           licence,
           confirmRights: true,
-          confirmNoPeople: true,
+          confirmNoNames: true,
+          // Only asked when there are pictures; the API knows whether it was needed.
+          ...(form.has("confirmPicturesShowNobody") ? { confirmPicturesShowNobody: true } : {}),
         } satisfies ShareTrainingItemInput,
       };
     },
     done: (form) => `${library(form)}/${text(form, "itemId")}?shared=1`,
+  },
+  // Reports of what clubs share, and the operators' decisions (part D).
+  "training-report": {
+    call: (form) => {
+      const sharedItemId = id(form, "sharedItemId");
+      if (!sharedItemId) return null;
+      const report = contentReportOf(form, oneOf(UI_LOCALES, text(form, "locale")) ?? "sv");
+      return "invalid" in report
+        ? report
+        : {
+            path: `/api/v1/shared-training-items/${sharedItemId}/reports`,
+            method: "POST",
+            body: report.body,
+          };
+    },
+    done: (form) => `/shared-training/${text(form, "sharedItemId")}?reported=1`,
+  },
+  "decide-content-report": {
+    call: (form) => {
+      const reportId = id(form, "reportId");
+      const decision = oneOf(SHARED_CONTENT_DECISIONS, text(form, "decision"));
+      const ground = oneOf(SHARED_CONTENT_REASONS, text(form, "ground"));
+      const reason = text(form, "reason");
+      const itemIds = form.getAll("itemId").filter((v) => typeof v === "string" && isUuid(v));
+      const fields: Record<string, string> = {};
+      if (!decision) fields.decision = "required";
+      if (decision === "hide" && !ground) fields.ground = "required";
+      if (!reason) fields.reason = "required";
+      // A session's exercises are chosen one by one: something must be.
+      if (form.has("parts") && decision !== "keep" && itemIds.length === 0)
+        fields.itemId = "required";
+      if (!reportId || !decision || Object.keys(fields).length > 0)
+        return { invalid: "invalid_input", fields };
+      return {
+        path: `/api/v1/ops/shared-content-reports/${reportId}/decision`,
+        method: "POST",
+        body: {
+          decision,
+          reason,
+          ...(decision === "hide" && ground ? { ground } : {}),
+          ...(decision !== "keep" && itemIds.length > 0 ? { itemIds: itemIds as string[] } : {}),
+        } satisfies DecideSharedContentReportInput,
+      };
+    },
+    done: () => "/ops/shared-content-reports?saved=1",
   },
   "training-withdraw": {
     call: itemCall("DELETE", "/publication"),

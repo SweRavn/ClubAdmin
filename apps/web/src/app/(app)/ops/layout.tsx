@@ -3,8 +3,8 @@
 // operators acting as operators with a second factor; everyone else gets the
 // forbidden page. Club name and country only, never member data. Billing
 // shows only with BILLING_ENABLED; the installed plugins (P2.7); the
-// watched sources (P3.19); suspicious networks (S.1); the hosting
-// organisation shown at the bottom of every page.
+// watched sources (P3.19); reports of shared content (P3.13); suspicious
+// networks (S.1); the hosting organisation shown at the bottom of every page.
 import { Tabs } from "@laganda/ui/links";
 import { forbidden } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -30,6 +30,7 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
           ["club-types", t("clubTypes.title")] as const,
           ["plugins", t("plugins.opsTitle")] as const,
           ["applet-reviews", t("automations.review.title")] as const,
+          ["shared-content-reports", t("training.review.title")] as const,
           ["watch-sources", t("watches.ops.title")] as const,
           ["suspicious-networks", t("suspiciousNetworks.title")] as const,
           ["hosting", t("hostingOrganization.title")] as const,

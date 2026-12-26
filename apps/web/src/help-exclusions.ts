@@ -5,6 +5,8 @@
 
 export const HELP_EXCLUSIONS: Record<string, string> = {
   "/help/*": "the help itself",
+  "/training/*": "read without an account: the page says itself what it is",
+  "/training": "read without an account: the page says itself what it is",
   "/c/*": "a club's public pages (P3.11): for visitors, the same for everyone",
   "/ops/*": "for operators, whose documentation is docs/operations",
   "/me/fees": "only leads on to /me/payments",

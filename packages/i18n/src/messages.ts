@@ -151,6 +151,7 @@ export type EnumNamespace =
   | "training.licences"
   | "training.licenceShort"
   | "training.licenceMeaning"
+  | "training.report.reasons"
   | "matchRules.texts"
   | "matchRules.groups"
   | "matchRules.headings"

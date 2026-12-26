@@ -346,6 +346,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.backup.read": builtIn,
   "ops.plugins.manage": builtIn,
   "ops.applets.review": builtIn,
+  "ops.shared_content.review": builtIn,
   "ops.sources.manage": builtIn,
   "ops.anti_abuse.manage": builtIn,
   "ops.hosting.manage": builtIn,

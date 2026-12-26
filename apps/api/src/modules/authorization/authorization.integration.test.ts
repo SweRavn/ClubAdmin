@@ -694,6 +694,19 @@ describe("permission matrix", () => {
       expected: { ...CLUB_FORBIDDEN, manager: 404, coach: 404 },
       body: {},
     },
+    "GET /api/v1/ops/shared-content-reports": {
+      url: () => "/api/v1/ops/shared-content-reports",
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/shared-content-reports/:reportId": {
+      url: () => `/api/v1/ops/shared-content-reports/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/shared-content-reports/:reportId/decision": {
+      url: () => `/api/v1/ops/shared-content-reports/${SOME_ID}/decision`,
+      expected: ALL_FORBIDDEN,
+      body: { decision: "keep", reason: "Därför" },
+    },
     "GET /api/v1/ops/applet-reviews": {
       url: () => "/api/v1/ops/applet-reviews",
       expected: ALL_FORBIDDEN,
@@ -2716,7 +2729,7 @@ describe("permission matrix", () => {
         reach: "clubs",
         licence: "cc-by-4.0",
         confirmRights: true,
-        confirmNoPeople: true,
+        confirmNoNames: true,
       },
     },
     "DELETE /api/v1/clubs/:clubId/training-items/:itemId/publication": {

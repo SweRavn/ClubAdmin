@@ -112,6 +112,8 @@ export interface MailHandlerOptions {
   webUrl: string;
   /** INVITATION_TOKEN_KEY: without it invitation emails cannot carry a link. */
   invitationTokenKey: string | undefined;
+  /** OPERATOR_CONTACT_EMAIL: where a decision by the operators is objected to. */
+  operatorContact?: string | undefined;
 }
 
 const familyKeys = (key: string) => ({
@@ -171,6 +173,7 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
       "guardianship.invited",
       "account.invited",
       "account.email.change_requested",
+      "shared_content_report.decided",
     ],
     async handle(event, tx) {
       switch (event.type) {
@@ -210,6 +213,44 @@ export function mailHandler(options: MailHandlerOptions): OutboxHandler {
               ),
             }),
             c.name,
+          );
+          return;
+        }
+        case "shared_content_report.decided": {
+          // P3.13 part D: the answer to whoever reported shared content and left
+          // an address. The address goes with it (docs/gdpr.md).
+          const { reportId } = DOMAIN_EVENTS["shared_content_report.decided"].parse(event.payload);
+          const { rows } = await tx.execute<{
+            email: string | null;
+            locale: string;
+            decision: string | null;
+            decision_reason: string | null;
+            title: string;
+          }>(sql`
+            SELECT r.email, r.locale, r.decision, r.decision_reason, i.title
+            FROM public.shared_content_reports r
+            JOIN public.shared_training_items i ON i.id = r.shared_item_id
+            WHERE r.id = ${reportId}`);
+          const report = rows[0];
+          if (!report?.email || !report.decision) return;
+          const locale = pickLocale(report.locale);
+          const values = {
+            title: report.title,
+            decision: report.decision,
+            reason: report.decision_reason ?? "",
+            hasContact: options.operatorContact ? "yes" : "no",
+            contact: options.operatorContact ?? "",
+          };
+          await send(
+            event,
+            { personId: reportId, email: report.email, locale: null },
+            locale,
+            render(locale, "contentReport.subject", values),
+            render(locale, "contentReport.body", values),
+            null,
+          );
+          await tx.execute(
+            sql`UPDATE public.shared_content_reports SET email = NULL WHERE id = ${reportId}`,
           );
           return;
         }

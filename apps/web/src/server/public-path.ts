@@ -2,11 +2,15 @@
 // The addresses of the clubs' public pages (P3.11, ADR 0077), without
 // anything the proxy should not load.
 
-/** Set by the proxy only: the page is a club's public page. */
+/** Set by the proxy only: the page is a public one, a club's or the shared training content's. */
 export const PUBLIC_PAGE_HEADER = "x-laganda-public-page";
 
 export const isPublicPagePath = (pathname: string): boolean =>
-  pathname === "/c" || pathname.startsWith("/c/");
+  pathname === "/c" || pathname.startsWith("/c/") || isPublicTrainingPath(pathname);
+
+/** What clubs share with everyone (P3.13 part D, ADR 0078): one list for the installation. */
+export const isPublicTrainingPath = (pathname: string): boolean =>
+  pathname === "/training" || pathname.startsWith("/training/");
 
 /** The page with the form "Anmäl innehåll": the only one that may post. */
 export const isPublicReportPath = (pathname: string): boolean =>

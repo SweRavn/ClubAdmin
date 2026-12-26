@@ -716,6 +716,10 @@
     "test": {
       "subject": "Test-e-post fra {product}",
       "body": "Dette er en test-e-post fra {product} på {url}. Serveren kan sende e-post."
+    },
+    "contentReport": {
+      "subject": "Svar på rapporten din om «{title}»",
+      "body": "Du rapporterte «{title}» på {product}.\n\n{decision, select, hide {Vi har skjult innholdet.} other {Vi har latt innholdet være.}}\n\nHvorfor:\n{reason}\n\n{hasContact, select, yes {Mener du at det er feil? Skriv til {contact}.\n\n} other {}}Vi har nå slettet e-postadressen din."
     }
   },
   "profileForm": {
@@ -1402,6 +1406,10 @@
     "training_share_part_not_allowed": "En av øvelsene kan ikke kopieres eller deles ikke lenger. Bytt den ut før du deler økten.",
     "training_share_hidden": "Den som driver tjenesten, har skjult den. Den kan ikke deles igjen.",
     "training_share_limit": "Klubben har delt så mye som mulig på ett døgn. Prøv igjen i morgen.",
+    "training_share_pictures_unconfirmed": "Det finnes bilder. Kryss av for at bildene ikke viser noen som kan kjennes igjen, eller fjern dem.",
+    "training_share_part_not_public": "En av øvelsene kommer fra en klubb som bare deler den på {product}. Kopier den og bruk kopien, eller del økten bare med klubber.",
+    "shared_report_decided": "Det er allerede avgjort. Last siden på nytt.",
+    "shared_report_text_needed": "Skriv hva som er feil.",
     "budget_paper_kind_required": "Velg minst ett underlag.",
     "payout_nothing_chosen": "Velg minst ett utlegg å betale ut.",
     "claim_receipt_needed": "Legg ved en kvittering, eller skriv hvorfor den mangler.",
@@ -2943,6 +2951,16 @@
         "title": "Du eller barnet ditt vises på en nettside",
         "body": "Se hvor, og ta det bort hvis du vil. {club}"
       }
+    },
+    "training": {
+      "hidden": {
+        "title": "«{title}» er skjult",
+        "body": "Den som driver {product}, har skjult den for alle utenfor klubben. Åpne for å se hvorfor og hva dere kan gjøre. {club}"
+      },
+      "restored": {
+        "title": "«{title}» vises igjen",
+        "body": "Den som driver {product}, har ombestemt seg. Den deles på samme måte som før. {club}"
+      }
     }
   },
   "notifyCategories": {
@@ -3875,7 +3893,8 @@
       "reopened": "gjenåpnet",
       "imported": "importerte",
       "refused": "sa nei til",
-      "subscribed": "begynte å overvåke"
+      "subscribed": "begynte å overvåke",
+      "kept": "beholdt"
     },
     "actions": {
       "members_exported": "{actor} eksporterte medlemsregisteret",
@@ -4070,7 +4089,10 @@
       "public_picture_face_hidden": "{actor} skjulte et ansikt på et bilde",
       "public_picture_reported": "En besøkende meldte fra om et bilde på nettsiden",
       "public_picture_removed": "{actor} fjernet et bilde fra et innlegg",
-      "expense_claim_accounting_changed": "{actor} endret hva et utlegg bokføres på"
+      "expense_claim_accounting_changed": "{actor} endret hva et utlegg bokføres på",
+      "shared_content_hidden": "{actor} skjulte noe som en klubb deler",
+      "shared_content_kept": "{actor} lot noe som en klubb deler, være",
+      "shared_content_restored": "{actor} viste noe som en klubb deler, igjen"
     }
   },
   "groupAdmin": {
@@ -9504,13 +9526,14 @@
       "copyHint": "Kopien er din. Den viser hvem den bygger på.",
       "noCopy": "{club} har valgt at den kan vises, men ikke kopieres. Du kan legge den i en treningsplan eller en treningsøkt.",
       "open": "Åpne øvelsen",
-      "updated": "Delt {date}"
+      "updated": "Delt {date}",
+      "report": "Rapporter"
     },
     "share": {
-      "title": "Del med andre klubber",
-      "open": "Del med andre klubber",
+      "title": "Del med andre",
+      "open": "Del med andre",
       "whoTitle": "Hvem ser den?",
-      "who": "Alle ledere og medlemmer i alle klubber på {product}. Den vises med en gang du har delt.",
+      "who": "Den vises med en gang du har delt.",
       "credit": "{club} står som opphav. Navnet ditt vises ikke.",
       "later": "Det du endrer etterpå, vises ikke for andre før du deler igjen.",
       "parts": "Klubbens egne øvelser i økten deles også, hver for seg.",
@@ -9519,17 +9542,31 @@
       "confirmTitle": "Kontroller og del",
       "previewHint": "Slik ser andre den.",
       "rights": "Klubben har rett til å dele tekst og bilder.",
-      "noPeople": "Det finnes ingen navn på barn og ingen bilder av personer som kan kjennes igjen.",
       "submit": "Del",
-      "done": "Delt med andre klubber.",
+      "done": "Delt.",
       "status": "Deles med andre klubber siden {date}: {licence}.",
-      "withdrawnStatus": "Deles ikke lenger med andre klubber.",
-      "hiddenStatus": "Den som driver {product}, har skjult den. Den kan ikke deles igjen.",
+      "withdrawnStatus": "Deles ikke lenger med andre.",
+      "hiddenStatus": "Den som driver {product}, har skjult den. Ingen utenfor klubben ser den, og den kan ikke deles igjen.",
       "changedSince": "Du har endret den siden da. Andre ser den forrige versjonen.",
       "again": "Del igjen eller endre vilkår",
       "withdraw": "Slutt å dele",
       "withdrawHint": "Kopiene andre har laget, blir værende.",
-      "withdrawSession": "Kopiene andre har laget, blir værende. Øvelsene i økten deles fortsatt til du slutter å dele dem hver for seg."
+      "withdrawSession": "Kopiene andre har laget, blir værende. Øvelsene i økten deles fortsatt til du slutter å dele dem hver for seg.",
+      "reaches": {
+        "clubs": "Klubber på {product}",
+        "public": "Alle på internett"
+      },
+      "reachMeaning": {
+        "clubs": "Ledere og medlemmer i alle klubber som bruker {product}.",
+        "public": "Den får en egen side som kan leses uten konto og finnes med en søkemotor. Klubber på {product} ser den også."
+      },
+      "noNames": "Det finnes ingen navn på barn.",
+      "picturesShowNobody": "Bildene viser ingen som kan kjennes igjen.",
+      "statusPublic": "Deles med alle siden {date}: {licence}.",
+      "publicPage": "Se siden som alle ser",
+      "hiddenWhy": "Hvorfor: {ground}. Skjult {date}.",
+      "hiddenObject": "Mener dere at det er feil? Skriv til den som driver {product}, og fortell hvorfor. Er det feil, vises den igjen.",
+      "hiddenContact": "Skriv til {email}"
     },
     "noInstructions": "Ingen beskrivelse ennå.",
     "note": "Merknad",
@@ -9585,6 +9622,71 @@
       "searchOlder": "Søk blant eldre",
       "allSports": "Vis alle øvelser og økter",
       "onlySport": "Viser det som gjelder {name}."
+    },
+    "public": {
+      "title": "Øvelser og treningsøkter",
+      "intro": "Klubber på {product} deler dem med alle. Ved hver av dem står det hva du kan gjøre med den.",
+      "all": "Alle øvelser og økter",
+      "empty": "Ingen klubb har delt noe med alle ennå.",
+      "about": "Siden bruker ingen informasjonskapsler og teller ingen besøkende.",
+      "login": "Logg inn",
+      "copyHint": "Bruker klubben din {product}? Logg inn for å kopiere den eller legge den i en treningsplan."
+    },
+    "report": {
+      "title": "Rapporter innhold",
+      "about": "Du rapporterer «{title}» fra {club}.",
+      "what": "Hva er feil?",
+      "reasons": {
+        "people": "Den viser eller navngir noen",
+        "copyright": "Tekst eller bilder tilhører noen andre",
+        "offensive": "Den er krenkende eller upassende",
+        "dangerous": "Øvelsen er farlig",
+        "other": "Noe annet"
+      },
+      "text": "Fortell mer (trengs hvis du velger «Noe annet»)",
+      "noNames": "Ikke skriv navn på barn.",
+      "email": "E-post, hvis du vil ha svar",
+      "emailHint": "Vi bruker adressen bare til svaret og sletter den etterpå.",
+      "who": "Den som driver {product}, leser rapporten og bestemmer. Klubben får ikke vite hvem som rapporterte.",
+      "submit": "Send",
+      "done": "Takk. Rapporten er sendt."
+    },
+    "review": {
+      "title": "Rapportert innhold",
+      "intro": "Øvelser og treningsøkter som noen har rapportert, de eldste først. Ingenting skjules av seg selv.",
+      "open": "Venter",
+      "decided": "Avgjort",
+      "queues": "Hvilke rapporter",
+      "emptyOpen": "Ingenting venter.",
+      "emptyDecided": "Ingenting er avgjort ennå.",
+      "saved": "Beslutningen er lagret.",
+      "reported": "Rapportert {date}: {reason}",
+      "wantsAnswer": "Den som rapporterte, får svar på e-post når du har bestemt deg.",
+      "openReports": "{count, plural, one {Én rapport venter} other {# rapporter venter}} om dette. Beslutningen din avgjør alle.",
+      "states": {
+        "listed": "Deles nå",
+        "withdrawn": "Klubben har sluttet å dele den",
+        "hidden": "Skjult"
+      },
+      "reaches": {
+        "clubs": "Vises for klubber på {product}",
+        "public": "Vises for alle på internett"
+      },
+      "content": "Innholdet",
+      "decision": "Beslutning",
+      "decisions": {
+        "hide": "Skjul",
+        "keep": "La den være",
+        "restore": "Vis igjen"
+      },
+      "decidedAs": "{decision, select, hide {Skjult} keep {Fikk bli værende} other {Vises igjen}} {date}: {reason}",
+      "which": "Hva gjelder beslutningen?",
+      "whole": "Hele: {title}",
+      "ground": "Hvorfor skjules den?",
+      "reason": "Begrunnelse",
+      "reasonHint": "Klubben som delte, og den som rapporterte, leser den. Ikke skriv navn.",
+      "submit": "Lagre beslutningen",
+      "effect": "Det som skjules, forsvinner overalt med en gang, også fra andres treningsplaner. Kopier som klubber har laget, blir værende."
     }
   },
   "matchRules": {
@@ -10349,8 +10451,9 @@
       "write": "Skriv og lagre. Bare du ser utkastet til du velger «Vis for klubbens ledere».",
       "item": "Slik ser den ut for andre ledere. Kopier den hvis du vil lage en egen variant.",
       "plan": "Bare lederne ser planen. Velg øvelser og økter fra treningsbanken. En endring på en aktivitet gjelder bare den, ikke hele serien.",
-      "share": "Velg hva andre klubber kan gjøre med øvelsen eller økten, kontroller og del. De ser den slik den er nå.",
-      "shared": "Les hva andre klubber har delt. Kopier det du vil endre."
+      "share": "Velg hvem som får se øvelsen eller økten og hva andre kan gjøre med den, kontroller og del. De ser den slik den er nå.",
+      "shared": "Les hva andre klubber har delt. Kopier det du vil endre.",
+      "report": "Si hva som er feil. De som driver {product}, leser det og bestemmer. Klubben får ikke vite hvem du er."
     },
     "payouts": {
       "club": "Her betaler klubben ut attesterte utlegg, flere om gangen.",
@@ -11443,6 +11546,10 @@
       "opsApplets": {
         "title": "Vurdere delte automatiseringer",
         "words": "operatør drift applet"
+      },
+      "opsSharedContent": {
+        "title": "Vurdere rapporter om delte øvelser",
+        "words": "operatør drift skjule melding"
       },
       "opsSources": {
         "title": "Nyhetskilder for alle klubber",

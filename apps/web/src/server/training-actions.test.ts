@@ -173,16 +173,20 @@ describe("the actions", () => {
     });
     expect(made).toBe(`/clubs/${CLUB}/training/${A}/edit?saved=1`);
   });
-  it("share only with a licence and both confirmations", () => {
+  it("share only with a reach, a licence and the confirmations", () => {
     const share = (extra: Record<string, string>) =>
       FORM_ACTIONS["training-share"]!.call(
         form({ clubId: CLUB, itemId: ITEM, ifVersion: VERSION, ...extra }),
       );
     expect(share({ licence: "cc-by-nc", confirmRights: "1" })).toEqual({
       invalid: "invalid_input",
-      fields: { licence: "required", confirmNoPeople: "required" },
+      fields: { licence: "required", reach: "required", confirmNoNames: "required" },
     });
-    expect(share({ licence: "view-only", confirmRights: "1", confirmNoPeople: "1" })).toEqual({
+    const terms = { licence: "view-only", confirmRights: "1", confirmNoNames: "1" };
+    expect(share({ ...terms, reach: "public", confirmPicturesShowNobody: "1" })).toMatchObject({
+      body: { reach: "public", confirmPicturesShowNobody: true },
+    });
+    expect(share({ ...terms, reach: "clubs" })).toEqual({
       path: `/api/v1/clubs/${CLUB}/training-items/${ITEM}/publication`,
       method: "POST",
       body: {
@@ -190,8 +194,44 @@ describe("the actions", () => {
         reach: "clubs",
         licence: "view-only",
         confirmRights: true,
-        confirmNoPeople: true,
+        confirmNoNames: true,
       },
+    });
+  });
+  it("report what others share, with words when it is something else", () => {
+    const report = (extra: Record<string, string>) =>
+      FORM_ACTIONS["training-report"]!.call(form({ sharedItemId: A, locale: "nb", ...extra }));
+    expect(report({ reason: "other", text: " " })).toEqual({
+      invalid: "shared_report_text_needed",
+    });
+    expect(report({ reason: "people", email: "inte en adress" })).toEqual({
+      invalid: "invalid_input",
+    });
+    expect(report({ reason: "people", text: "Rad 1\r\nRad 2" })).toEqual({
+      path: `/api/v1/shared-training-items/${A}/reports`,
+      method: "POST",
+      body: { reason: "people", locale: "nb", text: "Rad 1\nRad 2" },
+    });
+  });
+  it("decide a report with a reason, a ground to hide, and what to hide", () => {
+    const decide = (extra: Record<string, string>) =>
+      FORM_ACTIONS["decide-content-report"]!.call(form({ reportId: A, ...extra }));
+    expect(decide({ decision: "hide", ground: "x" })).toEqual({
+      invalid: "invalid_input",
+      fields: { ground: "required", reason: "required" },
+    });
+    expect(decide({ decision: "restore", reason: "Rätt", parts: "1" })).toMatchObject({
+      fields: { itemId: "required" },
+    });
+    // The ground is chosen in the form also when nothing is hidden.
+    expect(decide({ decision: "keep", reason: "Inget fel", ground: "people" })).toMatchObject({
+      path: `/api/v1/ops/shared-content-reports/${A}/decision`,
+      body: { decision: "keep", reason: "Inget fel" },
+    });
+    expect(
+      decide({ decision: "hide", reason: "Ansikte", ground: "people", parts: "1", itemId: ITEM }),
+    ).toMatchObject({
+      body: { decision: "hide", reason: "Ansikte", ground: "people", itemIds: [ITEM] },
     });
   });
   it("copy what another club shares, and stop sharing", () => {

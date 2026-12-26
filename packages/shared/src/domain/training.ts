@@ -8,7 +8,7 @@
 // Version IDs in blocks and plans are the club's own versions or versions
 // other clubs have shared: an app needs no difference between them.
 
-import { PersonSummarySchema } from "../auth/schemas.ts";
+import { PersonSummarySchema, UI_LOCALES } from "../auth/schemas.ts";
 import { pictureReferences, remapPictures } from "../markdown.ts";
 import { SHIPPED_PROFILES } from "../profiles/profile.ts";
 import { z } from "../zod.ts";
@@ -62,6 +62,20 @@ export const TRAINING_REACHES = ["clubs", "public"] as const;
 export type TrainingReach = (typeof TRAINING_REACHES)[number];
 export const SHARED_TRAINING_STATUSES = ["listed", "withdrawn", "hidden"] as const;
 export type SharedTrainingStatus = (typeof SHARED_TRAINING_STATUSES)[number];
+
+/** What a report says is wrong, and on what ground an operator hides something (ADR 0078 decision 10). */
+export const SHARED_CONTENT_REASONS = [
+  "people",
+  "copyright",
+  "offensive",
+  "dangerous",
+  "other",
+] as const;
+export type SharedContentReason = (typeof SHARED_CONTENT_REASONS)[number];
+/** `restore`: what was hidden is shown again, after an objection. */
+export const SHARED_CONTENT_DECISIONS = ["hide", "keep", "restore"] as const;
+export type SharedContentDecision = (typeof SHARED_CONTENT_DECISIONS)[number];
+export const SHARED_CONTENT_TEXT_MAX = 1000;
 
 export const TRAINING_PICTURES_MAX = 8;
 export const TRAINING_VIDEOS_MAX = 5;
@@ -333,6 +347,17 @@ export const TrainingPublicationSchema = z
     /** The item's own version: another than the latest means that others see an earlier text. */
     versionId: z.uuid(),
     sharedAt: z.iso.datetime(),
+    /** The public page's address (`/training/<slug>`), while everyone can see it. */
+    slug: z.string().nullable().optional(),
+    /** Why an operator has hidden it. */
+    hidden: z
+      .object({
+        ground: z.enum(SHARED_CONTENT_REASONS),
+        reason: z.string(),
+        at: z.iso.datetime(),
+      })
+      .nullable()
+      .optional(),
   })
   .openapi("TrainingPublication");
 export type TrainingPublication = z.infer<typeof TrainingPublicationSchema>;
@@ -517,13 +542,19 @@ export const ShareTrainingItemSchema = z
   .object({
     /** The version the sharer has read: another one now gives 409 `item_changed`. */
     ifVersion: z.uuid(),
-    /** `public` comes with the public pages (P3.13 part D). */
-    reach: z.literal("clubs"),
+    /** `public`: everyone, without an account. */
+    reach: z.enum(TRAINING_REACHES),
     licence: z.enum(TRAINING_LICENCES),
     /** The text and the pictures are the club's to share. */
     confirmRights: z.literal(true),
-    /** Nobody can be recognised in the pictures. */
-    confirmNoPeople: z.literal(true),
+    /** No child is named in the text. */
+    confirmNoNames: z.literal(true),
+    /**
+     * Nobody can be recognised in the pictures. Needed when the item or the
+     * club's own exercises in it have any: without it 422
+     * `training_share_pictures_unconfirmed`.
+     */
+    confirmPicturesShowNobody: z.literal(true).optional(),
   })
   .strict()
   .openapi("ShareTrainingItem");
@@ -533,6 +564,120 @@ export const CopySharedTrainingItemSchema = z
   .strict()
   .openapi("CopySharedTrainingItem");
 export type CopySharedTrainingItemInput = z.input<typeof CopySharedTrainingItemSchema>;
+
+// --- For everyone (part D) -------------------------------------------------------
+
+/** On the public pages, without an account; no person is ever in it. */
+export const PublicTrainingItemSummarySchema = SharedTrainingItemSummarySchema.extend({
+  slug: z.string(),
+}).openapi("PublicTrainingItemSummary");
+export type PublicTrainingItemSummary = z.infer<typeof PublicTrainingItemSummarySchema>;
+export const PublicTrainingItemListSchema = z
+  .object({
+    items: z.array(PublicTrainingItemSummarySchema),
+    nextCursor: z.uuid().nullable(),
+  })
+  .openapi("PublicTrainingItemList");
+export type PublicTrainingItemList = z.infer<typeof PublicTrainingItemListSchema>;
+/** The pictures' links lead to this site, which asks at every request whether they are still shown. */
+export const PublicTrainingItemSchema = PublicTrainingItemSummarySchema.extend({
+  version: TrainingVersionSchema,
+}).openapi("PublicTrainingItem");
+export type PublicTrainingItem = z.infer<typeof PublicTrainingItemSchema>;
+export const PublicTrainingItemParamsSchema = z.object({
+  slug: z
+    .string()
+    .max(100)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+});
+export const PublicTrainingPictureParamsSchema = PublicTrainingItemParamsSchema.extend({
+  pictureId: z.uuid(),
+  size: z.enum(["small", "large"]),
+});
+
+const words = z.string().trim().min(1).max(SHARED_CONTENT_TEXT_MAX);
+/** What is wrong with a shared item. Whoever writes is not stored, unless they want an answer. */
+export const ReportSharedContentSchema = z
+  .object({
+    reason: z.enum(SHARED_CONTENT_REASONS),
+    /** Needed with `other`. */
+    text: words.optional(),
+    /** Where the decision is sent; deleted when it is. */
+    email: z.email().max(254).optional(),
+    /** The language of that answer. */
+    locale: z.enum(UI_LOCALES).optional(),
+  })
+  .strict()
+  .refine((v) => v.reason !== "other" || v.text !== undefined, {
+    path: ["text"],
+    message: "say what is wrong",
+  })
+  .openapi("ReportSharedContent");
+export type ReportSharedContentInput = z.input<typeof ReportSharedContentSchema>;
+
+/** An item as operators see it, also one that is hidden. */
+export const ReportedItemSchema = SharedTrainingItemSummarySchema.extend({
+  status: z.enum(SHARED_TRAINING_STATUSES),
+  reach: z.enum(TRAINING_REACHES),
+  slug: z.string().nullable(),
+  hidden: TrainingPublicationSchema.shape.hidden,
+}).openapi("ReportedItem");
+export type ReportedItem = z.infer<typeof ReportedItemSchema>;
+export const SharedContentReportSummarySchema = z
+  .object({
+    id: z.uuid(),
+    reason: z.enum(SHARED_CONTENT_REASONS),
+    text: z.string().nullable(),
+    /** An answer is sent when it is decided; the address itself is never shown. */
+    wantsAnswer: z.boolean(),
+    status: z.enum(["open", "decided"]),
+    decision: z.enum(SHARED_CONTENT_DECISIONS).nullable(),
+    decisionReason: z.string().nullable(),
+    decidedAt: z.iso.datetime().nullable(),
+    createdAt: z.iso.datetime(),
+    item: ReportedItemSchema,
+  })
+  .openapi("SharedContentReportSummary");
+export type SharedContentReportSummary = z.infer<typeof SharedContentReportSummarySchema>;
+export const SharedContentReportListSchema = z
+  .object({ items: z.array(SharedContentReportSummarySchema), nextCursor: z.uuid().nullable() })
+  .openapi("SharedContentReportList");
+export type SharedContentReportList = z.infer<typeof SharedContentReportListSchema>;
+export const SharedContentReportSchema = SharedContentReportSummarySchema.extend({
+  /** Of the reported item, this one included: a decision answers them all. */
+  openReports: z.int(),
+  version: TrainingVersionSchema,
+  /** A session's exercises, which can be hidden each for itself. */
+  parts: z.array(ReportedItemSchema),
+}).openapi("SharedContentReport");
+export type SharedContentReport = z.infer<typeof SharedContentReportSchema>;
+export const SharedContentReportsQuerySchema = PageQuerySchema.extend({
+  /** Open ones the oldest first; decided ones the newest first. */
+  status: z.enum(["open", "decided"]).default("open"),
+});
+export type SharedContentReportsQuery = z.infer<typeof SharedContentReportsQuerySchema>;
+export const SharedContentReportParamsSchema = z.object({ reportId: z.uuid() });
+export const DecideSharedContentReportSchema = z
+  .object({
+    decision: z.enum(SHARED_CONTENT_DECISIONS),
+    /** Needed with `hide`. */
+    ground: z.enum(SHARED_CONTENT_REASONS).optional(),
+    /** Read by the club that shared it and by whoever reported it. */
+    reason: words,
+    /** What to hide or show again: the reported item (the default) and exercises in it. */
+    itemIds: z
+      .array(z.uuid())
+      .min(1)
+      .max(TRAINING_BLOCKS_MAX + 1)
+      .optional(),
+  })
+  .strict()
+  .refine((v) => (v.decision === "hide") === (v.ground !== undefined), {
+    path: ["ground"],
+    message: "a ground when something is hidden, and only then",
+  })
+  .openapi("DecideSharedContentReport");
+export type DecideSharedContentReportInput = z.input<typeof DecideSharedContentReportSchema>;
 
 // --- Plans on activities and series (part B) ------------------------------------
 

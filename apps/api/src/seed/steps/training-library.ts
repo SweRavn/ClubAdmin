@@ -32,6 +32,7 @@ export const DEMO_TRAINING = {
   draft: "Hoppserve steg för steg",
   copy: "Volleyboll 14 år — prova på",
   viewOnly: "Håndball 12 år: finter og skudd",
+  report: "Bilden i Fingerslag i trianglar liknar en i min bok. Kan ni titta på det?",
 } as const;
 
 const EXERCISES: (Partial<CreateTrainingItemInput> & { title: string; planned?: number })[] = [
@@ -229,13 +230,20 @@ export const trainingLibraryDemoStep: DemoStep = {
       instructions: "Börja med ansatsen utan boll.",
       tags: ["technique"],
     });
-    // Part C: the session and its exercises are shared with other clubs.
-    const confirmed = { reach: "clubs", confirmRights: true, confirmNoPeople: true } as const;
-    await sharing.share(erik, session.id, {
+    // Parts C and D: the session and its exercises are shared with everyone.
+    const confirmed = { confirmRights: true, confirmNoNames: true } as const;
+    const { publication } = await sharing.share(erik, session.id, {
       ifVersion: session.versionId,
+      reach: "public",
       licence: "cc-by-4.0",
       ...confirmed,
+      confirmPicturesShowNobody: true,
     });
+    // A visitor's report waits for the operator.
+    await env.services.sharedContent.report(
+      { slug: publication!.slug! },
+      { reason: "copyright", text: DEMO_TRAINING.report, locale: "sv" },
+    );
     await sharedDrawing(env, id("svk"));
     // Ahmed's copy for older players: without the last exercise, with longer play.
     const ahmed = leader("ahmed", "ikn");
@@ -285,6 +293,7 @@ export const trainingLibraryDemoStep: DemoStep = {
     });
     await sharing.share(lars, handball.id, {
       ifVersion: handball.versionId,
+      reach: "clubs",
       licence: "view-only",
       ...confirmed,
     });

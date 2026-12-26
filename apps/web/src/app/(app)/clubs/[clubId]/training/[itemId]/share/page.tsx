@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// "Dela med andra föreningar" (P3.13 part C, ADR 0078): who sees it, what
+// "Dela med andra" (P3.13 parts C and D, ADR 0078): who sees it, what
 // they may do with it, and the item as they will see it. One page and one
 // button; what is shared is the version shown here.
 import { enumKey } from "@laganda/i18n";
-import { licencesFor, trainingLicenceKey, trainingLicenceUrl } from "@laganda/shared";
+import {
+  licencesFor,
+  TRAINING_REACHES,
+  trainingLicenceKey,
+  trainingLicenceUrl,
+} from "@laganda/shared";
 import { BackLink, TextLink } from "@laganda/ui/links";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -29,6 +34,13 @@ export async function generateMetadata() {
   return { title: (await getTranslations())("training.share.title") };
 }
 
+/** What the sharer says yes to; the last one only when there are pictures. */
+const CONFIRM = [
+  ["confirmRights", "training.share.rights"],
+  ["confirmNoNames", "training.share.noNames"],
+  ["confirmPicturesShowNobody", "training.share.picturesShowNobody"],
+] as const;
+
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
@@ -52,7 +64,9 @@ export default async function ShareTrainingItemPage({ params, searchParams }: Pr
   const licences = licencesFor(version.credits);
   // As last time, else CC BY (ADR 0078 decision 4).
   const chosen = licences.find((l) => l === publication?.licence) ?? licences[0];
-  const ownParts = version.blocks.some((b) => b.exercise && !b.exercise.shared);
+  const own = version.blocks.flatMap((b) => (b.exercise && !b.exercise.shared ? b.exercise : []));
+  const pictured = [version, ...own].some((v) => v.pictures.length > 0);
+  const reach = publication?.reach ?? "clubs";
   return (
     <div className="max-w-3xl space-y-6" data-testid="training-share-page">
       <p className="text-sm">
@@ -65,9 +79,35 @@ export default async function ShareTrainingItemPage({ params, searchParams }: Pr
         <input type="hidden" name="itemId" value={itemId} />
         <input type="hidden" name="ifVersion" value={item.versionId} />
         <Step number={1} title={t("training.share.whoTitle")}>
+          <fieldset className="space-y-3">
+            <legend className="sr-only">{t("training.share.whoTitle")}</legend>
+            {TRAINING_REACHES.map((value) => (
+              <div key={value} className="flex items-start gap-2">
+                <input
+                  type="radio"
+                  id={`reach-${value}`}
+                  name="reach"
+                  value={value}
+                  required
+                  defaultChecked={value === reach}
+                  aria-describedby={`reach-${value}-meaning`}
+                  className="mt-1"
+                  data-testid={`training-reach-${value}`}
+                />
+                <div>
+                  <label htmlFor={`reach-${value}`} className="font-medium">
+                    {t(`training.share.reaches.${value}`)}
+                  </label>
+                  <p id={`reach-${value}-meaning`} className="max-w-prose text-sm text-muted">
+                    {t(`training.share.reachMeaning.${value}`)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </fieldset>
           <p className="max-w-prose">{t("training.share.who")}</p>
           <p className="max-w-prose">{t("training.share.credit", { club: club.name })}</p>
-          {ownParts ? <p className="max-w-prose">{t("training.share.parts")}</p> : null}
+          {own.length > 0 ? <p className="max-w-prose">{t("training.share.parts")}</p> : null}
           <p className="max-w-prose text-sm text-muted">{t("training.share.later")}</p>
         </Step>
         <Step number={2} title={t("training.share.licenceTitle")}>
@@ -124,21 +164,21 @@ export default async function ShareTrainingItemPage({ params, searchParams }: Pr
             <TrainingVersionView version={version} nested />
             <p className="text-sm">{t("training.shared.by", { club: club.name })}</p>
           </div>
-          {(["confirmRights", "confirmNoPeople"] as const).map((name) => (
-            <label key={name} className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name={name}
-                value="1"
-                required
-                className="mt-1"
-                data-testid={`training-share-${name}`}
-              />
-              <span className="max-w-prose">
-                {t(name === "confirmRights" ? "training.share.rights" : "training.share.noPeople")}
-              </span>
-            </label>
-          ))}
+          {CONFIRM.filter(([name]) => pictured || name !== "confirmPicturesShowNobody").map(
+            ([name, text]) => (
+              <label key={name} className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  name={name}
+                  value="1"
+                  required
+                  className="mt-1"
+                  data-testid={`training-share-${name}`}
+                />
+                <span className="max-w-prose">{t(text)}</span>
+              </label>
+            ),
+          )}
         </Step>
         <button type="submit" className={buttonClass} data-testid="training-share">
           {t("training.share.submit")}

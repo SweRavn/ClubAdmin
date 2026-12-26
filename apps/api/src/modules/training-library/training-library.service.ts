@@ -38,6 +38,7 @@ import {
   trainingPictureObjectKey,
   type TrainingPictureSize,
   trainingPictureUploadKey,
+  type TrainingPublication,
   trainingTextPictures,
   type TrainingVersion,
   uuidv7,
@@ -97,6 +98,10 @@ function partsOf({
     blocks,
   };
 }
+
+/** Why an operator has hidden an item, with its time as the API writes times. */
+export const hiddenView = (hidden: TrainingPublication["hidden"]): TrainingPublication["hidden"] =>
+  hidden ? { ...hidden, at: new Date(hidden.at).toISOString() } : null;
 
 export class TrainingLibraryService {
   private readonly db: Database;
@@ -412,6 +417,7 @@ export class TrainingLibraryService {
             publication: {
               ...item.publication,
               sharedAt: new Date(item.publication.sharedAt).toISOString(),
+              hidden: hiddenView(item.publication.hidden),
             },
           }
         : {}),

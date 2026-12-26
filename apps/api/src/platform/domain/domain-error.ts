@@ -903,6 +903,12 @@ export const DOMAIN_ERRORS = {
   training_share_part_not_allowed: "conflict",
   /** An operator has hidden it: the club cannot share it again. */
   training_share_hidden: "conflict",
+  /** There are pictures, and nobody has said that no one can be recognised in them. */
+  training_share_pictures_unconfirmed: "validation",
+  /** The session has another club's exercise that is not for everyone. */
+  training_share_part_not_public: "conflict",
+  /** The reported item is not in the state the decision is about. */
+  shared_report_decided: "conflict",
   /** The club has shared as much as it can in a day. */
   training_share_limit: "rate-limited",
   // Team cash desks (P3.8)

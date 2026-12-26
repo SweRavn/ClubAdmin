@@ -4,7 +4,7 @@ title: Så delar du övningar med andra föreningar
 summary: Dela en övning eller ett träningspass, välj vad andra får göra med det, och använd det andra har delat.
 guides: leader 42
 permissions: group.activities.manage, club.training_library.manage, club.training_library.share
-screens: /clubs/[clubId]/training/shared, /clubs/[clubId]/training/shared/[sharedItemId], /clubs/[clubId]/training/[itemId]/share, /shared-training/[sharedItemId]
+screens: /clubs/[clubId]/training/shared, /clubs/[clubId]/training/shared/[sharedItemId], /clubs/[clubId]/training/[itemId]/share, /shared-training/[sharedItemId], /shared-training/[sharedItemId]/report
 keywords: dela, licens, upphov, creative commons, andra föreningar, träningsbank
 related: write-training-sessions, choose-training-plan
 updated: 2026-12-25
@@ -25,13 +25,14 @@ Föreningar kan dela övningar och träningspass med varandra. Du hittar det and
 
 Den som har behörigheten ”Dela träningsbanken med andra föreningar” kan dela. Från början har huvudtränare och föreningsansvariga den.
 
-1. Öppna övningen eller passet och välj ”Dela med andra föreningar”.
-2. Välj vad andra får göra med det.
-3. Kontrollera hur det ser ut för andra och kryssa i de två rutorna. Välj ”Dela”.
+1. Öppna övningen eller passet och välj ”Dela med andra”.
+2. Välj vem som ska se det: föreningar på {product} eller alla på internet.
+3. Välj vad andra får göra med det.
+4. Kontrollera hur det ser ut för andra och kryssa i rutorna. Välj ”Dela”.
 
-Alla på {product} ser det direkt. Föreningens namn står som upphov, aldrig ditt. Delar du ett pass delas också föreningens egna övningar i det.
+Det syns direkt. Delar du med alla får övningen en egen sida som går att läsa utan konto. Föreningens namn står som upphov, aldrig ditt. Delar du ett pass delas också föreningens egna övningar i det.
 
-Alla bilder måste ha en beskrivning innan du delar.
+Alla bilder måste ha en beskrivning innan du delar, och du måste kryssa i att ingen går att känna igen på dem.
 
 > Dela inga bilder på personer som går att känna igen, och inga namn på barn.
 
@@ -44,6 +45,12 @@ Alla bilder måste ha en beskrivning innan du delar.
 De två första är öppna licenser från Creative Commons. De kan inte tas tillbaka för det som redan är delat.
 
 Bygger din övning på något där ändringar delas lika måste den delas på samma villkor.
+
+## Rapportera något som är fel {#report}
+
+Välj ”Rapportera” på sidan med övningen och skriv vad som är fel. Den som driver {product} läser och bestämmer. Vill du ha svar skriver du din e-postadress. Ingen får veta vem som rapporterade.
+
+Det som döljs försvinner för alla utanför föreningen. Föreningen som delade får veta varför. Den ser motiveringen på övningens sida, och där står hur den kan invända.
 
 ## Ändra eller sluta dela {#stop}
 

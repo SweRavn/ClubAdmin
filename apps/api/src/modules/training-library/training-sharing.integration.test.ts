@@ -8,8 +8,12 @@ import { sql } from "@laganda/db";
 import { createTestDatabase, type TestDatabase } from "@laganda/db/testing";
 import {
   type ActivityTrainingPlans,
+  type PublicTrainingItem,
+  type PublicTrainingItemList,
   type SeriesChangeResult,
   type SeriesTrainingPlans,
+  type SharedContentReport,
+  type SharedContentReportList,
   type SharedTrainingItem,
   type SharedTrainingItemList,
   type TrainingItem,
@@ -78,6 +82,18 @@ async function refused(status: number, detail: string, ...args: Parameters<typeo
   expect(res.statusCode, res.body).toBe(status);
   expect(res.body).toContain(detail);
 }
+/** Somebody without an account. */
+const visit = (method: "GET" | "POST", url: string, body?: object) =>
+  app.app
+    .getHttpAdapter()
+    .getInstance()
+    .inject({ method, url: `/api/v1${url}`, ...(body ? { payload: body } : {}) } as InjectOptions);
+const visited = async <T>(url: string) => {
+  const res = await visit("GET", url);
+  expect(res.statusCode, res.body).toBe(200);
+  return res.json<T>();
+};
+const visitStatus = async (url: string) => (await visit("GET", url)).statusCode;
 const scalar = async <T>(text: string, values: unknown[] = []) =>
   (await t.query<{ v: T }>("admin", text, values)).rows[0]!.v;
 
@@ -120,7 +136,8 @@ async function buildSharer() {
     reach: "clubs",
     licence,
     confirmRights: true,
-    confirmNoPeople: true,
+    confirmNoNames: true,
+    confirmPicturesShowNobody: true,
   });
   const sharing = (item: TrainingItem, licence: TrainingLicence, by: Person = coach) =>
     [by, "POST", `${items}/${item.id}/publication`, terms(item, licence)] as const;
@@ -186,6 +203,7 @@ async function buildSharer() {
     plan,
   };
 }
+type Sharer = Awaited<ReturnType<typeof buildSharer>>;
 const sharedOf = (item: TrainingItem, by: Person) =>
   ok<SharedTrainingItem>(by, "GET", `/shared-training-items/${item.publication!.sharedItemId}`);
 
@@ -253,12 +271,12 @@ describe("sharing training content between clubs", () => {
       await refused(403, "", ...a.sharing(item, "cc-by-4.0", by));
       await refused(403, "", by, "DELETE", `${a.items}/${item.id}/publication`);
     }
-    // Not without the confirmations, and not on the internet yet.
+    // Not without the confirmations.
     const body = a.terms(item, "cc-by-4.0");
     for (const change of [
       { confirmRights: false },
-      { confirmNoPeople: false },
-      { reach: "public" },
+      { confirmNoNames: false },
+      { reach: "everywhere" },
     ])
       await refused(400, "", a.coach, "POST", `${a.items}/${item.id}/publication`, {
         ...body,
@@ -528,9 +546,12 @@ describe("sharing training content between clubs", () => {
     const item = await a.share(await a.exercise("Olämplig"));
     const source = await sharedOf(item, b.coach);
     await ok(b.coach, "PUT", b.plan, { items: [{ versionId: source.versionId }] });
-    await t.query("admin", "UPDATE shared_training_items SET status = 'hidden' WHERE id = $1", [
-      source.id,
-    ]);
+    await t.query(
+      "admin",
+      `UPDATE shared_training_items SET status = 'hidden', hidden_from = 'listed',
+         hidden_at = now(), hidden_ground = 'offensive', hidden_reason = 'Kränkande' WHERE id = $1`,
+      [source.id],
+    );
     // Gone everywhere, also where a Creative Commons licence would have kept it.
     expect(await ok<ActivityTrainingPlans>(b.coach, "GET", b.plan)).toMatchObject({ gone: 1 });
     await refused(404, "", b.coach, "GET", `/shared-training-items/${source.id}`);
@@ -640,5 +661,299 @@ describe("sharing training content between clubs", () => {
       "training_share_limit",
       ...a.sharing(await a.exercise("En till"), "cc-by-4.0"),
     );
+  });
+});
+
+describe("shared with everyone (part D)", () => {
+  const PUBLIC = "/public/training-items";
+  let operator: Person;
+  beforeAll(async () => {
+    operator = await buildPerson(s);
+    await t.query("admin", "INSERT INTO platform_operators (person_id) VALUES ($1)", [operator.id]);
+  });
+  const sharePublicly = (a: Sharer, item: TrainingItem, more: object = {}) =>
+    ok<TrainingItem>(a.coach, "POST", `${a.items}/${item.id}/publication`, {
+      ...a.terms(item, "cc-by-4.0"),
+      reach: "public",
+      ...more,
+    });
+  const pageOf = (item: TrainingItem) => `${PUBLIC}/${item.publication!.slug!}`;
+  const QUEUE = "/ops/shared-content-reports";
+  /** The open report about an item. */
+  const reportOf = async (item: TrainingItem) =>
+    `${QUEUE}/${await scalar<string>(
+      "SELECT id AS v FROM shared_content_reports WHERE shared_item_id = $1 AND status = 'open' LIMIT 1",
+      [item.publication!.sharedItemId],
+    )}`;
+  const decide = (url: string, body: object) =>
+    ok(operator, "POST", `${url}/decision`, { reason: "En förklaring", ...body });
+  const hiddenEvents = (sharedItemId: string, type: string) =>
+    scalar<number>(
+      "SELECT count(*)::int AS v FROM outbox.events WHERE type = $2 AND payload->>'sharedItemId' = $1",
+      [sharedItemId, type],
+    );
+
+  it("is read without an account, and what is for clubs is not", async () => {
+    const a = await buildSharer();
+    const forClubs = await a.share(await a.exercise("Bara föreningar"));
+    expect(forClubs.publication!.slug ?? null).toBeNull();
+    const exercise = await a.exercise("Fingerslag på Åsen", { purpose: "Riktning" });
+    const session = await sharePublicly(a, await a.session([exercise.versionId], "Öppen tisdag"));
+    expect(session.publication).toMatchObject({
+      reach: "public",
+      slug: expect.stringMatching(/^oppen-tisdag-[0-9a-f]{8}$/) as string,
+    });
+    const seen = await visited<PublicTrainingItem>(pageOf(session));
+    expect(seen).toMatchObject({
+      title: "Öppen tisdag",
+      publisher: a.club.name,
+      licence: "cc-by-4.0",
+      version: { blocks: [{ exercise: { content: { title: "Fingerslag på Åsen" } } }] },
+    });
+    // Neither a person nor the club's own item.
+    const text = JSON.stringify(seen);
+    for (const id of [a.coach.id, a.club.id, session.id, exercise.id, exercise.versionId])
+      expect(text).not.toContain(id);
+    // Its exercise has a page of its own.
+    const own = await a.read(exercise);
+    expect(own.publication).toMatchObject({ reach: "public" });
+    expect(await visitStatus(pageOf(own))).toBe(200);
+    const { items } = await visited<PublicTrainingItemList>(`${PUBLIC}?limit=50`);
+    const titles = items.map((i) => i.title);
+    expect(titles).toEqual(expect.arrayContaining(["Öppen tisdag", "Fingerslag på Åsen"]));
+    expect(titles).not.toContain("Bara föreningar");
+    // The database shows a visitor no more than the pages do.
+    const rows = await t.db.withActor({ actorKind: "anonymous" }, async (tx) => ({
+      reach: (await tx.execute(sql`SELECT DISTINCT reach FROM shared_training_items`)).rows,
+      reports: (await tx.execute(sql`SELECT id FROM shared_content_reports`)).rows,
+    }));
+    expect(rows).toEqual({ reach: [{ reach: "public" }], reports: [] });
+    // Taken back, or for clubs only again, it has no page; the address is the same later.
+    await a.share(session);
+    expect(await visitStatus(pageOf(session))).toBe(404);
+    // Its exercise was shared with everyone, and stays so.
+    expect(await visitStatus(pageOf(own))).toBe(200);
+    const again = await sharePublicly(a, await a.read(session));
+    expect(again.publication!.slug).toBe(session.publication!.slug);
+    await a.withdraw(again);
+    expect(await visitStatus(pageOf(session))).toBe(404);
+  });
+
+  it("does not take another club's exercise further than that club shares it", async () => {
+    const [a, b] = [await buildSharer(), await buildSharer()];
+    const theirs = await a.share(await a.exercise("Kull"));
+    const source = await sharedOf(theirs, b.coach);
+    const session = await b.session([source.versionId]);
+    await refused(
+      409,
+      "training_share_part_not_public",
+      b.coach,
+      "POST",
+      `${b.items}/${session.id}/publication`,
+      { ...b.terms(session, "cc-by-4.0"), reach: "public" },
+    );
+    await b.share(session);
+    await sharePublicly(a, theirs);
+    const shared = await sharePublicly(b, await b.read(session));
+    // Its credit leads to the page everyone can open.
+    const seen = await visited<PublicTrainingItem>(pageOf(shared));
+    expect(JSON.stringify(seen.version)).not.toContain("/shared-training/");
+  });
+
+  it("asks that pictures show nobody, only when there are pictures", async () => {
+    const a = await buildSharer();
+    await sharePublicly(a, await a.exercise("Utan bild"), {
+      confirmPicturesShowNobody: undefined,
+    });
+    const pictures = [{ id: await a.picture(), alt: "En triangel" }];
+    const drawn = await a.exercise("Med bild", { pictures });
+    const session = await a.session([drawn.versionId]);
+    for (const item of [drawn, session])
+      await refused(
+        400,
+        "training_share_pictures_unconfirmed",
+        a.coach,
+        "POST",
+        `${a.items}/${item.id}/publication`,
+        { ...a.terms(item, "cc-by-4.0"), confirmPicturesShowNobody: undefined },
+      );
+    const shared = await sharePublicly(a, session, { confirmPicturesShowNobody: true });
+    const fields = await scalar<string[]>(
+      `SELECT changed_fields AS v FROM audit.events WHERE resource_id = $1
+       AND action = 'training_item.shared'`,
+      [session.id],
+    );
+    expect(fields).toContain("confirm_pictures_show_nobody");
+    // The page has its own address for the picture; hidden, that is gone at once.
+    await t.query("admin", "UPDATE shared_training_pictures SET status = 'ready'");
+    const seen = await visited<PublicTrainingItem>(pageOf(shared));
+    const [picture] = seen.version.blocks[0]!.exercise!.pictures;
+    const at = `/training/${shared.publication!.slug!}/media/${picture!.id}`;
+    expect(picture!.images).toEqual({
+      small: `https://web.example.test${at}/small`,
+      large: `https://web.example.test${at}/large`,
+    });
+    const file = `${pageOf(shared)}/pictures/${picture!.id}/small`;
+    const known = () =>
+      app.app
+        .getHttpAdapter()
+        .getInstance()
+        .inject({
+          method: "GET",
+          url: `/api/v1${file}`,
+          headers: { "if-none-match": `"${picture!.id}-small"` },
+        });
+    const kept = await known();
+    expect(kept.statusCode).toBe(304);
+    expect(kept.headers["cache-control"]).toBe("no-cache");
+    expect(kept.headers["x-robots-tag"]).toContain("noindex");
+    // Nor through another item's page.
+    const other = await sharePublicly(a, await a.exercise("En annan"));
+    expect(await visitStatus(`${pageOf(other)}/pictures/${picture!.id}/small`)).toBe(404);
+    const part = await a.read(drawn);
+    await ok(a.coach, "POST", `/shared-training-items/${part.publication!.sharedItemId}/reports`, {
+      reason: "people",
+    });
+    await decide(await reportOf(part), { decision: "hide", ground: "people" });
+    expect((await known()).statusCode).toBe(404);
+    // The session stays, without the exercise.
+    const left = await visited<PublicTrainingItem>(pageOf(shared));
+    expect(left.version.blocks[0]!.exercise).toBeNull();
+  });
+
+  it("lets anyone report, without saying who, and hides nothing by itself", async () => {
+    const [a, b] = [await buildSharer(), await buildSharer()];
+    const item = await sharePublicly(a, await a.exercise("Anmäld"));
+    const sharedId = item.publication!.sharedItemId;
+    const report = (body: object) => visit("POST", `${pageOf(item)}/reports`, body);
+    expect((await report({ reason: "other" })).statusCode).toBe(400);
+    expect(
+      (await visit("POST", `${PUBLIC}/finns-inte/reports`, { reason: "people" })).statusCode,
+    ).toBe(404);
+    expect(
+      (await report({ reason: "copyright", text: "Min bild", email: "me@example.test" }))
+        .statusCode,
+    ).toBe(204);
+    await ok(b.coach, "POST", `/shared-training-items/${sharedId}/reports`, {
+      reason: "dangerous",
+    });
+    // What is for clubs only is not reported, or found, without an account.
+    const { rows } = await t.query<Record<string, unknown>>(
+      "admin",
+      "SELECT * FROM shared_content_reports WHERE shared_item_id = $1 ORDER BY id",
+      [sharedId],
+    );
+    expect(rows).toMatchObject([
+      { reason: "copyright", text: "Min bild", email: "me@example.test", status: "open" },
+      { reason: "dangerous", text: null, email: null, status: "open" },
+    ]);
+    expect(JSON.stringify(rows)).not.toContain(b.coach.id);
+    expect(await visitStatus(pageOf(item))).toBe(200);
+    // A flood about one item is dropped; the sender is not told.
+    await t.query(
+      "admin",
+      `INSERT INTO shared_content_reports (shared_item_id, reason, locale)
+       SELECT $1, 'people', 'sv' FROM generate_series(1, 18)`,
+      [sharedId],
+    );
+    expect((await report({ reason: "people" })).statusCode).toBe(204);
+    expect(
+      await scalar<number>(
+        "SELECT count(*)::int AS v FROM shared_content_reports WHERE shared_item_id = $1",
+        [sharedId],
+      ),
+    ).toBe(20);
+    // The operators' queue says that an answer is wanted, not the address.
+    const list = await ok<SharedContentReportList>(operator, "GET", `${QUEUE}?limit=50`);
+    expect(list.items.find((r) => r.id === rows[0]!.id)).toMatchObject({
+      reason: "copyright",
+      wantsAnswer: true,
+      item: { title: "Anmäld", publisher: a.club.name },
+    });
+    expect(JSON.stringify(list)).not.toContain("me@example.test");
+  });
+
+  it("is hidden with a reason that the club reads, and shown again", async () => {
+    const [a, b] = [await buildSharer(), await buildSharer()];
+    const exercise = await a.exercise("Fel övning");
+    const item = await sharePublicly(a, await a.session([exercise.versionId], "Fel pass"));
+    const sharedId = item.publication!.sharedItemId;
+    const copy = await b.copy((await sharedOf(item, b.coach)).versionId);
+    for (const reason of ["people", "copyright"])
+      await visit("POST", `${pageOf(item)}/reports`, { reason, email: "me@example.test" });
+    const url = await reportOf(item);
+    const detail = await ok<SharedContentReport>(operator, "GET", url);
+    expect(detail).toMatchObject({
+      openReports: 2,
+      item: { title: "Fel pass", hidden: null },
+      parts: [{ title: "Fel övning" }],
+    });
+    await refused(403, "", a.coach, "GET", url);
+    // Always a reason, and a ground to hide; nothing outside the session.
+    for (const body of [
+      { decision: "hide", reason: "Därför" },
+      { decision: "hide", ground: "people", reason: " " },
+      { decision: "hide", ground: "people", reason: "Därför", itemIds: [uuidv7()] },
+    ])
+      await refused(400, "", operator, "POST", `${url}/decision`, body);
+    await decide(url, {
+      decision: "hide",
+      ground: "people",
+      itemIds: [sharedId, detail.parts[0]!.id],
+    });
+    await refused(409, "shared_report_decided", operator, "POST", `${url}/decision`, {
+      decision: "keep",
+      reason: "Nej",
+    });
+    expect(await visitStatus(pageOf(item))).toBe(404);
+    await refused(404, "", b.coach, "GET", `/shared-training-items/${sharedId}`);
+    // The club keeps its own, reads why, and cannot share it again.
+    const own = await a.read(item);
+    expect(own.publication).toMatchObject({
+      status: "hidden",
+      hidden: { ground: "people", reason: "En förklaring" },
+    });
+    await refused(409, "training_share_hidden", ...a.sharing(own, "cc-by-4.0"));
+    // Another club's copy is its own.
+    expect((await b.read(copy)).version.content.title).toBe("Fel pass");
+    expect(await hiddenEvents(sharedId, "shared_content.hidden")).toBe(1);
+    // Both reports are answered with the decision.
+    expect(
+      await scalar<number>(
+        `SELECT count(*)::int AS v FROM shared_content_reports WHERE shared_item_id = $1
+         AND status = 'decided' AND decision = 'hide' AND decision_reason = 'En förklaring'`,
+        [sharedId],
+      ),
+    ).toBe(2);
+    expect(
+      await scalar<number>(
+        `SELECT count(*)::int AS v FROM audit.events
+         WHERE action = 'shared_content.hidden' AND resource_id = ANY ($1::uuid[])`,
+        [[sharedId, detail.parts[0]!.id]],
+      ),
+    ).toBe(2);
+
+    // The club objects and is right: as before, for everyone.
+    await decide(url, { decision: "restore" });
+    expect(await visitStatus(pageOf(item))).toBe(200);
+    expect((await a.read(item)).publication).toMatchObject({ status: "listed" });
+    expect(await hiddenEvents(sharedId, "shared_content.restored")).toBe(1);
+    // The exercise was not chosen, and stays hidden.
+    expect((await a.read(exercise)).publication!.status).toBe("hidden");
+  });
+
+  it("is kept with a reason, and what a club has taken back stays so when shown again", async () => {
+    const a = await buildSharer();
+    const item = await sharePublicly(a, await a.exercise("I sin ordning"));
+    await visit("POST", `${pageOf(item)}/reports`, { reason: "offensive" });
+    await decide(await reportOf(item), { decision: "keep" });
+    expect(await visitStatus(pageOf(item))).toBe(200);
+    expect(await hiddenEvents(item.publication!.sharedItemId, "shared_content.hidden")).toBe(0);
+    await visit("POST", `${pageOf(item)}/reports`, { reason: "dangerous" });
+    await a.withdraw(item);
+    const url = await reportOf(item);
+    await decide(url, { decision: "hide", ground: "dangerous" });
+    await decide(url, { decision: "restore" });
+    expect((await a.read(item)).publication!.status).toBe("withdrawn");
   });
 });

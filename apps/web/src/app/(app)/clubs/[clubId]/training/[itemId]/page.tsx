@@ -16,6 +16,7 @@ import { FormError, Notice } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { PrintButton } from "../../../../../../components/print-button.tsx";
 import { trainingFacts, TrainingVersionView } from "../../../../../../components/training.tsx";
+import { webConfig } from "../../../../../../server/config.ts";
 import { getTrainingItem } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -58,6 +59,7 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
       </button>
     </ActionForm>
   );
+  const operator = webConfig().OPERATOR_CONTACT_EMAIL;
   return (
     <article className="space-y-6" data-testid="training-item-page">
       <div className="space-y-1">
@@ -107,7 +109,7 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
           {publication ? (
             <p data-testid="training-publication-status">
               {publication.status === "listed"
-                ? t("training.share.status", {
+                ? t(publication.slug ? "training.share.statusPublic" : "training.share.status", {
                     date: formatDateTime(publication.sharedAt, {
                       locale,
                       timeZone,
@@ -123,6 +125,36 @@ export default async function TrainingItemPage({ params, searchParams }: Props) 
                       : "training.share.withdrawnStatus",
                   )}
             </p>
+          ) : null}
+          {publication?.slug ? (
+            <p>
+              <LinkButton href={`/training/${publication.slug}`} data-testid="training-public-link">
+                {t("training.share.publicPage")}
+              </LinkButton>
+            </p>
+          ) : null}
+          {publication?.hidden ? (
+            <div className="space-y-2" data-testid="training-hidden">
+              <p>
+                {t("training.share.hiddenWhy", {
+                  ground: t(enumKey("training.report.reasons", publication.hidden.ground)),
+                  date: formatDateTime(publication.hidden.at, {
+                    locale,
+                    timeZone,
+                    dateStyle: "medium",
+                  }),
+                })}
+              </p>
+              <blockquote className="max-w-prose border-l-2 border-border pl-3 whitespace-pre-line">
+                {publication.hidden.reason}
+              </blockquote>
+              <p className="max-w-prose">{t("training.share.hiddenObject")}</p>
+              {operator ? (
+                <LinkButton href={`mailto:${operator}`}>
+                  {t("training.share.hiddenContact", { email: operator })}
+                </LinkButton>
+              ) : null}
+            </div>
           ) : null}
           {publication?.status === "listed" && publication.versionId !== item.versionId ? (
             <p>{t("training.share.changedSince")}</p>

@@ -67,6 +67,7 @@ import { RealtimeBus, RealtimePublisher } from "./modules/realtime/index.ts";
 import { RepertoireService } from "./modules/repertoire/index.ts";
 import { ClubRolesService, RolesService } from "./modules/roles/index.ts";
 import {
+  SharedContentService,
   TrainingLibraryService,
   TrainingPlansService,
   TrainingSharingService,
@@ -98,6 +99,8 @@ export interface CoreServices {
   trainingLibrary: TrainingLibraryService;
   /** What clubs share of it with each other (P3.13 part C). */
   trainingSharing: TrainingSharingService;
+  /** What is shared with everyone, and reports of shared content (part D). */
+  sharedContent: SharedContentService;
   /** Training plans on activities and series (P3.13). */
   trainingPlans: TrainingPlansService;
   memberships: MembershipsService;
@@ -329,6 +332,11 @@ export function createCoreServices(
     badges: new BadgesService(db, { members: groupParts, profiles: activityProfiles }),
     trainingLibrary,
     trainingSharing,
+    sharedContent: new SharedContentService(db, {
+      library: trainingLibrary,
+      storage: options.storage ?? null,
+      webUrl: options.webUrl ?? "https://laganda.localhost",
+    }),
     trainingPlans,
     repertoire: new RepertoireService(db, { documents, groups, profiles: activityProfiles }),
     matches,

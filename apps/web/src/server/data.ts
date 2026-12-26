@@ -279,6 +279,8 @@ import {
   SeriesSchema,
   SeriesTrainingPlansSchema,
   SessionListSchema,
+  SharedContentReportListSchema,
+  SharedContentReportSchema,
   SharedTrainingItemListSchema,
   SharedTrainingItemSchema,
   SizesListSchema,
@@ -2351,6 +2353,15 @@ export const getSharedTrainingItems = cache((query: string) =>
 );
 export const getSharedTrainingItem = cache((sharedItemId: string) =>
   required(`/api/v1/shared-training-items/${requireId(sharedItemId)}`, SharedTrainingItemSchema),
+);
+/** Reports of what clubs share (P3.13 part D): the operators' queue; null for everyone else. */
+export const getSharedContentReports = cache((query: string) =>
+  apiGet(`/api/v1/ops/shared-content-reports?${query}`, SharedContentReportListSchema, {
+    nullOn: [403, 404],
+  }),
+);
+export const getSharedContentReport = cache((reportId: string) =>
+  required(`/api/v1/ops/shared-content-reports/${requireId(reportId)}`, SharedContentReportSchema),
 );
 /** An activity's training plan, whole; null: not for the viewer. */
 export const getActivityTrainingPlans = cache((activityId: string) =>

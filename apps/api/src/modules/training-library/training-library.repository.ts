@@ -96,10 +96,15 @@ export async function listItems(
   return rows.map(toItem);
 }
 
+/** Why the shared item `s` is hidden; null when it is not. */
+export const hiddenOf = (s: SQL): SQL => sql`CASE WHEN ${s}.status = 'hidden' THEN
+  jsonb_build_object('ground', ${s}.hidden_ground, 'reason', ${s}.hidden_reason, 'at', ${s}.hidden_at) END`;
 /** What is shared of the item `i` outside the club. */
 const PUBLICATION = sql`(
   SELECT jsonb_build_object('sharedItemId', s.id, 'status', s.status, 'reach', s.reach,
-    'licence', s.licence, 'versionId', p.version_id, 'sharedAt', p.created_at)
+    'licence', s.licence, 'versionId', p.version_id, 'sharedAt', p.created_at,
+    'slug', CASE WHEN s.status = 'listed' AND s.reach = 'public' THEN s.slug END,
+    'hidden', ${hiddenOf(sql`s`)})
   FROM public.training_publications p
   JOIN public.shared_training_items s
     ON s.id = p.shared_item_id AND s.current_version_id = p.shared_version_id

@@ -11,7 +11,7 @@ import {
   trainingLicenceUrl,
 } from "@laganda/shared";
 import { formatDateTime } from "@laganda/ui";
-import { BackLink, TextLink } from "@laganda/ui/links";
+import { BackLink, LinkButton, TextLink } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { ActionForm, buttonClass, secondaryButtonClass } from "./action-form.tsx";
@@ -97,6 +97,15 @@ export async function SharedTrainingView({
         {t("training.shared.updated", {
           date: formatDateTime(item.version.createdAt, { locale, timeZone, dateStyle: "medium" }),
         })}
+      </p>
+      <p className="print:hidden">
+        <LinkButton
+          href={`/shared-training/${item.id}/report`}
+          look="quiet"
+          data-testid="training-report"
+        >
+          {t("training.shared.report")}
+        </LinkButton>
       </p>
     </article>
   );

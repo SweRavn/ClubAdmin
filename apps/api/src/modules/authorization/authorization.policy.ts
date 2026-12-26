@@ -1322,6 +1322,11 @@ export const POLICIES: readonly Policy[] = [
   // Automations (P3.18, ADR 0066): offered applets are reviewed, and harmful
   // ones blocked, by operators; they see the manifest, never a club's data.
   definePolicy("ops.applets.review", "platform", ({ actor }) => actor.isOperator(), { mfa: true }),
+  // Reports of shared training content (P3.13, ADR 0078): what clubs have
+  // chosen to show others, never the rest of their library.
+  definePolicy("ops.shared_content.review", "platform", ({ actor }) => actor.isOperator(), {
+    mfa: true,
+  }),
   definePolicy(
     "club.plugins.manage",
     "club",

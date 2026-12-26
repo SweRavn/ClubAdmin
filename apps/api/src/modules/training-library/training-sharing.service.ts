@@ -8,6 +8,9 @@
 //   Something built on share-alike content is shared share-alike.
 // - A copy is a draft of the caller's with what it builds on as its credits.
 // - The credit is the club's name: no person is in a snapshot (ADR 0022).
+// - What is shared with everyone is read by the public pages without an
+//   account; an operator can hide anything that is shared
+//   (shared-content.service.ts).
 
 import { createHash } from "node:crypto";
 
@@ -131,7 +134,10 @@ export class TrainingSharingService {
     itemId: string,
     input: ShareTrainingItemInput,
   ): Promise<TrainingItemView> {
-    const { ifVersion, reach, licence } = parseInput(ShareTrainingItemSchema, input);
+    const { ifVersion, reach, licence, confirmPicturesShowNobody } = parseInput(
+      ShareTrainingItemSchema,
+      input,
+    );
     const { clubId } = context.tenant;
     const me = actorPersonId(context.tenant);
     return this.db.withTenant(context.tenant, async (tx) => {
@@ -146,8 +152,14 @@ export class TrainingSharingService {
           (!b.exerciseContent || (b.shared && !allowsCopies(b.shared.licence)))
         )
           throw new DomainError("training_share_part_not_allowed");
+      const others = new Set(blocks.flatMap((b) => b.shared?.itemId ?? []));
+      if (reach === "public" && (await repo.publicSlugs(tx, [...others])).size < others.size)
+        throw new DomainError("training_share_part_not_public");
       const own = blocks.flatMap((b) => (b.exerciseItemId && b.exerciseVersionId) || []);
       const versions = await library.versions(tx, [ifVersion, ...own]);
+      const pictured = versions.some((v) => v.pictures.length > 0);
+      if (pictured && !confirmPicturesShowNobody)
+        throw new DomainError("training_share_pictures_unconfirmed");
       // The session last: its blocks name its exercises' snapshots.
       versions.sort(
         (a, b) => Number(a.id === ifVersion) - Number(b.id === ifVersion) || a.number - b.number,
@@ -168,6 +180,7 @@ export class TrainingSharingService {
       const snapshots: repo.NewSnapshot[] = [];
       const copied: Pictures = [];
       const offered = new Set<string>();
+      let mainItemId = "";
       /** The shared version of each own version, for the session's blocks. */
       const sharedAs = new Map<string, string>();
       for (const v of versions) {
@@ -186,6 +199,7 @@ export class TrainingSharingService {
         if (again) {
           sharedAs.set(v.id, same.id);
           offered.add(had.sharedItemId);
+          if (main) mainItemId = had.sharedItemId;
           continue;
         }
         for (const p of v.pictures) {
@@ -244,6 +258,7 @@ export class TrainingSharingService {
         copied.push(...pictures.map(({ from, id }) => ({ from, id })));
         sharedAs.set(v.id, sharedVersionId);
         offered.add(sharedItemId);
+        if (main) mainItemId = sharedItemId;
       }
 
       const since = new Date(Date.now() - DAY_MS);
@@ -252,9 +267,13 @@ export class TrainingSharingService {
       if (item.status === "draft") await this.library.showInTx(tx, itemId, ifVersion);
       const { name } = await this.clubs.getClubInTx(tx, clubId);
       await repo.insertSnapshots(tx, { clubId, name, reach }, snapshots);
-      await repo.list(tx, [...offered], { name, reach });
+      await repo.list(tx, [...offered], { name, reach, main: mainItemId });
       await copyImages(tx, clubId, "shared", copied);
-      await recordInTx(tx, "training_item.shared", itemId);
+      await recordInTx(tx, "training_item.shared", itemId, [
+        "publication",
+        // Someone has said that nobody can be recognised in the pictures.
+        ...(pictured ? ["confirm_pictures_show_nobody"] : []),
+      ]);
       return this.library.viewInTx(tx, context, itemId);
     });
   }
@@ -309,10 +328,11 @@ const recordInTx = (
   tx: Tx,
   action: "training_item.shared" | "training_item.withdrawn",
   resourceId: string,
+  changedFields: readonly string[] = ["publication"],
 ) =>
   audit.record(tx, {
     action,
     resourceType: "training_item",
     resourceId,
-    changedFields: ["publication"],
+    changedFields,
   });

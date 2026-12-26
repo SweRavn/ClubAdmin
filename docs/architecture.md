@@ -702,6 +702,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `billing:retention` | yearly, 2 January 03:29 UTC (billing on only) | As `laganda_retention`: deletes invoices, credit notes, lines, payments and PDFs seven years after the end of their year; clears billing contact fields with nothing left to keep |
 | `joining:retention` | daily 04:53 UTC | Deletes decided join requests and unusable invitations 12 months after their last change, club by club (`docs/gdpr.md`) |
 | `attendance:retention` | daily 05:07 UTC | Deletes answers and attendance of activities that ended more than the club's `attendance_retention_months` ago (at least 12), club by club, through `app.purge_expired_attendance()` (the app roles cannot delete attendance otherwise; #18) |
+| `training:reports_retention` | daily 03:29 UTC | Deletes reports of shared training content 12 months after they were decided (P3.13 part D) |
 | `matches:notes_retention` | daily 03:26 UTC | Deletes match notes 180 days after the match with their recordings, and gives up uploads that never arrived after 14 days (P3.22, ADR 0072) |
 | `bookings:retention` | daily 04:57 UTC | Deletes requests for premises that never became bookings 12 months after their last time, and private renters' after 24 months, club by club (P3.15, ADR 0079) |
 | `calendar:retention` | daily 05:13 UTC | Revokes calendar subscriptions no calendar app fetched for 12 months (`unused`, the owner is told through `calendar.feed.revoked`) and deletes revoked ones 30 days later (P1.11, `docs/gdpr.md`) |

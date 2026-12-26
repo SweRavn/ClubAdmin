@@ -3,19 +3,24 @@
 // global tables: row-level security decides what is read, and every query
 // here starts from an ID or from the index of what is listed. The club's own
 // library is only reached through its `training_publications`.
-import { sql, type Tx } from "@laganda/db";
+import { type SQL, sql, type Tx } from "@laganda/db";
 import type {
+  PublicTrainingItemSummary,
+  SharedContentDecision,
+  SharedContentReason,
   SharedTrainingItemsQuery,
   SharedTrainingItemSummary,
   TrainingContent,
   TrainingCredit,
   TrainingItemKind,
   TrainingLicence,
+  TrainingPublication,
   TrainingReach,
 } from "@laganda/shared";
 
 import {
   type BlockRow,
+  hiddenOf,
   type PictureRow,
   purposeWords,
   SHARED_PICTURES,
@@ -31,11 +36,14 @@ const ITEM_COLUMNS = sql`i.id, i.kind, i.current_version_id AS "versionId",
   i.publisher_name AS publisher, i.licence, i.title, i.language, i.profile_key AS "profileKey",
   i.age_from AS "ageFrom", i.age_to AS "ageTo", i.players_from AS "playersFrom",
   i.players_to AS "playersTo", i.minutes, i.tags, i.updated_at AS "updatedAt"`;
-type ItemRow = Omit<SharedTrainingItemSummary, "updatedAt"> & { updatedAt: Date };
-const toSummary = (row: ItemRow): SharedTrainingItemSummary => ({
+type Dated<T> = Omit<T, "updatedAt"> & { updatedAt: Date };
+type ItemRow = Dated<SharedTrainingItemSummary>;
+const toSummary = <T extends { updatedAt: Date }>(row: T) => ({
   ...row,
   updatedAt: new Date(row.updatedAt).toISOString(),
 });
+/** What the public pages show: what is listed for everyone, whoever asks. */
+const PUBLIC = sql`i.status = 'listed' AND i.reach = 'public'`;
 
 /**
  * One page of what is listed, the newest first. A filter cannot use an index
@@ -47,18 +55,40 @@ export async function listShared(
   query: SharedTrainingItemsQuery,
   limit: number,
 ): Promise<{ items: SharedTrainingItemSummary[]; lookedTo: string | null }> {
-  const listed = sql`i.status = 'listed'${
-    query.cursor ? sql` AND i.id < ${query.cursor}::uuid` : sql``
-  }`;
+  return page<ItemRow>(tx, query, limit, ITEM_COLUMNS, sql`i.status = 'listed'`);
+}
+/** The same of what is shared with everyone. */
+export async function listPublic(
+  tx: Tx,
+  query: SharedTrainingItemsQuery,
+  limit: number,
+): Promise<{ items: PublicTrainingItemSummary[]; lookedTo: string | null }> {
+  return page<Dated<PublicTrainingItemSummary>>(
+    tx,
+    query,
+    limit,
+    sql`${ITEM_COLUMNS}, i.slug`,
+    PUBLIC,
+  );
+}
+
+async function page<T extends { updatedAt: Date }>(
+  tx: Tx,
+  query: SharedTrainingItemsQuery,
+  limit: number,
+  columns: SQL,
+  among: SQL,
+) {
+  const listed = sql`${among}${query.cursor ? sql` AND i.id < ${query.cursor}::uuid` : sql``}`;
   const filters = trainingFilters(query);
   if (filters.length === 0) {
-    const { rows } = await tx.execute<ItemRow & Record<string, unknown>>(sql`
-      SELECT ${ITEM_COLUMNS} FROM public.shared_training_items i
+    const { rows } = await tx.execute<T & Record<string, unknown>>(sql`
+      SELECT ${columns} FROM public.shared_training_items i
       WHERE ${listed} ORDER BY i.id DESC LIMIT ${limit}`);
     return { items: rows.map(toSummary), lookedTo: null };
   }
   const { rows } = await tx.execute<
-    { lookedTo: string | null; item: ItemRow | null } & Record<string, unknown>
+    { lookedTo: string | null; item: T | null } & Record<string, unknown>
   >(sql`
     WITH looked AS MATERIALIZED (
       SELECT * FROM public.shared_training_items i
@@ -66,7 +96,7 @@ export async function listShared(
     SELECT (SELECT CASE WHEN count(*) = ${SHARED_SEARCH_WINDOW} THEN min(id::text) END FROM looked)
         AS "lookedTo", to_jsonb(m) AS item
     FROM (SELECT 1) one LEFT JOIN LATERAL (
-      SELECT ${ITEM_COLUMNS} FROM looked i WHERE ${sql.join(filters, sql` AND `)}
+      SELECT ${columns} FROM looked i WHERE ${sql.join(filters, sql` AND `)}
       ORDER BY i.id DESC LIMIT ${limit}) m ON true
     ORDER BY m.id DESC`);
   return {
@@ -88,6 +118,41 @@ export async function findShared(
     SELECT ${ITEM_COLUMNS} FROM public.shared_training_items i
     WHERE ${condition} AND i.status = 'listed'`);
   return rows[0] && toSummary(rows[0]);
+}
+
+/** An item shared with everyone, by its page's address. */
+export async function findPublic(
+  tx: Tx,
+  slug: string,
+): Promise<PublicTrainingItemSummary | undefined> {
+  const { rows } = await tx.execute<Dated<PublicTrainingItemSummary> & Record<string, unknown>>(sql`
+    SELECT ${ITEM_COLUMNS}, i.slug FROM public.shared_training_items i
+    WHERE i.slug = ${slug} AND ${PUBLIC}`);
+  return rows[0] && toSummary(rows[0]);
+}
+
+/** The addresses of those of these items that are shared with everyone. */
+export async function publicSlugs(
+  tx: Tx,
+  itemIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (itemIds.length === 0) return new Map();
+  const { rows } = await tx.execute<{ id: string; slug: string }>(sql`
+    SELECT i.id, i.slug FROM public.shared_training_items i
+    WHERE i.id = ANY (${uuidArray(itemIds)}::uuid[]) AND ${PUBLIC}`);
+  return new Map(rows.map((r) => [r.id, r.slug]));
+}
+
+/** Whether the page shows the picture now: the item's own, or of an exercise in the session. */
+export async function pictureIsPublic(tx: Tx, slug: string, pictureId: string): Promise<boolean> {
+  const { rows } = await tx.execute<{ shown: boolean }>(sql`
+    SELECT p.version_id = sv.id OR sv.blocks @> jsonb_build_array(
+        jsonb_build_object('sharedVersionId', p.version_id)) AS shown
+    FROM public.shared_training_items i
+    JOIN public.shared_training_versions sv ON sv.id = i.current_version_id
+    JOIN public.shared_training_pictures p ON p.id = ${pictureId} AND p.status = 'ready'
+    WHERE i.slug = ${slug} AND ${PUBLIC}`);
+  return rows[0]?.shown === true;
 }
 
 export interface SharedVersionRow {
@@ -235,6 +300,10 @@ const FILTER_VALUES = sql`x.content ->> 'title', x.content ->> 'language', x.con
   (x.content ->> 'minutes')::smallint,
   ARRAY(SELECT jsonb_array_elements_text(x.content -> 'tags'))`;
 
+/** The title in an address, and the random end of the ID so that no two are the same. */
+const newSlug = (title: SQL, id: SQL): SQL =>
+  sql`app.public_slug(${title}) || '-' || right(${id}::text, 8)`;
+
 /** Writes the snapshots: a fixed number of statements however many they are. */
 export async function insertSnapshots(
   tx: Tx,
@@ -251,8 +320,10 @@ export async function insertSnapshots(
   // The item first: the version's policy reads it.
   await tx.execute(sql`
     INSERT INTO public.shared_training_items (id, publisher_club_id, publisher_name, kind, reach,
-      current_version_id, licence, ${FILTER_COLUMNS})
+      slug, current_version_id, licence, ${FILTER_COLUMNS})
     SELECT x."sharedItemId", ${publisher.clubId}, ${publisher.name}, x.kind, ${publisher.reach},
+      CASE WHEN ${publisher.reach} = 'public'
+        THEN ${newSlug(sql`x.content ->> 'title'`, sql`x."sharedItemId"`)} END,
       x."sharedVersionId", x.licence, ${FILTER_VALUES}
     FROM ${rows} WHERE x.first`);
   await tx.execute(sql`
@@ -276,15 +347,22 @@ export async function insertSnapshots(
     FROM ${rows}`);
 }
 
-/** Offers the items, under the club's name as it is now. */
+/**
+ * Offers the items, under the club's name as it is now. The one that is
+ * shared (`main`) gets the reach that was chosen; a session's exercises are
+ * never taken from everyone because of the session.
+ */
 export async function list(
   tx: Tx,
   sharedItemIds: readonly string[],
-  publisher: { name: string; reach: TrainingReach },
+  publisher: { name: string; reach: TrainingReach; main: string },
 ): Promise<void> {
+  const { name, reach, main } = publisher;
   await tx.execute(sql`
-    UPDATE public.shared_training_items SET status = 'listed', publisher_name = ${publisher.name},
-      reach = ${publisher.reach}
+    UPDATE public.shared_training_items SET status = 'listed', publisher_name = ${name},
+      reach = CASE WHEN id = ${main}::uuid THEN ${reach} ELSE greatest(reach, ${reach}) END,
+      slug = CASE WHEN ${reach} = 'public'
+        THEN coalesce(slug, ${newSlug(sql`title`, sql`id`)}) ELSE slug END
     WHERE id = ANY (${uuidArray(sharedItemIds)}::uuid[])`);
 }
 
@@ -312,4 +390,153 @@ export async function insertCopiedPictures(
     INSERT INTO public.training_pictures (id, club_id, content_type, size, status)
     SELECT id, ${clubId}, 'image/webp', 1, 'processing'
     FROM unnest(${uuidArray(pictures.map((p) => p.id))}::uuid[]) AS id`);
+}
+
+// --- Reports and what operators hide (part D) ---------------------------------------
+
+/** How many reports of one item can wait at once; more say nothing new. */
+export const OPEN_REPORTS_MAX = 20;
+
+/** A report of an item that is listed; whether it could be reported. */
+export async function insertReport(
+  tx: Tx,
+  item: { id: string } | { slug: string },
+  report: {
+    reason: SharedContentReason;
+    text: string | null;
+    email: string | null;
+    locale: string;
+  },
+): Promise<boolean> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    SELECT i.id FROM public.shared_training_items i
+    WHERE ${"id" in item ? sql`i.id = ${item.id} AND i.status = 'listed'` : sql`i.slug = ${item.slug} AND ${PUBLIC}`}`);
+  const found = rows[0];
+  if (!found) return false;
+  await tx.execute(sql`
+    INSERT INTO public.shared_content_reports (shared_item_id, reason, text, email, locale)
+    SELECT ${found.id}, ${report.reason}, ${report.text}, ${report.email}, ${report.locale}
+    WHERE (SELECT count(*) FROM public.shared_content_reports
+      WHERE shared_item_id = ${found.id} AND status = 'open') < ${OPEN_REPORTS_MAX}`);
+  return true;
+}
+
+export type ReportedItemRow = Dated<SharedTrainingItemSummary> & {
+  status: TrainingPublication["status"];
+  reach: TrainingReach;
+  slug: string | null;
+  hidden: TrainingPublication["hidden"];
+};
+export interface ReportRow {
+  id: string;
+  reason: SharedContentReason;
+  text: string | null;
+  wantsAnswer: boolean;
+  status: "open" | "decided";
+  decision: SharedContentDecision | null;
+  decisionReason: string | null;
+  decidedAt: Date | null;
+  createdAt: Date;
+  item: ReportedItemRow;
+}
+const REPORTED_COLUMNS = sql`${ITEM_COLUMNS}, i.status, i.reach, i.slug, ${hiddenOf(sql`i`)} AS hidden`;
+const REPORT_COLUMNS = sql`r.id, r.reason, r.text, r.email IS NOT NULL AS "wantsAnswer", r.status,
+  r.decision, r.decision_reason AS "decisionReason", r.decided_at AS "decidedAt",
+  r.created_at AS "createdAt", (SELECT to_jsonb(x) FROM (SELECT ${REPORTED_COLUMNS}
+    FROM public.shared_training_items i WHERE i.id = r.shared_item_id) x) AS item`;
+
+/** The operators' queue: open ones the oldest first, decided ones the newest first. */
+export async function listReports(
+  tx: Tx,
+  query: { status: "open" | "decided"; cursor?: string | undefined },
+  limit: number,
+): Promise<ReportRow[]> {
+  const open = query.status === "open";
+  const { rows } = await tx.execute<ReportRow & Record<string, unknown>>(sql`
+    SELECT ${REPORT_COLUMNS} FROM public.shared_content_reports r
+    WHERE r.status = ${query.status}
+      ${query.cursor ? sql`AND r.id ${open ? sql`>` : sql`<`} ${query.cursor}::uuid` : sql``}
+    ORDER BY r.id ${open ? sql`ASC` : sql`DESC`} LIMIT ${limit}`);
+  return rows;
+}
+
+export async function findReport(
+  tx: Tx,
+  reportId: string,
+): Promise<(ReportRow & { openReports: number }) | undefined> {
+  const { rows } = await tx.execute<ReportRow & { openReports: number } & Record<string, unknown>>(
+    sql`
+    SELECT ${REPORT_COLUMNS}, (SELECT count(*)::int FROM public.shared_content_reports o
+      WHERE o.shared_item_id = r.shared_item_id AND o.status = 'open') AS "openReports"
+    FROM public.shared_content_reports r WHERE r.id = ${reportId}`,
+  );
+  return rows[0];
+}
+
+export async function reportedItems(
+  tx: Tx,
+  itemIds: readonly string[],
+): Promise<ReportedItemRow[]> {
+  if (itemIds.length === 0) return [];
+  const { rows } = await tx.execute<ReportedItemRow & Record<string, unknown>>(sql`
+    SELECT ${REPORTED_COLUMNS} FROM public.shared_training_items i
+    WHERE i.id = ANY (${uuidArray(itemIds)}::uuid[])`);
+  return rows;
+}
+
+/** The report's item and state, held until the decision is made. */
+export async function lockReport(
+  tx: Tx,
+  reportId: string,
+): Promise<{ itemId: string; versionId: string; status: "open" | "decided" } | undefined> {
+  const { rows } = await tx.execute<{
+    itemId: string;
+    versionId: string;
+    status: "open" | "decided";
+  }>(sql`
+    SELECT r.shared_item_id AS "itemId", r.status, i.current_version_id AS "versionId"
+    FROM public.shared_content_reports r
+    JOIN public.shared_training_items i ON i.id = r.shared_item_id
+    WHERE r.id = ${reportId} FOR UPDATE OF r, i`);
+  return rows[0];
+}
+
+type Changed = { id: string; clubId: string };
+/** Gone for everyone, wherever it is; the club that shared it is told why. */
+export async function hide(
+  tx: Tx,
+  itemIds: readonly string[],
+  why: { ground: SharedContentReason; reason: string },
+): Promise<Changed[]> {
+  const { rows } = await tx.execute<Changed & Record<string, unknown>>(sql`
+    UPDATE public.shared_training_items SET status = 'hidden', hidden_from = status,
+      hidden_at = now(), hidden_ground = ${why.ground}, hidden_reason = ${why.reason}
+    WHERE id = ANY (${uuidArray(itemIds)}::uuid[]) AND status <> 'hidden'
+    RETURNING id, publisher_club_id AS "clubId"`);
+  return rows;
+}
+/** As it was before it was hidden: offered, or withdrawn by the club. */
+export async function unhide(tx: Tx, itemIds: readonly string[]): Promise<Changed[]> {
+  const { rows } = await tx.execute<Changed & Record<string, unknown>>(sql`
+    UPDATE public.shared_training_items SET status = hidden_from, hidden_from = NULL,
+      hidden_at = NULL, hidden_ground = NULL, hidden_reason = NULL
+    WHERE id = ANY (${uuidArray(itemIds)}::uuid[]) AND status = 'hidden'
+    RETURNING id, publisher_club_id AS "clubId"`);
+  return rows;
+}
+
+/** Decides this report and the items' open ones; returns those whose reporter wants an answer. */
+export async function decideReports(
+  tx: Tx,
+  reportId: string,
+  itemIds: readonly string[],
+  decision: { decision: SharedContentDecision; reason: string },
+): Promise<string[]> {
+  const { rows } = await tx.execute<{ id: string; answer: boolean }>(sql`
+    UPDATE public.shared_content_reports SET status = 'decided', decision = ${decision.decision},
+      decision_reason = ${decision.reason}, decided_at = now()
+    WHERE id = ${reportId}
+      OR (shared_item_id = ANY (${uuidArray(itemIds)}::uuid[]) AND status = 'open')
+    RETURNING id, email IS NOT NULL AS answer`);
+  return rows.flatMap((r) => (r.answer ? [r.id] : []));
 }

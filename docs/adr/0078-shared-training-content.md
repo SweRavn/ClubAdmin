@@ -2,9 +2,9 @@
 
 **Status:** Accepted (2026-12-24, P3.13). The licences were decided
 2026-11-30 and "video only as links" 2026-12-24; the points
-marked _chosen here_ were confirmed the same day. Part A (the club's own library) and
-part B (plans on activities and series) and part C (sharing between clubs)
-are built; public pages, reports and the operators' queue (part D) are not. Builds on ADR 0023 (global tables), ADR 0061
+marked _chosen here_ were confirmed the same day. All four parts are built: the
+club's own library (A), plans on activities and series (B), sharing between
+clubs (C), and public pages, reports and the operators' queue (D). Builds on ADR 0023 (global tables), ADR 0061
 (processed pictures), ADR 0066 (the applet catalogue, the first content clubs
 share) and ADR 0073 (tools).
 
@@ -64,7 +64,10 @@ copying a row: row-level security, copyright, and pictures of children.
    it, other clubs' must be CC-licensed.
 8. **Rights and people.** The sharer confirms that the text and pictures are
    the club's to share and that **no person can be recognised in the
-   pictures**. Within the club the ordinary rules apply. Consents to photo
+   pictures**. The second is asked for when the item, or an exercise of the
+   club's own that is shared with it, has pictures; the API refuses to share
+   without it (`training_share_pictures_unconfirmed`) and the audit event says
+   that it was confirmed. Within the club the ordinary rules apply. Consents to photo
    publication (ADR 0041) are not used here: they are per club and can be
    withdrawn, which a CC licence cannot.
 9. **Videos are links** (decided). `https` only; the host's name is shown; it
@@ -73,10 +76,10 @@ copying a row: row-level security, copyright, and pictures of children.
 10. **Checked after sharing, not before** (_chosen here_). Unlike applets,
     a training plan does nothing by itself, so it is visible at once. Anyone
     who can read a shared item can report it, also without an account on the
-    public pages. Operators (`ops.shared_content.review`) can hide an item or
-    a club's right to share, with a reason that both the club and the
-    reporter get (the EU Digital Services Act asks for notice, decision and
-    reasons). A daily limit per club stops floods.
+    public pages. Operators (`ops.shared_content.review`) can hide an item,
+    with a reason that both the club and the reporter get (the EU Digital
+    Services Act asks for notice, decision and reasons). Taking away a club's
+    right to share is not built: its items are hidden one by one. A daily limit per club stops floods.
 11. **The author leaves, the content stays.** Items belong to the club. The
     creator is kept as a person ID, seen only in the club through the
     presenter, and is cleared at erasure. Snapshots contain no person ID.
@@ -137,14 +140,42 @@ copying a row: row-level security, copyright, and pictures of children.
     - The search over all clubs reads the newest 1,000 items at a time and
       says where to go on, since no index can serve it under row-level
       security. A page can be empty with more behind it.
-    - `reach` is stored as `clubs` or `public`; the API takes only `clubs`
-      until there are public pages.
+
+14. **Public pages, reports and decisions** (part D).
+    - `/training` lists what is shared with everyone and `/training/<slug>`
+      shows one item. The slug is made from the title when the item is first
+      shared publicly, ends with a part of its ID and never changes. The
+      pages follow ADR 0077: no cookies, nothing from other sites, the
+      browser's language. They read as an anonymous visitor under row-level
+      security, and nothing is cached on the server, so that what is hidden is
+      gone at once; a picture is checked at every request.
+    - A session's own exercises get the session's reach, but one that is
+      shared with everyone already stays so. A session with another club's
+      exercise can be public only if that exercise is
+      (`training_share_part_not_public`): that club chose how far it goes.
+    - A report says what is wrong, in five kinds, with words if the reporter
+      wants. **Who reports is never stored**, also when signed in; an e-mail
+      address only when an answer is wanted, and it is removed when the answer
+      is sent. Operators see that an answer is wanted, not the address.
+      Nothing is hidden because it was reported. An item with 20 open reports
+      takes no more; the sender is not told.
+    - The operators' queue (`/ops/shared-content-reports`, as the review of
+      applets) hides, keeps or shows again, always with a reason. A session's
+      exercises can be hidden one by one. A decision answers every open
+      report about the same item.
+    - The club that shared gets a notice, to those who can share there. The
+      item's page in the club says what kind of fault it was, the operator's
+      reason and how to object (`OPERATOR_CONTACT_EMAIL`). The club keeps its
+      own item, but cannot share it again while it is hidden. Shown again, an
+      item gets the state it had.
+    - Copies that other clubs made before are theirs and stay. What is wrong
+      in them is reported only when they are shared.
 
 **Consequences.**
 
 - The global tables get RLS through an `app.can_read_shared_training(...)`
-  helper, as the applets' catalogue. Public pages read through one function
-  that returns only `public` rows.
+  helper, as the applets' catalogue. A visitor without an account reads only
+  `public` rows, by the same policies.
 - Pictures are copied at publication to keys of their own, so that deleting
   the club's original does not break others' pages, and the other way round.
 - `docs/licensing.md` gets a section on users' content: it is not part of the

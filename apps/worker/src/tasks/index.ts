@@ -87,6 +87,7 @@ import {
   duePublicPostsTask,
   publicPagesRetentionTask,
 } from "./public-posts.ts";
+import { sharedContentReportsRetentionTask } from "./shared-content.ts";
 import { signaturePageTask } from "./signature-page.ts";
 import { sizesRetentionTask } from "./sizes.ts";
 import {
@@ -277,6 +278,8 @@ export function createTaskList(deps: TaskDependencies): TaskList {
       scanner: deps.scanner ?? null,
     }),
     "hosting:delete_logo": deleteHostingLogoTask(deps.storage ?? null),
+    // Reports of shared content, 12 months after they were decided (part D).
+    "training:reports_retention": sharedContentReportsRetentionTask(deps.db),
     "announcements:due": dueAnnouncementsTask(deps.db),
     "sizes:retention": sizesRetentionTask(deps.db),
     "dietary:retention": dietaryRetentionTask(deps.db),
@@ -386,7 +389,8 @@ function notificationTasks(deps: TaskDependencies): TaskList {
  * and team cash desks past the country pack's period, with the notice 90
  * days before a fiscal year goes (#28, #37), daily at 03:37 UTC (before
  * payments:retention, which waits for the cash desks' shares); notes at
- * matches 180 days old (P3.22) daily at 03:26 UTC; abandoned uploads to the
+ * matches 180 days old (P3.22) daily at 03:26 UTC; decided reports of
+ * shared content after 12 months (P3.13) daily at 03:29 UTC; abandoned uploads to the
  * public pages (P3.11) hourly at :33; facility bookings past
  * their time (P3.15) daily at 04:57 UTC; receipts uploaded but
  * never recorded (P3.9) daily at 03:33 UTC, and payout accounts of people
@@ -435,6 +439,7 @@ export const crontab = [
   "19 3 * * * training:cleanup_pictures ?fill=2d",
   "* * * * * public_posts:due ?max=1",
   "52 2 * * * public_pages:retention ?max=1",
+  "29 3 * * * training:reports_retention ?fill=2d",
   "26 3 * * * matches:notes_retention ?fill=2d",
   "23 3 * * * documents:deletion_dates ?fill=2d",
   "33 3 * * * documents:unattached_receipts ?fill=2d",
