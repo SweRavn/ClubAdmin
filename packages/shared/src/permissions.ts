@@ -319,6 +319,8 @@ export const PERMISSIONS = [
   "ops.operators.manage",
   "ops.messages.read",
   "ops.messages.send",
+  // Who may switch the app to the test server (S.4, ADR 0086).
+  "ops.test_users.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

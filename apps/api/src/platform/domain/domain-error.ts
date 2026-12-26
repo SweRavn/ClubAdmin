@@ -1003,6 +1003,9 @@ export const DOMAIN_ERRORS = {
   platform_message_members_only_if_concerned: "conflict",
   /** Who asked for it to be sent does not approve it. */
   platform_message_other_operator: "conflict",
+  // Who may switch the app to the test server (S.4).
+  /** One answer whatever the cause: no login, not known to be an adult, or on the list already. */
+  test_user_not_added: "conflict",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

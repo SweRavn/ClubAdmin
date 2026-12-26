@@ -40,6 +40,7 @@ import { ClubsService } from "../clubs/index.ts";
 import { GroupsService, type GroupWithSport, toGroupResponse } from "../groups/index.ts";
 import { PeopleService } from "../people/index.ts";
 import { RolesService } from "../roles/index.ts";
+import { TestServerService } from "../test-server/index.ts";
 import { actorOf, CurrentPrincipal, type Principal, RequireMfa } from "./principal.ts";
 import { SessionsService } from "./sessions.service.ts";
 
@@ -55,6 +56,7 @@ export class MeController {
   private readonly groups: GroupsService;
   private readonly looks: ClubLooksService;
   private readonly roles: RolesService;
+  private readonly testServer: TestServerService;
   private readonly erasure: PendingDeletionLookup;
 
   constructor(
@@ -66,6 +68,7 @@ export class MeController {
     groups: GroupsService,
     looks: ClubLooksService,
     roles: RolesService,
+    testServer: TestServerService,
     @Inject(PENDING_DELETION) erasure: PendingDeletionLookup,
   ) {
     this.people = people;
@@ -76,6 +79,7 @@ export class MeController {
     this.groups = groups;
     this.looks = looks;
     this.roles = roles;
+    this.testServer = testServer;
     this.erasure = erasure;
   }
 
@@ -94,9 +98,9 @@ export class MeController {
   ): Promise<MeResponse> {
     const context = actorOf(principal, request);
     const administers = actor.clubIds().filter((id) => actor.holds("club.roles.manage", id));
-    const [person, preferences, pendingDeletion] = await Promise.all([
+    const [person, own, pendingDeletion] = await Promise.all([
       this.people.getPerson(context, principal.personId),
-      this.accounts.getPreferences(context),
+      this.accounts.ownSettings(context),
       this.erasure.pendingDeletion(context),
       this.roles.noteManagerActive(context, administers),
     ]);
@@ -106,11 +110,12 @@ export class MeController {
       mfa: principal.mfa,
       authTime: principal.authTime?.toISOString() ?? null,
       person: this.presenter.presentSelf(person),
-      preferences,
+      preferences: own.preferences,
       pendingDeletion: pendingDeletion
         ? { scheduledFor: pendingDeletion.scheduledFor.toISOString() }
         : null,
       operator: actor.isOperator(),
+      testServer: this.testServer.mayUse(own.testServer, person.birthDate),
     };
   }
 

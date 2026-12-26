@@ -80,6 +80,8 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.platform_messages(created_by_person_id)": SMALL,
   "public.platform_messages(sent_by_person_id)": SMALL,
   "public.platform_operators(person_id)": SMALL,
+  "public.test_server_users(given_by_person_id)": SMALL,
+  "public.test_server_users(person_id)": SMALL,
   "public.support_access_grants(granted_by_person_id)": WHO_DID_IT,
   "public.support_access_grants(operator_person_id)": SMALL,
   "public.support_access_grants(revoked_by_person_id)": WHO_DID_IT,

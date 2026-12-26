@@ -31,6 +31,7 @@ describe("operator forms", () => {
       appletId: ID,
       email: "a@example.org",
       messageId: ID,
+      testUserId: ID,
     };
     // A draft to the clubs changes nothing for anybody: only sending it says why.
     const drafts = ["create", "save", "clubs", "delete"].map((a) => `ops-message-${a}`);
@@ -52,7 +53,12 @@ describe("operator forms", () => {
 
   it("never put an address or the reason in the next page's address", () => {
     const values = { clubId: CLUB, email: "anna@example.org" };
-    for (const action of ["ops-club-manager", "ops-sessions-end", "ops-operator-appoint"]) {
+    for (const action of [
+      "ops-club-manager",
+      "ops-sessions-end",
+      "ops-operator-appoint",
+      "ops-test-user-add",
+    ]) {
       expect(done(action, values), action).not.toMatch(/example|board/);
     }
   });

@@ -1381,6 +1381,13 @@ club-approved access for support, P0.7), `subscriptions`, `plans`,
 `expires_at`; no person or account; read by the system only, deleted by the
 worker's `notifications:retention` after 90 days, ADR 0028).
 
+`test_server_users` (S.4, ADR 0086: `person_id`, `label`, the short name
+operators see, `reason`, validity, `given_by_person_id`; one open row per
+person): who may change the app to the test server. Given by an operator to an
+adult with an account; the person reads their own row, operators all, no club
+any. Deleted 12 months after it ended. `GET /me` answers `testServer` from it
+when `TEST_SERVER_SWITCH` is on, and never on a test server.
+
 The operator console's own tables (`ops.*`, no history, operators read):
 `operator_actions` (what an operator did, to which club or resource, why, and
 the explanation the club got; deleted when the audit log is), `system_status` (one row, every five
@@ -2005,6 +2012,7 @@ each role the permissions listed here.
 | `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
 | `ops.messages.read`, `ops.messages.send` | platform | capability `messages`, with MFA (sending and approving: a recent login): messages to the clubs, with counts and the clubs that have not confirmed, never people (P3.26 part C) |
 | `ops.operators.read`, `ops.operators.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may do what, what operators have done, appointing, changing and ending |
+| `ops.test_users.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may change the app to the test server (S.4) |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
 | `ops.hosting.manage` | platform | platform operators, with MFA: the hosting organisation's name, link, texts and logo |
 | `ops.sources.manage` | platform | platform operators, with MFA: the watch sources' health and following counts, adding catalogue feeds, disabling a source (P3.19, ADR 0067) |

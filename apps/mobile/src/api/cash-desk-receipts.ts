@@ -13,6 +13,8 @@ import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
+import { named } from "../server.ts";
+
 /** The longest side of a receipt photo sent to the server. */
 export const RECEIPT_SIDE = 2048;
 
@@ -43,7 +45,7 @@ export function receiptSize(width: number, height: number): { width: number; hei
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
-const receiptsDirectory = () => new Directory(Paths.document, "cash-desk-receipts");
+const receiptsDirectory = () => new Directory(Paths.document, named("cash-desk-receipts"));
 
 /**
  * A photo from the camera or the library as a receipt: a JPEG of at most

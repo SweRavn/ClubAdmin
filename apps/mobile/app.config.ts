@@ -34,14 +34,24 @@ const VARIANTS: Record<AppVariant, { id: string; name: string; scheme: string }>
   production: { id: "", name: "", scheme: "" },
 };
 
-/** What the app reads at run time (src/config.ts). */
-export interface AppExtra {
-  variant: AppVariant;
+/** One server: its API and its login. */
+export interface ServerAddresses {
   apiUrl: string;
   authIssuer: string;
   authClientId: string;
   /** Zitadel project ID, requested as audience scope (as the web app does). */
   authProjectId: string;
+}
+
+/** What the app reads at run time (src/config.ts). */
+export interface AppExtra extends ServerAddresses {
+  variant: AppVariant;
+  /**
+   * The test server that those with the right can switch to (S.4, ADR 0086,
+   * src/server.ts). Only in the hosted service's own production app; nothing
+   * else in the app takes an address.
+   */
+  testServer?: ServerAddresses;
   /** The persona picker; compiled out of preview and production builds. */
   devAuth: boolean;
   sourceUrl: string;
@@ -51,6 +61,52 @@ export interface AppExtra {
 
 export function variantOf(value: string | undefined): AppVariant {
   return value === "preview" || value === "production" ? value : "development";
+}
+
+/** An address as the app may be built with: https, and nothing but a host. */
+function httpsHost(name: string, value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`${name}: not an address`);
+  }
+  const plain = url.pathname === "/" && !url.search && !url.hash && !url.username && !url.password;
+  if (url.protocol !== "https:" || !plain) throw new Error(`${name}: https://<host>, nothing more`);
+  return url.host;
+}
+
+/**
+ * The test server, all or nothing (S.4, ADR 0086): half of it, http, or a host
+ * that production has stops the build.
+ */
+function testServerOf(
+  variant: AppVariant,
+  env: NodeJS.ProcessEnv,
+  production: ServerAddresses,
+): ServerAddresses | undefined {
+  if (variant !== "production") return undefined;
+  const names = [
+    "MOBILE_TEST_API_URL",
+    "MOBILE_TEST_AUTH_ISSUER",
+    "MOBILE_TEST_CLIENT_ID",
+    "MOBILE_TEST_PROJECT_ID",
+  ] as const;
+  const values = names.map((name) => env[name]?.trim() ?? "");
+  if (values.every((value) => value === "")) return undefined;
+  const missing = names.filter((_, i) => values[i] === "");
+  if (missing.length > 0) throw new Error(`the test server needs all four: ${missing.join(", ")}`);
+  const [apiUrl, authIssuer, authClientId, authProjectId] = values as [
+    string,
+    string,
+    string,
+    string,
+  ];
+  const own = [production.apiUrl, production.authIssuer].map((url) => new URL(url).host);
+  for (const host of [httpsHost(names[0], apiUrl), httpsHost(names[1], authIssuer)]) {
+    if (own.includes(host)) throw new Error(`the test server has production's host: ${host}`);
+  }
+  return { apiUrl, authIssuer, authClientId, authProjectId };
 }
 
 /**
@@ -115,12 +171,17 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   if (!Number.isInteger(versionCode) || versionCode < 1 || versionCode > 2_100_000_000) {
     throw new Error("APP_VERSION_CODE: a whole number from 1 to 2100000000");
   }
-  const extra: AppExtra = {
-    variant,
+  const server: ServerAddresses = {
     apiUrl,
     authIssuer: env.AUTH_ISSUER ?? "https://auth.laganda.localhost",
     authClientId: env.AUTH_MOBILE_CLIENT_ID ?? "",
     authProjectId: env.AUTH_PROJECT_ID ?? env.AUTH_AUDIENCE ?? "",
+  };
+  const testServer = testServerOf(variant, env, server);
+  const extra: AppExtra = {
+    variant,
+    ...server,
+    ...(testServer ? { testServer } : {}),
     devAuth: variant === "development" && env.DEV_AUTH !== "false",
     sourceUrl: env.SOURCE_URL ?? "https://github.com/SweRavn/Laganda",
     productName,

@@ -364,6 +364,7 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.operators.manage": builtIn,
   "ops.messages.read": builtIn,
   "ops.messages.send": builtIn,
+  "ops.test_users.manage": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */

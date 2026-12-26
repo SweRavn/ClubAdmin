@@ -305,6 +305,7 @@ import {
   SubscriptionResponseSchema,
   SuspensionReviewSchema,
   SuspiciousNetworkPageSchema,
+  TestServerUserPageSchema,
   TrainingItemListSchema,
   TrainingItemSchema,
   TrialBalanceSchema,
@@ -2574,6 +2575,13 @@ export const findOpsMessageClubs = cache((q: string) =>
 );
 export const getOpsOperators = cache(() =>
   apiGet("/api/v1/ops/operators", OperatorListSchema, { nullOn: [403] }),
+);
+export const getOpsTestUsers = cache((cursor: string | null) =>
+  apiGet(
+    `/api/v1/ops/test-users${page(new URLSearchParams(cursor && isUuid(cursor) ? { cursor } : {}))}`,
+    TestServerUserPageSchema,
+    { nullOn: [403] },
+  ),
 );
 export const getOpsOperatorActions = cache((cursor: string | null) =>
   apiGet(

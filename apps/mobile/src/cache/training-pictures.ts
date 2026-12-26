@@ -9,6 +9,8 @@
 
 import { Directory, File, Paths } from "expo-file-system";
 
+import { named } from "../server.ts";
+
 /** A picture that nobody has fetched again for so long is deleted, as sheet music is. */
 const KEPT_MS = 60 * 86_400_000;
 /** What an account's pictures may take together. */
@@ -19,7 +21,7 @@ export interface PictureFile {
   url: string;
 }
 
-const root = (personId: string) => new Directory(Paths.cache, "training-pictures", personId);
+const root = (personId: string) => new Directory(Paths.cache, named("training-pictures"), personId);
 const local = (personId: string, id: string) => new File(root(personId), `${id}.webp`);
 
 /** Where the picture is on the phone; null when it is not. */

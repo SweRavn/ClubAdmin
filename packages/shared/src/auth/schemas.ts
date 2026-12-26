@@ -83,6 +83,8 @@ export const MeResponseSchema = z
     pendingDeletion: z.object({ scheduledFor: z.iso.datetime() }).nullable().optional(),
     /** Runs this installation: the app shows the way to the operator console (P3.26). */
     operator: z.boolean().optional(),
+    /** May switch the app to the test server (S.4, ADR 0086): the app shows the row in its settings. */
+    testServer: z.boolean().optional(),
   })
   .openapi("Me");
 export type MeResponse = z.infer<typeof MeResponseSchema>;

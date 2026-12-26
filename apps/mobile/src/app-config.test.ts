@@ -145,3 +145,53 @@ describe("the runtime version", () => {
     expect(hash({ extra: 1 }, "other")).toBe('{"extra":1}');
   });
 });
+
+describe("the test server in the app's configuration (S.4, ADR 0086)", () => {
+  const production = {
+    APP_VARIANT: "production",
+    MOBILE_API_URL: "https://api.example.org",
+    AUTH_ISSUER: "https://auth.example.org",
+  };
+  const test = {
+    MOBILE_TEST_API_URL: "https://api.test.example.org",
+    MOBILE_TEST_AUTH_ISSUER: "https://auth.test.example.org",
+    MOBILE_TEST_CLIENT_ID: "client",
+    MOBILE_TEST_PROJECT_ID: "project",
+  };
+
+  it("is there with all four values", () => {
+    expect(config({ ...production, ...test }).extra).toMatchObject({
+      apiUrl: "https://api.example.org",
+      testServer: {
+        apiUrl: "https://api.test.example.org",
+        authIssuer: "https://auth.test.example.org",
+        authClientId: "client",
+        authProjectId: "project",
+      },
+    });
+  });
+
+  it("is not there without them, nor in another variant", () => {
+    expect(config(production).extra).not.toHaveProperty("testServer");
+    for (const APP_VARIANT of ["preview", "development"])
+      expect(config({ ...production, ...test, APP_VARIANT }).extra).not.toHaveProperty(
+        "testServer",
+      );
+  });
+
+  it.each(Object.keys(test))("the build stops without %s", (name) => {
+    expect(() => config({ ...production, ...test, [name]: "" })).toThrow(name);
+  });
+
+  it.each([
+    ["http", { MOBILE_TEST_API_URL: "http://api.test.example.org" }],
+    ["no address", { MOBILE_TEST_AUTH_ISSUER: "auth.test.example.org" }],
+    ["a path", { MOBILE_TEST_API_URL: "https://api.test.example.org/x" }],
+    ["a login in the address", { MOBILE_TEST_API_URL: "https://a:b@api.test.example.org" }],
+    ["production's API", { MOBILE_TEST_API_URL: "https://API.example.org" }],
+    ["production's login", { MOBILE_TEST_AUTH_ISSUER: "https://auth.example.org/" }],
+    ["production's login as the API", { MOBILE_TEST_API_URL: "https://auth.example.org" }],
+  ])("the build stops with %s", (_what, wrong) => {
+    expect(() => config({ ...production, ...test, ...wrong })).toThrow();
+  });
+});

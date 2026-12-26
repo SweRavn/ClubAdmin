@@ -53,6 +53,7 @@ export const HELP_TOPICS = {
   "ops.messages": { page: "write-to-clubs", section: null },
   "ops.message": { page: "write-to-clubs", section: "send" },
   "ops.operators": { page: "operator-console", section: "operators" },
+  "ops.testUsers": { page: "test-server", section: null },
   "ops.log": { page: "operator-console", section: "log" },
   "payouts.batch": { page: "pay-out-claims", section: "file" },
   "payouts.club": { page: "pay-out-claims", section: null },

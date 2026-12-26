@@ -57,6 +57,7 @@ export const OPERATOR_PERMISSIONS = {
   "ops.operators.manage": "operators",
   "ops.messages.read": "messages",
   "ops.messages.send": "messages",
+  "ops.test_users.manage": "operators",
 } as const satisfies Partial<Record<Permission, OperatorCapability>>;
 export type OperatorPermission = keyof typeof OPERATOR_PERMISSIONS;
 

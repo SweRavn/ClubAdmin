@@ -3,7 +3,8 @@
 // the worker counts at night, and a scheduled job that has been given up on
 // (the storage could not be reached), to run again or drop at /ops/jobs. What
 // runs is written by the worker when it starts. A security message (part C)
-// went out two days ago; every club has confirmed it but one (FIL).
+// went out two days ago; every club has confirmed it but one (FIL). Karin may
+// switch the app to the test server (S.4).
 
 import { refreshConsoleNumbers, sql, type Tx } from "@laganda/db";
 import type { PlatformMessageTexts } from "@laganda/shared";
@@ -75,6 +76,14 @@ export const operatorConsoleDemoStep: DemoStep = {
     if (!operator || !unconfirmed) throw new Error("no operator or club for the message");
     await env.db.withSystem("seed:operator-console", {}, (tx) =>
       sentSecurityMessage(tx, operator, unconfirmed),
+    );
+    // Karin tests in the app against the test server (S.4), when TEST_SERVER_SWITCH is on.
+    const tester = core.ids.get("karin");
+    if (!tester) throw new Error("no tester");
+    await env.admin(
+      `INSERT INTO public.test_server_users (person_id, label, reason, given_by_person_id, valid_from)
+       VALUES ('${tester}', 'Karin, lagvyn', 'Provar nästa version åt oss', '${operator}',
+         now() - interval '3 days')`,
     );
     await refreshConsoleNumbers(env.db);
     // Two statements: the second sees the job the first has added.

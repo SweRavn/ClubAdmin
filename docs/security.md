@@ -23,6 +23,7 @@ later phase. Backup and disaster recovery are in
 | Payment fraud | Someone with a treasurer's session, or an email in the treasurer's name, changes the account members pay to | A second factor and a fresh login to change it, audited; confirm by phone what is asked for by email ([incident.md](operations/incident.md)) |
 | Supply-chain attack | Compromised npm package, image or open-source project | Lockfile, pinned versions and digests, seven days' wait, lifecycle scripts disabled by default, OSV scans of dependencies and images, signed images, SBOM |
 | Compromised update server | Someone who controls the server or its storage serves their own code to every phone | Updates are signed with a key the server never has, and the app refuses anything else (P3.17, ADR 0028); the server's database role and storage key can only read; what is left is that updates can be withheld |
+| The test server is taken over | Whoever controls it shows false content to the testers, or takes what they type on its login page | Named adults only, with a right that production gives and asks about again; its address is built into the app, never sent by a server; no token, ID, link or push address of production's goes there; a band on every screen; another password there; off for everybody with `TEST_SERVER_SWITCH=false` (ADR 0086) |
 | New flaws used within hours | AI finds and exploits a published flaw before we update | Daily scans, critical fixes without the wait, images rebuilt weekly with the distribution's fixes and [fetched by the servers themselves](operations/production.md#automatic-security-updates), few exposed services, separated networks |
 | Recorded now, decrypted later | Backups or traffic copied today, read by a future quantum computer | AES-256 for stored data, hybrid keys for the vault and TLS ([ncsc.md](ncsc.md#quantum-safe-cryptography)) |
 | Ransomware / destructive breach | Attacker deletes DB and backups | Immutable (object lock) off-site copies of the database, the files, the deletion ledger and the audit events with separate credentials that cannot delete or loosen the lock; checked by every restore verification (docs/operations/backup-restore.md); a vault the server can write but not read (ADR 0074) |
@@ -267,6 +268,30 @@ Swedish National Cyber Security Centre: what is met, and what is not.
   the database's superuser only.
 - `LagandaOperatorsChanged` fires on any change of who operates
   (`docs/operations/incident.md`).
+
+### The app against the test server (S.4, ADR 0086)
+- **The right** (`ops.test_users.manage`) is given by login address, with a
+  reason and a recent login. An address without an account, a child, an unknown
+  birth date and somebody who has the right already get one and the same
+  answer; every try is audited and counts towards 20 an hour.
+- **The address** comes from the build (`app.config.ts` stops a build with
+  half of it, without https or with production's host). No answer, link, notice
+  or setting can give another. `GET /me` says yes or no.
+- **Apart on the phone:** every key, store and directory gets its name from
+  `named()` in `apps/mobile/src/server.ts`; `server-names.test.ts` fails for one
+  that does not. Production's names are unchanged.
+- **One server per run.** Changing starts the app's JavaScript again. Before
+  that nobody gets a token any more, and a refresh on its way is stored first.
+  The one exception is `state/production-check.ts`: `GET /me` with production's
+  login, to production.
+- **Notices and links** belong to production. On the test server the app
+  registers no push address, never looks up a link, and opens both only after
+  going back.
+- `test-server.test.tsx` runs the whole app against two pretend servers, keeps
+  every request and fails if one of production's values reaches the test server.
+- **What is left:** an invitation code typed by hand on the test server is sent
+  there (the page says so); both servers see the phone's network address and
+  model; the update server is asked for updates as usual.
 
 ### Billing (P1.13, billing on only)
 - Club managers choose plans with a second factor; club managers and
@@ -683,7 +708,7 @@ Swedish National Cyber Security Centre: what is met, and what is not.
 
   Some routes set their own limit (`@Endpoint({ rateLimit })`: event
   registrations 60, chat messages 120, starting a payment 20, invitation
-  lookups 20). With a login it counts **per account** (the AuthGuard, after
+  lookups 20, giving somebody the test server 20 an hour). With a login it counts **per account** (the AuthGuard, after
   the token is verified), so people behind one address (a hall's Wi-Fi, a
   mobile operator's CGNAT) do not share it, plus a per-IP backstop of 20
   times the limit; without a login it counts per client IP

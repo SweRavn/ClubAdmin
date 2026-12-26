@@ -20,8 +20,14 @@ import { useTranslations } from "use-intl";
 import { useMe } from "../api/queries.ts";
 import { CriticalUpdates } from "../components/app-update.tsx";
 import { BiometricGate, UpdateGate } from "../components/gates.tsx";
+import {
+  BackFromTestServer,
+  TestServerFrame,
+  TestServerRescue,
+} from "../components/test-server.tsx";
 import { acceptLanguage, resolveLocale, resolveTimeZone } from "../i18n/locale.ts";
 import { I18nProvider } from "../i18n/provider.tsx";
+import { ON_TEST_SERVER } from "../server.ts";
 import { ClubProvider, useCurrentClub } from "../state/club.tsx";
 import { SessionProvider, useSession } from "../state/session.tsx";
 import { DensityProvider, ThemeProvider, useNavigationFonts, useTheme } from "../theme.ts";
@@ -31,13 +37,15 @@ export default function RootLayout() {
     // Gestures (swipe actions, P3.1) need the root view.
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <DensityProvider>
-          <SessionProvider>
-            <ClubProvider>
-              <LocaleLayer />
-            </ClubProvider>
-          </SessionProvider>
-        </DensityProvider>
+        <TestServerRescue>
+          <DensityProvider>
+            <SessionProvider>
+              <ClubProvider>
+                <LocaleLayer />
+              </ClubProvider>
+            </SessionProvider>
+          </DensityProvider>
+        </TestServerRescue>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
@@ -67,12 +75,15 @@ function LocaleLayer() {
       look={signedIn && !preferences?.sameColours ? club?.club.look : null}
     >
       <I18nProvider locale={locale} timeZone={timeZone}>
-        <UpdateGate>
-          <BiometricGate>
-            <AppStack />
-            <CriticalUpdates />
-          </BiometricGate>
-        </UpdateGate>
+        <TestServerFrame>
+          <UpdateGate>
+            <BiometricGate>
+              <AppStack />
+              <CriticalUpdates />
+              <BackFromTestServer />
+            </BiometricGate>
+          </UpdateGate>
+        </TestServerFrame>
       </I18nProvider>
     </ThemeProvider>
   );
@@ -87,7 +98,8 @@ function AppStack() {
   const navigationTheme = useMemo(() => ({ ...navigation, fonts }), [navigation, fonts]);
   return (
     <NavigationThemeProvider value={navigationTheme}>
-      <StatusBar style={theme.dark ? "light" : "dark"} />
+      {/* The test server's band has its own (S.4). */}
+      {ON_TEST_SERVER ? null : <StatusBar style={theme.dark ? "light" : "dark"} />}
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.surface },

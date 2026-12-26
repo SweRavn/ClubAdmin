@@ -28,6 +28,7 @@ import { MembershipsModule, MembershipsService } from "../memberships/index.ts";
 import { NotificationsModule, NotificationsService } from "../notifications/index.ts";
 import { PeopleModule, PeopleService } from "../people/index.ts";
 import { RolesModule, RolesService } from "../roles/index.ts";
+import { TestServerModule } from "../test-server/index.ts";
 import { AuthGuard } from "./auth.guard.ts";
 import { DevController } from "./dev.controller.ts";
 import { DevPersonasService } from "./dev-personas.service.ts";
@@ -72,6 +73,7 @@ export class IdentityModule implements OnModuleInit, OnApplicationShutdown {
         MembershipsModule,
         NotificationsModule,
         RolesModule,
+        TestServerModule,
       ],
       controllers: config.DEV_AUTH ? [MeController, DevController] : [MeController],
       providers: [

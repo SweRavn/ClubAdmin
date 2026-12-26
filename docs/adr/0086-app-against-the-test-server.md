@@ -1,7 +1,8 @@
 # 0086 — The app against the test server: a right given in production, an address built in
 
-**Status:** Accepted (2026-12-25, S.4; not built). The maintainer accepted the
-proposals, points marked _chosen here_ among them. Builds on ADR 0028 (the
+**Status:** Accepted (2026-12-25, S.4), built 2026-12-26; what was decided then is
+at the end. The maintainer accepted the proposals, points marked _chosen here_
+among them. Builds on ADR 0028 (the
 app), 0029 (compatibility), 0075 (the test server) and 0084 (operators).
 
 **Context.** The maintainer wants to use the same app against production and
@@ -107,3 +108,31 @@ again and gets new client IDs, the app needs an update over the air.
   two have different runtime versions and would not match, and one app would
   carry untested code into production's data.
 - *A field for any address:* no. Issue 12.
+
+**Built, and decided there (2026-12-26).**
+
+- *An unknown birth date is not an adult.* The right can then not be given, with
+  the same answer as for an address without an account.
+- *A right that ends while the app is open:* the app notices within 24 hours,
+  not only at the next start. An answer that cannot be read, and a server that
+  is down, count as no answer.
+- *"Back" keeps the test server's login and data,* so that a tester can go there
+  and back. Taking the right back, logging out from production, another login
+  in production, seven days without an answer and an app built without the test
+  server delete them: keys first, then the caches, files and the picture cache.
+  What could not be deleted is tried again at each start.
+- *Before the change* the app asks production once more, stores a refresh that
+  is on its way, and gives nobody a token after that. If the refresh takes more
+  than 20 seconds the app stays in production; on the way back it goes anyway.
+- *A notice* takes the app back by itself. *A link* asks first: the phone gives
+  the app the link that opened it again after each start, and going back by
+  itself would then never let the tester in. The path waits in production's
+  part of the secure store, at most ten minutes, and is deleted when it is read.
+- *A code typed by hand* on the test server is taken as the test server's: there
+  are such codes. The page says where a real one belongs.
+- *If the test server's answers stop the app's screens,* the band, "Back" and
+  the question to production are left on a screen of their own.
+- *Updates over the air* are fetched as usual, from the update server; they
+  carry nothing about the person.
+- *The band* takes the room under the phone's status
+  bar, above "update required", the biometric lock and the login too.
