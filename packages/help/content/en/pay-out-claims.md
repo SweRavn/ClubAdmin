@@ -19,6 +19,10 @@ A claim passes two pairs of hands: one approves it, and someone pays it out. Nob
 3. If the team has a cash desk, you can choose “Charge the team’s cash desk”. The team then bears the cost when the claim is paid out.
 4. Choose “Approve”, or reject with a reason the member gets to see.
 
+### Cost centre and project {#booking}
+
+If the club keeps its books in {product}, the claim is booked on the group’s cost centre, and on the project if the member chose one. If that is wrong, choose “Change cost centre and project” at the claim before you approve it. Once the claim is in the books it cannot be changed. Move the cost with a voucher instead.
+
 ## Make a payout {#new}
 
 1. Open “Expenses”, choose the tab “Payouts” and then “New payout”.

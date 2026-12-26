@@ -1408,7 +1408,11 @@
     "hosting_logo_too_large": "The image is too large (at most 2 MB).",
     "hosting_url_invalid": "Enter an address that begins with https://",
     "emails_invalid": "Not all email addresses could be read. Correct those named under the field and try again; nothing else you wrote is lost.",
-    "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards."
+    "emails_too_many": "That is too many email addresses at once. Remove some; you can invite the others afterwards.",
+    "account_kind_unknown": "The number does not say what type of account it is. Choose the type.",
+    "project_invalid": "Choose one of the club’s active projects.",
+    "cost_centre_invalid": "Choose one of the club’s active cost centres.",
+    "claim_booked": "The claim is already in the books. Register a voucher that moves the cost instead."
   },
   "memberExport": {
     "columns": {
@@ -4035,7 +4039,8 @@
       "public_picture_reviewed": "{actor} approved a picture in a post",
       "public_picture_face_hidden": "{actor} hid a face in a picture",
       "public_picture_reported": "A visitor reported a picture on the website",
-      "public_picture_removed": "{actor} removed a picture from a post"
+      "public_picture_removed": "{actor} removed a picture from a post",
+      "expense_claim_accounting_changed": "{actor} changed what a claim is booked on"
     }
   },
   "groupAdmin": {
@@ -6097,6 +6102,23 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "accountOnWeb": "You give the account the club pays to on the web, under My expenses."
+    },
+    "project": {
+      "label": "Project",
+      "hint": "Optional. Choose one only if it belongs to something in particular, such as a cup or a camp.",
+      "none": "No project",
+      "is": "Project: {name}",
+      "all": "All projects",
+      "show": "Show"
+    },
+    "booking": {
+      "change": "Change cost centre and project",
+      "costCentre": "Cost centre",
+      "groupOwn": "The group’s own ({group})",
+      "none": "No cost centre",
+      "costCentreIs": "Cost centre: {name}",
+      "save": "Save",
+      "saved": "The claim is booked on what you chose."
     }
   },
   "duties": {
@@ -6350,7 +6372,10 @@
     "booking_hours": "Closing must be after opening.",
     "booking_end": "The end must be after the start.",
     "emails_invalid": "Something here is not an email address",
-    "emails_too_many": "Too many addresses"
+    "pictures_full": "Too many pictures. An exercise can have at most eight.",
+    "emails_too_many": "Too many addresses",
+    "accounting_code": "Write a code: A–Z, digits, hyphens and underscores, at most 20 characters.",
+    "account_number": "Write digits only, at most ten."
   },
   "administration": {
     "nav": "Administration",
@@ -6845,7 +6870,9 @@
     "tabs": {
       "overview": "Overview",
       "vouchers": "Vouchers",
-      "reports": "Reports"
+      "reports": "Reports",
+      "accounts": "Chart of accounts",
+      "objects": "Cost centres and projects"
     },
     "yearStatuses": {
       "open": "Open",
@@ -6931,7 +6958,11 @@
       "addLine": "Add a line",
       "removeLine": "Remove the line",
       "balanceHint": "Debit and credit must be equal before the voucher can be posted.",
-      "saveDraft": "Save as draft"
+      "saveDraft": "Save as draft",
+      "noObjects": "Do you want to follow costs per team or per event? Add cost centres and projects, and you can choose them on every line.",
+      "missing": "Is something missing from the lists?",
+      "toAccounts": "Chart of accounts",
+      "toObjects": "Cost centres and projects"
     },
     "voucher": {
       "title": "Voucher",
@@ -6994,7 +7025,10 @@
       "vatCode": "VAT code",
       "vatBase": "Base",
       "vat": "VAT",
-      "vatNet": "To pay (negative: to get back): {amount}"
+      "vatNet": "To pay (negative: to get back): {amount}",
+      "filteredCostCentre": "Cost centre: {name}",
+      "filteredProject": "Project: {name}",
+      "manageObjects": "Cost centres and projects"
     },
     "yearPage": {
       "title": "Fiscal year",
@@ -7102,6 +7136,128 @@
       "exportTitle": "SIE file",
       "exportIntro": "The year as a SIE 4 file for the auditor or another program (needs a second factor).",
       "export": "Download the SIE file"
+    },
+    "accountKinds": {
+      "asset": "Asset",
+      "liability": "Liability",
+      "equity": "Equity",
+      "income": "Income",
+      "expense": "Cost"
+    },
+    "postingRoles": {
+      "cash": "cash",
+      "bank": "payments to and from the bank",
+      "receivables": "invoiced fees not yet paid",
+      "payables": "owed to suppliers",
+      "member_payables": "expense claims to repay",
+      "prepaid_income": "fees paid in advance",
+      "output_vat_25": "VAT on sales, 25 %",
+      "output_vat_15": "VAT on sales, 15 %",
+      "output_vat_12": "VAT on sales, 12 %",
+      "output_vat_6": "VAT on sales, 6 %",
+      "input_vat": "VAT on purchases",
+      "vat_settlement": "VAT to settle",
+      "retained_result": "result of earlier years",
+      "year_result": "result for the year",
+      "result_transfer": "the year-end closing",
+      "membership_fees": "membership fees",
+      "training_fees": "training fees",
+      "event_fees": "sign-up fees for events",
+      "other_income": "other income",
+      "exchange_gain": "exchange gains",
+      "exchange_loss": "exchange losses",
+      "bank_charges": "bank charges",
+      "mileage": "mileage",
+      "other_costs": "other costs",
+      "cash_desk_income": "the team cash desks' income",
+      "cash_desk_contributions": "team contributions",
+      "cash_desk_costs": "the team cash desks' costs, and claims without an account of their own",
+      "duty_buyouts": "duties bought out",
+      "payer_credits": "payers' credits"
+    },
+    "dimensions": {
+      "title": "Account, cost centre and project: what is the difference?",
+      "account": "The account says what the money went to: hall rent, referees, balls. Every line of a voucher has an account.",
+      "costCentre": "The cost centre says who it is for: a team, a section or the office. It stays year after year.",
+      "project": "The project says which particular undertaking it is for: a cup, a camp, a renovation. It has a beginning and an end.",
+      "together": "A line can have all three at once: referees (account) for F2017 (cost centre) at the autumn cup (project). The cost centre and the project are optional."
+    },
+    "chart": {
+      "title": "Chart of accounts",
+      "intro": "The club's accounts in number order. Add your own, rename them and make those you do not use inactive.",
+      "search": "Search by number or name",
+      "searchSubmit": "Search",
+      "clear": "Show all",
+      "none": "No accounts found.",
+      "add": "Add an account",
+      "number": "Account number",
+      "name": "Name",
+      "kind": "Type",
+      "kindFromNumber": "Suggest from the number",
+      "kindHint": {
+        "SE": "The first digit decides: 1 assets, 2 liabilities and equity, 3 income, 4–7 costs, 8 interest and year-end closing.",
+        "NO": "The first digit decides: 1 assets, 2 liabilities and equity, 3 income, 4–7 costs, 8 financial items."
+      },
+      "vatCode": "VAT code",
+      "noVatCode": "None",
+      "addSubmit": "Add the account",
+      "edit": "Edit",
+      "editName": "Edit {number}",
+      "save": "Save",
+      "deactivate": "Make inactive",
+      "activate": "Make active",
+      "inactive": "Inactive",
+      "delete": "Delete the account",
+      "deleteHint": "The account has never been used and can be deleted.",
+      "usedHint": "The account has been used and is therefore kept. Make it inactive if it should no longer be offered.",
+      "roleHint": "The account is needed: {product} posts to it by itself. You can rename it, but not make it inactive or delete it.",
+      "roles": "Posted automatically: {roles}",
+      "vatTag": "VAT: {name}",
+      "currencyTag": "Kept in {currency}",
+      "ledger": "Ledger",
+      "notices": {
+        "added": "The account was added.",
+        "saved": "The account was saved.",
+        "deleted": "The account was deleted."
+      }
+    },
+    "objects": {
+      "title": "Cost centres and projects",
+      "intro": "Follow income and costs per team, section or event. Choose them on the lines when you register a voucher, then filter the reports.",
+      "costCentres": "Cost centres",
+      "noCostCentres": "There are no cost centres yet.",
+      "projects": "Projects",
+      "noProjects": "There are no projects yet.",
+      "forGroups": "Cost centres for groups",
+      "forGroupsIntro": "These groups have no cost centre. Teams are placed under their section. Otherwise each is created the first time something is posted for the group.",
+      "forGroupsSubmit": "Create cost centres",
+      "addCostCentre": "Add a cost centre",
+      "addCostCentreSubmit": "Add the cost centre",
+      "addProject": "Add a project",
+      "addProjectSubmit": "Add the project",
+      "name": "Name",
+      "code": "Code",
+      "codeHint": "A short code for reports and SIE files. Leave it empty to make it from the name.",
+      "codeRule": "A–Z, digits, hyphens and underscores.",
+      "group": "Group",
+      "noGroup": "No group",
+      "event": "Event",
+      "noEvent": "No event",
+      "groupTag": "Group",
+      "eventTag": "Event",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "editName": "Edit {name}",
+      "save": "Save",
+      "activate": "Make active",
+      "deactivate": "Make inactive",
+      "report": "Income and costs",
+      "notices": {
+        "cost_centre": "The cost centre was added.",
+        "project": "The project was added.",
+        "saved": "Saved.",
+        "created": "{count, plural, =0 {The groups already have cost centres.} one {# cost centre was created.} other {# cost centres were created.}}"
+      }
     }
   },
   "payments": {
@@ -9010,6 +9166,40 @@
     "manageOnWeb": "Add and change the club's badges on the web.",
     "everyoneIn": "Everyone in {name}"
   },
+  "editor": {
+    "toolbar": "Formatting: {field}",
+    "heading": "Heading",
+    "subheading": "Subheading",
+    "strong": "Bold",
+    "strongSign": "B",
+    "em": "Italic",
+    "emSign": "I",
+    "bullets": "Bulleted list",
+    "numbers": "Numbered list",
+    "undo": "Undo",
+    "redo": "Redo",
+    "link": "Link",
+    "linkAddress": "Web address or email address",
+    "linkText": "Text to show",
+    "linkWrong": "Enter a web address, for example https://example.org, or an email address.",
+    "linkRemove": "Remove the link",
+    "picture": "Picture",
+    "pictureChoose": "Choose a picture",
+    "pictureHelp": "JPEG, PNG or WebP, at most {mb} MB. You can also drag or paste a picture into the text.",
+    "pictureKnown": "Or use one that is already here",
+    "pictureNumber": "Picture {number}",
+    "pictureNone": "Choose a picture first.",
+    "pictureRemove": "Remove the picture from the text",
+    "picturesFull": "There is room for at most {max} pictures here. Remove one first.",
+    "alt": "Describe the picture for those who cannot see it",
+    "altMissing": "Picture without a description",
+    "insert": "Insert",
+    "uploading": "Uploading …",
+    "done": "Done",
+    "cancel": "Cancel",
+    "tooLong": "The text does not fit. The field holds at most {max} characters.",
+    "hint": "Write **bold** with two asterisks and *italic* with one. Start lines with - or 1. for a list. A line that starts with ![ is a picture; leave it as it is."
+  },
   "training": {
     "title": "Training library",
     "intro": "Exercises and training sessions written by the club's leaders. Copy what you want to use and make it your own.",
@@ -9089,7 +9279,6 @@
       "area": "Area",
       "tags": "Part of training"
     },
-    "markdownHint": "Write **bold** with two asterisks. Start lines with - or 1. for a list.",
     "noNames": "Do not write the names of children.",
     "years": {
       "range": "{from, number}–{to, number} years",
@@ -9109,6 +9298,9 @@
     "pictureUpload": "Add the picture",
     "pictureChoose": "Choose a drawing or a photo",
     "pictureHelp": "JPEG, PNG or WebP, at most {mb} MB. Do not show anyone who can be recognised.",
+    "pictureRule": "Do not show anyone who can be recognised.",
+    "picturesBeside": "Pictures before the text",
+    "picturesBesideHint": "These pictures are shown at the top of the exercise. A picture that belongs at a certain place is added in the text.",
     "pictureProcessing": "The picture is being checked. It appears in a moment.",
     "pictureFailed": "The picture could not be used. Remove it and try another.",
     "pictureRemove": "Remove picture {number, number}",
@@ -9142,7 +9334,7 @@
     "newMinutes": "Minutes",
     "blocksFull": "A session can have at most {max, number} parts.",
     "create": "Save draft",
-    "createHint": "You can add pictures when the exercise is saved.",
+    "createHint": "You add pictures directly in the text.",
     "createSessionHint": "You add the exercises in the next step.",
     "save": "Save",
     "saved": "Saved.",
@@ -9999,6 +10191,10 @@
     },
     "club": {
       "setup": "Eight short steps for a new club. Skip what you do not need and go on later: the guide remembers what is done."
+    },
+    "accounting": {
+      "accounts": "The chart of accounts is the list of the club's accounts. An account says what the money went to, such as hall rent or referees.",
+      "objects": "A cost centre shows who a cost is for, such as a team. A project shows which undertaking it belongs to, such as a cup."
     }
   },
   "budgets": {
@@ -11064,6 +11260,14 @@
       "opsBilling": {
         "title": "The clubs’ subscriptions",
         "words": "operator billing"
+      },
+      "clubAccounts": {
+        "title": "Chart of accounts: add and change accounts",
+        "words": "account new account number ledger bookkeeping"
+      },
+      "clubAccountingObjects": {
+        "title": "Cost centres and projects in the books",
+        "words": "cost centre project profit centre dimension object cup team bookkeeping"
       }
     }
   },

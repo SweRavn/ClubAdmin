@@ -5,7 +5,6 @@
 import { enumKey } from "@laganda/i18n";
 import {
   ACCOUNTING_REPORTS,
-  type AccountingObject,
   type AccountingReport,
   type BalanceSheet,
   type IncomeStatement,
@@ -20,9 +19,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   accountingAccess,
+  centreTree,
   defaultYear,
   formatDay,
   formatMinor,
+  objectLabel,
   yearLabel,
 } from "../../../../../../components/accounting.tsx";
 import { inputClass, secondaryButtonClass } from "../../../../../../components/action-form.tsx";
@@ -101,6 +102,21 @@ export default async function ReportsPage({ params, searchParams }: Props) {
   // report on a cost centre totals those below it too.
   const centres = centreTree(objects.items.filter((o) => o.dimension === "cost_centre"));
   const projects = objects.items.filter((o) => o.dimension === "project");
+  const chosen = (id: string | null) =>
+    id ? (objects.items.find((o) => o.id === id) ?? null) : null;
+  const centre = chosen(reportQuery.get("costCentreId"));
+  const project = chosen(reportQuery.get("projectId"));
+  // From a sum to the lines behind it, for the same period, cost centre and project.
+  const ledgerHref = (accountId: string) => {
+    const q = new URLSearchParams(reportQuery);
+    q.set("report", "ledger");
+    q.set("accountId", accountId);
+    if (q.has("date")) {
+      q.set("to", q.get("date") ?? "");
+      q.delete("date");
+    }
+    return `/clubs/${club.id}/accounting/reports?${q}`;
+  };
 
   return (
     <div className="space-y-6" data-testid="reports-page">
@@ -168,7 +184,7 @@ export default async function ReportsPage({ params, searchParams }: Props) {
                 {centres.map(({ object: o, level }) => (
                   <option key={o.id} value={o.id}>
                     {"\u00a0\u00a0".repeat(level)}
-                    {o.code} {o.name}
+                    {objectLabel(o)}
                   </option>
                 ))}
               </select>
@@ -181,7 +197,7 @@ export default async function ReportsPage({ params, searchParams }: Props) {
                 <option value="" />
                 {projects.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {o.code} {o.name}
+                    {objectLabel(o)}
                   </option>
                 ))}
               </select>
@@ -192,7 +208,12 @@ export default async function ReportsPage({ params, searchParams }: Props) {
               {t("accounting.show")}
             </button>
           </div>
-          <p className="text-sm text-muted sm:col-span-4">{t("accounting.reports.filtersHint")}</p>
+          <p className="text-sm text-muted sm:col-span-4">
+            {t("accounting.reports.filtersHint")}{" "}
+            <TextLink href={`/clubs/${club.id}/accounting/objects`}>
+              {t("accounting.reports.manageObjects")}
+            </TextLink>
+          </p>
         </form>
       ) : (
         <p>{t("accounting.noYears")}</p>
@@ -206,6 +227,16 @@ export default async function ReportsPage({ params, searchParams }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">
               {t(enumKey("accounting.reports.names", report))} · {yearLabel(year)}
+              {centre ? (
+                <span className="block text-base font-normal" data-testid="report-cost-centre">
+                  {t("accounting.reports.filteredCostCentre", { name: objectLabel(centre) })}
+                </span>
+              ) : null}
+              {project ? (
+                <span className="block text-base font-normal" data-testid="report-project">
+                  {t("accounting.reports.filteredProject", { name: objectLabel(project) })}
+                </span>
+              ) : null}
             </h2>
             <form method="post" action={`/clubs/${club.id}/accounting/download`}>
               <input type="hidden" name="csrf" value={session.record.csrf} />
@@ -226,6 +257,7 @@ export default async function ReportsPage({ params, searchParams }: Props) {
             money={money}
             locale={locale}
             clubId={club.id}
+            ledgerHref={ledgerHref}
           />
         </section>
       ) : null}
@@ -242,14 +274,21 @@ async function ReportBody({
   money,
   locale,
   clubId,
+  ledgerHref,
 }: {
   report: AccountingReport;
   data: unknown;
   money: (minor: number) => string;
   locale: string;
   clubId: string;
+  ledgerHref: (accountId: string) => string;
 }) {
   const t = await getTranslations();
+  const ledgerLink = (a: { id: string; number: string; name: string }) => (
+    <TextLink href={ledgerHref(a.id)}>
+      {a.number} {a.name}
+    </TextLink>
+  );
   const voucherLink = (id: string, label: string) => (
     <TextLink href={`/clubs/${clubId}/accounting/vouchers/${id}`}>{label}</TextLink>
   );
@@ -271,9 +310,7 @@ async function ReportBody({
             <tbody className="divide-y divide-border">
               {tb.rows.map((r) => (
                 <tr key={r.account.id}>
-                  <td className={th}>
-                    {r.account.number} {r.account.name}
-                  </td>
+                  <td className={th}>{ledgerLink(r.account)}</td>
                   <td className={num}>{money(r.openingMinor)}</td>
                   <td className={num}>{money(r.debitMinor)}</td>
                   <td className={num}>{money(r.creditMinor)}</td>
@@ -319,9 +356,7 @@ async function ReportBody({
                 </tr>
                 {s.accounts.map((a) => (
                   <tr key={a.account.id}>
-                    <td className={th}>
-                      {a.account.number} {a.account.name}
-                    </td>
+                    <td className={th}>{ledgerLink(a.account)}</td>
                     <td className={num}>{money(a.amountMinor)}</td>
                     {comparison ? (
                       <td className={num}>
@@ -473,25 +508,4 @@ async function ReportBody({
       );
     }
   }
-}
-
-/** Cost centres depth first under their parents (a parent missing from the list: at the top). */
-function centreTree(
-  centres: readonly AccountingObject[],
-): { object: AccountingObject; level: number }[] {
-  const ids = new Set(centres.map((c) => c.id));
-  const children = new Map<string | null, AccountingObject[]>();
-  for (const c of centres) {
-    const parent = c.parentId && ids.has(c.parentId) ? c.parentId : null;
-    children.set(parent, [...(children.get(parent) ?? []), c]);
-  }
-  const out: { object: AccountingObject; level: number }[] = [];
-  const walk = (parent: string | null, level: number) => {
-    for (const c of children.get(parent) ?? []) {
-      out.push({ object: c, level });
-      if (level < 10) walk(c.id, level + 1);
-    }
-  };
-  walk(null, 0);
-  return out;
 }

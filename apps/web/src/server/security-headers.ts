@@ -69,9 +69,16 @@ export function contentSecurityPolicy({
   }
   if (!development) {
     // DOM script sinks (innerHTML, script.src, eval) only through these
-    // policies: Next.js and its bundler's chunk loader.
+    // policies: Next.js and its bundler's chunk loader, and, on signed-in
+    // pages, the text editor (ADR 0088), which reads pasted rich text in a
+    // document of its own that runs no scripts and fetches nothing.
     directives["require-trusted-types-for"] = ["'script'"];
-    directives["trusted-types"] = ["nextjs", "nextjs#bundler", "'allow-duplicates'"];
+    directives["trusted-types"] = [
+      "nextjs",
+      "nextjs#bundler",
+      ...(publicPage ? [] : ["ProseMirrorClipboard"]),
+      "'allow-duplicates'",
+    ];
   }
   return Object.entries(directives)
     .map(([name, values]) => [name, ...values].join(" "))

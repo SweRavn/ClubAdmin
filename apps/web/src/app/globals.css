@@ -37,6 +37,39 @@
     display: none;
   }
 }
+/* How to write a formatted text by hand: where there is no editor (ADR 0088). */
+@media (scripting: enabled) {
+  .without-script {
+    display: none;
+  }
+}
+
+/*
+ * The text editor (ADR 0088): what ProseMirror needs, and the ring of the
+ * field around its toolbar and its text together.
+ */
+.ca-editor:has(.ca-text:focus) {
+  outline: 2px solid var(--ca-focus);
+  outline-offset: 2px;
+}
+.ca-editor:has(textarea[aria-invalid="true"]) {
+  border-color: var(--ca-protected);
+}
+.ca-text .ProseMirror-selectednode {
+  outline: 2px solid var(--ca-accent);
+  outline-offset: 2px;
+}
+.ca-text.ProseMirror-hideselection {
+  caret-color: transparent;
+}
+.ca-text.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.ca-text img.ProseMirror-separator {
+  display: inline !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
 
 /*
  * A form saved in place (ADR 0055, rule 10). The save button of a form that

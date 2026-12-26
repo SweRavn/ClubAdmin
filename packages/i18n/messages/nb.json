@@ -1408,7 +1408,11 @@
     "hosting_logo_too_large": "Bildet er for stort (høyst 2 MB).",
     "hosting_url_invalid": "Skriv en adresse som begynner med https://",
     "emails_invalid": "Ikke alle e-postadressene kunne leses. Rett dem som står under feltet, og prøv igjen; ingenting annet du skrev er borte.",
-    "emails_too_many": "Det er for mange e-postadresser på en gang. Fjern noen; de andre kan dere invitere etterpå."
+    "emails_too_many": "Det er for mange e-postadresser på en gang. Fjern noen; de andre kan dere invitere etterpå.",
+    "account_kind_unknown": "Nummeret sier ikke hvilken type konto det er. Velg type.",
+    "project_invalid": "Velg et av klubbens aktive prosjekter.",
+    "cost_centre_invalid": "Velg et av klubbens aktive kostnadssteder.",
+    "claim_booked": "Utlegget er allerede bokført. Lag et bilag som flytter kostnaden i stedet."
   },
   "memberExport": {
     "columns": {
@@ -4035,7 +4039,8 @@
       "public_picture_reviewed": "{actor} godkjente et bilde i et innlegg",
       "public_picture_face_hidden": "{actor} skjulte et ansikt på et bilde",
       "public_picture_reported": "En besøkende meldte fra om et bilde på nettsiden",
-      "public_picture_removed": "{actor} fjernet et bilde fra et innlegg"
+      "public_picture_removed": "{actor} fjernet et bilde fra et innlegg",
+      "expense_claim_accounting_changed": "{actor} endret hva et utlegg bokføres på"
     }
   },
   "groupAdmin": {
@@ -6097,6 +6102,23 @@
       "addLine": "Legg til en linje",
       "removeLine": "Fjern linjen",
       "accountOnWeb": "Kontoen klubben betaler til, oppgir du på nettet, under Mine utlegg."
+    },
+    "project": {
+      "label": "Prosjekt",
+      "hint": "Valgfritt. Velg ett bare hvis det hører til noe spesielt, som en cup eller en leir.",
+      "none": "Ikke noe prosjekt",
+      "is": "Prosjekt: {name}",
+      "all": "Alle prosjekter",
+      "show": "Vis"
+    },
+    "booking": {
+      "change": "Endre kostnadssted og prosjekt",
+      "costCentre": "Kostnadssted",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Ikke noe kostnadssted",
+      "costCentreIs": "Kostnadssted: {name}",
+      "save": "Lagre",
+      "saved": "Utlegget bokføres på det du valgte."
     }
   },
   "duties": {
@@ -6350,7 +6372,10 @@
     "booking_hours": "Stengetiden må være etter åpningstiden.",
     "booking_end": "Slutten må være etter starten.",
     "emails_invalid": "Her er det noe som ikke er en e-postadresse",
-    "emails_too_many": "For mange adresser"
+    "pictures_full": "For mange bilder. En øvelse kan ha høyst åtte.",
+    "emails_too_many": "For mange adresser",
+    "accounting_code": "Skriv en kode: A–Z, sifre, bindestrek og understrek, høyst 20 tegn.",
+    "account_number": "Skriv bare sifre, høyst ti."
   },
   "administration": {
     "nav": "Administrasjon",
@@ -6845,7 +6870,9 @@
     "tabs": {
       "overview": "Oversikt",
       "vouchers": "Bilag",
-      "reports": "Rapporter"
+      "reports": "Rapporter",
+      "accounts": "Kontoplan",
+      "objects": "Kostnadssteder og prosjekter"
     },
     "yearStatuses": {
       "open": "Åpent",
@@ -6931,7 +6958,11 @@
       "addLine": "Legg til linje",
       "removeLine": "Fjern linjen",
       "balanceHint": "Debet og kredit må være like før bilaget kan bokføres.",
-      "saveDraft": "Lagre som utkast"
+      "saveDraft": "Lagre som utkast",
+      "noObjects": "Vil du følge kostnader per lag eller per arrangement? Legg til kostnadssteder og prosjekter, så kan du velge dem på hver linje.",
+      "missing": "Mangler det noe å velge?",
+      "toAccounts": "Kontoplan",
+      "toObjects": "Kostnadssteder og prosjekter"
     },
     "voucher": {
       "title": "Bilag",
@@ -6994,7 +7025,10 @@
       "vatCode": "Mva-kode",
       "vatBase": "Grunnlag",
       "vat": "Mva",
-      "vatNet": "Å betale (negativt: til gode): {amount}"
+      "vatNet": "Å betale (negativt: til gode): {amount}",
+      "filteredCostCentre": "Kostnadssted: {name}",
+      "filteredProject": "Prosjekt: {name}",
+      "manageObjects": "Kostnadssteder og prosjekter"
     },
     "yearPage": {
       "title": "Regnskapsår",
@@ -7102,6 +7136,128 @@
       "exportTitle": "SIE-fil",
       "exportIntro": "Året som SIE 4-fil til revisoren eller et annet program (krever tofaktorinnlogging).",
       "export": "Last ned SIE-filen"
+    },
+    "accountKinds": {
+      "asset": "Eiendel",
+      "liability": "Gjeld",
+      "equity": "Egenkapital",
+      "income": "Inntekt",
+      "expense": "Kostnad"
+    },
+    "postingRoles": {
+      "cash": "kontanter",
+      "bank": "betalinger i banken",
+      "receivables": "fakturerte avgifter som ikke er betalt",
+      "payables": "gjeld til leverandører",
+      "member_payables": "utlegg som skal betales tilbake",
+      "prepaid_income": "avgifter betalt på forskudd",
+      "output_vat_25": "mva på salg, 25 %",
+      "output_vat_15": "mva på salg, 15 %",
+      "output_vat_12": "mva på salg, 12 %",
+      "output_vat_6": "mva på salg, 6 %",
+      "input_vat": "mva på kjøp",
+      "vat_settlement": "mva til oppgjør",
+      "retained_result": "resultat fra tidligere år",
+      "year_result": "årsresultatet",
+      "result_transfer": "årsavslutningen",
+      "membership_fees": "medlemskontingent",
+      "training_fees": "treningsavgifter",
+      "event_fees": "påmeldingsavgifter til arrangementer",
+      "other_income": "andre inntekter",
+      "exchange_gain": "valutagevinster",
+      "exchange_loss": "valutatap",
+      "bank_charges": "bankgebyrer",
+      "mileage": "kjøregodtgjørelse",
+      "other_costs": "andre kostnader",
+      "cash_desk_income": "lagkassenes inntekter",
+      "cash_desk_contributions": "lagbidrag",
+      "cash_desk_costs": "lagkassenes kostnader og utlegg uten egen konto",
+      "duty_buyouts": "frikjøp fra vakter",
+      "payer_credits": "betalernes tilgodehavender"
+    },
+    "dimensions": {
+      "title": "Konto, kostnadssted og prosjekt: hva er forskjellen?",
+      "account": "Kontoen sier hva pengene gikk til: halleie, dommere, baller. Hver linje i et bilag har en konto.",
+      "costCentre": "Kostnadsstedet sier hvem det gjelder: et lag, en seksjon eller kontoret. Det består år etter år.",
+      "project": "Prosjektet sier hvilken særskilt satsing det gjelder: en cup, en leir, en oppussing. Det har en begynnelse og en slutt.",
+      "together": "En linje kan ha alle tre samtidig: dommere (konto) for F2017 (kostnadssted) under høstcupen (prosjekt). Kostnadssted og prosjekt er valgfrie."
+    },
+    "chart": {
+      "title": "Kontoplan",
+      "intro": "Klubbens kontoer i nummerrekkefølge. Legg til egne kontoer, gi dem nye navn og gjør dem du ikke bruker, inaktive.",
+      "search": "Søk på nummer eller navn",
+      "searchSubmit": "Søk",
+      "clear": "Vis alle",
+      "none": "Ingen kontoer funnet.",
+      "add": "Legg til konto",
+      "number": "Kontonummer",
+      "name": "Navn",
+      "kind": "Type",
+      "kindFromNumber": "Foreslå ut fra nummeret",
+      "kindHint": {
+        "SE": "Det første sifferet avgjør: 1 eiendeler, 2 gjeld og egenkapital, 3 inntekter, 4–7 kostnader, 8 renter og årsavslutning.",
+        "NO": "Det første sifferet avgjør: 1 eiendeler, 2 gjeld og egenkapital, 3 inntekter, 4–7 kostnader, 8 finansposter."
+      },
+      "vatCode": "Mva-kode",
+      "noVatCode": "Ingen",
+      "addSubmit": "Legg til kontoen",
+      "edit": "Endre",
+      "editName": "Endre {number}",
+      "save": "Lagre",
+      "deactivate": "Gjør inaktiv",
+      "activate": "Gjør aktiv",
+      "inactive": "Inaktiv",
+      "delete": "Slett kontoen",
+      "deleteHint": "Kontoen har aldri vært brukt og kan slettes.",
+      "usedHint": "Kontoen har vært brukt og beholdes derfor. Gjør den inaktiv hvis den ikke skal kunne velges lenger.",
+      "roleHint": "Kontoen trengs: {product} bokfører selv på den. Du kan gi den nytt navn, men ikke gjøre den inaktiv eller slette den.",
+      "roles": "Bokføres automatisk: {roles}",
+      "vatTag": "Mva: {name}",
+      "currencyTag": "Føres i {currency}",
+      "ledger": "Hovedbok",
+      "notices": {
+        "added": "Kontoen er lagt til.",
+        "saved": "Kontoen er lagret.",
+        "deleted": "Kontoen er slettet."
+      }
+    },
+    "objects": {
+      "title": "Kostnadssteder og prosjekter",
+      "intro": "Følg inntekter og kostnader per lag, seksjon eller arrangement. Velg dem på linjene når du bokfører, og filtrer deretter rapportene.",
+      "costCentres": "Kostnadssteder",
+      "noCostCentres": "Det finnes ingen kostnadssteder ennå.",
+      "projects": "Prosjekter",
+      "noProjects": "Det finnes ingen prosjekter ennå.",
+      "forGroups": "Kostnadssteder for grupper",
+      "forGroupsIntro": "Disse gruppene har ikke noe kostnadssted. Lag havner under seksjonen sin. Ellers opprettes de første gang noe bokføres på gruppen.",
+      "forGroupsSubmit": "Opprett kostnadssteder",
+      "addCostCentre": "Legg til kostnadssted",
+      "addCostCentreSubmit": "Legg til kostnadsstedet",
+      "addProject": "Legg til prosjekt",
+      "addProjectSubmit": "Legg til prosjektet",
+      "name": "Navn",
+      "code": "Kode",
+      "codeHint": "Kort kode for rapporter og SIE-filer. La feltet stå tomt, så lages den av navnet.",
+      "codeRule": "A–Z, sifre, bindestrek og understrek.",
+      "group": "Gruppe",
+      "noGroup": "Ingen gruppe",
+      "event": "Arrangement",
+      "noEvent": "Ikke noe arrangement",
+      "groupTag": "Gruppe",
+      "eventTag": "Arrangement",
+      "inactive": "Inaktivt",
+      "edit": "Endre",
+      "editName": "Endre {name}",
+      "save": "Lagre",
+      "activate": "Gjør aktivt",
+      "deactivate": "Gjør inaktivt",
+      "report": "Inntekter og kostnader",
+      "notices": {
+        "cost_centre": "Kostnadsstedet er lagt til.",
+        "project": "Prosjektet er lagt til.",
+        "saved": "Lagret.",
+        "created": "{count, plural, =0 {Gruppene har allerede kostnadssteder.} one {# kostnadssted ble opprettet.} other {# kostnadssteder ble opprettet.}}"
+      }
     }
   },
   "payments": {
@@ -9010,6 +9166,40 @@
     "manageOnWeb": "Legg til og endre foreningens merker på nettet.",
     "everyoneIn": "Alle i {name}"
   },
+  "editor": {
+    "toolbar": "Formatering: {field}",
+    "heading": "Overskrift",
+    "subheading": "Underoverskrift",
+    "strong": "Fet",
+    "strongSign": "F",
+    "em": "Kursiv",
+    "emSign": "K",
+    "bullets": "Punktliste",
+    "numbers": "Nummerert liste",
+    "undo": "Angre",
+    "redo": "Gjør om",
+    "link": "Lenke",
+    "linkAddress": "Nettadresse eller e-postadresse",
+    "linkText": "Tekst som vises",
+    "linkWrong": "Skriv en nettadresse, for eksempel https://example.org, eller en e-postadresse.",
+    "linkRemove": "Fjern lenken",
+    "picture": "Bilde",
+    "pictureChoose": "Velg et bilde",
+    "pictureHelp": "JPEG, PNG eller WebP, høyst {mb} MB. Du kan også dra eller lime inn et bilde i teksten.",
+    "pictureKnown": "Eller bruk et som allerede finnes her",
+    "pictureNumber": "Bilde {number}",
+    "pictureNone": "Velg et bilde først.",
+    "pictureRemove": "Fjern bildet fra teksten",
+    "picturesFull": "Her er det plass til høyst {max} bilder. Fjern et først.",
+    "alt": "Beskriv bildet for den som ikke ser det",
+    "altMissing": "Bilde uten beskrivelse",
+    "insert": "Sett inn",
+    "uploading": "Laster opp …",
+    "done": "Ferdig",
+    "cancel": "Avbryt",
+    "tooLong": "Det er ikke plass til teksten. Feltet rommer høyst {max} tegn.",
+    "hint": "Skriv **fet skrift** med to stjerner og *kursiv* med én. Begynn linjer med - eller 1. for en liste. En linje som begynner med ![ er et bilde; la den stå som den er."
+  },
   "training": {
     "title": "Treningsbank",
     "intro": "Øvelser og treningsøkter som klubbens ledere har skrevet. Kopier det du vil bruke, og gjør det til ditt.",
@@ -9089,7 +9279,6 @@
       "area": "Område",
       "tags": "Del av treningen"
     },
-    "markdownHint": "Skriv **fet skrift** med to stjerner. Begynn linjer med - eller 1. for en liste.",
     "noNames": "Ikke skriv navn på barn.",
     "years": {
       "range": "{from, number}–{to, number} år",
@@ -9109,6 +9298,9 @@
     "pictureUpload": "Legg til bildet",
     "pictureChoose": "Velg en tegning eller et bilde",
     "pictureHelp": "JPEG, PNG eller WebP, høyst {mb} MB. Ikke vis personer som kan kjennes igjen.",
+    "pictureRule": "Ikke vis personer som kan kjennes igjen.",
+    "picturesBeside": "Bilder før teksten",
+    "picturesBesideHint": "Disse bildene vises øverst i øvelsen. Et bilde som skal stå på et bestemt sted, legger du inn i teksten.",
     "pictureProcessing": "Bildet kontrolleres. Det vises om en liten stund.",
     "pictureFailed": "Bildet kunne ikke brukes. Fjern det og prøv et annet.",
     "pictureRemove": "Fjern bilde {number, number}",
@@ -9142,7 +9334,7 @@
     "newMinutes": "Minutter",
     "blocksFull": "En økt kan ha høyst {max, number} deler.",
     "create": "Lagre utkast",
-    "createHint": "Du kan legge til bilder når øvelsen er lagret.",
+    "createHint": "Bilder legger du inn direkte i teksten.",
     "createSessionHint": "Du legger til øvelsene i neste steg.",
     "save": "Lagre",
     "saved": "Lagret.",
@@ -9999,6 +10191,10 @@
     },
     "club": {
       "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig."
+    },
+    "accounting": {
+      "accounts": "Kontoplanen er listen over klubbens kontoer. En konto sier hva pengene gikk til, for eksempel halleie eller dommere.",
+      "objects": "Et kostnadssted viser hvem en kostnad gjelder, for eksempel et lag. Et prosjekt viser hvilken satsing den hører til, for eksempel en cup."
     }
   },
   "budgets": {
@@ -11064,6 +11260,14 @@
       "opsBilling": {
         "title": "Klubbenes abonnementer",
         "words": "operatør drift fakturering"
+      },
+      "clubAccounts": {
+        "title": "Kontoplan: legge til og endre kontoer",
+        "words": "konto ny konto kontonummer ns 4102 regnskap"
+      },
+      "clubAccountingObjects": {
+        "title": "Kostnadssteder og prosjekter i regnskapet",
+        "words": "kostnadssted prosjekt resultatenhet dimensjon avdeling cup lag regnskap"
       }
     }
   },

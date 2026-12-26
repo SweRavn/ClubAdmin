@@ -37,6 +37,7 @@ import {
   categoryName,
   ReceiptState,
 } from "../../../../../components/cash-desks.tsx";
+import { ProjectField } from "../../../../../components/expenses.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
 import {
@@ -347,6 +348,11 @@ export default async function GroupCashDeskPage({ params, searchParams }: Props)
               <input name="payee" maxLength={100} className={inputClass} />
               <span className="block text-xs text-muted">{t("cashDesks.record.payeeHelp")}</span>
             </label>
+            {view.projects.length > 0 ? (
+              <div className="sm:col-span-2">
+                <ProjectField projects={view.projects} />
+              </div>
+            ) : null}
             <label className="space-y-1 sm:col-span-2">
               <span className="block text-sm">{t("cashDesks.record.receipt")}</span>
               <input
@@ -685,6 +691,11 @@ async function EntryRow({
       <p className="flex flex-wrap gap-x-3 text-muted">
         <span>{t(enumKey("cashDesks.kinds", e.kind))}</span>
         {category ? <span>{categoryName(category, locale)}</span> : null}
+        {e.project ? (
+          <span data-testid="cash-entry-project">
+            {t("expenses.project.is", { name: e.project.name })}
+          </span>
+        ) : null}
         <ReceiptState entry={e} clubId={clubId} back={backPath} />
         {e.person ? (
           <span>

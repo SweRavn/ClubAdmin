@@ -330,6 +330,8 @@ test("keyboard: the submenu about oneself", async ({ browser }) => {
   await page.keyboard.press("ArrowRight");
   await expect(sub.getByRole("menuitem").first()).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  // The menu moves the focus just after the key: a second press before that is lost.
+  await expect(sub.getByRole("menuitem").nth(1)).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(sub.getByRole("menuitem", { name: "Storlekar" })).toBeFocused();
   await page.keyboard.press("Enter");

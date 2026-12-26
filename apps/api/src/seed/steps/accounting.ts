@@ -6,7 +6,8 @@
 //   in SEK (cash method, VAT off) with about 30 posted vouchers over the
 //   past months (membership fees, LOK grant, hall rent, cup fees, equipment,
 //   one in DKK for a Danish cup, one reversed), two drafts waiting, cost
-//   centres for its groups and a locked month. Sara (treasurer) asked to
+//   centres for its groups, two projects (the autumn cup, linked to its
+//   event, and the cup in Odense) and a locked month. Sara (treasurer) asked to
 //   reopen last year; Anna (chair) signed, Mikael (auditor) has not. A
 //   folder "Bokföring" for the receipts (treasurer, auditor and chair).
 // - FIL: the Norwegian template in NOK, accrual method, Kari as treasurer,
@@ -182,8 +183,28 @@ export const accountingDemoStep: DemoStep = {
         });
         centres.set(key, object.id);
       }
+      // Two projects: what each cup brought in and cost, whichever group it was for.
+      const { rows: cups } = await env.db.withTenant(sara, (tx) =>
+        tx.execute<{ id: string }>(sql`
+          SELECT id FROM public.events
+          WHERE club_id = app.current_club_id() AND title = 'Höstcupen i Strandviken'
+          ORDER BY id LIMIT 1`),
+      );
+      const projects = new Map<string, string>();
+      for (const [code, name, eventId] of [
+        ["HOSTCUP", "Höstcupen", cups[0]?.id ?? null],
+        ["ODENSE", "Cup i Odense", null],
+      ] as const) {
+        const object = await s.accounting.createObject(sara, {
+          dimension: "project",
+          code,
+          name,
+          eventId,
+        });
+        projects.set(code, object.id);
+      }
       const series = (await s.accounting.seriesOfYear(sara, thisYear.id))[0]!;
-      const plan: [string, string, string, number, string?][] = [];
+      const plan: [string, string, string, number, string?, string?][] = [];
       const months = ["januari", "februari", "mars", "april", "maj", "juni"];
       for (let i = 0; i < 6; i += 1) {
         plan.push([`Medlemsavgifter ${months[i]}`, "1930", "3010", 680_000 + i * 15_000]);
@@ -198,18 +219,26 @@ export const accountingDemoStep: DemoStep = {
       }
       plan.push(["LOK-stöd vår", "1930", "3981", 1_920_000]);
       plan.push(["Minivolleyns träningsavgifter", "1930", "3020", 360_000, "svk-minivolley"]);
-      plan.push(["Höstcupen, anmälningsavgifter", "1930", "3030", 1_050_000, "svk-f2017"]);
+      plan.push([
+        "Höstcupen, anmälningsavgifter",
+        "1930",
+        "3030",
+        1_050_000,
+        "svk-f2017",
+        "HOSTCUP",
+      ]);
       plan.push(["Cupavgift Strandvikscupen", "4140", "1930", 300_000, "svk-f2017"]);
-      plan.push(["Nya matchbollar", "5420", "1930", 289_000, "svk-herr"]);
+      plan.push(["Nya matchbollar", "5420", "1930", 289_000, "svk-herr", "HOSTCUP"]);
       plan.push(["Nät och antenner", "5420", "1930", 154_000, "svk-minivolley"]);
       plan.push(["Försäkring", "6310", "1930", 640_000]);
       plan.push(["Domare seriespel", "4120", "1930", 180_000, "svk-herr"]);
       plan.push(["Licenser", "4130", "1930", 220_000, "svk-herr"]);
       plan.push(["Matchställ", "5430", "1930", 892_000, "svk-f2017"]);
       const dates = spread(plan.length + 2);
-      for (const [i, [text, debit, credit, amount, group]] of plan.entries()) {
+      for (const [i, [text, debit, credit, amount, group, cup]] of plan.entries()) {
         // The cost centre is on the income or the cost, not on the bank (as the budgets read it).
         const costCentreId = group ? (centres.get(group) ?? null) : null;
+        const projectId = cup ? (projects.get(cup) ?? null) : null;
         const lines = pair(svk(debit), svk(credit), amount);
         const own = svk(debit === "1930" ? credit : debit);
         await post(
@@ -217,7 +246,9 @@ export const accountingDemoStep: DemoStep = {
           series.id,
           dates[i]!,
           text,
-          lines.map((l) => (costCentreId && l.accountId === own ? { ...l, costCentreId } : l)),
+          lines.map((l) =>
+            costCentreId && l.accountId === own ? { ...l, costCentreId, projectId } : l,
+          ),
         );
       }
       // A cup in Denmark, paid in DKK (rate by hand, 1.55 SEK per DKK).
@@ -232,6 +263,7 @@ export const accountingDemoStep: DemoStep = {
             rateDate: dates[plan.length],
           },
           costCentreId: centres.get("svk-f2017") ?? null,
+          projectId: projects.get("ODENSE") ?? null,
         },
         { accountId: svk("1930"), creditMinor: 232_500 },
       ]);

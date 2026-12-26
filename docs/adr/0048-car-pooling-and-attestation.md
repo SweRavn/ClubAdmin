@@ -274,3 +274,34 @@ Migration 0111. The maintainer accepted every recommended answer of
 - **Swish** batches go through the plugin's `payouts` capability (ADR 0051).
   Each payout has its own ID, so starting it again never pays twice. A
   payout of another amount than asked stays open for a person to look at.
+
+## Amendment (2026-12-26): a claim's project and cost centre
+
+Decided by the maintainer. Migration 0143 (`expense_claims.project_id`,
+`cost_centre_id`; composite foreign keys to `accounting_objects`).
+
+- **Per claim, not per line.** A claim is already for one group, and what is
+  bought for a cup is normally claimed on its own. A project per line would
+  ask a parent the same question for every line, and an attester would have
+  to correct each. Two projects are two claims.
+- **The claimant may name a project**, by name, only when the club keeps its
+  books here and has active ones (`ClaimableDrives.projects`: names and IDs,
+  nothing else of the books). They are never asked about cost centres: the
+  group they choose decides it, as before.
+- **Those who attest the claim, pay claims or keep the books** can change the
+  project and choose another cost centre than the group's
+  (`PATCH …/expense-claims/{claimId}/accounting`), never on their own claim,
+  until it is booked: at the approval (accrual) or the payment (cash
+  method). Audited as `expense.claim.accounting_changed`. After that a
+  voucher moves the cost. No cost centre on the claim means the group's own.
+- **Postings** at approval and at payment carry both; lines are merged only
+  when both are the same. A voucher's reversal copies them. The VAT line has
+  neither, as before.
+- **Budgets.** In a budget by cost centre the vouchers decide. In one from
+  the modules' own figures (ADR 0076) a claim on another cost centre counts
+  for that one's group, and for the club when it has none. A claim charged to
+  a cash desk remains the desk's cost.
+- The claims list and the CSV export can be limited to one project; the
+  export has the columns `project` and `cost_centre` last.
+- **App.** The claimant chooses the project there too; an older app sends
+  none. Changing it as an attester is done on the web.

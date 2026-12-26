@@ -489,6 +489,11 @@ export const DOMAIN_ERRORS = {
   /** Not approved, paid already, nothing to pay or in another currency. */
   claim_not_payable: "conflict",
   claim_in_batch: "conflict",
+  // Not an active project (or cost centre) of the club, or it keeps no books here.
+  project_invalid: "validation",
+  cost_centre_invalid: "validation",
+  // Booked already: moved with a voucher of its own.
+  claim_booked: "conflict",
   payout_account_invalid: "validation",
   payout_account_kind_unavailable: "validation",
   /** A payment file needs every claimant's account. */
@@ -618,6 +623,8 @@ export const DOMAIN_ERRORS = {
   accounting_period_locked: "conflict",
   /** The club's chart has this account number already. */
   account_number_taken: "conflict",
+  /** The number says nothing about the account's kind in this country: give it. */
+  account_kind_unknown: "validation",
   /** The account is used (or a posting rule names it): deactivate it instead. */
   account_in_use: "conflict",
   /** The account is deactivated. */

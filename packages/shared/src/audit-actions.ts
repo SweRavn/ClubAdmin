@@ -513,6 +513,7 @@ export const AUDIT_ACTIONS = [
   "budget.purged",
   // Paying claims, buying out duties and payers' credits (P3.9).
   "expense.claim.paid",
+  "expense.claim.accounting_changed",
   "expense.payout_account.changed",
   "expense.payout_account.deleted",
   "expense.payout_batch.created",

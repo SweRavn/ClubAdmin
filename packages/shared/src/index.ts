@@ -78,6 +78,7 @@ export * from "./http/problem.ts";
 export * from "./ids/uuidv7.ts";
 export * from "./logging/redact.ts";
 export * from "./markdown.ts";
+export * from "./markdown-write.ts";
 export * from "./matches/index.ts";
 export * from "./notifications.ts";
 export * from "./ops/backup-status.ts";

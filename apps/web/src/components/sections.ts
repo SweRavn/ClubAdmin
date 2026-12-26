@@ -189,6 +189,18 @@ export const ADMINISTRATION_SECTIONS: readonly Section[] = [
         label: "accounting.tabs.reports",
         show: BOOKS,
       },
+      {
+        key: "accounts",
+        path: "/accounting/accounts",
+        label: "accounting.tabs.accounts",
+        show: BOOKS,
+      },
+      {
+        key: "objects",
+        path: "/accounting/objects",
+        label: "accounting.tabs.objects",
+        show: BOOKS,
+      },
     ],
   },
   {

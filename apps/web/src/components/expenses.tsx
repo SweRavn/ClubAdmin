@@ -5,10 +5,11 @@
 // ("Bankkonto •••• 1234"). Claimants are shown by the pages, through the
 // presenter (ADR 0022).
 import { enumKey } from "@laganda/i18n";
-import type { ExpenseClaim, PayoutAccountKind } from "@laganda/shared";
+import type { AccountingObjectName, ExpenseClaim, PayoutAccountKind } from "@laganda/shared";
 import { TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { inputClass } from "./action-form.tsx";
 import { money } from "./billing.tsx";
 import { calendarDate, categoryName } from "./cash-desks.tsx";
 
@@ -76,6 +77,42 @@ export async function ClaimReceipts({ claim, back }: { claim: ExpenseClaim; back
 export async function ClaimFor({ groupName }: { groupName: string }) {
   const t = await getTranslations();
   return <>{groupName || t("expenses.forClub")}</>;
+}
+
+/** The project a claim or a cash desk entry may name, by its name; nothing in a club without projects. */
+export async function ProjectField({ projects }: { projects: readonly AccountingObjectName[] }) {
+  if (projects.length === 0) return null;
+  const t = await getTranslations();
+  return (
+    <label className="block space-y-1">
+      <span className="block text-sm">{t("expenses.project.label")}</span>
+      <select name="projectId" className={inputClass} data-testid="project-choice">
+        <option value="">{t("expenses.project.none")}</option>
+        {projects.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+      <span className="block text-sm text-muted">{t("expenses.project.hint")}</span>
+    </label>
+  );
+}
+
+/** What the claim is booked on, where that is more than its group. */
+export async function ClaimBookedOn({ claim }: { claim: ExpenseClaim }) {
+  if (!claim.project && !claim.costCentre) return null;
+  const t = await getTranslations();
+  return (
+    <p className="text-sm text-muted" data-testid="claim-booked-on">
+      {[
+        claim.project ? t("expenses.project.is", { name: claim.project.name }) : "",
+        claim.costCentre ? t("expenses.booking.costCentreIs", { name: claim.costCentre.name }) : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+    </p>
+  );
 }
 
 /** "Bankkonto •••• 1234": the kind and the last digits, never the number. */

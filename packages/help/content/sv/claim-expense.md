@@ -4,7 +4,7 @@ title: Så får du tillbaka pengar för ett utlägg
 summary: Skicka in vad du har köpt eller kört åt föreningen, och följ det tills pengarna är utbetalda.
 guides: member 62, leader 72
 screens: /me/expenses
-keywords: kvitto, inköp, milersättning, ersättning, konto, bankkonto
+keywords: projekt, kvitto, inköp, milersättning, ersättning, konto, bankkonto
 related: pay-out-claims
 updated: 2026-12-25
 ---
@@ -13,7 +13,7 @@ updated: 2026-12-25
 
 1. Öppna ”Mina utlägg” och börja på ”Nytt utlägg”.
 2. Skriv vad du köpte, vad det kostade och när. Fler köp på samma gång skriver du under ”Fler rader”.
-3. Välj vem köpet var för: gruppen eller föreningen.
+3. Välj vem köpet var för: gruppen eller föreningen. Hör det till något särskilt, som en cup, väljer du också projektet. Valet syns bara om föreningen har projekt i sin bokföring.
 4. Lägg till kvittot, som foto eller PDF. Saknas det skriver du varför.
 5. Välj ”Skicka för attest”.
 

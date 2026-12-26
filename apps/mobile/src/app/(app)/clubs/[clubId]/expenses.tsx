@@ -116,6 +116,10 @@ function Expenses({ clubId }: { clubId: string }) {
                   {[
                     t(enumKey("expenses.kinds", c.kind)),
                     c.groupName ?? t("expenses.forClub"),
+                    c.project ? t("expenses.project.is", { name: c.project.name }) : null,
+                    c.costCentre
+                      ? t("expenses.booking.costCentreIs", { name: c.costCentre.name })
+                      : null,
                     format.dateTime(new Date(c.createdAt), { dateStyle: "medium" }),
                     t(enumKey("expenses.statuses", c.status)),
                     c.routedTo ? t("expenses.routedTo", { name: personLabel(c.routedTo) }) : null,

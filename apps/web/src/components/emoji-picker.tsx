@@ -25,6 +25,7 @@ export function EmojiPicker({
   trigger,
   testId,
   align = "end",
+  tabIndex,
 }: {
   texts: EmojiTexts;
   locale: string;
@@ -33,6 +34,8 @@ export function EmojiPicker({
   trigger?: ReactNode;
   testId?: string;
   align?: "start" | "end";
+  /** In a toolbar, which is one stop for the Tab key. */
+  tabIndex?: number;
 }) {
   const [open, setOpen] = useState(false);
   /** Above the button where there is room for the panel, otherwise below. */
@@ -63,6 +66,7 @@ export function EmojiPicker({
         title={texts.open}
         aria-expanded={open}
         aria-haspopup="dialog"
+        tabIndex={tabIndex}
         className="rounded-md px-2 py-1 text-lg hover:bg-surface"
         data-testid={testId ?? "emoji-open"}
         onClick={() => {

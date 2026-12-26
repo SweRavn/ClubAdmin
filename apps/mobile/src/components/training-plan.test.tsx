@@ -198,6 +198,36 @@ it("a tap opens an exercise, with pictures from the phone and films only on a ta
   expect(open).toHaveBeenCalledWith("https://film.example/abc");
 });
 
+it("a picture in a text stands where the text has it, and only there (ADR 0088)", () => {
+  const id = "0199a000-0000-7000-8000-00000000000a";
+  mockPlans = plansOf({
+    items: [
+      {
+        ...EXERCISE,
+        version: {
+          ...EXERCISE.version,
+          content: content("Kull med boll", {
+            purpose: "Bli **varm**",
+            instructions: `Ställ upp.\n\n![Två lag](picture:${id})\n\nSpring.`,
+          }),
+          pictures: [picture(id), picture("here")],
+        },
+      },
+    ],
+  });
+  show(<TrainingPlanScreen />);
+  expect(screen.getByText("varm")).toBeTruthy();
+  // Not here yet: it has its place, from the API's width and height.
+  expect(screen.getAllByTestId(`picture-missing-${id}`)).toHaveLength(1);
+  expect(screen.getAllByTestId("training-picture-here")).toHaveLength(1);
+  expect(screen.queryByText(/picture:/)).toBeNull();
+  const inOrder = screen.getAllByText(/^(Ställ upp\.|Spring\.|Bilden visas när du har nät\.)$/);
+  expect(inOrder).toHaveLength(3);
+  expect(inOrder[0]).toHaveTextContent("Ställ upp.");
+  expect(inOrder[1]).toHaveTextContent("Bilden visas när du har nät.");
+  expect(inOrder[2]).toHaveTextContent("Spring.");
+});
+
 it("who does not plan the activity gets nothing", () => {
   mockActivity.canPlan = false;
   show(<TrainingPlanScreen />);

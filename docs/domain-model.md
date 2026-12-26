@@ -442,7 +442,10 @@ Exercises and session plans belong to the club. All five tables have
   that has it. The worker makes the images (`apps/worker/src/content-pictures.ts`,
   not cropped; the same function is for other content pictures, such as
   logos) and deletes a picture that no version has had for a day
-  (`unused_since`).
+  (`unused_since`). The texts can show the version's own pictures where they
+  belong (`![description](picture:<uuid>)` alone on its line, ADR 0088); a
+  text that refers to another picture is refused, and readers show the
+  pictures that are in no text by themselves (`trainingPicturesBeside`).
 A draft that nothing uses is deleted with its versions; everything else is
 archived (`isUsed` in the module's repository). Films are links that the service never
 fetches.

@@ -7,6 +7,7 @@ import { ActionForm, buttonClass } from "../../../../../../components/action-for
 import { FormError } from "../../../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../../../components/page-heading.tsx";
 import { TrainingFields } from "../../../../../../components/training.tsx";
+import { TrainingTexts } from "../../../../../../components/training-texts.tsx";
 import { getTrainingItems } from "../../../../../../server/data.ts";
 
 type Props = {
@@ -35,7 +36,7 @@ export default async function NewTrainingItemPage({ params, searchParams }: Prop
         draft={`training-${kind}`}
       >
         <input type="hidden" name="clubId" value={clubId} />
-        <TrainingFields kind={kind} />
+        <TrainingFields kind={kind} texts={<TrainingTexts clubId={clubId} kind={kind} />} />
         <p className="text-sm text-muted">
           {`${t("training.draftHint")} ${t(kind === "session" ? "training.createSessionHint" : "training.createHint")}`}
         </p>

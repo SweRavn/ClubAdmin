@@ -260,3 +260,26 @@ Maintainer's decision: **notify, then delete**.
   attested; attestation of vouchers in general (#27) is still open.
 - Purging a fiscal year also clears the voucher links of claims, payout
   batches, buy-outs and credits.
+
+## Amendment (chart, cost centres and projects in the web app, 2026-12-26)
+
+- **Two pages** under the books: "Kontoplan" (`/clubs/:id/accounting/accounts`)
+  and "Kostnadsställen och projekt" (`…/accounting/objects`). Readers see
+  the lists; `club.accounting.manage` adds, renames and (de)activates. An
+  account the posting rules name says what is posted to it; it can be
+  renamed only. The posting rules themselves have no page yet.
+- **An account's kind may be left out** when it is added: the API takes the
+  one the number has in the country's chart (`kindOfNumber`), and refuses
+  with `account_kind_unknown` when the number says nothing. The chart is
+  searched with `q` (the start of the number, or a part of the name).
+- **`POST …/accounting/group-cost-centres`** makes the cost centres chosen
+  groups (and the groups above them) lack, with the code, name and place in
+  the tree that `costCentreForGroupInTx` gives on first use; both run the
+  same code. A cost centre added by hand for a group (`POST …/objects` with
+  `groupId`) now also gets its place in the tree. A collection has none.
+- **A line takes a cost centre and a project at once**, as before; the
+  voucher shows both and leads to the income statement for each.
+- Postings by other modules carry the group's cost centre. Expense claims and
+  team cash desk entries can carry a project too (ADR 0048 and 0068,
+  2026-12-26); fees and duties bought out never do, and sign-up fees for events (P3.6) carry neither. A posted voucher never
+  changes, so such a cost is moved to a project with a voucher of its own.

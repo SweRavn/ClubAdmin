@@ -14,11 +14,13 @@ import {
   type TrainingCredit,
   type TrainingItemKind,
   type TrainingPicture,
+  trainingPicturesBeside,
   type TrainingVersion,
   videoHost,
 } from "@laganda/shared";
 import { quietButtonClass, TextLink } from "@laganda/ui/links";
 import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import { inputClass, secondaryButtonClass } from "./action-form.tsx";
 import { DragRows } from "./drag-rows.tsx";
@@ -71,35 +73,42 @@ export async function trainingProfiles(): Promise<{ value: string; label: string
 
 // --- Reading ------------------------------------------------------------------
 
+function Picture({ picture: p, t }: { picture: TrainingPicture; t: T }) {
+  if (!p.images)
+    return (
+      <p className="text-sm text-muted">
+        {t(p.status === "failed" ? "training.pictureFailed" : "training.pictureProcessing")}
+      </p>
+    );
+  return (
+    <a
+      href={p.images.large}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={t("training.openPicture")}
+      className="inline-block"
+    >
+      <img
+        src={p.images.large}
+        srcSet={`${p.images.small} 480w, ${p.images.large} 1600w`}
+        sizes="(min-width: 640px) 28rem, 100vw"
+        width={p.width ?? undefined}
+        height={p.height ?? undefined}
+        alt={p.alt || t("training.altMissing")}
+        loading="lazy"
+        className="h-auto max-h-96 w-auto max-w-full rounded-lg border border-border bg-raised"
+      />
+    </a>
+  );
+}
+
 function Pictures({ pictures, t }: { pictures: readonly TrainingPicture[]; t: T }) {
   if (pictures.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-3">
       {pictures.map((p) => (
         <li key={p.id} data-testid="training-picture">
-          {p.images ? (
-            <a
-              href={p.images.large}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t("training.openPicture")}
-            >
-              <img
-                src={p.images.large}
-                srcSet={`${p.images.small} 480w, ${p.images.large} 1600w`}
-                sizes="(min-width: 640px) 28rem, 100vw"
-                width={p.width ?? undefined}
-                height={p.height ?? undefined}
-                alt={p.alt ?? t("training.altMissing")}
-                loading="lazy"
-                className="h-auto max-h-96 w-auto max-w-full rounded-lg border border-border bg-raised"
-              />
-            </a>
-          ) : (
-            <p className="text-sm text-muted">
-              {t(p.status === "failed" ? "training.pictureFailed" : "training.pictureProcessing")}
-            </p>
-          )}
+          <Picture picture={p} t={t} />
         </li>
       ))}
     </ul>
@@ -144,14 +153,27 @@ function ExerciseBody({
   const texts = (["instructions", "variations", "coachingPoints"] as const).filter(
     (name) => content[name],
   );
+  // A picture in a text stands where the text has it (ADR 0088).
+  const inText = (id: string, alt: string) => {
+    const picture = pictures.find((p) => p.id === id);
+    return picture ? (
+      <div data-testid="text-picture">
+        <Picture picture={{ ...picture, alt: alt || picture.alt }} t={t} />
+      </div>
+    ) : null;
+  };
   return (
     <div className="space-y-4">
-      {content.purpose ? <p className="max-w-prose">{content.purpose}</p> : null}
-      <Pictures pictures={pictures} t={t} />
+      {content.purpose ? (
+        <div className="max-w-prose">
+          <Markdown source={content.purpose} picture={inText} />
+        </div>
+      ) : null}
+      <Pictures pictures={trainingPicturesBeside(content, pictures)} t={t} />
       {texts.map((name) => (
         <div key={name} className="max-w-prose space-y-1">
           <p className="font-semibold">{t(`training.fields.${name}`)}</p>
-          <Markdown source={content[name]!} />
+          <Markdown source={content[name]!} picture={inText} />
         </div>
       ))}
       {content.equipment || content.area ? (
@@ -259,9 +281,12 @@ export async function TrainingVersionView({
 export async function TrainingFields({
   kind,
   content,
+  texts,
 }: {
   kind: TrainingItemKind;
   content?: TrainingContent;
+  /** `TrainingTexts`, which pages that only read an item do not load. */
+  texts: ReactNode;
 }) {
   const [t, locale, languages, profiles] = await Promise.all([
     getTranslations(),
@@ -270,22 +295,6 @@ export async function TrainingFields({
     trainingProfiles(),
   ]);
   const exercise = kind === "exercise";
-  const area = (
-    name: "purpose" | "instructions" | "variations" | "coachingPoints",
-    rows: number,
-    max: number,
-  ) => (
-    <label className="block text-sm">
-      {t(`training.fields.${name}`)}
-      <textarea
-        name={name}
-        rows={rows}
-        maxLength={max}
-        defaultValue={content?.[name] ?? ""}
-        className={inputClass}
-      />
-    </label>
-  );
   const number = (
     name: "ageFrom" | "ageTo" | "playersFrom" | "playersTo" | "minutes",
     min: number,
@@ -345,15 +354,7 @@ export async function TrainingFields({
           </select>
         </label>
       </div>
-      {area("purpose", 2, 2000)}
-      {exercise ? (
-        <>
-          {area("instructions", 8, 5000)}
-          {area("variations", 4, 3000)}
-          {area("coachingPoints", 4, 3000)}
-          <p className="text-xs text-muted">{t("training.markdownHint")}</p>
-        </>
-      ) : null}
+      {texts}
       <p className="text-sm" data-testid="training-no-names">
         {t("training.noNames")}
       </p>

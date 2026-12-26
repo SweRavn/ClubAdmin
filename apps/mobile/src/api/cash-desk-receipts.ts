@@ -28,6 +28,8 @@ export interface CashDeskEntryWrite {
     text: string;
     payee?: string | null;
     explanation?: string | null;
+    /** The club's project it belongs to, if one was chosen. */
+    projectId?: string;
   };
   /** Prepared photos in the app's files (file:// URIs), uploaded after the entry. */
   receipts: string[];

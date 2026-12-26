@@ -716,6 +716,7 @@
 ["react-native-safe-area-context","5.7.0","MIT"],
 ["react-native-screens","4.26.2","MIT"],
 ["react-native-svg","15.15.4","MIT"],
+["react-native-webview","13.16.1","MIT"],
 ["react-native-worklets","0.10.1","MIT"],
 ["react-refresh","0.14.2","MIT"],
 ["react-remove-scroll","2.7.2","MIT"],

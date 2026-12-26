@@ -21,6 +21,7 @@ import {
   todayDate,
 } from "../../../../components/cash-desks.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
+import { ProjectChoice } from "../../../../components/expenses.tsx";
 import { Choice, DateTimeField, FormError, TextField } from "../../../../components/form.tsx";
 import { ReceiptPhotos, useReceiptPhotos } from "../../../../components/receipt-photos.tsx";
 import { useIdParam } from "../../../../components/route-id.ts";
@@ -77,6 +78,7 @@ function EntryForm({
   const [date, setDate] = useState(todayDate());
   const [text, setText] = useState("");
   const [explanation, setExplanation] = useState("");
+  const [projectId, setProject] = useState<string | null>(null);
   const photos = useReceiptPhotos();
   const { receipts, preparing } = photos;
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -105,6 +107,7 @@ function EntryForm({
         amountMinor: parseAmountInput(amount) ?? 0,
         categoryId,
         text: text.trim(),
+        ...(projectId ? { projectId } : {}),
         ...(kind === "cost" && receipts.length === 0 && explanation.trim()
           ? { explanation: explanation.trim() }
           : {}),
@@ -176,6 +179,7 @@ function EntryForm({
         maxLength={200}
         error={errors.text}
       />
+      <ProjectChoice projects={view.projects} value={projectId} onChange={setProject} />
       {kind === "cost" ? (
         <View style={{ gap: theme.space(2) }}>
           <Muted>{t("cashDesks.record.receipt")}</Muted>

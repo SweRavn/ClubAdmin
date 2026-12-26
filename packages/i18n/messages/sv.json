@@ -1408,7 +1408,11 @@
     "hosting_logo_too_large": "Bilden är för stor (högst 2 MB).",
     "hosting_url_invalid": "Skriv en adress som börjar med https://",
     "emails_invalid": "Alla e-postadresser gick inte att läsa. Rätta dem som står under fältet och försök igen; inget annat du skrev har försvunnit.",
-    "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt."
+    "emails_too_many": "Det är för många e-postadresser på en gång. Ta bort några; de andra kan ni bjuda in efteråt.",
+    "account_kind_unknown": "Numret säger inte vilken typ av konto det är. Välj typ.",
+    "project_invalid": "Välj ett av föreningens aktiva projekt.",
+    "cost_centre_invalid": "Välj ett av föreningens aktiva kostnadsställen.",
+    "claim_booked": "Utlägget är redan bokfört. Gör en verifikation som flyttar kostnaden i stället."
   },
   "memberExport": {
     "columns": {
@@ -4035,7 +4039,8 @@
       "public_picture_reviewed": "{actor} godkände en bild i ett inlägg",
       "public_picture_face_hidden": "{actor} dolde ett ansikte på en bild",
       "public_picture_reported": "En besökare anmälde en bild på webbsidan",
-      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg"
+      "public_picture_removed": "{actor} tog bort en bild ur ett inlägg",
+      "expense_claim_accounting_changed": "{actor} ändrade vad ett utlägg bokförs på"
     }
   },
   "groupAdmin": {
@@ -6097,6 +6102,23 @@
       "addLine": "Lägg till en rad",
       "removeLine": "Ta bort raden",
       "accountOnWeb": "Kontot som föreningen betalar till anger du på webben, under Mina utlägg."
+    },
+    "project": {
+      "label": "Projekt",
+      "hint": "Frivilligt. Välj ett bara om det hör till något särskilt, som en cup eller ett läger.",
+      "none": "Inget projekt",
+      "is": "Projekt: {name}",
+      "all": "Alla projekt",
+      "show": "Visa"
+    },
+    "booking": {
+      "change": "Ändra kostnadsställe och projekt",
+      "costCentre": "Kostnadsställe",
+      "groupOwn": "Gruppens eget ({group})",
+      "none": "Inget kostnadsställe",
+      "costCentreIs": "Kostnadsställe: {name}",
+      "save": "Spara",
+      "saved": "Utlägget bokförs på det du valde."
     }
   },
   "duties": {
@@ -6350,7 +6372,10 @@
     "booking_hours": "Stängningen måste vara efter öppningen.",
     "booking_end": "Slutet måste vara efter starten.",
     "emails_invalid": "Här finns något som inte är en e-postadress",
-    "emails_too_many": "För många adresser"
+    "pictures_full": "För många bilder. En övning kan ha högst åtta.",
+    "emails_too_many": "För många adresser",
+    "accounting_code": "Skriv en kod: A–Z, siffror, bindestreck och understreck, högst 20 tecken.",
+    "account_number": "Skriv bara siffror, högst tio."
   },
   "administration": {
     "nav": "Administration",
@@ -6845,7 +6870,9 @@
     "tabs": {
       "overview": "Översikt",
       "vouchers": "Verifikationer",
-      "reports": "Rapporter"
+      "reports": "Rapporter",
+      "accounts": "Kontoplan",
+      "objects": "Kostnadsställen och projekt"
     },
     "yearStatuses": {
       "open": "Öppet",
@@ -6931,7 +6958,11 @@
       "addLine": "Lägg till rad",
       "removeLine": "Ta bort raden",
       "balanceHint": "Debet och kredit måste vara lika innan verifikationen kan bokföras.",
-      "saveDraft": "Spara som utkast"
+      "saveDraft": "Spara som utkast",
+      "noObjects": "Vill du följa kostnader per lag eller per arrangemang? Lägg till kostnadsställen och projekt, så kan du välja dem på varje rad.",
+      "missing": "Saknas något att välja?",
+      "toAccounts": "Kontoplan",
+      "toObjects": "Kostnadsställen och projekt"
     },
     "voucher": {
       "title": "Verifikation",
@@ -6994,7 +7025,10 @@
       "vatCode": "Momskod",
       "vatBase": "Underlag",
       "vat": "Moms",
-      "vatNet": "Att betala (negativt: att få tillbaka): {amount}"
+      "vatNet": "Att betala (negativt: att få tillbaka): {amount}",
+      "filteredCostCentre": "Kostnadsställe: {name}",
+      "filteredProject": "Projekt: {name}",
+      "manageObjects": "Kostnadsställen och projekt"
     },
     "yearPage": {
       "title": "Räkenskapsår",
@@ -7102,6 +7136,128 @@
       "exportTitle": "SIE-fil",
       "exportIntro": "Året som SIE 4-fil till revisorn eller ett annat program (kräver tvåstegsinloggning).",
       "export": "Ladda ner SIE-filen"
+    },
+    "accountKinds": {
+      "asset": "Tillgång",
+      "liability": "Skuld",
+      "equity": "Eget kapital",
+      "income": "Intäkt",
+      "expense": "Kostnad"
+    },
+    "postingRoles": {
+      "cash": "kontanter",
+      "bank": "betalningar på banken",
+      "receivables": "fakturerade avgifter som inte är betalda",
+      "payables": "skulder till leverantörer",
+      "member_payables": "utlägg att betala tillbaka",
+      "prepaid_income": "avgifter betalda i förskott",
+      "output_vat_25": "moms på försäljning, 25 %",
+      "output_vat_15": "moms på försäljning, 15 %",
+      "output_vat_12": "moms på försäljning, 12 %",
+      "output_vat_6": "moms på försäljning, 6 %",
+      "input_vat": "moms på inköp",
+      "vat_settlement": "moms att redovisa",
+      "retained_result": "resultat från tidigare år",
+      "year_result": "årets resultat",
+      "result_transfer": "bokslutet",
+      "membership_fees": "medlemsavgifter",
+      "training_fees": "träningsavgifter",
+      "event_fees": "anmälningsavgifter till evenemang",
+      "other_income": "övriga intäkter",
+      "exchange_gain": "kursvinster",
+      "exchange_loss": "kursförluster",
+      "bank_charges": "bankavgifter",
+      "mileage": "milersättning",
+      "other_costs": "övriga kostnader",
+      "cash_desk_income": "lagkassornas intäkter",
+      "cash_desk_contributions": "lagbidrag",
+      "cash_desk_costs": "lagkassornas kostnader och utlägg utan eget konto",
+      "duty_buyouts": "friköp av arbetspass",
+      "payer_credits": "tillgodohavanden hos betalare"
+    },
+    "dimensions": {
+      "title": "Konto, kostnadsställe och projekt: vad är skillnaden?",
+      "account": "Konto säger vad pengarna gick till: hallhyra, domare, bollar. Varje rad i en verifikation har ett konto.",
+      "costCentre": "Kostnadsställe säger vem det gäller: ett lag, en sektion eller kansliet. Det finns kvar år efter år.",
+      "project": "Projekt säger vilken särskild satsning det gäller: en cup, ett läger, en renovering. Det har en början och ett slut.",
+      "together": "En rad kan ha alla tre på samma gång: domare (konto) för F2017 (kostnadsställe) under Höstcupen (projekt). Kostnadsställe och projekt är frivilliga."
+    },
+    "chart": {
+      "title": "Kontoplan",
+      "intro": "Föreningens konton i nummerordning. Lägg till egna konton, byt namn på dem och gör dem du inte använder inaktiva.",
+      "search": "Sök på nummer eller namn",
+      "searchSubmit": "Sök",
+      "clear": "Visa alla",
+      "none": "Inga konton hittades.",
+      "add": "Lägg till konto",
+      "number": "Kontonummer",
+      "name": "Namn",
+      "kind": "Typ",
+      "kindFromNumber": "Föreslå efter numret",
+      "kindHint": {
+        "SE": "Första siffran avgör: 1 tillgångar, 2 skulder och eget kapital, 3 intäkter, 4–7 kostnader, 8 räntor och bokslut.",
+        "NO": "Första siffran avgör: 1 tillgångar, 2 skulder och eget kapital, 3 intäkter, 4–7 kostnader, 8 finansiella poster."
+      },
+      "vatCode": "Momskod",
+      "noVatCode": "Ingen",
+      "addSubmit": "Lägg till kontot",
+      "edit": "Ändra",
+      "editName": "Ändra {number}",
+      "save": "Spara",
+      "deactivate": "Gör inaktivt",
+      "activate": "Gör aktivt",
+      "inactive": "Inaktivt",
+      "delete": "Ta bort kontot",
+      "deleteHint": "Kontot har aldrig använts och kan tas bort.",
+      "usedHint": "Kontot har använts och finns därför kvar. Gör det inaktivt om det inte ska gå att välja längre.",
+      "roleHint": "Kontot behövs: {product} bokför själv på det. Du kan byta namn på det, men inte göra det inaktivt eller ta bort det.",
+      "roles": "Bokförs automatiskt: {roles}",
+      "vatTag": "Moms: {name}",
+      "currencyTag": "Förs i {currency}",
+      "ledger": "Huvudbok",
+      "notices": {
+        "added": "Kontot är tillagt.",
+        "saved": "Kontot är sparat.",
+        "deleted": "Kontot är borttaget."
+      }
+    },
+    "objects": {
+      "title": "Kostnadsställen och projekt",
+      "intro": "Följ intäkter och kostnader per lag, sektion eller arrangemang. Välj dem på raderna när du bokför och filtrera sedan rapporterna.",
+      "costCentres": "Kostnadsställen",
+      "noCostCentres": "Det finns inga kostnadsställen än.",
+      "projects": "Projekt",
+      "noProjects": "Det finns inga projekt än.",
+      "forGroups": "Kostnadsställen för grupper",
+      "forGroupsIntro": "De här grupperna har inget kostnadsställe. Lag hamnar under sin sektion. Annars skapas de första gången något bokförs på gruppen.",
+      "forGroupsSubmit": "Skapa kostnadsställen",
+      "addCostCentre": "Lägg till kostnadsställe",
+      "addCostCentreSubmit": "Lägg till kostnadsstället",
+      "addProject": "Lägg till projekt",
+      "addProjectSubmit": "Lägg till projektet",
+      "name": "Namn",
+      "code": "Kod",
+      "codeHint": "Kort kod för rapporter och SIE-filer. Lämna tomt så görs den av namnet.",
+      "codeRule": "A–Z, siffror, bindestreck och understreck.",
+      "group": "Grupp",
+      "noGroup": "Ingen grupp",
+      "event": "Evenemang",
+      "noEvent": "Inget evenemang",
+      "groupTag": "Grupp",
+      "eventTag": "Evenemang",
+      "inactive": "Inaktivt",
+      "edit": "Ändra",
+      "editName": "Ändra {name}",
+      "save": "Spara",
+      "activate": "Gör aktivt",
+      "deactivate": "Gör inaktivt",
+      "report": "Intäkter och kostnader",
+      "notices": {
+        "cost_centre": "Kostnadsstället är tillagt.",
+        "project": "Projektet är tillagt.",
+        "saved": "Sparat.",
+        "created": "{count, plural, =0 {Grupperna har redan kostnadsställen.} one {# kostnadsställe skapades.} other {# kostnadsställen skapades.}}"
+      }
     }
   },
   "payments": {
@@ -9010,6 +9166,40 @@
     "manageOnWeb": "Lägg till och ändra föreningens märken på webben.",
     "everyoneIn": "Alla i {name}"
   },
+  "editor": {
+    "toolbar": "Formatering: {field}",
+    "heading": "Rubrik",
+    "subheading": "Underrubrik",
+    "strong": "Fet",
+    "strongSign": "F",
+    "em": "Kursiv",
+    "emSign": "K",
+    "bullets": "Punktlista",
+    "numbers": "Numrerad lista",
+    "undo": "Ångra",
+    "redo": "Gör om",
+    "link": "Länk",
+    "linkAddress": "Webbadress eller e-postadress",
+    "linkText": "Text som visas",
+    "linkWrong": "Skriv en webbadress, till exempel https://example.org, eller en e-postadress.",
+    "linkRemove": "Ta bort länken",
+    "picture": "Bild",
+    "pictureChoose": "Välj en bild",
+    "pictureHelp": "JPEG, PNG eller WebP, högst {mb} MB. Du kan också dra in eller klistra in en bild i texten.",
+    "pictureKnown": "Eller använd en som redan finns här",
+    "pictureNumber": "Bild {number}",
+    "pictureNone": "Välj en bild först.",
+    "pictureRemove": "Ta bort bilden ur texten",
+    "picturesFull": "Här får högst {max} bilder plats. Ta bort någon först.",
+    "alt": "Beskriv bilden för den som inte ser den",
+    "altMissing": "Bild utan beskrivning",
+    "insert": "Lägg in",
+    "uploading": "Laddar upp …",
+    "done": "Klar",
+    "cancel": "Avbryt",
+    "tooLong": "Texten får inte plats. Fältet rymmer högst {max} tecken.",
+    "hint": "Skriv **fetstil** med två stjärnor och *kursivt* med en. Börja rader med - eller 1. för en lista. En rad som börjar med ![ är en bild; låt den stå som den är."
+  },
   "training": {
     "title": "Träningsbank",
     "intro": "Övningar och träningspass som föreningens ledare har skrivit. Kopiera det du vill använda och gör det till ditt.",
@@ -9089,7 +9279,6 @@
       "area": "Yta",
       "tags": "Moment"
     },
-    "markdownHint": "Skriv **fetstil** med två stjärnor. Börja rader med - eller 1. för en lista.",
     "noNames": "Skriv inga namn på barn.",
     "years": {
       "range": "{from, number}–{to, number} år",
@@ -9109,6 +9298,9 @@
     "pictureUpload": "Lägg till bilden",
     "pictureChoose": "Välj en teckning eller ett foto",
     "pictureHelp": "JPEG, PNG eller WebP, högst {mb} MB. Visa inga personer som går att känna igen.",
+    "pictureRule": "Visa inga personer som går att känna igen.",
+    "picturesBeside": "Bilder före texten",
+    "picturesBesideHint": "De här bilderna visas överst i övningen. En bild som ska stå på ett visst ställe lägger du in i texten.",
     "pictureProcessing": "Bilden kontrolleras. Den visas om en liten stund.",
     "pictureFailed": "Bilden kunde inte användas. Ta bort den och prova en annan.",
     "pictureRemove": "Ta bort bild {number, number}",
@@ -9142,7 +9334,7 @@
     "newMinutes": "Minuter",
     "blocksFull": "Ett pass kan ha högst {max, number} delar.",
     "create": "Spara utkast",
-    "createHint": "Du kan lägga till bilder när övningen är sparad.",
+    "createHint": "Bilder lägger du in direkt i texten.",
     "createSessionHint": "Du lägger till övningarna i nästa steg.",
     "save": "Spara",
     "saved": "Sparat.",
@@ -9999,6 +10191,10 @@
     },
     "club": {
       "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart."
+    },
+    "accounting": {
+      "accounts": "Kontoplanen är listan över föreningens konton. Ett konto säger vad pengarna gick till, till exempel hallhyra eller domare.",
+      "objects": "Kostnadsställe visar vem en kostnad gäller, till exempel ett lag. Projekt visar vilken satsning den hör till, till exempel en cup."
     }
   },
   "budgets": {
@@ -11064,6 +11260,14 @@
       "opsBilling": {
         "title": "Föreningarnas abonnemang",
         "words": "operatör drift fakturering"
+      },
+      "clubAccounts": {
+        "title": "Kontoplan: lägga till och ändra konton",
+        "words": "konto nytt konto kontonummer bas bokföring"
+      },
+      "clubAccountingObjects": {
+        "title": "Kostnadsställen och projekt i bokföringen",
+        "words": "kostnadsställe projekt resultatenhet dimension objekt cup lag bokföring"
       }
     }
   },

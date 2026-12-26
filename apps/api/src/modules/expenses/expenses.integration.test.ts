@@ -305,7 +305,9 @@ describe("mileage claims (P2.5 part B)", () => {
     expect(res.statusCode, res.body).toBe(200);
     expect(res.headers["content-type"]).toContain("text/csv");
     const lines = res.body.trim().split("\r\n");
-    expect(lines[0]).toBe("claim,decided,claimant,group,kind,km,currency,amount");
+    expect(lines[0]).toBe(
+      "claim,decided,claimant,group,kind,km,currency,amount,project,cost_centre",
+    );
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(parentClaim);
     expect(lines[1]).toContain("212.50");

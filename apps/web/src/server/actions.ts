@@ -3662,10 +3662,29 @@ const CARPOOL_ACTIONS: Record<string, FormAction> = {
       return {
         path: "/api/v1/me/expense-claims",
         method: "POST",
-        body: { clubId, groupId, offerIds },
+        body: {
+          clubId,
+          groupId,
+          offerIds,
+          ...(id(form, "projectId") ? { projectId: id(form, "projectId") } : {}),
+        },
       };
     },
     done: (form) => withParam(back(form, "/me/expenses"), "submitted", "1"),
+  },
+  // What a claim is booked on; an empty choice is none (or the group's own).
+  "expense-accounting": {
+    call: (form) => {
+      const clubId = id(form, "clubId");
+      const claimId = id(form, "claimId");
+      if (!clubId || !claimId) return null;
+      return {
+        path: `/api/v1/clubs/${clubId}/expense-claims/${claimId}/accounting`,
+        method: "PATCH",
+        body: { projectId: id(form, "projectId"), costCentreId: id(form, "costCentreId") },
+      };
+    },
+    done: (form) => withParam(back(form), "accountingSaved", "1"),
   },
   "expense-decide": {
     call: (form) => {

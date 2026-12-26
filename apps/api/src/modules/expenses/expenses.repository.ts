@@ -58,6 +58,11 @@ export interface ClaimRow {
   paidOn: string | null;
   /** The approval's voucher (accrual books). */
   voucherId: string | null;
+  projectId: string | null;
+  /** Named only by "Mina utlägg"; the queue names them from the accounting module. */
+  projectName?: string | null;
+  /** Chosen instead of the group's; null: the group's. */
+  costCentreId: string | null;
 }
 
 type LineDb = {
@@ -99,6 +104,9 @@ type ClaimDb = {
   payout_batch_id: string | null;
   paid_on: string | null;
   voucher_id: string | null;
+  project_id: string | null;
+  project_name?: string | null;
+  cost_centre_id: string | null;
 };
 
 const toLine = (l: LineDb): ClaimLineRow => ({
@@ -140,6 +148,9 @@ const toClaim = (r: ClaimDb): ClaimRow => ({
   payoutBatchId: r.payout_batch_id,
   paidOn: r.paid_on,
   voucherId: r.voucher_id,
+  projectId: r.project_id,
+  ...(r.project_name === undefined ? {} : { projectName: r.project_name }),
+  costCentreId: r.cost_centre_id,
 });
 
 const CLAIM_SELECT = sql`
@@ -148,6 +159,7 @@ const CLAIM_SELECT = sql`
     c.activity_id, c.routed_to_person_id, c.amount_minor, c.currency, c.status,
     c.decided_by_person_id, c.decided_at, c.reason, c.created_at, c.receipt_status, c.explanation,
     c.charge_cash_desk, c.payout_batch_id, c.paid_on::text AS paid_on, c.voucher_id,
+    c.project_id, c.cost_centre_id,
     ARRAY(SELECT r.document_id::text FROM public.expense_claim_receipts r
       WHERE r.claim_id = c.id ORDER BY r.id) AS receipt_ids,
     coalesce((SELECT jsonb_agg(jsonb_build_object('id', l.id, 'kind', l.kind, 'offer_id', l.offer_id,
@@ -233,16 +245,18 @@ export async function insertClaim(
     explanation: string | null;
     receiptIds: readonly string[];
     idempotencyKey: string | null;
+    projectId: string | null;
     lines: Omit<ClaimLineRow, "id" | "categoryNames">[];
   },
 ): Promise<string> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     INSERT INTO public.expense_claims (club_id, kind, claimant_person_id, group_id, activity_id,
-      routed_to_person_id, amount_minor, currency, receipt_status, explanation, idempotency_key)
+      routed_to_person_id, amount_minor, currency, receipt_status, explanation, idempotency_key,
+      project_id)
     VALUES (${values.clubId}::uuid, ${values.kind}, ${values.claimantPersonId}::uuid,
       ${values.groupId}::uuid, ${values.activityId}::uuid, ${values.routedToPersonId}::uuid,
       ${values.amountMinor}, ${values.currency}, ${values.receiptStatus}, ${values.explanation},
-      ${values.idempotencyKey}::uuid)
+      ${values.idempotencyKey}::uuid, ${values.projectId}::uuid)
     RETURNING id`);
   const id = rows[0]!.id;
   await tx.execute(sql`
@@ -436,6 +450,18 @@ export async function setPaidVoucher(tx: Tx, claimId: string, voucherId: string)
     WHERE id = ${claimId}::uuid`);
 }
 
+/** What the claim is booked on: its project, and a cost centre other than its group's. */
+export async function setAccounting(
+  tx: Tx,
+  claimId: string,
+  values: { projectId: string | null; costCentreId: string | null },
+): Promise<void> {
+  await tx.execute(sql`
+    UPDATE public.expense_claims SET project_id = ${values.projectId}::uuid,
+      cost_centre_id = ${values.costCentreId}::uuid
+    WHERE id = ${claimId}::uuid`);
+}
+
 export async function claim(tx: Tx, claimId: string, lock = false): Promise<ClaimRow | null> {
   if (lock) {
     await tx.execute(
@@ -448,7 +474,8 @@ export async function claim(tx: Tx, claimId: string, lock = false): Promise<Clai
 
 /**
  * The club's claims of a status, oldest first (keyset by ID): every group's
- * (`groupIds` null) or these groups'. By (club, status) or (group, status).
+ * (`groupIds` null) or these groups'; of one project. By (club, status),
+ * (group, status) or (project, status).
  */
 export async function queue(
   tx: Tx,
@@ -456,6 +483,7 @@ export async function queue(
   options: {
     status: ExpenseClaimStatus;
     groupIds: readonly string[] | null;
+    projectId: string | null;
     cursor: string | null;
     limit: number;
   },
@@ -465,6 +493,7 @@ export async function queue(
     ${CLAIM_SELECT}
     WHERE c.club_id = ${clubId}::uuid AND c.status = ${options.status}
       ${options.groupIds ? sql`AND c.group_id = ANY (${uuidArray(options.groupIds)}::uuid[])` : sql``}
+      ${options.projectId ? sql`AND c.project_id = ${options.projectId}::uuid` : sql``}
       ${options.cursor ? sql`AND c.id > ${options.cursor}::uuid` : sql``}
     ORDER BY c.id
     LIMIT ${options.limit}`);
@@ -488,7 +517,7 @@ export async function decide(
     WHERE id = ${claimId}::uuid AND status = 'submitted'`);
 }
 
-/** The caller's claims across their clubs, newest first (app.my_expense_claims_v2). */
+/** The caller's claims across their clubs, newest first (app.my_expense_claims_v3). */
 export async function myClaims(
   tx: Tx,
   options: { cursor: string | null; limit: number },
@@ -498,8 +527,8 @@ export async function myClaims(
       currency, status, routed_to_person_id, decided_by_person_id, decided_at, reason, created_at,
       lines, NULL::uuid AS claimant_person_id, receipt_status, explanation, charge_cash_desk,
       payout_batch_id, paid_on::text AS paid_on, NULL::uuid AS voucher_id,
-      receipt_ids::text[] AS receipt_ids
-    FROM app.my_expense_claims_v2(${options.cursor}::uuid, ${options.limit})`);
+      receipt_ids::text[] AS receipt_ids, project_id, project_name, NULL::uuid AS cost_centre_id
+    FROM app.my_expense_claims_v3(${options.cursor}::uuid, ${options.limit})`);
   return rows
     .map((r) => toClaim({ ...r, id: r.claim_id, claimant_person_id: "" }))
     .sort((a, b) => (a.id < b.id ? 1 : -1))
@@ -516,6 +545,8 @@ export interface ExportRow {
   status: ExpenseClaimStatus;
   decidedAt: Date;
   quantity: number;
+  projectId: string | null;
+  costCentreId: string | null;
 }
 
 /**
@@ -525,7 +556,7 @@ export interface ExportRow {
 export async function exportRows(
   tx: Tx,
   clubId: string,
-  range: { from: Date; to: Date },
+  range: { from: Date; to: Date; projectId: string | null },
   limit: number,
 ): Promise<ExportRow[]> {
   const { rows } = await tx.execute<{
@@ -538,14 +569,18 @@ export async function exportRows(
     status: ExpenseClaimStatus;
     decided_at: string | Date;
     quantity: string | number;
+    project_id: string | null;
+    cost_centre_id: string | null;
   }>(sql`
     SELECT c.id, c.claimant_person_id, (SELECT g.name FROM public.groups g WHERE g.id = c.group_id)
         AS group_name, c.kind, c.amount_minor, c.currency, c.status, c.decided_at,
+      c.project_id, c.cost_centre_id,
       (SELECT coalesce(sum(l.quantity), 0) FROM public.expense_claim_lines l WHERE l.claim_id = c.id)
         AS quantity
     FROM public.expense_claims c
     WHERE c.club_id = ${clubId}::uuid AND c.decided_at >= ${range.from} AND c.decided_at < ${range.to}
       AND c.status IN ('approved', 'exported')
+      ${range.projectId ? sql`AND c.project_id = ${range.projectId}::uuid` : sql``}
     ORDER BY c.decided_at, c.id
     LIMIT ${limit}`);
   return rows.map((r) => ({
@@ -558,6 +593,8 @@ export async function exportRows(
     status: r.status,
     decidedAt: new Date(r.decided_at),
     quantity: Number(r.quantity),
+    projectId: r.project_id,
+    costCentreId: r.cost_centre_id,
   }));
 }
 

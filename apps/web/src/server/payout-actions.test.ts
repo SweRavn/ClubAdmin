@@ -4,6 +4,7 @@
 // never ends up in an address.
 import { describe, expect, it } from "vitest";
 
+import { FORM_ACTIONS } from "./actions.ts";
 import { buyoutChoice, PAYOUT_ACTIONS, purchaseLines } from "./payout-actions.ts";
 
 const CLUB = "0199a000-0000-7000-8001-000000000001";
@@ -56,6 +57,28 @@ describe("payout forms", () => {
     expect(call("expense-paid", { ...values, paidOn: "i dag" })).toMatchObject({
       fields: { paidOn: "invalid_date" },
     });
+  });
+});
+
+describe("what a claim is booked on", () => {
+  const values = { clubId: CLUB, claimId: ID, back: `/clubs/${CLUB}/expenses?projectId=${OTHER}` };
+  const action = FORM_ACTIONS["expense-accounting"]!;
+  it("sends both choices; an empty one is none, or the group's own", () => {
+    expect(action.call(form({ ...values, projectId: OTHER, costCentreId: "" }))).toEqual({
+      path: `/api/v1/clubs/${CLUB}/expense-claims/${ID}/accounting`,
+      method: "PATCH",
+      body: { projectId: OTHER, costCentreId: null },
+    });
+    expect(action.call(form({ ...values, claimId: "x" }))).toBeNull();
+    expect(action.done(form(values), null)).toContain("accountingSaved=1");
+  });
+  it("a drive claim takes the project only when one is chosen", () => {
+    const claim = (projectId: string) =>
+      FORM_ACTIONS["expense-claim"]!.call(
+        form({ clubId: CLUB, groupId: OTHER, offerId: ID, projectId }),
+      );
+    expect(claim(ID)).toMatchObject({ body: { projectId: ID } });
+    expect(JSON.stringify(claim(""))).not.toContain("projectId");
   });
 });
 

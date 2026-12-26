@@ -6,7 +6,7 @@
 // marker shows its value, marked, with the setting's key for the editor.
 import { type MarkdownInline, parseMarkdown } from "@laganda/shared";
 import { TextLink } from "@laganda/ui/links";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 const LINK_REL = "noreferrer noopener";
 /** Text anybody may have written: search engines are told not to follow it. */
@@ -56,6 +56,7 @@ export function Markdown({
   testId,
   settings = false,
   ugc = false,
+  picture,
 }: {
   source: string;
   testId?: string;
@@ -63,12 +64,19 @@ export function Markdown({
   settings?: boolean;
   /** Written by members, for everyone on the internet (P3.11). */
   ugc?: boolean;
+  /**
+   * The text can have pictures of its own (ADR 0088): shows one, with what the
+   * text says that it shows. Null: it is not there for this reader.
+   */
+  picture?: (id: string, alt: string) => ReactNode;
 }) {
   const rel = ugc ? UGC_REL : LINK_REL;
   return (
     <div className="space-y-3 break-words" data-testid={testId}>
-      {parseMarkdown(source, { settings }).map((block, i) =>
-        block.type === "heading" ? (
+      {parseMarkdown(source, { settings, pictures: Boolean(picture) }).map((block, i) =>
+        block.type === "picture" ? (
+          <Fragment key={i}>{picture?.(block.id, block.alt)}</Fragment>
+        ) : block.type === "heading" ? (
           block.level === 1 ? (
             <h2 key={i} className={HEADING_CLASS[1]}>
               {inline(block.children, "", rel)}

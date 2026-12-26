@@ -341,7 +341,7 @@ schedule (Ola left two years ago).
   Erik has written six exercises for SVK and the session "Volleyboll 9 år —
   hösttermin" of them (80 of 90 minutes, with a break), shown to the club's
   leaders, and "Hoppserve steg för steg", still his draft. "Fingerslag i
-  trianglar" has a film link and a drawing made for the demo
+  trianglar" has a film link and, inside its instructions, a drawing made for the demo
   (`docs/demodata/training/`, written only when the seed has object storage).
   Open `/clubs/<svk>/training` as Erik, or as Johan, who does not see the
   draft. The session is the plan of F2017's weekly series from today, with the
@@ -568,8 +568,9 @@ schedule (Ola left two years ago).
   meeting ("Årsmöte", its decision linked, discharge granted); this year has
   about thirty posted vouchers (fees, grants, hall rent, a DKK cup fee at
   the manual rate 1.55, a wrong voucher and its reversal), cost centres for
-  F2017, Minivolley and Herr, periods locked through the end of the month
-  before last and two drafts. Sara (treasurer) has asked to **reopen** last
+  F2017, Minivolley and Herr, two projects (the autumn cup, linked to its
+  event, and the cup in Odense) with posted income and costs, periods locked
+  through the end of the month before last and two drafts. Sara (treasurer) has asked to **reopen** last
   year with Anna and Mikael (auditor) as signers; Anna has approved, so the
   request waits for Mikael. FIL keeps its books in NOK with the Norwegian
   chart (`no.sports_club`, accrual), with a SEK voucher at the rate 0.98,

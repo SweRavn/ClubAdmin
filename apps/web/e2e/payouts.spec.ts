@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Paying claims and buying out duties (P3.9, ADR 0048, 0050, 0065) on the
-// demo data: Erik claims what he bought for F2017 with a receipt, Sara
-// (SVK's treasurer) approves it on the team's cash desk and pays it in a
-// batch with a payment file; Peter pays Anna's claim in IK Norrbacka by
+// demo data: Erik claims what he bought for F2017 and Höstcupen with a
+// receipt, Sara (SVK's treasurer) approves it on the team's cash desk, pays
+// it in a batch with a payment file and finds it in the project's income
+// statement; Peter pays Anna's claim in IK Norrbacka by
 // hand; Anna's account is only shown masked; Anna buys out Elsa's second
 // shift; Mikael's credit is used by the next invoices.
 import { join } from "node:path";
@@ -29,12 +30,16 @@ test("a claimant files a purchase claim with a receipt", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("alert")).toContainText("kvitto");
   await expect(form.getByTestId("purchase-what-0")).toHaveValue(WHAT);
 
+  // The club's active projects by name; nothing about cost centres.
+  await form.getByTestId("project-choice").selectOption({ label: "Höstcupen" });
+  await expect(page.getByRole("main")).not.toContainText(/kostnadsställe/i);
   await form.getByTestId("purchase-receipt").setInputFiles(RECEIPT);
   await form.getByTestId("purchase-submit").click();
   await expect(page.getByTestId("notice")).toContainText("skickat för attest");
   const claim = page.getByTestId("my-claim").filter({ hasText: WHAT });
   await expect(claim).toContainText("Inskickat");
   await expect(claim).toContainText("245,50");
+  await expect(claim).toContainText("Höstcupen");
   await expect(form.getByTestId("purchase-what-0")).toHaveValue("");
 });
 
@@ -44,6 +49,24 @@ test("nobody decides their own claim; the treasurer approves it on the cash desk
   await loginAs(page, PERSONAS.sara, { returnTo: `/clubs/${CLUBS.svk}/expenses`, mfa: true });
   const claim = page.getByTestId("queue-claim").filter({ hasText: WHAT });
   await expect(claim).toContainText(PERSONAS.erik.name);
+  // The project can be changed until the claim is booked, and the list be the project's.
+  await claim.getByTestId("claim-booking").locator("summary").click();
+  await claim.getByTestId("booking-project").selectOption({ label: "Cup i Odense" });
+  await claim.getByTestId("booking-save").click();
+  await expect(page.getByTestId("notice")).toBeVisible();
+  await expect(claim.getByTestId("claim-booked-on")).toContainText("Cup i Odense");
+  // Saved, the section is folded up again.
+  await expect(claim.getByTestId("booking-project")).toBeHidden();
+  await claim.getByTestId("claim-booking").locator("summary").click();
+  await claim.getByTestId("booking-project").selectOption({ label: "Höstcupen" });
+  await claim.getByTestId("booking-save").click();
+  await expect(claim.getByTestId("claim-booked-on")).toContainText("Höstcupen");
+  const filter = page.getByTestId("claims-project");
+  await filter.getByRole("combobox").selectOption({ label: "Höstcupen" });
+  await filter.getByRole("button").click();
+  await page.waitForURL(/projectId=/);
+  await expect(page.getByTestId("queue-claim")).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
   await expect(claim.getByTestId("claim-charge-desk")).toBeVisible();
   await claim.getByTestId("claim-charge-desk").check();
   await claim.getByTestId("claim-approve").click();
@@ -89,7 +112,19 @@ test("the treasurer pays a batch with a payment file", async ({ page }) => {
 
   // The team's cash desk bore it, and the claimant sees it paid.
   await page.goto(`/groups/${GROUPS.svkF2017}/cash-desk`);
-  await expect(page.getByTestId("cash-entry").filter({ hasText: "245,50" })).toHaveCount(1);
+  const entry = page.getByTestId("cash-entry").filter({ hasText: "245,50" });
+  await expect(entry).toHaveCount(1);
+  await expect(entry.getByTestId("cash-entry-project")).toContainText("Höstcupen");
+  // The project's income statement has it, on the team's cost centre.
+  await page.goto(`/clubs/${CLUBS.svk}/accounting/objects`);
+  await page
+    .getByTestId("projects")
+    .getByTestId("accounting-object")
+    .filter({ hasText: "Höstcupen" })
+    .getByTestId("object-report")
+    .click();
+  await expect(page.getByTestId("report-project")).toContainText("Höstcupen");
+  await expect(page.getByRole("row").filter({ hasText: "245,50" }).first()).toBeVisible();
   await page.context().clearCookies();
   await loginAs(page, PERSONAS.erik, { returnTo: "/me/expenses" });
   await expect(page.getByTestId("my-claim").filter({ hasText: WHAT })).toContainText("Utbetalt");
