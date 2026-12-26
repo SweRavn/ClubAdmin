@@ -1879,6 +1879,7 @@
     "detachedHint": "Økten er endret separat; endringer i serien påvirker den ikke.",
     "changeFollowing": "Endre denne og følgende økter",
     "edit": "Endre",
+    "editCancel": "Avbryt",
     "save": "Lagre",
     "saved": "Aktiviteten er opprettet.",
     "updated": "Endringen er lagret.",

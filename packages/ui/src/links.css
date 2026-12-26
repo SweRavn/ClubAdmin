@@ -282,3 +282,11 @@ li:has(.rowlink)
   position: relative;
   z-index: 1;
 }
+
+/* Shown on hover and focus, until Escape is pressed (dismiss-tooltips.tsx). */
+.tooltip-text {
+  display: none;
+}
+.tooltip:not([data-dismissed]):is(:hover, :focus-within) > .tooltip-text {
+  display: block;
+}

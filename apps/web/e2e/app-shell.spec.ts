@@ -69,6 +69,14 @@ test.describe("protected identity on IK Norrbacka F2015", () => {
       await expect(badge).toBeFocused({ timeout: 1_000 });
       await expect(page.getByRole("tooltip")).toHaveText(tooltip, { timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
+    // Escape closes it, and it comes back with the focus (WCAG 1.4.13).
+    await expect(async () => {
+      await badge.press("Escape");
+      await expect(page.getByRole("tooltip")).toHaveCount(0, { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await badge.blur();
+    await badge.focus();
+    await expect(page.getByRole("tooltip")).toHaveText(tooltip);
     // Erik himself is not protected: no icon on his row.
     await expect(
       page.locator(`[data-person-id="${PERSONAS.erik.id}"]`).first().getByTestId("protected-badge"),

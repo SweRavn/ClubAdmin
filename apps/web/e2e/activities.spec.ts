@@ -67,6 +67,16 @@ test("Erik adds a match, cancels and restores it", async ({ page }) => {
   await expect(page.getByTestId("activity-heading")).toContainText("Träningsmatch mot Kustens VK");
   await expect(page.getByTestId("activity-leader-notes")).toHaveText("Ta med matchtröjorna");
 
+  // The form is fetched when it is asked for, and gone when it is saved.
+  await page.getByTestId("activity-edit").click();
+  const edit = page.getByTestId("activity-edit-form");
+  await edit.getByTestId("activity-opponent").fill("Kustens VK 2");
+  await page.getByTestId("activity-save").click();
+  await page.waitForURL(/updated=1/);
+  await expect(edit).toHaveCount(0);
+  await expect(page.getByTestId("activity-details")).toContainText("Kustens VK 2");
+  await expect(page.getByTestId("activity-edit")).toBeVisible();
+
   await page.getByTestId("activity-cancel-reason").fill("Motståndarna har lämnat återbud");
   await page.getByTestId("activity-cancel").click();
   await page.waitForURL(/updated=1/);

@@ -1879,6 +1879,7 @@
     "detachedHint": "Tillfället har ändrats separat; ändringar i serien påverkar det inte.",
     "changeFollowing": "Ändra detta och följande tillfällen",
     "edit": "Ändra",
+    "editCancel": "Avbryt",
     "save": "Spara",
     "saved": "Aktiviteten är skapad.",
     "updated": "Ändringen är sparad.",
