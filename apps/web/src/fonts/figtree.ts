@@ -4,7 +4,8 @@
 // preloaded: the 20 KB would compete with the style sheets for a phone's line
 // and make the first text about 0.1 s later (docs/performance.md). The text is
 // first drawn in the device's typeface, measured like Figtree so that nothing
-// moves when it is swapped. Letters of other languages and the italics are only
+// moves when it is swapped (fallback.css; Next's own knows only Arial, which
+// Android lacks). Letters of other languages and the italics are only
 // fetched by a page that has them. Letters that Figtree lacks (Greek, Cyrillic,
 // Arabic) come from the device's own typeface.
 // Licence: SIL Open Font License 1.1 (OFL.txt).
@@ -16,7 +17,7 @@ const latin = localFont({
   variable: "--font-figtree",
   display: "swap",
   preload: false,
-  adjustFontFallback: "Arial",
+  adjustFontFallback: false,
   declarations: [
     {
       prop: "unicode-range",

@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: AGPL-3.0-only
+ * What the text is drawn in until Figtree has come (docs/graphic-profile.md):
+ * the device's own Arial (iPhone, Mac, Windows; Liberation Sans on Linux) or
+ * Roboto (Android has no Arial), scaled so that a line is as long and as high
+ * as in Figtree and nothing moves at the swap. The figures are the average
+ * width of a letter in our own Swedish, Norwegian and English texts, at the
+ * weights 400, 600 and 700, and Figtree's height divided by the scale.
+ */
+@font-face {
+  font-family: "Figtree Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 100 550;
+  size-adjust: 100.07%;
+  ascent-override: 94.94%;
+  descent-override: 24.98%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 551 650;
+  size-adjust: 94.87%;
+  ascent-override: 100.13%;
+  descent-override: 26.35%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 651 900;
+  size-adjust: 96.03%;
+  ascent-override: 98.92%;
+  descent-override: 26.03%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 550;
+  size-adjust: 100.59%;
+  ascent-override: 94.44%;
+  descent-override: 24.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 551 650;
+  size-adjust: 100.77%;
+  ascent-override: 94.27%;
+  descent-override: 24.81%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 651 900;
+  size-adjust: 102%;
+  ascent-override: 93.13%;
+  descent-override: 24.51%;
+  line-gap-override: 0%;
+}
