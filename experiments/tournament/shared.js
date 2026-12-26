@@ -629,7 +629,7 @@
         ? "Lagsida: ni kan byta namn på laget och följa era matcher."
         : "Lagsida: ni kan rapportera era egna matcher och byta namn på laget.";
     if (role === "viewer") return "Du tittar på turneringen.";
-    return "Ledarvy: du ser allt, även rankinglistan, och kan ändra allt.";
+    return "Ledarvy: du ser och kan ändra allt.";
   }
 
   function render() {
@@ -1262,7 +1262,7 @@
       h(
         "p",
         { class: "muted" },
-        "Varje lag har en egen sida med sina spelare, sina matcher och tabellerna. Där kan laget byta namn och, om det är påslaget, rapportera sina resultat. Lagsidan visar inte rankinglistan.",
+        "Varje lag har en egen sida med sina spelare, sina matcher och tabellerna. Där kan laget byta namn och, om det är påslaget, rapportera sina resultat.",
       ),
       h(
         "div",
