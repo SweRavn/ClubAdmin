@@ -4145,7 +4145,6 @@
       "created": "The subscription is ready. Copy the link now: it is shown only once.",
       "warning": "Anyone with this link sees these activities and can answer for your children. Do not share it.",
       "protectedWarning": "{names} has protected identity: the link reveals where and when. In the calendar they are shown by initials only.",
-      "copy": "Copy",
       "openInCalendar": "Open in calendar",
       "webcal": "Apple Calendar and Outlook",
       "https": "Google Calendar and others",
@@ -4168,7 +4167,6 @@
       "removed": "The subscription was removed. Its link no longer works.",
       "updated": "Saved.",
       "max": "At most {max} subscriptions.",
-      "copied": "Copied",
       "list": "My subscriptions",
       "everyoneShort": "Me and all my children",
       "manageOnWeb": "Manage on the web"
@@ -4418,8 +4416,6 @@
     "payTo": "Pay {amount} by {due} to bankgiro with the OCR reference:",
     "bankgiro": "Bankgiro",
     "ocr": "OCR reference",
-    "copy": "Copy",
-    "copied": "Copied",
     "showMore": "Show more",
     "saved": {
       "plan": "Your choice is saved.",
@@ -6218,6 +6214,16 @@
       "accepted": "Accepted",
       "rejected": "Rejected"
     }
+  },
+  "forms": {
+    "saved": "Saved",
+    "done": "Done",
+    "copyWhat": "Copy {what}",
+    "copied": "Copied",
+    "link": "the link",
+    "address": "the address",
+    "invitation": "the invitation",
+    "errorId": "the error code"
   },
   "unsaved": {
     "question": "You have unsaved changes. Leave the page?",

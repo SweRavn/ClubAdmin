@@ -108,7 +108,7 @@ function fillForm(form: HTMLFormElement, fields: [string, string][]): void {
 
 const lines = (value: string) => value.replace(/\r\n?/g, "\n");
 /** Whether a field says something else than the server wrote in it. */
-function isChanged(element: Element): boolean {
+export function isChanged(element: Element): boolean {
   if (element instanceof HTMLTextAreaElement)
     return lines(element.value) !== lines(element.defaultValue);
   if (element instanceof HTMLSelectElement) {

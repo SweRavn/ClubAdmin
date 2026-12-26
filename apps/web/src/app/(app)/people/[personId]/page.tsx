@@ -14,6 +14,7 @@ import {
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
 import { ContactForm } from "../../../../components/contact-form.tsx";
+import { Copy } from "../../../../components/copy.tsx";
 import { GuardianRow, RightsFields } from "../../../../components/family.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HistoryLink } from "../../../../components/history-view.tsx";
@@ -48,6 +49,9 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const profile = await getPerson((await params).personId, await clubIdOf(searchParams));
   return { title: personLabel(profile.person) };
 }
+
+/** What people copy to call or write (ADR 0055, rule 11). */
+const COPIED_ROWS: ReadonlySet<string> = new Set(["phone", "email"]);
 
 export default async function PersonPage({ params, searchParams }: Props) {
   const { personId } = await params;
@@ -209,6 +213,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           </ActionForm>
         </details>
       ) : null}
+      {query.saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
       {query.picture === "takenAway" ? <Notice>{t("pictures.takeAway.done")}</Notice> : null}
       {/* Protected identity (P1.12): the viewer is told that views are logged. */}
       {profile.viewsLogged && !profile.protection?.canChangeGlobal ? (
@@ -228,7 +233,16 @@ export default async function PersonPage({ params, searchParams }: Props) {
           {rows.map((row) => (
             <div key={row.key} className="contents" data-field={row.key}>
               <dt className="text-muted">{row.label}</dt>
-              <dd>{row.value}</dd>
+              <dd>
+                {row.value}
+                {/* Not for a protected person: their number is not to be handed on. */}
+                {COPIED_ROWS.has(row.key) && !profile.person.protected ? (
+                  <>
+                    {" "}
+                    <Copy text={row.value} what={row.label} />
+                  </>
+                ) : null}
+              </dd>
             </div>
           ))}
         </dl>
@@ -238,9 +252,8 @@ export default async function PersonPage({ params, searchParams }: Props) {
       {/* Changing phone and address (P2.7d): the person or a guardian acting
           for them, or the club's registrars (second factor). */}
       {profile.contactEditable ? (
-        <details className="space-y-3" data-testid="edit-contact" open={query.saved === "contact"}>
+        <details className="space-y-3" data-testid="edit-contact">
           <summary className="cursor-pointer font-medium">{t("contact.edit")}</summary>
-          {query.saved === "contact" ? <Notice>{t("contact.saved")}</Notice> : null}
           <ContactForm
             personId={personId}
             phone={profile.phone}

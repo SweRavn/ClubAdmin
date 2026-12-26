@@ -4145,7 +4145,6 @@
       "created": "Abonnementet er klart. Kopier lenken nå: den vises bare én gang.",
       "warning": "Den som har lenken ser disse aktivitetene og kan svare for barna dine. Ikke del den.",
       "protectedWarning": "{names} har beskyttet identitet: lenken viser hvor og når. I kalenderen vises bare initialer.",
-      "copy": "Kopier",
       "openInCalendar": "Åpne i kalenderen",
       "webcal": "Apple Kalender og Outlook",
       "https": "Google Kalender og andre",
@@ -4168,7 +4167,6 @@
       "removed": "Abonnementet ble fjernet. Lenken virker ikke lenger.",
       "updated": "Lagret.",
       "max": "Høyst {max} abonnementer.",
-      "copied": "Kopiert",
       "list": "Mine abonnementer",
       "everyoneShort": "Meg og alle barna mine",
       "manageOnWeb": "Administrer på nettet"
@@ -4418,8 +4416,6 @@
     "payTo": "Betal {amount} innen {due} til bankgiro med OCR-referansen:",
     "bankgiro": "Bankgiro",
     "ocr": "OCR-referanse",
-    "copy": "Kopier",
-    "copied": "Kopiert",
     "showMore": "Vis flere",
     "saved": {
       "plan": "Valget ditt er lagret.",
@@ -6218,6 +6214,16 @@
       "accepted": "Godkjent",
       "rejected": "Avslått"
     }
+  },
+  "forms": {
+    "saved": "Lagret",
+    "done": "Ferdig",
+    "copyWhat": "Kopier {what}",
+    "copied": "Kopiert",
+    "link": "lenken",
+    "address": "adressen",
+    "invitation": "invitasjonen",
+    "errorId": "feilkoden"
   },
   "unsaved": {
     "question": "Du har endringer som ikke er lagret. Vil du forlate siden?",

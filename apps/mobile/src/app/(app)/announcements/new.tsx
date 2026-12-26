@@ -8,7 +8,7 @@
 import { isUuid } from "@laganda/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { useTranslations } from "use-intl";
 
 import {
@@ -154,7 +154,12 @@ function Composer({
     if (existing) {
       update.mutate(
         { title: title.trim(), body, ...(sent ? {} : { important }) },
-        { onSuccess: () => router.back() },
+        {
+          onSuccess: () => {
+            AccessibilityInfo.announceForAccessibility(t("forms.saved"));
+            router.back();
+          },
+        },
       );
       return;
     }

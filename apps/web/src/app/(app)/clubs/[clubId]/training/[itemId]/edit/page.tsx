@@ -209,6 +209,7 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
               multipart
               className="space-y-2"
               testId="training-picture-form"
+              savedText={t("forms.done")}
             >
               <input type="hidden" name="csrf" value={session.record.csrf} />
               <input type="hidden" name="ifVersion" value={changed ? "" : item.versionId} />

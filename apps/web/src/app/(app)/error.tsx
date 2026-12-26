@@ -4,6 +4,7 @@
 // digest identifies the error in the server logs.
 
 import { useClientTexts } from "../../components/client-texts.tsx";
+import { CopyButton } from "../../components/copy-button.tsx";
 
 export default function ErrorBoundary({
   error,
@@ -18,7 +19,10 @@ export default function ErrorBoundary({
       <h1 className="text-2xl font-semibold">{texts.errorTitle}</h1>
       <p className="text-muted">{texts.errorText}</p>
       {error.digest ? (
-        <p className="font-mono text-sm">{texts.errorReference.replace("{id}", error.digest)}</p>
+        <p className="font-mono text-sm">
+          {texts.errorReference.replace("{id}", error.digest)}{" "}
+          <CopyButton text={error.digest} label={texts.copyErrorId} done={texts.copied} />
+        </p>
       ) : null}
       <button type="button" onClick={reset} className="rounded-md border border-border px-3 py-1.5">
         {texts.retry}

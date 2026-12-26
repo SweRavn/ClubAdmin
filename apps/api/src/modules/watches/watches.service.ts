@@ -14,6 +14,7 @@ import {
   type AnnouncementAudienceInput,
   normaliseWatchFeedUrl,
   safeHref,
+  shorten,
   WATCH_LIMITS,
   watchFeedUrlProblem,
   type WatchItemState,
@@ -64,7 +65,7 @@ export function forwardedText(
   sourceName: string,
   locale: "sv" | "en" | "nb",
 ): { title: string; body: string } {
-  const title = item.title.length > 150 ? `${item.title.slice(0, 149).trimEnd()}…` : item.title;
+  const title = shorten(item.title, 150);
   const parts: string[] = [];
   if (item.summary) parts.push(inertMarkdown(item.summary));
   const href = item.link ? safeHref(item.link) : null;

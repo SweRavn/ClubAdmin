@@ -9,6 +9,7 @@ import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 
 import { secondaryButtonClass } from "./action-form.tsx";
 import { money } from "./billing.tsx";
+import { Copy } from "./copy.tsx";
 
 /** What a request's latest attempt says, or the request's own status. */
 export async function requestStateText(r: PaymentRequest): Promise<string> {
@@ -114,7 +115,10 @@ export async function PaymentReceipt({ receipt }: { receipt: Receipt }) {
         <dt className="text-muted">{t("payments.methodLabel")}</dt>
         <dd>{t(enumKey("payments.methods", receipt.method))}</dd>
         <dt className="text-muted">{t("payments.reference")}</dt>
-        <dd className="font-mono">{receipt.providerReference}</dd>
+        <dd>
+          <span className="font-mono">{receipt.providerReference}</span>{" "}
+          <Copy text={receipt.providerReference} what={t("payments.reference")} />
+        </dd>
       </dl>
     </section>
   );

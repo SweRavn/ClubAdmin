@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { useClubGroups, useMyClubs, useOpenDirectChat, usePerson } from "../../../api/queries.ts";
+import { Copyable } from "../../../components/copy-button.tsx";
 import { DataAge } from "../../../components/data-age.tsx";
 import { ErrorView } from "../../../components/error-view.tsx";
 import { FormError, formErrorsOf } from "../../../components/form.tsx";
@@ -134,7 +135,13 @@ function Person({ personId, clubId }: { personId: string; clubId: string | null 
           {rows.map((row, index) => (
             <Row key={row.key} last={index === rows.length - 1} testID={`field-${row.key}`}>
               <Muted>{row.label}</Muted>
-              <Body>{row.value}</Body>
+              {row.key === "phone" && p.person.protected !== true ? (
+                <Copyable text={row.value} what={row.label}>
+                  <Body>{row.value}</Body>
+                </Copyable>
+              ) : (
+                <Body>{row.value}</Body>
+              )}
             </Row>
           ))}
         </Section>

@@ -197,11 +197,13 @@ export default defineConfig({
         { name: "payouts", testMatch: /payouts\.spec\.ts/, dependencies: ["budgets"] },
         { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["payouts"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
+        // Saving in place, the copy button and emoji (ADR 0055): tidies up after itself.
+        { name: "saving", testMatch: /saving\.spec\.ts/, dependencies: ["profile"] },
         // Pages and a form without client JavaScript (ADR 0055): Erik changes his phone and back.
         {
           name: "no-javascript",
           testMatch: /no-javascript\.spec\.ts/,
-          dependencies: ["profile"],
+          dependencies: ["saving"],
         },
       ],
 });

@@ -48,6 +48,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     errorText: t("errors.generic.text"),
     errorReference: t.raw("errors.reference") as string,
     retry: t("common.retry"),
+    copyErrorId: t("forms.copyWhat", { what: t("forms.errorId") }),
+    copied: t("forms.copied"),
   };
   return (
     <html lang={locale} data-theme={dataTheme}>

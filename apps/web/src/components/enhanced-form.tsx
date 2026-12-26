@@ -9,16 +9,44 @@
 // the whole frame is current there too. Without JavaScript the plain form posts and redirects
 // as before; any unexpected answer falls back to the plain post. A form
 // sent before this code had started is held until then (early-submits.tsx).
+//
+// Saved in place (ADR 0055, rule 10), the form says so where the user is: an
+// editor opened with a button (a <details>) closes and its button is back,
+// with the focus and "✓ Sparat"; a form that is always there gets the mark
+// next to its button, and its fields are made anew from what the server has.
 
 import type { Challenge } from "@laganda/shared";
 import { usePathname, useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useEffect, useRef, useState, useTransition } from "react";
+import {
+  type FormEvent,
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
+import { announce } from "./announce.ts";
 import { type FieldError, markFields } from "./field-errors.ts";
+import {
+  clearSavedMark,
+  closeEditor,
+  editorOf,
+  hasFields,
+  placeIn,
+  sameButton,
+  showSavedMark,
+  type UsedButton,
+  usedButton,
+  valuesOf,
+} from "./saved-mark.ts";
 import {
   DraftBanner,
   type DraftMessages,
   type GuardMessages,
+  isChanged,
   LeaveDialog,
   useUnsavedGuard,
 } from "./unsaved-guard.tsx";
@@ -42,12 +70,18 @@ export function EnhancedForm({
   fieldErrors,
   multipart,
   id,
+  edits = false,
+  savedText,
   children,
 }: {
   action: string;
   /** Files among the fields (P3.6: a plugin's certificate): posted as multipart without JavaScript too. */
   multipart?: boolean | undefined;
   id?: string | undefined;
+  /** It changes something saved: its button rests until something is changed. */
+  edits?: boolean | undefined;
+  /** What is shown and read out when it is saved ("Sparat"). */
+  savedText: string;
   className?: string | undefined;
   testId?: string | undefined;
   /** Ask before leaving with unsaved changes (P2.7b). */
@@ -62,8 +96,18 @@ export function EnhancedForm({
   const pathname = usePathname();
   const native = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [, startTransition] = useTransition();
+  const [refreshing, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement | null>(null);
+  // The fields are made anew once they are saved: another generation of them.
+  const [generation, setGeneration] = useState(0);
+  const [changed, setChanged] = useState(false);
+  /** What the form held when it was last saved or shown. */
+  const baseline = useRef<string | null>(null);
+  /** The form was changed after it was sent. */
+  const touched = useRef(false);
+  /** Saved: which button was used, until the page shows what the server has. */
+  const saved = useRef<{ button: UsedButton | null; values: string } | null>(null);
+  const settle = useRef<(() => void) | null>(null);
   // Each field's message next to it, the first field focused (P2.7c).
   const errorsKey = JSON.stringify(fieldErrors ?? []);
   useEffect(() => {
@@ -77,6 +121,63 @@ export function EnhancedForm({
     enabled: Boolean(guard),
     draftKey: draft?.key ?? null,
   });
+
+  const compare = () => {
+    if (formRef.current) setChanged(valuesOf(formRef.current) !== baseline.current);
+  };
+  /** A field, or a button that moves or adds rows, was used. */
+  const onUse = (typed: boolean) => {
+    if (typed) {
+      touched.current = true;
+      clearSavedMark();
+    }
+    // After the form's own components have answered to it.
+    if (edits) requestAnimationFrame(compare);
+  };
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || !edits) return;
+    // What was typed before this code had started is a change already.
+    if (Array.from(form.elements).some(isChanged)) setChanged(true);
+    else baseline.current = valuesOf(form);
+  }, [edits]);
+
+  // The page has been fetched again after a save.
+  useEffect(() => {
+    const form = formRef.current;
+    const done = saved.current;
+    if (refreshing || !form || !done) return;
+    saved.current = null;
+    baseline.current = done.values;
+    // More was typed meanwhile: that is not saved, so everything stays.
+    if (touched.current) {
+      if (edits) setChanged(valuesOf(form) !== done.values);
+      announce(savedText);
+      return;
+    }
+    const place = placeIn(form);
+    const marked = hasFields(form);
+    settle.current = () => {
+      baseline.current = valuesOf(form);
+      setChanged(false);
+      const editor = editorOf(form);
+      let target: Element | null;
+      if (editor) target = closeEditor(editor, place.focused);
+      else {
+        place.restore();
+        target = done.button ? sameButton(form, done.button) : null;
+      }
+      if (!marked) return;
+      if (target instanceof HTMLElement) showSavedMark(target, savedText);
+      announce(savedText);
+    };
+    setGeneration((g) => g + 1);
+  }, [refreshing, edits, savedText]);
+  useLayoutEffect(() => {
+    settle.current?.();
+    settle.current = null;
+  }, [generation]);
 
   useEffect(() => {
     const form = formRef.current;
@@ -97,6 +198,9 @@ export function EnhancedForm({
     if (busy) return;
     setBusy(true);
     unsaved.onSending();
+    touched.current = false;
+    // The change that sent the form (a choice saved with one tap) may still be told.
+    setTimeout(() => (touched.current = false), 0);
     const fallback = () => {
       unsaved.release();
       native.current = true;
@@ -104,6 +208,8 @@ export function EnhancedForm({
     };
     try {
       const values = new FormData(form, submitter);
+      const sent = valuesOf(form);
+      const button = usedButton(form, submitter);
       const post = async (headers: Record<string, string> = {}) => {
         const answer = await fetch(action, {
           method: "POST",
@@ -114,6 +220,7 @@ export function EnhancedForm({
         const json = (await answer.json().catch(() => null)) as {
           redirect?: unknown;
           external?: unknown;
+          unfinished?: unknown;
           challenge?: Challenge;
         } | null;
         return { res: answer, body: json };
@@ -127,7 +234,9 @@ export function EnhancedForm({
       if (!res.ok || !body) return fallback();
       const answered =
         typeof body.redirect === "string" ? new URL(body.redirect, window.location.origin) : null;
-      const failed = ["error", "draft"].some((key) => answered?.searchParams.has(key));
+      const failed =
+        body.unfinished === true ||
+        ["error", "draft"].some((key) => answered?.searchParams.has(key));
       const goTo = (url: string) => {
         unsaved.release();
         window.location.assign(url);
@@ -144,6 +253,12 @@ export function EnhancedForm({
       if (next) return goTo(next);
       if (target.pathname !== pathname) return goTo(target.toString());
       // In place: the same page again from the server, scroll kept (ADR 0055).
+      if (!failed) {
+        saved.current = {
+          button,
+          values: sent,
+        };
+      }
       startTransition(() => {
         router.replace(`${target.pathname}${target.search}`, { scroll: false });
         router.refresh();
@@ -161,7 +276,10 @@ export function EnhancedForm({
         <DraftBanner
           messages={draft.messages}
           savedAt={unsaved.stored.savedAt}
-          onResume={unsaved.resume}
+          onResume={() => {
+            unsaved.resume();
+            onUse(true);
+          }}
           onDiscard={unsaved.discard}
         />
       ) : null}
@@ -174,12 +292,20 @@ export function EnhancedForm({
         className={className}
         data-testid={testId}
         data-enhanced="true"
-        aria-busy={busy || undefined}
+        data-edit={edits ? (changed ? "changed" : "rest") : undefined}
+        aria-busy={busy || refreshing || undefined}
         onSubmit={(event) => void onSubmit(event)}
-        onInput={guard ? unsaved.onChange : undefined}
-        onChange={guard ? unsaved.onChange : undefined}
+        onInput={() => {
+          onUse(true);
+          if (guard) unsaved.onChange();
+        }}
+        onChange={() => {
+          onUse(true);
+          if (guard) unsaved.onChange();
+        }}
+        onClick={edits ? () => onUse(false) : undefined}
       >
-        {children}
+        <Fragment key={generation}>{children}</Fragment>
       </form>
       {guard && unsaved.pending ? (
         <LeaveDialog messages={guard} onStay={unsaved.stay} onLeave={unsaved.leave} />

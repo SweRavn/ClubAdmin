@@ -66,9 +66,9 @@ export function DutyPlanner({ scope, testID }: { scope: DutyScope; testID: strin
     items.some((s) => s.assignments.some((a) => a.person?.protected === true)),
     `duties-${scope.groupId ?? scope.clubId}`,
   );
-  const run = (next: DutyChange) => {
+  const run = (next: DutyChange, done?: () => void) => {
     setLast(next);
-    change.mutate(next);
+    change.mutate(next, { onSuccess: () => done?.() });
   };
   if (shifts.isError)
     return (
@@ -120,7 +120,8 @@ export function DutyPlanner({ scope, testID }: { scope: DutyScope; testID: strin
 }
 
 interface Ctx {
-  run: (change: DutyChange) => void;
+  /** `done`: once it is saved. */
+  run: (change: DutyChange, done?: () => void) => void;
   last: DutyChange | null;
   pending: boolean;
   online: boolean;
@@ -195,14 +196,17 @@ function NewShift({ ctx }: { ctx: Ctx }) {
           label={t("duties.createShift")}
           onPress={() => {
             if (!times) return;
-            ctx.run({
-              kind: "create",
-              dutyTypeId: typeId,
-              ...times,
-              needed,
-              ...(values.title.trim() ? { title: values.title.trim() } : {}),
-            });
-            setOpen(false);
+            // Open until it is saved: what was typed is kept if it is not.
+            ctx.run(
+              {
+                kind: "create",
+                dutyTypeId: typeId,
+                ...times,
+                needed,
+                ...(values.title.trim() ? { title: values.title.trim() } : {}),
+              },
+              () => setOpen(false),
+            );
           }}
           busy={ctx.pending && ctx.last?.kind === "create"}
           disabled={!ctx.online || ctx.pending || !times || !(needed >= 1)}

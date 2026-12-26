@@ -17,7 +17,7 @@ import {
   buttonClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
-import { CopyButton } from "../../../../components/copy-button.tsx";
+import { Copy } from "../../../../components/copy.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { PageHeading } from "../../../../components/page-heading.tsx";
 import { CALENDAR_URL_COOKIE } from "../../../../server/cookies.ts";
@@ -48,7 +48,8 @@ function createdUrls(raw: string | undefined): { httpsUrl: string; webcalUrl: st
 }
 
 export default async function CalendarSubscriptionsPage({ searchParams }: Props) {
-  const today = new Date().toISOString().slice(0, 10);
+  // One day, only for whose schedule I may see (`to` is after `from`).
+  const now = Date.now();
   const [query, t, locale, timeZone, session, feeds, schedule, jar] = await Promise.all([
     searchParams,
     getTranslations(),
@@ -56,7 +57,7 @@ export default async function CalendarSubscriptionsPage({ searchParams }: Props)
     getTimeZone(),
     requireSession(),
     getCalendarFeeds(),
-    getSchedule(today, today),
+    getSchedule(new Date(now).toISOString(), new Date(now + 86_400_000).toISOString()),
     cookies(),
   ]);
   const created = query.created ? createdUrls(jar.get(CALENDAR_URL_COOKIE)?.value) : null;
@@ -110,11 +111,7 @@ export default async function CalendarSubscriptionsPage({ searchParams }: Props)
               >
                 {created.httpsUrl}
               </output>
-              <CopyButton
-                text={created.httpsUrl}
-                label={t("calendar.ui.copy")}
-                done={t("calendar.ui.copied")}
-              />
+              <Copy text={created.httpsUrl} what={t("forms.link")} />
             </div>
           </div>
           <ul className="list-disc space-y-1 pl-5 text-sm">

@@ -4145,7 +4145,6 @@
       "created": "Prenumerationen är klar. Kopiera länken nu: den visas bara en gång.",
       "warning": "Den som har länken ser de här aktiviteterna och kan svara för dina barn. Dela den inte.",
       "protectedWarning": "{names} har skyddad identitet: länken visar var och när. I kalendern visas bara initialer.",
-      "copy": "Kopiera",
       "openInCalendar": "Öppna i kalendern",
       "webcal": "Apple Kalender och Outlook",
       "https": "Google Kalender och andra",
@@ -4168,7 +4167,6 @@
       "removed": "Prenumerationen togs bort. Länken fungerar inte längre.",
       "updated": "Sparat.",
       "max": "Högst {max} prenumerationer.",
-      "copied": "Kopierad",
       "list": "Mina prenumerationer",
       "everyoneShort": "Jag och alla mina barn",
       "manageOnWeb": "Hantera på webben"
@@ -4418,8 +4416,6 @@
     "payTo": "Betala {amount} senast {due} till bankgiro med OCR-numret:",
     "bankgiro": "Bankgiro",
     "ocr": "OCR-nummer",
-    "copy": "Kopiera",
-    "copied": "Kopierat",
     "showMore": "Visa fler",
     "saved": {
       "plan": "Ditt val är sparat.",
@@ -6218,6 +6214,16 @@
       "accepted": "Godkänd",
       "rejected": "Avslagen"
     }
+  },
+  "forms": {
+    "saved": "Sparat",
+    "done": "Klart",
+    "copyWhat": "Kopiera {what}",
+    "copied": "Kopierad",
+    "link": "länken",
+    "address": "adressen",
+    "invitation": "inbjudan",
+    "errorId": "felkoden"
   },
   "unsaved": {
     "question": "Du har ändringar som inte sparats. Vill du lämna sidan?",

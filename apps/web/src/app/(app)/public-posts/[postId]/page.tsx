@@ -21,6 +21,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../components/action-form.tsx";
+import { Copy } from "../../../../components/copy.tsx";
 import { FormError, Notice } from "../../../../components/form-error.tsx";
 import { HideFaces } from "../../../../components/hide-faces.tsx";
 import { Markdown } from "../../../../components/markdown.tsx";
@@ -34,6 +35,7 @@ import {
 import { RefreshWhile } from "../../../../components/refresh-while.tsx";
 import { SeenPost } from "../../../../components/seen-post.tsx";
 import { getGroupMembers, getPost, requireSession } from "../../../../server/data.ts";
+import { siteUrl } from "../../../../server/http.ts";
 import { toEditable } from "../../../../server/post-mentions.ts";
 
 type Props = {
@@ -98,7 +100,8 @@ export default async function PostPage({ params, searchParams }: Props) {
           <p>
             <a href={post.path} className="text-accent underline" data-testid="post-public-link">
               {t("publicPosts.seeOnSite")}
-            </a>
+            </a>{" "}
+            <Copy text={siteUrl(post.path)} what={t("forms.link")} />
           </p>
         ) : null}
         <FormError code={query.error} />

@@ -15,6 +15,7 @@ import { getTranslations } from "next-intl/server";
 
 import { mentionLabels, toEditable } from "../server/post-mentions.ts";
 import { ActionForm, buttonClass, inputClass, secondaryButtonClass } from "./action-form.tsx";
+import { EmojiField } from "./emoji-field.tsx";
 import { MentionArea } from "./mention-area.tsx";
 import { SeenPictures } from "./seen-post.tsx";
 
@@ -80,19 +81,21 @@ export async function PostEditor({
       {labels.map((l) => (
         <input key={l.id} type="hidden" name={`m.${l.id}`} value={l.label} />
       ))}
-      <label className="block space-y-1">
-        <span className="font-medium">{t("heading")}</span>
-        <span className="block text-sm text-muted">{t("headingHint")}</span>
-        <input
-          name="title"
-          required
-          maxLength={PUBLIC_POST_TITLE_MAX}
-          defaultValue={title}
-          className={inputClass}
-          data-testid="post-title"
-        />
-      </label>
-      <div className="space-y-1">
+      <EmojiField field="title">
+        <label className="block space-y-1">
+          <span className="font-medium">{t("heading")}</span>
+          <span className="block text-sm text-muted">{t("headingHint")}</span>
+          <input
+            name="title"
+            required
+            maxLength={PUBLIC_POST_TITLE_MAX}
+            defaultValue={title}
+            className={inputClass}
+            data-testid="post-title"
+          />
+        </label>
+      </EmojiField>
+      <EmojiField field="body">
         <label className="block space-y-1">
           <span className="font-medium">{t("text")}</span>
           <span className="block text-sm text-muted">
@@ -108,7 +111,7 @@ export async function PostEditor({
             suggestLabel={t("mention")}
           />
         </label>
-      </div>
+      </EmojiField>
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"

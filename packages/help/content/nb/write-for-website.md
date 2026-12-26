@@ -21,7 +21,7 @@ Det unge skriver, leses alltid av en voksen før det publiseres. Ingen voksen ka
 
 1. Åpne laget og velg «Kampreferater og innlegg».
 2. Velg «Skriv et kampreferat» eller «Skriv et innlegg». Et kampreferat begynner du enklest på kampens side. Resultatet kommer med av seg selv, om laget viser resultatene sine.
-3. Skriv en overskrift og en tekst. Velg «Lagre og gå videre».
+3. Skriv en overskrift og en tekst. Med smilefjeset ved feltet legger du inn en emoji. Velg «Lagre og gå videre».
 4. Legg til bilder om du vil.
 5. Velg «Publiser» eller «Send til godkjenning». Hvilken knapp du ser, avhenger av hva du kan gjøre.
 

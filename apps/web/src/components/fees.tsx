@@ -12,6 +12,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getMyClubs } from "../server/data.ts";
 import { buttonClass, secondaryButtonClass } from "./action-form.tsx";
 import { day, money } from "./billing.tsx";
+import { Copy } from "./copy.tsx";
 
 /** A calendar date (no time zone shift). */
 export const date = (locale: string, iso: string) => day(locale, iso, "UTC");
@@ -136,12 +137,21 @@ export async function HowToPay({ invoice, payHref }: { invoice: FeeInvoice; payH
           <dt className="text-muted">
             {t(enumKey("fees.pdf.accountKinds", invoice.bankAccount.kind))}
           </dt>
-          <dd className="font-mono select-all" data-testid="fee-bank-account">
-            {invoice.bankAccount.display}
+          <dd>
+            <span className="font-mono select-all" data-testid="fee-bank-account">
+              {invoice.bankAccount.display}
+            </span>{" "}
+            <Copy
+              text={invoice.bankAccount.display}
+              what={t(enumKey("fees.pdf.accountKinds", invoice.bankAccount.kind))}
+            />
           </dd>
           <dt className="text-muted">{t("fees.referenceLabel")}</dt>
-          <dd className="font-mono select-all" data-testid="fee-reference">
-            {invoice.reference}
+          <dd>
+            <span className="font-mono select-all" data-testid="fee-reference">
+              {invoice.reference}
+            </span>{" "}
+            <Copy text={invoice.reference} what={t("fees.referenceLabel")} />
           </dd>
           <dt className="text-muted">{t("fees.dueDate")}</dt>
           <dd>{date(locale, invoice.dueDate)}</dd>

@@ -21,6 +21,7 @@ import {
   usePaymentRequest,
 } from "../../../../api/queries.ts";
 import { useOnline } from "../../../../components/banners.tsx";
+import { Copyable } from "../../../../components/copy-button.tsx";
 import { ErrorView } from "../../../../components/error-view.tsx";
 import { useMoney, usePaymentStateText, usePaymentTitle } from "../../../../components/payments.ts";
 import { PersonName } from "../../../../components/person-name.tsx";
@@ -203,7 +204,9 @@ function Request({ clubId, requestId }: { clubId: string; requestId: string }) {
             <Muted>{`${t("payments.methodLabel")}: ${t(enumKey("payments.methods", r.receipt.method))}`}</Muted>
           </Row>
           <Row last>
-            <Muted>{`${t("payments.reference")}: ${r.receipt.providerReference}`}</Muted>
+            <Copyable text={r.receipt.providerReference} what={t("payments.reference")}>
+              <Muted>{`${t("payments.reference")}: ${r.receipt.providerReference}`}</Muted>
+            </Copyable>
           </Row>
           {r.receipt.pdfAvailable ? (
             <LinkButton

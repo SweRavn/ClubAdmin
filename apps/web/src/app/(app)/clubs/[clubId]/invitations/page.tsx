@@ -16,6 +16,7 @@ import {
   inputClass,
   secondaryButtonClass,
 } from "../../../../../components/action-form.tsx";
+import { Copy } from "../../../../../components/copy.tsx";
 import { FormError, Notice } from "../../../../../components/form-error.tsx";
 import { InvitationGroupPicker } from "../../../../../components/invitation-group-picker.tsx";
 import { PageHeading } from "../../../../../components/page-heading.tsx";
@@ -77,12 +78,15 @@ export default async function InvitationsPage({ params, searchParams }: Props) {
           data-testid="invitation-secret"
         >
           <p>{t("invitations.created")}</p>
-          <output
-            className="block break-all rounded-md bg-bg px-3 py-2 font-mono"
-            data-testid="invitation-value"
-          >
-            {secret}
-          </output>
+          <div className="flex items-center gap-2">
+            <output
+              className="block min-w-0 break-all rounded-md bg-bg px-3 py-2 font-mono"
+              data-testid="invitation-value"
+            >
+              {secret}
+            </output>
+            <Copy text={secret} what={t("forms.invitation")} />
+          </div>
         </div>
       ) : null}
 

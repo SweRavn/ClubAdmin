@@ -104,9 +104,13 @@ export async function POST(
   const enhanced = request.headers.get(ENHANCED_HEADER) === "1";
   // Where to go next: a 303 for a plain form post, JSON for the enhanced form,
   // which updates the page in place or navigates without a reload (ADR 0055).
-  const redirectTo = (path: string) =>
+  // `unfinished`: the API answered without saving, so the form stays as it is.
+  const redirectTo = (path: string, unfinished = false) =>
     enhanced
-      ? NextResponse.json({ redirect: path }, { headers: { "cache-control": "no-store" } })
+      ? NextResponse.json(
+          { redirect: path, ...(unfinished ? { unfinished } : {}) },
+          { headers: { "cache-control": "no-store" } },
+        )
       : redirectToPage(path);
   const name = (await params).action;
   const action = FORM_ACTIONS[name];
@@ -177,8 +181,9 @@ export async function POST(
   // Nothing was changed (P3.10: a budget's rows): done, without a call.
   if (!res) return redirectTo(safeReturnTo(action.done(form, null)));
   if (res.ok) {
+    const unfinished = action.unfinished?.(body) ?? false;
     if (keepValues) {
-      if (action.unfinished?.(body)) await saveFormDraft(session.id, name, form);
+      if (unfinished) await saveFormDraft(session.id, name, form);
       else await clearFormDraft(session.id, name);
     }
     // A payment provider's hosted page (P1.13): only to an allowed origin.
@@ -190,7 +195,7 @@ export async function POST(
       response.headers.set("referrer-policy", "no-referrer");
       return response;
     }
-    return redirectTo(safeReturnTo(action.done(form, body)));
+    return redirectTo(safeReturnTo(action.done(form, body)), unfinished);
   }
   const puzzle = enhanced && !solution ? challengeOf(body) : null;
   if (puzzle) {
