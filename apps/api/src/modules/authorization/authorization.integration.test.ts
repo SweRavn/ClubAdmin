@@ -949,6 +949,93 @@ describe("permission matrix", () => {
       url: () => `/api/v1/ops/platform-messages/${SOME_ID}/unconfirmed`,
       expected: ALL_FORBIDDEN,
     },
+    // Support (P3.26 part D): club managers write (access needs a second factor, which
+    // these tokens lack); operators with `support` and a second factor answer.
+    "GET /api/v1/clubs/:clubId/support-cases": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases`,
+      expected: { ...CLUB_FORBIDDEN, manager: 200 },
+    },
+    "POST /api/v1/clubs/:clubId/support-cases": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases`,
+      // Through the permission: this test's app has no key to seal the text with.
+      expected: { ...CLUB_FORBIDDEN, manager: 503 },
+      body: { subject: "Matrix", body: "Matrix check" },
+    },
+    "GET /api/v1/clubs/:clubId/support-cases/:caseId": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases/${SOME_ID}`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "POST /api/v1/clubs/:clubId/support-cases/:caseId/messages": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases/${SOME_ID}/messages`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+      body: { body: "Matrix check" },
+    },
+    "POST /api/v1/clubs/:clubId/support-cases/:caseId/close": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases/${SOME_ID}/close`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "PUT /api/v1/clubs/:clubId/support-cases/:caseId/access": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases/${SOME_ID}/access`,
+      expected: CLUB_FORBIDDEN,
+      body: { hours: 24 },
+    },
+    "DELETE /api/v1/clubs/:clubId/support-cases/:caseId/access": {
+      url: () => `/api/v1/clubs/${m.clubA.id}/support-cases/${SOME_ID}/access`,
+      expected: { ...CLUB_FORBIDDEN, manager: 404 },
+    },
+    "GET /api/v1/ops/support/cases": {
+      url: () => `/api/v1/ops/support/cases`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/support/cases/:caseId": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/support/cases/:caseId/take": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/take`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check", explanation: "Matrix check" },
+    },
+    "POST /api/v1/ops/support/cases/:caseId/messages": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/messages`,
+      expected: ALL_FORBIDDEN,
+      body: { body: "Matrix", reason: "Matrix check", explanation: "Matrix check" },
+    },
+    "POST /api/v1/ops/support/cases/:caseId/notes": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/notes`,
+      expected: ALL_FORBIDDEN,
+      body: { body: "Matrix check" },
+    },
+    "POST /api/v1/ops/support/cases/:caseId/close": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/close`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check", explanation: "Matrix check" },
+    },
+    "GET /api/v1/ops/support/cases/:caseId/access/settings": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/access/settings`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/support/cases/:caseId/access/groups": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/access/groups`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/support/cases/:caseId/access/roles": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/access/roles`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/support/cases/:caseId/access/members": {
+      url: () => `/api/v1/ops/support/cases/${SOME_ID}/access/members`,
+      expected: ALL_FORBIDDEN,
+    },
+    "GET /api/v1/ops/administrator-suspensions": {
+      url: () => `/api/v1/ops/administrator-suspensions`,
+      expected: ALL_FORBIDDEN,
+    },
+    "POST /api/v1/ops/clubs/:clubId/administrator-suspensions/:suspensionId/confirm": {
+      url: () => `/api/v1/ops/clubs/${m.clubA.id}/administrator-suspensions/${SOME_ID}/confirm`,
+      expected: ALL_FORBIDDEN,
+      body: { reason: "Matrix check", explanation: "Matrix check" },
+    },
     // Who may switch the app to the test server (S.4).
     "GET /api/v1/ops/test-users": {
       url: () => `/api/v1/ops/test-users`,
@@ -4749,17 +4836,18 @@ describe("protected identity", () => {
     expect(rows).toEqual([{ viewer_person_id: m.coach.id, club_id: m.clubA.id }]);
   });
 
-  it("is hidden from an operator with support access", async () => {
+  it("opens nothing of the club's own pages for an operator with support access", async () => {
     const operator = await buildPerson(s);
     await addOperator(t, operator.id);
     await grantSupportAccess(t, m.clubA, operator.id);
-    const roster = await get(operator.id, `/api/v1/groups/${m.team.id}/members`, { mfa: true });
-    expect(roster.statusCode).toBe(200);
-    expect(
-      roster.json<{ items: { person: { id: string } }[] }>().items.map((i) => i.person.id),
-    ).not.toContain(m.protectedMember.id);
-    // Support access needs a second factor.
-    expect((await get(operator.id, `/api/v1/clubs/${m.clubA.id}`)).statusCode).toBe(404);
+    for (const url of [
+      `/api/v1/clubs/${m.clubA.id}`,
+      `/api/v1/groups/${m.team.id}/members`,
+      `/api/v1/people/${m.protectedMember.id}?clubId=${m.clubA.id}`,
+      `/api/v1/clubs/${m.clubA.id}/members`,
+    ]) {
+      expect((await get(operator.id, url, { mfa: true })).statusCode, url).toBe(404);
+    }
   });
 });
 

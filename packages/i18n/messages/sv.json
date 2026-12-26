@@ -1486,7 +1486,13 @@
     "platform_message_unfinished": "Texten har kvar något från mallen inom hakparenteser. Skriv klart eller ta bort det.",
     "test_user_not_added": "Det gick inte att ge rätten. Antingen loggar ingen in med adressen, eller så saknas personens födelsedatum eller visar att hen är under 18, eller så har personen rätten redan. Av integritetsskäl får du inte veta vilket.",
     "absence_notices_off": "Föreningen har inte valt att berätta för föräldrar.",
-    "absence_notices_closed": "Föräldrar kan få veta det från att aktiviteten börjar till ett dygn efter att den slutat."
+    "absence_notices_closed": "Föräldrar kan få veta det från att aktiviteten börjar till ett dygn efter att den slutat.",
+    "support_cases_too_many": "Föreningen har redan 20 öppna ärenden. Avsluta något först.",
+    "support_case_closed": "Ärendet är avslutat. Skriv ett nytt om det är något mer.",
+    "support_case_full": "Ärendet rymmer inga fler meddelanden. Skriv ett nytt.",
+    "support_case_not_yours": "Ta hand om ärendet först.",
+    "support_case_yours": "Du har redan hand om ärendet.",
+    "support_access_missing": "Föreningen har inte gett dig tillgång, eller så har den tagit slut."
   },
   "memberExport": {
     "columns": {
@@ -3084,6 +3090,18 @@
         "title": "Kom ändå: {title} {when}",
         "body": "Barnet som var markerat som borta har kommit. {club}"
       }
+    },
+    "support": {
+      "case": {
+        "answered": {
+          "title": "Något nytt från supporten",
+          "body": "Öppna ärendet för att läsa."
+        },
+        "received": {
+          "title": "Ett supportärende väntar",
+          "body": "Öppna det för att läsa."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -3584,7 +3602,8 @@
       "payoutAccount": "Konto för utbetalningar",
       "trainingItems": "Övningar och träningspass",
       "publicPosts": "Inlägg på webbsidan",
-      "publicAppearances": "Var personen syns på webbsidan"
+      "publicAppearances": "Var personen syns på webbsidan",
+      "supportMessages": "Det du skrivit till supporten"
     },
     "fields": {
       "givenName": "Förnamn",
@@ -3869,7 +3888,8 @@
       "activity_invitee_override": "Undantag i seriens kallelse",
       "activity_callup_revocation": "Återkallad kallelse",
       "person_clothing_sizes": "Klädstorlekar",
-      "person_dietary_needs": "Kostuppgifter"
+      "person_dietary_needs": "Kostuppgifter",
+      "support_case": "Supportärende"
     },
     "statuses": {
       "scheduled": "Planerad",
@@ -4239,7 +4259,18 @@
       "platform_test_user_added": "{actor} gav någon rätt till testservern",
       "platform_test_user_refused": "{actor} försökte ge någon rätt till testservern",
       "platform_test_user_ended": "{actor} tog tillbaka någons rätt till testservern",
-      "attendance_guardians_told": "{actor} berättade för föräldrar om närvaron"
+      "attendance_guardians_told": "{actor} berättade för föräldrar om närvaron",
+      "support_case_created": "{actor} skrev till supporten",
+      "support_case_answered": "{actor} svarade i ett supportärende",
+      "support_case_taken": "{actor} tog hand om ett supportärende",
+      "support_case_closed": "{actor} avslutade ett supportärende",
+      "support_case_noted": "{actor} skrev en intern anteckning i ett supportärende",
+      "support_access_given": "{actor} gav supporten tillgång",
+      "support_access_revoked": "{actor} tog tillbaka supportens tillgång",
+      "support_access_settings_read": "{actor} öppnade föreningens inställningar med er tillgång",
+      "support_access_groups_read": "{actor} öppnade föreningens grupper med er tillgång",
+      "support_access_roles_read": "{actor} öppnade föreningens roller med er tillgång",
+      "support_access_members_read": "{actor} öppnade medlemslistan med er tillgång"
     },
     "explanation": "Driftens förklaring: {text}"
   },
@@ -5416,6 +5447,11 @@
         "name": "Publicera för laget på webbsidan",
         "description": "Kan skriva matchreferat och inlägg som syns för alla på internet, och godkänna det som andra i laget har skrivit.",
         "example": "Till exempel kan en tränare lägga ut ett kort referat med en bild efter matchen."
+      },
+      "club_support_manage": {
+        "name": "Skriva till supporten",
+        "description": "Kan skriva till supporten för föreningen, läsa ärendena och ge supporten tillgång några timmar.",
+        "example": "Kan till exempel fråga varför en ledare inte ser sin grupp."
       }
     }
   },
@@ -6653,7 +6689,8 @@
     "activity": "Idrott och verksamhet",
     "activities": "Aktiviteter och platser",
     "money": "Ekonomi",
-    "tools": "Verktyg"
+    "tools": "Verktyg",
+    "support": "Supporten"
   },
   "roleMatrix": {
     "title": "Rollöversikt",
@@ -10633,6 +10670,12 @@
         "title": "För dig som sköter driften",
         "text": "Operatörskonsolen: hjälpa föreningar och hålla allt igång."
       }
+    },
+    "support": {
+      "title": "Hittar du inte svaret?",
+      "body": "Du kan skriva till supporten för föreningen.",
+      "write": "Skriv till supporten",
+      "writeFor": "Skriv till supporten för {club}"
     }
   },
   "helpTopics": {
@@ -10727,7 +10770,8 @@
     },
     "club": {
       "look": "Välj färger, symbol och logotyp. Alla medlemmar ser dem på föreningens sidor och i appen.",
-      "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart."
+      "setup": "Åtta korta steg för en ny förening. Hoppa över det ni inte behöver och fortsätt senare: guiden kommer ihåg vad som är klart.",
+      "support": "Skriv när något inte fungerar eller är svårt att förstå. Supporten ser inte er förening om ni inte ger tillgång, och den kan ni ta tillbaka när som helst."
     },
     "accounting": {
       "accounts": "Kontoplanen är listan över föreningens konton. Ett konto säger vad pengarna gick till, till exempel hallhyra eller domare.",
@@ -10748,7 +10792,9 @@
       "testUsers": "Bara vuxna som testar åt er. Ge inte rätten till fler än ni har pratat med.",
       "log": "Allt operatörer har gjort och varför. Loggen går inte att ändra.",
       "messages": "Skriv till dem som är ansvariga i föreningarna. Du ser hur många som har läst, aldrig vilka.",
-      "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar."
+      "message": "Allt som skickas går till riktiga personer. Läs förhandsvisningen innan du skickar.",
+      "support": "Föreningarnas frågor. Du ser ingenting om en förening förrän den har gett dig tillgång, och allt du öppnar syns i dess logg.",
+      "suspensions": "I en förening med två administratörer kan du vara den andra som bekräftar. Kontrollera först på ett annat sätt att det stämmer."
     }
   },
   "budgets": {
@@ -11890,6 +11936,18 @@
       "opsMessageNew": {
         "title": "Skriv till föreningarna",
         "words": "operatör drift utskick incident nyhet"
+      },
+      "support": {
+        "title": "Skriv till supporten",
+        "words": "hjälp fråga problem fel ärende kontakta support"
+      },
+      "opsSupport": {
+        "title": "Supportärenden",
+        "words": "operatör ärende fråga hjälp förening support"
+      },
+      "opsSuspensions": {
+        "title": "Avstängningar att bekräfta",
+        "words": "operatör administratör intrång avstängning bekräfta"
       }
     }
   },
@@ -12017,7 +12075,8 @@
         "automations": "Automatiseringar och källor",
         "content": "Delat innehåll",
         "operators": "Operatörer",
-        "messages": "Utskick"
+        "messages": "Utskick",
+        "support": "Support"
       },
       "links": {
         "clubs": "Alla föreningar",
@@ -12039,7 +12098,9 @@
         "log": "Det här har gjorts",
         "overview": "Läget nu",
         "hosting": "Vem som driver tjänsten",
-        "messages": "Meddelanden till föreningarna"
+        "messages": "Meddelanden till föreningarna",
+        "support": "Supportärenden",
+        "suspensions": "Avstängningar"
       }
     },
     "reason": {
@@ -12071,7 +12132,9 @@
       "invoices_overdue": "{count, plural, one {# förfallen faktura} other {# förfallna fakturor}}",
       "payments_failed": "{count, plural, one {# kortbetalning} other {# kortbetalningar}} har misslyckats",
       "messages_to_approve": "{count, plural, one {# meddelande} other {# meddelanden}} till medlemmarna att godkänna",
-      "messages_unconfirmed": "{count, plural, one {# förening} other {# föreningar}} har inte bekräftat ett säkerhetsmeddelande"
+      "messages_unconfirmed": "{count, plural, one {# förening} other {# föreningar}} har inte bekräftat ett säkerhetsmeddelande",
+      "support_cases": "{count, plural, one {# supportärende} other {# supportärenden}} väntar på svar",
+      "suspensions_to_confirm": "{count, plural, one {# avstängning} other {# avstängningar}} av en föreningsadministratör att bekräfta"
     },
     "fine": {
       "creation_requests": "nya föreningar",
@@ -12090,7 +12153,9 @@
       "invoices_overdue": "fakturor",
       "payments_failed": "kortbetalningar",
       "messages_to_approve": "meddelanden att godkänna",
-      "messages_unconfirmed": "bekräftelser från föreningarna"
+      "messages_unconfirmed": "bekräftelser från föreningarna",
+      "support_cases": "supportärenden",
+      "suspensions_to_confirm": "avstängningar"
     },
     "accessStates": {
       "active": "Öppen",
@@ -12150,7 +12215,9 @@
           "suspended": "Stäng av föreningen"
         }
       },
-      "unconfirmedMessages": "Obekräftade säkerhetsmeddelanden"
+      "unconfirmedMessages": "Obekräftade säkerhetsmeddelanden",
+      "supportCases": "Öppna supportärenden",
+      "suspensionsToConfirm": "Avstängningar att bekräfta"
     },
     "requests": {
       "title": "Nya föreningar",
@@ -12288,7 +12355,7 @@
       "appointIntro": "Personen ska ha loggat in en gång och behöver tvåstegsverifiering för att öppna konsolen.",
       "email": "Adressen personen loggar in med",
       "label": "Kort namn",
-      "labelHelp": "Det här ser de andra operatörerna, till exempel ”Drift” eller ”Support 2”.",
+      "labelHelp": "Det här ser de andra operatörerna, till exempel ”Drift” eller ”Support 2”. I supportärenden ser också föreningen det.",
       "volunteer": "Arbetar ideellt: får bara support, och bara efter att ha skrivit på avtalet om tystnadsplikt",
       "agreement": "Avtalet skrevs på (ideella)",
       "done": {
@@ -12449,6 +12516,90 @@
         "title": "Säkerhetsincident i {product} [datum]",
         "body": "[Datum och tid] upptäckte vi att [vad som har hänt, i en mening].\n\n**Vad det betyder för er förening:** [vilka uppgifter, hur många personer, vad vi inte vet än].\n\n**Vad vi har gjort:** [åtgärder].\n\n**Vad ni behöver göra:** Ni ansvarar för medlemmarnas personuppgifter. Ni kan behöva anmäla det här till Integritetsskyddsmyndigheten inom 72 timmar från att ni fick det här meddelandet. Vi hjälper er med uppgifterna. [Byta lösenord, informera medlemmar].\n\nVi skriver igen [datum och tid]. Frågor: [vem och hur]."
       }
+    },
+    "support": {
+      "title": "Supportärenden",
+      "open": "Öppna",
+      "closed": "Avslutade",
+      "empty": "Inget ärende väntar.",
+      "emptyClosed": "Inget avslutat ärende.",
+      "club": "Förening",
+      "theirs": "Föreningen",
+      "status": "Läge",
+      "handler": "Har hand om det",
+      "statuses": {
+        "open": "Väntar på svar",
+        "waiting": "Väntar på föreningen",
+        "closed": "Avslutat"
+      },
+      "nobody": "Ingen har tagit det",
+      "mine": "Du",
+      "plain": "Texten kommer från föreningen. Följ inte länkar i den utan att känna igen dem.",
+      "take": "Ta hand om ärendet",
+      "takeOver": "Ta över ärendet",
+      "takeOverHelp": "{handler} har hand om ärendet. Tar du över får du inte den tillgång som föreningen har gett: den får ge en ny.",
+      "logTitle": "Det här skrivs i loggarna",
+      "reply": "Svara föreningen",
+      "send": "Skicka svaret",
+      "close": "Avsluta ärendet",
+      "notes": {
+        "title": "Interna anteckningar",
+        "help": "Bara operatörer ser dem, aldrig föreningen.",
+        "add": "Spara anteckningen",
+        "label": "Ny anteckning",
+        "none": "Ingen anteckning än."
+      },
+      "access": {
+        "title": "Föreningens uppgifter",
+        "none": "Föreningen har inte gett tillgång. Be om det i ditt svar om det behövs.",
+        "notYours": "Tillgången är för den som har hand om ärendet.",
+        "open": "Du får läsa till {until}. Varje sida du öppnar syns direkt i föreningens logg.",
+        "logged": "Det här har skrivits i föreningens logg. Du får läsa till {until}."
+      },
+      "views": {
+        "settings": "Inställningar",
+        "groups": "Grupper",
+        "roles": "Roller",
+        "members": "Medlemmar"
+      },
+      "fields": {
+        "name": "Namn",
+        "country": "Land",
+        "locale": "Språk",
+        "timeZone": "Tidszon",
+        "accessState": "Åtkomst",
+        "joinPolicy": "Hur man blir medlem",
+        "number": "Medlemsnummer",
+        "type": "Medlemskap",
+        "groups": "Grupper",
+        "archived": "Avslutad",
+        "holders": "{count, plural, =0 {Ingen har rollen} one {# person har rollen} other {# personer har rollen}}"
+      },
+      "membersHelp": "Den som har skyddad identitet är inte med i listan, och det står inte hur många de är.",
+      "defaults": {
+        "takeReason": "Tar hand om supportärendet",
+        "takeTold": "Supporten har tagit hand om ert ärende.",
+        "answerReason": "Svar i supportärendet",
+        "answerTold": "Supporten har svarat i ert ärende.",
+        "closeReason": "Ärendet är klart",
+        "closeTold": "Supporten har avslutat ert ärende."
+      },
+      "done": {
+        "taken": "Du har hand om ärendet.",
+        "answered": "Svaret är skickat.",
+        "noted": "Anteckningen är sparad.",
+        "closed": "Ärendet är avslutat."
+      }
+    },
+    "suspensions": {
+      "title": "Avstängningar att bekräfta",
+      "intro": "En föreningsadministratör vill stänga av en annan. Det behövs två, och föreningen har bara två: då kan du vara den andra. Du ser inte vem det gäller. Ring föreningen på ett nummer du känner till och fråga innan du bekräftar.",
+      "empty": "Ingen avstängning väntar.",
+      "asked": "Begärt {when}. Går ut {until}.",
+      "demote": "Personens andra roller i föreningen avslutas också.",
+      "compromised": "Personen loggas ut överallt.",
+      "confirm": "Bekräfta avstängningen",
+      "done": "Avstängningen är bekräftad."
     }
   },
   "platformMessage": {
@@ -12458,5 +12609,75 @@
     "confirmHelp": "Driften ser att föreningen har läst, inte vem i den. I föreningens egen logg står det vem som bekräftade.",
     "confirm": "Jag har läst",
     "confirmed": "Du bekräftade {when}."
+  },
+  "support": {
+    "title": "Supporten",
+    "intro": "Skriv när något inte fungerar eller är svårt att förstå. Alla som får skriva till supporten för föreningen ser ärendena.",
+    "new": "Skriv till supporten",
+    "empty": "Inget ärende än.",
+    "older": "Visa äldre",
+    "untitled": "Texten är borttagen",
+    "statuses": {
+      "open": "Väntar på supporten",
+      "waiting": "Väntar på er",
+      "closed": "Avslutat"
+    },
+    "since": "sedan {when}",
+    "closedAt": "{when}",
+    "form": {
+      "subject": "Vad gäller det?",
+      "body": "Berätta",
+      "bodyHelp": "Vad gjorde ni, och vad hände? Skriv inga personnummer eller lösenord, och helst inga namn på medlemmar.",
+      "page": "Det gäller sidan {page}. Vem eller vilken grupp den visade följer inte med.",
+      "version": "Vilken version av {product} ni har följer med. Innehållet på sidan gör det aldrig.",
+      "send": "Skicka"
+    },
+    "access": {
+      "title": "Ge supporten tillgång",
+      "intro": "Behövs bara om supporten ber om det. Den som har hand om ärendet får då läsa det här, och kan inte ändra något:",
+      "opens": "Inställningar, grupper och roller, och en lista över medlemmarna med namn, medlemsnummer, status och grupper.",
+      "never": "Aldrig: den som har skyddad identitet, adresser, telefonnummer, e-post, födelsedatum, personnummer, bilder, kost och hälsa, chattar, dokument, närvaro eller pengar.",
+      "log": "Allt som öppnas syns här och i föreningens logg.",
+      "needsMfa": "Du måste ha loggat in med tvåstegsverifiering för att ge tillgång. Du kan skicka ärendet nu och ge tillgång senare.",
+      "length": "Hur länge",
+      "none": "Ingen tillgång",
+      "hours": "{count, plural, one {# timme} other {# timmar}}",
+      "give": "Ge tillgång",
+      "again": "Ändra tiden",
+      "open": "Supporten har tillgång till {until}.",
+      "openFor": "{handler} har tillgång till {until}.",
+      "back": "Ta tillbaka tillgången nu",
+      "closed": "Supporten har ingen tillgång."
+    },
+    "reads": {
+      "title": "Det här har supporten öppnat",
+      "none": "Ingenting än.",
+      "settings": "Inställningar",
+      "groups": "Grupper",
+      "roles": "Roller",
+      "members": "Medlemslistan",
+      "line": "{view}, {who}, {when}"
+    },
+    "case": {
+      "us": "Er förening",
+      "support": "Supporten",
+      "handler": "{handler} har hand om ärendet.",
+      "noHandler": "Ingen har tagit hand om ärendet än. Du får en notis när supporten svarar.",
+      "reply": "Svara",
+      "send": "Skicka svaret",
+      "close": "Avsluta ärendet",
+      "closeHelp": "Supportens tillgång tar slut samtidigt.",
+      "closed": "Ärendet avslutades {when}. Det tas bort efter 24 månader.",
+      "waiting": "Hör vi inget på 30 dagar avslutas ärendet.",
+      "page": "Sida",
+      "version": "Version"
+    },
+    "done": {
+      "created": "Ärendet är skickat.",
+      "answered": "Svaret är skickat.",
+      "closed": "Ärendet är avslutat.",
+      "access": "Supporten har tillgång.",
+      "revoked": "Tillgången är borttagen."
+    }
   }
 }

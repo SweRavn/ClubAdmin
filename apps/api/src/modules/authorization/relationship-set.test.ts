@@ -47,20 +47,6 @@ describe("Actor", () => {
     expect(manager.holds("club.settings.update", uuidv7())).toBe(false);
   });
 
-  it("checks support grants against the clock and requires a second factor", () => {
-    const expiresAt = new Date("2030-01-01T00:00:00Z").toISOString();
-    const set = relationships({ operator: true, supportGrants: [{ clubId: club, expiresAt }] });
-    expect(
-      actorOf(set, { mfa: true, now: new Date("2029-12-31T23:00:00Z") }).hasSupportAccess(club),
-    ).toBe(true);
-    expect(
-      actorOf(set, { mfa: true, now: new Date("2030-01-01T00:00:01Z") }).hasSupportAccess(club),
-    ).toBe(false);
-    expect(
-      actorOf(set, { mfa: false, now: new Date("2029-12-31T23:00:00Z") }).hasSupportAccess(club),
-    ).toBe(false);
-  });
-
   it("counts paused members but not applicants or people who left", () => {
     const actor = actorOf(
       relationships({

@@ -53,6 +53,7 @@ import { PROGRAMME_PERSON_REFERENCES } from "../programmes/index.ts";
 import { PUBLIC_PAGES_PERSON_REFERENCES } from "../public-pages/index.ts";
 import { ROLE_PERSON_REFERENCES } from "../roles/index.ts";
 import { SIZES_PERSON_REFERENCES } from "../sizes/index.ts";
+import { SUPPORT_PERSON_REFERENCES } from "../support/index.ts";
 import { TEST_SERVER_PERSON_REFERENCES } from "../test-server/index.ts";
 import { TRAINING_PERSON_REFERENCES } from "../training-library/index.ts";
 import { WATCH_PERSON_REFERENCES } from "../watches/index.ts";
@@ -87,6 +88,7 @@ export const PERSON_REFERENCES: readonly PersonReference[] = [
   ...PRIVACY_PERSON_REFERENCES,
   ...PROGRAMME_PERSON_REFERENCES,
   ...SIZES_PERSON_REFERENCES,
+  ...SUPPORT_PERSON_REFERENCES,
   ...DIETARY_PERSON_REFERENCES,
   ...PICTURES_PERSON_REFERENCES,
   ...PUBLIC_PAGES_PERSON_REFERENCES,

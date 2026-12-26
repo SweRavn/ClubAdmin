@@ -81,6 +81,19 @@ export default async function OpsClubPage({ params, searchParams }: Props) {
       label: t("ops.club.unconfirmedMessages"),
       value: format.number(club.unconfirmedMessages),
     },
+    { label: t("ops.club.supportCases"), value: format.number(club.supportCases) },
+    ...(club.suspensionsToConfirm > 0
+      ? [
+          {
+            label: t("ops.club.suspensionsToConfirm"),
+            value: (
+              <TextLink href="/ops/suspensions">
+                {format.number(club.suspensionsToConfirm)}
+              </TextLink>
+            ),
+          },
+        ]
+      : []),
     ...(billing
       ? [
           {

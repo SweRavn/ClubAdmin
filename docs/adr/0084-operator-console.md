@@ -1,8 +1,8 @@
 # 0084 — The operator console: prepared actions, and never a way round the clubs
 
-**Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A,
-B and C of P3.26 (the database, point 9; the console's ground, points 1–4 and 8;
-messages to the clubs, point 7) are built, the rest is not. Builds on ADR 0025
+**Status:** Accepted (the maintainer's decisions of 2026-12-25). Parts A–D
+of P3.26 (the database, point 9; the console's ground, points 1–4 and 8;
+messages to the clubs, point 7; support, point 3) are built, the rest is not. Builds on ADR 0025
 (authorization), 0045 (billing), 0070 (deployment), 0074 (vault) and the
 [manifesto](../../MANIFESTO.md).
 
@@ -163,6 +163,59 @@ attacker can find: one login that reaches everything.
   it. A person with a protected identity is a line without details: ADR 0022
   has no exception for emergencies, so neither has the list. Without a vault
   there is no list, and the console says so.
+
+**Built in part D, and decided there.**
+
+- A case (`support_cases`) belongs to a club. Whoever holds
+  `club.support.manage` (the club manager from the start) writes, reads and
+  answers it; losing the permission ends that at once, also in a case one
+  wrote. What is written is encrypted (ADR 0032) and shown as text only: no
+  link and no markup, whoever wrote it. Notices, jobs and events have IDs
+  only.
+- Of the page a case is about, its kind follows (`/clubs/:id/members`): the
+  browser takes out what looks like an ID or was typed before it is sent, the
+  API does the same again, and a page outside a fixed list of routes follows
+  not at all. The person sees it and can leave it out. The version is the
+  installation's.
+- **What access opens is four pages and nothing else**: the club's settings
+  (name, country, language, time zone, state, how one joins), its groups by
+  name, its roles with their permissions and how many hold them, and a list of
+  members with name, member number, status, kind of membership and groups.
+  Read only. Never a protected identity, nor how many are left out; never
+  addresses, phone numbers, email, birth dates, personal identity numbers,
+  pictures, dietary or health data, chats, documents, attendance or money.
+- This **narrows** what a grant did before (ADR 0025): it made the operator an
+  insider, who read the register, rosters and a club's open pages through the
+  ordinary endpoints, and nothing told the club what was read. No ordinary
+  endpoint knows of support access any more.
+- Access belongs to a case and is for whoever handles it. Taking a case over
+  does not bring it along. It is given for 1, 24 or 72 hours by somebody with a
+  second factor, and taken back without one. It ends by its time, when it is
+  taken back, when the case is closed or changes hands, and when the giver may
+  no longer give it. The database decides that in the same statement that
+  reads, so it ends in the middle of a session; no such answer may be cached.
+- Every page opened is written in the club's log first, in the same transaction:
+  what, when and by whom. The case shows the same list.
+- **The club sees which operator it deals with** (the short name): in the case,
+  and in the log for what was read. An exception to part B, where the log never
+  says which operator: here the club gives one person access and must know whom.
+- Taking, answering and closing a case need the internal reason and the
+  explanation, like every action that concerns a club; the form has both filled
+  in. An operator cannot take a case they wrote themselves.
+- Notes are for operators: neither the club's pages, its log nor its record
+  history show them. They are part of what a person can ask for about
+  themselves, so the form says to write only what one can stand for.
+- A case that waits for the club closes after 30 days. A closed one is deleted
+  after 24 months, with messages, notes, access and the internal history.
+- A volunteer with only `support` gets 403 from every other `ops.*` endpoint,
+  and the database holds them to that capability (part B). The first page
+  counts the cases that wait, for holders of `support`.
+- A suspension that waits for an operator (ADR 0087) has its page: the club and
+  the reason as a code, never the person. It is listed only when the club has
+  no other administrator who could confirm, never to somebody who is part of
+  it, and is confirmed with a recent login and both texts. Before, any
+  operator could confirm through the club's own endpoint, without either;
+  that is closed.
 
 **Consequences.** More surface to protect: the `ops.*` permissions get a
 matrix test of their own, per capability. The host's service is new code with

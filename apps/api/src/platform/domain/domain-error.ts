@@ -1009,6 +1009,16 @@ export const DOMAIN_ERRORS = {
   // Who may switch the app to the test server (S.4).
   /** One answer whatever the cause: no login, not known to be an adult, or on the list already. */
   test_user_not_added: "conflict",
+  // Support cases (P3.26 part D).
+  support_cases_too_many: "conflict",
+  support_case_closed: "conflict",
+  /** It has as many messages as a case can have: write a new one. */
+  support_case_full: "conflict",
+  /** Another operator handles it: take it over first. */
+  support_case_not_yours: "conflict",
+  support_case_yours: "conflict",
+  /** The club has not given the caller access in this case, or it has ended. */
+  support_access_missing: "forbidden",
 } as const satisfies Record<string, ProblemSlug>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

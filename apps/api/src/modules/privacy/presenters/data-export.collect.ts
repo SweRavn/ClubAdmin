@@ -95,6 +95,14 @@ export interface CollectDeps {
       personId: string,
     ): Promise<{ kind: string; number: string; holder: string; changedAt: Date } | null>;
   };
+  /** What they wrote to the support (P3.26 part D), decrypted for their file only. */
+  support: {
+    writtenByInTx(
+      tx: Tx,
+      clubId: string,
+      personId: string,
+    ): Promise<{ caseId: string; subject: string | null; body: string; at: string }[]>;
+  };
   presenter: PersonPresenter;
 }
 
@@ -1053,6 +1061,11 @@ async function clubPart(
             created_at, updated_at
           FROM public.background_check_requests
           WHERE club_id = ${clubId} AND person_id = ${subjectId} ORDER BY created_at`),
+      },
+      // What they wrote to the support (P3.26 part D); its answers are the club's.
+      {
+        key: "supportMessages",
+        rows: (await deps.support.writtenByInTx(tx, clubId, subjectId)).map((m) => ({ ...m })),
       },
       // "Från föreningen" (P3.18): the automations' messages about the person
       // or sent to them (rendered in collectExport), and tasks: those

@@ -421,7 +421,12 @@ export async function grantSupportAccess(
 ): Promise<void> {
   await t.db.withTenant(club.ctx, (tx) =>
     tx.execute(sql`
-      INSERT INTO support_access_grants (club_id, operator_person_id, granted_by_person_id, reason, expires_at)
-      VALUES (${club.id}, ${operatorPersonId}, ${club.manager.id}, 'Support case', now() + ${interval}::interval)`),
+      WITH c AS (
+        INSERT INTO support_cases (club_id, created_by_person_id, app_version, handled_by_person_id,
+          first_handled_by_person_id)
+        VALUES (${club.id}, ${club.manager.id}, 'test', ${operatorPersonId}, ${operatorPersonId})
+        RETURNING id)
+      INSERT INTO support_access_grants (club_id, case_id, operator_person_id, granted_by_person_id, expires_at)
+      SELECT ${club.id}, id, ${operatorPersonId}, ${club.manager.id}, now() + ${interval}::interval FROM c`),
   );
 }

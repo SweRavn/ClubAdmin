@@ -63,6 +63,7 @@ import { PublicPagesModule } from "./modules/public-pages/index.ts";
 import { RepertoireModule } from "./modules/repertoire/index.ts";
 import { ClubRolesModule, RolesModule } from "./modules/roles/index.ts";
 import { SizesModule } from "./modules/sizes/index.ts";
+import { SupportModule } from "./modules/support/index.ts";
 import { TestServerModule } from "./modules/test-server/index.ts";
 import { TrainingLibraryModule } from "./modules/training-library/index.ts";
 import { WatchesModule } from "./modules/watches/index.ts";
@@ -132,6 +133,7 @@ const MODULES = [
   OpsConsoleModule,
   PlatformMessagesModule,
   TestServerModule,
+  SupportModule,
 ];
 
 @Module({ imports: MODULES, exports: MODULES })

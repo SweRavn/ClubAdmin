@@ -180,6 +180,9 @@ export const NOTIFICATION_TYPES = {
   },
   "platform.message.operations": { category: "club_admin", immediate: true },
   "platform.message.news": { category: "platform_news", immediate: true },
+  // Support cases (P3.26 part D): that something is new, never what.
+  "support.case.answered": { category: "club_admin", immediate: true },
+  "support.case.received": { category: "club_admin", immediate: true },
   "club.privacy_policy.updated": { category: "membership" },
   // Child safety in chat (P2.1 part B): to the safeguarding officers at once
   // (a report, a request to read that needs a second officer), and to the

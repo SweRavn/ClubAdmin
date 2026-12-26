@@ -365,6 +365,12 @@ export const PERMISSION_CATALOGUE: Readonly<Record<RolePermission, CatalogueEntr
   "ops.messages.read": builtIn,
   "ops.messages.send": builtIn,
   "ops.test_users.manage": builtIn,
+  // Support (P3.26 part D).
+  "club.support.manage": role("club", "club"),
+  "club.support.access": derived("club.support.manage"),
+  "ops.support.read": builtIn,
+  "ops.support.handle": builtIn,
+  "ops.suspensions.confirm": builtIn,
 };
 
 /** Permissions a role can hold, in catalogue order. */
@@ -527,6 +533,7 @@ export const BUILT_IN_ROLE_TEMPLATE: Readonly<
       "club.bookings.decide",
       "club.training_library.manage",
       "club.training_library.share",
+      "club.support.manage",
     ],
   },
   registrar: {

@@ -807,7 +807,7 @@ who must not be exposed.
   seeing that someone is protected is not seeing their details, which need
   `club.people.details`. They see a **camera-with-strike-through
   icon** next to the name, meaning: do not photograph, film, publish or share.
-  Platform operators with support access never see them.
+  Platform operators with support access never see them, nor that somebody is left out.
 - **Everyone else sees nothing:** not in member lists, group rosters,
   attendance/response lists, event participant lists, car pools, search,
   history/audit actor names, chat member lists, photos or streams. Counts may
@@ -1376,9 +1376,10 @@ operators see, `volunteer`, `agreement_signed_on`; written by
 `scripts/install.sh` and by holders of `ops.operators.manage`),
 `platform_operator_capabilities` (`person_id`, `capability`, validity,
 `granted_by_person_id`; P3.26, ADR 0084: a volunteer holds `support` only, the
-last holder of `operators` stays, both by trigger), `support_access_grants` (club-owned: `operator_person_id`,
-`granted_by_person_id`, `reason`, `expires_at`, `revoked_at`; time-limited,
-club-approved access for support, P0.7), `subscriptions`, `plans`,
+last holder of `operators` stays, both by trigger), `support_access_grants` (club-owned: `case_id`, `granted_by_person_id`,
+`expires_at`, `revoked_at`; what a club lets the one who handles its support case
+read, at most 72 hours, P3.26 part D; rows without a case are from before it and
+open nothing), `subscriptions`, `plans`,
 `invoices` (billing module, optional), `feature_flags`,
 `revoked_app_sessions` (`handle`, a hash of the login session's ID,
 `expires_at`; no person or account; read by the system only, deleted by the
@@ -1408,6 +1409,15 @@ reminded) and `platform_message_receipts` (per manager and club: read, confirmed
 seen by the person only, never by operators). Members have no receipt: their
 notice gives them the text. Deleted 24 months after sending.
 
+Support cases (P3.26 part D, ADR 0084): `support_cases` (club-owned: who wrote
+it, the subject, the kind of page, the version, `status` `open`, waits for the
+support, `waiting`, waits for the club, or `closed`, who handles it),
+`support_case_messages` (club-owned: from the club or the support, by whom) and
+`support_case_notes` (no `club_id` and no policy for clubs: operators with
+`support` only). Texts are encrypted. What an operator opened with access is an
+audit event of the club (`support.access.*_read`). Deleted 24 months after the
+case was closed.
+
 ## Access in the database (ADR 0023)
 
 Row-level security backs the authorization module: club-owned tables are
@@ -1429,7 +1439,7 @@ only by the person, their family and the clubs they belong to.
 | `safeguarding_officer` / `club_manager` | Background-check status of leaders; ticking off (`verify`, safeguarding officers and registrars) with MFA |
 | `club_manager` of C | Everything in C's administration: settings, roles (incl. other managers and group owners), members, join requests, waiting lists, history; with MFA |
 | Signed-up person without club | Own profile, add children, search clubs, send join requests, join waiting lists, create a club (if allowed) |
-| Platform operator | Nothing in club data, unless the club grants time-limited support access; on the platform what their capabilities open (P3.26) |
+| Platform operator | Nothing in club data. With a club's time-limited support access, whoever handles its case reads four pages: settings, groups, roles and a simple list of members (P3.26 part D); on the platform what their capabilities open (P3.26) |
 
 ### Chat (P2.1, ADR 0016, ADR 0047)
 Club-owned tables (tenant RLS; outside a club context a person reads only
@@ -1938,8 +1948,7 @@ The authorization module (ADR 0006, ADR 0025) has one policy per permission
 (`packages/shared/src/permissions.ts`, policies in
 `apps/api/src/modules/authorization/authorization.policy.ts`). "Insider" means
 any current relationship with the club: active or paused member, a club role,
-a current employment, unexpired support access (operators, with a second
-factor), or guardian of an active or paused member. Without one, everything in
+a current employment, or guardian of an active or paused member. Without one, everything in
 the club answers 404; with one but without the permission, 403. "Owner"
 includes owners of parent groups; "leader" is any role holding `group.lead`
 (the template's leader functions). Since P1.15 (ADR 0046) the policies ask
@@ -1963,7 +1972,7 @@ each role the permissions listed here.
 | `group.move` | group | moving a group with its subtree (P3.20): those who may place groups under its current parent (`group.update` there or owning it) and, checked by the endpoint, under the new one; at the top of the club only club managers; not on behalf of someone; never a collection |
 | `group.reached_members.read` | group (a section or collection) | the group's leaders and owners (a section's also those of the sections above it) and those who read every group's members (managers, registrars), not on behalf of someone; never the reached members themselves (P3.20) |
 | `group.money_summary.read` | group (a section or collection) | a section's: its desk's readers and keepers and holders of `club.cash_desks.read`/`.manage`; a collection's: only holders of `club.cash_desks.read`/`.manage`, never its owners or leaders; the books' figures only for those who read the books (P3.20) |
-| `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members, support access |
+| `group.members.read` | group | managers, registrars, owners; for active groups also everyone in the group, guardians (with `act_on_behalf`) of its members |
 | `group.members.manage` | group | club managers, owners |
 | `club.activity_profiles.read` | club | everyone with a relation to the club: what a group can be (P3.23), and the club's words on a form's rules (P3.24); a team's own forms are read with `group.read` |
 | `club.activity_profiles.manage` | club | club managers, not on behalf of someone: the club's own profiles, its default and which tools are used; a group's own choice is `group.update`, its parts and the details about its members `group.members.manage` (P3.23) |
@@ -1982,7 +1991,7 @@ each role the permissions listed here.
 | `activity.training_plans.manage` | activity | whoever manages the activities of at least one of its groups, not on behalf of someone: read and choose the training plan, also the series' (P3.13 part B) |
 | `group.waitlist.manage` | group | the waiting list (P1.10b): club managers, owners of the group or a parent group (archived groups: club managers only); not leaders who are not owners, registrars, members or guardians |
 | `club.waitlists.read` | club | all waiting lists and the out-of-turn decisions: club managers and registrars; not owners or board roles |
-| `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians, support access |
+| `person.profile.read` | person (`?clubId`) | the person and their guardians with `act_on_behalf`; in the club: managers and registrars, owners and leaders of the person's groups, and (unless the person is protected) people in the same group, their guardians |
 | `person.profile.update` | person | the person, guardians with `act_on_behalf`: the profile, the contact details and the name (`PATCH /people/{id}/name`; the audit event says that the name changed, never to what). The installer's name for the first operator (`OPERATOR_GIVEN_NAME`) is asked for on the start page until it is changed |
 | `person.protection.set` | person | global flag: the person, guardians with `act_on_behalf` (the service requires a parent or legal guardian); club flag (`?clubId`): club managers, with MFA |
 | `person.guardians.read` | person (`:personId`) | the ward, any active guardian of the ward (relatives see names only, no invitations) |
@@ -2014,6 +2023,9 @@ each role the permissions listed here.
 | `ops.jobs.read`, `ops.jobs.manage` | platform | capability `maintenance`, with MFA: jobs by task and cause, the automations' numbers; running failed jobs and messages again, dropping jobs |
 | `ops.database.read` | platform | capability `maintenance`, with MFA: the database report |
 | `ops.messages.read`, `ops.messages.send` | platform | capability `messages`, with MFA (sending and approving: a recent login): messages to the clubs, with counts and the clubs that have not confirmed, never people (P3.26 part C) |
+| `club.support.manage` | club | whoever holds it in a club role (managers from the start): cases with the support, giving its handler access (with MFA) and taking it back (P3.26 part D) |
+| `ops.support.read`, `ops.support.manage` | platform | capability `support`, with MFA: cases and notes, never who in the club wrote; a club's four pages only with its access, for the one who handles the case (P3.26 part D) |
+| `ops.suspensions.confirm` | platform | capability `clubs`, with MFA (confirming: a recent login): an administrator's suspension that nobody else in the club can confirm, without who it is about (ADR 0087) |
 | `ops.operators.read`, `ops.operators.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may do what, what operators have done, appointing, changing and ending |
 | `ops.test_users.manage` | platform | capability `operators`, with MFA (changes: a recent login): who may change the app to the test server (S.4) |
 | `ops.anti_abuse.manage` | platform | platform operators, with MFA: the address ranges whose sign-up and joining requests always meet a challenge (S.1, ADR 0018) |
@@ -2098,7 +2110,7 @@ P2.7d).
 | `club.people.details` in the club (registrar) | birth date; phone and address (shared or not), shared gender; login email; member number, membership, groups; guardians with phone numbers and login emails |
 | `club.people.contact.edit` without `club.people.details` (club manager) | the name, phone and address, login email, guardians with phone numbers and login emails |
 | Owner of one of the person's groups, or `group.people.details` in one (its leaders) | birth date, shared phone, member number, groups, guardians with phone numbers |
-| Same group, their guardians, support access | name only (never a protected person); the shared phone with the person's `contacts_group` or `contacts_club` consent, and guardians who gave theirs (P1.8a) |
+| Same group, their guardians | name only (never a protected person); the shared phone with the person's `contacts_group` or `contacts_club` consent, and guardians who gave theirs (P1.8a) |
 | Anyone else in the club | nothing, or with the person's `contacts_club` consent the name and shared phone (never a protected person) |
 
 ## Age and child-safety rules (configured per country pack)

@@ -321,6 +321,15 @@ export const PERMISSIONS = [
   "ops.messages.send",
   // Who may switch the app to the test server (S.4, ADR 0086).
   "ops.test_users.manage",
+  // Support (P3.26 part D): writing to the support, and giving it access for
+  // some hours (derived, with a second factor); reading and handling the
+  // cases (operators with `support`). An operator confirms the suspension of
+  // an administrator in a club with two or fewer (operators with `clubs`).
+  "club.support.manage",
+  "club.support.access",
+  "ops.support.read",
+  "ops.support.handle",
+  "ops.suspensions.confirm",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

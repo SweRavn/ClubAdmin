@@ -85,6 +85,9 @@ export const UNINDEXED_FOREIGN_KEYS: Record<string, string> = {
   "public.support_access_grants(granted_by_person_id)": WHO_DID_IT,
   "public.support_access_grants(operator_person_id)": SMALL,
   "public.support_access_grants(revoked_by_person_id)": WHO_DID_IT,
+  "public.support_cases(handled_by_person_id)": WHO_DID_IT,
+  "public.support_cases(first_handled_by_person_id)": WHO_DID_IT,
+  "public.support_case_notes(author_person_id)": WHO_DID_IT,
 
   // Groups.
   "public.announcements(club_id, group_id)": GROUP_NEVER_USED,
