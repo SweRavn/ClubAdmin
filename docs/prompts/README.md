@@ -129,6 +129,7 @@ prompt (like P1.14) before Phase 2 starts.
 | [P3.30 Maps from our own server](P3.30-maps.md) (parts A–C) | —; before P3.25 |
 | [P3.31 The club's data protection contact](P3.31-data-protection-contact.md) (parts A–D) | —; part D: P3.26 |
 | [P4.1 Live video and recordings](P4.1-live-video.md) (parts A–D) | P3.22, P3.31 parts A–B; part A (DPIA and trial) can start earlier |
+| [P4.2 The app on iPhone](P4.2-ios.md) (parts A–C) | the app in use on Android; an Apple Developer account |
 
 The prompts are numbered in the order they are built. Each prompt is checked against the code as it is when it
 starts (as P1.15 B was) and adjusted before it is implemented. Permissions

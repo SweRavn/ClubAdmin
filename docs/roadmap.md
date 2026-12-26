@@ -295,6 +295,11 @@ first invoice, the rest after phase 3. Amounts and limits remain to be decided.
 
 ## Phase 4 — Heavy and specialised
 
+**The app on iPhone** ([P4.2](prompts/P4.2-ios.md), decided 2026-12-26).
+Android comes first. The app is one code base, so what is tested on Android
+holds for most of it; what differs is tested and adjusted on real iPhones
+before the app goes to the App Store.
+
 **Tournaments and match reporting.** A club sets up a tournament (a cup or
 a short series), built on events and their sign-up (ADR 0038) and on
 programmes (ADR 0054, P2.9), which hold the generated matches:
