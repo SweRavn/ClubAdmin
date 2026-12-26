@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The frame around every signed-in page: top bar with the club switcher,
 // main navigation, "viewing as" switcher and user menu; the development and
-// "viewing as" banners. Data comes from /me, /me/clubs and /me/wards, read in
+// "viewing as" banners. On a phone the top bar is one row, and the main
+// navigation opens from "Mer" in the bar at the bottom (ADR 0055, rule 13):
+// the same elements, placed by @laganda/ui/frame.css. Data comes from /me, /me/clubs and /me/wards, read in
 // parallel.
 
 import { helpHome } from "@laganda/help";
@@ -14,6 +16,7 @@ import {
   type MenuItem,
   personLabel,
 } from "@laganda/ui";
+import { PhoneBar } from "@laganda/ui/links";
 import { getLocale, getTimeZone, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
@@ -36,6 +39,10 @@ import { wardEntries } from "./ward-labels.ts";
 export const LOGOUT_FORM = "logout-form";
 export const VIEWING_AS_FORM = "viewing-as-form";
 const ALL_CLUBS_FORM = "all-clubs-form";
+/** The main navigation, opened from the phone's bar. */
+const MENU = "menu";
+/** What a phone always shows, as the app's tabs; the rest is under "Mer". */
+const PLACES: ReadonlySet<string> = new Set(["home", "chat", "announcements"]);
 
 interface NavItem {
   key: string;
@@ -204,26 +211,36 @@ export async function AppFrame({ children }: { children: ReactNode }) {
     { kind: "submit", key: "logout", label: t("userMenu.logout"), form: LOGOUT_FORM },
   ];
 
+  const viewable = [
+    { id: "", label: `${t("viewingAs.self")} (${myName})` },
+    ...wardEntries(actingFor, {
+      noClub: t("viewingAs.noClub"),
+      possibleDuplicate: t("viewingAs.possibleDuplicate"),
+    }),
+  ];
+
   return (
     <>
       <header
         className={`border-club-line bg-surface print:hidden ${look && !isProductLook(look) ? "border-b-4" : "border-b"}`}
       >
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-2">
-          <a href="/" className="inline-flex items-center gap-2 text-lg font-extrabold">
+        <div className="topbar">
+          <a href="/">
             <BrandMark look={look} />
-            {t("common.appName")}
+            <span>{t("common.appName")}</span>
           </a>
           {choices.length > 0 ? (
-            <ClubSwitcher
-              clubs={choices.map((c) => ({ id: c.id, name: c.name, href: `/clubs/${c.id}` }))}
-              currentId={club?.id ?? null}
-              label={t("clubSwitcher.label", { club: club?.name ?? t("clubSwitcher.all") })}
-              placeholder={club?.name ?? t("clubSwitcher.all")}
-              prefix={t("clubSwitcher.prefix")}
-              all={{ label: t("clubSwitcher.all"), form: ALL_CLUBS_FORM }}
-              logo={look?.logo?.small}
-            />
+            <span className="tb-club">
+              <ClubSwitcher
+                clubs={choices.map((c) => ({ id: c.id, name: c.name, href: `/clubs/${c.id}` }))}
+                currentId={club?.id ?? null}
+                label={t("clubSwitcher.label", { club: club?.name ?? t("clubSwitcher.all") })}
+                placeholder={club?.name ?? t("clubSwitcher.all")}
+                prefix={t("clubSwitcher.prefix")}
+                all={{ label: t("clubSwitcher.all"), form: ALL_CLUBS_FORM }}
+                logo={look?.logo?.small}
+              />
+            </span>
           ) : null}
           <FunctionSearch
             clubId={club?.id ?? null}
@@ -241,16 +258,20 @@ export async function AppFrame({ children }: { children: ReactNode }) {
               ) as [string, string, string],
             }}
           />
-          {/* Two rows of their own; on a narrow screen each scrolls within itself, never the page. */}
-          <nav aria-label={t("nav.label")} className="order-last w-full">
+          {/* Two rows of their own. On a phone a sheet, the same two lists with their names. */}
+          <nav id={MENU} popover="auto" aria-label={t("nav.label")} className="mainmenu">
             {[mine, ofClub].map((items, i) =>
               items.length > 0 ? (
-                <ul key={i} className="mainnav sidescroll">
+                <ul
+                  key={i}
+                  aria-label={i === 0 ? t("nav.mine") : club?.name}
+                  className="mainnav sidescroll"
+                >
                   {items.map((item) => (
-                    <li key={item.key}>
+                    <li key={item.key} {...(PLACES.has(item.key) ? { className: "place" } : {})}>
                       <a
                         href={item.href}
-                        aria-current={item.current ? "page" : undefined}
+                        {...(item.current ? { "aria-current": "page" } : {})}
                         data-testid={`nav-${item.key}`}
                       >
                         {item.label}
@@ -260,76 +281,69 @@ export async function AppFrame({ children }: { children: ReactNode }) {
                 </ul>
               ) : null,
             )}
+            {actingFor.length > 0 ? (
+              <div role="group" aria-label={t("viewingAs.label")} className="mainnav viewas">
+                {viewable.map((w) => (
+                  <button
+                    key={w.id}
+                    type="submit"
+                    form={VIEWING_AS_FORM}
+                    name="personId"
+                    value={w.id}
+                    {...(w.id === (viewingAs?.person.id ?? "") ? { "aria-current": "true" } : {})}
+                  >
+                    {w.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </nav>
-          {/* On a narrow screen the last of these goes to a row of its own. */}
-          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+          <div>
             <a
               href="/me/notifications"
               aria-label={t("notifications.bell", { count: unread ?? 0 })}
-              aria-current={pathname.startsWith("/me/notifications") ? "page" : undefined}
+              {...(pathname.startsWith("/me/notifications") ? { "aria-current": "page" } : {})}
               data-testid="notifications-bell"
-              className="relative rounded-md px-2 py-1.5 hover:bg-accent-soft aria-[current=page]:bg-accent-soft"
+              className="i-bell"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-              </svg>
               {unread ? (
-                <span
-                  aria-hidden="true"
-                  data-testid="notifications-badge"
-                  className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] leading-4 text-accent-fg"
-                >
+                <span aria-hidden="true" data-testid="notifications-badge">
                   {unread >= 100 ? "99+" : unread}
                 </span>
               ) : null}
             </a>
+            {/* On a phone the same choice is in the menu under "Mer". */}
             {actingFor.length > 0 ? (
-              <Menu
-                label={t("viewingAs.label")}
-                testId="viewing-as"
-                trigger={
-                  <span className="truncate">
-                    {t("viewingAs.label")}
-                    {": "}
-                    {viewingAs ? personLabel(viewingAs.person) : t("viewingAs.self")}
-                  </span>
-                }
-                items={[
-                  {
+              <span className="tb-as">
+                <Menu
+                  label={t("viewingAs.label")}
+                  testId="viewing-as"
+                  trigger={
+                    <span className="truncate">
+                      {t("viewingAs.label")}
+                      {": "}
+                      {viewingAs ? personLabel(viewingAs.person) : t("viewingAs.self")}
+                    </span>
+                  }
+                  items={viewable.map((w): MenuItem => ({
                     kind: "submit",
-                    key: "self",
-                    label: `${t("viewingAs.self")} (${myName})`,
-                    form: VIEWING_AS_FORM,
-                    name: "personId",
-                    value: "",
-                  },
-                  ...wardEntries(actingFor, {
-                    noClub: t("viewingAs.noClub"),
-                    possibleDuplicate: t("viewingAs.possibleDuplicate"),
-                  }).map((w): MenuItem => ({
-                    kind: "submit",
-                    key: w.id,
+                    key: w.id || "self",
                     label: w.label,
                     form: VIEWING_AS_FORM,
                     name: "personId",
                     value: w.id,
-                  })),
-                ]}
-              />
+                  }))}
+                />
+              </span>
             ) : null}
-            <Menu
-              label={t("userMenu.label")}
-              testId="user-menu"
-              trigger={<span className="truncate">{myName}</span>}
-              items={userMenu}
-            />
+            <span className="tb-me">
+              <Menu
+                label={t("userMenu.label")}
+                testId="user-menu"
+                trigger={<span className="truncate">{myName}</span>}
+                items={userMenu}
+              />
+            </span>
           </div>
         </div>
       </header>
@@ -346,7 +360,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         <div
           role="status"
           data-testid="viewing-as-banner"
-          className="flex flex-wrap items-center justify-center gap-3 bg-viewing-as px-4 py-2 text-sm text-viewing-as-fg"
+          className="viewbar flex flex-wrap items-center justify-center gap-3 bg-viewing-as px-4 py-2 text-sm text-viewing-as-fg"
         >
           <span>{t("viewingAs.banner", { name: personLabel(viewingAs.person) })}</span>
           <button
@@ -399,6 +413,15 @@ export async function AppFrame({ children }: { children: ReactNode }) {
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
         {children}
       </main>
+      <PhoneBar
+        label={t("nav.places")}
+        items={mine.filter((item) => PLACES.has(item.key))}
+        more={{
+          label: t("nav.more"),
+          opens: MENU,
+          current: [...mine, ...ofClub].some((item) => item.current && !PLACES.has(item.key)),
+        }}
+      />
     </>
   );
 }
