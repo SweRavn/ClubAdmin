@@ -35,6 +35,8 @@ beforeAll(async () => {
   other = await buildClub(s);
   member = await buildPerson(s);
   await s.memberships.addMember(club.ctx, member.id);
+  // Before the first request: the API keeps a club's plan for a while.
+  await subscribeToFeatures(t, [club.id], ["public_pages"]);
 });
 afterAll(async () => {
   await app?.close();
@@ -109,7 +111,6 @@ describe("the club's own look", () => {
   });
 
   it("is the same on the public page, whichever page it was chosen on", async () => {
-    await subscribeToFeatures(t, [club.id], ["public_pages"]);
     const site = await ok<PublicSiteSettings>(club.manager, "GET", `/clubs/${club.id}/public-site`);
     expect(site).toMatchObject({ primaryColour: "#ffdd00", accentColour: "#1144aa" });
     await ok(club.manager, "PATCH", `/clubs/${club.id}/public-site`, {
