@@ -66,8 +66,6 @@ exports[`query plans (10k rows) > relationship set (one statement, by person) 1`
   "Aggregate",
   "Index Scan employments employments_person_idx",
   "Aggregate",
-  "Index Scan support_access_grants support_access_grants_operator_idx",
-  "Aggregate",
   "CTE Scan",
   "Aggregate",
   "Index Scan guardianships guardianships_ward_idx",

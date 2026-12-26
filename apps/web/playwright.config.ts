@@ -231,7 +231,13 @@ export default defineConfig({
           testMatch: /platform-messages\.spec\.ts/,
           dependencies: ["operator-console"],
         },
-        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["platform-messages"] },
+        // Support cases (P3.26 part D): Kari's in FIL, answered by Selma and closed.
+        {
+          name: "support",
+          testMatch: /support\.spec\.ts/,
+          dependencies: ["platform-messages"],
+        },
+        { name: "cleanup", testMatch: /cleanup\.spec\.ts/, dependencies: ["support"] },
         { name: "profile", testMatch: /profile\.spec\.ts/, dependencies: ["cleanup"] },
         // The footer, About, the one privacy page and Erik's name; put back at the end.
         { name: "about", testMatch: /about\.spec\.ts/, dependencies: ["profile"] },

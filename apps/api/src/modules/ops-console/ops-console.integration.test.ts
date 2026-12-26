@@ -144,31 +144,28 @@ async function failJob(task: string, payload: object, error: string): Promise<st
 }
 
 describe("capabilities", () => {
-  it("lets a volunteer with support open the first page and nothing else", async () => {
+  it("lets a volunteer with support open the first page and the support cases, and nothing else", async () => {
     const overview = await api(volunteer.id, "GET", "/ops/overview");
     expect(overview.statusCode, overview.body).toBe(200);
     expect(overview.json<OpsOverview>()).toMatchObject({
       capabilities: ["support"],
       issues: [],
-      fine: [],
+      fine: ["support_cases"],
     });
     const club = await buildClub(s);
     const others = app.app
       .get(EndpointRegistry)
       .all()
-      .filter((e) => "permission" in e.access && e.access.permission in OPERATOR_PERMISSIONS);
+      .filter((e) => "permission" in e.access && e.access.permission in OPERATOR_PERMISSIONS)
+      .filter((e) => !("permission" in e.access && e.access.permission.startsWith("ops.support.")));
     expect(others.length).toBeGreaterThan(30);
     for (const e of others) {
       const url = e.fullPath
         .replace(":clubId", club.id)
         .replace(/:\w+/g, uuidv7())
         .replace("/api/v1", "");
-      // Confirming a suspension names a suspension: one that does not exist is 404 to everyone.
       const res = await api(volunteer.id, e.method, url, e.method === "GET" ? undefined : {});
-      expect(
-        /suspensions/.test(url) ? [403, 404] : [403],
-        `${e.method} ${url}: ${res.body}`,
-      ).toContain(res.statusCode);
+      expect(res.statusCode, `${e.method} ${url}: ${res.body}`).toBe(403);
     }
   });
 
@@ -565,9 +562,6 @@ describe("the clubs", () => {
       });
       expect(res.statusCode, JSON.stringify(texts)).toBe(400);
     }
-    // Two people confirm a suspension, and the club's own can be the second:
-    // the operators' part of it has no page yet (part D).
-    const EXCEPT = ["club.administrators.confirm_suspension"];
     const missing = app.app
       .get(EndpointRegistry)
       .all()
@@ -576,8 +570,9 @@ describe("the clubs", () => {
           e.method !== "GET" &&
           "permission" in e.access &&
           e.access.permission in OPERATOR_PERMISSIONS &&
-          !EXCEPT.includes(e.access.permission) &&
-          /:clubId|:invoiceId/.test(e.fullPath),
+          // A note on a support case is the operators' own: the club never hears of it.
+          /:clubId|:invoiceId|:caseId/.test(e.fullPath) &&
+          !e.fullPath.endsWith("/notes"),
       )
       .map((e) => {
         const fields = Object.keys(

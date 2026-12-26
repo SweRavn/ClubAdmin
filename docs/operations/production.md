@@ -855,10 +855,10 @@ service"). It also works without billing, then without those pages.
 
 | Capability | Opens |
 |---|---|
-| `support` | nothing yet but the first page (cases are part D of P3.26) |
-| `clubs` | clubs, new clubs, club types, inviting a manager, more time, suspending and reopening, logging someone out |
+| `support` | support cases, and with a club's access four pages of it |
+| `clubs` | clubs, new clubs, club types, confirming an administrator's suspension, inviting a manager, more time, suspending and reopening, logging someone out |
 | `billing` | plans, subscriptions, invoices (with `BILLING_ENABLED=true`) |
-| `messages` | nothing yet (part C) |
+| `messages` | messages to the clubs |
 | `maintenance` | jobs, backups, the database, plugins, automations, watched sources, suspicious networks |
 | `operators` | who may do what, and what operators have done |
 
@@ -936,6 +936,52 @@ UPDATE clubs SET administrators_grace_until = greatest(administrators_grace_unti
   administrators_grace_extended_at = now()
 WHERE id = :'club' AND administrators_grace_extended_at IS NULL;
 ```
+
+**Support cases.** What they say is encrypted and is read in the console only.
+See which wait, and answer the club by phone or email
+([incident.md](incident.md#telling-the-clubs)):
+
+```sql
+SELECT s.id, s.club_id, c.name, s.status, s.status_since, o.label AS handled_by
+FROM support_cases s JOIN clubs c ON c.id = s.club_id
+LEFT JOIN platform_operators o ON o.person_id = s.handled_by_person_id
+WHERE s.status <> 'closed' ORDER BY s.id;
+```
+
+Hand a case over (the access that the club gave does not follow), or close it.
+Either ends the access at once:
+
+```sql
+\set case '<the case ID>'
+\set action support.case.taken
+UPDATE support_access_grants SET revoked_at = now() WHERE case_id = :'case' AND revoked_at IS NULL;
+UPDATE support_cases SET handled_by_person_id = :'me' WHERE id = :'case' AND status <> 'closed';
+```
+
+```sql
+\set action support.case.closed
+UPDATE support_access_grants SET revoked_at = now() WHERE case_id = :'case' AND revoked_at IS NULL;
+UPDATE support_cases SET status = 'closed', status_since = now(), closed_at = now() WHERE id = :'case' AND status <> 'closed';
+```
+
+**Take all support access back**, in every club, if an operator's login is in the
+wrong hands (then end the operator, below):
+
+```sql
+UPDATE support_access_grants SET revoked_at = now() WHERE revoked_at IS NULL AND expires_at > now();
+```
+
+**Confirm an administrator's suspension** when the club has nobody else who can
+(call the club first, on a number you already knew):
+
+```sql
+\set action administrator.suspended
+SELECT id, reason, created_at, expires_at FROM administrator_suspensions
+WHERE club_id = :'club' AND status = 'requested';
+SELECT ended_roles, ended_group_roles FROM app.confirm_administrator_suspension('<the suspension ID>');
+```
+
+If the reason is `compromised`, also log the person out everywhere (below).
 
 **Failed jobs**: run again, or drop with `graphile_worker.complete_jobs`:
 

@@ -88,7 +88,39 @@ const confirmed = (form: FormData) => ({
   reason: reason(form),
 });
 
+/** An operator's action on a support case, and back to it. */
+const onCase = (
+  path: string,
+  done: string,
+  body: (form: FormData) => Record<string, unknown>,
+): FormAction => ({
+  call: (form) => {
+    const caseId = id(form, "caseId");
+    return caseId
+      ? { path: `/api/v1/ops/support/cases/${caseId}/${path}`, method: "POST", body: body(form) }
+      : null;
+  },
+  done: (form) => `/ops/support/${text(form, "caseId")}?done=${done}`,
+});
+
 export const OPS_ACTIONS: Record<string, FormAction> = {
+  // Support cases (part D).
+  "ops-support-take": onCase("take", "taken", clubNote),
+  "ops-support-answer": onCase("messages", "answered", (form) => ({
+    body: text(form, "body"),
+    ...clubNote(form),
+  })),
+  "ops-support-note": onCase("notes", "noted", (form) => ({ body: text(form, "body") })),
+  "ops-support-close": onCase("close", "closed", clubNote),
+  "ops-suspension-confirm": {
+    call: (form) => {
+      const suspensionId = id(form, "suspensionId");
+      return suspensionId
+        ? onClub(form, `ops/clubs/:clubId/administrator-suspensions/${suspensionId}/confirm`)
+        : null;
+    },
+    done: () => "/ops/suspensions?done=1",
+  },
   "ops-club-request": {
     call: (form) => {
       const requestId = id(form, "requestId");

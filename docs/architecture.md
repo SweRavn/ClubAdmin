@@ -81,7 +81,7 @@ Built so far (P0.5, `apps/api/src/modules/`, no HTTP endpoints yet; wired in
 | `protection` | `profile_views` | Protected identity (P1.12, ADR 0022): turning the global flag on and off (the removal rule, a recent login to turn it off; `PeopleService`) and the club flag (`ClubProfilesService`), the protection state on the profile, the person's access log across clubs (`app.profile_view_log`), the club's log and its logging mode; views are recorded by `PeopleService.recordProfileView` (`app.record_profile_view`) from the profile and history reads |
 | `memberships` | `club_memberships`, `group_memberships` | Join an open club, add, leave, group functions, "my clubs and groups"; group administration (P1.10a): adding and ending members with the capacity check, the candidate search (`app.register_entries`), owner eligibility, and archiving a group with its people in one transaction (through the groups service's `…InTx` methods) |
 | `guardianships` | `guardianships`, `guardian_invitations` | Add child, invite and accept co-guardian, rights, ending rules |
-| `authorization` | `platform_operators`, `support_access_grants` (reads all relationship tables) | Relationship sets, policies, resource loaders, `PersonVisibility`, `PersonPresenter`, profile field filtering (P0.7, ADR 0025) |
+| `authorization` | `platform_operators` (reads all relationship tables) | Relationship sets, policies, resource loaders, `PersonVisibility`, `PersonPresenter`, profile field filtering (P0.7, ADR 0025) |
 | `hosting` | `hosting_organizations` | Who runs the installation, in the footer of every web page: `GET /meta/hosting` (public, kept in memory for 30 seconds) and the logo; the operators' settings under `/ops/hosting`. The logo goes through the content-picture pipeline (worker `hosting:process_logo`) |
 | `person-profiles` | — | `GET /people/:personId`: person, club profile and guardians, filtered per relationship |
 | `members` | `member_exports`, `member_imports`, `member_import_rows` (reads the register view `app.register_entries`) | The member register: search, filters, facets, field sets per register access (`RegisterPresenter`), membership changes through `memberships`, exports (P1.2); adding members by hand and importing them from CSV through `people`, `memberships`, `groups`, `guardianships` and `accounts` (P1.3b, ADR 0033) |
@@ -550,7 +550,7 @@ module. See [ADR 0006](adr/0006-authorization.md).
 
 - Permissions are derived from relationships: *membership in club*, *role in
   club* (board, manager, treasurer…), *owner of group*, *function in group* (member, coach,
-  manager), *guardian of person*, *employee of club*, *support access* (operators).
+  manager), *guardian of person*, *employee of club*.
 - Each endpoint declares `access: { permission, resource }`, e.g.
   `{ permission: "group.members.read", resource: "group" }`. Permission names
   are in `packages/shared/src/permissions.ts`; there is exactly one policy per
@@ -697,6 +697,7 @@ shutdown with the API through `@laganda/server-kit`.
 | `platform_messages:count` | per change of a draft (outbox handler `platform-messages`) | Counts the clubs and people a message from the operators would reach, and the languages they read (P3.26 part C, ADR 0084) |
 | `platform_messages:send` | per sent message (outbox handler `platform-messages`) | Club by club, one transaction each: receipts, notices with email and push, the club's log; goes on where it stopped |
 | `platform_messages:remind` | hourly at :11 | Once, 24 hours later, to the managers of clubs that have not confirmed a security message |
+| `support_cases:retention` | daily 05:49 UTC | Closes support cases that have waited 30 days for the club, deletes closed ones after 24 months with everything in them (P3.26 part D) |
 | `platform_messages:retention` | daily 03:31 UTC | Deletes messages with their receipts 24 months after they were sent |
 | `test_server:retention` | daily 05:44 UTC | Deletes rights to use the test server 12 months after they ended (S.4) |
 | `audit:stream` | every 2 minutes (with `AUDIT_STREAM_S3_*`) | Writes new audit events, IDs only, in transaction order to the object-locked audit stream bucket and moves the position in `ops.audit_stream` (S.1, docs/operations/backup-restore.md, "Audit stream") |

@@ -49,7 +49,9 @@ with support access fit in, and how protected sets stay current.
 - **Operators.** No club access without a grant (`support_access_grants`,
   time-limited, revocable). With one, and a login with a second factor, an
   operator reads the club, its groups and rosters; protected persons stay
-  hidden from them.
+  hidden from them. *Superseded by ADR 0084 (part D, 2026-12-26):* a grant
+  opens four read-only pages of its own, each logged for the club, and no
+  ordinary endpoint.
 - **Person visibility.** A club's protected set (club flag, plus the global
   flag of members, guardians of members and join applicants: everyone the club
   can reach) is cached per club with a club version and a global version. A

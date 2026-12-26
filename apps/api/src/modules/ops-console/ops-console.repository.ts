@@ -7,7 +7,9 @@
 import { sql, type Tx } from "@laganda/db";
 import type { FailureCause, OperatorCapability } from "@laganda/shared";
 
+import { suspensionsInClub, suspensionsToConfirm } from "../administrators/index.ts";
 import { messagesFollowUp, unconfirmedInClub } from "../platform-messages/index.ts";
+import { supportCasesInClub, supportCasesOpen } from "../support/index.ts";
 
 const date = (value: string | null): Date | null => (value ? new Date(value) : null);
 
@@ -51,8 +53,9 @@ export async function systemStatus(tx: Tx): Promise<SystemStatusRow | null> {
  * What the first page needs of the console's own numbers, in one statement:
  * last night's status, when the version was first started here (null before
  * the worker has said so), how many clubs have an open invitation from an
- * operator (none for operators without `clubs`), and the messages to follow
- * up (none without `messages`).
+ * operator and the suspensions that wait for one (none for operators without
+ * `clubs`), the messages to follow up (none without `messages`) and the
+ * support cases that wait (none without `support`).
  */
 export async function overviewNumbers(
   tx: Tx,
@@ -62,6 +65,8 @@ export async function overviewNumbers(
   invitedClubs: number;
   messagesToApprove: number;
   clubsUnconfirmed: number;
+  supportCases: number;
+  suspensions: number;
   status: SystemStatusRow | null;
 }> {
   const { rows } = await tx.execute<{
@@ -69,11 +74,14 @@ export async function overviewNumbers(
     n: number;
     to_approve: number;
     unconfirmed: number;
+    support_cases: number;
+    suspensions: number;
     status: StatusDb | null;
   }>(sql`
     SELECT (SELECT first_started_at::text FROM ops.app_versions WHERE version = ${version}) AS at,
       (SELECT count(*)::int FROM ops.clubs_with_operator_invitation()) AS n,
       ${messagesFollowUp.toApprove} AS to_approve, ${messagesFollowUp.unconfirmed} AS unconfirmed,
+      ${supportCasesOpen} AS support_cases, ${suspensionsToConfirm} AS suspensions,
       (SELECT to_jsonb(s) FROM (${STATUS}) s) AS status`);
   const row = rows[0]!;
   return {
@@ -81,6 +89,8 @@ export async function overviewNumbers(
     invitedClubs: row.n,
     messagesToApprove: row.to_approve,
     clubsUnconfirmed: row.unconfirmed,
+    supportCases: row.support_cases,
+    suspensions: row.suspensions,
     status: statusRow(row.status),
   };
 }
@@ -213,8 +223,9 @@ export async function failedJobs(
 }
 
 /**
- * One club's failed jobs, the messages it has not confirmed, and the invitations since which somebody who
- * manages the club has opened the app: one statement.
+ * One club's failed jobs, the messages it has not confirmed, its support
+ * cases, suspensions that wait for an operator, and the invitations since
+ * which somebody who manages the club has opened the app: one statement.
  */
 export async function clubState(
   tx: Tx,
@@ -223,24 +234,31 @@ export async function clubState(
 ): Promise<{
   failedJobs: number;
   unconfirmedMessages: number;
+  supportCases: number;
+  suspensionsToConfirm: number;
   seen: Set<string>;
   numbers: ClubNumbersRow | undefined;
 }> {
   const { rows } = await tx.execute<{
     n: number;
     unconfirmed: number;
+    support_cases: number;
+    suspensions: number;
     seen: string[];
     numbers: ClubNumbersDb | null;
   }>(sql`
     SELECT (SELECT count(*)::int FROM (${FAILED}) f WHERE f.club_id = ${clubId}) AS n,
       ${unconfirmedInClub(clubId)} AS unconfirmed,
+      ${supportCasesInClub(clubId)} AS support_cases, ${suspensionsInClub(clubId)} AS suspensions,
       (SELECT coalesce(jsonb_agg(invitation_id), '[]') FROM ops.invitations_seen
        WHERE invitation_id = ANY (${`{${invitationIds.join(",")}}`}::uuid[])) AS seen,
       (SELECT to_jsonb(s) FROM ops.club_stats s WHERE s.club_id = ${clubId}) AS numbers`);
-  const { n, unconfirmed, seen, numbers } = rows[0]!;
+  const { n, unconfirmed, support_cases, suspensions, seen, numbers } = rows[0]!;
   return {
     failedJobs: n,
     unconfirmedMessages: unconfirmed,
+    supportCases: support_cases,
+    suspensionsToConfirm: suspensions,
     seen: new Set(seen),
     numbers: numbers ? toClubNumbers(numbers) : undefined,
   };

@@ -127,6 +127,7 @@ export const FUNCTIONS = {
   clubRoleMatrix: { href: "/clubs/[clubId]/roles/matrix", any: ["club.roles.read"] },
   clubRoles: { href: "/clubs/[clubId]/roles", any: ["club.roles.read"] },
   clubRoleHolders: { href: "/clubs/[clubId]/roles#who-can", any: ["club.roles.read"] },
+  support: { href: "/clubs/[clubId]/support", any: ["club.support.manage"] },
   administrators: { href: "/clubs/[clubId]/administrators", any: ["club.roles.read"] },
   clubManagers: { href: "/clubs/[clubId]/managers", any: ["club.roles.manage"] },
   // The club and its tools.
@@ -472,6 +473,8 @@ export const FUNCTIONS = {
   opsSources: { href: "/ops/watch-sources", operator: true },
   opsNetworks: { href: "/ops/suspicious-networks", operator: true },
   opsMessages: { href: "/ops/messages", operator: true },
+  opsSupport: { href: "/ops/support", operator: true },
+  opsSuspensions: { href: "/ops/suspensions", operator: true },
   opsMessageNew: { href: "/ops/messages/new", operator: true },
   opsBilling: { href: "/ops/billing", operator: true, feature: "billing" },
 } as const satisfies Record<string, FunctionEntry>;
@@ -539,5 +542,9 @@ export const NOT_FUNCTIONS: Readonly<Record<string, string>> = {
   "/ops/club-types/[clubTypeId]": "one club type",
   "/ops/shared-content-reports/[reportId]": "one report",
   "/ops/messages/[messageId]": "one message",
+  "/ops/support/[caseId]": "one case",
+  "/ops/support/[caseId]/[view]": "what a club lets the support read, from its case",
+  "/clubs/[clubId]/support/[caseId]": "one case",
+  "/clubs/[clubId]/support/new": "a new case, from the support's page and the help",
   "/me/platform-messages/[messageId]": "one message",
 };

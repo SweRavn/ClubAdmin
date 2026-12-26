@@ -78,6 +78,7 @@ import { PUBLIC_SITE_ACTIONS } from "./public-site-actions.ts";
 import { safeReturnTo } from "./return-to.ts";
 import { recurrenceFrom, requestLeadFrom } from "./series-form.ts";
 import { SETUP_ACTIONS } from "./setup-actions.ts";
+import { SUPPORT_ACTIONS } from "./support-actions.ts";
 import { TRAINING_ACTIONS } from "./training-actions.ts";
 import { WATCH_ACTIONS } from "./watch-actions.ts";
 
@@ -4379,6 +4380,7 @@ export const FORM_ACTIONS: Record<string, FormAction> = {
   ...WATCH_ACTIONS,
   ...HOSTING_ACTIONS,
   ...OPS_ACTIONS,
+  ...SUPPORT_ACTIONS,
   ...PUBLIC_SITE_ACTIONS,
   ...CLUB_LOOK_ACTIONS,
   ...PUBLIC_POST_ACTIONS,

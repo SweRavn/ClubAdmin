@@ -7,9 +7,9 @@
 // Past relationships are created with the transaction's seed time (history
 // shows when they happened) and their validity is then backdated without a
 // history row of its own (seed mode only). Tables whose flows arrive later
-// (waiting lists, join requests, club invitations, consents, employments,
-// support grants) have no service yet: their rows are inserted in a
-// transaction of the acting persona, so history still records who did it.
+// (waiting lists, join requests, club invitations, consents, employments)
+// have no service yet: their rows are inserted in a transaction of the acting
+// persona, so history still records who did it.
 
 import { randomBytes } from "node:crypto";
 
@@ -879,14 +879,6 @@ class CoreSeeder {
           VALUES (${clubId}, ${this.id(x.requestedBy)}, 'expired',
             ${`{${x.columns.join(",")}}`}::text[], ${x.rowCount},
             ${new Date(at.getTime() + 86_400_000)}, ${at}, ${at})`),
-      );
-    }
-    for (const g of r.supportGrants) {
-      await this.inClub(g.grantedBy, g.club, (tx, clubId) =>
-        tx.execute(sql`
-          INSERT INTO support_access_grants (club_id, operator_person_id, granted_by_person_id, reason, expires_at)
-          VALUES (${clubId}, ${this.id(g.operator)}, ${this.id(g.grantedBy)}, ${g.reason},
-                  ${this.env.clock.at(g.expiresIn)})`),
       );
     }
   }

@@ -21,7 +21,7 @@ Konsolen är för dig som sköter driften av {product} åt föreningarna. Bara o
 
 Skriv kort varför du gör något, till exempel hur föreningen hörde av sig. Det läser bara operatörerna.
 
-Rör det en förening skriver du också en förklaring till den. Den läser föreningens ansvariga i sin egen logg, tillsammans med vad som gjordes. De ser inte vem du är och inte den interna anledningen.
+Rör det en förening skriver du också en förklaring till den. Den läser föreningens ansvariga i sin egen logg, tillsammans med vad som gjordes. De ser aldrig den interna anledningen och inte vem du är. Bara i ett [supportärende](help:answer-support) ser de vad ni kallar dig.
 
 Skriv inga namn i något av fälten.
 

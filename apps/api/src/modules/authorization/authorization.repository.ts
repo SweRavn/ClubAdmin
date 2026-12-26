@@ -83,11 +83,6 @@ export function relationshipSetQuery(personId: string) {
         SELECT jsonb_agg(jsonb_build_object('clubId', e.club_id, 'startsOn', e.starts_on, 'endsOn', e.ends_on))
         FROM public.employments e WHERE e.person_id = ${personId} AND (e.ends_on IS NULL OR e.ends_on >= current_date)
       ), '[]'),
-      'supportGrants', coalesce((
-        SELECT jsonb_agg(jsonb_build_object('clubId', s.club_id, 'expiresAt', s.expires_at))
-        FROM public.support_access_grants s
-        WHERE s.operator_person_id = ${personId} AND s.revoked_at IS NULL AND s.expires_at > now()
-      ), '[]'),
       'wards', coalesce((
         SELECT jsonb_agg(jsonb_build_object('personId', w.person_id, 'kind', w.kind, 'rights', w.rights)) FROM wards w
       ), '[]'),

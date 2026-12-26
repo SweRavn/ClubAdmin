@@ -6,6 +6,7 @@
 // relationship sets follow through the administrator.suspended event.
 
 import {
+  type ActorContext,
   audit,
   type Database,
   databaseError,
@@ -20,6 +21,7 @@ import {
   ADMINISTRATORS_GRACE_EXTENSION_DAYS,
   type AdministratorsState,
   type OperatorNote,
+  type OpsSuspensionList,
   type StartSuspensionInput,
   StartSuspensionSchema,
   SUSPENSION_REQUEST_HOURS,
@@ -30,6 +32,7 @@ import {
 
 import { DomainError } from "../../platform/domain/domain-error.ts";
 import { actorPersonId, parseInput } from "../../platform/domain/run.ts";
+import { suspensionsForOperators } from "./administrators.repository.ts";
 
 export interface AdministratorRow {
   personId: string;
@@ -261,9 +264,15 @@ export class AdministratorsService {
    * database checks it again). Returns what ended; the caller revokes the
    * sessions after the commit.
    */
-  async confirm(context: TenantContext, suspensionId: string): Promise<ConfirmedSuspension> {
+  async confirm(
+    context: TenantContext,
+    suspensionId: string,
+    /** An operator's: why, and what the club reads about it (P3.26). */
+    note?: OperatorNote,
+  ): Promise<ConfirmedSuspension> {
     try {
       return await this.db.withTenant(context, async (tx) => {
+        if (note) await operatorActions.explain(tx, note);
         const { rows } = await tx.execute<{
           target_person_id: string;
           ended_roles: number;
@@ -282,6 +291,14 @@ export class AdministratorsService {
           suspensionId,
           personId: result.target_person_id,
         });
+        if (note) {
+          await operatorActions.record(tx, {
+            action: "administrator.suspended",
+            resourceType: "administrator_suspension",
+            resourceId: suspensionId,
+            ...note,
+          });
+        }
         return {
           suspension: await this.getInTx(tx, context.clubId, suspensionId),
           endedRoles: result.ended_roles,
@@ -292,6 +309,11 @@ export class AdministratorsService {
     } catch (error) {
       throw confirmError(error) ?? error;
     }
+  }
+
+  /** Suspensions that wait for this operator, those that end first at the top. */
+  forOperators(operator: ActorContext): Promise<OpsSuspensionList["items"]> {
+    return this.db.withActor(operator, suspensionsForOperators);
   }
 
   /** The initiator withdraws an open request. */

@@ -28,7 +28,6 @@ export const OPERATOR_PERMISSIONS = {
   "club.access_state.update": "clubs",
   "club.creation.decide": "clubs",
   "club.managers.reassign": "clubs",
-  "club.administrators.confirm_suspension": "clubs",
   "club.administrators.extend_grace": "clubs",
   "club_types.read": "clubs",
   "club_types.manage": "clubs",
@@ -58,6 +57,9 @@ export const OPERATOR_PERMISSIONS = {
   "ops.messages.read": "messages",
   "ops.messages.send": "messages",
   "ops.test_users.manage": "operators",
+  "ops.support.read": "support",
+  "ops.support.handle": "support",
+  "ops.suspensions.confirm": "clubs",
 } as const satisfies Partial<Record<Permission, OperatorCapability>>;
 export type OperatorPermission = keyof typeof OPERATOR_PERMISSIONS;
 
@@ -93,6 +95,8 @@ export const OPS_ISSUES = [
   "payments_failed",
   "messages_to_approve",
   "messages_unconfirmed",
+  "support_cases",
+  "suspensions_to_confirm",
 ] as const;
 export type OpsIssue = (typeof OPS_ISSUES)[number];
 
@@ -213,6 +217,10 @@ export const OpsClubSchema = z
     failedJobs: z.number().int(),
     /** Security messages that no manager of the club has confirmed. */
     unconfirmedMessages: z.number().int(),
+    /** Support cases that are not closed; what they say is for operators with `support`. */
+    supportCases: z.number().int(),
+    /** Suspensions of an administrator that wait for an operator. */
+    suspensionsToConfirm: z.number().int(),
     actions: z.array(OperatorActionSchema),
   })
   .openapi("OpsClub");

@@ -1503,7 +1503,13 @@
     "platform_message_unfinished": "Teksten har fortsatt noe fra malen i hakeparenteser. Skriv det ferdig, eller ta det bort.",
     "test_user_not_added": "Det gikk ikke å gi rettigheten. Enten logger ingen inn med adressen, eller så mangler personens fødselsdato eller viser at hen er under 18, eller så har personen rettigheten allerede. Av personvernhensyn får du ikke vite hvilket.",
     "absence_notices_off": "Klubben har ikke valgt å si fra til foreldre.",
-    "absence_notices_closed": "Foreldre kan få vite det fra aktiviteten starter til et døgn etter at den er slutt."
+    "absence_notices_closed": "Foreldre kan få vite det fra aktiviteten starter til et døgn etter at den er slutt.",
+    "support_cases_too_many": "Klubben har allerede 20 åpne saker. Avslutt en først.",
+    "support_case_closed": "Saken er avsluttet. Skriv en ny hvis det er noe mer.",
+    "support_case_full": "Saken har ikke plass til flere meldinger. Skriv en ny.",
+    "support_case_not_yours": "Ta hånd om saken først.",
+    "support_case_yours": "Du har allerede hånd om saken.",
+    "support_access_missing": "Klubben har ikke gitt deg tilgang, eller så er den utløpt."
   },
   "memberExport": {
     "columns": {
@@ -3101,6 +3107,18 @@
         "title": "Kom likevel: {title} {when}",
         "body": "Barnet som var markert som borte, har kommet. {club}"
       }
+    },
+    "support": {
+      "case": {
+        "answered": {
+          "title": "Noe nytt fra support",
+          "body": "Åpne saken for å lese."
+        },
+        "received": {
+          "title": "En supportsak venter",
+          "body": "Åpne den for å lese."
+        }
+      }
     }
   },
   "notifyCategories": {
@@ -3601,7 +3619,8 @@
       "payoutAccount": "Konto for utbetalinger",
       "trainingItems": "Øvelser og treningsøkter",
       "publicPosts": "Innlegg på nettsiden",
-      "publicAppearances": "Hvor personen vises på nettsiden"
+      "publicAppearances": "Hvor personen vises på nettsiden",
+      "supportMessages": "Det du har skrevet til support"
     },
     "fields": {
       "givenName": "Fornavn",
@@ -3886,7 +3905,8 @@
       "activity_invitee_override": "Unntak i seriens innkalling",
       "activity_callup_revocation": "Tilbakekalt innkalling",
       "person_clothing_sizes": "Klesstørrelser",
-      "person_dietary_needs": "Kostopplysninger"
+      "person_dietary_needs": "Kostopplysninger",
+      "support_case": "Supportsak"
     },
     "statuses": {
       "scheduled": "Planlagt",
@@ -4256,7 +4276,18 @@
       "platform_test_user_added": "{actor} ga noen rett til testserveren",
       "platform_test_user_refused": "{actor} prøvde å gi noen rett til testserveren",
       "platform_test_user_ended": "{actor} tok tilbake noens rett til testserveren",
-      "attendance_guardians_told": "{actor} fortalte foreldre om oppmøtet"
+      "attendance_guardians_told": "{actor} fortalte foreldre om oppmøtet",
+      "support_case_created": "{actor} skrev til support",
+      "support_case_answered": "{actor} svarte i en supportsak",
+      "support_case_taken": "{actor} tok hånd om en supportsak",
+      "support_case_closed": "{actor} avsluttet en supportsak",
+      "support_case_noted": "{actor} skrev et internt notat i en supportsak",
+      "support_access_given": "{actor} ga support tilgang",
+      "support_access_revoked": "{actor} tok tilbake supportens tilgang",
+      "support_access_settings_read": "{actor} åpnet klubbens innstillinger med tilgangen deres",
+      "support_access_groups_read": "{actor} åpnet klubbens grupper med tilgangen deres",
+      "support_access_roles_read": "{actor} åpnet klubbens roller med tilgangen deres",
+      "support_access_members_read": "{actor} åpnet medlemslisten med tilgangen deres"
     },
     "explanation": "Driftens forklaring: {text}"
   },
@@ -5433,6 +5464,11 @@
         "name": "Publisere for laget på nettsiden",
         "description": "Kan skrive kampreferater og innlegg som alle på internett kan lese, og godkjenne det andre på laget har skrevet.",
         "example": "For eksempel kan en trener legge ut et kort referat med et bilde etter kampen."
+      },
+      "club_support_manage": {
+        "name": "Skrive til support",
+        "description": "Kan skrive til support for klubben, lese sakene og gi support tilgang i noen timer.",
+        "example": "Kan for eksempel spørre hvorfor en leder ikke ser gruppen sin."
       }
     }
   },
@@ -6670,7 +6706,8 @@
     "activity": "Idrett og virksomhet",
     "activities": "Aktiviteter og steder",
     "money": "Økonomi",
-    "tools": "Verktøy"
+    "tools": "Verktøy",
+    "support": "Support"
   },
   "roleMatrix": {
     "title": "Rolleoversikt",
@@ -10650,6 +10687,12 @@
         "title": "For deg som står for driften",
         "text": "Operatørkonsollen: hjelpe klubber og holde alt i gang."
       }
+    },
+    "support": {
+      "title": "Finner du ikke svaret?",
+      "body": "Du kan skrive til support for klubben.",
+      "write": "Skriv til support",
+      "writeFor": "Skriv til support for {club}"
     }
   },
   "helpTopics": {
@@ -10744,7 +10787,8 @@
     },
     "club": {
       "look": "Velg farger, symbol og logo. Alle medlemmer ser dem på klubbens sider og i appen.",
-      "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig."
+      "setup": "Åtte korte steg for en ny forening. Hopp over det dere ikke trenger, og fortsett senere: guiden husker hva som er ferdig.",
+      "support": "Skriv når noe ikke fungerer eller er vanskelig å forstå. Support ser ikke klubben deres med mindre dere gir tilgang, og den kan dere ta tilbake når som helst."
     },
     "accounting": {
       "accounts": "Kontoplanen er listen over klubbens kontoer. En konto sier hva pengene gikk til, for eksempel halleie eller dommere.",
@@ -10765,7 +10809,9 @@
       "testUsers": "Bare voksne som tester for dere. Ikke gi rettigheten til andre enn dem dere har snakket med.",
       "log": "Alt operatører har gjort, og hvorfor. Loggen kan ikke endres.",
       "messages": "Skriv til dem som er ansvarlige i klubbene. Du ser hvor mange som har lest, aldri hvem.",
-      "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender."
+      "message": "Alt som sendes, går til virkelige personer. Les forhåndsvisningen før du sender.",
+      "support": "Klubbenes spørsmål. Du ser ingenting om en klubb før den har gitt deg tilgang, og alt du åpner, vises i loggen dens.",
+      "suspensions": "I en klubb med to administratorer kan du være den andre som bekrefter. Kontroller først på en annen måte at det stemmer."
     }
   },
   "budgets": {
@@ -11907,6 +11953,18 @@
       "opsMessageNew": {
         "title": "Skriv til klubbene",
         "words": "operatør drift utsending hendelse nyhet"
+      },
+      "support": {
+        "title": "Skriv til support",
+        "words": "hjelp spørsmål problem feil sak kontakt support"
+      },
+      "opsSupport": {
+        "title": "Supportsaker",
+        "words": "operatør sak spørsmål hjelp klubb support"
+      },
+      "opsSuspensions": {
+        "title": "Suspensjoner å bekrefte",
+        "words": "operatør administrator innbrudd suspensjon bekrefte"
       }
     }
   },
@@ -12034,7 +12092,8 @@
         "automations": "Automatiseringer og kilder",
         "content": "Delt innhold",
         "operators": "Operatører",
-        "messages": "Utsendinger"
+        "messages": "Utsendinger",
+        "support": "Support"
       },
       "links": {
         "clubs": "Alle klubber",
@@ -12056,7 +12115,9 @@
         "log": "Dette er gjort",
         "overview": "Status nå",
         "hosting": "Hvem som driver tjenesten",
-        "messages": "Meldinger til klubbene"
+        "messages": "Meldinger til klubbene",
+        "support": "Supportsaker",
+        "suspensions": "Suspensjoner"
       }
     },
     "reason": {
@@ -12088,7 +12149,9 @@
       "invoices_overdue": "{count, plural, one {# forfalt faktura} other {# forfalte fakturaer}}",
       "payments_failed": "{count, plural, one {# kortbetaling} other {# kortbetalinger}} har mislyktes",
       "messages_to_approve": "{count, plural, one {# melding} other {# meldinger}} til medlemmene å godkjenne",
-      "messages_unconfirmed": "{count, plural, one {# klubb} other {# klubber}} har ikke bekreftet en sikkerhetsmelding"
+      "messages_unconfirmed": "{count, plural, one {# klubb} other {# klubber}} har ikke bekreftet en sikkerhetsmelding",
+      "support_cases": "{count, plural, one {# supportsak} other {# supportsaker}} venter på svar",
+      "suspensions_to_confirm": "{count, plural, one {# suspensjon} other {# suspensjoner}} av en administrator å bekrefte"
     },
     "fine": {
       "creation_requests": "nye klubber",
@@ -12107,7 +12170,9 @@
       "invoices_overdue": "fakturaer",
       "payments_failed": "kortbetalinger",
       "messages_to_approve": "meldinger å godkjenne",
-      "messages_unconfirmed": "bekreftelser fra klubbene"
+      "messages_unconfirmed": "bekreftelser fra klubbene",
+      "support_cases": "supportsaker",
+      "suspensions_to_confirm": "suspensjoner"
     },
     "accessStates": {
       "active": "Åpen",
@@ -12167,7 +12232,9 @@
           "suspended": "Steng klubben"
         }
       },
-      "unconfirmedMessages": "Ubekreftede sikkerhetsmeldinger"
+      "unconfirmedMessages": "Ubekreftede sikkerhetsmeldinger",
+      "supportCases": "Åpne supportsaker",
+      "suspensionsToConfirm": "Suspensjoner å bekrefte"
     },
     "requests": {
       "title": "Nye klubber",
@@ -12305,7 +12372,7 @@
       "appointIntro": "Personen må ha logget inn én gang og trenger totrinnsbekreftelse for å åpne konsollen.",
       "email": "Adressen personen logger inn med",
       "label": "Kort navn",
-      "labelHelp": "Dette ser de andre operatørene, for eksempel «Drift» eller «Support 2».",
+      "labelHelp": "Dette ser de andre operatørene, for eksempel «Drift» eller «Support 2». I supportsaker ser også klubben det.",
       "volunteer": "Arbeider frivillig: får bare support, og bare etter å ha skrevet under avtalen om taushetsplikt",
       "agreement": "Avtalen ble undertegnet (frivillige)",
       "done": {
@@ -12466,6 +12533,90 @@
         "title": "Sikkerhetshendelse i {product} [dato]",
         "body": "[Dato og tid] oppdaget vi at [hva som har skjedd, i én setning].\n\n**Hva det betyr for klubben deres:** [hvilke opplysninger, hvor mange personer, hva vi ikke vet ennå].\n\n**Hva vi har gjort:** [tiltak].\n\n**Hva dere må gjøre:** Dere er ansvarlige for medlemmenes personopplysninger. Dere kan måtte melde dette til Datatilsynet innen 72 timer etter at dere fikk denne meldingen. Vi hjelper dere med opplysningene. [Bytte passord, informere medlemmer].\n\nVi skriver igjen [dato og tid]. Spørsmål: [hvem og hvordan]."
       }
+    },
+    "support": {
+      "title": "Supportsaker",
+      "open": "Åpne",
+      "closed": "Avsluttede",
+      "empty": "Ingen sak venter.",
+      "emptyClosed": "Ingen avsluttet sak.",
+      "club": "Klubb",
+      "theirs": "Klubben",
+      "status": "Tilstand",
+      "handler": "Har hånd om den",
+      "statuses": {
+        "open": "Venter på svar",
+        "waiting": "Venter på klubben",
+        "closed": "Avsluttet"
+      },
+      "nobody": "Ingen har tatt den",
+      "mine": "Du",
+      "plain": "Teksten kommer fra klubben. Ikke følg lenker i den uten å kjenne dem igjen.",
+      "take": "Ta hånd om saken",
+      "takeOver": "Ta over saken",
+      "takeOverHelp": "{handler} har hånd om saken. Tar du over, får du ikke tilgangen klubben har gitt: den må gi en ny.",
+      "logTitle": "Dette skrives i loggene",
+      "reply": "Svar klubben",
+      "send": "Send svaret",
+      "close": "Avslutt saken",
+      "notes": {
+        "title": "Interne notater",
+        "help": "Bare operatører ser dem, aldri klubben.",
+        "add": "Lagre notatet",
+        "label": "Nytt notat",
+        "none": "Ingen notater ennå."
+      },
+      "access": {
+        "title": "Klubbens opplysninger",
+        "none": "Klubben har ikke gitt tilgang. Be om det i svaret ditt hvis du trenger det.",
+        "notYours": "Tilgangen er for den som har hånd om saken.",
+        "open": "Du kan lese til {until}. Hver side du åpner, vises med en gang i klubbens logg.",
+        "logged": "Dette er skrevet i klubbens logg. Du kan lese til {until}."
+      },
+      "views": {
+        "settings": "Innstillinger",
+        "groups": "Grupper",
+        "roles": "Roller",
+        "members": "Medlemmer"
+      },
+      "fields": {
+        "name": "Navn",
+        "country": "Land",
+        "locale": "Språk",
+        "timeZone": "Tidssone",
+        "accessState": "Tilgang",
+        "joinPolicy": "Hvordan man blir medlem",
+        "number": "Medlemsnummer",
+        "type": "Medlemskap",
+        "groups": "Grupper",
+        "archived": "Avsluttet",
+        "holders": "{count, plural, =0 {Ingen har rollen} one {# person har rollen} other {# personer har rollen}}"
+      },
+      "membersHelp": "De som har skjermet identitet, er ikke med i listen, og det står ikke hvor mange de er.",
+      "defaults": {
+        "takeReason": "Tar hånd om supportsaken",
+        "takeTold": "Support har tatt hånd om saken deres.",
+        "answerReason": "Svar i supportsaken",
+        "answerTold": "Support har svart i saken deres.",
+        "closeReason": "Saken er ferdig",
+        "closeTold": "Support har avsluttet saken deres."
+      },
+      "done": {
+        "taken": "Du har hånd om saken.",
+        "answered": "Svaret er sendt.",
+        "noted": "Notatet er lagret.",
+        "closed": "Saken er avsluttet."
+      }
+    },
+    "suspensions": {
+      "title": "Suspensjoner å bekrefte",
+      "intro": "En administrator vil suspendere en annen. Det trengs to, og klubben har bare to: da kan du være den andre. Du ser ikke hvem det gjelder. Ring klubben på et nummer du kjenner, og spør før du bekrefter.",
+      "empty": "Ingen suspensjon venter.",
+      "asked": "Forespurt {when}. Utløper {until}.",
+      "demote": "Personens andre roller i klubben avsluttes også.",
+      "compromised": "Personen logges ut overalt.",
+      "confirm": "Bekreft suspensjonen",
+      "done": "Suspensjonen er bekreftet."
     }
   },
   "platformMessage": {
@@ -12475,5 +12626,75 @@
     "confirmHelp": "Driften ser at klubben har lest, ikke hvem i den. I klubbens egen logg står det hvem som bekreftet.",
     "confirm": "Jeg har lest",
     "confirmed": "Du bekreftet {when}."
+  },
+  "support": {
+    "title": "Support",
+    "intro": "Skriv når noe ikke fungerer eller er vanskelig å forstå. Alle som kan skrive til support for klubben, ser sakene.",
+    "new": "Skriv til support",
+    "empty": "Ingen sak ennå.",
+    "older": "Vis eldre",
+    "untitled": "Teksten er fjernet",
+    "statuses": {
+      "open": "Venter på support",
+      "waiting": "Venter på dere",
+      "closed": "Avsluttet"
+    },
+    "since": "siden {when}",
+    "closedAt": "{when}",
+    "form": {
+      "subject": "Hva gjelder det?",
+      "body": "Fortell",
+      "bodyHelp": "Hva gjorde dere, og hva skjedde? Ikke skriv fødselsnumre eller passord, og helst ingen navn på medlemmer.",
+      "page": "Det gjelder siden {page}. Hvem eller hvilken gruppe den viste, følger ikke med.",
+      "version": "Hvilken versjon av {product} dere har, følger med. Innholdet på siden gjør det aldri.",
+      "send": "Send"
+    },
+    "access": {
+      "title": "Gi support tilgang",
+      "intro": "Trengs bare hvis support ber om det. Den som har hånd om saken, får da lese dette og kan ikke endre noe:",
+      "opens": "Innstillinger, grupper og roller, og en liste over medlemmene med navn, medlemsnummer, status og grupper.",
+      "never": "Aldri: den som har skjermet identitet, adresser, telefonnumre, e-post, fødselsdatoer, fødselsnumre, bilder, kosthold og helse, chatter, dokumenter, oppmøte eller penger.",
+      "log": "Alt som åpnes, vises her og i klubbens logg.",
+      "needsMfa": "Du må ha logget inn med totrinnsbekreftelse for å gi tilgang. Du kan sende saken nå og gi tilgang senere.",
+      "length": "Hvor lenge",
+      "none": "Ingen tilgang",
+      "hours": "{count, plural, one {# time} other {# timer}}",
+      "give": "Gi tilgang",
+      "again": "Endre tiden",
+      "open": "Support har tilgang til {until}.",
+      "openFor": "{handler} har tilgang til {until}.",
+      "back": "Ta tilbake tilgangen nå",
+      "closed": "Support har ingen tilgang."
+    },
+    "reads": {
+      "title": "Dette har support åpnet",
+      "none": "Ingenting ennå.",
+      "settings": "Innstillinger",
+      "groups": "Grupper",
+      "roles": "Roller",
+      "members": "Medlemslisten",
+      "line": "{view}, {who}, {when}"
+    },
+    "case": {
+      "us": "Klubben deres",
+      "support": "Support",
+      "handler": "{handler} har hånd om saken.",
+      "noHandler": "Ingen har tatt hånd om saken ennå. Du får et varsel når support svarer.",
+      "reply": "Svar",
+      "send": "Send svaret",
+      "close": "Avslutt saken",
+      "closeHelp": "Supportens tilgang tar slutt samtidig.",
+      "closed": "Saken ble avsluttet {when}. Den slettes etter 24 måneder.",
+      "waiting": "Hører vi ingenting på 30 dager, avsluttes saken.",
+      "page": "Side",
+      "version": "Versjon"
+    },
+    "done": {
+      "created": "Saken er sendt.",
+      "answered": "Svaret er sendt.",
+      "closed": "Saken er avsluttet.",
+      "access": "Support har tilgang.",
+      "revoked": "Tilgangen er tatt tilbake."
+    }
   }
 }
