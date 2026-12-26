@@ -1326,11 +1326,21 @@ export class AccountingService {
       reversesVoucherId: null,
       by: null,
     });
-    await repo.replaceLines(tx, id, lines);
+    await repo.insertLines(tx, id, lines);
     for (const documentId of input.attachmentDocumentIds ?? []) {
       await repo.attach(tx, id, documentId, null);
     }
-    await this.postInTxById(tx, settings, id, null);
+    // Written above, in this transaction: what is in it need not be read back.
+    const voucher = {
+      id,
+      date,
+      fiscalYearId: year.id,
+      seriesId: series.id,
+      totalMinor: lines.reduce((s, l) => s + Math.max(l.amountMinor, 0), 0),
+      source: input.source,
+      registeredByPersonId: null,
+    };
+    await this.finishPosting(tx, settings, voucher, lines, null);
     return id;
   }
 
@@ -1822,27 +1832,42 @@ export class AccountingService {
     const current = await repo.voucher(tx, voucherId, true);
     if (!current) throw new DomainError("not_found");
     if (current.status !== "draft") throw new DomainError("voucher_posted");
+    await this.finishPosting(tx, settings, current, await repo.lines(tx, voucherId), by, system);
+  }
+
+  /** The checks before a draft gets its number, and the number: its year is read here, last. */
+  private async finishPosting(
+    tx: Tx,
+    settings: repo.SettingsRow,
+    voucher: Pick<
+      repo.VoucherRow,
+      "id" | "date" | "fiscalYearId" | "seriesId" | "totalMinor" | "source" | "registeredByPersonId"
+    >,
+    lines: readonly { amountMinor: number }[],
+    by: string | null,
+    system = false,
+  ): Promise<void> {
+    const voucherId = voucher.id;
     const year = system
-      ? await repo.yearOn(tx, current.date)
-      : await this.openYearOn(tx, current.date);
+      ? await repo.yearOn(tx, voucher.date)
+      : await this.openYearOn(tx, voucher.date);
     if (!year) throw new DomainError("fiscal_year_missing");
-    if (year.id !== current.fiscalYearId) throw new DomainError("fiscal_year_missing");
-    const lines = await repo.lines(tx, voucherId);
+    if (year.id !== voucher.fiscalYearId) throw new DomainError("fiscal_year_missing");
     const sum = lines.reduce((s, l) => s + l.amountMinor, 0);
     if (lines.length < 2 || sum !== 0) throw new DomainError("voucher_unbalanced");
     this.gate.assertMayPost({
       settings: settings.attestation,
       voucher: {
         id: voucherId,
-        totalMinor: current.totalMinor,
-        source: current.source,
-        registeredByPersonId: current.registeredByPersonId,
+        totalMinor: voucher.totalMinor,
+        source: voucher.source,
+        registeredByPersonId: voucher.registeredByPersonId,
       },
       posterPersonId: by,
     });
     // The series row lock serialises the numbers: gapless, in posting order.
-    if (!(await repo.series(tx, current.seriesId, true))) throw new Error("series vanished");
-    const number = await repo.takeNumber(tx, current.seriesId);
+    if (!(await repo.series(tx, voucher.seriesId, true))) throw new Error("series vanished");
+    const number = await repo.takeNumber(tx, voucher.seriesId);
     await repo.markPosted(tx, voucherId, number, by);
     await audit.record(tx, {
       action: "accounting.voucher.posted",

@@ -375,6 +375,71 @@ describe("the training library", () => {
     await exercise();
   });
 
+  it("shows in its texts only the exercise's own pictures (ADR 0088)", async () => {
+    const { items, author, colleague, player, exercise, show, save, picture, uploaded } =
+      await setting();
+    const [id, other] = [await picture(), await picture()];
+    await uploaded(id);
+    await uploaded(other);
+    const inText = (picture: string) => `Så här:\n\n![Två lag](picture:${picture})`;
+    // The text and the list say the same, or nothing is saved.
+    const body = { kind: "exercise", title: "Bild", language: "sv" };
+    const without = await call(author, "POST", items, { ...body, instructions: inText(id) });
+    expect(without.statusCode).toBe(400);
+    expect(without.json()).toMatchObject({ errors: [{ path: "instructions", code: "custom" }] });
+    const made = await exercise("Bild", { instructions: inText(id), pictures: [{ id }] });
+    expect(made.version.content.instructions).toBe(inText(id));
+    // What the text says is the picture's description too.
+    expect(made.version.pictures).toMatchObject([{ id, alt: "Två lag" }]);
+    await refused(400, "instructions", ...save(made, { pictures: [] }));
+    await refused(400, "variations", ...save(made, { variations: inText(other) }));
+
+    // Another exercise's picture, that this person cannot see, and another club's.
+    await refused(400, "training_picture_unknown", colleague, "POST", items, {
+      ...body,
+      instructions: inText(id),
+      pictures: [{ id }],
+    });
+    const elsewhere = await setting();
+    const theirs = await elsewhere.picture();
+    await elsewhere.uploaded(theirs);
+    await refused(
+      400,
+      "training_picture_unknown",
+      ...save(made, { instructions: inText(theirs), pictures: [{ id: theirs }] }),
+    );
+
+    // Whoever may read the exercise gets the picture's links with it; nobody else.
+    await t.query(
+      "admin",
+      "UPDATE training_pictures SET status = 'ready', width = 800, height = 500 WHERE id = $1",
+      [id],
+    );
+    await refused(404, "", colleague, "GET", `${items}/${made.id}`);
+    await show(made);
+    const read = await ok<TrainingItem>(colleague, "GET", `${items}/${made.id}`);
+    expect(read.version.pictures[0]!.images!.large).toContain(id);
+    await refused(403, "", player, "GET", `${items}/${made.id}`);
+    await refused(
+      404,
+      "",
+      elsewhere.author,
+      "GET",
+      `/clubs/${elsewhere.club.id}/training-items/${made.id}`,
+    );
+  });
+
+  it("searches the words of a formatted purpose, not its signs", async () => {
+    const { items, author, exercise } = await setting();
+    const made = await exercise("Lek", { purpose: "Bli **varma** och glada" });
+    const found = await ok<TrainingItemList>(
+      author,
+      "GET",
+      `${items}?status=draft&q=${encodeURIComponent("varma och")}`,
+    );
+    expect(found.items.map((i) => i.id)).toEqual([made.id]);
+  });
+
   it("forgets the author when the person is erased, and what only they saw", async () => {
     const { exercise, session, show, items, author, colleague } = await setting();
     const shown = await exercise("Klubbens");

@@ -9,6 +9,7 @@ import {
   TRAINING_BLOCKS_MAX,
   TRAINING_MINUTES_MAX,
   TRAINING_PICTURES_MAX,
+  trainingPicturesBeside,
 } from "@laganda/shared";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -32,6 +33,7 @@ import {
   TrainingFields,
   TrainingPictureFields,
 } from "../../../../../../../components/training.tsx";
+import { TrainingTexts } from "../../../../../../../components/training-texts.tsx";
 import {
   getTrainingItem,
   getTrainingItems,
@@ -97,9 +99,22 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
         <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">
           {t("training.save")}
         </button>
-        <TrainingFields kind={item.kind} content={version.content} />
+        <TrainingFields
+          kind={item.kind}
+          content={version.content}
+          texts={
+            <TrainingTexts
+              clubId={clubId}
+              kind={item.kind}
+              content={version.content}
+              pictures={version.pictures}
+            />
+          }
+        />
         {item.kind === "exercise" ? (
-          <TrainingPictureFields pictures={version.pictures} />
+          <TrainingPictureFields
+            pictures={trainingPicturesBeside(version.content, version.pictures)}
+          />
         ) : (
           <section className="space-y-3">
             <h2 className="flex flex-wrap items-baseline gap-2 text-lg font-semibold">
@@ -202,7 +217,8 @@ export default async function EditTrainingItemPage({ params, searchParams }: Pro
       ) : null}
       {item.kind === "exercise" ? (
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("training.pictures")}</h2>
+          <h2 className="text-lg font-semibold">{t("training.picturesBeside")}</h2>
+          <p className="text-sm text-muted">{t("training.picturesBesideHint")}</p>
           {version.pictures.length < TRAINING_PICTURES_MAX ? (
             <EnhancedForm
               action={`${path}/pictures`}

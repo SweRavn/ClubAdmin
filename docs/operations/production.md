@@ -506,6 +506,11 @@ the update server's URL and signing certificate. The **JavaScript layer**
 is the bundle that runs on top: every screen, the logic, the API client,
 the texts and the images it imports.
 
+`react-native-webview` is in the native layer although no screen uses it yet:
+the text editor (ADR 0088, P3.28 part D) will run in it, and with the native
+code already in the first store build it can reach everyone as an update over
+the air. Do not remove it as unused.
+
 An over-the-air update replaces only the JavaScript layer. The
 app's runtime version is a fingerprint of the native layer
 (`runtimeVersion: { policy: "fingerprint" }`), so an update reaches only

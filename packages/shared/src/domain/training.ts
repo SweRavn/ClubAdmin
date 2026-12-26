@@ -6,6 +6,7 @@
 // Markdown subset; there are no people's names in an item.
 
 import { PersonSummarySchema } from "../auth/schemas.ts";
+import { pictureReferences } from "../markdown.ts";
 import { SHIPPED_PROFILES } from "../profiles/profile.ts";
 import { z } from "../zod.ts";
 import { PICTURE_CONTENT_TYPES, PICTURE_MAX_BYTES } from "./pictures.ts";
@@ -116,6 +117,36 @@ const contentShape = {
  */
 export const TrainingContentSchema = z.object(contentShape).openapi("TrainingContent");
 export type TrainingContent = z.infer<typeof TrainingContentSchema>;
+
+// Pictures inside the texts (P3.28, ADR 0088): `![what it shows](picture:<id>)`
+// alone on its line, always one of the version's own pictures.
+
+/** The formatted texts of an item, in the order they are read. */
+export const TRAINING_TEXTS = [
+  "purpose",
+  "instructions",
+  "variations",
+  "coachingPoints",
+] as const satisfies readonly (keyof TrainingContent)[];
+type TrainingTexts = Partial<Record<(typeof TRAINING_TEXTS)[number], string | null>>;
+
+/** The pictures in an item's texts, each once, with the first description there is. */
+export function trainingTextPictures(texts: TrainingTexts): { id: string; alt: string }[] {
+  const found = new Map<string, string>();
+  for (const name of TRAINING_TEXTS) {
+    for (const { id, alt } of pictureReferences(texts[name] ?? ""))
+      found.set(id, found.get(id) || alt);
+  }
+  return [...found].map(([id, alt]) => ({ id, alt }));
+}
+/** The pictures that are in none of the texts: those are shown by themselves. */
+export function trainingPicturesBeside<P extends { id: string }>(
+  texts: TrainingTexts,
+  pictures: readonly P[],
+): P[] {
+  const inTexts = new Set(trainingTextPictures(texts).map((p) => p.id));
+  return pictures.filter((p) => !inTexts.has(p.id));
+}
 
 /**
  * What a version was made from (ADR 0078 decision 6), the first source
@@ -288,6 +319,18 @@ const agesInOrder = (v: { ageFrom: number | null; ageTo: number | null }) =>
 const playersInOrder = (v: { playersFrom: number | null; playersTo: number | null }) =>
   inOrder(v.playersFrom, v.playersTo);
 
+/** A text shows only the item's own pictures: never another item's or club's (ADR 0088). */
+const ownTextPictures = (
+  input: TrainingTexts & { pictures: readonly { id: string }[] },
+  issues: { addIssue(issue: { code: "custom"; path: string[]; message: string }): void },
+) => {
+  const own = new Set(input.pictures.map((p) => p.id.toLowerCase()));
+  for (const name of TRAINING_TEXTS) {
+    if (pictureReferences(input[name] ?? "").some((p) => !own.has(p.id)))
+      issues.addIssue({ code: "custom", path: [name], message: "a picture of this item" });
+  }
+};
+
 /** Whether the parts belong to the kind: a session has blocks, an exercise the rest. */
 export const fitsTrainingKind = (
   kind: TrainingItemKind,
@@ -310,6 +353,7 @@ export const CreateTrainingItemSchema = z
   .refine(agesInOrder, { path: ["ageTo"], message: "at least the lowest age" })
   .refine(playersInOrder, { path: ["playersTo"], message: "at least the fewest players" })
   .refine((v) => fitsTrainingKind(v.kind, v), "parts of the other kind")
+  .superRefine(ownTextPictures)
   .openapi("CreateTrainingItem");
 export type CreateTrainingItemInput = z.input<typeof CreateTrainingItemSchema>;
 /** The whole item as it should be; what is left out is emptied. */
@@ -322,6 +366,7 @@ export const PutTrainingItemSchema = z
   .strict()
   .refine(agesInOrder, { path: ["ageTo"], message: "at least the lowest age" })
   .refine(playersInOrder, { path: ["playersTo"], message: "at least the fewest players" })
+  .superRefine(ownTextPictures)
   .openapi("PutTrainingItem");
 export type PutTrainingItemInput = z.input<typeof PutTrainingItemSchema>;
 /** Shows a draft to the club's leaders, or takes an archived item back into use. */

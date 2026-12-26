@@ -3215,7 +3215,8 @@ const CASES: Case[] = [
       text: "Till föreningen",
     }),
     // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
-    statements: 35,
+    // A voucher just written is not read back before it gets its number.
+    statements: 32,
     pages: 500,
   },
   {
@@ -3373,7 +3374,8 @@ const CASES: Case[] = [
       payee: "Vårcupen",
     }),
     // Three for the books' monthly sums at the commit (P3.10): two locks and the sums.
-    statements: 39,
+    // A voucher just written is not read back before it gets its number.
+    statements: 36,
     pages: 480,
   },
   {
