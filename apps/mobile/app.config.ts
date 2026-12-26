@@ -148,7 +148,11 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       ],
       // The query cache holds names of protected people: never in device backups.
       allowBackup: false,
-      adaptiveIcon: { foregroundImage: "./assets/icon.png", backgroundColor: "#1f4e79" },
+      adaptiveIcon: {
+        foregroundImage: "./assets/icon-foreground.png",
+        monochromeImage: "./assets/icon-white.png",
+        backgroundColor: "#7f5bb5",
+      },
       intentFilters: [
         {
           action: "VIEW",
@@ -167,7 +171,10 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       "expo-localization",
       "expo-secure-store",
       // Push notifications (P1.7): Expo Push; the token is registered after login.
-      ["expo-notifications", { defaultChannel: "default" }],
+      [
+        "expo-notifications",
+        { defaultChannel: "default", icon: "./assets/icon-notification.png", color: "#7650ad" },
+      ],
       ["expo-local-authentication", { faceIDPermission: `Unlock ${productName} with Face ID.` }],
       // Profile pictures (P3.3): taken with the camera or chosen from the library.
       [

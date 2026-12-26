@@ -431,6 +431,29 @@ export async function configureZitadel(options: ConfigureOptions): Promise<{
     await putPolicy("/admin/v1/policies/label", desired.branding, "branding");
     await api("POST", "/admin/v1/policies/label/_activate", {});
   }
+  // The mark on the login pages. A login page without it still works, so a
+  // failure is said and does not stop the rest.
+  if (!label.policy?.logoUrl || !label.policy.logoUrlDark) {
+    try {
+      const logo = readFileSync(join(zitadelConfigDir, "branding", "logo.png"));
+      for (const path of ["logo", "logo/dark"]) {
+        const form = new FormData();
+        form.append("file", new Blob([logo], { type: "image/png" }), "logo.png");
+        const response = await doFetch(`${base}/assets/v1/instance/policy/label/${path}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${options.token}` },
+          body: form,
+        });
+        if (!response.ok) {
+          throw new ZitadelError("POST", path, response.status, await response.text());
+        }
+      }
+      await api("POST", "/admin/v1/policies/label/_activate", {});
+      changed("logo uploaded");
+    } catch (error) {
+      options.log?.(`The logo for the login pages could not be uploaded: ${String(error)}`);
+    }
+  }
 
   // Nobody creates an organisation of their own: Zitadel's older login pages,
   // which its emails lead to, offer it to everyone unless it is turned off.
